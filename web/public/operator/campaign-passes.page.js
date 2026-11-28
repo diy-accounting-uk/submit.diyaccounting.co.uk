@@ -141,6 +141,7 @@
   }
 
   function passCardEl(pass) {
+    const qr = window.passCard.qrControls(pass, passUrl(pass.code), helpers, { postUrl: window.passCard.marketingPostUrl(pass) });
     return el(
       "div",
       { "class": "service-item bundle-row", "data-pass-code": pass.code },
@@ -153,15 +154,9 @@
       pass.notes ? el("div", { class: "bundle-note" }, pass.notes) : null,
       window.passCard.termsEl(pass, catalogue, helpers),
       pass.figures ? window.passCard.figuresEl(pass.figures, "pass-figures", helpers) : null,
-      el(
-        "div",
-        { class: "bundle-row-line" },
-        el(
-          "button",
-          { "type": "button", "class": "btn btn-small btn-secondary pass-copy-link", "data-pass-url": passUrl(pass.code) },
-          "Copy link",
-        ),
-      ),
+      qr.link,
+      el("div", { class: "bundle-row-line" }, ...qr.buttons),
+      qr.image,
     );
   }
 

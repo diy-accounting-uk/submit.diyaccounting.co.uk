@@ -29875,3 +29875,27 @@ cy = '''Asiant awdurdodedig'''
 [strings."std.box-has-text"]
 hash = "6aefd3b070a2"
 cy = '''Mae eich testun eich hun yn y blwch hwn. Cliriwch ef i ddefnyddio geiriad safonol.'''
+
+[strings."bundles.pass-show-qr"]
+hash = "f5cb68c3d794"
+cy = '''Dangos y cod QR'''
+
+[strings."bundles.pass-hide-qr"]
+hash = "bc6fe0a54126"
+cy = '''Cuddio’r cod QR'''
+
+[strings."bundles.pass-qr-download"]
+hash = "41ac000a0c49"
+cy = '''Lawrlwytho’r cod QR'''
+
+[strings."bundles.pass-qr-share"]
+hash = "6423eb525012"
+cy = '''Rhannu’r cod QR'''
+
+[strings."bundles.pass-qr-copied"]
+hash = "9e80924f77f9"
+cy = '''Cod QR wedi’i gopïo'''
+
+[strings."bundles.pass-qr-alt"]
+hash = "e74bc87cbeac"
+cy = '''Cod QR ar gyfer tocyn {code}'''

@@ -1228,6 +1228,7 @@ async function fetchMyGeneratedPasses(append) {
       const passUrl = `${window.location.origin}/pass.html?pass=${encodeURIComponent(pass.code)}`;
       const qrPage = pass.passTypeId === "physical-pass" ? "generate-physical.html" : "generate-digital.html";
       const qrUrl = `${window.location.origin}/passes/${qrPage}?code=${encodeURIComponent(pass.code)}`;
+      const qr = window.passCard.qrControls(pass, passUrl, passCardHelpers, { postUrl: window.passCard.marketingPostUrl(pass) });
       const card = domEl(
         "div",
         {
@@ -1250,18 +1251,11 @@ async function fetchMyGeneratedPasses(append) {
         window.passCard.termsEl(pass, catalogue, passCardHelpers),
         pass.heldForReview ? domEl("div", { class: "bundle-note" }, siteText("bundles.pass-on-hold", "on hold for review")) : null,
         pass.figures ? window.passCard.figuresEl(pass.figures, "pass-figures", passCardHelpers) : null,
+        qr.link,
         domEl(
           "div",
           { class: "bundle-row-line" },
-          domEl(
-            "button",
-            {
-              "type": "button",
-              "class": "btn btn-small btn-secondary pass-copy-link",
-              "data-pass-url": passUrl,
-            },
-            siteText("bundles.pass-copy-link", "Copy Link"),
-          ),
+          ...qr.buttons,
           domEl(
             "a",
             {
@@ -1269,16 +1263,6 @@ async function fetchMyGeneratedPasses(append) {
               class: "btn btn-small btn-secondary",
             },
             siteText("bundles.pass-view-qr", "View QR"),
-          ),
-          domEl(
-            "a",
-            {
-              href: marketingPostUrl(pass),
-              class: "btn btn-small btn-secondary pass-post",
-              target: "_blank",
-              rel: "noopener",
-            },
-            siteText("bundles.pass-post", "Post"),
           ),
           pass.heldForReview && viewerIsOperator
             ? domEl(
@@ -1303,6 +1287,7 @@ async function fetchMyGeneratedPasses(append) {
             trashIconEl(),
           ),
         ),
+        qr.image,
       );
       list.appendChild(card);
     });
@@ -1340,19 +1325,6 @@ async function fetchMyGeneratedPasses(append) {
   } catch (err) {
     console.warn("Failed to fetch my generated passes:", err);
   }
-}
-
-// Prod hosts are the apex and every prod- host (prod-submit and the per-deployment prod-<sha>.submit); the rest are ci.
-function isProdSubmitHost(hostname) {
-  return hostname === "submit.diyaccounting.co.uk" || hostname.startsWith("prod-");
-}
-
-function marketingPostUrl(pass) {
-  const marketingHost = isProdSubmitHost(window.location.hostname) ? "marketing.diyaccounting.co.uk" : "ci-marketing.diyaccounting.co.uk";
-  const url = new URL(`https://${marketingHost}/`);
-  url.searchParams.set("pass", pass.code);
-  url.hash = String(pass.bundleId || "").includes("vat") ? "submit-vat" : "submit-all";
-  return url.toString();
 }
 
 // Copy link click handler for generated passes
