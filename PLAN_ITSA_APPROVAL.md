@@ -568,6 +568,57 @@ ISA3, ISA4, PLAN_VAT_PAYMENTS.md PAY4 ──► ISA6           (on prod with UH3
 ISA4                                                     (on prod with UH3)
 ```
 
+## The Income Tax add-ons: CIS deductions and other income
+
+> "Self Assessment SA100" and then "Micro payroll (RTI)" and add "ITSA add-ons" to the ITSA approval plan.
+
+> Create this plan now and the ITSA extensions: ``` Payroll: RTI follows. Its plan is written when this build starts.```  (still don't board or wave set but create the plans)
+
+(operator, 2026-11-28, bundle B10 of `../private.diyaccounting.co.uk/strategy/REPORT_API_BUNDLES_2026-11-28.md`.) Planning only: no row is on `NEXT.md` and no task is in a wave set until the operator says so.
+
+### The goal
+
+The built Income Tax (MTD) work files the self-employment and property updates and the final declaration. These tasks add the income and deductions that make the final declaration cover the person's whole year: CIS deductions suffered, dividends, savings interest, employments, pensions, reliefs and other income. They go into the same production application as IA6, so they add no approval round of their own.
+
+### What exists
+
+| Part | Where | What it gives |
+|---|---|---|
+| The ITSA clients and journeys | the eight ITSA behaviour suites (`behaviour-tests/itsa*.behaviour.test.js`) and their simulator routes (`app/http-simulator/routes/itsa-*.js`) | the pattern each add-on follows: a client, simulator routes, a page section, a behaviour suite |
+| The final declaration | `itsaFinalDeclaration.behaviour.test.js`, Individual Calculations (MTD) 9.0 | the calculation the add-ons feed |
+| The sandbox subscriptions | the operator's list, 2026-11-28 | none of the add-on APIs is subscribed yet (OIAX1) |
+| The Self Assessment build | `PLAN_SELF_ASSESSMENT.md` | the same kinds of income on the SA100 pages; the field rules can be shared |
+
+### Facts the tasks rely on
+
+- HMRC tests only the endpoints for the data the software supports, and grants access to the APIs it requests through the Production Approvals Checklist (https://developer.service.hmrc.gov.uk/guides/income-tax-mtd-end-to-end-service-guide/documentation/how-to-integrate.html).
+- Every ITSA API page carries "HMRC is no longer accepting production credential access requests for new 2026-27 quarterly update products"; the 2027-28 process is HMRC's early-2027 update, which IA5 to IA10 already wait on.
+- CIS Deductions (MTD) 3.0 is the subcontractor's deductions suffered (create, amend, delete, retrieve), not the contractor's CIS300 return (https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/cis-deductions-api/3.0). 894,100 subcontractors were registered at 31 March 2023 (the report's source).
+- The APIs, as the report's per-API verdicts class them: needed for most customers are CIS Deductions 3.0, Individuals Dividends Income 2.0, Savings Income 2.0, Employments Income 2.0, Pensions Income 2.0, Reliefs 3.0 and Business Income Source Summary 3.0; needed by fewer are Other Income 3.0, Charges 3.0, Capital Gains Income 3.0, Foreign Income 2.0, State Benefits 2.0, Partner Income 1.0, Other Deductions 2.0, Expenses 3.0, Disclosures 2.0 and Insurance Policies Income 2.0.
+
+### Tasks
+
+| # | Task | Owner | Model | Size | Follows |
+|---|---|---|---|---|---|
+| OIAX1 | The operator subscribes the sandbox application to the add-on APIs above at https://developer.service.hmrc.gov.uk/developer/applications (DIY Accounting Submit, Sandbox, Manage API subscriptions) | Operator | none | 0 files | none |
+| IAX1 | Design: for each API, the endpoints the product uses, the fields, the page section, the DIYA-GL book lines that feed it (CIS deductions on a self-employed book), the simulator routes and the order of the build; which of the "fewer customers" APIs to include | Claude Code | Opus | 1 file | none |
+| IAX2 | CIS deductions: the client, simulator routes, the page section, the book field, unit tests and a behaviour suite | Claude Code | Sonnet | ~12 files | IAX1, OIAX1 |
+| IAX3 | Dividends, savings, employments and pensions income: the clients, simulator routes, page sections, tests and a behaviour suite | Claude Code | Sonnet | ~20 files | IAX1, OIAX1 |
+| IAX4 | Reliefs, other income and the other APIs IAX1 includes | Claude Code | Sonnet | ~15 files | IAX1, OIAX1 |
+| IAX5 | Business Income Source Summary: the year-to-date read on the Income Tax page | Claude Code | Sonnet | ~5 files | IAX1, OIAX1 |
+| IAX6 | The final declaration takes the add-ons: a sandbox year through `scripts/itsa-sandbox-year.js` with each kind of income, and the calculation reads them | Claude Code | Sonnet | ~4 files | IAX2 to IAX5 |
+| IAX7 | The application names the add-on APIs: IA6's email and the evidence README list them with their sandbox run ids; IA5's sandbox re-run includes their suites | Claude Code | Haiku | 2 files (private) | IAX6; before IA5 and IA6 |
+
+```
+OIAX1, IAX1 ──► IAX2, IAX3, IAX4, IAX5 ──► IAX6 ──► IAX7 ──► IA5, IA6
+```
+
+### Proof
+
+- Each add-on's behaviour suite passes on the simulator and against the HMRC sandbox on ci.
+- A sandbox final declaration includes every kind of income the design names, and its calculation shows them.
+- IA6's application lists the add-on APIs with their run ids.
+
 ## The application, as the phase-2 plan designed it
 
 From `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_ITSA_PHASE_2.md`. The

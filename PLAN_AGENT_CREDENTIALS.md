@@ -130,6 +130,7 @@ For each AC1 entry that no API or page answers: a board row that adds it to the 
 - **D4. The public keys live in `operator-keys/` in this repository.** One `<handle>.pub` per key holder; a change goes through a PR and reaches the stack with the deploy.
 - **D5. The operator's token key is a dedicated key** (operator, 2026-11-28): `~/.ssh/id_submit_operator_2026` (ed25519, no passphrase), committed as `operator-keys/antony.pub`; the commit-signing key stays separate.
 - **D6. AC2 approved ahead** (operator, 2026-11-28): section AC2 as written, with AC1's read statements on `ci-*` resources added; a write or a prod permission goes back to the operator.
+- **D8. The ci coordinator role holds the ci proof writes** (operator, 2026-11-28): the Cognito admin actions of the ci toggle path on the ci pool (`AdminDeleteUser`, `AdminSetUserMFAPreference`, `AssociateSoftwareToken`, `VerifySoftwareToken`, beside `UpdateUserPoolClient`, `AdminSetUserPassword`, `AdminCreateUser`), `secretsmanager:CreateSecret`, `PutSecretValue` and `GetSecretValue` on `ci/submit/test/*`, and `ssm:PutParameter` on `/submit/ci/native-auth-holders`, so a `-ci` proof runs on the session profile. IAM cannot narrow the Cognito actions to the `synthetic-*` users.
 - **D7. `prod-proof.yml` runs without an ask** (operator, 2026-11-28): the session dispatches it on `main` after each prod deploy.
 
 ## 5. Proof
