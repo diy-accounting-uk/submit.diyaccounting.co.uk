@@ -117,6 +117,8 @@ Steps 1 to 4 are the operator's. Step 2 comes before PAY6 (wave 5); step 3 comes
 
 The session checks each subscription from the application's API list afterwards (Claude in Chrome, read only) and records the date here.
 
+Step 2 done 2026-11-28: the sandbox application shows Initiate payment 1.0 with 1 subscription (the operator's list). Step 3 requested 2026-11-28: the production application shows "Request change" for Initiate payment 1.0, so HMRC reviews the request; the subscription is in place when its list shows 1 subscription.
+
 ## Proof on prod
 
 After the set's prod deploy and PAY7, with no VAT filing made for the proof: the liabilities page, read for a VRN the operator may read, shows the panel; "Pay now through HMRC" opens HMRC's payment page with the VRN filled in (the operator stops before paying; a completed prod payment waits for a real customer's); the status reads back. `prepare_vat_payment` answers on prod's hosted MCP.

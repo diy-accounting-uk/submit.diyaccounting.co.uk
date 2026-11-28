@@ -19,6 +19,10 @@
 
 (operator, 2026-11-28: the `PLAN_AGENT_CREDENTIALS.md` rows AC1 to AC10 leave this set and go on `NEXT.md` now.)
 
+> add PLAN_DIYA_GL_STANDARDS.md to the bramble waveset
+
+(operator, 2026-11-28.)
+
 ## Status
 
 defined 2026-11-25; its rows are off `NEXT.md`, and both plans have passed `/plan-review-loop`. Bramble starts only when the operator asks for it; comet's merge does not start it (operator, 2026-11-27). On that request its rows go on the board and wave 1 branches from `origin/main`.
@@ -32,12 +36,15 @@ Use what is paid for (the laptop, the subscriptions, the cloud workers) and spen
 - **submit, 16 rows**: CR4, CR5, CR6, CR7, CR8, CR9 (`PLAN_COMPANY_REPORTS.md`); CL4, DUE5 to DUE13 (`PLAN_DUE_LIST.md`).
 - **submit, VAT payments, 6 rows**: PAY1, PAY2, PAY3, PAY4, PAY5, PAY6 (`PLAN_VAT_PAYMENTS.md`).
 - **submit, filing fee protection, 4 rows**: FFP1, FFP2, FFP3, FFP4 (`PLAN_FILING_FEE_PROTECTION.md`).
-- **Beside**: GLX1 (design rounds with the operator; `PLAN_DIYA_GL_PRODUCT.md` at the workspace root). OPAY1 (the operator adds Initiate payment to the sandbox application before W5, and to the production application; `PLAN_VAT_PAYMENTS.md`).
+- **submit, diya-gl standards, 2 rows**: GLS10, GLV1 (`PLAN_DIYA_GL_STANDARDS.md`).
+- **spreadsheets, diya-gl standards, 9 rows, one pull request in `../spreadsheets.diyaccounting.co.uk`**: GLS7, GLS19, GLS11, GLS12, GLS18, GLS20, GLS13, GLS17, GLS14 (`PLAN_DIYA_GL_STANDARDS.md`), built by the spreadsheets pool (`/collab-loop`, "Spreadsheets rows").
+- **Beside**: GLX1 (design rounds with the operator; `PLAN_DIYA_GL_PRODUCT.md` at the workspace root). OPAY1 (the operator adds Initiate payment to the sandbox application before W5, and to the production application; `PLAN_VAT_PAYMENTS.md`): the sandbox subscription is done and the production change is requested from HMRC (2026-11-28).
 - **Left out, with the test that removed each**:
   - CR14 (test 4, the operator's answer): the reports launch in the next set, after the operator's look on ci.
   - ODUE2 (test 4): the operator tries the due list on this set's ci deploy; DUE14 (the launch) follows it in the next set.
   - PAY7 (test 1): the payments launch (privacy text, availability, the prod MCP tool set, the listing text) waits on PAY6 on ci and OPAY1; it goes in the next set, as CR14 and DUE14 do.
   - OCR1 (test 4): the operator posts the licence question.
+  - GLS8 and GLS15 (test 1): each bumps Submit to a diya-gl release that this set's spreadsheets pull request publishes (GLS7 for GLS8, GLS14 for GLS15), so they go in the next set, after that release.
 
 ## Rules for this set
 
@@ -47,6 +54,7 @@ Use what is paid for (the laptop, the subscriptions, the cloud workers) and spen
 - **`AccountStack.java` belongs to the due list rows.** DUE5 (W1), DUE10 (W2), DUE11 (W3), DUE9 (W5) and DUE12 (W6) each add their Lambda there, one batch per wave. Its Lambda count is 41 (`SubmitApplicationCdkResourceTest.java` line 306): DUE5, DUE10 and DUE9 add one each, DUE11 none and DUE12 two, so 46 at the end of the set.
 - **DUE12's routes.** Its two Lambdas go in `AccountStack.java` beside the other due-list Lambdas, and the public feed path `/api/v1/public/due-calendar/` joins the `due-list` activity's `paths` in the catalogue. The feed answers only to a hashed token, so the route on prod exposes no data before DUE14.
 - **HMRC sandbox and Companies House.** DUE7, DUE8 and PAY6 prove on the proxy lane against the HMRC sandbox from a worker given ci credentials (`.claude/skills/new-cloud-session/new-cloud-session.sh creds <codename>`). CR9's real documents are the five `register-*.xhtml` files in `app/unit-tests/fixtures/filed-accounts/`.
+- **diya-gl releases after Submit reads v3.** The spreadsheets pull request publishes diya-gl to npm when it merges (`publish-diya-gl.yml`). GLS11 makes the engine write v3 books, and Submit reads them only with GLS10, so the submit pull request (with GLS10) reaches prod before the spreadsheets pull request merges. The spreadsheets gate is the router `npm test` with its `VERDICT` line; the tasks follow `PLAN_DIYA_GL_STANDARDS.md` section 5.
 
 ## Waves (submit)
 
@@ -83,6 +91,21 @@ The due page chain (DUE6, DUE7, DUE8, DUE9, DUE12) and the email chain (DUE10, D
 
 W1 state: pending.
 
+## Waves (spreadsheets)
+
+| Wave | Batch | Rows in order | Model | Files the batch owns |
+|---|---|---|---|---|
+| S1 | gl-ties | GLS7 | Sonnet | the statement ties and `accountsFacts` (`PLAN_DIYA_GL_STANDARDS.md` section 3.5) |
+| S1 | gl-labels | GLS19 | Sonnet | the concept and account labels, English and Welsh (section 3.11) |
+| S2 | gl-v3 | GLS11, then GLS12 | Sonnet | `app/lib/provenance.js`, `scripts/build-provenance-data.mjs`, the loader and every writer (section 3.6), then the audit stamps and reversal (section 3.7) |
+| S3 | gl-reject | GLS18, then GLS20 | Sonnet | the non-posted lines (section 3.10), the bank statement balances (section 3.12) |
+| S3 | gl-filings | GLS13, then GLS17 | Sonnet | the filings register and period lock (section 3.8), then the v3 validation (section 3.10) |
+| S4 | gl-books-page | GLS14 | Sonnet | the books page records a filing from a link (section 3.8) |
+
+GLS10 and GLV1 join submit wave W1 as the batch `gl-read` (Sonnet; `scripts/build-books-bundle.mjs`, the books-import and MCP book unit tests, `web/browser-tests/booksImport.browser.test.js`).
+
+S1 state: pending.
+
 ## Gates
 
 - **Each wave branch** (by the integrator worker, "The integrator" in `.claude/skills/collab-loop/SKILL.md`): the merge checks and gates of `scripts/batch-check.sh` without the docker build, `npm run build:welsh` with the Welsh proof, and the simulator suites the wave touches (`companiesHouse` for the CR rows and CL4, `dueList` from DUE6 on, `getVatLiabilities` and `mcpPrepareVatReturn` for the PAY rows, `fileConfirmationStatement` for FFP2). PAY5 adds `npm ci` and `npm test` in `mcp/`, which the root `npm test` does not run. DUE7 and DUE8 add their proxy-lane journeys on a worker with ci credentials. A wave with a stack change runs `./mvnw clean verify` and names the stack resource totals against 500.
@@ -91,7 +114,7 @@ W1 state: pending.
 ## The push
 
 1. Rebase the set branch on `origin/main` (with comet merged, which lands first) and gate it again.
-2. Push `claude/bramble-set`, open one PR whose body lists the rows by wave, and `/watch` it. The push makes the ci set.
+2. Push `claude/bramble-set`, open one PR whose body lists the rows by wave, and `/watch` it. The spreadsheets set branch gets its own PR in `../spreadsheets.diyaccounting.co.uk`, which merges only after the submit PR is on prod. The push makes the ci set.
 3. ci proofs, inside the set's self-destruct delay:
    - CR4 to CR9: the drill-down page of a test company shows the reports index and each of the six views.
    - CL4: the accounts list shows the due filings as rows.
