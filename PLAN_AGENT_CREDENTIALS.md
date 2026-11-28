@@ -46,7 +46,7 @@ Each AWS read that a session needs and that step 1 cannot answer becomes a board
 | AC6 | Operator public keys: the directory, its deploy, and the token route | nothing | machine-only | Opus then Sonnet | ~10 files |
 | AC7 | The operator routes accept the operator token for reads; `scripts/operator-api.mjs` signs and calls them | AC6 | machine-only | Sonnet | ~6 files |
 | AC8 | Guidance: `CLAUDE.md`, the skills and memory read in section 1's order; the SSO token asks first | AC5, AC7 | machine-only | Sonnet | ~20 files |
-| AC9 | The ask rule for the SSO profiles in `.claude/settings.json` | AC8 | human-driven | operator | 1 file |
+| AC9 | The ask rule for the SSO profiles in `.claude/settings.json`, added by the session (D11) | AC8 | machine-only | Haiku | 1 file |
 | AC10 | Observability rows: one board row per AWS read from AC1 that no API or page answers | AC1, AC7 | machine-only | Sonnet | 0 files (rows) |
 
 ### AC1. Inventory
@@ -116,7 +116,7 @@ The proposal is a section of this plan. The operator approved it as written on 2
 
 ### AC9. The ask rule
 
-An `ask` rule in `.claude/settings.json` for commands that name the SSO profiles (`aws --profile diya-*`, `AWS_PROFILE=diya-*`, `aws sso login`), so their use stops for the operator's yes. The session-made profile (`diya-submit-*-session`) stays outside the rule. A settings file is the operator's to change; the row gives the exact lines.
+An `ask` rule in `.claude/settings.json` for commands that name the SSO profiles (`aws --profile diya-*`, `AWS_PROFILE=diya-*`, `aws sso login`), so their use stops for the operator's yes. The session-made profile (`diya-submit-*-session`) stays outside the rule. The session adds it after AC8 (D11).
 
 ### AC10. Observability rows
 
@@ -133,6 +133,7 @@ For each AC1 entry that no API or page answers: a board row that adds it to the 
 - **D8. The ci coordinator role holds the ci proof writes** (operator, 2026-11-28): the Cognito admin actions of the ci toggle path on the ci pool (`AdminDeleteUser`, `AdminSetUserMFAPreference`, `AssociateSoftwareToken`, `VerifySoftwareToken`, beside `UpdateUserPoolClient`, `AdminSetUserPassword`, `AdminCreateUser`), `secretsmanager:CreateSecret`, `PutSecretValue` and `GetSecretValue` on `ci/submit/test/*`, and `ssm:PutParameter` on `/submit/ci/native-auth-holders`, so a `-ci` proof runs on the session profile. IAM cannot narrow the Cognito actions to the `synthetic-*` users.
 - **D9. The ci coordinator role holds keyed reads and writes on the ci tables** (operator, 2026-11-28): `dynamodb:Query`, `GetItem`, `PutItem` and `DeleteItem` on `table/ci-env-*` and its indexes, and the read of the ci salt secret, so the test-user purge (`scripts/delete-user-data.js --test-user-purge`, which `ensure-cognito-test-user.js` runs) works on the session profile. The deny on `dynamodb:Scan` stays. ci holds only test users; nothing changes on prod. Task AC3c.
 - **D10. The prod-proof role holds keyed reads and writes on the prod tables for the test-user purge** (operator, 2026-11-28): `dynamodb:Query`, `GetItem`, `PutItem` and `DeleteItem` on `table/prod-env-*` and its indexes, and the read of `prod/submit/user-sub-hash-salt` (added to the secret's resource policy). The deny on `dynamodb:Scan` stays. Only `prod-proof.yml` on `main` assumes the role. Task AC4b.
+- **D11. The session adds AC9's ask rule** (operator, 2026-11-28, approved ahead): when AC8 is on `main` and the session profile and the operator token are proved, the session commits the rule to `.claude/settings.json` and pushes it to `main`.
 - **D7. `prod-proof.yml` runs without an ask** (operator, 2026-11-28): the session dispatches it on `main` after each prod deploy.
 
 ## 5. Proof
