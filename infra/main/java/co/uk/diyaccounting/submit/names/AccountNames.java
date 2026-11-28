@@ -594,8 +594,9 @@ public class AccountNames {
 
         this.operatorSnapshotGetLambdaHttpMethod = HttpMethod.GET;
         this.operatorSnapshotGetLambdaUrlPath = "/api/v1/operator/snapshot";
-        this.operatorSnapshotGetLambdaJwtAuthorizer = true;
-        this.operatorSnapshotGetLambdaCustomAuthorizer = false;
+        // The custom authorizer takes both a Cognito access token and an operator token.
+        this.operatorSnapshotGetLambdaJwtAuthorizer = false;
+        this.operatorSnapshotGetLambdaCustomAuthorizer = true;
         var operatorSnapshotGetLambdaHandlerName = "operatorSnapshotGet.ingestHandler";
         var operatorSnapshotGetLambdaHandlerDashed =
                 ResourceNameUtils.convertCamelCaseToDashSeparated(operatorSnapshotGetLambdaHandlerName);
@@ -616,8 +617,9 @@ public class AccountNames {
 
         this.operatorConsoleImageGetLambdaHttpMethod = HttpMethod.GET;
         this.operatorConsoleImageGetLambdaUrlPath = "/api/v1/operator/console-image";
-        this.operatorConsoleImageGetLambdaJwtAuthorizer = true;
-        this.operatorConsoleImageGetLambdaCustomAuthorizer = false;
+        // The custom authorizer takes both a Cognito access token and an operator token.
+        this.operatorConsoleImageGetLambdaJwtAuthorizer = false;
+        this.operatorConsoleImageGetLambdaCustomAuthorizer = true;
         var operatorConsoleImageGetLambdaHandlerName = "operatorConsoleImageGet.ingestHandler";
         var operatorConsoleImageGetLambdaHandlerDashed =
                 ResourceNameUtils.convertCamelCaseToDashSeparated(operatorConsoleImageGetLambdaHandlerName);

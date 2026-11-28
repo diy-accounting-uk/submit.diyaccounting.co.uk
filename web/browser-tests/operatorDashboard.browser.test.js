@@ -47,9 +47,11 @@ test.describe("Operator Dashboard", () => {
   });
 
   let consoleImageRequests;
+  let snapshotRequests;
 
   test.beforeEach(() => {
     consoleImageRequests = [];
+    snapshotRequests = [];
   });
 
   async function setupRoutes(page, { snapshotStatus = 200, snapshotBody = FIXTURE_SNAPSHOT } = {}) {
@@ -74,6 +76,8 @@ test.describe("Operator Dashboard", () => {
       });
     });
     await page.route("**/api/v1/operator/snapshot*", async (route) => {
+      const headers = route.request().headers();
+      snapshotRequests.push({ authorization: headers["authorization"], xAuthorization: headers["x-authorization"] });
       await route.fulfill({
         status: snapshotStatus,
         contentType: "application/json",
@@ -84,7 +88,12 @@ test.describe("Operator Dashboard", () => {
       await route.fulfill({ status: 200, contentType: "text/html", body: "<html><body>login stub</body></html>" });
     });
     await page.route("**/api/v1/operator/console-image*", async (route) => {
-      consoleImageRequests.push({ url: route.request().url(), authorization: route.request().headers()["authorization"] });
+      const headers = route.request().headers();
+      consoleImageRequests.push({
+        url: route.request().url(),
+        authorization: headers["authorization"],
+        xAuthorization: headers["x-authorization"],
+      });
       await route.fulfill({ status: 200, contentType: "image/png", body: PIXEL_PNG });
     });
     // Catch-all for every other script (submit.js, developer-mode.js, request-cache.js,
@@ -126,6 +135,13 @@ test.describe("Operator Dashboard", () => {
       await page.addInitScript((email) => {
         window.localStorage.setItem("userInfo", JSON.stringify({ given_name: "Operator", email, sub: "op-sub" }));
         window.localStorage.setItem("cognitoIdToken", "test-id-token");
+        window.localStorage.setItem("cognitoAccessToken", "test-access-token");
+        // The submit bundle's authorizedFetch, which these tests serve empty: the access token in X-Authorization.
+        window.authorizedFetch = (input, init = {}) =>
+          window.fetch(input, {
+            ...init,
+            headers: { ...(init.headers || {}), "X-Authorization": "Bearer " + window.localStorage.getItem("cognitoAccessToken") },
+          });
       }, PEOPLE.priyaHaldane.email);
     }
     await page.goto("http://localhost:3000/operator/dashboard.html", { waitUntil: "domcontentloaded" });
@@ -193,14 +209,18 @@ test.describe("Operator Dashboard", () => {
       expect(await image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
     });
 
-    test("fetches each image through the API with the sign-in token", async ({ page }) => {
+    test("fetches the snapshot and each image with the access token in X-Authorization, as the custom authorizer reads it", async ({
+      page,
+    }) => {
       await setupRoutes(page, { snapshotBody: withConsole });
       await loadDashboard(page, { loggedIn: true });
 
       await expect(page.locator("img.console-capture-image")).toHaveCount(1);
+      expect(snapshotRequests).toEqual([{ authorization: undefined, xAuthorization: "Bearer test-access-token" }]);
       expect(consoleImageRequests).toHaveLength(1);
       expect(consoleImageRequests[0].url).toContain("/api/v1/operator/console-image?id=prod-lambda-errors");
-      expect(consoleImageRequests[0].authorization).toBe("Bearer test-id-token");
+      expect(consoleImageRequests[0].xAuthorization).toBe("Bearer test-access-token");
+      expect(consoleImageRequests[0].authorization).toBeUndefined();
     });
 
     test("shows the error text of an item that failed to capture", async ({ page }) => {

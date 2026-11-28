@@ -1216,11 +1216,18 @@ function renderPaidSubscribers(paidSubscribers) {
   return wrapper;
 }
 
-async function fetchJson(path) {
-  const idToken = window.localStorage ? window.localStorage.getItem("cognitoIdToken") : null;
-  const init = idToken ? { headers: { Authorization: "Bearer " + idToken } } : {};
-  const fetcher = window.fetchWithIdToken || window.fetch;
-  const response = await fetcher(path, init);
+// A route behind the custom authorizer takes the access token in X-Authorization, which
+// authorizedFetch sends; a route behind the JWT authorizer takes the ID token in Authorization.
+async function fetchJson(path, { customAuthorizer = false } = {}) {
+  let response;
+  if (customAuthorizer && window.authorizedFetch) {
+    response = await window.authorizedFetch(path, {});
+  } else {
+    const idToken = window.localStorage ? window.localStorage.getItem("cognitoIdToken") : null;
+    const init = idToken ? { headers: { Authorization: "Bearer " + idToken } } : {};
+    const fetcher = window.fetchWithIdToken || window.fetch;
+    response = await fetcher(path, init);
+  }
   if (!response.ok) {
     const error = new Error("request-failed");
     error.status = response.status;
@@ -1446,7 +1453,7 @@ async function initPage() {
   loadHeldPasses();
   decorateStaticPanels();
   try {
-    const snapshot = await fetchJson("/api/v1/operator/snapshot");
+    const snapshot = await fetchJson("/api/v1/operator/snapshot", { customAuthorizer: true });
     renderSnapshot(snapshot);
     renderMonthlyMarketingBudget(snapshot);
     renderReserve(snapshot);
