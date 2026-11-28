@@ -38,10 +38,19 @@ async function formatPage(html, path) {
   return prettier.format(html, { ...config, filepath: path });
 }
 
+// An activity whose every bundle is hidden (the operator's) is the operator's alone, so the public pages leave it out.
+function isForHiddenBundlesOnly(catalog, activity) {
+  const bundleIds = activity.bundles ?? [];
+  const hidden = new Set((catalog.bundles ?? []).filter((bundle) => bundle.hidden === true).map((bundle) => bundle.id));
+  return bundleIds.length > 0 && bundleIds.every((id) => hidden.has(id));
+}
+
 function isListedEverywhere(catalog, activityId) {
   if (!activityId) return true;
   const activity = (catalog.activities ?? []).find((candidate) => candidate.id === activityId);
-  return activity !== undefined && isActivityListedInEnvironment(activity, PUBLIC_ENVIRONMENT);
+  return (
+    activity !== undefined && isActivityListedInEnvironment(activity, PUBLIC_ENVIRONMENT) && !isForHiddenBundlesOnly(catalog, activity)
+  );
 }
 
 export function loadCatalog() {

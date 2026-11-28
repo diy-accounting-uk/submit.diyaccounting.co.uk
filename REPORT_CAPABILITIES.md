@@ -496,6 +496,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file: use when an assistant has derived a VAT return, a company's micro-entity or small company accounts or a Company Tax Return, and the user must check and file it on the Submit page.
     - [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant: use when an assistant that renders MCP Apps views should show the nine VAT boxes as a card with a button that opens the VAT form.
     - [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector: use when an assistant needs Submit's own help on a step, a diya-gl knowledge base article, the shape of a DIYA-GL book, or a CT600 box.
+    - [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment) Run a hosted MCP tool from the chat harness on a deployed environment: use when the operator plays an MCP chat harness script on ci or prod against the tools prod's hosted connector serves.
   - [Filing and practice tools](#filing-and-practice-tools-mcp)
     - [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api) File VAT returns and accounts via API: use when confirmed VAT or accounts figures must be filed, fetched or polled against the deployed API.
     - [MCP-08](#mcp-08-manage-practice-clients-and-hmrc-agent-authorisation) Manage practice clients and HMRC agent authorisation: use when a practice's client list must be read or grown, or an HMRC Agent Authorisation invitation sent or checked.
@@ -5441,7 +5442,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area MCP -->
 - [Server and CLI](#server-and-cli-mcp): [MCP-01](#mcp-01-expose-the-submission-mcp-server-and-tools) Expose the submission MCP server and tools · [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito) Authenticate MCP sessions via Cognito · [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront) Serve the submission MCP over HTTP behind CloudFront · [MCP-26](#mcp-26-seed-the-demo-reviewer-user-and-its-two-sample-books) Seed the demo reviewer user and its two sample books · [MCP-27](#mcp-27-sync-the-plugin-folder-to-the-public-plugin-repository) Sync the plugin folder to the public plugin repository · [MCP-28](#mcp-28-record-where-claudes-connector-directory-shows-us-for-each-search-term) Record where Claude's connector directory shows us for each search term · [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness) Demonstrate the submission MCP in a scripted chat harness
-- [Book and derivation tools](#book-and-derivation-tools-mcp): [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp) Load and save diya-gl books via MCP · [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing) Derive micro-entity accounts figures for Companies House filing · [MCP-05](#mcp-05-derive-vat-figures-via-mcp-tools) Derive VAT figures via MCP tools · [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures) Derive ITSA quarterly and annual submission figures · [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file · [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant · [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector
+- [Book and derivation tools](#book-and-derivation-tools-mcp): [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp) Load and save diya-gl books via MCP · [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing) Derive micro-entity accounts figures for Companies House filing · [MCP-05](#mcp-05-derive-vat-figures-via-mcp-tools) Derive VAT figures via MCP tools · [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures) Derive ITSA quarterly and annual submission figures · [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file · [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant · [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector · [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment) Run a hosted MCP tool from the chat harness on a deployed environment
 - [Filing and practice tools](#filing-and-practice-tools-mcp): [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api) File VAT returns and accounts via API · [MCP-08](#mcp-08-manage-practice-clients-and-hmrc-agent-authorisation) Manage practice clients and HMRC agent authorisation · [MCP-09](#mcp-09-run-a-client-scoped-tool-across-every-practice-client) Run a client-scoped tool across every practice client · [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat) Take Companies House codes on a page instead of in the chat · [MCP-21](#mcp-21-start-an-hmrc-grant-from-the-mcp) Start an HMRC grant from the MCP
 - [Finance data import](#finance-data-import-mcp): [MCP-10](#mcp-10-import-a-natwest-bank-statement-into-diya-gl-lines) Import a NatWest bank statement into diya-gl lines · [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set) Seed a book from a workbook set · [MCP-12](#mcp-12-read-invoices-from-the-local-mail-index) Read invoices from the local mail index · [MCP-13](#mcp-13-import-stripe-transaction-and-payout-lines) Import Stripe transaction and payout lines · [MCP-16](#mcp-16-parse-paypal-statements-into-diya-gl-lines) Parse PayPal statements into diya-gl lines · [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book) Build and hand over the company's own book
 - [Documentation and disclaimer](#documentation-and-disclaimer-mcp): [MCP-14](#mcp-14-document-the-submission-mcps-plan-and-tool-reference) Document the submission MCP's plan and tool reference · [MCP-15](#mcp-15-explain-the-mcp-connector-and-servers-on-the-public-site) Explain the MCP connector and servers on the public site · [MCP-22](#mcp-22-read-the-machine-for-hmrc-fraud-prevention-headers) Read the machine for HMRC fraud prevention headers · [MCP-23](#mcp-23-validate-and-publish-the-mcp-registry-entry) Validate and publish the MCP registry entry
@@ -5521,7 +5522,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### MCP-19 Demonstrate the submission MCP in a scripted chat harness
 
 - **Use when:** a demonstration or recording needs a chat that makes real submission MCP tool calls without a model, on the local server or the ci lane.
-- **Does:** mcp-harness.html is a dev page that plays a scripted conversation from web/public/mcp-harness/<name>.json, chosen by `?script=`. Each tool turn posts to `/api/v1/dev/mcp-harness/call`. mcpHarness.js answers it in the local Express process and returns 404 when ENVIRONMENT_NAME is prod. mcp/lib/harness.js runs one tool of the full server over an in-memory MCP client. A tool that returns a link opens it in the page's browser-step frame. A string argument written `${turnId.path}` takes its value from that earlier tool turn's answer (`[*]` collects a field from every array item), so `file-accounts-for-clients` passes the clients' ids and the codes entry id from one tool to the next. The page also shows the MCP configuration for Claude Code, stdio and a claude.ai connector.
+- **Does:** mcp-harness.html is a dev page that plays a scripted conversation from web/public/mcp-harness/<name>.json, chosen by `?script=`. Each tool turn posts to `/api/v1/dev/mcp-harness/call`, which mcpHarness.js answers in the local Express process with every tool (404 when ENVIRONMENT_NAME is prod). A deployed site has no dev endpoint, so the page posts to `/api/v1/operator/mcp-harness/call` as the signed-in operator; mcpHarnessCallPost.js runs the tools prod's hosted connector serves and the page carries the open DIYA-GL book's id between calls. mcp/lib/harness.js runs one tool of the full server over an in-memory MCP client. A tool that returns a link opens it in the page's browser-step frame. A string argument written `${turnId.path}` takes its value from that earlier tool turn's answer (`[*]` collects a field from every array item), so `file-accounts-for-clients` passes the clients' ids and the codes entry id from one tool to the next. The page also shows the MCP configuration for Claude Code, stdio and a claude.ai connector.
 - **Run:** open `/mcp-harness.html` on the local server (`npm run start:proxy` or `npm run start:simulator`); `?script=list-vat-obligations` is the default script and `?script=file-accounts-for-clients` adds two clients, shows the one codes link in the iframe and files for both through `run_for_clients`. `npx playwright test --project=browser-tests web/browser-tests/mcpHarnessBatchFiling.browser.test.js` plays that script against stubbed endpoints. The call endpoint exists only on the local Express server, not on a deployed ci set. `?script=business-year` plays a company's year: open a book, derive and file a VAT return, ask HMRC for liabilities, payments and a past return, then file accounts, with the HMRC consent walk and the codes page inside the iframe (a scene target with `frame` reaches into it). On the simulator lane the page may frame the simulator's HMRC stand-in. A `${turnId.path}` inside a longer string is written into the text. Record it with `AWS_PROFILE=diya-submit-prod npm run video:record -- mcp-harness simulator` (Polly narration needs the profile).
 - **Entry:** `web/public/mcp-harness.page.js`; `app/functions/mcp/mcpHarness.js:apiEndpoint`; `mcp/lib/harness.js:callHarnessTool`
 - **Files:** web/public/mcp-harness.html, web/public/mcp-harness.page.js, web/public/mcp-harness/list-vat-obligations.json, web/public/mcp-harness/file-accounts-for-clients.json, web/public/mcp-harness/business-year.json, web/browser-tests/mcpHarnessBatchFiling.browser.test.js, app/functions/mcp/mcpHarness.js, mcp/lib/harness.js, videos/mcp-harness.json, app/bin/server.js
@@ -5538,6 +5539,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file
 - [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant
 - [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector
+- [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment) Run a hosted MCP tool from the chat harness on a deployed environment
 <!-- /generated:group book-and-derivation-tools-mcp -->
 
 #### MCP-03 Load and save diya-gl books via MCP
@@ -5609,6 +5611,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** mcp/lib/help-tools.js, mcp/lib/help-index.json, scripts/build-mcp-help-index.mjs, mcp/test/help-tools.test.js, app/unit-tests/scripts/buildMcpHelpIndex.test.js
 - **Keywords:** find_help, book_format, guide search, knowledge base, book format, ct600 box map, help index
 - **Related:** MCP-01
+
+#### MCP-30 Run a hosted MCP tool from the chat harness on a deployed environment
+
+- **Use when:** the operator plays an MCP chat harness script on ci or prod against the tools prod's hosted connector serves.
+- **Does:** mcpHarnessCallPost.js is the POST /api/v1/operator/mcp-harness/call Lambda. Its ingestHandler enforces the operator bundle, takes {tool, arguments, openBook}, refuses a tool prod's connector does not serve, opens the DIYA-GL book the page names again, and runs the tool over an in-memory MCP client with the hosted tool set, signed in as the caller. It answers {ok, result, openBook}; the page sends openBook back on its next call, so the Lambda keeps no state between calls.
+- **Run:** `POST /api/v1/operator/mcp-harness/call`
+- **Entry:** `app/functions/mcp/mcpHarnessCallPost.js:ingestHandler`
+- **Files:** app/functions/mcp/mcpHarnessCallPost.js, app/unit-tests/functions/mcpHarnessCallPost.test.js, web/public/mcp-harness.page.js
+- **Keywords:** mcp harness, operator, hosted tools, chat harness on prod, tool call route
+- **Related:** MCP-24, DATA-19
 
 ### Filing and practice tools (MCP)
 
@@ -7676,6 +7688,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - charge reference: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
 - charges: [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
 - chat harness: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
+- chat harness on prod: [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - chat routing: [OPS-70](#ops-70-forward-operational-activity-events-to-telegram)
 - chatgpt-user: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
 - check pass: [BILL-08](#bill-08-check-a-passs-validity)
@@ -8596,6 +8609,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - homepage cta: [SITE-03](#site-03-capture-feedback-interest)
 - hosted connector: [MCP-15](#mcp-15-explain-the-mcp-connector-and-servers-on-the-public-site)
 - hosted mcp: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
+- hosted tools: [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - hosted ui: [SITE-01](#site-01-sign-customers-in-via-cognito), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - hotspots: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
 - hourly: [BILL-05](#bill-05-reconcile-bundle-capacity-counters)
@@ -8886,7 +8900,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - mcp blob key: [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data)
 - mcp book tools: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - mcp demo: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
-- mcp harness: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
+- mcp harness: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness), [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - mcp hmrc token: [MCP-21](#mcp-21-start-an-hmrc-grant-from-the-mcp)
 - mcp http: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
 - mcp inspector: [OPS-88](#ops-88-orchestrate-demo-video-recording-journeys)
@@ -9070,7 +9084,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - openid discovery: [DEV-02](#dev-02-simulate-local-app-oauth)
 - opening balances: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
 - openx deserializer: [DATA-02](#data-02-transform-activity-events-into-lake-rows)
-- operator: [BILL-07](#bill-07-admin-issue-a-pass), [BILL-45](#bill-45-release-a-pass-held-for-review), [BILL-48](#bill-48-set-an-affiliates-tier-and-state), [BILL-49](#bill-49-read-an-affiliates-tier-and-state), [BILL-50](#bill-50-list-the-passes-held-for-review), [BILL-59](#bill-59-create-a-custom-campaign-pass), [BILL-11](#bill-11-generate-admin-passes-from-cli-or-workflow)
+- operator: [BILL-07](#bill-07-admin-issue-a-pass), [BILL-45](#bill-45-release-a-pass-held-for-review), [BILL-48](#bill-48-set-an-affiliates-tier-and-state), [BILL-49](#bill-49-read-an-affiliates-tier-and-state), [BILL-50](#bill-50-list-the-passes-held-for-review), [BILL-59](#bill-59-create-a-custom-campaign-pass), [BILL-11](#bill-11-generate-admin-passes-from-cli-or-workflow), [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - operator asks: [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board)
 - operator bundle: [BILL-02](#bill-02-list-a-users-bundles-and-token-balance)
 - operator bundle entitlement: [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators), [DATA-26](#data-26-render-the-operator-objectives-dashboard)
@@ -10004,6 +10018,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - token refresh: [SITE-01](#site-01-sign-customers-in-via-cognito), [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh)
 - token refresh retry: [SITE-09](#site-09-track-and-poll-async-api-requests)
 - toml parser: [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries)
+- tool call route: [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - tool registry: [MCP-01](#mcp-01-expose-the-submission-mcp-server-and-tools)
 - toolchain: [OPS-144](#ops-144-set-up-node-npm-dependencies-and-optionally-java-for-a-job)
 - toolchain check: [OPS-197](#ops-197-check-the-runners-browser-install-in-one-job)

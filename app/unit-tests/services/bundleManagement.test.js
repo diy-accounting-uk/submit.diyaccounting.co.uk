@@ -86,6 +86,24 @@ describe("bundleEnforcement.js", () => {
   });
 
   describe("enforceBundles", () => {
+    describe("the operator routes behind the custom authorizer", () => {
+      const expiry = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      const cognitoCaller = { sub: "operator-sub", email: "operator@test.diyaccounting.co.uk", scope: "aws.cognito.signin.user.admin" };
+
+      for (const path of ["/api/v1/operator/snapshot", "/api/v1/operator/console-image"]) {
+        test(`lets a Cognito caller holding the operator bundle read ${path} from the custom authorizer's context`, async () => {
+          getUserBundles.mockResolvedValue([{ bundleId: "operator", expiry: expiry() }]);
+          await enforceBundles(buildEvent(null, cognitoCaller, path));
+          expect(getUserBundles).toHaveBeenCalledTimes(1);
+        });
+
+        test(`refuses ${path} to a Cognito caller without the operator bundle, from the custom authorizer's context`, async () => {
+          getUserBundles.mockResolvedValue([{ bundleId: "day-guest", expiry: expiry() }]);
+          await expect(enforceBundles(buildEvent(null, cognitoCaller, path))).rejects.toBeInstanceOf(BundleEntitlementError);
+        });
+      }
+    });
+
     test("refuses a named activity that the catalogue does not hold", async () => {
       const authorizerContext = { sub: "user-named-activity", email: "named@example.com" };
       const event = buildEvent(makeJWT("user-named-activity"), authorizerContext, "/api/v1/account/settings");

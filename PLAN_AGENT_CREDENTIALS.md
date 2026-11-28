@@ -11,7 +11,7 @@
 
 ## Status
 
-defined 2026-11-24; D1 to D4 decided 2026-11-24, D5 to D7 on 2026-11-28 (section 4). AC1 to AC10 are on `NEXT.md` (operator, 2026-11-28); the plan is out of `PLAN_WAVE_SET_BRAMBLE.md`. AC1 and AC2 are done (the inventory, private f99e3da; section AC2 below holds its reads). AC3 and AC6 are being built.
+defined 2026-11-24; D1 to D4 decided 2026-11-24, D5 to D7 on 2026-11-28 (section 4). AC1 to AC10 are on `NEXT.md` (operator, 2026-11-28); the plan is out of `PLAN_WAVE_SET_BRAMBLE.md`. AC1 to AC7 are on `main` and proved on prod-a8f23a1 (2026-11-28): a `-ci` suite on the session profile, `prod-proof.yml` run 46198047649, and the operator token. Open: AC10, AC8, then AC9.
 
 ## 1. The goal
 
@@ -139,6 +139,4 @@ For each AC1 entry that no API or page answers: a board row that adds it to the 
 ## 5. Proof
 
 - A fresh session with no SSO token renders `/board` in full: Part 4 from the operator API (AC10) or the ci session profile.
-- A ci proof (`-ci` behaviour suite with the Cognito toggle) runs with the session profile.
-- `scripts/operator-api.mjs /api/v1/operator/snapshot` returns the snapshot on prod with a token from a listed key; an unlisted key and an expired token get 401.
 - A command that names an SSO profile stops for the operator's yes (AC9).

@@ -16,7 +16,7 @@ import { createServer, SERVER_INFO } from "./server.js";
  * @returns {Promise<{serverName: string, tools: {name: string, description: string}[]}>}
  */
 export async function listHarnessTools(session) {
-  return withClient(session, async (client) => {
+  return withClient(session, {}, async (client) => {
     const { tools } = await client.listTools();
     return { serverName: SERVER_INFO.name, tools: tools.map(({ name, description }) => ({ name, description })) };
   });
@@ -27,10 +27,11 @@ export async function listHarnessTools(session) {
  * @param {Object} session
  * @param {string} tool
  * @param {Object} args
+ * @param {{toolNames?: string[], overrides?: Object}} [serverOptions] - the tool set the server registers, as createServer takes it
  * @returns {Promise<{ok: boolean, result: *}>}
  */
-export async function callHarnessTool(session, tool, args = {}) {
-  return withClient(session, async (client) => {
+export async function callHarnessTool(session, tool, args = {}, serverOptions = {}) {
+  return withClient(session, serverOptions, async (client) => {
     const answer = await client.callTool({ name: tool, arguments: args });
     const text = (answer.content ?? []).map((part) => part.text ?? "").join("\n");
     let parsed = text;
@@ -43,8 +44,8 @@ export async function callHarnessTool(session, tool, args = {}) {
   });
 }
 
-async function withClient(session, use) {
-  const server = createServer(session);
+async function withClient(session, serverOptions, use) {
+  const server = createServer(session, serverOptions);
   const client = new Client({ name: "diya-submit-chat-harness", version: "1.0.0" });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);

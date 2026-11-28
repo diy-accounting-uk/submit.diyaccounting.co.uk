@@ -33,6 +33,15 @@ SECRET_ID="${ENV_NAME}/submit/user-sub-hash-salt"
 
 ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
 
+# The role that runs the test-user purge reads the salt: the coordinator role on ci, the prod-proof
+# role on prod (IdentityStack creates each in its own account only).
+PURGE_ROLE_ENTRY=""
+if [ "${ENV_NAME}" = "ci" ]; then
+  PURGE_ROLE_ENTRY="\"arn:aws:iam::${ACCOUNT}:role/submit-ci-coordinator-role\","
+elif [ "${ENV_NAME}" = "prod" ]; then
+  PURGE_ROLE_ENTRY="\"arn:aws:iam::${ACCOUNT}:role/submit-prod-proof-role\","
+fi
+
 POLICY=$(cat <<JSON
 {
   "Version": "2012-10-17",
@@ -57,6 +66,7 @@ POLICY=$(cat <<JSON
             "arn:aws:iam::${ACCOUNT}:role/${ENV_NAME}-env-*",
             "${SUBMIT_DEPLOY_ROLE_ARN}",
             "${SUBMIT_ACTIONS_ROLE_ARN}",
+            ${PURGE_ROLE_ENTRY}
             "arn:aws:iam::${ACCOUNT}:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_AdministratorAccess_*"
           ]
         }
