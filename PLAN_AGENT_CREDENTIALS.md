@@ -11,7 +11,7 @@
 
 ## Status
 
-defined 2026-11-24; D1 to D4 decided 2026-11-24 (section 4); AC1 ready.
+defined 2026-11-24; D1 to D4 decided 2026-11-24, D5 to D7 on 2026-11-28 (section 4). AC1 to AC10 are on `NEXT.md` (operator, 2026-11-28); the plan is out of `PLAN_WAVE_SET_BRAMBLE.md`. AC1 and AC6 ready.
 
 ## 1. The goal
 
@@ -39,7 +39,7 @@ Each AWS read that a session needs and that step 1 cannot answer becomes a board
 | # | Task | Follows | Needs | Model | Size |
 |---|---|---|---|---|---|
 | AC1 | Inventory: every AWS call the sessions make, classed by the step of section 1 that can answer it | nothing | machine-only | Sonnet | ~1 file |
-| AC2 | The permission set: the ci coordinator role and the prod-proof workflow role, as a proposal the operator approves | AC1 | machine-ask | Opus | ~1 file |
+| AC2 | The permission set: the ci coordinator role and the prod-proof workflow role; approved ahead (D6), AC1's reads added | AC1 | machine-only | Sonnet | ~1 file |
 | AC3 | `coordinator-credentials.yml` and the ci coordinator role in `IdentityStack.java` | AC2 approved | machine-only | Sonnet | ~6 files |
 | AC4 | `prod-proof.yml`: the Cognito toggle, a named `-prod` suite and the toggle back, under its own OIDC role (D2) | AC2 approved | machine-only | Sonnet | ~5 files |
 | AC5 | `scripts/aws-session.sh`: dispatch, decrypt, write a named profile that expires with the session | AC3 | machine-only | Sonnet | ~3 files |
@@ -61,7 +61,7 @@ From AC1, one role per account the decisions allow, each written as the CDK poli
 - **prod-proof workflow role** (D2): the Cognito native toggle on the prod pool's client and the `synthetic-*` users only, assumed by `prod-proof.yml` on `main`; the session never holds it.
 - Every role: one hour, trust only `repo:diy-accounting-uk/submit.diyaccounting.co.uk:ref:refs/heads/main`, no `environment:` (as `cloud-credentials.yml`), an explicit deny on `dynamodb:Scan`, `Query` and `GetItem` of every customer table (the rule that no session scans a customer table becomes IAM), and no IAM, KMS key policy or CloudTrail writes.
 
-The proposal is a section of this plan; the operator approves it before AC3.
+The proposal is a section of this plan. The operator approved it as written on 2026-11-28 (D6): AC1's agent adds read statements on `ci-*` resources; a write or a prod permission goes back to the operator.
 
 ### AC3. The ci path
 
@@ -76,9 +76,9 @@ The proposal is a section of this plan; the operator approves it before AC3.
 - `operator-keys/` (D4), one `<handle>.pub` per key holder, read by the deploy into the stack (an SSM parameter or the Lambda's bundle).
 - `POST /api/v1/operator/token`: the client sends its handle, a timestamp and an `ssh-keygen -Y sign -n submit-operator` signature of `token|<handle>|<ts>`; the Lambda checks the key is listed, the timestamp is within 5 minutes and the signature verifies (`verifySshSignature`); it answers a JWT signed by a key in Secrets Manager (D3) that expires in one hour and carries the scope `operator:read`.
 - A key holder can use the token only for reads of operator data that the dashboard shows. It never returns a customer identifier; the snapshot already holds none.
-- **Where it lands.** The Lambda `app/functions/auth/operatorTokenPost.js` goes in `infra/main/java/co/uk/diyaccounting/submit/stacks/AuthStack.java`, beside `customAuthorizer`, with its names in `AuthNames.java`. Copy the `cognitoTokenPost` block (`AuthStack.java` lines 145 to 171): the route has no JWT and no custom authorizer, and it joins `AuthStack`'s `lambdaFunctionProps`, from which `ApiStack` makes the route; `ApiRoutes.java` is not edited. The path matches the `operator-dashboard` activity's `^/api/v1/operator/.*` (`web/public/submit.catalogue.toml` line 938); the token Lambda does not call `enforceBundles`, because the caller has no Cognito sub.
+- **Where it lands.** The Lambda `app/functions/auth/operatorTokenPost.js` goes in `infra/main/java/co/uk/diyaccounting/submit/stacks/AuthStack.java`, beside `customAuthorizer`, with its names in `AuthNames.java`. Copy the `cognitoTokenPost` block (`AuthStack.java` lines 145 to 175): the route has no JWT and no custom authorizer, and it joins `AuthStack`'s `lambdaFunctionProps`, from which `ApiStack` makes the route; `ApiRoutes.java` is not edited. The path matches the `operator-dashboard` activity's `^/api/v1/operator/.*` (`web/public/submit.catalogue.toml` line 938); the token Lambda does not call `enforceBundles`, because the caller has no Cognito sub.
 - **The signing secret.** A `Secret` with a generated value in `AuthStack`, read by the token Lambda and, in AC7, by the authorizer in the same stack. `AuthStack` is an application stack, so each deployment has its own key and a token ends with its deployment.
-- **How the keys reach the Lambda.** The design picks one: CDK reads `operator-keys/*.pub` at synth into an environment variable of the token Lambda (no image change), or the Docker image copies the folder (then `Dockerfile` and `.dockerignore` must include `operator-keys/`).
+- **How the keys reach the Lambda.** CDK reads `operator-keys/*.pub` at synth into the token Lambda's environment variable `OPERATOR_PUBLIC_KEYS` (the file name without `.pub` is the handle), so the image does not change. The first key is `operator-keys/antony.pub`, the public half of `~/.ssh/id_submit_operator_2026` (D5).
 - **Counts, from -> to.** `authStackTemplate.resourceCountIs("AWS::Lambda::Function", 2)` -> 3 (`infra/test/java/co/uk/diyaccounting/submit/SubmitApplicationCdkResourceTest.java` line 85); the `assertGroupedStackHealthAlarm(authStackTemplate, List.of("cognito-token-post", "custom-authorizer"), ...)` list gains the token Lambda; an `assertApiRoute` for `POST /api/v1/operator/token`.
 - **Gates.** `npm run bundle` first in a worktree; unit tests of the token Lambda (a listed key, an unlisted key, a timestamp outside 5 minutes, a bad signature) with keys from `app/test-helpers/sshSignatureTestKeys.js`; `npx eslint` and `npx prettier --check` on each changed file; `./mvnw clean verify`; the `auth` simulator suite.
 - **Prod.** The route exists on prod after the deploy and answers only to a key in `operator-keys/`; AC7's prod proof uses it.
@@ -87,7 +87,7 @@ The proposal is a section of this plan; the operator approves it before AC3.
 
 `customAuthorizer.js` accepts the operator token for `GET /api/v1/operator/*` only, beside the Cognito token. `scripts/operator-api.mjs <path>` signs with the operator's key (the SSH agent, or a key file the operator names), gets a token, calls the route and prints JSON. Unit tests for the signature, the expiry, a key not listed, a write route refused.
 
-- **The authorizer.** It reads `X-Authorization: Bearer <token>` (`app/functions/auth/customAuthorizer.js` line 181) and answers with `generateAllowPolicy` (line 242). API Gateway caches its answer for 5 minutes, keyed by `X-Authorization` (`resultsCacheTtl`, `infra/main/java/co/uk/diyaccounting/submit/stacks/ApiRoutes.java` line 114). So the allow policy for an operator token names only the `GET /api/v1/operator/*` route ARNs, never the route ARN of the first call alone or a wildcard, and an expired token can pass for up to 5 minutes after its expiry. Grant the authorizer read of AC6's secret in `AuthStack.java`.
+- **The authorizer.** It reads `X-Authorization: Bearer <token>` (`app/functions/auth/customAuthorizer.js` line 181) and answers with `generateAllowPolicy` (line 242). API Gateway caches its answer for 5 minutes, keyed by `X-Authorization` (`resultsCacheTtl`, `infra/main/java/co/uk/diyaccounting/submit/stacks/ApiRoutes.java` line 116). So the allow policy for an operator token names only the `GET /api/v1/operator/*` route ARNs, never the route ARN of the first call alone or a wildcard, and an expired token can pass for up to 5 minutes after its expiry. Grant the authorizer read of AC6's secret in `AuthStack.java`.
 - **The routes.** Two `GET` operator routes exist: `operatorSnapshotGet.js` (`/api/v1/operator/snapshot`) and `operatorConsoleImageGet.js` (`/api/v1/operator/console-image`), both in `app/functions/analytics/`. Each gates with `enforceBundles(event)` (snapshot line 113, console image line 47), which reads the caller's bundles by the Cognito sub; a token has no sub. Each accepts the authorizer context's `scope: operator:read` in place of the bundle check, and keeps the bundle check for a Cognito caller.
 - **Gates.** `npm run bundle` first in a worktree; the authorizer and route unit tests; `npx eslint` and `npx prettier --check` on each changed file; `./mvnw clean verify`; the `auth` simulator suite.
 
@@ -109,6 +109,9 @@ For each AC1 entry that no API or page answers: a board row that adds it to the 
 - **D2. Prod proofs move into workflows.** A prod-proof workflow turns on the Cognito native login, runs the named `-prod` suite and turns it off again, under its own OIDC role. The session dispatches it and reads the result. AC4 is that workflow and its role.
 - **D3. The operator token is a short JWT.** One hour, scope `operator:read`, signed by a key in Secrets Manager, checked by `customAuthorizer.js`. No table.
 - **D4. The public keys live in `operator-keys/` in this repository.** One `<handle>.pub` per key holder; a change goes through a PR and reaches the stack with the deploy.
+- **D5. The operator's token key is a dedicated key** (operator, 2026-11-28): `~/.ssh/id_submit_operator_2026` (ed25519, no passphrase), committed as `operator-keys/antony.pub`; the commit-signing key stays separate.
+- **D6. AC2 approved ahead** (operator, 2026-11-28): section AC2 as written, with AC1's read statements on `ci-*` resources added; a write or a prod permission goes back to the operator.
+- **D7. `prod-proof.yml` runs without an ask** (operator, 2026-11-28): the session dispatches it on `main` after each prod deploy.
 
 ## 5. Proof
 
