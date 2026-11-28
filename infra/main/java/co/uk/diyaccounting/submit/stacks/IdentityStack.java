@@ -14,6 +14,7 @@ import java.nio.file.Paths;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BinaryOperator;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
@@ -614,6 +615,8 @@ public class IdentityStack extends Stack {
         if (CLOUD_WORKER_ENV_NAME.equals(props.envName())) {
             var cloudWorkerRole = createCloudWorkerRole(githubOidcProviderArn, props);
             cfnOutput(this, "CloudWorkerRoleArn", cloudWorkerRole.getRoleArn());
+            var coordinatorRole = createCoordinatorRole(githubOidcProviderArn, props);
+            cfnOutput(this, "CoordinatorRoleArn", coordinatorRole.getRoleArn());
         }
 
         infof(
@@ -640,10 +643,20 @@ public class IdentityStack extends Stack {
             "ci/submit/companies-house/presenter_id",
             "ci/submit/companies-house/presenter_code");
 
-    private Role createCloudWorkerRole(String githubOidcProviderArn, IdentityStackProps props) {
+    // The coordinator role exists in the ci account only. The coordinator-credentials.yml workflow
+    // assumes it on main and hands the session one-hour credentials encrypted to the coordinator's
+    // own key: the cloud worker's grants, the reads of the ci stacks, logs, metrics and lake, and the
+    // Cognito native toggle of the ci behaviour runs.
+    static final String COORDINATOR_ROLE_NAME = "submit-ci-coordinator-role";
+    static final String COORDINATOR_JOB_WORKFLOW_REF =
+            "diy-accounting-uk/submit.diyaccounting.co.uk/.github/workflows/coordinator-credentials.yml@refs/heads/main";
+
+    // A role that only the named workflow on main of this repository can assume, for one hour.
+    private Role githubMainWorkflowRole(
+            String id, String roleName, String jobWorkflowRef, String githubOidcProviderArn) {
         var oidcHost = "token.actions.githubusercontent.com";
-        var cloudWorkerRole = Role.Builder.create(this, props.resourceNamePrefix() + "-CloudWorkerRole")
-                .roleName(CLOUD_WORKER_ROLE_NAME)
+        return Role.Builder.create(this, id)
+                .roleName(roleName)
                 .maxSessionDuration(Duration.hours(1))
                 .assumedBy(new WebIdentityPrincipal(
                         githubOidcProviderArn,
@@ -652,9 +665,21 @@ public class IdentityStack extends Stack {
                                 Map.of(
                                         oidcHost + ":aud", "sts.amazonaws.com",
                                         oidcHost + ":sub", CLOUD_WORKER_SUB,
-                                        oidcHost + ":job_workflow_ref", CLOUD_WORKER_JOB_WORKFLOW_REF))))
+                                        oidcHost + ":job_workflow_ref", jobWorkflowRef))))
                 .build();
+    }
 
+    private Role createCloudWorkerRole(String githubOidcProviderArn, IdentityStackProps props) {
+        var cloudWorkerRole = githubMainWorkflowRole(
+                props.resourceNamePrefix() + "-CloudWorkerRole",
+                CLOUD_WORKER_ROLE_NAME,
+                CLOUD_WORKER_JOB_WORKFLOW_REF,
+                githubOidcProviderArn);
+        addCloudWorkerStatements(cloudWorkerRole, props);
+        return cloudWorkerRole;
+    }
+
+    private void addCloudWorkerStatements(Role cloudWorkerRole, IdentityStackProps props) {
         // scripts/lib/video/pollySynthesizeChild.mjs: one SynthesizeSpeech call per caption, in
         // the region narration.js passes (AWS_REGION, else eu-west-2). The action's only resource
         // type is a lexicon and the narration names none, so the resource is "*" and the region
@@ -677,8 +702,194 @@ public class IdentityStack extends Stack {
                                 props.getEnv().getRegion(), props.getEnv().getAccount(), name))
                         .toList())
                 .build());
+    }
 
-        return cloudWorkerRole;
+    private static PolicyStatement allow(List<String> actions, List<String> resources) {
+        return PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(actions)
+                .resources(resources)
+                .build();
+    }
+
+    private Role createCoordinatorRole(String githubOidcProviderArn, IdentityStackProps props) {
+        var role = githubMainWorkflowRole(
+                props.resourceNamePrefix() + "-CoordinatorRole",
+                COORDINATOR_ROLE_NAME,
+                COORDINATOR_JOB_WORKFLOW_REF,
+                githubOidcProviderArn);
+        addCloudWorkerStatements(role, props);
+
+        var region = props.getEnv().getRegion();
+        var account = props.getEnv().getAccount();
+        var env = props.envName();
+        BinaryOperator<String> arn =
+                (service, resource) -> "arn:aws:%s:%s:%s:%s".formatted(service, region, account, resource);
+        var analytics = props.sharedNames().analytics;
+
+        // Actions that take no resource, or that list or read account-wide metadata only.
+        role.addToPolicy(allow(
+                List.of(
+                        "cloudformation:ListStacks",
+                        "cloudformation:ListImports",
+                        "cloudwatch:GetMetricStatistics",
+                        "cloudwatch:GetMetricData",
+                        "cloudwatch:ListMetrics",
+                        "logs:GetQueryResults",
+                        "logs:StopQuery",
+                        "lambda:ListFunctions",
+                        "cloudfront:ListDistributions",
+                        "cloudfront:GetDistribution",
+                        "cloudfront:GetDistributionConfig",
+                        "cloudfront:ListResponseHeadersPolicies",
+                        "states:ListStateMachines",
+                        "scheduler:ListSchedules",
+                        "wafv2:ListWebACLs",
+                        "dynamodb:ListTables",
+                        "sns:ListTopics",
+                        "sqs:ListQueues",
+                        "cloudtrail:LookupEvents",
+                        "tag:GetResources",
+                        "service-quotas:ListServiceQuotas",
+                        "rum:ListAppMonitors"),
+                List.of("*")));
+
+        role.addToPolicy(allow(
+                List.of(
+                        "cloudformation:DescribeStacks",
+                        "cloudformation:DescribeStackEvents",
+                        "cloudformation:DescribeStackResource",
+                        "cloudformation:DescribeStackResources",
+                        "cloudformation:ListStackResources",
+                        "cloudformation:GetTemplate"),
+                List.of(arn.apply("cloudformation", "stack/%s-*/*".formatted(env)))));
+
+        role.addToPolicy(allow(
+                List.of("ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath"),
+                List.of(
+                        arn.apply("ssm", "parameter/submit/%s".formatted(env)),
+                        arn.apply("ssm", "parameter/submit/%s/*".formatted(env)))));
+
+        role.addToPolicy(allow(
+                List.of("cloudwatch:DescribeAlarms", "cloudwatch:DescribeAlarmHistory"),
+                List.of(arn.apply("cloudwatch", "alarm:*"))));
+
+        role.addToPolicy(allow(
+                List.of(
+                        "logs:DescribeLogGroups",
+                        "logs:DescribeLogStreams",
+                        "logs:DescribeMetricFilters",
+                        "logs:StartQuery",
+                        "logs:FilterLogEvents",
+                        "logs:GetLogEvents"),
+                List.of(
+                        arn.apply("logs", "log-group:*%s-*".formatted(env)),
+                        arn.apply("logs", "log-group:*%s-*:*".formatted(env)))));
+
+        role.addToPolicy(allow(
+                List.of(
+                        "athena:GetQueryExecution",
+                        "athena:GetQueryResults",
+                        "athena:ListQueryExecutions",
+                        "athena:BatchGetQueryExecution",
+                        "athena:GetWorkGroup",
+                        "athena:StartQueryExecution",
+                        "athena:StopQueryExecution"),
+                List.of(arn.apply("athena", "workgroup/" + analytics.athenaWorkGroupName))));
+
+        role.addToPolicy(allow(
+                List.of("glue:GetDatabase", "glue:GetTable", "glue:GetTables", "glue:GetPartitions"),
+                List.of(
+                        arn.apply("glue", "catalog"),
+                        arn.apply("glue", "database/" + analytics.glueDatabaseName),
+                        arn.apply("glue", "table/" + analytics.glueDatabaseName + "/*"))));
+
+        // Athena writes each query's results to the results bucket and reads them back.
+        role.addToPolicy(allow(
+                List.of("s3:GetBucketLocation", "s3:ListBucket"),
+                List.of(
+                        "arn:aws:s3:::" + analytics.analyticsResultsBucketName,
+                        "arn:aws:s3:::" + analytics.analyticsLakeBucketName)));
+        role.addToPolicy(allow(
+                List.of("s3:GetObject", "s3:PutObject"),
+                List.of("arn:aws:s3:::" + analytics.analyticsResultsBucketName + "/*")));
+        role.addToPolicy(
+                allow(List.of("s3:GetObject"), List.of("arn:aws:s3:::" + analytics.analyticsLakeBucketName + "/*")));
+
+        role.addToPolicy(allow(
+                List.of("lambda:GetFunction", "lambda:GetFunctionConfiguration"),
+                List.of(arn.apply("lambda", "function:%s-*".formatted(env)))));
+
+        role.addToPolicy(allow(
+                List.of("apigateway:GET"),
+                List.of(
+                        "arn:aws:apigateway:%s::/apis".formatted(region),
+                        "arn:aws:apigateway:%s::/apis/*".formatted(region),
+                        "arn:aws:apigateway:%s::/domainnames".formatted(region),
+                        "arn:aws:apigateway:%s::/domainnames/*".formatted(region),
+                        "arn:aws:apigateway:%s::/domainnames/*/apimappings".formatted(region))));
+
+        role.addToPolicy(allow(
+                List.of(
+                        "states:DescribeStateMachine",
+                        "states:ListExecutions",
+                        "states:DescribeExecution",
+                        "states:GetExecutionHistory"),
+                List.of(
+                        arn.apply("states", "stateMachine:%s-*".formatted(env)),
+                        arn.apply("states", "execution:%s-*:*".formatted(env)))));
+
+        role.addToPolicy(allow(
+                List.of("events:ListRules", "events:DescribeRule"),
+                List.of(arn.apply("events", "rule/%s-*".formatted(env)))));
+        role.addToPolicy(allow(
+                List.of("scheduler:GetSchedule"), List.of(arn.apply("scheduler", "schedule/*/%s-*".formatted(env)))));
+
+        // The CloudFront web ACLs are in us-east-1, so the region is any.
+        role.addToPolicy(allow(
+                List.of("wafv2:GetWebACL", "wafv2:GetSampledRequests"),
+                List.of("arn:aws:wafv2:*:%s:*/webacl/%s-*/*".formatted(account, env))));
+
+        role.addToPolicy(allow(
+                List.of("secretsmanager:DescribeSecret", "secretsmanager:ListSecretVersionIds"),
+                List.of(arn.apply("secretsmanager", "secret:%s/submit/*".formatted(env)))));
+
+        role.addToPolicy(allow(
+                List.of("dynamodb:DescribeTable", "dynamodb:DescribeTimeToLive"),
+                List.of(arn.apply("dynamodb", "table/%s-env-*".formatted(env)))));
+
+        role.addToPolicy(
+                allow(List.of("sns:ListSubscriptionsByTopic"), List.of(arn.apply("sns", "%s-*".formatted(env)))));
+        role.addToPolicy(allow(List.of("sqs:GetQueueAttributes"), List.of(arn.apply("sqs", "%s-*".formatted(env)))));
+
+        role.addToPolicy(allow(
+                List.of("iam:GetRole", "iam:ListRolePolicies", "iam:GetRolePolicy", "iam:ListAttachedRolePolicies"),
+                List.of("arn:aws:iam::%s:role/%s-*".formatted(account, env))));
+
+        role.addToPolicy(
+                allow(List.of("rum:GetAppMonitorData"), List.of(arn.apply("rum", "appmonitor/%s-*".formatted(env)))));
+
+        // The Cognito native login a ci behaviour run turns on and off, and its test user. IAM names
+        // the pool, not a user in it.
+        role.addToPolicy(allow(
+                List.of(
+                        "cognito-idp:DescribeUserPoolClient",
+                        "cognito-idp:UpdateUserPoolClient",
+                        "cognito-idp:AdminGetUser",
+                        "cognito-idp:AdminCreateUser",
+                        "cognito-idp:AdminSetUserPassword"),
+                List.of(this.userPool.getUserPoolArn())));
+
+        // No session reads a customer's row: the tables' items stay out of reach whatever else allows.
+        role.addToPolicy(PolicyStatement.Builder.create()
+                .effect(Effect.DENY)
+                .actions(List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"))
+                .resources(List.of(
+                        arn.apply("dynamodb", "table/%s-env-*".formatted(env)),
+                        arn.apply("dynamodb", "table/%s-env-*/index/*".formatted(env))))
+                .build());
+
+        return role;
     }
 
     private static List<String> buildAuthHosts(SubmitSharedNames sharedNames, String envName) {
