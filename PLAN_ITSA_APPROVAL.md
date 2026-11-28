@@ -568,6 +568,27 @@ ISA3, ISA4, PLAN_VAT_PAYMENTS.md PAY4 ──► ISA6           (on prod with UH3
 ISA4                                                     (on prod with UH3)
 ```
 
+## The Income Tax add-ons: CIS deductions and other income
+
+> "Self Assessment SA100" and then "Micro payroll (RTI)" and add "ITSA add-ons" to the ITSA approval plan.
+
+(operator, 2026-11-28, answering question 1 of `../private.diyaccounting.co.uk/strategy/REPORT_API_BUNDLES_2026-11-28.md`, bundle B10.)
+
+The built Income Tax work files the self-employment and property updates and the final declaration. These rows add the income and deductions that make the final declaration cover a whole year, and they go into the same production application as IA6, so they add no approval round of their own. HMRC tests only the endpoints for the data the software supports, and grants access to the requested APIs through the Production Approvals Checklist (https://developer.service.hmrc.gov.uk/guides/income-tax-mtd-end-to-end-service-guide/documentation/how-to-integrate.html). CIS Deductions 3.0 is the subcontractor's deductions suffered, not the contractor's CIS300 return. Customers: 894,100 registered CIS subcontractors (the report's source).
+
+| # | Task | Owner | Model | Size | Follows |
+|---|---|---|---|---|---|
+| OIAX1 | The operator subscribes the sandbox application to CIS Deductions (MTD) 3.0, Individuals Dividends Income 2.0, Savings Income 2.0, Employments Income 2.0, Pensions Income 2.0, Reliefs 3.0, Other Income 3.0 and Business Income Source Summary 3.0 at https://developer.service.hmrc.gov.uk/developer/applications (DIY Accounting Submit, Sandbox, Manage API subscriptions) | Operator | none | 0 files | none |
+| IAX1 | Design: the fields, pages and DIYA-GL book lines each API takes; which CIS deductions a self-employed book records; the simulator routes; the order of the build | Claude Code | Opus | 1 file | none |
+| IAX2 | CIS deductions: client, simulator routes, the page section, the book field, unit and behaviour tests | Claude Code | Sonnet | ~12 files | IAX1, OIAX1 |
+| IAX3 | Other income (dividends, savings, employments, pensions, reliefs, other income): client, simulator routes, the page sections, tests | Claude Code | Sonnet | ~20 files | IAX1, OIAX1 |
+| IAX4 | Business Income Source Summary: the year-to-date read on the Income Tax page | Claude Code | Sonnet | ~5 files | IAX1, OIAX1 |
+| IAX5 | The application names the add-on APIs: IA6's email and the evidence README list them with their sandbox run ids | Claude Code | Haiku | 2 files (private) | IAX2, IAX3, IAX4; before IA6 |
+
+```
+OIAX1, IAX1 ──► IAX2, IAX3, IAX4 ──► IAX5 ──► IA6
+```
+
 ## The application, as the phase-2 plan designed it
 
 From `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_ITSA_PHASE_2.md`. The
