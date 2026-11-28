@@ -35,7 +35,9 @@ describe("the accounts pages' lines", () => {
       expect(headings.length).toBeGreaterThan(10);
       for (const heading of headings) {
         const id = heading.closest("tr").querySelector("input[id]").id;
-        expect(heading.querySelector(".line-label").textContent, id).toMatch(/^(Balance sheet|Profit and loss) (item|note) [\w.()]+: /);
+        expect(heading.querySelector(".line-label").textContent, id).toMatch(
+          / \((Balance sheet|Profit and loss) (item|note) [\w.()]+\)( \(optional\))?$/,
+        );
         expect(heading.dataset.lineLabel, id).toMatch(/\S/);
         expect(heading.querySelector("p, details"), id).toBeNull();
         const detail = heading.closest("tr").nextElementSibling;
@@ -56,7 +58,7 @@ describe("the accounts pages' lines", () => {
     const doc = pageDocument("fileSmallCompanyAccounts.html");
     renderAccountsLines(doc, SMALL_PAGE_LINES, "2");
     const tax = doc.getElementById("currentTax").closest("tr").querySelector(".line-label");
-    expect(tax.textContent).toBe("Profit and loss item 15: Tax on profit or loss");
+    expect(tax.textContent).toBe("Tax on profit or loss (Profit and loss item 15)");
   });
 
   test("a row whose line has no register entry stops the page from rendering a wrong label", () => {

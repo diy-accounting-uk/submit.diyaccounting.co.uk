@@ -9,13 +9,13 @@ import { describe, test, expect } from "vitest";
 import { SA106_NOTES, labelOf, noteFor, registeredField } from "../public/lib/foreign-property-register.js";
 
 describe("a foreign property figure's place on the SA106", () => {
-  test("leads the label with the box, the decimal box or the summary column", () => {
-    expect(labelOf("rentAmount", { id: "fp-1-rentAmount", label: "Rental income" })).toBe("SA106 box 14: Rental income");
+  test("puts the box, the decimal box or the summary column after the label, in brackets", () => {
+    expect(labelOf("rentAmount", { id: "fp-1-rentAmount", label: "Rental income" })).toBe("Rental income (SA106 box 14)");
     expect(labelOf("residentialFinancialCost", { id: "x", label: "Residential property finance costs" })).toBe(
-      "SA106 box 24.1: Residential property finance costs",
+      "Residential property finance costs (SA106 box 24.1)",
     );
     expect(labelOf("foreignTaxPaidOrDeducted", { id: "x", label: "Foreign tax taken off or paid" })).toBe(
-      "SA106 column C: Foreign tax taken off or paid",
+      "Foreign tax taken off or paid (SA106 column C)",
     );
   });
 

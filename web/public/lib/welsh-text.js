@@ -1243,7 +1243,7 @@ window.WELSH_TEXT = {
     "Mae blwch 95 wedi’i dicio pan roddodd y cwmni fenthyg i gyfranogwyr a bod tudalen atodol CT600A gyda’r Ffurflen Dreth",
   "ch.ct600.box-975": "Enw (datganiad)",
   "ch.ct600.box-985": "Statws (datganiad)",
-  "ch.ct600.box-label": "Blwch {box}: {label}",
+  "ch.ct600.box-label": "{label} (blwch {box})",
   "ch.ct600.bs-amounts-owed-by-directors": "O hynny, symiau dyledus gan gyfarwyddwyr",
   "ch.ct600.bs-amounts-owed-by-directors-hint":
     "Y rhan o’r dyledwyr sydd gan gyfarwyddwyr yn ddyledus i’r cwmni. Mae’r nodyn ar flaensymiau i gyfarwyddwyr yn rhoi’r manylion.",
@@ -1306,10 +1306,10 @@ window.WELSH_TEXT = {
   "ch.ct600.directors-advance-terms-hint": "Y gyfradd llog, unrhyw sicrwydd a phryd y caiff y blaensum ei ad-dalu.",
   "ch.ct600.directors-hint": "Pawb a fu’n gyfarwyddwr ar unrhyw adeg yn y cyfnod, un enw i bob llinell.",
   "ch.ct600.directors-review": "Cyfarwyddwyr a oedd yn y swydd yn ystod y cyfnod",
-  "ch.ct600.donations": "Blwch 305: Rhoddion a adiwyd yn ôl ac a hawliwyd",
+  "ch.ct600.donations": "Rhoddion a adiwyd yn ôl ac a hawliwyd (blwch 305)",
   "ch.ct600.donations-hint":
     "Cyfraniadau cymhwysol i elusennau. Maen nhw’n cael eu hadio’n ôl at yr elw masnachu ac yn cael eu hawlio yn erbyn cyfanswm yr elw. Dim mwy na chost gwerthiant adio treuliau gweinyddol.",
-  "ch.ct600.donations-paid": "Blwch 305: Cyfraniadau cymhwysol a dalwyd yn y cyfnod cyfrifyddu",
+  "ch.ct600.donations-paid": "Cyfraniadau cymhwysol a dalwyd yn y cyfnod cyfrifyddu (blwch 305)",
   "ch.ct600.donations-paid-hint":
     "Cyfraniadau cymhwysol i elusennau a dalwyd yn y cyfnod cyfrifyddu hwn. Maen nhw’n cael eu hawlio yn erbyn cyfanswm yr elw ym mlwch 305 y Ffurflen Dreth hon.",
   "ch.ct600.entertaining": "Addasiadau, adloniant",
@@ -2478,7 +2478,7 @@ window.WELSH_TEXT = {
   "field.reference-companies-act-two": "Deddf Cwmnïau adrannau {first} a {second}",
   "field.reference-ct600a": "CT600A {box}",
   "field.reference-declaration": "Datganiad",
-  "field.reference-label": "{reference}: {label}",
+  "field.reference-label": "{label} ({reference})",
   "field.reference-notes": "Nodiadau i’r cyfrifon",
   "field.reference-profit-and-loss": "Eitem {item} y cyfrif elw a cholled",
   "field.reference-regulations": "Atodlen 1 paragraff {paragraph}",

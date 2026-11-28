@@ -158,7 +158,9 @@ test.describe("Change Registered Email Address page", () => {
     await page.click("#companyLookupBtn");
     await expect(page.locator("#formView")).toBeVisible();
 
-    await expect(page.locator('label[for="registeredEmailAddress"]')).toHaveText("Companies Act section 88B: New registered email address");
+    await expect(page.locator('label[for="registeredEmailAddress"]')).toHaveText(
+      "New registered email address (Companies Act section 88B)",
+    );
     const addressNote = page.locator("#registeredEmailAddress-hint");
     await expect(addressNote).toContainText("The change takes effect when Companies House registers it.");
     await expect(addressNote.locator("a")).toHaveAttribute("href", "https://www.legislation.gov.uk/ukpga/2006/46/section/88B");

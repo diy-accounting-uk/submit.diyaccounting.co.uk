@@ -251,17 +251,17 @@ test.describe("foreign property quarterly update: countries", () => {
     await expect(page.locator("#fp-1-rentAmount")).toHaveValue("300");
   });
 
-  test("leads each field with its SA106 box or column, and links HMRC's SA106 notes", async ({ page }) => {
+  test("ends each field with its SA106 box or column in brackets, and links HMRC's SA106 notes", async ({ page }) => {
     await openPage(page, "foreignPropertyPeriod.html");
     await fillIdentity(page, "2025-26");
     await addCountry(page, "fp-1", "FRA");
     await fillEntry(page, "fp-1", { rentAmount: "1000", repairsAndMaintenance: "60" });
 
-    await expect(page.locator('label[for="fp-1-rentAmount"]')).toHaveText("SA106 box 14: Rental income");
+    await expect(page.locator('label[for="fp-1-rentAmount"]')).toHaveText("Rental income (SA106 box 14)");
     await expect(page.locator('label[for="fp-1-residentialFinancialCost"]')).toHaveText(
-      "SA106 box 24.1: Residential property finance costs",
+      "Residential property finance costs (SA106 box 24.1)",
     );
-    await expect(page.locator('label[for="fp-1-foreignTaxCreditRelief"]')).toHaveText("SA106 column E: Claim foreign tax credit relief");
+    await expect(page.locator('label[for="fp-1-foreignTaxCreditRelief"]')).toHaveText("Claim foreign tax credit relief (SA106 column E)");
     const note = page.locator("#fp-1-repairsAndMaintenance-hint");
     await expect(note).toHaveText("Counts towards the total in box 17. Foreign (SA106) notes.");
     await expect(note.locator("a")).toHaveAttribute("href", "https://www.gov.uk/government/publications/self-assessment-foreign-sa106");

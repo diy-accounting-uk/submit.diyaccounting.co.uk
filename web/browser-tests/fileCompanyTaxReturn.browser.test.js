@@ -682,11 +682,11 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#repaymentName1")).toHaveCount(0);
   });
 
-  test("a box field's label leads with its box, its note links the guide, and its spreadsheet cell opens from a closed disclosure", async ({
+  test("a box field's label ends with its box in brackets, its note links the guide, and its spreadsheet cell opens from a closed disclosure", async ({
     page,
   }) => {
     await openForm(page);
-    await expect(page.locator('label[for="nonTradingLoanRelationshipCredits"]')).toHaveText(/^Box 170: /);
+    await expect(page.locator('label[for="nonTradingLoanRelationshipCredits"]')).toHaveText(/ \(box 170\)$/);
     const link = page.locator("#nonTradingLoanRelationshipCredits-hint a");
     await expect(link).toHaveText("Company Tax Return guide");
     await expect(link).toHaveAttribute("href", /the-company-tax-return-guide#/);
@@ -706,35 +706,35 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(image).toHaveAttribute("loading", "lazy");
   });
 
-  test("a field with no box leads with its reference and links the source of its term, or has neither", async ({ page }) => {
+  test("a field with no box carries its reference after the label and links the source of its term, or has neither", async ({ page }) => {
     await openForm(page);
     await expect(page.locator('label[for="tradeName"]')).toHaveText("Trade name");
     await expect(page.locator("#tradeName-hint a")).toHaveCount(0);
     await expect(page.locator("#tradeName-source")).toContainText("E8");
-    await expect(page.locator('label[for="includeComparatives"]')).toHaveText("Schedule 1 paragraph 7: Include last year's figures");
+    await expect(page.locator('label[for="includeComparatives"]')).toHaveText("Include last year's figures (Schedule 1 paragraph 7)");
     await expect(page.locator("#includeComparatives-hint a")).toHaveAttribute(
       "href",
       "https://www.legislation.gov.uk/uksi/2008/409/schedule/1/paragraph/7",
     );
     await expect(page.locator('label[for="includeFixedAssetNote"]')).toHaveText(
-      "Schedule 1 paragraph 48: Include the tangible fixed assets note",
+      "Include the tangible fixed assets note (Schedule 1 paragraph 48)",
     );
     await expect(page.locator("#includeFixedAssetNote-source")).toBeAttached();
   });
 
-  test("the page's own questions lead with their reference and carry their note", async ({ page }) => {
+  test("the page's own questions carry their reference after the question and carry their note", async ({ page }) => {
     await openForm(page);
     await expect(page.locator("#sendTo")).toHaveText("Where are you sending these accounts?");
     await expect(page.locator("#sendTo-hint")).toBeVisible();
     await expect(page.locator("#sendTo-hint a")).toHaveCount(0);
-    await expect(page.locator("#companiesHouseCopy")).toHaveText("Companies Act section 444: Which copy goes to Companies House?");
+    await expect(page.locator("#companiesHouseCopy")).toHaveText("Which copy goes to Companies House? (Companies Act section 444)");
     await expect(page.locator("#companiesHouseCopy-hint a")).toHaveAttribute(
       "href",
       "https://www.legislation.gov.uk/ukpga/2006/46/section/444",
     );
     await expect(page.locator("#companiesHouseCopy-source")).toBeAttached();
     await expect(page.locator("#accountsRegime")).toHaveText(
-      "Companies Act sections 381 and 384A: Which accounts does the company prepare?",
+      "Which accounts does the company prepare? (Companies Act sections 381 and 384A)",
     );
     await expect(page.locator("#accountsRegime-hint a")).toHaveText([
       "Companies Act 2006, section 381",
@@ -742,19 +742,19 @@ test.describe("File Company Tax Return entry form", () => {
     ]);
     await expect(page.locator("#accountsRegime-source")).toContainText("The spreadsheets have no cell for this.");
     await expect(page.locator("#firstPeriodStart")).toHaveText(
-      "Box 30: Does the first accounting period start on the first day of the accounts?",
+      "Does the first accounting period start on the first day of the accounts? (box 30)",
     );
     await expect(page.locator("#firstPeriodStart-hint a")).toHaveText("Company Tax Return guide");
     await page.locator("#periodStart").fill("2025-01-01");
     await page.locator("#periodEnd").fill("2026-03-31");
     await page.locator("#periodEnd").dispatchEvent("change");
-    await expect(page.locator("#firstPeriodStart")).toHaveText(/^Box 30: Does the first accounting period start on 1 January 2025\?$/);
+    await expect(page.locator("#firstPeriodStart")).toHaveText(/^Does the first accounting period start on 1 January 2025\? \(box 30\)$/);
   });
 
   test("each accounts line shows its format item, its note and both years' cells, and a sum names every cell", async ({ page }) => {
     await openForm(page);
     const turnover = page.locator("tr", { has: page.locator("#currentTurnover") });
-    await expect(turnover.locator("th")).toHaveText("Profit and loss item 1: Turnover");
+    await expect(turnover.locator("th")).toHaveText("Turnover (Profit and loss item 1)");
     await expect(page.locator("#currentTurnover")).toHaveAttribute("aria-describedby", "currentTurnover-hint");
     await expect(page.locator("#priorTurnover")).toHaveAttribute("aria-describedby", "currentTurnover-hint");
     const description = await page
@@ -779,10 +779,10 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(reserve.locator("img")).toHaveCount(4);
   });
 
-  test("a loan row's fields lead with their CT600A box and carry the note and the disclosure", async ({ page }) => {
+  test("a loan row's fields carry their CT600A box after the label and carry the note and the disclosure", async ({ page }) => {
     await openForm(page);
     await page.locator("#loansMadeYes").check();
-    await expect(page.locator('label[for="loanName1"]')).toHaveText("CT600A A10: Name of participator or associate");
+    await expect(page.locator('label[for="loanName1"]')).toHaveText("Name of participator or associate (CT600A A10)");
     await expect(page.locator("#loanName1-hint a")).toHaveText("CT600A guide");
     const disclosure = page.locator("#loanAmount1-source");
     await expect(disclosure).not.toHaveAttribute("open", "");
@@ -1950,7 +1950,7 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#mainPoolAllowances-hint")).toContainText("main pool rate for this period is 18%");
     await expect(page.locator("#loansPart2")).toBeVisible();
     await expect(page.locator("#donationsPaidGroup")).toBeVisible();
-    await expect(page.locator("#firstPeriodStart")).toHaveText("Box 30: Does the first accounting period start on 1 January 2025?");
+    await expect(page.locator("#firstPeriodStart")).toHaveText("Does the first accounting period start on 1 January 2025? (box 30)");
     for (const id of ["annualInvestmentAllowance", "annualInvestmentAllowanceAp2", "donationsPaidAp2", "associatedCompaniesAp2"]) {
       await expect(page.locator(`#${id}`)).toHaveAttribute("aria-describedby", `${id}-hint`);
     }

@@ -54,9 +54,9 @@ describe("showing a field's reference and note", () => {
     document.body.innerHTML = new DOMParser().parseFromString(PAGE_HTML, "text/html").body.innerHTML;
   });
 
-  test("the label leads with its section and the note replaces the earlier hint", () => {
+  test("the label ends with its section in brackets and the note replaces the earlier hint", () => {
     showConfirmationStatementFields(document);
-    expect(document.querySelector('label[for="sicCodes"]').textContent).toBe("Companies Act section 853C: SIC codes");
+    expect(document.querySelector('label[for="sicCodes"]').textContent).toBe("SIC codes (Companies Act section 853C)");
     const notes = document.querySelectorAll("#sicCodes-hint");
     expect(notes).toHaveLength(1);
     expect(notes[0].textContent).toContain("Enter up to four, separated by commas.");
@@ -76,7 +76,7 @@ describe("showing a field's reference and note", () => {
     showConfirmationStatementFields(document);
     showConfirmationStatementFields(document);
     const label = document.querySelector('label[for="lawfulPurposeStatement"]');
-    expect(label.textContent).toMatch(/^Companies Act section 853BA: The company confirms/);
+    expect(label.textContent).toMatch(/^The company confirms.* \(Companies Act section 853BA\)$/);
     expect(label.textContent.match(/Companies Act section/g)).toHaveLength(1);
     expect(label.closest(".choice").nextElementSibling.id).toBe("lawfulPurposeStatement-hint");
   });
@@ -86,7 +86,7 @@ describe("showing a field's reference and note", () => {
       '<label for="directorPersonalCode-0">Companies House personal code</label><input id="directorPersonalCode-0" />';
     showFieldDetail(document, DIRECTOR_PERSONAL_CODE_FIELD, "directorPersonalCode-0");
     expect(document.querySelector('label[for="directorPersonalCode-0"]').textContent).toBe(
-      "Companies Act section 1110A: Companies House personal code",
+      "Companies House personal code (Companies Act section 1110A)",
     );
     expect(document.getElementById("directorPersonalCode-0").getAttribute("aria-describedby")).toBe("directorPersonalCode-0-hint");
   });

@@ -67,7 +67,7 @@ for (const [language, prefix, formWord, linkWord] of [
       expect(fields.length).toBeGreaterThan(0);
       for (const field of fields) {
         expect(field.reference.startsWith(formWord)).toBe(true);
-        expect(field.heading.startsWith(`${field.reference}: `)).toBe(true);
+        expect(field.heading.endsWith(` (${field.reference})`)).toBe(true);
         expect(field.links.slice(-field.forms.length).map(({ text }) => text)).toEqual(field.forms.map((form) => `${linkWord} ${form}`));
         for (const link of field.links.slice(-field.forms.length))
           expect(link.href).toMatch(/^https:\/\/www\.gov\.uk\/government\/publications\/[a-z0-9-]+$/);
@@ -82,7 +82,7 @@ test("a legend with its own hint keeps it and adds the form's guidance and link 
   await serveRealSite(page, { signedIn: true });
   await page.goto(`${SITE_ORIGIN}/companies-house/changeAccountingRefDate.html`, { waitUntil: "networkidle" });
   const legend = page.locator("fieldset:has(#periodChoices) > legend");
-  await expect(legend).toHaveText("Form AA01, section 2: Accounting period to change");
+  await expect(legend).toHaveText("Accounting period to change (Form AA01, section 2)");
   await expect(page.locator("#period-hint")).toHaveText(
     "The current period and the one before it, as Companies House shows them. The form changes one of these two. The current period is the one that has not yet ended; the immediately previous period is the one before it. Companies House form AA01.",
   );
@@ -95,7 +95,7 @@ test("a legend with its own hint keeps it and adds the form's guidance and link 
 test("a field with its own hint and no guidance keeps the hint and adds the link after it", async ({ page }) => {
   await serveRealSite(page, { signedIn: true });
   await page.goto(`${SITE_ORIGIN}/companies-house/changeAccountingRefDate.html`, { waitUntil: "networkidle" });
-  await expect(page.locator('label[for="newPeriodEnd"]')).toHaveText("Form AA01, section 3: New end date of the period");
+  await expect(page.locator('label[for="newPeriodEnd"]')).toHaveText("New end date of the period (Form AA01, section 3)");
   await expect(page.locator("#newPeriodEnd-hint")).toHaveText(
     "An earlier date shortens the period. A later date extends it. Companies House form AA01.",
   );

@@ -778,7 +778,7 @@ const MONEY_HINT = siteText("ch.ct600.money-hint", "For example, £600 or £1,20
 const WHOLE = "whole-pounds";
 
 function boxLabel(box) {
-  return siteText("ch.ct600.box-label", "Box {box}: {label}", { box, label: boxRow(box).label });
+  return siteText("ch.ct600.box-label", "{label} (box {box})", { box, label: boxRow(box).label });
 }
 
 // The fields that hold one answer for each accounting period when a period of account is longer than
@@ -980,7 +980,7 @@ export const CT600_FORM_FIELDS = [
     figure: "donations",
     box: 305,
     type: WHOLE,
-    label: siteText("ch.ct600.donations", "Box 305: Donations added back and claimed"),
+    label: siteText("ch.ct600.donations", "Donations added back and claimed (box 305)"),
     hint: `${MONEY_HINT}. ${siteText("ch.ct600.donations-hint", "Qualifying donations to charity. They are added back to the trading profit and claimed against total profits. No more than the cost of sales plus administrative expenses.")}`,
     default: "0",
   },
@@ -1335,7 +1335,7 @@ export const DONATIONS_PAID_FIELD = {
   figure: "donationsPaid",
   box: 305,
   type: WHOLE,
-  label: siteText("ch.ct600.donations-paid", "Box 305: Qualifying donations paid in the accounting period"),
+  label: siteText("ch.ct600.donations-paid", "Qualifying donations paid in the accounting period (box 305)"),
   hint: `${MONEY_HINT}. ${siteText("ch.ct600.donations-paid-hint", "Qualifying donations to charity paid in this accounting period. They are claimed against total profits in this return's box 305.")}`,
   default: "0",
   source: {
@@ -3782,8 +3782,8 @@ function accountsRows(values) {
 // A review row names its box in a column of its own, so its label is the box row's term alone.
 function reviewLabel(field) {
   if (field.box === undefined) return field.label;
-  const prefix = siteText("ch.ct600.box-label", "Box {box}: {label}", { box: field.box, label: "" });
-  return field.label.startsWith(prefix) ? field.label.slice(prefix.length) : field.label;
+  const suffix = siteText("ch.ct600.box-label", "{label} (box {box})", { box: field.box, label: "" });
+  return field.label.endsWith(suffix) ? field.label.slice(0, -suffix.length) : field.label;
 }
 
 function reviewReference(field) {

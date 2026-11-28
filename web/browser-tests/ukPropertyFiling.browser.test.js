@@ -96,14 +96,16 @@ async function expectPanel(page, notSent) {
 }
 
 test.describe("the UK property pages' fields", () => {
-  test("each money field's label is led by its UK property box, with a note that links to the SA105 notes", async ({ page }) => {
+  test("each money field's label ends with its UK property box in brackets, with a note that links to the SA105 notes", async ({
+    page,
+  }) => {
     await serveSite(page, {});
     await page.goto(`${SITE}/hmrc/itsa/ukPropertyPeriod.html`, { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator('label[for="periodAmount"]')).toHaveText("UK property box 20: Rental income");
-    await expect(page.locator('label[for="repairsAndMaintenance"]')).toHaveText("UK property box 25: Repairs and maintenance");
+    await expect(page.locator('label[for="periodAmount"]')).toHaveText("Rental income (UK property box 20)");
+    await expect(page.locator('label[for="repairsAndMaintenance"]')).toHaveText("Repairs and maintenance (UK property box 25)");
     await expect(page.locator('label[for="residentialFinancialCost"]')).toHaveText(
-      "UK property box 44: Residential property finance costs",
+      "Residential property finance costs (UK property box 44)",
     );
     const note = page.locator("#repairsAndMaintenance-term-hint a");
     await expect(note).toHaveText("UK property notes (SA105)");
@@ -118,17 +120,17 @@ test.describe("the UK property pages' fields", () => {
     await page.goto(`${SITE}/hmrc/itsa/ukPropertyPeriod.html`, { waitUntil: "domcontentloaded" });
     await page.locator("#taxYear").selectOption("2025-26");
 
-    await expect(page.locator('label[for="otherIncome"]')).toHaveText("UK property box 20: Other property income (year to date)");
+    await expect(page.locator('label[for="otherIncome"]')).toHaveText("Other property income (UK property box 20) (year to date)");
   });
 
-  test("the annual submission's adjustments and allowances are led by their boxes", async ({ page }) => {
+  test("the annual submission's adjustments and allowances end with their boxes in brackets", async ({ page }) => {
     await serveSite(page, {});
     await page.goto(`${SITE}/hmrc/itsa/ukPropertyAnnualSubmission.html`, { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator('label[for="privateUseAdjustment"]')).toHaveText("UK property box 30: Private use adjustment");
-    await expect(page.locator('label[for="balancingCharge"]')).toHaveText("UK property box 31: Balancing charge");
+    await expect(page.locator('label[for="privateUseAdjustment"]')).toHaveText("Private use adjustment (UK property box 30)");
+    await expect(page.locator('label[for="balancingCharge"]')).toHaveText("Balancing charge (UK property box 31)");
     await expect(page.locator('label[for="costOfReplacingDomesticItems"]')).toHaveText(
-      "UK property box 36: Cost of replacing domestic items",
+      "Cost of replacing domestic items (UK property box 36)",
     );
   });
 });
