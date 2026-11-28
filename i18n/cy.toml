@@ -29754,3 +29754,63 @@ cy = '''<strong>Dolenni at ffurflenni’r cyfrifon a Ffurflen Dreth y Cwmni, ac 
 [strings."privacy.purpose-the-ai-client-uses-the-c450b3"]
 hash = "c450b3cfa04a"
 cy = '''<strong>Diben</strong>: mae’r cleient AI yn defnyddio’r data i ddangos eich llyfrau DIYA-GL i chi, i gadw eich cofnodion ynddynt pan fyddwch yn gofyn iddo, i gyfrifo Ffurflen TAW, cyfrifon cwmni neu Ffurflen Dreth y Cwmni, ac i ddweud wrthych pryd mae ffeilio cwmni yn ddyledus. Yna rydych chi’n gwirio’r ffigurau ac yn eu ffeilio eich hun yn eich porwr. Nid ydym yn defnyddio’r data at unrhyw ddiben arall.'''
+
+[strings."receipts.kind-vat-return"]
+hash = "aa015a068e3f"
+cy = '''Ffurflen TAW'''
+
+[strings."receipts.kind-micro-entity-accounts"]
+hash = "b8156d93e1d2"
+cy = '''Cyfrifon micro-endid'''
+
+[strings."receipts.kind-small-company-accounts"]
+hash = "77ba8c1168e2"
+cy = '''Cyfrifon cwmni bach'''
+
+[strings."receipts.kind-itsa-period-self-employment"]
+hash = "1bf23789db46"
+cy = '''Diweddariad chwarterol Treth Incwm: hunangyflogaeth'''
+
+[strings."receipts.kind-itsa-period-uk-property"]
+hash = "a162636ecf13"
+cy = '''Diweddariad chwarterol Treth Incwm: eiddo yn y DU'''
+
+[strings."receipts.kind-itsa-period-foreign-property"]
+hash = "e1a236385b2b"
+cy = '''Diweddariad chwarterol Treth Incwm: eiddo tramor'''
+
+[strings."receipts.kind-itsa-annual-self-employment"]
+hash = "d7201c3c25c9"
+cy = '''Diweddariad blynyddol Treth Incwm: hunangyflogaeth'''
+
+[strings."receipts.kind-itsa-annual-uk-property"]
+hash = "17174a3b0ab8"
+cy = '''Diweddariad blynyddol Treth Incwm: eiddo yn y DU'''
+
+[strings."receipts.kind-itsa-annual-foreign-property"]
+hash = "81021e638841"
+cy = '''Diweddariad blynyddol Treth Incwm: eiddo tramor'''
+
+[strings."receipts.kind-itsa-final-declaration"]
+hash = "31abe1a46f74"
+cy = '''Datganiad terfynol Treth Incwm'''
+
+[strings."receipts.kind-itsa-losses-and-claims"]
+hash = "4d47108dfbcb"
+cy = '''Colledion a hawliadau Treth Incwm'''
+
+[strings."receipts.kind-itsa-tax-liability-adjustments"]
+hash = "990001beff54"
+cy = '''Addasiadau i rwymedigaeth Treth Incwm'''
+
+[strings."receipts.kind-itsa-update"]
+hash = "3b7513eafb57"
+cy = '''Diweddariad Treth Incwm'''
+
+[strings."receipts.kind-receipt"]
+hash = "dad5a9692313"
+cy = '''Derbynneb'''
+
+[strings."receipts.period-ending"]
+hash = "a9c2c995c8c9"
+cy = '''cyfnod yn dod i ben {end}'''

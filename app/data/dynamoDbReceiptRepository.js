@@ -3,6 +3,7 @@
 
 // app/data/dynamoDbReceiptRepository.js
 
+import { receiptKindOf } from "../lib/receiptKind.js";
 import { createLogger } from "../lib/logger.js";
 import { hashSub, hashSubWithVersion, getSaltVersion, getPreviousVersions, subHashCandidates } from "../services/subHasher.js";
 import { executeDynamoDbCommand, getResourceName } from "../lib/dynamoDbClient.js";
@@ -328,6 +329,7 @@ function filedCompanyAndPeriod(receipt) {
   const request = receipt?.formRequest;
   return {
     companyNumber: receipt?.companyNumber ?? request?.companyNumber ?? request?.company?.companyNumber ?? boxes?.[2] ?? undefined,
+    companyName: receipt?.companyName ?? request?.companyName ?? request?.company?.companyName ?? undefined,
     periodStart: request?.periodStart ?? request?.values?.periodStart ?? boxes?.[30] ?? undefined,
     periodEnd: request?.periodEnd ?? request?.values?.periodEnd ?? boxes?.[35] ?? undefined,
   };
@@ -404,6 +406,7 @@ export async function listUserReceipts(userSub, clientId) {
           lastModified: item.createdAt, // Use createdAt as lastModified for compatibility
           clientId: item.clientId || null,
           kind: item.receipt?.kind || null,
+          receiptKind: receiptKindOf(item.receipt),
           jointFilingId: item.receipt?.jointFilingId || null,
           longPeriod: item.receipt?.longPeriod || null,
           amended: item.receipt?.amended === true,

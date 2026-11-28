@@ -187,7 +187,7 @@ describe("hmrcItsaSelfEmploymentPeriodPost token charge, receipt and failure rep
     const receipts = await storedReceiptItems();
     expect(receipts).toHaveLength(1);
     expect(receipts[0].receiptId.endsWith("-2024-04-06_2024-07-05")).toBe(true);
-    expect(receipts[0].receipt).toEqual({ model: "dated", periodId: "2024-04-06_2024-07-05" });
+    expect(receipts[0].receipt).toEqual({ model: "dated", periodId: "2024-04-06_2024-07-05", receiptKind: "itsa-period-self-employment" });
     expect(receipts[0].actor).toBe("customer");
     expect(receipts[0].hashedSub).toBeDefined();
     expect(receipts[0].ttl).toBeDefined();

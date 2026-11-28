@@ -375,7 +375,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     });
     expect(putCalls.length).toBeGreaterThan(0);
     const receiptItem = putCalls[0][0].input.Item;
-    expect(receiptItem.receipt).toEqual(receipt);
+    expect(receiptItem.receipt).toEqual({ ...receipt, receiptKind: "vat-return" });
     expect(receiptItem.receiptId).toContain(receipt.formBundleNumber);
 
     expect(mockRequestCustomerEmail).toHaveBeenCalledWith(

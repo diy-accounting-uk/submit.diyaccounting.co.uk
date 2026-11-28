@@ -31,7 +31,7 @@ import { requestCustomerEmail } from "../lib/customerEmailRequest.js";
  * @param {"en"|"cy"} [params.language] - "cy" when the reader filed with the Welsh choice: the email is in Welsh
  */
 export async function recordFiledReceipt({ userSub, receiptId, receipt, actor, clientId, receiptKind, synthetic, language }) {
-  await putReceipt(userSub, receiptId, receipt, actor, clientId);
+  await putReceipt(userSub, receiptId, withReceiptKind(receipt, receiptKind), actor, clientId);
   await requestReceiptEmail({ userSub, receiptId, clientId, receiptKind, synthetic, language });
 }
 
@@ -68,7 +68,7 @@ export async function recordFiledReceiptForSubmission({
   const receiptId = `${sentAt}-${submissionNumber}`;
   let stored = await findReceiptForSubmission(userSub, submissionNumber, sentAt);
   if (!stored) {
-    const hashedSub = await putReceiptIfNew(userSub, receiptId, receipt, actor, clientId);
+    const hashedSub = await putReceiptIfNew(userSub, receiptId, withReceiptKind(receipt, receiptKind), actor, clientId);
     stored = hashedSub ? { receiptId, hashedSub } : await findReceiptForSubmission(userSub, submissionNumber, sentAt);
     if (!stored) throw new Error(`Receipt of submission ${submissionNumber} is neither new nor found`);
   }
@@ -79,6 +79,11 @@ export async function recordFiledReceiptForSubmission({
     await markReceiptStepDone(stored.hashedSub, stored.receiptId, "emailRequestedAt");
   }
   return stored;
+}
+
+// The receipt keeps the kind of filing it records, so the receipts list can name it.
+function withReceiptKind(receipt, receiptKind) {
+  return receipt && typeof receipt === "object" && !Array.isArray(receipt) && receiptKind ? { ...receipt, receiptKind } : receipt;
 }
 
 async function requestReceiptEmail({ userSub, receiptId, clientId, receiptKind, synthetic, language }) {

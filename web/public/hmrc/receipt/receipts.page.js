@@ -60,6 +60,8 @@ async function fetchReceipts() {
   const ctReturnsInProgress = Array.isArray(json.companyTaxReturnsInProgress) ? json.companyTaxReturnsInProgress : [];
   const items = Array.isArray(json.receipts) ? json.receipts : [];
   const { accountingPeriodDates, longDateText } = await import("../../lib/long-period.js");
+  ({ receiptKindTitle, receiptDetail } = await import("../../lib/receipt-kind.js"));
+  receiptDateText = longDateText;
   describeLongPeriodReturn = (longPeriod) => {
     const periods = accountingPeriodDates(longPeriod.periodOfAccountStart, longPeriod.periodOfAccountEnd)?.periods;
     const period = periods?.[longPeriod.part - 1];
@@ -239,30 +241,19 @@ function groupByJointFiling(items) {
   return groups;
 }
 
-const JOINT_RECEIPT_TITLES = {
-  "companies-house-accounts": siteText("receipts.kind-accounts", "Accounts"),
-  "company-tax-return": siteText("receipts.kind-ct600", "Company Tax Return"),
-};
-const AMENDED_RECEIPT_TITLES = {
-  "companies-house-accounts": siteText("receipts.kind-revised-accounts", "Revised accounts"),
-  "company-tax-return": siteText("receipts.kind-amended-ct600", "Amended Company Tax Return"),
-};
+// Loaded with the list, from lib/receipt-kind.js and lib/long-period.js.
+let receiptKindTitle;
+let receiptDetail;
+let receiptDateText;
 
 function receiptEntry(it, inJointFiling) {
   const entry = document.createElement("div");
   entry.className = "receipt-entry";
-  const returnLabel = it.longPeriod ? ` ${describeLongPeriodReturn(it.longPeriod)}` : "";
-  const kindTitle = it.amended
-    ? `${AMENDED_RECEIPT_TITLES[it.kind]}${returnLabel}`
-    : inJointFiling || it.longPeriod
-      ? `${JOINT_RECEIPT_TITLES[it.kind]}${returnLabel}`
-      : undefined;
-  if (kindTitle) {
-    const title = document.createElement("span");
-    title.className = "receipt-kind";
-    title.textContent = `${kindTitle}: `;
-    entry.appendChild(title);
-  }
+  const title = document.createElement("span");
+  title.className = "receipt-kind";
+  const longPeriodLabel = it.longPeriod ? describeLongPeriodReturn(it.longPeriod) : "";
+  title.textContent = `${receiptKindTitle(it, { inJointFiling, longPeriodLabel })}: `;
+  entry.appendChild(title);
   const receiptLabel = document.createElement("a");
   receiptLabel.className = "receipt-label";
   receiptLabel.textContent = it.formBundleNumber || it.name || siteText("receipts.unnamed", "Unnamed receipt");
@@ -288,6 +279,13 @@ function receiptEntry(it, inJointFiling) {
 
   entry.appendChild(receiptLabel);
   entry.appendChild(downloadIcon);
+  const detailText = receiptDetail(it, receiptDateText);
+  if (detailText) {
+    const detail = document.createElement("span");
+    detail.className = "receipt-detail";
+    detail.textContent = detailText;
+    entry.appendChild(detail);
+  }
   return entry;
 }
 
@@ -556,8 +554,14 @@ async function downloadReceipt(name) {
   a.remove();
 }
 
+// A CSV field: quoted, with any quote doubled, when it holds a comma, a quote or a line break.
+function csvField(value) {
+  const text = String(value);
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 function exportCsv(rows) {
-  const header = ["Date", "Form bundle", "Size"];
+  const header = ["Date", "Kind", "Form bundle", "Size"];
   const lines = [header.join(",")];
   for (const r of rows) lines.push(r.join(","));
   const blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -574,7 +578,8 @@ document.getElementById("exportCsvBtn").addEventListener("click", async () => {
   if (!res.ok) return alert(siteText("receipts.export-failed", "Failed to export CSV"));
   const json = await res.json();
   const items = Array.isArray(json.receipts) ? json.receipts : [];
-  const rows = items.map((it) => [it.timestamp, it.formBundleNumber || "", it.size || ""]);
+  const { receiptKindTitle: kindTitle } = await import("../../lib/receipt-kind.js");
+  const rows = items.map((it) => [it.timestamp, csvField(kindTitle(it)), it.formBundleNumber || "", it.size || ""]);
   exportCsv(rows);
 });
 
