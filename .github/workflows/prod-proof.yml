@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# Copyright (C) 2006-2026 DIY Accounting Limited
+
+name: prod proof
+run-name: "prod proof: ${{ inputs.suite }}"
+
+# Runs one -prod behaviour suite against production with the Cognito native login on, and turns the
+# login off again whatever the suite's outcome. The job assumes submit-prod-proof-role (IdentityStack,
+# prod only) for one hour: the native login toggle, the synthetic-* test user and its TOTP secret,
+# and the native-auth hold. A session dispatches it on main and reads the result.
+#
+# The job declares no `environment:`. An environment changes the OIDC sub claim to
+# repo:<repo>:environment:<name>, and the role trusts only repo:<repo>:ref:refs/heads/main.
+# For the same reason the prod account id is written here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'The behaviour suite: npm run test:<suite>Behaviour-prod'
+        type: choice
+        required: true
+        options:
+          - auth
+          - bundle
+          - tokenRefresh
+          - submitVat
+          - postVatReturnFraudPreventionHeaders
+          - getVatObligations
+          - getVatLiabilities
+          - getVatPayments
+          - getVatPenalties
+          - itsaBusinessDetails
+          - itsaObligations
+          - itsaSelfEmploymentPeriod
+          - itsaAnnualSubmission
+          - itsaUkPropertyPeriod
+          - itsaUkPropertyAnnualSubmission
+          - itsaForeignPropertyPeriod
+          - itsaForeignPropertyAnnualSubmission
+          - itsaLossesAndClaims
+          - itsaFinalDeclaration
+          - postVatReturn
+          - practiceLicence
+          - getVatReturn
+          - compliance
+          - help
+          - vatValidation
+          - vatSchemes
+          - passRedemption
+          - tokenEnforcement
+          - payment
+          - generatePassActivity
+          - companiesHouse
+          - diyaGl
+          - changeRegisteredOffice
+          - changeRegisteredEmail
+          - fileMicroEntityAccounts
+          - fileConfirmationStatement
+
+concurrency:
+  group: prod-proof
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+  actions: read
+
+env:
+  AWS_REGION: 'eu-west-2'
+  PROD_ACCOUNT_ID: '972912397388'
+  PROD_PROOF_ROLE_NAME: 'submit-prod-proof-role'
+  SESSION_SECONDS: '3600'
+
+jobs:
+  proof:
+    name: 'Prove ${{ inputs.suite }} on prod'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Check the ref
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::prod-proof runs on main only (this run is on $GITHUB_REF)"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup-toolchain
+        with:
+          npm-install: scripts
+
+      - name: Install the Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Assume the prod-proof role via GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        with:
+          role-to-assume: arn:aws:iam::${{ env.PROD_ACCOUNT_ID }}:role/${{ env.PROD_PROOF_ROLE_NAME }}
+          role-session-name: prod-proof-${{ github.run_id }}
+          role-duration-seconds: ${{ env.SESSION_SECONDS }}
+          aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+          role-skip-session-tagging: true
+          retry-max-attempts: 3
+
+      - name: Turn the Cognito native login on and rotate the test user
+        id: enable
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          set +x
+          # The script prints the test password and TOTP secret in its usage lines, so its output
+          # goes to a file and only the lines that carry no credential reach the log.
+          status=0
+          npm run test:enableCognitoNative -- prod >"$RUNNER_TEMP/enable.log" 2>&1 || status=$?
+          creds=cognito-native-test-credentials.json
+          if [ -f "$creds" ]; then
+            username=$(jq -r '.username // empty' "$creds")
+            password=$(jq -r '.password // empty' "$creds")
+            totp=$(jq -r '.totpSecret // empty' "$creds")
+            [ -z "$password" ] || echo "::add-mask::$password"
+            [ -z "$totp" ] || echo "::add-mask::$totp"
+            {
+              echo "TEST_AUTH_USERNAME=$username"
+              echo "TEST_AUTH_PASSWORD=$password"
+              [ -z "$totp" ] || echo "TEST_AUTH_TOTP_SECRET=$totp"
+            } >>"$GITHUB_ENV"
+          fi
+          grep -v -E 'TEST_AUTH_|TOTP_SECRET|oathtool|password|secret' "$RUNNER_TEMP/enable.log" || true
+          if [ "$status" -ne 0 ] || [ ! -f "$creds" ]; then
+            echo "::error::test:enableCognitoNative failed (exit $status)"
+            exit 1
+          fi
+
+      - name: Run the suite
+        env:
+          SUITE: ${{ inputs.suite }}
+          HMRC_ACCOUNT: synthetic
+        run: |
+          set -euo pipefail
+          npm run "test:${SUITE}Behaviour-prod"
+
+      - name: Turn the Cognito native login off
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The disable script reads only the environment from the credentials file. When the
+          # enable step stopped before writing it, a file naming prod lets the script release this
+          # run's hold, and turn the login off when no other holder remains.
+          [ -f cognito-native-test-credentials.json ] || echo '{"environment":"prod"}' >cognito-native-test-credentials.json
+          npm run test:disableCognitoNative
+
+      - name: Upload the suite log
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.suite }}-prod-log
+          retention-days: 7
+          path: ${{ inputs.suite }}Behaviour-prod.log
+          if-no-files-found: warn
+
+      - name: Upload the Playwright report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.suite }}-prod-reports
+          retention-days: 7
+          path: |
+            target/behaviour-test-results/
+            target/test-reports/
+          if-no-files-found: warn

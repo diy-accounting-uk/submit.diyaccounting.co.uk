@@ -483,6 +483,295 @@ class IdentityStackTest {
         assertFalse(json.contains("polly:"), "no prod role in this stack may call Polly");
     }
 
+    @Test
+    void ciCoordinatorRoleTrustsOnlyTheCoordinatorCredentialsWorkflowOnMainForOneHour() {
+        Template template = Template.fromStack(synthIdentityStack("ci"));
+
+        template.hasResourceProperties(
+                "AWS::IAM::Role",
+                Map.of(
+                        "RoleName",
+                        "submit-ci-coordinator-role",
+                        "MaxSessionDuration",
+                        3600,
+                        "AssumeRolePolicyDocument",
+                        Map.of(
+                                "Version",
+                                "2012-10-17",
+                                "Statement",
+                                List.of(
+                                        Map.of(
+                                                "Effect",
+                                                "Allow",
+                                                "Action",
+                                                "sts:AssumeRoleWithWebIdentity",
+                                                "Principal",
+                                                Map.of(
+                                                        "Federated",
+                                                        "arn:aws:iam::111111111111:oidc-provider/token.actions.githubusercontent.com"),
+                                                "Condition",
+                                                Match.exact(
+                                                        Map.of(
+                                                                "StringEquals",
+                                                                Map.of(
+                                                                        "token.actions.githubusercontent.com:aud",
+                                                                        "sts.amazonaws.com",
+                                                                        "token.actions.githubusercontent.com:sub",
+                                                                        "repo:diy-accounting-uk/submit.diyaccounting.co.uk:ref:refs/heads/main",
+                                                                        "token.actions.githubusercontent.com:job_workflow_ref",
+                                                                        "diy-accounting-uk/submit.diyaccounting.co.uk/.github/workflows/coordinator-credentials.yml@refs/heads/main"))))))));
+    }
+
+    @Test
+    void ciCoordinatorRoleDeniesReadingAnyEnvironmentTableItemAndWritesNoIamKmsOrCloudTrail() {
+        Template template = Template.fromStack(synthIdentityStack("ci"));
+        var statements = statementsOf(template, roleLogicalId(template, "submit-ci-coordinator-role"));
+
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Deny",
+                        "Action",
+                        List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"),
+                        "Resource",
+                        List.of(
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-*",
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-*/index/*"))),
+                "the coordinator role denies Scan, Query and GetItem on every environment table");
+
+        var allowed = statements.stream()
+                .filter(statement -> "Allow".equals(statement.get("Effect")))
+                .flatMap(statement -> actionsOf(statement).stream())
+                .toList();
+        for (var action : allowed) {
+            if (action.startsWith("iam:")) {
+                assertTrue(action.matches("iam:(Get|List)[A-Za-z]*"), action + " is an IAM read");
+            }
+            assertFalse(action.startsWith("kms:"), action + " is no KMS action");
+            assertFalse(
+                    action.startsWith("cloudtrail:") && !action.equals("cloudtrail:LookupEvents"),
+                    action + " is no CloudTrail write");
+            assertFalse(action.equals("dynamodb:Scan") || action.equals("dynamodb:Query"), action + " is not allowed");
+        }
+        assertTrue(allowed.contains("polly:SynthesizeSpeech"), "the coordinator holds the cloud worker's grants");
+        assertTrue(
+                allowed.contains("secretsmanager:GetSecretValue"), "the coordinator holds the cloud worker's grants");
+        assertFalse(
+                template.toJSON().toString().contains("secret:prod/"), "the ci identity stack names no prod secret");
+    }
+
+    @Test
+    void ciCoordinatorRoleHoldsOnlyTheQueriesTheAthenaResultsAndTheCiProofWritesBeyondItsReads() {
+        Template template = Template.fromStack(synthIdentityStack("ci"));
+        var statements = statementsOf(template, roleLogicalId(template, "submit-ci-coordinator-role"));
+
+        var notReads = statements.stream()
+                .filter(statement -> "Allow".equals(statement.get("Effect")))
+                .flatMap(statement -> actionsOf(statement).stream())
+                .filter(action ->
+                        !action.matches("[a-z0-9-]+:(List|Describe|Get|BatchGet|Lookup|GET|Filter|AdminGet)[A-Za-z]*"))
+                .distinct()
+                .sorted()
+                .toList();
+        assertEquals(
+                List.of(
+                        "athena:StartQueryExecution",
+                        "athena:StopQueryExecution",
+                        "cognito-idp:AdminCreateUser",
+                        "cognito-idp:AdminDeleteUser",
+                        "cognito-idp:AdminSetUserMFAPreference",
+                        "cognito-idp:AdminSetUserPassword",
+                        "cognito-idp:AssociateSoftwareToken",
+                        "cognito-idp:InitiateAuth",
+                        "cognito-idp:RespondToAuthChallenge",
+                        "cognito-idp:UpdateUserPoolClient",
+                        "cognito-idp:VerifySoftwareToken",
+                        "logs:StartQuery",
+                        "logs:StopQuery",
+                        "polly:SynthesizeSpeech",
+                        "s3:PutObject",
+                        "secretsmanager:CreateSecret",
+                        "secretsmanager:PutSecretValue",
+                        "ssm:PutParameter"),
+                notReads);
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of("ssm:GetParameter", "ssm:PutParameter"),
+                        "Resource",
+                        "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/ci/native-auth-holders")),
+                "the hold is the one parameter the role writes");
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of(
+                                "secretsmanager:CreateSecret",
+                                "secretsmanager:PutSecretValue",
+                                "secretsmanager:GetSecretValue",
+                                "secretsmanager:DescribeSecret"),
+                        "Resource",
+                        "arn:aws:secretsmanager:eu-west-2:111111111111:secret:ci/submit/test/*")),
+                "the test secrets are the only secrets the role writes");
+    }
+
+    @Test
+    void ciCoordinatorRoleUsesTheWildcardResourceOnlyForActionsThatTakeNoResource() {
+        Template template = Template.fromStack(synthIdentityStack("ci"));
+        var statements = statementsOf(template, roleLogicalId(template, "submit-ci-coordinator-role"));
+        for (var statement : statements) {
+            var resources = statement.get("Resource");
+            if (!"*".equals(resources)) continue;
+            for (var action : actionsOf(statement)) {
+                assertTrue(
+                        action.equals("logs:StopQuery")
+                                || action.matches("[a-z0-9-]+:(List|Describe|Get|Lookup|Synthesize|BatchGet)[A-Za-z]*"),
+                        action + " on * is a read");
+            }
+        }
+    }
+
+    @Test
+    void prodHasNoCoordinatorRole() {
+        Template template = Template.fromStack(synthIdentityStack("prod"));
+        var json = template.toJSON().toString();
+        assertFalse(json.contains("submit-ci-coordinator-role"), "the prod identity stack has no coordinator role");
+        assertFalse(
+                json.contains("coordinator-credentials.yml"),
+                "no prod role trusts the coordinator credentials workflow");
+    }
+
+    @Test
+    void prodProofRoleTrustsOnlyTheProdProofWorkflowOnMainForOneHour() {
+        Template template = Template.fromStack(synthIdentityStack("prod"));
+
+        template.hasResourceProperties(
+                "AWS::IAM::Role",
+                Map.of(
+                        "RoleName",
+                        "submit-prod-proof-role",
+                        "MaxSessionDuration",
+                        3600,
+                        "AssumeRolePolicyDocument",
+                        Map.of(
+                                "Version",
+                                "2012-10-17",
+                                "Statement",
+                                List.of(
+                                        Map.of(
+                                                "Effect",
+                                                "Allow",
+                                                "Action",
+                                                "sts:AssumeRoleWithWebIdentity",
+                                                "Principal",
+                                                Map.of(
+                                                        "Federated",
+                                                        "arn:aws:iam::111111111111:oidc-provider/token.actions.githubusercontent.com"),
+                                                "Condition",
+                                                Match.exact(
+                                                        Map.of(
+                                                                "StringEquals",
+                                                                Map.of(
+                                                                        "token.actions.githubusercontent.com:aud",
+                                                                        "sts.amazonaws.com",
+                                                                        "token.actions.githubusercontent.com:sub",
+                                                                        "repo:diy-accounting-uk/submit.diyaccounting.co.uk:ref:refs/heads/main",
+                                                                        "token.actions.githubusercontent.com:job_workflow_ref",
+                                                                        "diy-accounting-uk/submit.diyaccounting.co.uk/.github/workflows/prod-proof.yml@refs/heads/main"))))))));
+    }
+
+    @Test
+    void prodProofRoleHoldsOnlyTheNativeLoginToggleTheTestUserAndTheHold() {
+        Template template = Template.fromStack(synthIdentityStack("prod"));
+        var statements = statementsOf(template, roleLogicalId(template, "submit-prod-proof-role"));
+
+        var allowed = statements.stream()
+                .filter(statement -> "Allow".equals(statement.get("Effect")))
+                .flatMap(statement -> actionsOf(statement).stream())
+                .sorted()
+                .toList();
+        assertEquals(
+                List.of(
+                        "cloudformation:DescribeStacks",
+                        "cognito-idp:AdminCreateUser",
+                        "cognito-idp:AdminDeleteUser",
+                        "cognito-idp:AdminGetUser",
+                        "cognito-idp:AdminSetUserMFAPreference",
+                        "cognito-idp:AdminSetUserPassword",
+                        "cognito-idp:AssociateSoftwareToken",
+                        "cognito-idp:DescribeUserPoolClient",
+                        "cognito-idp:InitiateAuth",
+                        "cognito-idp:RespondToAuthChallenge",
+                        "cognito-idp:UpdateUserPoolClient",
+                        "cognito-idp:VerifySoftwareToken",
+                        "secretsmanager:CreateSecret",
+                        "secretsmanager:DescribeSecret",
+                        "secretsmanager:GetSecretValue",
+                        "secretsmanager:PutSecretValue",
+                        "ssm:GetParameter",
+                        "ssm:PutParameter"),
+                allowed);
+        for (var statement : statements) {
+            assertFalse(
+                    "*".equals(statement.get("Resource")), "no statement of the prod-proof role names every resource");
+        }
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of("ssm:GetParameter", "ssm:PutParameter"),
+                        "Resource",
+                        "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/prod/native-auth-holders")),
+                "the hold is the one parameter the role writes");
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Deny",
+                        "Action",
+                        List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"),
+                        "Resource",
+                        List.of(
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/prod-env-*",
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/prod-env-*/index/*"))),
+                "the prod-proof role denies Scan, Query and GetItem on every environment table");
+    }
+
+    @Test
+    void ciHasNoProdProofRole() {
+        Template template = Template.fromStack(synthIdentityStack("ci"));
+        var json = template.toJSON().toString();
+        assertFalse(json.contains("submit-prod-proof-role"), "the ci identity stack has no prod-proof role");
+        assertFalse(json.contains("prod-proof.yml"), "no ci role trusts the prod-proof workflow");
+    }
+
+    private static String roleLogicalId(Template template, String roleName) {
+        var roles = template.findResources(
+                "AWS::IAM::Role", Match.objectLike(Map.of("Properties", Map.of("RoleName", roleName))));
+        assertEquals(1, roles.size(), "one role named " + roleName);
+        return roles.keySet().iterator().next();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> statementsOf(Template template, String roleLogicalId) {
+        return template.findResources("AWS::IAM::Policy").values().stream()
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .filter(properties -> ((List<Object>) properties.get("Roles")).contains(Map.of("Ref", roleLogicalId)))
+                .flatMap(properties -> ((List<Map<String, Object>>)
+                                ((Map<String, Object>) properties.get("PolicyDocument")).get("Statement"))
+                        .stream())
+                .toList();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> actionsOf(Map<String, Object> statement) {
+        var action = statement.get("Action");
+        return action instanceof String single ? List.of(single) : (List<String>) action;
+    }
+
     private static String cloudWorkerRoleLogicalId(Template template) {
         var roles = template.findResources(
                 "AWS::IAM::Role",

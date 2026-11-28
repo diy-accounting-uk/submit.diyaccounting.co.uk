@@ -3,7 +3,7 @@
 
 // @capability SITE-02 Verify JWTs at the API gateway
 // - **Use when:** an API route needs the caller's Cognito access token checked, or their sub decoded.
-// - **Does:** customAuthorizer.js is an API Gateway HTTP API Lambda authorizer. It verifies the access token signature with aws-jwt-verify. It runs a mid-session country-change check and reads MFA context from the ID token. jwtHelper.js decodes a JWT payload without checking its signature for already-authorized Lambda functions.
+// - **Does:** customAuthorizer.js is an API Gateway HTTP API Lambda authorizer. It verifies the access token signature with aws-jwt-verify. It runs a mid-session country-change check and reads MFA context from the ID token. An operator token from POST /api/v1/operator/token (app/lib/operatorToken.js) reads the GET /api/v1/operator/* routes only. jwtHelper.js decodes a JWT payload without checking its signature for already-authorized Lambda functions.
 // - **Run:** no command; see Does and Entry
 // - **Entry:** `app/functions/auth/customAuthorizer.js:ingestHandler`; `app/lib/jwtHelper.js:getUserSub`
 // - **Files:** app/functions/auth/customAuthorizer.js, app/lib/jwtHelper.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AuthStack.java, app/system-tests/customAuthorizer.system.test.js, app/unit-tests/functions/customAuthorizer.test.js
@@ -22,6 +22,13 @@ import { getHeader } from "../../lib/httpResponseHelper.js";
 import { initializeSalt, hashSub } from "../../services/subHasher.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
 import { getSessionGeo, putSessionGeo } from "../../data/dynamoDbSecurityStateRepository.js";
+import {
+  OPERATOR_SCOPE,
+  isOperatorTokenShape,
+  operatorRouteArnsFor,
+  operatorSigningKey,
+  verifyOperatorToken,
+} from "../../lib/operatorToken.js";
 
 const logger = createLogger({ source: "app/functions/auth/customAuthorizer.js" });
 
@@ -199,6 +206,8 @@ export async function ingestHandler(event) {
 
     const token = tokenMatch[1].trim();
 
+    if (isOperatorTokenShape(token)) return await authorizeOperatorToken(token, routeArn);
+
     const jwtVerifier = getVerifier();
     const payload = await jwtVerifier.verify(token);
 
@@ -236,6 +245,26 @@ export async function ingestHandler(event) {
     });
     return generateDenyPolicy(routeArn);
   }
+}
+
+// An operator token reads the operator GET routes and nothing else. The policy names every one of
+// those routes, because API Gateway caches this answer by the token for later calls to any route.
+async function authorizeOperatorToken(token, routeArn) {
+  const claims = verifyOperatorToken({ token, key: await operatorSigningKey() });
+  const route = operatorRouteArnsFor(routeArn);
+  if (!claims || !route || route.method !== "GET" || !route.operatorRouteArns.includes(routeArn)) {
+    logger.warn({ message: "Operator token refused", route: route ? `${route.method} ${route.path}` : undefined });
+    return generateDenyPolicy(routeArn);
+  }
+  logger.info({ message: "Operator token allowed", operatorHandle: claims.handle, route: `${route.method} ${route.path}` });
+  return {
+    principalId: `operator:${claims.handle}`,
+    policyDocument: {
+      Version: "2012-10-17",
+      Statement: route.operatorRouteArns.map((resource) => ({ Action: "execute-api:Invoke", Effect: "Allow", Resource: resource })),
+    },
+    context: { scope: OPERATOR_SCOPE, operatorHandle: claims.handle, exp: String(claims.exp) },
+  };
 }
 
 // Generate IAM policy to allow access

@@ -29,6 +29,7 @@ import { apiEndpoint as mcpOauthApiEndpoint } from "../functions/mcp/mcpOauth.js
 import { apiEndpoint as mcpHarnessApiEndpoint } from "../functions/mcp/mcpHarness.js";
 import { apiEndpoint as mcpCodesEntryApiEndpoint } from "../functions/mcp/mcpCodesEntry.js";
 import { apiEndpoint as mcpHmrcGrantApiEndpoint } from "../functions/mcp/mcpHmrcGrant.js";
+import { apiEndpoint as operatorTokenPostApiEndpoint } from "../functions/auth/operatorTokenPost.js";
 import { apiEndpoint as bundleGetApiEndpoint } from "../functions/account/bundleGet.js";
 import { apiEndpoint as bundlePostApiEndpoint } from "../functions/account/bundlePost.js";
 import { apiEndpoint as bundleDeleteApiEndpoint } from "../functions/account/bundleDelete.js";
@@ -371,6 +372,21 @@ mcpOauthApiEndpoint(app);
 mcpHarnessApiEndpoint(app);
 mcpCodesEntryApiEndpoint(app);
 mcpHmrcGrantApiEndpoint(app);
+
+// The deploy reads operator-keys/*.pub into the token Lambda's environment; the local server reads
+// the same files when the environment does not set them.
+if (!process.env.OPERATOR_PUBLIC_KEYS) {
+  const keysDir = path.join(__dirname, "../../operator-keys");
+  process.env.OPERATOR_PUBLIC_KEYS = JSON.stringify(
+    Object.fromEntries(
+      fs
+        .readdirSync(keysDir)
+        .filter((name) => name.endsWith(".pub"))
+        .map((name) => [name.slice(0, -".pub".length), fs.readFileSync(path.join(keysDir, name), "utf8").trim()]),
+    ),
+  );
+}
+operatorTokenPostApiEndpoint(app);
 
 // Every view of the company lookup's drill-down is one page, as the edge's page router serves it.
 app.get(/^\/(cy\/)?companies-house\/company\/./, (req, res) => {

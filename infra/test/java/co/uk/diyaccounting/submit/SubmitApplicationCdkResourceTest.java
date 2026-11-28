@@ -82,9 +82,12 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
 
         infof("Created stack:", submitApplication.authStack.getStackName());
         Template authStackTemplate = Template.fromStack(submitApplication.authStack);
-        authStackTemplate.resourceCountIs("AWS::Lambda::Function", 2);
+        authStackTemplate.resourceCountIs("AWS::Lambda::Function", 3);
         assertGroupedStackHealthAlarm(
-                authStackTemplate, List.of("cognito-token-post", "custom-authorizer"), List.of(), routedPrefixes);
+                authStackTemplate,
+                List.of("cognito-token-post", "operator-token-post", "custom-authorizer"),
+                List.of(),
+                routedPrefixes);
 
         infof("Created stack:", submitApplication.hmrcStack.getStackName());
         Template hmrcStackTemplate = Template.fromStack(submitApplication.hmrcStack);
@@ -447,6 +450,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         assertResourceTotalUnder(apiStackTemplate, 450);
         assertResourceTotalUnder(apiRoutesStackTemplate, 450);
         // Confirm key routes exist, including multiple HTTP methods on the same path
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/operator/token"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/bundle"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle/{id}"));
@@ -556,7 +560,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                228,
+                229,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")

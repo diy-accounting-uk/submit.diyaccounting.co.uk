@@ -206,3 +206,43 @@ describe("operatorSnapshotGet", () => {
     });
   });
 });
+
+describe("operatorSnapshotGet with an operator token", () => {
+  beforeEach(() => {
+    mockEnforceBundles.mockReset();
+    mockInitializeSalt.mockReset();
+    mockInitializeSalt.mockResolvedValue(undefined);
+    mockS3Send.mockReset();
+    process.env.ANALYTICS_LAKE_BUCKET_NAME = "test-env-analytics-lake";
+    process.env.ENVIRONMENT_NAME = "test";
+  });
+
+  afterEach(() => {
+    delete process.env.ANALYTICS_LAKE_BUCKET_NAME;
+    delete process.env.ENVIRONMENT_NAME;
+  });
+
+  test("answers the snapshot without a bundle check when the authorizer passed an operator:read token", async () => {
+    mockS3Send.mockResolvedValueOnce({ Body: s3BodyOf({ generatedAt: "2026-09-15T03:15:00.000Z", objectives: [] }) });
+    mockS3Send.mockRejectedValueOnce(noSuchKey());
+    const event = buildLambdaEvent({
+      path: "/api/v1/operator/snapshot",
+      authorizer: { authorizer: { lambda: { scope: "operator:read", operatorHandle: "antony" } } },
+    });
+    const response = await ingestHandler(event);
+    expect(response.statusCode).toBe(200);
+    expect(mockEnforceBundles).not.toHaveBeenCalled();
+  });
+
+  test("keeps the bundle check for a Cognito caller whose scope names operator:read with no operator handle", async () => {
+    mockEnforceBundles.mockRejectedValueOnce(new BundleEntitlementError("no operator bundle", { code: "BUNDLE_FORBIDDEN" }));
+    const event = buildLambdaEvent({
+      path: "/api/v1/operator/snapshot",
+      authorizer: { authorizer: { lambda: { sub: "user-sub", scope: "operator:read" } } },
+    });
+    const response = await ingestHandler(event);
+    expect(mockEnforceBundles).toHaveBeenCalledTimes(1);
+    expect(response.statusCode).toBe(403);
+    expect(mockS3Send).not.toHaveBeenCalled();
+  });
+});

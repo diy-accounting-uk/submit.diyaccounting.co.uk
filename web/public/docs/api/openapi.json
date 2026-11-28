@@ -4465,6 +4465,13 @@
         "operationId" : "getOperatorSnapshot"
       }
     },
+    "/operator/token" : {
+      "post" : {
+        "summary" : "Get an operator token",
+        "description" : "Exchanges a request signed by a key in operator-keys/ for a one-hour operator:read token",
+        "operationId" : "operatorTokenPost"
+      }
+    },
     "/pass" : {
       "get" : {
         "summary" : "Validate a pass code",
