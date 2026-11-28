@@ -586,6 +586,110 @@ class IdentityStackTest {
                 "no prod role trusts the coordinator credentials workflow");
     }
 
+    @Test
+    void prodProofRoleTrustsOnlyTheProdProofWorkflowOnMainForOneHour() {
+        Template template = Template.fromStack(synthIdentityStack("prod"));
+
+        template.hasResourceProperties(
+                "AWS::IAM::Role",
+                Map.of(
+                        "RoleName",
+                        "submit-prod-proof-role",
+                        "MaxSessionDuration",
+                        3600,
+                        "AssumeRolePolicyDocument",
+                        Map.of(
+                                "Version",
+                                "2012-10-17",
+                                "Statement",
+                                List.of(
+                                        Map.of(
+                                                "Effect",
+                                                "Allow",
+                                                "Action",
+                                                "sts:AssumeRoleWithWebIdentity",
+                                                "Principal",
+                                                Map.of(
+                                                        "Federated",
+                                                        "arn:aws:iam::111111111111:oidc-provider/token.actions.githubusercontent.com"),
+                                                "Condition",
+                                                Match.exact(
+                                                        Map.of(
+                                                                "StringEquals",
+                                                                Map.of(
+                                                                        "token.actions.githubusercontent.com:aud",
+                                                                        "sts.amazonaws.com",
+                                                                        "token.actions.githubusercontent.com:sub",
+                                                                        "repo:diy-accounting-uk/submit.diyaccounting.co.uk:ref:refs/heads/main",
+                                                                        "token.actions.githubusercontent.com:job_workflow_ref",
+                                                                        "diy-accounting-uk/submit.diyaccounting.co.uk/.github/workflows/prod-proof.yml@refs/heads/main"))))))));
+    }
+
+    @Test
+    void prodProofRoleHoldsOnlyTheNativeLoginToggleTheTestUserAndTheHold() {
+        Template template = Template.fromStack(synthIdentityStack("prod"));
+        var statements = statementsOf(template, roleLogicalId(template, "submit-prod-proof-role"));
+
+        var allowed = statements.stream()
+                .filter(statement -> "Allow".equals(statement.get("Effect")))
+                .flatMap(statement -> actionsOf(statement).stream())
+                .sorted()
+                .toList();
+        assertEquals(
+                List.of(
+                        "cloudformation:DescribeStacks",
+                        "cognito-idp:AdminCreateUser",
+                        "cognito-idp:AdminDeleteUser",
+                        "cognito-idp:AdminGetUser",
+                        "cognito-idp:AdminSetUserMFAPreference",
+                        "cognito-idp:AdminSetUserPassword",
+                        "cognito-idp:AssociateSoftwareToken",
+                        "cognito-idp:DescribeUserPoolClient",
+                        "cognito-idp:InitiateAuth",
+                        "cognito-idp:RespondToAuthChallenge",
+                        "cognito-idp:UpdateUserPoolClient",
+                        "cognito-idp:VerifySoftwareToken",
+                        "secretsmanager:CreateSecret",
+                        "secretsmanager:DescribeSecret",
+                        "secretsmanager:GetSecretValue",
+                        "secretsmanager:PutSecretValue",
+                        "ssm:GetParameter",
+                        "ssm:PutParameter"),
+                allowed);
+        for (var statement : statements) {
+            assertFalse(
+                    "*".equals(statement.get("Resource")), "no statement of the prod-proof role names every resource");
+        }
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of("ssm:GetParameter", "ssm:PutParameter"),
+                        "Resource",
+                        "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/prod/native-auth-holders")),
+                "the hold is the one parameter the role writes");
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Deny",
+                        "Action",
+                        List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"),
+                        "Resource",
+                        List.of(
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/prod-env-*",
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/prod-env-*/index/*"))),
+                "the prod-proof role denies Scan, Query and GetItem on every environment table");
+    }
+
+    @Test
+    void ciHasNoProdProofRole() {
+        Template template = Template.fromStack(synthIdentityStack("ci"));
+        var json = template.toJSON().toString();
+        assertFalse(json.contains("submit-prod-proof-role"), "the ci identity stack has no prod-proof role");
+        assertFalse(json.contains("prod-proof.yml"), "no ci role trusts the prod-proof workflow");
+    }
+
     private static String roleLogicalId(Template template, String roleName) {
         var roles = template.findResources(
                 "AWS::IAM::Role", Match.objectLike(Map.of("Properties", Map.of("RoleName", roleName))));

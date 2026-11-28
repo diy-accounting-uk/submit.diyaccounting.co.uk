@@ -619,6 +619,11 @@ public class IdentityStack extends Stack {
             cfnOutput(this, "CoordinatorRoleArn", coordinatorRole.getRoleArn());
         }
 
+        if (PROD_PROOF_ENV_NAME.equals(props.envName())) {
+            var prodProofRole = createProdProofRole(githubOidcProviderArn, props);
+            cfnOutput(this, "ProdProofRoleArn", prodProofRole.getRoleArn());
+        }
+
         infof(
                 "IdentityStack %s created successfully for %s",
                 this.getNode().getId(), props.sharedNames().dashedDeploymentDomainName);
@@ -650,6 +655,14 @@ public class IdentityStack extends Stack {
     static final String COORDINATOR_ROLE_NAME = "submit-ci-coordinator-role";
     static final String COORDINATOR_JOB_WORKFLOW_REF =
             "diy-accounting-uk/submit.diyaccounting.co.uk/.github/workflows/coordinator-credentials.yml@refs/heads/main";
+
+    // The prod-proof role exists in the prod account only. The prod-proof.yml workflow assumes it on
+    // main to turn the Cognito native login on, run one -prod behaviour suite and turn it off.
+    // The session never holds it.
+    static final String PROD_PROOF_ENV_NAME = "prod";
+    static final String PROD_PROOF_ROLE_NAME = "submit-prod-proof-role";
+    static final String PROD_PROOF_JOB_WORKFLOW_REF =
+            "diy-accounting-uk/submit.diyaccounting.co.uk/.github/workflows/prod-proof.yml@refs/heads/main";
 
     // A role that only the named workflow on main of this repository can assume, for one hour.
     private Role githubMainWorkflowRole(
@@ -887,6 +900,68 @@ public class IdentityStack extends Stack {
                 .resources(List.of(
                         arn.apply("dynamodb", "table/%s-env-*".formatted(env)),
                         arn.apply("dynamodb", "table/%s-env-*/index/*".formatted(env))))
+                .build());
+
+        return role;
+    }
+
+    private Role createProdProofRole(String githubOidcProviderArn, IdentityStackProps props) {
+        var role = githubMainWorkflowRole(
+                props.resourceNamePrefix() + "-ProdProofRole",
+                PROD_PROOF_ROLE_NAME,
+                PROD_PROOF_JOB_WORKFLOW_REF,
+                githubOidcProviderArn);
+        var region = props.getEnv().getRegion();
+        var account = props.getEnv().getAccount();
+        var env = props.envName();
+
+        // scripts/toggle-cognito-native-auth.js turns COGNITO on and off among the app client's
+        // identity providers; scripts/ensure-cognito-test-user.js rotates the lane's synthetic-*
+        // test user and its TOTP device. InitiateAuth and RespondToAuthChallenge are listed for what
+        // the script calls; Cognito does not check IAM on them. IAM names the pool, not a user in it.
+        role.addToPolicy(allow(
+                List.of(
+                        "cognito-idp:DescribeUserPoolClient",
+                        "cognito-idp:UpdateUserPoolClient",
+                        "cognito-idp:AdminCreateUser",
+                        "cognito-idp:AdminDeleteUser",
+                        "cognito-idp:AdminGetUser",
+                        "cognito-idp:AdminSetUserPassword",
+                        "cognito-idp:AdminSetUserMFAPreference",
+                        "cognito-idp:AssociateSoftwareToken",
+                        "cognito-idp:VerifySoftwareToken",
+                        "cognito-idp:InitiateAuth",
+                        "cognito-idp:RespondToAuthChallenge"),
+                List.of(this.userPool.getUserPoolArn())));
+
+        // Both scripts find the pool and the client from this stack's outputs.
+        role.addToPolicy(allow(
+                List.of("cloudformation:DescribeStacks"),
+                List.of("arn:aws:cloudformation:%s:%s:stack/%s/*"
+                        .formatted(region, account, props.sharedNames().identityStackId))));
+
+        // ensure-cognito-test-user.js keeps each lane's TOTP secret in the test-secret namespace.
+        role.addToPolicy(allow(
+                List.of(
+                        "secretsmanager:CreateSecret",
+                        "secretsmanager:PutSecretValue",
+                        "secretsmanager:GetSecretValue",
+                        "secretsmanager:DescribeSecret"),
+                List.of("arn:aws:secretsmanager:%s:%s:secret:%s/submit/test/*".formatted(region, account, env))));
+
+        // .github/actions/hold-native-auth/hold-native-auth.mjs: the holders of the native login,
+        // so a run's disable leaves it on while another run holds it.
+        role.addToPolicy(allow(
+                List.of("ssm:GetParameter", "ssm:PutParameter"),
+                List.of("arn:aws:ssm:%s:%s:parameter/submit/%s/native-auth-holders".formatted(region, account, env))));
+
+        // No session reads a customer's row: the tables' items stay out of reach whatever else allows.
+        role.addToPolicy(PolicyStatement.Builder.create()
+                .effect(Effect.DENY)
+                .actions(List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"))
+                .resources(List.of(
+                        "arn:aws:dynamodb:%s:%s:table/%s-env-*".formatted(region, account, env),
+                        "arn:aws:dynamodb:%s:%s:table/%s-env-*/index/*".formatted(region, account, env)))
                 .build());
 
         return role;
