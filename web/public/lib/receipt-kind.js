@@ -76,20 +76,41 @@ export function receiptKindTitle(receipt, { inJointFiling = false, longPeriodLab
 }
 
 /**
- * The company and period the receipt list gives for a receipt, as one line, or "" when it gives none.
- * @param {{companyName?: string, companyNumber?: string, periodStart?: string, periodEnd?: string}} receipt
+ * The company the receipt list gives for a receipt, as one line, or "" when it gives none.
+ * @param {{companyName?: string, companyNumber?: string}} receipt
+ * @returns {string}
+ */
+export function receiptDetail(receipt) {
+  const name = typeof receipt.companyName === "string" ? receipt.companyName.trim() : "";
+  const number = typeof receipt.companyNumber === "string" ? receipt.companyNumber.trim() : "";
+  return name && number ? `${name} (${number})` : name || number;
+}
+
+/**
+ * The period a receipt's filing refers to: one date for a single day or a point in time, otherwise
+ * the start then the end; "" when the list gives no period.
+ * @param {{periodStart?: string, periodEnd?: string}} receipt
  * @param {(iso: string) => string} dateText - an ISO date as the reader reads it
  * @returns {string}
  */
-export function receiptDetail(receipt, dateText) {
-  const name = typeof receipt.companyName === "string" ? receipt.companyName.trim() : "";
-  const number = typeof receipt.companyNumber === "string" ? receipt.companyNumber.trim() : "";
-  const company = name && number ? `${name} (${number})` : name || number;
-  let period = "";
-  if (receipt.periodStart && receipt.periodEnd) {
-    period = siteText("widget.date-range", "{start} to {end}", { start: dateText(receipt.periodStart), end: dateText(receipt.periodEnd) });
-  } else if (receipt.periodEnd) {
-    period = siteText("receipts.period-ending", "period ending {end}", { end: dateText(receipt.periodEnd) });
-  }
-  return [company, period].filter(Boolean).join(", ");
+export function receiptPeriodText(receipt, dateText) {
+  if (!receipt.periodEnd) return "";
+  if (!receipt.periodStart || receipt.periodStart === receipt.periodEnd) return dateText(receipt.periodEnd);
+  return siteText("widget.date-range", "{start} to {end}", { start: dateText(receipt.periodStart), end: dateText(receipt.periodEnd) });
+}
+
+/**
+ * The receipts table's order: by the period's end, most recent first, then by the submission's kind,
+ * then by when it was submitted, most recent first. A row with no period follows every row with one.
+ * @param {{periodEnd?: string, kindTitle?: string, timestamp?: string}} first
+ * @param {{periodEnd?: string, kindTitle?: string, timestamp?: string}} second
+ * @returns {number}
+ */
+export function compareReceiptRows(first, second) {
+  if (Boolean(first.periodEnd) !== Boolean(second.periodEnd)) return first.periodEnd ? -1 : 1;
+  const byPeriod = String(second.periodEnd ?? "").localeCompare(String(first.periodEnd ?? ""));
+  if (byPeriod) return byPeriod;
+  const byKind = String(first.kindTitle ?? "").localeCompare(String(second.kindTitle ?? ""));
+  if (byKind) return byKind;
+  return String(second.timestamp ?? "").localeCompare(String(first.timestamp ?? ""));
 }

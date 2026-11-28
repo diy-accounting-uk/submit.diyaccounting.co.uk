@@ -385,6 +385,8 @@ export async function ingestHandler(event) {
     inProgressData = {
       // The company whose cached register answers an accepted statement drops.
       companyNumber: statement.companyNumber,
+      // The date the statement is made up to, which its receipt names as the period it covers.
+      madeUpDate: statement.reviewDate,
       ...(welsh ? { language: "cy" } : {}),
       // The keyed hashes of the names and addresses the statement sends, so a rejection read later
       // can be stripped of them.

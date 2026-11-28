@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 import { describe, test, expect } from "vitest";
-import { receiptDetail, receiptKindTitle } from "../public/lib/receipt-kind.js";
+import { compareReceiptRows, receiptDetail, receiptKindTitle, receiptPeriodText } from "../public/lib/receipt-kind.js";
 
 describe("receiptKindTitle", () => {
   const titles = [
@@ -72,22 +72,67 @@ describe("receiptKindTitle", () => {
 });
 
 describe("receiptDetail", () => {
+  test("gives the company name and number", () => {
+    expect(receiptDetail({ companyName: "HARBOUR LANE JOINERY LIMITED", companyNumber: "00000001" })).toBe(
+      "HARBOUR LANE JOINERY LIMITED (00000001)",
+    );
+  });
+
+  test("gives the number alone when that is all the list holds, and nothing without either", () => {
+    expect(receiptDetail({ companyNumber: "00000001" })).toBe("00000001");
+    expect(receiptDetail({ receiptKind: "vat-return" })).toBe("");
+  });
+});
+
+describe("receiptPeriodText", () => {
   const dateText = (iso) => `[${iso}]`;
+  const periods = [
+    [
+      "a VAT return's quarter",
+      { receiptKind: "vat-return", periodStart: "2025-10-01", periodEnd: "2025-12-31" },
+      "[2025-10-01] to [2025-12-31]",
+    ],
+    [
+      "a Company Tax Return's accounting period",
+      { receiptKind: "company-tax-return", periodStart: "2024-04-01", periodEnd: "2025-03-31" },
+      "[2024-04-01] to [2025-03-31]",
+    ],
+    ["accounts' period end", { receiptKind: "micro-entity-accounts", periodEnd: "2025-03-31" }, "[2025-03-31]"],
+    ["a confirmation statement's made-up date", { receiptKind: "confirmation-statement", periodEnd: "2025-09-21" }, "[2025-09-21]"],
+    [
+      "an Income Tax quarterly update's period",
+      { receiptKind: "itsa-period-uk-property", periodStart: "2024-04-06", periodEnd: "2024-07-05" },
+      "[2024-04-06] to [2024-07-05]",
+    ],
+    ["a period of one day", { receiptKind: "vat-return", periodStart: "2025-12-31", periodEnd: "2025-12-31" }, "[2025-12-31]"],
+    ["a kind that holds no period", { receiptKind: "change-of-name" }, ""],
+  ];
+  for (const [name, receipt, text] of periods) {
+    test(`writes ${name} as "${text}"`, () => {
+      expect(receiptPeriodText(receipt, dateText)).toBe(text);
+    });
+  }
+});
 
-  test("gives the company name and number and the period", () => {
-    expect(
-      receiptDetail(
-        { companyName: "HARBOUR LANE JOINERY LIMITED", companyNumber: "00000001", periodStart: "2025-04-01", periodEnd: "2026-03-31" },
-        dateText,
-      ),
-    ).toBe("HARBOUR LANE JOINERY LIMITED (00000001), [2025-04-01] to [2026-03-31]");
-  });
-
-  test("gives the number alone, or the period end alone, when that is all the list holds", () => {
-    expect(receiptDetail({ companyNumber: "00000001", periodEnd: "2026-03-31" }, dateText)).toBe("00000001, period ending [2026-03-31]");
-  });
-
-  test("gives nothing for a receipt the list holds no company or period for", () => {
-    expect(receiptDetail({ receiptKind: "vat-return" }, dateText)).toBe("");
+describe("compareReceiptRows", () => {
+  test("orders by the period's end, most recent first, then by kind, then by when submitted, most recent first, with no period last", () => {
+    const rows = [
+      { id: "no-period-new", timestamp: "2026-03-01T00:00:00Z", kindTitle: "Change of company name" },
+      { id: "older-period", periodEnd: "2024-03-31", kindTitle: "Accounts", timestamp: "2026-02-01T00:00:00Z" },
+      { id: "vat-later", periodEnd: "2025-03-31", kindTitle: "VAT return", timestamp: "2025-05-01T00:00:00Z" },
+      { id: "ct", periodEnd: "2025-03-31", kindTitle: "Company Tax Return", timestamp: "2025-12-01T00:00:00Z" },
+      { id: "vat-earlier", periodEnd: "2025-03-31", kindTitle: "VAT return", timestamp: "2025-04-15T00:00:00Z" },
+      { id: "no-period-old", timestamp: "2025-01-01T00:00:00Z", kindTitle: "Change of company name" },
+      { id: "newest-period", periodEnd: "2025-12-31", kindTitle: "VAT return", timestamp: "2026-01-20T00:00:00Z" },
+    ];
+    expect([...rows].sort(compareReceiptRows).map((row) => row.id)).toEqual([
+      "newest-period",
+      "ct",
+      "vat-later",
+      "vat-earlier",
+      "older-period",
+      "no-period-new",
+      "no-period-old",
+    ]);
   });
 });

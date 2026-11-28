@@ -3697,13 +3697,17 @@ cy = '''Eich derbynebau'''
 hash = "ae44cc60af59"
 cy = '''Y derbynebau a anfonodd CThEF a Thŷ’r Cwmnïau yn ôl ar gyfer eich cyflwyniadau'''
 
-[strings."receipts.date-99c40a"]
-hash = "99c40ab40592"
-cy = '''Dyddiad'''
+[strings."receipts.period-6e795d"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
 
-[strings."receipts.receipt-dad5a9"]
-hash = "dad5a9692313"
-cy = '''Derbynneb'''
+[strings."receipts.submission-8d11f7"]
+hash = "8d11f7f3b359"
+cy = '''Cyflwyniad'''
+
+[strings."receipts.submitted-649004"]
+hash = "64900440a8c9"
+cy = '''Cyflwynwyd'''
 
 [strings."receipts.no-receipts-yet-3d93a3"]
 hash = "3d93a35cf00f"
@@ -3741,13 +3745,13 @@ cy = '''{part} o {parts}'''
 hash = "3d93a35cf00f"
 cy = '''Dim derbynebau eto.'''
 
-[strings."receipts.col-date"]
-hash = "99c40ab40592"
-cy = '''Dyddiad'''
+[strings."receipts.col-period"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
 
-[strings."receipts.col-receipt"]
-hash = "dad5a9692313"
-cy = '''Derbynneb'''
+[strings."receipts.col-submission"]
+hash = "8d11f7f3b359"
+cy = '''Cyflwyniad'''
 
 [strings."receipts.kind-accounts"]
 hash = "8a7c8b67fe8b"
@@ -29811,6 +29815,6 @@ cy = '''Diweddariad Treth Incwm'''
 hash = "dad5a9692313"
 cy = '''Derbynneb'''
 
-[strings."receipts.period-ending"]
-hash = "a9c2c995c8c9"
-cy = '''cyfnod yn dod i ben {end}'''
+[strings."receipts.col-submitted"]
+hash = "64900440a8c9"
+cy = '''Cyflwynwyd'''

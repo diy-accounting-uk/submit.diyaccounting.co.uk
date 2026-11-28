@@ -27,11 +27,22 @@ import { requestCustomerEmail } from "../lib/customerEmailRequest.js";
  * @param {string} params.actor
  * @param {string} [params.clientId]
  * @param {string} params.receiptKind - e.g. "vat-return", "itsa-final-declaration", "ct-return"
+ * @param {{start?: string, end: string}} [params.receiptPeriod] - the period the filing refers to, when the receipt itself does not hold it
  * @param {boolean} params.synthetic - True when a test or sandbox flow caused the filing
  * @param {"en"|"cy"} [params.language] - "cy" when the reader filed with the Welsh choice: the email is in Welsh
  */
-export async function recordFiledReceipt({ userSub, receiptId, receipt, actor, clientId, receiptKind, synthetic, language }) {
-  await putReceipt(userSub, receiptId, withReceiptKind(receipt, receiptKind), actor, clientId);
+export async function recordFiledReceipt({
+  userSub,
+  receiptId,
+  receipt,
+  actor,
+  clientId,
+  receiptKind,
+  receiptPeriod,
+  synthetic,
+  language,
+}) {
+  await putReceipt(userSub, receiptId, withReceiptKind(receipt, receiptKind, receiptPeriod), actor, clientId);
   await requestReceiptEmail({ userSub, receiptId, clientId, receiptKind, synthetic, language });
 }
 
@@ -50,6 +61,7 @@ export async function recordFiledReceipt({ userSub, receiptId, receipt, actor, c
  * @param {string} params.actor
  * @param {string} [params.clientId]
  * @param {string} params.receiptKind
+ * @param {{start?: string, end: string}} [params.receiptPeriod]
  * @param {boolean} params.synthetic
  * @param {"en"|"cy"} [params.language]
  * @returns {Promise<{receiptId: string, hashedSub: string, tokenChargedAt?: string}>}
@@ -62,13 +74,14 @@ export async function recordFiledReceiptForSubmission({
   actor,
   clientId,
   receiptKind,
+  receiptPeriod,
   synthetic,
   language,
 }) {
   const receiptId = `${sentAt}-${submissionNumber}`;
   let stored = await findReceiptForSubmission(userSub, submissionNumber, sentAt);
   if (!stored) {
-    const hashedSub = await putReceiptIfNew(userSub, receiptId, withReceiptKind(receipt, receiptKind), actor, clientId);
+    const hashedSub = await putReceiptIfNew(userSub, receiptId, withReceiptKind(receipt, receiptKind, receiptPeriod), actor, clientId);
     stored = hashedSub ? { receiptId, hashedSub } : await findReceiptForSubmission(userSub, submissionNumber, sentAt);
     if (!stored) throw new Error(`Receipt of submission ${submissionNumber} is neither new nor found`);
   }
@@ -81,9 +94,23 @@ export async function recordFiledReceiptForSubmission({
   return stored;
 }
 
-// The receipt keeps the kind of filing it records, so the receipts list can name it.
-function withReceiptKind(receipt, receiptKind) {
-  return receipt && typeof receipt === "object" && !Array.isArray(receipt) && receiptKind ? { ...receipt, receiptKind } : receipt;
+/**
+ * The period a filing refers to, as the receipt keeps it: one date for a point in time, a start
+ * and an end otherwise; undefined without an end.
+ * @param {string} [start] - ISO date
+ * @param {string} [end] - ISO date
+ * @returns {{start?: string, end: string}|undefined}
+ */
+export function receiptPeriodOf(start, end) {
+  if (!end) return undefined;
+  return start && start !== end ? { start, end } : { end };
+}
+
+// The receipt keeps the kind of filing it records, and the period when it holds none of its own, so
+// the receipts list can name both.
+function withReceiptKind(receipt, receiptKind, receiptPeriod) {
+  if (!receipt || typeof receipt !== "object" || Array.isArray(receipt)) return receipt;
+  return { ...receipt, ...(receiptKind ? { receiptKind } : {}), ...(receiptPeriod ? { receiptPeriod } : {}) };
 }
 
 async function requestReceiptEmail({ userSub, receiptId, clientId, receiptKind, synthetic, language }) {

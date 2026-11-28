@@ -30,7 +30,7 @@ import {
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
 import { processSqsRecords } from "../../lib/sqsWorkerHelper.js";
-import { recordFiledReceipt } from "../../services/filedReceipt.js";
+import { recordFiledReceipt, receiptPeriodOf } from "../../services/filedReceipt.js";
 import { closeVatReturnRow } from "../../data/dynamoDbDueListRepository.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
@@ -730,6 +730,7 @@ export async function ingestHandler(event) {
     requestId,
     traceparent,
     correlationId,
+    periodStart,
     periodEnd,
   };
   logger.info({ message: "Handler entry", waitTimeMs, requestId, isInitialRequest });
@@ -794,6 +795,7 @@ export async function ingestHandler(event) {
             actor: resolveActorClass(),
             clientId: payload.clientId,
             receiptKind: "vat-return",
+            receiptPeriod: receiptPeriodOf(payload.periodStart, payload.periodEnd),
             synthetic: payload.hmrcAccount === "synthetic",
             language: payload.language,
           });
@@ -938,6 +940,7 @@ export async function workerHandler(event) {
           actor: resolveActorClass(),
           clientId: payload.clientId,
           receiptKind: "vat-return",
+          receiptPeriod: receiptPeriodOf(payload.periodStart, payload.periodEnd),
           synthetic: payload.hmrcAccount === "synthetic",
           language: payload.language,
         });
