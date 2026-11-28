@@ -18,8 +18,8 @@ name, then the wave and the batch that build the row, or `beside` for a row with
 with no such field is in no set. Anything touching code goes through a `claude/*` branch and PR;
 the operator merges.
 
-**Prod runs deployment prod-09a0dff** (`deploy.yml` run 46157553168 of `main` at 09a0dfffb, PR #886, 2026-11-28; it carries PR #885's thirty hosted tools); `destroy-prod.yml` removed the previous set at 15:47 UTC.
-**ci**: `ci-set1` is the last known good set and the only ci set; PR #887's deploy (46166865062) runs on it.
+**Prod runs deployment prod-84336b4** (`deploy.yml` run 46171191061 of `main` at 84336b43d, PR #887, AC3 to AC7, 2026-11-28); `destroy-prod.yml` removed the previous set at 18:22 UTC.
+**ci**: `ci-set1` is the last known good set and the only ci set; its self-destruct timer was re-armed at 17:00 UTC.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,
