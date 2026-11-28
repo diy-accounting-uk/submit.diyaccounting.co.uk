@@ -620,6 +620,16 @@ OIAX1, IAX1 ──► IAX2, IAX3, IAX4, IAX5 ──► IAX6 ──► IAX7 ─�
 - A sandbox final declaration includes every kind of income the design names, and its calculation shows them.
 - IA6's application lists the add-on APIs with their run ids.
 
+## Income Tax passes for spreadsheets customers
+
+The operator, 2026-11-28: spreadsheets customers do not need to pay. Each year the operator sends a pass link (`NEXT.md` DON1) that grants a filing year with room to redeem it twice. When MTD Income Tax opens on prod, that pass adds an Income Tax year, and the day pass covers the quarterly updates as it covers VAT. Today the Income Tax activities are in `resident-pro` only and are not listed on prod (`web/public/submit.catalogue.toml`, `self-employed` and `self-employed-year-end`).
+
+| # | Task | Owner | Model | Size | Follows |
+|---|---|---|---|---|---|
+| OIP1 | The price of Resident SE for a year and a month, in pounds | Operator | none | 0 files | none |
+| IP1 | A `resident-se` bundle sold by subscription that unlocks the Income Tax activities (the reads, the quarterly updates, the calculation, the year end, the property details), and its hidden `resident-se-comp` for passes; Stripe prices by `stripe-catalogue-sync`; the bundles page, privacy and terms text; `resident-pro` includes it | Claude Code | Sonnet | ~8 files | UH3, OIP1 |
+| IP2 | The day pass unlocks the quarterly updates: `day-guest` joins the bundles of the quarterly update activity, and the year end stays with `resident-se`; the `day-guest` cap of 100 active passes is set from the VAT and Income Tax deadline peaks on the 7th of the month | Claude Code | Sonnet | ~4 files | UH3 |
+
 ## The application, as the phase-2 plan designed it
 
 From `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_ITSA_PHASE_2.md`. The
