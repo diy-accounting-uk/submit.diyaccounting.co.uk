@@ -67,7 +67,7 @@ SA1 ──► SA2 ──► SA4 ──► SA5a..SA5e ──► SA7 ──┘    
 
 ## 5. After this plan
 
-Micro-employer payroll (PAYE RTI, FPS and EPS) follows the Self Assessment return (operator, 2026-11-28; bundle B12 of the report). Its plan is written when this plan's build starts.
+Micro-employer payroll (PAYE RTI, FPS and EPS) follows the Self Assessment return (operator, 2026-11-28; bundle B12 of the report): `PLAN_MICRO_PAYROLL.md`, which shares SA6's tax and National Insurance rules.
 
 ## 6. Proof
 
