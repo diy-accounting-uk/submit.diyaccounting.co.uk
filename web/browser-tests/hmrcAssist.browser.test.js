@@ -288,7 +288,7 @@ test.describe("HMRC Assist check on the VAT return, in English and Welsh", () =>
     const { acknowledgeRequests } = await openForm(page, { report: bilingualReport, pagePath: "/cy/hmrc/vat/submitVat.html" });
     await expect(page.locator("h1")).toHaveText("Cyflwyno Ffurflen TAW");
     await expect(page.locator('label[for="vatDueSales"]')).toHaveText(
-      "Blwch 1: TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill",
+      "TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill (blwch 1)",
     );
     await expect(page.locator('label[for="declaration"]')).toContainText(
       "Drwy gyflwyno’r Ffurflen TAW hon, rydych yn gwneud datganiad cyfreithiol",
