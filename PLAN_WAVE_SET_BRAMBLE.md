@@ -25,6 +25,10 @@
 
 (operator, 2026-11-28: `PLAN_DIYA_GL_PRODUCT.md` and its GLX1 leave this set.)
 
+> For each of the plans in the bramble wave set, please make sure that all the tasks in that plan are both: 1 current (still need doing) and those that still need doing are in the bramble wave set.
+
+(operator, 2026-11-28.)
+
 ## Status
 
 defined 2026-11-25; its rows are off `NEXT.md`, and both plans have passed `/plan-review-loop`. Bramble starts only when the operator asks for it; comet's merge does not start it (operator, 2026-11-27). On that request its rows go on the board and wave 1 branches from `origin/main`.
@@ -41,19 +45,16 @@ Use what is paid for (the laptop, the subscriptions, the cloud workers) and spen
 - **submit, diya-gl standards, 2 rows**: GLS10, GLV1 (`PLAN_DIYA_GL_STANDARDS.md`).
 - **spreadsheets, diya-gl standards, 9 rows, one pull request in `../spreadsheets.diyaccounting.co.uk`**: GLS7, GLS19, GLS11, GLS12, GLS18, GLS20, GLS13, GLS17, GLS14 (`PLAN_DIYA_GL_STANDARDS.md`), built by the spreadsheets pool (`/collab-loop`, "Spreadsheets rows").
 - **Beside**: OPAY1 (the operator adds Initiate payment to the sandbox application before W5, and to the production application; `PLAN_VAT_PAYMENTS.md`): the sandbox subscription is done and the production change is requested from HMRC (2026-11-28).
-- **Left out, with the test that removed each**:
-  - CR14 (test 4, the operator's answer): the reports launch in the next set, after the operator's look on ci.
-  - ODUE2 (test 4): the operator tries the due list on this set's ci deploy; DUE14 (the launch) follows it in the next set.
-  - PAY7 (test 1): the payments launch (privacy text, availability, the prod MCP tool set, the listing text) waits on PAY6 on ci and OPAY1; it goes in the next set, as CR14 and DUE14 do.
-  - OCR1 (test 4): the operator posts the licence question.
-  - GLS8 and GLS15 (test 1): each bumps Submit to a diya-gl release that this set's spreadsheets pull request publishes (GLS7 for GLS8, GLS14 for GLS15), so they go in the next set, after that release.
+- **Beside, the operator's**: OCR1 (the operator posts the licence question, `PLAN_COMPANY_REPORTS.md`); ODUE2 (the operator tries the due list on this set's ci deploy, `PLAN_DUE_LIST.md`).
+- **L1, the launch wave** (submit, after the ci proofs and ODUE2, on the set branch before the merge, so the set still costs one prod deploy): CR14 (the reports launch, after the operator's look at the reports on ci), DUE14 (the due list launch, with DUE10's privacy text), PAY7 (the payments launch, after PAY6 on ci and OPAY1 step 3). Each lists its activity on prod; each needs the operator's approval of its launch, asked when its other preconditions hold.
+- **A1, after the diya-gl release** (a second submit pull request, after the spreadsheets pull request merges and publishes diya-gl): GLS8 (Submit reads `accountsFacts`, from the GLS7 release) and GLS15 (the receipt pages link a filing to the DIYA-GL book, from the GLS14 release).
 
 ## Rules for this set
 
 - **Append-only shared files.** In the company reports rows, `web/public/companies-house/companyReports.page.js`, the `REPORT_MODULES` map in `app/functions/companies-house/companiesHouseCompanyReportGet.js`, `app/lib/companyReports/wording.js` and the simulator files `app/http-simulator/routes/companies-house.js`, `app/http-simulator/scenarios/companies.js` and `app/http-simulator/scenarios/filing-history.js` are treated as registries: each row adds its own render function, its own map entry and its own route or scenario block, and edits no other row's lines. The integrator merges them by keeping both sides. `i18n/cy.toml`, `web/public/submit.catalogue.toml`, `app/bin/server.js`, `REPORT_CAPABILITIES.md`, the Java names classes and the counts in `infra/test/java` are registries as always. In spreadsheets, `diya-gl/README.md` is append-only per task.
 - **Nothing unlaunched shows on prod.** DUE10's change to `web/public/privacy.html` moves to DUE14, the launch, so the prod privacy page describes no processing before the due list is live. DUE13's entry links on `company-filing-deadlines.html`, `get-started.html` and the home page render only where the `due-list` activity is listed (`isActivityListedInEnvironment`), so prod shows none before DUE14. PAY2 adds the activity `vat-payment` with no `prod`; the PAY3 panel renders only where it is listed, and PAY5's "pay it" step in the published plugin skill moves to PAY7, so prod shows no payment feature before PAY7.
 - **A new route comes from its Lambda's props.** `ApiStack` and `ApiRoutesStack` make each route from the `lambdaFunctionProps` of the stack that owns the Lambda (`SubmitApplication.java`, the list near line 768), with the path and method in that stack's names class (`AccountNames.java`, `HmrcNames.java`, `AuthNames.java`). No row edits `infra/main/java/co/uk/diyaccounting/submit/stacks/ApiRoutes.java`.
-- **`AccountStack.java` belongs to the due list rows.** DUE5 (W1), DUE10 (W2), DUE11 (W3), DUE9 (W5) and DUE12 (W6) each add their Lambda there, one batch per wave. Its Lambda count is 41 (`SubmitApplicationCdkResourceTest.java` line 306): DUE5, DUE10 and DUE9 add one each, DUE11 none and DUE12 two, so 46 at the end of the set.
+- **`AccountStack.java` belongs to the due list rows.** DUE5 (W1), DUE10 (W2), DUE11 (W3), DUE9 (W5) and DUE12 (W6) each add their Lambda there, one batch per wave. Its Lambda count is 41 (`SubmitApplicationCdkResourceTest.java` line 309): DUE5, DUE10 and DUE9 add one each, DUE11 none and DUE12 two, so 46 at the end of the set.
 - **DUE12's routes.** Its two Lambdas go in `AccountStack.java` beside the other due-list Lambdas, and the public feed path `/api/v1/public/due-calendar/` joins the `due-list` activity's `paths` in the catalogue. The feed answers only to a hashed token, so the route on prod exposes no data before DUE14.
 - **HMRC sandbox and Companies House.** DUE7, DUE8 and PAY6 prove on the proxy lane against the HMRC sandbox from a worker given ci credentials (`.claude/skills/new-cloud-session/new-cloud-session.sh creds <codename>`). CR9's real documents are the five `register-*.xhtml` files in `app/unit-tests/fixtures/filed-accounts/`.
 - **diya-gl releases after Submit reads v3.** The spreadsheets pull request publishes diya-gl to npm when it merges (`publish-diya-gl.yml`). GLS11 makes the engine write v3 books, and Submit reads them only with GLS10, so the submit pull request (with GLS10) reaches prod before the spreadsheets pull request merges. The spreadsheets gate is the router `npm test` with its `VERDICT` line; the tasks follow `PLAN_DIYA_GL_STANDARDS.md` section 5.
@@ -70,6 +71,7 @@ Use what is paid for (the laptop, the subscriptions, the cloud workers) and spen
 | W1 | cl4 | CL4 | Sonnet | `web/public/companies-house/companySearch.page.js` and `companySearch.html` |
 | W1 | pay-client | PAY1 | Sonnet | `app/services/hmrcPaymentClient.js` (new), `app/http-simulator/routes/hmrc-make-payment.js` (new) and its line in `app/http-simulator/server.js`, their tests |
 | W1 | fee-disputes | FFP1 | Opus, Sonnet | `app/functions/billing/billingWebhookPost.js` (the dispute and early fraud warning cases), `app/services/disputeEvidence.js` (new), `app/services/activityCharges.js`, `app/data/dynamoDbActivityChargeRepository.js`, `app/services/companiesHouseSubmissionStatus.js`, `BillingWebhookStack.java`, `infra/stripe/stripe.toml`, `scripts/fee-hold-lift.mjs` (new), their tests |
+| W1 | gl-read | GLS10, GLV1 | Sonnet | `scripts/build-books-bundle.mjs` (a v3 book read through the bundle), the books-import and MCP book unit tests, `web/browser-tests/booksImport.browser.test.js` (the small company summary book case) |
 | W2 | cr8 | CR8 | Sonnet | `app/lib/companyReports/history.js`, the `profile` trim in `app/services/companiesHouseCache.js`, their tests |
 | W2 | cr6 | CR6 | Sonnet | `app/lib/companyReports/capital.js`, its tests |
 | W2 | due-page | DUE6 | Sonnet | `web/public/due.html`, its page script, `web/browser-tests/dueList.browser.test.js` |
@@ -81,7 +83,7 @@ Use what is paid for (the laptop, the subscriptions, the cloud workers) and spen
 | W3 | fee-gate | FFP2 | Opus, Sonnet | `app/services/filingFeeGate.js` (new), `billingActivityCheckoutPost.js`, `billingWebhookPost.js` (`handleActivityChargeComplete`, `handleCheckoutComplete`, `invoice.paid`), `activityCharges.js`, `dynamoDbActivityChargeRepository.js`, `dynamoDbBundleRepository.js`, `companiesHouseConfirmationStatementPost.js` and `companiesHouseFormFiling.js` (the hold check and refund at filing, the refusal code), `mockBilling.js`, the filing fees table in `DataStack.java` and `DataNames.java`, `BillingStack.java`, `BillingWebhookStack.java`, `CompaniesHouseStack.java` (the Stripe keys and Query for the two fee Lambdas), `SubmitApplication.java`, `SubmitEnvironment.java`, `.env.ci`, `.env.prod`, `.env.proxy`, `.env.test`, `scripts/salt-rotation-tables.json`, `app/bin/dynamodb.js`, `LambdaEnvironmentWiringCdkResourceTest.java`, the counts in `infra/test/java` |
 | W4 | due-page | DUE8 | Sonnet | the due page and its script |
 | W4 | pay-pages | PAY4 | Sonnet | `web/public/hmrc/vat/submitVat.page.js` (`displayReceipt`), `web/public/hmrc/receipt/receipts.page.js`, `web/public/hmrc/vat/vatLiabilities.page.js`, `vatPayments.page.js`, their browser tests, the getVatLiabilities simulator step (`behaviour-tests/getVatLiabilities.behaviour.test.js`) |
-| W4 | pay-mcp | PAY5 (after PAY3 in W3) | Sonnet | `mcp/lib/handoff-tools.js`, `mcp/lib/hosted-tools.js` (`HOSTED_TOOL_NAMES` only), `mcp/lib/tool-annotations.js`, `mcp/lib/server.js`, `mcp/lib/vat-payment-links.js` (new), `mcp/test/`, `web/developer/mcp-api.html`, on comet's versions of them |
+| W4 | pay-mcp | PAY5 (after PAY3 in W3) | Sonnet | `mcp/lib/handoff-tools.js`, `mcp/lib/hosted-tools.js` (`HOSTED_TOOL_NAMES` only), `mcp/lib/tool-annotations.js`, `mcp/lib/server.js`, `mcp/lib/vat-payment-links.js` (new), `mcp/test/`, `web/developer/mcp-api.html` |
 | W4 | fee-ops | FFP3 | Sonnet | `app/functions/analytics/operatorSnapshotPublish.js` (the `filingFees` block), `OperatorSnapshotPublish.java`, `AnalyticsStack.java`, `SubmitEnvironment.java`, `web/public/operator/dashboard.page.js`, `customerEmailSend.js`, `customerEmailTemplates.js` (the operator kinds), the email requests in `billingWebhookPost.js` |
 | W5 | due-page | DUE9 | Sonnet | `app/functions/account/dueListUserRowPut.js`, `AccountStack.java`, the due page |
 | W5 | pay-proof | PAY6 | Sonnet | the getVatLiabilities proxy suite and the mcpPrepareVatReturn simulator suite (a worker with ci credentials for the HMRC sandbox) |
@@ -104,7 +106,6 @@ W1 state: pending.
 | S3 | gl-filings | GLS13, then GLS17 | Sonnet | the filings register and period lock (section 3.8), then the v3 validation (section 3.10) |
 | S4 | gl-books-page | GLS14 | Sonnet | the books page records a filing from a link (section 3.8) |
 
-GLS10 and GLV1 join submit wave W1 as the batch `gl-read` (Sonnet; `scripts/build-books-bundle.mjs`, the books-import and MCP book unit tests, `web/browser-tests/booksImport.browser.test.js`).
 
 S1 state: pending.
 
@@ -115,9 +116,9 @@ S1 state: pending.
 
 ## The push
 
-1. Rebase the set branch on `origin/main` (with comet merged, which lands first) and gate it again.
+1. Rebase the set branch on `origin/main` and gate it again.
 2. Push `claude/bramble-set`, open one PR whose body lists the rows by wave, and `/watch` it. The spreadsheets set branch gets its own PR in `../spreadsheets.diyaccounting.co.uk`, which merges only after the submit PR is on prod. The push makes the ci set.
-3. ci proofs, inside the set's self-destruct delay:
+3. ci proofs, inside the set's self-destruct delay, then L1 (CR14, DUE14, PAY7) on the set branch with the operator's launch approvals:
    - CR4 to CR9: the drill-down page of a test company shows the reports index and each of the six views.
    - CL4: the accounts list shows the due filings as rows.
    - DUE5: one invoke of the refresh Lambda writes the Companies House rows of a watched test company.
@@ -131,7 +132,7 @@ S1 state: pending.
 
 ## After the deploy
 
-- The next set: PAY7 (the payments launch, after PAY6 on ci and OPAY1), CR14 (reports launch), DUE14 (due list launch, after ODUE2, with DUE10's privacy text).
+- The spreadsheets pull request merges and publishes diya-gl; then A1 (GLS8, GLS15) as the set's second submit pull request.
 
 ## When the set branch fails
 
