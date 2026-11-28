@@ -3,7 +3,7 @@
   "name": "io.github.diy-accounting-uk/diya-submit",
   "title": "DIY Accounting Submit",
   "description": "Keeps DIYA-GL books, works out VAT, accounts and CT600 figures, links the forms. Files no return.",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "websiteUrl": "https://submit.diyaccounting.co.uk",
   "icons": [{ "src": "https://submit.diyaccounting.co.uk/images/connector-icon.png", "mimeType": "image/png", "sizes": ["512x512"] }],
   "repository": {
@@ -21,7 +21,7 @@
     {
       "registryType": "npm",
       "identifier": "@diy-accounting-uk/diya-submit",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "transport": {
         "type": "stdio"
       }

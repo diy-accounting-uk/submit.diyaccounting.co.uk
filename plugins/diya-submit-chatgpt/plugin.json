@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "diya-submit",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Keep your bookkeeping in DIY Accounting Submit from your assistant: read and change your DIYA-GL books, work out a UK VAT return under Making Tax Digital (MTD), company accounts and a Company Tax Return from your records, then open the link the assistant gives you and check and file each one yourself on the Submit site.",
   "author": {
     "name": "DIY Accounting Limited",
@@ -43,19 +43,17 @@
       "interface": {
         "displayName": "DIY Accounting Submit: MTD VAT",
         "shortDescription": "Bookkeeping, VAT and accounts",
-        "longDescription": "Keep your bookkeeping in DIY Accounting Submit and work out what you file from your records, from your assistant.\n\nWhat it does:\n- Lists the DIYA-GL books saved in your account and opens one. A DIYA-GL book is one business's sales, purchases and bank lines for a year.\n- Reads your records: the profit and loss account, balance sheet, tax and VAT figures, the book checks, your largest customers and suppliers, and the chart of accounts.\n- Records or corrects sales, purchases and bank lines, saving each change as a new version of the DIYA-GL book, with an undo. Starts a new DIYA-GL book, next year's, or a company's next year from the Companies House register.\n- Derives the nine boxes of an MTD VAT return for a quarter, with the lines behind them, and a company's micro-entity or small company accounts and Company Tax Return.\n- Gives you a link to the VAT, accounts or Company Tax Return form on the Submit site with the figures filled in. You open it, check the figures and file it yourself in the browser.\n- Looks up a tax rule, rate or deadline with the gov.uk page that states it, and a company's filing deadlines on the Companies House register.\n- Reads the receipts stored for the VAT returns and accounts you filed.\n\nWho it is for: a UK business that keeps its records in DIY Accounting Submit, for example a limited company (Ltd) or a sole trader.\n\nLimits: no tool in this plugin files a return or accounts, or pays HMRC. You need an existing DIY Accounting Submit account. The plugin gives no tax advice.",
+        "longDescription": "Keep your bookkeeping in DIY Accounting Submit and work out what you file from your records, from your assistant.\n\nWhat it does:\n- Lists the DIYA-GL books saved in your account and opens one. A DIYA-GL book is one business's sales, purchases and bank lines for a year.\n- Records or corrects sales, purchases and bank lines, saving each change as a new version of the DIYA-GL book, with an undo. Starts a new DIYA-GL book, next year's, or a company's next year from the Companies House register.\n- Derives the nine boxes of an MTD VAT return for a quarter, with the lines behind them, and a company's micro-entity or small company accounts and Company Tax Return.\n- Gives you a link to the VAT, accounts or Company Tax Return form on the Submit site with the figures filled in. You open it, check the figures and file it yourself in the browser.\n- Reads the receipts stored for the VAT returns and accounts you filed.\n\nWho it is for: a UK business that keeps its records in DIY Accounting Submit, for example a limited company (Ltd) or a sole trader.\n\nLimits: no tool in this plugin files a return or accounts, or pays HMRC. You need an existing DIY Accounting Submit account. The plugin gives no tax advice.",
         "developerName": "DIY Accounting Limited",
         "category": "Finance",
         "capabilities": [
           "Keep your bookkeeping in DIYA-GL books saved in your DIY Accounting Submit account",
           "Read the profit and loss account, balance sheet and book checks of a DIYA-GL book",
-          "Find your largest customers, suppliers and costs in your records",
           "Record or correct sales, purchases and bank lines, with an undo",
           "Start a new DIYA-GL book, next year's, or a company's from the Companies House register",
           "Work out a Making Tax Digital (MTD) VAT return from your records",
           "Work out a company's micro-entity or small company accounts and Company Tax Return",
           "Give a link to file the VAT return, accounts or Company Tax Return in the browser",
-          "Look up a tax rule, rate or deadline with its gov.uk source",
           "Read your stored VAT and accounts receipts"
         ],
         "websiteURL": "https://submit.diyaccounting.co.uk/mcp.html?utm_source=chatgpt&utm_medium=directory&utm_campaign=plugin-listing",
@@ -64,7 +62,7 @@
         "termsOfServiceURL": "https://submit.diyaccounting.co.uk/terms.html",
         "defaultPrompt": [
           "Work out my MTD VAT return for the quarter ended 30 June 2025",
-          "Who were my five biggest customers last year?",
+          "Prepare my Company Tax Return for the year ended 31 March 2025",
           "Prepare my company's accounts to file at Companies House"
         ],
         "brandColor": "#1F4E79",
@@ -73,7 +71,7 @@
       },
       "publication": {
         "countries": ["GB"],
-        "release_notes": "Version 0.1.8. The plugin now keeps your bookkeeping as well as working out your VAT: it reads the figures, lines and checks of your DIYA-GL books, records and corrects lines with an undo, starts new DIYA-GL books, works out company accounts and a Company Tax Return, gives links that open the VAT, accounts and Company Tax Return forms with the figures filled in, and looks up tax rules and rates with their gov.uk sources. The listing says DIYA-GL book and your records."
+        "release_notes": "Version 0.1.9. The listing names what the plugin files: VAT returns, company accounts and Company Tax Returns, each through a link that opens the form on the Submit site with the figures filled in."
       },
       "review": {
         "demo_recording_url": "https://youtu.be/9_kkDNZmVMQ",
@@ -106,10 +104,10 @@
               "expected_behavior": "The assistant gives a link to the micro-entity accounts form on the Submit site with the figures filled in, and says the person looks up the company, checks the figures and files in the browser, and that nothing has been filed."
             },
             {
-              "description": "Find the largest customers in the records",
-              "prompt": "Who were my five biggest customers last year?",
-              "tools_triggered": "list_books, open_book, lines",
-              "expected_behavior": "The assistant opens BrickWork Pro Ltd and names its largest customers by total sales in the DIYA-GL book, with each total."
+              "description": "Get the link to file a Company Tax Return",
+              "prompt": "Prepare my Company Tax Return for the year ended 31 March 2025.",
+              "tools_triggered": "list_books, open_book, prepare_company_tax_return",
+              "expected_behavior": "The assistant gives a link to the Company Tax Return form on the Submit site with the figures filled in, and says the person checks the figures and files in the browser, and that nothing has been filed."
             }
           ],
           "negative": [
