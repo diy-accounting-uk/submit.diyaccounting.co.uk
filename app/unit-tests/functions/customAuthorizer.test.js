@@ -408,3 +408,66 @@ describe("functions/auth/customAuthorizer", () => {
     });
   });
 });
+
+describe("functions/auth/customAuthorizer with an operator token", () => {
+  const API = "arn:aws:execute-api:eu-west-2:123456789012:abc123/$default";
+  const SNAPSHOT_ARN = `${API}/GET/api/v1/operator/snapshot`;
+  const CONSOLE_IMAGE_ARN = `${API}/GET/api/v1/operator/console-image`;
+  const KEY = "operator-token-signing-key-for-authorizer-tests-0123456789";
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.OPERATOR_TOKEN_SIGNING_KEY = KEY;
+  });
+
+  async function authorize(token, arn) {
+    const { ingestHandler } = await import("@app/functions/auth/customAuthorizer.js");
+    return ingestHandler(makeEvent({ "x-authorization": `Bearer ${token}` }, arn));
+  }
+
+  async function tokenFor({ key = KEY, now = Date.now() } = {}) {
+    const { signOperatorToken } = await import("@app/lib/operatorToken.js");
+    return signOperatorToken({ handle: "antony", key, now }).token;
+  }
+
+  it("allows a valid operator token on a GET operator route and lists only the GET operator route ARNs", async () => {
+    const res = await authorize(await tokenFor(), SNAPSHOT_ARN);
+    expect(res.policyDocument.Statement.map((statement) => [statement.Effect, statement.Resource])).toEqual([
+      ["Allow", SNAPSHOT_ARN],
+      ["Allow", CONSOLE_IMAGE_ARN],
+    ]);
+    expect(res.principalId).toBe("operator:antony");
+    expect(res.context).toEqual(expect.objectContaining({ scope: "operator:read", operatorHandle: "antony" }));
+    expect(mockVerify).not.toHaveBeenCalled();
+  });
+
+  it("allows the same token on the other GET operator route with the same policy", async () => {
+    const res = await authorize(await tokenFor(), CONSOLE_IMAGE_ARN);
+    expect(res.policyDocument.Statement.map((statement) => statement.Resource)).toEqual([SNAPSHOT_ARN, CONSOLE_IMAGE_ARN]);
+  });
+
+  const denials = [
+    ["an expired token", async () => tokenFor({ now: Date.now() - 2 * 60 * 60 * 1000 }), SNAPSHOT_ARN],
+    ["a token signed with another secret", async () => tokenFor({ key: "another-signing-key-0123456789abcdefghijkl" }), SNAPSHOT_ARN],
+    ["a POST operator route", async () => tokenFor(), `${API}/POST/api/v1/operator/snapshot`],
+    ["a route outside the operator routes", async () => tokenFor(), `${API}/GET/api/v1/bundle`],
+    ["the operator token route itself", async () => tokenFor(), `${API}/POST/api/v1/operator/token`],
+  ];
+
+  for (const [name, token, arn] of denials) {
+    it(`denies ${name}`, async () => {
+      const res = await authorize(await token(), arn);
+      expect(res.policyDocument.Statement).toEqual([{ Action: "execute-api:Invoke", Effect: "Deny", Resource: arn }]);
+      expect(mockVerify).not.toHaveBeenCalled();
+    });
+  }
+
+  it("keeps the Cognito path for a Cognito token on an operator route", async () => {
+    mockVerify.mockResolvedValueOnce({ sub: "user-sub", username: "user", scope: "aws.cognito.signin.user.admin" });
+    const cognitoShaped = `${Buffer.from(JSON.stringify({ alg: "RS256", kid: "k" })).toString("base64url")}.e30.c2ln`;
+    const res = await authorize(cognitoShaped, SNAPSHOT_ARN);
+    expect(mockVerify).toHaveBeenCalledTimes(1);
+    expect(res.principalId).toBe("user-sub");
+    expect(res.policyDocument.Statement[0].Resource).toBe("arn:aws:execute-api:eu-west-2:123456789012:abc123/*/*/*");
+  });
+});

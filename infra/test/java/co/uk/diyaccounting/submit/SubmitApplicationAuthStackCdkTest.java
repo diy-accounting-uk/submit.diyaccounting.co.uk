@@ -83,4 +83,26 @@ class SubmitApplicationAuthStackCdkTest extends SubmitApplicationCdkTestEnvironm
                 variables.get("OPERATOR_PUBLIC_KEYS"));
         org.junit.jupiter.api.Assertions.assertTrue(variables.containsKey("OPERATOR_TOKEN_SIGNING_KEY_SECRET_ARN"));
     }
+
+    @Test
+    void customAuthorizerLambdaCarriesTheOperatorTokenSigningKeySecret() throws IOException {
+        Path cdkJsonPath = Path.of("cdk-application/cdk.json").toAbsolutePath();
+        Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
+        App app = new App(AppProps.builder().context(ctx).build());
+        SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
+
+        var submitApplication = new SubmitApplication(app, appProps);
+        Template authStackTemplate = Template.fromStack(submitApplication.authStack);
+
+        assertHasEnvironmentVariable(
+                authStackTemplate,
+                submitApplication.authStack.customAuthorizerLambdaProps.ingestFunctionName(),
+                "OPERATOR_TOKEN_SIGNING_KEY_SECRET_ARN");
+        var readers = authStackTemplate.findResources("AWS::IAM::Policy").values().stream()
+                .map(String::valueOf)
+                .filter(policy ->
+                        policy.contains("secretsmanager:GetSecretValue") && policy.contains("OperatorTokenSigningKey"))
+                .count();
+        org.junit.jupiter.api.Assertions.assertEquals(2, readers);
+    }
 }

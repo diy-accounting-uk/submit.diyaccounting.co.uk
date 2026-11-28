@@ -260,6 +260,7 @@ public class AuthStack extends Stack {
                 .with("COGNITO_USER_POOL_ID", props.cognitoUserPoolId())
                 .with("COGNITO_USER_POOL_CLIENT_ID", props.cognitoUserPoolClientId())
                 .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
+                .with("OPERATOR_TOKEN_SIGNING_KEY_SECRET_ARN", this.operatorTokenSigningKeySecret.getSecretArn())
                 .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
                 .with("ENVIRONMENT_NAME", props.envName());
         if (props.mcpUserPoolClientId() != null && !props.mcpUserPoolClientId().isBlank()) {
@@ -296,6 +297,9 @@ public class AuthStack extends Stack {
                 props.sharedNames().auth.customAuthorizerIngestLambdaHandler);
 
         // No bundles grant: the authorizer validates the JWT and loads the salt, and reads no table.
+
+        // The authorizer checks the operator tokens the token Lambda signs.
+        this.operatorTokenSigningKeySecret.grantRead(this.customAuthorizerLambda);
 
         // Grant Custom Authorizer Lambda access to user sub hash salt secret
         SubHashSaltHelper.grantSaltAccess(this.customAuthorizerLambda, region, account, props.envName());

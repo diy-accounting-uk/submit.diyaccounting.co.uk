@@ -687,7 +687,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### SITE-02 Verify JWTs at the API gateway
 
 - **Use when:** an API route needs the caller's Cognito access token checked, or their sub decoded.
-- **Does:** customAuthorizer.js is an API Gateway HTTP API Lambda authorizer. It verifies the access token signature with aws-jwt-verify. It runs a mid-session country-change check and reads MFA context from the ID token. jwtHelper.js decodes a JWT payload without checking its signature for already-authorized Lambda functions.
+- **Does:** customAuthorizer.js is an API Gateway HTTP API Lambda authorizer. It verifies the access token signature with aws-jwt-verify. It runs a mid-session country-change check and reads MFA context from the ID token. An operator token from POST /api/v1/operator/token (app/lib/operatorToken.js) reads the GET /api/v1/operator/* routes only. jwtHelper.js decodes a JWT payload without checking its signature for already-authorized Lambda functions.
 - **Run:** no command; see Does and Entry
 - **Entry:** `app/functions/auth/customAuthorizer.js:ingestHandler`; `app/lib/jwtHelper.js:getUserSub`
 - **Files:** app/functions/auth/customAuthorizer.js, app/lib/jwtHelper.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AuthStack.java, app/system-tests/customAuthorizer.system.test.js, app/unit-tests/functions/customAuthorizer.test.js

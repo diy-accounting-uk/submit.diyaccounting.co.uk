@@ -27,6 +27,7 @@ import {
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { initializeSalt } from "../../services/subHasher.js";
+import { isOperatorReadCaller } from "../../lib/operatorScope.js";
 import { readConsoleIndex, readConsoleImage } from "../../lib/consoleCaptureStore.js";
 import { http403ForbiddenFromBundleEnforcement } from "./operatorSnapshotGet.js";
 
@@ -43,10 +44,14 @@ export async function ingestHandler(event) {
   const { request } = extractRequest(event);
   const responseHeaders = { "Content-Type": "application/json" };
 
-  try {
-    await enforceBundles(event);
-  } catch (error) {
-    return http403ForbiddenFromBundleEnforcement(error, request);
+  // An operator token carries no Cognito sub, so it has no bundles; the authorizer let it through for
+  // the operator reads alone.
+  if (!isOperatorReadCaller(event)) {
+    try {
+      await enforceBundles(event);
+    } catch (error) {
+      return http403ForbiddenFromBundleEnforcement(error, request);
+    }
   }
 
   const captureId = event.queryStringParameters?.id;

@@ -9,10 +9,14 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readSecret } from "./cachedSecret.js";
 import { validateEnv } from "./env.js";
+import { OPERATOR_SCOPE } from "./operatorScope.js";
 
-export const OPERATOR_SCOPE = "operator:read";
+export { OPERATOR_SCOPE };
 export const OPERATOR_TOKEN_LIFETIME_SECONDS = 60 * 60;
 export const OPERATOR_SIGNATURE_NAMESPACE = "submit-operator";
+// The operator routes a token reads. API Gateway caches the authorizer's answer by the token, so
+// the allow policy for an operator token names every one of them.
+export const OPERATOR_READ_ROUTES = ["/api/v1/operator/snapshot", "/api/v1/operator/console-image"];
 const SUBJECT_PREFIX = "operator:";
 const HEADER = { alg: "HS256", typ: "JWT" };
 
@@ -70,4 +74,31 @@ export function verifyOperatorToken({ token, key, now = Date.now() }) {
   } catch {
     return null;
   }
+}
+
+/**
+ * True when the token's header names the operator token's algorithm, so it is an operator token
+ * and not a Cognito one, whether or not it verifies.
+ * @param {string} token
+ * @returns {boolean}
+ */
+export function isOperatorTokenShape(token) {
+  try {
+    return JSON.parse(Buffer.from(String(token).split(".")[0], "base64url").toString("utf8")).alg === HEADER.alg;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The method and path an HTTP API route ARN names, and the ARN of each operator read route on the
+ * same API and stage: arn:aws:execute-api:<region>:<account>:<api>/<stage>/<METHOD>/<path>.
+ * @param {string} routeArn
+ * @returns {{method: string, path: string, operatorRouteArns: string[]}|null}
+ */
+export function operatorRouteArnsFor(routeArn) {
+  const match = /^(arn:aws:execute-api:[^:]+:[^:]+:[^/]+\/[^/]+)\/([A-Z]+)(\/.*)$/.exec(String(routeArn));
+  if (!match) return null;
+  const [, apiStage, method, path] = match;
+  return { method, path, operatorRouteArns: OPERATOR_READ_ROUTES.map((route) => `${apiStage}/GET${route}`) };
 }
