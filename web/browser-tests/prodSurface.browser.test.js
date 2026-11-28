@@ -81,7 +81,15 @@ test.describe("Prod surface", () => {
     await shoot(page, "guard-prod");
   });
 
-  for (const pagePath of ["practice.html", "mcp-harness.html"]) {
+  test("mcp-harness.html shows the operator-only panel in prod to an account without the operator bundle", async ({ page }) => {
+    await serveSite(page, "prod");
+    await page.goto("http://localhost:3000/mcp-harness.html", { waitUntil: "networkidle" });
+    await expect(page.locator("#operatorOnlyPanel")).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("#operatorOnlyPanel")).toContainText("For the operator only");
+    await expect(page.locator("#nextTurn")).toHaveCount(0);
+  });
+
+  for (const pagePath of ["practice.html"]) {
     test(`${pagePath} shows the panel in prod`, async ({ page }) => {
       await serveSite(page, "prod");
       await page.goto(`http://localhost:3000/${pagePath}`, { waitUntil: "networkidle" });

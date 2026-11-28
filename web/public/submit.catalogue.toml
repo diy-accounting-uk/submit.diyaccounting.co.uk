@@ -399,11 +399,11 @@ previewEnvironments = ["local", "test", "simulator", "proxy", "ci"]
 id = "mcp-harness"
 name = "MCP chat harness (preview)"
 display = "never"
-bundles = ["day-guest", "week-guest", "invited-guest", "resident-vat", "resident-guest"]
+bundles = ["operator"]
 tokenCost = 0
 metered = false
-paths = ["mcp-harness.html", "^/api/v1/dev/mcp-harness/.*"]
-environments = ["local", "test", "simulator", "proxy"]
+paths = ["mcp-harness.html", "^/api/v1/dev/mcp-harness/.*", "^/api/v1/operator/mcp-harness/.*"]
+environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "vat-obligations"

@@ -14,6 +14,7 @@ import co.uk.diyaccounting.submit.constructs.ApiLambda;
 import co.uk.diyaccounting.submit.constructs.ApiLambdaProps;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
+import co.uk.diyaccounting.submit.utils.OperatorEmailsHelper;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
 import java.util.LinkedHashSet;
@@ -49,6 +50,7 @@ public class McpStack extends Stack {
     private static final int MCP_OAUTH_MEMORY_MB = 256;
     private static final int MCP_OAUTH_TIMEOUT_SECONDS = 8;
     private static final int MCP_CODES_ENTRY_RESERVED_CONCURRENCY = 5;
+    private static final int MCP_HARNESS_CALL_RESERVED_CONCURRENCY = 2;
     private static final int MCP_HMRC_GRANT_RESERVED_CONCURRENCY = 5;
 
     public AbstractApiLambdaProps mcpHttpLambdaProps;
@@ -62,6 +64,10 @@ public class McpStack extends Stack {
     public AbstractApiLambdaProps mcpCodesEntryLambdaProps;
     public Function mcpCodesEntryLambda;
     public ILogGroup mcpCodesEntryLambdaLogGroup;
+
+    public AbstractApiLambdaProps mcpHarnessCallLambdaProps;
+    public Function mcpHarnessCallLambda;
+    public ILogGroup mcpHarnessCallLambdaLogGroup;
 
     public AbstractApiLambdaProps mcpHmrcGrantLambdaProps;
     public Function mcpHmrcGrantLambda;
@@ -326,6 +332,50 @@ public class McpStack extends Stack {
         infof(
                 "Created MCP codes entry Lambda %s",
                 this.mcpCodesEntryLambda.getNode().getId());
+
+        // ============================================================================
+        // Chat harness Lambda: the operator's signed-in harness page runs one of prod's hosted tools
+        // per POST, as the caller, over an in-memory MCP client. enforceBundles() against the
+        // operator bundle closes it to everyone else; the page carries the open DIYA-GL book's id
+        // from one call to the next, so the Lambda keeps no state.
+        // ============================================================================
+        ITable bundlesTable = Table.fromTableName(this, "BundlesTable", sharedNames.data.bundlesTableName);
+        var mcpHarnessCallEnv = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("DIYA_SUBMIT_BASE_URL", sharedNames.baseUrl)
+                .with("DIY_SUBMIT_BASE_URL", sharedNames.publicBaseUrl)
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName());
+        var mcpHarnessCallApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(sharedNames.mcp.mcpHarnessCallIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(sharedNames.ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(sharedNames.ecr.ecrRepositoryArn)
+                        .ingestFunctionName(sharedNames.mcp.mcpHarnessCallIngestLambdaFunctionName)
+                        .callsExternalApi(true)
+                        .ingestHandler(sharedNames.mcp.mcpHarnessCallIngestLambdaHandler)
+                        .ingestLambdaArn(sharedNames.mcp.mcpHarnessCallIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                sharedNames.mcp.mcpHarnessCallIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestReservedConcurrentExecutions(Optional.of(MCP_HARNESS_CALL_RESERVED_CONCURRENCY))
+                        .provisionedConcurrencyAliasName(sharedNames.provisionedConcurrencyAliasName)
+                        .httpMethod(sharedNames.mcp.mcpHarnessCallLambdaHttpMethod)
+                        .urlPath(sharedNames.mcp.mcpHarnessCallLambdaUrlPath)
+                        .jwtAuthorizer(sharedNames.mcp.mcpHarnessCallLambdaJwtAuthorizer)
+                        .customAuthorizer(sharedNames.mcp.mcpHarnessCallLambdaCustomAuthorizer)
+                        .environment(mcpHarnessCallEnv)
+                        .build());
+        this.mcpHarnessCallLambdaProps = mcpHarnessCallApiLambda.apiProps;
+        this.mcpHarnessCallLambda = mcpHarnessCallApiLambda.ingestLambda;
+        this.mcpHarnessCallLambdaLogGroup = mcpHarnessCallApiLambda.logGroup;
+        this.lambdaFunctionProps.add(this.mcpHarnessCallLambdaProps);
+        bundlesTable.grant(this.mcpHarnessCallLambda, "dynamodb:Query");
+        SubHashSaltHelper.grantSaltAccess(this.mcpHarnessCallLambda, region, account, props.envName());
+        // enforceBundles() grants the operator bundle to an email on the operator list
+        OperatorEmailsHelper.grantOperatorEmailsAccess(this.mcpHarnessCallLambda, region, account, props.envName());
+        infof("Created MCP harness call Lambda %s", this.mcpHarnessCallLambda.getNode().getId());
 
         // ============================================================================
         // HMRC grant Lambda: a signed-in POST requests a grant and answers HMRC's authorisation

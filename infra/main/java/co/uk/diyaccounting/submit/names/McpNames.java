@@ -46,6 +46,14 @@ public class McpNames {
     public String mcpCodesEntryItemUrlPath;
     public boolean mcpCodesEntryLambdaJwtAuthorizer;
     public boolean mcpCodesEntryLambdaCustomAuthorizer;
+    public String mcpHarnessCallIngestLambdaHandler;
+    public String mcpHarnessCallIngestLambdaFunctionName;
+    public String mcpHarnessCallIngestLambdaArn;
+    public String mcpHarnessCallIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod mcpHarnessCallLambdaHttpMethod;
+    public String mcpHarnessCallLambdaUrlPath;
+    public boolean mcpHarnessCallLambdaJwtAuthorizer;
+    public boolean mcpHarnessCallLambdaCustomAuthorizer;
     public String mcpHmrcGrantIngestLambdaHandler;
     public String mcpHmrcGrantIngestLambdaFunctionName;
     public String mcpHmrcGrantIngestLambdaArn;
@@ -113,6 +121,24 @@ public class McpNames {
                 "%s-%s".formatted(root.appLambdaArnPrefix, mcpCodesEntryLambdaHandlerDashed);
         this.mcpCodesEntryIngestProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.mcpCodesEntryIngestLambdaArn, root.provisionedConcurrencyAliasName);
+
+        // The chat harness on a deployed environment: the operator's signed-in page runs one of prod's
+        // hosted tools per POST; enforceBundles() against the operator bundle closes it to everyone else
+        this.mcpHarnessCallLambdaHttpMethod = HttpMethod.POST;
+        this.mcpHarnessCallLambdaUrlPath = "/api/v1/operator/mcp-harness/call";
+        this.mcpHarnessCallLambdaJwtAuthorizer = true;
+        this.mcpHarnessCallLambdaCustomAuthorizer = false;
+        var mcpHarnessCallLambdaHandlerName = "mcpHarnessCallPost.ingestHandler";
+        var mcpHarnessCallLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(mcpHarnessCallLambdaHandlerName);
+        this.mcpHarnessCallIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, mcpHarnessCallLambdaHandlerDashed);
+        this.mcpHarnessCallIngestLambdaHandler =
+                "%s/mcp/%s".formatted(root.appLambdaHandlerPrefix, mcpHarnessCallLambdaHandlerName);
+        this.mcpHarnessCallIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, mcpHarnessCallLambdaHandlerDashed);
+        this.mcpHarnessCallIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.mcpHarnessCallIngestLambdaArn, root.provisionedConcurrencyAliasName);
 
         // HMRC grant an MCP tool starts: a signed-in tool call requests a grant (POST) and reads its
         // token back by id (GET); the web callback page posts HMRC's code and the grant's state to the

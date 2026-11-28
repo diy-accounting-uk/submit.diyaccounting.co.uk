@@ -60,16 +60,17 @@ class McpStackTest {
     }
 
     @Test
-    void stackWiresFourApiLambdasAndCreatesNoSecret() {
+    void stackWiresFiveApiLambdasAndCreatesNoSecret() {
         McpStack stack = synthMcpStack();
         Template template = Template.fromStack(stack);
 
-        template.resourceCountIs("AWS::Lambda::Function", 4);
+        template.resourceCountIs("AWS::Lambda::Function", 5);
         template.resourceCountIs("AWS::SecretsManager::Secret", 0);
         for (String functionName : List.of(
                 stack.mcpHttpLambdaProps.ingestFunctionName(),
                 stack.mcpOauthLambdaProps.ingestFunctionName(),
                 stack.mcpCodesEntryLambdaProps.ingestFunctionName(),
+                stack.mcpHarnessCallLambdaProps.ingestFunctionName(),
                 stack.mcpHmrcGrantLambdaProps.ingestFunctionName())) {
             template.hasResourceProperties(
                     "AWS::Lambda::Function", Match.objectLike(Map.of("FunctionName", functionName)));
@@ -274,7 +275,7 @@ class McpStackTest {
     }
 
     @Test
-    void routesAreMcpAnyTheOauthPathsTheCodesEntryPathsAndTheHmrcGrantPaths() {
+    void routesAreMcpAnyTheOauthPathsTheCodesEntryPathsTheHarnessCallAndTheHmrcGrantPaths() {
         McpStack stack = synthMcpStack();
 
         var routes = stack.lambdaFunctionProps.stream()
@@ -290,6 +291,7 @@ class McpStackTest {
                         "POST /api/v1/mcp/codes-entries",
                         "GET /api/v1/mcp/codes-entries/{entryId}",
                         "PUT /api/v1/mcp/codes-entries/{entryId}",
+                        "POST /api/v1/operator/mcp-harness/call",
                         "POST /api/v1/mcp/hmrc-grants",
                         "GET /api/v1/mcp/hmrc-grants/{grantId}",
                         "DELETE /api/v1/mcp/hmrc-grants/{grantId}",
@@ -297,6 +299,7 @@ class McpStackTest {
                 routes);
         var signedInRoutes = List.of(
                 "POST /api/v1/mcp/codes-entries",
+                "POST /api/v1/operator/mcp-harness/call",
                 "POST /api/v1/mcp/hmrc-grants",
                 "GET /api/v1/mcp/hmrc-grants/{grantId}",
                 "DELETE /api/v1/mcp/hmrc-grants/{grantId}");
@@ -314,7 +317,7 @@ class McpStackTest {
     }
 
     @Test
-    void everyRouteResolvesToOneOfTheFourFunctions() {
+    void everyRouteResolvesToOneOfTheFiveFunctions() {
         McpStack stack = synthMcpStack();
 
         var functionNames = stack.lambdaFunctionProps.stream()
@@ -326,6 +329,7 @@ class McpStackTest {
                         stack.mcpHttpLambdaProps.ingestFunctionName(),
                         stack.mcpOauthLambdaProps.ingestFunctionName(),
                         stack.mcpCodesEntryLambdaProps.ingestFunctionName(),
+                        stack.mcpHarnessCallLambdaProps.ingestFunctionName(),
                         stack.mcpHmrcGrantLambdaProps.ingestFunctionName()),
                 functionNames);
     }
