@@ -21,7 +21,7 @@ Recorded in MCP1's row: the operator approved the launch on 2026-11-22, each too
 
 Prod's hosted MCP connector offers each filing tool as its journey goes live, with the harness behind an operator-only activity and the listings current.
 
-**Status**: 2 open tasks (MCP1, MCP9), each boarded on `NEXT.md` with this plan's section as its brief; MCP2 and MCP4 to MCP8 are on `main` (PR #882, ba00a8050).
+**Status**: 1 open task (MCP1), boarded on `NEXT.md` with this plan's section as its brief; MCP2 and MCP4 to MCP8 are on `main` (PR #882, ba00a8050) and MCP9 is on `main` (PR #885, 93e2924c7). The operator uploads ChatGPT plugin 0.1.8 for OpenAI's review.
 
 ## Facts the tasks share
 
@@ -32,7 +32,6 @@ Prod's hosted MCP connector offers each filing tool as its journey goes live, wi
 | Label | Class | State | Blocked by | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
 | MCP1 | machine-only | blocked | UH1, UH3 (`PLAN_ITSA_APPROVAL.md`) | nothing | submit |
-| MCP9 | machine-only | ready | nothing | nothing | submit |
 
 Model, size and repository are in each entry. "Blocked by" lists the tasks and events not yet done.
 
