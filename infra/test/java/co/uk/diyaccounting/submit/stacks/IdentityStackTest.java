@@ -523,7 +523,7 @@ class IdentityStackTest {
     }
 
     @Test
-    void ciCoordinatorRoleDeniesReadingAnyEnvironmentTableItemAndWritesNoIamKmsOrCloudTrail() {
+    void ciCoordinatorRoleDeniesScanningAnyEnvironmentTableAndWritesNoIamKmsOrCloudTrail() {
         Template template = Template.fromStack(synthIdentityStack("ci"));
         var statements = statementsOf(template, roleLogicalId(template, "submit-ci-coordinator-role"));
 
@@ -532,12 +532,12 @@ class IdentityStackTest {
                         "Effect",
                         "Deny",
                         "Action",
-                        List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"),
+                        "dynamodb:Scan",
                         "Resource",
                         List.of(
                                 "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-*",
                                 "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-*/index/*"))),
-                "the coordinator role denies Scan, Query and GetItem on every environment table");
+                "the coordinator role denies Scan on every environment table");
 
         var allowed = statements.stream()
                 .filter(statement -> "Allow".equals(statement.get("Effect")))
@@ -551,11 +551,31 @@ class IdentityStackTest {
             assertFalse(
                     action.startsWith("cloudtrail:") && !action.equals("cloudtrail:LookupEvents"),
                     action + " is no CloudTrail write");
-            assertFalse(action.equals("dynamodb:Scan") || action.equals("dynamodb:Query"), action + " is not allowed");
+            assertFalse(action.equals("dynamodb:Scan"), action + " is not allowed");
         }
         assertTrue(allowed.contains("polly:SynthesizeSpeech"), "the coordinator holds the cloud worker's grants");
         assertTrue(
                 allowed.contains("secretsmanager:GetSecretValue"), "the coordinator holds the cloud worker's grants");
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of("dynamodb:Query", "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem"),
+                        "Resource",
+                        List.of(
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-*",
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-*/index/*"))),
+                "the coordinator role reads and writes ci table items by key for the test-user purge");
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of("secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"),
+                        "Resource",
+                        "arn:aws:secretsmanager:eu-west-2:111111111111:secret:ci/submit/user-sub-hash-salt-??????")),
+                "the coordinator role reads the ci salt for the test-user purge");
         assertFalse(
                 template.toJSON().toString().contains("secret:prod/"), "the ci identity stack names no prod secret");
     }
@@ -586,6 +606,9 @@ class IdentityStackTest {
                         "cognito-idp:RespondToAuthChallenge",
                         "cognito-idp:UpdateUserPoolClient",
                         "cognito-idp:VerifySoftwareToken",
+                        "dynamodb:DeleteItem",
+                        "dynamodb:PutItem",
+                        "dynamodb:Query",
                         "logs:StartQuery",
                         "logs:StopQuery",
                         "polly:SynthesizeSpeech",
@@ -684,13 +707,14 @@ class IdentityStackTest {
     }
 
     @Test
-    void prodProofRoleHoldsOnlyTheNativeLoginToggleTheTestUserAndTheHold() {
+    void prodProofRoleHoldsOnlyTheNativeLoginToggleTheTestUserTheHoldAndTheTestUserPurge() {
         Template template = Template.fromStack(synthIdentityStack("prod"));
         var statements = statementsOf(template, roleLogicalId(template, "submit-prod-proof-role"));
 
         var allowed = statements.stream()
                 .filter(statement -> "Allow".equals(statement.get("Effect")))
                 .flatMap(statement -> actionsOf(statement).stream())
+                .distinct()
                 .sorted()
                 .toList();
         assertEquals(
@@ -707,6 +731,10 @@ class IdentityStackTest {
                         "cognito-idp:RespondToAuthChallenge",
                         "cognito-idp:UpdateUserPoolClient",
                         "cognito-idp:VerifySoftwareToken",
+                        "dynamodb:DeleteItem",
+                        "dynamodb:GetItem",
+                        "dynamodb:PutItem",
+                        "dynamodb:Query",
                         "secretsmanager:CreateSecret",
                         "secretsmanager:DescribeSecret",
                         "secretsmanager:GetSecretValue",
@@ -732,12 +760,32 @@ class IdentityStackTest {
                         "Effect",
                         "Deny",
                         "Action",
-                        List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"),
+                        "dynamodb:Scan",
                         "Resource",
                         List.of(
                                 "arn:aws:dynamodb:eu-west-2:111111111111:table/prod-env-*",
                                 "arn:aws:dynamodb:eu-west-2:111111111111:table/prod-env-*/index/*"))),
-                "the prod-proof role denies Scan, Query and GetItem on every environment table");
+                "the prod-proof role denies Scan on every environment table");
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of("dynamodb:Query", "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem"),
+                        "Resource",
+                        List.of(
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/prod-env-*",
+                                "arn:aws:dynamodb:eu-west-2:111111111111:table/prod-env-*/index/*"))),
+                "the prod-proof role reads and writes prod table items by key for the test-user purge");
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of("secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"),
+                        "Resource",
+                        "arn:aws:secretsmanager:eu-west-2:111111111111:secret:prod/submit/user-sub-hash-salt-??????")),
+                "the prod-proof role reads the prod salt for the test-user purge");
     }
 
     @Test

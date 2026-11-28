@@ -917,13 +917,27 @@ public class IdentityStack extends Stack {
                 List.of("ssm:GetParameter", "ssm:PutParameter"),
                 List.of(arn.apply("ssm", "parameter/submit/%s/native-auth-holders".formatted(env)))));
 
-        // No session reads a customer's row: the tables' items stay out of reach whatever else allows.
+        // scripts/delete-user-data.js --test-user-purge, which ensure-cognito-test-user.js runs:
+        // keyed reads and writes by a hashed sub on the ci tables, which hold only test users.
+        var environmentTables = List.of(
+                arn.apply("dynamodb", "table/%s-env-*".formatted(env)),
+                arn.apply("dynamodb", "table/%s-env-*/index/*".formatted(env)));
+        role.addToPolicy(allow(
+                List.of("dynamodb:Query", "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem"),
+                environmentTables));
+
+        // The purge hashes the test user's sub with app/services/subHasher.js initializeSalt, which
+        // reads this secret with the purge's own SDK app id. The secret uses the account's
+        // aws/secretsmanager key, so no KMS grant is needed.
+        role.addToPolicy(allow(
+                List.of("secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"),
+                List.of(arn.apply("secretsmanager", "secret:%s/submit/user-sub-hash-salt-??????".formatted(env)))));
+
+        // No session scans a table: a whole table stays out of reach whatever else allows.
         role.addToPolicy(PolicyStatement.Builder.create()
                 .effect(Effect.DENY)
-                .actions(List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"))
-                .resources(List.of(
-                        arn.apply("dynamodb", "table/%s-env-*".formatted(env)),
-                        arn.apply("dynamodb", "table/%s-env-*/index/*".formatted(env))))
+                .actions(List.of("dynamodb:Scan"))
+                .resources(environmentTables)
                 .build());
 
         return role;
@@ -979,13 +993,28 @@ public class IdentityStack extends Stack {
                 List.of("ssm:GetParameter", "ssm:PutParameter"),
                 List.of("arn:aws:ssm:%s:%s:parameter/submit/%s/native-auth-holders".formatted(region, account, env))));
 
-        // No session reads a customer's row: the tables' items stay out of reach whatever else allows.
+        // scripts/delete-user-data.js --test-user-purge, which ensure-cognito-test-user.js runs:
+        // keyed reads and writes by the synthetic test user's hashed sub.
+        var environmentTables = List.of(
+                "arn:aws:dynamodb:%s:%s:table/%s-env-*".formatted(region, account, env),
+                "arn:aws:dynamodb:%s:%s:table/%s-env-*/index/*".formatted(region, account, env));
+        role.addToPolicy(allow(
+                List.of("dynamodb:Query", "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem"),
+                environmentTables));
+
+        // The purge hashes the test user's sub with app/services/subHasher.js initializeSalt, which
+        // reads this secret with the purge's own SDK app id. The secret uses the account's
+        // aws/secretsmanager key, so no KMS grant is needed.
+        role.addToPolicy(allow(
+                List.of("secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"),
+                List.of("arn:aws:secretsmanager:%s:%s:secret:%s/submit/user-sub-hash-salt-??????"
+                        .formatted(region, account, env))));
+
+        // No session scans a table: a whole table stays out of reach whatever else allows.
         role.addToPolicy(PolicyStatement.Builder.create()
                 .effect(Effect.DENY)
-                .actions(List.of("dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem"))
-                .resources(List.of(
-                        "arn:aws:dynamodb:%s:%s:table/%s-env-*".formatted(region, account, env),
-                        "arn:aws:dynamodb:%s:%s:table/%s-env-*/index/*".formatted(region, account, env)))
+                .actions(List.of("dynamodb:Scan"))
+                .resources(environmentTables)
                 .build());
 
         return role;
