@@ -43,12 +43,13 @@ describe("the diya-submit ChatGPT plugin package", () => {
   const manifest = JSON.parse(chatgptRead("plugin.json"));
   const listing = manifest.extensions["com.openai"].interface;
 
-  it("meets the package limits for the name, version, description and author", () => {
+  it("meets the package limits for the name, version, description, author and keywords", () => {
     expect(manifest.name).toMatch(/^[A-Za-z0-9][A-Za-z0-9_-]*$/);
     expect(manifest.name.length).toBeLessThanOrEqual(64);
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(manifest.description.length).toBeLessThanOrEqual(1024);
     expect(manifest.author.name.length).toBeLessThanOrEqual(120);
+    expect(manifest.keywords.length).toBeLessThanOrEqual(25);
     expect(manifest.author.url).toMatch(/^https:\/\//);
   });
 
