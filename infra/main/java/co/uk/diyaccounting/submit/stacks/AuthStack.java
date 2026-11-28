@@ -15,10 +15,20 @@ import co.uk.diyaccounting.submit.constructs.ApiLambdaProps;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Environment;
+import software.amazon.awscdk.RemovalPolicy;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
 import software.amazon.awscdk.services.apigatewayv2.HttpMethod;
@@ -28,6 +38,8 @@ import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.lambda.Function;
 import software.amazon.awscdk.services.logs.ILogGroup;
+import software.amazon.awscdk.services.secretsmanager.Secret;
+import software.amazon.awscdk.services.secretsmanager.SecretStringGenerator;
 import software.amazon.awssdk.utils.StringUtils;
 import software.constructs.Construct;
 
@@ -39,6 +51,10 @@ public class AuthStack extends Stack {
     public AbstractApiLambdaProps cognitoTokenPostLambdaProps;
     public Function cognitoTokenPostLambda;
     public ILogGroup cognitoTokenPostLambdaLogGroup;
+    public AbstractApiLambdaProps operatorTokenPostLambdaProps;
+    public Function operatorTokenPostLambda;
+    public ILogGroup operatorTokenPostLambdaLogGroup;
+    public Secret operatorTokenSigningKeySecret;
     public AbstractApiLambdaProps customAuthorizerLambdaProps;
     public Function customAuthorizerLambda;
     public ILogGroup customAuthorizerLambdaLogGroup;
@@ -190,6 +206,55 @@ public class AuthStack extends Stack {
                 .resources(List.of(activityBusArn))
                 .build());
 
+        // Signs the operator tokens. AuthStack is per deployment, so each deployment has its own key
+        // and a token ends with its deployment.
+        this.operatorTokenSigningKeySecret = Secret.Builder.create(
+                        this, props.resourceNamePrefix() + "-OperatorTokenSigningKey")
+                .secretName(props.sharedNames().auth.operatorTokenSigningKeySecretName)
+                .description("Signs the operator tokens POST /api/v1/operator/token issues")
+                .generateSecretString(SecretStringGenerator.builder()
+                        .passwordLength(64)
+                        .excludePunctuation(true)
+                        .build())
+                .removalPolicy(RemovalPolicy.DESTROY)
+                .build();
+
+        // operatorTokenPost - a token for a key holder in operator-keys/
+        var operatorTokenPostLambdaEnv = new PopulatedMap<String, String>()
+                .with("OPERATOR_PUBLIC_KEYS", operatorPublicKeysJson())
+                .with("OPERATOR_TOKEN_SIGNING_KEY_SECRET_ARN", this.operatorTokenSigningKeySecret.getSecretArn())
+                .with("ENVIRONMENT_NAME", props.envName());
+        var operatorTokenPostLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().auth.operatorTokenPostIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().auth.operatorTokenPostIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().auth.operatorTokenPostIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().auth.operatorTokenPostIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().auth.operatorTokenPostIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestMemorySize(256)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().auth.operatorTokenPostLambdaHttpMethod)
+                        .urlPath(props.sharedNames().auth.operatorTokenPostLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().auth.operatorTokenPostLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().auth.operatorTokenPostLambdaCustomAuthorizer)
+                        .environment(operatorTokenPostLambdaEnv)
+                        .build());
+        this.operatorTokenPostLambdaProps = operatorTokenPostLambda.apiProps;
+        this.operatorTokenPostLambda = operatorTokenPostLambda.ingestLambda;
+        this.operatorTokenPostLambdaLogGroup = operatorTokenPostLambda.logGroup;
+        this.lambdaFunctionProps.add(this.operatorTokenPostLambdaProps);
+        this.operatorTokenSigningKeySecret.grantRead(this.operatorTokenPostLambda);
+        infof(
+                "Created Lambda %s for the operator token with ingestHandler %s",
+                this.operatorTokenPostLambda.getNode().getId(),
+                props.sharedNames().auth.operatorTokenPostIngestLambdaHandler);
+
         // Custom authorizer Lambda for X-Authorization header
         var customAuthorizerLambdaEnv = new PopulatedMap<String, String>()
                 .with("COGNITO_USER_POOL_ID", props.cognitoUserPoolId())
@@ -264,12 +329,36 @@ public class AuthStack extends Stack {
                 props.envName(),
                 props.resourceNamePrefix(),
                 "auth",
-                List.of(exchangeCognitoTokenLambdaUrlOrigin, customAuthorizerLambda));
+                List.of(exchangeCognitoTokenLambdaUrlOrigin, operatorTokenPostLambda, customAuthorizerLambda));
 
         // cfnOutput(this, "AuthUrlCognitoLambdaArn", this.cognitoAuthUrlGetLambda.getFunctionArn());
         cfnOutput(this, "ExchangeCognitoTokenLambdaArn", this.cognitoTokenPostLambda.getFunctionArn());
         cfnOutput(this, "CustomAuthorizerLambdaArn", this.customAuthorizerLambda.getFunctionArn());
 
         infof("AuthStack %s created successfully for %s", this.getNode().getId(), props.resourceNamePrefix());
+    }
+
+    // operator-keys/*.pub as JSON {handle: publicKeyLine}; the file name without .pub is the handle.
+    // Resolved from the project root (Maven test) or cdk-application/ (cdk synth).
+    static String operatorPublicKeysJson() {
+        Path keysDir = Paths.get("operator-keys").toAbsolutePath().normalize();
+        if (!keysDir.toFile().isDirectory()) {
+            keysDir = Paths.get("../operator-keys").toAbsolutePath().normalize();
+        }
+        Map<String, String> keys = new TreeMap<>();
+        try (var files = Files.list(keysDir)) {
+            for (Path file : files.filter(path -> path.getFileName().toString().endsWith(".pub"))
+                    .toList()) {
+                String name = file.getFileName().toString();
+                keys.put(
+                        name.substring(0, name.length() - ".pub".length()),
+                        Files.readString(file).trim());
+            }
+            return new ObjectMapper().writeValueAsString(keys);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Could not write the operator public keys as JSON", e);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read the operator public keys from " + keysDir, e);
+        }
     }
 }

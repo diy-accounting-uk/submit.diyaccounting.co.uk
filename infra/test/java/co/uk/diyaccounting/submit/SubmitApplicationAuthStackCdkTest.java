@@ -56,4 +56,31 @@ class SubmitApplicationAuthStackCdkTest extends SubmitApplicationCdkTestEnvironm
         var variables = (Map<String, Object>) environment.get("Variables");
         org.junit.jupiter.api.Assertions.assertFalse(variables.containsKey("COGNITO_MCP_CLIENT_ID"));
     }
+
+    @Test
+    void operatorTokenLambdaCarriesTheOperatorKeysAndTheSigningKeySecret() throws IOException {
+        Path cdkJsonPath = Path.of("cdk-application/cdk.json").toAbsolutePath();
+        Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
+        App app = new App(AppProps.builder().context(ctx).build());
+        SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
+
+        var submitApplication = new SubmitApplication(app, appProps);
+        Template authStackTemplate = Template.fromStack(submitApplication.authStack);
+        String functionName = submitApplication.authStack.operatorTokenPostLambdaProps.ingestFunctionName();
+
+        authStackTemplate.resourceCountIs("AWS::SecretsManager::Secret", 1);
+        var functions = authStackTemplate.findResources("AWS::Lambda::Function").values().stream()
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .filter(properties ->
+                        String.valueOf(properties.get("FunctionName")).equals(functionName))
+                .toList();
+        org.junit.jupiter.api.Assertions.assertEquals(1, functions.size());
+        var environment = (Map<String, Object>) functions.get(0).get("Environment");
+        var variables = (Map<String, Object>) environment.get("Variables");
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "{\"antony\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE6ZsyJYHJbgrvXWw6Z/L0XfNotYz9ODXZ9GqLTfmTeM"
+                        + " submit-operator-antony-2026\"}",
+                variables.get("OPERATOR_PUBLIC_KEYS"));
+        org.junit.jupiter.api.Assertions.assertTrue(variables.containsKey("OPERATOR_TOKEN_SIGNING_KEY_SECRET_ARN"));
+    }
 }
