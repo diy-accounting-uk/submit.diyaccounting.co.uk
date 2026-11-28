@@ -29899,3 +29899,22 @@ cy = '''Cod QR wedi’i gopïo'''
 [strings."bundles.pass-qr-alt"]
 hash = "e74bc87cbeac"
 cy = '''Cod QR ar gyfer tocyn {code}'''
+[strings."ch.ct.declaration-again"]
+hash = "cc2f59eaca74"
+cy = '''Ticiwch y datganiad ar y ffurflen, yna gwelwch ragolwg o’r Ffurflen Dreth eto cyn i chi ei hanfon.'''
+
+[strings."ch.ct.amending"]
+hash = "7d5b584c655d"
+cy = '''Rydych yn diwygio’r Ffurflen Dreth y Cwmni a dderbyniwyd ar {date} ({reference}). Mae CThEF yn rhoi’r un hon yn ei lle.'''
+
+[strings."ch.ct.amending-undated"]
+hash = "fbb146356782"
+cy = '''Rydych yn diwygio’r Ffurflen Dreth y Cwmni a dderbyniodd CThEF ({reference}). Mae CThEF yn rhoi’r un hon yn ei lle.'''
+
+[strings."ch.ct.amending-plain"]
+hash = "ae7ef3fea758"
+cy = '''Rydych yn diwygio Ffurflen Dreth y Cwmni a dderbyniodd CThEF. Mae CThEF yn rhoi’r un hon yn ei lle.'''
+
+[strings."ch-tax-return.this-is-the-government-gateway-sign-17bad7"]
+hash = "17bad7bbcf4e"
+cy = '''Dyma’r manylion mewngofnodi Porth y Llywodraeth ar gyfer Treth Gorfforaeth, nid eich manylion mewngofnodi DIY Accounting Submit.'''

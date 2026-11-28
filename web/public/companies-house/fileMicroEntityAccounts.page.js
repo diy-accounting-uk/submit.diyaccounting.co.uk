@@ -515,8 +515,11 @@ async function checkOutcome(submission, headers) {
   }
 }
 
+// The presenter fields open empty, so a browser's saved sign-in for this site is never sent as the presenter.
 function syncOwnPresenterFields() {
-  document.getElementById("ownPresenterFields").hidden = !document.getElementById("useOwnPresenter").checked;
+  const open = document.getElementById("useOwnPresenter").checked;
+  if (open) for (const id of ["ownPresenterId", "ownPresenterCode"]) document.getElementById(id).value = "";
+  document.getElementById("ownPresenterFields").hidden = !open;
 }
 
 // The customer's own presenter, held in this call only: {id, code}, null when the option is off,

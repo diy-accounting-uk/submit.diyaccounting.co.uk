@@ -739,6 +739,11 @@ window.WELSH_TEXT = {
   "ch.ct.amend-accounts-alone": "Agorwch y cyfrifon hyn, yna dewiswch Diwygio",
   "ch.ct.amend-load-failed": "Methwyd â llwytho’r ffeilio i’w ddiwygio.",
   "ch.ct.amended-return": "Ffurflen ddiwygiedig",
+  "ch.ct.amending":
+    "Rydych yn diwygio’r Ffurflen Dreth y Cwmni a dderbyniwyd ar {date} ({reference}). Mae CThEF yn rhoi’r un hon yn ei lle.",
+  "ch.ct.amending-plain": "Rydych yn diwygio Ffurflen Dreth y Cwmni a dderbyniodd CThEF. Mae CThEF yn rhoi’r un hon yn ei lle.",
+  "ch.ct.amending-undated":
+    "Rydych yn diwygio’r Ffurflen Dreth y Cwmni a dderbyniodd CThEF ({reference}). Mae CThEF yn rhoi’r un hon yn ei lle.",
   "ch.ct.amount-released": "Y swm a ryddhawyd neu a ddilëwyd",
   "ch.ct.amount-released-hint": "Gadewch hwn yn wag pan na ryddhawyd na dileu dim",
   "ch.ct.amount-repaid": "Y swm a ad-dalwyd",
@@ -804,6 +809,7 @@ window.WELSH_TEXT = {
   "ch.ct.days-rule": "Mae’r trosiant, y llog banc a’r elw wedi’i addasu yn cael eu rhannu yn ôl diwrnodau: {percent}% o’r cyfnod cyfrifon.",
   "ch.ct.days-value": "{days} o {whole} diwrnod",
   "ch.ct.declaration": "Datganiad",
+  "ch.ct.declaration-again": "Ticiwch y datganiad ar y ffurflen, yna gwelwch ragolwg o’r Ffurflen Dreth eto cyn i chi ei hanfon.",
   "ch.ct.draft-delete-all": "Dileu fy atebion a gadwyd",
   "ch.ct.draft-deleted": "Mae’ch atebion a gadwyd wedi’u dileu o’r porwr hwn.",
   "ch.ct.draft-discard": "Dechrau eto",

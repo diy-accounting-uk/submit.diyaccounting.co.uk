@@ -91,6 +91,7 @@
           Company <strong id="formCompanyName"></strong> (<span id="formCompanyNumber"></span>).
           <a href="#" id="changeCompanyLink">Change company</a>.
         </p>
+        <p id="amendingNotice" class="status-message status-info" role="status" style="display: none"></p>
         <section id="lastYearPanel" class="form-section" aria-live="polite" hidden></section>
         <div id="draftPanel" hidden></div>
         <div id="booksImport"></div>
@@ -111,6 +112,7 @@
       <!-- Review view -->
       <div id="previewView" class="results-container" style="display: none">
         <h2>Review</h2>
+        <p id="amendingReviewNotice" class="status-message status-info" role="status" style="display: none"></p>
         <p>Check your answers. These are the figures HMRC will receive. Nothing has been sent to HMRC yet.</p>
         <p>
           The
@@ -169,6 +171,9 @@
               spellcheck="false"
               maxlength="8"
               aria-describedby="companyAuthCode-hint"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
             />
           </div>
           <div id="revisionGroup" style="display: none">
@@ -208,7 +213,18 @@
           </p>
           <div class="form-group">
             <label for="gatewayUserId">Government Gateway user ID</label>
-            <input type="text" id="gatewayUserId" name="gatewayUserId" required autocomplete="off" spellcheck="false" maxlength="128" />
+            <input
+              type="text"
+              id="gatewayUserId"
+              name="gatewayUserId"
+              required
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="128"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
+            />
           </div>
           <div class="form-group">
             <label for="gatewayPassword">Government Gateway password</label>
@@ -217,11 +233,17 @@
               id="gatewayPassword"
               name="gatewayPassword"
               required
-              autocomplete="off"
+              autocomplete="new-password"
               spellcheck="false"
               maxlength="128"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
             />
           </div>
+          <p class="hint" id="gatewayNotSubmit">
+            This is the Government Gateway sign-in for Corporation Tax, not your DIY Accounting Submit sign-in.
+          </p>
           <div class="form-group" id="govTestScenarioGroup" style="display: none">
             <label for="govTestScenario">Gov-Test-Scenario</label>
             <input type="text" id="govTestScenario" name="govTestScenario" spellcheck="false" />

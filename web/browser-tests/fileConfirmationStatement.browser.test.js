@@ -826,6 +826,26 @@ test.describe("File Confirmation Statement page", () => {
     await page.screenshot({ path: "target/csp1-screens/own-presenter-option-open.png", fullPage: true });
   });
 
+  test("the presenter fields open empty and are skipped by password managers", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadPage(page);
+    await lookUpCompany(page);
+    await page.evaluate(() => {
+      document.getElementById("ownPresenterId").value = "person@example.com";
+      document.getElementById("ownPresenterCode").value = "saved-site-password";
+    });
+
+    await page.check("#useOwnPresenter");
+    for (const id of ["ownPresenterId", "ownPresenterCode", "companyAuthCode"]) {
+      await expect(page.locator(`#${id}`), id).toHaveAttribute("data-1p-ignore", "");
+      await expect(page.locator(`#${id}`), id).toHaveAttribute("data-lpignore", "true");
+    }
+    await expect(page.locator("#ownPresenterId")).toHaveValue("");
+    await expect(page.locator("#ownPresenterCode")).toHaveValue("");
+    await expect(page.locator("#ownPresenterCode")).toHaveAttribute("autocomplete", "new-password");
+  });
+
   test("asks for both presenter parts before reading the register data", async ({ page }) => {
     setupPage(page);
     await setupRoutes(page);

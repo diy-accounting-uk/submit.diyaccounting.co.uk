@@ -1180,6 +1180,8 @@ test.describe("File Company Tax Return entry form", () => {
   // The receipt of an accepted filing carries the answers it was made from: the form of a
   // filled book, read back from the page the way the page reads it to send.
   const AMEND_RECEIPT_NAME = "2026-10-24T11:30:00.000Z-ABCDEF0123456789.json";
+  const AMENDING_NOTICE =
+    "You are amending the Company Tax Return accepted on 24 October 2026 (ABCDEF0123456789). HMRC replaces it with this one.";
   const ORIGINAL_JOINT_FILING_ID = "0b8f6f0e-6d3e-4a39-9a55-2f1f4c6d8a10";
 
   async function formValuesOnThePage(page) {
@@ -1351,6 +1353,20 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#currentTurnover")).toHaveValue("123456");
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
     await expect(notice).toHaveCount(0);
+  });
+
+  test("Restore my answers brings back the accounts statements and leaves the declaration unticked", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await expect.poll(async () => (await savedDraft(page))?.values?.declarationAccepted).toBe(true);
+
+    await lookUpAgain(page);
+    await page.getByRole("button", { name: "Restore my answers" }).click();
+    await expect(page.locator("#utr")).toHaveValue("8596148860");
+    await expect(page.locator("#statementSection477Exemption")).toBeChecked();
+    await expect(page.locator("#statementSmallCompaniesRegime")).toBeChecked();
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
   });
 
   test("Restore my answers opens the fold that holds a restored answer", async ({ page }) => {
@@ -1546,7 +1562,9 @@ test.describe("File Company Tax Return entry form", () => {
       "You are correcting the accounts attached to the return. HMRC gets them with the amended return; Companies House gets nothing.",
     );
     await expect(page.locator("#averageEmployees")).toBeEnabled();
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
     await page.locator("#averageEmployees").fill("7");
+    await page.locator("#declarationAccepted").check();
     await page.locator("#previewBtn").click();
     await expect(page.locator("#previewView")).toBeVisible();
     await expect(page.locator("#sendStepHeading")).toHaveText("Send the amended return to HMRC");
@@ -1565,6 +1583,23 @@ test.describe("File Company Tax Return entry form", () => {
     expect(accountsPosts).toEqual([]);
   });
 
+  test("Amend the return reopens the form with the declaration unticked and the accounts statements as filed", async ({ page }) => {
+    const { submission } = await submitAndAccept(page);
+    await page.locator("#amendReturnBtn").click();
+    await expect(page.locator("#formView")).toBeVisible();
+    await expect(page.locator("#amendingNotice")).toHaveText(AMENDING_NOTICE);
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    await expect(page.locator("#statementDirectorsResponsibilities")).toBeChecked();
+
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#ct600-error-summary")).toContainText("Accept the declaration before you preview the return");
+    await page.locator("#declarationAccepted").check();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await expect(page.locator("#sendStepHeading")).toHaveText("Send the amended return to HMRC");
+    expect(submission.requests).toHaveLength(1);
+  });
+
   test("a joint filing's amend panel keeps its revised-accounts choice and offers no attached-accounts amendment", async ({ page }) => {
     const { accountsPosts } = await submitAndAccept(page, { both: true });
     expect(accountsPosts).toHaveLength(1);
@@ -1581,18 +1616,33 @@ test.describe("File Company Tax Return entry form", () => {
     const receipt = {
       kind: "company-tax-return",
       statusCode: "ACCEPT",
+      correlationId: "ABCDEF0123456789",
       formRequest: { company: { companyNumber: "00000007", companyName: "Precision Code Ltd" }, values },
     };
     const submission = await openAmendment(page, receipt);
 
     await expect(page.locator("#formView")).toBeVisible();
+    await expect(page.locator("#amendingNotice")).toHaveText(AMENDING_NOTICE);
     await expect(page.locator("#formCompanyName")).toHaveText("Precision Code Ltd");
     await expect(page.locator("#currentTurnover")).toHaveValue("341283");
     await expect(page.locator("#utr")).toHaveValue("8596148860");
-    await expect(page.locator("#declarationAccepted")).toBeChecked();
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    for (const id of [
+      "statementSection477Exemption",
+      "statementMembersNotRequiredAudit",
+      "statementDirectorsResponsibilities",
+      "statementSmallCompaniesRegime",
+    ]) {
+      await expect(page.locator(`#${id}`), id).toBeChecked();
+    }
 
     await page.locator("#previewBtn").click();
+    await expect(page.locator("#ct600-error-summary")).toContainText("Accept the declaration before you preview the return");
+    await expect(page.locator("#previewView")).toBeHidden();
+    await page.locator("#declarationAccepted").check();
+    await page.locator("#previewBtn").click();
     await expect(page.locator("#previewView")).toBeVisible();
+    await expect(page.locator("#amendingReviewNotice")).toHaveText(AMENDING_NOTICE);
     await expect(page.locator("#sendStepHeading")).toHaveText("Send the amended return to HMRC");
     await page.locator("#gatewayUserId").fill("gateway-user");
     await page.locator("#gatewayPassword").fill("gateway-password");
@@ -1610,18 +1660,23 @@ test.describe("File Company Tax Return entry form", () => {
     const receipt = {
       kind: "company-tax-return",
       statusCode: "ACCEPT",
+      correlationId: "ABCDEF0123456789",
       jointFilingId: ORIGINAL_JOINT_FILING_ID,
       formRequest: { company: { companyNumber: "00000007", companyName: "Precision Code Ltd" }, values },
     };
     await openAmendment(page, receipt);
 
     await expect(page.locator("#formView")).toBeVisible();
+    await expect(page.locator("#amendingNotice")).toHaveText(AMENDING_NOTICE);
     await expect(page.locator("#accountsLockNote")).toContainText("You are revising the accounts filed at Companies House");
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    await page.locator("#declarationAccepted").check();
     await page.locator("#previewBtn").click();
     await expect(page.locator("#previewView")).toBeVisible();
     await expect(page.locator("#sendStepHeading")).toHaveText(
       "Send the revised accounts to Companies House and the amended return to HMRC",
     );
+    await expect(page.locator("#amendingReviewNotice")).toHaveText(AMENDING_NOTICE);
     await expect(page.locator("#revisionGroup")).toBeVisible();
     await expect(page.locator("#revisionNonCompliance")).toBeVisible();
     await expect(page.locator("#revisionAmendments")).toBeVisible();
@@ -1641,6 +1696,7 @@ test.describe("File Company Tax Return entry form", () => {
       if (new URL(request.url()).pathname === "/api/v1/companies-house/accounts") accountsRequests.push(request);
     });
     await openAmendment(page, receipt);
+    await page.locator("#declarationAccepted").check();
     await page.locator("#previewBtn").click();
     await expect(page.locator("#previewView")).toBeVisible();
     await page.locator("#companyAuthCode").fill("ABC123");
@@ -1657,6 +1713,65 @@ test.describe("File Company Tax Return entry form", () => {
 
     await expect(page.locator("body")).toContainText("Say what the revised accounts change");
     expect(accountsRequests).toHaveLength(0);
+  });
+
+  test("the Welsh page says in Welsh which accepted return an amendment replaces", async ({ page }) => {
+    const values = await filledFormValues(page);
+    const receipt = {
+      kind: "company-tax-return",
+      statusCode: "ACCEPT",
+      correlationId: "ABCDEF0123456789",
+      formRequest: { company: { companyNumber: "00000007", companyName: "Precision Code Ltd" }, values },
+    };
+    await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
+    await serveRealSite(page, [], { requests: [], status: 200, body: {}, receipt });
+    const welshUrl = PAGE_URL.replace("/companies-house/", "/cy/companies-house/");
+    await page.goto(`${welshUrl}?amend=${encodeURIComponent(AMEND_RECEIPT_NAME)}`, { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("#amendingNotice")).toHaveText(
+      "Rydych yn diwygio’r Ffurflen Dreth y Cwmni a dderbyniwyd ar 24 Hydref 2026 (ABCDEF0123456789). Mae CThEF yn rhoi’r un hon yn ei lle.",
+      { timeout: 30_000 },
+    );
+  });
+
+  test("the Government Gateway fields start empty when the send step first opens and then keep what the person typed", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.evaluate(() => {
+      document.getElementById("gatewayUserId").value = "mcp-reviewer@test.diyaccounting.co.uk";
+      document.getElementById("gatewayPassword").value = "saved-site-password";
+      document.getElementById("companyAuthCode").value = "SAVED1";
+    });
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+
+    for (const id of ["gatewayUserId", "gatewayPassword", "companyAuthCode"]) {
+      await expect(page.locator(`#${id}`), id).toHaveValue("");
+      await expect(page.locator(`#${id}`), id).toHaveAttribute("data-1p-ignore", "");
+      await expect(page.locator(`#${id}`), id).toHaveAttribute("data-lpignore", "true");
+      await expect(page.locator(`#${id}`), id).toHaveAttribute("data-bwignore", "true");
+    }
+    await expect(page.locator("#gatewayPassword")).toHaveAttribute("autocomplete", "new-password");
+    await expect(page.locator("#gatewayNotSubmit")).toHaveText(
+      "This is the Government Gateway sign-in for Corporation Tax, not your DIY Accounting Submit sign-in.",
+    );
+
+    await page.locator("#gatewayUserId").fill("gateway-user");
+    await page.locator("#backToFormBtn").click();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await expect(page.locator("#gatewayUserId")).toHaveValue("gateway-user");
+  });
+
+  test("a new return shows no amending notice on the form or the review", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await expect(page.locator("#amendingNotice")).toBeHidden();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await expect(page.locator("#amendingReviewNotice")).toBeHidden();
   });
 
   test("?amend= on a receipt filed before the answers were kept says so and starts nothing", async ({ page }) => {
@@ -2095,6 +2210,32 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#returnResult")).toContainText("HMRC accepted the Company Tax Return 1 of 2");
   });
 
+  test("after a reload between the sends, return 2 waits for the declaration to be ticked again", async ({ page }) => {
+    const submission = longSubmission({ secondPostStatus: 502 });
+    await reachLongReview(page, submission);
+    await sendBoth(page);
+    await expect.poll(() => submission.requests.length).toBe(2);
+    await expect(page.locator("#statusMessagesContainer")).toBeVisible({ timeout: 30_000 });
+    submission.reply = longSubmission().reply;
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("#previewView")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    await sendBoth(page);
+    await expect(page.locator("#statusMessagesContainer")).toContainText(
+      "Tick the declaration on the form, then preview the return again before you send it.",
+    );
+    expect(submission.requests).toHaveLength(2);
+
+    await page.locator("#backToFormBtn").click();
+    await page.locator("#declarationAccepted").check();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await sendBoth(page);
+    await expect.poll(() => submission.requests.length).toBe(3);
+    expect(submission.requests[2]).toMatchObject({ longPeriod: { part: 2 } });
+  });
+
   test("?amend= on return 2's receipt refills both columns and amends only the return whose boxes change", async ({ page }) => {
     const filingId = "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10";
     const list = [
@@ -2125,6 +2266,8 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#periodEnd")).toBeDisabled();
     await openFoldsAround(page, "mainPoolAllowancesAp2");
     await page.locator("#mainPoolAllowancesAp2").fill("300");
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    await page.locator("#declarationAccepted").check();
     await page.locator("#previewBtn").click();
     await expect(page.locator("#previewView")).toBeVisible();
     await expect(page.locator("#sendStepHeading")).toHaveText("Send the amended return 2 of 2 to HMRC");

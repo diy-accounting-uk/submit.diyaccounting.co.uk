@@ -104,6 +104,7 @@
           Cwmni <strong id="formCompanyName"></strong> (<span id="formCompanyNumber"></span>).
           <a href="#" id="changeCompanyLink">Newid y cwmni</a>.
         </p>
+        <p id="amendingNotice" class="status-message status-info" role="status" style="display: none"></p>
         <section id="lastYearPanel" class="form-section" aria-live="polite" hidden></section>
         <div id="draftPanel" hidden></div>
         <div id="booksImport"></div>
@@ -126,6 +127,7 @@
       <!-- Review view -->
       <div id="previewView" class="results-container" style="display: none">
         <h2 data-i18n="ch-tax-return.review-aff076">Adolygu</h2>
+        <p id="amendingReviewNotice" class="status-message status-info" role="status" style="display: none"></p>
         <p data-i18n="ch-tax-return.check-your-answers-these-are-the-a1a220">
           Gwiriwch eich atebion. Dyma’r ffigurau y bydd CThEF yn eu cael. Nid oes dim wedi’i anfon i CThEF eto.
         </p>
@@ -192,6 +194,9 @@
               spellcheck="false"
               maxlength="8"
               aria-describedby="companyAuthCode-hint"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
             />
           </div>
           <div id="revisionGroup" style="display: none">
@@ -238,7 +243,18 @@
             <label data-i18n="ch-tax-return.government-gateway-user-id-739100" for="gatewayUserId"
               >Dynodydd Defnyddiwr (ID) Porth y Llywodraeth</label
             >
-            <input type="text" id="gatewayUserId" name="gatewayUserId" required autocomplete="off" spellcheck="false" maxlength="128" />
+            <input
+              type="text"
+              id="gatewayUserId"
+              name="gatewayUserId"
+              required
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="128"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
+            />
           </div>
           <div class="form-group">
             <label data-i18n="ch-tax-return.government-gateway-password-c848fb" for="gatewayPassword">Cyfrinair Porth y Llywodraeth</label>
@@ -247,11 +263,17 @@
               id="gatewayPassword"
               name="gatewayPassword"
               required
-              autocomplete="off"
+              autocomplete="new-password"
               spellcheck="false"
               maxlength="128"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore="true"
             />
           </div>
+          <p data-i18n="ch-tax-return.this-is-the-government-gateway-sign-17bad7" class="hint" id="gatewayNotSubmit">
+            Dyma’r manylion mewngofnodi Porth y Llywodraeth ar gyfer Treth Gorfforaeth, nid eich manylion mewngofnodi DIY Accounting Submit.
+          </p>
           <div class="form-group" id="govTestScenarioGroup" style="display: none">
             <label data-i18n="ch-tax-return.gov-test-scenario-dab532" for="govTestScenario">Gov-Test-Scenario</label>
             <input type="text" id="govTestScenario" name="govTestScenario" spellcheck="false" />
