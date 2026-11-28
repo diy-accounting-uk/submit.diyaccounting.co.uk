@@ -451,6 +451,12 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         assertResourceTotalUnder(apiRoutesStackTemplate, 450);
         // Confirm key routes exist, including multiple HTTP methods on the same path
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/operator/token"));
+        // The operator routes take an operator token as well as a Cognito one, so the custom authorizer checks them.
+        assertApiRoute(
+                apiTemplates, Map.of("RouteKey", "GET /api/v1/operator/snapshot", "AuthorizationType", "CUSTOM"));
+        assertApiRoute(
+                apiTemplates,
+                Map.of("RouteKey", "GET /api/v1/operator/console-image", "AuthorizationType", "CUSTOM"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/bundle"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle/{id}"));

@@ -306,11 +306,10 @@
 
   // An <img src> to the API would send no token, so the bytes are fetched with it and set as a data URL.
   async function loadImageInto(image, captureId) {
-    const idToken = window.localStorage ? window.localStorage.getItem("cognitoIdToken") : null;
-    const init = idToken ? { headers: { Authorization: "Bearer " + idToken } } : {};
-    const fetcher = window.fetchWithIdToken || window.fetch;
+    // The route is behind the custom authorizer, which reads the access token authorizedFetch sends.
+    const fetcher = window.authorizedFetch || window.fetch;
     try {
-      const response = await fetcher("/api/v1/operator/console-image?id=" + encodeURIComponent(captureId), init);
+      const response = await fetcher("/api/v1/operator/console-image?id=" + encodeURIComponent(captureId), {});
       if (!response.ok) throw new Error("HTTP " + response.status);
       image.src = await blobToDataUrl(await response.blob());
     } catch {
