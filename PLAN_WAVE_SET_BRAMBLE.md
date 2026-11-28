@@ -23,6 +23,8 @@
 
 (operator, 2026-11-28.)
 
+(operator, 2026-11-28: `PLAN_DIYA_GL_PRODUCT.md` and its GLX1 leave this set.)
+
 ## Status
 
 defined 2026-11-25; its rows are off `NEXT.md`, and both plans have passed `/plan-review-loop`. Bramble starts only when the operator asks for it; comet's merge does not start it (operator, 2026-11-27). On that request its rows go on the board and wave 1 branches from `origin/main`.
@@ -38,7 +40,7 @@ Use what is paid for (the laptop, the subscriptions, the cloud workers) and spen
 - **submit, filing fee protection, 4 rows**: FFP1, FFP2, FFP3, FFP4 (`PLAN_FILING_FEE_PROTECTION.md`).
 - **submit, diya-gl standards, 2 rows**: GLS10, GLV1 (`PLAN_DIYA_GL_STANDARDS.md`).
 - **spreadsheets, diya-gl standards, 9 rows, one pull request in `../spreadsheets.diyaccounting.co.uk`**: GLS7, GLS19, GLS11, GLS12, GLS18, GLS20, GLS13, GLS17, GLS14 (`PLAN_DIYA_GL_STANDARDS.md`), built by the spreadsheets pool (`/collab-loop`, "Spreadsheets rows").
-- **Beside**: GLX1 (design rounds with the operator; `PLAN_DIYA_GL_PRODUCT.md` at the workspace root). OPAY1 (the operator adds Initiate payment to the sandbox application before W5, and to the production application; `PLAN_VAT_PAYMENTS.md`): the sandbox subscription is done and the production change is requested from HMRC (2026-11-28).
+- **Beside**: OPAY1 (the operator adds Initiate payment to the sandbox application before W5, and to the production application; `PLAN_VAT_PAYMENTS.md`): the sandbox subscription is done and the production change is requested from HMRC (2026-11-28).
 - **Left out, with the test that removed each**:
   - CR14 (test 4, the operator's answer): the reports launch in the next set, after the operator's look on ci.
   - ODUE2 (test 4): the operator tries the due list on this set's ci deploy; DUE14 (the launch) follows it in the next set.
