@@ -18,8 +18,8 @@ name, then the wave and the batch that build the row, or `beside` for a row with
 with no such field is in no set. Anything touching code goes through a `claude/*` branch and PR;
 the operator merges.
 
-**Prod runs deployment prod-93e2924** (`deploy.yml` run 46148926556 of `main` at 93e2924c7, PR #885, MCP9's thirty hosted tools, 2026-11-28); the apex page answers 200.
-**ci**: `ci-set1` is the last known good set (created 10:12 UTC); `ci-set2` is self-destructing (claimed by its self-destruct at 12:39 UTC).
+**Prod runs deployment prod-09a0dff** (`deploy.yml` run 46157553168 of `main` at 09a0dfffb, PR #886, 2026-11-28; it carries PR #885's thirty hosted tools); `destroy-prod.yml` removed the previous set at 15:47 UTC.
+**ci**: `ci-set1` is the last known good set and the only ci set; PR #887's deploy (46166865062) runs on it.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,
