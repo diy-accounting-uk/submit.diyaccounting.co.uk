@@ -242,6 +242,7 @@ async function init() {
     const isListed = await fetchActivityListing();
     container.replaceChildren();
     render(container, manifest.videos, isListed);
+    container.dataset.rendered = "true";
     openFromHash();
     window.addEventListener("hashchange", openFromHash);
   } catch (error) {
