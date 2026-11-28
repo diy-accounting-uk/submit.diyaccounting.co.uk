@@ -28,6 +28,7 @@ import { apiEndpoint as mcpHttpApiEndpoint } from "../functions/mcp/mcpHttp.js";
 import { apiEndpoint as mcpOauthApiEndpoint } from "../functions/mcp/mcpOauth.js";
 import { apiEndpoint as mcpHarnessApiEndpoint } from "../functions/mcp/mcpHarness.js";
 import { apiEndpoint as mcpCodesEntryApiEndpoint } from "../functions/mcp/mcpCodesEntry.js";
+import { apiEndpoint as mcpHarnessCallPostApiEndpoint } from "../functions/mcp/mcpHarnessCallPost.js";
 import { apiEndpoint as mcpHmrcGrantApiEndpoint } from "../functions/mcp/mcpHmrcGrant.js";
 import { apiEndpoint as operatorTokenPostApiEndpoint } from "../functions/auth/operatorTokenPost.js";
 import { apiEndpoint as bundleGetApiEndpoint } from "../functions/account/bundleGet.js";
@@ -371,6 +372,7 @@ mcpHttpApiEndpoint(app);
 mcpOauthApiEndpoint(app);
 mcpHarnessApiEndpoint(app);
 mcpCodesEntryApiEndpoint(app);
+mcpHarnessCallPostApiEndpoint(app);
 mcpHmrcGrantApiEndpoint(app);
 
 // The deploy reads operator-keys/*.pub into the token Lambda's environment; the local server reads

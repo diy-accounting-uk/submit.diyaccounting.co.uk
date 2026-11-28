@@ -226,9 +226,11 @@ test.describe("guide.html", () => {
   test("each group has a jump list that opens its journey, and each step has an id and a copy-link control", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
-    await expect(page.locator("details.guide-journey").first()).toBeVisible();
-    const groups = await page.locator("section.guide-group").count();
-    expect(await page.locator("nav.guide-jump-nav").count()).toBe(groups);
+    const rendered = page.locator('#guideJourneys[data-rendered="true"]');
+    await expect(rendered).toBeAttached();
+    await expect(rendered.locator("details.guide-journey").first()).toBeVisible();
+    const groups = await rendered.locator("section.guide-group").count();
+    expect(await rendered.locator("nav.guide-jump-nav").count()).toBe(groups);
 
     const jump = page.locator('nav.guide-jump-nav a[href="#view-penalties"]');
     await jump.click();

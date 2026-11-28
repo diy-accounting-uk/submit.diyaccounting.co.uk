@@ -32,8 +32,11 @@ describe("what the catalogue lists in each environment", () => {
     for (const entry of catalog.activities) expect(entry).not.toHaveProperty("operatorPreviewEnvironments");
   });
 
-  test("the MCP harness is not listed in prod", () => {
-    expect(isActivityListedInEnvironment(activity("mcp-harness"), "prod")).toBe(false);
+  test("the MCP harness is listed in prod for the operator bundle only, and shown in no menu", () => {
+    const harness = activity("mcp-harness");
+    expect(isActivityListedInEnvironment(harness, "prod")).toBe(true);
+    expect(harness.bundles).toEqual(["operator"]);
+    expect(harness.display).toBe("never");
   });
 
   test.each(["practice", "diya-gl-storage"])("%s is listed in the simulator", (id) => {
