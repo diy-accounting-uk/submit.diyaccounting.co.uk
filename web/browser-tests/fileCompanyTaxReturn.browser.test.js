@@ -260,6 +260,22 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#formView")).toBeVisible();
   }
 
+  test("a standard wording choice replaces another standard wording and never the person's own text", async ({ page }) => {
+    await openForm(page);
+    const status = page.locator("#declarantStatus");
+    const choices = page.locator('[data-standard-wording-for="declarantStatus"] button');
+    await expect(choices).toHaveText(["Director", "Company secretary", "Authorised agent"]);
+    await expect(status).toHaveValue("Director");
+    await choices.nth(1).click();
+    await expect(status).toHaveValue("Company secretary");
+    await status.fill("Finance director");
+    await choices.nth(0).click();
+    await expect(status).toHaveValue("Finance director");
+    await expect(page.locator('[data-standard-wording-for="declarantStatus"] .standard-wording-note')).toHaveText(
+      "This box has your own text. Clear it to use standard wording.",
+    );
+  });
+
   // The precision-code-ltd book is a micro-entity by size, so the card opens the form on the
   // micro-entity accounts; most tests file the small company accounts the same book also gives.
   async function dropBook(page, { regime = "small", directory = BOOK_DIRECTORY } = {}) {

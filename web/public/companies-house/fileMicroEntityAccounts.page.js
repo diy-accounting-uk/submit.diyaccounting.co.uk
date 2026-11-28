@@ -89,6 +89,10 @@ let latestYearTotals = 0;
 let firstAccountsRule = null;
 // The terms of an advance to a director start from a common arrangement while the advance has an amount.
 import("../lib/advance-terms.js").then(({ followAdvanceTerms }) => followAdvanceTerms(document));
+// Boxes that most small companies fill with standard wording offer it as a button or a short choice.
+import("../lib/standard-wording.js").then(({ STANDARD_WORDING_FIELDS, offerStandardWordings }) =>
+  offerStandardWordings(document, STANDARD_WORDING_FIELDS),
+);
 
 import("../lib/first-accounts.js").then((module) => {
   firstAccountsRule = module;

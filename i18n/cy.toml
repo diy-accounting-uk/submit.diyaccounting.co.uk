@@ -29818,3 +29818,60 @@ cy = '''Derbynneb'''
 [strings."receipts.col-submitted"]
 hash = "64900440a8c9"
 cy = '''Cyflwynwyd'''
+# == Standard wording offered beside the free-text boxes of the accounts and CT600 forms: std.* ==
+
+[strings."std.use-standard-wording"]
+hash = "cbaf87be343c"
+cy = '''Defnyddio geiriad safonol'''
+
+[strings."std.advance-interest-free"]
+hash = "2b4d5ba68cd0"
+cy = '''Di-log, i’w ad-dalu ar alw'''
+
+[strings."std.advance-official-rate"]
+hash = "93cf4fb3500e"
+cy = '''Llog ar gyfradd swyddogol CThEF'''
+
+[strings."std.advance-fixed-rate"]
+hash = "50665cca8393"
+cy = '''Llog ar gyfradd sefydlog'''
+
+[strings."std.depreciation-straight-line"]
+hash = "30c23ab7a119"
+cy = '''Llinell syth'''
+
+[strings."std.depreciation-reducing-balance"]
+hash = "da39c9b04f8b"
+cy = '''Balans gostyngol'''
+
+[strings."std.accountants-instructions"]
+hash = "8b6b9cf33d2f"
+cy = '''O’ch cyfarwyddiadau'''
+
+[strings."std.accountants-icaew"]
+hash = "7103eb0e9d00"
+cy = '''Geiriad llunio ICAEW'''
+
+[strings."std.revision-not-complying"]
+hash = "73460c02dfe1"
+cy = '''Nid oedd yn cydymffurfio â’r Ddeddf'''
+
+[strings."std.revision-error"]
+hash = "76561fbc6452"
+cy = '''Roedd gwall ynddynt'''
+
+[strings."std.status-director"]
+hash = "c149bc14e45c"
+cy = '''Cyfarwyddwr'''
+
+[strings."std.status-secretary"]
+hash = "a631bbb2c8ab"
+cy = '''Ysgrifennydd y cwmni'''
+
+[strings."std.status-agent"]
+hash = "3e6d4159ef37"
+cy = '''Asiant awdurdodedig'''
+
+[strings."std.box-has-text"]
+hash = "6aefd3b070a2"
+cy = '''Mae eich testun eich hun yn y blwch hwn. Cliriwch ef i ddefnyddio geiriad safonol.'''

@@ -73,6 +73,7 @@ import { classifyFilingFailure, showFailureDetail } from "../lib/filing-failure.
 import { noTokensText } from "../lib/accounts-filing-failure.js";
 import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
 import { SECTION_413_URL, followedTerms } from "../lib/advance-terms.js";
+import { STANDARD_WORDING_FIELDS, offerStandardWordings } from "../lib/standard-wording.js";
 import {
   carryForwardEntries,
   lastFiledReturn,
@@ -1175,6 +1176,7 @@ function renderForm() {
   }
   element("formSections").replaceChildren(...sections);
   addSectionVideos(document);
+  offerStandardWordings(document, STANDARD_WORDING_FIELDS);
   state.targets = new Set([...element("formSections").querySelectorAll("[data-error-target]")].map((node) => node.dataset.errorTarget));
   state.targets.add(WORKED_TAX_ID);
   state.touched = new Set();
