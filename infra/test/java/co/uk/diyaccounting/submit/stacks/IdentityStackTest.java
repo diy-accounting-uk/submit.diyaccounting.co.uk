@@ -561,6 +561,64 @@ class IdentityStackTest {
     }
 
     @Test
+    void ciCoordinatorRoleHoldsOnlyTheQueriesTheAthenaResultsAndTheCiProofWritesBeyondItsReads() {
+        Template template = Template.fromStack(synthIdentityStack("ci"));
+        var statements = statementsOf(template, roleLogicalId(template, "submit-ci-coordinator-role"));
+
+        var notReads = statements.stream()
+                .filter(statement -> "Allow".equals(statement.get("Effect")))
+                .flatMap(statement -> actionsOf(statement).stream())
+                .filter(action ->
+                        !action.matches("[a-z0-9-]+:(List|Describe|Get|BatchGet|Lookup|GET|Filter|AdminGet)[A-Za-z]*"))
+                .distinct()
+                .sorted()
+                .toList();
+        assertEquals(
+                List.of(
+                        "athena:StartQueryExecution",
+                        "athena:StopQueryExecution",
+                        "cognito-idp:AdminCreateUser",
+                        "cognito-idp:AdminDeleteUser",
+                        "cognito-idp:AdminSetUserMFAPreference",
+                        "cognito-idp:AdminSetUserPassword",
+                        "cognito-idp:AssociateSoftwareToken",
+                        "cognito-idp:InitiateAuth",
+                        "cognito-idp:RespondToAuthChallenge",
+                        "cognito-idp:UpdateUserPoolClient",
+                        "cognito-idp:VerifySoftwareToken",
+                        "logs:StartQuery",
+                        "logs:StopQuery",
+                        "polly:SynthesizeSpeech",
+                        "s3:PutObject",
+                        "secretsmanager:CreateSecret",
+                        "secretsmanager:PutSecretValue",
+                        "ssm:PutParameter"),
+                notReads);
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of("ssm:GetParameter", "ssm:PutParameter"),
+                        "Resource",
+                        "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/ci/native-auth-holders")),
+                "the hold is the one parameter the role writes");
+        assertTrue(
+                statements.contains(Map.of(
+                        "Effect",
+                        "Allow",
+                        "Action",
+                        List.of(
+                                "secretsmanager:CreateSecret",
+                                "secretsmanager:PutSecretValue",
+                                "secretsmanager:GetSecretValue",
+                                "secretsmanager:DescribeSecret"),
+                        "Resource",
+                        "arn:aws:secretsmanager:eu-west-2:111111111111:secret:ci/submit/test/*")),
+                "the test secrets are the only secrets the role writes");
+    }
+
+    @Test
     void ciCoordinatorRoleUsesTheWildcardResourceOnlyForActionsThatTakeNoResource() {
         Template template = Template.fromStack(synthIdentityStack("ci"));
         var statements = statementsOf(template, roleLogicalId(template, "submit-ci-coordinator-role"));

@@ -882,16 +882,40 @@ public class IdentityStack extends Stack {
         role.addToPolicy(
                 allow(List.of("rum:GetAppMonitorData"), List.of(arn.apply("rum", "appmonitor/%s-*".formatted(env)))));
 
-        // The Cognito native login a ci behaviour run turns on and off, and its test user. IAM names
-        // the pool, not a user in it.
+        // A ci behaviour run's native login: scripts/toggle-cognito-native-auth.js turns COGNITO on
+        // and off among the app client's identity providers; scripts/ensure-cognito-test-user.js
+        // rotates the lane's synthetic-* test user and its TOTP device. InitiateAuth and
+        // RespondToAuthChallenge are listed for what the script calls; Cognito does not check IAM on
+        // them. IAM names the pool, not a user in it.
         role.addToPolicy(allow(
                 List.of(
                         "cognito-idp:DescribeUserPoolClient",
                         "cognito-idp:UpdateUserPoolClient",
-                        "cognito-idp:AdminGetUser",
                         "cognito-idp:AdminCreateUser",
-                        "cognito-idp:AdminSetUserPassword"),
+                        "cognito-idp:AdminDeleteUser",
+                        "cognito-idp:AdminGetUser",
+                        "cognito-idp:AdminSetUserPassword",
+                        "cognito-idp:AdminSetUserMFAPreference",
+                        "cognito-idp:AssociateSoftwareToken",
+                        "cognito-idp:VerifySoftwareToken",
+                        "cognito-idp:InitiateAuth",
+                        "cognito-idp:RespondToAuthChallenge"),
                 List.of(this.userPool.getUserPoolArn())));
+
+        // ensure-cognito-test-user.js keeps each lane's TOTP secret in the test-secret namespace.
+        role.addToPolicy(allow(
+                List.of(
+                        "secretsmanager:CreateSecret",
+                        "secretsmanager:PutSecretValue",
+                        "secretsmanager:GetSecretValue",
+                        "secretsmanager:DescribeSecret"),
+                List.of(arn.apply("secretsmanager", "secret:%s/submit/test/*".formatted(env)))));
+
+        // .github/actions/hold-native-auth/hold-native-auth.mjs: the holders of the native login,
+        // so a run's disable leaves it on while another run holds it.
+        role.addToPolicy(allow(
+                List.of("ssm:GetParameter", "ssm:PutParameter"),
+                List.of(arn.apply("ssm", "parameter/submit/%s/native-auth-holders".formatted(env)))));
 
         // No session reads a customer's row: the tables' items stay out of reach whatever else allows.
         role.addToPolicy(PolicyStatement.Builder.create()
