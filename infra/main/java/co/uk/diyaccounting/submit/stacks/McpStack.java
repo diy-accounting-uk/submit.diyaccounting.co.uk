@@ -375,7 +375,9 @@ public class McpStack extends Stack {
         SubHashSaltHelper.grantSaltAccess(this.mcpHarnessCallLambda, region, account, props.envName());
         // enforceBundles() grants the operator bundle to an email on the operator list
         OperatorEmailsHelper.grantOperatorEmailsAccess(this.mcpHarnessCallLambda, region, account, props.envName());
-        infof("Created MCP harness call Lambda %s", this.mcpHarnessCallLambda.getNode().getId());
+        infof(
+                "Created MCP harness call Lambda %s",
+                this.mcpHarnessCallLambda.getNode().getId());
 
         // ============================================================================
         // HMRC grant Lambda: a signed-in POST requests a grant and answers HMRC's authorisation
