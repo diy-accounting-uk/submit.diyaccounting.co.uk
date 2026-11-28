@@ -273,7 +273,8 @@ operator's approval to enable it for live users on prod.
   Preconditions: HMRC's recognition and production credentials for the ITSA APIs, Self
   Assessment Accounts among them (IA7); each activity in a bundle sold on prod; the operator's
   approval, asked when the other preconditions hold (operator, 2026-11-22: not given ahead).
-  **Owner**: Claude Code (build), Operator (approval). **Model**: Sonnet. **Size**: ~5 files.
+  The Income Tax tools of `HOSTED_TOOL_NAMES` (`derive_itsa_*`, `submit_itsa_*`, `derive_uk_property_*`) join `PROD_HOSTED_TOOL_NAMES` in the same change, with `web/public/mcp.html` and a plugin version (operator, 2026-11-28: the MCP launched with prod's current tools, `PLAN_HOSTED_MCP.md` MCP1).
+  **Owner**: Claude Code (build), Operator (approval). **Model**: Sonnet. **Size**: ~8 files.
 - [ ] **UH2. Income Tax and diya-gl storage in Resident Pro.** `prod` on the `self-employed*` and
   `diya-gl-storage` activities. Preconditions: UH3; the operator's approval, asked when the other preconditions hold
   (operator, 2026-11-22: not given ahead). Resident Pro is already listed on prod.
@@ -281,8 +282,8 @@ operator's approval to enable it for live users on prod.
   **Size**: ~3 files.
 - [ ] **UH1. Practice.** Preconditions: HMRC production credentials for the Agent
   Authorisation API on Submit's production application; HMRC's approval of agent use; practice
-  sold in a bundle on prod (Resident Tax Agent: `prod` in its `listedInEnvironments` and on the `practice` activity); the operator's approval, asked when the other preconditions hold (operator, 2026-11-22: not given ahead). **Owner**: Claude Code
-  (build), Operator (approval). **Model**: Sonnet. **Size**: ~3 files.
+  sold in a bundle on prod (Resident Tax Agent: `prod` in its `listedInEnvironments` and on the `practice` activity); the operator's approval, asked when the other preconditions hold (operator, 2026-11-22: not given ahead). The practice tools of `HOSTED_TOOL_NAMES` (`list_clients`, `add_client`, `move_book_to_client`, `invite_client`, `client_authorisation_status`, `run_for_clients`) join `PROD_HOSTED_TOOL_NAMES` in the same change (operator, 2026-11-28). **Owner**: Claude Code
+  (build), Operator (approval). **Model**: Sonnet. **Size**: ~5 files.
 
 ### Dependency graph
 

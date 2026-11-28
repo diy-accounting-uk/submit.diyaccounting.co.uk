@@ -31,15 +31,17 @@ Prod's hosted MCP connector offers each filing tool as its journey goes live, wi
 
 | Label | Class | State | Blocked by | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
-| MCP1 | machine-only | blocked | UH1, UH3 (`PLAN_ITSA_APPROVAL.md`) | nothing | submit |
+| MCP1 | machine-only | ready | nothing | nothing | submit |
 
 Model, size and repository are in each entry. "Blocked by" lists the tasks and events not yet done.
 
 ## Briefs
 
-### MCP1. The hosted MCP launched on prod: every tool, the harness, and the listing
+### MCP1. The hosted MCP launched on prod with the tools prod has today
 
-Prod's hosted tools are `PROD_HOSTED_TOOL_NAMES` in `mcp/lib/hosted-tools.js` (line 70): the book tools, the VAT, accounts and Company Tax Return derivations, `prepare_vat_return`, `company_filing_deadlines` and the stored receipts. `web/public/mcp-harness.html` is behind the page guard. MCP1 widens both and launches the MCP: each tool beyond VAT enabled on prod as the journey it files goes live (Income Tax, `PLAN_ITSA_APPROVAL.md` UH3; practice, UH1; the CT600 journey is live on prod, and its derivation tool is on prod's connector), the harness on prod behind an operator-only activity, each tool's entry back on `web/public/mcp.html`, which lists only prod's tools, the accounts and confirmation statement tools renamed from `*_sandbox` now that RL2d lists them on prod's MCP page, and each of those tools added to the connector's directory listings as it goes live (the listings themselves go ahead with the VAT tool set, operator 2026-11-12: `PLAN_ORGANIC_SEARCH.md` rows OOS17 and OOS18); the availability table and dates on `web/public/mtd-calendar.html` change in the same change. Blocked on: UH1 and UH3 (`PLAN_ITSA_APPROVAL.md`) for the tools. The operator approved the launch on 2026-11-22: each tool goes on prod's connector when its journey is live on prod. **Source**: operator, 2026-10-30. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 files. **Class**: machine-only. **State**: blocked. **Blocked by**: UH1, UH3 (`PLAN_ITSA_APPROVAL.md`). **Unblocks**: nothing.
+> I want to lauch the MCP with our current tool set. Drop the dependency of MCP1 on UH1 or UH3.
+
+(operator, 2026-11-28.) Prod's hosted tools are the thirty of `PROD_HOSTED_TOOL_NAMES` in `mcp/lib/hosted-tools.js` (MCP9, PR #885); `hostedToolNames("prod")` serves them. MCP1 launches the MCP with that set and nothing more: (1) the harness page `web/public/mcp-harness.html` on prod behind an operator-only activity (the `mcp-harness` activity in `web/public/submit.catalogue.toml`, line 399, gains `prod` for the operator bundle only); its call endpoint `/api/v1/dev/mcp-harness/call` exists on the local Express server only (`app/bin/server.js`), so the task either adds the route for prod behind the operator activity or keeps the harness local and says which, with the files it needs; (2) `web/public/mcp.html` lists exactly prod's thirty tools; (3) the MCP channel of each row of `AVAILABILITY` in `scripts/build-mtd-calendar.mjs` matches what prod's connector offers, then `npm run build:mtd-calendar`; (4) the listings carry the same set (the ChatGPT plugin 0.1.8 in OpenAI's review; the Claude listing, ODSC2). The Income Tax and practice tools go on prod's connector with their journeys, as part of UH3 and UH1 in `PLAN_ITSA_APPROVAL.md`, not here. The operator approved the launch on 2026-11-22. **Source**: operator, 2026-10-30; 2026-11-28. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 files (more if the harness gets a prod route). **Class**: machine-only. **State**: ready.
 
 ### MCP2. diya-gl's read tools on the hosted connector
 
