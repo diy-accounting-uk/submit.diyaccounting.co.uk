@@ -11,7 +11,7 @@
 
 ## Status
 
-defined 2026-11-24; D1 to D4 decided 2026-11-24, D5 to D7 on 2026-11-28 (section 4). AC1 to AC10 are on `NEXT.md` (operator, 2026-11-28); the plan is out of `PLAN_WAVE_SET_BRAMBLE.md`. AC1 and AC6 ready.
+defined 2026-11-24; D1 to D4 decided 2026-11-24, D5 to D7 on 2026-11-28 (section 4). AC1 to AC10 are on `NEXT.md` (operator, 2026-11-28); the plan is out of `PLAN_WAVE_SET_BRAMBLE.md`. AC1 and AC2 are done (the inventory, private f99e3da; section AC2 below holds its reads). AC3 and AC6 are being built.
 
 ## 1. The goal
 
@@ -58,6 +58,25 @@ Read the session transcripts under `~/.claude/projects/-Users-antony-projects-di
 From AC1, one role per account the decisions allow, each written as the CDK policy statements it will become:
 
 - **ci coordinator role** (the floor the operator set: the cloud worker role's two statements), plus the reads the board, `/refine` and the ci proofs take: `cloudformation:ListStacks`, `DescribeStacks` and `DescribeStackEvents` on `ci-*`; `ssm:GetParameter` on `/submit/ci/*`; `cloudwatch:DescribeAlarms`; `logs:FilterLogEvents` and `GetLogEvents` on `/aws/lambda/ci-*`; Athena on workgroup `ci-env-analytics` with its results bucket; the Cognito native toggle the proofs use (`cognito-idp:UpdateUserPoolClient` on the ci pool's client, `AdminSetUserPassword` and `AdminCreateUser` on the `synthetic-*` users only).
+- **ci coordinator role, the reads AC1 found** (`../private.diyaccounting.co.uk/engineering/submit/AGENT_AWS_INVENTORY.md` section 3a, f99e3da; approved under D6). `<ci>` is the ci account:
+  - `cloudformation:DescribeStackResource`, `DescribeStackResources`, `ListStackResources`, `ListImports`, `GetTemplate` on `stack/ci-*/*`.
+  - `ssm:GetParametersByPath`, `GetParameters` on `parameter/submit/ci/*`.
+  - `cloudwatch:DescribeAlarmHistory`, `GetMetricStatistics`, `GetMetricData`, `ListMetrics` on `*` (these actions take no resource).
+  - `logs:DescribeLogGroups`, `DescribeLogStreams`, `DescribeMetricFilters`, `StartQuery`, `GetQueryResults`, `StopQuery` on `log-group:*ci-*`; `logs:FilterLogEvents`, `GetLogEvents` also on `/aws/apigw/ci-*`, `aws-waf-logs-ci-*`, `/aws/cloudtrail/ci-*`.
+  - `athena:GetQueryExecution`, `GetQueryResults`, `ListQueryExecutions`, `BatchGetQueryExecution`, `GetWorkGroup`, `StartQueryExecution`, `StopQueryExecution` on `workgroup/ci-env-analytics`; `glue:GetDatabase`, `GetTable`, `GetTables`, `GetPartitions` on the `ci_env_analytics` database and its tables; `s3:GetBucketLocation`, `ListBucket`, `GetObject`, `PutObject` on the ci Athena results prefix (Athena writes its results there); `s3:ListBucket`, `GetObject` on the ci lake bucket.
+  - `lambda:ListFunctions`, `GetFunction`, `GetFunctionConfiguration` on `function:ci-*`.
+  - `cloudfront:ListDistributions`, `GetDistribution`, `GetDistributionConfig`, `ListResponseHeadersPolicies` on `*`.
+  - `apigateway:GET` on `/apis/*`, `/domainnames/*`, `/domainnames/*/apimappings`.
+  - `states:ListStateMachines`, `DescribeStateMachine`, `ListExecutions`, `DescribeExecution`, `GetExecutionHistory` on `stateMachine:ci-*` and `execution:ci-*:*`.
+  - `events:ListRules`, `DescribeRule` on `rule/ci-*`; `scheduler:ListSchedules`, `GetSchedule` on `schedule/*/ci-*`.
+  - `wafv2:GetWebACL`, `ListWebACLs`, `GetSampledRequests` on the ci web ACLs.
+  - `secretsmanager:DescribeSecret`, `ListSecretVersionIds` on `secret:ci/submit/*` (no `GetSecretValue` beyond the floor's proxy secrets).
+  - `dynamodb:DescribeTable`, `DescribeTimeToLive`, `ListTables` on `table/ci-env-*`; the explicit deny on `Scan`, `Query` and `GetItem` stays.
+  - `sns:ListTopics`, `ListSubscriptionsByTopic`, `sqs:GetQueueAttributes`, `ListQueues` on `ci-*`.
+  - `cloudtrail:LookupEvents`, `tag:GetResources`, `service-quotas:ListServiceQuotas` on `*`.
+  - `iam:GetRole`, `ListRolePolicies`, `GetRolePolicy`, `ListAttachedRolePolicies` on `role/ci-*` (reads only; no IAM write).
+  - `rum:GetAppMonitorData`, `ListAppMonitors` on the ci app monitor.
+  - Left out and asked first (step 4) when a session needs them: `cloudwatch:SetAlarmState`, `secretsmanager:UpdateSecretVersionStage`, `dynamodb:DeleteItem` and `UpdateItem` on ci tables. The ci lean deploy and stack deletes go through `deploy.yml` and `destroy.yml` (step 2).
 - **prod-proof workflow role** (D2): the Cognito native toggle on the prod pool's client and the `synthetic-*` users only, assumed by `prod-proof.yml` on `main`; the session never holds it.
 - Every role: one hour, trust only `repo:diy-accounting-uk/submit.diyaccounting.co.uk:ref:refs/heads/main`, no `environment:` (as `cloud-credentials.yml`), an explicit deny on `dynamodb:Scan`, `Query` and `GetItem` of every customer table (the rule that no session scans a customer table becomes IAM), and no IAM, KMS key policy or CloudTrail writes.
 
