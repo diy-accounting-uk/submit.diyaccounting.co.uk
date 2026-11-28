@@ -132,14 +132,16 @@
 
   function figuresEl(figures, className, helpers) {
     const { siteText } = helpers;
+    // A pass nobody has used has no new account, filing, subscriber or charge to hide: those are 0.
+    const counted = (value) => (figures.uses === 0 && (value === null || value === undefined) ? 0 : value);
     return el(
       "dl",
       { class: className },
       figureCell("uses", siteText("bundles.figure-uses", "Uses"), figures.uses, { count: false }, helpers),
-      figureCell("new-accounts", siteText("bundles.figure-new-accounts", "New accounts"), figures.newAccounts, {}, helpers),
-      figureCell("filed", siteText("bundles.figure-filed", "Filed"), figures.filed, {}, helpers),
-      figureCell("subscribers", siteText("bundles.figure-subscribers", "Subscribers"), figures.subscribers, {}, helpers),
-      figureCell("paid-charges", siteText("bundles.figure-paid-charges", "Paid charges"), figures.paidCharges, {}, helpers),
+      figureCell("new-accounts", siteText("bundles.figure-new-accounts", "New accounts"), counted(figures.newAccounts), {}, helpers),
+      figureCell("filed", siteText("bundles.figure-filed", "Filed"), counted(figures.filed), {}, helpers),
+      figureCell("subscribers", siteText("bundles.figure-subscribers", "Subscribers"), counted(figures.subscribers), {}, helpers),
+      figureCell("paid-charges", siteText("bundles.figure-paid-charges", "Paid charges"), counted(figures.paidCharges), {}, helpers),
       figureCell(
         "last-used",
         siteText("bundles.figure-last-used", "Last used"),

@@ -50,7 +50,7 @@ function hold() {
 }
 
 // The real usage page from disk, signed in with a Stripe subscription, and the portal route answered here.
-async function openUsage(page, { portal, holds = {} } = {}) {
+async function openUsage(page, { portal, holds = {}, bundles = SUBSCRIBED, tokensRemaining = 10 } = {}) {
   await page.emulateMedia({ colorScheme: "light" });
   await page.addInitScript((token) => {
     localStorage.setItem("consent.analytics", "declined");
@@ -84,7 +84,7 @@ async function openUsage(page, { portal, holds = {} } = {}) {
     }
     if (url.pathname === "/stripe-stub.html")
       return route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Stripe</title>" });
-    if (url.pathname === "/api/v1/bundle") return json({ bundles: SUBSCRIBED, tokensRemaining: 10 });
+    if (url.pathname === "/api/v1/bundle") return json({ bundles, tokensRemaining });
     if (url.pathname.startsWith("/api/")) return json({});
     const filePath = path.join(PUBLIC_ROOT, decodeURIComponent(url.pathname));
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
@@ -109,6 +109,21 @@ const stage = (page) =>
   page.locator('#statusMessagesContainer .status-message[data-request-id="submission-stage"] .status-message-content');
 
 for (const width of [1280, 390]) {
+  test(`a lapsed bundle shows no tokens left, and the total row shows the header's figure, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const lapsed = { bundleId: "day-guest", allocated: true, tokensGranted: 3, tokensConsumed: 2, expiry: "2026-01-02T00:00:00.000Z" };
+    await openUsage(page, { bundles: [...SUBSCRIBED, lapsed], tokensRemaining: 96 });
+
+    const rows = page.locator("#tokenSourcesBody tr");
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0).locator("td").nth(2)).toHaveText("96");
+    await expect(rows.nth(0).locator("td").nth(3)).toHaveText("Refreshes 14 December 2026");
+    await expect(rows.nth(1).locator("td").nth(2)).toHaveText("0");
+    await expect(rows.nth(1).locator("td").nth(3)).toHaveText("Expired 2 January 2026");
+    await expect(rows.nth(2).locator("td").nth(0)).toHaveText("Total");
+    await expect(rows.nth(2).locator("td").nth(2)).toHaveText("96");
+  });
+
   test(`Manage subscription says it is asking Stripe for the subscription page, then goes there, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const holds = { portal: hold() };

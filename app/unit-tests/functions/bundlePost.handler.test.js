@@ -774,6 +774,20 @@ describe("bundlePost ingestHandler", () => {
       expect(item.tokenRefreshInterval).toBe("P7D");
     });
 
+    test("refreshing tokens on a grant with no expiry still get their first refresh date", async () => {
+      await grantBundle("user-pass-no-expiry", { bundleId: "resident-pro" }, { sub: "user-pass-no-expiry" }, null, {
+        skipCapCheck: true,
+        viaPass: true,
+      });
+
+      const item = storedItemOf("resident-pro");
+      expect(item).not.toHaveProperty("expiry");
+      expect(item.tokensGranted).toBe(100);
+      const days = (Date.parse(item.tokenResetAt) - Date.now()) / (24 * 60 * 60 * 1000);
+      expect(days).toBeGreaterThanOrEqual(27);
+      expect(days).toBeLessThanOrEqual(32);
+    });
+
     test("the pass's tokens with no refresh interval give tokens that do not refresh", async () => {
       await grantBundle("user-pass-no-refresh", { bundleId: "resident-vat-comp" }, { sub: "user-pass-no-refresh" }, null, {
         skipCapCheck: true,

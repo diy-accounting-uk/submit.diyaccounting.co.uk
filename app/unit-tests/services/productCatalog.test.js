@@ -512,3 +512,17 @@ bundles = ["whole"]
     expect(isActivityAvailable(catalog, "uses-part", "whole")).toBe(true);
   });
 });
+
+describe("sumTokensRemaining with a lapsed bundle", () => {
+  it("counts the tokens of bundles still running and none of a bundle whose expiry has passed", async () => {
+    const { sumTokensRemaining, isLapsedBundle } = await import("@app/services/productCatalog.js");
+    const lapsed = { bundleId: "day-guest", tokensGranted: 3, tokensConsumed: 2, expiry: "2020-01-01T00:00:00.000Z" };
+    const running = { bundleId: "resident-pro", tokensGranted: 100, tokensConsumed: 12 };
+    const later = { bundleId: "invited-guest", tokensGranted: 3, tokensConsumed: 0, expiry: "2999-01-01T00:00:00.000Z" };
+
+    expect(sumTokensRemaining([lapsed, running, later])).toBe(91);
+    expect(isLapsedBundle(lapsed)).toBe(true);
+    expect(isLapsedBundle(running)).toBe(false);
+    expect(isLapsedBundle(later)).toBe(false);
+  });
+});

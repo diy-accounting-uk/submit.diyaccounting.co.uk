@@ -311,6 +311,39 @@ export async function resetTokens(userId, bundleId, tokensGranted, nextResetAt) 
 }
 
 /**
+ * Sets when an existing bundle item's tokens next refresh, leaving its tokens as they are. For an
+ * item that holds a refresh interval but was stored with no refresh date.
+ * @param {string} userId
+ * @param {string} bundleId
+ * @param {string} nextResetAt - ISO timestamp
+ * @returns {Promise<{updated: true} | {updated: false, reason: string}>} reason is BUNDLE_MISSING when no item exists
+ */
+export async function scheduleTokenReset(userId, bundleId, nextResetAt) {
+  try {
+    const { hashedSub, version } = await locateBundleOwner(userId, bundleId);
+    await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: getResourceName("BUNDLE_DYNAMODB_TABLE_NAME"),
+          Key: { hashedSub, bundleId },
+          ConditionExpression: "attribute_exists(hashedSub)",
+          UpdateExpression: "SET tokenResetAt = :resetAt, saltVersion = :saltVersion",
+          ExpressionAttributeValues: { ":resetAt": nextResetAt, ":saltVersion": version },
+        }),
+    );
+    logger.info({ message: "Token refresh scheduled", hashedSub, bundleId, nextResetAt });
+    return { updated: true };
+  } catch (error) {
+    if (error.name === "ConditionalCheckFailedException") {
+      logger.warn({ message: "Token refresh not scheduled: no bundle item", userId, bundleId });
+      return { updated: false, reason: BUNDLE_MISSING };
+    }
+    logger.error({ message: "Error scheduling token refresh", error: error.message, userId, bundleId });
+    throw error;
+  }
+}
+
+/**
  * Resets the tokens on an existing bundle item.
  * @returns {Promise<{updated: true} | {updated: false, reason: string}>} reason is BUNDLE_MISSING when no item exists
  */

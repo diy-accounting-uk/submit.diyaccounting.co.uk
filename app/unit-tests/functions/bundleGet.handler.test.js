@@ -327,6 +327,53 @@ describe("bundleGet ingestHandler", () => {
     expect(updateCmd.input.UpdateExpression).toMatch(/tokensConsumed\s*=\s*:zero/);
   });
 
+  test("a monthly-refresh bundle stored with no refresh date and no expiry answers its next refresh date and keeps its tokens", async () => {
+    const userId = "user-token-refresh-unscheduled";
+    const token = makeIdToken(userId);
+    const event = buildEventWithToken(token, {});
+    event.headers["x-wait-time-ms"] = "500";
+
+    const bundlesTableName = process.env.BUNDLE_DYNAMODB_TABLE_NAME;
+    // resident-pro refreshes monthly in the catalogue; this item was stored with tokenResetAt null.
+    const unscheduled = {
+      hashedSub: "hashed-" + userId,
+      bundleId: "resident-pro",
+      tokensGranted: 100,
+      tokensConsumed: 7,
+      tokenResetAt: null,
+    };
+
+    mockSend.mockImplementation(async (cmd) => {
+      if (cmd instanceof MockQueryCommand && cmd.input.TableName === bundlesTableName) {
+        return { Items: [unscheduled], Count: 1 };
+      }
+      if (cmd instanceof MockQueryCommand) {
+        return { Items: [], Count: 0 };
+      }
+      if (cmd instanceof MockGetCommand) {
+        return { Item: undefined };
+      }
+      return {};
+    });
+
+    const before = Date.now();
+    const response = await bundleGetHandler(event);
+
+    expect(response.statusCode).toBe(200);
+    const answered = JSON.parse(response.body).bundles.find((bundle) => bundle.bundleId === "resident-pro");
+    const days = (Date.parse(answered.tokenResetAt) - before) / (24 * 60 * 60 * 1000);
+    expect(days).toBeGreaterThanOrEqual(27);
+    expect(days).toBeLessThanOrEqual(32);
+    expect(answered.tokensRemaining).toBe(93);
+
+    const updateCalls = mockSend.mock.calls
+      .map((call) => call[0])
+      .filter((cmd) => cmd instanceof MockUpdateCommand && cmd.input.TableName === bundlesTableName);
+    expect(updateCalls).toHaveLength(1);
+    expect(updateCalls[0].input.UpdateExpression).toBe("SET tokenResetAt = :resetAt, saltVersion = :saltVersion");
+    expect(updateCalls[0].input.ExpressionAttributeValues[":resetAt"]).toBe(answered.tokenResetAt);
+  });
+
   test("a bundle granted with a pass's own tokens refreshes to those tokens on its own interval", async () => {
     const userId = "user-token-refresh-pass-terms";
     const token = makeIdToken(userId);

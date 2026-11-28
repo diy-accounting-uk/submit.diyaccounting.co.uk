@@ -79,12 +79,22 @@ export function isUnlimitedTokenGrant(tokensGranted) {
   return tokensGranted === UNLIMITED_TOKENS_GRANTED;
 }
 
+/**
+ * True when a bundle's expiry has passed. A lapsed bundle stays stored until its retention ends,
+ * but its tokens can no longer be spent or counted.
+ * @param {{expiry?: string}} bundle
+ * @param {number} [now] - epoch milliseconds
+ */
+export function isLapsedBundle(bundle, now = Date.now()) {
+  return Boolean(bundle?.expiry) && Date.parse(bundle.expiry) <= now;
+}
+
 // The tokens a customer has left across every bundle that counts them: the sum of granted minus
-// consumed for each finite grant. An unlimited grant adds nothing to the sum.
+// consumed for each finite grant that has not lapsed. An unlimited grant adds nothing to the sum.
 export function sumTokensRemaining(userBundles) {
   let total = 0;
   for (const bundle of userBundles) {
-    if (bundle.tokensGranted !== undefined && !isUnlimitedTokenGrant(bundle.tokensGranted)) {
+    if (bundle.tokensGranted !== undefined && !isUnlimitedTokenGrant(bundle.tokensGranted) && !isLapsedBundle(bundle)) {
       total += Math.max(0, bundle.tokensGranted - (bundle.tokensConsumed || 0));
     }
   }
