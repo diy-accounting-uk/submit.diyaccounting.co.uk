@@ -142,6 +142,46 @@ test.describe("the operator's campaign pass page", () => {
     await expect(page.locator("#cpList [data-pass-code]")).toHaveCount(2);
   });
 
+  test("an empty Per account box sends the request without usesPerAccount, for the server's one use per account", async ({ page }) => {
+    const created = await openPage(page, {
+      passes: () => [],
+      onCreate: () => ({ code: eventPass.code, bundleId: "invited-guest", passTypeId: "custom-campaign" }),
+    });
+
+    await expect(page.locator("label[for=cpUsesPerAccount]")).toHaveText("Per account (leave empty for one per account)");
+    await page.fill("#cpValidFrom", "2026-11-22");
+    await page.fill("#cpValidUntil", "2026-12-31");
+    await page.fill("#cpUsesPerAccount", "");
+    await page.selectOption("#cpGrant0Bundle", "invited-guest");
+    await page.fill("#cpGrant0Duration", "P3M");
+    await page.click("#cpCreate");
+
+    await expect(page.locator("#cpNewPass")).toBeVisible();
+    expect(created).toHaveLength(1);
+    expect(created[0].body).not.toHaveProperty("usesPerAccount");
+    expect(created[0].body).toEqual(
+      expect.objectContaining({ passTypeId: "custom-campaign", maxUses: null, grants: [{ bundleId: "invited-guest", duration: "P3M" }] }),
+    );
+  });
+
+  test("a grant that refreshes tokens with no Tokens added says what to fill and sends no request", async ({ page }) => {
+    const created = await openPage(page, {
+      passes: () => [],
+      onCreate: () => ({ code: eventPass.code, bundleId: "invited-guest", passTypeId: "custom-campaign" }),
+    });
+
+    await page.fill("#cpValidFrom", "2026-11-22");
+    await page.fill("#cpValidUntil", "2026-12-31");
+    await page.selectOption("#cpGrant0Bundle", "invited-guest");
+    await page.fill("#cpGrant0Duration", "P3M");
+    await page.fill("#cpGrant0Refresh", "P1M");
+    await page.click("#cpCreate");
+
+    await expect(page.locator(".status-message.status-error")).toContainText("Fill Tokens added, or clear Tokens refresh every.");
+    await expect(page.locator("#cpNewPass")).toBeHidden();
+    expect(created).toHaveLength(0);
+  });
+
   test("a window chosen in summer runs from the start of the first UK day to the end of the last, and the list states those dates", async ({
     page,
   }) => {

@@ -108,9 +108,10 @@
       passTypeId: PASS_TYPE_ID,
       validFrom: window.londonDay.startOfLondonDay(value("cpValidFrom")),
       validUntil: window.londonDay.endOfLondonDay(value("cpValidUntil")),
-      usesPerAccount: Number(value("cpUsesPerAccount")),
       grants: grantsFromForm(),
     };
+    // An empty box leaves the server's one use per account.
+    if (value("cpUsesPerAccount")) request.usesPerAccount = Number(value("cpUsesPerAccount"));
     request.maxUses = value("cpMaxUses") ? Number(value("cpMaxUses")) : null;
     if (value("cpNotes")) request.notes = value("cpNotes");
     return request;
@@ -179,8 +180,19 @@
     }
   }
 
+  // A grant that refreshes its tokens needs the number of tokens each refresh adds.
+  function refreshWithoutTokens() {
+    return Array.from(document.querySelectorAll("#cpGrants .cp-grant")).some(
+      (row) => row.querySelector(".cp-grant-refresh").value.trim() && !row.querySelector(".cp-grant-tokens").value.trim(),
+    );
+  }
+
   async function createCampaignPass(event) {
     event.preventDefault();
+    if (refreshWithoutTokens()) {
+      showStatus("Fill Tokens added, or clear Tokens refresh every.", "error");
+      return;
+    }
     const button = document.getElementById("cpCreate");
     button.disabled = true;
     try {
