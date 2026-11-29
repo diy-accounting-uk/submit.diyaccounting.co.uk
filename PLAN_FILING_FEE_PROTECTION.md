@@ -19,6 +19,8 @@ On a hold that lands after a fee is paid and before its filing is sent, the oper
 
 ## Status
 
+The operator chose on 2026-11-29 to merge bramble with FFP1, FFP3 and FFP4 proved by unit tests: the ci proof of FFP2 passed, and no suite or script yet makes the other ci cases. NEXT.md FFP5 builds the ci proof script and runs it on the next ci set.
+
 defined 2026-11-26; its rows are in wave set bramble (`PLAN_WAVE_SET_BRAMBLE.md`), which is off `NEXT.md` until the operator boards it. `/plan-review-loop` ran three rounds; v4.1 applies the operator's answer on a hold after payment (FFP2 step 4).
 
 ## Why
