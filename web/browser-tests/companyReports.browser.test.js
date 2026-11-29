@@ -1163,9 +1163,93 @@ test.describe("The accounts figures report", () => {
     await serveSite(page, { reportAnswer: { status: 200, body: answer } });
     await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
     await expect(page.locator(".company-report-accounts-state")).toHaveText(
-      "Figures not read from this filing: Current year: the balance sheet does not balance.",
+      "Figures not read from this filing. The reader's reason, in English: Current year: the balance sheet does not balance.",
     );
     await expect(page.locator("table.company-report-accounts thead th")).toHaveText(["Figure", "31 March 2025"]);
+  });
+
+  test("gives the reader's reason a Welsh sentence on the Welsh page, with the reason itself marked as English", async ({ page }) => {
+    const answer = {
+      readAt: READ_AT,
+      columns: [
+        {
+          transactionId: "TX2025",
+          periodEnd: "2025-03-31",
+          accountsType: "total-exemption-small",
+          fromPriorYear: false,
+          state: "unreadable",
+          reason: "Current year: the balance sheet does not balance.",
+        },
+      ],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    const state = page.locator(".company-report-accounts-state");
+    await expect(state).toContainText("Ni ddarllenwyd ffigurau o’r ffeilio hwn. Rheswm y darllenydd, yn Saesneg:");
+    await expect(state.locator(".company-report-accounts-reason")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".company-report-accounts-types li")).toHaveText(
+      "Blwyddyn a ddaeth i ben ar 31 Mawrth 2025: Cyfrifon cwmni bach wedi’u talfyrru.",
+    );
+  });
+
+  test("names abbreviated accounts as abbreviated", async ({ page }) => {
+    const answer = {
+      readAt: READ_AT,
+      columns: [
+        { transactionId: "TX2015", periodEnd: "2015-03-31", accountsType: "total-exemption-small", fromPriorYear: false, state: "paper" },
+      ],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-accounts-types li")).toHaveText(
+      "Year ended 31 March 2015: Small company abbreviated accounts.",
+    );
+  });
+
+  test("says why each set was not read: Companies House's failure, its rate limit, or Submit's call limit", async ({ page }) => {
+    const column = (transactionId, periodEnd, state) => ({
+      transactionId,
+      periodEnd,
+      accountsType: "micro-entity",
+      fromPriorYear: false,
+      state,
+    });
+    const answer = {
+      readAt: READ_AT,
+      partial: true,
+      retryAfterSeconds: 90,
+      columns: [
+        column("TX2025", "2025-03-31", "not-read-failed"),
+        column("TX2024", "2024-03-31", "not-read-rate-limited"),
+        column("TX2023", "2023-03-31", "not-read-call-limit"),
+      ],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-accounts-state")).toHaveText([
+      "Not read: Companies House did not give this filing's document.",
+      "Not read: Companies House is rate limiting our lookups.",
+      "Not read: Submit stopped at its limit of calls to Companies House for one report.",
+    ]);
+  });
+
+  test("a history Companies House did not give says so, and not that Companies House is rate limiting", async ({ page }) => {
+    const answer = {
+      readAt: READ_AT,
+      historyReadFailed: true,
+      columns: [{ transactionId: "TX2025", periodEnd: "2025-03-31", accountsType: "micro-entity", fromPriorYear: false, state: "paper" }],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    const states = page.locator(".company-report-state");
+    await expect(states).toHaveText([
+      "Companies House did not give this company's whole filing history; the report shows the filings Submit read.",
+    ]);
+    await expect(page.locator("#drillView")).not.toContainText("rate limiting");
   });
 });
 

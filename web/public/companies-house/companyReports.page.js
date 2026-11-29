@@ -621,7 +621,7 @@
   const ACCOUNTS_TYPES = () => ({
     "micro-entity": siteText("ch.reports.accounts.type-micro-entity", "Micro-entity accounts"),
     "total-exemption-full": siteText("ch.reports.accounts.type-total-exemption-full", "Small company accounts"),
-    "total-exemption-small": siteText("ch.reports.accounts.type-total-exemption-small", "Small company abridged accounts"),
+    "total-exemption-small": siteText("ch.reports.accounts.type-total-exemption-small", "Small company abbreviated accounts"),
     "small": siteText("ch.reports.accounts.type-small", "Small company accounts"),
     "unaudited-abridged": siteText("ch.reports.accounts.type-unaudited-abridged", "Abridged accounts"),
     "dormant": siteText("ch.reports.accounts.type-dormant", "Dormant company accounts"),
@@ -683,11 +683,16 @@
           "The document is too large for Submit to read; the figures are in the document.",
         );
       case "unreadable":
-        return siteText("ch.reports.accounts.state-unreadable", "Figures not read from this filing: {reason}", {
-          reason: column.reason || "",
-        });
+        return siteText("ch.reports.accounts.state-unreadable", "Figures not read from this filing. The reader's reason, in English:");
+      case "not-read-call-limit":
+        return siteText(
+          "ch.reports.accounts.state-call-limit",
+          "Not read: Submit stopped at its limit of calls to Companies House for one report.",
+        );
+      case "not-read-rate-limited":
+        return siteText("ch.reports.accounts.state-rate-limited", "Not read: Companies House is rate limiting our lookups.");
       default:
-        return siteText("ch.reports.accounts.state-not-read", "Not read: Submit stopped at the limit of calls to Companies House.");
+        return siteText("ch.reports.accounts.state-failed", "Not read: Companies House did not give this filing's document.");
     }
   }
 
@@ -709,9 +714,21 @@
 
   function renderAccountsReport(container, answer) {
     const columns = answer.columns || [];
+    if (answer.historyReadFailed) {
+      const note = element(
+        "p",
+        "company-report-state",
+        siteText(
+          "ch.reports.accounts.history-failed",
+          "Companies House did not give this company's whole filing history; the report shows the filings Submit read.",
+        ),
+      );
+      note.setAttribute("role", "status");
+      container.appendChild(note);
+    }
     if (columns.length === 0) {
       // A report cut short already says so; one read to its end with no accounts says there are none.
-      const cutShort = answer.partial || answer.callLimitReached || answer.tooLarge;
+      const cutShort = answer.partial || answer.callLimitReached || answer.tooLarge || answer.historyReadFailed;
       if (!cutShort) {
         container.appendChild(
           element("p", null, siteText("ch.reports.accounts.none", "No accounts are on the register for this company.")),
@@ -771,6 +788,12 @@
           const cell = element("td", "company-report-accounts-state");
           cell.rowSpan = ACCOUNTS_FIGURES().length;
           cell.appendChild(filingLink(answer.companyNumber, column, columnStateText(column)));
+          // The reader's reason quotes the document and is in English on either page.
+          if (column.state === "unreadable" && column.reason) {
+            const reason = element("span", "company-report-accounts-reason", column.reason);
+            reason.lang = "en";
+            cell.append(" ", reason);
+          }
           row.appendChild(cell);
           return;
         }

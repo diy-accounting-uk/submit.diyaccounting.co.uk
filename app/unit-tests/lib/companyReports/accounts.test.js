@@ -8,9 +8,13 @@ import { describe, test, expect, vi, beforeEach } from "vitest";
 let historyAnswer;
 const figuresByTransaction = new Map();
 const figuresCalls = [];
+const historyCalls = [];
 
 vi.mock("@app/services/companiesHouseCache.js", () => ({
-  cachedCompaniesHouseGetAllPages: async () => historyAnswer,
+  cachedCompaniesHouseGetAllPages: async (companyNumber, endpoint, queryParams, options) => {
+    historyCalls.push({ endpoint, queryParams, options });
+    return historyAnswer;
+  },
 }));
 
 vi.mock("@app/services/companiesHouseAccountsFigures.js", () => ({
@@ -72,6 +76,7 @@ describe("lib/companyReports/accounts", () => {
   beforeEach(() => {
     figuresByTransaction.clear();
     figuresCalls.length = 0;
+    historyCalls.length = 0;
   });
 
   test("each year's figures come from the filing whose own year it is, with the prior year of the oldest as a last column", async () => {
@@ -182,15 +187,67 @@ describe("lib/companyReports/accounts", () => {
     expect(figuresCalls).toHaveLength(MAX_FILINGS);
   });
 
-  test("a 429 part way reads no further filing and answers what it read as partial", async () => {
+  test("reads the whole filing history, with no category filter, and takes the accounts filings from it", async () => {
+    historyAnswer = history([
+      { transaction_id: "TXCS", category: "confirmation-statement", type: "CS01", date: "2025-06-01" },
+      accountsItem(2025),
+      { transaction_id: "TXAD", category: "address", type: "AD01", date: "2024-02-01" },
+    ]);
+    const report = await accountsReport("00000001");
+    expect(historyCalls).toEqual([{ endpoint: "/company/00000001/filing-history", queryParams: {}, options: { kind: "filingHistory" } }]);
+    expect(report.columns.map((column) => column.transactionId)).toEqual(["TX2025"]);
+  });
+
+  test("a set whose document Companies House did not give says so, apart from a limit, and the report is not partial", async () => {
+    historyAnswer = history([accountsItem(2025), accountsItem(2024)]);
+    figuresByTransaction.set("TX2025", { ok: false, status: 404 });
+    figuresByTransaction.set("TX2024", { ok: false, status: 500 });
+    const report = await accountsReport("00000001");
+    expect(report.columns.map((column) => [column.state, column.status])).toEqual([
+      ["not-read-failed", 404],
+      ["not-read-failed", 500],
+    ]);
+    expect(report.partial).toBeUndefined();
+    expect(report.callLimitReached).toBeUndefined();
+  });
+
+  test("the stop and the call limit each name their own cause in the column and on the report", async () => {
+    historyAnswer = history([accountsItem(2025), accountsItem(2024)]);
+    figuresByTransaction.set("TX2025", { ok: false, status: 429, retryAfterSeconds: 90 });
+    figuresByTransaction.set("TX2024", { ok: false, status: 429, callLimitReached: true });
+    const report = await accountsReport("00000001");
+    expect(report.columns.map((column) => column.state)).toEqual(["not-read-rate-limited", "not-read-call-limit"]);
+    expect(report).toMatchObject({ partial: true, retryAfterSeconds: 90, callLimitReached: true });
+  });
+
+  test("a history Companies House failed to give is not a rate limit; the report says it read part of the history", async () => {
+    historyAnswer = { ok: false, status: 500, partialItems: [accountsItem(2025)] };
+    figuresByTransaction.set("TX2025", smallSet(2025, year(12400, 5000, 60000, 3300), year(9100, 4000, 52000, 2400)));
+    const report = await accountsReport("00000001");
+    expect(report).toMatchObject({ historyReadFailed: true });
+    expect(report.partial).toBeUndefined();
+    expect(report.columns[0].state).toBe("figures");
+  });
+
+  test("after one set answers 429, each later set is still asked, so one in the figure cache shows its figures", async () => {
     historyAnswer = history([accountsItem(2025), accountsItem(2024), accountsItem(2023)]);
     figuresByTransaction.set("TX2025", smallSet(2025, year(12400, 5000, 60000, 3300), year(9100, 4000, 52000, 2400)));
     figuresByTransaction.set("TX2024", { ok: false, status: 429, retryAfterSeconds: 90 });
+    figuresByTransaction.set("TX2023", smallSet(2023, year(7000, 3000, 45000, 1000), year(6000, 2000, 40000, 900)));
 
     const report = await accountsReport("00000001");
+    expect(figuresCalls.map((call) => call.transactionId)).toEqual(["TX2025", "TX2024", "TX2023"]);
+    expect(report.columns.map((column) => column.state)).toEqual(["figures", "not-read-rate-limited", "figures", "figures"]);
     expect(report).toMatchObject({ partial: true, retryAfterSeconds: 90 });
-    expect(report.columns.map((column) => column.state)).toEqual(["figures", "not-read", "not-read"]);
-    expect(figuresCalls.map((call) => call.transactionId)).toEqual(["TX2025", "TX2024"]);
+  });
+
+  test("a history cut short by the stop still asks for each set it listed", async () => {
+    historyAnswer = { ok: false, status: 429, retryAfterSeconds: 30, partialItems: [accountsItem(2025)] };
+    figuresByTransaction.set("TX2025", smallSet(2025, year(12400, 5000, 60000, 3300), year(9100, 4000, 52000, 2400)));
+    const report = await accountsReport("00000001");
+    expect(figuresCalls.map((call) => call.transactionId)).toEqual(["TX2025"]);
+    expect(report.columns[0].state).toBe("figures");
+    expect(report).toMatchObject({ partial: true, retryAfterSeconds: 30 });
   });
 
   test("a company with no accounts filings has no columns, and an unknown company says so", async () => {

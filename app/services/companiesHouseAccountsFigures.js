@@ -8,7 +8,8 @@
 import { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 import { IxbrlError } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-reader.js";
 import { isValidCompanyNumber } from "./companiesHouseApi.js";
-import { accountsTypeOf, documentOfItem } from "./companiesHouseFiledAccounts.js";
+import { accountsTypeOf, IXBRL_CONTENT_TYPE, MAX_DOCUMENT_RESPONSE_BYTES } from "./companiesHouseFiledAccounts.js";
+import { companiesHouseDocumentContent, companiesHouseDocumentMetadata, documentIdFromMetadataLink } from "./companiesHouseDocumentApi.js";
 import {
   CALL_METRIC,
   KINDS,
@@ -38,13 +39,6 @@ const MAX_REASON_LENGTH = 300;
 // The Companies House calls one set's figures can take: its document metadata and its content.
 const FIGURES_CALLS = 2;
 
-// A balance sheet's net assets are its capital and reserves, so a document that states only one of
-// the two totals gives both.
-function withBothTotals(balanceSheet) {
-  const total = balanceSheet?.netAssets ?? balanceSheet?.capitalAndReserves;
-  return total === undefined ? (balanceSheet ?? {}) : { ...balanceSheet, netAssets: total, capitalAndReserves: total };
-}
-
 function figuresOfDocument(companyNumber, document, firstAccounts) {
   const mapped = mapIxbrlAccounts(document, { regime: "any", firstAccounts });
   const { normalised } = isValidCompanyNumber(mapped.company.number);
@@ -57,8 +51,8 @@ function figuresOfDocument(companyNumber, document, firstAccounts) {
     priorPeriod: mapped.priorPeriod,
     regime: mapped.regime,
     balanceSheet: {
-      currentYear: withBothTotals(mapped.balanceSheet.currentYear),
-      priorYear: withBothTotals(mapped.balanceSheet.priorYear),
+      currentYear: mapped.balanceSheet.currentYear ?? {},
+      priorYear: mapped.balanceSheet.priorYear ?? {},
     },
     profitAndLoss: mapped.profitAndLoss
       ? { format: mapped.profitAndLoss.format, currentYear: mapped.profitAndLoss.currentYear, priorYear: mapped.profitAndLoss.priorYear }
@@ -72,6 +66,31 @@ function figuresOfDocument(companyNumber, document, firstAccounts) {
 
 function unreadableFigures(reason) {
   return { outcome: "unreadable", reason: reason.length > MAX_REASON_LENGTH ? `${reason.slice(0, MAX_REASON_LENGTH)}…` : reason };
+}
+
+// One Companies House call of a figures read: counted against the view's limit and metered.
+async function figuresCall(view, call) {
+  if (view) view.left -= 1;
+  emitMetric({ namespace: METRICS_NAMESPACE, metricName: CALL_METRIC, dimensions: { Kind: "figures" } });
+  return call();
+}
+
+// A set's iXBRL document, or why there is none to read, as documentOfItem in
+// companiesHouseFiledAccounts.js reads it, with each Document API call counted and metered.
+async function documentOfFiling(documentId, view) {
+  if (!documentId) return { problem: "no-ixbrl" };
+  const metadata = await figuresCall(view, () => companiesHouseDocumentMetadata(documentId));
+  if (!metadata.ok) return { chResponse: metadata };
+  const resource = metadata.data?.resources?.[IXBRL_CONTENT_TYPE];
+  if (!resource) return { problem: "no-ixbrl" };
+  if (Number(resource.content_length) > MAX_DOCUMENT_RESPONSE_BYTES) return { problem: "too-large" };
+  const content = await figuresCall(view, () =>
+    companiesHouseDocumentContent(documentId, IXBRL_CONTENT_TYPE, { maxBytes: MAX_DOCUMENT_RESPONSE_BYTES }),
+  );
+  if (content.status === 406) return { problem: "no-ixbrl" };
+  if (content.tooLarge) return { problem: "too-large" };
+  if (!content.ok) return { chResponse: content };
+  return { document: content.data };
 }
 
 /**
@@ -97,14 +116,15 @@ export async function cachedAccountsFigures(companyNumber, filingItem, { firstAc
   const stoppedSeconds = await companiesHouseStopSecondsLeft();
   if (stoppedSeconds) return { ok: false, status: 429, retryAfterSeconds: stoppedSeconds };
 
+  // Both calls a set can take must fit the view's limit before the first is made.
   const view = viewCalls.getStore();
-  if (view && view.left <= 0) return { ok: false, status: 429, callLimitReached: true };
-  if (view) view.left = Math.max(0, view.left - FIGURES_CALLS);
+  const documentId = documentIdFromMetadataLink(filingItem.links?.document_metadata);
+  if (documentId && view && view.left < FIGURES_CALLS) return { ok: false, status: 429, callLimitReached: true };
 
-  emitMetric({ namespace: METRICS_NAMESPACE, metricName: CALL_METRIC, dimensions: { Kind: "figures" } });
-  const { chResponse, problem, set, document } = await documentOfItem(filingItem);
+  const read = await documentOfFiling(documentId, view);
   const readAt = new Date().toISOString();
-  if (chResponse) {
+  if (read.chResponse) {
+    const chResponse = read.chResponse;
     if (chResponse.status === 429) {
       emitMetric({ namespace: METRICS_NAMESPACE, metricName: RATE_LIMITED_METRIC });
       await stopCompaniesHouseLookups(chResponse.headers?.["retry-after"]);
@@ -113,11 +133,12 @@ export async function cachedAccountsFigures(companyNumber, filingItem, { firstAc
     logger.warn({ message: "Accounts figures not cached", status: chResponse.status });
     return { ok: false, status: chResponse.status };
   }
+  const { problem, document } = read;
 
   let figures;
   let seconds = KINDS.figures.seconds;
   if (problem === "no-ixbrl") {
-    figures = { outcome: set.paperFiled ? "paper" : "no-ixbrl" };
+    figures = { outcome: filingItem.paper_filed === true ? "paper" : "no-ixbrl" };
   } else if (problem === "too-large") {
     figures = { outcome: "too-large" };
     seconds = READER_FIGURES_SECONDS;

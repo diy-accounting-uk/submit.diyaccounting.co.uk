@@ -30371,8 +30371,8 @@ hash = "77ba8c1168e2"
 cy = '''Cyfrifon cwmni bach'''
 
 [strings."ch.reports.accounts.type-total-exemption-small"]
-hash = "1da31c71edff"
-cy = '''Cyfrifon cwmni bach cryno'''
+hash = "01e279412e01"
+cy = '''Cyfrifon cwmni bach wedi’u talfyrru'''
 
 [strings."ch.reports.accounts.type-small"]
 hash = "77ba8c1168e2"
@@ -30411,12 +30411,24 @@ hash = "8b0d822ee586"
 cy = '''Mae’r ddogfen yn rhy fawr i Submit ei darllen; mae’r ffigurau yn y ddogfen.'''
 
 [strings."ch.reports.accounts.state-unreadable"]
-hash = "e17af947a28e"
-cy = '''Ni ddarllenwyd ffigurau o’r ffeilio hwn: {reason}'''
+hash = "d7490e46e2ff"
+cy = '''Ni ddarllenwyd ffigurau o’r ffeilio hwn. Rheswm y darllenydd, yn Saesneg:'''
 
-[strings."ch.reports.accounts.state-not-read"]
-hash = "9e39505e1a60"
-cy = '''Heb ei ddarllen: stopiodd Submit ar y terfyn galwadau i Dŷ’r Cwmnïau.'''
+[strings."ch.reports.accounts.state-call-limit"]
+hash = "91c49d737d02"
+cy = '''Heb ei ddarllen: stopiodd Submit ar ei derfyn galwadau i Dŷ’r Cwmnïau ar gyfer un adroddiad.'''
+
+[strings."ch.reports.accounts.state-rate-limited"]
+hash = "254ad6bacc1a"
+cy = '''Heb ei ddarllen: mae Tŷ’r Cwmnïau yn cyfyngu ar ein chwiliadau.'''
+
+[strings."ch.reports.accounts.state-failed"]
+hash = "c855b9afe77a"
+cy = '''Heb ei ddarllen: ni roddodd Tŷ’r Cwmnïau ddogfen y ffeilio hwn.'''
+
+[strings."ch.reports.accounts.history-failed"]
+hash = "0dbd6ca40708"
+cy = '''Ni roddodd Tŷ’r Cwmnïau hanes ffeilio cyfan y cwmni hwn; mae’r adroddiad yn dangos y ffeiliadau a ddarllenodd Submit.'''
 
 [strings."ch.reports.accounts.not-stated-micro"]
 hash = "0f5c9aecb5c3"

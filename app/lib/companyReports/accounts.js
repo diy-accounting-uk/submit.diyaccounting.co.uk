@@ -73,6 +73,15 @@ function profitAndLossNotStated(data) {
   return data.regime === "micro" ? "micro-entity" : "filleted";
 }
 
+// Why a set's figures were not read, each cause apart: the view's call limit, the stop after
+// Companies House's own limit, a document too large to keep, or another failure of the read.
+function unreadState(answer) {
+  if (answer.callLimitReached) return { state: "not-read-call-limit" };
+  if (answer.status === 429) return { state: "not-read-rate-limited" };
+  if (answer.tooLarge) return { state: "too-large" };
+  return { state: "not-read-failed", status: answer.status };
+}
+
 function columnOfSet(item, answer) {
   const base = {
     transactionId: item.transaction_id,
@@ -81,7 +90,7 @@ function columnOfSet(item, answer) {
     accountsType: accountsTypeOf(item) ?? null,
     fromPriorYear: false,
   };
-  if (!answer.ok) return { ...base, state: "not-read" };
+  if (!answer.ok) return { ...base, ...unreadState(answer) };
   const data = answer.data;
   if (data.outcome !== "mapped") return { ...base, state: data.outcome, ...(data.reason ? { reason: data.reason } : {}) };
   return {
@@ -133,6 +142,19 @@ export function changesBetweenLatestYears(columns) {
   );
 }
 
+// A report cut short by a limit says which: the view's call limit, or the stop after Companies
+// House's own limit with the seconds it lasts. Any other failure is not a limit.
+function limitsOf(answers) {
+  const limited = answers.filter((answer) => !answer.ok && answer.status === 429);
+  if (limited.length === 0) return {};
+  const retryAfterSeconds = limited.find((answer) => answer.retryAfterSeconds)?.retryAfterSeconds;
+  return {
+    partial: true,
+    ...(limited.some((answer) => answer.callLimitReached) ? { callLimitReached: true } : {}),
+    ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
+  };
+}
+
 function oldest(readAts) {
   return readAts.filter(Boolean).sort()[0];
 }
@@ -144,28 +166,29 @@ function oldest(readAts) {
  *   and partial with retryAfterSeconds or callLimitReached when Companies House's limit cut it short
  */
 export async function accountsReport(companyNumber) {
+  // The whole filing history, through the cache pages every report that reads it shares; the report
+  // takes the accounts filings from it.
   const history = await cachedCompaniesHouseGetAllPages(
     companyNumber,
     `/company/${companyNumber}/filing-history`,
-    { category: "accounts" },
+    {},
     { kind: "filingHistory" },
   );
   if (!history.ok && history.status === 404) return { notFound: true, columns: [], changes: {}, readAt: history.readAt };
   const listed = history.ok ? history.data.items : history.partialItems || [];
-  const cutShort = history.ok ? null : history;
   const filings = newestSetPerYearEnd(listed.filter(isAccountsFiling));
   // The oldest accounts filing in a history read to its end is the company's first accounts.
   const oldestFiling = history.ok && !history.data.truncated ? filings.at(-1) : undefined;
 
   const columns = [];
   const readAts = [history.readAt];
-  let stop = cutShort;
+  const answers = [history];
   let lastRead = null;
+  // Each set is asked for, one after another: a set already in the figure cache is answered from it,
+  // and under the stop the layer answers 429 without calling Companies House.
   for (const item of filings.slice(0, MAX_FILINGS)) {
-    const answer = stop
-      ? { ok: false, status: 429 }
-      : await cachedAccountsFigures(companyNumber, item, { firstAccounts: item === oldestFiling });
-    if (!answer.ok && answer.status === 429) stop = stop ?? answer;
+    const answer = await cachedAccountsFigures(companyNumber, item, { firstAccounts: item === oldestFiling });
+    answers.push(answer);
     if (answer.ok) readAts.push(answer.readAt);
     columns.push(columnOfSet(item, answer));
     lastRead = answer.ok ? { item, data: answer.data } : null;
@@ -177,8 +200,7 @@ export async function accountsReport(companyNumber) {
     columns,
     changes: changesBetweenLatestYears(columns),
     readAt: oldest(readAts),
-    ...(stop ? { partial: true } : {}),
-    ...(stop?.retryAfterSeconds ? { retryAfterSeconds: stop.retryAfterSeconds } : {}),
-    ...(stop?.callLimitReached ? { callLimitReached: true } : {}),
+    ...limitsOf(answers),
+    ...(!history.ok && history.status !== 429 ? { historyReadFailed: true } : {}),
   };
 }
