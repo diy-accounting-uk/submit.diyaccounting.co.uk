@@ -292,6 +292,38 @@ describe("Token refresh on 401 errors", () => {
     expect(sentHeaders.get("X-Id-Token")).toBe("id-token-with-email");
   });
 
+  it("authorizedFetch sends the refreshed ID token on its retry after a 401", async () => {
+    const expiredToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${b64url({ exp: 1 })}.test`;
+    storageMock.cognitoAccessToken = expiredToken;
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({ error: "Unauthorized" }) });
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ accessToken: "new-access-token", idToken: "new-id-token", refreshToken: "new-refresh-token" }),
+    });
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ success: true }) });
+
+    const result = await window.authorizedFetch("/api/v1/operator/snapshot", {});
+
+    expect(result.ok).toBe(true);
+    const retryCall = fetchMock.mock.calls[fetchMock.mock.calls.length - 1];
+    const retryHeaders = new Headers(retryCall[1].headers);
+    expect(retryHeaders.get("X-Authorization")).toBe(`Bearer ${storageMock.cognitoAccessToken}`);
+    expect(retryHeaders.get("X-Id-Token")).toBe(storageMock.cognitoIdToken);
+    expect(retryHeaders.get("X-Id-Token")).toBeTruthy();
+  });
+
+  it("authorizedFetch keeps an X-Id-Token header its caller sets", async () => {
+    const validFutureExp = Math.floor(Date.now() / 1000) + 3600;
+    storageMock.cognitoAccessToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${b64url({ exp: validFutureExp })}.test`;
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({}) });
+
+    await window.authorizedFetch("/api/v1/hmrc/vat/return", { headers: { "X-Id-Token": "caller-id-token" } });
+
+    const sentHeaders = new Headers(fetchMock.mock.calls[0][1].headers);
+    expect(sentHeaders.get("X-Id-Token")).toBe("caller-id-token");
+  });
+
   it("authorizedFetch sends no ID token header when no ID token is stored", async () => {
     const validFutureExp = Math.floor(Date.now() / 1000) + 3600;
     storageMock.cognitoAccessToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${b64url({ exp: validFutureExp })}.test`;
