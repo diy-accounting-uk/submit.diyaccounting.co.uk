@@ -31,6 +31,7 @@ import { readSecret, refreshAfterAuthFailure } from "../../lib/cachedSecret.js";
 import { subscriptionPeriod, cancelsAtPeriodEnd } from "../../lib/stripeSubscriptionPeriod.js";
 import {
   putBundleByHashedSub,
+  getBundlesByHashedSub,
   updateBundleSubscriptionFields,
   resetTokensByHashedSub,
   BUNDLE_MISSING,
@@ -46,11 +47,15 @@ import {
   markChargeDisputedByHashedSub,
   holdAccount,
   clearAccountHold,
+  recordRefusedChargeByHashedSub,
+  refundIdempotencyKey,
 } from "../../services/activityCharges.js";
+import { feeGate, subscriptionStanding, isFeeGatedActivity, FEE_REFUSAL_CODES } from "../../services/filingFeeGate.js";
+import { addUnseasonedDayTotal, putCardIndexEntry, querySubscriptionIdsForCard } from "../../data/dynamoDbFilingFeeRepository.js";
 import { feeDisputeEvidence } from "../../services/disputeEvidence.js";
 import { publishActivityEvent, maskEmail, classifyActor } from "../../lib/activityAlert.js";
 import { subscriptionRetention, endedSubscriptionRetention } from "../../lib/recordRetention.js";
-import { warmOperators } from "../../lib/operators.js";
+import { warmOperators, isOperatorEmail } from "../../lib/operators.js";
 import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
 import { SANDBOX_RETENTION_MS } from "../../services/diyaGlEntitlement.js";
 import { setOwnerBooksRetention } from "../../data/s3DiyaGlRepository.js";
@@ -305,16 +310,20 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
 
   logger.info({ message: "Processing checkout.session.completed", hashedSub, bundleId, subscriptionId });
 
-  // Retrieve subscription details from Stripe for period info
+  // Retrieve subscription details from Stripe for period info, and in live mode the card that pays
+  // it, for the filing fee card index.
   let currentPeriodEnd = null;
   let currentPeriodStart = null;
+  let subscriptionFingerprint = null;
   if (subscriptionId) {
     try {
       const stripe = await getStripeClient({ test });
-      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["default_payment_method"] });
       const period = subscriptionPeriod(subscription);
       currentPeriodEnd = period.end ? new Date(period.end * 1000).toISOString() : null;
       currentPeriodStart = period.start ? new Date(period.start * 1000).toISOString() : null;
+      const method = subscription.default_payment_method;
+      subscriptionFingerprint = typeof method === "object" ? (method?.card?.fingerprint ?? null) : null;
     } catch (error) {
       logger.warn({ message: "Failed to retrieve subscription details", subscriptionId, error: error.message });
     }
@@ -374,6 +383,7 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
     }
     await putSubscription(subscriptionRecord);
     logger.info({ message: "Subscription record stored", subscriptionId, hashedSub });
+    if (!test && subscriptionFingerprint) await putCardIndexEntry(subscriptionFingerprint, subscriptionId);
   }
 
   await publishActivityEvent({
@@ -399,8 +409,9 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
 
 // A Checkout Session in `payment` mode is a one-off activity charge (billingActivityCheckoutPost.js),
 // not a bundle subscription — handleCheckoutComplete handles `subscription` mode; the ingestHandler
-// switch below routes to this instead when session.mode is "payment".
-async function handleActivityChargeComplete(session) {
+// switch below routes to this instead when session.mode is "payment". A filing fee is checked
+// again here, now that Stripe shows the card and the risk score, and refunded when it fails.
+async function handleActivityChargeComplete(session, { test = false } = {}) {
   const hashedSub = session.metadata?.hashedSub;
   const activityId = session.metadata?.activityId;
   const subjectKey = session.metadata?.subjectKey;
@@ -417,25 +428,185 @@ async function handleActivityChargeComplete(session) {
 
   logger.info({ message: "Processing activity charge checkout.session.completed", hashedSub, activityId, sessionId: session.id });
 
-  const recorded = await recordPaidChargeByHashedSub(hashedSub, activityId, subjectKey, {
+  const existing = await chargeByHashedSub(hashedSub, activityId, subjectKey);
+  if (existing?.stripeSessionId === session.id) {
+    logger.info({
+      message: "Activity charge for this session already recorded, redelivery ignored",
+      hashedSub,
+      activityId,
+      sessionId: session.id,
+    });
+    return;
+  }
+
+  const customerEmail = session.customer_email || session.customer_details?.email || "";
+  const actor = classifyActor(customerEmail);
+  const amountPence = session.amount_total ?? null;
+  const chargeDetails = {
     stripeSessionId: session.id,
     stripePaymentIntentId: session.payment_intent || null,
-    amount: session.amount_total ?? null,
+    amount: amountPence,
     currency: session.currency ?? null,
     // Which of an activity's keyed prices was paid, and in which Stripe mode: a route checks the
     // price against the service it files, and a refund goes to the same mode's account.
     priceKey: session.metadata?.priceKey ?? null,
     stripeLivemode: session.livemode === true,
-  });
+  };
 
-  const customerEmail = session.customer_email || session.customer_details?.email || "";
+  if (!isFeeGatedActivity(activityId)) {
+    const recorded = await recordPaidChargeByHashedSub(hashedSub, activityId, subjectKey, chargeDetails);
+    await publishChargePaid({ activityId, subjectKey, hashedSub, recorded, customerEmail, actor, detail: {} });
+    return;
+  }
+
+  const stripe = await getStripeClient({ test });
+  const paymentIntent = await stripe.paymentIntents.retrieve(session.payment_intent, { expand: ["latest_charge"] });
+  const charge = typeof paymentIntent.latest_charge === "object" ? paymentIntent.latest_charge : null;
+  if (charge?.refunded) {
+    logger.info({ message: "Fee payment already refunded at Stripe, event ignored", hashedSub, activityId, sessionId: session.id });
+    return;
+  }
+
+  const fingerprint = charge?.payment_method_details?.card?.fingerprint ?? null;
+  const bundles = await getBundlesByHashedSub(hashedSub);
+  const operator = await isOperatorEmail(customerEmail);
+  const standing = subscriptionStanding(bundles, { operator });
+  const refusedCode = await feePaymentRefusal({ stripe, test, hashedSub, charge, fingerprint, standing, bundles, operator, amountPence });
+
+  if (refusedCode) {
+    await refuseFeePayment({
+      stripe,
+      hashedSub,
+      activityId,
+      subjectKey,
+      paymentIntent,
+      charge,
+      chargeDetails,
+      refusedCode,
+      actor,
+      customerEmail,
+    });
+    return;
+  }
+
+  const recorded = await recordPaidChargeByHashedSub(hashedSub, activityId, subjectKey, chargeDetails);
+  if (!recorded) {
+    // Another session's charge for this filing is paid, used or disputed: no filing can spend this one.
+    await refuseFeePayment({
+      stripe,
+      hashedSub,
+      activityId,
+      subjectKey,
+      paymentIntent,
+      charge,
+      chargeDetails,
+      refusedCode: FEE_REFUSAL_CODES.alreadyPaid,
+      actor,
+      customerEmail,
+      record: false,
+    });
+    return;
+  }
+
+  const unseasoned = !standing.seasoned;
+  if (unseasoned && amountPence) await addUnseasonedDayTotal(new Date().toISOString().slice(0, 10), amountPence);
+  if (!test && fingerprint && standing.subscriptionId) await putCardIndexEntry(fingerprint, standing.subscriptionId);
+  await publishChargePaid({ activityId, subjectKey, hashedSub, recorded, customerEmail, actor, detail: { amountPence, unseasoned } });
+}
+
+async function publishChargePaid({ activityId, subjectKey, hashedSub, recorded, customerEmail, actor, detail }) {
   await publishActivityEvent({
     event: "activity-charge-paid",
     site: "submit",
     summary: `Activity charge paid: ${activityId} for ${maskEmail(customerEmail)}`,
-    actor: classifyActor(customerEmail),
+    actor,
     flow: "user-journey",
-    detail: { activityId, subjectKey, hashedSub, recorded },
+    detail: { activityId, subjectKey, hashedSub, recorded, ...detail },
+  });
+}
+
+// A card is another account's when the index holds a subscription whose record names another account.
+async function cardBelongsToAnotherAccount(fingerprint, hashedSub) {
+  for (const subscriptionId of await querySubscriptionIdsForCard(fingerprint)) {
+    const record = await getSubscription(`stripe#${subscriptionId}`);
+    if (record?.hashedSub && record.hashedSub !== hashedSub) return true;
+  }
+  return false;
+}
+
+async function subscriptionCardFingerprint(stripe, subscriptionId) {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["default_payment_method"] });
+  const method = subscription.default_payment_method;
+  return typeof method === "object" ? (method?.card?.fingerprint ?? null) : null;
+}
+
+// The checks a completed fee payment passes before it is recorded, in order; the first refusal's code, or null.
+async function feePaymentRefusal({ stripe, test, hashedSub, charge, fingerprint, standing, bundles, operator, amountPence }) {
+  const riskLevel = charge?.outcome?.risk_level;
+  if (riskLevel === "elevated" || riskLevel === "highest") {
+    await holdAccount({ hashedSub, holdId: charge.id, reason: `fee payment risk level ${riskLevel}`, chargeId: charge.id, test });
+    return FEE_REFUSAL_CODES.held;
+  }
+  if (!standing.seasoned && standing.subscriptionId) {
+    const subscriptionFingerprint = await subscriptionCardFingerprint(stripe, standing.subscriptionId);
+    if (!subscriptionFingerprint || subscriptionFingerprint !== fingerprint) return FEE_REFUSAL_CODES.cardNotSubscription;
+  }
+  if (!test && fingerprint && (await cardBelongsToAnotherAccount(fingerprint, hashedSub))) return FEE_REFUSAL_CODES.cardOtherAccount;
+  const gate = await feeGate({ hashedSub, bundles, amountPence: amountPence ?? 0, operator });
+  return gate.allowed ? null : gate.code;
+}
+
+// Refunds a refused fee payment, or records it disputed when Stripe already shows a dispute, and
+// publishes fee-refused. record: false refunds a payment whose subject already has a live charge.
+async function refuseFeePayment({
+  stripe,
+  hashedSub,
+  activityId,
+  subjectKey,
+  paymentIntent,
+  charge,
+  chargeDetails,
+  refusedCode,
+  actor,
+  customerEmail,
+  record = true,
+}) {
+  let refundId = null;
+  if (charge?.disputed) {
+    if (record)
+      await recordRefusedChargeByHashedSub(hashedSub, activityId, subjectKey, { ...chargeDetails, status: "disputed", refusedCode });
+  } else {
+    const refund = await stripe.refunds.create(
+      { payment_intent: paymentIntent.id, metadata: { activityId, subjectKey } },
+      { idempotencyKey: refundIdempotencyKey(paymentIntent.id) },
+    );
+    refundId = refund.id;
+    if (record) {
+      await recordRefusedChargeByHashedSub(hashedSub, activityId, subjectKey, {
+        ...chargeDetails,
+        status: "refunded",
+        refusedCode,
+        stripeRefundId: refund.id,
+        refundedAt: new Date().toISOString(),
+      });
+    }
+  }
+  logger.warn({ message: "Fee payment refused", hashedSub, activityId, refusedCode, refundId });
+  await publishActivityEvent({
+    event: "fee-refused",
+    site: "submit",
+    summary: `Fee payment refused (${refusedCode}): ${activityId} for ${maskEmail(customerEmail)}`,
+    actor,
+    flow: "user-journey",
+    detail: {
+      activityId,
+      subjectKey,
+      hashedSub,
+      refusedCode,
+      refundId,
+      amountPence: chargeDetails.amount,
+      disputed: charge?.disputed === true,
+    },
   });
 }
 
@@ -494,6 +665,8 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
 
   // The period dates and the subscription link go in one update, which also moves the item's TTL. An
   // item that earlier updates created alone, or that DynamoDB deleted, gets its link back here.
+  // A paid renewal seasons the subscriber for filing fees.
+  const renewedAt = invoice.billing_reason === "subscription_cycle" ? new Date().toISOString() : null;
   const renewal = await updateBundleSubscriptionFields(hashedSub, bundleId, {
     currentPeriodEnd,
     expiry: currentPeriodEnd,
@@ -502,14 +675,14 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
     stripeCustomerId: customerId || null,
     subscriptionStatus: subscription.status,
     cancelAtPeriodEnd: cancelsAtPeriodEnd(subscription),
+    ...(renewedAt ? { renewedAt } : {}),
   });
 
   if (renewal.reason === BUNDLE_MISSING) {
     // A paid renewal with no bundle item grants the whole bundle again, with a fresh token count.
     logger.warn({ message: "invoice.paid: bundle item missing, granting the bundle again", hashedSub, bundleId, subscriptionId });
-    await putBundleByHashedSub(
-      hashedSub,
-      buildSubscriptionBundleRecord({
+    await putBundleByHashedSub(hashedSub, {
+      ...buildSubscriptionBundleRecord({
         bundleId,
         expiry: currentPeriodEnd,
         currentPeriodEnd,
@@ -519,7 +692,8 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
         status: subscription.status,
         actor,
       }),
-    );
+      ...(renewedAt ? { renewedAt } : {}),
+    });
   } else if (!isUnlimitedTokenGrant(tokensGranted)) {
     // Reset tokens for the new billing period - an unlimited grant (the resident-tax-agent practice
     // licence) carries no count, so there is nothing to reset.
@@ -994,7 +1168,7 @@ export async function ingestHandler(event) {
       case "checkout.session.completed": {
         const session = stripeEvent.data.object;
         if (session.mode === "payment") {
-          await handleActivityChargeComplete(session);
+          await handleActivityChargeComplete(session, { test });
         } else {
           await handleCheckoutComplete(session, { test });
         }

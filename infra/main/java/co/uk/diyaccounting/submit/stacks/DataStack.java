@@ -105,6 +105,7 @@ public class DataStack extends Stack {
     public ITable bundleCapacityTable;
     public ITable subscriptionsTable;
     public ITable activityChargesTable;
+    public ITable filingFeesTable;
     public ITable practiceClientsTable;
     public ITable dueListTable;
     public ITable vatPaymentJourneysTable;
@@ -1169,6 +1170,19 @@ public class DataStack extends Stack {
                 "Ensured activity charges DynamoDB table with name %s",
                 props.sharedNames().data.activityChargesTableName);
 
+        // Filing fees table: holds no account hash. pk "unseasoned" with sk a UTC date holds the
+        // environment's day total of fees paid by unseasoned subscribers; pk "card#<fingerprint>"
+        // with sk a Stripe subscription id is the card index of live payments.
+        // No ttl: a day total older than the cap window is never read, and the card index must
+        // remember a card for as long as the account it paid for exists.
+        this.filingFeesTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-FilingFeesTable",
+                props.sharedNames().data.filingFeesTableName,
+                "pk",
+                "sk");
+        infof("Ensured filing fees DynamoDB table with name %s", props.sharedNames().data.filingFeesTableName);
+
         // Practice clients table: partition key is the practice's hashed sub, sort key is the
         // client's ULID. No index reads clientId on its own, so a client is reachable only
         // through the practice that owns it.
@@ -1821,6 +1835,8 @@ public class DataStack extends Stack {
         cfnOutput(this, "SubscriptionsTableStreamArn", subscriptionsStreamArn);
         cfnOutput(this, "ActivityChargesTableName", this.activityChargesTable.getTableName());
         cfnOutput(this, "ActivityChargesTableArn", this.activityChargesTable.getTableArn());
+        cfnOutput(this, "FilingFeesTableName", this.filingFeesTable.getTableName());
+        cfnOutput(this, "FilingFeesTableArn", this.filingFeesTable.getTableArn());
         cfnOutput(this, "SecurityStateTableName", this.securityStateTable.getTableName());
         cfnOutput(this, "SecurityStateTableArn", this.securityStateTable.getTableArn());
         cfnOutput(this, "AlarmIssueLockTableName", this.alarmIssueLockTable.getTableName());

@@ -16,6 +16,7 @@ const mockDisputesClose = vi.fn();
 const mockDisputesUpdate = vi.fn();
 const mockCheckoutSessionsList = vi.fn();
 const mockInvoicePaymentsList = vi.fn();
+const mockRefundsCreate = vi.fn();
 vi.mock("stripe", () => {
   return {
     default: class Stripe {
@@ -44,6 +45,9 @@ vi.mock("stripe", () => {
         };
         this.invoicePayments = {
           list: mockInvoicePaymentsList,
+        };
+        this.refunds = {
+          create: mockRefundsCreate,
         };
       }
     },
@@ -85,8 +89,10 @@ vi.mock("@aws-sdk/client-eventbridge", () => ({
 const mockPutBundleByHashedSub = vi.fn();
 const mockUpdateBundleSubscriptionFields = vi.fn();
 const mockResetTokensByHashedSub = vi.fn();
+const mockGetBundlesByHashedSub = vi.fn();
 vi.mock("@app/data/dynamoDbBundleRepository.js", () => ({
   putBundleByHashedSub: (...args) => mockPutBundleByHashedSub(...args),
+  getBundlesByHashedSub: (...args) => mockGetBundlesByHashedSub(...args),
   updateBundleSubscriptionFields: (...args) => mockUpdateBundleSubscriptionFields(...args),
   resetTokensByHashedSub: (...args) => mockResetTokensByHashedSub(...args),
   BUNDLE_MISSING: "bundle-missing",
@@ -119,6 +125,23 @@ vi.mock("@app/data/dynamoDbActivityChargeRepository.js", () => ({
   markActivityChargeRefunded: vi.fn(),
   markActivityChargeAccepted: vi.fn(),
   queryAccountHolds: vi.fn(),
+}));
+
+// The fee gate's answers and its table; which activities it covers stays the real list
+const mockFeeGate = vi.fn();
+const mockSubscriptionStanding = vi.fn();
+vi.mock("@app/services/filingFeeGate.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  feeGate: (...args) => mockFeeGate(...args),
+  subscriptionStanding: (...args) => mockSubscriptionStanding(...args),
+}));
+const mockAddUnseasonedDayTotal = vi.fn();
+const mockPutCardIndexEntry = vi.fn();
+const mockQuerySubscriptionIdsForCard = vi.fn();
+vi.mock("@app/data/dynamoDbFilingFeeRepository.js", () => ({
+  addUnseasonedDayTotal: (...args) => mockAddUnseasonedDayTotal(...args),
+  putCardIndexEntry: (...args) => mockPutCardIndexEntry(...args),
+  querySubscriptionIdsForCard: (...args) => mockQuerySubscriptionIdsForCard(...args),
 }));
 
 const mockLoggerInfo = vi.fn();
@@ -250,6 +273,13 @@ describe("billingWebhookPost", () => {
     mockPutAccountHoldIfAbsent.mockReset().mockResolvedValue(true);
     mockDeleteAccountHold.mockReset().mockResolvedValue(undefined);
     mockInvoicesRetrieve.mockReset();
+    mockRefundsCreate.mockReset().mockResolvedValue({ id: "re_refused_1" });
+    mockGetBundlesByHashedSub.mockReset().mockResolvedValue([]);
+    mockFeeGate.mockReset().mockResolvedValue({ allowed: true, code: null, until: null });
+    mockSubscriptionStanding.mockReset().mockReturnValue({ subscribed: true, seasoned: true, bundle: {}, subscriptionId: "sub_test_456" });
+    mockAddUnseasonedDayTotal.mockReset().mockResolvedValue(undefined);
+    mockPutCardIndexEntry.mockReset().mockResolvedValue(undefined);
+    mockQuerySubscriptionIdsForCard.mockReset().mockResolvedValue([]);
     mockPutBundleByHashedSub.mockReset();
     mockPutSubscription.mockReset();
     mockGetSubscription.mockReset();
@@ -508,6 +538,72 @@ describe("billingWebhookPost", () => {
     expect(mockResetTokensByHashedSub).toHaveBeenCalledWith("hashed_sub_value", "resident-pro", 100, expect.any(String));
     expect(mockUpdateBundleSubscriptionFields).toHaveBeenCalledTimes(1);
     expect(mockUpdateSubscription).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ["subscription_cycle", true],
+    ["subscription_create", false],
+  ])("invoice.paid with billing_reason %s sets renewedAt on the bundle: %s", async (billingReason, renewed) => {
+    mockGetSubscription.mockResolvedValue({ pk: "stripe#sub_test_456", hashedSub: "hashed_sub_value", bundleId: "resident-pro" });
+    const payload = {
+      id: "evt_test_invoice_renewal",
+      type: "invoice.paid",
+      data: {
+        object: {
+          id: "in_test_renewal",
+          billing_reason: billingReason,
+          parent: { subscription_details: { subscription: "sub_test_456" } },
+        },
+      },
+    };
+    mockWebhooksConstructEvent.mockReturnValue(payload);
+
+    await ingestHandler(buildWebhookEvent(payload));
+
+    const fields = mockUpdateBundleSubscriptionFields.mock.calls[0][2];
+    if (renewed) expect(fields.renewedAt).toEqual(expect.any(String));
+    else expect(fields).not.toHaveProperty("renewedAt");
+  });
+
+  test("invoice.paid for a renewal whose bundle item is missing writes renewedAt on the bundle written again", async () => {
+    mockGetSubscription.mockResolvedValue({ pk: "stripe#sub_test_456", hashedSub: "hashed_sub_value", bundleId: "resident-pro" });
+    mockUpdateBundleSubscriptionFields.mockResolvedValue({ updated: false, reason: "bundle-missing" });
+    const payload = {
+      id: "evt_test_invoice_renewal_missing",
+      type: "invoice.paid",
+      data: {
+        object: {
+          id: "in_test_renewal_2",
+          billing_reason: "subscription_cycle",
+          parent: { subscription_details: { subscription: "sub_test_456" } },
+        },
+      },
+    };
+    mockWebhooksConstructEvent.mockReturnValue(payload);
+
+    await ingestHandler(buildWebhookEvent(payload));
+
+    expect(mockPutBundleByHashedSub.mock.calls[0][1].renewedAt).toEqual(expect.any(String));
+  });
+
+  test.each([
+    [true, 1],
+    [false, 0],
+  ])("checkout.session.completed in live mode %s indexes the subscription's card %i times", async (live, times) => {
+    mockSubscriptionsRetrieve.mockResolvedValue({
+      id: "sub_test_456",
+      status: "active",
+      current_period_end: Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60,
+      default_payment_method: { card: { fingerprint: "fp_subscription" } },
+    });
+    const payload = { ...buildCheckoutSessionPayload(), livemode: live };
+    mockWebhooksConstructEvent.mockReturnValue(payload);
+
+    await ingestHandler(buildWebhookEvent(payload));
+
+    expect(mockSubscriptionsRetrieve).toHaveBeenCalledWith("sub_test_456", { expand: ["default_payment_method"] });
+    expect(mockPutCardIndexEntry).toHaveBeenCalledTimes(times);
+    if (live) expect(mockPutCardIndexEntry).toHaveBeenCalledWith("fp_subscription", "sub_test_456");
   });
 
   test("invoice.paid accrues commission for the invoice and subscription record", async () => {
@@ -2200,15 +2296,189 @@ describe("billingWebhookPost", () => {
     expect(events[0].activityId).toBe("file-confirmation-statement");
   });
 
-  test("does not record an activity charge a second time when Stripe retries the same event", async () => {
-    mockPutActivityChargeIfAbsent.mockResolvedValue(false);
+  test("ignores a redelivered event whose session already has its charge recorded", async () => {
+    mockGetActivityCharge.mockResolvedValue({ status: "paid", stripeSessionId: "cs_test_activity_charge" });
     const payload = buildActivityChargeSessionPayload();
     mockWebhooksConstructEvent.mockReturnValue(payload);
 
     const result = await ingestHandler(buildWebhookEvent(payload));
 
     expect(result.statusCode).toBe(200);
-    expect(mockPutActivityChargeIfAbsent).toHaveBeenCalledTimes(1);
+    expect(mockPutActivityChargeIfAbsent).not.toHaveBeenCalled();
+    expect(mockRefundsCreate).not.toHaveBeenCalled();
+    expect(mockPaymentIntentsRetrieve).not.toHaveBeenCalled();
+  });
+
+  describe("a filing fee payment's checks", () => {
+    // The fee charge Stripe shows on the PaymentIntent.
+    function feeCharge(overrides = {}) {
+      mockPaymentIntentsRetrieve.mockResolvedValue({
+        id: "pi_test_activity_charge",
+        latest_charge: {
+          id: "ch_fee_1",
+          refunded: false,
+          disputed: false,
+          outcome: { risk_level: "normal" },
+          payment_method_details: { card: { fingerprint: "fp_fee" } },
+          ...overrides,
+        },
+      });
+    }
+
+    // A test-mode event unless the session says it is live, as Stripe sends both flags.
+    async function deliver(overrides = {}) {
+      const payload = { ...buildActivityChargeSessionPayload(overrides), livemode: overrides.livemode === true };
+      mockWebhooksConstructEvent.mockReturnValue(payload);
+      return ingestHandler(buildWebhookEvent(payload));
+    }
+
+    function refusedRecord() {
+      return mockPutActivityChargeIfAbsent.mock.calls.map(([, , charge]) => charge).find((charge) => charge.refusedCode);
+    }
+
+    beforeEach(() => feeCharge());
+
+    test("reads the PaymentIntent with its latest charge, in the event's mode", async () => {
+      await deliver();
+
+      expect(mockPaymentIntentsRetrieve).toHaveBeenCalledWith("pi_test_activity_charge", { expand: ["latest_charge"] });
+    });
+
+    test("an elevated risk score holds the account under the charge's id and refunds the payment", async () => {
+      feeCharge({ outcome: { risk_level: "elevated" } });
+
+      const result = await deliver();
+
+      expect(result.statusCode).toBe(200);
+      expect(mockPutAccountHoldIfAbsent).toHaveBeenCalledWith(
+        "hashed_sub_value",
+        "ch_fee_1",
+        expect.objectContaining({ chargeId: "ch_fee_1" }),
+      );
+      expect(mockRefundsCreate).toHaveBeenCalledWith(
+        {
+          payment_intent: "pi_test_activity_charge",
+          metadata: { activityId: "file-confirmation-statement", subjectKey: "00000007#2026-01-01" },
+        },
+        { idempotencyKey: "refund-pi_test_activity_charge" },
+      );
+      expect(refusedRecord()).toMatchObject({ status: "refunded", refusedCode: "fee-account-held", stripeRefundId: "re_refused_1" });
+      expect(mockFeeGate).not.toHaveBeenCalled();
+      const refused = activityEventsNamed("fee-refused");
+      expect(refused).toHaveLength(1);
+      expect(refused[0]).toMatchObject({ refusedCode: "fee-account-held", amountPence: 6135 });
+      expect(activityEventsNamed("activity-charge-paid")).toHaveLength(0);
+    });
+
+    test("an unseasoned subscriber paying with a card other than the subscription's is refused", async () => {
+      mockSubscriptionStanding.mockReturnValue({ subscribed: true, seasoned: false, bundle: {}, subscriptionId: "sub_test_456" });
+      mockSubscriptionsRetrieve.mockResolvedValue({
+        id: "sub_test_456",
+        default_payment_method: { card: { fingerprint: "fp_subscription" } },
+      });
+
+      await deliver();
+
+      expect(mockSubscriptionsRetrieve).toHaveBeenCalledWith("sub_test_456", { expand: ["default_payment_method"] });
+      expect(refusedRecord()).toMatchObject({ status: "refunded", refusedCode: "fee-card-not-subscription" });
+      expect(mockRefundsCreate).toHaveBeenCalledTimes(1);
+    });
+
+    test("an unseasoned subscriber whose subscription's payment method has no card fingerprint is refused", async () => {
+      mockSubscriptionStanding.mockReturnValue({ subscribed: true, seasoned: false, bundle: {}, subscriptionId: "sub_test_456" });
+      mockSubscriptionsRetrieve.mockResolvedValue({ id: "sub_test_456", default_payment_method: null });
+
+      await deliver();
+
+      expect(refusedRecord().refusedCode).toBe("fee-card-not-subscription");
+    });
+
+    test("in live mode, a card another account's subscription paid with is refused", async () => {
+      mockQuerySubscriptionIdsForCard.mockResolvedValue(["sub_other"]);
+      mockGetSubscription.mockImplementation(async (pk) => (pk === "stripe#sub_other" ? { hashedSub: "other_hashed_sub" } : null));
+
+      await deliver({ livemode: true });
+
+      expect(mockQuerySubscriptionIdsForCard).toHaveBeenCalledWith("fp_fee");
+      expect(refusedRecord().refusedCode).toBe("fee-card-other-account");
+    });
+
+    test("in test mode the card index is not read, because Stripe's test cards share fingerprints", async () => {
+      await deliver();
+
+      expect(mockQuerySubscriptionIdsForCard).not.toHaveBeenCalled();
+      expect(mockPutCardIndexEntry).not.toHaveBeenCalled();
+    });
+
+    test("the gate run again with this payment refuses a cap reached after the checkout opened", async () => {
+      mockFeeGate.mockResolvedValue({ allowed: false, code: "fee-subscriber-cap", until: "2026-12-20T00:00:00.000Z" });
+
+      await deliver();
+
+      expect(mockFeeGate).toHaveBeenCalledWith(expect.objectContaining({ hashedSub: "hashed_sub_value", amountPence: 6135 }));
+      expect(refusedRecord().refusedCode).toBe("fee-subscriber-cap");
+    });
+
+    test("a refused payment Stripe already shows disputed is recorded disputed, and not refunded", async () => {
+      feeCharge({ disputed: true });
+      mockFeeGate.mockResolvedValue({ allowed: false, code: "fee-account-held", until: null });
+
+      await deliver();
+
+      expect(mockRefundsCreate).not.toHaveBeenCalled();
+      expect(refusedRecord()).toMatchObject({ status: "disputed", refusedCode: "fee-account-held" });
+      expect(activityEventsNamed("fee-refused")[0].disputed).toBe(true);
+    });
+
+    test("a payment Stripe already shows refunded is ignored", async () => {
+      feeCharge({ refunded: true });
+
+      await deliver();
+
+      expect(mockPutActivityChargeIfAbsent).not.toHaveBeenCalled();
+      expect(mockRefundsCreate).not.toHaveBeenCalled();
+    });
+
+    test("a passed payment from an unseasoned subscriber adds to the day total, and in live mode indexes the card", async () => {
+      mockSubscriptionStanding.mockReturnValue({ subscribed: true, seasoned: false, bundle: {}, subscriptionId: "sub_test_456" });
+      mockSubscriptionsRetrieve.mockResolvedValue({ id: "sub_test_456", default_payment_method: { card: { fingerprint: "fp_fee" } } });
+
+      await deliver({ livemode: true });
+
+      expect(mockPutActivityChargeIfAbsent.mock.calls[0][2].status).toBe("paid");
+      expect(mockAddUnseasonedDayTotal).toHaveBeenCalledWith(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), 6135);
+      expect(mockPutCardIndexEntry).toHaveBeenCalledWith("fp_fee", "sub_test_456");
+      expect(activityEventsNamed("activity-charge-paid")[0]).toMatchObject({ amountPence: 6135, unseasoned: true });
+    });
+
+    test("a passed payment from a seasoned subscriber adds nothing to the day total", async () => {
+      await deliver();
+
+      expect(mockAddUnseasonedDayTotal).not.toHaveBeenCalled();
+      expect(activityEventsNamed("activity-charge-paid")[0]).toMatchObject({ unseasoned: false });
+    });
+
+    test("a second payment for a filing whose first charge is live is refunded as fee-already-paid", async () => {
+      mockPutActivityChargeIfAbsent.mockResolvedValue(false);
+
+      await deliver();
+
+      expect(mockPutActivityChargeIfAbsent).toHaveBeenCalledTimes(1);
+      expect(mockRefundsCreate).toHaveBeenCalledWith(expect.objectContaining({ payment_intent: "pi_test_activity_charge" }), {
+        idempotencyKey: "refund-pi_test_activity_charge",
+      });
+      expect(activityEventsNamed("fee-refused")[0].refusedCode).toBe("fee-already-paid");
+    });
+
+    test("a second payment after a refund is checked and recorded paid over the refunded charge", async () => {
+      mockGetActivityCharge.mockResolvedValue({ status: "refunded", stripeSessionId: "cs_first", refusedCode: "fee-cooling-off" });
+
+      await deliver();
+
+      expect(mockPaymentIntentsRetrieve).toHaveBeenCalled();
+      expect(mockPutActivityChargeIfAbsent.mock.calls[0][2]).toMatchObject({ status: "paid", stripeSessionId: "cs_test_activity_charge" });
+      expect(mockRefundsCreate).not.toHaveBeenCalled();
+    });
   });
 
   test("logs and skips an activity charge session missing required metadata", async () => {

@@ -48,6 +48,15 @@ export async function paidCharge(userSub, activityId, subjectKey) {
 }
 
 /**
+ * One refund per payment: a second payment for the same subject after a refund gets its own key,
+ * and the webhook's refund of a refused payment and a filing path's refund of the same payment
+ * share one.
+ */
+export function refundIdempotencyKey(paymentIntentId) {
+  return `refund-${paymentIntentId}`;
+}
+
+/**
  * Refund a charge in full through Stripe, in the mode it was paid in, and mark it refunded. A
  * charge already refunded, or one with no payment to refund, is left as it is. Stripe's
  * idempotency key makes a retried refund of the same charge return the first refund.
@@ -68,7 +77,7 @@ export async function refundCharge(userSub, activityId, subjectKey) {
     const stripe = await getStripeClient({ test: charge.stripeLivemode !== true });
     const refund = await stripe.refunds.create(
       { payment_intent: charge.stripePaymentIntentId, metadata: { activityId, subjectKey } },
-      { idempotencyKey: `refund-${hashedSub}-${chargeKey}` },
+      { idempotencyKey: refundIdempotencyKey(charge.stripePaymentIntentId) },
     );
     await markActivityChargeRefunded(hashedSub, chargeKey, refund.id);
     logger.info({ message: "Activity charge refunded", hashedSub, chargeKey, refundId: refund.id });
@@ -86,6 +95,32 @@ export async function recordPaidChargeByHashedSub(hashedSub, activityId, subject
     status: "paid",
     ...details,
   });
+}
+
+/**
+ * Records a fee payment the webhook refused when it completed: refunded, or disputed when Stripe
+ * already shows a dispute, with the refusal's code for the filing page to show.
+ * @returns {Promise<boolean>} whether the charge was recorded
+ */
+export async function recordRefusedChargeByHashedSub(hashedSub, activityId, subjectKey, details) {
+  return putActivityChargeIfAbsent(hashedSub, buildChargeKey(activityId, subjectKey), { activityId, subjectKey, ...details });
+}
+
+/** The code a refused payment for an activity and subject was recorded with, or null. */
+export async function refusedChargeCode(userSub, activityId, subjectKey) {
+  for (const { hashedSub } of subHashCandidates(userSub)) {
+    const charge = await getActivityCharge(hashedSub, buildChargeKey(activityId, subjectKey));
+    if (charge) return charge.status === "paid" ? null : (charge.refusedCode ?? null);
+  }
+  return null;
+}
+
+/** Whether the account holds any hold, under any of its current hashes. */
+export async function isAccountHeld(userSub) {
+  for (const { hashedSub } of subHashCandidates(userSub)) {
+    if ((await queryAccountHolds(hashedSub)).length > 0) return true;
+  }
+  return false;
 }
 
 export async function markChargeUsed(userSub, activityId, subjectKey) {

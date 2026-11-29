@@ -16,6 +16,7 @@ import {
   http200OkResponse,
   http201CreatedResponse,
   http402PaymentRequiredResponse,
+  http403ForbiddenResponse,
   http400BadRequestResponse,
   http500ServerErrorResponse,
   getHeader,
@@ -54,7 +55,7 @@ import { recordSubmissionInProgress, recordOutcomeUnknown } from "../../services
 import { echoedValuesOf } from "../../services/companiesHouseEchoedValues.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
 import { initializeSalt } from "../../services/subHasher.js";
-import { hasPaidCharge, markChargeUsed } from "../../services/activityCharges.js";
+import { hasPaidCharge, markChargeUsed, isAccountHeld, refundCharge, refusedChargeCode } from "../../services/activityCharges.js";
 import { readOwnPresenterFromBody } from "../../services/companiesHouseOwnPresenter.js";
 import { COMPANIES_HOUSE_FORMS } from "../../../web/public/lib/companies-house-forms.js";
 import { gatewayFieldProblems } from "../../../web/public/lib/companies-house-gateway-text.js";
@@ -352,11 +353,22 @@ export async function ingestHandler(event) {
 
       if (!paymentPeriodPaid) {
         if (!(await hasPaidCharge(userSub, CONFIRMATION_STATEMENT_ACTIVITY_ID, subjectKey))) {
+          const refusedCode = await refusedChargeCode(userSub, CONFIRMATION_STATEMENT_ACTIVITY_ID, subjectKey);
           return http402PaymentRequiredResponse({
             request,
             headers: { ...responseHeaders },
             message: "This confirmation statement's payment period carries a fee - pay before submitting",
-            error: { code: "fee-due" },
+            error: { code: refusedCode ?? "fee-due" },
+          });
+        }
+        // A held account's paid fee is refunded and nothing is sent, so Submit keeps no fee it cannot file.
+        if (await isAccountHeld(userSub)) {
+          await refundCharge(userSub, CONFIRMATION_STATEMENT_ACTIVITY_ID, subjectKey);
+          return http403ForbiddenResponse({
+            request,
+            headers: { ...responseHeaders },
+            message: "This account is held, so the fee has been refunded and nothing was sent to Companies House",
+            error: { code: "fee-account-held", refunded: true },
           });
         }
         shouldMarkChargeUsed = true;

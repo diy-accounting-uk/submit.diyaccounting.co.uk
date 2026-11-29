@@ -18,6 +18,7 @@ import {
   http201CreatedResponse,
   http400BadRequestResponse,
   http402PaymentRequiredResponse,
+  http403ForbiddenResponse,
   http502BadGatewayResponse,
   http500ServerErrorResponse,
   getHeader,
@@ -49,7 +50,7 @@ import { COMPANIES_HOUSE_FORMS } from "../../web/public/lib/companies-house-form
 import { gatewayFieldProblems } from "../../web/public/lib/companies-house-gateway-text.js";
 import { withoutRequestValues } from "./companiesHouseErrorText.js";
 import { GATEWAY_FORM_BUILDERS } from "./companiesHouseForms.js";
-import { paidCharge, markChargeUsed } from "./activityCharges.js";
+import { paidCharge, markChargeUsed, isAccountHeld, refundCharge, refusedChargeCode } from "./activityCharges.js";
 
 const logger = createLogger({ source: "app/services/companiesHouseFormFiling.js" });
 
@@ -188,11 +189,22 @@ export async function fileCompaniesHouseForm(event, kind) {
     const { priceKey, subjectKey } = GATEWAY_FORM_BUILDERS[kind].feeChoice(form);
     const charge = await paidCharge(userSub, activityId, subjectKey);
     if (!charge || charge.priceKey !== priceKey) {
+      const refusedCode = charge ? null : await refusedChargeCode(userSub, activityId, subjectKey);
       return http402PaymentRequiredResponse({
         request,
         headers: { ...responseHeaders },
         message: `Companies House charges a fee for a ${label}: pay it before filing`,
-        error: { code: "fee-due", activityId, subjectKey, priceKey, fee },
+        error: { code: refusedCode ?? "fee-due", activityId, subjectKey, priceKey, fee },
+      });
+    }
+    // A held account's paid fee is refunded and nothing is sent, so Submit keeps no fee it cannot file.
+    if (await isAccountHeld(userSub)) {
+      await refundCharge(userSub, activityId, subjectKey);
+      return http403ForbiddenResponse({
+        request,
+        headers: { ...responseHeaders },
+        message: `This account is held, so the fee for the ${label} has been refunded and nothing was sent to Companies House`,
+        error: { code: "fee-account-held", refunded: true },
       });
     }
     feeCharge = { activityId, subjectKey, refundOnReject: true };

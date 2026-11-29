@@ -17,6 +17,7 @@
 
 package co.uk.diyaccounting.submit.stacks;
 
+import static co.uk.diyaccounting.submit.utils.Kind.envOr;
 import static co.uk.diyaccounting.submit.utils.Kind.infof;
 import static co.uk.diyaccounting.submit.utils.KindCdk.cfnOutput;
 
@@ -28,7 +29,9 @@ import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.Stack;
@@ -42,6 +45,24 @@ import software.amazon.awscdk.services.logs.ILogGroup;
 import software.constructs.Construct;
 
 public class BillingStack extends Stack {
+
+    /** The settings the filing fee gate (filingFeeGate.js) reads, set per environment in .env.<env>. */
+    public static final List<String> FILING_FEE_SETTING_NAMES = List.of(
+            "FILING_FEE_COOLING_OFF_HOURS",
+            "FILING_FEE_SEASONED_DAYS",
+            "FILING_FEE_CAP_PENCE_PER_SUBSCRIBER",
+            "FILING_FEE_CAP_PENCE_PER_ENVIRONMENT",
+            "FILING_FEE_CAP_WINDOW_DAYS");
+
+    /** The filing fee settings set in the synth's environment, from the deployed environment's .env file. */
+    public static Map<String, String> filingFeeSettingsFromEnvironment() {
+        var settings = new LinkedHashMap<String, String>();
+        for (String name : FILING_FEE_SETTING_NAMES) {
+            String value = envOr(name, null, "(no default: set it in .env.<env>)");
+            if (value != null) settings.put(name, value);
+        }
+        return settings;
+    }
 
     public AbstractApiLambdaProps billingCheckoutPostLambdaProps;
     public Function billingCheckoutPostLambda;
@@ -225,6 +246,12 @@ public class BillingStack extends Stack {
             return "";
         }
 
+        /** The filing fee gate's settings, by environment variable name (FILING_FEE_SETTING_NAMES). */
+        @Value.Default
+        default Map<String, String> filingFeeSettings() {
+            return Map.of();
+        }
+
         static ImmutableBillingStackProps.Builder builder() {
             return ImmutableBillingStackProps.builder();
         }
@@ -254,6 +281,10 @@ public class BillingStack extends Stack {
                 this,
                 "ImportedActivityChargesTable-%s".formatted(props.deploymentName()),
                 props.sharedNames().data.activityChargesTableName);
+        ITable filingFeesTable = Table.fromTableName(
+                this,
+                "ImportedFilingFeesTable-%s".formatted(props.deploymentName()),
+                props.sharedNames().data.filingFeesTableName);
 
         // Lambdas
 
@@ -446,8 +477,10 @@ public class BillingStack extends Stack {
         var billingActivityCheckoutPostLambdaEnv = new PopulatedMap<String, String>()
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
                 .with("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME", activityChargesTable.getTableName())
+                .with("FILING_FEES_DYNAMODB_TABLE_NAME", filingFeesTable.getTableName())
                 .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
                 .with("ENVIRONMENT_NAME", props.envName());
+        props.filingFeeSettings().forEach(billingActivityCheckoutPostLambdaEnv::with);
         IntegrationCallAccess.addEnv(
                 billingActivityCheckoutPostLambdaEnv,
                 props.sharedNames().data.integrationCallsTableName,
@@ -531,7 +564,10 @@ public class BillingStack extends Stack {
         bundlesTable.grant(this.billingActivityCheckoutPostLambda, "dynamodb:Query");
         // GetItem on activity charges: hasPaidCharge() refuses a second charge for an already-paid
         // activity/subject pair. No PutItem here - only the webhook records a paid charge.
-        activityChargesTable.grant(this.billingActivityCheckoutPostLambda, "dynamodb:GetItem");
+        // Query on activity charges: the fee gate reads the account's holds and its charges in the cap
+        // window. Query on filing fees: the environment's day totals for the unseasoned cap.
+        activityChargesTable.grant(this.billingActivityCheckoutPostLambda, "dynamodb:GetItem", "dynamodb:Query");
+        filingFeesTable.grant(this.billingActivityCheckoutPostLambda, "dynamodb:Query");
         SubHashSaltHelper.grantSaltAccess(this.billingActivityCheckoutPostLambda, region, account, props.envName());
         this.billingActivityCheckoutPostLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)

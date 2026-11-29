@@ -130,6 +130,11 @@ export function apiEndpoint(app) {
       res.status(400).json({ message: "Missing activityId or subjectKey" });
       return;
     }
+    // The fee gate does not run in the simulator: a check is always allowed.
+    if (req.body?.check === true) {
+      res.json({ allowed: true });
+      return;
+    }
     const sessionId = `sim_ac_${Date.now()}`;
 
     let userSub = "";

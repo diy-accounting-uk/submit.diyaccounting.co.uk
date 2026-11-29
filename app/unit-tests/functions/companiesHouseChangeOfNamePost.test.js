@@ -56,6 +56,11 @@ vi.mock("@aws-sdk/client-eventbridge", () => ({
   },
 }));
 
+const mockRefundsCreate = vi.fn(async () => ({ id: "re_held_1" }));
+vi.mock("@app/lib/stripeClient.js", () => ({
+  getStripeClient: async () => ({ refunds: { create: mockRefundsCreate } }),
+}));
+
 const mockBuildFormSubmission = vi.fn();
 const mockAllocateSubmissionNumber = vi.fn();
 const mockResolvePresenterCredentials = vi.fn();
@@ -247,10 +252,11 @@ describe("companiesHouseChangeOfNamePost ingestHandler", () => {
     const STANDARD_KEY = "charge#change-company-name#00000001:standard:BRAMWELL TENNANT TRADING LIMITED";
     const SAME_DAY_KEY = "charge#change-company-name#00000001:same-day:BRAMWELL TENNANT TRADING LIMITED";
 
-    // The filer's activity charges, by charge key, as the table holds them.
-    function chargesHeld(charges) {
+    // The filer's activity charges, by charge key, as the table holds them, and the account's holds.
+    function chargesHeld(charges, holds = []) {
       mockSend.mockImplementation(async (cmd) => {
         const lib = await import("@aws-sdk/lib-dynamodb");
+        if (cmd instanceof lib.QueryCommand && cmd.input.ExpressionAttributeValues?.[":prefix"] === "hold#") return { Items: holds };
         if (cmd instanceof lib.QueryCommand) return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active" }], Count: 1 };
         if (cmd instanceof lib.GetCommand && cmd.input.Key?.chargeKey) return { Item: charges[cmd.input.Key.chargeKey] };
         return {};
@@ -285,6 +291,37 @@ describe("companiesHouseChangeOfNamePost ingestHandler", () => {
         expect(mockPostToGateway).not.toHaveBeenCalled();
       },
     );
+
+    test("a held account's paid fee is refunded, nothing is sent and the answer is 403 fee-account-held", async () => {
+      delete process.env.COMPANIES_HOUSE_GATEWAY_TEST;
+      mockRefundsCreate.mockClear();
+      chargesHeld({ [STANDARD_KEY]: { status: "paid", priceKey: "standard", stripePaymentIntentId: "pi_held" } }, [
+        { chargeKey: "hold#dp_1", holdId: "dp_1", reason: "dispute" },
+      ]);
+
+      const response = await ingestHandler(buildEvent({ body: buildNameBody({ sameDay: false }) }));
+
+      expect(response.statusCode).toBe(403);
+      expect(parseResponseBody(response)).toMatchObject({ code: "fee-account-held", refunded: true });
+      expect(mockRefundsCreate).toHaveBeenCalledWith(expect.objectContaining({ payment_intent: "pi_held" }), {
+        idempotencyKey: "refund-pi_held",
+      });
+      const refunded = (await writes()).find((cmd) => cmd.input.ExpressionAttributeValues?.[":refunded"] === "refunded");
+      expect(refunded.input.Key.chargeKey).toBe(STANDARD_KEY);
+      expect(mockAllocateSubmissionNumber).not.toHaveBeenCalled();
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("an unpaid filing whose payment was refused answers 402 with the refusal's code", async () => {
+      delete process.env.COMPANIES_HOUSE_GATEWAY_TEST;
+      chargesHeld({ [STANDARD_KEY]: { status: "refunded", priceKey: "standard", refusedCode: "fee-subscriber-cap" } });
+
+      const response = await ingestHandler(buildEvent({ body: buildNameBody({ sameDay: false }) }));
+
+      expect(response.statusCode).toBe(402);
+      expect(parseResponseBody(response).code).toBe("fee-subscriber-cap");
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
 
     test.each([
       [false, STANDARD_KEY, "standard"],

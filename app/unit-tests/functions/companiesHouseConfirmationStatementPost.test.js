@@ -100,9 +100,15 @@ vi.mock("@app/services/companiesHouseXmlGateway.js", async (importOriginal) => (
 // paid charge), markChargeUsed spends it once the gateway accepts the envelope.
 const mockHasPaidCharge = vi.fn();
 const mockMarkChargeUsed = vi.fn();
+const mockIsAccountHeld = vi.fn(async () => false);
+const mockRefundCharge = vi.fn(async () => ({ refunded: true, refundId: "re_1" }));
+const mockRefusedChargeCode = vi.fn(async () => null);
 vi.mock("@app/services/activityCharges.js", () => ({
   hasPaidCharge: (...args) => mockHasPaidCharge(...args),
   markChargeUsed: (...args) => mockMarkChargeUsed(...args),
+  isAccountHeld: (...args) => mockIsAccountHeld(...args),
+  refundCharge: (...args) => mockRefundCharge(...args),
+  refusedChargeCode: (...args) => mockRefusedChargeCode(...args),
 }));
 
 import {
@@ -516,6 +522,31 @@ describe("companiesHouseConfirmationStatementPost ingestHandler", () => {
     const response = await companiesHouseConfirmationStatementPostHandler(buildEvent());
     expect(response.statusCode).toBe(201);
     expect(mockMarkChargeUsed).toHaveBeenCalledWith(expect.any(String), "file-confirmation-statement", "00000004:2025-09-21");
+  });
+
+  test("a held account's paid fee is refunded, nothing is sent and the answer is 403 fee-account-held", async () => {
+    mockParsePaymentPeriodsResponse.mockReturnValue({ periods: [{ periodPaid: false }] });
+    mockHasPaidCharge.mockResolvedValue(true);
+    mockIsAccountHeld.mockResolvedValueOnce(true);
+
+    const response = await companiesHouseConfirmationStatementPostHandler(buildEvent());
+
+    expect(response.statusCode).toBe(403);
+    expect(parseResponseBody(response)).toMatchObject({ code: "fee-account-held", refunded: true });
+    expect(mockRefundCharge).toHaveBeenCalledWith(expect.any(String), "file-confirmation-statement", "00000004:2025-09-21");
+    expect(mockBuildConfirmationStatementSubmission).not.toHaveBeenCalled();
+    expect(mockMarkChargeUsed).not.toHaveBeenCalled();
+  });
+
+  test("the 402 carries the code a refused payment was recorded with", async () => {
+    mockParsePaymentPeriodsResponse.mockReturnValue({ periods: [{ periodPaid: false }] });
+    mockHasPaidCharge.mockResolvedValue(false);
+    mockRefusedChargeCode.mockResolvedValueOnce("fee-card-not-subscription");
+
+    const response = await companiesHouseConfirmationStatementPostHandler(buildEvent());
+
+    expect(response.statusCode).toBe(402);
+    expect(parseResponseBody(response).code).toBe("fee-card-not-subscription");
   });
 
   test("does not mark a charge used when the payment period was already paid through Companies House", async () => {

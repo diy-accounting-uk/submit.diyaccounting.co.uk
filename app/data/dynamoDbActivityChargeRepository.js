@@ -17,8 +17,17 @@ export function buildChargeKey(activityId, subjectKey) {
 
 // Idempotent: Stripe retries a webhook delivery, and a second checkout.session.completed for
 // the same activity/subject must not overwrite the first paid charge (or a later "used" one).
-// Returns false, not an error, when the item already exists.
+// A refunded charge is replaced, so a customer who pays again after a refund has the new
+// payment recorded. Returns false, not an error, when a charge that is not refunded is there.
 export async function putActivityChargeIfAbsent(hashedSub, chargeKey, charge) {
+  return putChargeItem(hashedSub, chargeKey, charge, {
+    ConditionExpression: "attribute_not_exists(hashedSub) OR #status = :refunded",
+    ExpressionAttributeNames: { "#status": "status" },
+    ExpressionAttributeValues: { ":refunded": "refunded" },
+  });
+}
+
+async function putChargeItem(hashedSub, chargeKey, charge, condition) {
   const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
   logger.info({ message: `putActivityChargeIfAbsent [table: ${tableName}]`, hashedSub, chargeKey });
 
@@ -33,7 +42,7 @@ export async function putActivityChargeIfAbsent(hashedSub, chargeKey, charge) {
             chargeKey,
             createdAt: new Date().toISOString(),
           },
-          ConditionExpression: "attribute_not_exists(hashedSub)",
+          ...condition,
         }),
     );
     logger.info({ message: "Activity charge recorded", hashedSub, chargeKey });
@@ -216,7 +225,7 @@ export function buildHoldKey(holdId) {
 // Idempotent: a retried webhook delivery of the same dispute or warning keeps the first hold.
 // Returns false, not an error, when the hold already exists.
 export async function putAccountHoldIfAbsent(hashedSub, holdId, hold) {
-  return putActivityChargeIfAbsent(hashedSub, buildHoldKey(holdId), { ...hold, holdId });
+  return putChargeItem(hashedSub, buildHoldKey(holdId), { ...hold, holdId }, { ConditionExpression: "attribute_not_exists(hashedSub)" });
 }
 
 export async function deleteAccountHold(hashedSub, holdId) {
@@ -242,4 +251,26 @@ export async function queryAccountHolds(hashedSub) {
     exclusiveStartKey = result.LastEvaluatedKey;
   } while (exclusiveStartKey);
   return holds;
+}
+
+// The account's charges created since a time, read by a Query on its own partition, never a Scan.
+export async function queryChargesCreatedSince(hashedSub, sinceIso) {
+  const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
+  const charges = [];
+  let exclusiveStartKey;
+  do {
+    const result = await executeDynamoDbCommand(
+      (module) =>
+        new module.QueryCommand({
+          TableName: tableName,
+          KeyConditionExpression: "hashedSub = :hashedSub AND begins_with(chargeKey, :prefix)",
+          FilterExpression: "createdAt >= :since",
+          ExpressionAttributeValues: { ":hashedSub": hashedSub, ":prefix": "charge#", ":since": sinceIso },
+          ...(exclusiveStartKey ? { ExclusiveStartKey: exclusiveStartKey } : {}),
+        }),
+    );
+    charges.push(...(result.Items ?? []));
+    exclusiveStartKey = result.LastEvaluatedKey;
+  } while (exclusiveStartKey);
+  return charges;
 }

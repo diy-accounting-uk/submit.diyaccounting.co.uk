@@ -126,7 +126,7 @@ describe("the fee of a change of company name, when Companies House decides it",
     expect(mockGetStripeClient).toHaveBeenCalledWith({ test });
     expect(mockRefundsCreate).toHaveBeenCalledWith(
       { payment_intent: "pi_name_1", metadata: { activityId: "change-company-name", subjectKey: SUBJECT } },
-      { idempotencyKey: expect.stringContaining(CHARGE_KEY) },
+      { idempotencyKey: "refund-pi_name_1" },
     );
     const [refunded] = await chargeUpdates();
     expect(refunded.input.ExpressionAttributeValues).toMatchObject({ ":refunded": "refunded", ":refundId": "re_1" });

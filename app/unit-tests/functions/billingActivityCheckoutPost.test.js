@@ -47,6 +47,13 @@ vi.mock("@app/services/activityCharges.js", () => ({
   hasPaidCharge: (...args) => mockHasPaidCharge(...args),
 }));
 
+// Mock the fee gate's answer; which activities it covers stays the real list
+const mockFeeGate = vi.fn();
+vi.mock("@app/services/filingFeeGate.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  feeGate: (...args) => mockFeeGate(...args),
+}));
+
 // Mock EventBridge (activityAlert.js uses it)
 const mockEventBridgeSend = vi.fn().mockResolvedValue({});
 vi.mock("@aws-sdk/client-eventbridge", () => ({
@@ -74,6 +81,8 @@ describe("billingActivityCheckoutPost", () => {
     mockGetUserBundles.mockResolvedValue([]);
     mockHasPaidCharge.mockReset();
     mockHasPaidCharge.mockResolvedValue(false);
+    mockFeeGate.mockReset();
+    mockFeeGate.mockResolvedValue({ allowed: true, code: null, until: null });
     mockCheckoutSessionsCreate.mockReset();
     mockCheckoutSessionsCreate.mockResolvedValue({
       id: "cs_test_activity_123",
@@ -124,6 +133,54 @@ describe("billingActivityCheckoutPost", () => {
     expect(params.metadata.hashedSub).toBeDefined();
     expect(params.metadata.hashedSub.length).toBe(64);
     expect(params.line_items).toEqual([{ price: "price_fcs_live_123", quantity: 1 }]);
+  });
+
+  test("a fee checkout asks for a card and its authentication on every payment", async () => {
+    await ingestHandler(buildEventWithToken(validToken, buildBody()));
+
+    const params = mockCheckoutSessionsCreate.mock.calls[0][0];
+    expect(params.payment_method_types).toEqual(["card"]);
+    expect(params.payment_method_options).toEqual({ card: { request_three_d_secure: "any" } });
+    expect(mockFeeGate).toHaveBeenCalledWith(expect.objectContaining({ amountPence: 6135, bundles: [] }));
+    expect(mockFeeGate.mock.calls[0][0].hashedSub).toHaveLength(64);
+  });
+
+  test("a refusal by the fee gate is a 403 carrying its code and until, and opens no checkout", async () => {
+    mockFeeGate.mockResolvedValue({ allowed: false, code: "fee-cooling-off", until: "2026-12-01T10:00:00.000Z" });
+
+    const result = await ingestHandler(buildEventWithToken(validToken, buildBody()));
+
+    expect(result.statusCode).toBe(403);
+    expect(JSON.parse(result.body)).toMatchObject({ code: "fee-cooling-off", until: "2026-12-01T10:00:00.000Z" });
+    expect(mockCheckoutSessionsCreate).not.toHaveBeenCalled();
+  });
+
+  test("a refusal with no time it lifts carries no until", async () => {
+    mockFeeGate.mockResolvedValue({ allowed: false, code: "fee-needs-paid-subscription", until: null });
+
+    const result = await ingestHandler(buildEventWithToken(validToken, buildBody()));
+
+    expect(result.statusCode).toBe(403);
+    const body = JSON.parse(result.body);
+    expect(body.code).toBe("fee-needs-paid-subscription");
+    expect(body).not.toHaveProperty("until");
+  });
+
+  test("check: true runs the gate alone and answers allowed without opening a checkout", async () => {
+    const result = await ingestHandler(buildEventWithToken(validToken, buildBody({ check: true })));
+
+    expect(result.statusCode).toBe(200);
+    expect(JSON.parse(result.body)).toEqual({ allowed: true });
+    expect(mockCheckoutSessionsCreate).not.toHaveBeenCalled();
+  });
+
+  test("check: true answers the gate's refusal as the same 403", async () => {
+    mockFeeGate.mockResolvedValue({ allowed: false, code: "fee-account-held", until: null });
+
+    const result = await ingestHandler(buildEventWithToken(validToken, buildBody({ check: true })));
+
+    expect(result.statusCode).toBe(403);
+    expect(JSON.parse(result.body).code).toBe("fee-account-held");
   });
 
   test.each([
