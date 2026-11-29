@@ -5,7 +5,7 @@
 
 Five audiences learn what the watch list and the due list show and what filing costs. Each one lands on a page that answers its question, and each one has a next step to a paid bundle. The channels cost nothing; a paid channel is the operator's decision. Each step from a visit to a paid bundle is counted by `utm_source`, and each channel has a stop rule. Facts checked 2026-11-22.
 
-**Status**: reviewed in three rounds; decisions answered by the operator on 2026-11-22. The open tasks (MA1, WDM3 to WDM13 and WDM15 to WDM17) are tracked in section 8.3, not on `NEXT.md`. WDM18 (paid search) starts when the free channels show a sign-up rate (decision D1). Briefs are section 8.
+**Status**: held off the board by the operator (2026-11-29); none of its tasks goes on `NEXT.md` or into a wave set until the operator says so. Reviewed in three rounds; decisions answered by the operator on 2026-11-22. The open tasks (MA1, WDM3 to WDM13 and WDM15 to WDM17) are tracked in section 8.3, not on `NEXT.md`. WDM18 (paid search) starts when the free channels show a sign-up rate (decision D1). Briefs are section 8.
 
 ## Operator assertions (verbatim)
 
