@@ -179,6 +179,28 @@
     }
   }
 
+  // A signed-in person's language choice is also kept on their account, so the emails no page
+  // request starts (reminders, alerts) go in it. keepalive lets the request finish as the page goes.
+  function storeLanguageOnAccount(language) {
+    let signedIn;
+    try {
+      signedIn = Boolean(window.localStorage.getItem("cognitoIdToken"));
+    } catch {
+      signedIn = false;
+    }
+    if (!signedIn || typeof window.fetchWithIdToken !== "function") return;
+    window
+      .fetchWithIdToken("/api/v1/account/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: language }),
+        keepalive: true,
+      })
+      .catch(function (error) {
+        console.warn("The language choice was not kept on the account:", error);
+      });
+  }
+
   function storeLanguage(language) {
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
@@ -313,6 +335,7 @@
     item.textContent = LANGUAGE_NAMES[other];
     item.addEventListener("click", function () {
       storeLanguage(other);
+      storeLanguageOnAccount(other);
     });
     nav.append(item);
     return nav;

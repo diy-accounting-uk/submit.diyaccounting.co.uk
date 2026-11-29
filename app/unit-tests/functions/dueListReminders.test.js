@@ -118,6 +118,34 @@ describe("functions/account/dueListReminders", () => {
     expect(outcome).toMatchObject({ emails: 1, moved: 1, failures: 1 });
   });
 
+  test("an account that last chose Welsh gets its reminder in Welsh, and one with no choice in English", async () => {
+    mockGetAccountSettings.mockImplementation(async (sub) =>
+      sub === "user-1" ? { dueReminders: true, language: "cy" } : { dueReminders: true },
+    );
+    mockQueryJobsDue.mockResolvedValue([row("user-1"), row("user-2")]);
+
+    await runReminders({ now: NOW });
+
+    const [welsh, english] = mockRequestCustomerEmail.mock.calls.map(([request]) => request.data);
+    expect(welsh.language).toBe("cy");
+    expect(english).not.toHaveProperty("language");
+  });
+
+  test("a row move that fails after the email still lets the account's other rows move on", async () => {
+    mockQueryJobsDue.mockResolvedValue([
+      row("user-1", { dueDate: "2026-12-08", sk: "row#b1#accounts#2026-12-08" }),
+      row("user-1", { dueDate: "2026-11-26", sk: "row#b1#accounts#2026-11-26" }),
+      row("user-2"),
+    ]);
+    mockAdvanceReminder.mockRejectedValueOnce(new Error("throttled"));
+
+    const outcome = await runReminders({ now: NOW });
+
+    expect(mockAdvanceReminder).toHaveBeenCalledTimes(3);
+    expect(mockRequestCustomerEmail).toHaveBeenCalledTimes(2);
+    expect(outcome).toMatchObject({ emails: 2, moved: 2, failures: 1 });
+  });
+
   test("a row with no raw sub is passed over and counted as a failure", async () => {
     mockQueryJobsDue.mockResolvedValue([row(undefined)]);
 

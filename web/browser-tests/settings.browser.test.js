@@ -422,4 +422,31 @@ test.describe("Settings page", () => {
       await expect(page.locator("#statusMessagesContainer")).toContainText("The setting was not saved. Try again.");
     });
   });
+
+  test.describe("the language the account keeps for its emails", () => {
+    test("the settings page keeps the language the person chose on the account when it differs", async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
+      const { account, settingsWrites } = await serveSite(page, { environmentName: "ci" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await expect.poll(() => account.language).toBe("cy");
+      expect(settingsWrites).toEqual([{ language: "cy" }]);
+    });
+
+    test("the settings page writes nothing when the account already keeps the chosen language", async ({ page }) => {
+      const { settingsWrites } = await serveSite(page, { environmentName: "ci", stored: { language: "en" } });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await expect(page.locator("#passGenerationSwitch")).toBeEnabled();
+      expect(settingsWrites).toEqual([]);
+    });
+
+    test("the site's language switch on any page keeps the new language on a signed-in account", async ({ page }) => {
+      const { settingsWrites } = await serveSite(page, { environmentName: "ci", stored: { language: "en" } });
+      await page.goto("http://localhost:3000/index.html", { waitUntil: "networkidle" });
+
+      await page.locator(".language-switch a").first().click();
+      await expect.poll(() => settingsWrites).toContainEqual({ language: "cy" });
+    });
+  });
 });

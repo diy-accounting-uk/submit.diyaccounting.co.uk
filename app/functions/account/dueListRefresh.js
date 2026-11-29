@@ -101,8 +101,13 @@ async function sendWatchAlerts(alertsBySub) {
   let sent = 0;
   for (const [userSub, companies] of alertsBySub) {
     try {
-      if (!resolveAccountSettings(await getAccountSettings(userSub)).watchAlerts) continue;
-      await requestCustomerEmail({ kind: "watched-company-filed", userSub, data: { companies } });
+      const settings = resolveAccountSettings(await getAccountSettings(userSub));
+      if (!settings.watchAlerts) continue;
+      await requestCustomerEmail({
+        kind: "watched-company-filed",
+        userSub,
+        data: { companies, ...(settings.language === "cy" ? { language: "cy" } : {}) },
+      });
       sent += 1;
     } catch (error) {
       logger.warn({ message: "A watched company alert was not sent", error: error.message });

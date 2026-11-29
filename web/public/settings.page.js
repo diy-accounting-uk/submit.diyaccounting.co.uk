@@ -51,6 +51,14 @@ function saveOnChange(input, name) {
   });
 }
 
+// The account keeps the site language the person chose, for the emails no page request starts.
+function keepLanguageOnAccount(stored) {
+  const chosen = window.siteLanguage?.current?.();
+  if (chosen !== "en" && chosen !== "cy") return;
+  if (chosen === stored) return;
+  updateAccountSetting("language", chosen).catch((error) => console.error("settings: could not keep the language on the account", error));
+}
+
 function showSaveFailure(error) {
   console.error("settings: could not save", error);
   if (window.showStatus) window.showStatus("The setting was not saved. Try again.", "error");
@@ -126,6 +134,7 @@ async function init() {
       return false;
     });
     byId("dueRemindersRow").hidden = !dueListShown;
+    keepLanguageOnAccount(response.settings?.language ?? ACCOUNT_SETTING_DEFAULTS.language);
     byId("watchAlertsRow").hidden = !dueListShown;
   }
   saveOnChange(remindersSwitch, "dueReminders");

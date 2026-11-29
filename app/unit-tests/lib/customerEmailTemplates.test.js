@@ -638,10 +638,10 @@ describe("lib/customerEmailTemplates", () => {
       },
     ];
 
-    test("one business: the subject counts the filings and names it, and each row says when, where from and when read", () => {
+    test("one business: the subject counts the dates and names it, and each row says when, where from and when read", () => {
       const message = buildCustomerEmail({ kind: "due-reminder", data: { rows }, baseUrl, catalog });
 
-      expect(message.subject).toBe("Due soon: 2 filings for Acme Ltd");
+      expect(message.subject).toBe("2 dates on your due list for Acme Ltd");
       expect(message.text).toContain("Accounts, Acme Ltd: Due 2 December 2026. Read from Companies House on 29 November 2026.");
       expect(message.text).toContain("VAT return, Acme Ltd: Overdue since 28 November 2026. Read from HMRC on 12 October 2026.");
       expect(message.text).toContain("See the due list: https://submit.example.test/due.html");
@@ -655,7 +655,7 @@ describe("lib/customerEmailTemplates", () => {
       expect(message.text).not.toContain("Accounts, Acme Ltd: we last read");
     });
 
-    test("rows of several businesses name none in the subject, and one row is one filing", () => {
+    test("rows of several businesses name none in the subject, and one row is one date", () => {
       const several = buildCustomerEmail({
         kind: "due-reminder",
         data: { rows: [rows[0], { ...rows[0], business: "Sam Patel" }] },
@@ -664,8 +664,20 @@ describe("lib/customerEmailTemplates", () => {
       });
       const single = buildCustomerEmail({ kind: "due-reminder", data: { rows: [rows[0]] }, baseUrl, catalog });
 
-      expect(several.subject).toBe("Due soon: 2 filings");
-      expect(single.subject).toBe("Due soon: 1 filing for Acme Ltd");
+      expect(several.subject).toBe("2 dates on your due list");
+      expect(single.subject).toBe("1 date on your due list for Acme Ltd");
+    });
+
+    test("a subject over a payment and an overdue row says dates, not filings", () => {
+      const message = buildCustomerEmail({
+        kind: "due-reminder",
+        data: { rows: [{ ...rows[0], type: "vat-payment" }, rows[1]] },
+        baseUrl,
+        catalog,
+      });
+
+      expect(message.subject).toBe("2 dates on your due list for Acme Ltd");
+      expect(message.subject).not.toMatch(/filing|due soon/i);
     });
 
     test("a row worked out from the rules or entered by the person says so with no read date", () => {
@@ -688,7 +700,7 @@ describe("lib/customerEmailTemplates", () => {
     test("in Welsh, with the Welsh due list page and footer", () => {
       const message = buildCustomerEmail({ kind: "due-reminder", data: { rows, language: "cy" }, baseUrl, catalog });
 
-      expect(message.subject).toBe("Yn ddyledus cyn bo hir: 2 eitem ar gyfer Acme Ltd");
+      expect(message.subject).toBe("Dyddiadau ar eich rhestr dyddiadau dyledus ar gyfer Acme Ltd (2)");
       expect(message.text).toContain("Ffurflen TAW, Acme Ltd: Yn hwyr ers 28 Tachwedd 2026. Darllenwyd gan CThEF ar 12 Hydref 2026.");
       expect(message.text).toContain("https://submit.example.test/cy/due.html");
       expect(message.html).toContain('<html lang="cy">');

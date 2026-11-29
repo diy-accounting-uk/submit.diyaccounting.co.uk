@@ -22,6 +22,7 @@ export const ACCOUNT_SETTING_DEFAULTS = {
   previewFeatures: false,
   dueReminders: false,
   watchAlerts: false,
+  language: "en",
 };
 
 function readSession(key) {

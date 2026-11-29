@@ -154,6 +154,20 @@ describe("the due list refresh", () => {
       expect(outcome.alertEmails).toBe(1);
     });
 
+    test("an account that last chose Welsh gets its watch alert in Welsh", async () => {
+      mockQueryJobsDue.mockResolvedValue([watched("w1", "00000001", "sub-1")]);
+      mockGetSeen.mockResolvedValue({ lastTransactionId: "t1", lastTransactionDate: "2026-10-01" });
+      mockGetAccountSettings.mockResolvedValue({ watchAlerts: true, language: "cy" });
+      const readHistory = vi
+        .fn()
+        .mockResolvedValue(historyPage(["t2", "2026-11-20", "accounts", "AA"], ["t1", "2026-10-01", "officers", "AP01"]));
+      const { now, wait } = clock();
+
+      await refreshDueList({ now, wait, readProfile: vi.fn(), readHistory });
+
+      expect(mockRequestCustomerEmail.mock.calls[0][0].data.language).toBe("cy");
+    });
+
     test("an account with watch alerts off gets no email, and its last seen still moves on", async () => {
       mockQueryJobsDue.mockResolvedValue([watched("w1", "00000001", "sub-1")]);
       mockGetSeen.mockResolvedValue({ lastTransactionId: "t1", lastTransactionDate: "2026-10-01" });

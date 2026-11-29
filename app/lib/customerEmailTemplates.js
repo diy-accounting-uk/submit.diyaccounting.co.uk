@@ -386,13 +386,14 @@ function dueRowSourceText({ source, readAt }, welsh) {
   }
 }
 
-// The due reminder's subject: how many rows, and the business when they all belong to one.
+// The due reminder's subject: how many dates, which covers filings, payments and overdue rows
+// alike, and the business when they all belong to one.
 function dueReminderSubject(count, business, welsh) {
   if (welsh) {
-    const lead = `Yn ddyledus cyn bo hir: ${count} eitem`;
-    return business ? `${lead} ar gyfer ${business}` : lead;
+    const lead = "Dyddiadau ar eich rhestr dyddiadau dyledus";
+    return business ? `${lead} ar gyfer ${business} (${count})` : `${lead} (${count})`;
   }
-  const lead = `Due soon: ${count} ${count === 1 ? "filing" : "filings"}`;
+  const lead = `${count} ${count === 1 ? "date" : "dates"} on your due list`;
   return business ? `${lead} for ${business}` : lead;
 }
 

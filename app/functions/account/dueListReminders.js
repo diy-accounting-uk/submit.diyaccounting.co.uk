@@ -57,7 +57,11 @@ async function remindAccount(userSub, rows, today) {
   const lines = rows
     .map((row) => reminderLine(row, labels, today))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.business.localeCompare(b.business));
-  await requestCustomerEmail({ kind: "due-reminder", userSub, data: { rows: lines } });
+  await requestCustomerEmail({
+    kind: "due-reminder",
+    userSub,
+    data: { rows: lines, ...(settings.language === "cy" ? { language: "cy" } : {}) },
+  });
   return { sent: true };
 }
 
@@ -84,6 +88,7 @@ export async function runReminders({ now = new Date() } = {}) {
 
   let emails = 0;
   let moved = 0;
+  const unmoved = [];
   for (const [userSub, rows] of rowsBySub) {
     try {
       if ((await remindAccount(userSub, rows, today)).sent) emails += 1;
@@ -92,11 +97,18 @@ export async function runReminders({ now = new Date() } = {}) {
       failures += 1;
       continue;
     }
+    // Every row is moved even when one move fails, so one failure does not leave the account's
+    // other rows to be sent again tomorrow.
     for (const row of rows) {
-      if (await advanceReminder({ hashedSub: row.hashedSub, sk: row.sk }, nextReminderAfter(row.dueDate, today))) moved += 1;
+      try {
+        if (await advanceReminder({ hashedSub: row.hashedSub, sk: row.sk }, nextReminderAfter(row.dueDate, today))) moved += 1;
+      } catch (error) {
+        unmoved.push({ sk: row.sk, error: error.message });
+      }
     }
   }
-  return { rows: due.length, accounts: rowsBySub.size, emails, moved, failures };
+  if (unmoved.length > 0) logger.warn({ message: "Due list rows whose reminder did not move on; they are sent again next run", unmoved });
+  return { rows: due.length, accounts: rowsBySub.size, emails, moved, failures: failures + unmoved.length };
 }
 
 export async function handler() {
