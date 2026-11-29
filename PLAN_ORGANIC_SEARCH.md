@@ -5,7 +5,7 @@
 
 Every path that brings a customer to the DIY Accounting sites with no payment for placement: search engines, public registers, directories, app stores, AI assistants and the standards they read. 93 paths, each scored on build effort, gatekeeping and relevance, and 13 uplift tasks. Facts checked 2026-11-12.
 
-**Status**: 5 open tasks (OOS17b, OS24, OS24d, OOS30 and LIM1) are tracked in section 8.6, not on `NEXT.md`; OOS17 is on `NEXT.md`, which holds its brief. The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
+**Status**: every open task (OOS17, OOS17b, OS24, OS24d, OOS30 and LIM1) is a row on `NEXT.md`, which holds its brief (operator, 2026-11-29). The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
 
 ## Operator assertions (verbatim, 2026-11-12)
 
@@ -19,7 +19,7 @@ Every path that brings a customer to the DIY Accounting sites with no payment fo
 - **Nothing is posted to a site we do not own by automation.** A person posts, submits and sends. A session drafts, fills and prepares. This is the `/campaign` skill's rule and the reason is there: forum bans, the DMCC Act 2024 and the CAP Code.
 - **A page, a listing or a skill states only what prod offers.** The source of truth is `AVAILABILITY` in `scripts/build-mtd-calendar.mjs`. Today that is VAT, Companies House accounts, the confirmation statement, and registered office and email changes.
 - **The hosted connector is listed in the assistant directories with its VAT tool set** (operator, 2026-11-12). The assistant derives the figures and the user files in the browser. A tool for another filing joins the listing when that filing is live on prod, under MCP1 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_HOSTED_MCP.md`).
-- **The board holds the briefs of its rows.** A task that is a row on `NEXT.md` has its brief there and nowhere else. The briefs of the other open tasks are in section 8.6. This plan keeps the brief of a task that is not yet a row, and the operator moves it to the board when its turn comes.
+- **The board holds the briefs of its rows.** A task that is a row on `NEXT.md` has its brief there and nowhere else. This plan keeps the brief of a task that is not yet a row, and the operator moves it to the board when its turn comes.
 
 The marketing strategy is `../private.diyaccounting.co.uk/strategy/PLAN_MARKETING_STRATEGY.md`. Its organic rows are carried here with their ids: MK-10 (OS41a), MK-14 (OS6), MK-18 (OS35), MK-19 (OS4). MK-20 is met: HMRC's VAT finder shows Submit with its four VAT features and the free version (read 2026-11-12). Its goal stands: paid Submit subscribers.
 
@@ -828,17 +828,17 @@ Each path has one score per criterion and one sentence of reasoning per score. A
 | Id | Uplift | Paths it moves | What it brings | How we will know | Class |
 | --- | --- | --- | --- | --- | --- |
 | OOS20 | Prove the connector in each assistant and write the steps that worked | X4 | Steps on `mcp.html` for ChatGPT, Gemini, Perplexity and Copilot, each proved once, and the answer to whether ChatGPT's paid plans run a custom connector's tools. | MCP sign-ins by client name. | machine-ask; on the board |
-| OOS17 | Operator: submit the connector in Claude's directory portal | X1, X3 | The Claude directory listing, with the VAT tool set. | The connector shows in the directory as a Community connector. | machine-ask; section 8.6 |
+| OOS17 | Operator: submit the connector in Claude's directory portal | X1, X3 | The Claude directory listing, with the VAT tool set. | The connector shows in the directory as a Community connector. | machine-ask; `NEXT.md` |
 | OOS18 | Operator: submit the plugin to OpenAI | X2 | The ChatGPT directory listing for GB, with the VAT tool set. | The plugin shows in the ChatGPT directory for GB. | published 2026-11-26 at https://chatgpt.com/plugins/plugin_asdk_app_6af90052c7f08191b817bdecceff0362; the listing shows version 0.1.6 and the MCP server https://submit.diyaccounting.co.uk/mcp |
 
 **Wave 4: Listings**
 
 | Id | Uplift | Paths it moves | What it brings | How we will know | Class |
 | --- | --- | --- | --- | --- | --- |
-| OS24 | Create and claim the profiles | D1, D2, D3, D4, D5, D6, C2, E4, L3 | About 30 listings from one sitting with the copy pack. | Rows marked live in the listing register. | machine-ask; section 8.6 |
+| OS24 | Create and claim the profiles | D1, D2, D3, D4, D5, D6, C2, E4, L3 | About 30 listings from one sitting with the copy pack. | Rows marked live in the listing register. | machine-ask; `NEXT.md` |
 | OS24c | The Yell and FreeIndex listings go live | D1, D2, D3, D4, D5, D6, C2, E4, L3 | Two listings submitted on 2026-11-15. | Both rows marked live in the listing register. | blocked; on the board |
 | OS30 | A launch pack for the assistant connector | E1, E2, E3, V6 | Text, images and a recording for Product Hunt, Show HN, the AI tool directories and a developer post, ready for the day the connector launches. | Referrer sessions from each place in launch week. | machine-only; on the board |
-| OOS30 | A person posts the launch | E1, E2, E3, V6 | The launch itself. | Referrer sessions from each place in launch week. | human-driven; section 8.6 |
+| OOS30 | A person posts the launch | E1, E2, E3, V6 | The launch itself. | Referrer sessions from each place in launch week. | human-driven; `NEXT.md` |
 
 **Wave 5: Free tools**
 
@@ -897,44 +897,9 @@ flowchart LR
 - Rows that can start together and edit one file run in one agent or in the order given: the spreadsheets `index.html` (OS6 and OS44 in one agent, then OS8 and OS12 in a second agent that starts from its commit); Submit's `mcp.html` (OS8 and OS20 in one agent, then OS13b); Submit's `videos-*.html` (OS8, then OS7); Submit's `index.html` (OS7, then OS10, then OS13b); `EdgeStack.java` (OS43, then OS13b, then OS32, then OS33). A row that adds or changes a capability comment (a new workflow or script; OS1, OS3, OS16b, OS20, OS21) changes the generated `REPORT_CAPABILITIES.md`, which `npm run capabilities:check` compares, so two such branches conflict; they land one after the other, and the second runs `npm run capabilities:generate` again.
 - Every Submit page is served with `frame-ancestors 'none'` and `X-Frame-Options: DENY` (`EdgeStack.java`, lines 357 and 369). A page that another site must frame (OS33's embed) needs its own CloudFront behaviour and response headers policy, with a CDK test.
 
-### 8.5 Briefs of the tasks that are not yet on the board
+### 8.5 Open tasks
 
-The briefs of the open tasks are in section 8.6.
-
-### 8.6 State and briefs of the open tasks
-
-OOS17b, OS24, OS24d, OOS30 and LIM1 are tracked here, not on `NEXT.md`; OOS17 is on `NEXT.md`. "Blocked by" lists the tasks and events not yet done.
-
-Facts for OS24, OS24d and LIM1: The listing register is `web/marketing/marketing.toml`: `npm run marketing:build` rebuilds `web/marketing/marketing.json` and `web/marketing/index.html`, and `web/unit-tests/marketing-site.test.js` holds three lists of the live listings in the register's order, so a row that moves an entry to `live` adds its id to each (OS24d, OS24).
-
-| Label | Class | State | Blocked by | Unblocks | Repository |
-| --- | --- | --- | --- | --- | --- |
-| OOS17b | machine-ask | ready | the operator's go for the click | nothing | none |
-| OS24 | machine-only | blocked | G2's answer, due by 2026-11-17 | LIM1 | submit |
-| OS24d | machine-only | blocked | Crozdesk's review | nothing | submit |
-| OOS30 | human-driven | blocked | OOS17's listing going live | nothing | none |
-| LIM1 | machine-ask | blocked | OS24 (G2's answer) | nothing | submit |
-
-#### OOS17b. Request publishing of the plugin in Claude's directory
-
-The operator submitted the plugin bundle on 2026-11-14 from https://claude.ai/directory/manage (source https://github.com/diy-accounting-uk/diya-submit-plugin, tracking `main`, which `sync-plugin-repo.yml` keeps equal to `plugins/diya-submit/`; contact `antony@diyaccounting.co.uk`). At 08:25 UTC on 2026-11-24 that page listed the plugin under "Needs you" with "Scan passed" and the button "Request publishing"; an Anthropic reviewer then publishes it. On the operator's go, the session presses "Request publishing" on that page in the operator's Chrome, where the operator is signed in, and reads the state back. The directory team writes to the contact address; a reply that asks for a change becomes its own row. The ask: the operator's go for the click. **Source**: `PLAN_ORGANIC_SEARCH.md` OOS17 (group 6, assistant connector). **Owner**: Claude Code, Operator (go). **Model**: Haiku. **Size**: 0 files. **Repository**: none. **Class**: machine-ask. **State**: ready. **Blocked by**: the operator's go for the click. **Unblocks**: nothing.
-
-
-#### OS24. G2's address in the listing register
-
-The register, the FeaturedCustomers line and the Trustpilot review line are on prod (pull request #821), and the FeaturedCustomers line is on the spreadsheets home page (pull request #198 there). G2 acknowledged the claim of the DIY Accounting Submit profile on 2026-11-13 22:35 UTC and answers within 2 business days, by 2026-11-17, with its address; the same request asks for Capterra, GetApp and Software Advice, which G2 verifies and answers by email. G2's email reaches the mail mirror, so a session finds it with the corpus-loom `search` tool (source `mail-antony`, since 2026-11-13). When it gives the address, the session sets the `g2` entry of `web/marketing/marketing.toml` to `live` with that address, runs the register's build, and lands it on the next batch. The other places of the sitting of 2026-11-13 (AlternativeTo, SaaSHub, accountingfirms.co.uk, FeaturedCustomers' verification) are reviewed by their own teams and gave no date; the record is `../private.diyaccounting.co.uk/strategy/marketing/OS24_SITTING_2026-11-13.md`. Blocked on G2's answer, which was due by 2026-11-17; the mail mirror holds none to its pull of 11:42 UTC on 2026-11-23. Unblocks LIM1. **Source**: `PLAN_ORGANIC_SEARCH.md` OS24 (group 8, listing register and reviews). **Owner**: Claude Code. **Model**: Haiku. **Size**: ~3 files. **Repository**: submit. **Class**: machine-only. **State**: blocked. **Blocked by**: G2's answer, due by 2026-11-17. **Unblocks**: LIM1.
-
-#### OS24d. Crozdesk lists DIY Accounting Submit
-
-The listing in the Revleads vendor panel (https://vendor.revleads.com/app/diy-accounting-submit/status) is complete on all six tabs and was submitted for review; the status page read "Listing under review" and "Listing not live yet" at 2026-11-21 (read in Chrome). Changes made in the panel during review need no resubmission. When the page is live at `https://crozdesk.com/<category>/<subcategory>/<slug>` (Revleads sends an email when it goes live; the mail mirror is the read), set the `crozdesk` entry of `web/marketing/marketing.toml` to `state = "live"` with that address and the day, add `"submit"` to its `products`, run `npm run marketing:build`, and land the four files in one PR (the register, its two built files and the three lists in `web/unit-tests/marketing-site.test.js`). Revleads sells pay-per-click and pay-per-lead campaigns: start none. Blocked on Crozdesk's review. **Source**: operator, 2026-11-17; `PLAN_ORGANIC_SEARCH.md` OS24 (group 8, listing register and reviews). **Owner**: Claude Code. **Model**: Haiku. **Size**: ~4 files. **Repository**: submit. **Class**: machine-only. **State**: blocked. **Blocked by**: Crozdesk's review. **Unblocks**: nothing.
-
-#### OOS30. A person posts the launch
-
-A person posts each text of `web/marketing/launch/` on the day the connector is listed in the first directory, and answers the comments: Product Hunt, Show HN, the dev.to post, and the AI tool directories that list free. Show HN needs a product a reader can try at once: the free day pass covers it. The three AI directories that charge ($49, $99 and $497) are skipped unless the operator decides to pay. The video of OS30 goes with the posts. Blocked on OOS17's listing going live. **Source**: `PLAN_ORGANIC_SEARCH.md` OOS30 (group 6, assistant connector). **Owner**: Operator. **Model**: none. **Size**: 0 files. **Repository**: none. **Class**: human-driven. **State**: blocked. **Blocked by**: OOS17's listing going live. **Unblocks**: nothing.
-
-#### LIM1. Confirm Capterra's and GetApp's listing text limits
-
-MKT8's packs mark their limits `confirmed = false` in `web/marketing/marketing.toml` (`[[packFields]]`). Their guideline pages no longer exist: https://www.getapp.com/listing_guidelines/ and https://www.capterra.com/legal/listing-guidelines both redirect to G2's Community Guidelines (https://legal.g2.com/community-guidelines, read in Chrome on 2026-11-20), which state no length for a short or long description, no call-to-action rule and no video length. G2 owns the three sites and takes one product profile for all of them, so the limits are those of G2's own profile form, which opens when G2 answers the claim (OS24). Then a session reads the form's limits in the operator's Chrome with the operator signed in to G2, and sets each `[[packFields.limits]]` entry to `confirmed = true` with the date, or removes an entry the form does not have. Blocked on OS24 (G2's answer). **Source**: operator, 2026-11-17 (MKT8's listing packs; `web/marketing/`). **Owner**: Claude Code (read, register), Operator (signed in to G2). **Model**: Haiku. **Size**: ~2 files. **Repository**: submit. **Class**: machine-ask. **State**: blocked. **Blocked by**: OS24 (G2's answer). **Unblocks**: nothing.
+Every open task is a row on `NEXT.md`, with its brief there.
 
 ## 9. Not confirmed
 
