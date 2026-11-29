@@ -15,7 +15,7 @@ function buildApp() {
   return app;
 }
 
-const BEARER = { Authorization: "Bearer mock-hmrc-client-token-1" };
+const BEARER = { Authorization: "Bearer simulator-token" };
 const VAT_PAYMENT = { taxRegime: "Vat", reference: "193054661", amountInPence: 2500 };
 
 describe("the simulator's Initiate payment API", () => {
