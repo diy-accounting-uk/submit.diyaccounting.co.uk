@@ -2116,6 +2116,7 @@ window.WELSH_TEXT = {
   "ch.reports.accounts.not-in-filing": "Heb ei nodi",
   "ch.reports.accounts.not-stated-dormant": "Heb ei nodi: mae cyfrifon cwmni segur yn nodi’r fantolen yn unig.",
   "ch.reports.accounts.not-stated-filleted": "Heb ei nodi: ffeiliodd y cwmni hwn ei gyfrifon heb y cyfrif elw a cholled.",
+  "ch.reports.accounts.not-stated-mark": "Gweler y nodyn",
   "ch.reports.accounts.not-stated-micro":
     "Heb ei nodi: ffeiliodd y cwmni hwn gyfrifon micro-endid, nad ydynt yn cynnwys cyfrif elw a cholled.",
   "ch.reports.accounts.state-call-limit": "Heb ei ddarllen: stopiodd Submit ar ei derfyn galwadau i Dŷ’r Cwmnïau ar gyfer un adroddiad.",
@@ -2429,6 +2430,10 @@ window.WELSH_TEXT = {
   "ch.reports.read-at": "Darllenwyd o Dŷ’r Cwmnïau am {time} ar {date}.",
   "ch.reports.source":
     "Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato.",
+  "ch.reports.status-preview": "Statws: rhagolwg (preview).",
+  "ch.reports.status-preview-meaning": "Rhagolwg yw’r adroddiadau: gallwch roi cynnig arnynt yma, a gallant newid.",
+  "ch.reports.status-production": "Statws: cynhyrchu (production).",
+  "ch.reports.status-production-meaning": "Mae’r adroddiadau yn darllen cofrestr fyw Tŷ’r Cwmnïau.",
   "ch.reports.terms-heading": "Beth mae’r geiriau hyn yn ei olygu",
   "ch.reports.too-large": "Mae cofnod y cwmni hwn yn rhy fawr i Submit ei ddangos yn yr adroddiad hwn.",
   "ch.revision.accepted": "Mae Tŷ’r Cwmnïau wedi derbyn y cyfrifon diwygiedig.",
@@ -2764,7 +2769,7 @@ window.WELSH_TEXT = {
   "due-list.calendar-stop": "Atal y ffrwd calendr",
   "due-list.calendar-stopped": "Mae’r cyfeiriad calendr wedi’i atal. Ni fydd calendrau sy’n ei ddefnyddio yn dangos dim byd newydd.",
   "due-list.calendar-webcal": "Ychwanegu at Apple Calendar neu Outlook",
-  "due-list.change-officer": "Ymunodd neu gadawodd cyfarwyddwr neu ysgrifennydd",
+  "due-list.change-officer": "Newid swyddog y cwmni",
   "due-list.change-psc": "Newidiodd PSC",
   "due-list.column-business": "Busnes",
   "due-list.column-due": "Dyddiad dyledus",

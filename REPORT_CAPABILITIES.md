@@ -34,6 +34,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site: use when a change to i18n/cy.toml, a Welsh page or a page script has deployed, and every Welsh page must be shown to read in Welsh, signed in.
     - [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML: use when faqs.toml, the guide's journeys or a video walkthrough changed, or a crawler or assistant must read the help page or the guide without JavaScript.
     - [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages: use when a filing goes to production, its price or its steps change, or a page must answer the search query for that filing.
+    - [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list: use when the due page or a test reads the account's businesses and the rows due for them, or adds, removes or closes one.
+    - [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current: use when the due list's company or sole trader rows must follow the register, or the hourly refresh needs a change.
+    - [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed: use when a person wants the due list in Google Calendar, Apple Calendar or Outlook, or must stop or reset the feed.
   - [Server and API plumbing](#server-and-api-plumbing-site)
     - [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes) Adapt Lambda handlers to Express routes: use when a Lambda-style apiEndpoint handler needs to run behind the local Express dev server.
     - [SITE-07](#site-07-format-http-responses-and-errors) Format HTTP responses and errors: use when a Lambda function needs a standard JSON response, or Express needs a JSON error page.
@@ -662,7 +665,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area SITE -->
 - [Authentication and authorization](#authentication-and-authorization-site): [SITE-01](#site-01-sign-customers-in-via-cognito) Sign customers in via Cognito · [SITE-02](#site-02-verify-jwts-at-the-api-gateway) Verify JWTs at the API gateway
-- [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages
+- [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages · [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list · [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current · [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
 - [Server and API plumbing](#server-and-api-plumbing-site): [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes) Adapt Lambda handlers to Express routes · [SITE-07](#site-07-format-http-responses-and-errors) Format HTTP responses and errors · [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront) Check that an API request came through CloudFront · [SITE-08](#site-08-bootstrap-the-app-server) Bootstrap the app server · [SITE-09](#site-09-track-and-poll-async-api-requests) Track and poll async API requests
 - [Site pages and content](#site-pages-and-content-site): [SITE-10](#site-10-serve-general-site-pages) Serve general site pages · [SITE-11](#site-11-promote-sibling-products-and-partners) Promote sibling products and partners · [SITE-12](#site-12-map-the-site-structure) Map the site structure · [SITE-22](#site-22-source-and-publish-sourced-tax-facts) Source and publish sourced tax facts · [SITE-36](#site-36-compute-due-dates-from-sourced-rules) Compute due dates from sourced rules · [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs) Build the marketing site data, social images, brand shots and listing packs · [SITE-33](#site-33-check-the-tax-sources-each-week) Check the tax sources each week · [SITE-34](#site-34-check-the-compared-prices-each-month) Check the compared prices each month
 - [Frontend infrastructure](#frontend-infrastructure-site): [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts) Warm backend routes via prefetch scripts · [SITE-14](#site-14-render-page-chrome-and-widgets) Render page chrome and widgets · [SITE-15](#site-15-show-and-persist-cookie-consent) Show and persist cookie consent · [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries) Configure the frontend via TOML and env libraries · [SITE-17](#site-17-trace-and-secure-client-requests) Trace and secure client requests · [SITE-18](#site-18-bootstrap-the-frontend-module-bundle) Bootstrap the frontend module bundle · [SITE-19](#site-19-generate-qr-codes) Generate QR codes · [SITE-23](#site-23-render-a-submission-record-in-the-house-style) Render a submission record in the house style
@@ -711,6 +714,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site
 - [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML
 - [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages
+- [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list
+- [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current
+- [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
 <!-- /generated:group account-and-engagement-apis-site -->
 
 #### SITE-03 Capture feedback interest
@@ -832,6 +838,36 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** scripts/build-filing-pages.mjs, scripts/filing-pages.toml, web/unit-tests/filingPages.test.js, web/public/vat-return-from-a-spreadsheet.html, web/public/micro-entity-accounts.html, web/public/small-company-accounts.html, web/public/dormant-company-accounts.html, web/public/confirmation-statement.html, web/public/hmrc-company-tax-return-service-closed.html, web/public/company-accounts-by-software-from-april-2028.html, web/public/making-tax-digital-income-tax-over-30000.html, web/public/vat-return-due-date-and-penalty-points.html, web/public/lib/vat/penalty-rules.js, web/public/lib/vat/penalty-calculator.js, web/unit-tests/vatPenaltyRules.test.js, web/public/mtd-income-tax-checker.html, web/public/lib/itsa/scope-rules.js, web/public/lib/itsa/scope-checker.js, web/public/embed/mtd-income-tax-checker.html, web/public/embed/mtd-income-tax-checker.js, web/public/embed/mtd-income-tax-checker-frame.js, web/unit-tests/itsaScopeRules.test.js, web/public/compare/vendors.toml, web/public/mtd-vat-bridging-software-compared.html, web/public/company-accounts-filing-software-compared.html
 - **Keywords:** filing page, landing page, vat return from a spreadsheet, micro-entity accounts, small company accounts, dormant accounts, confirmation statement, search, seo, generated page
 - **Related:** SITE-14, SITE-31
+
+#### SITE-38 Read and change an account's due list
+
+- **Use when:** the due page or a test reads the account's businesses and the rows due for them, or adds, removes or closes one.
+- **Does:** dueListGet.js answers the account's businesses and rows from the due list table and reads no source. dueListBusinessPut.js adds, replaces or removes a business. dueListRowsPost.js stores the rows the page read from HMRC for one business. dueListUserRowPut.js stores a row the person entered, or closes a row.
+- **Run:** `GET /api/v1/due-list`; `PUT /api/v1/due-list/businesses/{id}`; `POST /api/v1/due-list/rows`; `PUT /api/v1/due-list/user-rows/{rowId}`
+- **Entry:** `app/functions/account/dueListGet.js:ingestHandler`; `app/functions/account/dueListBusinessPut.js:ingestHandler`; `app/functions/account/dueListRowsPost.js:ingestHandler`; `app/functions/account/dueListUserRowPut.js:ingestHandler`
+- **Files:** app/functions/account/dueListGet.js, app/functions/account/dueListBusinessPut.js, app/functions/account/dueListRowsPost.js, app/functions/account/dueListUserRowPut.js, app/data/dynamoDbDueListRepository.js, app/services/dueList.js, app/lib/dueListCount.js, web/public/due.html, web/public/due.page.js, app/unit-tests/functions/dueListGet.test.js, app/unit-tests/functions/dueListBusinessPut.test.js, app/unit-tests/functions/dueListRowsPost.test.js, app/unit-tests/functions/dueListUserRowPut.test.js, app/system-tests/dueList.system.test.js, web/browser-tests/dueList.browser.test.js, behaviour-tests/dueList.behaviour.test.js
+- **Keywords:** due list, what is due, deadlines, due dates, obligations, businesses, mark as done, director change, ico fee
+- **Related:** SITE-39, SITE-40
+
+#### SITE-39 Keep the due list's Companies House rows current
+
+- **Use when:** the due list's company or sole trader rows must follow the register, or the hourly refresh needs a change.
+- **Does:** dueListRefresh.js runs each hour. It reads each business whose refresh is due, reads each company's profile once and writes the rows of every account that holds it. It moves the next read to the next day.
+- **Run:** the hourly schedule `dueListRefreshSchedule` in AccountStack.java
+- **Entry:** `app/functions/account/dueListRefresh.js:refreshDueList`; `app/services/dueListCompaniesHouse.js:writeCompanyRows`
+- **Files:** app/functions/account/dueListRefresh.js, app/services/dueListCompaniesHouse.js, app/data/dynamoDbDueListRepository.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java, app/unit-tests/functions/dueListRefresh.test.js, app/unit-tests/services/dueListCompaniesHouse.test.js
+- **Keywords:** due list refresh, companies house rows, next accounts, confirmation statement due, sole trader rows, hourly job
+- **Related:** SITE-38
+
+#### SITE-40 Publish the due list as a calendar feed
+
+- **Use when:** a person wants the due list in Google Calendar, Apple Calendar or Outlook, or must stop or reset the feed.
+- **Does:** dueListCalendarFeedPost.js makes the account's feed address and stores only its hash; DELETE ends the feed. dueListCalendarGet.js answers the open rows as iCalendar for the address, with no sign-in.
+- **Run:** `POST /api/v1/due-list/calendar-feed`; `GET /api/v1/public/due-calendar/{token}`
+- **Entry:** `app/functions/account/dueListCalendarFeedPost.js:ingestHandler`; `app/functions/account/dueListCalendarGet.js:ingestHandler`
+- **Files:** app/functions/account/dueListCalendarFeedPost.js, app/functions/account/dueListCalendarGet.js, app/lib/dueListFeedToken.js, app/lib/dueListIcs.js, web/public/due.page.js, app/unit-tests/functions/dueListCalendarFeed.test.js, app/unit-tests/lib/dueListIcs.test.js
+- **Keywords:** calendar feed, ical, ics, webcal, google calendar, outlook, due list calendar
+- **Related:** SITE-38
 
 ### Server and API plumbing (SITE)
 
@@ -7628,12 +7664,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - business review: [DEV-55](#dev-55-review-the-operator-dashboard)
 - business source adjustable summary: [HMRC-16](#hmrc-16-trigger-and-adjust-the-business-source-adjustable-summary)
 - business views: [DATA-10](#data-10-create-or-replace-athena-business-views)
+- businesses: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - cache: [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in), [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in)
 - cache scope: [SS-29](#ss-29-serve-diya-gl-as-an-offline-pwa)
 - cached formula results: [SS-16](#ss-16-write-workbooks-from-diya-gl-data)
 - cached status: [BILL-13](#bill-13-check-a-clients-authorisation-status)
 - caching policy: [OPS-115](#ops-115-provision-the-edgecloudfront-stack)
 - calculator: [SITE-22](#site-22-source-and-publish-sourced-tax-facts), [SS-01](#ss-01-run-the-diya-gl-calculation-engine)
+- calendar feed: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - callback: [SITE-01](#site-01-sign-customers-in-via-cognito)
 - called workflow: [OPS-33](#ops-33-enforce-workflow-to-workflow-permission-grants)
 - calls projector: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
@@ -7831,6 +7869,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - companies house codes: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - companies house deadline: [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events)
 - companies house keys: [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets)
+- companies house rows: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - company accounts: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - company authentication code: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - company background page: [SITE-11](#site-11-promote-sibling-products-and-partners)
@@ -7872,7 +7911,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - configuration set: [OPS-182](#ops-182-provision-the-customer-email-sender)
 - configure-aws-credentials: [OPS-145](#ops-145-assume-an-aws-role-by-oidc-with-an-optional-chained-deploy-role)
 - confirmation statement: [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages)
-- confirmation statement due: [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in), [CH-23](#ch-23-keep-a-watch-list-of-companies)
+- confirmation statement due: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current), [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in), [CH-23](#ch-23-keep-a-watch-list-of-companies)
 - conflict card: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - connector directory: [MCP-27](#mcp-27-sync-the-plugin-folder-to-the-public-plugin-repository)
 - connector listing: [MCP-28](#mcp-28-record-where-claudes-connector-directory-shows-us-for-each-search-term), [MCP-23](#mcp-23-validate-and-publish-the-mcp-registry-entry)
@@ -8039,7 +8078,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - dead script: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
 - deadline read: [OPS-188](#ops-188-prove-the-trusted-event-path-on-ci-and-prod)
 - deadline rules: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
-- deadlines: [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
+- deadlines: [SITE-38](#site-38-read-and-change-an-accounts-due-list), [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
 - debugger client: [DEV-02](#dev-02-simulate-local-app-oauth)
 - decisions: [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board)
 - declare and verify: [BILL-29](#bill-29-assert-the-paypal-donate-button-configuration)
@@ -8120,6 +8159,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - device id: [HMRC-25](#hmrc-25-build-hmrc-fraud-prevention-headers), [MCP-22](#mcp-22-read-the-machine-for-hmrc-fraud-prevention-headers)
 - digital pass: [BILL-06](#bill-06-generate-a-token-charged-pass)
 - direct api gateway: [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront)
+- director change: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - directors advances: [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api)
 - directory listing: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs), [OPS-212](#ops-212-check-the-listing-register-against-the-bundle-catalogue-monthly)
 - directory reviewer: [MCP-26](#mcp-26-seed-the-demo-reviewer-user-and-its-two-sample-books)
@@ -8203,7 +8243,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - dry run: [BILL-41](#bill-41-backfill-the-stripe-test-mode-qualifier), [OPS-16](#ops-16-run-dynamodb-data-migrations), [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure)
 - dt partition: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - dt partition projection: [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data)
-- due dates: [SITE-36](#site-36-compute-due-dates-from-sourced-rules), [HMRC-03](#hmrc-03-retrieve-vat-obligations), [HMRC-10](#hmrc-10-retrieve-itsa-obligations)
+- due dates: [SITE-38](#site-38-read-and-change-an-accounts-due-list), [SITE-36](#site-36-compute-due-dates-from-sourced-rules), [HMRC-03](#hmrc-03-retrieve-vat-obligations), [HMRC-10](#hmrc-10-retrieve-itsa-obligations)
+- due list: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
+- due list calendar: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
+- due list refresh: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - duplicate mechanism: [DEV-43](#dev-43-find-existing-tooling-before-building-any)
 - duplicate script: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
 - duplicate workflow: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
@@ -8504,6 +8547,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - google analytics: [SS-31](#ss-31-load-ga4-analytics-with-consent-gating)
 - google application credentials: [DATA-53](#data-53-reach-google-cloud-from-a-local-session-via-aws-sso)
 - google auth helper: [DATA-47](#data-47-authenticate-google-cloud-scripts-via-federated-credentials)
+- google calendar: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - google cloud apply: [OPS-67](#ops-67-apply-google-cloud--ga4-infrastructure)
 - google cloud inventory: [DATA-43](#data-43-read-the-google-cloud-and-ga4-inventory)
 - google drive: [SS-28](#ss-28-store-books-in-google-drive)
@@ -8627,6 +8671,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - hosted ui: [SITE-01](#site-01-sign-customers-in-via-cognito), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - hotspots: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
 - hourly: [BILL-05](#bill-05-reconcile-bundle-capacity-counters)
+- hourly job: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - house style: [SITE-23](#site-23-render-a-submission-record-in-the-house-style)
 - hreflang: [SITE-30](#site-30-build-the-welsh-pages), [DATA-76](#data-76-check-every-sites-live-pages-the-way-the-search-engines-site-audits-do)
 - http client: [CH-10](#ch-10-fetch-http-with-a-timeout)
@@ -8646,8 +8691,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - iam workloadidentityuser: [DATA-42](#data-42-sync-gcp-workload-identity-and-org-policy)
 - iam-safe name: [OPS-125](#ops-125-name-and-tag-cdk-resources-consistently)
 - iap brand: [DATA-43](#data-43-read-the-google-cloud-and-ga4-inventory)
+- ical: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - ico checklist: [OPS-42](#ops-42-guide-icogdpr-compliance)
 - ico compliance: [OPS-42](#ops-42-guide-icogdpr-compliance)
+- ico fee: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
+- ics: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - id token: [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures)
 - idempotence: [SS-14](#ss-14-verify-export-and-report-roundtrip-and-stability)
 - idempotent enable: [DATA-40](#data-40-enable-required-google-cloud-apis)
@@ -8898,6 +8946,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - manual review: [OPS-95](#ops-95-generate-wcag-accessibility-compliance-rows)
 - manual stack deploy: [OPS-08](#ops-08-deploy-a-single-cdk-stack-on-demand)
 - mapixbrlaccounts: [CH-25](#ch-25-fill-the-accounts-forms-prior-year-from-the-last-filed-accounts)
+- mark as done: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - markdown: [OPS-214](#ops-214-write-llmstxt-llms-fulltxt-and-a-markdown-copy-of-each-page-into-the-deployed-web-root)
 - marketing: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
 - marketing assets: [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video)
@@ -9007,6 +9056,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - new applicant: [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets)
 - new-session: [DATA-68](#data-68-sql-view-campaign-results-by-place)
 - newsletters: [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session)
+- next accounts: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - next accounts due: [CH-23](#ch-23-keep-a-watch-list-of-companies)
 - next.md: [DEV-24](#dev-24-document-developer-setup-and-repository-conventions), [DEV-27](#dev-27-render-the-open-work-board), [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents), [SS-46](#ss-46-render-the-spreadsheets-work-board)
 - next.md readiness: [DEV-29](#dev-29-refine-nextmd-before-a-wave)
@@ -9068,7 +9118,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - object expiration: [OPS-128](#ops-128-generate-s3-lifecycle-rules-for-storage-tiering)
 - objectives report: [DEV-55](#dev-55-review-the-operator-dashboard)
 - obligation formatting: [HMRC-28](#hmrc-28-format-and-match-hmrc-obligations)
-- obligations: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
+- obligations: [SITE-38](#site-38-read-and-change-an-accounts-due-list), [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
 - observability: [OPS-118](#ops-118-provision-the-observability-stack-in-us-east-1)
 - observability stack: [OPS-117](#ops-117-provision-the-observability-stack)
 - observabilitystack: [OPS-09](#ops-09-deploy-environment-stacks-and-populate-secrets)
@@ -9132,6 +9182,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - originfor tag: [OPS-135](#ops-135-look-up-the-cloudfront-distribution-serving-an-origin), [OPS-116](#ops-116-provision-the-holding-page-stack)
 - outbound call: [CH-10](#ch-10-fetch-http-with-a-timeout)
 - outbound call record: [OPS-164](#ops-164-record-an-outbound-call-to-hmrc-companies-house-or-stripe)
+- outlook: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - output value: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
 - outside cdk: [OPS-32](#ops-32-detect-cloudformation-drift)
 - over budget: [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths)
@@ -9796,6 +9847,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - soft delete: [BILL-56](#bill-56-delete-generated-passes)
 - software composition: [OPS-39](#ops-39-generate-a-software-bill-of-materials)
 - sole trader: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
+- sole trader rows: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - source age: [SITE-33](#site-33-check-the-tax-sources-each-week)
 - source check: [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events), [OPS-186](#ops-186-verify-a-trusted-event-issue-against-its-source-record)
 - source data: [CH-18](#ch-18-judge-a-companies-house-review-as-the-xml-team-would)
@@ -10244,6 +10296,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - wcag standard: [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard)
 - web assets: [OPS-120](#ops-120-provision-the-publish-stack)
 - web-test-local: [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports)
+- webcal: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - webhook: [BILL-28](#bill-28-process-stripe-webhook-events)
 - webhook endpoints: [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue)
 - webhook failed: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
@@ -10263,6 +10316,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - welsh accounts: [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api)
 - welsh proof: [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site)
 - what does the repo do: [DEV-43](#dev-43-find-existing-tooling-before-building-any)
+- what is due: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - whole-site design pass: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - window globals: [SITE-18](#site-18-bootstrap-the-frontend-module-bundle)
 - withdraw invite: [BILL-14](#bill-14-cancel-a-pending-client-authorisation-invite)

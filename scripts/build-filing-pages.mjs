@@ -376,7 +376,7 @@ function companyDeadlinesLookupHtml() {
     `<p id="companyError" role="alert" hidden></p>` +
     `<div id="companyMatches" role="status" aria-live="polite" hidden></div>` +
     `<div id="companyResult" role="status" aria-live="polite" hidden></div>` +
-    `<p id="dueListEntry" data-listed-activity="due-list" hidden><a href="due.html">See everything that is due</a>: ` +
+    `<p id="dueListEntry" data-listed-activity="due-list" data-shown-by-page hidden><a href="due.html">See everything that is due</a>: ` +
     `the company's filings beside your VAT and Income Tax obligations, in one list.</p></div>`
   );
 }

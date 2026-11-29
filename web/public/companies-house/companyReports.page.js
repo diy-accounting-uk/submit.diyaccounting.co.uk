@@ -934,17 +934,25 @@
     const showChange = Object.keys(changes).length > 0;
     const wrap = element("div", "table-scroll company-report-table-wrap");
     const table = element("table", "company-report-accounts");
+    // The caption names the table from above its scrolling region, so a table scrolled sideways never cuts it.
     const caption = element(
-      "caption",
-      null,
+      "p",
+      "company-report-table-caption",
       siteText("ch.reports.accounts.caption", "Figures from each filed set of accounts, by year end"),
     );
     caption.id = "accountsReportCaption";
-    table.appendChild(caption);
+    table.setAttribute("aria-labelledby", caption.id);
     // A table wider than a phone scrolls sideways in its region, which a keyboard reaches and a screen reader names.
     wrap.setAttribute("role", "region");
     wrap.setAttribute("tabindex", "0");
     wrap.setAttribute("aria-labelledby", caption.id);
+    // A year with no profit and loss account shows a short mark in each of its cells; one note under the table says why.
+    const notes = new Map();
+    const noteFor = (column) => {
+      const text = notStatedText(column);
+      if (!notes.has(text)) notes.set(text, `accountsReportNote${notes.size + 1}`);
+      return notes.get(text);
+    };
     const head = element("thead");
     const headRow = element("tr");
     headRow.appendChild(element("th", null, siteText("ch.reports.accounts.figure", "Figure")));
@@ -982,7 +990,9 @@
         }
         const value = column.figures[name];
         if (PROFIT_AND_LOSS_FIGURES.has(name) && column.profitAndLossNotStated) {
-          row.appendChild(element("td", "company-report-accounts-not-stated", notStatedText(column)));
+          const mark = element("td", "company-report-accounts-not-stated", siteText("ch.reports.accounts.not-stated-mark", "See the note"));
+          mark.setAttribute("aria-describedby", noteFor(column));
+          row.appendChild(mark);
         } else if (value === null || value === undefined) {
           row.appendChild(element("td", "company-report-accounts-empty", siteText("ch.reports.accounts.not-in-filing", "Not stated")));
         } else {
@@ -997,7 +1007,13 @@
     });
     table.appendChild(body);
     wrap.appendChild(table);
+    container.appendChild(caption);
     container.appendChild(wrap);
+    notes.forEach((id, text) => {
+      const note = element("p", "company-report-accounts-note", text);
+      note.id = id;
+      container.appendChild(note);
+    });
   }
 
   REPORT_VIEWS.accounts = renderAccountsReport;
@@ -1142,7 +1158,7 @@
       container.appendChild(flags);
     }
 
-    container.appendChild(element("h5", null, siteText("ch.reports.history.names-heading", "Previous names")));
+    container.appendChild(element("h5", "drill-subheading", siteText("ch.reports.history.names-heading", "Previous names")));
     const names = answer.names || [];
     if (answer.namesRead === false) {
       container.appendChild(
@@ -1191,7 +1207,7 @@
       container.appendChild(list);
     }
 
-    container.appendChild(element("h5", null, siteText("ch.reports.history.office-heading", "Changes of registered office")));
+    container.appendChild(element("h5", "drill-subheading", siteText("ch.reports.history.office-heading", "Changes of registered office")));
     const changes = answer.officeChanges || [];
     const historyNotes = () => {
       if (answer.officeChangesRead === false) {
@@ -1323,7 +1339,9 @@
   }
 
   function appendDefinitions(container, report) {
-    container.appendChild(element("h5", "company-report-terms-heading", siteText("ch.reports.terms-heading", "What these words mean")));
+    container.appendChild(
+      element("h5", "drill-subheading company-report-terms-heading", siteText("ch.reports.terms-heading", "What these words mean")),
+    );
     const list = element("dl", "company-report-terms");
     report.definitions.forEach(([term, meaning]) => {
       list.appendChild(element("dt", null, term));

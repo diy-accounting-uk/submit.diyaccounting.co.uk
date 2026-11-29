@@ -25,6 +25,23 @@ const CONTENT_TYPES = {
   ".webp": "image/webp",
 };
 
+// The company the deadlines page's lookup answers with.
+const LOOKUP_COMPANY = {
+  companyNumber: "00000001",
+  companyName: "Harbour Lane Joinery Ltd",
+  companyStatus: "active",
+  accountsNextDue: "2027-06-30",
+  accountsNextPeriodEnd: "2026-09-30",
+  lastAccountsType: "micro-entity",
+  confirmationStatementNextDue: "2027-02-14",
+};
+
+async function lookUpCompany(page) {
+  await page.fill("#companyQuery", LOOKUP_COMPANY.companyNumber);
+  await page.locator("#companyLookupForm").getByRole("button", { name: "Look up" }).click();
+  await expect(page.locator("#companyResult")).toBeVisible();
+}
+
 async function serveSite(page, { environmentName, signedIn = false }) {
   if (signedIn) {
     await page.addInitScript(() => {
@@ -42,6 +59,9 @@ async function serveSite(page, { environmentName, signedIn = false }) {
         contentType: "application/json",
         body: JSON.stringify({ bundles: [{ bundleId: "default", allocated: true }], tokensRemaining: 0 }),
       });
+    }
+    if (url.pathname === "/api/v1/public/company-deadlines") {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(LOOKUP_COMPANY) });
     }
     if (url.pathname.startsWith("/api/")) return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
     if (url.pathname === "/submit.environment-name.txt")
@@ -66,12 +86,19 @@ async function shoot(page, name) {
 
 test.describe("The ways in to the due list where the catalogue lists it", () => {
   for (const width of [1280, 390]) {
-    test(`the company deadlines page offers the due list under a result at ${width}px`, async ({ page }) => {
+    test(`the company deadlines page offers the due list once a company's result shows, not before, at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await serveSite(page, { environmentName: "ci" });
       await page.goto(`${BASE}/company-filing-deadlines.html`, { waitUntil: "networkidle" });
       const entry = page.locator("#dueListEntry");
+      await expect(page.locator("#companyLookup")).toBeVisible();
+      await expect(entry).toBeHidden();
+
+      await lookUpCompany(page);
+      await expect(page.locator("#companyResult")).toContainText(LOOKUP_COMPANY.companyName);
       await expect(entry).toBeVisible();
+      const [resultBox, entryBox] = await Promise.all([page.locator("#companyResult").boundingBox(), entry.boundingBox()]);
+      expect(entryBox.y).toBeGreaterThanOrEqual(resultBox.y + resultBox.height - 1);
       await expect(entry.getByRole("link", { name: "See everything that is due" })).toHaveAttribute("href", "due.html");
       await shoot(page, "company-filing-deadlines");
     });
@@ -126,6 +153,8 @@ test.describe("No way in to the due list where the catalogue does not list it", 
   test("prod shows no due list link on the company deadlines page, the get-started page, the home page or the guide", async ({ page }) => {
     await serveSite(page, { environmentName: "prod", signedIn: true });
     await page.goto(`${BASE}/company-filing-deadlines.html`, { waitUntil: "networkidle" });
+    await expect(page.locator("#dueListEntry")).toBeHidden();
+    await lookUpCompany(page);
     await expect(page.locator("#dueListEntry")).toBeHidden();
     await page.goto(`${BASE}/get-started.html`, { waitUntil: "networkidle" });
     await expect(page.locator('section[aria-labelledby="getStartedDue"]')).toBeHidden();

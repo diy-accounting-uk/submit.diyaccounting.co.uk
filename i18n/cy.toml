@@ -31485,8 +31485,8 @@ hash = "6f387905f4d6"
 cy = '''Cofnodi newid, gyda’i ddyddiad'''
 
 [strings."due-list.change-officer"]
-hash = "aa99608f23f8"
-cy = '''Ymunodd neu gadawodd cyfarwyddwr neu ysgrifennydd'''
+hash = "55ce077a6fba"
+cy = '''Newid swyddog y cwmni'''
 
 [strings."due-list.change-psc"]
 hash = "7cf11031e4e9"
@@ -31673,3 +31673,23 @@ cy = '''Rhowch rif cwmni neu mewngofnodwch i CThEF i weld beth sy’n ddyledus: 
 [strings."index.due-list"]
 hash = "bf8c76c9f7ef"
 cy = '''<a href="due.html">Gweld popeth sy’n ddyledus</a>: ffeilio eich cwmnïau a’ch rhwymedigaethau CThEF, mewn un rhestr.'''
+
+[strings."ch.reports.accounts.not-stated-mark"]
+hash = "421d4dc1c303"
+cy = '''Gweler y nodyn'''
+
+[strings."ch.reports.status-production"]
+hash = "b234a63f0120"
+cy = '''Statws: cynhyrchu (production).'''
+
+[strings."ch.reports.status-production-meaning"]
+hash = "8e4187efed8f"
+cy = '''Mae’r adroddiadau yn darllen cofrestr fyw Tŷ’r Cwmnïau.'''
+
+[strings."ch.reports.status-preview"]
+hash = "d0e4c4e65b88"
+cy = '''Statws: rhagolwg (preview).'''
+
+[strings."ch.reports.status-preview-meaning"]
+hash = "1815cc4a193c"
+cy = '''Rhagolwg yw’r adroddiadau: gallwch roi cynnig arnynt yma, a gallant newid.'''

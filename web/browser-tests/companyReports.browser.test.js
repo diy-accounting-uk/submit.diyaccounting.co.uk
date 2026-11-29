@@ -176,6 +176,27 @@ test.describe("The company reports index", () => {
     }
   }
 
+  for (const language of ["en", "cy"]) {
+    for (const width of [1280, 390]) {
+      test(`the reports state their own status, not the lookup's, at ${width}px (${language})`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page);
+        const prefix = language === "cy" ? "/cy" : "";
+        await page.goto(`${BASE}${prefix}${COMPANY}/reports`, { waitUntil: "networkidle" });
+        await expect(page.locator("#drillView")).toBeVisible({ timeout: 15000 });
+        const line = page.locator("#mainContent > [data-feature-status]");
+        await expect(line).toHaveAttribute("data-feature-status", "preview");
+        await expect(line).toContainText(language === "cy" ? "Statws: rhagolwg" : "Status: preview.");
+        await expect(line).not.toContainText(language === "cy" ? "cynhyrchu" : "production");
+
+        await page.locator("#drillNav a").first().click();
+        await expect(page.locator("#drillOverview")).toBeVisible({ timeout: 15000 });
+        await expect(line).toHaveAttribute("data-feature-status", "production");
+        await expect(line).toContainText(language === "cy" ? "Statws: cynhyrchu" : "Status: production.");
+      });
+    }
+  }
+
   test("moves to a report's view without reloading the page", async ({ page }) => {
     const reportRequests = [];
     await serveSite(page, { reportRequests });
@@ -1276,7 +1297,8 @@ test.describe("The accounts figures report", () => {
         "https://find-and-update.company-information.service.gov.uk/company/04512345/filing-history/TX2025/document?format=pdf&download=0",
       );
       await expect(table.locator('tr[data-figure="profit"] td').nth(1)).toHaveText("−£2,400");
-      await expect(table.locator('tr[data-figure="turnover"] td').first()).toHaveText(
+      await expect(table.locator('tr[data-figure="turnover"] td').first()).toHaveText("See the note");
+      await expect(page.locator(".company-report-accounts-note")).toHaveText(
         "Not stated: this company filed micro-entity accounts, which do not include a profit and loss account.",
       );
       await expect(table.locator('tr[data-figure="cashAtBank"] td').first()).toHaveText("Not stated");
@@ -1296,6 +1318,47 @@ test.describe("The accounts figures report", () => {
     });
   }
 
+  for (const language of ["en", "cy"]) {
+    for (const width of [1280, 390]) {
+      test(`a year with no profit and loss account shows a short mark and one note under the table at ${width}px (${language})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
+        await page.goto(`${BASE}${language === "cy" ? "/cy" : ""}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+        const table = page.locator("table.company-report-accounts");
+        await expect(table).toBeVisible({ timeout: 15000 });
+        const marks = table.locator(".company-report-accounts-not-stated");
+        await expect(marks).toHaveCount(2);
+        for (const text of await marks.allInnerTexts()) expect(text.trim().length).toBeLessThanOrEqual(20);
+        const notes = page.locator(".company-report-accounts-note");
+        await expect(notes).toHaveCount(1);
+        await expect(notes).toContainText(
+          language === "cy" ? "micro-endid" : "micro-entity accounts, which do not include a profit and loss account",
+        );
+        const noteId = await notes.getAttribute("id");
+        await expect(marks.first()).toHaveAttribute("aria-describedby", noteId);
+      });
+
+      test(`the table's caption stays above its scrolling region, outside it, at ${width}px (${language})`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
+        await page.goto(`${BASE}${language === "cy" ? "/cy" : ""}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+        await expect(page.locator("table.company-report-accounts")).toBeVisible({ timeout: 15000 });
+        const placement = await page.evaluate(() => {
+          const caption = document.getElementById("accountsReportCaption");
+          const region = document.querySelector(".company-report-table-wrap");
+          return {
+            inside: region.contains(caption),
+            above: caption.getBoundingClientRect().bottom <= region.getBoundingClientRect().top + 1,
+            labels: region.getAttribute("aria-labelledby") === caption.id,
+          };
+        });
+        expect(placement).toEqual({ inside: false, above: true, labels: true });
+      });
+    }
+  }
+
   test("shows the figures, the change and a paper filing in Welsh", async ({ page }) => {
     await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
     await page.goto(`${BASE}/cy${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
@@ -1303,7 +1366,8 @@ test.describe("The accounts figures report", () => {
     await expect(table).toBeVisible({ timeout: 15000 });
     await expect(table.locator("thead th").last()).toHaveText("Newid");
     await expect(table.locator(".company-report-accounts-state")).toHaveText("Ffeiliwyd ar bapur; mae’r ffigurau yn y ddogfen.");
-    await expect(table.locator('tr[data-figure="turnover"] td').first()).toContainText("micro-endid");
+    await expect(table.locator('tr[data-figure="turnover"] td').first()).toHaveText("Gweler y nodyn");
+    await expect(page.locator(".company-report-accounts-note")).toContainText("micro-endid");
     await expect(page.locator(".company-report-accounts-types li").first()).toHaveText(
       "Blwyddyn a ddaeth i ben ar 31 Mawrth 2025: Cyfrifon micro-endid.",
     );
@@ -1469,6 +1533,23 @@ test.describe("The registered office and name history report", () => {
       fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, `history-report-${width}.png`), fullPage: true });
     });
+  }
+
+  for (const language of ["en", "cy"]) {
+    for (const width of [1280, 390]) {
+      test(`each part of the history starts under a subheading with clear space above it at ${width}px (${language})`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: { status: 200, body: HISTORY_ANSWER } });
+        await page.goto(`${BASE}${language === "cy" ? "/cy" : ""}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+        const subheadings = page.locator("#drillView h5.drill-subheading");
+        await expect(subheadings).toHaveCount(3, { timeout: 15000 });
+        await expect(subheadings.last()).toHaveClass(/company-report-terms-heading/);
+        const gaps = await subheadings.evaluateAll((headings) =>
+          headings.map((heading) => heading.getBoundingClientRect().top - heading.previousElementSibling.getBoundingClientRect().bottom),
+        );
+        for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(20);
+      });
+    }
   }
 
   test("says so in Welsh", async ({ page }) => {

@@ -421,6 +421,11 @@ caption {
   text-align: center;
 }
 
+/* The due page's forms each end with space of their own before the heading that follows them. */
+#businessesView > form {
+  margin-bottom: var(--space-6);
+}
+
 /* The due list's next step keeps its words on one line in the narrow last column. */
 .due-next-step {
   white-space: nowrap;

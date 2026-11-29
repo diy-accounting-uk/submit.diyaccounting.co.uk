@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
+// @capability SITE-39 Keep the due list's Companies House rows current
+// - **Use when:** the due list's company or sole trader rows must follow the register, or the hourly refresh needs a change.
+// - **Does:** dueListRefresh.js runs each hour. It reads each business whose refresh is due, reads each company's profile once and writes the rows of every account that holds it. It moves the next read to the next day.
+// - **Run:** the hourly schedule `dueListRefreshSchedule` in AccountStack.java
+// - **Entry:** `app/functions/account/dueListRefresh.js:refreshDueList`; `app/services/dueListCompaniesHouse.js:writeCompanyRows`
+// - **Files:** app/functions/account/dueListRefresh.js, app/services/dueListCompaniesHouse.js, app/data/dynamoDbDueListRepository.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java, app/unit-tests/functions/dueListRefresh.test.js, app/unit-tests/services/dueListCompaniesHouse.test.js
+// - **Keywords:** due list refresh, companies house rows, next accounts, confirmation statement due, sole trader rows, hourly job
+// - **Related:** SITE-38
+// @end-capability
+
 // app/functions/account/dueListRefresh.js
 // The hourly job that keeps the due list's Companies House and sole trader rows current. It reads
 // each business whose refresh is due, reads each distinct company's profile once and writes the rows

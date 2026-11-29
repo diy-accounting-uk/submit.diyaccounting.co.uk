@@ -207,10 +207,11 @@
   margin-top: 1.5rem;
 }
 
-/* The company lookup's "Next to file" and "On the register" headings under a section heading */
+/* A subheading inside a drill-down view (the company lookup's "Next to file" and "On the register",
+   a report's parts) starts a new part of it, with space above to show where. */
 h5.drill-subheading {
   font-size: 1rem;
-  margin: 1.25rem 0 0.5rem;
+  margin: 1.5rem 0 0.5rem;
 }
 
 /* The company reports: each report's line under its link in the index, and a report's definitions */
@@ -229,6 +230,18 @@ h5.drill-subheading {
 
 .company-report-terms dd {
   margin-left: 0;
+}
+
+/* The accounts report's caption, set above the table's scrolling region as a table caption reads. */
+.company-report-table-caption {
+  font-weight: var(--weight-strong);
+  text-align: left;
+  color: var(--c-ink);
+  margin: 1rem 0 0.5rem;
+}
+
+.company-report-accounts-note {
+  margin-top: 0.5rem;
 }
 
 .file-this {

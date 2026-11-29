@@ -735,7 +735,7 @@ function entryControls(business) {
         id: "change",
         legend: siteText("due-list.record-change", "Record a change, with its date"),
         kinds: [
-          ["officer-change", siteText("due-list.change-officer", "A director or secretary joined or left")],
+          ["officer-change", siteText("due-list.change-officer", "Director or secretary change")],
           ["psc-change", siteText("due-list.change-psc", "A PSC changed")],
         ],
         buttonText: siteText("due-list.record", "Record"),

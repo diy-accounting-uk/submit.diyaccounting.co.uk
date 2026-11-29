@@ -48,6 +48,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability SITE-35 -->
 <!-- capability SITE-31 -->
 <!-- capability SITE-32 -->
+<!-- capability SITE-38 -->
+<!-- capability SITE-39 -->
+<!-- capability SITE-40 -->
 ### Server and API plumbing (SITE)
 
 <!-- generated:group server-and-api-plumbing-site -->

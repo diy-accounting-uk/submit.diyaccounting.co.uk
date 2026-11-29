@@ -34,6 +34,12 @@ function showError(message) {
   error.hidden = false;
 }
 
+// The due list link shows under a company's result, and only where the catalogue lists the due list.
+function showDueListEntry() {
+  const entry = byId("dueListEntry");
+  if (entry) entry.hidden = entry.dataset.listed !== "true" || byId("companyResult").hidden;
+}
+
 function clearOutput() {
   byId("companyError").hidden = true;
   for (const id of ["companyMatches", "companyResult"]) {
@@ -41,6 +47,7 @@ function clearOutput() {
     element.replaceChildren();
     element.hidden = true;
   }
+  showDueListEntry();
 }
 
 function showCompany(company) {
@@ -67,6 +74,7 @@ function showCompany(company) {
   }
   result.replaceChildren(...parts);
   result.hidden = false;
+  showDueListEntry();
 }
 
 function showMatches(matches) {
@@ -100,6 +108,8 @@ async function lookUp(query) {
     showError(error instanceof LookupError ? error.message : "Something went wrong. Try again.");
   }
 }
+
+byId("dueListEntry")?.addEventListener("listed", showDueListEntry);
 
 const lookup = byId("companyLookup");
 if (lookup) {

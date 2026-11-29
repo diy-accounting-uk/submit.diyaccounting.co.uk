@@ -561,7 +561,7 @@ question = "What does the due list read, and when?"
 answer = """
 The due list puts everything you have to file next in one list, with the days left for each.
 
-- **A company**: enter its company number. The list reads the company's next accounts and confirmation statement dates from the Companies House register each time you open it.
+- **A company**: enter its company number. Submit reads the company's next accounts and confirmation statement dates from the Companies House register about once a day, and the list shows the dates from the latest read with the day it was read.
 - **HMRC**: sign in to HMRC once. The list reads your VAT and Income Tax obligations from HMRC when you open it, for the year ahead.
 
 Each row opens the form that files it. The list keeps the company numbers you add, so you do not type them again.

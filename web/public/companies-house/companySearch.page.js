@@ -1972,6 +1972,44 @@ const reportsAccess = () =>
       return { checkFailed: true };
     });
 
+// The page's status line follows the activity a view belongs to. The reports are an activity of their
+// own in the catalogue, with a status of their own; every other view states the lookup's.
+let lookupStatusLine = null;
+
+async function showActivityStatus(activityId) {
+  const line = document.querySelector("#mainContent > [data-feature-status]");
+  if (!line) return;
+  if (!lookupStatusLine)
+    lookupStatusLine = { status: line.dataset.featureStatus, content: [...line.childNodes].map((node) => node.cloneNode(true)) };
+  if (activityId !== "company-reports") {
+    line.dataset.featureStatus = lookupStatusLine.status;
+    line.replaceChildren(...lookupStatusLine.content.map((node) => node.cloneNode(true)));
+    return;
+  }
+  try {
+    const service = await import("/lib/services/catalog-service.js");
+    const catalog = window.TOML.parse(await service.fetchCatalogText());
+    const status = service.activityStatus((catalog.activities || []).find((activity) => activity.id === activityId));
+    const words = {
+      production: [
+        window.siteText("ch.reports.status-production", "Status: production."),
+        window.siteText("ch.reports.status-production-meaning", "The reports read the live Companies House register."),
+      ],
+      preview: [
+        window.siteText("ch.reports.status-preview", "Status: preview."),
+        window.siteText("ch.reports.status-preview-meaning", "The reports are a preview: you can try them here, and they may change."),
+      ],
+    }[status];
+    if (!words) return;
+    const strong = document.createElement("strong");
+    strong.textContent = words[0];
+    line.dataset.featureStatus = status;
+    line.replaceChildren(strong, ` ${words[1]}`);
+  } catch (error) {
+    console.warn("Could not read the catalogue for the reports' status:", error);
+  }
+}
+
 // Each showView call counts itself here, so a call that a later one overtook drops what it read.
 let latestViewCall = 0;
 
@@ -2003,6 +2041,7 @@ async function showView(state) {
     if (overtaken()) return;
     document.getElementById("drillHeading").textContent = `${profile.companyName} (${profile.companyNumber})`;
     renderNav(state);
+    showActivityStatus(state.view === "reports" || state.view === "report" ? "company-reports" : "company-lookup");
     const overview = document.getElementById("drillOverview");
     const view = document.getElementById("drillView");
     if (state.view === "overview") {

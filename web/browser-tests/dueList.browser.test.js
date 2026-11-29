@@ -630,6 +630,41 @@ test.describe("the due list where it is not offered, and the businesses' control
   });
 });
 
+test.describe("the due page's layout", () => {
+  for (const language of ["en", "cy"]) {
+    for (const width of [1280, 390]) {
+      test(`the company search form keeps clear space above the next heading at ${width}px (${language})`, async ({ page }) => {
+        await openDuePage(page, { language });
+        await page.setViewportSize({ width, height: 900 });
+        await expect(page.locator("#companySearchBtn")).toBeVisible();
+        const gap = () =>
+          page.evaluate(() => {
+            const button = document.getElementById("companySearchBtn").getBoundingClientRect();
+            const heading = document.getElementById("labelForm").previousElementSibling.getBoundingClientRect();
+            return heading.top - button.bottom;
+          });
+        await expect.poll(gap).toBeGreaterThanOrEqual(24);
+      });
+    }
+
+    test(`each change a company can record reads whole in its box at 390px (${language})`, async ({ page }) => {
+      await openDuePage(page, { language });
+      await page.setViewportSize({ width: 390, height: 844 });
+      const select = page.locator('[data-business="acme"] [data-entry="change"] select');
+      await select.scrollIntoViewIfNeeded();
+      const cut = await select.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const context = document.createElement("canvas").getContext("2d");
+        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        // The browser's arrow takes about 24px at the right of the box.
+        const room = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 24;
+        return [...element.options].filter((option) => context.measureText(option.text).width > room).map((option) => option.text);
+      });
+      expect(cut).toEqual([]);
+    });
+  }
+});
+
 test.describe("the due list in Welsh", () => {
   test("a Welsh reader sees the list's headings, rows and dates in Welsh", async ({ page }) => {
     await openDuePage(page, { language: "cy" });

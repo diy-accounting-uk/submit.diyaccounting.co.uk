@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
+// @capability SITE-40 Publish the due list as a calendar feed
+// - **Use when:** a person wants the due list in Google Calendar, Apple Calendar or Outlook, or must stop or reset the feed.
+// - **Does:** dueListCalendarFeedPost.js makes the account's feed address and stores only its hash; DELETE ends the feed. dueListCalendarGet.js answers the open rows as iCalendar for the address, with no sign-in.
+// - **Run:** `POST /api/v1/due-list/calendar-feed`; `GET /api/v1/public/due-calendar/{token}`
+// - **Entry:** `app/functions/account/dueListCalendarFeedPost.js:ingestHandler`; `app/functions/account/dueListCalendarGet.js:ingestHandler`
+// - **Files:** app/functions/account/dueListCalendarFeedPost.js, app/functions/account/dueListCalendarGet.js, app/lib/dueListFeedToken.js, app/lib/dueListIcs.js, web/public/due.page.js, app/unit-tests/functions/dueListCalendarFeed.test.js, app/unit-tests/lib/dueListIcs.test.js
+// - **Keywords:** calendar feed, ical, ics, webcal, google calendar, outlook, due list calendar
+// - **Related:** SITE-38
+// @end-capability
+
 // app/functions/account/dueListCalendarFeedPost.js
 // POST /api/v1/due-list/calendar-feed makes the account's calendar feed address and ends the one it
 // had: the answer holds the address once, and only its hash is stored. DELETE on the same path ends
