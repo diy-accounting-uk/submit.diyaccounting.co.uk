@@ -28,9 +28,6 @@ const CHECKOUT_RESUME_KEY = "companiesHouseChangeOfNameResume";
 
 let company = null;
 let filing = null;
-// The fee's words, loaded once on the page so a refusal at the filing can be said without waiting.
-let feeGate = null;
-import("/lib/filing-fee-gate.js").then((module) => (feeGate = module));
 
 function showView(name) {
   // A message belongs to the view it was shown on: a refusal fixed on the form is not shown above the review.
@@ -339,7 +336,7 @@ async function handleFile() {
       result: document.getElementById("filingResult"),
       headers,
       onPaymentRequired: (due) => startCheckout(due, form),
-      onRefusal: (error) => showFeeCameBack(error),
+      onRefusal: showFeeCameBack,
       onSettled: async (outcome) => {
         if (outcome.statusCode === "ACCEPT") await showRegisterNow();
       },
@@ -350,33 +347,40 @@ async function handleFile() {
 }
 
 // A message in the filing's result in place of the payment: the fee is not offered.
-function showFeeMessage(text) {
+function showFeeMessage(...nodes) {
   const message = document.createElement("p");
   message.className = "error-message";
   message.dataset.fee = "refused";
-  message.textContent = text;
+  message.replaceChildren(...nodes);
   document.getElementById("filingResult").replaceChildren(message);
   window.endStage?.();
 }
 
 // A payment that came back: a 402 naming why the payment was refunded, or the filing's 403 for a
-// held account. Returns true when it showed the message.
-function showFeeCameBack(error) {
-  const body = error?.body;
-  const cameBack = (error?.status === 402 || error?.status === 403) && body?.code && body.code !== "fee-due";
-  if (!cameBack || !feeGate?.isFeeRefusal(body.code)) return false;
-  showFeeMessage(feeGate.refundedText(body));
+// held account. The answer is decided here and now; its words follow once the fee module has loaded.
+// Returns true when the answer is one.
+function showFeeCameBack(answer) {
+  const body = answer?.body;
+  const code = typeof body?.code === "string" ? body.code : "";
+  const cameBack = (answer?.status === 402 || answer?.status === 403) && code.startsWith("fee-") && code !== "fee-due";
+  if (!cameBack) return false;
+  showRefundedMessage(body);
   return true;
 }
 
-// Opens the Stripe checkout for the fee of the service the filing asks for, when the account may
-// pay it now. The checkout is a full page navigation, so the filing's non-secret parts go into
+async function showRefundedMessage(body) {
+  const { refundedText } = await import("/lib/filing-fee-gate.js");
+  showFeeMessage(refundedText(body));
+}
+
+// Opens the Stripe checkout for the fee of the service the filing asks for, only when the gate
+// allows it now. The checkout is a full page navigation, so the filing's non-secret parts go into
 // session storage for the return.
 async function startCheckout(due, form) {
-  const { checkFeeAllowed, feeRefusalText } = await import("/lib/filing-fee-gate.js");
+  const { checkFeeAllowed, feeNotOfferedNodes } = await import("/lib/filing-fee-gate.js");
   const allowed = await checkFeeAllowed({ activityId: due.activityId, subjectKey: due.subjectKey, priceKey: due.priceKey });
   if (!allowed.allowed) {
-    showFeeMessage(feeRefusalText(allowed));
+    showFeeMessage(...feeNotOfferedNodes(allowed, () => startCheckout(due, form)));
     return;
   }
   const { startActivityCheckout } = await import("/lib/stripe-checkout.js");

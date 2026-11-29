@@ -145,22 +145,54 @@ export function refundedText(answer) {
 
 /**
  * Asks the activity checkout whether this account may pay the fee now, without opening a checkout.
- * A refusal answers { allowed: false, code, until }. Any other answer is { allowed: true }: the
- * checkout itself asks the gate again before it takes a payment.
+ * Allowed only on an answer that allows it: a 2xx with allowed true, or a 409 (this filing's fee is
+ * already paid, so nothing more is charged). A fee refusal answers { allowed: false, code, until };
+ * a 401 answers code "sign-in"; any other answer, or none, answers code "check-failed".
  * @param {{activityId: string, subjectKey: string, priceKey?: string}} fee
  */
 export async function checkFeeAllowed({ activityId, subjectKey, priceKey }) {
+  let response;
   try {
-    const response = await window.fetchWithIdToken("/api/v1/billing/activity-checkout", {
+    response = await window.fetchWithIdToken("/api/v1/billing/activity-checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ activityId, subjectKey, ...(priceKey ? { priceKey } : {}), check: true }),
     });
-    if (response.status !== 403) return { allowed: true };
-    const body = await response.json().catch(() => ({}));
-    return isFeeRefusal(body.code) ? { allowed: false, ...body } : { allowed: true };
   } catch (error) {
     console.error("The filing fee check got no answer:", error);
-    return { allowed: true };
+    return { allowed: false, code: "check-failed" };
   }
+  const body = await response.json().catch(() => ({}));
+  if (response.ok && body.allowed === true) return { allowed: true };
+  if (response.status === 409) return { allowed: true };
+  if (response.status === 401) return { allowed: false, code: "sign-in" };
+  if (response.status === 403 && isFeeRefusal(body.code)) return { allowed: false, ...body };
+  console.error("The filing fee check failed:", response.status, body.message);
+  return { allowed: false, code: "check-failed" };
+}
+
+/**
+ * What a page shows in place of the pay button for a check that did not allow the fee: the reason,
+ * then a link to sign in again after a 401, or a Try again button after a failed check.
+ * @param {{code: string}} answer - checkFeeAllowed's answer
+ * @param {() => void} retry - runs the check again
+ * @returns {Node[]}
+ */
+export function feeNotOfferedNodes(answer, retry) {
+  if (answer.code === "sign-in") {
+    const link = document.createElement("a");
+    link.href = globalThis.signInHref ? globalThis.signInHref("/auth/login.html") : "/auth/login.html";
+    link.textContent = siteText("widget.sign-in-again", "Sign in again");
+    return [siteText("fee.sign-in", "Your sign-in has ended, so the filing fee could not be checked."), " ", link];
+  }
+  if (answer.code === "check-failed") {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary-button";
+    button.dataset.fee = "retry";
+    button.textContent = siteText("fee.try-again", "Try again");
+    button.addEventListener("click", retry, { once: true });
+    return [siteText("fee.check-failed", "Submit could not check whether this filing fee can be paid. Nothing was charged."), " ", button];
+  }
+  return [feeRefusalText(answer)];
 }

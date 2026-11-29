@@ -124,7 +124,7 @@ describe("the filing fee gate", () => {
 
     const result = await gate();
 
-    expect(result).toMatchObject({ allowed: false, code: "fee-subscriber-cap" });
+    expect(result).toMatchObject({ allowed: false, code: "fee-subscriber-cap", paidPence: 12270, capPence: 15000 });
     expect(result.until).toBe(new Date(Date.parse(daysBefore(20)) + 30 * 24 * 60 * 60 * 1000).toISOString());
     expect(mockQueryChargesCreatedSince).toHaveBeenCalledWith("hashed-1", daysBefore(30));
   });

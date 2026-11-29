@@ -82,7 +82,8 @@ function refused(code, until = null, standing = {}) {
 
 /**
  * @param {{hashedSub: string, bundles: object[], amountPence: number, operator?: boolean, now?: Date}} input
- * @returns {Promise<{allowed: boolean, code: string|null, until: string|null, seasoned: boolean|null, subscriptionId: string|null}>}
+ * @returns {Promise<{allowed: boolean, code: string|null, until: string|null, seasoned: boolean|null, subscriptionId: string|null,
+ *   paidPence?: number, capPence?: number}>} - a subscriber cap refusal carries what was paid in the window and the cap
  */
 export async function feeGate({ hashedSub, bundles, amountPence, operator = false, now = new Date() }) {
   const settings = feeGateSettings();
@@ -107,7 +108,11 @@ export async function feeGate({ hashedSub, bundles, amountPence, operator = fals
     .sort((a, b) => a.at - b.at);
   const subscriberTotal = charges.reduce((sum, charge) => sum + charge.pence, 0);
   if (subscriberTotal + amountPence > settings.subscriberCapPence) {
-    return refused(FEE_REFUSAL_CODES.subscriberCap, capLiftsAt(charges, amountPence, settings.subscriberCapPence, windowMs), standing);
+    return {
+      ...refused(FEE_REFUSAL_CODES.subscriberCap, capLiftsAt(charges, amountPence, settings.subscriberCapPence, windowMs), standing),
+      paidPence: subscriberTotal,
+      capPence: settings.subscriberCapPence,
+    };
   }
 
   if (!standing.seasoned) {

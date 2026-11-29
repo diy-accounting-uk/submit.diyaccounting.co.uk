@@ -97,6 +97,7 @@ test.describe("File Confirmation Statement page", () => {
       pscSubmitError = null,
       checkoutAnswer = null,
       checkAnswer = null,
+      checkAnswers = [],
       submitFeeAnswer = null,
     } = {},
   ) {
@@ -114,6 +115,7 @@ test.describe("File Confirmation Statement page", () => {
         pscSubmitErrorArg,
         checkoutAnswerArg,
         checkAnswerArg,
+        checkAnswersArg,
         submitFeeAnswerArg,
       }) => {
         const answerError = ({ message, status, body, requestId }) =>
@@ -152,7 +154,7 @@ test.describe("File Confirmation Statement page", () => {
         window.fetchWithIdToken = (url, options = {}) => {
           if (String(url).includes("/api/v1/billing/activity-checkout") && JSON.parse(options.body || "{}").check) {
             window.__feeChecks.push(JSON.parse(options.body));
-            const answer = checkAnswerArg ?? { status: 200, body: { allowed: true } };
+            const answer = checkAnswersArg.shift() ?? checkAnswerArg ?? { status: 200, body: { allowed: true } };
             return Promise.resolve(
               new Response(JSON.stringify(answer.body), { status: answer.status, headers: { "content-type": "application/json" } }),
             );
@@ -237,6 +239,7 @@ test.describe("File Confirmation Statement page", () => {
         pscSubmitErrorArg: pscSubmitError,
         checkoutAnswerArg: checkoutAnswer,
         checkAnswerArg: checkAnswer,
+        checkAnswersArg: checkAnswers,
         submitFeeAnswerArg: submitFeeAnswer,
       },
     );
@@ -750,6 +753,31 @@ test.describe("File Confirmation Statement page", () => {
     await expect(page.locator("#previewFeeMessage")).toHaveText(
       "You have paid £122.70 in filing fees in the last 30 days. The limit is £150.00. You can pay again from 20 December 2026.",
     );
+  });
+
+  test("a failed fee check hides the pay button, says so and offers Try again, which brings the button back once allowed", async ({
+    page,
+  }) => {
+    await previewWithAFeeDue(page, { checkAnswers: [{ status: 500, body: { message: "Internal server error" } }] });
+
+    const message = page.locator("#previewFeeMessage");
+    await expect(message).toContainText("Submit could not check whether this filing fee can be paid. Nothing was charged.");
+    await expect(page.locator("#submitFilingBtn")).toBeHidden();
+
+    await message.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator("#submitFilingBtn")).toBeVisible();
+    await expect(page.locator("#submitFilingBtn")).toHaveText("Pay and submit");
+    await expect(message).toContainText("£61.35");
+    expect(await page.evaluate(() => window.__feeChecks.length)).toBe(2);
+  });
+
+  test("a fee check answered 401 hides the pay button and links to sign in again", async ({ page }) => {
+    await previewWithAFeeDue(page, { checkAnswer: { status: 401, body: { message: "Authentication required" } } });
+
+    const message = page.locator("#previewFeeMessage");
+    await expect(message).toContainText("Your sign-in has ended, so the filing fee could not be checked.");
+    await expect(message.getByRole("link", { name: "Sign in again" })).toHaveAttribute("href", "/auth/login.html");
+    await expect(page.locator("#submitFilingBtn")).toBeHidden();
   });
 
   test("a fee the gate allows keeps the pay button", async ({ page }) => {

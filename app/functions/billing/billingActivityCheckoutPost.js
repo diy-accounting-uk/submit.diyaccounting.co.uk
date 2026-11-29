@@ -185,7 +185,12 @@ export async function ingestHandler(event) {
           request,
           headers: responseHeaders,
           message: gate.code,
-          error: { code: gate.code, ...(gate.until ? { until: gate.until } : {}) },
+          error: {
+            code: gate.code,
+            ...(gate.until ? { until: gate.until } : {}),
+            // The subscriber cap's refusal says what was paid in the window and the cap, in pence.
+            ...(typeof gate.paidPence === "number" ? { paidPence: gate.paidPence, capPence: gate.capPence } : {}),
+          },
         });
       }
     }

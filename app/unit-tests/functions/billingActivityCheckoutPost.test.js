@@ -166,6 +166,26 @@ describe("billingActivityCheckoutPost", () => {
     expect(body).not.toHaveProperty("until");
   });
 
+  test("a subscriber cap refusal carries what was paid in the window and the cap", async () => {
+    mockFeeGate.mockResolvedValue({
+      allowed: false,
+      code: "fee-subscriber-cap",
+      until: "2026-12-20T00:00:00.000Z",
+      paidPence: 12270,
+      capPence: 15000,
+    });
+
+    const result = await ingestHandler(buildEventWithToken(validToken, buildBody({ check: true })));
+
+    expect(result.statusCode).toBe(403);
+    expect(JSON.parse(result.body)).toMatchObject({
+      code: "fee-subscriber-cap",
+      until: "2026-12-20T00:00:00.000Z",
+      paidPence: 12270,
+      capPence: 15000,
+    });
+  });
+
   test("check: true runs the gate alone and answers allowed without opening a checkout", async () => {
     const result = await ingestHandler(buildEventWithToken(validToken, buildBody({ check: true })));
 

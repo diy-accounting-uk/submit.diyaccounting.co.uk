@@ -20882,6 +20882,10 @@ cy = '''Ffi ffeilio'''
 hash = "e34b5807e54c"
 cy = '''Mae ffeilio datganiad cadarnhau drwy gyflwynydd Tŷ’r Cwmnïau Submit yn costio £61.35 am bob ffeilio, yn ychwanegol at y bundle; mae’r £61.35 yn cynnwys ffi £50 Tŷ’r Cwmnïau. Os byddwch yn ffeilio o dan eich cyflwynydd Tŷ’r Cwmnïau eich hun, mae Tŷ’r Cwmnïau yn codi ei ffi £50 ar eich cyfrif credyd, ac nid yw Submit yn codi dim am y ffeilio.'''
 
+[strings."terms.changing-a-company-s-name-through-765a39"]
+hash = "765a39097f79"
+cy = '''Mae newid enw cwmni drwy gyflwynydd Tŷ’r Cwmnïau Submit yn costio £24.69 am y gwasanaeth safonol neu £104.12 am y gwasanaeth yr un diwrnod, am bob ffeilio, yn ychwanegol at y bundle; mae’r £24.69 yn cynnwys ffi £20 Tŷ’r Cwmnïau a’r £104.12 ei ffi £85. Os byddwch yn ffeilio o dan eich cyflwynydd Tŷ’r Cwmnïau eich hun, mae Tŷ’r Cwmnïau yn codi ei ffi ar eich cyfrif credyd, ac nid yw Submit yn codi dim am y ffeilio.'''
+
 [strings."terms.who-can-pay-a-filing-fee-f9ad63"]
 hash = "f9ad63bc4b44"
 cy = '''Pwy all dalu ffi ffeilio'''
@@ -29623,6 +29627,18 @@ cy = '''Mae ffi’r ffeilio hwn eisoes wedi’i thalu.'''
 [strings."fee.refused"]
 hash = "caadf6d50c56"
 cy = '''Ni ellir talu’r ffi ffeilio nawr.'''
+
+[strings."fee.sign-in"]
+hash = "db2d5bb199a8"
+cy = '''Mae eich mewngofnodi wedi dod i ben, felly ni ellid gwirio’r ffi ffeilio.'''
+
+[strings."fee.try-again"]
+hash = "d8b8392e2c54"
+cy = '''Rhowch gynnig arall arni'''
+
+[strings."fee.check-failed"]
+hash = "ae3092fda6da"
+cy = '''Ni allai Submit wirio a ellir talu’r ffi ffeilio hon. Ni chodwyd tâl.'''
 
 [strings."fee.refunded"]
 hash = "0a42adc0b61c"

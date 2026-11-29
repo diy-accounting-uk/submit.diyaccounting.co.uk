@@ -80,16 +80,29 @@ describe("the evidence a filing fee dispute is contested with", () => {
     );
   });
 
-  test("a change of name's dispute quotes no confirmation statement price, and says what the terms state for its fee", () => {
+  test("a change of name's dispute quotes the terms' change of name fee clause, and no confirmation statement price", () => {
     const evidence = feeDisputeEvidence({
       dispute: DISPUTE,
       charge: { ...ACCEPTED_CONFIRMATION_STATEMENT, activityId: "change-company-name", subjectKey: "00000001:same-day:BRAMWELL LIMITED" },
     });
 
     expect(evidence.refund_policy_disclosure).not.toContain("£61.35");
-    expect(evidence.refund_policy_disclosure).toContain("states no fee for a change of company name");
+    expect(evidence.refund_policy_disclosure).toContain(
+      "Changing a company's name through Submit's Companies House presenter costs £24.69 for the standard service or £104.12",
+    );
     expect(evidence.refund_policy_disclosure).toContain("We do not refund a subscription or a filing fee");
     expect(evidence.refund_policy_disclosure).toContain(TERMS_FEES_URL);
+  });
+
+  test.each([
+    ["file-confirmation-statement", "00000007#2026-06-01"],
+    ["change-company-name", "00000001:same-day:BRAMWELL LIMITED"],
+  ])("the %s fee clause quoted is the terms page's own text", (activityId, subjectKey) => {
+    const terms = readFileSync(join(process.cwd(), "web/public/terms.html"), "utf8").replace(/\s+/g, " ");
+    const evidence = feeDisputeEvidence({ dispute: DISPUTE, charge: { ...ACCEPTED_CONFIRMATION_STATEMENT, activityId, subjectKey } });
+    const clause = evidence.refund_policy_disclosure.split(" We do not refund")[0];
+
+    expect(terms).toContain(clause);
   });
 
   test("refuses a fee whose filing has no acceptance to contest with", () => {

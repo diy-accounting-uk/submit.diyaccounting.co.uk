@@ -17,16 +17,15 @@ const FILING_KINDS = {
 };
 
 // The terms' section 10, "Bundles, tokens, fees and subscriptions": the filing fee clause for each
-// fee-bearing activity, and the refunds clause. The filing fee clause names the confirmation
-// statement only, so a change of name's dispute says what the terms do say about its fee.
+// fee-bearing activity, and the refunds clause, as the terms state them.
 const TERMS_FEE_CLAUSES = {
   "file-confirmation-statement":
     "Filing a confirmation statement through Submit's Companies House presenter costs £61.35 for each filing, on top of the " +
     "bundle; the £61.35 includes Companies House's £50 fee.",
   "change-company-name":
-    "The terms' filing fee clause names the confirmation statement and states no fee for a change of company name. The " +
-    "customer paid the change of name fee at a Stripe Checkout that showed its amount before payment, and the terms' refunds " +
-    "clause covers every filing fee.",
+    "Changing a company's name through Submit's Companies House presenter costs £24.69 for the standard service or £104.12 " +
+    "for the same-day service, for each filing, on top of the bundle; the £24.69 includes Companies House's £20 fee and the " +
+    "£104.12 its £85 fee.",
 };
 const TERMS_REFUND_CLAUSE =
   "We do not refund a subscription or a filing fee, except where the law requires it or where the Service has been unavailable " +

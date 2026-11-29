@@ -931,19 +931,7 @@ async function handleReviewFormSubmit(event) {
       : window.siteText("ch.cs.submit", "Submit to Companies House");
     document.getElementById("submitFilingBtn").style.display = "";
     delete previewFeeMessage.dataset.fee;
-    // A fee the account may not pay now is not offered: the reason stands in place of the pay button.
-    if (submitFee) {
-      const { checkFeeAllowed, feeRefusalText } = await feeGate;
-      const allowed = await checkFeeAllowed({
-        activityId: CONFIRMATION_STATEMENT_ACTIVITY_ID,
-        subjectKey: `${payload.companyNumber}:${payload.reviewDate}`,
-      });
-      if (!allowed.allowed) {
-        previewFeeMessage.textContent = feeRefusalText(allowed);
-        previewFeeMessage.dataset.fee = "refused";
-        document.getElementById("submitFilingBtn").style.display = "none";
-      }
-    }
+    if (submitFee) await offerFeeIfAllowed(payload);
 
     showView("previewView");
   } catch (error) {
@@ -956,6 +944,33 @@ async function handleReviewFormSubmit(event) {
   } finally {
     hideLoading();
   }
+}
+
+// The pay button is offered only when the gate allows the fee now. Otherwise the reason stands in its
+// place, with a sign-in link after a 401 or a Try again button after a failed check.
+async function offerFeeIfAllowed(payload) {
+  const previewFeeMessage = document.getElementById("previewFeeMessage");
+  const submitButton = document.getElementById("submitFilingBtn");
+  submitButton.style.display = "none";
+  const { checkFeeAllowed, feeNotOfferedNodes } = await feeGate;
+  const allowed = await checkFeeAllowed({
+    activityId: CONFIRMATION_STATEMENT_ACTIVITY_ID,
+    subjectKey: `${payload.companyNumber}:${payload.reviewDate}`,
+  });
+  if (allowed.allowed) {
+    previewFeeMessage.textContent = window.siteText(
+      "ch.cs.fee-charged",
+      "{fee} will be charged before this is submitted to Companies House.",
+      {
+        fee: CONFIRMATION_STATEMENT_FEE_DISPLAY,
+      },
+    );
+    delete previewFeeMessage.dataset.fee;
+    submitButton.style.display = "";
+    return;
+  }
+  previewFeeMessage.replaceChildren(...feeNotOfferedNodes(allowed, () => offerFeeIfAllowed(payload)));
+  previewFeeMessage.dataset.fee = "refused";
 }
 
 // --- What a failure left behind ----------------------------------------------------------------

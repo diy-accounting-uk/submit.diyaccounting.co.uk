@@ -47,6 +47,8 @@ async function serveSite(
     checkouts = [],
     checks = [],
     checkAnswer,
+    checkAnswers = [],
+    feeModuleAfterFiling = false,
     checkoutAnswer,
     holds = {},
     outcome = { statusCode: "ACCEPT", rejections: [] },
@@ -57,6 +59,10 @@ async function serveSite(
   } = {},
 ) {
   let registerProfile = { ...profile };
+  // With feeModuleAfterFiling, the fee module is served only once the filing's answer has gone, as
+  // on a slow connection where the answer arrives first.
+  let filingAnswered;
+  const filingAnsweredOnce = new Promise((resolve) => (filingAnswered = resolve));
   await page.addInitScript((email) => {
     try {
       localStorage.setItem("consent.analytics", "declined");
@@ -74,7 +80,8 @@ async function serveSite(
     if (pathname === "/api/v1/companies-house/company/00000001") return json(registerProfile);
     if (pathname === "/api/v1/billing/activity-checkout" && request.method() === "POST" && JSON.parse(request.postData()).check) {
       checks.push(JSON.parse(request.postData()));
-      return checkAnswer ? json(checkAnswer.body, checkAnswer.status) : json({ allowed: true });
+      const answer = checkAnswers.shift() ?? checkAnswer;
+      return answer ? json(answer.body, answer.status) : json({ allowed: true });
     }
     if (pathname === "/api/v1/billing/activity-checkout" && request.method() === "POST") {
       checkouts.push(JSON.parse(request.postData()));
@@ -87,7 +94,11 @@ async function serveSite(
     }
     if (pathname === "/api/v1/companies-house/change-of-name" && request.method() === "POST") {
       filings.push(JSON.parse(request.postData()));
-      if (filingAnswer) return json(filingAnswer.body, filingAnswer.status);
+      if (filingAnswer) {
+        await json(filingAnswer.body, filingAnswer.status);
+        filingAnswered();
+        return undefined;
+      }
       return json({ submissionNumber: "000123", pollInterval: 1 }, 201);
     }
     if (pathname === "/api/v1/companies-house/forms/change-of-name/000123") {
@@ -99,6 +110,7 @@ async function serveSite(
       return json({ totalResults: searchItems.length, itemsPerPage: 20, startIndex: 0, items: searchItems });
     }
     if (pathname.startsWith("/api/")) return json({});
+    if (pathname === "/lib/filing-fee-gate.js" && feeModuleAfterFiling) await filingAnsweredOnce;
     const filePath = path.join(PUBLIC_ROOT, pathname === "/" ? "index.html" : pathname);
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       return route.fulfill({
@@ -864,3 +876,79 @@ for (const [language, prefix, words] of [
     expect(checkouts[0]).not.toHaveProperty("check");
   });
 }
+
+test("a payment that came back is said even when the answer arrives before the fee module", async ({ page }) => {
+  const subjectKey = "00000001:standard:BRAMWELL TENNANT TRADING LIMITED";
+  await serveSite(page, {
+    feeModuleAfterFiling: true,
+    filingAnswer: {
+      status: 402,
+      body: { message: "pay first", code: "fee-card-not-subscription", activityId: "change-company-name", subjectKey },
+    },
+  });
+  await page.goto(`${SITE}/companies-house/changeCompanyName.html`, { waitUntil: "domcontentloaded" });
+  await lookUpAndFill(page, { lookUp: "Look up the company", proposedName: "Bramwell Tennant Trading Limited" });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "File with Companies House" }).click();
+
+  await expect(page.locator('#filingResult [data-fee="refused"]')).toHaveText(
+    "We refunded your payment. Pay with the card that pays your subscription.",
+  );
+});
+
+test("a held account's filing whose refund did not go through says why, and not that it was refunded", async ({ page }) => {
+  await serveSite(page, {
+    filingAnswer: { status: 403, body: { message: "held", code: "fee-account-held", refunded: false, refundReason: "no-payment" } },
+  });
+  await page.goto(`${SITE}/companies-house/changeCompanyName.html`, { waitUntil: "networkidle" });
+  await lookUpAndFill(page, { lookUp: "Look up the company", proposedName: "Bramwell Tennant Trading Limited" });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "File with Companies House" }).click();
+
+  const message = page.locator('#filingResult [data-fee="refused"]');
+  await expect(message).toHaveText("Your account cannot pay filing fees while we check a payment.");
+  await expect(message).not.toContainText("refunded");
+});
+
+test.describe("a fee check that does not allow the fee offers no checkout", () => {
+  const subjectKey = "00000001:standard:BRAMWELL TENNANT TRADING LIMITED";
+  const feeDue = { status: 402, body: { message: "pay first", code: "fee-due", activityId: "change-company-name", subjectKey } };
+
+  async function fileUntilTheCheck(page) {
+    await page.goto(`${SITE}/companies-house/changeCompanyName.html`, { waitUntil: "networkidle" });
+    await lookUpAndFill(page, { lookUp: "Look up the company", proposedName: "Bramwell Tennant Trading Limited" });
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "File with Companies House" }).click();
+  }
+
+  test("a 401 sends the reader to sign in again, back to this page", async ({ page }) => {
+    const checkouts = [];
+    await serveSite(page, { filingAnswer: feeDue, checkouts, checkAnswer: { status: 401, body: { message: "Authentication required" } } });
+    await fileUntilTheCheck(page);
+
+    await page.waitForURL("**/auth/login.html?next=*");
+    expect(new URL(page.url()).searchParams.get("next")).toBe("/companies-house/changeCompanyName.html");
+    expect(checkouts).toEqual([]);
+  });
+
+  test("a failed check says so and offers Try again, which opens the checkout once the check allows it", async ({ page }) => {
+    const checks = [];
+    const checkouts = [];
+    await serveSite(page, {
+      filingAnswer: feeDue,
+      checks,
+      checkouts,
+      checkAnswers: [{ status: 500, body: { message: "Internal server error" } }],
+    });
+    await fileUntilTheCheck(page);
+
+    const message = page.locator('#filingResult [data-fee="refused"]');
+    await expect(message).toContainText("Submit could not check whether this filing fee can be paid. Nothing was charged.");
+    expect(checkouts).toEqual([]);
+
+    await message.getByRole("button", { name: "Try again" }).click();
+    await page.waitForURL("**/stripe-checkout-stub.html");
+    expect(checks).toHaveLength(2);
+    expect(checkouts).toHaveLength(1);
+  });
+});
