@@ -90,7 +90,17 @@ const ROWS = [
 
 async function openDuePage(
   page,
-  { signedIn = true, businesses = BUSINESSES, rows = ROWS, heldBundles = ["resident-ltd"], lookup, query = "" } = {},
+  {
+    signedIn = true,
+    businesses = BUSINESSES,
+    rows = ROWS,
+    heldBundles = ["resident-ltd"],
+    lookup,
+    query = "",
+    session = {},
+    obligations = [],
+    liabilities = [],
+  } = {},
 ) {
   const requests = [];
   await page.route("**/*", async (route) => {
@@ -105,11 +115,13 @@ async function openDuePage(
       return;
     }
     if (url.pathname.startsWith("/api/")) {
-      requests.push({ method: request.method(), path: url.pathname, body: request.postData() });
+      requests.push({ method: request.method(), path: url.pathname, search: url.search, body: request.postData() });
       let answer = {};
       if (url.pathname === "/api/v1/due-list") answer = { businesses, rows };
       if (url.pathname === "/api/v1/bundle") answer = { bundles: heldBundles.map((bundleId) => ({ bundleId, allocated: true })) };
       if (url.pathname === "/api/v1/public/company-deadlines") answer = lookup;
+      if (url.pathname === "/api/v1/hmrc/vat/obligation") answer = { obligations };
+      if (url.pathname === "/api/v1/hmrc/vat/liability") answer = { liabilities };
       if (url.pathname === "/api/v1/companies-house/search") {
         answer = { items: [{ title: "Bramble Bakery Ltd", companyNumber: "00000002", companyStatus: "active" }] };
       }
@@ -127,11 +139,15 @@ async function openDuePage(
       await route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
     }
   });
-  await page.addInitScript((withToken) => {
-    localStorage.setItem("siteLanguage", "en");
-    localStorage.setItem("consent.analytics", "declined");
-    if (withToken) localStorage.setItem("cognitoIdToken", "test-id-token");
-  }, signedIn);
+  await page.addInitScript(
+    ({ withToken, stored }) => {
+      localStorage.setItem("siteLanguage", "en");
+      localStorage.setItem("consent.analytics", "declined");
+      if (withToken) localStorage.setItem("cognitoIdToken", "test-id-token");
+      for (const [key, value] of Object.entries(stored)) sessionStorage.setItem(key, value);
+    },
+    { withToken: signedIn, stored: session },
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`http://localhost:3000/due.html${query}`, { waitUntil: "load" });
   return requests;
@@ -261,5 +277,59 @@ test.describe("the due list", () => {
 
     fs.mkdirSync(SCREENSHOTS, { recursive: true });
     await page.screenshot({ path: `${SCREENSHOTS}/due-list-lookup-1280.png`, fullPage: true });
+  });
+});
+
+test.describe("the due list's VAT rows from HMRC", () => {
+  const VRN = "123456789";
+  const GRANT = { hmrcGrantId: "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f", hmrcTokenScope: "read:vat write:vat" };
+  const OPEN = { periodKey: "26A3", start: isoDay(-60), end: isoDay(-1), due: isoDay(37), status: "O" };
+  const FULFILLED = { periodKey: "26A2", start: isoDay(-150), end: isoDay(-61), due: isoDay(-24), status: "F", received: isoDay(-30) };
+  const LIABILITY = {
+    taxPeriod: { from: isoDay(-150), to: isoDay(-61) },
+    type: "VAT Return Debit Charge",
+    due: isoDay(-24),
+    outstandingAmount: 120,
+  };
+
+  test("with a grant, each VAT business's open obligations and liabilities become rows, and no VAT number reaches the rows request", async ({
+    page,
+  }) => {
+    const requests = await openDuePage(page, {
+      session: { ...GRANT, "dueListVrn.shop": VRN },
+      obligations: [OPEN, FULFILLED],
+      liabilities: [LIABILITY],
+    });
+    await expect.poll(() => requests.filter((request) => request.path === "/api/v1/due-list/rows").length).toBe(1);
+    const obligationRead = requests.find((request) => request.path === "/api/v1/hmrc/vat/obligation");
+    expect(new URLSearchParams(obligationRead.search).get("vrn")).toBe(VRN);
+    expect(new URLSearchParams(obligationRead.search).get("status")).toBe("O");
+    const post = requests.find((request) => request.path === "/api/v1/due-list/rows");
+    expect(post.body).not.toContain(VRN);
+    const body = JSON.parse(post.body);
+    expect(body.businessId).toBe("shop");
+    expect(body.rows.map((row) => [row.type, row.periodEnd, row.dueDate, row.kind, row.source])).toEqual([
+      ["vat-return", OPEN.end, OPEN.due, "filing", "hmrc"],
+      ["vat-payment", OPEN.end, OPEN.due, "payment", "hmrc"],
+      ["vat-payment", LIABILITY.taxPeriod.to, LIABILITY.due, "payment", "hmrc"],
+    ]);
+    await expect(page.locator("#hmrcSignIn")).toHaveCount(0);
+  });
+
+  test("with no grant, the rows stay as last read and the page offers the HMRC sign-in", async ({ page }) => {
+    const requests = await openDuePage(page, { session: { "dueListVrn.shop": VRN } });
+    await expect(page.locator("#hmrcSignInBtn")).toHaveText("Sign in to HMRC");
+    await expect(page.locator("#hmrcSignIn")).toContainText("Your VAT dates show as last read.");
+    expect(requests.some((request) => request.path.startsWith("/api/v1/hmrc/"))).toBe(false);
+    await expect(page.locator('#dueRows tr[data-row-type="vat-return"]')).toHaveCount(1);
+  });
+
+  test("a VAT business with no VAT number in this browser asks for one, keeps it in the session and reads HMRC", async ({ page }) => {
+    const requests = await openDuePage(page, { session: GRANT, obligations: [OPEN] });
+    expect(requests.some((request) => request.path === "/api/v1/hmrc/vat/obligation")).toBe(false);
+    await page.fill("#vrn-shop", VRN);
+    await page.locator('[data-business="shop"] [data-action="vrn"]').click();
+    await expect.poll(() => requests.filter((request) => request.path === "/api/v1/due-list/rows").length).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.getItem("dueListVrn.shop"))).toBe(VRN);
   });
 });

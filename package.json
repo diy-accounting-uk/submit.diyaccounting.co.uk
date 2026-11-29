@@ -269,6 +269,7 @@
     "test:changeRegisteredOfficeBehaviour-prod": "bash -c 'set -o pipefail; npx dotenv -e .env.prod -- npm run test:changeRegisteredOfficeBehaviour 2>&1 | tee changeRegisteredOfficeBehaviour-prod.log'",
     "test:changeRegisteredOfficeBehaviour-simulator": "bash -c 'set -o pipefail; npx dotenv -e .env.simulator -- npm run test:changeRegisteredOfficeBehaviour 2>&1 | tee changeRegisteredOfficeBehaviour-simulator.log'",
     "test:dueListBehaviour": "bash -c 'set -o pipefail; playwright test --project=dueListBehaviour 2>&1 | tee dueListBehaviour.log'",
+    "test:dueListBehaviour-proxy": "bash -c 'set -o pipefail; npx dotenv -e .env.proxy -- npm run test:dueListBehaviour 2>&1 | tee dueListBehaviour-proxy.log'",
     "test:dueListBehaviour-simulator": "bash -c 'set -o pipefail; npx dotenv -e .env.simulator -- npm run test:dueListBehaviour 2>&1 | tee dueListBehaviour-simulator.log'",
     "test:changeRegisteredEmailBehaviour": "bash -c 'set -o pipefail; playwright test --project=changeRegisteredEmailBehaviour 2>&1 | tee changeRegisteredEmailBehaviour.log'",
     "test:changeRegisteredEmailBehaviour-proxy": "bash -c 'set -o pipefail; npx dotenv -e .env.proxy -- npm run test:changeRegisteredEmailBehaviour 2>&1 | tee changeRegisteredEmailBehaviour-proxy.log'",

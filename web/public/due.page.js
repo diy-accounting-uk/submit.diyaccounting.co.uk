@@ -439,6 +439,7 @@ function renderBusinesses() {
     if (business.kind === "watched") {
       item.append(" ", element("a", { href: `${pagePrefix()}/companies-house/watchList.html` }, text("due.watch-list", "Watch list")));
     }
+    if (business.kind === "vat") item.append(" ", vatNumberControl(business));
     const rename = element(
       "button",
       { "type": "button", "class": "secondary-button", "data-action": "rename" },
@@ -550,6 +551,198 @@ async function addLabelled(event) {
   document.getElementById("businessLabel").value = "";
 }
 
+// --- VAT rows read from HMRC with the person present ---------------------------------------------
+
+// Each VAT business's VAT number stays in this browser for the session; the account holds its name only.
+const vatNumberKey = (businessId) => `dueListVrn.${businessId}`;
+
+export function storedVatNumber(businessId) {
+  try {
+    return sessionStorage.getItem(vatNumberKey(businessId)) || "";
+  } catch {
+    return "";
+  }
+}
+
+function storeVatNumber(businessId, vrn) {
+  try {
+    sessionStorage.setItem(vatNumberKey(businessId), vrn);
+  } catch {}
+  window.CarriedIdentifiers?.remember?.("vrn", vrn);
+}
+
+function vatNumberControl(business) {
+  const vrn = storedVatNumber(business.businessId);
+  if (vrn) return element("span", { "class": "hint", "data-vrn-held": "" }, text("due.vrn-held", "VAT number held in this browser"));
+  const id = `vrn-${business.businessId}`;
+  const input = element("input", {
+    id,
+    "type": "text",
+    "inputmode": "numeric",
+    "maxlength": "9",
+    "aria-label": text("due.vrn-label", "VAT number for {name}", { name: business.label }),
+  });
+  const save = element(
+    "button",
+    { "type": "button", "class": "secondary-button", "data-action": "vrn" },
+    text("due.vrn-read", "Read from HMRC"),
+  );
+  save.addEventListener("click", async () => {
+    const value = input.value.replace(/\s+/g, "");
+    if (!/^\d{9}$/.test(value)) {
+      window.showStatus(text("due.vrn-invalid", "The VAT registration number must be 9 numbers"), "error");
+      return;
+    }
+    storeVatNumber(business.businessId, value);
+    await readVatFromHmrc();
+  });
+  return element(
+    "span",
+    { class: "due-vrn" },
+    element("label", { for: id }, text("due.vrn-visible-label", "VAT number")),
+    " ",
+    input,
+    " ",
+    save,
+  );
+}
+
+/**
+ * The due list rows of one VAT business from HMRC's open obligations and its liabilities: a return
+ * and a payment on the same date for each open obligation, and a payment for each liability with a
+ * due date. A liability and an obligation of the same period give one payment row.
+ */
+export function vatRowsFromHmrc(obligations, liabilities) {
+  const rows = new Map();
+  for (const obligation of obligations || []) {
+    if (obligation.status !== "O" || !obligation.due || !obligation.end) continue;
+    const period = { periodStart: obligation.start, periodEnd: obligation.end };
+    rows.set(`vat-return#${obligation.end}`, { type: "vat-return", kind: "filing", ...period, dueDate: obligation.due, source: "hmrc" });
+    rows.set(`vat-payment#${obligation.end}`, { type: "vat-payment", kind: "payment", ...period, dueDate: obligation.due, source: "hmrc" });
+  }
+  for (const liability of liabilities || []) {
+    if (!liability.due || !liability.taxPeriod?.to) continue;
+    rows.set(`vat-payment#${liability.taxPeriod.to}`, {
+      type: "vat-payment",
+      kind: "payment",
+      periodStart: liability.taxPeriod.from,
+      periodEnd: liability.taxPeriod.to,
+      dueDate: liability.due,
+      source: "hmrc",
+    });
+  }
+  return [...rows.values()].map((row) => Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined)));
+}
+
+async function hmrcHeaders(grantId) {
+  const headers = {
+    "x-mcp-hmrc-grant": grantId,
+    "Content-Type": "application/json",
+    ...(typeof window.getGovClientHeaders === "function" ? await window.getGovClientHeaders() : {}),
+    "x-wait-time-ms": "0",
+  };
+  const account = typeof window.readHmrcAccount === "function" ? await window.readHmrcAccount() : null;
+  if (account) headers.hmrcAccount = account;
+  return headers;
+}
+
+async function hmrcRead(path, params, grantId) {
+  const response = await window.authorizedFetch(`${path}?${new URLSearchParams(params)}`, {
+    method: "GET",
+    headers: await hmrcHeaders(grantId),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(body?.message || text("due.hmrc-not-read", "HMRC's VAT dates could not be read."));
+    error.status = response.status;
+    throw error;
+  }
+  return body;
+}
+
+async function hmrcGrantForVat() {
+  let grantId = "";
+  try {
+    grantId = sessionStorage.getItem("hmrcGrantId") || "";
+  } catch {}
+  if (!grantId) return "";
+  if (window.hmrcScopeCheck && !(await window.hmrcScopeCheck.isTokenSufficient("/hmrc/vat/vatObligations.html"))) return "";
+  return grantId;
+}
+
+/** Reads each VAT business with a VAT number in this browser from HMRC, one at a time, and stores its rows. */
+async function readVatFromHmrc() {
+  const vatBusinesses = state.businesses.filter((business) => business.kind === "vat");
+  showHmrcSignIn(false);
+  if (vatBusinesses.length === 0) return;
+  const grantId = await hmrcGrantForVat();
+  if (!grantId) {
+    showHmrcSignIn(true);
+    return;
+  }
+  const today = todayIso();
+  // HMRC counts the range with both ends, so a year back from today is 364 days.
+  const from = new Date(Date.parse(`${today}T00:00:00Z`) - 364 * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
+  let read = 0;
+  for (const business of vatBusinesses) {
+    const vrn = storedVatNumber(business.businessId);
+    if (!vrn) continue;
+    try {
+      const obligations = await hmrcRead("/api/v1/hmrc/vat/obligation", { vrn, from, to: today, status: "O" }, grantId);
+      const liabilities = await hmrcRead("/api/v1/hmrc/vat/liability", { vrn, from, to: today }, grantId);
+      const rows = vatRowsFromHmrc(obligations?.obligations, liabilities?.liabilities);
+      await api("/api/v1/due-list/rows", { method: "POST", body: JSON.stringify({ businessId: business.businessId, rows }) });
+      read += 1;
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        showHmrcSignIn(true);
+        return;
+      }
+      window.showStatus(
+        text("due.hmrc-failed", "HMRC's VAT dates for {name} could not be read: {reason}", { name: business.label, reason: error.message }),
+        "error",
+      );
+    }
+  }
+  if (read > 0) await loadList();
+}
+
+function showHmrcSignIn(show) {
+  let panel = document.getElementById("hmrcSignIn");
+  if (!show) {
+    panel?.remove();
+    return;
+  }
+  if (panel) return;
+  const button = element("button", { type: "button", class: "btn", id: "hmrcSignInBtn" }, text("due.hmrc-sign-in", "Sign in to HMRC"));
+  button.addEventListener("click", startHmrcSignIn);
+  panel = element(
+    "p",
+    { id: "hmrcSignIn", class: "hint", style: "margin-bottom: 1rem" },
+    text("due.hmrc-sign-in-why", "Your VAT dates show as last read. Sign in to HMRC to read them again."),
+    " ",
+    button,
+  );
+  document.getElementById("listHeading").after(panel);
+}
+
+async function startHmrcSignIn() {
+  try {
+    const oauthState = window.generateRandomState ? window.generateRandomState() : globalThis.crypto.randomUUID();
+    sessionStorage.setItem("oauth_state", oauthState);
+    sessionStorage.setItem("currentActivity", window.location.pathname);
+    const scope = window.hmrcScopeCheck ? await window.hmrcScopeCheck.getOAuthScopeString("/hmrc/vat/vatObligations.html") : "read:vat";
+    const account = typeof window.readHmrcAccount === "function" ? await window.readHmrcAccount() : null;
+    const url = await window.authUrlBuilder.buildHmrcAuthUrl(oauthState, scope, account || "live");
+    try {
+      window.__correlation?.prepareRedirect?.();
+    } catch {}
+    window.location.href = url;
+  } catch (error) {
+    window.showStatus(text("due.hmrc-sign-in-failed", "The HMRC sign-in could not start: {reason}", { reason: error.message }), "error");
+  }
+}
+
 // --- Signed out: one company's dates from the public lookup ---------------------------------------
 
 async function lookupCompany(event) {
@@ -608,6 +801,7 @@ async function start() {
   try {
     await loadOffered();
     await loadList();
+    await readVatFromHmrc();
   } catch (error) {
     window.showStatus(error.message, "error");
   } finally {

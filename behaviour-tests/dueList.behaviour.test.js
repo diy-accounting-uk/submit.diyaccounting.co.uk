@@ -8,12 +8,21 @@ import { test } from "./helpers/playwrightTestWithout.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import {
   addOnPageLogging,
+  createHmrcTestUser,
   getEnvVarAndLog,
   isSyntheticMode,
   runLocalDynamoDb,
   runLocalHttpServer,
   runLocalOAuth2Server,
 } from "./helpers/behaviour-helpers.js";
+import {
+  acceptCookiesHmrc,
+  fillInHmrcAuth,
+  goToHmrcAuth,
+  grantPermissionHmrcAuth,
+  initHmrcAuth,
+  submitHmrcAuth,
+} from "./steps/behaviour-hmrc-steps.js";
 import { consentToDataCollection, goToHomePageExpectNotLoggedIn } from "./steps/behaviour-steps.js";
 import { clickLogIn, loginWithCognitoOrMockAuth, verifyLoggedInStatus } from "./steps/behaviour-login-steps.js";
 import { ensureBundlePresent, goToBundlesPage } from "./steps/behaviour-bundle-steps.js";
@@ -37,9 +46,32 @@ const runDynamoDb = getEnvVarAndLog("runDynamoDb", "TEST_DYNAMODB", null);
 const bundleTableName = getEnvVarAndLog("bundleTableName", "BUNDLE_DYNAMODB_TABLE_NAME", null);
 const hmrcApiRequestsTableName = getEnvVarAndLog("hmrcApiRequestsTableName", "HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", null);
 const receiptsTableName = getEnvVarAndLog("receiptsTableName", "RECEIPTS_DYNAMODB_TABLE_NAME", null);
+const hmrcTestVatNumber = getEnvVarAndLog("hmrcTestVatNumber", "TEST_HMRC_VAT_NUMBER", null);
+const hmrcTestUsername = getEnvVarAndLog("hmrcTestUsername", "TEST_HMRC_USERNAME", null);
+const hmrcTestPassword = getEnvVarAndLog("hmrcTestPassword", "TEST_HMRC_PASSWORD", null);
 
 // The first company of the simulator's register.
 const companyNumber = REGISTER_COMPANY_NUMBERS[0];
+
+// The HMRC test user the run signs in as: the one the environment names, or one made in HMRC's sandbox.
+async function hmrcTestUser() {
+  if (hmrcTestUsername) return { userId: hmrcTestUsername, password: hmrcTestPassword, vrn: hmrcTestVatNumber };
+  const clientId = process.env.HMRC_SANDBOX_CLIENT_ID || process.env.HMRC_CLIENT_ID;
+  const clientSecret = process.env.HMRC_SANDBOX_CLIENT_SECRET || process.env.HMRC_CLIENT_SECRET;
+  if (!clientId || !clientSecret)
+    throw new Error("HMRC_SANDBOX_CLIENT_ID and HMRC_SANDBOX_CLIENT_SECRET are needed to make an HMRC test user");
+  return createHmrcTestUser(clientId, clientSecret, { serviceNames: ["mtd-vat"] });
+}
+
+async function signIn(page, bundleName) {
+  await goToHomePageExpectNotLoggedIn(page, baseUrl, screenshotPath);
+  await clickLogIn(page, screenshotPath);
+  await loginWithCognitoOrMockAuth(page, testAuthProvider, testAuthUsername, screenshotPath, testAuthPassword);
+  await verifyLoggedInStatus(page, screenshotPath);
+  await consentToDataCollection(page, screenshotPath);
+  await goToBundlesPage(page, screenshotPath);
+  if (isSyntheticMode()) await ensureBundlePresent(page, bundleName, screenshotPath, { testPass: true });
+}
 
 let mockOAuth2Process;
 let serverProcess;
@@ -72,13 +104,7 @@ test.afterAll(async () => {
 test("Click through: sign in, add a company to the due list, see its rows, and open the accounts form from File this", async ({ page }) => {
   addOnPageLogging(page);
 
-  await goToHomePageExpectNotLoggedIn(page, baseUrl, screenshotPath);
-  await clickLogIn(page, screenshotPath);
-  await loginWithCognitoOrMockAuth(page, testAuthProvider, testAuthUsername, screenshotPath, testAuthPassword);
-  await verifyLoggedInStatus(page, screenshotPath);
-  await consentToDataCollection(page, screenshotPath);
-  await goToBundlesPage(page, screenshotPath);
-  if (isSyntheticMode()) await ensureBundlePresent(page, "Resident Ltd", screenshotPath, { testPass: true });
+  await signIn(page, "Resident Ltd");
 
   await test.step("The user opens the due list and adds a company from a search", async () => {
     await page.goto(new URL("due.html", baseUrl).toString(), { waitUntil: "domcontentloaded" });
@@ -105,5 +131,43 @@ test("Click through: sign in, add a company to the due list, see its rows, and o
     await fileThis.click();
     await expect(page).toHaveURL(new RegExp(`companyNumber=${companyNumber}`));
     await page.screenshot({ path: `${screenshotPath}/03-accounts-form.png`, fullPage: true });
+  });
+});
+
+test("Click through: add a VAT business, give its VAT number, sign in to HMRC from the due list, and see HMRC's dates stored", async ({
+  page,
+}) => {
+  addOnPageLogging(page);
+  const hmrcUser = await hmrcTestUser();
+  await signIn(page, "Day pass");
+
+  await test.step("The user adds a VAT business by name and gives its VAT number, which stays in the browser", async () => {
+    await page.goto(new URL("due.html", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#businessesView")).toBeVisible({ timeout: 20000 });
+    await page.fill("#businessLabel", "Shop VAT");
+    await page.selectOption("#businessKind", "vat");
+    await page.click("#addLabelBtn");
+    const vrnInput = page.locator(".due-vrn input");
+    await expect(vrnInput).toBeVisible({ timeout: 20000 });
+    await vrnInput.fill(hmrcUser.vrn);
+    await page.locator('.due-vrn [data-action="vrn"]').click();
+    await expect(page.locator("#hmrcSignInBtn")).toBeVisible({ timeout: 20000 });
+    await page.screenshot({ path: `${screenshotPath}/04-hmrc-sign-in-offered.png`, fullPage: true });
+  });
+
+  await test.step("The user signs in to HMRC and comes back to the due list, which reads and stores the VAT dates", async () => {
+    await page.click("#hmrcSignInBtn");
+    await acceptCookiesHmrc(page, screenshotPath);
+    await goToHmrcAuth(page, screenshotPath);
+    await initHmrcAuth(page, screenshotPath);
+    await fillInHmrcAuth(page, hmrcUser.userId, hmrcUser.password, screenshotPath);
+    await submitHmrcAuth(page, screenshotPath);
+    const stored = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/v1/due-list/rows", { timeout: 120000 });
+    await grantPermissionHmrcAuth(page, screenshotPath);
+    await page.waitForURL(/\/due\.html/, { timeout: 60000 });
+    expect((await stored).status()).toBe(200);
+    await expect(page.locator("#hmrcSignIn")).toHaveCount(0);
+    await expect(page.locator("[data-vrn-held]")).toBeVisible();
+    await page.screenshot({ path: `${screenshotPath}/05-vat-rows-read.png`, fullPage: true });
   });
 });
