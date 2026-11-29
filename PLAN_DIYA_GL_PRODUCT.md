@@ -19,6 +19,8 @@ The name (operator, 2026-11-29): **DIY Accounting Annual Ledger**, at `ledger.di
 
 > " a phone app for receipt photos." - this MCP covers this. "MTD for Income Tax and Self Assessment, not yet in the brief;" - will come when we have that for submit. " live Open Banking bank feeds, which Xero and FreeAgent have;" - designs paths for how we can get back statements in and give me a give me a few options that don't cost any money (or very much money) e.g. user puts on google drive or uses some client side connector, options for ai processing of unstructred formats.
 
+> "Option C: two strands, this year and last" - but it expands in to something like "Option B: one row per filing" - and you can look right and left to see the year before or after, and pinch out to see 3 years with different overlapping periods from "Option B: one row per filing" clearly visible accross the years.
+
 Round 3's changes taken: 1a (the next deadline card covers both businesses, overdue first), 1b (the save status line on every journey page), 1c (the two bank page fixes), and 2A for the sole trader's statement balance: recorded only, as the engine does today.
 
 ## Goal
