@@ -12,11 +12,11 @@ import { DATES, longDate, lookUpCompany, serveAccountsSite } from "./accountsLin
 const lineHeading = (page, id) => page.locator("tr", { has: page.locator(`#${id}`) }).locator("th");
 
 test.describe("File small company accounts page - each line's format item, note and spreadsheet cells", () => {
-  test("a balance sheet line leads with its item and opens its cells; a part of a line keeps its Of which", async ({ page }) => {
+  test("a balance sheet line ends with its item in brackets and opens its cells; a part of a line keeps its Of which", async ({ page }) => {
     await serveAccountsSite(page);
     await lookUpCompany(page, "fileSmallCompanyAccounts", "SC000001");
     const stocks = lineHeading(page, "currentStocks");
-    await expect(stocks.locator(".line-label")).toHaveText("Balance sheet item C.I: Stocks");
+    await expect(stocks.locator(".line-label")).toHaveText("Stocks (Balance sheet item C.I)");
     await expect(page.locator("#lineStocks-hint")).toContainText("Goods held for sale");
     const disclosure = page.locator("#lineStocks-source");
     await expect(disclosure).not.toHaveAttribute("open", "");
@@ -25,7 +25,7 @@ test.describe("File small company accounts page - each line's format item, note 
     await expect(disclosure).toContainText('The spreadsheet calls this "Stock at cost".');
     await expect(disclosure.locator("img").first()).toHaveAttribute("src", "/images/ct600-sources/PubBalSht-E10.webp");
     await expect(lineHeading(page, "currentTradeDebtors").locator(".line-label")).toHaveText(
-      "Balance sheet item C.II.1: Of which, trade debtors",
+      "Of which, trade debtors (Balance sheet item C.II.1)",
     );
     await expect(page.locator("#lineOtherCreditors-source")).toContainText("The spreadsheets have no cell for this.");
   });
@@ -34,7 +34,7 @@ test.describe("File small company accounts page - each line's format item, note 
     await serveAccountsSite(page);
     await lookUpCompany(page, "fileSmallCompanyAccounts", "SC000001");
     await expect(page.locator("#priorStocks")).toHaveValue("600");
-    await expect(lineHeading(page, "priorStocks").locator(".line-label")).toHaveText("Balance sheet item C.I: Stocks");
+    await expect(lineHeading(page, "priorStocks").locator(".line-label")).toHaveText("Stocks (Balance sheet item C.I)");
     await expect(page.locator("tr", { has: page.locator("#priorStocks") }).locator("+ tr.ledger__detail")).toHaveCount(0);
     await expect(page.locator(".prior-year-source").first()).toHaveText(
       `Last year's figures: from the accounts filed at Companies House for the year to ${longDate(DATES.filed.end)}.`,
@@ -45,13 +45,13 @@ test.describe("File small company accounts page - each line's format item, note 
     await serveAccountsSite(page);
     await lookUpCompany(page, "fileSmallCompanyAccounts", "SC000001");
     const interest = lineHeading(page, "currentInterestReceivable").locator(".line-label");
-    await expect(interest).toHaveText("Profit and loss item 10: Other interest receivable and similar income");
+    await expect(interest).toHaveText("Other interest receivable and similar income (Profit and loss item 10)");
     await expect(page.locator("tr.ledger__detail", { has: page.locator("#lineOtherExternalCharges-hint") })).toBeHidden();
     await page.locator("#profitAndLossFormat2").check();
-    await expect(interest).toHaveText("Profit and loss item 12: Other interest receivable and similar income");
+    await expect(interest).toHaveText("Other interest receivable and similar income (Profit and loss item 12)");
     await expect(page.locator("tr.ledger__detail", { has: page.locator("#lineOtherExternalCharges-hint") })).toBeVisible();
     await expect(lineHeading(page, "currentOtherExternalCharges").locator(".line-label")).toHaveText(
-      "Profit and loss item 5(b): Other external charges",
+      "Other external charges (Profit and loss item 5(b))",
     );
   });
 });

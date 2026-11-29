@@ -60,6 +60,8 @@ async function fetchReceipts() {
   const ctReturnsInProgress = Array.isArray(json.companyTaxReturnsInProgress) ? json.companyTaxReturnsInProgress : [];
   const items = Array.isArray(json.receipts) ? json.receipts : [];
   const { accountingPeriodDates, longDateText } = await import("../../lib/long-period.js");
+  ({ receiptKindTitle, receiptDetail, receiptPeriodText, compareReceiptRows } = await import("../../lib/receipt-kind.js"));
+  receiptDateText = longDateText;
   describeLongPeriodReturn = (longPeriod) => {
     const periods = accountingPeriodDates(longPeriod.periodOfAccountStart, longPeriod.periodOfAccountEnd)?.periods;
     const period = periods?.[longPeriod.part - 1];
@@ -81,19 +83,32 @@ async function fetchReceipts() {
   exportControls.style.display = items.length ? "block" : "none";
   // A filing Companies House has not accepted, or a Company Tax Return HMRC has not answered
   // finally, is a row of its own, beside the receipts by date.
+  // A joint or long-period filing is one row: its period is the first of its receipts that names one.
   const rows = [
-    ...groupByJointFiling(items).map((group) => ({
-      timestamp: group[0].timestamp,
-      entries: group.map((it) => receiptEntry(it, group.length > 1)),
+    ...groupByJointFiling(items).map((group) => {
+      const dated = group.find((it) => it.periodEnd) ?? {};
+      return {
+        timestamp: group[0].timestamp,
+        periodStart: dated.periodStart,
+        periodEnd: dated.periodEnd,
+        kindTitle: receiptKindTitle(group[0], { inJointFiling: group.length > 1 }),
+        entries: group.map((it) => receiptEntry(it, group.length > 1)),
+      };
+    }),
+    ...filingsInProgress.map((filing) => ({
+      timestamp: filing.submittedAt,
+      kindTitle: FILING_IN_PROGRESS_TITLES[filing.kind],
+      entries: [filingInProgressEntry(filing)],
+      inProgress: filing,
     })),
-    ...filingsInProgress.map((filing) => ({ timestamp: filing.submittedAt, entries: [filingInProgressEntry(filing)], inProgress: filing })),
     ...ctReturnsInProgress.map((ctReturn) => ({
       timestamp: ctReturn.submittedAt,
+      kindTitle: siteText("receipts.kind-company-tax-return", "Company Tax Return"),
       entries: [ctReturnInProgressEntry(ctReturn)],
       inProgress: ctReturn,
     })),
   ];
-  rows.sort((first, second) => String(second.timestamp ?? "").localeCompare(String(first.timestamp ?? "")));
+  rows.sort(compareReceiptRows);
   for (const row of rows) {
     const tr = document.createElement("tr");
     if (row.inProgress) {
@@ -101,19 +116,25 @@ async function fetchReceipts() {
       tr.dataset.status = row.inProgress.status;
     }
 
+    const periodCell = document.createElement("td");
+    periodCell.textContent = receiptPeriodText(row, receiptDateText);
+    periodCell.className = "period-column";
+    periodCell.setAttribute("data-label", siteText("receipts.col-period", "Period"));
+
+    // Submission cell: the kind, one clickable label and download icon for each receipt of the filing
+    const receiptCell = document.createElement("td");
+    receiptCell.className = "receipt-cell";
+    receiptCell.setAttribute("data-label", siteText("receipts.col-submission", "Submission"));
+    receiptCell.append(...row.entries);
+
     const dateCell = document.createElement("td");
     dateCell.textContent = row.timestamp ? HmrcDisplayFormat.formatDateTime(row.timestamp) : "";
     dateCell.className = "date-column";
-    dateCell.setAttribute("data-label", siteText("receipts.col-date", "Date"));
+    dateCell.setAttribute("data-label", siteText("receipts.col-submitted", "Submitted"));
 
-    // Receipt cell: one clickable label and download icon for each receipt of the filing
-    const receiptCell = document.createElement("td");
-    receiptCell.className = "receipt-cell";
-    receiptCell.setAttribute("data-label", siteText("receipts.col-receipt", "Receipt"));
-    receiptCell.append(...row.entries);
-
-    tr.appendChild(dateCell);
+    tr.appendChild(periodCell);
     tr.appendChild(receiptCell);
+    tr.appendChild(dateCell);
     tbody.appendChild(tr);
   }
 }
@@ -239,30 +260,21 @@ function groupByJointFiling(items) {
   return groups;
 }
 
-const JOINT_RECEIPT_TITLES = {
-  "companies-house-accounts": siteText("receipts.kind-accounts", "Accounts"),
-  "company-tax-return": siteText("receipts.kind-ct600", "Company Tax Return"),
-};
-const AMENDED_RECEIPT_TITLES = {
-  "companies-house-accounts": siteText("receipts.kind-revised-accounts", "Revised accounts"),
-  "company-tax-return": siteText("receipts.kind-amended-ct600", "Amended Company Tax Return"),
-};
+// Loaded with the list, from lib/receipt-kind.js and lib/long-period.js.
+let receiptKindTitle;
+let receiptDetail;
+let receiptPeriodText;
+let compareReceiptRows;
+let receiptDateText;
 
 function receiptEntry(it, inJointFiling) {
   const entry = document.createElement("div");
   entry.className = "receipt-entry";
-  const returnLabel = it.longPeriod ? ` ${describeLongPeriodReturn(it.longPeriod)}` : "";
-  const kindTitle = it.amended
-    ? `${AMENDED_RECEIPT_TITLES[it.kind]}${returnLabel}`
-    : inJointFiling || it.longPeriod
-      ? `${JOINT_RECEIPT_TITLES[it.kind]}${returnLabel}`
-      : undefined;
-  if (kindTitle) {
-    const title = document.createElement("span");
-    title.className = "receipt-kind";
-    title.textContent = `${kindTitle}: `;
-    entry.appendChild(title);
-  }
+  const title = document.createElement("span");
+  title.className = "receipt-kind";
+  const longPeriodLabel = it.longPeriod ? describeLongPeriodReturn(it.longPeriod) : "";
+  title.textContent = `${receiptKindTitle(it, { inJointFiling, longPeriodLabel })}: `;
+  entry.appendChild(title);
   const receiptLabel = document.createElement("a");
   receiptLabel.className = "receipt-label";
   receiptLabel.textContent = it.formBundleNumber || it.name || siteText("receipts.unnamed", "Unnamed receipt");
@@ -288,6 +300,13 @@ function receiptEntry(it, inJointFiling) {
 
   entry.appendChild(receiptLabel);
   entry.appendChild(downloadIcon);
+  const detailText = receiptDetail(it);
+  if (detailText) {
+    const detail = document.createElement("span");
+    detail.className = "receipt-detail";
+    detail.textContent = detailText;
+    entry.appendChild(detail);
+  }
   return entry;
 }
 
@@ -556,8 +575,14 @@ async function downloadReceipt(name) {
   a.remove();
 }
 
+// A CSV field: quoted, with any quote doubled, when it holds a comma, a quote or a line break.
+function csvField(value) {
+  const text = String(value);
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 function exportCsv(rows) {
-  const header = ["Date", "Form bundle", "Size"];
+  const header = ["Period", "Submission", "Submitted"];
   const lines = [header.join(",")];
   for (const r of rows) lines.push(r.join(","));
   const blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -574,7 +599,16 @@ document.getElementById("exportCsvBtn").addEventListener("click", async () => {
   if (!res.ok) return alert(siteText("receipts.export-failed", "Failed to export CSV"));
   const json = await res.json();
   const items = Array.isArray(json.receipts) ? json.receipts : [];
-  const rows = items.map((it) => [it.timestamp, it.formBundleNumber || "", it.size || ""]);
+  const kinds = await import("../../lib/receipt-kind.js");
+  const { longDateText } = await import("../../lib/long-period.js");
+  const rows = items
+    .map((it) => ({ ...it, kindTitle: kinds.receiptKindTitle(it) }))
+    .sort(kinds.compareReceiptRows)
+    .map((it) => [
+      csvField(kinds.receiptPeriodText(it, longDateText)),
+      csvField([it.kindTitle, it.formBundleNumber].filter(Boolean).join(": ")),
+      it.timestamp,
+    ]);
   exportCsv(rows);
 });
 

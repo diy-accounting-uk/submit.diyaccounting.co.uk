@@ -55,8 +55,10 @@ export function followAdvanceTerms(root) {
     }
   };
   root.addEventListener("input", (event) => {
-    // A person typing sends trusted events; a fill from a book or a file sends its own.
-    if (event.isTrusted && event.target?.dataset?.advanceField === "terms") typed.add(event.target);
+    // A person typing sends trusted events, and a standard wording they choose says so in its event;
+    // a fill from a book or a file sends its own.
+    const chosen = event.isTrusted || event.detail?.standardWording === true;
+    if (chosen && event.target?.dataset?.advanceField === "terms") typed.add(event.target);
     apply();
   });
   root.addEventListener("change", apply);

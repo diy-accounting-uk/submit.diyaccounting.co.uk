@@ -15,7 +15,7 @@
 
 import { createLogger } from "../lib/logger.js";
 import { consumeToken, getUserBundles, recordTokenEvent, BUNDLE_MISSING } from "../data/dynamoDbBundleRepository.js";
-import { isUnlimitedTokenGrant, loadCatalogFromRoot } from "./productCatalog.js";
+import { isLapsedBundle, isUnlimitedTokenGrant, loadCatalogFromRoot } from "./productCatalog.js";
 import { http403ForbiddenResponse, http500ServerErrorResponse } from "../lib/httpResponseHelper.js";
 import { hashSub, isSaltInitialized } from "./subHasher.js";
 
@@ -35,7 +35,7 @@ function findQualifyingBundle(userBundles, activity, tokenCost) {
   const activityBundleIds = new Set(activity.bundles || []);
   return userBundles.find((b) => {
     if (!activityBundleIds.has(b.bundleId)) return false;
-    if (b.tokensGranted === undefined) return false;
+    if (b.tokensGranted === undefined || isLapsedBundle(b)) return false;
     if (isUnlimitedTokenGrant(b.tokensGranted)) return true;
     const remaining = b.tokensGranted - (b.tokensConsumed || 0);
     return remaining >= tokenCost;
@@ -140,25 +140,25 @@ export async function consumeTokenForActivity(userId, activityId, catalog) {
     tokensRemaining: result.tokensRemaining,
   });
 
+  // The event is written before the charge returns: a Lambda freezes once its handler returns, so a
+  // write left running would be lost. A failed write is logged and never fails the charge.
   if (result.consumed) {
-    recordTokenEvent(userId, qualifyingBundle.bundleId, {
-      activity: activityId,
-      tokensUsed: tokenCost,
-    })
-      .then((recorded) => {
-        if (recorded?.reason === BUNDLE_MISSING) {
-          logger.warn({
-            message: "Token event not recorded: bundle item missing",
-            hashedSub: hashedSubForLog(userId),
-            activityId,
-            bundleId: qualifyingBundle.bundleId,
-          });
-        }
-        return recorded;
-      })
-      .catch((err) => {
-        logger.warn({ message: "Failed to record token event", error: err.message, hashedSub: hashedSubForLog(userId), activityId });
+    try {
+      const recorded = await recordTokenEvent(userId, qualifyingBundle.bundleId, {
+        activity: activityId,
+        tokensUsed: tokenCost,
       });
+      if (recorded?.reason === BUNDLE_MISSING) {
+        logger.warn({
+          message: "Token event not recorded: bundle item missing",
+          hashedSub: hashedSubForLog(userId),
+          activityId,
+          bundleId: qualifyingBundle.bundleId,
+        });
+      }
+    } catch (err) {
+      logger.warn({ message: "Failed to record token event", error: err.message, hashedSub: hashedSubForLog(userId), activityId });
+    }
   }
 
   return { ...result, cost: tokenCost };

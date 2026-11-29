@@ -73,6 +73,7 @@ import { classifyFilingFailure, showFailureDetail } from "../lib/filing-failure.
 import { noTokensText } from "../lib/accounts-filing-failure.js";
 import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
 import { SECTION_413_URL, followedTerms } from "../lib/advance-terms.js";
+import { STANDARD_WORDING_FIELDS, offerStandardWordings } from "../lib/standard-wording.js";
 import {
   carryForwardEntries,
   lastFiledReturn,
@@ -115,9 +116,13 @@ const VIEW_HASH = { companyView: "company", formView: "form", previewView: "revi
 let company = null;
 let previewRequest = null;
 let reviewedValues = null;
+const DECLARATION_ID = "declarationAccepted";
 let reviewedPreview = null;
 let currentView = "companyView";
 let reviewReached = false;
+// Whether the send step has opened since the page loaded or Start again: it opens empty the first time, then
+// keeps what the person typed, through an amendment made in the same visit.
+let sendStepOpened = false;
 let changing = null;
 let companiesHousePollWindow = 0;
 // The practice's clients, once the clients call answers 200, and the one the return is for. A practice
@@ -140,6 +145,8 @@ const sending = {
   taxReturnAccepted: false,
   amendment: null,
   revision: null,
+  // The receipt id and correlation id of the return HMRC accepted in this visit, for the amend panel.
+  acceptedReturn: null,
   // A period of account over 12 months: the filing id both returns share and what each return has reached.
   longPeriod: null,
 };
@@ -1175,6 +1182,7 @@ function renderForm() {
   }
   element("formSections").replaceChildren(...sections);
   addSectionVideos(document);
+  offerStandardWordings(document, STANDARD_WORDING_FIELDS);
   state.targets = new Set([...element("formSections").querySelectorAll("[data-error-target]")].map((node) => node.dataset.errorTarget));
   state.targets.add(WORKED_TAX_ID);
   state.touched = new Set();
@@ -2802,6 +2810,7 @@ async function handleReturnFormSubmit(event) {
     reviewReached = true;
     chooseSending(values);
     configureSendStep();
+    clearSendCredentials();
     element("previewBtn").textContent = RETURN_TO_REVIEW;
     showView("previewView");
     if (changing) {
@@ -3043,6 +3052,7 @@ async function showOutcome(outcome) {
     );
     element("returnIrmark").style.display = "block";
     sending.taxReturnAccepted = true;
+    sending.acceptedReturn = { receiptId: outcome.receiptId, correlationId: outcome.correlationId };
     showStartAgain(true);
     if (sending.mode === "both") renderCompaniesHouse();
     if (!sending.companiesHouse || companiesHouseAccepted()) {
@@ -3134,6 +3144,14 @@ function accountsStillToSend() {
 }
 
 const GATEWAY_STORED_ONCE = siteText("ch.ct.gateway-stored-once", "They are sent once with this return and never stored.");
+
+// The send step opens with the sign-in fields empty: a browser's saved sign-in for this site is never
+// sent as the Government Gateway user ID or the company's authentication code.
+function clearSendCredentials() {
+  if (sendStepOpened) return;
+  sendStepOpened = true;
+  for (const id of ["gatewayUserId", "gatewayPassword", "companyAuthCode"]) element(id).value = "";
+}
 
 function configureSendStep() {
   const accountsFirst = accountsStillToSend();
@@ -3421,14 +3439,64 @@ function hideAmendPanel() {
   element("amendPanel").style.display = "none";
 }
 
+// The return HMRC accepted in this visit, which the amend panel amends: its date and reference.
+function lastAcceptedReturn() {
+  const accepted = sending.longPeriod
+    ? sending.longPeriod.parts.filter((entry) => entry?.statusCode === "ACCEPT").at(-1)
+    : sending.acceptedReturn;
+  return accepted ? originalReturnOf(accepted.receiptId, accepted.correlationId) : null;
+}
+
+// A receipt id starts with the time the acceptance was recorded: <ISO time>-<correlation id>.
+function originalReturnOf(receiptId, correlationId) {
+  const id = String(receiptId ?? "").replace(/\.json$/, "");
+  return { acceptedOn: /^\d{4}-\d{2}-\d{2}T/.test(id) ? id.slice(0, 10) : null, reference: correlationId || id || null };
+}
+
+function amendingText() {
+  const original = sending.amendment?.original;
+  if (!original?.reference) {
+    return siteText("ch.ct.amending-plain", "You are amending a Company Tax Return HMRC accepted. HMRC replaces it with this one.");
+  }
+  if (!original.acceptedOn) {
+    return siteText(
+      "ch.ct.amending-undated",
+      "You are amending the Company Tax Return HMRC accepted ({reference}). HMRC replaces it with this one.",
+      {
+        reference: original.reference,
+      },
+    );
+  }
+  return siteText(
+    "ch.ct.amending",
+    "You are amending the Company Tax Return accepted on {date} ({reference}). HMRC replaces it with this one.",
+    {
+      date: longDateText(original.acceptedOn),
+      reference: original.reference,
+    },
+  );
+}
+
+// An amendment says so at the top of the form and of the review, naming the return it replaces.
+function showAmendingNotices() {
+  const text = sending.amendment ? amendingText() : "";
+  for (const id of ["amendingNotice", "amendingReviewNotice"]) {
+    element(id).textContent = text;
+    element(id).style.display = text ? "" : "none";
+  }
+}
+
 // Every amendment reopens the form for the tax answers and sends an amended return. Amending the
 // accounts also reopens the accounts and sends them to Companies House first as revised accounts.
 // Amending the accounts attached to a return filed with HMRC alone reopens the accounts and sends
 // them with the amended return only.
-function startAmendment({ accounts, attachedAccounts = false }) {
+function startAmendment({ accounts, attachedAccounts = false, original = lastAcceptedReturn() }) {
   companiesHousePollWindow++;
   hideAmendPanel();
-  sending.amendment = { accounts, attachedAccounts, done: [] };
+  sending.amendment = { accounts, attachedAccounts, done: [], original };
+  sending.acceptedReturn = null;
+  element(DECLARATION_ID).checked = false;
+  showAmendingNotices();
   sending.taxReturnSent = false;
   sending.taxReturnAccepted = false;
   if (sending.longPeriod) {
@@ -3544,7 +3612,8 @@ function fillValues(values) {
     if (control.type === "radio") {
       control.checked = values[control.name] === control.value;
     } else if (control.type === "checkbox") {
-      control.checked = Boolean(values[control.id]);
+      // The filer makes the declaration again for every return sent: restored answers never carry it.
+      control.checked = control.id !== DECLARATION_ID && Boolean(values[control.id]);
     } else if (typeof values[control.id] === "string") {
       control.value = values[control.id];
       state.edited.add(control.id);
@@ -3568,6 +3637,7 @@ async function resumeJoint() {
   try {
     company = saved.company;
     Object.assign(sending, saved.sending);
+    showAmendingNotices();
     element("formCompanyName").textContent = company.companyName;
     element("formCompanyNumber").textContent = company.companyNumber;
     fillValues(saved.values);
@@ -3581,6 +3651,7 @@ async function resumeJoint() {
     element("previewBtn").textContent = RETURN_TO_REVIEW;
     if (companiesHouseAccepted()) lockAccounts();
     configureSendStep();
+    clearSendCredentials();
     if (sending.longPeriod && (sending.mode === "hmrc" || companiesHouseAccepted())) {
       await resumeLongReturns();
       return;
@@ -4077,6 +4148,17 @@ function companyAuthCodeProblem() {
   return { input, message: siteText("ch.accounts.enter-auth-code", "Enter the 6 to 8 character company authentication code") };
 }
 
+// The return goes to HMRC only with the filer's declaration ticked on the form. A filing restored after a
+// reload asks for it again, and the return is reviewed again with it.
+function declarationMissing() {
+  if (element(DECLARATION_ID).checked) return false;
+  window.showStatus(
+    siteText("ch.ct.declaration-again", "Tick the declaration on the form, then preview the return again before you send it."),
+    "error",
+  );
+  return true;
+}
+
 async function runSend(send) {
   // Without a pass the routes refuse the filing, so send nothing. Until the accounts are sent the
   // first send is to Companies House.
@@ -4144,6 +4226,7 @@ function showReturnNotSent() {
 }
 
 async function handleSubmitReturn() {
+  if (declarationMissing()) return;
   if (!element("gatewayUserId").value.trim() || !element("gatewayPassword").value) {
     window.showStatus(siteText("ch.ct.enter-gateway", "Enter the Government Gateway user ID and password."), "error");
     return;
@@ -4198,6 +4281,7 @@ async function handleSubmitReturn() {
 
 // Companies House has not settled the accounts, so the customer sends the Company Tax Return now.
 async function handleSendCtNow() {
+  if (declarationMissing()) return;
   await runSend(() => sendTaxReturns(scenarioHeaders()));
 }
 
@@ -4206,7 +4290,14 @@ async function handleWaitForCompaniesHouse() {
   await runSend(async () => {
     const headers = scenarioHeaders();
     const accepted = await waitForCompaniesHouse(headers);
-    if (accepted && !sending.taxReturnSent) await sendTaxReturns(headers);
+    if (accepted && !sending.taxReturnSent) {
+      if (element(DECLARATION_ID).checked) {
+        await sendTaxReturns(headers);
+      } else {
+        showView("previewView");
+        declarationMissing();
+      }
+    }
   });
 }
 
@@ -4223,6 +4314,7 @@ function startAgain() {
   reviewedPreview = null;
   reviewReached = false;
   changing = null;
+  sendStepOpened = false;
   Object.assign(sending, {
     mode: "hmrc",
     copy: "full",
@@ -4232,8 +4324,10 @@ function startAgain() {
     taxReturnAccepted: false,
     amendment: null,
     revision: null,
+    acceptedReturn: null,
     longPeriod: null,
   });
+  showAmendingNotices();
   filedLongBoxes = [null, null];
   longErrors = [null, null];
   forgetJoint();
@@ -4383,7 +4477,7 @@ async function loadAmendment(receiptName) {
       jointFilingId: receipt.jointFilingId ?? null,
       longPeriod: receipt.longPeriod ? { filingId: receipt.longPeriod.filingId, parts: [null, null] } : null,
     });
-    startAmendment({ accounts: Boolean(receipt.jointFilingId) });
+    startAmendment({ accounts: Boolean(receipt.jointFilingId), original: originalReturnOf(receiptName, receipt.correlationId) });
   } catch (error) {
     console.error("Failed to load the filing to amend:", error);
     refuseAmendment(error.message || siteText("ch.ct.amend-load-failed", "Failed to load the filing to amend."));

@@ -180,11 +180,12 @@ test.describe("Companies House form pass check", () => {
 test.describe("Company Tax Return pass check", () => {
   const CT_PAGE = "/companies-house/fileCompanyTaxReturn.html";
 
-  // Sets the send step as the review leaves it and presses Submit.
+  // Sets the send step as the review leaves it, with the declaration ticked, and presses Submit.
   async function submitReturn(page, mode) {
     await page.waitForFunction(() => window.__ctPage);
     await page.evaluate((chosenMode) => {
       window.__ctPage.sending.mode = chosenMode;
+      document.getElementById("declarationAccepted").checked = true;
       window.__ctPage.useAccountsRequest(() => ({ companyNumber: "00000001" }));
       document.getElementById("gatewayUserId").value = "gateway-user";
       document.getElementById("gatewayPassword").value = "gateway-password";

@@ -21,7 +21,7 @@ import {
 } from "./companiesHouseXmlGateway.js";
 import { putAsyncRequest, getAsyncRequest, recordStatusCheck } from "../data/dynamoDbAsyncRequestRepository.js";
 import { FILING_STATE_RETENTION, claimFinalStatus, releaseFinalStatus } from "../data/dynamoDbCompaniesHouseFilingStateRepository.js";
-import { recordFiledReceiptForSubmission } from "./filedReceipt.js";
+import { recordFiledReceiptForSubmission, receiptPeriodOf } from "./filedReceipt.js";
 import { markReceiptStepDone, clearReceiptStep } from "../data/dynamoDbReceiptRepository.js";
 import { publishActivityEvent, resolveActorClass } from "../lib/activityAlert.js";
 import { jointFilingFields, amendedFields, revisesReceiptFields, formRequestFields } from "./jointFiling.js";
@@ -330,6 +330,7 @@ async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, s
     actor: resolveActorClass(),
     clientId: requestData.clientId,
     receiptKind: kind,
+    receiptPeriod: receiptPeriodOf(undefined, requestData.madeUpDate),
     synthetic: isGatewayTest(),
     language: requestData.language,
   });

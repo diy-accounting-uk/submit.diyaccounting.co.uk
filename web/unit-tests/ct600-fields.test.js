@@ -164,11 +164,11 @@ describe("the box rows", () => {
     }
   });
 
-  test("a form field with a box shows that box's number before its label", () => {
+  test("a form field with a box shows that box's number after its label, in brackets", () => {
     for (const field of CT600_FORM_FIELDS.filter(
       (candidate) => candidate.box && candidate.type !== "dates" && candidate.type !== "choice",
     )) {
-      expect(labelWithReference(field)).toMatch(new RegExp(`^Box ${field.box}: `));
+      expect(labelWithReference(field)).toMatch(new RegExp(` \\(box ${field.box}\\)$`));
     }
   });
 

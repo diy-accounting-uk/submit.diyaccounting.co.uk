@@ -403,7 +403,7 @@ test.describe("Change Registered Office Address page", () => {
     await loadPage(page);
     await lookUpCompany(page);
 
-    await expect(page.locator("#officeAddressForm h3")).toHaveText("Companies Act section 87: New address");
+    await expect(page.locator("#officeAddressForm h3")).toHaveText("New address (Companies Act section 87)");
     const addressNote = page.locator("#newAddress-hint");
     await expect(addressNote).toBeVisible();
     await expect(addressNote).toContainText("For 14 days after that, documents can still be served on the company at the old address.");

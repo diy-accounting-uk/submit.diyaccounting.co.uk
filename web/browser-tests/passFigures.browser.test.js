@@ -108,6 +108,26 @@ test.describe("pass figures", () => {
     await screenshotAll(page, "pass-figures", "bundles-passes");
   });
 
+  test("a pass nobody has used shows 0 for new accounts, filed, subscribers and paid charges", async ({ page }) => {
+    await openPasses(page, {
+      passes: 3,
+      countedPasses: 3,
+      uses: 15,
+      newAccounts: 9,
+      filed: 5,
+      subscribers: 3,
+      paidCharges: 7,
+      fewerThanThree: false,
+      lastUsed: "2026-10-30T10:00:00.000Z",
+    });
+
+    const unusedCard = page.locator(`[data-pass-code="${unused.code}"]`);
+    await expect(valueOf(unusedCard, "uses")).toHaveText("0");
+    for (const figure of ["new-accounts", "filed", "subscribers", "paid-charges"]) {
+      await expect(valueOf(unusedCard, figure)).toHaveText("0");
+    }
+  });
+
   test("the totals row sums the passes", async ({ page }) => {
     await openPasses(page, {
       passes: 3,

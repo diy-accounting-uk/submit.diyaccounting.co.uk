@@ -232,7 +232,7 @@
   }
 
   /**
-   * The reference ahead of a field's label: the forms that share a section are named together, and
+   * The reference after a field's label, in brackets: the forms that share a section are named together, and
    * each group of forms with its section, in the order the forms are listed.
    * @param {Object<string, string>} sections - the section of the field on each form
    */
@@ -307,7 +307,7 @@
     if (heading.dataset.formReference) return;
     const reference = referenceText(field.sections);
     heading.dataset.formReference = reference;
-    heading.prepend(create("span", { class: "form-reference" }, reference), ": ");
+    heading.append(" (", create("span", { class: "form-reference" }, reference), ")");
     const note = noteFor(field, heading);
     const guidance = field.guidance ? field.guidance() : "";
     note.append(gapAfter(note.textContent), guidance, gapAfter(guidance), ...linksTo(Object.keys(field.sections)));

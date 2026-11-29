@@ -237,13 +237,13 @@ test.describe("foreign property year-end adjustments", () => {
     ]);
   });
 
-  test("leads a country's fields with their SA106 boxes, and links HMRC's SA106 notes", async ({ page }) => {
+  test("ends a country's fields with their SA106 boxes in brackets, and links HMRC's SA106 notes", async ({ page }) => {
     await openPage(page, { summary: COUNTRY_SUMMARY });
     await trigger(page, "2025-26");
     await page.locator("#adjust-1-expenses").evaluate((node) => (node.open = true));
 
-    await expect(page.locator('label[for="adjust-1-totalRentsReceived"]')).toHaveText("SA106 box 14: Total rents received");
-    await expect(page.locator('label[for="adjust-1-consolidatedExpenses"]')).toHaveText("SA106 box 17: Expenses as one total");
+    await expect(page.locator('label[for="adjust-1-totalRentsReceived"]')).toHaveText("Total rents received (SA106 box 14)");
+    await expect(page.locator('label[for="adjust-1-consolidatedExpenses"]')).toHaveText("Expenses as one total (SA106 box 17)");
     await expect(page.locator("#adjust-1-travelCosts-hint")).toHaveText("Counts towards the total in box 17. Foreign (SA106) notes.");
     await shoot(page, "adjustments-sa106-fields");
   });

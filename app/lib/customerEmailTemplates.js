@@ -167,7 +167,11 @@ export function renderEmail({
   const actionsHtml = actions
     .map(
       (action) =>
-        `<p style="margin:16px 0 0 0;"><a href="${escapeRecordAttribute(action.href)}" style="display:inline-block;padding:10px 18px;background:#1d70b8;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;border-radius:4px;">${e(action.text)}</a></p>`,
+        `<p style="margin:16px 0 0 0;"><a href="${escapeRecordAttribute(action.href)}" style="display:inline-block;padding:10px 18px;background:#1d70b8;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;border-radius:4px;">${e(action.text)}</a></p>` +
+        // The full address beside the button, for a reader whose mail shows no button or who copies it.
+        (action.showUrl
+          ? `<p style="margin:8px 0 0 0;font-size:15px;line-height:1.5;word-break:break-all;"><a href="${escapeRecordAttribute(action.href)}" style="color:#1d70b8;">${e(action.href)}</a></p>`
+          : ""),
     )
     .join("");
   const imageHtml = image
@@ -509,7 +513,7 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
           intro: passIssuerIntro(data, welsh),
           section: recipient.section,
           rows: recipient.rows,
-          actions: [{ href: passUrl, text: recipient.action }],
+          actions: [{ href: passUrl, text: recipient.action, showUrl: true }],
           image: { cid: PASS_QR_CONTENT_ID, alt: recipient.imageAlt },
           notes: physical ? [printNote] : [],
           reason: welsh

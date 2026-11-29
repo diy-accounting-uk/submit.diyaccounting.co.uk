@@ -414,10 +414,10 @@ for (const width of [1280, 390]) {
     const firm = page.locator("#firmControls");
     const trust = page.locator("#trustControls");
     await expect(firm.locator("legend").first()).toHaveText(
-      "Forms PSC01 and PSC02, section 6; Form PSC03, section 7: Control through a firm",
+      "Control through a firm (Forms PSC01 and PSC02, section 6; Form PSC03, section 7)",
     );
     await expect(trust.locator("legend").first()).toHaveText(
-      "Forms PSC01 and PSC02, section 7; Form PSC03, section 8: Control through a trust",
+      "Control through a trust (Forms PSC01 and PSC02, section 7; Form PSC03, section 8)",
     );
     await firm.locator('input[name="shares-firm"][value="25TO50PERCENT"]').check();
     await firm.locator("#directors-firm").check();
@@ -453,7 +453,7 @@ for (const width of [1280, 390]) {
     await page.locator("#lawGoverned").fill("Companies Act 2006");
     const trust = page.locator("#trustControls");
     await expect(trust.locator("legend").first()).toHaveText(
-      "Ffurflenni PSC01 a PSC02, adran 7; Ffurflen PSC03, adran 8: Rheolaeth drwy ymddiriedolaeth",
+      "Rheolaeth drwy ymddiriedolaeth (Ffurflenni PSC01 a PSC02, adran 7; Ffurflen PSC03, adran 8)",
     );
     await trust.locator('input[name="votes-trust"][value="75TO100PERCENT"]').check();
     await fillDates(page);

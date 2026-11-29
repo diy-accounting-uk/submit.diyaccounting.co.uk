@@ -177,7 +177,7 @@ describe("hmrcItsaSelfEmploymentPeriodPut token charge, receipt and failure repo
     const receipts = await storedReceiptItems();
     expect(receipts).toHaveLength(1);
     expect(receipts[0].receiptId.endsWith(`-${VALID_PERIOD_ID}`)).toBe(true);
-    expect(receipts[0].receipt).toEqual(periodSummary);
+    expect(receipts[0].receipt).toEqual({ ...periodSummary, receiptKind: "itsa-period-self-employment" });
     expect(receipts[0].actor).toBe("customer");
     expect(receipts[0].hashedSub).toBeDefined();
     expect(receipts[0].ttl).toBeDefined();

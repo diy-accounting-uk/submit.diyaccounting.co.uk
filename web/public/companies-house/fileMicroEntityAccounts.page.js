@@ -89,6 +89,10 @@ let latestYearTotals = 0;
 let firstAccountsRule = null;
 // The terms of an advance to a director start from a common arrangement while the advance has an amount.
 import("../lib/advance-terms.js").then(({ followAdvanceTerms }) => followAdvanceTerms(document));
+// Boxes that most small companies fill with standard wording offer it as a button or a short choice.
+import("../lib/standard-wording.js").then(({ STANDARD_WORDING_FIELDS, offerStandardWordings }) =>
+  offerStandardWordings(document, STANDARD_WORDING_FIELDS),
+);
 
 import("../lib/first-accounts.js").then((module) => {
   firstAccountsRule = module;
@@ -511,8 +515,11 @@ async function checkOutcome(submission, headers) {
   }
 }
 
+// The presenter fields open empty, so a browser's saved sign-in for this site is never sent as the presenter.
 function syncOwnPresenterFields() {
-  document.getElementById("ownPresenterFields").hidden = !document.getElementById("useOwnPresenter").checked;
+  const open = document.getElementById("useOwnPresenter").checked;
+  if (open) for (const id of ["ownPresenterId", "ownPresenterCode"]) document.getElementById(id).value = "";
+  document.getElementById("ownPresenterFields").hidden = !open;
 }
 
 // The customer's own presenter, held in this call only: {id, code}, null when the option is off,

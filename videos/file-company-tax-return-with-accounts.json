@@ -388,7 +388,7 @@
           "headline": "Enter the UTR",
           "keyWord": "UTR",
           "scrollTo": {
-            "text": "Box 3: Tax reference"
+            "text": "Tax reference (box 3)"
           },
           "instruction": "Enter the Tax reference."
         },

@@ -42,6 +42,7 @@ vi.mock("@app/data/dynamoDbCompaniesHousePendingFilerRepository.js", () => ({
 
 vi.mock("@app/services/filedReceipt.js", () => ({
   recordFiledReceiptForSubmission: async () => ({ receiptId: "receipt-1", hashedSub: "hashed-user-1" }),
+  receiptPeriodOf: () => undefined,
 }));
 
 vi.mock("@app/lib/activityAlert.js", () => ({

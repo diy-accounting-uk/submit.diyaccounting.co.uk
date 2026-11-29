@@ -189,19 +189,19 @@ test.describe("foreign property annual submission: countries", () => {
     ]);
   });
 
-  test("leads a country's fields with their SA106 boxes, and links HMRC's SA106 notes", async ({ page }) => {
+  test("ends a country's fields with their SA106 boxes in brackets, and links HMRC's SA106 notes", async ({ page }) => {
     await openPage(page);
     await loadSubmission(page, "2025-26");
     await addCountry(page, "fa-1", "FRA");
     await page.locator("#fa-1-allowanceTypeItemised").check();
 
-    await expect(page.locator('label[for="fa-1-balancingCharge"]')).toHaveText("SA106 box 20: Balancing charge");
-    await expect(page.locator('label[for="fa-1-privateUseAdjustment"]')).toHaveText("SA106 box 19: Private use adjustment");
-    await expect(page.locator('label[for="fa-1-zeroEmissionsCarAllowance"]')).toHaveText("SA106 box 21.1: Zero emissions car allowance");
+    await expect(page.locator('label[for="fa-1-balancingCharge"]')).toHaveText("Balancing charge (SA106 box 20)");
+    await expect(page.locator('label[for="fa-1-privateUseAdjustment"]')).toHaveText("Private use adjustment (SA106 box 19)");
+    await expect(page.locator('label[for="fa-1-zeroEmissionsCarAllowance"]')).toHaveText("Zero emissions car allowance (SA106 box 21.1)");
     await expect(page.locator("#fa-1-annualInvestmentAllowance-hint")).toHaveText(
       "Counts towards the total in box 21. Foreign (SA106) notes.",
     );
-    await expect(page.locator("#fa-1-sbaRows legend").first()).toHaveText("SA106 box 22.1: Structures and Buildings Allowance");
+    await expect(page.locator("#fa-1-sbaRows legend").first()).toHaveText("Structures and Buildings Allowance (SA106 box 22.1)");
     await shoot(page, "annual-sa106-fields");
   });
 

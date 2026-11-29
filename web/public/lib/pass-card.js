@@ -5,8 +5,12 @@
 // The parts of a pass card that the bundles page, the operator's campaign pass page and the pass
 // landing page share: the
 // type label, the pass's terms (its redemption window, its total and per-account redemption limits,
-// and each bundle it grants with its duration and tokens) and its figures. Each page passes its
-// own siteText and date formatter, so the Welsh page reads the Welsh text and dates.
+// and each bundle it grants with its duration and tokens), its figures, its link and its QR
+// controls (the QR image, Download, Share, Copy link and Post). Each page passes its own siteText
+// and date formatter, so the Welsh page reads the Welsh text and dates. The QR image needs
+// lib/qrcode.min.js on the page.
+
+/* global QRCode */
 
 (function () {
   "use strict";
@@ -132,14 +136,16 @@
 
   function figuresEl(figures, className, helpers) {
     const { siteText } = helpers;
+    // A pass nobody has used has no new account, filing, subscriber or charge to hide: those are 0.
+    const counted = (value) => (figures.uses === 0 && (value === null || value === undefined) ? 0 : value);
     return el(
       "dl",
       { class: className },
       figureCell("uses", siteText("bundles.figure-uses", "Uses"), figures.uses, { count: false }, helpers),
-      figureCell("new-accounts", siteText("bundles.figure-new-accounts", "New accounts"), figures.newAccounts, {}, helpers),
-      figureCell("filed", siteText("bundles.figure-filed", "Filed"), figures.filed, {}, helpers),
-      figureCell("subscribers", siteText("bundles.figure-subscribers", "Subscribers"), figures.subscribers, {}, helpers),
-      figureCell("paid-charges", siteText("bundles.figure-paid-charges", "Paid charges"), figures.paidCharges, {}, helpers),
+      figureCell("new-accounts", siteText("bundles.figure-new-accounts", "New accounts"), counted(figures.newAccounts), {}, helpers),
+      figureCell("filed", siteText("bundles.figure-filed", "Filed"), counted(figures.filed), {}, helpers),
+      figureCell("subscribers", siteText("bundles.figure-subscribers", "Subscribers"), counted(figures.subscribers), {}, helpers),
+      figureCell("paid-charges", siteText("bundles.figure-paid-charges", "Paid charges"), counted(figures.paidCharges), {}, helpers),
       figureCell(
         "last-used",
         siteText("bundles.figure-last-used", "Last used"),
@@ -150,5 +156,144 @@
     );
   }
 
-  window.passCard = { typeLabel, termsLines, termsEl, figuresEl, durationWords, grantedBundles, bundleLine };
+  // Prod hosts are the apex and every prod- host (prod-submit and the per-deployment prod-<sha>.submit); the rest are ci.
+  function isProdSubmitHost(hostname) {
+    return hostname === "submit.diyaccounting.co.uk" || hostname.startsWith("prod-");
+  }
+
+  // The marketing page that posts about a pass, on the marketing site of the page's own environment.
+  function marketingPostUrl(pass, hostname = window.location.hostname) {
+    const marketingHost = isProdSubmitHost(hostname) ? "marketing.diyaccounting.co.uk" : "ci-marketing.diyaccounting.co.uk";
+    const url = new URL(`https://${marketingHost}/`);
+    url.searchParams.set("pass", pass.code);
+    url.hash = String(pass.bundleId || "").includes("vat") ? "submit-vat" : "submit-all";
+    return url.toString();
+  }
+
+  // The full pass URL as a link whose text is the URL itself.
+  function passLinkEl(url) {
+    return el("div", { class: "bundle-note pass-url" }, el("a", { href: url, class: "pass-url-link" }, url));
+  }
+
+  // qrcode.min.js declares QRCode as a global const, which is not a property of window.
+  function qrDataUrl(url) {
+    return typeof QRCode === "undefined"
+      ? Promise.resolve(null)
+      : QRCode.toDataURL(url, { width: 250, margin: 2, errorCorrectionLevel: "M" });
+  }
+
+  function pngFile(dataUrl, code) {
+    const [, base64] = dataUrl.split(",");
+    const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+    return new File([bytes], `${code}.png`, { type: "image/png" });
+  }
+
+  // Share sends the PNG where the browser can share files, and copies the image where it can copy
+  // one; a browser that can do neither gets no Share button.
+  function canShareFiles() {
+    try {
+      return Boolean(navigator.canShare && navigator.canShare({ files: [new File([""], "pass.png", { type: "image/png" })] }));
+    } catch {
+      return false;
+    }
+  }
+  function canCopyImage() {
+    return Boolean(navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== "undefined");
+  }
+
+  async function sharePass(button, file, url, title, { siteText }) {
+    if (canShareFiles() && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title, url });
+      } catch {
+        // The reader closed the share sheet.
+      }
+      return;
+    }
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]);
+    button.textContent = siteText("bundles.pass-qr-copied", "QR code copied");
+  }
+
+  /**
+   * One pass card's QR controls and link: the buttons for the card's button row (the QR toggle,
+   * Download, Share when the browser can share or copy an image, Copy link, and Post when a post URL
+   * is given), and the QR image and the full-URL link to put under it.
+   * @param {{code: string}} pass
+   * @param {string} url - the pass's own URL
+   * @param {{siteText: Function}} helpers
+   * @param {{postUrl?: string}} [options]
+   * @returns {{buttons: Element[], image: Element, link: Element}}
+   */
+  function qrControls(pass, url, helpers, { postUrl } = {}) {
+    const { siteText } = helpers;
+    const image = el("img", {
+      class: "pass-qr-image",
+      alt: siteText("bundles.pass-qr-alt", "QR code for pass {code}", { code: pass.code }),
+      width: "250",
+      height: "250",
+    });
+    image.hidden = true;
+    const toggle = el("button", { "type": "button", "class": "btn btn-small btn-secondary pass-qr-toggle", "aria-expanded": "false" });
+    toggle.textContent = siteText("bundles.pass-show-qr", "Show QR code");
+    const download = el("a", {
+      "class": "btn btn-small btn-secondary pass-qr-download",
+      "download": `${pass.code}.png`,
+      "aria-disabled": "true",
+    });
+    download.textContent = siteText("bundles.pass-qr-download", "Download QR code");
+    const share =
+      canShareFiles() || canCopyImage()
+        ? el(
+            "button",
+            { type: "button", class: "btn btn-small btn-secondary pass-qr-share", disabled: "" },
+            siteText("bundles.pass-qr-share", "Share QR code"),
+          )
+        : null;
+    const copy = el(
+      "button",
+      { "type": "button", "class": "btn btn-small btn-secondary pass-copy-link", "data-pass-url": url },
+      siteText("bundles.pass-copy-link", "Copy Link"),
+    );
+    const post = postUrl
+      ? el(
+          "a",
+          { href: postUrl, class: "btn btn-small btn-secondary pass-post", target: "_blank", rel: "noopener" },
+          siteText("bundles.pass-post", "Post"),
+        )
+      : null;
+
+    toggle.addEventListener("click", () => {
+      image.hidden = !image.hidden;
+      toggle.setAttribute("aria-expanded", String(!image.hidden));
+      toggle.textContent = image.hidden
+        ? siteText("bundles.pass-show-qr", "Show QR code")
+        : siteText("bundles.pass-hide-qr", "Hide QR code");
+    });
+    async function drawQr() {
+      const dataUrl = await qrDataUrl(url);
+      if (!dataUrl) return;
+      image.src = dataUrl;
+      download.href = dataUrl;
+      download.removeAttribute("aria-disabled");
+      if (!share) return;
+      share.removeAttribute("disabled");
+      share.addEventListener("click", () => sharePass(share, pngFile(dataUrl, pass.code), url, pass.code, helpers).catch(() => {}));
+    }
+    drawQr().catch(() => {});
+
+    return { buttons: [toggle, download, share, copy, post].filter(Boolean), image, link: passLinkEl(url) };
+  }
+
+  window.passCard = {
+    typeLabel,
+    termsLines,
+    termsEl,
+    figuresEl,
+    durationWords,
+    grantedBundles,
+    bundleLine,
+    marketingPostUrl,
+    passLinkEl,
+    qrControls,
+  };
 })();

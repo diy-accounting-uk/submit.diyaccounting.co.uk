@@ -3074,65 +3074,65 @@ cy = '''Blwch'''
 hash = "2d7841b4ecc5"
 cy = '''Swm (£)'''
 
-[strings."vat-submit.box-1-vat-due-in-the-50f77d"]
-hash = "50f77d59a4fe"
-cy = '''Blwch 1: TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill'''
+[strings."vat-submit.vat-due-in-the-period-on-e6272f"]
+hash = "e6272fd3a313"
+cy = '''TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill (blwch 1)'''
 
 [strings."vat-submit.enter-an-amount-with-up-to-1be124"]
 hash = "1be12402cfe1"
 cy = '''Nodwch swm gyda hyd at 2 le degol, er enghraifft £600 neu £193.54'''
 
-[strings."vat-submit.box-2-vat-due-in-the-194b1d"]
-hash = "194b1d5cb49f"
-cy = '''Blwch 2: TAW sy’n ddyledus yn y cyfnod ar gaffael nwyddau a wneir yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE'''
+[strings."vat-submit.vat-due-in-the-period-on-e90317"]
+hash = "e90317440f85"
+cy = '''TAW sy’n ddyledus yn y cyfnod ar gaffael nwyddau a wneir yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE (blwch 2)'''
 
 [strings."vat-submit.enter-an-amount-with-up-to-c102eb"]
 hash = "c102eb6fb8e3"
 cy = '''Nodwch swm gyda hyd at 2 le degol, er enghraifft £600 neu £193.54. Fel arfer 0 ers Brexit.'''
 
-[strings."vat-submit.box-3-total-vat-due-f077f5"]
-hash = "f077f54c4777"
-cy = '''Blwch 3: Cyfanswm y TAW sy’n ddyledus'''
+[strings."vat-submit.total-vat-due-box-3-67c11a"]
+hash = "67c11a74b297"
+cy = '''Cyfanswm y TAW sy’n ddyledus (blwch 3)'''
 
 [strings."vat-submit.calculated-the-sum-of-boxes-1-a0486a"]
 hash = "a0486a225cea"
 cy = '''Wedi’i gyfrifo: cyfanswm blychau 1 a 2'''
 
-[strings."vat-submit.box-4-vat-reclaimed-in-the-58efa3"]
-hash = "58efa3ad43a4"
-cy = '''Blwch 4: TAW a adhawliwyd yn y cyfnod ar bryniannau a mewnbynnau eraill (gan gynnwys caffaeliadau yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE)'''
+[strings."vat-submit.vat-reclaimed-in-the-period-on-84b251"]
+hash = "84b251898f3e"
+cy = '''TAW a adhawliwyd yn y cyfnod ar bryniannau a mewnbynnau eraill (gan gynnwys caffaeliadau yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE) (blwch 4)'''
 
-[strings."vat-submit.box-5-net-vat-to-pay-fc79f7"]
-hash = "fc79f7804a94"
-cy = '''Blwch 5: TAW net i dalu i CThEF neu ei hadennill'''
+[strings."vat-submit.net-vat-to-pay-to-hmrc-6b30d6"]
+hash = "6b30d63e5a65"
+cy = '''TAW net i dalu i CThEF neu ei hadennill (blwch 5)'''
 
 [strings."vat-submit.calculated-the-difference-between-boxes-3-3af40b"]
 hash = "3af40b62c183"
 cy = '''Wedi’i gyfrifo: y gwahaniaeth rhwng blychau 3 a 4, bob amser yn swm positif'''
 
-[strings."vat-submit.box-6-total-value-of-sales-d1656e"]
-hash = "d1656e6bda9b"
-cy = '''Blwch 6: Cyfanswm gwerth y gwerthiannau a chyflenwadau eraill, ac eithrio TAW'''
+[strings."vat-submit.total-value-of-sales-and-all-f78600"]
+hash = "f786002202c9"
+cy = '''Cyfanswm gwerth y gwerthiannau a chyflenwadau eraill, ac eithrio TAW (blwch 6)'''
 
 [strings."vat-submit.enter-a-whole-number-without-pence-c5339d"]
 hash = "c5339dc4b897"
 cy = '''Nodwch rif cyfan heb geiniogau, er enghraifft £15000'''
 
-[strings."vat-submit.box-7-total-value-of-purchases-1ee58e"]
-hash = "1ee58eb6daa8"
-cy = '''Blwch 7: Cyfanswm gwerth y pryniannau a’r holl fewnbynnau eraill, heb gynnwys TAW'''
+[strings."vat-submit.total-value-of-purchases-and-all-7e0d9f"]
+hash = "7e0d9f1c5049"
+cy = '''Cyfanswm gwerth y pryniannau a’r holl fewnbynnau eraill, heb gynnwys TAW (blwch 7)'''
 
-[strings."vat-submit.box-8-total-value-of-all-2b4f8e"]
-hash = "2b4f8e6603c7"
-cy = '''Blwch 8: Cyfanswm gwerth anfon y nwyddau a’r costau cysylltiedig (ac eithrio TAW) o Ogledd Iwerddon i Aelod-wladwriaethau’r UE'''
+[strings."vat-submit.total-value-of-all-supplies-of-1a2ad1"]
+hash = "1a2ad16b392a"
+cy = '''Cyfanswm gwerth anfon y nwyddau a’r costau cysylltiedig (ac eithrio TAW) o Ogledd Iwerddon i Aelod-wladwriaethau’r UE (blwch 8)'''
 
 [strings."vat-submit.enter-a-whole-number-without-pence-fb06e5"]
 hash = "fb06e570710b"
 cy = '''Nodwch rif cyfan heb geiniogau. Fel arfer 0 ers Brexit.'''
 
-[strings."vat-submit.box-9-total-value-of-all-c20913"]
-hash = "c2091393276f"
-cy = '''Blwch 9: Cyfanswm gwerth caffael y nwyddau a’r costau cysylltiedig (ac eithrio TAW) a wneir yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE'''
+[strings."vat-submit.total-value-of-all-acquisitions-of-1d4b25"]
+hash = "1d4b254ce0d3"
+cy = '''Cyfanswm gwerth caffael y nwyddau a’r costau cysylltiedig (ac eithrio TAW) a wneir yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE (blwch 9)'''
 
 [strings."vat-submit.declaration-760934"]
 hash = "7609342dc466"
@@ -3682,13 +3682,17 @@ cy = '''Eich derbynebau'''
 hash = "ae44cc60af59"
 cy = '''Y derbynebau a anfonodd CThEF a Thŷ’r Cwmnïau yn ôl ar gyfer eich cyflwyniadau'''
 
-[strings."receipts.date-99c40a"]
-hash = "99c40ab40592"
-cy = '''Dyddiad'''
+[strings."receipts.period-6e795d"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
 
-[strings."receipts.receipt-dad5a9"]
-hash = "dad5a9692313"
-cy = '''Derbynneb'''
+[strings."receipts.submission-8d11f7"]
+hash = "8d11f7f3b359"
+cy = '''Cyflwyniad'''
+
+[strings."receipts.submitted-649004"]
+hash = "64900440a8c9"
+cy = '''Cyflwynwyd'''
 
 [strings."receipts.no-receipts-yet-3d93a3"]
 hash = "3d93a35cf00f"
@@ -3726,13 +3730,13 @@ cy = '''{part} o {parts}'''
 hash = "3d93a35cf00f"
 cy = '''Dim derbynebau eto.'''
 
-[strings."receipts.col-date"]
-hash = "99c40ab40592"
-cy = '''Dyddiad'''
+[strings."receipts.col-period"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
 
-[strings."receipts.col-receipt"]
-hash = "dad5a9692313"
-cy = '''Derbynneb'''
+[strings."receipts.col-submission"]
+hash = "8d11f7f3b359"
+cy = '''Cyflwyniad'''
 
 [strings."receipts.kind-accounts"]
 hash = "8a7c8b67fe8b"
@@ -15888,8 +15892,8 @@ cy = '''Er enghraifft, £600 neu £1,200'''
 
 # as ch.ct.box-label
 [strings."ch.ct600.box-label"]
-hash = "510e5331202a"
-cy = '''Blwch {box}: {label}'''
+hash = "4a51cfda7e63"
+cy = '''{label} (blwch {box})'''
 
 # no HMRC Welsh found
 [strings."ch.ct600.long-period-donations"]
@@ -15959,8 +15963,8 @@ cy = '''Dim mwy na chost gwerthiant adio treuliau gweinyddol.'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
 [strings."ch.ct600.donations"]
-hash = "6fc49413f093"
-cy = '''Blwch 305: Rhoddion a adiwyd yn ôl ac a hawliwyd'''
+hash = "72cd773d9f8d"
+cy = '''Rhoddion a adiwyd yn ôl ac a hawliwyd (blwch 305)'''
 
 # no HMRC Welsh found
 [strings."ch.ct600.donations-hint"]
@@ -16087,8 +16091,8 @@ cy = '''A oes unrhyw ran ohono wedi’i had-dalu, ei rhyddhau neu ei dileu ers d
 
 # HMRC Welsh CT600 form
 [strings."ch.ct600.donations-paid"]
-hash = "3f37fcb94066"
-cy = '''Blwch 305: Cyfraniadau cymhwysol a dalwyd yn y cyfnod cyfrifyddu'''
+hash = "5baf985b9238"
+cy = '''Cyfraniadau cymhwysol a dalwyd yn y cyfnod cyfrifyddu (blwch 305)'''
 
 # no HMRC Welsh found
 [strings."ch.ct600.donations-paid-hint"]
@@ -28076,8 +28080,8 @@ hash = "3d3500c2c85e"
 cy = '''Blwch {box}'''
 
 [strings."field.reference-label"]
-hash = "d6937e8b7d22"
-cy = '''{reference}: {label}'''
+hash = "53097729e898"
+cy = '''{label} ({reference})'''
 
 [strings."field.source-ct600a-guide"]
 hash = "13c9417912d5"
@@ -29736,6 +29740,166 @@ cy = '''<strong>Dolenni at ffurflenni’r cyfrifon a Ffurflen Dreth y Cwmni, ac 
 [strings."privacy.purpose-the-ai-client-uses-the-c450b3"]
 hash = "c450b3cfa04a"
 cy = '''<strong>Diben</strong>: mae’r cleient AI yn defnyddio’r data i ddangos eich llyfrau DIYA-GL i chi, i gadw eich cofnodion ynddynt pan fyddwch yn gofyn iddo, i gyfrifo Ffurflen TAW, cyfrifon cwmni neu Ffurflen Dreth y Cwmni, ac i ddweud wrthych pryd mae ffeilio cwmni yn ddyledus. Yna rydych chi’n gwirio’r ffigurau ac yn eu ffeilio eich hun yn eich porwr. Nid ydym yn defnyddio’r data at unrhyw ddiben arall.'''
+
+[strings."receipts.kind-vat-return"]
+hash = "aa015a068e3f"
+cy = '''Ffurflen TAW'''
+
+[strings."receipts.kind-micro-entity-accounts"]
+hash = "b8156d93e1d2"
+cy = '''Cyfrifon micro-endid'''
+
+[strings."receipts.kind-small-company-accounts"]
+hash = "77ba8c1168e2"
+cy = '''Cyfrifon cwmni bach'''
+
+[strings."receipts.kind-itsa-period-self-employment"]
+hash = "1bf23789db46"
+cy = '''Diweddariad chwarterol Treth Incwm: hunangyflogaeth'''
+
+[strings."receipts.kind-itsa-period-uk-property"]
+hash = "a162636ecf13"
+cy = '''Diweddariad chwarterol Treth Incwm: eiddo yn y DU'''
+
+[strings."receipts.kind-itsa-period-foreign-property"]
+hash = "e1a236385b2b"
+cy = '''Diweddariad chwarterol Treth Incwm: eiddo tramor'''
+
+[strings."receipts.kind-itsa-annual-self-employment"]
+hash = "d7201c3c25c9"
+cy = '''Diweddariad blynyddol Treth Incwm: hunangyflogaeth'''
+
+[strings."receipts.kind-itsa-annual-uk-property"]
+hash = "17174a3b0ab8"
+cy = '''Diweddariad blynyddol Treth Incwm: eiddo yn y DU'''
+
+[strings."receipts.kind-itsa-annual-foreign-property"]
+hash = "81021e638841"
+cy = '''Diweddariad blynyddol Treth Incwm: eiddo tramor'''
+
+[strings."receipts.kind-itsa-final-declaration"]
+hash = "31abe1a46f74"
+cy = '''Datganiad terfynol Treth Incwm'''
+
+[strings."receipts.kind-itsa-losses-and-claims"]
+hash = "4d47108dfbcb"
+cy = '''Colledion a hawliadau Treth Incwm'''
+
+[strings."receipts.kind-itsa-tax-liability-adjustments"]
+hash = "990001beff54"
+cy = '''Addasiadau i rwymedigaeth Treth Incwm'''
+
+[strings."receipts.kind-itsa-update"]
+hash = "3b7513eafb57"
+cy = '''Diweddariad Treth Incwm'''
+
+[strings."receipts.kind-receipt"]
+hash = "dad5a9692313"
+cy = '''Derbynneb'''
+
+[strings."receipts.col-submitted"]
+hash = "64900440a8c9"
+cy = '''Cyflwynwyd'''
+# == Standard wording offered beside the free-text boxes of the accounts and CT600 forms: std.* ==
+
+[strings."std.use-standard-wording"]
+hash = "cbaf87be343c"
+cy = '''Defnyddio geiriad safonol'''
+
+[strings."std.advance-interest-free"]
+hash = "2b4d5ba68cd0"
+cy = '''Di-log, i’w ad-dalu ar alw'''
+
+[strings."std.advance-official-rate"]
+hash = "93cf4fb3500e"
+cy = '''Llog ar gyfradd swyddogol CThEF'''
+
+[strings."std.advance-fixed-rate"]
+hash = "50665cca8393"
+cy = '''Llog ar gyfradd sefydlog'''
+
+[strings."std.depreciation-straight-line"]
+hash = "30c23ab7a119"
+cy = '''Llinell syth'''
+
+[strings."std.depreciation-reducing-balance"]
+hash = "da39c9b04f8b"
+cy = '''Balans gostyngol'''
+
+[strings."std.accountants-instructions"]
+hash = "8b6b9cf33d2f"
+cy = '''O’ch cyfarwyddiadau'''
+
+[strings."std.accountants-icaew"]
+hash = "7103eb0e9d00"
+cy = '''Geiriad llunio ICAEW'''
+
+[strings."std.revision-not-complying"]
+hash = "73460c02dfe1"
+cy = '''Nid oedd yn cydymffurfio â’r Ddeddf'''
+
+[strings."std.revision-error"]
+hash = "76561fbc6452"
+cy = '''Roedd gwall ynddynt'''
+
+[strings."std.status-director"]
+hash = "c149bc14e45c"
+cy = '''Cyfarwyddwr'''
+
+[strings."std.status-secretary"]
+hash = "a631bbb2c8ab"
+cy = '''Ysgrifennydd y cwmni'''
+
+[strings."std.status-agent"]
+hash = "3e6d4159ef37"
+cy = '''Asiant awdurdodedig'''
+
+[strings."std.box-has-text"]
+hash = "6aefd3b070a2"
+cy = '''Mae eich testun eich hun yn y blwch hwn. Cliriwch ef i ddefnyddio geiriad safonol.'''
+
+[strings."bundles.pass-show-qr"]
+hash = "f5cb68c3d794"
+cy = '''Dangos y cod QR'''
+
+[strings."bundles.pass-hide-qr"]
+hash = "bc6fe0a54126"
+cy = '''Cuddio’r cod QR'''
+
+[strings."bundles.pass-qr-download"]
+hash = "41ac000a0c49"
+cy = '''Lawrlwytho’r cod QR'''
+
+[strings."bundles.pass-qr-share"]
+hash = "6423eb525012"
+cy = '''Rhannu’r cod QR'''
+
+[strings."bundles.pass-qr-copied"]
+hash = "9e80924f77f9"
+cy = '''Cod QR wedi’i gopïo'''
+
+[strings."bundles.pass-qr-alt"]
+hash = "e74bc87cbeac"
+cy = '''Cod QR ar gyfer tocyn {code}'''
+[strings."ch.ct.declaration-again"]
+hash = "cc2f59eaca74"
+cy = '''Ticiwch y datganiad ar y ffurflen, yna gwelwch ragolwg o’r Ffurflen Dreth eto cyn i chi ei hanfon.'''
+
+[strings."ch.ct.amending"]
+hash = "7d5b584c655d"
+cy = '''Rydych yn diwygio’r Ffurflen Dreth y Cwmni a dderbyniwyd ar {date} ({reference}). Mae CThEF yn rhoi’r un hon yn ei lle.'''
+
+[strings."ch.ct.amending-undated"]
+hash = "fbb146356782"
+cy = '''Rydych yn diwygio’r Ffurflen Dreth y Cwmni a dderbyniodd CThEF ({reference}). Mae CThEF yn rhoi’r un hon yn ei lle.'''
+
+[strings."ch.ct.amending-plain"]
+hash = "ae7ef3fea758"
+cy = '''Rydych yn diwygio Ffurflen Dreth y Cwmni a dderbyniodd CThEF. Mae CThEF yn rhoi’r un hon yn ei lle.'''
+
+[strings."ch-tax-return.this-is-the-government-gateway-sign-17bad7"]
+hash = "17bad7bbcf4e"
+cy = '''Dyma’r manylion mewngofnodi Porth y Llywodraeth ar gyfer Treth Gorfforaeth, nid eich manylion mewngofnodi DIY Accounting Submit.'''
 
 # == The MTD calendar's MCP column: what prod's hosted connector offers ==
 

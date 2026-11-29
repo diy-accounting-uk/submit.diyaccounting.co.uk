@@ -826,6 +826,26 @@ test.describe("File Confirmation Statement page", () => {
     await page.screenshot({ path: "target/csp1-screens/own-presenter-option-open.png", fullPage: true });
   });
 
+  test("the presenter fields open empty and are skipped by password managers", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadPage(page);
+    await lookUpCompany(page);
+    await page.evaluate(() => {
+      document.getElementById("ownPresenterId").value = "person@example.com";
+      document.getElementById("ownPresenterCode").value = "saved-site-password";
+    });
+
+    await page.check("#useOwnPresenter");
+    for (const id of ["ownPresenterId", "ownPresenterCode", "companyAuthCode"]) {
+      await expect(page.locator(`#${id}`), id).toHaveAttribute("data-1p-ignore", "");
+      await expect(page.locator(`#${id}`), id).toHaveAttribute("data-lpignore", "true");
+    }
+    await expect(page.locator("#ownPresenterId")).toHaveValue("");
+    await expect(page.locator("#ownPresenterCode")).toHaveValue("");
+    await expect(page.locator("#ownPresenterCode")).toHaveAttribute("autocomplete", "new-password");
+  });
+
   test("asks for both presenter parts before reading the register data", async ({ page }) => {
     setupPage(page);
     await setupRoutes(page);
@@ -1074,7 +1094,7 @@ test.describe("File Confirmation Statement page", () => {
     await delay(200);
   }
 
-  test("each field of the review form leads with the section of the Companies Act that asks for it, with a note that links to it", async ({
+  test("each field of the review form puts the section of the Companies Act that asks for it after the label, with a note that links to it", async ({
     page,
   }) => {
     setupPage(page);
@@ -1083,10 +1103,12 @@ test.describe("File Confirmation Statement page", () => {
     await lookUpCompany(page);
     await enterAuthCode(page);
 
-    await expect(page.locator('label[for="reviewDate"]')).toHaveText("Companies Act section 853A: Confirmation statement date");
-    await expect(page.locator('label[for="sicCodes"]')).toHaveText("Companies Act section 853C: SIC codes");
-    await expect(page.locator('label[for="registeredEmailAddress"]')).toHaveText("Companies Act section 88A: Registered email address");
-    await expect(page.locator('label[for="lawfulPurposeStatement"]')).toContainText("Companies Act section 853BA: The company confirms");
+    await expect(page.locator('label[for="reviewDate"]')).toHaveText("Confirmation statement date (Companies Act section 853A)");
+    await expect(page.locator('label[for="sicCodes"]')).toHaveText("SIC codes (Companies Act section 853C)");
+    await expect(page.locator('label[for="registeredEmailAddress"]')).toHaveText("Registered email address (Companies Act section 88A)");
+    await expect(page.locator('label[for="lawfulPurposeStatement"]')).toHaveText(
+      /^The company confirms.*\(Companies Act section 853BA\)$/s,
+    );
     await expect(page.locator("#sicCodes-hint")).toContainText("Enter up to four, separated by commas.");
     await expect(page.locator("#sicCodes-hint a")).toHaveAttribute("href", "https://www.legislation.gov.uk/ukpga/2006/46/section/853C");
     await expect(page.locator("#sicCodes-hint a")).toHaveText("Companies Act 2006, section 853C");
@@ -1095,7 +1117,7 @@ test.describe("File Confirmation Statement page", () => {
       "totalAmountUnpaid-hint totalAmountUnpaid-money-hint",
     );
     await expect(page.locator('label[for="directorPersonalCode-0"]')).toHaveText(
-      "Companies Act section 1110A: Companies House personal code",
+      "Companies House personal code (Companies Act section 1110A)",
     );
     await expect(page.locator("#directorPersonalCode-0-hint")).toContainText("for example CWMPS832223");
     await page.screenshot({ path: recordScreenshotPath("confirmation-statement-review-fields", 1280), fullPage: true });
@@ -1196,7 +1218,7 @@ test.describe("File Confirmation Statement page", () => {
     await reachPreview(page);
     await page.click("#submitFilingBtn");
     await expect(page.locator("#pscFollowUp")).toBeVisible();
-    await expect(page.locator('label[for="pscPersonalCode-0"]')).toHaveText("Companies Act section 790LM: PSC personal code");
+    await expect(page.locator('label[for="pscPersonalCode-0"]')).toHaveText("PSC personal code (Companies Act section 790LM)");
 
     await page.fill("#pscPersonalCode-0", "CWMPS832223");
     await page.click('[data-psc-verify-index="0"]');

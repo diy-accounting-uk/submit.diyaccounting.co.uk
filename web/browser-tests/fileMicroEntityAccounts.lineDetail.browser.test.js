@@ -11,13 +11,13 @@ import { DATES, longDate, lookUpCompany, serveAccountsSite } from "./accountsLin
 const lineRow = (page, field) => page.locator("tr", { has: page.locator(`#current${field}`) });
 
 test.describe("File micro-entity accounts page - each line's format item, note and spreadsheet cells", () => {
-  test("a line leads with its format item, its note links the Regulations, and its cells open from a closed disclosure", async ({
+  test("a line ends with its format item in brackets, its note links the Regulations, and its cells open from a closed disclosure", async ({
     page,
   }) => {
     await serveAccountsSite(page);
     await lookUpCompany(page, "fileMicroEntityAccounts", "00000001");
     const heading = lineRow(page, "CreditorsWithinOneYear").locator("th");
-    await expect(heading.locator(".line-label")).toHaveText("Balance sheet item E: Creditors: amounts falling due within one year");
+    await expect(heading.locator(".line-label")).toHaveText("Creditors: amounts falling due within one year (Balance sheet item E)");
     await expect(page.locator("#lineCreditorsWithinOneYear-hint a")).toHaveAttribute(
       "href",
       "https://www.legislation.gov.uk/uksi/2008/409/schedule/1/part/1",
@@ -40,7 +40,7 @@ test.describe("File micro-entity accounts page - each line's format item, note a
         { timeout: 10_000 },
       )
       .toBeGreaterThan(0);
-    await expect(heading).toHaveText("Balance sheet item E: Creditors: amounts falling due within one year");
+    await expect(heading).toHaveText("Creditors: amounts falling due within one year (Balance sheet item E)");
     await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveAttribute("aria-describedby", /\blineCreditorsWithinOneYear-hint\b/);
     await expect(page.locator("#priorCreditorsWithinOneYear")).toHaveAttribute("aria-describedby", /\blineCreditorsWithinOneYear-hint\b/);
   });
@@ -49,9 +49,9 @@ test.describe("File micro-entity accounts page - each line's format item, note a
     await serveAccountsSite(page);
     await lookUpCompany(page, "fileMicroEntityAccounts", "00000001");
     const heading = lineRow(page, "PrepaymentsAccruedIncome").locator("th");
-    await expect(heading.locator(".line-label")).toHaveText("Balance sheet item D: Prepayments and accrued income (optional)");
+    await expect(heading.locator(".line-label")).toHaveText("Prepayments and accrued income (Balance sheet item D) (optional)");
     await expect(page.locator("#linePrepaymentsAccruedIncome-source")).toContainText("The spreadsheets have no cell for this.");
-    await expect(lineRow(page, "CapitalAndReserves").locator(".line-label")).toHaveText("Balance sheet item K: Capital and reserves");
+    await expect(lineRow(page, "CapitalAndReserves").locator(".line-label")).toHaveText("Capital and reserves (Balance sheet item K)");
   });
 
   test("last year's column says it came from the accounts filed at Companies House, and the lines left at 0 keep their names", async ({
@@ -68,11 +68,11 @@ test.describe("File micro-entity accounts page - each line's format item, note a
     );
   });
 
-  test("the Welsh page leads each line with its format item in Welsh", async ({ page }) => {
+  test("the Welsh page ends each line with its format item in Welsh, in brackets", async ({ page }) => {
     await serveAccountsSite(page);
     await lookUpCompany(page, "fileMicroEntityAccounts", "00000001", { welsh: true });
     await expect(lineRow(page, "CapitalAndReserves").locator(".line-label")).toHaveText(
-      "Eitem K y fantolen: Cyfalaf a chronfeydd wrth gefn",
+      "Cyfalaf a chronfeydd wrth gefn (Eitem K y fantolen)",
     );
     await expect(page.locator("#lineFixedAssets-source summary")).toHaveText("Yn nhaenlenni DIY Accounting");
   });

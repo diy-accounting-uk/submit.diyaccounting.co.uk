@@ -59,13 +59,19 @@ export function referenceText(field) {
 }
 
 /**
- * The label led by its reference. A label that already names its box number, in either language,
- * keeps its words, and so does a field the register gives no reference.
+ * The label with its reference after it in brackets. A label that already names its box number, in
+ * either language, keeps its words, and so does a field the register gives no reference.
  */
+// In brackets after the label a box reads in lower case: "Trading losses brought forward (box 160)".
+function bracketedReference(field) {
+  const reference = referenceText(field);
+  return /^(Box|Boxes|Blwch|Blychau) /.test(reference) ? reference.charAt(0).toLowerCase() + reference.slice(1) : reference;
+}
+
 export function labelWithReference(field) {
   if (field.box === undefined && field.reference === undefined) return field.label;
   if (field.box !== undefined && new RegExp(`(^|\\D)${field.box}(\\D|$)`).test(field.label)) return field.label;
-  return siteText("field.reference-label", "{reference}: {label}", { reference: referenceText(field), label: field.label });
+  return siteText("field.reference-label", "{label} ({reference})", { reference: bracketedReference(field), label: field.label });
 }
 
 const COMPANIES_ACT = /^https:\/\/www\.legislation\.gov\.uk\/ukpga\/2006\/46\/section\/(\w+)$/;

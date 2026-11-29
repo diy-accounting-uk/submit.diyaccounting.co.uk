@@ -172,10 +172,10 @@ test.describe("foreign property details", () => {
     ]);
   });
 
-  test("leads the country with its SA106 column and links HMRC's notes in its hint", async ({ page }) => {
+  test("ends the country with its SA106 column in brackets and links HMRC's notes in its hint", async ({ page }) => {
     await loadList(page);
     await page.locator("#addPropertyBtn").click();
-    await expect(page.locator('label[for="propertyCountry"]')).toHaveText("SA106 column A: Country or territory");
+    await expect(page.locator('label[for="propertyCountry"]')).toHaveText("Country or territory (SA106 column A)");
     await expect(page.locator("#propertyCountry-hint")).toHaveText(
       "Where the property is. You cannot change this after you add the property. Foreign (SA106) notes.",
     );

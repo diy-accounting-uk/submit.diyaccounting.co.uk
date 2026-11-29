@@ -477,7 +477,7 @@ export async function grantBundle(
   if (tokensGranted !== undefined) {
     newBundle.tokensGranted = tokensGranted;
     newBundle.tokensConsumed = 0;
-    if (refreshInterval && expiry) {
+    if (refreshInterval) {
       newBundle.tokenResetAt = parseIsoDurationToDate(new Date(), refreshInterval, {
         onUnsupported: (iso) => logger.warn({ message: "Unsupported ISO duration format, cannot parse:", iso }),
       }).toISOString();

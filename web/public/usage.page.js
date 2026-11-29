@@ -62,7 +62,7 @@ function messageRow(columns, text) {
   return row;
 }
 
-function renderTokenSources(bundles, catalogue) {
+function renderTokenSources(bundles, catalogue, totalRemaining) {
   const body = document.getElementById("tokenSourcesBody");
   const tokenBundles = (bundles || []).filter(function (b) {
     return b.allocated && b.tokensGranted !== undefined;
@@ -74,9 +74,15 @@ function renderTokenSources(bundles, catalogue) {
   }
 
   const rows = tokenBundles.map(function (b) {
-    const remaining = b.tokensGranted === "unlimited" ? "Unlimited" : Math.max(0, (b.tokensGranted || 0) - (b.tokensConsumed || 0));
+    const expiryTime = b.expiry ? new Date(b.expiry).getTime() : NaN;
+    const lapsed = !isNaN(expiryTime) && expiryTime <= Date.now();
+    // A lapsed bundle's tokens can no longer be spent, so none are left, as the header's total counts them.
+    let remaining = b.tokensGranted === "unlimited" ? "Unlimited" : Math.max(0, (b.tokensGranted || 0) - (b.tokensConsumed || 0));
+    if (lapsed && remaining !== "Unlimited") remaining = 0;
     let expiryInfo = "";
-    if (b.tokenResetAt) {
+    if (lapsed) {
+      expiryInfo = "Expired " + new Date(expiryTime).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    } else if (b.tokenResetAt) {
       const resetDate = new Date(b.tokenResetAt);
       if (!isNaN(resetDate.getTime()))
         expiryInfo = "Refreshes " + resetDate.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -93,6 +99,11 @@ function renderTokenSources(bundles, catalogue) {
       expiryInfo || "-",
     ]);
   });
+  // The total is the one the page header shows, so the two always agree.
+  if (typeof totalRemaining === "number" && !tokenBundles.some((b) => b.tokensGranted === "unlimited")) {
+    const total = tableRow(["Total", "", totalRemaining, ""], "token-total");
+    rows.push(total);
+  }
   body.replaceChildren(...rows);
 }
 
@@ -136,7 +147,7 @@ function renderTokenConsumption(bundles, catalogue) {
 async function loadUsage() {
   const [data, catalogue] = await Promise.all([fetchBundleData(), window.catalogueNames.loadCatalogue()]);
   if (!data) return;
-  renderTokenSources(data.bundles || [], catalogue);
+  renderTokenSources(data.bundles || [], catalogue, data.tokensRemaining);
   renderTokenConsumption(data.bundles || [], catalogue);
   renderSubscriptionManagement(data.bundles || []);
 }

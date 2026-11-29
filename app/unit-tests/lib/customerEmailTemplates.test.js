@@ -200,6 +200,23 @@ describe("lib/customerEmailTemplates", () => {
     expect(m.html).toContain("cid:pass-qr");
   });
 
+  test("pass-generated shows the full pass URL as a link beside the button, in English and in Welsh", () => {
+    for (const [language, url] of [
+      ["en", "https://submit.example.test/pass.html?pass=ab-cd"],
+      ["cy", "https://submit.example.test/cy/pass.html?pass=ab-cd"],
+    ]) {
+      const m = buildCustomerEmail({
+        kind: "pass-generated",
+        data: { code: "ab-cd", bundleId: "day-guest", maxUses: 1, language },
+        baseUrl,
+        catalog,
+      });
+      const links = [...m.html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, href, text]) => ({ href, text }));
+      expect(links).toContainEqual({ href: url, text: url });
+      expect(links.filter((link) => link.href === url)).toHaveLength(2);
+    }
+  });
+
   describe("pass-generated is written for the person who generated the pass to share", () => {
     const passCatalog = { bundles: [{ id: "week-guest", name: "Week pass", tokensGranted: 3, timeout: "P7D" }] };
     const passData = {

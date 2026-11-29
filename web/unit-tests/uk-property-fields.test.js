@@ -23,7 +23,7 @@ describe("the UK property fields' SA105 boxes", () => {
       "UK property boxes 24 to 29",
     );
     expect(labelWithReference({ id: "travelCosts", label: "Travel costs", ...UK_PROPERTY_FIELD_REGISTER.travelCosts })).toBe(
-      "UK property box 29: Travel costs",
+      "Travel costs (UK property box 29)",
     );
   });
 
@@ -64,13 +64,13 @@ describe("marking the UK property fields on a page", () => {
       </div>`;
   });
 
-  test("leads the label with the box, puts the note under it and describes the input by it, once", () => {
+  test("puts the box after the label in brackets, the note under it and describes the input by it, once", () => {
     expect(markUkPropertyFields()).toEqual(["repairsAndMaintenance"]);
     expect(markUkPropertyFields()).toEqual([]);
 
     const label = document.querySelector('label[for="repairsAndMaintenance"]');
-    expect(label.textContent).toBe("UK property box 25: Repairs and maintenance");
-    expect(label.dataset.baseLabel).toBe("UK property box 25: Repairs and maintenance");
+    expect(label.textContent).toBe("Repairs and maintenance (UK property box 25)");
+    expect(label.dataset.baseLabel).toBe("Repairs and maintenance (UK property box 25)");
     const note = label.nextElementSibling;
     expect(note.id).toBe("repairsAndMaintenance-term-hint");
     expect(note.querySelector("a").href).toBe(SA105_NOTES);

@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/browser-tests/selfEmploymentFieldPattern.browser.test.js
-// The self-employment pages as a reader sees them: each field led by its SA103F box, its note
+// The self-employment pages as a reader sees them: each field ending with its SA103F box in brackets, its note
 // with the link to the SA103F notes, its "In DIY Accounting's spreadsheets" disclosure, the stage
 // of a write to HMRC, and the panel a refused write leaves. The field detail, hmrc-service.js, the
 // failure panel and the status messages are the real ones; only the request to Submit's API is
@@ -123,12 +123,12 @@ const HMRC_RULE = {
 };
 
 test.describe("the self-employment quarterly update", () => {
-  test("leads each field with its SA103F box, links the SA103F notes and names the spreadsheet cell", async ({ page }) => {
+  test("ends each field with its SA103F box in brackets, links the SA103F notes and names the spreadsheet cell", async ({ page }) => {
     await openPage(page, "selfEmploymentPeriod.html", { status: 200, body: {} });
 
-    await expect(page.locator('label[for="turnover"]')).toHaveText("Box 15: Turnover");
-    await expect(page.locator('label[for="costOfGoods"]')).toHaveText("Box 17: Cost of goods");
-    await expect(page.locator('label[for="costOfGoodsDisallowable"]')).toHaveText(/^Box 32: /);
+    await expect(page.locator('label[for="turnover"]')).toHaveText("Turnover (box 15)");
+    await expect(page.locator('label[for="costOfGoods"]')).toHaveText("Cost of goods (box 17)");
+    await expect(page.locator('label[for="costOfGoodsDisallowable"]')).toHaveText(/ \(box 32\)$/);
     const note = page.locator("#turnover-field-hint");
     await expect(note.locator("a")).toHaveAttribute("href", SA103F_NOTES);
     await expect(note.locator("a")).toHaveText("SA103F notes");
@@ -173,22 +173,22 @@ test.describe("the self-employment quarterly update", () => {
 });
 
 test.describe("the self-employment annual submission and adjustments", () => {
-  test("lead the allowances and the adjustments with their SA103F boxes", async ({ page }) => {
+  test("end the allowances and the adjustments with their SA103F boxes in brackets", async ({ page }) => {
     await openPage(page, "annualSubmission.html", { status: 200, body: { adjustments: {}, allowances: {}, nonFinancials: {} } });
     await page.fill("#nino", "AA123456A");
     await page.fill("#businessId", "XAIS12345678901");
     await page.selectOption("#taxYear", { index: 1 });
     await page.click("#loadBtn");
     await expect(page.locator("#annualEditForm")).toBeVisible();
-    await expect(page.locator('label[for="annualInvestmentAllowance"]')).toHaveText(/^Box 49: /);
-    await expect(page.locator('label[for="zeroEmissionsCarAllowance"]')).toHaveText(/^Box 52\.1: /);
+    await expect(page.locator('label[for="annualInvestmentAllowance"]')).toHaveText(/ \(box 49\)$/);
+    await expect(page.locator('label[for="zeroEmissionsCarAllowance"]')).toHaveText(/ \(box 52\.1\)$/);
     await expect(page.locator("#annualInvestmentAllowance-field-source")).toContainText("D139");
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "annual-fields.png"), fullPage: true });
   });
 
-  test("the adjustments page leads its two adjustments with the boxes they adjust", async ({ page }) => {
+  test("the adjustments page ends its two adjustments with the boxes they adjust in brackets", async ({ page }) => {
     await openPage(page, "adjustments.html", { status: 200, body: {} });
-    await expect(page.locator('label[for="adjustTurnover"]')).toHaveText(/^Box 15: /);
-    await expect(page.locator('label[for="adjustCostOfGoods"]')).toHaveText(/^Box 17: /);
+    await expect(page.locator('label[for="adjustTurnover"]')).toHaveText(/ \(box 15\)$/);
+    await expect(page.locator('label[for="adjustCostOfGoods"]')).toHaveText(/ \(box 17\)$/);
   });
 });

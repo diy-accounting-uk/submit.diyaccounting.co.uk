@@ -67,6 +67,47 @@ describe("tokenEnforcement", () => {
       expect(consumeToken).toHaveBeenCalledWith("user-1", "day-guest", 1);
     });
 
+    it("writes the token event before it resolves, so a Lambda that returns at once does not lose it", async () => {
+      getUserBundles.mockResolvedValueOnce([{ bundleId: "day-guest", tokensGranted: 3, tokensConsumed: 0 }]);
+      consumeToken.mockResolvedValueOnce({ consumed: true, tokensRemaining: 2 });
+      let written = false;
+      recordTokenEvent.mockImplementationOnce(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        written = true;
+        return { updated: true };
+      });
+
+      await consumeTokenForActivity("user-1", "submit-vat", baseCatalog);
+
+      expect(written).toBe(true);
+      expect(recordTokenEvent).toHaveBeenCalledWith("user-1", "day-guest", { activity: "submit-vat", tokensUsed: 1 });
+    });
+
+    it("keeps the charge when the token event write fails, and logs the failure", async () => {
+      getUserBundles.mockResolvedValueOnce([{ bundleId: "day-guest", tokensGranted: 3, tokensConsumed: 0 }]);
+      consumeToken.mockResolvedValueOnce({ consumed: true, tokensRemaining: 2 });
+      recordTokenEvent.mockRejectedValueOnce(new Error("throttled"));
+
+      const result = await consumeTokenForActivity("user-1", "submit-vat", baseCatalog);
+
+      expect(result).toEqual(expect.objectContaining({ consumed: true, tokensRemaining: 2, cost: 1 }));
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Failed to record token event", error: "throttled" }),
+      );
+    });
+
+    it("spends no token from a lapsed bundle, and takes it from one still running", async () => {
+      getUserBundles.mockResolvedValueOnce([
+        { bundleId: "day-guest", tokensGranted: 3, tokensConsumed: 0, expiry: "2020-01-01T00:00:00.000Z" },
+        { bundleId: "resident-pro", tokensGranted: 100, tokensConsumed: 12 },
+      ]);
+      consumeToken.mockResolvedValueOnce({ consumed: true, tokensRemaining: 87 });
+
+      await consumeTokenForActivity("user-1", "submit-vat", baseCatalog);
+
+      expect(consumeToken).toHaveBeenCalledWith("user-1", "resident-pro", 1);
+    });
+
     it("should return tokens_exhausted when no qualifying bundle has tokens", async () => {
       getUserBundles.mockResolvedValueOnce([{ bundleId: "day-guest", tokensGranted: 3, tokensConsumed: 3 }]);
 

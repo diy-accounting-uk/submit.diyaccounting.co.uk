@@ -64,8 +64,11 @@ function readOwnPresenterInputs() {
   return problems.length > 0 ? { problems } : { presenter: { id, code } };
 }
 
+// The presenter fields open empty, so a browser's saved sign-in for this site is never sent as the presenter.
 function syncOwnPresenterFields() {
-  document.getElementById("ownPresenterFields").hidden = !document.getElementById("useOwnPresenter").checked;
+  const open = document.getElementById("useOwnPresenter").checked;
+  if (open) for (const id of ["ownPresenterId", "ownPresenterCode"]) document.getElementById(id).value = "";
+  document.getElementById("ownPresenterFields").hidden = !open;
 }
 
 function normalisePersonalCode(rawValue) {

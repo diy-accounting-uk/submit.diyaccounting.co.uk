@@ -71,9 +71,9 @@ describe("the reference, the note and the spreadsheet disclosure of a field", ()
 
   test("references read as the format's items, the Act's sections, the CT600A's boxes and the return's boxes", () => {
     const line = (list, id) => list.find((field) => field.id === id);
-    expect(labelWithReference(line(BALANCE_SHEET_FIELDS, "stocks"))).toBe("Balance sheet item C.I: Stocks");
-    expect(labelWithReference(line(PROFIT_AND_LOSS_FIELDS, "turnover"))).toBe("Profit and loss item 1: Turnover");
-    expect(labelWithReference(line(MICRO_PROFIT_AND_LOSS_FIELDS, "otherCharges"))).toBe("Profit and loss item F: Other charges");
+    expect(labelWithReference(line(BALANCE_SHEET_FIELDS, "stocks"))).toBe("Stocks (Balance sheet item C.I)");
+    expect(labelWithReference(line(PROFIT_AND_LOSS_FIELDS, "turnover"))).toBe("Turnover (Profit and loss item 1)");
+    expect(labelWithReference(line(MICRO_PROFIT_AND_LOSS_FIELDS, "otherCharges"))).toBe("Other charges (Profit and loss item F)");
     expect(referenceText(line(LOAN_ROW_FIELDS, "Amount"))).toBe("CT600A A10");
     expect(referenceText(line(ACCOUNTS_TEXT_FIELDS, "averageEmployees"))).toBe("Companies Act section 411");
     expect(referenceText(line(CT600_FORM_FIELDS, "lossCarriedBack"))).toBe("Boxes 275 and 280");
@@ -82,10 +82,10 @@ describe("the reference, the note and the spreadsheet disclosure of a field", ()
     expect(() => referenceText({ id: "unknown", reference: "Somewhere else" })).toThrow("unknown");
   });
 
-  test("a label that already names its box, in English or in Welsh, is not led by it again", () => {
-    expect(labelWithReference({ box: 3, label: "Box 3: Tax reference" })).toBe("Box 3: Tax reference");
-    expect(labelWithReference({ box: 3, label: "Blwch 3: Cyfeirnod treth" })).toBe("Blwch 3: Cyfeirnod treth");
-    expect(labelWithReference({ box: 160, label: "Trading losses brought forward" })).toBe("Box 160: Trading losses brought forward");
+  test("a label that already names its box, in English or in Welsh, does not name it again", () => {
+    expect(labelWithReference({ box: 3, label: "Tax reference (box 3)" })).toBe("Tax reference (box 3)");
+    expect(labelWithReference({ box: 3, label: "Cyfeirnod treth (blwch 3)" })).toBe("Cyfeirnod treth (blwch 3)");
+    expect(labelWithReference({ box: 160, label: "Trading losses brought forward" })).toBe("Trading losses brought forward (box 160)");
   });
 
   test("a sheetCell reads as its cells, with each sign, on one sheet or several", () => {

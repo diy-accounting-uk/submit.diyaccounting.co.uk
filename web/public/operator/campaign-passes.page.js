@@ -108,9 +108,10 @@
       passTypeId: PASS_TYPE_ID,
       validFrom: window.londonDay.startOfLondonDay(value("cpValidFrom")),
       validUntil: window.londonDay.endOfLondonDay(value("cpValidUntil")),
-      usesPerAccount: Number(value("cpUsesPerAccount")),
       grants: grantsFromForm(),
     };
+    // An empty box leaves the server's one use per account.
+    if (value("cpUsesPerAccount")) request.usesPerAccount = Number(value("cpUsesPerAccount"));
     request.maxUses = value("cpMaxUses") ? Number(value("cpMaxUses")) : null;
     if (value("cpNotes")) request.notes = value("cpNotes");
     return request;
@@ -140,6 +141,7 @@
   }
 
   function passCardEl(pass) {
+    const qr = window.passCard.qrControls(pass, passUrl(pass.code), helpers, { postUrl: window.passCard.marketingPostUrl(pass) });
     return el(
       "div",
       { "class": "service-item bundle-row", "data-pass-code": pass.code },
@@ -152,15 +154,9 @@
       pass.notes ? el("div", { class: "bundle-note" }, pass.notes) : null,
       window.passCard.termsEl(pass, catalogue, helpers),
       pass.figures ? window.passCard.figuresEl(pass.figures, "pass-figures", helpers) : null,
-      el(
-        "div",
-        { class: "bundle-row-line" },
-        el(
-          "button",
-          { "type": "button", "class": "btn btn-small btn-secondary pass-copy-link", "data-pass-url": passUrl(pass.code) },
-          "Copy link",
-        ),
-      ),
+      qr.link,
+      el("div", { class: "bundle-row-line" }, ...qr.buttons),
+      qr.image,
     );
   }
 
@@ -179,8 +175,19 @@
     }
   }
 
+  // A grant that refreshes its tokens needs the number of tokens each refresh adds.
+  function refreshWithoutTokens() {
+    return Array.from(document.querySelectorAll("#cpGrants .cp-grant")).some(
+      (row) => row.querySelector(".cp-grant-refresh").value.trim() && !row.querySelector(".cp-grant-tokens").value.trim(),
+    );
+  }
+
   async function createCampaignPass(event) {
     event.preventDefault();
+    if (refreshWithoutTokens()) {
+      showStatus("Fill Tokens added, or clear Tokens refresh every.", "error");
+      return;
+    }
     const button = document.getElementById("cpCreate");
     button.disabled = true;
     try {

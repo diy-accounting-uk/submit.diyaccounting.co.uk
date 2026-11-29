@@ -258,6 +258,62 @@ describe("data/dynamoDbReceiptRepository", () => {
       },
     ];
 
+    test("answers each receipt's kind and the period it refers to, from what the stored receipt holds", async () => {
+      const stored = (receiptId, receipt) => ({
+        hashedSub: "hashed-practice-sub",
+        receiptId,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        receipt,
+      });
+      mockSend.mockResolvedValueOnce({
+        Items: [
+          stored("2026-01-01T00:00:00.000Z-VAT1", {
+            formBundleNumber: "VAT1",
+            processingDate: "2026-01-01T00:00:00Z",
+            receiptKind: "vat-return",
+            receiptPeriod: { start: "2025-10-01", end: "2025-12-31" },
+          }),
+          stored("2026-01-02T00:00:00.000Z-CT1", {
+            kind: "company-tax-return",
+            filed: { boxes: { 2: "00000001", 30: "2024-04-01", 35: "2025-03-31" } },
+          }),
+          stored("2026-01-03T00:00:00.000Z-AC1", {
+            kind: "companies-house-accounts",
+            formRequest: {
+              company: { companyNumber: "00000001", companyName: "HARBOUR LANE JOINERY LIMITED" },
+              values: { periodEnd: "2025-03-31" },
+            },
+          }),
+          stored("2026-01-04T00:00:00.000Z-CS1", { receiptKind: "confirmation-statement", receiptPeriod: { end: "2025-09-21" } }),
+          stored("2026-01-05T00:00:00.000Z-IT1", {
+            model: "dated",
+            periodId: "2024-04-06_2024-07-05",
+            receiptKind: "itsa-period-self-employment",
+          }),
+          stored("2026-01-06T00:00:00.000Z-IT2", { calculationType: "crystallisation", taxYear: "2024-25" }),
+          stored("2026-01-07T00:00:00.000Z-VAT0", { formBundleNumber: "VAT0", processingDate: "2025-01-01T00:00:00Z" }),
+        ],
+      });
+
+      const receipts = await listUserReceipts("practice-sub");
+      const byId = Object.fromEntries(
+        receipts.map(({ formBundleNumber, receiptKind, periodStart, periodEnd, companyName }) => [
+          formBundleNumber,
+          { receiptKind, periodStart, periodEnd, companyName },
+        ]),
+      );
+
+      expect(byId).toEqual({
+        VAT1: { receiptKind: "vat-return", periodStart: "2025-10-01", periodEnd: "2025-12-31", companyName: undefined },
+        CT1: { receiptKind: "company-tax-return", periodStart: "2024-04-01", periodEnd: "2025-03-31", companyName: undefined },
+        AC1: { receiptKind: "accounts", periodStart: undefined, periodEnd: "2025-03-31", companyName: "HARBOUR LANE JOINERY LIMITED" },
+        CS1: { receiptKind: "confirmation-statement", periodStart: undefined, periodEnd: "2025-09-21", companyName: undefined },
+        IT1: { receiptKind: "itsa-period-self-employment", periodStart: "2024-04-06", periodEnd: "2024-07-05", companyName: undefined },
+        IT2: { receiptKind: "itsa-final-declaration", periodStart: "2024-04-06", periodEnd: "2025-04-05", companyName: undefined },
+        VAT0: { receiptKind: "vat-return", periodStart: undefined, periodEnd: undefined, companyName: undefined },
+      });
+    });
+
     test("with no client id, returns only the caller's own receipts (no client id)", async () => {
       mockSend.mockResolvedValueOnce({ Items: items });
 

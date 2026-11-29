@@ -551,6 +551,11 @@ export async function sendTheTaxReturnAfterCompaniesHouseAccepts(page, { userId,
     await expect(page.locator("#sendStepHeading")).toHaveText("Send to HMRC");
     await expect(page.locator("#companyAuthCodeGroup")).toBeHidden();
     await expect(page.locator("#gatewayPassword")).toHaveValue("");
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    await loggedClick(page, "#backToFormBtn", "Going back to the form to make the declaration again", { screenshotPath });
+    await page.check("#declarationAccepted");
+    await loggedClick(page, "#previewBtn", "Returning to the review", { screenshotPath });
+    await expect(page.locator("#previewView")).toBeVisible({ timeout: 30000 });
     await enterGatewayCredentialsAndSubmit(page, { userId, password }, screenshotPath);
   });
 }
@@ -610,6 +615,9 @@ export async function startAmendingTheFiling(page, { accounts }, screenshotPath 
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-03-amend-panel.png`, readerView: true });
     await loggedClick(page, accounts ? "#amendAccountsBtn" : "#amendReturnBtn", "Amending the filing", { screenshotPath });
     await expect(page.locator("#formView")).toBeVisible();
+    await expect(page.locator("#amendingNotice")).toContainText("You are amending the Company Tax Return accepted on");
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    await page.check("#declarationAccepted");
   });
 }
 
@@ -621,6 +629,8 @@ export async function correctTheAttachedAccounts(page, { averageEmployees }, scr
     await loggedClick(page, "#amendAttachedAccountsBtn", "Amending the accounts attached to the return", { screenshotPath });
     await expect(page.locator("#formView")).toBeVisible();
     await expect(page.locator("#accountsLockNote")).toContainText("You are correcting the accounts attached to the return");
+    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    await page.check("#declarationAccepted");
     await loggedFill(page, "#averageEmployees", averageEmployees, "Average number of employees");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-03-attached-accounts-open.png`, readerView: true });
   });

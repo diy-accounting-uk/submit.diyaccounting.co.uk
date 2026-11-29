@@ -92,7 +92,7 @@ test.describe("Receipts page - receipt details", () => {
     );
   }
 
-  test("lists each receipt by date and receipt number, with no size column", async ({ page }) => {
+  test("lists each receipt by period, kind and receipt number, and when it was submitted, with no size column", async ({ page }) => {
     await showReceipt(page, "2026-09-30T10:15:00.000Z-256660290587", VAT_RECEIPT);
     await page.evaluate(async () => {
       localStorage.setItem("cognitoIdToken", "token");
@@ -102,19 +102,98 @@ test.describe("Receipts page - receipt details", () => {
           timestamp: "2026-10-02T09:00:00.000Z",
           formBundleNumber: "AAA",
           kind: "company-tax-return",
+          receiptKind: "company-tax-return",
+          companyName: "HARBOUR LANE JOINERY LIMITED",
+          companyNumber: "00000001",
+          periodStart: "2025-04-01",
+          periodEnd: "2026-03-31",
           size: 32749,
         },
-        { name: "2026-10-01T09:00:00.000Z-BBB.json", timestamp: "2026-10-01T09:00:00.000Z", formBundleNumber: "BBB", kind: null },
+        {
+          name: "2026-10-01T09:00:00.000Z-BBB.json",
+          timestamp: "2026-10-01T09:00:00.000Z",
+          formBundleNumber: "BBB",
+          kind: null,
+          receiptKind: "vat-return",
+        },
       ];
       window.fetchWithIdToken = async () => ({ ok: true, json: async () => ({ receipts: items }) });
       await window.fetchReceipts();
     });
 
-    await expect(page.locator("#receiptsTable thead th")).toHaveText(["Date", "Receipt"]);
+    await expect(page.locator("#receiptsTable thead th")).toHaveText(["Period", "Submission", "Submitted"]);
     await expect(page.locator("#receiptsTable tbody tr")).toHaveCount(2);
-    await expect(page.locator("#receiptsTable tbody tr").nth(0).locator("td")).toHaveCount(2);
-    await expect(page.locator("#receiptsTable tbody tr").nth(0).locator("td").nth(1)).toContainText("AAA");
-    await expect(page.locator("#receiptsTable tbody tr").nth(1).locator("td").nth(1)).toContainText("BBB");
+    await expect(page.locator("#receiptsTable tbody tr").nth(0).locator("td")).toHaveCount(3);
+    await expect(page.locator("#receiptsTable tbody tr").nth(0).locator("td").nth(0)).toHaveText("1 April 2025 to 31 March 2026");
+    await expect(page.locator("#receiptsTable tbody tr").nth(1).locator("td").nth(0)).toHaveText("");
+    const first = page.locator("#receiptsTable tbody tr").nth(0).locator("td").nth(1);
+    await expect(first.locator(".receipt-kind")).toHaveText("Company Tax Return: ");
+    await expect(first).toContainText("AAA");
+    await expect(first.locator(".receipt-detail")).toHaveText("HARBOUR LANE JOINERY LIMITED (00000001)");
+    const second = page.locator("#receiptsTable tbody tr").nth(1).locator("td").nth(1);
+    await expect(second.locator(".receipt-kind")).toHaveText("VAT return: ");
+    await expect(second).toContainText("BBB");
+    await expect(second.locator(".receipt-detail")).toHaveCount(0);
+  });
+
+  test("sorts the rows by period, most recent first, then by kind, then by when submitted, with no period last", async ({ page }) => {
+    await showReceipt(page, "2026-09-30T10:15:00.000Z-256660290587", VAT_RECEIPT);
+    await page.evaluate(async () => {
+      localStorage.setItem("cognitoIdToken", "token");
+      const row = (number, timestamp, receiptKind, periodStart, periodEnd) => ({
+        name: `${timestamp}-${number}.json`,
+        timestamp,
+        formBundleNumber: number,
+        kind: null,
+        receiptKind,
+        periodStart,
+        periodEnd,
+      });
+      const items = [
+        row("CN1", "2026-11-01T09:00:00.000Z", "change-of-name"),
+        row("VAT2", "2025-05-02T09:00:00.000Z", "vat-return", "2025-01-01", "2025-03-31"),
+        row("CT1", "2025-12-01T09:00:00.000Z", "company-tax-return", "2024-04-01", "2025-03-31"),
+        row("CS1", "2025-10-01T09:00:00.000Z", "confirmation-statement", undefined, "2025-09-21"),
+        row("VAT1", "2025-04-20T09:00:00.000Z", "vat-return", "2025-01-01", "2025-03-31"),
+      ];
+      window.fetchWithIdToken = async () => ({ ok: true, json: async () => ({ receipts: items }) });
+      await window.fetchReceipts();
+    });
+    const rows = page.locator("#receiptsTable tbody tr");
+    await expect(rows.locator("td:nth-child(1)")).toHaveText([
+      "21 September 2025",
+      "1 April 2024 to 31 March 2025",
+      "1 January 2025 to 31 March 2025",
+      "1 January 2025 to 31 March 2025",
+      "",
+    ]);
+    await expect(rows.locator(".receipt-label")).toHaveText(["CS1", "CT1", "VAT2", "VAT1", "CN1"]);
+  });
+
+  test("names every kind of receipt the list gives, and a receipt of no known kind as a receipt", async ({ page }) => {
+    await showReceipt(page, "2026-09-30T10:15:00.000Z-256660290587", VAT_RECEIPT);
+    const kinds = {
+      "micro-entity-accounts": "Micro-entity accounts",
+      "small-company-accounts": "Small company accounts",
+      "confirmation-statement": "Confirmation statement",
+      "itsa-period-uk-property": "Income Tax quarterly update: UK property",
+      "itsa-final-declaration": "Income Tax final declaration",
+    };
+    await page.evaluate(async (receiptKinds) => {
+      localStorage.setItem("cognitoIdToken", "token");
+      const items = [...receiptKinds, null].map((receiptKind, index) => ({
+        name: `2026-10-0${9 - index}T09:00:00.000Z-R${index}.json`,
+        timestamp: `2026-10-0${9 - index}T09:00:00.000Z`,
+        formBundleNumber: `R${index}`,
+        kind: null,
+        receiptKind,
+      }));
+      window.fetchWithIdToken = async () => ({ ok: true, json: async () => ({ receipts: items }) });
+      await window.fetchReceipts();
+    }, Object.keys(kinds));
+    // None of them names a period, so they run in the order of their kinds.
+    const titles = [...Object.values(kinds), "Receipt"].sort((first, second) => first.localeCompare(second));
+    await expect(page.locator("#receiptsTable tbody tr .receipt-kind")).toHaveText(titles.map((title) => `${title}: `));
   });
 
   test("a pending Companies House filing and a rejected one are rows of the receipts table, each linking its status page", async ({
@@ -149,10 +228,10 @@ test.describe("Receipts page - receipt details", () => {
       "href",
       "../../companies-house/filings.html?filing=00001A&kind=accounts",
     );
-    await expect(rows.nth(1).locator("td").nth(1)).toContainText("AAA");
-    await expect(rows.nth(2)).toContainText("Confirmation statement: Rejected by Companies House, submission number 00001B");
-    await expect(rows.nth(2)).toContainText("You must provide the name of each shareholder");
-    await expect(rows.nth(2).getByRole("link", { name: "submission number 00001B" })).toHaveAttribute(
+    await expect(rows.nth(2).locator("td").nth(1)).toContainText("AAA");
+    await expect(rows.nth(1)).toContainText("Confirmation statement: Rejected by Companies House, submission number 00001B");
+    await expect(rows.nth(1)).toContainText("You must provide the name of each shareholder");
+    await expect(rows.nth(1).getByRole("link", { name: "submission number 00001B" })).toHaveAttribute(
       "href",
       "../../companies-house/filings.html?filing=00001B&kind=confirmation-statement",
     );
@@ -311,17 +390,17 @@ test.describe("Receipts page - receipt details", () => {
     });
 
     await expect(page.locator("#receiptsTable tbody tr")).toHaveCount(2);
-    const filing = page.locator("#receiptsTable tbody tr").nth(1).locator("td.receipt-cell .receipt-entry");
+    const filing = page.locator("#receiptsTable tbody tr").nth(0).locator("td.receipt-cell .receipt-entry");
     await expect(filing).toHaveCount(3);
     await expect(filing.nth(0)).toContainText("Accounts: ACC1");
     await expect(filing.nth(1)).toContainText("Company Tax Return 1 of 2 (1 January 2025 to 31 December 2025): CT1");
     await expect(filing.nth(2)).toContainText("Company Tax Return 2 of 2 (1 January 2026 to 31 March 2026): CT2");
-    await expect(page.locator("#receiptsTable tbody tr").nth(0)).toContainText(
+    await expect(page.locator("#receiptsTable tbody tr").nth(1)).toContainText(
       "Amended Company Tax Return 1 of 2 (1 January 2025 to 31 December 2025): HM1",
     );
   });
 
-  test("lists the accounts and the Company Tax Return of one joint filing under one row, and a lone half with no title", async ({
+  test("lists the accounts and the Company Tax Return of one joint filing under one row, and a lone half titled by its own kind", async ({
     page,
   }) => {
     await showReceipt(page, "2026-09-30T10:15:00.000Z-256660290587", VAT_RECEIPT);
@@ -348,6 +427,7 @@ test.describe("Receipts page - receipt details", () => {
           timestamp: "2026-10-01T09:00:00.000Z",
           formBundleNumber: "CT2",
           kind: "company-tax-return",
+          receiptKind: "company-tax-return",
         },
       ];
       window.fetchWithIdToken = async () => ({ ok: true, json: async () => ({ receipts: items }) });
@@ -361,7 +441,7 @@ test.describe("Receipts page - receipt details", () => {
     await expect(pair.nth(1)).toContainText("Accounts: ACC1");
     const lone = page.locator("#receiptsTable tbody tr").nth(1).locator(".receipt-entry");
     await expect(lone).toHaveCount(1);
-    await expect(lone).not.toContainText("Company Tax Return:");
+    await expect(lone.locator(".receipt-kind")).toHaveText("Company Tax Return: ");
   });
 
   test("lists the revised accounts and the amended Company Tax Return under the filing they amend, marked as amended", async ({ page }) => {
