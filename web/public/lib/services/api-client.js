@@ -235,6 +235,10 @@ async function authorizedFetchOnce(input, init) {
   // Uses X-Authorization (not Authorization) to match API Gateway Lambda authorizer configuration
   // See ApiStack.java identitySource("$request.header.X-Authorization")
   if (accessToken) headers.set("X-Authorization", `Bearer ${accessToken}`);
+  // The access token of this user pool carries no email. The custom authorizer verifies the ID
+  // token and takes the email from it, which the operator match and the actor class need.
+  const idToken = localStorage.getItem("cognitoIdToken");
+  if (idToken && !headers.has("X-Id-Token")) headers.set("X-Id-Token", idToken);
   if (init.fireAndForget) headers.set("x-wait-time-ms", "0");
   headers.set("x-initial-request", "true");
 

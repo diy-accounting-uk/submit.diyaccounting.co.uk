@@ -278,6 +278,32 @@ describe("Token refresh on 401 errors", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1); // No retry on 403
   });
 
+  it("authorizedFetch sends the ID token beside the access token, so the authorizer can read the email", async () => {
+    const validFutureExp = Math.floor(Date.now() / 1000) + 3600;
+    const validToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${b64url({ exp: validFutureExp })}.test`;
+    storageMock.cognitoAccessToken = validToken;
+    storageMock.cognitoIdToken = "id-token-with-email";
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({}) });
+
+    await window.authorizedFetch("/api/v1/operator/snapshot", {});
+
+    const sentHeaders = new Headers(fetchMock.mock.calls[0][1].headers);
+    expect(sentHeaders.get("X-Authorization")).toBe(`Bearer ${validToken}`);
+    expect(sentHeaders.get("X-Id-Token")).toBe("id-token-with-email");
+  });
+
+  it("authorizedFetch sends no ID token header when no ID token is stored", async () => {
+    const validFutureExp = Math.floor(Date.now() / 1000) + 3600;
+    storageMock.cognitoAccessToken = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${b64url({ exp: validFutureExp })}.test`;
+    delete storageMock.cognitoIdToken;
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({}) });
+
+    await window.authorizedFetch("/api/v1/test", {});
+
+    const sentHeaders = new Headers(fetchMock.mock.calls[0][1].headers);
+    expect(sentHeaders.has("X-Id-Token")).toBe(false);
+  });
+
   it("authorizedFetch should handle 403 errors gracefully", async () => {
     // Mock valid access token
     const validFutureExp = Math.floor(Date.now() / 1000) + 3600;
