@@ -1479,6 +1479,44 @@ test.describe("The registered office and name history report", () => {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "history-report-cy-1280.png"), fullPage: true });
   });
 
+  test("says Submit did not read the names and the history when those reads failed, and not that there are none", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: {
+          readAt: READ_AT,
+          names: [],
+          officeChanges: [],
+          namesRead: false,
+          officeChangesRead: false,
+          inDispute: false,
+          undeliverable: false,
+        },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+    const rows = page.locator(".company-report-rows");
+    await expect(rows.locator("p")).toHaveText([
+      "Submit did not read this company's previous names.",
+      "Submit did not read this company's filing history.",
+    ]);
+    await expect(rows).not.toContainText("No previous names");
+    await expect(rows).not.toContainText("No changes of registered office");
+  });
+
+  test("a history cut at the read limit with no change found says the oldest filings are not listed", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: { readAt: READ_AT, names: [], officeChanges: [], truncated: true, inDispute: false, undeliverable: false },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-rows p.hint")).toHaveText(
+      "This company has more filings than Submit reads for one report; the oldest are not listed.",
+    );
+  });
+
   test("says a company with no previous names and no changes of registered office has none", async ({ page }) => {
     await serveSite(page, {
       reportAnswer: { status: 200, body: { readAt: READ_AT, names: [], officeChanges: [], inDispute: false, undeliverable: false } },

@@ -12,8 +12,8 @@ import { cachedCompaniesHouseGet, cachedCompaniesHouseGetAllPages } from "../../
 // The module states names, dates and addresses only; the words its view shows are on the reports page.
 export const REPORT_WORDING = [];
 
-/** The filing history type of a change of registered office. */
-export const REGISTERED_OFFICE_CHANGE = "AD01";
+/** The filing history types of a change of registered office: a company's, and a limited liability partnership's. */
+export const REGISTERED_OFFICE_CHANGES = new Set(["AD01", "LLAD01"]);
 
 const text = (value) => (typeof value === "string" && value.trim() ? value.trim() : null);
 
@@ -47,7 +47,7 @@ export function previousNames(profile, nameFilings = []) {
  */
 export function registeredOfficeChanges(addressFilings) {
   return addressFilings
-    .filter((item) => item.type === REGISTERED_OFFICE_CHANGE)
+    .filter((item) => REGISTERED_OFFICE_CHANGES.has(item.type))
     .map((item) => ({
       transactionId: item.transaction_id,
       changedOn: item.description_values?.change_date ?? item.action_date ?? item.date ?? null,
@@ -64,8 +64,9 @@ function oldest(readAts) {
 /**
  * The registered office and name history report of one company.
  * @param {string} companyNumber
- * @returns {Promise<object>} names, the registered office changes, the two flags, the read time, and
- *   partial with retryAfterSeconds or callLimitReached when Companies House's limit cut it short
+ * @returns {Promise<object>} names, the registered office changes, the two flags, the read time,
+ *   namesRead and officeChangesRead (false when that read failed, so an empty list is not read as
+ *   none), and partial with retryAfterSeconds or callLimitReached when Companies House's limit cut it short
  */
 export async function historyReport(companyNumber) {
   const profile = await cachedCompaniesHouseGet(companyNumber, `/company/${companyNumber}`, {}, { kind: "profile" });
@@ -88,6 +89,8 @@ export async function historyReport(companyNumber) {
       items.filter((item) => item.category === "change-of-name"),
     ),
     officeChanges: registeredOfficeChanges(items.filter((item) => item.category === "address")),
+    namesRead: profile.ok,
+    officeChangesRead: history.ok,
     inDispute: profileData.registered_office_is_in_dispute === true,
     undeliverable: profileData.undeliverable_registered_office_address === true,
     readAt: oldest([profile.readAt, history.readAt]),

@@ -31178,3 +31178,16 @@ cy = '''Yn y cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm'''
 [strings."due-list.add-the-business-38297f"]
 hash = "38297f1f973b"
 cy = '''Ychwanegu’r busnes'''
+
+# == The history report's notes for a read that failed, ids ch.reports.history.*-read ==
+[strings."ch.reports.history.names-not-read"]
+hash = "2f44c6eceff6"
+cy = '''Ni ddarllenodd Submit enwau blaenorol y cwmni hwn.'''
+
+[strings."ch.reports.history.office-not-read"]
+hash = "d0fce4607219"
+cy = '''Ni ddarllenodd Submit hanes ffeilio’r cwmni hwn.'''
+
+[strings."ch.reports.history.office-part-read"]
+hash = "3587e45f89e0"
+cy = '''Dim ond rhan o hanes ffeilio’r cwmni hwn a ddarllenodd Submit.'''

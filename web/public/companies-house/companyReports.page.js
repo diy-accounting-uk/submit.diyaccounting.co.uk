@@ -1113,14 +1113,6 @@
 
   // --- The registered office and name history report ----------------------------------------------
 
-  function registerFilingLink(companyNumber, transactionId, text) {
-    const link = element("a", null, text);
-    link.href = filingHref(companyNumber, transactionId);
-    link.rel = "noopener";
-    link.target = "_blank";
-    return link;
-  }
-
   function renderHistoryReport(container, answer) {
     const formatDate = (isoDate) => window.companiesHouseLabels.formatCompanyDate(isoDate);
     if (answer.inDispute || answer.undeliverable) {
@@ -1144,7 +1136,15 @@
 
     container.appendChild(element("h5", null, siteText("ch.reports.history.names-heading", "Previous names")));
     const names = answer.names || [];
-    if (names.length === 0) {
+    if (answer.namesRead === false) {
+      container.appendChild(
+        element(
+          "p",
+          "company-report-state",
+          siteText("ch.reports.history.names-not-read", "Submit did not read this company's previous names."),
+        ),
+      );
+    } else if (names.length === 0) {
       container.appendChild(element("p", null, siteText("ch.reports.history.no-names", "No previous names on the register.")));
     } else {
       const list = element("ul", "company-report-history-names");
@@ -1171,7 +1171,11 @@
         if (previous.transactionId) {
           item.append(
             " ",
-            registerFilingLink(answer.companyNumber, previous.transactionId, siteText("ch.reports.history.see-filing", "See the filing")),
+            filingLink(
+              answer.companyNumber,
+              { transactionId: previous.transactionId },
+              siteText("ch.reports.history.see-filing", "See the filing"),
+            ),
           );
         }
         list.appendChild(item);
@@ -1181,10 +1185,38 @@
 
     container.appendChild(element("h5", null, siteText("ch.reports.history.office-heading", "Changes of registered office")));
     const changes = answer.officeChanges || [];
+    const historyNotes = () => {
+      if (answer.officeChangesRead === false) {
+        container.appendChild(
+          element(
+            "p",
+            "company-report-state",
+            changes.length === 0
+              ? siteText("ch.reports.history.office-not-read", "Submit did not read this company's filing history.")
+              : siteText("ch.reports.history.office-part-read", "Submit read only part of this company's filing history."),
+          ),
+        );
+      }
+      if (answer.truncated) {
+        container.appendChild(
+          element(
+            "p",
+            "hint",
+            siteText(
+              "ch.reports.history.truncated",
+              "This company has more filings than Submit reads for one report; the oldest are not listed.",
+            ),
+          ),
+        );
+      }
+    };
     if (changes.length === 0) {
-      container.appendChild(
-        element("p", null, siteText("ch.reports.history.no-office-changes", "No changes of registered office on the register.")),
-      );
+      if (answer.officeChangesRead !== false) {
+        container.appendChild(
+          element("p", null, siteText("ch.reports.history.no-office-changes", "No changes of registered office on the register.")),
+        );
+      }
+      historyNotes();
       return;
     }
     const list = element("ul", "company-report-history-office");
@@ -1215,9 +1247,9 @@
       }
       item.append(
         " ",
-        registerFilingLink(
+        filingLink(
           answer.companyNumber,
-          change.transactionId,
+          change,
           change.oldAddress
             ? siteText("ch.reports.history.see-filing", "See the filing")
             : siteText("ch.reports.history.see-filing-address", "The filing states the address"),
@@ -1226,18 +1258,7 @@
       list.appendChild(item);
     });
     container.appendChild(list);
-    if (answer.truncated) {
-      container.appendChild(
-        element(
-          "p",
-          "hint",
-          siteText(
-            "ch.reports.history.truncated",
-            "This company has more filings than Submit reads for one report; the oldest are not listed.",
-          ),
-        ),
-      );
-    }
+    historyNotes();
   }
 
   REPORT_VIEWS.history = renderHistoryReport;

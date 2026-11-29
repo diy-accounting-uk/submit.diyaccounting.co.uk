@@ -138,6 +138,42 @@ describe("lib/companyReports/history", () => {
     expect(report.names).toHaveLength(1);
   });
 
+  test("a limited liability partnership's change of registered office is listed", () => {
+    expect(registeredOfficeChanges([{ ...addressChange("LL1", { change_date: "2022-02-02" }), type: "LLAD01" }])).toMatchObject([
+      { transactionId: "LL1", changedOn: "2022-02-02" },
+    ]);
+  });
+
+  test("a profile Companies House failed to give leaves the names unread, not empty, and is not a rate limit", async () => {
+    profileAnswer = { ok: false, status: 500 };
+    historyAnswer = history([addressChange("AD1", { change_date: "2023-01-09" })]);
+    const report = await historyReport("00000001");
+    expect(report).toMatchObject({ namesRead: false, officeChangesRead: true, officeChanges: [{ transactionId: "AD1" }] });
+    expect(report.partial).toBeUndefined();
+  });
+
+  test("a filing history Companies House failed to give leaves the changes unread, not empty", async () => {
+    profileAnswer = profile({ previous_company_names: [{ name: "ACME WIDGETS LTD", ceased_on: "2021-06-05" }] });
+    historyAnswer = { ok: false, status: 503, partialItems: [] };
+    const report = await historyReport("00000001");
+    expect(report).toMatchObject({ namesRead: true, officeChangesRead: false, officeChanges: [] });
+    expect(report.names).toHaveLength(1);
+    expect(report.partial).toBeUndefined();
+  });
+
+  test("a profile cut by the stop leaves the names unread and still lists the changes the history gave", async () => {
+    profileAnswer = { ok: false, status: 429, retryAfterSeconds: 45 };
+    historyAnswer = history([addressChange("AD1", { change_date: "2023-01-09" })]);
+    const report = await historyReport("00000001");
+    expect(report).toMatchObject({
+      namesRead: false,
+      officeChangesRead: true,
+      partial: true,
+      retryAfterSeconds: 45,
+      officeChanges: [{ transactionId: "AD1" }],
+    });
+  });
+
   test("an unknown company says so", async () => {
     profileAnswer = { ok: false, status: 404, readAt: READ_AT };
     expect(await historyReport("99999999")).toMatchObject({ notFound: true, names: [], officeChanges: [] });
