@@ -1117,11 +1117,53 @@
         } ]
       }
     },
+    "/due-list/calendar-feed" : {
+      "post" : {
+        "summary" : "Make the due list's calendar feed address",
+        "description" : "Makes a new secret calendar feed address for the authenticated user's due list and ends the one they had",
+        "operationId" : "postDueListCalendarFeed"
+      },
+      "delete" : {
+        "summary" : "End the due list's calendar feed",
+        "description" : "Ends the authenticated user's calendar feed address",
+        "operationId" : "deleteDueListCalendarFeed"
+      }
+    },
     "/due-list/rows" : {
       "post" : {
         "summary" : "Store due list dates read from HMRC",
         "description" : "Stores the filing dates the page read from HMRC for one business on the due list, replacing that business's earlier HMRC dates",
         "operationId" : "postDueListRows"
+      }
+    },
+    "/due-list/user-rows/{rowId}" : {
+      "put" : {
+        "summary" : "Enter or close a due list row",
+        "description" : "Stores a row the authenticated user entered (a director, secretary or PSC change, or the ICO fee), or marks any of their rows as done",
+        "operationId" : "putDueListUserRow",
+        "parameters" : [ {
+          "name" : "rowId",
+          "in" : "path",
+          "required" : true,
+          "description" : "The row's business id, type and date, joined by underscores",
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      },
+      "delete" : {
+        "summary" : "Remove an entered due list row",
+        "description" : "Removes a row the authenticated user entered from their due list",
+        "operationId" : "deleteDueListUserRow",
+        "parameters" : [ {
+          "name" : "rowId",
+          "in" : "path",
+          "required" : true,
+          "description" : "The row's business id, type and date, joined by underscores",
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
       }
     },
     "/hmrc/ct/return" : {

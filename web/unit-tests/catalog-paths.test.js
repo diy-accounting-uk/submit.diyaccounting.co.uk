@@ -40,6 +40,14 @@ describe("catalogue paths", () => {
     const activity = TOML.parse(tomlText).activities.find((entry) => entry.id === "file-company-tax-return");
     expect(activity.paths).toContain("companies-house/fileCompanyTaxReturn.html");
   });
+
+  it("the due list's calendar feed address is listed under the due list activity", () => {
+    const tomlText = fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf-8");
+    const activity = TOML.parse(tomlText).activities.find((entry) => entry.id === "due-list");
+    const feedPath = "/api/v1/public/due-calendar/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ.ics";
+    expect(activity.paths.some((pattern) => new RegExp(pattern).test(feedPath))).toBe(true);
+    expect(activity.paths.some((pattern) => new RegExp(pattern).test("/api/v1/public/company-deadlines"))).toBe(false);
+  });
 });
 
 describe("catalogue activity status names", () => {

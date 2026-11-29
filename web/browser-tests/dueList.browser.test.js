@@ -126,6 +126,11 @@ async function openDuePage(
       if (url.pathname === "/api/v1/hmrc/vat/liability") answer = { liabilities };
       if (url.pathname === "/api/v1/hmrc/itsa/obligations") answer = { obligations: itsaObligations };
       if (url.pathname === "/api/v1/hmrc/itsa/obligations/crystallisation") answer = { obligations: finalDeclarations };
+      if (url.pathname === "/api/v1/due-list/calendar-feed" && request.method() === "POST") {
+        const made = requests.filter((entry) => entry.path === url.pathname && entry.method === "POST").length;
+        answer = { path: `/api/v1/public/due-calendar/${String(made).repeat(43)}.ics` };
+      }
+      if (url.pathname === "/api/v1/due-list/calendar-feed" && request.method() === "DELETE") answer = { ended: true };
       if (url.pathname === "/api/v1/companies-house/search") {
         answer = { items: [{ title: "Bramble Bakery Ltd", companyNumber: "00000002", companyStatus: "active" }] };
       }
@@ -414,5 +419,134 @@ test.describe("the due list's Income Tax rows", () => {
     await page.locator('[data-business="sole"] [data-action="nino"]').click();
     await expect.poll(() => requests.filter((request) => request.path === "/api/v1/due-list/rows").length).toBe(1);
     expect(await page.evaluate(() => sessionStorage.getItem("dueListNino.sole"))).toBe(NINO);
+  });
+});
+
+test.describe("rows the person enters, and marking a row as done", () => {
+  const putsTo = (requests) =>
+    requests.filter((request) => request.method === "PUT" && request.path.startsWith("/api/v1/due-list/user-rows/"));
+
+  test("records a director change on a company with its date", async ({ page }) => {
+    const requests = await openDuePage(page);
+    const form = page.locator('[data-business="acme"] [data-entry="change"]');
+    await form.locator("select").selectOption("officer-change");
+    await form.locator('input[type="date"]').fill(isoDay(-3));
+    await form.locator('[data-action="change"]').click();
+    await expect.poll(() => putsTo(requests).length).toBe(1);
+    const put = putsTo(requests)[0];
+    expect(put.path).toBe(`/api/v1/due-list/user-rows/acme_officer-change_${isoDay(-3)}`);
+    expect(JSON.parse(put.body)).toEqual({ source: "user" });
+  });
+
+  test("adds the ICO fee on any business with its expiry date", async ({ page }) => {
+    const requests = await openDuePage(page);
+    const form = page.locator('[data-business="shop"] [data-entry="ico"]');
+    await form.locator('input[type="date"]').fill(isoDay(200));
+    await form.locator('[data-action="ico"]').click();
+    await expect.poll(() => putsTo(requests).length).toBe(1);
+    expect(putsTo(requests)[0].path).toBe(`/api/v1/due-list/user-rows/shop_ico-fee_${isoDay(200)}`);
+    expect(JSON.parse(putsTo(requests)[0].body)).toEqual({ source: "ico" });
+    await expect(page.locator('[data-business="shop"] [data-entry="change"]')).toHaveCount(0);
+  });
+
+  test("shows entered rows with their due dates, offers Mark as done on them and on the tax rows only", async ({ page }) => {
+    const entered = [
+      row({
+        businessId: "acme",
+        type: "officer-change",
+        filterType: "people",
+        date: isoDay(-3),
+        dueDate: isoDay(11),
+        source: "user",
+        readAt: isoTime(-3),
+      }),
+      row({
+        businessId: "shop",
+        type: "ico-fee",
+        filterType: "other",
+        kind: "payment",
+        date: isoDay(-2),
+        dueDate: isoDay(-2),
+        source: "ico",
+      }),
+    ];
+    const requests = await openDuePage(page, { rows: [...ROWS, ...entered] });
+    const change = page.locator('#dueRows tr[data-row-type="officer-change"]');
+    await expect(change).toContainText("11 days left");
+    await expect(change).toContainText("Entered by you on");
+    await expect(change.locator('a[data-next-step="gov"]')).toHaveAttribute(
+      "href",
+      "https://www.gov.uk/file-changes-to-a-company-with-companies-house",
+    );
+    const ico = page.locator('#dueRows tr[data-row-type="ico-fee"]');
+    await expect(ico.locator(".due-stale")).toHaveText("This registration has expired. Add the next expiry date.");
+    await expect(ico.locator("a[data-next-step]")).toHaveText("Pay the ICO");
+    await expect(page.locator('#dueRows tr[data-row-type="accounts"] [data-action="done"]')).toHaveCount(0);
+
+    await page.locator('#dueRows tr[data-row-type="ct-payment"] [data-action="done"]').click();
+    await expect.poll(() => putsTo(requests).length).toBe(1);
+    expect(putsTo(requests)[0].path).toBe(`/api/v1/due-list/user-rows/acme_ct-payment_${isoDay(-35)}`);
+    expect(JSON.parse(putsTo(requests)[0].body)).toEqual({ status: "closed" });
+
+    fs.mkdirSync(SCREENSHOTS, { recursive: true });
+    await page.screenshot({ path: `${SCREENSHOTS}/due-list-entered-1280.png`, fullPage: true });
+  });
+});
+
+test.describe("the due list's calendar feed", () => {
+  const feedCalls = (requests) => requests.filter((request) => request.path === "/api/v1/due-list/calendar-feed");
+
+  test("makes a calendar address and shows it with copy, Google and webcal links", async ({ page }) => {
+    const requests = await openDuePage(page);
+    const panel = page.locator("#calendarView");
+    await expect(panel.getByRole("heading", { name: "Subscribe in a calendar" })).toBeVisible();
+    await panel.locator("#calendarMakeBtn").click();
+
+    const address = "http://localhost:3000/api/v1/public/due-calendar/" + "1".repeat(43) + ".ics";
+    await expect(panel.locator("#calendarUrl")).toHaveValue(address);
+    await expect(panel.locator("#calendarCopyBtn")).toBeVisible();
+    const webcal = address.replace("http:", "webcal:");
+    await expect(panel.locator("#calendarWebcal")).toHaveAttribute("href", webcal);
+    await expect(panel.locator("#calendarGoogle")).toHaveAttribute(
+      "href",
+      `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,
+    );
+    expect(feedCalls(requests).map((request) => request.method)).toEqual(["POST"]);
+    await page.screenshot({ path: "target/screenshots/due-list/due-list-calendar-1280.png", fullPage: true });
+  });
+
+  test("resets the address only after a confirm, and Keep the address changes nothing", async ({ page }) => {
+    const requests = await openDuePage(page);
+    const panel = page.locator("#calendarView");
+    await panel.locator("#calendarMakeBtn").click();
+    await expect(panel.locator("#calendarUrl")).toHaveValue(/1{43}\.ics$/);
+
+    await panel.locator("#calendarResetBtn").click();
+    await expect(panel.locator("#calendarResetWarning")).toContainText("The old address stops within an hour");
+    await panel.locator("#calendarResetCancelBtn").click();
+    await expect(panel.locator("#calendarResetWarning")).toHaveCount(0);
+    expect(feedCalls(requests)).toHaveLength(1);
+
+    await panel.locator("#calendarResetBtn").click();
+    await panel.locator("#calendarResetConfirmBtn").click();
+    await expect(panel.locator("#calendarUrl")).toHaveValue(/2{43}\.ics$/);
+    expect(feedCalls(requests).map((request) => request.method)).toEqual(["POST", "POST"]);
+  });
+
+  test("stops the feed and offers to make a new address", async ({ page }) => {
+    const requests = await openDuePage(page);
+    const panel = page.locator("#calendarView");
+    await panel.locator("#calendarMakeBtn").click();
+    await panel.locator("#calendarStopBtn").click();
+
+    await expect(panel.locator("#calendarMakeBtn")).toBeVisible();
+    await expect(panel.locator("#calendarUrl")).toHaveCount(0);
+    expect(feedCalls(requests).map((request) => request.method)).toEqual(["POST", "DELETE"]);
+  });
+
+  test("a visitor sees no calendar panel", async ({ page }) => {
+    await openDuePage(page, { signedIn: false });
+    await expect(page.locator("#signedOutView")).toBeVisible();
+    await expect(page.locator("#calendarView")).toBeHidden();
   });
 });

@@ -22,6 +22,7 @@ import {
   computeAllHashedSubs,
   deleteSubscriptions,
   deleteUserData,
+  feedLookupsOf,
   lookupSubscriptionIdsInLake,
   TABLE_DEFS,
   TEST_USER_PURGE_APP_ID,
@@ -184,6 +185,45 @@ describe("deleteUserData", () => {
     ).rejects.toThrow("The lake query FAILED");
     expect(docClient.sent.some((c) => c instanceof DeleteCommand && c.input.TableName === "ci-env-subscriptions")).toBe(false);
   });
+  test("an account's deletion removes its calendar feed lookup, which sits outside the account's partition", async () => {
+    const docClient = recordingClient();
+    docClient.send.mockImplementation(async (command) => {
+      docClient.sent.push(command);
+      if (command.input.KeyConditionExpression && command.input.TableName === "ci-env-due-list") {
+        return { Items: [{ hashedSub: "hash-of-user", sk: "feed", tokenHash: "abc" }] };
+      }
+      return { Items: [] };
+    });
+
+    const summary = await deleteUserData({
+      environmentName: "ci",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lookupSubscriptionIds: async () => [],
+    });
+
+    const deleted = docClient.sent
+      .filter((command) => command instanceof DeleteCommand && command.input.TableName === "ci-env-due-list")
+      .map((command) => command.input.Key);
+    expect(deleted).toEqual([
+      { hashedSub: "hash-of-user", sk: "feed" },
+      { hashedSub: "feed#abc", sk: "feed" },
+    ]);
+    expect(summary.tables["due-list"]).toEqual({ found: 2, action: "delete", processed: 2 });
+  });
+
+  test("finds a feed lookup only from a feed pointer that holds a token hash", () => {
+    expect(
+      feedLookupsOf([
+        { hashedSub: "h", sk: "feed", tokenHash: "abc" },
+        { hashedSub: "h", sk: "feed" },
+        { hashedSub: "h", sk: "row#b1#accounts#2026-03-31", tokenHash: "not-a-feed" },
+      ]),
+    ).toEqual([{ hashedSub: "feed#abc", sk: "feed" }]);
+  });
+
   test("a test-user purge reads no subscription ids from the lake", async () => {
     let lookups = 0;
     const docClient = { send: async () => ({ Items: [] }) };

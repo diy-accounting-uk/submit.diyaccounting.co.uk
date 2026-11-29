@@ -295,7 +295,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 "PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME");
 
         infof("Created stack:", submitApplication.accountStack.getStackName());
-        // 44 Lambdas: bundleGet(1), bundlePost(2), bundleDelete(2), operatorSnapshotGet(1), operatorConsoleImageGet(1),
+        // 47 Lambdas: bundleGet(1), bundlePost(2), bundleDelete(2), operatorSnapshotGet(1), operatorConsoleImageGet(1),
         // operatorRecordGet(1),
         // practiceClientsListGet(1), practiceClientsPost(1), practiceClientGet(1),
         // practiceClientDelete(1), practiceClientAuthorisationInvitePost(1),
@@ -308,9 +308,10 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // commissionCreditPayout(1), commissionCashPayout(1),
         // sessionBeaconPost(1),
         // sessionSignOutPost(1), activityStartedPost(1), accountAcquisitionPost(1), accountSettingsPut(1),
-        // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1), dueListRefresh(1), dueListReminders(1)
+        // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1), dueListRefresh(1), dueListReminders(1),
+        // dueListUserRowPut(1), dueListCalendarFeedPost(1), dueListCalendarGet(1)
         Template accountStackTemplate = Template.fromStack(submitApplication.accountStack);
-        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 44);
+        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 47);
         assertGroupedStackHealthAlarm(
                 accountStackTemplate,
                 List.of(
@@ -324,6 +325,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                         "commission-mine-get",
                         "commission-release",
                         "due-list",
+                        "due-list-calendar-get",
                         "due-list-refresh",
                         "due-list-reminders",
                         "interest-post",
@@ -474,6 +476,10 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/public/company-register"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "HEAD /api/v1/public/company-deadlines"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "HEAD /api/v1/public/company-register"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/due-list/calendar-feed"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/due-list/calendar-feed"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/public/due-calendar/{token}"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "HEAD /api/v1/public/due-calendar/{token}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/companies-house/token"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/companies-house/grants/{grantId}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/companies-house/transaction"));
@@ -574,7 +580,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                234,
+                240,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")

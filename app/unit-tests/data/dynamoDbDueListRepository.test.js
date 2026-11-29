@@ -57,6 +57,7 @@ const {
   queryJobsDue,
   putFeedToken,
   findFeedByTokenHash,
+  deleteFeedToken,
   rowSk,
   advanceReminder,
 } = await import("@app/data/dynamoDbDueListRepository.js");
@@ -513,6 +514,25 @@ describe("data/dynamoDbDueListRepository", () => {
 
     mockSend.mockResolvedValueOnce({});
     expect(await findFeedByTokenHash("unknown")).toBeNull();
+  });
+
+  test("deleteFeedToken removes the account's pointer and the lookup it points to", async () => {
+    storeHolds([{ hashedSub: "hashed-user-1", sk: "feed", tokenHash: "abc" }]);
+
+    expect(await deleteFeedToken("user-1")).toBe(true);
+
+    expect(batchRequests().map((request) => request.DeleteRequest.Key)).toEqual([
+      { hashedSub: "hashed-user-1", sk: "feed" },
+      { hashedSub: "feed#abc", sk: "feed" },
+    ]);
+  });
+
+  test("deleteFeedToken answers false and writes nothing for an account with no feed", async () => {
+    storeHolds([]);
+
+    expect(await deleteFeedToken("user-1")).toBe(false);
+
+    expect(sent("BatchWrite")).toHaveLength(0);
   });
 
   test("closeVatReturnRow closes the one open VAT return row with that period end", async () => {

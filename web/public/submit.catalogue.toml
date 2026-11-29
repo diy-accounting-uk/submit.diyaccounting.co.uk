@@ -620,7 +620,7 @@ nameCy = "Rhestr dyddiadau dyledus (rhagolwg (preview))"
 display = "on-entitlement"
 bundles = ["default"]
 metered = false
-paths = ["^/api/v1/due-list.*"]
+paths = ["^/api/v1/due-list.*", "^/api/v1/public/due-calendar/[^/]+$"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
 [[activities]]

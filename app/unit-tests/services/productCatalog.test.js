@@ -485,11 +485,12 @@ describe("productCatalogHelper", () => {
     const activity = catalog.activities.find((a) => a.id === "due-list");
     expect(activity).toMatchObject({ bundles: ["default"], display: "on-entitlement", metered: false });
     expect(activity.environments).toEqual(["local", "test", "simulator", "proxy", "ci"]);
-    expect(activity.paths).toEqual(["^/api/v1/due-list.*"]);
+    expect(activity.paths).toEqual(["^/api/v1/due-list.*", "^/api/v1/public/due-calendar/[^/]+$"]);
     const matches = (path) => activity.paths.some((pattern) => new RegExp(pattern).test(path));
     expect(matches("/api/v1/due-list")).toBe(true);
     expect(matches("/api/v1/due-list/businesses/b1")).toBe(true);
     expect(matches("/api/v1/due-list/rows")).toBe(true);
+    expect(matches("/api/v1/due-list/calendar-feed")).toBe(true);
     expect(matches("/due.html")).toBe(false);
   });
 

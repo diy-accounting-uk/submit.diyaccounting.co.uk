@@ -685,6 +685,25 @@ export async function findFeedByTokenHash(tokenHash) {
 }
 
 /**
+ * Ends the account's calendar feed: removes the lookup and the account's pointer to it.
+ * @param {string} userSub
+ * @returns {Promise<boolean>} Whether the account had a feed
+ */
+export async function deleteFeedToken(userSub) {
+  const pointers = (await itemsOfAccount(userSub)).filter((item) => item.sk === FEED_SK);
+  if (pointers.length === 0) return false;
+  const unwritten = await batchWrite(
+    pointers.flatMap((pointer) => [
+      { DeleteRequest: { Key: { hashedSub: pointer.hashedSub, sk: FEED_SK } } },
+      ...(pointer.tokenHash ? [{ DeleteRequest: { Key: { hashedSub: feedPartition(pointer.tokenHash), sk: FEED_SK } } }] : []),
+    ]),
+  );
+  if (unwritten.length > 0) throw new Error(`${unwritten.length} of the calendar feed token's items could not be removed`);
+  logger.info({ message: "Due list feed token removed" });
+  return true;
+}
+
+/**
  * Closes the account's open VAT return row for a period end when exactly one matches. With two or
  * more (two VAT businesses on one stagger, and no business holds a VRN) it leaves them for the next
  * HMRC read.

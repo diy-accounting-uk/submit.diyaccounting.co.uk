@@ -91,7 +91,11 @@ const NEXT_STEPS = {
   "sa-balancing-payment": { gov: "https://www.gov.uk/pay-self-assessment-tax-bill", pay: true },
   "officer-change": { gov: "https://www.gov.uk/file-changes-to-a-company-with-companies-house" },
   "psc-change": { gov: "https://www.gov.uk/file-changes-to-a-company-with-companies-house" },
-  "ico-fee": { gov: "https://ico.org.uk/for-organisations/data-protection-fee/", pay: true },
+  "ico-fee": {
+    gov: "https://ico.org.uk/for-organisations/data-protection-fee/",
+    pay: true,
+    label: () => text("due.pay-ico", "Pay the ICO"),
+  },
 };
 
 // --- What the list shows ------------------------------------------------------------------------
@@ -135,6 +139,9 @@ export function sourceLine(row) {
 
 /** The stale warning of a row, or "" when its source was read recently enough. */
 export function staleWarning(row, now = Date.now()) {
+  if (row.type === "ico-fee" && row.dueDate < new Date(now).toISOString().slice(0, 10)) {
+    return text("due.ico-expired", "This registration has expired. Add the next expiry date.");
+  }
   const source = WORKED_FROM_COMPANIES_HOUSE.has(row.type) && row.source === "computed" ? "companies-house" : row.source;
   const limit = STALE_DAYS[source];
   if (!limit || !row.readAt) return "";
@@ -180,7 +187,7 @@ export function nextStep(row, { business, offered }) {
   }
   return {
     kind: "gov",
-    label: step.pay ? text("due.pay-on-gov", "Pay on GOV.UK") : text("due.file-on-gov", "File on GOV.UK"),
+    label: step.label?.() ?? (step.pay ? text("due.pay-on-gov", "Pay on GOV.UK") : text("due.file-on-gov", "File on GOV.UK")),
     href: step.gov,
   };
 }
@@ -317,6 +324,7 @@ function rowElement(row, today) {
     // A button's words stay on one line in the narrow last column.
     stepCell.firstChild.style.whiteSpace = "nowrap";
   }
+  if (state.signedIn && MARKED_DONE_TYPES.has(row.type)) stepCell.append(" ", markDoneButton(row));
   return element(
     "tr",
     { "data-row-type": row.type, "data-due": row.dueDate, "class": row.dueDate < today ? "due-overdue" : undefined },
@@ -440,6 +448,7 @@ function renderBusinesses() {
       item.append(" ", element("a", { href: `${pagePrefix()}/companies-house/watchList.html` }, text("due.watch-list", "Watch list")));
     }
     if (business.kind === "vat") item.append(" ", vatNumberControl(business));
+    if (business.kind !== "watched") for (const control of entryControls(business)) item.append(element("br"), control);
     if (business.kind === "sole-trader" && business.itsa && state.offered("self-employed-read").held) {
       item.append(" ", ninoControl(business));
     }
@@ -552,6 +561,95 @@ async function addLabelled(event) {
     ...(kind === "sole-trader" ? { itsa: document.getElementById("businessItsa").checked } : {}),
   });
   document.getElementById("businessLabel").value = "";
+}
+
+// --- Rows the person enters, and marking a row as done -------------------------------------------
+
+// The rows a person may mark as done: those they entered, and the tax rows that stay after the accounts are filed.
+const MARKED_DONE_TYPES = new Set(["officer-change", "psc-change", "ico-fee", "ct600", "ct-payment"]);
+
+/** The id of a row on the user rows route: its business, type and key date. */
+export function rowIdOf(row) {
+  return `${row.businessId}_${row.type}_${row.periodEnd || row.date || row.dueDate}`;
+}
+
+async function putUserRow(rowId, body) {
+  window.showLoading?.();
+  try {
+    await api(`/api/v1/due-list/user-rows/${encodeURIComponent(rowId)}`, { method: "PUT", body: JSON.stringify(body) });
+    await loadList();
+  } catch (error) {
+    window.showStatus(error.message, "error");
+  } finally {
+    window.hideLoading?.();
+  }
+}
+
+function markDoneButton(row) {
+  const button = element(
+    "button",
+    { "type": "button", "class": "secondary-button", "data-action": "done" },
+    text("due.mark-done", "Mark as done"),
+  );
+  button.addEventListener("click", () => putUserRow(rowIdOf(row), { status: "closed" }));
+  return button;
+}
+
+function datedForm(business, { id, legend, kinds, buttonText, onSave }) {
+  const dateInput = element("input", { "type": "date", "id": `${id}-date-${business.businessId}`, "aria-label": legend });
+  const select = kinds
+    ? element(
+        "select",
+        { "id": `${id}-kind-${business.businessId}`, "aria-label": legend },
+        ...kinds.map(([value, label]) => element("option", { value }, label)),
+      )
+    : null;
+  const save = element("button", { "type": "button", "class": "secondary-button", "data-action": id }, buttonText);
+  save.addEventListener("click", () => {
+    if (!dateInput.value) {
+      window.showStatus(text("due.date-needed", "Enter the date."), "error");
+      return;
+    }
+    onSave(dateInput.value, select?.value);
+  });
+  return element(
+    "span",
+    { "class": "due-entry", "data-entry": id },
+    element("span", { class: "hint" }, legend),
+    " ",
+    select,
+    select ? " " : null,
+    dateInput,
+    " ",
+    save,
+  );
+}
+
+function entryControls(business) {
+  const controls = [];
+  if (business.kind === "company") {
+    controls.push(
+      datedForm(business, {
+        id: "change",
+        legend: text("due.record-change", "Record a change, with its date"),
+        kinds: [
+          ["officer-change", text("due.change-officer", "A director or secretary joined or left")],
+          ["psc-change", text("due.change-psc", "A PSC changed")],
+        ],
+        buttonText: text("due.record", "Record"),
+        onSave: (date, type) => putUserRow(`${business.businessId}_${type}_${date}`, { source: "user" }),
+      }),
+    );
+  }
+  controls.push(
+    datedForm(business, {
+      id: "ico",
+      legend: text("due.ico-expiry", "Add the ICO fee: the registration's expiry date"),
+      buttonText: text("due.add-ico", "Add the ICO fee"),
+      onSave: (date) => putUserRow(`${business.businessId}_ico-fee_${date}`, { source: "ico" }),
+    }),
+  );
+  return controls;
 }
 
 // --- VAT rows read from HMRC with the person present ---------------------------------------------
@@ -880,6 +978,144 @@ async function readIncomeTaxFromHmrc() {
 
 // --- Signed out: one company's dates from the public lookup ---------------------------------------
 
+// --- Signed in: the calendar feed ------------------------------------------------------------------
+
+/**
+ * The addresses a calendar subscribes with, from the feed's path on this site.
+ * @param {string} origin - The site's origin, for example https://submit.diyaccounting.co.uk
+ * @param {string} path - The feed's path, as the feed route answers it
+ * @returns {{https: string, webcal: string, google: string}}
+ */
+export function calendarLinks(origin, path) {
+  const https = new URL(path, origin).toString();
+  const webcal = https.replace(/^https?:/, "webcal:");
+  return { https, webcal, google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}` };
+}
+
+const calendar = { path: null, confirming: false };
+
+async function changeFeed(method) {
+  window.showLoading?.();
+  try {
+    const body = await api("/api/v1/due-list/calendar-feed", { method });
+    calendar.path = method === "POST" ? body.path : null;
+    calendar.confirming = false;
+    if (method === "DELETE")
+      window.showStatus(text("due.calendar-stopped", "The calendar address is stopped. Calendars that use it show nothing new."), "info");
+  } catch (error) {
+    window.showStatus(error.message, "error");
+  } finally {
+    window.hideLoading?.();
+    renderCalendar();
+  }
+}
+
+function calendarButton(id, label, onClick, secondary = false) {
+  const button = element("button", { type: "button", id, class: secondary ? "secondary-button" : "btn" }, label);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function calendarAddress(links) {
+  const input = element("input", { type: "text", id: "calendarUrl", readonly: true, value: links.https, spellcheck: "false" });
+  const copy = calendarButton("calendarCopyBtn", text("due.calendar-copy", "Copy the address"), async () => {
+    try {
+      await navigator.clipboard.writeText(links.https);
+      window.showStatus(text("due.calendar-copied", "The calendar address is copied."), "info");
+    } catch {
+      input.select();
+    }
+  });
+  return [
+    element(
+      "div",
+      { class: "form-group" },
+      element("label", { for: "calendarUrl" }, text("due.calendar-address", "Your calendar address")),
+      element(
+        "p",
+        { class: "hint" },
+        text(
+          "due.calendar-address-once",
+          "This page shows the address only now. Copy it before you leave, or reset it later for a new one.",
+        ),
+      ),
+      input,
+    ),
+    copy,
+    element(
+      "p",
+      {},
+      element(
+        "a",
+        { id: "calendarGoogle", href: links.google, target: "_blank", rel: "noopener" },
+        text("due.calendar-google", "Add to Google Calendar"),
+      ),
+      " · ",
+      element("a", { id: "calendarWebcal", href: links.webcal }, text("due.calendar-webcal", "Add to Apple Calendar or Outlook")),
+    ),
+  ];
+}
+
+function calendarReset() {
+  if (!calendar.confirming) {
+    return [
+      calendarButton(
+        "calendarResetBtn",
+        text("due.calendar-reset", "Reset the address"),
+        () => {
+          calendar.confirming = true;
+          renderCalendar();
+        },
+        true,
+      ),
+      calendarButton("calendarStopBtn", text("due.calendar-stop", "Stop the calendar feed"), () => changeFeed("DELETE"), true),
+    ];
+  }
+  return [
+    element(
+      "p",
+      { id: "calendarResetWarning" },
+      text("due.calendar-reset-warning", "The old address stops within an hour. Every calendar that uses it needs the new one."),
+    ),
+    calendarButton("calendarResetConfirmBtn", text("due.calendar-reset-confirm", "Reset the address"), () => changeFeed("POST")),
+    calendarButton(
+      "calendarResetCancelBtn",
+      text("due.calendar-reset-cancel", "Keep the address"),
+      () => {
+        calendar.confirming = false;
+        renderCalendar();
+      },
+      true,
+    ),
+  ];
+}
+
+function renderCalendar() {
+  const view = document.getElementById("calendarView");
+  if (!view) return;
+  view.hidden = false;
+  const children = [
+    element("h2", {}, text("due.calendar-heading", "Subscribe in a calendar")),
+    element(
+      "p",
+      { class: "hint" },
+      text(
+        "due.calendar-hint",
+        "A secret address that shows this due list in Google Calendar, Apple Calendar or Outlook. Anyone with it can see your businesses' names and dates, so keep it to yourself. Calendars read it every few hours.",
+      ),
+    ),
+  ];
+  if (calendar.path) children.push(...calendarAddress(calendarLinks(window.location.origin, calendar.path)));
+  else {
+    children.push(
+      element("p", { class: "hint" }, text("due.calendar-make-hint", "If you made an address before, a new one stops the old one.")),
+      calendarButton("calendarMakeBtn", text("due.calendar-make", "Make a calendar address"), () => changeFeed("POST")),
+    );
+  }
+  if (calendar.path || calendar.confirming) children.push(...calendarReset());
+  view.replaceChildren(...children);
+}
+
 async function lookupCompany(event) {
   event.preventDefault();
   const number = document.getElementById("lookupNumber").value.trim();
@@ -936,6 +1172,7 @@ async function start() {
   try {
     await loadOffered();
     await loadList();
+    renderCalendar();
     await readVatFromHmrc();
     await readIncomeTaxFromHmrc();
   } catch (error) {

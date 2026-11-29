@@ -158,6 +158,15 @@ public class EdgeStack extends Stack {
      */
     static final int PUBLIC_REGISTER_CACHE_MAX_TTL_SECONDS = 3600;
 
+    /**
+     * The longest CloudFront keeps a due list calendar feed. A reset changes the address, so the
+     * cache serves nothing stale for the new one, and the old address stops within this time.
+     */
+    static final int DUE_CALENDAR_CACHE_MAX_TTL_SECONDS = 3600;
+
+    /** The path of the due list calendar feeds, one address per account. */
+    static final String DUE_CALENDAR_PATH_PATTERN = "/api/v1/public/due-calendar/*";
+
     /** The sites whose pages read the public company deadlines lookup from the browser. */
     static final List<String> PUBLIC_DEADLINES_ALLOWED_ORIGINS = List.of(
             "https://spreadsheets.diyaccounting.co.uk",
@@ -834,6 +843,21 @@ public class EdgeStack extends Stack {
                 .enableAcceptEncodingBrotli(true)
                 .build();
 
+        // The address is the key: a feed has no query string, header or cookie that changes it.
+        CachePolicy dueCalendarCachePolicy = CachePolicy.Builder.create(
+                        this, props.resourceNamePrefix() + "-DueCalendarCP")
+                .cachePolicyName(props.resourceNamePrefix() + "-due-calendar-cp")
+                .comment("Caches due list calendar feeds by path for up to an hour")
+                .minTtl(software.amazon.awscdk.Duration.seconds(0))
+                .defaultTtl(software.amazon.awscdk.Duration.seconds(0))
+                .maxTtl(software.amazon.awscdk.Duration.seconds(DUE_CALENDAR_CACHE_MAX_TTL_SECONDS))
+                .queryStringBehavior(software.amazon.awscdk.services.cloudfront.CacheQueryStringBehavior.none())
+                .headerBehavior(software.amazon.awscdk.services.cloudfront.CacheHeaderBehavior.none())
+                .cookieBehavior(software.amazon.awscdk.services.cloudfront.CacheCookieBehavior.none())
+                .enableAcceptEncodingGzip(true)
+                .enableAcceptEncodingBrotli(true)
+                .build();
+
         // Behaviour options for /tests/* and /docs/* paths with short TTL
         BehaviorOptions testsAndDocsBehaviorOptions = BehaviorOptions.builder()
                 .origin(localOrigin)
@@ -965,6 +989,15 @@ public class EdgeStack extends Stack {
                         fraudPreventionHeadersPolicy,
                         apiOriginHeaders,
                         publicRegisterCachePolicy));
+        // A calendar app reads the feed with no browser, so it takes the API's headers policy and no CORS.
+        orderedBehaviors.put(
+                DUE_CALENDAR_PATH_PATTERN,
+                createCachedPublicBehaviorOptionsForApiGateway(
+                        props.apiGatewayUrl(),
+                        diyaGlApiResponseHeadersPolicy,
+                        fraudPreventionHeadersPolicy,
+                        apiOriginHeaders,
+                        dueCalendarCachePolicy));
         orderedBehaviors.putAll(additionalBehaviors);
         infof("Added cached API Gateway behaviors for the public company deadlines lookup and register read");
 

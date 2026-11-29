@@ -159,6 +159,8 @@ test("Click through: add a VAT business, give its VAT number, sign in to HMRC fr
 
   await test.step("The user signs in to HMRC and comes back to the due list, which reads and stores the VAT dates", async () => {
     await page.click("#hmrcSignInBtn");
+    // The sign-in builds HMRC's address before it leaves the page; a screenshot taken meanwhile fails.
+    await page.waitForURL((url) => !url.pathname.endsWith("/due.html"), { waitUntil: "load", timeout: 30000 });
     await acceptCookiesHmrc(page, screenshotPath);
     await goToHmrcAuth(page, screenshotPath);
     await initHmrcAuth(page, screenshotPath);
@@ -200,6 +202,8 @@ test("Click through: add a sole trader in Making Tax Digital for Income Tax, giv
 
   await test.step("The user signs in to HMRC and comes back to the due list, which reads and stores the Income Tax dates", async () => {
     await page.click("#hmrcSignInBtn");
+    // The sign-in builds HMRC's address before it leaves the page; a screenshot taken meanwhile fails.
+    await page.waitForURL((url) => !url.pathname.endsWith("/due.html"), { waitUntil: "load", timeout: 30000 });
     await acceptCookiesHmrc(page, screenshotPath);
     await goToHmrcAuth(page, screenshotPath);
     await initHmrcAuth(page, screenshotPath);
