@@ -111,7 +111,8 @@ function runOrThrow(bin, args, opts = {}) {
 // 35 to 45 Mbps YouTube suggests for 4K camera footage; YouTube re-encodes every upload to VP9
 // regardless, so a cleaner-than-needed source only costs upload time. The resolution stays at
 // the frames' own captured size (the CSS viewport times deviceScaleFactor) so YouTube's 4K tier
-// keeps a 4K source. The rest follows YouTube's recommended upload settings: H.264 High, CABAC,
+// keeps a 4K source. A scene laid out at a narrower viewport than the frame sits centred in it at
+// its own proportions. The rest follows YouTube's recommended upload settings: H.264 High, CABAC,
 // closed GOP of half the frame rate, BT.709, yuv420p, faststart.
 export function buildEncodeArgs({ manifestPath, outputPath, fps, width, height, crf = 22, preset = "medium", tune = "animation" }) {
   return [
@@ -127,7 +128,7 @@ export function buildEncodeArgs({ manifestPath, outputPath, fps, width, height, 
     "-r",
     String(fps),
     "-vf",
-    `scale=${width}:${height}:flags=lanczos,format=yuv420p`,
+    `scale=${width}:${height}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=white,format=yuv420p`,
     "-c:v",
     "libx264",
     "-profile:v",
@@ -166,21 +167,30 @@ export function encodeVideo({ ffmpegBin, ...options }) {
 
 // A 3-across montage of the per-scene stills, so the operator reviews one image instead of nine.
 // The tile filter reads consecutive frames of a single stream, so the stills are concatenated
-// into one stream first; feeding tile several inputs directly draws only the first of them.
-export function buildContactSheet({ ffmpegBin, stillPaths, outputPath, columns = 3, scaleDivisor = 2 }) {
+// into one stream first; feeding tile several inputs directly draws only the first of them. Each
+// still is fitted into one cell first, because a scene with its own viewport writes a still of
+// another size and concat needs one size.
+export function buildContactSheetArgs({ stillPaths, outputPath, cellWidth, cellHeight, columns = 3 }) {
   if (stillPaths.length === 0) throw new Error("buildContactSheet: no stills to tile");
   const rows = Math.ceil(stillPaths.length / columns);
-  const inputs = stillPaths.map((_, index) => `[${index}:v]`).join("");
-  const args = [
+  const cells = stillPaths.map(
+    (_, index) =>
+      `[${index}:v]scale=${cellWidth}:${cellHeight}:force_original_aspect_ratio=decrease,pad=${cellWidth}:${cellHeight}:(ow-iw)/2:(oh-ih)/2:color=white,setsar=1[c${index}]`,
+  );
+  const joined = stillPaths.map((_, index) => `[c${index}]`).join("");
+  return [
     "-y",
     ...stillPaths.flatMap((p) => ["-i", p]),
     "-filter_complex",
-    `${inputs}concat=n=${stillPaths.length}:v=1:a=0,scale=iw/${scaleDivisor}:ih/${scaleDivisor},tile=${columns}x${rows}`,
+    `${cells.join(";")};${joined}concat=n=${stillPaths.length}:v=1:a=0,tile=${columns}x${rows}`,
     "-frames:v",
     "1",
     outputPath,
   ];
-  return runOrThrow(ffmpegBin, args);
+}
+
+export function buildContactSheet({ ffmpegBin, ...options }) {
+  return runOrThrow(ffmpegBin, buildContactSheetArgs(options));
 }
 
 // design: VID5 narration. clips: [{ path, startMs }] in any order, one mp3 per captioned step.

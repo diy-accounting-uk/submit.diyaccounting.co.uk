@@ -59,6 +59,7 @@ import { substituteValues } from "./lib/video/values.js";
 import { buildCaptureManifest, writeCaptureManifest } from "./lib/video/pipelineVersion.js";
 import { collectSecrets, assertNoSecrets } from "./lib/video/secrets.js";
 import { writeCardFreeStill, prepareStillsDir } from "./lib/video/stepStill.js";
+import { viewportForScene, largestViewport, stillClip } from "./lib/video/sceneFrame.js";
 import { captureOverlayConfig } from "./lib/video/captureOverlayConfig.js";
 import { captureBrowserEnv } from "./lib/video/browserLocale.js";
 import { consentAnswerFor } from "./lib/video/consentAnswer.js";
@@ -393,8 +394,10 @@ async function main() {
   // 1920x1080 layout captures as 3840x2160 frames at the default scale factor and every caption
   // and overlay pixel stays crisp once YouTube re-encodes.
   const scaleFactor = effectiveScaleFactor(script);
-  const frameWidth = script.viewport.width * scaleFactor;
-  const frameHeight = script.viewport.height * scaleFactor;
+  const frameViewport = largestViewport(script);
+  const frameWidth = frameViewport.width * scaleFactor;
+  const frameHeight = frameViewport.height * scaleFactor;
+  let currentViewport = script.viewport;
 
   // One clock for the whole run, so a date placeholder resolves to the same day in the browser,
   // the transcript and the timeline even if the recording straddles midnight.
@@ -550,6 +553,13 @@ async function main() {
       // treatment --scene gives an unselected scene, but never turned off by omitting --scene.
       const sceneFastForward = isFastForward(scene, {}, selectedSceneIds);
 
+      // A scene that names a viewport lays the page out at it from here on.
+      const sceneViewport = viewportForScene(scene, currentViewport);
+      if (sceneViewport.width !== currentViewport.width || sceneViewport.height !== currentViewport.height) {
+        await page.setViewportSize(sceneViewport);
+        currentViewport = sceneViewport;
+      }
+
       let offCameraStartedAt = null;
       if (offCamera) {
         offCameraStartedAt = Date.now();
@@ -622,7 +632,7 @@ async function main() {
         const holdHeadline = (text, keyWord, rect) => {
           const minMs = fastForward ? 0 : captionMinMs(text, script.captions);
           headlineHideAt = () => elapsed() + minMs;
-          return overlayHeadline(page, text, keyWord, rect, script.viewport, { beside: step.headlineBeside === true });
+          return overlayHeadline(page, text, keyWord, rect, currentViewport, { beside: step.headlineBeside === true });
         };
         const showHeadlineBeforeAction = !offCamera && step.headline && step.action !== "goto" && !TARGET_RECT_ACTIONS.has(step.action);
         if (showHeadlineBeforeAction) {
@@ -658,7 +668,10 @@ async function main() {
         } else if (step.action === "hold") {
           await new Promise((resolve) => setTimeout(resolve, fastForward || offCamera ? 0 : step.ms));
         } else if (step.action === "still") {
-          if (!fastForward && !offCamera) await page.screenshot({ path: path.join(stillsDir, `${step.name}.png`) });
+          if (!fastForward && !offCamera) {
+            const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
+            await page.screenshot({ path: path.join(stillsDir, `${step.name}.png`), ...(clip ? { clip } : {}) });
+          }
         } else {
           if (group === 3 && hasNavigated) {
             await new Promise((resolve) => setTimeout(resolve, pauseForGroup(3, pacing)));
@@ -723,8 +736,11 @@ async function main() {
         if (headlineHideAt) {
           const remaining = headlineHideAt() - elapsed();
           if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
-          await overlayHeadline(page, null, null, null, script.viewport);
-          if (!fastForward) await writeCardFreeStill(page, stillsDir, scene.id, stepIndex);
+          await overlayHeadline(page, null, null, null, currentViewport);
+          if (!fastForward) {
+            const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
+            await writeCardFreeStill(page, stillsDir, scene.id, stepIndex, clip);
+          }
         }
 
         // Only a WAIT_CAPABLE_ACTIONS step can navigate or draw the timer pill, so this is the
@@ -839,7 +855,13 @@ async function main() {
   if (stillPaths.length > 1) {
     const ffmpegBin = resolveFfmpegBinary();
     try {
-      buildContactSheet({ ffmpegBin, stillPaths, outputPath: path.join(stillsDir, "contact-sheet.png") });
+      buildContactSheet({
+        ffmpegBin,
+        stillPaths,
+        outputPath: path.join(stillsDir, "contact-sheet.png"),
+        cellWidth: frameWidth / 2,
+        cellHeight: frameHeight / 2,
+      });
     } catch (err) {
       console.warn(`contact sheet build failed (non-fatal): ${err.message}`);
     }

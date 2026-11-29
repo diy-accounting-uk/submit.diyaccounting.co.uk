@@ -8,6 +8,7 @@ import {
   frameFileName,
   buildManifest,
   buildEncodeArgs,
+  buildContactSheetArgs,
   buildNarrationMixArgs,
   muxNarrationArgs,
   chooseFfmpegBinary,
@@ -147,7 +148,9 @@ describe("buildEncodeArgs", () => {
 
   test("keeps the frames' own resolution and YouTube's closed GOP of half the frame rate", () => {
     const args = buildEncodeArgs(base);
-    expect(valueAfter(args, "-vf")).toBe("scale=3840:2160:flags=lanczos,format=yuv420p");
+    expect(valueAfter(args, "-vf")).toBe(
+      "scale=3840:2160:force_original_aspect_ratio=decrease:flags=lanczos,pad=3840:2160:(ow-iw)/2:(oh-ih)/2:color=white,format=yuv420p",
+    );
     expect(valueAfter(args, "-g")).toBe("15");
     expect(valueAfter(args, "-keyint_min")).toBe("15");
     expect(valueAfter(args, "-sc_threshold")).toBe("0");
@@ -183,5 +186,22 @@ describe("chooseFfmpegBinary", () => {
     expect(() => chooseFfmpegBinary({ staticPath: null, staticPathExists: false, pathHasFfmpeg: false })).toThrow(
       /No ffmpeg binary: the optional ffmpeg-static package is missing.*npm ci/,
     );
+  });
+});
+
+describe("buildContactSheetArgs", () => {
+  test("fits every still into one cell before tiling, so stills of different sizes tile", () => {
+    const args = buildContactSheetArgs({ stillPaths: ["a.png", "b.png"], outputPath: "sheet.png", cellWidth: 1280, cellHeight: 720 });
+    expect(args.filter((arg) => arg === "-i")).toHaveLength(2);
+    const graph = args[args.indexOf("-filter_complex") + 1];
+    expect(graph).toBe(
+      "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=white,setsar=1[c0];" +
+        "[1:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=white,setsar=1[c1];" +
+        "[c0][c1]concat=n=2:v=1:a=0,tile=3x1",
+    );
+  });
+
+  test("refuses an empty set of stills", () => {
+    expect(() => buildContactSheetArgs({ stillPaths: [], outputPath: "sheet.png", cellWidth: 10, cellHeight: 10 })).toThrow(/no stills/);
   });
 });

@@ -249,6 +249,12 @@ describe("columnCropFilter", () => {
     );
   });
 
+  it("crops a scene laid out at its own viewport to the column of that viewport", () => {
+    expect(columnCropFilter({ viewport: { width: 1920, height: 1080 } }, { id: "narrow", viewport: { width: 1200, height: 900 } })).toBe(
+      "crop=trunc(iw*1000/1200/2)*2:ih:(iw-trunc(iw*1000/1200/2)*2)/2:0,",
+    );
+  });
+
   it("keeps the whole frame of a recording that targets another tool's page", () => {
     expect(columnCropFilter({ viewport: { width: 1920, height: 1080 }, localApp: { command: "x", url: "y", readyPattern: "z" } })).toBe("");
   });

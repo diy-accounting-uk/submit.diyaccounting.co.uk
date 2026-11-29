@@ -153,6 +153,21 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
     if ("name" in step && (typeof step.name !== "string" || step.name.length === 0)) fail(`${path}.name`, "must be a non-empty string");
   }
   if ("fastForward" in step && typeof step.fastForward !== "boolean") fail(`${path}.fastForward`, "must be a boolean");
+  if ("crop" in step) {
+    const { crop } = step;
+    const isSelector = typeof crop === "string" && crop.length > 0;
+    const isCellRange =
+      crop && typeof crop === "object" && typeof crop.cells === "string" && /^.+!\$?[A-Z]{1,3}\$?\d+:\$?[A-Z]{1,3}\$?\d+$/.test(crop.cells);
+    const isSpan =
+      crop &&
+      typeof crop === "object" &&
+      typeof crop.from === "string" &&
+      crop.from.length > 0 &&
+      typeof crop.to === "string" &&
+      crop.to.length > 0;
+    if (!isSelector && !isCellRange && !isSpan)
+      fail(`${path}.crop`, 'must be a CSS selector, {from, to} selectors or {cells: "Sheet!A1:F28"}');
+  }
   if (USER_ONLY_ACTIONS.has(step.action) && auth !== "user") {
     fail(path, `action "${step.action}" needs the script's auth to be "user", not "${auth}"`);
   }
@@ -165,6 +180,13 @@ function validateScene(scene, index, auth) {
   requireKeys(scene, ["id", "chapter", "steps"], path);
   if ("offCamera" in scene && typeof scene.offCamera !== "boolean") fail(`${path}.offCamera`, "must be a boolean");
   if ("fastForward" in scene && typeof scene.fastForward !== "boolean") fail(`${path}.fastForward`, "must be a boolean");
+  if ("viewport" in scene) {
+    const { viewport } = scene;
+    const positive = (value) => Number.isInteger(value) && value > 0;
+    if (!viewport || typeof viewport !== "object" || !positive(viewport.width) || !positive(viewport.height)) {
+      fail(`${path}.viewport`, "must be {width, height} in whole CSS pixels");
+    }
+  }
   if (!Array.isArray(scene.steps) || scene.steps.length === 0) fail(`${path}.steps`, "must be a non-empty array");
   scene.steps.forEach((step, stepIndex) => validateStep(step, path, scene.id, stepIndex, auth));
 }

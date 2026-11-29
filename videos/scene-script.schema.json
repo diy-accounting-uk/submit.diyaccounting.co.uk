@@ -151,12 +151,37 @@
           "type": "boolean",
           "description": "Runs the scene's steps with zero pacing, the same treatment a CLI --scene run gives an unselected scene, but stays on camera: frames keep capturing, and the chapter label and any caption or headline still show, each held for only its minimum. No still is taken, same as a CLI-selected fast-forward. For a preamble every video repeats, such as signing in and taking a day pass, so the viewer sees it happen, faster, rather than sitting through it at full pace again."
         },
+        "viewport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height"],
+          "properties": { "width": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 1 } },
+          "description": "The CSS viewport the page lays out at from this scene on. The recording keeps one frame size, the largest viewport the script uses, and a narrower scene sits centred in it."
+        },
         "steps": {
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/definitions/step" }
         }
       }
+    },
+    "crop": {
+      "description": "Crops the step's still to this target's box with a small margin: a CSS selector, the span from one selector to another ({from, to}), or a cell range on the Collabora sheet host ({cells: \"Sheet!A1:F28\"}). The walkthrough cuts a cropped still as it is, at its own width.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cells"],
+          "properties": { "cells": { "type": "string", "pattern": "^.+!\\$?[A-Z]{1,3}\\$?\\d+:\\$?[A-Z]{1,3}\\$?\\d+$" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": { "from": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 } }
+        }
+      ]
     },
     "target": {
       "oneOf": [
@@ -211,6 +236,7 @@
             "required": ["action", "url"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "url": { "type": "string", "minLength": 1 },
               "waitFor": { "type": "string" },
               "caption": { "type": "string" },
@@ -243,6 +269,7 @@
             "required": ["action", "target"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "$ref": "#/definitions/target" },
               "expectsNavigation": {
                 "type": "boolean",
@@ -273,6 +300,7 @@
             "required": ["action", "target"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "$ref": "#/definitions/target" },
               "dwellMs": { "type": "number", "minimum": 0 },
               "caption": { "type": "string" },
@@ -303,6 +331,7 @@
             "required": ["action", "target", "text"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "$ref": "#/definitions/target" },
               "text": { "$ref": "#/definitions/substitutedText" },
               "clear": { "type": "boolean" },
@@ -332,6 +361,7 @@
             "description": "Sets a field's value in one go, with the pointer move and highlight a type step gives but no per-character typing. For a date picker, where typing digit by digit lands them in the browser's own segment order and produces a different date.",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "$ref": "#/definitions/target" },
               "value": { "$ref": "#/definitions/substitutedText" },
               "holdMs": { "type": "number", "minimum": 0 },
@@ -360,6 +390,7 @@
             "required": ["action", "key"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "key": { "type": "string", "minLength": 1 },
               "caption": { "type": "string" },
               "instruction": {
@@ -385,6 +416,7 @@
             "required": ["action"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -409,6 +441,7 @@
             "required": ["action", "target", "value"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "$ref": "#/definitions/target" },
               "value": { "type": "string" },
               "caption": { "type": "string" },
@@ -436,6 +469,7 @@
             "description": "Drops a file from disk onto a drop target. Sets the file on the <input type=\"file\"> inside or associated with the target (the target itself, a label's control, or a descendant); when the target has no file input, dispatches drag and drop events carrying the file.",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "$ref": "#/definitions/target" },
               "file": { "type": "string", "minLength": 1, "description": "Path to the file, relative to the repository root." },
               "name": { "type": "string", "minLength": 1, "description": "File name the page sees. Defaults to the file's own name." },
@@ -463,6 +497,7 @@
             "required": ["action"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "$ref": "#/definitions/target" },
               "to": { "enum": ["top", "bottom"] },
               "durationMs": { "type": "number", "minimum": 0 },
@@ -490,6 +525,7 @@
             "required": ["action", "target"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "$ref": "#/definitions/target" },
               "holdMs": { "type": "number", "minimum": 0 },
               "caption": { "type": "string" },
@@ -517,6 +553,7 @@
             "description": "Waits for the Collabora workbook to open, then clears its welcome panel, recalculates every formula and turns spelling underlines off. Off camera, once per load.",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
               "caption": { "type": "string" },
               "instruction": {
@@ -543,6 +580,7 @@
             "description": "Sets the sheet zoom.",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "percent": {
                 "type": "integer",
                 "description": "One of Collabora's zoom steps: 20, 25, 30, 35, 40, 50, 60, 70, 85, 100, 120, 150, 170, 200, 235, 280, 335, 400."
@@ -572,6 +610,7 @@
             "description": "Moves the cell cursor to a cell and points the on-screen pointer at it.",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "cell": { "type": "string", "minLength": 1, "description": "Sheet and cell, like SalesApr!A4 or Profit & Loss Acc!C24." },
               "dwellMs": { "type": "number", "minimum": 0 },
               "caption": { "type": "string" },
@@ -599,6 +638,7 @@
             "description": "Like sheetCell, with a default dwell, for pointing at a total.",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "cell": { "type": "string", "minLength": 1, "description": "Sheet and cell, like SalesApr!F1." },
               "dwellMs": { "type": "number", "minimum": 0 },
               "caption": { "type": "string" },
@@ -626,6 +666,7 @@
             "description": "Types into the current cell, then presses Tab or Enter.",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "text": {
                 "$ref": "#/definitions/substitutedText",
                 "description": "Typed into the cell the cursor is on, through Collabora's socket messages. Empty text presses the key alone."
@@ -655,6 +696,7 @@
             "required": ["action", "text"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "text": { "type": "string", "minLength": 1 },
               "instruction": {
                 "type": "string",
@@ -675,6 +717,7 @@
             "required": ["action", "ms"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "ms": { "type": "number", "minimum": 0 },
               "caption": { "type": "string" },
               "instruction": {
@@ -695,6 +738,7 @@
             "required": ["action", "until"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "until": { "type": "string", "minLength": 1 },
               "label": { "type": "string" },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
@@ -722,6 +766,7 @@
             "required": ["action", "name"],
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "name": { "type": "string", "minLength": 1 },
               "note": { "type": "string" }
             }
@@ -735,6 +780,7 @@
             "description": "Fills in and submits the Cognito Hosted UI sign-in form (and the TOTP code when the account has one) that another application's OAuth sign-in opened, in the same tab or in a popup. Place it directly after the step that continues to the sign-in. The username, password and TOTP secret come from TEST_AUTH_USERNAME, TEST_AUTH_PASSWORD and TEST_AUTH_TOTP_SECRET, so no credential ever appears in a scene script. Needs auth \"user\" with TEST_AUTH_PROVIDER=cognito-native.",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
               "caption": { "type": "string" },
               "instruction": {
@@ -761,6 +807,7 @@
             "description": "Signs the account in from the site's sign-in options page and waits for the logged-in home page. The provider, username and password come from TEST_AUTH_PROVIDER, TEST_AUTH_USERNAME, TEST_AUTH_PASSWORD and TEST_AUTH_TOTP_SECRET, so no credential ever appears in a scene script. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -786,6 +833,7 @@
             "description": "Accepts the analytics consent prompt when the environment shows one, and passes on when it does not. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "caption": { "type": "string" },
               "instruction": {
                 "type": "string",
@@ -811,6 +859,7 @@
             "description": "Makes sure the signed-in account holds a bundle, granting it if it does not. Run it while the browser is on the bundles page. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "bundle": { "type": "string", "minLength": 1 },
               "testPass": { "type": "boolean", "description": "Grant through a test pass, which carries the HMRC sandbox qualifier." },
               "hidden": {
@@ -842,6 +891,7 @@
             "description": "Creates a pass for a bundle without redeeming it and keeps its code as {{passCode}} for a later type step. Run it off camera while the browser is signed in. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "bundle": { "type": "string", "minLength": 1 },
               "testPass": { "type": "boolean", "description": "Create a test pass, which carries the HMRC sandbox qualifier." },
               "pauseMs": { "type": "number", "minimum": 0 },
@@ -857,6 +907,7 @@
             "description": "Sets the page's hidden Gov-Test-Scenario select (#testScenario unless target says otherwise) without opening the developer panel, so HMRC's sandbox answers with sample data instead of \"no data found\". Fails when the page has no such select or option. Place it before the step that submits the form. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "value": { "type": "string", "minLength": 1 },
               "target": { "type": "string", "minLength": 1 },
               "note": { "type": "string" }
@@ -871,6 +922,7 @@
             "description": "Ticks a checkbox the page keeps in its hidden developer section (for example #allowSyntheticObligations) without opening the developer panel, so a book's own periods can be filed on the sandbox account. Fails when the page has no such checkbox. Place it before the step that submits the form. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "target": { "type": "string", "minLength": 1 },
               "note": { "type": "string" }
             }
@@ -884,6 +936,7 @@
             "description": "Reads the VAT period the submit form holds and publishes it as {{submittedPeriodStart}} and {{submittedPeriodEnd}}, so a later scene can open the return this run filed. Shows nothing. Place it while the submit page is still open. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "note": { "type": "string" }
             }
           }
@@ -896,6 +949,7 @@
             "description": "Walks HMRC's own authorise pages: cookies, continue, sign in with the test user, grant authority, back to the site. Place it directly after the step that triggers the redirect. The HMRC test user comes from TEST_HMRC_USERNAME, TEST_HMRC_PASSWORD and TEST_HMRC_VAT_NUMBER, or is minted for the run when HMRC_ACCOUNT is sandbox. Only the first HMRC call of a journey redirects, so a script makes at most one of these. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
               "caption": { "type": "string" },
               "instruction": {
@@ -926,6 +980,7 @@
             "description": "Walks Companies House's sign-in: on the sandbox, GOV.UK One Login (sign in, email, password, authenticator code), the company authentication code page when the scope names a company, then Allow access; on the simulator, its one form. Ends back on the site. Place it directly after the step that triggers the redirect. The simulator lane's canned user and code come from resolveCompaniesHouseSignInCredentials; a real lane needs TEST_COMPANIES_HOUSE_USER_ID, TEST_COMPANIES_HOUSE_PASSWORD and TEST_COMPANIES_HOUSE_TOTP_SECRET. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
               "caption": { "type": "string" },
               "instruction": {
@@ -952,6 +1007,7 @@
             "description": "Submits a VAT return for whatever open obligation the signed-in account currently has: home nav, the submit form with round figures, the write:vat scope authorise with HMRC, and the receipt. The period is resolved server-side from the account's own obligations, never a hard-coded period key. Belongs in an off-camera scene — it carries no caption of its own and drives its own HMRC authorise pages, which a viewer never needs to see twice. Needs auth \"user\".",
             "properties": {
               "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
               "note": { "type": "string" }
             }

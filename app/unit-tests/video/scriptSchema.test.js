@@ -373,3 +373,37 @@ describe("frame targets", () => {
     expect(() => validateScript(withTarget({ frame: "#browserStep" }))).toThrow(/target/);
   });
 });
+
+describe("scene viewports and still crops", () => {
+  const withScene = (scene) => baseScript({ scenes: [{ id: "home", chapter: "Home", steps: [{ action: "goto", url: "/" }] }, scene] });
+  const withStep = (step) => withScene({ id: "statement", chapter: "Statement", steps: [step] });
+
+  test("accepts a scene that names its own viewport", () => {
+    expect(() =>
+      validateScript(
+        withScene({ id: "phone", chapter: "Phone", viewport: { width: 480, height: 860 }, steps: [{ action: "hold", ms: 1 }] }),
+      ),
+    ).not.toThrow();
+  });
+
+  test("rejects a scene viewport that is not whole positive CSS pixels", () => {
+    expect(() =>
+      validateScript(withScene({ id: "phone", chapter: "Phone", viewport: { width: 480 }, steps: [{ action: "hold", ms: 1 }] })),
+    ).toThrow(/viewport/);
+    expect(() =>
+      validateScript(withScene({ id: "phone", chapter: "Phone", viewport: { width: 0, height: 860 }, steps: [{ action: "hold", ms: 1 }] })),
+    ).toThrow(/viewport/);
+  });
+
+  test("accepts a crop to a CSS selector or to a cell range", () => {
+    expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: ".panel-card" }))).not.toThrow();
+    expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: { cells: "Profit & Loss Acc!A1:F28" } }))).not.toThrow();
+    expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: { from: "tr.first", to: "tr.last" } }))).not.toThrow();
+  });
+
+  test("rejects a crop that is neither a selector nor a cell range", () => {
+    expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: "" }))).toThrow(/crop/);
+    expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: { cells: "A1:F28" } }))).toThrow(/crop/);
+    expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: { from: "tr.first" } }))).toThrow(/crop/);
+  });
+});
