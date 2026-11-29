@@ -30819,3 +30819,108 @@ cy = '''Ni allai Submit ddarllen cofnod y cwmni hwn gan Dŷ’r Cwmnïau. Rhowch
 [strings."ch.reports.filings.amended-accounts-title"]
 hash = "62f514992d43"
 cy = '''Cyfrifon diwygiedig wedi’u gwneud hyd at {date}'''
+
+# == The due list page, ids due-list.* ==
+[strings."due-list.title"]
+hash = "33fb4c3749e8"
+cy = '''Rhestr dyddiadau dyledus - DIY Accounting Submit'''
+
+[strings."due-list.due-list-cebc91"]
+hash = "cebc917a95e3"
+cy = '''Rhestr dyddiadau dyledus'''
+
+[strings."due-list.every-filing-and-payment-due-for-3fd065"]
+hash = "3fd065f8f36b"
+cy = '''Pob ffeilio a thaliad sy’n ddyledus ar gyfer eich busnesau, y cynharaf yn gyntaf'''
+
+[strings."due-list.see-what-a-company-has-due-7db8e1"]
+hash = "7db8e1ac918d"
+cy = '''Gweld beth sy’n ddyledus gan gwmni'''
+
+[strings."due-list.company-number-8b121b"]
+hash = "8b121bb59819"
+cy = '''Rhif y cwmni'''
+
+[strings."due-list.the-8-character-company-number-for-139b75"]
+hash = "139b7592a42a"
+cy = '''Rhif y cwmni sydd ag 8 nod, er enghraifft 00000001.'''
+
+[strings."due-list.show-what-is-due-7f6a84"]
+hash = "7f6a84e8111d"
+cy = '''Dangos beth sy’n ddyledus'''
+
+[strings."due-list.sign-in-to-keep-this-list-9d39a4"]
+hash = "9d39a4a71cd5"
+cy = '''<a href="/cy/auth/login.html">Mewngofnodwch</a> i gadw’r rhestr hon, ychwanegu TAW a Threth Incwm, a chael nodiadau atgoffa.'''
+
+[strings."due-list.what-is-due-40906e"]
+hash = "40906eb773f4"
+cy = '''Beth sy’n ddyledus'''
+
+[strings."due-list.business-76f68a"]
+hash = "76f68a75f01e"
+cy = '''Busnes'''
+
+[strings."due-list.source-0e570c"]
+hash = "0e570ca6fabe"
+cy = '''Ffynhonnell'''
+
+[strings."due-list.type-baaddf"]
+hash = "baaddf70fb5d"
+cy = '''Math'''
+
+[strings."due-list.nothing-is-due-for-these-businesses-ba4737"]
+hash = "ba4737ed83fa"
+cy = '''Nid oes dim yn ddyledus ar gyfer y busnesau hyn.'''
+
+[strings."due-list.your-businesses-e035b3"]
+hash = "e035b3f7f1d7"
+cy = '''Eich busnesau'''
+
+[strings."due-list.add-a-company-c99831"]
+hash = "c99831a21066"
+cy = '''Ychwanegu cwmni'''
+
+[strings."due-list.company-name-or-number-cd75c6"]
+hash = "cd75c6d8f181"
+cy = '''Enw neu rif y cwmni'''
+
+[strings."due-list.a-company-name-or-the-8-8782ed"]
+hash = "8782ed4aa91d"
+cy = '''Enw cwmni, neu rif y cwmni sydd ag 8 nod, er enghraifft 00000001.'''
+
+[strings."due-list.search-49c266"]
+hash = "49c266baaaa7"
+cy = '''Chwilio'''
+
+[strings."due-list.add-a-vat-business-or-a-b25cb2"]
+hash = "b25cb233c21e"
+cy = '''Ychwanegu busnes TAW neu unig fasnachwr'''
+
+[strings."due-list.name-for-this-business-0c3fdb"]
+hash = "0c3fdbfd3139"
+cy = '''Enw ar gyfer y busnes hwn'''
+
+[strings."due-list.a-name-you-will-know-it-17b156"]
+hash = "17b156dcf366"
+cy = '''Enw y byddwch yn ei adnabod wrtho, er enghraifft “TAW y Siop”. Mae eich rhif TAW a’ch rhif Yswiriant Gwladol yn aros yn y porwr hwn.'''
+
+[strings."due-list.kind-f5387f"]
+hash = "f5387f9bb6ed"
+cy = '''Math'''
+
+[strings."due-list.vat-business-d8e10b"]
+hash = "d8e10bf2e320"
+cy = '''Busnes TAW'''
+
+[strings."due-list.sole-trader-603775"]
+hash = "60377506a8b2"
+cy = '''Unig fasnachwr'''
+
+[strings."due-list.in-making-tax-digital-for-income-dd1343"]
+hash = "dd1343287b5b"
+cy = '''Yn y cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm'''
+
+[strings."due-list.add-the-business-38297f"]
+hash = "38297f1f973b"
+cy = '''Ychwanegu’r busnes'''

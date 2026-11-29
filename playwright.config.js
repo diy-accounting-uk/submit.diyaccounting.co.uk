@@ -364,6 +364,14 @@ export default defineConfig({
       timeout: 300_000,
     },
     {
+      name: "dueListBehaviour",
+      testDir: "behaviour-tests",
+      testMatch: ["**/dueList.behaviour.test.js"],
+      workers: 1,
+      outputDir: "./target/behaviour-test-results/",
+      timeout: 300_000,
+    },
+    {
       name: "changeRegisteredEmailBehaviour",
       testDir: "behaviour-tests",
       testMatch: ["**/changeRegisteredEmail.behaviour.test.js"],

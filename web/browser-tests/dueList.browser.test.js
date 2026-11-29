@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/browser-tests/dueList.browser.test.js
+//
+// The due list page: the open rows soonest first with a line before the rows due from today, the
+// filters that write to the address, a stale row, a visitor's company lookup, and the next step of
+// each row (Submit's form, the bundle that has it, or the government's service).
+
+import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+
+const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
+const SCREENSHOTS = "target/screenshots/due-list";
+const CONTENT_TYPES = {
+  ".html": "text/html",
+  ".js": "application/javascript",
+  ".css": "text/css",
+  ".toml": "text/x-toml",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain",
+};
+
+const DAY = 86400000;
+const isoDay = (offsetDays) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
+const isoTime = (offsetDays) => new Date(Date.now() + offsetDays * DAY).toISOString();
+
+const BUSINESSES = [
+  { businessId: "acme", kind: "company", label: "Acme Trading Ltd", companyNumber: "00000001" },
+  { businessId: "shop", kind: "vat", label: "Shop VAT" },
+];
+
+function row(fields) {
+  return { status: "open", kind: "filing", readAt: isoTime(0), ...fields };
+}
+
+const ROWS = [
+  row({
+    businessId: "acme",
+    type: "accounts",
+    filterType: "accounts",
+    periodStart: isoDay(-400),
+    periodEnd: isoDay(-35),
+    dueDate: isoDay(-5),
+    source: "companies-house",
+  }),
+  row({
+    businessId: "acme",
+    type: "confirmation-statement",
+    filterType: "shareholders",
+    periodEnd: isoDay(10),
+    dueDate: isoDay(24),
+    source: "companies-house",
+  }),
+  row({
+    businessId: "acme",
+    type: "ct-payment",
+    filterType: "taxes",
+    kind: "payment",
+    periodStart: isoDay(-400),
+    periodEnd: isoDay(-35),
+    dueDate: isoDay(240),
+    source: "computed",
+  }),
+  row({
+    businessId: "shop",
+    type: "vat-return",
+    filterType: "taxes",
+    periodStart: isoDay(-60),
+    periodEnd: isoDay(-1),
+    dueDate: isoDay(37),
+    source: "hmrc",
+    readAt: isoTime(-40),
+  }),
+  row({
+    businessId: "shop",
+    type: "vat-return",
+    filterType: "taxes",
+    periodStart: isoDay(-150),
+    periodEnd: isoDay(-91),
+    dueDate: isoDay(-50),
+    source: "hmrc",
+    status: "closed",
+  }),
+];
+
+async function openDuePage(
+  page,
+  { signedIn = true, businesses = BUSINESSES, rows = ROWS, heldBundles = ["resident-ltd"], lookup, query = "" } = {},
+) {
+  const requests = [];
+  await page.route("**/*", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.hostname !== "localhost") {
+      await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+      return;
+    }
+    if (url.pathname === "/submit.environment-name.txt") {
+      await route.fulfill({ status: 200, contentType: "text/plain", body: "ci" });
+      return;
+    }
+    if (url.pathname.startsWith("/api/")) {
+      requests.push({ method: request.method(), path: url.pathname, body: request.postData() });
+      let answer = {};
+      if (url.pathname === "/api/v1/due-list") answer = { businesses, rows };
+      if (url.pathname === "/api/v1/bundle") answer = { bundles: heldBundles.map((bundleId) => ({ bundleId, allocated: true })) };
+      if (url.pathname === "/api/v1/public/company-deadlines") answer = lookup;
+      if (url.pathname === "/api/v1/companies-house/search") {
+        answer = { items: [{ title: "Bramble Bakery Ltd", companyNumber: "00000002", companyStatus: "active" }] };
+      }
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer) });
+      return;
+    }
+    const filePath = path.join(PUBLIC_ROOT, decodeURIComponent(url.pathname));
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      await route.fulfill({
+        status: 200,
+        contentType: CONTENT_TYPES[path.extname(filePath)] || "application/octet-stream",
+        body: fs.readFileSync(filePath),
+      });
+    } else {
+      await route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
+    }
+  });
+  await page.addInitScript((withToken) => {
+    localStorage.setItem("siteLanguage", "en");
+    localStorage.setItem("consent.analytics", "declined");
+    if (withToken) localStorage.setItem("cognitoIdToken", "test-id-token");
+  }, signedIn);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`http://localhost:3000/due.html${query}`, { waitUntil: "load" });
+  return requests;
+}
+
+const shownTypes = (page) => page.locator("#dueRows tbody tr[data-row-type]").evaluateAll((rows) => rows.map((tr) => tr.dataset.rowType));
+
+test.describe("the due list", () => {
+  test("lists the open rows soonest first, overdue rows before a line that starts the rows due from today", async ({ page }) => {
+    await openDuePage(page);
+    await expect(page.locator("#dueRows")).toBeVisible();
+    const order = await page
+      .locator("#dueRows tbody tr")
+      .evaluateAll((rows) => rows.map((tr) => (tr.id === "dueFromToday" ? "marker" : tr.dataset.rowType)));
+    expect(order).toEqual(["accounts", "marker", "confirmation-statement", "vat-return", "ct-payment"]);
+    await expect(page.locator("#dueFromToday")).toHaveText("Due from today");
+    await expect(page.locator('#dueRows tr[data-row-type="accounts"]')).toContainText("overdue by 5 days");
+    await expect(page.locator('#dueRows tr[data-row-type="accounts"]')).toContainText("Read from Companies House on");
+
+    fs.mkdirSync(SCREENSHOTS, { recursive: true });
+    await page.screenshot({ path: `${SCREENSHOTS}/due-list-1280.png`, fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: `${SCREENSHOTS}/due-list-390.png`, fullPage: true });
+  });
+
+  test("each filter narrows the rows and writes itself to the address", async ({ page }) => {
+    await openDuePage(page);
+    await page.selectOption("#filterBusiness", "shop");
+    expect(await shownTypes(page)).toEqual(["vat-return"]);
+    expect(new URL(page.url()).searchParams.get("business")).toBe("shop");
+
+    await page.selectOption("#filterBusiness", "");
+    await page.selectOption("#filterSource", "computed");
+    expect(await shownTypes(page)).toEqual(["ct-payment"]);
+    expect(new URL(page.url()).searchParams.get("source")).toBe("computed");
+
+    await page.selectOption("#filterSource", "");
+    await page.selectOption("#filterType", "shareholders");
+    expect(await shownTypes(page)).toEqual(["confirmation-statement"]);
+    expect(new URL(page.url()).searchParams.get("business")).toBeNull();
+  });
+
+  test("a filtered address opens filtered", async ({ page }) => {
+    await openDuePage(page, { query: "?type=taxes" });
+    await expect(page.locator("#filterType")).toHaveValue("taxes");
+    expect(await shownTypes(page)).toEqual(["vat-return", "ct-payment"]);
+  });
+
+  test("a row whose source was not read for too long says so", async ({ page }) => {
+    await openDuePage(page);
+    await expect(page.locator('#dueRows tr[data-row-type="vat-return"] .due-stale')).toHaveText(
+      "Not read from HMRC for 40 days. Sign in to HMRC to read it again.",
+    );
+    await expect(page.locator('#dueRows tr[data-row-type="accounts"] .due-stale')).toHaveCount(0);
+  });
+
+  test("a filing the account holds here opens the form with the company filled in; a payment goes to GOV.UK", async ({ page }) => {
+    await openDuePage(page);
+    const fileThis = page.locator('#dueRows tr[data-row-type="accounts"] a[data-next-step]');
+    await expect(fileThis).toHaveText("File this");
+    await expect(fileThis).toHaveAttribute("href", "/companies-house/fileMicroEntityAccounts.html?companyNumber=00000001");
+    const pay = page.locator('#dueRows tr[data-row-type="ct-payment"] a[data-next-step]');
+    await expect(pay).toHaveText("Pay on GOV.UK");
+    await expect(pay).toHaveAttribute("href", "https://www.gov.uk/pay-corporation-tax");
+  });
+
+  test("a filing the account's bundles do not hold names the bundle that has it", async ({ page }) => {
+    await openDuePage(page, { heldBundles: [] });
+    const step = page.locator('#dueRows tr[data-row-type="accounts"] a[data-next-step]');
+    await expect(step).toHaveAttribute("data-next-step", "bundle");
+    await expect(step).toHaveText(/^Needs /);
+    await expect(step).toHaveAttribute("href", "/bundles.html");
+  });
+
+  test("adds a VAT business by name and removes a business", async ({ page }) => {
+    const requests = await openDuePage(page);
+    await page.fill("#businessLabel", "Cafe VAT");
+    await page.selectOption("#businessKind", "vat");
+    await page.click("#addLabelBtn");
+    await expect.poll(() => requests.filter((request) => request.method === "PUT").length).toBe(1);
+    const put = requests.find((request) => request.method === "PUT");
+    expect(put.path).toMatch(/^\/api\/v1\/due-list\/businesses\/[A-Za-z0-9-]+$/);
+    expect(JSON.parse(put.body)).toEqual({ kind: "vat", label: "Cafe VAT" });
+
+    await page.locator('[data-business="shop"] [data-action="remove"]').click();
+    await expect
+      .poll(() => requests.filter((request) => request.method === "DELETE").map((request) => request.path))
+      .toEqual(["/api/v1/due-list/businesses/shop"]);
+  });
+
+  test("adds a company from a search", async ({ page }) => {
+    const requests = await openDuePage(page);
+    await page.fill("#companyQuery", "Bramble");
+    await page.click("#companySearchBtn");
+    await page.locator('#companyResults [data-company="00000002"]').click();
+    await expect.poll(() => requests.filter((request) => request.method === "PUT").length).toBe(1);
+    expect(JSON.parse(requests.find((request) => request.method === "PUT").body)).toEqual({
+      kind: "company",
+      label: "Bramble Bakery Ltd",
+      companyNumber: "00000002",
+    });
+  });
+
+  test("a visitor sees one company's accounts, confirmation statement, return and payment rows, and is asked to sign in to keep the list", async ({
+    page,
+  }) => {
+    const requests = await openDuePage(page, {
+      signedIn: false,
+      lookup: {
+        companyNumber: "00000001",
+        companyName: "Acme Trading Ltd",
+        companyStatus: "active",
+        accountsNextDue: isoDay(100),
+        accountsNextPeriodStart: isoDay(-170),
+        accountsNextPeriodEnd: isoDay(-170 + 364),
+        accountsOverdue: false,
+        confirmationStatementNextDue: isoDay(30),
+      },
+    });
+    await expect(page.locator("#signInPrompt")).toContainText("Sign in to keep this list, add VAT and Income Tax, and get reminders.");
+    await expect(page.locator("#businessesView")).toBeHidden();
+    await page.fill("#lookupNumber", "00000001");
+    await page.click("#lookupBtn");
+    await expect(page.locator("#listHeading")).toHaveText("What Acme Trading Ltd has due");
+    expect((await shownTypes(page)).sort()).toEqual(["accounts", "confirmation-statement", "ct-payment", "ct600"]);
+    expect(requests.map((request) => request.path)).not.toContain("/api/v1/due-list");
+
+    fs.mkdirSync(SCREENSHOTS, { recursive: true });
+    await page.screenshot({ path: `${SCREENSHOTS}/due-list-lookup-1280.png`, fullPage: true });
+  });
+});

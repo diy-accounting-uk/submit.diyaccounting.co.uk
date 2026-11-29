@@ -1,0 +1,621 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/public/due.page.js
+// The due list page: the account's open rows soonest first with the overdue ones before a "Due from
+// today" line, filters by business, source and type kept in the address, the next step of each row,
+// a visitor's company lookup worked out in the browser, and the account's businesses.
+
+import { ct600Rows, ctPaymentRows } from "./lib/due/due-rules.js";
+import { DUE_ROW_FILTER_TYPES, filterTypeOf } from "./lib/due/due-row-types.js";
+import { newBusinessId } from "./lib/due/due-business-id.js";
+import { deadlineLine, isCompanyNumber, LookupError, fetchLookup } from "./lib/company/deadline-rules.js";
+
+const text = (id, english, values) =>
+  window.siteText
+    ? window.siteText(id, english, values)
+    : english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
+
+const welsh = () => window.location.pathname.startsWith("/cy/");
+const pagePrefix = () => (welsh() ? "/cy" : "");
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+// The days after which a row read from a source is stale: Companies House is read daily, HMRC only
+// when the person signs in to it.
+const STALE_DAYS = { "companies-house": 3, "hmrc": 31 };
+const MILLISECONDS_PER_DAY = 86400000;
+
+const TYPE_NAMES = {
+  "accounts": () => text("due.type-accounts", "Accounts"),
+  "confirmation-statement": () => text("due.type-confirmation-statement", "Confirmation statement"),
+  "ct600": () => text("due.type-ct600", "Company Tax Return"),
+  "ct-payment": () => text("due.type-ct-payment", "Corporation Tax payment"),
+  "vat-return": () => text("due.type-vat-return", "VAT return"),
+  "vat-payment": () => text("due.type-vat-payment", "VAT payment"),
+  "itsa-quarterly-update": () => text("due.type-itsa-quarterly-update", "Income Tax quarterly update"),
+  "itsa-final-declaration": () => text("due.type-itsa-final-declaration", "Income Tax final declaration"),
+  "sa-payment-on-account": () => text("due.type-sa-payment-on-account", "Self Assessment payment on account"),
+  "sa-balancing-payment": () => text("due.type-sa-balancing-payment", "Self Assessment balancing payment"),
+  "officer-change": () => text("due.type-officer-change", "Director or secretary change"),
+  "psc-change": () => text("due.type-psc-change", "PSC change"),
+  "ico-fee": () => text("due.type-ico-fee", "ICO data protection fee"),
+};
+
+const SOURCE_NAMES = {
+  "companies-house": () => text("due.source-companies-house", "Companies House"),
+  "hmrc": () => text("due.source-hmrc", "HMRC"),
+  "computed": () => text("due.source-computed", "Worked out"),
+  "user": () => text("due.source-user", "Entered by you"),
+  "ico": () => text("due.source-ico", "ICO"),
+};
+
+const FILTER_TYPE_NAMES = {
+  taxes: () => text("due.filter-taxes", "Taxes"),
+  accounts: () => text("due.filter-accounts", "Accounts"),
+  people: () => text("due.filter-people", "People"),
+  shareholders: () => text("due.filter-shareholders", "Shareholders"),
+  other: () => text("due.filter-other", "Other"),
+};
+
+// Where each filing is made: Submit's page and its activity, and the government's own service.
+const NEXT_STEPS = {
+  "accounts": {
+    activity: "file-micro-entity-accounts",
+    page: "/companies-house/fileMicroEntityAccounts.html",
+    gov: "https://www.gov.uk/file-your-company-annual-accounts",
+  },
+  "confirmation-statement": {
+    activity: "file-confirmation-statement",
+    page: "/companies-house/fileConfirmationStatement.html",
+    gov: "https://www.gov.uk/file-your-confirmation-statement-with-companies-house",
+  },
+  "ct600": {
+    activity: "file-company-tax-return",
+    page: "/companies-house/fileCompanyTaxReturn.html",
+    gov: "https://www.gov.uk/company-tax-returns",
+  },
+  "ct-payment": { gov: "https://www.gov.uk/pay-corporation-tax", pay: true },
+  "vat-return": { activity: "submit-vat", page: "/hmrc/vat/submitVat.html", gov: "https://www.gov.uk/submit-vat-return" },
+  "vat-payment": { gov: "https://www.gov.uk/pay-vat", pay: true },
+  "itsa-quarterly-update": {
+    activity: "self-employed",
+    page: "/hmrc/itsa/selfEmploymentPeriod.html",
+    gov: "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax",
+  },
+  "itsa-final-declaration": {
+    activity: "self-employed",
+    page: "/hmrc/itsa/finalDeclaration.html",
+    gov: "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax",
+  },
+  "sa-payment-on-account": { gov: "https://www.gov.uk/pay-self-assessment-tax-bill", pay: true },
+  "sa-balancing-payment": { gov: "https://www.gov.uk/pay-self-assessment-tax-bill", pay: true },
+  "officer-change": { gov: "https://www.gov.uk/file-changes-to-a-company-with-companies-house" },
+  "psc-change": { gov: "https://www.gov.uk/file-changes-to-a-company-with-companies-house" },
+  "ico-fee": { gov: "https://ico.org.uk/for-organisations/data-protection-fee/", pay: true },
+};
+
+// --- What the list shows ------------------------------------------------------------------------
+
+/** The open rows, soonest first, split at today: overdue rows, then those due from today. */
+export function orderRows(rows, today) {
+  const open = rows
+    .filter((row) => row.status !== "closed")
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.type.localeCompare(b.type));
+  return { overdue: open.filter((row) => row.dueDate < today), due: open.filter((row) => row.dueDate >= today) };
+}
+
+/** The rows that pass the chosen filters; an empty filter passes every row. */
+export function filterRows(rows, { business = "", source = "", type = "" }) {
+  return rows.filter(
+    (row) =>
+      (!business || row.businessId === business) &&
+      (!source || row.source === source) &&
+      (!type || (row.filterType ?? filterTypeOf(row.type)) === type),
+  );
+}
+
+function dateWords(iso) {
+  const date = new Date(iso);
+  return date.toLocaleDateString(welsh() ? "cy-GB" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+const WORKED_FROM_COMPANIES_HOUSE = new Set(["ct600", "ct-payment"]);
+
+/** Where the row's date came from and when that source was last read. */
+export function sourceLine(row) {
+  const on = row.readAt ? dateWords(row.readAt) : "";
+  if (row.source === "companies-house") return text("due.read-companies-house", "Read from Companies House on {date}", { date: on });
+  if (row.source === "hmrc") return text("due.read-hmrc", "Read from HMRC on {date}", { date: on });
+  if (row.source === "user" || row.source === "ico") return text("due.entered", "Entered by you on {date}", { date: on });
+  if (WORKED_FROM_COMPANIES_HOUSE.has(row.type)) {
+    return text("due.worked-companies-house", "Worked out from the accounts period Companies House holds, read on {date}", { date: on });
+  }
+  return text("due.worked-rules", "Worked out from the tax rules");
+}
+
+/** The stale warning of a row, or "" when its source was read recently enough. */
+export function staleWarning(row, now = Date.now()) {
+  const source = WORKED_FROM_COMPANIES_HOUSE.has(row.type) && row.source === "computed" ? "companies-house" : row.source;
+  const limit = STALE_DAYS[source];
+  if (!limit || !row.readAt) return "";
+  const days = Math.floor((now - Date.parse(row.readAt)) / MILLISECONDS_PER_DAY);
+  if (days < limit) return "";
+  return source === "hmrc"
+    ? text("due.stale-hmrc", "Not read from HMRC for {days} days. Sign in to HMRC to read it again.", { days })
+    : text("due.stale-companies-house", "Not read from Companies House for {days} days.", { days });
+}
+
+/** The period words of a row, or "" when it has no period. */
+export function periodWords(row) {
+  if (row.periodStart && row.periodEnd) {
+    return text("due.period", "{start} to {end}", { start: dateWords(row.periodStart), end: dateWords(row.periodEnd) });
+  }
+  if (row.periodEnd) return text("due.period-to", "To {end}", { end: dateWords(row.periodEnd) });
+  if (row.taxYear) return text("due.tax-year", "Tax year {year}", { year: row.taxYear });
+  return "";
+}
+
+/**
+ * The next step for a row: Submit's form where the account holds its activity here, the bundle that
+ * has it when Submit offers it here, or the government's service.
+ * @param {object} row
+ * @param {{business?: object, offered: (activityId: string) => {held: boolean, listed: boolean, bundleName?: string}}} context
+ */
+export function nextStep(row, { business, offered }) {
+  const step = NEXT_STEPS[row.type];
+  if (!step) return null;
+  if (step.activity) {
+    const state = offered(step.activity);
+    if (state.held) {
+      const query = business?.companyNumber ? `?companyNumber=${encodeURIComponent(business.companyNumber)}` : "";
+      return { kind: "file", label: text("due.file-this", "File this"), href: `${pagePrefix()}${step.page}${query}` };
+    }
+    if (state.listed) {
+      return {
+        kind: "bundle",
+        label: text("due.needs-bundle", "Needs {bundle}", { bundle: state.bundleName || text("due.a-bundle", "a bundle") }),
+        href: `${pagePrefix()}/bundles.html`,
+      };
+    }
+  }
+  return {
+    kind: "gov",
+    label: step.pay ? text("due.pay-on-gov", "Pay on GOV.UK") : text("due.file-on-gov", "File on GOV.UK"),
+    href: step.gov,
+  };
+}
+
+/**
+ * The rows a visitor sees for one company, worked out in the browser from the public lookup.
+ * @param {object} company - the public company deadlines answer
+ * @param {string} readAt - ISO time of the lookup
+ */
+export function companyRowsFromLookup(company, readAt) {
+  const businessId = "lookup";
+  const rows = [];
+  if (company.accountsNextDue) {
+    rows.push({
+      businessId,
+      type: "accounts",
+      filterType: "accounts",
+      periodStart: company.accountsNextPeriodStart,
+      periodEnd: company.accountsNextPeriodEnd,
+      dueDate: company.accountsNextDue,
+      source: "companies-house",
+      readAt,
+    });
+  }
+  if (company.confirmationStatementNextDue) {
+    rows.push({
+      businessId,
+      type: "confirmation-statement",
+      filterType: "shareholders",
+      dueDate: company.confirmationStatementNextDue,
+      source: "companies-house",
+      readAt,
+    });
+  }
+  if (company.accountsNextPeriodStart && company.accountsNextPeriodEnd) {
+    const period = { periodStart: company.accountsNextPeriodStart, periodEnd: company.accountsNextPeriodEnd };
+    for (const rule of [...ct600Rows(period), ...ctPaymentRows(period)]) {
+      rows.push({
+        businessId,
+        type: rule.kind,
+        filterType: filterTypeOf(rule.kind),
+        periodStart: rule.periodStart,
+        periodEnd: rule.periodEnd,
+        dueDate: rule.due,
+        source: "computed",
+        readAt,
+      });
+    }
+  }
+  return rows;
+}
+
+// --- The page -----------------------------------------------------------------------------------
+
+const state = { businesses: [], rows: [], signedIn: false, offered: () => ({ held: false, listed: false }) };
+
+function element(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value !== undefined && value !== null && value !== false) node.setAttribute(name, value === true ? "" : value);
+  }
+  node.append(...children.filter((child) => child !== null && child !== undefined));
+  return node;
+}
+
+function chosenFilters() {
+  const params = new URLSearchParams(window.location.search);
+  return { business: params.get("business") || "", source: params.get("source") || "", type: params.get("type") || "" };
+}
+
+function writeFilters(filters) {
+  const params = new URLSearchParams(window.location.search);
+  for (const [name, value] of Object.entries(filters)) {
+    if (value) params.set(name, value);
+    else params.delete(name);
+  }
+  const query = params.toString();
+  const search = query ? "?" + query : "";
+  window.history.replaceState(null, "", window.location.pathname + search);
+}
+
+function fillSelect(select, options, chosen) {
+  select.replaceChildren(
+    element("option", { value: "" }, text("due.filter-all", "All")),
+    ...options.map(([value, label]) => element("option", { value, selected: value === chosen }, label)),
+  );
+  select.value = options.some(([value]) => value === chosen) ? chosen : "";
+}
+
+function renderFilters() {
+  const chosen = chosenFilters();
+  fillSelect(
+    document.getElementById("filterBusiness"),
+    state.businesses.map((business) => [business.businessId, business.label]),
+    chosen.business,
+  );
+  fillSelect(
+    document.getElementById("filterSource"),
+    Object.entries(SOURCE_NAMES).map(([value, name]) => [value, name()]),
+    chosen.source,
+  );
+  fillSelect(
+    document.getElementById("filterType"),
+    DUE_ROW_FILTER_TYPES.map((value) => [value, FILTER_TYPE_NAMES[value]()]),
+    chosen.type,
+  );
+}
+
+function rowElement(row, today) {
+  const business = state.businesses.find((candidate) => candidate.businessId === row.businessId);
+  const step = nextStep(row, { business, offered: state.offered });
+  const stale = staleWarning(row);
+  const source = element(
+    "td",
+    {},
+    element("span", { class: "due-source" }, sourceLine(row)),
+    stale ? element("br") : null,
+    stale ? element("strong", { class: "due-stale" }, stale) : null,
+  );
+  const stepCell = element("td");
+  if (step) {
+    stepCell.append(
+      element(
+        "a",
+        {
+          "href": step.href,
+          "class": step.kind === "file" ? "btn" : undefined,
+          ...(step.kind === "gov" ? { target: "_blank", rel: "noopener" } : {}),
+          "data-next-step": step.kind,
+        },
+        step.label,
+      ),
+    );
+    // A button's words stay on one line in the narrow last column.
+    stepCell.firstChild.style.whiteSpace = "nowrap";
+  }
+  return element(
+    "tr",
+    { "data-row-type": row.type, "data-due": row.dueDate, "class": row.dueDate < today ? "due-overdue" : undefined },
+    element("td", {}, business?.label ?? (row.businessId === "lookup" ? (state.lookupName ?? "") : "")),
+    element("td", {}, TYPE_NAMES[row.type]?.() ?? row.type),
+    element("td", {}, periodWords(row)),
+    element("td", {}, deadlineLine(row.dueDate, today)),
+    source,
+    stepCell,
+  );
+}
+
+function renderList() {
+  const today = todayIso();
+  const filters = chosenFilters();
+  const { overdue, due } = orderRows(filterRows(state.rows, filters), today);
+  document.getElementById("listEmpty").hidden = overdue.length + due.length > 0;
+  const table = element("table", { class: "data-table", id: "dueRows" });
+  const head = table.createTHead().insertRow();
+  for (const heading of [
+    text("due.column-business", "Business"),
+    text("due.column-filing", "Filing or payment"),
+    text("due.column-period", "Period"),
+    text("due.column-due", "Due"),
+    text("due.column-source", "Source"),
+    text("due.column-next", "Next step"),
+  ]) {
+    head.appendChild(element("th", { scope: "col" }, heading));
+  }
+  const body = table.createTBody();
+  overdue.forEach((row) => body.appendChild(rowElement(row, today)));
+  if (overdue.length > 0 && due.length > 0) {
+    body.appendChild(
+      element(
+        "tr",
+        { class: "due-marker", id: "dueFromToday" },
+        element("td", { colspan: "6" }, element("strong", {}, text("due.marker", "Due from today"))),
+      ),
+    );
+  }
+  due.forEach((row) => body.appendChild(rowElement(row, today)));
+  document.getElementById("dueTable").replaceChildren(overdue.length + due.length > 0 ? table : "");
+}
+
+function onFilterChange() {
+  writeFilters({
+    business: document.getElementById("filterBusiness").value,
+    source: document.getElementById("filterSource").value,
+    type: document.getElementById("filterType").value,
+  });
+  renderList();
+}
+
+// --- Signed in: the account's list and its businesses --------------------------------------------
+
+async function api(path, init = {}) {
+  const response = await window.fetchWithIdToken(path, { headers: { "Content-Type": "application/json" }, ...init });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error(body?.message || text("due.not-changed", "The due list could not be read or changed. Try again."));
+    error.status = response.status;
+    throw error;
+  }
+  return body;
+}
+
+async function loadOffered() {
+  try {
+    const service = await import("./lib/services/catalog-service.js");
+    const [catalog, environmentName, bundles] = await Promise.all([
+      service.fetchCatalogText().then(service.parseCatalogueText),
+      service.fetchCurrentEnvironmentName(),
+      api("/api/v1/bundle").catch(() => ({ bundles: [] })),
+    ]);
+    const held = new Set((bundles?.bundles || []).filter((bundle) => bundle.allocated).map((bundle) => bundle.bundleId));
+    for (const bundle of catalog.bundles || []) if (bundle.allocation === "automatic") held.add(bundle.id);
+    state.offered = (activityId) => {
+      const activity = (catalog.activities || []).find((candidate) => candidate.id === activityId);
+      if (!activity || !service.isActivityListedInEnvironment(activity, environmentName)) return { held: false, listed: false };
+      const bundleIds = activity.bundles || [];
+      const bundle = (catalog.bundles || []).find((candidate) => bundleIds.includes(candidate.id) && candidate.allocation !== "automatic");
+      return {
+        held: bundleIds.some((id) => held.has(id)),
+        listed: true,
+        bundleName: bundle ? (welsh() && bundle.nameCy) || bundle.name : undefined,
+      };
+    };
+  } catch (error) {
+    console.warn("The activities could not be read; every next step links to the government's service:", error);
+  }
+}
+
+async function loadList() {
+  const { businesses, rows } = await api("/api/v1/due-list");
+  state.businesses = businesses;
+  state.rows = rows;
+  renderFilters();
+  renderList();
+  renderBusinesses();
+}
+
+function renderBusinesses() {
+  const list = element("ul", { class: "due-businesses" });
+  if (state.businesses.length === 0) {
+    list.appendChild(
+      element("li", { class: "hint" }, text("due.no-businesses", "Add a company, a VAT business or a sole trader to start your list.")),
+    );
+  }
+  for (const business of state.businesses) {
+    const item = element("li", { "data-business": business.businessId });
+    const kindWords = {
+      "company": text("due.kind-company", "Company {number}", { number: business.companyNumber ?? "" }),
+      "watched": text("due.kind-watched", "Watched company {number}", { number: business.companyNumber ?? "" }),
+      "vat": text("due.kind-vat", "VAT business"),
+      "sole-trader": business.itsa
+        ? text("due.kind-sole-trader-itsa", "Sole trader, in Making Tax Digital for Income Tax")
+        : text("due.kind-sole-trader", "Sole trader"),
+    }[business.kind];
+    item.append(element("strong", {}, business.label), " ", element("span", { class: "hint" }, kindWords ?? ""));
+    if (business.kind === "watched") {
+      item.append(" ", element("a", { href: `${pagePrefix()}/companies-house/watchList.html` }, text("due.watch-list", "Watch list")));
+    }
+    const rename = element(
+      "button",
+      { "type": "button", "class": "secondary-button", "data-action": "rename" },
+      text("due.rename", "Rename"),
+    );
+    rename.addEventListener("click", () => startRename(item, business));
+    const remove = element(
+      "button",
+      { "type": "button", "class": "secondary-button", "data-action": "remove" },
+      text("due.remove", "Remove"),
+    );
+    remove.addEventListener("click", () => removeBusiness(business));
+    item.append(" ", rename, " ", remove);
+    list.appendChild(item);
+  }
+  document.getElementById("businessList").replaceChildren(list);
+}
+
+function businessBody(business, label) {
+  return {
+    kind: business.kind,
+    label,
+    ...(business.companyNumber ? { companyNumber: business.companyNumber } : {}),
+    ...(business.kind === "sole-trader" && business.itsa !== undefined ? { itsa: business.itsa } : {}),
+  };
+}
+
+async function putBusiness(businessId, body) {
+  window.showLoading?.();
+  try {
+    await api(`/api/v1/due-list/businesses/${encodeURIComponent(businessId)}`, { method: "PUT", body: JSON.stringify(body) });
+    await loadList();
+  } catch (error) {
+    window.showStatus(error.message, "error");
+  } finally {
+    window.hideLoading?.();
+  }
+}
+
+function startRename(item, business) {
+  const input = element("input", {
+    "type": "text",
+    "maxlength": "100",
+    "value": business.label,
+    "aria-label": text("due.new-name", "New name"),
+  });
+  const save = element("button", { type: "button", class: "btn" }, text("due.save", "Save"));
+  save.addEventListener("click", () => {
+    const label = input.value.trim();
+    if (label) putBusiness(business.businessId, businessBody(business, label));
+  });
+  item.replaceChildren(input, " ", save);
+  input.focus();
+}
+
+async function removeBusiness(business) {
+  window.showLoading?.();
+  try {
+    await api(`/api/v1/due-list/businesses/${encodeURIComponent(business.businessId)}`, { method: "DELETE" });
+    await loadList();
+  } catch (error) {
+    window.showStatus(error.message, "error");
+  } finally {
+    window.hideLoading?.();
+  }
+}
+
+async function searchCompany(event) {
+  event.preventDefault();
+  const query = document.getElementById("companyQuery").value.trim();
+  if (!query) return;
+  const container = document.getElementById("companyResults");
+  try {
+    const results = await window.searchCompanies(query);
+    const items = results?.items || [];
+    if (items.length === 0) {
+      container.replaceChildren(element("p", { class: "hint" }, text("due.no-match", "No companies matched that search.")));
+      return;
+    }
+    const list = element("ul", { class: "due-company-results" });
+    for (const item of items.slice(0, 10)) {
+      const add = element("button", { "type": "button", "class": "btn", "data-company": item.companyNumber }, text("due.add", "Add"));
+      add.addEventListener("click", () =>
+        putBusiness(newBusinessId(), { kind: "company", label: item.title, companyNumber: item.companyNumber }).then(() =>
+          container.replaceChildren(),
+        ),
+      );
+      list.appendChild(element("li", {}, `${item.title} (${item.companyNumber}) `, add));
+    }
+    container.replaceChildren(list);
+  } catch (error) {
+    window.showStatus(error.message, "error");
+  }
+}
+
+async function addLabelled(event) {
+  event.preventDefault();
+  const label = document.getElementById("businessLabel").value.trim();
+  if (!label) {
+    window.showStatus(text("due.name-needed", "Enter a name for the business."), "error");
+    return;
+  }
+  const kind = document.getElementById("businessKind").value;
+  await putBusiness(newBusinessId(), {
+    kind,
+    label,
+    ...(kind === "sole-trader" ? { itsa: document.getElementById("businessItsa").checked } : {}),
+  });
+  document.getElementById("businessLabel").value = "";
+}
+
+// --- Signed out: one company's dates from the public lookup ---------------------------------------
+
+async function lookupCompany(event) {
+  event.preventDefault();
+  const number = document.getElementById("lookupNumber").value.trim();
+  if (!isCompanyNumber(number)) {
+    window.showStatus(text("due.number-needed", "Type a company number of 8 characters, for example 00000001."), "error");
+    return;
+  }
+  window.hideStatus?.();
+  try {
+    const company = await fetchLookup(number);
+    state.lookupName = company.companyName;
+    state.businesses = [];
+    state.rows = companyRowsFromLookup(company, new Date().toISOString());
+    document.getElementById("listHeading").textContent = text("due.lookup-heading", "What {name} has due", { name: company.companyName });
+    document.getElementById("listView").hidden = false;
+    document.getElementById("filters").hidden = true;
+    renderList();
+  } catch (error) {
+    window.showStatus(
+      error instanceof LookupError
+        ? error.message
+        : text("due.lookup-failed", "Companies House did not answer. Try again in a few minutes."),
+      "error",
+    );
+  }
+}
+
+async function submitReady() {
+  if (window.fetchWithIdToken) return;
+  await new Promise((resolve) => document.addEventListener("submit-ready", resolve, { once: true }));
+}
+
+async function start() {
+  for (const id of ["filterBusiness", "filterSource", "filterType"]) document.getElementById(id).addEventListener("change", onFilterChange);
+  document.getElementById("lookupForm").addEventListener("submit", lookupCompany);
+  document.getElementById("companySearchForm").addEventListener("submit", searchCompany);
+  document.getElementById("labelForm").addEventListener("submit", addLabelled);
+
+  let signedIn;
+  try {
+    signedIn = Boolean(localStorage.getItem("cognitoIdToken"));
+  } catch {
+    signedIn = false;
+  }
+  state.signedIn = signedIn;
+  if (!signedIn) {
+    document.getElementById("signedOutView").hidden = false;
+    return;
+  }
+  document.getElementById("listView").hidden = false;
+  document.getElementById("businessesView").hidden = false;
+  await submitReady();
+  window.showLoading?.();
+  try {
+    await loadOffered();
+    await loadList();
+  } catch (error) {
+    window.showStatus(error.message, "error");
+  } finally {
+    window.hideLoading?.();
+  }
+}
+
+if (typeof document !== "undefined" && document.getElementById("dueTable")) {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+}

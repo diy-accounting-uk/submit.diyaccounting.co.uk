@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Due list - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/due.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/due.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/due.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/due.html" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/submit.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="/lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="./">DIY Accounting Submit</a></p>
+      <h1>Due list</h1>
+      <p class="subtitle">Every filing and payment due for your businesses, soonest first</p>
+    </header>
+
+    <main id="mainContent">
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+      <div id="loadingSpinner" class="spinner" style="display: none"></div>
+
+      <section id="signedOutView" class="form-container" hidden>
+        <h2>See what a company has due</h2>
+        <form id="lookupForm" novalidate>
+          <div class="form-group">
+            <label for="lookupNumber">Company number</label>
+            <p id="lookupNumber-hint" class="hint">The 8-character company number, for example 00000001.</p>
+            <input type="text" id="lookupNumber" name="lookupNumber" required aria-describedby="lookupNumber-hint" spellcheck="false" />
+          </div>
+          <button type="submit" id="lookupBtn" class="btn">Show what is due</button>
+        </form>
+        <p id="signInPrompt" class="hint">
+          <a href="/auth/login.html">Sign in</a> to keep this list, add VAT and Income Tax, and get reminders.
+        </p>
+      </section>
+
+      <section id="listView" class="results-container" hidden>
+        <h2 id="listHeading">What is due</h2>
+        <div id="filters" class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem">
+          <div class="form-group">
+            <label for="filterBusiness">Business</label>
+            <select id="filterBusiness" name="business"></select>
+          </div>
+          <div class="form-group">
+            <label for="filterSource">Source</label>
+            <select id="filterSource" name="source"></select>
+          </div>
+          <div class="form-group">
+            <label for="filterType">Type</label>
+            <select id="filterType" name="type"></select>
+          </div>
+        </div>
+        <p id="listEmpty" class="hint" hidden>Nothing is due for these businesses.</p>
+        <div id="dueTable"></div>
+      </section>
+
+      <section id="businessesView" class="form-container" hidden>
+        <h2>Your businesses</h2>
+        <div id="businessList"></div>
+
+        <h3>Add a company</h3>
+        <form id="companySearchForm" novalidate>
+          <div class="form-group">
+            <label for="companyQuery">Company name or number</label>
+            <p id="companyQuery-hint" class="hint">A company name, or the 8-character company number, for example 00000001.</p>
+            <input type="text" id="companyQuery" name="companyQuery" required aria-describedby="companyQuery-hint" spellcheck="false" />
+          </div>
+          <button type="submit" id="companySearchBtn" class="btn">Search</button>
+        </form>
+        <div id="companyResults"></div>
+
+        <h3>Add a VAT business or a sole trader</h3>
+        <form id="labelForm" novalidate>
+          <div class="form-group">
+            <label for="businessLabel">Name for this business</label>
+            <p id="businessLabel-hint" class="hint">
+              A name you will know it by, for example "Shop VAT". Your VAT number and National Insurance number stay in this browser.
+            </p>
+            <input type="text" id="businessLabel" name="businessLabel" required maxlength="100" aria-describedby="businessLabel-hint" />
+          </div>
+          <div class="form-group">
+            <label for="businessKind">Kind</label>
+            <select id="businessKind" name="businessKind">
+              <option value="vat">VAT business</option>
+              <option value="sole-trader">Sole trader</option>
+            </select>
+          </div>
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="businessItsa" name="businessItsa" />
+            <label for="businessItsa">In Making Tax Digital for Income Tax</label>
+          </div>
+          <button type="submit" id="addLabelBtn" class="btn">Add the business</button>
+        </form>
+      </section>
+    </main>
+
+    <footer></footer>
+
+    <script src="/widgets/page-chrome.js"></script>
+    <script src="/lib/stacked-table.js"></script>
+    <script src="/lib/env-loader.js"></script>
+    <script type="module" src="/submit.js"></script>
+    <script src="/developer-mode.js"></script>
+    <script src="/lib/request-cache.js"></script>
+    <script src="/lib/toml-parser.js"></script>
+    <script src="/widgets/entitlement-status.js"></script>
+    <script src="/widgets/auth-status.js"></script>
+    <script src="/lib/form-errors.js"></script>
+    <script src="/widgets/status-messages.js"></script>
+    <script type="module" src="/due.page.js"></script>
+  </body>
+</html>
