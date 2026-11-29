@@ -194,6 +194,35 @@ class SecurityDetectionStackTest {
     }
 
     @Test
+    void saltReadFilterLeavesOutTheDeploymentAndProofRolesAndCountsEveryOtherRole() {
+        Template template = Template.fromStack(synthSecurityDetectionStack("true"));
+        var saltReadPatterns = template.findResources("AWS::Logs::MetricFilter").values().stream()
+                .map(resource -> {
+                    @SuppressWarnings("unchecked")
+                    var properties = (Map<String, Object>) resource.get("Properties");
+                    @SuppressWarnings("unchecked")
+                    var transformations = (List<Map<String, Object>>) properties.get("MetricTransformations");
+                    return transformations.get(0).get("MetricName").equals("SaltSecretUnexpectedRead")
+                            ? (String) properties.get("FilterPattern")
+                            : null;
+                })
+                .filter(pattern -> pattern != null)
+                .toList();
+        assertEquals(1, saltReadPatterns.size(), "expected one SaltSecretUnexpectedRead metric filter");
+        String pattern = saltReadPatterns.get(0);
+        assertTrue(
+                pattern.contains("$.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-proof-role\""),
+                "expected the proof role left out by name, pattern: " + pattern);
+        assertTrue(
+                pattern.contains(
+                        "$.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-deployment-role\""),
+                "expected the deployment role left out by name, pattern: " + pattern);
+        assertTrue(
+                pattern.contains("$.userIdentity.sessionContext.sessionIssuer.userName != \"docs-*\""),
+                "expected every role outside the environment's own names to count, pattern: " + pattern);
+    }
+
+    @Test
     void deployCisFiltersExcludeDeployRolesWithTypeGuard() {
         Template template = Template.fromStack(synthSecurityDetectionStack("true"));
         var metricFilters = template.findResources("AWS::Logs::MetricFilter");
@@ -421,6 +450,7 @@ class SecurityDetectionStackTest {
                         + " && ($.requestParameters.secretId = \"*user-sub-hash-salt*\")"
                         + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"docs-*\")"
                         + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-deployment-role\")"
+                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-proof-role\")"
                         + " && ($.userAgent != \"*app/submit-test-user-purge*\") }"),
                 saltPatterns);
 
