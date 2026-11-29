@@ -370,6 +370,24 @@ public class HmrcNames {
     public boolean receiptGetLambdaJwtAuthorizer;
     public boolean receiptGetLambdaCustomAuthorizer;
 
+    public String hmrcVatPaymentStartPostIngestLambdaHandler;
+    public String hmrcVatPaymentStartPostIngestLambdaFunctionName;
+    public String hmrcVatPaymentStartPostIngestLambdaArn;
+    public String hmrcVatPaymentStartPostIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod hmrcVatPaymentStartPostLambdaHttpMethod;
+    public String hmrcVatPaymentStartPostLambdaUrlPath;
+    public boolean hmrcVatPaymentStartPostLambdaJwtAuthorizer;
+    public boolean hmrcVatPaymentStartPostLambdaCustomAuthorizer;
+
+    public String hmrcVatPaymentStatusGetIngestLambdaHandler;
+    public String hmrcVatPaymentStatusGetIngestLambdaFunctionName;
+    public String hmrcVatPaymentStatusGetIngestLambdaArn;
+    public String hmrcVatPaymentStatusGetIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod hmrcVatPaymentStatusGetLambdaHttpMethod;
+    public String hmrcVatPaymentStatusGetLambdaUrlPath;
+    public boolean hmrcVatPaymentStatusGetLambdaJwtAuthorizer;
+    public boolean hmrcVatPaymentStatusGetLambdaCustomAuthorizer;
+
     public HmrcNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
 
         this.hmrcTokenPostLambdaHttpMethod = HttpMethod.POST;
@@ -1472,5 +1490,55 @@ public class HmrcNames {
                 "Retrieves a specific stored receipt for the authenticated user by file name",
                 "getReceiptByName",
                 List.of(new ApiParameter("name", "path", true, "The receipt file name including .json"))));
+
+        this.hmrcVatPaymentStartPostLambdaHttpMethod = HttpMethod.POST;
+        this.hmrcVatPaymentStartPostLambdaUrlPath = "/api/v1/hmrc/vat/payment";
+        this.hmrcVatPaymentStartPostLambdaJwtAuthorizer = true;
+        this.hmrcVatPaymentStartPostLambdaCustomAuthorizer = false;
+        var hmrcVatPaymentStartPostLambdaHandlerName = "hmrcVatPaymentStartPost.ingestHandler";
+        var hmrcVatPaymentStartPostLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(hmrcVatPaymentStartPostLambdaHandlerName);
+        this.hmrcVatPaymentStartPostIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, hmrcVatPaymentStartPostLambdaHandlerDashed);
+        this.hmrcVatPaymentStartPostIngestLambdaHandler =
+                "%s/hmrc/%s".formatted(root.appLambdaHandlerPrefix, hmrcVatPaymentStartPostLambdaHandlerName);
+        this.hmrcVatPaymentStartPostIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, hmrcVatPaymentStartPostLambdaHandlerDashed);
+        this.hmrcVatPaymentStartPostIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.hmrcVatPaymentStartPostIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.hmrcVatPaymentStartPostLambdaHttpMethod,
+                this.hmrcVatPaymentStartPostLambdaUrlPath,
+                "Start a VAT payment on HMRC's pages",
+                "Starts HMRC's payment journey for a VAT registration number and an amount, and keeps the journey for the customer",
+                "startVatPayment",
+                List.of(new ApiParameter(
+                        "Gov-Test-Scenario",
+                        "query",
+                        false,
+                        "HMRC sandbox payment outcome, for a synthetic account"))));
+
+        this.hmrcVatPaymentStatusGetLambdaHttpMethod = HttpMethod.GET;
+        this.hmrcVatPaymentStatusGetLambdaUrlPath = "/api/v1/hmrc/vat/payment/{clientJourneyId}";
+        this.hmrcVatPaymentStatusGetLambdaJwtAuthorizer = true;
+        this.hmrcVatPaymentStatusGetLambdaCustomAuthorizer = false;
+        var hmrcVatPaymentStatusGetLambdaHandlerName = "hmrcVatPaymentStatusGet.ingestHandler";
+        var hmrcVatPaymentStatusGetLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(hmrcVatPaymentStatusGetLambdaHandlerName);
+        this.hmrcVatPaymentStatusGetIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, hmrcVatPaymentStatusGetLambdaHandlerDashed);
+        this.hmrcVatPaymentStatusGetIngestLambdaHandler =
+                "%s/hmrc/%s".formatted(root.appLambdaHandlerPrefix, hmrcVatPaymentStatusGetLambdaHandlerName);
+        this.hmrcVatPaymentStatusGetIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, hmrcVatPaymentStatusGetLambdaHandlerDashed);
+        this.hmrcVatPaymentStatusGetIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.hmrcVatPaymentStatusGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.hmrcVatPaymentStatusGetLambdaHttpMethod,
+                this.hmrcVatPaymentStatusGetLambdaUrlPath,
+                "Get how a VAT payment stands",
+                "Reads from HMRC how a VAT payment journey the customer started stands",
+                "getVatPaymentStatus",
+                List.of(new ApiParameter("clientJourneyId", "path", true, "HMRC's id of the payment journey"))));
     }
 }

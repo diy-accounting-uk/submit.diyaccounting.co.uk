@@ -448,6 +448,19 @@ describe("productCatalogHelper", () => {
     }
   });
 
+  it("vat-payment takes vat-obligations' bundles, costs no token, needs no HMRC scope and stays off prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const payment = catalog.activities.find((a) => a.id === "vat-payment");
+    const obligations = catalog.activities.find((a) => a.id === "vat-obligations");
+    expect(payment.bundles).toEqual(obligations.bundles);
+    expect(payment.tokenCost).toBe(0);
+    expect(payment.metered).toBe(false);
+    expect(payment.hmrcScopesRequired).toBeUndefined();
+    expect(payment.paths).toEqual(["^/api/v1/hmrc/vat/payment.*"]);
+    expect(payment.environments).toContain("ci");
+    expect(payment.environments).not.toContain("prod");
+  });
+
   it("self-employed stays out of prod until examined on ci", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "self-employed");

@@ -91,7 +91,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
 
         infof("Created stack:", submitApplication.hmrcStack.getStackName());
         Template hmrcStackTemplate = Template.fromStack(submitApplication.hmrcStack);
-        hmrcStackTemplate.resourceCountIs("AWS::Lambda::Function", 47);
+        hmrcStackTemplate.resourceCountIs("AWS::Lambda::Function", 49);
         assertFunctionsNameHeaderCheckQueue(hmrcStackTemplate, "hmrc-fph-check-queue");
         // Every HMRC caller keeps a log-errors alarm of its own; the receipt read is the only
         // function under /api/v1/hmrc here that does not call HMRC.
@@ -118,6 +118,8 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                         "hmrc-token-post",
                         "hmrc-vat-liabilities-get",
                         "hmrc-vat-obligation-get",
+                        "hmrc-vat-payment-start-post",
+                        "hmrc-vat-payment-status-get",
                         "hmrc-vat-payments-get",
                         "hmrc-vat-penalties-get",
                         "hmrc-vat-return-get",
@@ -460,6 +462,8 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 apiTemplates, Map.of("RouteKey", "GET /api/v1/operator/console-image", "AuthorizationType", "CUSTOM"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/operator/record", "AuthorizationType", "CUSTOM"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/bundle"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/hmrc/vat/payment"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/hmrc/vat/payment/{clientJourneyId}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle/{id}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/companies-house/search"));
@@ -568,7 +572,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                231,
+                234,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")

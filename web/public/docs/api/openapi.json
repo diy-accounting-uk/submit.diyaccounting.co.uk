@@ -4277,6 +4277,55 @@
             "description" : "Request completed successfully"
           }
         }
+      },
+      "post" : {
+        "summary" : "Start a VAT payment on HMRC's pages",
+        "description" : "Starts HMRC's payment journey for a VAT registration number and an amount, and keeps the journey for the customer",
+        "operationId" : "startVatPayment",
+        "parameters" : [ {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox payment outcome, for a synthetic account",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
+    "/hmrc/vat/payment/{clientJourneyId}" : {
+      "get" : {
+        "summary" : "Get how a VAT payment stands",
+        "description" : "Reads from HMRC how a VAT payment journey the customer started stands",
+        "operationId" : "getVatPaymentStatus",
+        "parameters" : [ {
+          "name" : "clientJourneyId",
+          "in" : "path",
+          "required" : true,
+          "description" : "HMRC's id of the payment journey",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
       }
     },
     "/hmrc/vat/penalty" : {

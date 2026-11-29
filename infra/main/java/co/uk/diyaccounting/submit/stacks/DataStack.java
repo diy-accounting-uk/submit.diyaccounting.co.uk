@@ -107,6 +107,7 @@ public class DataStack extends Stack {
     public ITable activityChargesTable;
     public ITable practiceClientsTable;
     public ITable dueListTable;
+    public ITable vatPaymentJourneysTable;
     public ITable companiesHouseCacheTable;
     public ITable commissionsTable;
     public ITable securityStateTable;
@@ -1207,6 +1208,24 @@ public class DataStack extends Stack {
                 "ALL");
         infof("Ensured due list DynamoDB table with name %s", props.sharedNames().data.dueListTableName);
 
+        // VAT payment journeys table: partition key is the customer's hashed sub, sort key is HMRC's
+        // clientJourneyId. A journey is read by its key only, so its status answers to the customer
+        // who started it. A journey's ttl is 13 months after it starts.
+        this.vatPaymentJourneysTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-VatPaymentJourneysTable",
+                props.sharedNames().data.vatPaymentJourneysTableName,
+                "hashedSub",
+                "clientJourneyId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-VatPaymentJourneysTTL",
+                props.sharedNames().data.vatPaymentJourneysTableName,
+                "ttl");
+        infof(
+                "Ensured VAT payment journeys DynamoDB table with name %s",
+                props.sharedNames().data.vatPaymentJourneysTableName);
+
         // Companies House cache table: partition key is the company number, sort key is the
         // Companies House path with its query, or figures#<transaction id> for the figures of one
         // filing. It holds a trimmed copy of public register answers, each with a ttl, so it has no
@@ -1792,6 +1811,8 @@ public class DataStack extends Stack {
         cfnOutput(this, "PracticeClientsTableArn", this.practiceClientsTable.getTableArn());
         cfnOutput(this, "DueListTableName", this.dueListTable.getTableName());
         cfnOutput(this, "DueListTableArn", this.dueListTable.getTableArn());
+        cfnOutput(this, "VatPaymentJourneysTableName", this.vatPaymentJourneysTable.getTableName());
+        cfnOutput(this, "VatPaymentJourneysTableArn", this.vatPaymentJourneysTable.getTableArn());
         cfnOutput(this, "CompaniesHouseCacheTableName", this.companiesHouseCacheTable.getTableName());
         cfnOutput(this, "CompaniesHouseCacheTableArn", this.companiesHouseCacheTable.getTableArn());
         cfnOutput(this, "CommissionsTableName", this.commissionsTable.getTableName());

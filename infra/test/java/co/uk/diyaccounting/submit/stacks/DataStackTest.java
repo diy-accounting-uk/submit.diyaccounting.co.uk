@@ -237,6 +237,7 @@ class DataStackTest {
             dataStack.activityChargesTable.getTableName(),
             dataStack.practiceClientsTable.getTableName(),
             dataStack.dueListTable.getTableName(),
+            dataStack.vatPaymentJourneysTable.getTableName(),
             dataStack.commissionsTable.getTableName(),
             dataStack.securityStateTable.getTableName(),
             dataStack.alarmIssueLockTable.getTableName(),

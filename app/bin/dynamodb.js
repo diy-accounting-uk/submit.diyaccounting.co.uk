@@ -674,6 +674,36 @@ export async function ensureIntegrationCallsTableExists(tableName, endpoint) {
   }
 }
 
+// Create the VAT payment journeys table if it doesn't exist. Key schema matches
+// dynamoDbVatPaymentJourneyRepository.js.
+export async function ensureVatPaymentJourneysTableExists(tableName, endpoint) {
+  logger.info(`[dynamodb]: Ensuring VAT payment journeys table: '${tableName}' exists on endpoint '${endpoint}'`);
+  const dynamodb = new DynamoDBClient({ endpoint, region: "us-east-1", credentials: { accessKeyId: "dummy", secretAccessKey: "dummy" } });
+  try {
+    await dynamodb.send(new DescribeTableCommand({ TableName: tableName }));
+    logger.info(`[dynamodb]: ✅ Table '${tableName}' already exists on endpoint '${endpoint}'`);
+  } catch (err) {
+    if (err.name !== "ResourceNotFoundException") {
+      throw new Error(`[dynamodb]: Failed to check/create table: ${err.message} on endpoint '${endpoint}'`, { cause: err });
+    }
+    await dynamodb.send(
+      new CreateTableCommand({
+        TableName: tableName,
+        KeySchema: [
+          { AttributeName: "hashedSub", KeyType: "HASH" },
+          { AttributeName: "clientJourneyId", KeyType: "RANGE" },
+        ],
+        AttributeDefinitions: [
+          { AttributeName: "hashedSub", AttributeType: "S" },
+          { AttributeName: "clientJourneyId", AttributeType: "S" },
+        ],
+        BillingMode: "PAY_PER_REQUEST",
+      }),
+    );
+    logger.info(`[dynamodb]: ✅ Created table '${tableName}' on endpoint '${endpoint}'`);
+  }
+}
+
 // Every table the local server needs, keyed by the environment variable that names it. The
 // behaviour-test helper and the simulator start script both create these through
 // ensureConfiguredTablesExist, so the two cannot drift apart.
@@ -688,6 +718,7 @@ const CONFIGURED_TABLES = [
   ["BUNDLE_CAPACITY_DYNAMODB_TABLE_NAME", ensureCapacityTableExists],
   ["PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", ensurePracticeClientsTableExists],
   ["DUE_LIST_DYNAMODB_TABLE_NAME", ensureDueListTableExists],
+  ["VAT_PAYMENT_JOURNEYS_DYNAMODB_TABLE_NAME", ensureVatPaymentJourneysTableExists],
   ["COMPANIES_HOUSE_CACHE_DYNAMODB_TABLE_NAME", ensureCompaniesHouseCacheTableExists],
   ["MCP_SESSIONS_DYNAMODB_TABLE_NAME", ensureMcpSessionsTableExists],
   ["ASYNC_REQUESTS_DYNAMODB_TABLE_NAME", ensureAsyncRequestsTableExists],

@@ -113,6 +113,10 @@ describe("TABLE_DEFS", () => {
     expect(TABLE_DEFS).toContainEqual({ suffix: "practice-clients", sortKey: "clientId", action: "delete" });
     expect(TABLE_DEFS).toContainEqual({ suffix: "due-list", sortKey: "sk", action: "delete" });
   });
+
+  test("deletes a customer's VAT payment journeys", () => {
+    expect(TABLE_DEFS).toContainEqual({ suffix: "vat-payment-journeys", sortKey: "clientJourneyId", action: "delete" });
+  });
 });
 
 describe("deleteUserData", () => {

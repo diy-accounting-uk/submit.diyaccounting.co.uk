@@ -52,6 +52,8 @@ import { apiEndpoint as hmrcVatReturnPostApiEndpoint } from "../functions/hmrc/h
 import { apiEndpoint as hmrcVatObligationGetApiEndpoint } from "../functions/hmrc/hmrcVatObligationGet.js";
 import { apiEndpoint as hmrcVatLiabilitiesGetApiEndpoint } from "../functions/hmrc/hmrcVatLiabilitiesGet.js";
 import { apiEndpoint as hmrcVatPaymentsGetApiEndpoint } from "../functions/hmrc/hmrcVatPaymentsGet.js";
+import { apiEndpoint as hmrcVatPaymentStartPostApiEndpoint } from "../functions/hmrc/hmrcVatPaymentStartPost.js";
+import { apiEndpoint as hmrcVatPaymentStatusGetApiEndpoint } from "../functions/hmrc/hmrcVatPaymentStatusGet.js";
 import { apiEndpoint as hmrcVatPenaltiesGetApiEndpoint } from "../functions/hmrc/hmrcVatPenaltiesGet.js";
 import { apiEndpoint as hmrcVatReturnGetApiEndpoint } from "../functions/hmrc/hmrcVatReturnGet.js";
 import { apiEndpoint as hmrcItsaBusinessDetailsGetApiEndpoint } from "../functions/hmrc/hmrcItsaBusinessDetailsGet.js";
@@ -434,6 +436,8 @@ hmrcVatReturnPostApiEndpoint(app);
 hmrcVatObligationGetApiEndpoint(app);
 hmrcVatLiabilitiesGetApiEndpoint(app);
 hmrcVatPaymentsGetApiEndpoint(app);
+hmrcVatPaymentStartPostApiEndpoint(app);
+hmrcVatPaymentStatusGetApiEndpoint(app);
 hmrcVatPenaltiesGetApiEndpoint(app);
 hmrcVatReturnGetApiEndpoint(app);
 hmrcItsaBusinessDetailsGetApiEndpoint(app);

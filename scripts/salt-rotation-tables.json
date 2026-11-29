@@ -236,6 +236,10 @@
       "table": "due-list",
       "sortKey": "sk",
       "recountedItems": ["count"]
+    },
+    {
+      "table": "vat-payment-journeys",
+      "sortKey": "clientJourneyId"
     }
   ],
   "rowTables": [
