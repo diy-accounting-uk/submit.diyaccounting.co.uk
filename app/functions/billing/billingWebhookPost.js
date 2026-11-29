@@ -40,7 +40,14 @@ import { putSubscription, getSubscription, updateSubscription } from "../../data
 import { loadCatalogFromRoot, isUnlimitedTokenGrant } from "../../services/productCatalog.js";
 import { bundleIdsIncluding } from "../../../web/public/lib/services/catalogue-aggregates.js";
 import { parseIsoDurationToDate } from "../../lib/dateUtils.js";
-import { recordPaidChargeByHashedSub } from "../../services/activityCharges.js";
+import {
+  recordPaidChargeByHashedSub,
+  chargeByHashedSub,
+  markChargeDisputedByHashedSub,
+  holdAccount,
+  clearAccountHold,
+} from "../../services/activityCharges.js";
+import { feeDisputeEvidence } from "../../services/disputeEvidence.js";
 import { publishActivityEvent, maskEmail, classifyActor } from "../../lib/activityAlert.js";
 import { subscriptionRetention, endedSubscriptionRetention } from "../../lib/recordRetention.js";
 import { warmOperators } from "../../lib/operators.js";
@@ -736,7 +743,197 @@ async function handlePaymentFailed(invoice, { test = false } = {}) {
   });
 }
 
-// eslint-disable-next-line sonarjs/cognitive-complexity -- webhook handler switches on Stripe event types
+const idOf = (value) => (typeof value === "string" ? value : (value?.id ?? null));
+
+/**
+ * The account and the kind of the payment a dispute or an early fraud warning names. A filing fee
+ * payment is found by the Checkout Session that took it, whose metadata names the account, the
+ * activity and the subject. A subscription payment is found through its invoice: the account is the
+ * subscription record's, or the invoice's subscription metadata's when the record is not yet written.
+ * @returns {Promise<{kind: "fee", hashedSub: string, activityId: string, subjectKey: string, customerEmail: string|null}
+ *   | {kind: "subscription", hashedSub: string|null, subscriptionId: string|null, record: object|null}
+ *   | {kind: "unknown", hashedSub: null}>}
+ */
+async function resolveDisputedPayment(stripe, { chargeId, paymentIntentId }) {
+  let paymentIntent = paymentIntentId;
+  if (!paymentIntent && chargeId) paymentIntent = idOf((await stripe.charges.retrieve(chargeId)).payment_intent);
+  if (!paymentIntent) return { kind: "unknown", hashedSub: null };
+
+  const sessions = await stripe.checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 });
+  const session = sessions.data?.[0];
+  const { hashedSub, activityId, subjectKey } = session?.metadata ?? {};
+  if (session?.mode === "payment" && hashedSub && activityId && subjectKey) {
+    return {
+      kind: "fee",
+      hashedSub,
+      activityId,
+      subjectKey,
+      customerEmail: session.customer_details?.email || session.customer_email || null,
+    };
+  }
+
+  const payments = await stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: paymentIntent }, limit: 1 });
+  const invoiceRef = payments.data?.[0]?.invoice;
+  if (!invoiceRef) return { kind: "unknown", hashedSub: null };
+  const invoice = typeof invoiceRef === "string" ? await stripe.invoices.retrieve(invoiceRef) : invoiceRef;
+  const subscriptionId = subscriptionIdFromInvoice(invoice);
+  const record = subscriptionId ? await getSubscription(`stripe#${subscriptionId}`) : null;
+  return {
+    kind: "subscription",
+    hashedSub: record?.hashedSub ?? invoice.parent?.subscription_details?.metadata?.hashedSub ?? null,
+    subscriptionId,
+    record,
+  };
+}
+
+// The resolved payment, or an unknown one when Stripe could not be read: the dispute is then
+// handled as before, accepted with no account held.
+async function resolveOrUnknown(stripe, references) {
+  try {
+    return await resolveDisputedPayment(stripe, references);
+  } catch (error) {
+    logger.warn({ message: "Could not resolve the payment a dispute or warning names", ...references, error: error.message });
+    return { kind: "unknown", hashedSub: null };
+  }
+}
+
+async function flagDisputedSubscription(payment, dispute, { test }) {
+  const { record, subscriptionId } = payment;
+  if (!record) {
+    logger.warn({ message: "No subscription record found for dispute flagging", subscriptionId });
+    return;
+  }
+  await updateSubscription(`stripe#${subscriptionId}`, { disputed: true, disputeId: dispute.id }, { test });
+  warnWhenBundleMissing(await updateBundleSubscriptionFields(record.hashedSub, record.bundleId, { disputed: true }), {
+    hashedSub: record.hashedSub,
+    bundleId: record.bundleId,
+    subscriptionId,
+    handler: "dispute",
+  });
+  logger.info({ message: "Dispute flagged on subscription and bundle", disputeId: dispute.id, subscriptionId });
+}
+
+// Accepts a dispute: a subscription costs less than contesting it, and a fee whose filing was not
+// accepted bought nothing to show.
+async function acceptDispute(stripe, dispute) {
+  try {
+    await stripe.disputes.close(dispute.id);
+    logger.info({ message: "Dispute accepted", disputeId: dispute.id });
+  } catch (closeErr) {
+    // Non-fatal: the dispute may already be closed, or in a state that does not allow closing.
+    logger.warn({ message: "Failed to accept dispute", disputeId: dispute.id, error: closeErr.message });
+  }
+}
+
+/**
+ * A dispute holds the account it resolves to. A filing fee payment whose filing Companies House
+ * accepted is contested with the evidence; any other fee payment is accepted and its charge can no
+ * longer be spent; a subscription payment is flagged and accepted.
+ */
+async function handleDisputeCreated(dispute, { test }) {
+  const chargeId = idOf(dispute.charge);
+  logger.warn({ message: "Dispute created (alert)", disputeId: dispute.id, chargeId });
+  const stripe = await getStripeClient({ test });
+  const payment = await resolveOrUnknown(stripe, { chargeId, paymentIntentId: idOf(dispute.payment_intent) });
+
+  if (payment.hashedSub) {
+    await holdAccount({ hashedSub: payment.hashedSub, holdId: dispute.id, reason: "dispute", chargeId, test });
+  }
+
+  let outcome = "accepted";
+  if (payment.kind === "fee") {
+    const charge = await chargeByHashedSub(payment.hashedSub, payment.activityId, payment.subjectKey);
+    if (charge?.acceptedAt) {
+      const evidence = feeDisputeEvidence({ dispute, charge, customerEmail: payment.customerEmail });
+      await stripe.disputes.update(dispute.id, { evidence, submit: true });
+      outcome = "contested";
+      logger.info({ message: "Fee dispute contested with evidence", disputeId: dispute.id, activityId: payment.activityId });
+      await publishActivityEvent({
+        event: "fee-dispute-contested",
+        site: "submit",
+        summary: `Fee dispute contested: ${dispute.id} (${payment.activityId})`,
+        actor: test ? "test-user" : "customer",
+        flow: "user-journey",
+        detail: { hashedSub: payment.hashedSub, holdId: dispute.id, disputeId: dispute.id, chargeId, activityId: payment.activityId },
+      });
+    } else {
+      await acceptDispute(stripe, dispute);
+      await markChargeDisputedByHashedSub(payment.hashedSub, payment.activityId, payment.subjectKey, dispute.id);
+    }
+  } else {
+    if (payment.kind === "subscription") await flagDisputedSubscription(payment, dispute, { test });
+    else logger.warn({ message: "Could not resolve the payment for dispute", disputeId: dispute.id });
+    await acceptDispute(stripe, dispute);
+  }
+
+  await publishActivityEvent({
+    event: "dispute-created",
+    site: "submit",
+    summary: [
+      `Dispute ${outcome}:`,
+      dispute.id,
+      `(charge: ${chargeId})`,
+      payment.kind === "subscription" && payment.subscriptionId ? `sub: ${payment.subscriptionId}` : "",
+      payment.kind === "fee" ? `fee: ${payment.activityId}` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: {
+      disputeId: dispute.id,
+      chargeId,
+      kind: payment.kind,
+      outcome,
+      subscriptionId: payment.subscriptionId ?? null,
+      hashedSub: payment.hashedSub,
+    },
+  });
+  await reverseCommission(chargeId, "dispute");
+}
+
+// A dispute Submit won, or a warning that closed, clears that dispute's hold. One the customer won
+// keeps the hold until the operator lifts it.
+const HOLD_CLEARING_STATUSES = ["won", "warning_closed"];
+
+async function handleDisputeClosed(dispute, { test }) {
+  logger.info({ message: "Dispute closed", disputeId: dispute.id, status: dispute.status, reason: dispute.reason });
+  if (HOLD_CLEARING_STATUSES.includes(dispute.status)) {
+    const stripe = await getStripeClient({ test });
+    const payment = await resolveOrUnknown(stripe, { chargeId: idOf(dispute.charge), paymentIntentId: idOf(dispute.payment_intent) });
+    if (payment.hashedSub) {
+      await clearAccountHold({ hashedSub: payment.hashedSub, holdId: dispute.id, reason: `dispute ${dispute.status}`, test });
+    }
+  }
+  await publishActivityEvent({
+    event: "dispute-closed",
+    site: "submit",
+    summary: `Dispute closed (${dispute.status}): ${dispute.id}`,
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: { disputeId: dispute.id, status: dispute.status, reason: dispute.reason },
+  });
+}
+
+/** An early fraud warning holds the account it resolves to, and refunds nothing. */
+async function handleEarlyFraudWarning(warning, { test }) {
+  const chargeId = idOf(warning.charge);
+  logger.warn({ message: "Early fraud warning (alert)", warningId: warning.id, chargeId, fraudType: warning.fraud_type });
+  const stripe = await getStripeClient({ test });
+  const payment = await resolveOrUnknown(stripe, { chargeId, paymentIntentId: idOf(warning.payment_intent) });
+  if (payment.hashedSub) {
+    await holdAccount({ hashedSub: payment.hashedSub, holdId: warning.id, reason: "early-fraud-warning", chargeId, test });
+  }
+  await publishActivityEvent({
+    event: "early-fraud-warning",
+    site: "submit",
+    summary: `Early fraud warning: ${warning.id} (charge: ${chargeId}, ${warning.fraud_type ?? "unknown type"})`,
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: { hashedSub: payment.hashedSub, holdId: warning.id, chargeId, kind: payment.kind, fraudType: warning.fraud_type ?? null },
+  });
+}
+
 export async function ingestHandler(event) {
   await initializeSalt();
   extractRequest(event);
@@ -827,111 +1024,15 @@ export async function ingestHandler(event) {
         });
         await reverseCommission(stripeEvent.data.object.id, "refund");
         break;
-      case "charge.dispute.created": {
-        const dispute = stripeEvent.data.object;
-        logger.warn({ message: "Dispute created (alert)", disputeId: dispute.id, chargeId: dispute.charge });
-
-        // Resolve subscription from dispute -> charge -> payment_intent -> subscription
-        let disputeSubscriptionId = null;
-        let disputeCustomerEmail = null;
-        let disputeHashedSub = null;
-        try {
-          const stripeClient = await getStripeClient({ test });
-          const charge = typeof dispute.charge === "string" ? await stripeClient.charges.retrieve(dispute.charge) : dispute.charge;
-          disputeCustomerEmail = charge.billing_details?.email || charge.receipt_email || "";
-          if (charge.payment_intent) {
-            const pi =
-              typeof charge.payment_intent === "string"
-                ? await stripeClient.paymentIntents.retrieve(charge.payment_intent)
-                : charge.payment_intent;
-            if (pi.invoice) {
-              const inv = typeof pi.invoice === "string" ? await stripeClient.invoices.retrieve(pi.invoice) : pi.invoice;
-              disputeSubscriptionId = subscriptionIdFromInvoice(inv);
-            }
-          }
-        } catch (lookupErr) {
-          logger.warn({ message: "Failed to resolve subscription from dispute", disputeId: dispute.id, error: lookupErr.message });
-        }
-
-        // Flag subscription and bundle records if subscription found
-        if (disputeSubscriptionId) {
-          const disputeSubRecord = await getSubscription(`stripe#${disputeSubscriptionId}`);
-          if (disputeSubRecord) {
-            disputeHashedSub = disputeSubRecord.hashedSub;
-            await updateSubscription(
-              `stripe#${disputeSubscriptionId}`,
-              {
-                disputed: true,
-                disputeId: dispute.id,
-              },
-              { test },
-            );
-            warnWhenBundleMissing(
-              await updateBundleSubscriptionFields(disputeSubRecord.hashedSub, disputeSubRecord.bundleId, {
-                disputed: true,
-              }),
-              {
-                hashedSub: disputeSubRecord.hashedSub,
-                bundleId: disputeSubRecord.bundleId,
-                subscriptionId: disputeSubscriptionId,
-                handler: "dispute",
-              },
-            );
-            logger.info({
-              message: "Dispute flagged on subscription and bundle",
-              disputeId: dispute.id,
-              subscriptionId: disputeSubscriptionId,
-            });
-          } else {
-            logger.warn({ message: "No subscription record found for dispute flagging", subscriptionId: disputeSubscriptionId });
-          }
-        } else {
-          logger.warn({ message: "Could not resolve subscription for dispute", disputeId: dispute.id });
-        }
-
-        // Auto-accept the dispute — at £9.99/month, contesting costs more (£20-£40 fees) than the charge.
-        // Accepting resolves it faster and avoids the counter fee.
-        try {
-          const stripeClient = await getStripeClient({ test });
-          await stripeClient.disputes.close(dispute.id);
-          logger.info({ message: "Dispute auto-accepted (no-quibble policy)", disputeId: dispute.id });
-        } catch (closeErr) {
-          // Non-fatal — dispute may already be closed or in a state that doesn't allow closing
-          logger.warn({ message: "Failed to auto-accept dispute", disputeId: dispute.id, error: closeErr.message });
-        }
-
-        await publishActivityEvent({
-          event: "dispute-created",
-          site: "submit",
-          summary: [
-            "Dispute auto-accepted:",
-            dispute.id,
-            `(charge: ${dispute.charge})`,
-            disputeSubscriptionId ? `sub: ${disputeSubscriptionId}` : "",
-            disputeCustomerEmail ? `email: ${maskEmail(disputeCustomerEmail)}` : "",
-          ]
-            .filter(Boolean)
-            .join(" "),
-          actor: test ? "test-user" : "customer",
-          flow: "user-journey",
-          detail: { disputeId: dispute.id, chargeId: dispute.charge, subscriptionId: disputeSubscriptionId, hashedSub: disputeHashedSub },
-        });
-        await reverseCommission(typeof dispute.charge === "string" ? dispute.charge : dispute.charge?.id, "dispute");
+      case "charge.dispute.created":
+        await handleDisputeCreated(stripeEvent.data.object, { test });
         break;
-      }
-      case "charge.dispute.closed": {
-        const closedDispute = stripeEvent.data.object;
-        logger.info({ message: "Dispute closed", disputeId: closedDispute.id, status: closedDispute.status, reason: closedDispute.reason });
-        await publishActivityEvent({
-          event: "dispute-closed",
-          site: "submit",
-          summary: `Dispute closed (${closedDispute.status}): ${closedDispute.id}`,
-          actor: test ? "test-user" : "customer",
-          flow: "user-journey",
-          detail: { disputeId: closedDispute.id, status: closedDispute.status, reason: closedDispute.reason },
-        });
+      case "charge.dispute.closed":
+        await handleDisputeClosed(stripeEvent.data.object, { test });
         break;
-      }
+      case "radar.early_fraud_warning.created":
+        await handleEarlyFraudWarning(stripeEvent.data.object, { test });
+        break;
       default:
         // Log text here must avoid the log-based-alarm's trigger words (ERROR, Error,
         // Exception, Unhandled, Task timed out, SEVERE, FATAL) — this is an expected,

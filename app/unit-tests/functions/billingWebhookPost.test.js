@@ -13,6 +13,9 @@ const mockChargesRetrieve = vi.fn();
 const mockPaymentIntentsRetrieve = vi.fn();
 const mockInvoicesRetrieve = vi.fn();
 const mockDisputesClose = vi.fn();
+const mockDisputesUpdate = vi.fn();
+const mockCheckoutSessionsList = vi.fn();
+const mockInvoicePaymentsList = vi.fn();
 vi.mock("stripe", () => {
   return {
     default: class Stripe {
@@ -34,6 +37,13 @@ vi.mock("stripe", () => {
         };
         this.disputes = {
           close: mockDisputesClose,
+          update: mockDisputesUpdate,
+        };
+        this.checkout = {
+          sessions: { list: mockCheckoutSessionsList },
+        };
+        this.invoicePayments = {
+          list: mockInvoicePaymentsList,
         };
       }
     },
@@ -94,9 +104,21 @@ vi.mock("@app/data/dynamoDbSubscriptionRepository.js", () => ({
 
 // Mock DynamoDB activity charge repository (activityCharges.js's data layer)
 const mockPutActivityChargeIfAbsent = vi.fn();
+const mockGetActivityCharge = vi.fn();
+const mockMarkActivityChargeDisputed = vi.fn();
+const mockPutAccountHoldIfAbsent = vi.fn();
+const mockDeleteAccountHold = vi.fn();
 vi.mock("@app/data/dynamoDbActivityChargeRepository.js", () => ({
   buildChargeKey: (activityId, subjectKey) => `charge#${activityId}#${subjectKey}`,
   putActivityChargeIfAbsent: (...args) => mockPutActivityChargeIfAbsent(...args),
+  getActivityCharge: (...args) => mockGetActivityCharge(...args),
+  markActivityChargeDisputed: (...args) => mockMarkActivityChargeDisputed(...args),
+  putAccountHoldIfAbsent: (...args) => mockPutAccountHoldIfAbsent(...args),
+  deleteAccountHold: (...args) => mockDeleteAccountHold(...args),
+  markActivityChargeUsed: vi.fn(),
+  markActivityChargeRefunded: vi.fn(),
+  markActivityChargeAccepted: vi.fn(),
+  queryAccountHolds: vi.fn(),
 }));
 
 const mockLoggerInfo = vi.fn();
@@ -220,6 +242,13 @@ describe("billingWebhookPost", () => {
     mockSubscriptionsRetrieve.mockReset();
     mockChargesRetrieve.mockReset();
     mockPaymentIntentsRetrieve.mockReset();
+    mockDisputesUpdate.mockReset().mockResolvedValue({});
+    mockCheckoutSessionsList.mockReset().mockResolvedValue({ data: [] });
+    mockInvoicePaymentsList.mockReset().mockResolvedValue({ data: [] });
+    mockGetActivityCharge.mockReset().mockResolvedValue(null);
+    mockMarkActivityChargeDisputed.mockReset().mockResolvedValue(true);
+    mockPutAccountHoldIfAbsent.mockReset().mockResolvedValue(true);
+    mockDeleteAccountHold.mockReset().mockResolvedValue(undefined);
     mockInvoicesRetrieve.mockReset();
     mockPutBundleByHashedSub.mockReset();
     mockPutSubscription.mockReset();
@@ -1586,16 +1615,13 @@ describe("billingWebhookPost", () => {
   });
 
   test("charge.dispute.created flags subscription and bundle records", async () => {
-    // Set up the chain: dispute -> charge -> payment_intent -> invoice -> subscription
+    // The chain: dispute -> charge -> payment_intent -> invoice payment -> invoice -> subscription
     mockChargesRetrieve.mockResolvedValue({
       id: "ch_test_dispute_123",
       billing_details: { email: "disputed@example.com" },
       payment_intent: "pi_test_dispute",
     });
-    mockPaymentIntentsRetrieve.mockResolvedValue({
-      id: "pi_test_dispute",
-      invoice: "in_test_dispute",
-    });
+    mockInvoicePaymentsList.mockResolvedValue({ data: [{ invoice: "in_test_dispute" }] });
     mockInvoicesRetrieve.mockResolvedValue({
       id: "in_test_dispute",
       parent: { subscription_details: { subscription: "sub_test_dispute_456" } },
@@ -1645,7 +1671,7 @@ describe("billingWebhookPost", () => {
       billing_details: { email: "d@example.com" },
       payment_intent: "pi_test_dispute",
     });
-    mockPaymentIntentsRetrieve.mockResolvedValue({ id: "pi_test_dispute", invoice: "in_test_dispute" });
+    mockInvoicePaymentsList.mockResolvedValue({ data: [{ invoice: "in_test_dispute" }] });
     mockInvoicesRetrieve.mockResolvedValue({
       id: "in_test_dispute",
       parent: { subscription_details: { subscription: "sub_test_dispute_456" } },
@@ -1670,10 +1696,7 @@ describe("billingWebhookPost", () => {
       billing_details: { email: "nosub@example.com" },
       payment_intent: "pi_test_no_sub",
     });
-    mockPaymentIntentsRetrieve.mockResolvedValue({
-      id: "pi_test_no_sub",
-      invoice: "in_test_no_sub",
-    });
+    mockInvoicePaymentsList.mockResolvedValue({ data: [{ invoice: "in_test_no_sub" }] });
     mockInvoicesRetrieve.mockResolvedValue({
       id: "in_test_no_sub",
       parent: { subscription_details: { subscription: "sub_test_not_found" } },
@@ -1712,6 +1735,179 @@ describe("billingWebhookPost", () => {
     const result = await ingestHandler(event);
 
     expect(result.statusCode).toBe(200);
+  });
+
+  describe("disputes and early fraud warnings on a filing fee or a subscription", () => {
+    const FEE_SESSION = {
+      id: "cs_fee_1",
+      mode: "payment",
+      customer_details: { email: "owner@example.co.uk" },
+      metadata: { hashedSub: "hashed_fee_owner", activityId: "file-confirmation-statement", subjectKey: "00000007#2026-06-01" },
+    };
+    const ACCEPTED_FEE_CHARGE = {
+      activityId: "file-confirmation-statement",
+      subjectKey: "00000007#2026-06-01",
+      status: "used",
+      amount: 6135,
+      currency: "gbp",
+      acceptedAt: "2026-06-03T10:15:00.000Z",
+      submissionNumber: "000123",
+    };
+
+    async function deliver(type, object) {
+      const payload = { id: `evt_${object.id}`, type, livemode: false, data: { object } };
+      mockWebhooksConstructEvent.mockReturnValue(payload);
+      return ingestHandler(buildWebhookEvent(payload));
+    }
+
+    function heldWith(holdId, reason) {
+      expect(mockPutAccountHoldIfAbsent).toHaveBeenCalledWith(expect.any(String), holdId, expect.objectContaining({ reason }));
+    }
+
+    test("a dispute of a fee whose filing Companies House accepted is contested with the evidence, and holds the account", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+      mockGetActivityCharge.mockResolvedValue(ACCEPTED_FEE_CHARGE);
+
+      const result = await deliver("charge.dispute.created", {
+        id: "dp_fee_1",
+        charge: "ch_fee_1",
+        payment_intent: "pi_fee_1",
+        amount: 6135,
+      });
+
+      expect(result.statusCode).toBe(200);
+      expect(mockCheckoutSessionsList).toHaveBeenCalledWith({ payment_intent: "pi_fee_1", limit: 1 });
+      expect(mockGetActivityCharge).toHaveBeenCalledWith("hashed_fee_owner", "charge#file-confirmation-statement#00000007#2026-06-01");
+      const [disputeId, update] = mockDisputesUpdate.mock.calls[0];
+      expect(disputeId).toBe("dp_fee_1");
+      expect(update.submit).toBe(true);
+      expect(update.evidence).toMatchObject({ customer_email_address: "owner@example.co.uk", service_date: "2026-06-03" });
+      expect(update.evidence.uncategorized_text).toContain("Companies House submission number: 000123");
+      expect(mockDisputesClose).not.toHaveBeenCalled();
+      expect(mockMarkActivityChargeDisputed).not.toHaveBeenCalled();
+      expect(mockPutAccountHoldIfAbsent).toHaveBeenCalledWith(
+        "hashed_fee_owner",
+        "dp_fee_1",
+        expect.objectContaining({ reason: "dispute" }),
+      );
+      expect(activityEventsNamed("fee-dispute-contested")[0]).toMatchObject({ hashedSub: "hashed_fee_owner", holdId: "dp_fee_1" });
+      expect(activityEventsNamed("account-held")[0]).toMatchObject({ hashedSub: "hashed_fee_owner", holdId: "dp_fee_1" });
+    });
+
+    test("a dispute of a fee whose filing was not accepted is accepted, its charge disputed, and the account held", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+      mockGetActivityCharge.mockResolvedValue({ ...ACCEPTED_FEE_CHARGE, status: "paid", acceptedAt: undefined });
+
+      await deliver("charge.dispute.created", { id: "dp_fee_2", charge: "ch_fee_2", payment_intent: "pi_fee_2" });
+
+      expect(mockDisputesClose).toHaveBeenCalledWith("dp_fee_2");
+      expect(mockDisputesUpdate).not.toHaveBeenCalled();
+      expect(mockMarkActivityChargeDisputed).toHaveBeenCalledWith(
+        "hashed_fee_owner",
+        "charge#file-confirmation-statement#00000007#2026-06-01",
+        "dp_fee_2",
+      );
+      heldWith("dp_fee_2", "dispute");
+    });
+
+    test("a dispute of a subscription payment is accepted and holds the subscriber's account", async () => {
+      mockInvoicePaymentsList.mockResolvedValue({ data: [{ invoice: "in_sub_1" }] });
+      mockInvoicesRetrieve.mockResolvedValue({ id: "in_sub_1", parent: { subscription_details: { subscription: "sub_1" } } });
+      mockGetSubscription.mockResolvedValue({ pk: "stripe#sub_1", hashedSub: "hashed_subscriber", bundleId: "resident-pro" });
+
+      await deliver("charge.dispute.created", { id: "dp_sub_1", charge: "ch_sub_1", payment_intent: "pi_sub_1" });
+
+      expect(mockInvoicePaymentsList).toHaveBeenCalledWith({ payment: { type: "payment_intent", payment_intent: "pi_sub_1" }, limit: 1 });
+      expect(mockDisputesClose).toHaveBeenCalledWith("dp_sub_1");
+      expect(mockDisputesUpdate).not.toHaveBeenCalled();
+      expect(mockPutAccountHoldIfAbsent).toHaveBeenCalledWith(
+        "hashed_subscriber",
+        "dp_sub_1",
+        expect.objectContaining({ reason: "dispute" }),
+      );
+    });
+
+    test("a subscription dispute that arrives before its record is written finds the account in the invoice's metadata", async () => {
+      mockInvoicePaymentsList.mockResolvedValue({ data: [{ invoice: "in_sub_2" }] });
+      mockInvoicesRetrieve.mockResolvedValue({
+        id: "in_sub_2",
+        parent: { subscription_details: { subscription: "sub_2", metadata: { hashedSub: "hashed_new_subscriber" } } },
+      });
+      mockGetSubscription.mockResolvedValue(null);
+
+      await deliver("charge.dispute.created", { id: "dp_sub_2", charge: "ch_sub_2", payment_intent: "pi_sub_2" });
+
+      expect(mockUpdateSubscription).not.toHaveBeenCalled();
+      expect(mockPutAccountHoldIfAbsent).toHaveBeenCalledWith(
+        "hashed_new_subscriber",
+        "dp_sub_2",
+        expect.objectContaining({ reason: "dispute" }),
+      );
+      expect(activityEventsNamed("dispute-created")[0]).toMatchObject({ hashedSub: "hashed_new_subscriber", kind: "subscription" });
+    });
+
+    test("an early fraud warning holds the account, refunds nothing and closes no dispute", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+
+      const result = await deliver("radar.early_fraud_warning.created", {
+        id: "issfr_1",
+        object: "radar.early_fraud_warning",
+        charge: "ch_fee_3",
+        payment_intent: "pi_fee_3",
+        fraud_type: "unauthorized_use_of_card",
+        actionable: true,
+      });
+
+      expect(result.statusCode).toBe(200);
+      expect(mockPutAccountHoldIfAbsent).toHaveBeenCalledWith(
+        "hashed_fee_owner",
+        "issfr_1",
+        expect.objectContaining({ reason: "early-fraud-warning", chargeId: "ch_fee_3" }),
+      );
+      expect(mockDisputesClose).not.toHaveBeenCalled();
+      expect(mockMarkActivityChargeDisputed).not.toHaveBeenCalled();
+      expect(activityEventsNamed("early-fraud-warning")[0]).toMatchObject({ hashedSub: "hashed_fee_owner", holdId: "issfr_1" });
+    });
+
+    test("a warning with no payment intent is resolved through its charge", async () => {
+      mockChargesRetrieve.mockResolvedValue({ id: "ch_fee_4", payment_intent: "pi_fee_4" });
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+
+      await deliver("radar.early_fraud_warning.created", { id: "issfr_2", charge: "ch_fee_4", fraud_type: "misc" });
+
+      expect(mockCheckoutSessionsList).toHaveBeenCalledWith({ payment_intent: "pi_fee_4", limit: 1 });
+      heldWith("issfr_2", "early-fraud-warning");
+    });
+
+    test.each([["won"], ["warning_closed"]])("a dispute closed %s clears that dispute's hold", async (status) => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+
+      await deliver("charge.dispute.closed", { id: "dp_fee_1", charge: "ch_fee_1", payment_intent: "pi_fee_1", status });
+
+      expect(mockDeleteAccountHold).toHaveBeenCalledWith("hashed_fee_owner", "dp_fee_1");
+      expect(activityEventsNamed("account-hold-cleared")[0]).toMatchObject({ hashedSub: "hashed_fee_owner", holdId: "dp_fee_1" });
+    });
+
+    test("a dispute the customer won keeps the hold for the operator to lift", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+
+      await deliver("charge.dispute.closed", { id: "dp_fee_1", charge: "ch_fee_1", payment_intent: "pi_fee_1", status: "lost" });
+
+      expect(mockDeleteAccountHold).not.toHaveBeenCalled();
+      expect(mockCheckoutSessionsList).not.toHaveBeenCalled();
+    });
+
+    test("a redelivered dispute keeps the first hold and publishes account-held once", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+      mockGetActivityCharge.mockResolvedValue(ACCEPTED_FEE_CHARGE);
+      mockPutAccountHoldIfAbsent.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+      await deliver("charge.dispute.created", { id: "dp_fee_5", charge: "ch_fee_5", payment_intent: "pi_fee_5" });
+      await deliver("charge.dispute.created", { id: "dp_fee_5", charge: "ch_fee_5", payment_intent: "pi_fee_5" });
+
+      expect(activityEventsNamed("account-held")).toHaveLength(1);
+      expect(mockDisputesUpdate).toHaveBeenCalledTimes(2);
+    });
   });
 
   test("checkout records the period carried on the subscription item", async () => {
@@ -1926,7 +2122,7 @@ describe("billingWebhookPost", () => {
       billing_details: { email: "disputed@example.com" },
       payment_intent: "pi_test_dispute_activity",
     });
-    mockPaymentIntentsRetrieve.mockResolvedValue({ id: "pi_test_dispute_activity", invoice: "in_test_dispute_activity" });
+    mockInvoicePaymentsList.mockResolvedValue({ data: [{ invoice: "in_test_dispute_activity" }] });
     mockInvoicesRetrieve.mockResolvedValue({
       id: "in_test_dispute_activity",
       parent: { subscription_details: { subscription: "sub_test_dispute_activity" } },
@@ -1957,7 +2153,7 @@ describe("billingWebhookPost", () => {
       billing_details: { email: "nosub@example.com" },
       payment_intent: "pi_test_no_sub_activity",
     });
-    mockPaymentIntentsRetrieve.mockResolvedValue({ id: "pi_test_no_sub_activity", invoice: "in_test_no_sub_activity" });
+    mockInvoicePaymentsList.mockResolvedValue({ data: [{ invoice: "in_test_no_sub_activity" }] });
     mockInvoicesRetrieve.mockResolvedValue({
       id: "in_test_no_sub_activity",
       parent: { subscription_details: { subscription: "sub_test_not_found_activity" } },

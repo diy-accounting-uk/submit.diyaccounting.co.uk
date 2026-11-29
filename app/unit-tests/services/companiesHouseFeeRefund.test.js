@@ -157,6 +157,36 @@ describe("the fee of a change of company name, when Companies House decides it",
     expect(mockRefundsCreate).not.toHaveBeenCalled();
   });
 
+  test("an ACCEPT records the submission number and the acceptance time on the fee's charge, once", async () => {
+    tablesHold({
+      filing: { status: "pending", data: { kind: "change-of-name", feeCharge: FEE_CHARGE } },
+      charge: { status: "used", stripePaymentIntentId: "pi_name_1", stripeLivemode: true },
+    });
+    companiesHouseAnswers("ACCEPT");
+
+    await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "change-of-name" });
+
+    const accepted = (await chargeUpdates()).filter((cmd) => cmd.input.UpdateExpression.includes("acceptedAt"));
+    expect(accepted).toHaveLength(1);
+    expect(accepted[0].input.ExpressionAttributeValues).toMatchObject({
+      ":submissionNumber": "00001A",
+      ":acceptedAt": expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+    });
+    expect(accepted[0].input.ConditionExpression).toBe("attribute_exists(chargeKey) AND attribute_not_exists(acceptedAt)");
+  });
+
+  test("a REJECT leaves a disputed payment unrefunded, because the dispute returns the money", async () => {
+    tablesHold({
+      filing: { status: "pending", data: { kind: "change-of-name", feeCharge: FEE_CHARGE } },
+      charge: { status: "disputed", stripePaymentIntentId: "pi_name_1", stripeLivemode: true },
+    });
+    companiesHouseAnswers("REJECT", [{ rejectCode: "9995", description: "Same as.", instanceNumber: "1" }]);
+
+    await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "change-of-name" });
+
+    expect(mockRefundsCreate).not.toHaveBeenCalled();
+  });
+
   test("a REJECT of a confirmation statement, whose fee is not marked for a refund, refunds nothing", async () => {
     tablesHold({
       filing: {

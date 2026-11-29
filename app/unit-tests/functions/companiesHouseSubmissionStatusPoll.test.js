@@ -165,8 +165,10 @@ const mockMarkChargeUsed = vi.fn(async (userSub, activityId, subjectKey) => {
   activityCharges.set(key, "used");
   return true;
 });
+const mockRecordChargeAcceptance = vi.fn(async () => true);
 vi.mock("@app/services/activityCharges.js", () => ({
   markChargeUsed: (...args) => mockMarkChargeUsed(...args),
+  recordChargeAcceptance: (...args) => mockRecordChargeAcceptance(...args),
 }));
 
 const { handler } = await import("@app/functions/companies-house/companiesHouseSubmissionStatusPoll.js");
@@ -541,6 +543,10 @@ describe("companiesHouseSubmissionStatusPoll handler", () => {
     const marked = await Promise.all(mockMarkChargeUsed.mock.results.map(({ value }) => value));
     expect(marked.filter(Boolean)).toHaveLength(1);
     expect(mockMarkChargeUsed).toHaveBeenCalledWith(USER_SUB, feeCharge.activityId, feeCharge.subjectKey);
+    expect(mockRecordChargeAcceptance).toHaveBeenCalledWith(USER_SUB, feeCharge.activityId, feeCharge.subjectKey, {
+      submissionNumber: "PRS016",
+      acceptedAt: expect.any(String),
+    });
   });
 
   test("a poll that answers a status that is not final is not acknowledged, so the gateway answers it again", async () => {

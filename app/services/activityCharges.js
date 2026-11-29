@@ -15,9 +15,15 @@ import {
   getActivityCharge,
   markActivityChargeUsed,
   markActivityChargeRefunded,
+  markActivityChargeAccepted,
+  markActivityChargeDisputed,
+  putAccountHoldIfAbsent,
+  deleteAccountHold,
+  queryAccountHolds,
 } from "../data/dynamoDbActivityChargeRepository.js";
 import { getStripeClient } from "../lib/stripeClient.js";
 import { createLogger } from "../lib/logger.js";
+import { publishActivityEvent } from "../lib/activityAlert.js";
 
 const logger = createLogger({ source: "app/services/activityCharges.js" });
 
@@ -53,6 +59,8 @@ export async function refundCharge(userSub, activityId, subjectKey) {
     const charge = await getActivityCharge(hashedSub, chargeKey);
     if (!charge) continue;
     if (charge.status === "refunded") return { refunded: false, reason: "already-refunded" };
+    // Stripe refuses a refund of a disputed charge; the dispute returns the money instead.
+    if (charge.status === "disputed") return { refunded: false, reason: "disputed" };
     if (!charge.stripePaymentIntentId) {
       logger.warn({ message: "Activity charge has no payment to refund", hashedSub, chargeKey });
       return { refunded: false, reason: "no-payment" };
@@ -85,4 +93,68 @@ export async function markChargeUsed(userSub, activityId, subjectKey) {
     if (await markActivityChargeUsed(hashedSub, buildChargeKey(activityId, subjectKey))) return true;
   }
   return false;
+}
+
+/**
+ * Records Companies House's acceptance of the filing a fee paid for, on the fee's charge: the
+ * evidence a disputed fee payment is contested with.
+ * @returns {Promise<boolean>} whether the acceptance was recorded now
+ */
+export async function recordChargeAcceptance(userSub, activityId, subjectKey, { submissionNumber, acceptedAt }) {
+  for (const { hashedSub } of subHashCandidates(userSub)) {
+    if (await markActivityChargeAccepted(hashedSub, buildChargeKey(activityId, subjectKey), { submissionNumber, acceptedAt })) return true;
+  }
+  return false;
+}
+
+/** The account's charge for an activity and subject, by the hashed sub a webhook holds, or null. */
+export async function chargeByHashedSub(hashedSub, activityId, subjectKey) {
+  return getActivityCharge(hashedSub, buildChargeKey(activityId, subjectKey));
+}
+
+/** Moves a paid or used charge to "disputed", so it cannot be spent or refunded. */
+export async function markChargeDisputedByHashedSub(hashedSub, activityId, subjectKey, disputeId) {
+  return markActivityChargeDisputed(hashedSub, buildChargeKey(activityId, subjectKey), disputeId);
+}
+
+/**
+ * Holds an account: it can pay no filing fee and start no fee-bearing filing until the hold is
+ * cleared. One hold per dispute, early fraud warning or charge (holdId), so a retried webhook
+ * delivery keeps the first and publishes account-held once.
+ * @param {{hashedSub: string, holdId: string, reason: string, chargeId?: string|null, test?: boolean}} hold
+ * @returns {Promise<boolean>} whether the hold was written now
+ */
+export async function holdAccount({ hashedSub, holdId, reason, chargeId = null, test = false }) {
+  const written = await putAccountHoldIfAbsent(hashedSub, holdId, { reason, chargeId, heldAt: new Date().toISOString() });
+  if (written) {
+    logger.warn({ message: "Account held", hashedSub, holdId, reason });
+    await publishActivityEvent({
+      event: "account-held",
+      site: "submit",
+      summary: `Account held: ${reason}`,
+      actor: test ? "test-user" : "customer",
+      flow: "user-journey",
+      detail: { hashedSub, holdId, reason, chargeId },
+    });
+  }
+  return written;
+}
+
+/** Clears one hold of an account and publishes account-hold-cleared. */
+export async function clearAccountHold({ hashedSub, holdId, reason, test = false }) {
+  await deleteAccountHold(hashedSub, holdId);
+  logger.info({ message: "Account hold cleared", hashedSub, holdId, reason });
+  await publishActivityEvent({
+    event: "account-hold-cleared",
+    site: "submit",
+    summary: `Account hold cleared: ${reason}`,
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: { hashedSub, holdId, reason },
+  });
+}
+
+/** The account's holds, each with its holdId, reason, chargeId and heldAt. */
+export async function readHolds(hashedSub) {
+  return queryAccountHolds(hashedSub);
 }

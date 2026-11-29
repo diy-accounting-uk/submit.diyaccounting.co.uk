@@ -226,10 +226,16 @@ public class BillingWebhookStack extends Stack {
         // Grant DynamoDB access
         subscriptionsTable.grant(webhookFunction, "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem");
         bundlesTable.grant(webhookFunction, "dynamodb:PutItem", "dynamodb:UpdateItem");
-        // PutItem only - recordPaidChargeByHashedSub's conditional put is the only write this
-        // webhook makes to activity charges; marking a charge used happens on the activity's own
-        // consuming route, not here.
-        activityChargesTable.grant(webhookFunction, "dynamodb:PutItem");
+        // The activity charges: the paid charge's conditional put; a disputed fee charge read and
+        // moved to disputed; an account's hold written, cleared and read. Marking a charge used
+        // happens on the activity's own consuming route, not here.
+        activityChargesTable.grant(
+                webhookFunction,
+                "dynamodb:PutItem",
+                "dynamodb:GetItem",
+                "dynamodb:Query",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem");
         // Query only - listClientsByHashedSub, to find a practice's clients on a resident-pro
         // lapse or reactivation.
         practiceClientsTable.grant(webhookFunction, "dynamodb:Query");

@@ -48,6 +48,7 @@ enabled = [
   "charge.refunded",
   "charge.dispute.created",
   "charge.dispute.closed",
+  "radar.early_fraud_warning.created",
 ]
 
 # The spreadsheets site's donation Payment Links live in this same Stripe account. Each one
