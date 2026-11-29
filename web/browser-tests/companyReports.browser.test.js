@@ -486,7 +486,7 @@ test.describe("The share capital report's view", () => {
       "One person with significant control holds 75% or more of the shares",
     );
     await expect(view.locator(".company-report-shares")).toHaveText(
-      "Last filed accounts, year ended 31 March 2025: 1,000 shares. Nominal value: £1,000. Class: ordinary share class 1.",
+      "Last filed accounts, year ended 31 March 2025: 1,000 shares. Nominal value: 1,000. Class: ordinary share class 1.",
     );
     await expect(view.locator(".company-report-terms dt")).toHaveText(["Allotment", "Statement of capital", "Nominal value"]);
     await expect(view.locator(".company-report-terms dd").nth(1)).toHaveText(
@@ -517,6 +517,10 @@ test.describe("The share capital report's view", () => {
       "Dyraniad cyfranddaliadau (SH01), proseswyd ar 3 Chwefror 2022. Datganiad cyfalaf: £100.",
     );
     await expect(page.locator(".company-report-horizon")).toContainText("Mae’r rhestr cyfranddalwyr yn y ddogfen hon.");
+    const shares = page.locator(".company-report-shares");
+    await expect(shares).toContainText("dosbarth cyfranddaliadau cyffredin 1");
+    await expect(shares).not.toContainText("ordinary");
+    await expect(shares).not.toContainText("£");
   });
 });
 

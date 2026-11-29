@@ -30458,6 +30458,22 @@ cy = '''Newid'''
 hash = "068109fd3f73"
 cy = '''Heb ei nodi'''
 
+[strings."ch.reports.capital.class-ordinary"]
+hash = "0cfba11fc7c5"
+cy = '''dosbarth cyfranddaliadau cyffredin {n}'''
+
+[strings."ch.reports.capital.class-preference"]
+hash = "fb0e7d0b110e"
+cy = '''dosbarth cyfranddaliadau ffafriaeth {n}'''
+
+[strings."ch.reports.capital.class-deferred"]
+hash = "9de56788d413"
+cy = '''dosbarth cyfranddaliadau gohiriedig {n}'''
+
+[strings."ch.reports.capital.class-other"]
+hash = "4e9274ee3abb"
+cy = '''dosbarth cyfranddaliadau arall {n}'''
+
 # the company lookup: the filings that are due, above the filed ones
 [strings."ch.drill.due-overdue-days"]
 hash = "f552fb689866"

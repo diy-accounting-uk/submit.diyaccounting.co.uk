@@ -8,12 +8,12 @@ import { bannedWordsIn } from "@app/lib/companyReports/wording.js";
 
 const mockGetAllPages = vi.fn();
 const mockAccountsFigures = vi.fn();
-let accountsFiguresAvailable = true;
 vi.mock("@app/services/companiesHouseCache.js", () => ({
   cachedCompaniesHouseGetAllPages: (...args) => mockGetAllPages(...args),
-  get cachedAccountsFigures() {
-    return accountsFiguresAvailable ? (...args) => mockAccountsFigures(...args) : undefined;
-  },
+}));
+
+vi.mock("@app/services/companiesHouseAccountsFigures.js", () => ({
+  cachedAccountsFigures: (...args) => mockAccountsFigures(...args),
 }));
 
 const { capitalReport } = await import("@app/lib/companyReports/capital.js");
@@ -51,8 +51,7 @@ describe("companyReports/capital", () => {
   beforeEach(() => {
     mockGetAllPages.mockReset();
     mockAccountsFigures.mockReset();
-    accountsFiguresAvailable = true;
-    mockAccountsFigures.mockResolvedValue({ ok: true, data: { shareNote: null }, readAt: READ, fromCache: true });
+    mockAccountsFigures.mockResolvedValue({ ok: true, data: { outcome: "mapped", shareNote: null }, readAt: READ, fromCache: true });
   });
 
   test("reads the whole filing history, then the PSC list, one after the other, with the endpoints the other reports use", async () => {
@@ -192,6 +191,7 @@ describe("companyReports/capital", () => {
     mockAccountsFigures.mockResolvedValue({
       ok: true,
       data: {
+        outcome: "mapped",
         shareNote: { shares: 100, nominalValue: 100, shareClass: "OrdinaryShareClass1Member" },
         period: { start: "2024-04-01", end: "2025-03-31" },
         transactionId: "AA-NEW",
@@ -240,24 +240,30 @@ describe("companyReports/capital", () => {
     expect(mockAccountsFigures).not.toHaveBeenCalled();
   });
 
-  test("gives no shares when reading the figures throws", async () => {
+  test("fails the report when reading the figures fails", async () => {
     answers({ items: [accountsItem("AA1", "2025-06-01")] });
-    mockAccountsFigures.mockRejectedValue(new Error("This file states no accounting period."));
-    expect(await capitalReport("00000003")).toMatchObject({ shares: null, sharesReason: "not-read" });
+    mockAccountsFigures.mockRejectedValue(new Error("The cache table could not be read."));
+    await expect(capitalReport("00000003")).rejects.toThrow("The cache table could not be read.");
   });
 
-  test("gives no shares when reading the figures answers nothing", async () => {
-    answers({ items: [accountsItem("AA1", "2025-06-01")] });
-    mockAccountsFigures.mockResolvedValue(null);
-    expect(await capitalReport("00000003")).toMatchObject({ shares: null, sharesReason: "not-read" });
-  });
+  test.each([["paper"], ["no-ixbrl"], ["too-large"], ["unreadable"]])(
+    "gives no shares and says they were not read when the last accounts gave no figures (%s)",
+    async (outcome) => {
+      answers({ items: [accountsItem("AA1", "2025-06-01")] });
+      mockAccountsFigures.mockResolvedValue({ ok: true, data: { transactionId: "AA1", outcome }, readAt: READ, fromCache: true });
+      expect(await capitalReport("00000003")).toMatchObject({ shares: null, sharesReason: "not-read" });
+    },
+  );
 
-  test("gives no shares when the accounts figures read is not available", async () => {
-    accountsFiguresAvailable = false;
+  test("answers partial with the time to try again when the figures read meets Companies House's limit", async () => {
     answers({ items: [accountsItem("AA1", "2025-06-01")] });
-    const report = await capitalReport("00000003");
-    expect(report).toMatchObject({ shares: null, sharesReason: "not-read" });
-    expect(report.filings).toEqual([]);
+    mockAccountsFigures.mockResolvedValue({ ok: false, status: 429, retryAfterSeconds: 120 });
+    expect(await capitalReport("00000003")).toMatchObject({
+      shares: null,
+      sharesReason: "not-read",
+      partial: true,
+      retryAfterSeconds: 120,
+    });
   });
 
   test("answers partial with the time to try again when the PSC read meets Companies House's limit", async () => {

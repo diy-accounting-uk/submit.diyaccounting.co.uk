@@ -799,11 +799,19 @@
   const capitalFigures = (capital) =>
     capital.map(({ currency, figure }) => (currency === "GBP" ? `£${figure}` : `${currency} ${figure}`)).join(", ");
 
-  const shareClassWords = (shareClass) =>
-    String(shareClass)
-      .replace(/Member$/, "")
-      .replace(/([a-z])([A-Z0-9])/g, "$1 $2")
-      .toLowerCase();
+  // The taxonomy names a share class by its kind and number (OrdinaryShareClass1). A name of any
+  // other form is shown as the filing states it.
+  const SHARE_CLASS_KINDS = {
+    Ordinary: (n) => siteText("ch.reports.capital.class-ordinary", "ordinary share class {n}", { n }),
+    Preference: (n) => siteText("ch.reports.capital.class-preference", "preference share class {n}", { n }),
+    Deferred: (n) => siteText("ch.reports.capital.class-deferred", "deferred share class {n}", { n }),
+    Other: (n) => siteText("ch.reports.capital.class-other", "other share class {n}", { n }),
+  };
+
+  function shareClassWords(shareClass) {
+    const [, kind, number] = String(shareClass).match(/^(Ordinary|Preference|Deferred|Other)ShareClass(\d+)(?:Member)?$/) || [];
+    return kind ? SHARE_CLASS_KINDS[kind](number) : String(shareClass);
+  }
 
   function capitalRowText(filing) {
     const labels = window.companiesHouseLabels;
@@ -841,7 +849,7 @@
         nominal:
           shares.nominalValue === null || shares.nominalValue === undefined
             ? notStated
-            : `£${Number(shares.nominalValue).toLocaleString("en-GB")}`,
+            : Number(shares.nominalValue).toLocaleString("en-GB"),
       },
     );
     if (!shares.shareClass) return text;

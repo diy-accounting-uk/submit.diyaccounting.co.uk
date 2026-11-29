@@ -8,7 +8,8 @@
 // public register holds no shareholder list, so each confirmation statement carries a link to its
 // document. The report keeps no name or other personal field of a person with significant control.
 
-import * as companiesHouseCache from "../../services/companiesHouseCache.js";
+import { cachedAccountsFigures } from "../../services/companiesHouseAccountsFigures.js";
+import { cachedCompaniesHouseGetAllPages } from "../../services/companiesHouseCache.js";
 
 // The sentences this module writes: none. Its answer holds figures, dates and register codes, and the page words them.
 export const REPORT_WORDING = [];
@@ -64,18 +65,13 @@ async function sharesOfLastAccounts(companyNumber, filings, complete) {
   const accountsFilings = filings.filter((item) => item.category === "accounts").sort((a, b) => byDate(b, a));
   const lastAccounts = accountsFilings[0];
   if (!lastAccounts) return { shares: null, sharesReason: "no-accounts" };
-  if (typeof companiesHouseCache.cachedAccountsFigures !== "function") return { shares: null, sharesReason: "not-read" };
   const oldest = accountsFilings.at(-1);
   const firstAccounts = complete && oldest.transaction_id === lastAccounts.transaction_id;
-  let answer;
-  try {
-    answer = await companiesHouseCache.cachedAccountsFigures(companyNumber, lastAccounts, { firstAccounts });
-  } catch {
-    return { shares: null, sharesReason: "not-read" };
-  }
-  if (!answer) return { shares: null, sharesReason: "not-read" };
-  if (answer.ok === false) return { shares: null, sharesReason: "not-read", shortfall: shortfallOf(answer) };
-  const note = answer.data?.shareNote;
+  const answer = await cachedAccountsFigures(companyNumber, lastAccounts, { firstAccounts });
+  if (!answer.ok) return { shares: null, sharesReason: "not-read", shortfall: shortfallOf(answer) };
+  // A paper filing, a set with no iXBRL, one too large or one the reader refuses has no figures.
+  if (answer.data.outcome !== "mapped") return { shares: null, sharesReason: "not-read", readAt: answer.readAt };
+  const note = answer.data.shareNote;
   if (!note) return { shares: null, sharesReason: "no-share-note", readAt: answer.readAt };
   return {
     shares: {
@@ -95,7 +91,7 @@ async function sharesOfLastAccounts(companyNumber, filings, complete) {
  * @returns {Promise<object>}
  */
 export async function capitalReport(companyNumber) {
-  const history = await companiesHouseCache.cachedCompaniesHouseGetAllPages(
+  const history = await cachedCompaniesHouseGetAllPages(
     companyNumber,
     `/company/${companyNumber}/filing-history`,
     {},
@@ -115,7 +111,7 @@ export async function capitalReport(companyNumber) {
   }
   const complete = history.ok && !history.data.truncated;
 
-  const psc = await companiesHouseCache.cachedCompaniesHouseGetAllPages(
+  const psc = await cachedCompaniesHouseGetAllPages(
     companyNumber,
     `/company/${companyNumber}/persons-with-significant-control`,
     {},
