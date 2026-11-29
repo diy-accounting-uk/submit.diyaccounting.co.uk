@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-19",
+  "capturedAt": "2026-11-29",
   "shots": [
     {
       "pack": "submit",
@@ -73,11 +73,6 @@
     },
     {
       "pack": "spreadsheets",
-      "shot": "product-grid",
-      "file": "brand/packs/spreadsheets/product-grid.png"
-    },
-    {
-      "pack": "spreadsheets",
       "shot": "profit-and-loss",
       "file": "brand/packs/spreadsheets/profit-and-loss.png"
     },
@@ -93,38 +88,18 @@
     },
     {
       "pack": "spreadsheets-basic-sole-trader",
-      "shot": "sales",
-      "file": "brand/packs/spreadsheets-basic-sole-trader/sales.png"
+      "shot": "product-page",
+      "file": "brand/packs/spreadsheets-basic-sole-trader/product-page.png"
     },
     {
       "pack": "spreadsheets-basic-sole-trader",
-      "shot": "purchases",
-      "file": "brand/packs/spreadsheets-basic-sole-trader/purchases.png"
-    },
-    {
-      "pack": "spreadsheets-basic-sole-trader",
-      "shot": "income-tax",
-      "file": "brand/packs/spreadsheets-basic-sole-trader/income-tax.png"
-    },
-    {
-      "pack": "spreadsheets-basic-sole-trader",
-      "shot": "fixed-assets",
-      "file": "brand/packs/spreadsheets-basic-sole-trader/fixed-assets.png"
+      "shot": "download",
+      "file": "brand/packs/spreadsheets-basic-sole-trader/download.png"
     },
     {
       "pack": "spreadsheets-self-employed",
       "shot": "workbook",
       "file": "brand/packs/spreadsheets-self-employed/workbook.png"
-    },
-    {
-      "pack": "spreadsheets-self-employed",
-      "shot": "self-assessment",
-      "file": "brand/packs/spreadsheets-self-employed/self-assessment.png"
-    },
-    {
-      "pack": "spreadsheets-self-employed",
-      "shot": "purchases",
-      "file": "brand/packs/spreadsheets-self-employed/purchases.png"
     },
     {
       "pack": "spreadsheets-self-employed",
@@ -173,13 +148,8 @@
     },
     {
       "pack": "spreadsheets-company",
-      "shot": "corporation-tax",
-      "file": "brand/packs/spreadsheets-company/corporation-tax.png"
-    },
-    {
-      "pack": "spreadsheets-company",
-      "shot": "cash-and-bank",
-      "file": "brand/packs/spreadsheets-company/cash-and-bank.png"
+      "shot": "trial-balance",
+      "file": "brand/packs/spreadsheets-company/trial-balance.png"
     },
     {
       "pack": "spreadsheets-payslips",
@@ -188,13 +158,8 @@
     },
     {
       "pack": "spreadsheets-payslips",
-      "shot": "payslips",
-      "file": "brand/packs/spreadsheets-payslips/payslips.png"
-    },
-    {
-      "pack": "spreadsheets-payslips",
-      "shot": "payroll-payslips",
-      "file": "brand/packs/spreadsheets-payslips/payroll-payslips.png"
+      "shot": "download",
+      "file": "brand/packs/spreadsheets-payslips/download.png"
     },
     {
       "pack": "spreadsheets-payslips",
