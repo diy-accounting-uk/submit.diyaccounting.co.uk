@@ -1004,6 +1004,20 @@ async function acceptDispute(stripe, dispute) {
  * accepted is contested with the evidence; any other fee payment is accepted and its charge can no
  * longer be spent; a subscription payment is flagged and accepted.
  */
+async function contestFeeDispute({ stripe, dispute, charge, payment, chargeId, test }) {
+  const evidence = feeDisputeEvidence({ dispute, charge, customerEmail: payment.customerEmail });
+  await stripe.disputes.update(dispute.id, { evidence, submit: true });
+  logger.info({ message: "Fee dispute contested with evidence", disputeId: dispute.id, activityId: payment.activityId });
+  await publishActivityEvent({
+    event: "fee-dispute-contested",
+    site: "submit",
+    summary: `Fee dispute contested: ${dispute.id} (${payment.activityId})`,
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: { hashedSub: payment.hashedSub, holdId: dispute.id, disputeId: dispute.id, chargeId, activityId: payment.activityId },
+  });
+}
+
 async function handleDisputeCreated(dispute, { test }) {
   const chargeId = idOf(dispute.charge);
   logger.warn({ message: "Dispute created (alert)", disputeId: dispute.id, chargeId });
@@ -1018,18 +1032,15 @@ async function handleDisputeCreated(dispute, { test }) {
   if (payment.kind === "fee") {
     const charge = await chargeByHashedSub(payment.hashedSub, payment.activityId, payment.subjectKey);
     if (charge?.acceptedAt) {
-      const evidence = feeDisputeEvidence({ dispute, charge, customerEmail: payment.customerEmail });
-      await stripe.disputes.update(dispute.id, { evidence, submit: true });
       outcome = "contested";
-      logger.info({ message: "Fee dispute contested with evidence", disputeId: dispute.id, activityId: payment.activityId });
-      await publishActivityEvent({
-        event: "fee-dispute-contested",
-        site: "submit",
-        summary: `Fee dispute contested: ${dispute.id} (${payment.activityId})`,
-        actor: test ? "test-user" : "customer",
-        flow: "user-journey",
-        detail: { hashedSub: payment.hashedSub, holdId: dispute.id, disputeId: dispute.id, chargeId, activityId: payment.activityId },
-      });
+      // Stripe refuses a second submission of evidence, so a redelivered event whose dispute already
+      // carries the evidence is done: it neither submits again nor publishes the contest again.
+      const current = await stripe.disputes.retrieve(dispute.id);
+      if ((current?.evidence_details?.submission_count ?? 0) > 0) {
+        logger.info({ message: "Fee dispute evidence already submitted, redelivery done", disputeId: dispute.id });
+      } else {
+        await contestFeeDispute({ stripe, dispute, charge, payment, chargeId, test });
+      }
     } else {
       await acceptDispute(stripe, dispute);
       await markChargeDisputedByHashedSub(payment.hashedSub, payment.activityId, payment.subjectKey, dispute.id);

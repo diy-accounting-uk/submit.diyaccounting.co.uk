@@ -54,7 +54,7 @@ export async function liftHold({ hashedSub, holdId }, { readHolds, clearAccountH
     const held = holds.map((item) => `${item.holdId} (${item.reason})`).join(", ") || "none";
     throw new Error(`The account has no hold ${holdId}. Its holds: ${held}`);
   }
-  await clearAccountHold({ hashedSub, holdId, reason: `lifted by the operator (was ${hold.reason})` });
+  await clearAccountHold({ hashedSub, holdId, reason: `lifted by the operator (was ${hold.reason})`, actor: "operator" });
   return hold;
 }
 

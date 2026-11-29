@@ -41,6 +41,7 @@ describe("lifting a hold from an account", () => {
       hashedSub: "abc123",
       holdId: "issfr_1",
       reason: "lifted by the operator (was early-fraud-warning)",
+      actor: "operator",
     });
   });
 

@@ -16,10 +16,18 @@ const FILING_KINDS = {
   "change-company-name": "a change of company name (NM01)",
 };
 
-// The terms' section 10, "Bundles, tokens, fees and subscriptions": the filing fee and refunds clauses.
-const TERMS_FEE_CLAUSE =
-  "Filing a confirmation statement through Submit's Companies House presenter costs £61.35 for each filing, on top of the " +
-  "bundle; the £61.35 includes Companies House's £50 fee.";
+// The terms' section 10, "Bundles, tokens, fees and subscriptions": the filing fee clause for each
+// fee-bearing activity, and the refunds clause. The filing fee clause names the confirmation
+// statement only, so a change of name's dispute says what the terms do say about its fee.
+const TERMS_FEE_CLAUSES = {
+  "file-confirmation-statement":
+    "Filing a confirmation statement through Submit's Companies House presenter costs £61.35 for each filing, on top of the " +
+    "bundle; the £61.35 includes Companies House's £50 fee.",
+  "change-company-name":
+    "The terms' filing fee clause names the confirmation statement and states no fee for a change of company name. The " +
+    "customer paid the change of name fee at a Stripe Checkout that showed its amount before payment, and the terms' refunds " +
+    "clause covers every filing fee.",
+};
 const TERMS_REFUND_CLAUSE =
   "We do not refund a subscription or a filing fee, except where the law requires it or where the Service has been unavailable " +
   "for more than 7 days in a row. A filing fee for a Companies House filing that Companies House rejects, because of a fault in " +
@@ -65,6 +73,8 @@ export function feeDisputeEvidence({ dispute, charge, customerEmail }) {
       `Accepted by Companies House: ${charge.acceptedAt}`,
       "Companies House accepted the filing and put it on the public register, so the service paid for was delivered in full.",
     ].join("\n"),
-    refund_policy_disclosure: `${TERMS_FEE_CLAUSE} ${TERMS_REFUND_CLAUSE} The terms: ${TERMS_FEES_URL}`,
+    refund_policy_disclosure: [TERMS_FEE_CLAUSES[charge.activityId], TERMS_REFUND_CLAUSE, `The terms: ${TERMS_FEES_URL}`]
+      .filter(Boolean)
+      .join(" "),
   };
 }

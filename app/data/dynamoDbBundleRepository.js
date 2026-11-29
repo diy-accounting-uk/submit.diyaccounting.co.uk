@@ -67,6 +67,38 @@ function actorFill(hashedSub) {
   return actor ? { expression: ", actor = if_not_exists(actor, :actor)", values: { ":actor": actor } } : { expression: "", values: {} };
 }
 
+// A rewrite of a bundle replaces the whole item, but keeps the createdAt the bundle was first
+// written with: the filing fee gate counts a subscriber's cooling-off and seasoning from it. A Put
+// cannot read the attribute it replaces, so the old item comes back with the Put and its createdAt
+// is set again only while the item still carries this write's createdAt.
+async function putBundleItemKeepingCreatedAt(tableName, item) {
+  const result = await executeDynamoDbCommand(
+    (module) =>
+      new module.PutCommand({
+        TableName: tableName,
+        Item: item,
+        ReturnValues: "ALL_OLD",
+      }),
+  );
+  const firstCreatedAt = result?.Attributes?.createdAt;
+  if (!firstCreatedAt || firstCreatedAt === item.createdAt) return;
+  try {
+    await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: tableName,
+          Key: { hashedSub: item.hashedSub, bundleId: item.bundleId },
+          UpdateExpression: "SET createdAt = :firstCreatedAt",
+          ConditionExpression: "createdAt = :rewrittenAt",
+          ExpressionAttributeValues: { ":firstCreatedAt": firstCreatedAt, ":rewrittenAt": item.createdAt },
+        }),
+    );
+  } catch (error) {
+    if (error.name !== "ConditionalCheckFailedException") throw error;
+    logger.info({ message: "Bundle written again since this rewrite, createdAt left as that write set it", bundleId: item.bundleId });
+  }
+}
+
 export async function putBundle(userId, bundle) {
   logger.info({ message: `putBundle [table: ${process.env.BUNDLE_DYNAMODB_TABLE_NAME}]` });
 
@@ -103,13 +135,7 @@ export async function putBundle(userId, bundle) {
       hashedSub,
       item,
     });
-    await executeDynamoDbCommand(
-      (module) =>
-        new module.PutCommand({
-          TableName: tableName,
-          Item: item,
-        }),
-    );
+    await putBundleItemKeepingCreatedAt(tableName, item);
 
     logger.info({
       message: "Bundle stored in DynamoDB as item",
@@ -155,13 +181,7 @@ export async function putBundleByHashedSub(hashedSub, bundle) {
     stampBundleRetention(item, now);
 
     logger.info({ message: "Storing bundle in DynamoDB by hashedSub", hashedSub, item });
-    await executeDynamoDbCommand(
-      (module) =>
-        new module.PutCommand({
-          TableName: tableName,
-          Item: item,
-        }),
-    );
+    await putBundleItemKeepingCreatedAt(tableName, item);
 
     logger.info({ message: "Bundle stored in DynamoDB by hashedSub", hashedSub, item });
   } catch (error) {

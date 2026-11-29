@@ -51,6 +51,7 @@ import software.amazon.awscdk.assertions.Template;
  * as optional. Names that are genuinely unwired, or that the Lambda runtime sets itself, live in
  * {@code infra/test/resources/lambda-env-allowlist.txt}.
  */
+@WithFilingFeeSettings
 class LambdaEnvironmentWiringCdkResourceTest {
 
     private static final AllowList ALLOW_LIST = loadAllowList();
@@ -87,11 +88,6 @@ class LambdaEnvironmentWiringCdkResourceTest {
         @SetEnvironmentVariable(key = "HTTP_API_URL", value = "https://test-api.example.com/"),
         @SetEnvironmentVariable(key = "DOC_ROOT_PATH", value = "web/public"),
         @SetEnvironmentVariable(key = "EDGE_FUNCTION_ASSET_PATH", value = "app/functions/edge"),
-        @SetEnvironmentVariable(key = "FILING_FEE_COOLING_OFF_HOURS", value = "72"),
-        @SetEnvironmentVariable(key = "FILING_FEE_SEASONED_DAYS", value = "90"),
-        @SetEnvironmentVariable(key = "FILING_FEE_CAP_PENCE_PER_SUBSCRIBER", value = "15000"),
-        @SetEnvironmentVariable(key = "FILING_FEE_CAP_PENCE_PER_ENVIRONMENT", value = "15000"),
-        @SetEnvironmentVariable(key = "FILING_FEE_CAP_WINDOW_DAYS", value = "30"),
         @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
         @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "eu-west-2"),
     })
@@ -123,11 +119,6 @@ class LambdaEnvironmentWiringCdkResourceTest {
         @SetEnvironmentVariable(key = "ACCESS_LOG_GROUP_RETENTION_PERIOD_DAYS", value = "1"),
         @SetEnvironmentVariable(key = "DYNAMODB_RETAIN_RECEIPTS_TABLE", value = "false"),
         @SetEnvironmentVariable(key = "HOLDING_DOC_ROOT_PATH", value = "./web/holding"),
-        @SetEnvironmentVariable(key = "FILING_FEE_COOLING_OFF_HOURS", value = "72"),
-        @SetEnvironmentVariable(key = "FILING_FEE_SEASONED_DAYS", value = "90"),
-        @SetEnvironmentVariable(key = "FILING_FEE_CAP_PENCE_PER_SUBSCRIBER", value = "15000"),
-        @SetEnvironmentVariable(key = "FILING_FEE_CAP_PENCE_PER_ENVIRONMENT", value = "15000"),
-        @SetEnvironmentVariable(key = "FILING_FEE_CAP_WINDOW_DAYS", value = "30"),
         @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
         @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "us-east-1"),
     })

@@ -19,6 +19,7 @@ import software.amazon.awscdk.AppProps;
 import software.amazon.awscdk.assertions.Match;
 import software.amazon.awscdk.assertions.Template;
 
+@WithFilingFeeSettings
 class SubmitApplicationAccountStackCdkTest extends SubmitApplicationCdkTestEnvironment {
 
     @Test

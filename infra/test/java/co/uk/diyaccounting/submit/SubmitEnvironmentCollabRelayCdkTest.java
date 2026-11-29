@@ -26,6 +26,7 @@ import software.amazon.awscdk.AppProps;
 import software.amazon.awscdk.Stack;
 
 /** The relay stack is synthesised for ci and never for prod. */
+@WithFilingFeeSettings
 class SubmitEnvironmentCollabRelayCdkTest {
 
     private static SubmitEnvironment synthEnvironment() throws IOException {

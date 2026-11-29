@@ -29,6 +29,7 @@ import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,12 +55,21 @@ public class BillingStack extends Stack {
             "FILING_FEE_CAP_PENCE_PER_ENVIRONMENT",
             "FILING_FEE_CAP_WINDOW_DAYS");
 
-    /** The filing fee settings set in the synth's environment, from the deployed environment's .env file. */
+    /**
+     * The filing fee settings set in the synth's environment, from the deployed environment's .env
+     * file. A missing setting fails the synth, because the gate refuses every fee checkout without it.
+     */
     public static Map<String, String> filingFeeSettingsFromEnvironment() {
         var settings = new LinkedHashMap<String, String>();
+        var missing = new ArrayList<String>();
         for (String name : FILING_FEE_SETTING_NAMES) {
             String value = envOr(name, null, "(no default: set it in .env.<env>)");
-            if (value != null) settings.put(name, value);
+            if (value == null || value.isBlank()) missing.add(name);
+            else settings.put(name, value);
+        }
+        if (!missing.isEmpty()) {
+            throw new IllegalStateException(
+                    "The filing fee settings %s are not set; set them in .env.<env>".formatted(missing));
         }
         return settings;
     }

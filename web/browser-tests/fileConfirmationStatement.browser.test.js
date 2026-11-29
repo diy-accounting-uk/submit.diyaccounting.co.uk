@@ -49,6 +49,7 @@ async function serveFieldDetailAndFailurePanel(page) {
     "ct600-source-cells.js",
     "accounts-page-lines.js",
     "filing-failure.js",
+    "filing-fee-gate.js",
   ]) {
     await page.route(`**/lib/${library}`, async (route) => {
       await route.fulfill({
@@ -95,6 +96,8 @@ test.describe("File Confirmation Statement page", () => {
       submitError = null,
       pscSubmitError = null,
       checkoutAnswer = null,
+      checkAnswer = null,
+      submitFeeAnswer = null,
     } = {},
   ) {
     await page.addInitScript(
@@ -110,6 +113,8 @@ test.describe("File Confirmation Statement page", () => {
         submitErrorArg,
         pscSubmitErrorArg,
         checkoutAnswerArg,
+        checkAnswerArg,
+        submitFeeAnswerArg,
       }) => {
         const answerError = ({ message, status, body, requestId }) =>
           Object.assign(new Error(message), { status, body, ...(requestId ? { requestId } : {}) });
@@ -142,8 +147,16 @@ test.describe("File Confirmation Statement page", () => {
         window.__filingDataCalls = [];
         window.__previewCalls = [];
         window.__submitCalls = [];
+        window.__feeChecks = [];
 
         window.fetchWithIdToken = (url, options = {}) => {
+          if (String(url).includes("/api/v1/billing/activity-checkout") && JSON.parse(options.body || "{}").check) {
+            window.__feeChecks.push(JSON.parse(options.body));
+            const answer = checkAnswerArg ?? { status: 200, body: { allowed: true } };
+            return Promise.resolve(
+              new Response(JSON.stringify(answer.body), { status: answer.status, headers: { "content-type": "application/json" } }),
+            );
+          }
           if (String(url).includes("/api/v1/billing/activity-checkout")) {
             const body = JSON.parse(options.body || "{}");
             const checkoutUrl = `http://localhost:3000/simulator/activity-checkout?activityId=${encodeURIComponent(
@@ -190,6 +203,7 @@ test.describe("File Confirmation Statement page", () => {
           window.__submitCalls.push(statement);
           // With a paid date, the fee is paid only for a statement made up to that date, as the
           // submit route keys the fee by company number and statement date.
+          if (submitFeeAnswerArg) return Promise.reject(answerError(submitFeeAnswerArg));
           if (feeDueOnSubmitArg || (paidReviewDateArg && statement.reviewDate !== paidReviewDateArg)) {
             const error = new Error("Payment required");
             error.status = 402;
@@ -222,6 +236,8 @@ test.describe("File Confirmation Statement page", () => {
         submitErrorArg: submitError,
         pscSubmitErrorArg: pscSubmitError,
         checkoutAnswerArg: checkoutAnswer,
+        checkAnswerArg: checkAnswer,
+        submitFeeAnswerArg: submitFeeAnswer,
       },
     );
 
@@ -687,6 +703,94 @@ test.describe("File Confirmation Statement page", () => {
     const stages = JSON.parse(await page.evaluate(() => sessionStorage.getItem("test.stages")));
     expect(stages.slice(-2)).toEqual(["Asking Stripe for a checkout...", "Taking you to Stripe to pay..."]);
   });
+
+  async function previewWithAFeeDue(page, routes) {
+    setupPage(page);
+    await setupRoutes(page, { filingData: { ...FILING_DATA, paymentPeriodPaid: false }, ...routes });
+    await loadPage(page);
+    await lookUpCompany(page);
+    await enterAuthCode(page);
+    await acceptLawfulPurposeStatement(page);
+    await page.fill("#directorOtherForenames-0", "ELIZABETH");
+    await page.fill("#directorPersonalCode-0", "CWMPS832223");
+    await page.click("#previewBtn");
+    await delay(200);
+  }
+
+  for (const [code, until, message] of [
+    ["fee-needs-paid-subscription", undefined, "Filing fees are for paid subscribers."],
+    ["fee-cooling-off", "2026-12-01T10:00:00.000Z", "Your first filing fee can be paid from 1 December 2026 at 10:00."],
+    [
+      "fee-subscriber-cap",
+      "2026-12-20T12:00:00.000Z",
+      "You have reached the limit on filing fees for the last 30 days. You can pay again from 20 December 2026.",
+    ],
+    ["fee-environment-cap", "2026-12-20T00:00:00.000Z", "Filing fees for new subscribers are paused until 20 December 2026."],
+    ["fee-account-held", undefined, "Your account cannot pay filing fees while we check a payment."],
+  ]) {
+    test(`a fee the gate refuses with ${code} is not offered: the reason stands in place of the pay button`, async ({ page }) => {
+      await previewWithAFeeDue(page, { checkAnswer: { status: 403, body: { message: code, code, ...(until ? { until } : {}) } } });
+
+      await expect(page.locator("#previewFeeMessage")).toHaveText(message);
+      await expect(page.locator("#previewFeeMessage")).toHaveAttribute("data-fee", "refused");
+      await expect(page.locator("#submitFilingBtn")).toBeHidden();
+      const checks = await page.evaluate(() => window.__feeChecks);
+      expect(checks).toEqual([{ activityId: "file-confirmation-statement", subjectKey: "00000001:2026-09-21", check: true }]);
+    });
+  }
+
+  test("a subscriber cap refusal carrying the amounts says what was paid and the limit", async ({ page }) => {
+    await previewWithAFeeDue(page, {
+      checkAnswer: {
+        status: 403,
+        body: { code: "fee-subscriber-cap", until: "2026-12-20T12:00:00.000Z", paidPence: 12270, capPence: 15000 },
+      },
+    });
+
+    await expect(page.locator("#previewFeeMessage")).toHaveText(
+      "You have paid £122.70 in filing fees in the last 30 days. The limit is £150.00. You can pay again from 20 December 2026.",
+    );
+  });
+
+  test("a fee the gate allows keeps the pay button", async ({ page }) => {
+    await previewWithAFeeDue(page, {});
+
+    await expect(page.locator("#submitFilingBtn")).toBeVisible();
+    await expect(page.locator("#submitFilingBtn")).toHaveText("Pay and submit");
+    await expect(page.locator("#previewFeeMessage")).toContainText("£61.35");
+  });
+
+  for (const [answer, message] of [
+    [
+      { message: "Payment required", status: 402, body: { code: "fee-card-not-subscription" } },
+      "We refunded your payment. Pay with the card that pays your subscription.",
+    ],
+    [
+      { message: "Payment required", status: 402, body: { code: "fee-card-other-account" } },
+      "We refunded your payment. This card cannot be used for filing fees.",
+    ],
+    [
+      { message: "Payment required", status: 402, body: { code: "fee-subscriber-cap", until: "2026-12-20T12:00:00.000Z" } },
+      "We refunded your payment. You have reached the limit on filing fees for the last 30 days. You can pay again from 20 December 2026.",
+    ],
+    [
+      { message: "Held", status: 403, body: { code: "fee-account-held", refunded: true } },
+      "We refunded your payment. Your account cannot pay filing fees while we check a payment.",
+    ],
+  ]) {
+    test(`a payment that came back with ${answer.body.code} (${answer.status}) says it was refunded and why, and opens no checkout`, async ({
+      page,
+    }) => {
+      await previewWithAFeeDue(page, { submitFeeAnswer: answer });
+      await page.click("#submitFilingBtn");
+      await delay(200);
+
+      const messages = await page.evaluate(() => window.__statusMessages);
+      expect(messages).toContainEqual({ message, type: "error" });
+      expect(page.activityCheckoutRequests).toHaveLength(0);
+      expect(page.url()).not.toContain("activity-checkout");
+    });
+  }
 
   async function submitUntilTheFee(page, checkoutAnswer) {
     setupPage(page);

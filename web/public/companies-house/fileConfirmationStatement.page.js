@@ -35,6 +35,8 @@ const PERSONAL_CODE_PATTERN = /^(?=[A-Z0-9]{11}$)[A-Z]{5,6}\d{5,6}$/;
 // Each field's reference and note, and the panel a failed filing leaves; this script is not a module.
 const confirmationStatementFields = import("../lib/confirmation-statement-fields.js");
 const filingFailure = import("../lib/filing-failure.js");
+// Whether a filing fee may be paid now, and the words for a fee refused or given back.
+const feeGate = import("../lib/filing-fee-gate.js");
 const accountsFilingFailure = import("../lib/accounts-filing-failure.js");
 
 // The two headers the status poll (a GET) carries the own presenter in.
@@ -927,6 +929,21 @@ async function handleReviewFormSubmit(event) {
     document.getElementById("submitFilingBtn").textContent = submitFee
       ? window.siteText("ch.cs.pay-and-submit", "Pay and submit")
       : window.siteText("ch.cs.submit", "Submit to Companies House");
+    document.getElementById("submitFilingBtn").style.display = "";
+    delete previewFeeMessage.dataset.fee;
+    // A fee the account may not pay now is not offered: the reason stands in place of the pay button.
+    if (submitFee) {
+      const { checkFeeAllowed, feeRefusalText } = await feeGate;
+      const allowed = await checkFeeAllowed({
+        activityId: CONFIRMATION_STATEMENT_ACTIVITY_ID,
+        subjectKey: `${payload.companyNumber}:${payload.reviewDate}`,
+      });
+      if (!allowed.allowed) {
+        previewFeeMessage.textContent = feeRefusalText(allowed);
+        previewFeeMessage.dataset.fee = "refused";
+        document.getElementById("submitFilingBtn").style.display = "none";
+      }
+    }
 
     showView("previewView");
   } catch (error) {
@@ -1377,6 +1394,13 @@ async function handleSubmitFiling() {
     // charge has been paid for this company/reviewDate) sends the customer to Stripe
     // Checkout instead of showing an error - this is the live gate, independent of
     // filingData.paymentPeriodPaid, which can be stale by the time the customer submits.
+    // A payment that came back (a 402 naming why it was refunded, or the 403 of a held account)
+    // says so, and offers no new checkout.
+    const { isFeeRefusal, refundedText } = await feeGate;
+    if ((error.status === 402 || error.status === 403) && isFeeRefusal(error.body?.code)) {
+      showStatus(refundedText(error.body), "error");
+      return;
+    }
     if (error.status === 402 && payload) {
       await startActivityCheckout(payload.companyNumber, payload.reviewDate);
       return;
@@ -1466,6 +1490,7 @@ function startAgain() {
   document.getElementById("checkAgainBtn").style.display = "none";
   document.getElementById("previewFeeMessage").style.display = "none";
   document.getElementById("submitFilingBtn").textContent = window.siteText("ch.cs.submit", "Submit to Companies House");
+  document.getElementById("submitFilingBtn").style.display = "";
   hideStatus();
   showView("companyView");
 }

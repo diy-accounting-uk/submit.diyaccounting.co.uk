@@ -19888,6 +19888,14 @@ cy = '''Stripe (prosesydd data)'''
 hash = "0b7e4c2115ab"
 cy = '''Rydym yn defnyddio Stripe i brosesu biliau tanysgrifio. Mae Stripe yn gweithredu fel prosesydd data ar ein rhan. Mae’r dudalen dalu yn anfon eich cyfeiriad e-bost a dynodydd wedi’i hashio ar gyfer eich cyfrif at Stripe; mae manylion y cerdyn yn cael eu rhoi’n uniongyrchol yn Stripe Checkout ac nid ydynt byth yn cyrraedd ein systemau.'''
 
+[strings."privacy.for-a-filing-fee-we-compare-d3c5f2"]
+hash = "d3c5f2e6ddaf"
+cy = '''Ar gyfer ffi ffeilio, rydym yn cymharu’r ôl bys y mae Stripe yn ei roi i’r cerdyn a’i talodd ag olion bysedd y cardiau sy’n talu eich tanysgrifiad a’r rhai sydd wedi talu Submit ar gyfer cyfrifon eraill. Mae ôl bys yn adnabod rhif cerdyn heb ei ddatgelu. Rydym yn cadw olion bysedd taliadau byw gyda’r tanysgrifiadau y gwnaethant dalu amdanynt, a dim rhif cerdyn.'''
+
+[strings."privacy.if-you-dispute-a-filing-fee-1d113c"]
+hash = "1d113ce3093e"
+cy = '''Os byddwch yn herio taliad ffi ffeilio am ffeilio a dderbyniodd Tŷ’r Cwmnïau, rydym yn anfon y dystiolaeth ar gyfer cyhoeddwr eich cerdyn at Stripe: rhif y cwmni, y ffeilio, ei rif cyflwyno a phryd y derbyniodd Tŷ’r Cwmnïau ef, a’ch cyfeiriad e-bost.'''
+
 [strings."privacy.stripe-is-gdpr-compliant-see-stripe-676d5f"]
 hash = "676d5f994cdd"
 cy = '''Mae Stripe yn cydymffurfio â’r GDPR. Gweler <a href="https://stripe.com/gb/privacy" target="_blank" rel="noopener">Stripe Privacy Policy</a> (yn Saesneg) am fanylion.'''
@@ -20869,6 +20877,38 @@ cy = '''Ffi ffeilio'''
 [strings."terms.filing-a-confirmation-statement-through-submit-e34b58"]
 hash = "e34b5807e54c"
 cy = '''Mae ffeilio datganiad cadarnhau drwy gyflwynydd Tŷ’r Cwmnïau Submit yn costio £61.35 am bob ffeilio, yn ychwanegol at y bundle; mae’r £61.35 yn cynnwys ffi £50 Tŷ’r Cwmnïau. Os byddwch yn ffeilio o dan eich cyflwynydd Tŷ’r Cwmnïau eich hun, mae Tŷ’r Cwmnïau yn codi ei ffi £50 ar eich cyfrif credyd, ac nid yw Submit yn codi dim am y ffeilio.'''
+
+[strings."terms.who-can-pay-a-filing-fee-f9ad63"]
+hash = "f9ad63bc4b44"
+cy = '''Pwy all dalu ffi ffeilio'''
+
+[strings."terms.filing-fees-are-for-paid-subscribers-c7dcb7"]
+hash = "c7dcb7b90619"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr sy’n talu: cyfrif sydd â thanysgrifiad byw i Resident VAT, Resident Ltd, Resident Pro neu Resident Tax Agent wedi’i dalu drwy Stripe. Nid yw bundle o docyn yn gymwys'''
+
+[strings."terms.a-subscription-is-new-until-it-a634dd"]
+hash = "a634dd5331a4"
+cy = '''Mae tanysgrifiad yn newydd nes ei fod yn 90 diwrnod oed neu wedi’i adnewyddu unwaith. Gall tanysgrifiwr newydd dalu ffi ffeilio gyntaf 72 awr ar ôl taliad cyntaf y tanysgrifiad'''
+
+[strings."terms.one-account-can-pay-up-to-9f11ac"]
+hash = "9f11acfaf9ea"
+cy = '''Gall un cyfrif dalu hyd at £150 mewn ffioedd ffeilio mewn unrhyw 30 diwrnod. Mae ffioedd ffeilio a delir gan danysgrifwyr newydd gyda’i gilydd wedi’u cyfyngu i £150 mewn unrhyw 30 diwrnod. Gwrthodir ffi ffeilio tra byddai’r naill derfyn neu’r llall yn cael ei basio, ac mae’r gwrthodiad yn dweud pryd y gallwch dalu eto'''
+
+[strings."terms.every-filing-fee-payment-asks-your-13d1a2"]
+hash = "13d1a249217a"
+cy = '''Mae pob taliad ffi ffeilio yn gofyn i gyhoeddwr eich cerdyn ei ddilysu'''
+
+[strings."terms.while-a-subscription-is-new-its-b6dca8"]
+hash = "b6dca831cda1"
+cy = '''Tra bo tanysgrifiad yn newydd, rhaid talu ei ffioedd ffeilio gyda’r cerdyn sy’n talu’r tanysgrifiad. Ni all cerdyn sydd wedi talu Submit ar gyfer cyfrif arall dalu ffi ffeilio. Caiff taliad sy’n methu’r gwiriadau hyn, neu y mae Stripe yn ei sgorio’n risg uchel, ei ad-dalu ar unwaith ac ni wneir y ffeilio'''
+
+[strings."terms.if-you-dispute-a-filing-fee-fd7284"]
+hash = "fd72849a8586"
+cy = '''Os byddwch yn herio taliad ffi ffeilio am ffeilio a dderbyniodd Tŷ’r Cwmnïau, rydym yn ymladd yr her ac yn anfon tystiolaeth y ffeilio at gyhoeddwr eich cerdyn: rhif y cwmni, y ffeilio, ei rif cyflwyno a phryd y derbyniodd Tŷ’r Cwmnïau ef, a’ch cyfeiriad e-bost'''
+
+[strings."terms.an-account-with-a-disputed-payment-c68da3"]
+hash = "c68da3009416"
+cy = '''Ni all cyfrif sydd â thaliad wedi’i herio neu rybudd twyll gan gyhoeddwr cerdyn dalu ffioedd ffeilio. Caiff ffi ffeilio a dalodd cyn hynny, am ffeilio nas anfonwyd eto, ei had-dalu ac ni wneir y ffeilio'''
 
 [strings."terms.subscriptions-a151f2"]
 hash = "a151f2e912fe"
@@ -21869,6 +21909,26 @@ cy = '''Mae angen y Bundle <strong>Resident Ltd</strong>, <strong>Resident Pro</
 [strings."help.the-psc-verification-statement-is-in-2d8a7b"]
 hash = "2d8a7b2a4142"
 cy = '''Mae’r datganiad dilysu PSC yn yr <strong>amgylchedd prawf (sandbox)</strong>: mae’n mynd at wasanaeth prawf Tŷ’r Cwmnïau ac nid yw’n ffeilio dim byd go iawn.'''
+
+[strings."help.why-can-i-not-pay-a-103857"]
+hash = "1038578eba24"
+cy = '''Pam na allaf dalu ffi ffeilio, neu pam yr ad-dalwyd fy nhaliad?'''
+
+[strings."help.filing-fees-are-for-paid-subscribers-01041d"]
+hash = "01041d37e375"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr sy’n talu. Gall tanysgrifiad newydd, un sy’n llai na 90 diwrnod oed nad yw wedi’i adnewyddu eto, dalu ei ffi ffeilio gyntaf 72 awr ar ôl ei daliad cyntaf, a rhaid iddo dalu gyda’r cerdyn sy’n talu’r tanysgrifiad.'''
+
+[strings."help.one-account-can-pay-up-to-8b66f5"]
+hash = "8b66f5977279"
+cy = '''Gall un cyfrif dalu hyd at £150 mewn ffioedd ffeilio mewn unrhyw 30 diwrnod, ac mae gan ffioedd ffeilio ar gyfer tanysgrifwyr newydd gyda’i gilydd eu terfyn eu hunain o £150 mewn unrhyw 30 diwrnod. Mae’r dudalen yn dweud pryd y gallwch dalu eto.'''
+
+[strings."help.a-payment-that-fails-these-checks-11757f"]
+hash = "11757f39dddf"
+cy = '''Caiff taliad sy’n methu’r gwiriadau hyn, neu y mae Stripe yn ei sgorio’n risg uchel, ei ad-dalu ar unwaith ac ni ffeilir dim. Ni all cyfrif sydd â thaliad wedi’i herio neu rybudd twyll gan gyhoeddwr cerdyn dalu ffioedd ffeilio nes ein bod wedi’i wirio.'''
+
+[strings."help.see-the-terms-for-the-rules-d0c493"]
+hash = "d0c4938e2fdb"
+cy = '''Gweler y <a href="terms.html#fees-and-bundles" target="_blank" rel="noopener">telerau</a> am y rheolau’n llawn.'''
 
 [strings."help.vat-basics-0d9958"]
 hash = "0d9958dd6900"
@@ -29502,6 +29562,63 @@ cy = '''Ni agorodd Stripe eich tudalen danysgrifio.'''
 [strings."stripe.failure-after-portal"]
 hash = "0125bad5cdea"
 cy = '''Nid yw eich tanysgrifiad na’ch Bundles wedi newid.'''
+# == The filing fee: why a fee is not offered and why a payment came back (lib/filing-fee-gate.js), ids fee.* ==
+
+[strings."fee.subscriber-cap-paid"]
+hash = "486d26b0e014"
+cy = '''Rydych wedi talu {paid} mewn ffioedd ffeilio yn y 30 diwrnod diwethaf. Y terfyn yw {cap}.'''
+
+[strings."fee.subscriber-cap-reached"]
+hash = "700735419c73"
+cy = '''Rydych wedi cyrraedd y terfyn ar ffioedd ffeilio ar gyfer y 30 diwrnod diwethaf.'''
+
+[strings."fee.subscriber-cap-until"]
+hash = "a07ecffe36a4"
+cy = '''Gallwch dalu eto o {date}.'''
+
+[strings."fee.needs-paid-subscription"]
+hash = "0693a2907fd8"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr sy’n talu.'''
+
+[strings."fee.cooling-off"]
+hash = "f36b6e046c1a"
+cy = '''Gellir talu eich ffi ffeilio gyntaf o {time}.'''
+
+[strings."fee.cooling-off-soon"]
+hash = "534ff1a867c4"
+cy = '''Gellir talu eich ffi ffeilio gyntaf yn fuan ar ôl i’ch tanysgrifiad ddechrau.'''
+
+[strings."fee.environment-cap"]
+hash = "863887776912"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr newydd wedi’u hoedi tan {date}.'''
+
+[strings."fee.environment-cap-paused"]
+hash = "570963eba5c6"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr newydd wedi’u hoedi.'''
+
+[strings."fee.account-held"]
+hash = "a5edd99db6cc"
+cy = '''Ni all eich cyfrif dalu ffioedd ffeilio tra byddwn yn gwirio taliad.'''
+
+[strings."fee.card-not-subscription"]
+hash = "438ec9966c95"
+cy = '''Talwch gyda’r cerdyn sy’n talu eich tanysgrifiad.'''
+
+[strings."fee.card-other-account"]
+hash = "ea48778309d0"
+cy = '''Ni ellir defnyddio’r cerdyn hwn ar gyfer ffioedd ffeilio.'''
+
+[strings."fee.already-paid"]
+hash = "495df99ae060"
+cy = '''Mae ffi’r ffeilio hwn eisoes wedi’i thalu.'''
+
+[strings."fee.refused"]
+hash = "caadf6d50c56"
+cy = '''Ni ellir talu’r ffi ffeilio nawr.'''
+
+[strings."fee.refunded"]
+hash = "0a42adc0b61c"
+cy = '''Rydym wedi ad-dalu eich taliad.'''
 # == The accounts pages' technical detail of a failure and their share class note (lib/accounts-filing-failure.js, lib/accounts-page-fields.js) ==
 
 [strings."ch.accounts.failure-technical"]

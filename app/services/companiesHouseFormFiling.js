@@ -50,7 +50,7 @@ import { COMPANIES_HOUSE_FORMS } from "../../web/public/lib/companies-house-form
 import { gatewayFieldProblems } from "../../web/public/lib/companies-house-gateway-text.js";
 import { withoutRequestValues } from "./companiesHouseErrorText.js";
 import { GATEWAY_FORM_BUILDERS } from "./companiesHouseForms.js";
-import { paidCharge, markChargeUsed, isAccountHeld, refundCharge, refusedChargeCode } from "./activityCharges.js";
+import { paidCharge, markChargeUsed, isAccountHeld, refuseHeldAccountFee, refusedChargeCode } from "./activityCharges.js";
 
 const logger = createLogger({ source: "app/services/companiesHouseFormFiling.js" });
 
@@ -199,13 +199,8 @@ export async function fileCompaniesHouseForm(event, kind) {
     }
     // A held account's paid fee is refunded and nothing is sent, so Submit keeps no fee it cannot file.
     if (await isAccountHeld(userSub)) {
-      await refundCharge(userSub, activityId, subjectKey);
-      return http403ForbiddenResponse({
-        request,
-        headers: { ...responseHeaders },
-        message: `This account is held, so the fee for the ${label} has been refunded and nothing was sent to Companies House`,
-        error: { code: "fee-account-held", refunded: true },
-      });
+      const refusal = await refuseHeldAccountFee(userSub, activityId, subjectKey, `the fee for the ${label}`);
+      return http403ForbiddenResponse({ request, headers: { ...responseHeaders }, ...refusal });
     }
     feeCharge = { activityId, subjectKey, refundOnReject: true };
   }

@@ -503,6 +503,23 @@ keywords = ["companies house", "accounts", "confirmation statement", "micro-enti
 priority = 31
 
 [[faq]]
+id = "filing-fee-refused"
+activity = "file-confirmation-statement"
+category = "submission"
+question = "Why can I not pay a filing fee, or why was my payment refunded?"
+answer = """
+Filing fees are for paid subscribers. A new subscription, one less than 90 days old that has not yet renewed, can pay its first filing fee 72 hours after its first payment, and must pay with the card that pays the subscription.
+
+One account can pay up to £150 in filing fees in any 30 days, and filing fees for new subscribers together have their own limit of £150 in any 30 days. The page says when you can pay again.
+
+A payment that fails these checks, or that Stripe scores as a high risk, is refunded at once and nothing is filed. An account with a disputed payment or a card issuer's fraud warning cannot pay filing fees until we have checked it.
+
+See the [terms](terms.html#fees-and-bundles) for the rules in full.
+"""
+keywords = ["filing fee", "refund", "refunded", "cannot pay", "card", "limit", "confirmation statement", "change of name"]
+priority = 32
+
+[[faq]]
 id = "revised-accounts"
 activity = "file-revised-accounts"
 category = "submission"

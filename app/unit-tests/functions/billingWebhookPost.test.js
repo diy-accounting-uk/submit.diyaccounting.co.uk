@@ -14,6 +14,7 @@ const mockPaymentIntentsRetrieve = vi.fn();
 const mockInvoicesRetrieve = vi.fn();
 const mockDisputesClose = vi.fn();
 const mockDisputesUpdate = vi.fn();
+const mockDisputesRetrieve = vi.fn();
 const mockCheckoutSessionsList = vi.fn();
 const mockInvoicePaymentsList = vi.fn();
 const mockRefundsCreate = vi.fn();
@@ -39,6 +40,7 @@ vi.mock("stripe", () => {
         this.disputes = {
           close: mockDisputesClose,
           update: mockDisputesUpdate,
+          retrieve: mockDisputesRetrieve,
         };
         this.checkout = {
           sessions: { list: mockCheckoutSessionsList },
@@ -266,12 +268,13 @@ describe("billingWebhookPost", () => {
     mockChargesRetrieve.mockReset();
     mockPaymentIntentsRetrieve.mockReset();
     mockDisputesUpdate.mockReset().mockResolvedValue({});
+    mockDisputesRetrieve.mockReset().mockResolvedValue({ status: "needs_response", evidence_details: { submission_count: 0 } });
     mockCheckoutSessionsList.mockReset().mockResolvedValue({ data: [] });
     mockInvoicePaymentsList.mockReset().mockResolvedValue({ data: [] });
     mockGetActivityCharge.mockReset().mockResolvedValue(null);
     mockMarkActivityChargeDisputed.mockReset().mockResolvedValue(true);
     mockPutAccountHoldIfAbsent.mockReset().mockResolvedValue(true);
-    mockDeleteAccountHold.mockReset().mockResolvedValue(undefined);
+    mockDeleteAccountHold.mockReset().mockResolvedValue(true);
     mockInvoicesRetrieve.mockReset();
     mockRefundsCreate.mockReset().mockResolvedValue({ id: "re_refused_1" });
     mockGetBundlesByHashedSub.mockReset().mockResolvedValue([]);
@@ -1993,16 +1996,41 @@ describe("billingWebhookPost", () => {
       expect(mockCheckoutSessionsList).not.toHaveBeenCalled();
     });
 
-    test("a redelivered dispute keeps the first hold and publishes account-held once", async () => {
+    test("a redelivered dispute keeps the first hold, submits the evidence once and answers 200 both times", async () => {
       mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
       mockGetActivityCharge.mockResolvedValue(ACCEPTED_FEE_CHARGE);
       mockPutAccountHoldIfAbsent.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+      mockDisputesRetrieve
+        .mockResolvedValueOnce({ status: "needs_response", evidence_details: { submission_count: 0 } })
+        .mockResolvedValueOnce({ status: "under_review", evidence_details: { submission_count: 1 } });
 
-      await deliver("charge.dispute.created", { id: "dp_fee_5", charge: "ch_fee_5", payment_intent: "pi_fee_5" });
-      await deliver("charge.dispute.created", { id: "dp_fee_5", charge: "ch_fee_5", payment_intent: "pi_fee_5" });
+      const first = await deliver("charge.dispute.created", { id: "dp_fee_5", charge: "ch_fee_5", payment_intent: "pi_fee_5" });
+      const second = await deliver("charge.dispute.created", { id: "dp_fee_5", charge: "ch_fee_5", payment_intent: "pi_fee_5" });
 
+      expect([first.statusCode, second.statusCode]).toEqual([200, 200]);
+      expect(mockDisputesRetrieve).toHaveBeenCalledWith("dp_fee_5");
       expect(activityEventsNamed("account-held")).toHaveLength(1);
-      expect(mockDisputesUpdate).toHaveBeenCalledTimes(2);
+      expect(mockDisputesUpdate).toHaveBeenCalledTimes(1);
+      expect(activityEventsNamed("fee-dispute-contested")).toHaveLength(1);
+      expect(activityEventsNamed("dispute-created").map((event) => event.outcome)).toEqual(["contested", "contested"]);
+      expect(mockReverseCommissionForCharge).toHaveBeenCalledTimes(2);
+    });
+
+    test("a won dispute whose hold was never written publishes no account-hold-cleared", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+      mockDeleteAccountHold.mockResolvedValue(false);
+
+      const result = await deliver("charge.dispute.closed", {
+        id: "dp_fee_6",
+        charge: "ch_fee_6",
+        payment_intent: "pi_fee_6",
+        status: "won",
+      });
+
+      expect(result.statusCode).toBe(200);
+      expect(mockDeleteAccountHold).toHaveBeenCalledWith("hashed_fee_owner", "dp_fee_6");
+      expect(activityEventsNamed("account-hold-cleared")).toHaveLength(0);
+      expect(activityEventsNamed("dispute-closed")).toHaveLength(1);
     });
   });
 

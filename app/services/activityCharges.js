@@ -115,6 +115,23 @@ export async function refusedChargeCode(userSub, activityId, subjectKey) {
   return null;
 }
 
+/**
+ * Refunds a held account's paid fee before its filing is refused, and answers the refusal the
+ * filing route sends: the message and the error fields, saying whether the refund went through.
+ * @param {string} feeName - how the message names the fee, for example "the fee for the change of name"
+ * @returns {Promise<{message: string, error: {code: string, refunded: boolean, refundReason?: string}}>}
+ */
+export async function refuseHeldAccountFee(userSub, activityId, subjectKey, feeName) {
+  const refund = await refundCharge(userSub, activityId, subjectKey);
+  const message = refund.refunded
+    ? `This account is held, so ${feeName} has been refunded and nothing was sent to Companies House`
+    : `This account is held, so nothing was sent to Companies House; ${feeName} was not refunded (${refund.reason})`;
+  return {
+    message,
+    error: { code: "fee-account-held", refunded: refund.refunded, ...(refund.reason ? { refundReason: refund.reason } : {}) },
+  };
+}
+
 /** Whether the account holds any hold, under any of its current hashes. */
 export async function isAccountHeld(userSub) {
   for (const { hashedSub } of subHashCandidates(userSub)) {
@@ -175,18 +192,28 @@ export async function holdAccount({ hashedSub, holdId, reason, chargeId = null, 
   return written;
 }
 
-/** Clears one hold of an account and publishes account-hold-cleared. */
-export async function clearAccountHold({ hashedSub, holdId, reason, test = false }) {
-  await deleteAccountHold(hashedSub, holdId);
+/**
+ * Clears one hold of an account and publishes account-hold-cleared, only when the hold was there.
+ * The actor is the customer's (or the test user's) unless the caller names one, as the operator's
+ * lift does.
+ * @returns {Promise<boolean>} whether a hold was cleared
+ */
+export async function clearAccountHold({ hashedSub, holdId, reason, test = false, actor = test ? "test-user" : "customer" }) {
+  const cleared = await deleteAccountHold(hashedSub, holdId);
+  if (!cleared) {
+    logger.info({ message: "No account hold to clear", hashedSub, holdId, reason });
+    return false;
+  }
   logger.info({ message: "Account hold cleared", hashedSub, holdId, reason });
   await publishActivityEvent({
     event: "account-hold-cleared",
     site: "submit",
     summary: `Account hold cleared: ${reason}`,
-    actor: test ? "test-user" : "customer",
+    actor,
     flow: "user-journey",
     detail: { hashedSub, holdId, reason },
   });
+  return true;
 }
 
 /** The account's holds, each with its holdId, reason, chargeId and heldAt. */

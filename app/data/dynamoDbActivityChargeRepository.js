@@ -21,15 +21,20 @@ export function buildChargeKey(activityId, subjectKey) {
 // payment recorded. Returns false, not an error, when a charge that is not refunded is there.
 export async function putActivityChargeIfAbsent(hashedSub, chargeKey, charge) {
   return putChargeItem(hashedSub, chargeKey, charge, {
-    ConditionExpression: "attribute_not_exists(hashedSub) OR #status = :refunded",
-    ExpressionAttributeNames: { "#status": "status" },
-    ExpressionAttributeValues: { ":refunded": "refunded" },
+    write: "putActivityChargeIfAbsent",
+    what: "Activity charge",
+    condition: {
+      ConditionExpression: "attribute_not_exists(hashedSub) OR #status = :refunded",
+      ExpressionAttributeNames: { "#status": "status" },
+      ExpressionAttributeValues: { ":refunded": "refunded" },
+    },
   });
 }
 
-async function putChargeItem(hashedSub, chargeKey, charge, condition) {
+// The write's name and what it records go in its log lines, so a hold is never logged as a charge.
+async function putChargeItem(hashedSub, chargeKey, charge, { write, what, condition }) {
   const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
-  logger.info({ message: `putActivityChargeIfAbsent [table: ${tableName}]`, hashedSub, chargeKey });
+  logger.info({ message: `${write} [table: ${tableName}]`, hashedSub, chargeKey });
 
   try {
     await executeDynamoDbCommand(
@@ -45,14 +50,14 @@ async function putChargeItem(hashedSub, chargeKey, charge, condition) {
           ...condition,
         }),
     );
-    logger.info({ message: "Activity charge recorded", hashedSub, chargeKey });
+    logger.info({ message: `${what} recorded`, hashedSub, chargeKey });
     return true;
   } catch (error) {
     if (error.name === "ConditionalCheckFailedException") {
-      logger.info({ message: "Activity charge already recorded", hashedSub, chargeKey });
+      logger.info({ message: `${what} already recorded`, hashedSub, chargeKey });
       return false;
     }
-    logger.error({ message: "Error recording activity charge", error: error.message, hashedSub, chargeKey });
+    logger.error({ message: `Error recording ${what.toLowerCase()}`, error: error.message, hashedSub, chargeKey });
     throw error;
   }
 }
@@ -225,11 +230,26 @@ export function buildHoldKey(holdId) {
 // Idempotent: a retried webhook delivery of the same dispute or warning keeps the first hold.
 // Returns false, not an error, when the hold already exists.
 export async function putAccountHoldIfAbsent(hashedSub, holdId, hold) {
-  return putChargeItem(hashedSub, buildHoldKey(holdId), { ...hold, holdId }, { ConditionExpression: "attribute_not_exists(hashedSub)" });
+  return putChargeItem(
+    hashedSub,
+    buildHoldKey(holdId),
+    { ...hold, holdId },
+    { write: "putAccountHoldIfAbsent", what: "Account hold", condition: { ConditionExpression: "attribute_not_exists(hashedSub)" } },
+  );
 }
 
+// Returns whether a hold was there to delete, so a clear of a hold never written publishes nothing.
 export async function deleteAccountHold(hashedSub, holdId) {
-  return deleteActivityCharge(hashedSub, buildHoldKey(holdId));
+  const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
+  const result = await executeDynamoDbCommand(
+    (module) =>
+      new module.DeleteCommand({
+        TableName: tableName,
+        Key: { hashedSub, chargeKey: buildHoldKey(holdId) },
+        ReturnValues: "ALL_OLD",
+      }),
+  );
+  return Boolean(result?.Attributes);
 }
 
 // The account's holds, read by a Query on its own partition, never a Scan.

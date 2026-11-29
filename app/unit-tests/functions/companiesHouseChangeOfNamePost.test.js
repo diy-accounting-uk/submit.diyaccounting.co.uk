@@ -312,6 +312,21 @@ describe("companiesHouseChangeOfNamePost ingestHandler", () => {
       expect(mockPostToGateway).not.toHaveBeenCalled();
     });
 
+    test("a held account whose paid fee has no payment to refund is told so, and nothing is sent", async () => {
+      delete process.env.COMPANIES_HOUSE_GATEWAY_TEST;
+      mockRefundsCreate.mockClear();
+      chargesHeld({ [STANDARD_KEY]: { status: "paid", priceKey: "standard" } }, [
+        { chargeKey: "hold#dp_1", holdId: "dp_1", reason: "dispute" },
+      ]);
+
+      const response = await ingestHandler(buildEvent({ body: buildNameBody({ sameDay: false }) }));
+
+      expect(response.statusCode).toBe(403);
+      expect(parseResponseBody(response)).toMatchObject({ code: "fee-account-held", refunded: false, refundReason: "no-payment" });
+      expect(mockRefundsCreate).not.toHaveBeenCalled();
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
     test("an unpaid filing whose payment was refused answers 402 with the refusal's code", async () => {
       delete process.env.COMPANIES_HOUSE_GATEWAY_TEST;
       chargesHeld({ [STANDARD_KEY]: { status: "refunded", priceKey: "standard", refusedCode: "fee-subscriber-cap" } });

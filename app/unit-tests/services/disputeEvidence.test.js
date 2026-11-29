@@ -72,6 +72,26 @@ describe("the evidence a filing fee dispute is contested with", () => {
     expect(companyNumberOf("00000001:same-day:BRAMWELL LIMITED")).toBe("00000001");
   });
 
+  test("a confirmation statement's dispute quotes the terms' £61.35 filing fee clause", () => {
+    const evidence = feeDisputeEvidence({ dispute: DISPUTE, charge: ACCEPTED_CONFIRMATION_STATEMENT });
+
+    expect(evidence.refund_policy_disclosure).toContain(
+      "Filing a confirmation statement through Submit's Companies House presenter costs £61.35",
+    );
+  });
+
+  test("a change of name's dispute quotes no confirmation statement price, and says what the terms state for its fee", () => {
+    const evidence = feeDisputeEvidence({
+      dispute: DISPUTE,
+      charge: { ...ACCEPTED_CONFIRMATION_STATEMENT, activityId: "change-company-name", subjectKey: "00000001:same-day:BRAMWELL LIMITED" },
+    });
+
+    expect(evidence.refund_policy_disclosure).not.toContain("£61.35");
+    expect(evidence.refund_policy_disclosure).toContain("states no fee for a change of company name");
+    expect(evidence.refund_policy_disclosure).toContain("We do not refund a subscription or a filing fee");
+    expect(evidence.refund_policy_disclosure).toContain(TERMS_FEES_URL);
+  });
+
   test("refuses a fee whose filing has no acceptance to contest with", () => {
     expect(() => feeDisputeEvidence({ dispute: DISPUTE, charge: { ...ACCEPTED_CONFIRMATION_STATEMENT, acceptedAt: undefined } })).toThrow(
       /no acceptance/,
