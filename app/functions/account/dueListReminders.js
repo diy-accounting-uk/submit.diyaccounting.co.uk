@@ -1,6 +1,26 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
+// @capability SITE-41 Send the due list's reminder emails
+// - **Use when:** an account must get an email before a filing or payment on its due list is due.
+// - **Does:** runReminders reads every row whose reminder job is due today or earlier from the job index. It groups rows by account. It sends one due-reminder email to each account whose dueReminders setting is on. It moves every row read to its next reminder date, or off the job after its last.
+// - **Run:** daily at 06:00 UTC by the dueListReminders Lambda's schedule rule in AccountStack.java; `import { runReminders } from "app/functions/account/dueListReminders.js"`
+// - **Entry:** `app/functions/account/dueListReminders.js:runReminders`; `app/lib/dueReminderDates.js:reminderDates`
+// - **Files:** app/functions/account/dueListReminders.js, app/lib/dueReminderDates.js, app/data/dynamoDbDueListRepository.js, app/lib/customerEmailTemplates.js, app/lib/accountSettings.js, web/public/settings.page.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java, app/unit-tests/functions/dueListReminders.test.js, app/unit-tests/lib/customerEmailTemplates.test.js
+// - **Keywords:** due list, due date reminders, reminder email, dueReminders, overdue, stale HMRC row, daily job
+// - **Related:** SITE-24, SITE-42
+// @end-capability
+
+// @capability SITE-42 Send the watched company alert emails
+// - **Use when:** an account must learn by email what the companies on its watch list filed at Companies House.
+// - **Does:** dueListRefresh.js compareWatchedFilings keeps each filing newer than the last seen as an alert item, then moves seen. runWatchAlerts reads the kept alerts each day. It sends one watched-company-filed email to each account whose watchAlerts setting is on. It removes each alert it dealt with.
+// - **Run:** daily at 06:00 UTC by the dueListReminders Lambda's schedule rule in AccountStack.java; `import { runWatchAlerts } from "app/functions/account/dueListReminders.js"`
+// - **Entry:** `app/functions/account/dueListReminders.js:runWatchAlerts`; `app/functions/account/dueListRefresh.js:compareWatchedFilings`
+// - **Files:** app/functions/account/dueListReminders.js, app/functions/account/dueListRefresh.js, app/services/dueListWatched.js, app/data/dynamoDbDueListRepository.js, app/lib/filingDescriptions.js, app/lib/customerEmailTemplates.js, app/functions/account/accountSettingsPut.js, app/unit-tests/functions/dueListReminders.test.js, app/unit-tests/functions/dueListRefresh.test.js, app/unit-tests/services/dueListWatched.test.js, app/unit-tests/lib/filingDescriptions.test.js
+// - **Keywords:** watch alerts, watched company, filing history, company filed, watchAlerts, alert email, seen filing
+// - **Related:** SITE-24, SITE-41
+// @end-capability
+
 // app/functions/account/dueListReminders.js
 // The daily job that sends the due list's reminder emails and watch alert emails. It reads every row
 // whose reminder is due today or earlier, groups the rows by account, and sends one email to each

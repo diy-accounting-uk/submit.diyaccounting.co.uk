@@ -27,6 +27,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in: use when an account that landed from a tagged link must have its source recorded, whether or not it ever requests a bundle.
     - [SITE-05](#site-05-submit-support-tickets) Submit support tickets: use when a visitor needs to send a support request from the site.
     - [SITE-24](#site-24-change-an-account-setting) Change an account setting: use when a signed-in user changes a preference that belongs to the account, such as pass generation, and it must follow them to every browser.
+    - [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails: use when an account must get an email before a filing or payment on its due list is due.
+    - [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails: use when an account must learn by email what the companies on its watch list filed at Companies House.
     - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event: use when a handler must send the customer an email after a subscription, a filed receipt, or a pass generated or redeemed.
     - [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy: use when a handler records the receipt of a filing that HMRC or Companies House accepted.
     - [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check: use when a customer email template changed and a person or a browser test must see each message as a reader does.
@@ -665,7 +667,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area SITE -->
 - [Authentication and authorization](#authentication-and-authorization-site): [SITE-01](#site-01-sign-customers-in-via-cognito) Sign customers in via Cognito · [SITE-02](#site-02-verify-jwts-at-the-api-gateway) Verify JWTs at the API gateway
-- [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages · [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list · [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current · [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
+- [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails · [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages · [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list · [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current · [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
 - [Server and API plumbing](#server-and-api-plumbing-site): [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes) Adapt Lambda handlers to Express routes · [SITE-07](#site-07-format-http-responses-and-errors) Format HTTP responses and errors · [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront) Check that an API request came through CloudFront · [SITE-08](#site-08-bootstrap-the-app-server) Bootstrap the app server · [SITE-09](#site-09-track-and-poll-async-api-requests) Track and poll async API requests
 - [Site pages and content](#site-pages-and-content-site): [SITE-10](#site-10-serve-general-site-pages) Serve general site pages · [SITE-11](#site-11-promote-sibling-products-and-partners) Promote sibling products and partners · [SITE-12](#site-12-map-the-site-structure) Map the site structure · [SITE-22](#site-22-source-and-publish-sourced-tax-facts) Source and publish sourced tax facts · [SITE-36](#site-36-compute-due-dates-from-sourced-rules) Compute due dates from sourced rules · [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs) Build the marketing site data, social images, brand shots and listing packs · [SITE-33](#site-33-check-the-tax-sources-each-week) Check the tax sources each week · [SITE-34](#site-34-check-the-compared-prices-each-month) Check the compared prices each month
 - [Frontend infrastructure](#frontend-infrastructure-site): [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts) Warm backend routes via prefetch scripts · [SITE-14](#site-14-render-page-chrome-and-widgets) Render page chrome and widgets · [SITE-15](#site-15-show-and-persist-cookie-consent) Show and persist cookie consent · [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries) Configure the frontend via TOML and env libraries · [SITE-17](#site-17-trace-and-secure-client-requests) Trace and secure client requests · [SITE-18](#site-18-bootstrap-the-frontend-module-bundle) Bootstrap the frontend module bundle · [SITE-19](#site-19-generate-qr-codes) Generate QR codes · [SITE-23](#site-23-render-a-submission-record-in-the-house-style) Render a submission record in the house style
@@ -707,6 +709,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in
 - [SITE-05](#site-05-submit-support-tickets) Submit support tickets
 - [SITE-24](#site-24-change-an-account-setting) Change an account setting
+- [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails
+- [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails
 - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event
 - [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy
 - [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check
@@ -768,6 +772,26 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** app/functions/account/accountSettingsPut.js, app/lib/accountSettings.js, app/data/dynamoDbBundleRepository.js, app/functions/account/bundleGet.js, web/public/settings.html, web/public/settings.page.js, web/public/lib/services/viewer-settings.js, app/unit-tests/functions/accountSettings.test.js, app/unit-tests/lib/accountSettings.test.js, web/browser-tests/settings.browser.test.js
 - **Keywords:** account settings, settings page, pass generation, preview features, operator features, settings cog, viewer settings
 - **Related:** SITE-05
+
+#### SITE-41 Send the due list's reminder emails
+
+- **Use when:** an account must get an email before a filing or payment on its due list is due.
+- **Does:** runReminders reads every row whose reminder job is due today or earlier from the job index. It groups rows by account. It sends one due-reminder email to each account whose dueReminders setting is on. It moves every row read to its next reminder date, or off the job after its last.
+- **Run:** daily at 06:00 UTC by the dueListReminders Lambda's schedule rule in AccountStack.java; `import { runReminders } from "app/functions/account/dueListReminders.js"`
+- **Entry:** `app/functions/account/dueListReminders.js:runReminders`; `app/lib/dueReminderDates.js:reminderDates`
+- **Files:** app/functions/account/dueListReminders.js, app/lib/dueReminderDates.js, app/data/dynamoDbDueListRepository.js, app/lib/customerEmailTemplates.js, app/lib/accountSettings.js, web/public/settings.page.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java, app/unit-tests/functions/dueListReminders.test.js, app/unit-tests/lib/customerEmailTemplates.test.js
+- **Keywords:** due list, due date reminders, reminder email, dueReminders, overdue, stale HMRC row, daily job
+- **Related:** SITE-24, SITE-42
+
+#### SITE-42 Send the watched company alert emails
+
+- **Use when:** an account must learn by email what the companies on its watch list filed at Companies House.
+- **Does:** dueListRefresh.js compareWatchedFilings keeps each filing newer than the last seen as an alert item, then moves seen. runWatchAlerts reads the kept alerts each day. It sends one watched-company-filed email to each account whose watchAlerts setting is on. It removes each alert it dealt with.
+- **Run:** daily at 06:00 UTC by the dueListReminders Lambda's schedule rule in AccountStack.java; `import { runWatchAlerts } from "app/functions/account/dueListReminders.js"`
+- **Entry:** `app/functions/account/dueListReminders.js:runWatchAlerts`; `app/functions/account/dueListRefresh.js:compareWatchedFilings`
+- **Files:** app/functions/account/dueListReminders.js, app/functions/account/dueListRefresh.js, app/services/dueListWatched.js, app/data/dynamoDbDueListRepository.js, app/lib/filingDescriptions.js, app/lib/customerEmailTemplates.js, app/functions/account/accountSettingsPut.js, app/unit-tests/functions/dueListReminders.test.js, app/unit-tests/functions/dueListRefresh.test.js, app/unit-tests/services/dueListWatched.test.js, app/unit-tests/lib/filingDescriptions.test.js
+- **Keywords:** watch alerts, watched company, filing history, company filed, watchAlerts, alert email, seen filing
+- **Related:** SITE-24, SITE-41
 
 #### SITE-27 Email the customer after a key event
 
@@ -7407,6 +7431,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - alarm_state_changes: [DATA-11](#data-11-run-glue-data-quality-checks)
 - alarms table: [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard)
 - alarms view: [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows)
+- alert email: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - alert routing: [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms)
 - alert thresholds: [DATA-41](#data-41-assert-gcp-billing-budget-and-stray-project)
 - alert topic: [OPS-119](#ops-119-provision-the-ops-stack)
@@ -7877,6 +7902,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - company book owner prefix: [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake)
 - company book pull: [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake)
 - company facts: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
+- company filed: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - company filing deadlines: [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in)
 - company number: [CH-04](#ch-04-fetch-a-company-profile)
 - company package: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
@@ -8045,6 +8071,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - daily cap: [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths)
 - daily check: [OPS-48](#ops-48-verify-backup-health-daily)
 - daily cron: [SS-41](#ss-41-run-the-scheduled-dependency-and-tax-data-update-workflow)
+- daily job: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - daily sitemap: [OPS-163](#ops-163-submit-the-declared-sitemaps-to-search-console-daily)
 - dark mode: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - dashboard: [HMRC-09](#hmrc-09-retrieve-itsa-business-details)
@@ -8243,10 +8270,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - dry run: [BILL-41](#bill-41-backfill-the-stripe-test-mode-qualifier), [OPS-16](#ops-16-run-dynamodb-data-migrations), [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure)
 - dt partition: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - dt partition projection: [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data)
+- due date reminders: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - due dates: [SITE-38](#site-38-read-and-change-an-accounts-due-list), [SITE-36](#site-36-compute-due-dates-from-sourced-rules), [HMRC-03](#hmrc-03-retrieve-vat-obligations), [HMRC-10](#hmrc-10-retrieve-itsa-obligations)
-- due list: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
+- due list: [SITE-41](#site-41-send-the-due-lists-reminder-emails), [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - due list calendar: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - due list refresh: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
+- duereminders: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - duplicate mechanism: [DEV-43](#dev-43-find-existing-tooling-before-building-any)
 - duplicate script: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
 - duplicate workflow: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
@@ -8402,6 +8431,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - filing api: [CH-09](#ch-09-query-and-submit-document-transactions)
 - filing base url: [CH-09](#ch-09-query-and-submit-document-transactions)
 - filing callback: [CH-01](#ch-01-exchange-a-companies-house-oauth-token)
+- filing history: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - filing page: [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages)
 - filing periods: [HMRC-03](#hmrc-03-retrieve-vat-obligations)
 - filleted: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
@@ -9186,6 +9216,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - output value: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
 - outside cdk: [OPS-32](#ops-32-detect-cloudformation-drift)
 - over budget: [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths)
+- overdue: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - overdue key: [OPS-165](#ops-165-check-every-secret-against-its-rotation-schedule)
 - overflow: [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday)
 - overlay: [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video)
@@ -9531,6 +9562,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - reload skills: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - remedy budget: [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget)
 - remedy row: [OPS-21](#ops-21-auto-close-resolved-alarm-issues), [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope)
+- reminder email: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - remote worker: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
 - remove bundle: [BILL-03](#bill-03-delete-a-bundle)
 - remove pass: [BILL-56](#bill-56-delete-generated-passes)
@@ -9756,6 +9788,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - security state: [OPS-211](#ops-211-report-the-security-state-of-every-repository-in-one-ranked-report), [OPS-46](#ops-46-query-and-persist-per-consumer-security-state-records)
 - security.md: [OPS-65](#ops-65-document-security-policy-and-disclosure)
 - seed book.toml: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
+- seen filing: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - self assessment: [DEV-09](#dev-09-simulate-hmrc-itsa-mtd-api)
 - self employment business api: [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures)
 - self-destruct: [OPS-13](#ops-13-auto-destroy-stale-ci-deployments)
@@ -9891,6 +9924,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - stale blocker: [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board)
 - stale branches: [SS-53](#ss-53-clean-up-stale-branches-and-worktrees)
 - stale deployment sweep: [DEV-34](#dev-34-clean-up-stale-deployments-and-branches)
+- stale hmrc row: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - stale key cache: [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data)
 - stale passes: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - stale translation: [SITE-30](#site-30-build-the-welsh-pages)
@@ -10280,11 +10314,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - warm container: [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data), [OPS-167](#ops-167-read-a-secrets-manager-secret-with-a-five-minute-cache-and-a-forced-refresh)
 - warm route: [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts)
 - watch: [DEV-31](#dev-31-watch-github-ci-to-green)
+- watch alerts: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - watch ci: [OPS-134](#ops-134-monitor-github-actions-ci-from-the-cli)
 - watch list: [CH-23](#ch-23-keep-a-watch-list-of-companies)
 - watch skill: [SS-50](#ss-50-watch-github-ci-to-green)
+- watchalerts: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - watchdog: [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id)
 - watched companies: [CH-23](#ch-23-keep-a-watch-list-of-companies)
+- watched company: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - wave: [OPS-146](#ops-146-delete-a-deployments-app-stacks-in-parallel-waves)
 - wave branch: [DEV-64](#dev-64-define-a-wave-set-for-local-delivery)
 - wave dispatch: [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents)

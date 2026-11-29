@@ -41,6 +41,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability SITE-37 -->
 <!-- capability SITE-05 -->
 <!-- capability SITE-24 -->
+<!-- capability SITE-41 -->
+<!-- capability SITE-42 -->
 <!-- capability SITE-27 -->
 <!-- capability SITE-28 -->
 <!-- capability SITE-29 -->
