@@ -76,6 +76,11 @@ Every concept needs items 1 to 5. Item 6 is for Clear the cards. Item 7 is for P
 6. **A job list.** Jobs derived from the book checks (`app/lib/book-checks.js:623`), the unmatched bank lines and the due dates, each with a state, a snooze and a done time.
 7. **Estimates to date.** A Corporation Tax estimate to date (`app/lib/tax/corporation-tax.js:32`, `calculateCorporationTax`, over the year's profit so far) and an agreed formula for "yours to keep".
 
+Two points from the diya-gl standards work to weigh in the later rounds (operator, 2026-11-29):
+
+- The bank statement warning, `book-bank-statement-differs` (`app/lib/book-checks/ltd.js`), compares statement balances with the trial balance, which only a Company book has. A sole trader's statement balances are recorded and not compared. The bank journey decides whether sole traders get the comparison.
+- The check `book-posting-status-counted` keeps its id, though lines that are not posted now leave every total. When the new layer words the book checks for the owner, decide whether the id changes, with every caller of `bookchecks.json`.
+
 The bank statement balances already have a home in the book (`diya-gl-book-v3.schema.json:717`, `diya-gl:statementBalances`).
 
 ## The link to Submit's filing
