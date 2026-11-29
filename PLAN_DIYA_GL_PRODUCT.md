@@ -120,6 +120,8 @@ A live Open Banking feed has a fixed or per-transaction cost (`../private.diyacc
 
 AI for statements that are not tidy files, from free to metered, chosen in Settings: rules and the bank presets first; then in the browser, a small model (Chrome's built-in AI, or a downloaded model from the publisher's CDN) that maps a page's text to rows under a fixed schema, with the balance check deciding whether the rows are accepted; then the person's own assistant (S5); then DIY Accounting AI on Bedrock (Nova Lite reading a statement page) for Resident Pro, paid from AI credits under bedrock-meter's caps.
 
+The first build (operator, 2026-11-29): S1, S4, S3 and S5, each with the balance check and the overlap check. S2 for Android follows. S5 needs a new MCP tool in Submit that adds bank lines from plain fields (date, description, amount in or out, balance) and returns the balance check.
+
 ## The link to Submit's filing
 
 The VAT return comes from `deriveVatReturn` (`app/lib/derivations/vat-return.js:283`). The page gives Submit the figures in the URL fragment `#books=<base64url of UTF-8 JSON>` (`web/diya-gl.co.uk/public/submit-handoff.js:7`, built by `submitUrl` at `:151`). No server and no log sees the fragment. The person checks the figures on Submit, ticks the declaration and files there. Nothing is filed from diya-gl. Every concept keeps this wording: "Submit opens with these figures filled in. You check them, tick the declaration and file there. Nothing is filed from here." The accounts and the CT600 use the same kind of link when that journey is drawn.
