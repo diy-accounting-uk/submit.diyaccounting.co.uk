@@ -1,0 +1,87 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# PLAN: diya-gl as a product for a small business owner
+
+Draft after design round 1. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. Round 1's pages, pictures, brief and review are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/round1/` (open `index.html` there); today's screenshots are on the branch `claude/dynamo-glx1` of `diy-accounting-uk/spreadsheets-cloud-dynamo`, under `docs-out/glx1/today/`.
+
+## Goal
+
+Make an accounting experience that a small business owner with no accounting training finds approachable. It replaces the data-oriented diya-gl web pages (`web/diya-gl.co.uk/public/`) for the work the owner does often:
+
+1. Record money in and money out: a sale, a purchase, a receipt photo or a typed line.
+2. Match the bank lines to sales and purchases.
+3. Prepare the VAT return and give it to DIY Accounting Submit to file.
+4. Do the year end and the accounts. For a company: micro-entity or small company accounts and the CT600, given to Submit.
+5. See what is due next: Companies House and HMRC dates, and Submit's due list.
+
+It works on a phone (390 x 844) and on a desktop (1440 wide). It keeps the DIYA-GL book in the browser, as diya-gl does today. No server keeps a copy unless the person saves one. It meets WCAG 2.2 AA. The engine and the DIYA-GL book format (`book.toml`, `lines.jsonl`, the `@diy-accounting-uk/diya-gl` package) stay the source of truth. The new experience is a layer over them.
+
+## Today's app
+
+The full list with file and line is in `../private.diyaccounting.co.uk/engineering/diya-gl-product/today.md`. The screenshots are on the branch named above. In summary:
+
+- The tabs are workbook sheets and statements: Trial balance, Ledgers, P&L, CT600, SA103S (`web/diya-gl.co.uk/public/products/ltd.js:745-836`).
+- Bank accounts and the add-a-line form show chart codes: "Current account — 1200", "code — description" (`web/diya-gl.co.uk/public/shell.js:2143`).
+- The bank view is a month table of balances. Nothing asks the person to match a bank line (`web/diya-gl.co.uk/public/products/ltd-ledger.js:151`).
+- The side panel shows engine checks: "1138 PASS", "Differ from workbook", and lines as "TXN-0703 · 2026-03-31 · 1100 · £4,000.00" (`web/diya-gl.co.uk/public/shell.js:2875`, `:2879`, `:3011`).
+- The VAT hand-off is one button under a quarter, "File this VAT return" (`web/diya-gl.co.uk/public/shell.js:2735`). No view says what is due or by when.
+
+## The journeys
+
+Round 1 drew three journeys. Rounds 2 and 3 add the other two.
+
+| Journey | Round 1 page | Shared figures |
+| --- | --- | --- |
+| Record a sale or a purchase | `record.html` | Sale to Hargreaves Builders, £3,600.00 plus VAT £720.00; Toolstation receipt, £87.34 |
+| Match the bank lines | `bank.html` | 8 lines for April 2026, balance £8,412.55 to £6,589.01 |
+| What is due, and file the VAT return | `vat.html` | Return for 1 January to 31 March 2026, £2,955.30, due 7 May 2026 |
+| The year end and the accounts | not drawn yet | |
+| What is due next, in full | partly in `vat.html` | |
+
+The shared brief, with the figures and the rules, is `round1/brief.md`.
+
+## Round 1: four concepts
+
+Each concept has three pages and six PNGs in `round1/<concept>/` of the private folder above: `record-desktop.png`, `record-phone.png`, `bank-desktop.png`, `bank-phone.png`, `vat-desktop.png`, `vat-phone.png`. The review table is `round1/review.md`.
+
+1. **Money diary: each day's money told as sentences** (`round1/money-diary/`). The book is a diary. Each entry is a plain sentence. Bank lines arrive as sentences to confirm.
+2. **Clear the cards: a short list of jobs, one card each** (`round1/clear-the-cards/`). The app works out the jobs from the book and the due dates. Each card has one main action, "Not now", and Undo.
+3. **Pots: money sorted into labelled jars** (`round1/pots/`). The money shows as pots: in the bank, customers owe you, you owe suppliers, VAT to set aside, Corporation Tax to set aside, yours to keep. Each action shows its effect on the pots.
+4. **Year path: the business year as a road of months and deadlines** (`round1/year-path/`). The year is twelve months with the deadlines as stops. Each month opens to its own work.
+
+The review ranks them: 1 Clear the cards, 2 Year path, 3 Money diary, 4 Pots.
+
+## The decision the operator makes next
+
+Choose the concept that goes to round 2. Round 2 draws the chosen concept in four layouts, then the chosen layout in four colour and type schemes (Libre Franklin and Besley; Literata and Sofia Sans; Archivo; Schibsted Grotesk and Zilla Slab). The review recommends Clear the cards, with Year path as its "Coming up" view.
+
+## What stays from today's app
+
+- The book stays in the browser. Autosave and the save menu stay (`web/diya-gl.co.uk/public/autosave.js`, `save.js`).
+- The engine bundle stays the one calculator (`web/diya-gl.co.uk/public/engine/`, built by `scripts/build-diya-gl-bundle.mjs`).
+- The edits stay the only way to change lines: `addSaleLine`, `addPurchaseLine`, `addBankLine` (`app/lib/diya-gl-edits.js:55`, `:71`, `:91`).
+- The book checks stay the source of warnings (`app/lib/book-checks.js:623`). The new layer words them for the owner.
+- The detailed views (statements, the trial balance, the forms) stay for an accountant, behind a link.
+
+## What the engine or the package must add
+
+Every concept needs items 1 to 5. Item 6 is for Clear the cards. Item 7 is for Pots.
+
+1. **A stored match between a bank line and the sale, purchase or tax payment it settles.** The lines schema has no such field today (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json:159-225` lists the extension fields). Add a field such as `diya-gl:settlesEntry`, with a suggested or confirmed state, and an edit that sets it in `app/lib/diya-gl-edits.js`.
+2. **Match suggestions and saved rules.** A function that ranks the sales and purchases a bank line can settle (amount, date, name), and a book table of rules such as "SHELL is fuel". Neither exists.
+3. **A receipt photo with an unconfirmed state.** A line holds only a string reference today (`diya-gl-lines-v3.schema.json:90`, `documentReference`). Add the read fields, a per-field confidence and an unconfirmed `postingStatus` until the person confirms.
+4. **Who owes you and what you owe, with due dates.** A sale has no "due by" date for the owner to see. Add a due date on a sale or purchase and a query that lists the open ones.
+5. **A due-dates list.** The VAT due date exists only as a workbook serial (`app/lib/generator.js:179`, `vatDueDateSerial`). Add a function that gives the dated list from the book's period, the VAT stagger and the Companies House register, with the filed state from `diya-gl:filings` (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-book-v3.schema.json:672`). Submit's MCP tool `company_filing_deadlines` gives the Companies House dates.
+6. **A job list.** Jobs derived from the book checks (`app/lib/book-checks.js:623`), the unmatched bank lines and the due dates, each with a state, a snooze and a done time.
+7. **Estimates to date.** A Corporation Tax estimate to date (`app/lib/tax/corporation-tax.js:32`, `calculateCorporationTax`, over the year's profit so far) and an agreed formula for "yours to keep".
+
+The bank statement balances already have a home in the book (`diya-gl-book-v3.schema.json:717`, `diya-gl:statementBalances`).
+
+## The link to Submit's filing
+
+The VAT return comes from `deriveVatReturn` (`app/lib/derivations/vat-return.js:283`). The page gives Submit the figures in the URL fragment `#books=<base64url of UTF-8 JSON>` (`web/diya-gl.co.uk/public/submit-handoff.js:7`, built by `submitUrl` at `:151`). No server and no log sees the fragment. The person checks the figures on Submit, ticks the declaration and files there. Nothing is filed from diya-gl. Every concept keeps this wording: "Submit opens with these figures filled in. You check them, tick the declaration and file there. Nothing is filed from here." The accounts and the CT600 use the same kind of link when that journey is drawn.
+
+## Tasks
+
+The tasks follow round 3, when the direction is chosen.
