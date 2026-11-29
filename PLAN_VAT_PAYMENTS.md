@@ -48,7 +48,7 @@ Submit never takes, holds or forwards money, and never sees card or bank details
 | PAY3 | The ways-to-pay panel | Claude Code | Sonnet | ~8 files | PAY2 |
 | PAY4 | The panel on the receipt, the liabilities and the payments pages | Claude Code | Sonnet | ~8 files | PAY3 |
 | PAY5 | The MCP payment tool | Claude Code | Sonnet | ~6 files | PAY3 |
-| PAY6 | The proofs on the simulator, the proxy and the sandbox | Claude Code | Sonnet | ~4 files | PAY4, PAY5, OPAY1 step 2 |
+| PAY6 | The proofs on the simulator, the proxy and the sandbox | Claude Code | Sonnet | ~4 files | PAY4, PAY5 |
 | PAY7 | The launch: privacy, availability, guide, listing text, prod MCP | Claude Code | Sonnet | ~10 files | PAY6, OPAY1 step 3 |
 | OPAY1 | The operator adds Initiate payment to the sandbox and production applications | Operator | — | 0 files | none |
 
@@ -100,7 +100,7 @@ A hosted MCP tool `prepare_vat_payment`, with its code in `mcp/lib/handoff-tools
 
 ### PAY6. The proofs on the simulator, the proxy and the sandbox
 
-Needs OPAY1 step 2 (the sandbox application has the API). `npm run test:getVatLiabilitiesBehaviour-proxy` against HMRC's sandbox, from the liabilities page (the sandbox's receipts carry `DD`, see PAY4): one start with no `Gov-Test-Scenario`, whose answer holds an https `redirectURL` and a `clientJourneyId`; then three starts with `COMPLETED`, `FAILED` and `IN_PROGRESS`, whose status the liabilities page shows when it opens again. The test does not use HMRC's sandbox pages, because they cannot complete a journey (see the facts). The proxy lane needs ci credentials for the sandbox: a cloud worker gets them with `.claude/skills/new-cloud-session/new-cloud-session.sh creds <codename>`; on the laptop `scripts/proxy-secrets.sh` reads them. Run one suite at a time under `lockf -k /tmp/submit-simulator.lock` for the simulator suites. The ci proof list of the set gains: a sandbox payment journey started from the ci liabilities page gets a `redirectURL` from HMRC's sandbox, and a `COMPLETED` journey's status reads back on that page; the journey record reads by key; the activity events are in the ci lake. Gates: the behaviour suites named.
+OPAY1 step 2 is done (2026-11-28): the sandbox application has the API. `npm run test:getVatLiabilitiesBehaviour-proxy` against HMRC's sandbox, from the liabilities page (the sandbox's receipts carry `DD`, see PAY4): one start with no `Gov-Test-Scenario`, whose answer holds an https `redirectURL` and a `clientJourneyId`; then three starts with `COMPLETED`, `FAILED` and `IN_PROGRESS`, whose status the liabilities page shows when it opens again. The test does not use HMRC's sandbox pages, because they cannot complete a journey (see the facts). The proxy lane needs ci credentials for the sandbox: a cloud worker gets them with `.claude/skills/new-cloud-session/new-cloud-session.sh creds <codename>`; on the laptop `scripts/proxy-secrets.sh` reads them. Run one suite at a time under `lockf -k /tmp/submit-simulator.lock` for the simulator suites. The ci proof list of the set gains: a sandbox payment journey started from the ci liabilities page gets a `redirectURL` from HMRC's sandbox, and a `COMPLETED` journey's status reads back on that page; the journey record reads by key; the activity events are in the ci lake. Gates: the behaviour suites named.
 
 ### PAY7. The launch: privacy, availability, guide, listing text, prod MCP
 
