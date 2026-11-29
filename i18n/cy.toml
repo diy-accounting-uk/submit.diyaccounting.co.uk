@@ -236,6 +236,10 @@ cy = '''<span class="proof-stars" role="img" aria-label="5 allan o 5 seren">&#97
 hash = "2f206a102856"
 cy = '''<a href="https://www.featuredcustomers.com/vendor/diy-accounting" target="_blank" rel="noopener">4.8 allan o 5 i DIY Accounting ar FeaturedCustomers</a>'''
 
+[strings."index.reviews-megalaunch"]
+hash = "49301ad6cf1f"
+cy = '''<a href="https://megalaun.ch/" target="_blank" rel="noopener">Wedi'i gynnwys ar MegaLaunch</a>'''
+
 [strings."index.finder-label"]
 hash = "167fba46f9c4"
 cy = '''Teclyn chwilio meddalwedd CThEF'''
