@@ -142,7 +142,7 @@ export async function ingestHandler(event) {
   if (refusal) {
     countOriginRequest(refusal.reason);
     if (refusal.reason === "budget_spent") emitMetric({ namespace: METRICS_NAMESPACE, metricName: PUBLIC_BUDGET_SPENT_METRIC });
-    return lookupLimitResponse(request, jsonHeaders(NO_STORE), refusal.seconds);
+    return lookupLimitResponse(request, jsonHeaders(NO_STORE), refusal);
   }
 
   let timer;

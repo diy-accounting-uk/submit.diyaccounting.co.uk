@@ -331,15 +331,43 @@ test.describe("A company report's view", () => {
     await expect(page.locator(".company-report-source")).toHaveCount(0);
   });
 
-  test("gives the lookup's rate-limit message when the route answers 429", async ({ page }) => {
+  test("says Companies House is rate limiting when the route answers 429 for Companies House's stop", async ({ page }) => {
     await serveSite(page, {
-      reportAnswer: { status: 429, body: { message: "Too many Companies House lookups just now." }, headers: { "Retry-After": "120" } },
+      reportAnswer: {
+        status: 429,
+        body: { message: "Too many Companies House lookups just now.", reason: "companies_house" },
+        headers: { "Retry-After": "120" },
+      },
     });
     await page.goto(`${BASE}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
     await expect(page.locator(".company-report-state")).toHaveText(
       "Companies House is rate limiting our lookups. Try again in 120 seconds.",
     );
     await expect(page.locator(".company-report-state")).toHaveAttribute("role", "status");
+  });
+
+  test("says the person has looked up a lot of records when the route answers 429 for the account's own limit", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 429,
+        body: { message: "Too many Companies House lookups just now.", reason: "account_share" },
+        headers: { "Retry-After": "48" },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-state")).toHaveText(
+      "You have looked up a lot of company records in the last few minutes. Try again in 48 seconds.",
+    );
+  });
+
+  test("says the person has looked up a lot of records, with no wait time, when the budget of all refuses with none", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: { status: 429, body: { message: "Too many Companies House lookups just now.", reason: "all_accounts" } },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-state")).toHaveText(
+      "You have looked up a lot of company records in the last few minutes. Try again in a few minutes.",
+    );
   });
 
   test("says a partial report shows only what was already read, with the time to try again", async ({ page }) => {

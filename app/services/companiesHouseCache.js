@@ -260,15 +260,18 @@ export const viewCalls = new AsyncLocalStorage();
 
 /**
  * Runs one report view with a limit on the Companies House calls the layer makes for it, however
- * many lists the report reads. A read from the cache counts nothing. Past the limit the layer makes
- * no call and answers status 429 with callLimitReached; a list cut short carries the items it read.
+ * many lists the report reads, and answers the view's result with the calls it made. A read from the
+ * cache counts nothing. Past the limit the layer makes no call and answers status 429 with
+ * callLimitReached; a list cut short carries the items it read.
  * @param {number} limit - The most calls the view may make
  * @param {() => Promise<T>} view
- * @returns {Promise<T>}
+ * @returns {Promise<{result: T, calls: number}>}
  * @template T
  */
-export function withCompaniesHouseCallLimit(limit, view) {
-  return viewCalls.run({ left: limit }, view);
+export async function withCompaniesHouseCallLimit(limit, view) {
+  const counter = { left: limit };
+  const result = await viewCalls.run(counter, view);
+  return { result, calls: limit - counter.left };
 }
 
 /**

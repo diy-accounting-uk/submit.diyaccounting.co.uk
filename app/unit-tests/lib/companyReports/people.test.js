@@ -287,7 +287,7 @@ describe("the people report", () => {
   });
 
   test("says it stopped at the call limit of one report view", async () => {
-    const report = await withCompaniesHouseCallLimit(2, () => buildPeopleReport(COMPANY));
+    const { result: report } = await withCompaniesHouseCallLimit(2, () => buildPeopleReport(COMPANY));
 
     expect(calls).toHaveLength(2);
     expect(report.partial).toBe(true);

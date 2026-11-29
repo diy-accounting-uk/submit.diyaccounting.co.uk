@@ -119,6 +119,7 @@ test.describe("Company Lookup page", () => {
             const error = new Error(searchErrorArg.message);
             error.status = searchErrorArg.status;
             error.retryAfterSeconds = searchErrorArg.retryAfterSeconds;
+            error.reason = searchErrorArg.reason;
             return Promise.reject(error);
           }
           return Promise.resolve(searchResultArg);
@@ -273,7 +274,12 @@ test.describe("Company Lookup page", () => {
   test("shows a retry message with the wait time when the API reports a rate limit", async ({ page }) => {
     setupPage(page);
     await setupRoutes(page, {
-      searchError: { message: "Companies House is rate limiting our lookups", status: 429, retryAfterSeconds: 300 },
+      searchError: {
+        message: "Too many Companies House lookups just now.",
+        status: 429,
+        retryAfterSeconds: 300,
+        reason: "companies_house",
+      },
     });
     await loadPage(page);
 
@@ -282,6 +288,23 @@ test.describe("Company Lookup page", () => {
     await delay(200);
 
     const messages = await page.evaluate(() => window.__statusMessages);
-    expect(messages.some((m) => m.message.includes("300 seconds"))).toBe(true);
+    expect(messages.map((m) => m.message)).toContain("Companies House is rate limiting our lookups. Try again in 300 seconds.");
+  });
+
+  test("says the person has looked up a lot of records when the account's own limit refuses the search", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page, {
+      searchError: { message: "Too many Companies House lookups just now.", status: 429, retryAfterSeconds: 60, reason: "account_share" },
+    });
+    await loadPage(page);
+
+    await page.fill("#companyQuery", "Harbour Lane");
+    await page.click("#searchBtn");
+    await delay(200);
+
+    const messages = await page.evaluate(() => window.__statusMessages);
+    expect(messages.map((m) => m.message)).toContain(
+      "You have looked up a lot of company records in the last few minutes. Try again in 60 seconds.",
+    );
   });
 });

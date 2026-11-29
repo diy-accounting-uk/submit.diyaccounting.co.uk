@@ -24,7 +24,9 @@ const {
   publicLookupRefusal,
   PUBLIC_LOOKUP_CALLS,
   PUBLIC_LOOKUP_CALLS_PER_WINDOW,
-  lookupRefusalSeconds,
+  lookupRefusal,
+  cachedLookupRefusal,
+  chargeLookupCalls,
   lookupLimitResponse,
   LOOKUP_CALLS,
   LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW,
@@ -42,7 +44,7 @@ describe("the Companies House lookup limit per account", () => {
 
   test("charges the account the lookup's calls in one counter update keyed by its hashed sub and the five-minute window", async () => {
     mockIncrementRateCounter.mockResolvedValue(15);
-    expect(await lookupRefusalSeconds("user-1", LOOKUP_CALLS.filedAccounts)).toBe(0);
+    expect(await lookupRefusal("user-1", LOOKUP_CALLS.filedAccounts)).toBeNull();
     expect(mockIncrementRateCounter).toHaveBeenCalledWith({
       namespace: "chlookup",
       identifier: "hashed_user-1",
@@ -53,9 +55,9 @@ describe("the Companies House lookup limit per account", () => {
 
   test("refuses once the account has used more than its share of the key in the window", async () => {
     mockIncrementRateCounter.mockResolvedValue(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW);
-    expect(await lookupRefusalSeconds("user-1", 1)).toBe(0);
+    expect(await lookupRefusal("user-1", 1)).toBeNull();
     mockIncrementRateCounter.mockResolvedValue(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW + 1);
-    expect(await lookupRefusalSeconds("user-1", 1)).toBeGreaterThan(0);
+    expect((await lookupRefusal("user-1", 1))?.seconds).toBeGreaterThan(0);
   });
 
   test("an account's share is a quarter of the key's 600 calls, so no one account can use up the key", () => {
@@ -64,7 +66,7 @@ describe("the Companies House lookup limit per account", () => {
 
   test("charges the lookup to the budget of all signed-in lookups under one fixed key for the window", async () => {
     mockIncrementRateCounter.mockResolvedValue(15);
-    await lookupRefusalSeconds("user-1", LOOKUP_CALLS.filedAccounts);
+    await lookupRefusal("user-1", LOOKUP_CALLS.filedAccounts);
     expect(mockIncrementRateCounter).toHaveBeenLastCalledWith({
       namespace: "chlookup",
       identifier: "all-signed-in-lookups",
@@ -76,15 +78,15 @@ describe("the Companies House lookup limit per account", () => {
   test("refuses once all signed-in lookups together have used 450 of the key's 600 calls in the window", async () => {
     expect(LOOKUP_CALLS_FOR_ALL_ACCOUNTS_PER_WINDOW).toBe(450);
     mockIncrementRateCounter.mockResolvedValueOnce(1).mockResolvedValueOnce(450);
-    expect(await lookupRefusalSeconds("user-1", 1)).toBe(0);
+    expect(await lookupRefusal("user-1", 1)).toBeNull();
     mockIncrementRateCounter.mockResolvedValueOnce(1).mockResolvedValueOnce(451);
-    expect(await lookupRefusalSeconds("user-2", 1)).toBeGreaterThan(0);
+    expect((await lookupRefusal("user-2", 1))?.seconds).toBeGreaterThan(0);
   });
 
   test("logs each refusal by the budget of all as one line with its event name and window", async () => {
     mockLogger.warn.mockClear();
     mockIncrementRateCounter.mockResolvedValueOnce(1).mockResolvedValueOnce(451);
-    expect(await lookupRefusalSeconds("user-2", 1)).toBeGreaterThan(0);
+    expect((await lookupRefusal("user-2", 1))?.seconds).toBeGreaterThan(0);
     const lines = mockLogger.warn.mock.calls.map(([line]) => line).filter((line) => line.event === "CompaniesHouseLookupBudgetRefused");
     expect(lines).toEqual([expect.objectContaining({ window: Math.floor(Date.now() / 1000 / 300), used: 451 })]);
   });
@@ -92,34 +94,34 @@ describe("the Companies House lookup limit per account", () => {
   test("logs no budget event for a refusal by the account's own share", async () => {
     mockLogger.warn.mockClear();
     mockIncrementRateCounter.mockResolvedValueOnce(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW + 1);
-    expect(await lookupRefusalSeconds("user-1", 1)).toBeGreaterThan(0);
+    expect((await lookupRefusal("user-1", 1))?.seconds).toBeGreaterThan(0);
     expect(mockLogger.warn.mock.calls.some(([line]) => line.event === "CompaniesHouseLookupBudgetRefused")).toBe(false);
   });
 
   test("a lookup refused for the account's share is not charged to the budget of all", async () => {
     mockIncrementRateCounter.mockResolvedValueOnce(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW + 1);
-    expect(await lookupRefusalSeconds("user-1", 1)).toBeGreaterThan(0);
+    expect((await lookupRefusal("user-1", 1))?.seconds).toBeGreaterThan(0);
     expect(mockIncrementRateCounter).toHaveBeenCalledTimes(1);
   });
 
   test("applies the budget of all when the account's counter cannot be written, and the reverse", async () => {
     mockIncrementRateCounter.mockRejectedValueOnce(new Error("throttled")).mockResolvedValueOnce(451);
-    expect(await lookupRefusalSeconds("user-1", 1)).toBeGreaterThan(0);
+    expect((await lookupRefusal("user-1", 1))?.seconds).toBeGreaterThan(0);
     mockIncrementRateCounter.mockResolvedValueOnce(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW + 1);
-    expect(await lookupRefusalSeconds("user-1", 1)).toBeGreaterThan(0);
+    expect((await lookupRefusal("user-1", 1))?.seconds).toBeGreaterThan(0);
     mockIncrementRateCounter.mockResolvedValueOnce(1).mockRejectedValueOnce(new Error("throttled"));
-    expect(await lookupRefusalSeconds("user-1", 1)).toBe(0);
+    expect(await lookupRefusal("user-1", 1)).toBeNull();
   });
 
   test("applies no limit where the security state table is not configured", async () => {
     delete process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME;
-    expect(await lookupRefusalSeconds("user-1", 1)).toBe(0);
+    expect(await lookupRefusal("user-1", 1)).toBeNull();
     expect(mockIncrementRateCounter).not.toHaveBeenCalled();
   });
 
   test("leaves the lookup to the WAF when the counter cannot be written", async () => {
     mockIncrementRateCounter.mockRejectedValue(new Error("throttled"));
-    expect(await lookupRefusalSeconds("user-1", 1)).toBe(0);
+    expect(await lookupRefusal("user-1", 1)).toBeNull();
   });
 
   test("refuses for the seconds left in the five-minute window, and answers them as Retry-After on a JSON 429", async () => {
@@ -127,12 +129,15 @@ describe("the Companies House lookup limit per account", () => {
     try {
       vi.setSystemTime(new Date(300 * 1000 * 5_000_000 + 100 * 1000));
       mockIncrementRateCounter.mockResolvedValueOnce(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW + 1);
-      const seconds = await lookupRefusalSeconds("user-1", 1);
-      expect(seconds).toBe(200);
-      const response = lookupLimitResponse({}, { "Content-Type": "application/json" }, seconds);
+      const refusal = await lookupRefusal("user-1", 1);
+      expect(refusal).toEqual({ seconds: 200, reason: "account_share" });
+      const response = lookupLimitResponse({}, { "Content-Type": "application/json" }, refusal);
       expect(response.statusCode).toBe(429);
       expect(response.headers["Retry-After"]).toBe("200");
-      expect(JSON.parse(response.body).message).toBe("Too many Companies House lookups just now. Try again in a few minutes.");
+      expect(JSON.parse(response.body)).toMatchObject({
+        message: "Too many Companies House lookups just now. Try again in a few minutes.",
+        reason: "account_share",
+      });
     } finally {
       vi.useRealTimers();
     }
@@ -143,12 +148,89 @@ describe("the Companies House lookup limit per account", () => {
     try {
       vi.setSystemTime(new Date(300 * 1000 * 5_000_001 - 200));
       mockIncrementRateCounter.mockResolvedValue(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW + 1);
-      expect(await lookupRefusalSeconds("user-1", 1)).toBe(1);
+      expect((await lookupRefusal("user-1", 1))?.seconds).toBe(1);
       vi.setSystemTime(new Date(300 * 1000 * 5_000_001));
-      expect(await lookupRefusalSeconds("user-1", 1)).toBe(300);
+      expect((await lookupRefusal("user-1", 1))?.seconds).toBe(300);
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("whose limit refused a signed-in lookup", () => {
+  beforeEach(() => {
+    mockIncrementRateCounter.mockReset();
+    mockGetCachedValue.mockReset().mockResolvedValue(null);
+    process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME = "test-security-state";
+  });
+  afterEach(() => {
+    delete process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME;
+  });
+
+  test("names the account's share, the budget of all signed-in lookups, or Companies House's own stop", async () => {
+    mockIncrementRateCounter.mockResolvedValueOnce(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW + 1);
+    expect((await lookupRefusal("user-1", 1))?.reason).toBe("account_share");
+
+    mockIncrementRateCounter.mockResolvedValueOnce(1).mockResolvedValueOnce(LOOKUP_CALLS_FOR_ALL_ACCOUNTS_PER_WINDOW + 1);
+    expect((await lookupRefusal("user-1", 1))?.reason).toBe("all_accounts");
+
+    mockGetCachedValue.mockResolvedValue({ until: Date.now() + 60_000 });
+    expect((await lookupRefusal("user-1", 1))?.reason).toBe("companies_house");
+  });
+
+  test("the JSON 429 carries the reason it is given", () => {
+    for (const reason of ["account_share", "all_accounts", "companies_house"]) {
+      const response = lookupLimitResponse({}, {}, { seconds: 30, reason });
+      expect(JSON.parse(response.body).reason).toBe(reason);
+      expect(response.headers["Retry-After"]).toBe("30");
+    }
+  });
+});
+
+describe("a signed-in lookup that reads through the shared cache", () => {
+  beforeEach(() => {
+    mockIncrementRateCounter.mockReset();
+    mockGetCachedValue.mockReset().mockResolvedValue(null);
+    process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME = "test-security-state";
+  });
+  afterEach(() => {
+    delete process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME;
+  });
+
+  test("is checked against both limits before it reads, and charged nothing by the check", async () => {
+    mockIncrementRateCounter.mockResolvedValue(10);
+
+    expect(await cachedLookupRefusal("user-1")).toBeNull();
+    expect(mockIncrementRateCounter.mock.calls.map(([counter]) => [counter.identifier, counter.hits])).toEqual([
+      ["hashed_user-1", 0],
+      ["all-signed-in-lookups", 0],
+    ]);
+  });
+
+  test("is refused once the account's share or the budget of all is already spent, or during Companies House's stop", async () => {
+    mockIncrementRateCounter.mockResolvedValueOnce(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW);
+    expect((await cachedLookupRefusal("user-1"))?.reason).toBe("account_share");
+
+    mockIncrementRateCounter
+      .mockResolvedValueOnce(LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW - 1)
+      .mockResolvedValueOnce(LOOKUP_CALLS_FOR_ALL_ACCOUNTS_PER_WINDOW);
+    expect((await cachedLookupRefusal("user-1"))?.reason).toBe("all_accounts");
+
+    mockGetCachedValue.mockResolvedValue({ until: Date.now() + 60_000 });
+    expect((await cachedLookupRefusal("user-1"))?.reason).toBe("companies_house");
+  });
+
+  test("is charged the calls it made to the account's share and the budget of all, and nothing when it made none", async () => {
+    mockIncrementRateCounter.mockResolvedValue(3);
+
+    await chargeLookupCalls("user-1", 0);
+    expect(mockIncrementRateCounter).not.toHaveBeenCalled();
+
+    await chargeLookupCalls("user-1", 3);
+    expect(mockIncrementRateCounter.mock.calls.map(([counter]) => [counter.identifier, counter.hits])).toEqual([
+      ["hashed_user-1", 3],
+      ["all-signed-in-lookups", 3],
+    ]);
   });
 });
 
@@ -221,7 +303,7 @@ describe("the stop every Companies House lookup reads after Companies House answ
 
   test("refuses a signed-in lookup for the seconds left in the stop and charges it nothing", async () => {
     mockGetCachedValue.mockResolvedValue({ until: Date.now() + 90_000 });
-    expect(await lookupRefusalSeconds("user-1", LOOKUP_CALLS.profile)).toBe(90);
+    expect((await lookupRefusal("user-1", LOOKUP_CALLS.profile))?.seconds).toBe(90);
     expect(mockIncrementRateCounter).not.toHaveBeenCalled();
   });
 

@@ -24,7 +24,23 @@ const reads = new Map();
 // Set once Companies House answers 429; no more profiles are read on this visit.
 let rateLimited = false;
 
+// A refused lookup's words: our own limit on the account's or every account's lookups, or Companies
+// House's limit on the shared key.
 function rateLimitMessage(error) {
+  if (error.reason === "account_share" || error.reason === "all_accounts") {
+    return error.retryAfterSeconds
+      ? window.siteText(
+          "ch.search.lookup-limit-seconds",
+          "You have looked up a lot of company records in the last few minutes. Try again in {seconds} seconds.",
+          {
+            seconds: error.retryAfterSeconds,
+          },
+        )
+      : window.siteText(
+          "ch.search.lookup-limit",
+          "You have looked up a lot of company records in the last few minutes. Try again in a few minutes.",
+        );
+  }
   return error.retryAfterSeconds
     ? window.siteText("ch.search.rate-limited-seconds", "Companies House is rate limiting our lookups. Try again in {seconds} seconds.", {
         seconds: error.retryAfterSeconds,

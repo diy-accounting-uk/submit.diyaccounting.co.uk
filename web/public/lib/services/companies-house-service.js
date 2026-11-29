@@ -24,7 +24,9 @@ export function normaliseCompanyNumber(value) {
 }
 
 /**
- * Build an Error carrying retryAfterSeconds from a 429 response, or a generic Error otherwise.
+ * Build an Error carrying the status and the answer's reason, and retryAfterSeconds from a 429
+ * response. A refused lookup's reason says whose limit refused it: account_share, all_accounts or
+ * companies_house.
  * @param {Response} response
  * @param {object} body
  * @returns {Promise<Error>}
@@ -37,6 +39,7 @@ async function errorFromResponse(response, body) {
     error.retryAfterSeconds = retryAfterHeader ? parseInt(retryAfterHeader, 10) : undefined;
   }
   error.status = response.status;
+  error.reason = body?.reason;
   return error;
 }
 
@@ -174,9 +177,7 @@ export async function getCompanyReport(companyNumber, report) {
   );
   const body = await response.json();
   if (!response.ok) {
-    const error = await errorFromResponse(response, body);
-    error.reason = body?.reason;
-    throw error;
+    throw await errorFromResponse(response, body);
   }
   return body;
 }

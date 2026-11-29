@@ -13215,6 +13215,14 @@ cy = '''Mae Tŷ’r Cwmnïau yn cyfyngu ar nifer ein chwiliadau. Rhowch gynnig a
 hash = "b5a0becc6cd9"
 cy = '''Mae Tŷ’r Cwmnïau yn cyfyngu ar nifer ein chwiliadau. Rhowch gynnig arall arni ymhen ychydig funudau.'''
 
+[strings."ch.search.lookup-limit-seconds"]
+hash = "dbea8547fc30"
+cy = '''Rydych wedi chwilio am lawer o gofnodion cwmnïau yn ystod yr ychydig funudau diwethaf. Rhowch gynnig arall arni ymhen {seconds} eiliad.'''
+
+[strings."ch.search.lookup-limit"]
+hash = "160ff314ac38"
+cy = '''Rydych wedi chwilio am lawer o gofnodion cwmnïau yn ystod yr ychydig funudau diwethaf. Rhowch gynnig arall arni ymhen ychydig funudau.'''
+
 [strings."ch.search.failed"]
 hash = "cc7fabfdd4b0"
 cy = '''Methwyd â chwilio Tŷ’r Cwmnïau.'''

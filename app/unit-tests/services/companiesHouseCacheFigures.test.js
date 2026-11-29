@@ -233,16 +233,17 @@ describe("services/companiesHouseAccountsFigures cachedAccountsFigures", () => {
   test("a set is not begun when the view has room for only one of its two calls", async () => {
     const xhtml = fixture("register-micro-entity-companies-house-both-years.xhtml");
     const item = filed("ONELEFT1", { xhtml });
-    const answer = await withCompaniesHouseCallLimit(1, () =>
+    const { result: answer } = await withCompaniesHouseCallLimit(1, () =>
       cachedAccountsFigures(companyNumberOf(xhtml), item, { firstAccounts: false }),
     );
     expect(answer).toMatchObject({ ok: false, status: 429, callLimitReached: true });
     expect(documentCalls).toEqual([]);
 
-    const fitted = await withCompaniesHouseCallLimit(2, () =>
+    const { result: fitted, calls } = await withCompaniesHouseCallLimit(2, () =>
       cachedAccountsFigures(companyNumberOf(xhtml), item, { firstAccounts: false }),
     );
     expect(fitted.ok).toBe(true);
+    expect(calls).toBe(2);
     expect(documentCalls).toEqual([
       ["metadata", "ONELEFT1"],
       ["content", "ONELEFT1"],
@@ -283,7 +284,7 @@ describe("services/companiesHouseAccountsFigures cachedAccountsFigures", () => {
   });
 
   test("a set past the report view's call limit is not read", async () => {
-    const answer = await withCompaniesHouseCallLimit(0, () =>
+    const { result: answer } = await withCompaniesHouseCallLimit(0, () =>
       cachedAccountsFigures("00000001", filed("CAPPED1", { paperFiled: true }), { firstAccounts: false }),
     );
     expect(answer).toMatchObject({ ok: false, status: 429, callLimitReached: true });

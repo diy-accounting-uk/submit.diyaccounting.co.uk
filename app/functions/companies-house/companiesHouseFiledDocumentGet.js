@@ -16,12 +16,7 @@ import {
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
-import {
-  LOOKUP_CALLS,
-  lookupFailureResponse,
-  lookupLimitResponse,
-  lookupRefusalSeconds,
-} from "../../services/companiesHouseLookupLimit.js";
+import { LOOKUP_CALLS, lookupFailureResponse, lookupLimitResponse, lookupRefusal } from "../../services/companiesHouseLookupLimit.js";
 import { isValidCompanyNumber, http403ForbiddenFromBundleEnforcement } from "../../services/companiesHouseApi.js";
 import { fetchFiledAccountsDocument, IXBRL_CONTENT_TYPE, MAX_DOCUMENT_RESPONSE_BYTES } from "../../services/companiesHouseFiledAccounts.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
@@ -82,8 +77,8 @@ export async function ingestHandler(event) {
     return buildValidationError(request, errorMessages, responseHeaders);
   }
 
-  const refusalSeconds = await lookupRefusalSeconds(userSub, LOOKUP_CALLS.filedDocument);
-  if (refusalSeconds) return lookupLimitResponse(request, responseHeaders, refusalSeconds);
+  const refusal = await lookupRefusal(userSub, LOOKUP_CALLS.filedDocument);
+  if (refusal) return lookupLimitResponse(request, responseHeaders, refusal);
 
   const { chResponse, problem, set, document } = await fetchFiledAccountsDocument(companyNumber, transactionId);
 

@@ -2521,6 +2521,10 @@ window.WELSH_TEXT = {
   "ch.search.column-status": "Statws",
   "ch.search.column-watch-list": "Rhestr wylio",
   "ch.search.failed": "Methwyd â chwilio Tŷ’r Cwmnïau.",
+  "ch.search.lookup-limit":
+    "Rydych wedi chwilio am lawer o gofnodion cwmnïau yn ystod yr ychydig funudau diwethaf. Rhowch gynnig arall arni ymhen ychydig funudau.",
+  "ch.search.lookup-limit-seconds":
+    "Rydych wedi chwilio am lawer o gofnodion cwmnïau yn ystod yr ychydig funudau diwethaf. Rhowch gynnig arall arni ymhen {seconds} eiliad.",
   "ch.search.no-match": "Nid oedd unrhyw gwmni yn cyfateb i’r chwiliad hwnnw.",
   "ch.search.rate-limited": "Mae Tŷ’r Cwmnïau yn cyfyngu ar nifer ein chwiliadau. Rhowch gynnig arall arni ymhen ychydig funudau.",
   "ch.search.rate-limited-seconds": "Mae Tŷ’r Cwmnïau yn cyfyngu ar nifer ein chwiliadau. Rhowch gynnig arall arni ymhen {seconds} eiliad.",
