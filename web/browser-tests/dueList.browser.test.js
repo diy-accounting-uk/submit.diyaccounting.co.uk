@@ -577,7 +577,7 @@ test.describe("the due list's calendar feed", () => {
 
 test.describe("the due list where it is not offered, and the businesses' controls", () => {
   test("where the catalogue does not list the due list, the page says so and reads nothing", async ({ page }) => {
-    const requests = await openDuePage(page, { environmentName: "prod" });
+    const requests = await openDuePage(page, { environmentName: "unlisted" });
     await expect(page.locator("#notOfferedView")).toContainText("The due list is not offered here yet.");
     await expect(page.locator("#listView")).toBeHidden();
     await expect(page.locator("#businessesView")).toBeHidden();
@@ -586,7 +586,7 @@ test.describe("the due list where it is not offered, and the businesses' control
   });
 
   test("a visitor where it is not offered sees no lookup", async ({ page }) => {
-    await openDuePage(page, { signedIn: false, environmentName: "prod" });
+    await openDuePage(page, { signedIn: false, environmentName: "unlisted" });
     await expect(page.locator("#notOfferedView")).toBeVisible();
     await expect(page.locator("#lookupForm")).toBeHidden();
   });

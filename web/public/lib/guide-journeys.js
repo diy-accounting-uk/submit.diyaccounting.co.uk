@@ -56,6 +56,17 @@ export const GROUPS = [
       { video: "file-small-company-accounts" },
       { video: "amend-company-accounts" },
       { video: "file-psc-verification-statement" },
+      {
+        id: "company-reports",
+        catalogueActivity: "company-reports",
+        title: "Read reports on a company",
+        steps: [
+          ["Look up the company", "Search by name or company number, then open the company."],
+          ["Open Reports", "Choose Reports. The list names six reports, each with a line on what it shows."],
+          ["Read a report", "Each report states figures, dates and changes, and names the filing each one comes from."],
+          ["Check the words", "Under each report, What these words mean defines each figure in one sentence."],
+        ],
+      },
     ],
   },
   {

@@ -126,6 +126,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in: use when a director with no account wants to know when a company's accounts and confirmation statement are next due.
     - [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in: use when a page with no sign-in builds a company's book from what Companies House holds: its profile, its current officers and its last filed accounts.
     - [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies: use when a signed-in user wants the companies they look after in one list, with each one's next accounts and confirmation statement dates.
+    - [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record) Read plain reports on a company from its Companies House record: use when a reader wants a company's filing record, people, share capital, charges, history or accounts figures from the register.
   - [Registered office and email](#registered-office-and-email-ch)
     - [CH-05](#ch-05-file-a-change-of-registered-office-address) File a change of registered office address: use when a company needs to change its registered office address on the public register.
     - [CH-06](#ch-06-file-a-change-of-registered-email-address) File a change of registered email address: use when a company needs to register or change its registered email address with Companies House.
@@ -1677,7 +1678,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area CH -->
 - [OAuth and identity](#oauth-and-identity-ch): [CH-01](#ch-01-exchange-a-companies-house-oauth-token) Exchange a Companies House OAuth token · [CH-02](#ch-02-verify-the-companies-house-oauth-app-configuration) Verify the Companies House OAuth app configuration
-- [Company search and profile](#company-search-and-profile-ch): [CH-03](#ch-03-search-the-companies-house-register) Search the Companies House register · [CH-04](#ch-04-fetch-a-company-profile) Fetch a company profile · [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in · [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in · [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies
+- [Company search and profile](#company-search-and-profile-ch): [CH-03](#ch-03-search-the-companies-house-register) Search the Companies House register · [CH-04](#ch-04-fetch-a-company-profile) Fetch a company profile · [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in · [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in · [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies · [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record) Read plain reports on a company from its Companies House record
 - [Registered office and email](#registered-office-and-email-ch): [CH-05](#ch-05-file-a-change-of-registered-office-address) File a change of registered office address · [CH-06](#ch-06-file-a-change-of-registered-email-address) File a change of registered email address
 - [Micro-entity accounts filing](#micro-entity-accounts-filing-ch): [CH-07](#ch-07-render-micro-entity-and-small-company-accounts-for-review) Render micro-entity and small company accounts for review · [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house) File micro-entity accounts to Companies House · [CH-24](#ch-24-file-revised-accounts-to-companies-house) File revised accounts to Companies House · [CH-25](#ch-25-fill-the-accounts-forms-prior-year-from-the-last-filed-accounts) Fill the accounts forms' prior year from the last filed accounts · [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending) Poll Companies House for filings the reader left pending
 - [Company Tax Return filing](#company-tax-return-filing-ch): [CH-15](#ch-15-file-a-company-tax-return-with-hmrc) File a Company Tax Return with HMRC · [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets) File a Corporation Tax test scenario to TPVS or ETS · [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live) Send a company's own Company Tax Return to HMRC as a test in live · [CH-28](#ch-28-ask-hmrc-for-the-answer-to-a-company-tax-return-no-page-is-waiting-for) Ask HMRC for the answer to a Company Tax Return no page is waiting for
@@ -1720,6 +1721,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in
 - [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in
 - [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies
+- [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record) Read plain reports on a company from its Companies House record
 <!-- /generated:group company-search-and-profile-ch -->
 
 #### CH-03 Search the Companies House register
@@ -1771,6 +1773,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** web/public/companies-house/watchList.html, web/public/companies-house/watchList.page.js, web/public/lib/watch-list-button.js, web/public/lib/services/watch-list-service.js, app/lib/accountSettings.js, web/browser-tests/watchList.browser.test.js
 - **Keywords:** watch list, watched companies, company watch list, next accounts due, confirmation statement due, account setting
 - **Related:** CH-03, SITE-24
+
+#### CH-29 Read plain reports on a company from its Companies House record
+
+- **Use when:** a reader wants a company's filing record, people, share capital, charges, history or accounts figures from the register.
+- **Does:** companiesHouseCompanyReportGet.js answers one route for six reports. Each report is a module in app/lib/companyReports. Each module reads the register through companiesHouseCache.js. The cache trims each answer by its kind and keeps it for that kind's lifetime. cachedAccountsFigures maps a filed iXBRL document and keeps its figures for 400 days. The layer makes one call at a time and reads the cache only after a Companies House 429. The drill-down page shows each report with its definitions, read time and source line. No report gives an opinion; wording.js lists the words a report may not use.
+- **Run:** `GET /api/v1/companies-house/company/<company number>/reports/<filings|people|capital|charges|history|accounts>`; `npm run test:companiesHouseBehaviour-simulator`
+- **Entry:** `app/services/companiesHouseCache.js:cachedCompaniesHouseGet`; `app/functions/companies-house/companiesHouseCompanyReportGet.js:ingestHandler`; `web/public/companies-house/companyReports.page.js`
+- **Files:** app/services/companiesHouseCache.js, app/services/companiesHouseCacheDrop.js, app/functions/companies-house/companiesHouseCompanyReportGet.js, app/lib/companyReports/filings.js, app/lib/companyReports/people.js, app/lib/companyReports/capital.js, app/lib/companyReports/charges.js, app/lib/companyReports/history.js, app/lib/companyReports/accounts.js, app/lib/companyReports/wording.js, web/public/companies-house/companyReports.page.js, app/unit-tests/services/companiesHouseCache.test.js, app/unit-tests/services/companiesHouseCacheDrop.test.js, app/unit-tests/services/companiesHouseCacheFigures.test.js, app/unit-tests/functions/companiesHouseCompanyReportGet.test.js, app/unit-tests/lib/companyReports/accounts.test.js, app/unit-tests/lib/companyReports/capital.test.js, app/unit-tests/lib/companyReports/capitalShares.test.js, app/unit-tests/lib/companyReports/charges.test.js, app/unit-tests/lib/companyReports/filings.test.js, app/unit-tests/lib/companyReports/history.test.js, app/unit-tests/lib/companyReports/people.test.js, app/unit-tests/lib/companyReports/wording.test.js, web/browser-tests/companyReports.browser.test.js
+- **Keywords:** company reports, filing history, timeliness, officers, persons with significant control, share capital, charges, insolvency, registered office, name history, accounts figures, companies house cache
+- **Related:** CH-03, CH-04, CH-20
 
 ### Registered office and email (CH)
 
@@ -7359,6 +7371,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - accounts data product: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
 - accounts document: [CH-16](#ch-16-check-an-accounts-ixbrl-document-as-a-reader-sees-it)
 - accounts due: [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in)
+- accounts figures: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - accounts filing: [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - accounts review: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
 - accounts staging: [DATA-48](#data-48-stage-paypal-transactions-for-reconciliation), [DATA-49](#data-49-stage-stripe-transactions-for-reconciliation)
@@ -7762,7 +7775,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - channel uploads: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
 - charge no activation: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
 - charge reference: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
-- charges: [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
+- charges: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record), [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
 - chat harness: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
 - chat harness on prod: [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - chat routing: [OPS-70](#ops-70-forward-operational-activity-events-to-telegram)
@@ -7891,6 +7904,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - compaction alternative: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - companies house: [CH-01](#ch-01-exchange-a-companies-house-oauth-token), [CH-02](#ch-02-verify-the-companies-house-oauth-app-configuration), [CH-03](#ch-03-search-the-companies-house-register), [CH-04](#ch-04-fetch-a-company-profile), [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in), [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in), [CH-05](#ch-05-file-a-change-of-registered-office-address), [CH-06](#ch-06-file-a-change-of-registered-email-address), [CH-07](#ch-07-render-micro-entity-and-small-company-accounts-for-review), [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house), [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending), [CH-09](#ch-09-query-and-submit-document-transactions), [CH-10](#ch-10-fetch-http-with-a-timeout), [CH-12](#ch-12-generate-synthetic-test-companies), [CH-13](#ch-13-map-the-frc-ixbrl-taxonomy-and-validate-accounts), [CH-26](#ch-26-build-validate-and-file-the-companies-house-forms-test-submissions), [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does), [CH-18](#ch-18-judge-a-companies-house-review-as-the-xml-team-would), [CH-14](#ch-14-provision-the-companies-house-cdk-stack), [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state), [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - companies house accounts: [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api)
+- companies house cache: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - companies house codes: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - companies house deadline: [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events)
 - companies house keys: [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets)
@@ -7908,6 +7922,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - company package: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
 - company profile: [CH-04](#ch-04-fetch-a-company-profile)
 - company register: [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in)
+- company reports: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - company search: [CH-03](#ch-03-search-the-companies-house-register), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - company tax return: [CH-15](#ch-15-file-a-company-tax-return-with-hmrc), [CH-28](#ch-28-ask-hmrc-for-the-answer-to-a-company-tax-return-no-page-is-waiting-for)
 - company watch list: [CH-23](#ch-23-keep-a-watch-list-of-companies)
@@ -8431,7 +8446,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - filing api: [CH-09](#ch-09-query-and-submit-document-transactions)
 - filing base url: [CH-09](#ch-09-query-and-submit-document-transactions)
 - filing callback: [CH-01](#ch-01-exchange-a-companies-house-oauth-token)
-- filing history: [SITE-42](#site-42-send-the-watched-company-alert-emails)
+- filing history: [SITE-42](#site-42-send-the-watched-company-alert-emails), [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - filing page: [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages)
 - filing periods: [HMRC-03](#hmrc-03-retrieve-vat-obligations)
 - filleted: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
@@ -8767,6 +8782,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - init fill submit verify: [HMRC-36](#hmrc-36-provide-itsa-behaviour-test-step-helpers)
 - inline css: [SITE-23](#site-23-render-a-submission-record-in-the-house-style)
 - inline xbrl: [CH-16](#ch-16-check-an-accounts-ixbrl-document-as-a-reader-sees-it)
+- insolvency: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - installation token: [OPS-85](#ops-85-obtain-and-use-github-app-api-tokens)
 - integration calls: [OPS-164](#ops-164-record-an-outbound-call-to-hmrc-companies-house-or-stripe), [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - integrations tab: [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot)
@@ -9076,6 +9092,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - my earnings: [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals)
 - my generated passes: [DATA-64](#data-64-publish-per-pass-figures-nightly)
 - my passes: [BILL-09](#bill-09-list-a-users-issued-passes)
+- name history: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - naming convention: [OPS-02](#ops-02-derive-environment-and-deployment-names-from-a-branch)
 - national insurance: [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
 - native auth: [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
@@ -9154,7 +9171,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - observabilitystack: [OPS-09](#ops-09-deploy-environment-stacks-and-populate-secrets)
 - oembed: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
 - officer change 14 days: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
-- officers: [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in)
+- officers: [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in), [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - offline: [SS-29](#ss-29-serve-diya-gl-as-an-offline-pwa)
 - offline conversion: [DATA-62](#data-62-read-and-forecast-the-microsoft-advertising-account)
 - offline conversions: [DATA-56](#data-56-upload-paid-conversions-to-google-ads)
@@ -9300,6 +9317,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - personal allowance: [SS-19](#ss-19-update-annual-hmrc-tax-rate-data)
 - personal code: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - personal data package: [OPS-41](#ops-41-export-a-customers-gdpr-subject-access-data)
+- persons with significant control: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - phone width: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - physical pass: [BILL-06](#bill-06-generate-a-token-charged-pass)
 - physicalresourceid: [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id)
@@ -9545,7 +9563,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - register: [CH-03](#ch-03-search-the-companies-house-register)
 - register lag: [CH-26](#ch-26-build-validate-and-file-the-companies-house-forms-test-submissions)
 - registered email: [CH-06](#ch-06-file-a-change-of-registered-email-address), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
-- registered office: [CH-05](#ch-05-file-a-change-of-registered-office-address), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
+- registered office: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record), [CH-05](#ch-05-file-a-change-of-registered-office-address), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - registerlambdaroute: [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes)
 - registry.modelcontextprotocol.io: [MCP-23](#mcp-23-validate-and-publish-the-mcp-registry-entry)
 - regression: [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page)
@@ -9831,6 +9849,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - sha256: [SITE-17](#site-17-trace-and-secure-client-requests)
 - shape hash: [HMRC-41](#hmrc-41-describe-fraud-prevention-headers-as-a-shape-and-build-a-synthetic-request-from-it)
 - shape sampling: [HMRC-42](#hmrc-42-queue-a-new-fraud-prevention-header-shape-for-hmrcs-validator)
+- share capital: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - share link: [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video)
 - share posts: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
 - shared auth client: [DATA-47](#data-47-authenticate-google-cloud-scripts-via-federated-credentials)
@@ -10110,6 +10129,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - tiers: [SS-42](#ss-42-route-tests-by-blast-radius)
 - til: [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live)
 - time window: [OPS-76](#ops-76-gather-alarm-evidence-for-investigation)
+- timeliness: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - timeout: [CH-10](#ch-10-fetch-http-with-a-timeout)
 - timer pill: [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video)
 - timing checks: [OPS-91](#ops-91-validate-video-scene-scripts-and-timing)

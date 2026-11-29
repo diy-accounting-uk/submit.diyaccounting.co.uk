@@ -115,21 +115,18 @@ describe("account settings write mirrors the watch list on the due list", () => 
     expect(JSON.parse(response.body)).not.toHaveProperty("watchListMirror");
   });
 
-  test.each(["dueReminders", "watchAlerts"])(
-    "where the due list is not listed, as on prod, %s is refused and nothing is written",
-    async (name) => {
-      process.env.ENVIRONMENT_NAME = "prod";
+  test.each(["dueReminders", "watchAlerts"])("where the due list is not listed, %s is refused and nothing is written", async (name) => {
+    process.env.ENVIRONMENT_NAME = "unlisted";
 
-      const response = await ingestHandler(putEvent({ [name]: true }));
+    const response = await ingestHandler(putEvent({ [name]: true }));
 
-      expect(response.statusCode).toBe(400);
-      expect(response.body).toContain(`Setting ${name} needs the due list, which is not offered here`);
-      expect(mockUpdateAccountSettings).not.toHaveBeenCalled();
-    },
-  );
+    expect(response.statusCode).toBe(400);
+    expect(response.body).toContain(`Setting ${name} needs the due list, which is not offered here`);
+    expect(mockUpdateAccountSettings).not.toHaveBeenCalled();
+  });
 
   test("where the due list is not listed, the other settings are still written", async () => {
-    process.env.ENVIRONMENT_NAME = "prod";
+    process.env.ENVIRONMENT_NAME = "unlisted";
     mockUpdateAccountSettings.mockResolvedValue({ passGeneration: false });
 
     const response = await ingestHandler(putEvent({ passGeneration: false }));

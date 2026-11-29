@@ -185,14 +185,18 @@ test.describe("The company reports index", () => {
         await page.goto(`${BASE}${prefix}${COMPANY}/reports`, { waitUntil: "networkidle" });
         await expect(page.locator("#drillView")).toBeVisible({ timeout: 15000 });
         const line = page.locator("#mainContent > [data-feature-status]");
-        await expect(line).toHaveAttribute("data-feature-status", "preview");
-        await expect(line).toContainText(language === "cy" ? "Statws: rhagolwg" : "Status: preview.");
-        await expect(line).not.toContainText(language === "cy" ? "cynhyrchu" : "production");
+        const reportsMeaning =
+          language === "cy"
+            ? "Mae’r adroddiadau yn darllen cofrestr fyw Tŷ’r Cwmnïau."
+            : "The reports read the live Companies House register.";
+        await expect(line).toHaveAttribute("data-feature-status", "production");
+        await expect(line).toContainText(language === "cy" ? "Statws: cynhyrchu" : "Status: production.");
+        await expect(line).toContainText(reportsMeaning);
 
         await page.locator("#drillNav a").first().click();
         await expect(page.locator("#drillOverview")).toBeVisible({ timeout: 15000 });
         await expect(line).toHaveAttribute("data-feature-status", "production");
-        await expect(line).toContainText(language === "cy" ? "Statws: cynhyrchu" : "Status: production.");
+        await expect(line).not.toContainText(reportsMeaning);
       });
     }
   }

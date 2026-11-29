@@ -554,6 +554,26 @@ keywords = ["ct600", "company tax return", "corporation tax", "hmrc company tax"
 priority = 32
 
 [[faq]]
+id = "company-reports"
+activity = "company-reports"
+category = "submission"
+question = "What do the company reports show?"
+answer = """
+Look up a company and open its reports. Six reports read the company's own public filings on the Companies House register:
+
+- **Filing record and timeliness**: each accounts filing and confirmation statement, the date Companies House processed it, and the usual time limit for it.
+- **People over time**: the directors, secretaries and persons with significant control appointed and ceased.
+- **Share capital**: the allotments and statements of capital, and the shares stated in the last filed accounts.
+- **Charges and insolvency**: the charges registered and satisfied, and any insolvency case.
+- **Registered office and name history**: each change of address and each previous name.
+- **Accounts figures year on year**: the main figures from each filed set of accounts.
+
+Each report states figures, dates and changes, names the filing each one comes from, and gives no opinion. Each says when Submit read the register. Submit keeps a copy of what it reads for up to one hour, and the figures read from filed accounts for up to 400 days.
+"""
+keywords = ["company reports", "companies house", "filing history", "directors", "share capital", "charges", "accounts figures"]
+priority = 30
+
+[[faq]]
 id = "due-list"
 activity = "due-list"
 category = "submission"

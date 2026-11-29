@@ -472,7 +472,7 @@ describe("productCatalogHelper", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "company-reports");
     expect(activity).toMatchObject({ bundles: ["default"], display: "on-entitlement", metered: false });
-    expect(activity.environments).not.toContain("prod");
+    expect(activity.environments).toContain("prod");
     const matches = (path) => activity.paths.some((pattern) => new RegExp(pattern).test(path));
     expect(matches("/api/v1/companies-house/company/00000001/reports/filings")).toBe(true);
     expect(matches("/companies-house/company/00000001/reports")).toBe(true);
@@ -484,7 +484,7 @@ describe("productCatalogHelper", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "due-list");
     expect(activity).toMatchObject({ bundles: ["default"], display: "on-entitlement", metered: false });
-    expect(activity.environments).toEqual(["local", "test", "simulator", "proxy", "ci"]);
+    expect(activity.environments).toEqual(["local", "test", "simulator", "proxy", "ci", "prod"]);
     expect(activity.paths).toEqual(["^/api/v1/due-list.*", "^/api/v1/public/due-calendar/[^/]+$"]);
     const matches = (path) => activity.paths.some((pattern) => new RegExp(pattern).test(path));
     expect(matches("/api/v1/due-list")).toBe(true);

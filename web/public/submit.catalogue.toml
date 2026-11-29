@@ -615,23 +615,23 @@ environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "due-list"
-name = "Due List (preview)"
-nameCy = "Rhestr dyddiadau dyledus (rhagolwg (preview))"
+name = "Due List"
+nameCy = "Rhestr dyddiadau dyledus"
 display = "on-entitlement"
 bundles = ["default"]
 metered = false
 paths = ["^/api/v1/due-list.*", "^/api/v1/public/due-calendar/[^/]+$"]
-environments = ["local", "test", "simulator", "proxy", "ci"]
+environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "company-reports"
-name = "Company Reports (Companies House, preview)"
-nameCy = "Adroddiadau cwmni (Tŷ'r Cwmnïau, rhagolwg (preview))"
+name = "Company Reports (Companies House)"
+nameCy = "Adroddiadau cwmni (Tŷ'r Cwmnïau)"
 display = "on-entitlement"
 bundles = ["default"]
 metered = false
 paths = ["^/api/v1/companies-house/company/[^/]+/reports/[^/]+$", "^/companies-house/company/[^/]+/reports(/[^/]+)?$"]
-environments = ["local", "test", "simulator", "proxy", "ci"]
+environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "change-registered-office"

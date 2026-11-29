@@ -150,8 +150,26 @@ test.describe("The ways in to the due list where the catalogue lists it", () => 
 });
 
 test.describe("No way in to the due list where the catalogue does not list it", () => {
-  test("prod shows no due list link on the company deadlines page, the get-started page, the home page or the guide", async ({ page }) => {
+  test("prod shows the due list link on the company deadlines page, the get-started page, the home page and the guide", async ({
+    page,
+  }) => {
     await serveSite(page, { environmentName: "prod", signedIn: true });
+    await page.goto(`${BASE}/company-filing-deadlines.html`, { waitUntil: "networkidle" });
+    await lookUpCompany(page);
+    await expect(page.locator("#dueListEntry")).toBeVisible();
+    await page.goto(`${BASE}/get-started.html`, { waitUntil: "networkidle" });
+    await expect(page.locator('section[aria-labelledby="getStartedDue"]')).toBeVisible();
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await expect(page.locator('#mainContent p[data-listed-activity="due-list"]')).toBeVisible();
+    await page.goto(`${BASE}/guide.html`, { waitUntil: "networkidle" });
+    await expect(page.locator('#guideJourneys[data-rendered="true"]')).toBeAttached({ timeout: 15000 });
+    await expect(page.locator("details#due-list")).toHaveCount(1);
+  });
+
+  test("an environment the catalogue does not list shows no due list link on the company deadlines page, the get-started page, the home page or the guide", async ({
+    page,
+  }) => {
+    await serveSite(page, { environmentName: "unlisted", signedIn: true });
     await page.goto(`${BASE}/company-filing-deadlines.html`, { waitUntil: "networkidle" });
     await expect(page.locator("#dueListEntry")).toBeHidden();
     await lookUpCompany(page);

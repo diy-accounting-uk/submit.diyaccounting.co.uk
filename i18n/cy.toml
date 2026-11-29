@@ -19400,9 +19400,9 @@ cy = '''<strong>Dilysu</strong>: I wirio pwy ydych chi ac i reoli eich sesiwn.''
 hash = "6d527edd62d0"
 cy = '''<strong>Hawliau</strong>: I gadw golwg ar eich bwndeli tanysgrifio a’ch mynediad at y gwasanaeth.'''
 
-[strings."privacy.service-emails-to-send-you-the-0cbf57"]
-hash = "0cbf571efe0a"
-cy = '''<strong>E-byst gwasanaeth</strong>: I anfon atoch fanylion tanysgrifiad, copi o dderbynneb ffeilio, a dolen a chod QR tocyn rydych yn ei gynhyrchu neu’n ei ddefnyddio. Mae’r e-byst hyn yn rhan o’r gwasanaeth, ac nid oes marchnata ynddynt. Rydym yn eu hanfon o support@diyaccounting.co.uk, ac mae eich ateb yn cyrraedd ein tîm cymorth.'''
+[strings."privacy.service-emails-to-send-you-the-300538"]
+hash = "3005388fa211"
+cy = '''<strong>E-byst gwasanaeth</strong>: I anfon atoch fanylion tanysgrifiad, copi o dderbynneb ffeilio, a dolen a chod QR tocyn rydych yn ei gynhyrchu neu’n ei ddefnyddio. Mae’r e-byst hyn yn rhan o’r gwasanaeth, ac nid oes marchnata ynddynt. Rydym yn eu hanfon o support@diyaccounting.co.uk, ac mae eich ateb yn cyrraedd ein tîm cymorth. Os byddwch yn troi nodiadau atgoffa ymlaen, rydym yn anfon e-bost atoch cyn i ffeilio neu daliad ar eich rhestr dyddiadau dyledus fod yn ddyledus. Os byddwch yn troi rhybuddion gwylio ymlaen, rydym yn anfon e-bost atoch pan fydd cwmni rydych yn ei wylio yn ffeilio rhywbeth yn Nhŷ’r Cwmnïau. Gallwch ddiffodd pob un yn y Gosodiadau.'''
 
 [strings."privacy.support-requests-to-answer-a-request-a8aaba"]
 hash = "a8aaba3f4cd5"
@@ -20080,9 +20080,9 @@ cy = '''Cyflawni contract'''
 hash = "c0d85bc9f55f"
 cy = '''Rheoli tanysgrifiadau'''
 
-[strings."privacy.service-emails-subscription-receipt-copy-pass-be1efb"]
-hash = "be1efb343210"
-cy = '''E-byst gwasanaeth (tanysgrifiad, copi o dderbynneb, tocyn)'''
+[strings."privacy.service-emails-subscription-receipt-copy-pass-4c2317"]
+hash = "4c2317c8abf1"
+cy = '''E-byst gwasanaeth (tanysgrifiad, copi o dderbynneb, tocyn, nodiadau atgoffa a rhybuddion gwylio)'''
 
 [strings."privacy.support-requests-reply-by-email-b9180c"]
 hash = "b9180c58fc93"
@@ -31705,3 +31705,79 @@ cy = '''Statws: rhagolwg (preview).'''
 [strings."ch.reports.status-preview-meaning"]
 hash = "1815cc4a193c"
 cy = '''Rhagolwg yw’r adroddiadau: gallwch roi cynnig arnynt yma, a gallant newid.'''
+
+[strings."privacy.due-list-data-9ca223"]
+hash = "9ca223275591"
+cy = '''Data’r rhestr dyddiadau dyledus'''
+
+[strings."privacy.due-list-the-businesses-you-add-081627"]
+hash = "0816274dfd91"
+cy = '''<strong>Rhestr dyddiadau dyledus</strong>: y busnesau rydych yn eu hychwanegu ati (enw, a rhif cwmni ar gyfer cwmni), ac ar gyfer pob ffeilio ei fath, ei gyfnod, ei ddyddiad dyledus a phryd y gwnaethom ei ddarllen ddiwethaf. Nid ydym yn cadw rhif TAW, rhif Yswiriant Gwladol na swm. Mae rhes yn mynd 90 diwrnod ar ôl ei dyddiad dyledus.'''
+
+[strings."privacy.calendar-feed-if-you-make-one-3a2cf8"]
+hash = "3a2cf8a5b3d1"
+cy = '''<strong>Ffrwd calendr</strong>: os byddwch yn gwneud un, cyfeiriad cyfrinachol sy’n dangos eich rhestr dyddiadau dyledus i unrhyw un sydd ag ef. Ailosodwch ef yn y rhestr dyddiadau dyledus i atal yr hen gyfeiriad.'''
+
+[strings."help.what-does-the-due-list-read-272e35"]
+hash = "272e35efc587"
+cy = '''Beth mae’r rhestr dyddiadau dyledus yn ei ddarllen, a phryd?'''
+
+[strings."help.the-due-list-puts-everything-you-1714fc"]
+hash = "1714fc07591c"
+cy = '''Mae’r rhestr dyddiadau dyledus yn rhoi popeth sydd gennych i’w ffeilio nesaf mewn un rhestr, gyda’r dyddiau sydd ar ôl ar gyfer pob un.'''
+
+[strings."help.a-company-enter-its-company-number-0cce35"]
+hash = "0cce35ddd15a"
+cy = '''<strong>Cwmni</strong>: rhowch ei rif cwmni. Mae Submit yn darllen dyddiadau nesaf cyfrifon a datganiad cadarnhau’r cwmni o gofrestr Tŷ’r Cwmnïau tua unwaith y dydd, ac mae’r rhestr yn dangos y dyddiadau o’r darlleniad diweddaraf gyda’r diwrnod y cafodd ei ddarllen.'''
+
+[strings."help.hmrc-sign-in-to-hmrc-once-358df1"]
+hash = "358df17419f1"
+cy = '''<strong>CThEF</strong>: mewngofnodwch i CThEF unwaith. Mae’r rhestr yn darllen eich rhwymedigaethau TAW a Threth Incwm o CThEF pan fyddwch yn ei hagor, ar gyfer y flwyddyn i ddod.'''
+
+[strings."help.each-row-opens-the-form-that-8ff437"]
+hash = "8ff43722cf34"
+cy = '''Mae pob rhes yn agor y ffurflen sy’n ei ffeilio. Mae’r rhestr yn cadw’r rhifau cwmni rydych yn eu hychwanegu, felly nid oes rhaid i chi eu teipio eto.'''
+
+[strings."privacy.companies-house-records-you-look-up-f8a484"]
+hash = "f8a484d33d26"
+cy = '''Cofnodion Tŷ’r Cwmnïau rydych yn chwilio amdanynt'''
+
+[strings."privacy.submit-keeps-a-copy-of-public-86ded6"]
+hash = "86ded6f5dd4b"
+cy = '''Mae Submit yn cadw copi o gofnodion cyhoeddus Tŷ’r Cwmnïau y mae darllenydd yn chwilio amdanynt am hyd at awr, a’r ffigurau a ddarllenwyd o gyfrifon a ffeiliwyd am hyd at 400 diwrnod.'''
+
+[strings."help.what-do-the-company-reports-show-1e8d7e"]
+hash = "1e8d7e84e460"
+cy = '''Beth mae’r adroddiadau cwmni yn ei ddangos?'''
+
+[strings."help.look-up-a-company-and-open-3e9531"]
+hash = "3e9531c46ca1"
+cy = '''Chwiliwch am gwmni ac agorwch ei adroddiadau. Mae chwe adroddiad yn darllen ffeilio cyhoeddus y cwmni ei hun ar gofrestr Tŷ’r Cwmnïau:'''
+
+[strings."help.filing-record-and-timeliness-each-accounts-c373c1"]
+hash = "c373c1a7f081"
+cy = '''<strong>Cofnod ffeilio ac amseroldeb</strong>: pob ffeilio cyfrifon a datganiad cadarnhau, y dyddiad y gwnaeth Tŷ’r Cwmnïau ei brosesu, a’r terfyn amser arferol ar ei gyfer.'''
+
+[strings."help.people-over-time-the-directors-secretaries-9df137"]
+hash = "9df1375767b2"
+cy = '''<strong>Pobl dros amser</strong>: y cyfarwyddwyr, yr ysgrifenyddion a’r personau â rheolaeth arwyddocaol a benodwyd ac a beidiodd.'''
+
+[strings."help.share-capital-the-allotments-and-statements-04e205"]
+hash = "04e205958396"
+cy = '''<strong>Cyfalaf cyfranddaliadau</strong>: y dyraniadau a’r datganiadau cyfalaf, a’r cyfranddaliadau a nodir yn y cyfrifon diwethaf a ffeiliwyd.'''
+
+[strings."help.charges-and-insolvency-the-charges-registered-4a6db4"]
+hash = "4a6db411c8b9"
+cy = '''<strong>Arwystlon ac ansolfedd</strong>: yr arwystlon a gofrestrwyd ac a fodlonwyd, ac unrhyw achos ansolfedd.'''
+
+[strings."help.registered-office-and-name-history-each-01531d"]
+hash = "01531d7ef91a"
+cy = '''<strong>Hanes y swyddfa gofrestredig a’r enw</strong>: pob newid cyfeiriad a phob enw blaenorol.'''
+
+[strings."help.accounts-figures-year-on-year-the-5d25e9"]
+hash = "5d25e9364180"
+cy = '''<strong>Ffigurau’r cyfrifon o flwyddyn i flwyddyn</strong>: y prif ffigurau o bob set o gyfrifon a ffeiliwyd.'''
+
+[strings."help.each-report-states-figures-dates-and-a20f91"]
+hash = "a20f9103c826"
+cy = '''Mae pob adroddiad yn nodi ffigurau, dyddiadau a newidiadau, yn enwi’r ffeilio y daw pob un ohono, ac nid yw’n rhoi barn. Mae pob un yn dweud pryd y darllenodd Submit y gofrestr. Mae Submit yn cadw copi o’r hyn y mae’n ei ddarllen am hyd at awr, a’r ffigurau a ddarllenwyd o gyfrifon a ffeiliwyd am hyd at 400 diwrnod.'''

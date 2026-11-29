@@ -114,6 +114,14 @@
     },
     {
       "source": "Submit guide",
+      "title": "Read reports on a company",
+      "section": "Companies House",
+      "summary": "Search by name or company number, then open the company. Choose Reports. The list names six reports, each with a line on what it shows. Each report states figures, dates and changes, and names the filing each one comes from.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#company-reports",
+      "text": "Companies House Look up the company Open Reports Read a report Check the words Search by name or company number, then open the company. Choose Reports. The list names six reports, each with a line on what it shows. Each report states figures, dates and changes, and names the filing each one comes from. Under each report, What these words mean defines each figure in one sentence."
+    },
+    {
+      "source": "Submit guide",
       "title": "How to file a Company Tax Return from a DIYA-GL book",
       "section": "Company Tax Return (CT600)",
       "summary": "Choose File Company Tax Return (HMRC) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is the company you mean.",
@@ -143,6 +151,14 @@
       "summary": "Choose File Company Tax Return (HMRC) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is the company you mean. Enter the Tax reference.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-company-tax-return-long-period",
       "text": "Company Tax Return (CT600) Find the company Enter the company number Look up the company Confirm the company name Enter the UTR A 15 month period Two returns, not one 12 months, then three Two returns, one token The figures A column for each return Allowances for each return Donations for each return A loan in return 2 The declaration Preview both returns Review return 1 Review return 2 One send step Enter the Gateway user ID Enter the password Two returns, one token Send two returns HMRC accepts return 1 HMRC accepts return 2 An IRmark for each One filing, two receipts Choose File Company Tax Return (HMRC) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is the company you mean. Enter the Tax reference. Enter the Period start and Period end of the 15-month period of account. Read the notice under the period that says HMRC takes it as two returns. Read the list under the notice: return 1 covers the first 12 months and return 2 the rest. Read the note: return 1 is sent first and both returns use one token. Enter the profit and loss for all 15 months, then each balance sheet line. Check that the form has a column for each return where an answer can differ. Enter the allowances for return 1, then for return 2. Enter the donations paid for return 1, then for return 2. Choose Yes for the loan to a director in the return 2 column. Tick each of the four statements, then tick the declaration for both returns."
+    },
+    {
+      "source": "Submit guide",
+      "title": "See everything that is due",
+      "section": "What is due",
+      "summary": "Choose See everything that is due on the home page, or under a company's filing deadlines. Enter the company number. The list reads its accounts and confirmation statement dates from Companies House. Sign in to HMRC once.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#due-list",
+      "text": "What is due Open the due list Add a company Add HMRC Act on a row Choose See everything that is due on the home page, or under a company's filing deadlines. Enter the company number. The list reads its accounts and confirmation statement dates from Companies House. Sign in to HMRC once. The list adds your VAT and Income Tax obligations with their due dates. Each row says how many days are left and opens the form that files it."
     },
     {
       "source": "Submit guide",

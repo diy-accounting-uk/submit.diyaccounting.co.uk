@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
+// @capability CH-29 Read plain reports on a company from its Companies House record
+// - **Use when:** a reader wants a company's filing record, people, share capital, charges, history or accounts figures from the register.
+// - **Does:** companiesHouseCompanyReportGet.js answers one route for six reports. Each report is a module in app/lib/companyReports. Each module reads the register through companiesHouseCache.js. The cache trims each answer by its kind and keeps it for that kind's lifetime. cachedAccountsFigures maps a filed iXBRL document and keeps its figures for 400 days. The layer makes one call at a time and reads the cache only after a Companies House 429. The drill-down page shows each report with its definitions, read time and source line. No report gives an opinion; wording.js lists the words a report may not use.
+// - **Run:** `GET /api/v1/companies-house/company/<company number>/reports/<filings|people|capital|charges|history|accounts>`; `npm run test:companiesHouseBehaviour-simulator`
+// - **Entry:** `app/services/companiesHouseCache.js:cachedCompaniesHouseGet`; `app/functions/companies-house/companiesHouseCompanyReportGet.js:ingestHandler`; `web/public/companies-house/companyReports.page.js`
+// - **Files:** app/services/companiesHouseCache.js, app/services/companiesHouseCacheDrop.js, app/functions/companies-house/companiesHouseCompanyReportGet.js, app/lib/companyReports/filings.js, app/lib/companyReports/people.js, app/lib/companyReports/capital.js, app/lib/companyReports/charges.js, app/lib/companyReports/history.js, app/lib/companyReports/accounts.js, app/lib/companyReports/wording.js, web/public/companies-house/companyReports.page.js, app/unit-tests/services/companiesHouseCache.test.js, app/unit-tests/services/companiesHouseCacheDrop.test.js, app/unit-tests/services/companiesHouseCacheFigures.test.js, app/unit-tests/functions/companiesHouseCompanyReportGet.test.js, app/unit-tests/lib/companyReports/accounts.test.js, app/unit-tests/lib/companyReports/capital.test.js, app/unit-tests/lib/companyReports/capitalShares.test.js, app/unit-tests/lib/companyReports/charges.test.js, app/unit-tests/lib/companyReports/filings.test.js, app/unit-tests/lib/companyReports/history.test.js, app/unit-tests/lib/companyReports/people.test.js, app/unit-tests/lib/companyReports/wording.test.js, web/browser-tests/companyReports.browser.test.js
+// - **Keywords:** company reports, filing history, timeliness, officers, persons with significant control, share capital, charges, insolvency, registered office, name history, accounts figures, companies house cache
+// - **Related:** CH-03, CH-04, CH-20
+// @end-capability
+
 // app/services/companiesHouseCache.js
 //
 // One cache for the Companies House answers the company reports read, so every report that reads
