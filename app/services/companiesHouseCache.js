@@ -127,16 +127,11 @@ export const KINDS = {
     trim: (data) => ({
       ...pick(data, [...LIST_FIELDS, "unfiltered_count", "satisfied_count", "part_satisfied_count"]),
       items: (data?.items || []).map((item) => ({
-        ...pick(item, [
-          "charge_code",
-          "charge_number",
-          "status",
-          "created_on",
-          "delivered_on",
-          "satisfied_on",
-          "classification",
-          "particulars",
-        ]),
+        ...pick(item, ["charge_code", "charge_number", "status", "created_on", "delivered_on", "satisfied_on", "classification"]),
+        // The particulars' flags only: their description is the charge's free text, which no report shows.
+        ...(item.particulars
+          ? { particulars: pick(item.particulars, ["contains_fixed_charge", "contains_floating_charge", "floating_charge_covers_all"]) }
+          : {}),
         persons_entitled: (item.persons_entitled || []).map((person) => pick(person, ["name"])),
       })),
     }),

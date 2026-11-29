@@ -23,6 +23,7 @@ import { isValidCompanyNumber, http403ForbiddenFromBundleEnforcement } from "../
 import { withCompaniesHouseCallLimit } from "../../services/companiesHouseCache.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { filingsReport } from "../../lib/companyReports/filings.js";
+import { chargesReport } from "../../lib/companyReports/charges.js";
 
 const logger = createLogger({ source: "app/functions/companies-house/companiesHouseCompanyReportGet.js" });
 
@@ -34,6 +35,7 @@ export const REPORT_NAMES = ["filings", "people", "capital", "charges", "history
 // charges the account for, so a module that reads more lists than that gets a partial answer.
 export const REPORT_MODULES = {
   filings: filingsReport,
+  charges: chargesReport,
 };
 
 /* v8 ignore start */

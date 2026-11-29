@@ -29998,3 +29998,205 @@ cy = '''Y terfyn amser arferol yw 14 diwrnod ar ôl y dyddiad llunio.'''
 [strings."ch.reports.filings.after-limit"]
 hash = "4a70e88813d4"
 cy = '''Proseswyd {days} diwrnod ar ôl y terfyn amser arferol.'''
+
+# == The charges and insolvency report: its counts, each charge, each insolvency case and its practitioners ==
+
+[strings."ch.reports.charges.status-satisfied-on"]
+hash = "a40696887ddb"
+cy = '''Statws: wedi’i fodloni ar {date}.'''
+
+[strings."ch.reports.charges.status-satisfied"]
+hash = "3c63cebf14d3"
+cy = '''Statws: wedi’i fodloni.'''
+
+[strings."ch.reports.charges.status-part-satisfied"]
+hash = "7ae5ee9816eb"
+cy = '''Statws: wedi’i fodloni’n rhannol.'''
+
+[strings."ch.reports.charges.status-outstanding"]
+hash = "b6c04595b0b7"
+cy = '''Statws: heb ei fodloni.'''
+
+[strings."ch.reports.charges.fixed-and-floating"]
+hash = "9bdf31bb81f9"
+cy = '''Mae’n cynnwys arwystl sefydlog ac arwystl arnawf.'''
+
+[strings."ch.reports.charges.fixed"]
+hash = "884c7e340bd0"
+cy = '''Mae’n cynnwys arwystl sefydlog.'''
+
+[strings."ch.reports.charges.floating"]
+hash = "43565f257941"
+cy = '''Mae’n cynnwys arwystl arnawf.'''
+
+[strings."ch.reports.charges.created-delivered"]
+hash = "6c06bc25a670"
+cy = '''Arwystl a grëwyd {created}, a gyflwynwyd {delivered}.'''
+
+[strings."ch.reports.charges.created"]
+hash = "d13565ddb73b"
+cy = '''Arwystl a grëwyd {created}.'''
+
+[strings."ch.reports.charges.persons-entitled"]
+hash = "e3cb65c259cf"
+cy = '''Personau â hawl: {names}.'''
+
+[strings."ch.reports.charges.case-compulsory-liquidation"]
+hash = "d72495b12918"
+cy = '''Datodiad gorfodol'''
+
+[strings."ch.reports.charges.case-creditors-voluntary-liquidation"]
+hash = "ada3e2a02352"
+cy = '''Datodiad gwirfoddol gan gredydwyr'''
+
+[strings."ch.reports.charges.case-members-voluntary-liquidation"]
+hash = "82455e8dbb36"
+cy = '''Datodiad gwirfoddol gan aelodau'''
+
+[strings."ch.reports.charges.case-in-administration"]
+hash = "4b42c6690ebe"
+cy = '''Gweinyddiaeth'''
+
+[strings."ch.reports.charges.case-corporate-voluntary-arrangement"]
+hash = "6171961169ca"
+cy = '''Trefniant gwirfoddol cwmni'''
+
+[strings."ch.reports.charges.case-administrative-receiver"]
+hash = "21b1c97df4c1"
+cy = '''Derbynyddiaeth weinyddol'''
+
+[strings."ch.reports.charges.case-receiver-manager"]
+hash = "0d1771725599"
+cy = '''Derbynnydd a rheolwr'''
+
+[strings."ch.reports.charges.case-receivership"]
+hash = "dce42a87a0e0"
+cy = '''Derbynyddiaeth'''
+
+[strings."ch.reports.charges.case-moratorium"]
+hash = "6434f3cf4089"
+cy = '''Moratoriwm'''
+
+[strings."ch.reports.charges.case-foreign-insolvency"]
+hash = "a87a62c232bb"
+cy = '''Ansolfedd tramor'''
+
+[strings."ch.reports.charges.date-wound-up-on"]
+hash = "086b74eb976b"
+cy = '''Dirwynwyd i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-petitioned-on"]
+hash = "012b72f6cb76"
+cy = '''Cyflwynwyd deiseb ar {date}.'''
+
+[strings."ch.reports.charges.date-concluded-winding-up-on"]
+hash = "3d3ce613991b"
+cy = '''Cwblhawyd y dirwyn i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-due-to-be-dissolved-on"]
+hash = "2823de2bc765"
+cy = '''I’w ddiddymu ar {date}.'''
+
+[strings."ch.reports.charges.date-dissolved-on"]
+hash = "52807ecb3806"
+cy = '''Diddymwyd ar {date}.'''
+
+[strings."ch.reports.charges.date-administration-started-on"]
+hash = "8399a6ea27d7"
+cy = '''Dechreuodd y weinyddiaeth ar {date}.'''
+
+[strings."ch.reports.charges.date-administration-ended-on"]
+hash = "d0f6aa33dc42"
+cy = '''Daeth y weinyddiaeth i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-voluntary-arrangement-started-on"]
+hash = "7b6d08eacc84"
+cy = '''Dechreuodd y trefniant gwirfoddol ar {date}.'''
+
+[strings."ch.reports.charges.date-voluntary-arrangement-ended-on"]
+hash = "0fd392ff4ad9"
+cy = '''Daeth y trefniant gwirfoddol i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-case-end-on"]
+hash = "3edc8b9c95c0"
+cy = '''Daeth yr achos i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-other"]
+hash = "929c6cbc90df"
+cy = '''{event}: {date}.'''
+
+[strings."ch.reports.charges.role-final-liquidator"]
+hash = "cf14beab45bf"
+cy = '''datodwr'''
+
+[strings."ch.reports.charges.role-proposed-liquidator"]
+hash = "9185d43b04a5"
+cy = '''datodwr arfaethedig'''
+
+[strings."ch.reports.charges.role-provisional-liquidator"]
+hash = "8d46c1a45007"
+cy = '''datodwr dros dro'''
+
+[strings."ch.reports.charges.role-interim-liquidator"]
+hash = "29dd67293367"
+cy = '''datodwr interim'''
+
+[strings."ch.reports.charges.role-receiver"]
+hash = "81bae876b705"
+cy = '''derbynnydd'''
+
+[strings."ch.reports.charges.role-receiver-manager"]
+hash = "f5de45faf71c"
+cy = '''derbynnydd a rheolwr'''
+
+[strings."ch.reports.charges.role-administrative-receiver"]
+hash = "e23ae4770c09"
+cy = '''derbynnydd gweinyddol'''
+
+[strings."ch.reports.charges.role-practitioner"]
+hash = "8111196297d6"
+cy = '''ymarferydd'''
+
+[strings."ch.reports.charges.practitioner-appointed"]
+hash = "c42c85f469d4"
+cy = '''{name}, {role}, a benodwyd {date}.'''
+
+[strings."ch.reports.charges.practitioner"]
+hash = "48729674d966"
+cy = '''{name}, {role}.'''
+
+[strings."ch.reports.charges.practitioner-ceased"]
+hash = "acadd40d3dc9"
+cy = '''Rhoddodd y gorau i weithredu {date}.'''
+
+[strings."ch.reports.charges.not-found"]
+hash = "61a132bc2f3b"
+cy = '''Nid oes gan Dŷ’r Cwmnïau gwmni â’r rhif hwn.'''
+
+[strings."ch.reports.charges.charges-heading"]
+hash = "d3f9533d4d14"
+cy = '''Arwystlon'''
+
+[strings."ch.reports.charges.none"]
+hash = "96870067ef22"
+cy = '''Nid yw’r gofrestr yn dangos unrhyw arwystlon ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.charges.counts"]
+hash = "bb005d7ec639"
+cy = '''Heb eu bodloni: {outstanding}. Wedi’u bodloni’n rhannol: {part}. Wedi’u bodloni: {satisfied}.'''
+
+[strings."ch.reports.charges.first-charges"]
+hash = "9a16c1804a76"
+cy = '''Mae hwn yn dangos y {count} arwystl cyntaf ar y gofrestr.'''
+
+[strings."ch.reports.charges.insolvency-heading"]
+hash = "fbe9be19788d"
+cy = '''Ansolfedd'''
+
+[strings."ch.reports.charges.no-insolvency"]
+hash = "c6638a23ff16"
+cy = '''Nid yw’r gofrestr yn dangos unrhyw achos ansolfedd ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.charges.case"]
+hash = "a499d39f639b"
+cy = '''Achos {number}: {type}'''

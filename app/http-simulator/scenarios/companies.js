@@ -284,3 +284,108 @@ companies[LATE_FIRST_ACCOUNTS_COMPANY_NUMBER] = {
     overdue: false,
   },
 };
+
+// Northgate Printing Limited (00000002) has the register's charges and insolvency: a bank's charge
+// still outstanding, a debenture satisfied, and the creditors' voluntary liquidation that ended in
+// its dissolution. The particulars carry free text, and the liquidator an address, as the real
+// register does, so the reports are seen to drop them.
+const CHARGES_COMPANY_NUMBER = "00000002";
+companies[CHARGES_COMPANY_NUMBER].has_charges = true;
+companies[CHARGES_COMPANY_NUMBER].has_insolvency_history = true;
+
+const chargesByCompanyNumber = {
+  [CHARGES_COMPANY_NUMBER]: {
+    etag: "sim-charges-00000002",
+    total_count: 2,
+    unfiltered_count: 2,
+    satisfied_count: 1,
+    part_satisfied_count: 0,
+    items: [
+      {
+        charge_code: "000000020002",
+        charge_number: 2,
+        status: "outstanding",
+        created_on: "2018-03-12",
+        delivered_on: "2018-03-20",
+        classification: { type: "charge-description", description: "A registered charge" },
+        particulars: {
+          type: "brief-description",
+          description: "The freehold property known as Unit 4, Northgate Trading Estate.",
+          contains_fixed_charge: true,
+          contains_floating_charge: true,
+          floating_charge_covers_all: true,
+        },
+        persons_entitled: [{ name: "Example Bank PLC" }],
+        secured_details: { type: "amount-secured", description: "All monies due or to become due." },
+      },
+      {
+        charge_code: "000000020001",
+        charge_number: 1,
+        status: "fully-satisfied",
+        created_on: "2009-06-01",
+        delivered_on: "2009-06-10",
+        satisfied_on: "2017-11-30",
+        classification: { type: "charge-description", description: "Debenture" },
+        particulars: {
+          type: "short-particulars",
+          description: "Fixed and floating charge over the undertaking.",
+          contains_floating_charge: true,
+        },
+        persons_entitled: [{ name: "Example Finance Limited" }],
+      },
+    ],
+  },
+};
+
+const insolvencyByCompanyNumber = {
+  [CHARGES_COMPANY_NUMBER]: {
+    etag: "sim-insolvency-00000002",
+    status: ["liquidation"],
+    cases: [
+      {
+        type: "creditors-voluntary-liquidation",
+        number: "1",
+        dates: [
+          { type: "wound-up-on", date: "2024-02-05" },
+          { type: "dissolved-on", date: "2025-09-12" },
+        ],
+        practitioners: [
+          {
+            name: "Jane Example",
+            role: "final-liquidator",
+            appointed_on: "2024-02-05",
+            address: { address_line_1: "1 Practitioner Street", locality: "Leeds", postal_code: "LS1 1AA" },
+          },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * Get a company's charges, one page of them. Returns null for a company with no charges so the
+ * caller can respond 404.
+ * @param {string} companyNumber
+ * @param {number} itemsPerPage
+ * @param {number} startIndex
+ * @returns {object|null}
+ */
+export function getCharges(companyNumber, itemsPerPage = 25, startIndex = 0) {
+  const charges = chargesByCompanyNumber[companyNumber];
+  if (!charges) return null;
+  return {
+    ...charges,
+    items_per_page: itemsPerPage,
+    start_index: startIndex,
+    items: charges.items.slice(startIndex, startIndex + itemsPerPage),
+  };
+}
+
+/**
+ * Get a company's insolvency cases. Returns null for a company with none so the caller can respond 404.
+ * @param {string} companyNumber
+ * @returns {object|null}
+ */
+export function getInsolvency(companyNumber) {
+  return insolvencyByCompanyNumber[companyNumber] || null;
+}

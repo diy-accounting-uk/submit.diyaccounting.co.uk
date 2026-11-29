@@ -15,6 +15,7 @@
 // /transactions/{id}/registered-email-address
 
 import { getCompany, searchCompanies, getOfficers, getPscs } from "../scenarios/companies.js";
+import { getCharges, getInsolvency } from "../scenarios/companies.js";
 import { getFilingHistory, getFiling, getDocumentMetadata, getDocumentContent } from "../scenarios/filing-history.js";
 import {
   getRegisteredOfficeAddress,
@@ -134,6 +135,32 @@ export function apiEndpoint(app) {
       return res.status(404).json({ errors: [{ error: "persons-with-significant-control-not-found", type: "ch:service" }] });
     }
 
+    res.json(result);
+  });
+
+  // GET /company/{companyNumber}/charges - public register read, API key authenticated in the real
+  // service, paged by items_per_page and start_index.
+  app.get("/company/:companyNumber/charges", (req, res) => {
+    const { companyNumber } = req.params;
+    console.log(`[http-simulator:companies-house] GET /company/${companyNumber}/charges`);
+    if (!req.headers.authorization) {
+      return res.status(401).json({ errors: [{ error: "invalid-authorization-header", type: "ch:service" }] });
+    }
+    const result = getCharges(companyNumber, parseInt(req.query.items_per_page, 10) || 25, parseInt(req.query.start_index, 10) || 0);
+    if (!result) return res.status(404).json({ errors: [{ error: "company-charges-not-found", type: "ch:service" }] });
+    res.json(result);
+  });
+
+  // GET /company/{companyNumber}/insolvency - public register read, API key authenticated in the
+  // real service.
+  app.get("/company/:companyNumber/insolvency", (req, res) => {
+    const { companyNumber } = req.params;
+    console.log(`[http-simulator:companies-house] GET /company/${companyNumber}/insolvency`);
+    if (!req.headers.authorization) {
+      return res.status(401).json({ errors: [{ error: "invalid-authorization-header", type: "ch:service" }] });
+    }
+    const result = getInsolvency(companyNumber);
+    if (!result) return res.status(404).json({ errors: [{ error: "company-insolvency-not-found", type: "ch:service" }] });
     res.json(result);
   });
 

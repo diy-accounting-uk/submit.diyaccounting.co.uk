@@ -616,3 +616,110 @@ test.describe("The filing record view", () => {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "report-filings-welsh.png"), fullPage: true });
   });
 });
+
+test.describe("The charges and insolvency report", () => {
+  const CHARGES_ANSWER = {
+    status: 200,
+    body: {
+      readAt: READ_AT,
+      hasCharges: true,
+      hasInsolvencyHistory: true,
+      charges: {
+        counts: { outstanding: 1, partSatisfied: 0, satisfied: 1 },
+        truncated: false,
+        items: [
+          {
+            chargeCode: "000000020002",
+            createdOn: "2018-03-12",
+            deliveredOn: "2018-03-20",
+            status: "outstanding",
+            personsEntitled: ["Example Bank PLC"],
+            classification: "A registered charge",
+            containsFixedCharge: true,
+            containsFloatingCharge: true,
+          },
+          {
+            chargeCode: "000000020001",
+            createdOn: "2009-06-01",
+            deliveredOn: "2009-06-10",
+            status: "satisfied",
+            satisfiedOn: "2017-11-30",
+            personsEntitled: ["Example Finance Limited"],
+            classification: "Debenture",
+            containsFixedCharge: false,
+            containsFloatingCharge: true,
+          },
+        ],
+      },
+      insolvency: {
+        cases: [
+          {
+            type: "creditors-voluntary-liquidation",
+            number: "1",
+            dates: [
+              { type: "wound-up-on", date: "2024-02-05" },
+              { type: "dissolved-on", date: "2025-09-12" },
+            ],
+            practitioners: [{ name: "Jane Example", role: "final-liquidator", appointedOn: "2024-02-05" }],
+          },
+        ],
+      },
+    },
+  };
+
+  const EXPECTED = {
+    English: {
+      counts: "Outstanding: 1. Part satisfied: 0. Satisfied: 1.",
+      charge:
+        "Charge created 12 March 2018, delivered 20 March 2018. Persons entitled: Example Bank PLC. Status: outstanding. It contains a fixed charge and a floating charge.",
+      satisfied: "Status: satisfied on 30 November 2017. It contains a floating charge.",
+      caseTitle: "Case 1: Creditors’ voluntary liquidation",
+      woundUp: "Wound up on 5 February 2024.",
+      practitioner: "Jane Example, liquidator, appointed 5 February 2024.",
+    },
+    Welsh: {
+      counts: "Heb eu bodloni: 1. Wedi’u bodloni’n rhannol: 0. Wedi’u bodloni: 1.",
+      charge: "Personau â hawl: Example Bank PLC. Statws: heb ei fodloni. Mae’n cynnwys arwystl sefydlog ac arwystl arnawf.",
+      satisfied: "Statws: wedi’i fodloni ar 30 Tachwedd 2017. Mae’n cynnwys arwystl arnawf.",
+      caseTitle: "Achos 1: Datodiad gwirfoddol gan gredydwyr",
+      woundUp: "Dirwynwyd i ben ar 5 Chwefror 2024.",
+      practitioner: "Jane Example, datodwr, a benodwyd 5 Chwefror 2024.",
+    },
+  };
+
+  for (const language of LANGUAGES) {
+    for (const width of [1280, 390]) {
+      test(`shows each charge, the counts and the insolvency case in ${language.name} at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: CHARGES_ANSWER });
+        await page.goto(`${BASE}${language.prefix}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
+        const rows = page.locator("#drillView .company-report-rows");
+        const expected = EXPECTED[language.name];
+        await expect(rows.locator(".company-report-counts")).toHaveText(expected.counts);
+        await expect(rows).toContainText("000000020002: A registered charge");
+        await expect(rows).toContainText(expected.charge);
+        await expect(rows).toContainText(expected.satisfied);
+        await expect(rows).toContainText(expected.caseTitle);
+        await expect(rows).toContainText(expected.woundUp);
+        await expect(rows).toContainText(expected.practitioner);
+        await expect(page.locator("#drillView .company-report-source")).toContainText(language.source);
+        expect(await scrollsSideways(page)).toBe(false);
+        fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+        await page.screenshot({ path: path.join(SCREENSHOT_DIR, `charges-${language.name.toLowerCase()}-${width}.png`), fullPage: true });
+      });
+    }
+  }
+
+  test("says the register shows no charges and no insolvency case for a company with neither", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: { readAt: READ_AT, hasCharges: false, hasInsolvencyHistory: false, charges: null, insolvency: null },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView .company-report-rows");
+    await expect(rows).toContainText("The register shows no charges for this company.");
+    await expect(rows).toContainText("The register shows no insolvency case for this company.");
+  });
+});

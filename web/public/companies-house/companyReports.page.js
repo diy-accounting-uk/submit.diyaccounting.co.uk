@@ -545,5 +545,214 @@
     return true;
   }
 
+  // The charges and insolvency report's rows: the counts by status, one entry for each charge, and
+  // each insolvency case with its dates and its practitioners' names and roles. A code of the
+  // register's that the page has no words for shows as the register writes it.
+  const companyDate = (isoDate) => window.companiesHouseLabels.formatCompanyDate(isoDate);
+  const registerCode = (code) => String(code || "").replace(/-/g, " ");
+
+  function chargeStatusText(row) {
+    if (row.status === "satisfied" && row.satisfiedOn) {
+      return siteText("ch.reports.charges.status-satisfied-on", "Status: satisfied on {date}.", { date: companyDate(row.satisfiedOn) });
+    }
+    if (row.status === "satisfied") return siteText("ch.reports.charges.status-satisfied", "Status: satisfied.");
+    if (row.status === "part-satisfied") return siteText("ch.reports.charges.status-part-satisfied", "Status: part satisfied.");
+    return siteText("ch.reports.charges.status-outstanding", "Status: outstanding.");
+  }
+
+  function chargeKindText(row) {
+    if (row.containsFixedCharge && row.containsFloatingCharge) {
+      return siteText("ch.reports.charges.fixed-and-floating", "It contains a fixed charge and a floating charge.");
+    }
+    if (row.containsFixedCharge) return siteText("ch.reports.charges.fixed", "It contains a fixed charge.");
+    if (row.containsFloatingCharge) return siteText("ch.reports.charges.floating", "It contains a floating charge.");
+    return null;
+  }
+
+  function chargeText(row) {
+    return [
+      row.deliveredOn
+        ? siteText("ch.reports.charges.created-delivered", "Charge created {created}, delivered {delivered}.", {
+            created: companyDate(row.createdOn),
+            delivered: companyDate(row.deliveredOn),
+          })
+        : siteText("ch.reports.charges.created", "Charge created {created}.", { created: companyDate(row.createdOn) }),
+      row.personsEntitled.length > 0
+        ? siteText("ch.reports.charges.persons-entitled", "Persons entitled: {names}.", { names: row.personsEntitled.join(", ") })
+        : null,
+      chargeStatusText(row),
+      chargeKindText(row),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  function insolvencyCaseType(type) {
+    switch (type) {
+      case "compulsory-liquidation":
+        return siteText("ch.reports.charges.case-compulsory-liquidation", "Compulsory liquidation");
+      case "creditors-voluntary-liquidation":
+        return siteText("ch.reports.charges.case-creditors-voluntary-liquidation", "Creditors’ voluntary liquidation");
+      case "members-voluntary-liquidation":
+        return siteText("ch.reports.charges.case-members-voluntary-liquidation", "Members’ voluntary liquidation");
+      case "in-administration":
+        return siteText("ch.reports.charges.case-in-administration", "Administration");
+      case "corporate-voluntary-arrangement":
+        return siteText("ch.reports.charges.case-corporate-voluntary-arrangement", "Company voluntary arrangement");
+      case "administrative-receiver":
+        return siteText("ch.reports.charges.case-administrative-receiver", "Administrative receivership");
+      case "receiver-manager":
+        return siteText("ch.reports.charges.case-receiver-manager", "Receiver and manager");
+      case "receivership":
+        return siteText("ch.reports.charges.case-receivership", "Receivership");
+      case "moratorium":
+        return siteText("ch.reports.charges.case-moratorium", "Moratorium");
+      case "foreign-insolvency":
+        return siteText("ch.reports.charges.case-foreign-insolvency", "Foreign insolvency");
+      default:
+        return registerCode(type);
+    }
+  }
+
+  function insolvencyDateText({ type, date }) {
+    const values = { date: companyDate(date) };
+    switch (type) {
+      case "wound-up-on":
+        return siteText("ch.reports.charges.date-wound-up-on", "Wound up on {date}.", values);
+      case "petitioned-on":
+        return siteText("ch.reports.charges.date-petitioned-on", "Petition presented on {date}.", values);
+      case "concluded-winding-up-on":
+        return siteText("ch.reports.charges.date-concluded-winding-up-on", "Winding up concluded on {date}.", values);
+      case "due-to-be-dissolved-on":
+        return siteText("ch.reports.charges.date-due-to-be-dissolved-on", "Due to be dissolved on {date}.", values);
+      case "dissolved-on":
+        return siteText("ch.reports.charges.date-dissolved-on", "Dissolved on {date}.", values);
+      case "administration-started-on":
+        return siteText("ch.reports.charges.date-administration-started-on", "Administration started on {date}.", values);
+      case "administration-ended-on":
+        return siteText("ch.reports.charges.date-administration-ended-on", "Administration ended on {date}.", values);
+      case "voluntary-arrangement-started-on":
+        return siteText("ch.reports.charges.date-voluntary-arrangement-started-on", "Voluntary arrangement started on {date}.", values);
+      case "voluntary-arrangement-ended-on":
+        return siteText("ch.reports.charges.date-voluntary-arrangement-ended-on", "Voluntary arrangement ended on {date}.", values);
+      case "case-end-on":
+        return siteText("ch.reports.charges.date-case-end-on", "Case ended on {date}.", values);
+      default:
+        return siteText("ch.reports.charges.date-other", "{event}: {date}.", { event: registerCode(type), date: values.date });
+    }
+  }
+
+  function practitionerRole(role) {
+    switch (role) {
+      case "final-liquidator":
+        return siteText("ch.reports.charges.role-final-liquidator", "liquidator");
+      case "proposed-liquidator":
+        return siteText("ch.reports.charges.role-proposed-liquidator", "proposed liquidator");
+      case "provisional-liquidator":
+        return siteText("ch.reports.charges.role-provisional-liquidator", "provisional liquidator");
+      case "interim-liquidator":
+        return siteText("ch.reports.charges.role-interim-liquidator", "interim liquidator");
+      case "receiver":
+        return siteText("ch.reports.charges.role-receiver", "receiver");
+      case "receiver-manager":
+        return siteText("ch.reports.charges.role-receiver-manager", "receiver and manager");
+      case "administrative-receiver":
+        return siteText("ch.reports.charges.role-administrative-receiver", "administrative receiver");
+      case "practitioner":
+        return siteText("ch.reports.charges.role-practitioner", "practitioner");
+      default:
+        return registerCode(role);
+    }
+  }
+
+  function practitionerText(practitioner) {
+    const values = { name: practitioner.name, role: practitionerRole(practitioner.role) };
+    const appointed = practitioner.appointedOn
+      ? siteText("ch.reports.charges.practitioner-appointed", "{name}, {role}, appointed {date}.", {
+          ...values,
+          date: companyDate(practitioner.appointedOn),
+        })
+      : siteText("ch.reports.charges.practitioner", "{name}, {role}.", values);
+    const ceased = practitioner.ceasedToActOn
+      ? siteText("ch.reports.charges.practitioner-ceased", "Ceased to act {date}.", { date: companyDate(practitioner.ceasedToActOn) })
+      : null;
+    return [appointed, ceased].filter(Boolean).join(" ");
+  }
+
+  function renderCharges(container, answer) {
+    if (answer.notFound) {
+      container.appendChild(
+        element("p", null, siteText("ch.reports.charges.not-found", "Companies House has no company with this number.")),
+      );
+      return;
+    }
+    container.appendChild(element("h5", null, siteText("ch.reports.charges.charges-heading", "Charges")));
+    const charges = answer.charges;
+    if (!charges) {
+      container.appendChild(element("p", null, siteText("ch.reports.charges.none", "The register shows no charges for this company.")));
+    } else {
+      container.appendChild(
+        element(
+          "p",
+          "company-report-counts",
+          siteText("ch.reports.charges.counts", "Outstanding: {outstanding}. Part satisfied: {part}. Satisfied: {satisfied}.", {
+            outstanding: charges.counts.outstanding,
+            part: charges.counts.partSatisfied,
+            satisfied: charges.counts.satisfied,
+          }),
+        ),
+      );
+      if (charges.truncated) {
+        container.appendChild(
+          element(
+            "p",
+            "hint",
+            siteText("ch.reports.charges.first-charges", "This shows the first {count} charges on the register.", {
+              count: charges.items.length,
+            }),
+          ),
+        );
+      }
+      const list = element("ul", "company-report-list");
+      charges.items.forEach((row) => {
+        const item = element("li");
+        const title = [row.chargeCode, row.classification].filter(Boolean).join(": ");
+        if (title) item.appendChild(element("strong", null, title));
+        item.appendChild(element("p", null, chargeText(row)));
+        list.appendChild(item);
+      });
+      container.appendChild(list);
+    }
+
+    container.appendChild(element("h5", null, siteText("ch.reports.charges.insolvency-heading", "Insolvency")));
+    const cases = answer.insolvency?.cases || [];
+    if (!answer.hasInsolvencyHistory || cases.length === 0) {
+      container.appendChild(
+        element("p", null, siteText("ch.reports.charges.no-insolvency", "The register shows no insolvency case for this company.")),
+      );
+      return;
+    }
+    const caseList = element("ul", "company-report-list");
+    cases.forEach((insolvencyCase) => {
+      const item = element("li");
+      item.appendChild(
+        element(
+          "strong",
+          null,
+          siteText("ch.reports.charges.case", "Case {number}: {type}", {
+            number: insolvencyCase.number,
+            type: insolvencyCaseType(insolvencyCase.type),
+          }),
+        ),
+      );
+      insolvencyCase.dates.forEach((date) => item.appendChild(element("p", null, insolvencyDateText(date))));
+      insolvencyCase.practitioners.forEach((practitioner) => item.appendChild(element("p", null, practitionerText(practitioner))));
+      caseList.appendChild(item);
+    });
+    container.appendChild(caseList);
+  }
+
+  REPORT_VIEWS.charges = renderCharges;
+
   window.companyReports = { renderReportsIndex, renderReportView };
 })();
