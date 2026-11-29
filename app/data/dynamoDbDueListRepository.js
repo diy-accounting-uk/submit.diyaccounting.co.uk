@@ -8,11 +8,12 @@
 //   business#<id>                                  a business on the list
 //   row#<businessId>#<type>#<periodEnd or date>    a row due for that business
 //   feed                                           the account's calendar feed token, by its hash
-//   count                                          how many businesses and rows the account holds
+//   count                                          how many businesses, watched businesses and rows the account holds
 //   seen#<companyNumber>                           the last filing seen for a watched company
+//   alert#<companyNumber>#<transactionId>          a watched company's filing kept for the daily alert email
 // A calendar feed's lookup sits in its own partition, feed#<sha256 of the token>, so the feed URL
 // finds the account without its sub. The index job-jobOn-index finds the items a daily job is due
-// to act on (job = refresh or remind, jobOn a date); an item with a job holds the raw sub, which
+// to act on (job = refresh, remind or alert, jobOn a date); an item with a job holds the raw sub, which
 // the jobs need to find the account's address.
 //
 // The limits of businesses and rows hold under writes that arrive at once because a write that adds
@@ -169,27 +170,41 @@ function withJobSub(item, userSub) {
   return item.job ? { ...item, sub: userSub } : item;
 }
 
+const WATCHED_KIND = "watched";
 const isBusiness = (item) => item.sk.startsWith("business#");
 const isRow = (item) => item.sk.startsWith("row#");
+// What the count item counts. A watched company is a business of kind "watched", counted apart from
+// the account's own businesses so that its watch list never takes their places.
+const COUNTED = {
+  businesses: (item) => isBusiness(item) && item.kind !== WATCHED_KIND,
+  watched: (item) => isBusiness(item) && item.kind === WATCHED_KIND,
+  rows: isRow,
+};
+const COUNTED_NAMES = Object.keys(COUNTED);
+const countedOf = (kind) => (kind === WATCHED_KIND ? "watched" : "businesses");
+const countItems = (items) => Object.fromEntries(COUNTED_NAMES.map((name) => [name, items.filter(COUNTED[name]).length]));
 const isConditionFailure = (error) => error?.name === "ConditionalCheckFailedException";
 
 /**
- * Counts the account's businesses and rows, under every salt version, and writes the count item
- * under the current hash when it differs. A count changed within COUNT_SETTLE_MS is kept, because
- * it may hold reservations for items another write has not written yet. The count item is read
- * first, and the write holds only if it is still as read, so a reservation that lands while this
- * counts is not lost.
+ * Counts the account's businesses, watched businesses and rows, under every salt version, and writes
+ * the count item under the current hash where it differs. A count changed within COUNT_SETTLE_MS is
+ * kept, because it may hold reservations for items another write has not written yet; a name the
+ * count item does not hold yet is counted all the same. The count item is read first, and the write
+ * holds only if each name it writes is still as read, so a reservation that lands while this counts
+ * is not lost.
  * @param {string} userSub
- * @returns {Promise<{businesses: number, rows: number}>}
+ * @returns {Promise<{businesses: number, watched: number, rows: number}>}
  */
 async function recount(userSub) {
   const tableName = getResourceName(TABLE);
   const key = { hashedSub: hashSub(userSub), sk: COUNT_SK };
   const seen = (await executeDynamoDbCommand((module) => new module.GetCommand({ TableName: tableName, Key: key, ConsistentRead: true })))
     .Item;
-  if (seen && Date.now() - (seen.countedAt ?? 0) < COUNT_SETTLE_MS) return { businesses: seen.businesses, rows: seen.rows };
+  const settling = seen && Date.now() - (seen.countedAt ?? 0) < COUNT_SETTLE_MS;
+  const kept = settling ? COUNTED_NAMES.filter((name) => seen[name] !== undefined) : [];
+  if (kept.length === COUNTED_NAMES.length) return Object.fromEntries(COUNTED_NAMES.map((name) => [name, seen[name]]));
   const items = await itemsOfAccount(userSub);
-  const counts = { businesses: items.filter(isBusiness).length, rows: items.filter(isRow).length };
+  const counts = countItems(items);
   // A count under an earlier salt version that moved within the settle window may hold reservations
   // for items a write that began before the rotation is still writing there: those are its count
   // less the items it counts, which are those still under that version and those moved from it.
@@ -203,25 +218,33 @@ async function recount(userSub) {
     if (!earlier || Date.now() - (earlier.countedAt ?? 0) >= COUNT_SETTLE_MS) continue;
     // The earlier count counts every item the account held under that version, so an item the
     // rotation has moved from there (marked from:<version>) is one of its items, not a reservation.
-    const there = items.filter((item) => item.hashedSub === hashedSub || item.saltRotation === `from:${version}`);
-    counts.businesses += Math.max(0, (earlier.businesses ?? 0) - there.filter(isBusiness).length);
-    counts.rows += Math.max(0, (earlier.rows ?? 0) - there.filter(isRow).length);
+    const there = countItems(items.filter((item) => item.hashedSub === hashedSub || item.saltRotation === `from:${version}`));
+    for (const name of COUNTED_NAMES) {
+      if (earlier[name] !== undefined) counts[name] += Math.max(0, earlier[name] - there[name]);
+    }
   }
-  if (seen && seen.businesses === counts.businesses && seen.rows === counts.rows) return counts;
+  for (const name of kept) counts[name] = seen[name];
+  const written = COUNTED_NAMES.filter((name) => !kept.includes(name) && seen?.[name] !== counts[name]);
+  if (written.length === 0) return counts;
+  const condition = seen
+    ? written.map((name) => (seen[name] === undefined ? `attribute_not_exists(#${name})` : `#${name} = :seen_${name}`)).join(" AND ")
+    : "attribute_not_exists(sk)";
+  const assignments = written.map((name) => "#" + name + " = :" + name).join(", ");
   try {
     await executeDynamoDbCommand(
       (module) =>
         new module.UpdateCommand({
           TableName: tableName,
           Key: key,
-          UpdateExpression: "SET #businesses = :businesses, #rows = :rows, countedAt = :now",
-          ConditionExpression: seen ? "#businesses = :seenBusinesses AND #rows = :seenRows" : "attribute_not_exists(sk)",
-          ExpressionAttributeNames: { "#businesses": "businesses", "#rows": "rows" },
+          UpdateExpression: `SET ${assignments}, countedAt = :now`,
+          ConditionExpression: condition,
+          ExpressionAttributeNames: Object.fromEntries(written.map((name) => [`#${name}`, name])),
           ExpressionAttributeValues: {
-            ":businesses": counts.businesses,
-            ":rows": counts.rows,
+            ...Object.fromEntries(written.map((name) => [`:${name}`, counts[name]])),
             ":now": Date.now(),
-            ...(seen ? { ":seenBusinesses": seen.businesses, ":seenRows": seen.rows } : {}),
+            ...(seen
+              ? Object.fromEntries(written.filter((name) => seen[name] !== undefined).map((name) => [`:seen_${name}`, seen[name]]))
+              : {}),
           },
         }),
     );
@@ -237,7 +260,7 @@ async function recount(userSub) {
  * the count exists and stays within the cap. A missing or refused count is counted again from the
  * account's items, and the reservation tried again, before it answers that there is no room.
  * @param {string} userSub
- * @param {"businesses"|"rows"} counted
+ * @param {"businesses"|"watched"|"rows"} counted
  * @param {number} change - More than 0
  * @param {number} cap
  * @returns {Promise<string|null>} The hash whose count item holds the reservation, which the write's
@@ -273,7 +296,7 @@ async function reserve(userSub, counted, change, cap) {
  * reservation held for items that were not written. With no count item, the account's items are
  * counted, which already holds the change.
  * @param {string} userSub
- * @param {"businesses"|"rows"} counted
+ * @param {"businesses"|"watched"|"rows"} counted
  * @param {number} change
  * @param {string} [countHash] - The count item's hash: the one a reservation was made on, so a write
  *   that reserved before a salt rotation's cutover gives back to the count it reserved on
@@ -326,7 +349,7 @@ async function removeItem(key) {
  * @param {string} userSub
  * @param {{id: string, kind: string, label: string, companyNumber?: string, itsa?: boolean, hmrcReadAt?: string,
  *   job?: string, jobOn?: string}} business
- * @param {number} [cap] - The most businesses the account holds
+ * @param {number} [cap] - The most businesses of its count the account holds: its own, or the companies it watches
  * @returns {Promise<{item: object, created: boolean}>} The stored item, and whether it is new
  * @throws {DueListFullError} When the account holds the cap of businesses
  */
@@ -347,14 +370,15 @@ export async function putBusiness(userSub, business, cap = DUE_LIST_BUSINESS_CAP
       }
       continue;
     }
-    const countHash = await reserve(userSub, "businesses", 1, cap);
+    const counted = countedOf(business.kind);
+    const countHash = await reserve(userSub, counted, 1, cap);
     if (!countHash) throw new DueListFullError("businesses");
     const item = withJobSub({ hashedSub: countHash, sk, businessId: id, ...fields }, userSub);
     if (await conditionalPut(item, "attribute_not_exists(sk)")) {
       logger.info({ message: "Due list business stored", kind: business.kind, created: true });
       return { item, created: true };
     }
-    await adjustCount(userSub, "businesses", -1, countHash);
+    await adjustCount(userSub, counted, -1, countHash);
   }
   throw new DueListBusyError();
 }
@@ -372,7 +396,7 @@ export async function deleteBusiness(userSub, businessId) {
   let removed = 0;
   if (business && (await removeItem({ hashedSub: business.hashedSub, sk: business.sk }))) {
     removed += 1;
-    await adjustCount(userSub, "businesses", -1);
+    await adjustCount(userSub, countedOf(business.kind), -1);
   }
   const rows = (business ? await itemsOfAccount(userSub) : items).filter((item) => item.sk.startsWith(businessRowsPrefix(businessId)));
   const unwritten = await batchWrite(rows.map((item) => ({ DeleteRequest: { Key: { hashedSub: item.hashedSub, sk: item.sk } } })));
@@ -592,7 +616,7 @@ export async function advanceReminder(key, nextJobOn) {
 
 /**
  * The items a daily job is due to act on: those whose job is this job and whose jobOn is on or before the date.
- * @param {"refresh"|"remind"} job
+ * @param {"refresh"|"remind"|"alert"} job
  * @param {string} date - YYYY-MM-DD
  * @returns {Promise<object[]>}
  */
@@ -639,6 +663,46 @@ export async function putSeen(userSub, companyNumber, seen) {
         Item: { hashedSub: hashSub(userSub), sk: seenSk(companyNumber), ...seen },
       }),
   );
+}
+
+/**
+ * Keeps a watched company's new filings for the account's next daily alert email: one item each,
+ * keyed by its transaction, so a filing kept twice is kept once.
+ * @param {string} userSub
+ * @param {{companyNumber: string, label: string}} company
+ * @param {Array<{transactionId: string, date: string, category: string, type: string, description?: string, descriptionValues?: object}>} filings
+ * @param {string} jobOn - YYYY-MM-DD, the first day the daily job sends them
+ * @throws {Error} When a filing could not be kept, so what the account saw is not moved past it
+ */
+export async function putWatchAlerts(userSub, company, filings, jobOn) {
+  const hashedSub = hashSub(userSub);
+  const unwritten = await batchWrite(
+    filings.map(({ transactionId, ...filing }) => ({
+      PutRequest: {
+        Item: withJobSub(
+          {
+            hashedSub,
+            sk: `alert#${company.companyNumber}#${transactionId}`,
+            companyNumber: company.companyNumber,
+            label: company.label,
+            filing,
+            job: "alert",
+            jobOn,
+          },
+          userSub,
+        ),
+      },
+    })),
+  );
+  if (unwritten.length > 0) throw new Error(`${unwritten.length} of ${filings.length} watch alerts could not be kept`);
+}
+
+/**
+ * Removes a kept watch alert once the daily job has dealt with it.
+ * @param {{hashedSub: string, sk: string}} key - The alert's key, as the job index answered it
+ */
+export async function deleteWatchAlert(key) {
+  await removeItem({ hashedSub: key.hashedSub, sk: key.sk });
 }
 
 /**

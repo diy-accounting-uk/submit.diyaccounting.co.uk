@@ -634,7 +634,7 @@ describe("data/dynamoDbDueListRepository limits", () => {
   });
 
   test("a count moved within the settle window is kept by a recount, because another write's rows may be on their way", async () => {
-    countRefuses({ count: { ...COUNT_KEY, businesses: 1, rows: 499, countedAt: Date.now() } });
+    countRefuses({ count: { ...COUNT_KEY, businesses: 1, watched: 0, rows: 499, countedAt: Date.now() } });
 
     await expect(putRows("user-1", rowsOf(2))).rejects.toMatchObject({ name: "DueListFullError" });
     expect(sent("Query").filter((command) => command.params.ConsistentRead)).toHaveLength(1);

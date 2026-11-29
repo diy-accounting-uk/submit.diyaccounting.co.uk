@@ -6,8 +6,9 @@
 // each business whose refresh is due, reads each distinct company's profile once and writes the rows
 // of every account that holds the company, then moves the refresh to tomorrow. A sole trader's rows
 // need no call and move to the next 6 April. A watched company's filing history is read once for all
-// the accounts that watch it; a filing newer than the last an account saw goes in that account's one
-// email of the day, when its watch alerts are on, and the first read only records what is there.
+// the accounts that watch it; a filing newer than the last an account saw is kept for that account's
+// one alert email of the day, which the daily reminders job sends, and the first read only records
+// what is there.
 // Calls go one each 6 seconds, stop after 13 minutes and stop at once while a Companies House stop is
 // set; the next hour goes on from where this one ended.
 
@@ -24,11 +25,9 @@ import {
   getSeen,
   putRows,
   putSeen,
+  putWatchAlerts,
   queryJobsDue,
 } from "../../data/dynamoDbDueListRepository.js";
-import { getAccountSettings } from "../../data/dynamoDbBundleRepository.js";
-import { resolveAccountSettings } from "../../lib/accountSettings.js";
-import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
 import { nextReadDay, writeCompanyRows, writeSoleTraderRows } from "../../services/dueListCompaniesHouse.js";
 import { newFilingsSince, seenOf } from "../../services/dueListWatched.js";
 
@@ -54,31 +53,54 @@ const readTomorrow = (business, today) =>
   );
 
 /**
- * For each account that watches the company: the filings newer than the last it saw, queued for its
- * email, and what it saw now recorded. The first read records only.
+ * For each account that watches the company: the filings newer than the last it saw, kept for its
+ * daily alert email, and only then what it saw moved on, so a filing is never seen and not kept. The
+ * first read records only.
  * @param {object[]} holders - The watched businesses of the company, one per account
  * @param {object[]} filings - Page 1 of the history, newest first, as mapFiling gives them
- * @param {Map<string, object[]>} alertsBySub - Each account's queued companies
+ * @param {string} today - YYYY-MM-DD
+ * @returns {Promise<{kept: number, failures: number}>} The filings kept, and the accounts whose filings
+ *   could not be kept, which the next read finds again
  */
-export async function compareWatchedFilings(holders, filings, alertsBySub) {
+export async function compareWatchedFilings(holders, filings, today) {
+  let kept = 0;
+  let failures = 0;
   for (const business of holders) {
     if (!business.sub) continue;
-    const seen = await getSeen(business.sub, business.companyNumber);
-    const fresh = seen ? newFilingsSince(filings, seen) : [];
-    if (fresh.length > 0) {
-      if (!alertsBySub.has(business.sub)) alertsBySub.set(business.sub, []);
-      alertsBySub.get(business.sub).push({
-        companyNumber: business.companyNumber,
-        label: business.label,
-        filings: fresh.map(({ date, category, type }) => ({ date, category, type })),
-      });
+    try {
+      kept += await compareForAccount(business, filings, today);
+    } catch (error) {
+      failures += 1;
+      logger.warn({ message: "A watched company's new filings were not kept; the next read finds them again", error: error.message });
     }
-    if (!seen || fresh.length > 0) await putSeen(business.sub, business.companyNumber, seenOf(filings));
   }
+  return { kept, failures };
+}
+
+async function compareForAccount(business, filings, today) {
+  const seen = await getSeen(business.sub, business.companyNumber);
+  const fresh = seen ? newFilingsSince(filings, seen) : [];
+  if (fresh.length > 0) {
+    await putWatchAlerts(
+      business.sub,
+      { companyNumber: business.companyNumber, label: business.label },
+      fresh.map(({ transactionId, date, category, type, description, descriptionValues }) => ({
+        transactionId,
+        date,
+        category,
+        type,
+        ...(description ? { description } : {}),
+        ...(descriptionValues ? { descriptionValues } : {}),
+      })),
+      today,
+    );
+  }
+  if (!seen || fresh.length > 0) await putSeen(business.sub, business.companyNumber, seenOf(filings));
+  return fresh.length;
 }
 
 // A watched company's history read for all its watchers; "stop" when Companies House says to stop.
-async function readWatchedHistory({ companyNumber, holders, readHistory, today, outcome, alertsBySub }) {
+async function readWatchedHistory({ companyNumber, holders, readHistory, today, outcome }) {
   const response = await readHistory(companyNumber);
   if (response.status === 429) {
     outcome.rateLimited += 1;
@@ -88,32 +110,14 @@ async function readWatchedHistory({ companyNumber, holders, readHistory, today, 
   }
   if (response.ok) {
     outcome.historiesRead += 1;
-    await compareWatchedFilings(holders, (response.data?.items ?? []).map(mapFiling), alertsBySub);
+    const { kept, failures } = await compareWatchedFilings(holders, (response.data?.items ?? []).map(mapFiling), today);
+    outcome.alertsKept += kept;
+    outcome.failures += failures;
   } else {
     outcome.failures += 1;
   }
   for (const business of holders) await readTomorrow(business, today);
   return "next";
-}
-
-// One email a day per account whose watch alerts are on, listing each watched company that filed.
-async function sendWatchAlerts(alertsBySub) {
-  let sent = 0;
-  for (const [userSub, companies] of alertsBySub) {
-    try {
-      const settings = resolveAccountSettings(await getAccountSettings(userSub));
-      if (!settings.watchAlerts) continue;
-      await requestCustomerEmail({
-        kind: "watched-company-filed",
-        userSub,
-        data: { companies, ...(settings.language === "cy" ? { language: "cy" } : {}) },
-      });
-      sent += 1;
-    } catch (error) {
-      logger.warn({ message: "A watched company alert was not sent", error: error.message });
-    }
-  }
-  return sent;
 }
 
 const realWait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -139,7 +143,7 @@ async function writeForAccount(write, business) {
 /**
  * One run of the refresh.
  * @param {{now?: () => number, wait?: (ms: number) => Promise<void>, readProfile?: typeof getCompanyProfile, readHistory?: typeof readFirstHistoryPage}} [deps]
- * @returns {Promise<{companiesRead: number, historiesRead: number, alertEmails: number, rateLimited: number, failures: number, soleTraders: number, stoppedEarly: boolean}>}
+ * @returns {Promise<{companiesRead: number, historiesRead: number, alertsKept: number, rateLimited: number, failures: number, soleTraders: number, stoppedEarly: boolean}>}
  */
 export async function refreshDueList({
   now = Date.now,
@@ -150,7 +154,7 @@ export async function refreshDueList({
   const started = now();
   const today = new Date(started).toISOString().slice(0, 10);
   const due = (await queryJobsDue("refresh", today)).filter((item) => String(item.sk).startsWith("business#"));
-  const outcome = { companiesRead: 0, historiesRead: 0, alertEmails: 0, rateLimited: 0, failures: 0, soleTraders: 0, stoppedEarly: false };
+  const outcome = { companiesRead: 0, historiesRead: 0, alertsKept: 0, rateLimited: 0, failures: 0, soleTraders: 0, stoppedEarly: false };
 
   for (const business of due.filter((item) => item.kind === "sole-trader")) {
     if (await writeForAccount(() => writeSoleTraderRows(business.sub, business, new Date(now())), business)) outcome.soleTraders += 1;
@@ -176,7 +180,6 @@ export async function refreshDueList({
     ...[...holdersByCompany].map(([companyNumber, holders]) => ({ kind: "profile", companyNumber, holders })),
     ...[...watchersByCompany].map(([companyNumber, holders]) => ({ kind: "history", companyNumber, holders })),
   ];
-  const alertsBySub = new Map();
 
   let calls = 0;
   for (const { kind, companyNumber, holders } of reads) {
@@ -193,7 +196,7 @@ export async function refreshDueList({
     }
     calls += 1;
     if (kind === "history") {
-      if ((await readWatchedHistory({ companyNumber, holders, readHistory, today, outcome, alertsBySub })) === "stop") break;
+      if ((await readWatchedHistory({ companyNumber, holders, readHistory, today, outcome })) === "stop") break;
       continue;
     }
     const { chResponse, profile } = await readProfile(companyNumber);
@@ -215,10 +218,9 @@ export async function refreshDueList({
     }
   }
 
-  outcome.alertEmails = await sendWatchAlerts(alertsBySub);
   emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListCompaniesRead", value: outcome.companiesRead });
   emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListHistoriesRead", value: outcome.historiesRead });
-  emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListWatchAlertEmails", value: outcome.alertEmails });
+  emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListWatchAlertsKept", value: outcome.alertsKept });
   emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListCompaniesHouse429", value: outcome.rateLimited });
   emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListRefreshFailures", value: outcome.failures });
   logger.info({ message: "Due list refresh finished", ...outcome });

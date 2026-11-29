@@ -25,7 +25,6 @@ vi.mock("@app/services/subHasher.js", () => ({ initializeSalt: async () => {} })
 
 const { mirrorWatchList, ingestHandler } = await import("@app/functions/account/accountSettingsPut.js");
 const { watchedBusinessId } = await import("@app/services/dueListWatched.js");
-const { DUE_LIST_BUSINESS_CAP } = await import("@app/services/dueList.js");
 const { WATCH_LIST_CAP } = await import("@app/lib/accountSettings.js");
 
 const putEvent = (body) => ({
@@ -43,13 +42,14 @@ describe("account settings write mirrors the watch list on the due list", () => 
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-29T10:00:00Z"));
     process.env.BUNDLE_DYNAMODB_TABLE_NAME = "test-bundles";
+    process.env.ENVIRONMENT_NAME = "test";
     for (const mock of [mockListBusinessesAndRows, mockPutBusiness, mockDeleteBusiness, mockDeleteSeen, mockUpdateAccountSettings])
       mock.mockReset();
     mockListBusinessesAndRows.mockResolvedValue({ businesses: [], rows: [] });
   });
   afterEach(() => vi.useRealTimers());
 
-  test("adds each watched company as a watched business due its first read today, with room beyond the account's own cap", async () => {
+  test("adds each watched company as a watched business due its first read today, counted against the watch list's own cap", async () => {
     await mirrorWatchList("user-1", { watchAlerts: true, watchedCompanies: ["00000001"] });
 
     expect(mockPutBusiness).toHaveBeenCalledWith(
@@ -62,7 +62,7 @@ describe("account settings write mirrors the watch list on the due list", () => 
         job: "refresh",
         jobOn: "2026-11-29",
       },
-      DUE_LIST_BUSINESS_CAP + WATCH_LIST_CAP,
+      WATCH_LIST_CAP,
     );
   });
 
@@ -97,13 +97,43 @@ describe("account settings write mirrors the watch list on the due list", () => 
     expect(mockListBusinessesAndRows).not.toHaveBeenCalled();
   });
 
-  test("a mirror that fails leaves the settings saved", async () => {
+  test("a mirror that fails leaves the settings saved and says the watch list did not reach the due list", async () => {
     mockUpdateAccountSettings.mockResolvedValue({ watchAlerts: true, watchedCompanies: ["00000001"] });
     mockListBusinessesAndRows.mockRejectedValue(new Error("throttled"));
 
     const response = await ingestHandler(putEvent({ watchAlerts: true }));
 
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body).settings.watchAlerts).toBe(true);
+    expect(JSON.parse(response.body)).toMatchObject({ settings: { watchAlerts: true }, watchListMirror: "failed" });
+  });
+
+  test("a mirror that holds says nothing more", async () => {
+    mockUpdateAccountSettings.mockResolvedValue({ watchAlerts: true, watchedCompanies: ["00000001"] });
+
+    const response = await ingestHandler(putEvent({ watchAlerts: true }));
+
+    expect(JSON.parse(response.body)).not.toHaveProperty("watchListMirror");
+  });
+
+  test.each(["dueReminders", "watchAlerts"])(
+    "where the due list is not listed, as on prod, %s is refused and nothing is written",
+    async (name) => {
+      process.env.ENVIRONMENT_NAME = "prod";
+
+      const response = await ingestHandler(putEvent({ [name]: true }));
+
+      expect(response.statusCode).toBe(400);
+      expect(response.body).toContain(`Setting ${name} needs the due list, which is not offered here`);
+      expect(mockUpdateAccountSettings).not.toHaveBeenCalled();
+    },
+  );
+
+  test("where the due list is not listed, the other settings are still written", async () => {
+    process.env.ENVIRONMENT_NAME = "prod";
+    mockUpdateAccountSettings.mockResolvedValue({ passGeneration: false });
+
+    const response = await ingestHandler(putEvent({ passGeneration: false }));
+
+    expect(response.statusCode).toBe(200);
   });
 });

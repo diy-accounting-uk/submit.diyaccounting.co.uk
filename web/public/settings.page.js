@@ -41,7 +41,9 @@ function saveOnChange(input, name) {
     const wanted = input.checked;
     input.disabled = true;
     try {
-      input.checked = (await updateAccountSetting(name, wanted))[name];
+      const stored = await updateAccountSetting(name, wanted);
+      input.checked = stored[name];
+      if (stored.watchListMirror === "failed") showWatchListNotMirrored();
     } catch (error) {
       input.checked = !wanted;
       showSaveFailure(error);
@@ -57,6 +59,17 @@ function keepLanguageOnAccount(stored) {
   if (chosen !== "en" && chosen !== "cy") return;
   if (chosen === stored) return;
   updateAccountSetting("language", chosen).catch((error) => console.error("settings: could not keep the language on the account", error));
+}
+
+function showWatchListNotMirrored() {
+  if (!window.showStatus) return;
+  window.showStatus(
+    siteText(
+      "settings.watch-list-not-mirrored",
+      "Watch alerts are saved, but your watch list was not added to your due list, so no alert comes yet. Turn the switch off and on again to try again.",
+    ),
+    "error",
+  );
 }
 
 function showSaveFailure(error) {

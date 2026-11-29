@@ -27306,6 +27306,10 @@ cy = '''Nid oedd modd darllen eich bwndeli, felly efallai fod y dudalen hon yn c
 hash = "8d89bda94de9"
 cy = '''Nid oedd modd darllen gosodiadau eich cyfrif, felly ni ellir eu newid nawr. Ail-lwythwch y dudalen i roi cynnig arall arni.'''
 
+[strings."settings.watch-list-not-mirrored"]
+hash = "6b594d289ff6"
+cy = '''Mae rhybuddion gwylio wedi’u cadw, ond ni chafodd eich rhestr wylio ei hychwanegu at eich rhestr dyddiadau dyledus, felly ni fydd unrhyw rybudd yn dod eto. Trowch y switsh i ffwrdd ac ymlaen eto i roi cynnig arall arni.'''
+
 [strings."usage.read-failed"]
 hash = "805a68ba8dd4"
 cy = '''Nid oedd modd darllen eich bwndeli a’ch credydau (tokens). Ail-lwythwch y dudalen i roi cynnig arall arni.'''

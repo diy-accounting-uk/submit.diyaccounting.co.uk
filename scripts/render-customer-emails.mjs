@@ -60,12 +60,30 @@ const DUE_REMINDER_ROWS = [
 // Two watched companies that filed: one with its accounts, one with an officer change and its
 // confirmation statement.
 const WATCHED_COMPANIES = [
-  { companyNumber: "00000001", label: "00000001", filings: [{ date: "2026-11-20", category: "accounts", type: "AA" }] },
+  {
+    companyNumber: "00000001",
+    label: "00000001",
+    filings: [
+      {
+        date: "2026-11-20",
+        category: "accounts",
+        type: "AA",
+        description: "accounts-with-accounts-type-total-exemption-full",
+        descriptionValues: { made_up_date: "2026-03-31" },
+      },
+    ],
+  },
   {
     companyNumber: "SC000000",
     label: "SC000000",
     filings: [
-      { date: "2026-11-24", category: "officers", type: "AP01" },
+      {
+        date: "2026-11-24",
+        category: "officers",
+        type: "AP01",
+        description: "appoint-person-director-company-with-name-date",
+        descriptionValues: { officer_name: "Ms Rhian Example", appointment_date: "2026-11-21" },
+      },
       { date: "2026-11-24", category: "confirmation-statement", type: "CS01" },
     ],
   },

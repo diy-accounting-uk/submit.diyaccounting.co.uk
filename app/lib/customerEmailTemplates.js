@@ -8,6 +8,7 @@ import { maskEmail } from "./activityAlert.js";
 import { generatePassQrCodeBuffer, generatePassQrCodeSvgString } from "./qrCodeGenerator.js";
 import { generateBackSvg, generateFrontSvg } from "./passMedia.js";
 import { companiesHouseReceiptTitles } from "../../web/public/lib/companies-house-forms.js";
+import { registerDescription } from "./filingDescriptions.js";
 
 const SUPPORT_ADDRESS = "support@diyaccounting.co.uk";
 const COMPANY_NAME = "DIY Accounting Limited";
@@ -472,18 +473,23 @@ const FILING_CATEGORY_NAMES = {
   "resolution": ["Resolution", "Penderfyniad"],
 };
 
-// One filing in the watched company email: its category, its form and the date it was filed.
-function filingText({ category, type, date }, welsh) {
-  const name = FILING_CATEGORY_NAMES[category]?.[welsh ? 1 : 0] ?? (welsh ? "Ffeilio arall" : "Other filing");
-  const form = type ? ` (${type})` : "";
-  const filed = formatDate(date, welsh ? "cy-GB" : "en-GB");
-  return welsh ? `${name}${form}, ffeiliwyd ${filed}` : `${name}${form}, filed ${filed}`;
+// One filing in the watched company email: its description in Companies House's words, which the
+// register publishes in English only, and the date it was filed. A filing whose description the
+// register's enumeration does not hold is named by its category and form.
+function filingText(filing, welsh) {
+  const locale = welsh ? "cy-GB" : "en-GB";
+  const described = registerDescription(filing, (value) => formatDate(value, locale));
+  const categoryName = FILING_CATEGORY_NAMES[filing.category]?.[welsh ? 1 : 0] ?? (welsh ? "Ffeilio arall" : "Other filing");
+  const form = filing.type ? ` (${filing.type})` : "";
+  const name = described ?? `${categoryName}${form}`;
+  const filed = formatDate(filing.date, locale);
+  return welsh ? `${name}, ffeiliwyd ${filed}` : `${name}, filed ${filed}`;
 }
 
 /**
  * The watched company email: one row per watched company that filed since the account last saw
  * it, listing the filings, and a link to each company's filing history.
- * @param {{companies: Array<{companyNumber: string, label: string, filings: Array<{date: string, category: string, type: string}>}>, language?: string}} data
+ * @param {{companies: Array<{companyNumber: string, label: string, filings: Array<{date: string, category: string, type: string, description?: string, descriptionValues?: object}>}>, language?: string}} data
  * @param {string} baseUrl
  */
 function watchedCompanyFiledEmail(data, baseUrl) {

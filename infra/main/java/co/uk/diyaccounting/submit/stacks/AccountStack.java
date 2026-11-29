@@ -2783,8 +2783,6 @@ public class AccountStack extends Stack {
         var dueListRefreshLambdaEnv = new PopulatedMap<String, String>()
                 .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
                 .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
-                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
-                .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
                 .with("ENVIRONMENT_NAME", props.envName());
         withCompaniesHouseKey(dueListRefreshLambdaEnv, props);
         IntegrationCallAccess.addEnv(
@@ -2823,13 +2821,6 @@ public class AccountStack extends Stack {
         SubHashSaltHelper.grantSaltAccess(this.dueListRefreshLambda, region, account, props.envName());
         grantCompaniesHouseKey(this.dueListRefreshLambda, props);
         securityStateTable.grant(this.dueListRefreshLambda, "dynamodb:GetItem", "dynamodb:PutItem");
-        // The watched company alerts: each account's settings item, and the email request.
-        bundlesTable.grant(this.dueListRefreshLambda, "dynamodb:GetItem");
-        this.dueListRefreshLambda.addToRolePolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of("events:PutEvents"))
-                .resources(List.of(activityBusArn))
-                .build());
         this.dueListRefreshSchedule = Rule.Builder.create(
                         this, props.sharedNames().account.dueListRefreshLambdaFunctionName + "-Schedule")
                 .ruleName(props.sharedNames().account.dueListRefreshLambdaFunctionName + "-schedule")
@@ -2867,9 +2858,10 @@ public class AccountStack extends Stack {
         healthCheckedFunctions.add(dueListRemindersLambda);
         this.dueListRemindersLambda = dueListRemindersLambda.ingestLambda;
         this.dueListRemindersLambdaLogGroup = dueListRemindersLambda.logGroup;
-        // The job finds its rows through the job index, reads each account's businesses for their
-        // labels, moves each row's reminder on, reads each account's settings and asks for its email.
-        dueListTable.grant(this.dueListRemindersLambda, "dynamodb:Query", "dynamodb:UpdateItem");
+        // The job finds its rows and the watch alerts the refresh kept through the job index, reads
+        // each account's businesses for their labels, moves each row's reminder on, removes each
+        // alert it sent, reads each account's settings and asks for its emails.
+        dueListTable.grant(this.dueListRemindersLambda, "dynamodb:Query", "dynamodb:UpdateItem", "dynamodb:DeleteItem");
         grantTableIndexActions(dueListTable, this.dueListRemindersLambda, "job-jobOn-index", "dynamodb:Query");
         bundlesTable.grant(this.dueListRemindersLambda, "dynamodb:GetItem");
         SubHashSaltHelper.grantSaltAccess(this.dueListRemindersLambda, region, account, props.envName());
@@ -2881,7 +2873,7 @@ public class AccountStack extends Stack {
         this.dueListRemindersSchedule = Rule.Builder.create(
                         this, props.sharedNames().account.dueListRemindersLambdaFunctionName + "-Schedule")
                 .ruleName(props.sharedNames().account.dueListRemindersLambdaFunctionName + "-schedule")
-                .description("Send the due list's reminder emails once a day")
+                .description("Send the due list's reminder and watch alert emails once a day")
                 .schedule(Schedule.cron(
                         CronOptions.builder().minute("0").hour("6").build()))
                 .targets(List.of(LambdaFunction.Builder.create(this.dueListRemindersLambda)

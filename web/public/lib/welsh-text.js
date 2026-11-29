@@ -3784,6 +3784,8 @@ window.WELSH_TEXT = {
     "Mae’r switsh hwn yn gosod dau beth: yn y porwr hwn, mae’n rhestru’r gweithgareddau nad yw’r wefan hon yn eu cynnig eto; gyda’ch cyfrif, mae’n agor Ffurflen Dreth y Cwmni i weithredwr.",
   "settings.read-failed":
     "Nid oedd modd darllen gosodiadau eich cyfrif, felly ni ellir eu newid nawr. Ail-lwythwch y dudalen i roi cynnig arall arni.",
+  "settings.watch-list-not-mirrored":
+    "Mae rhybuddion gwylio wedi’u cadw, ond ni chafodd eich rhestr wylio ei hychwanegu at eich rhestr dyddiadau dyledus, felly ni fydd unrhyw rybudd yn dod eto. Trowch y switsh i ffwrdd ac ymlaen eto i roi cynnig arall arni.",
   "std.accountants-icaew": "Geiriad llunio ICAEW",
   "std.accountants-instructions": "O’ch cyfarwyddiadau",
   "std.advance-fixed-rate": "Llog ar gyfradd sefydlog",

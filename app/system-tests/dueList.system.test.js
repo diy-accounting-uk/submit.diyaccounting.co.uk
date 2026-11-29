@@ -215,6 +215,43 @@ describe("System: the due list's limits and removals under writes that overlap",
     expect((await list()).businesses).toHaveLength(50);
   });
 
+  const watch = (companyNumber) =>
+    repository.putBusiness(
+      signedIn,
+      { id: `watched-${companyNumber}`, kind: "watched", label: companyNumber, companyNumber, job: "refresh", jobOn: "2026-11-29" },
+      50,
+    );
+
+  test("50 watched companies leave room for the account's own 50 businesses, and each count refuses its own 51st", async () => {
+    for (let index = 0; index < 50; index += 1) await watch(String(index).padStart(8, "0"));
+    for (let index = 0; index < 50; index += 1) expect((await putBusiness(`shop-${index}`)).statusCode).toBe(200);
+
+    expect((await putBusiness("shop-50")).statusCode).toBe(409);
+    await expect(watch("00000050")).rejects.toThrow("The due list holds no more businesses");
+    await repository.deleteBusiness(signedIn, "watched-00000000");
+    expect((await putBusiness("shop-50")).statusCode).toBe(409);
+    await watch("00000050");
+    expect((await list()).businesses).toHaveLength(100);
+  });
+
+  test("a count item that counted watched companies with the account's own is counted again when it refuses", async () => {
+    for (let index = 0; index < 10; index += 1) await watch(String(index).padStart(8, "0"));
+    for (let index = 0; index < 40; index += 1) await putBusiness(`shop-${index}`);
+    const { getDynamoDbDocClient } = await import("../lib/dynamoDbClient.js");
+    const { docClient, module } = await getDynamoDbDocClient();
+    const { businesses } = await repository.listBusinessesAndRows(signedIn);
+    await docClient.send(
+      new module.PutCommand({
+        TableName: process.env.DUE_LIST_DYNAMODB_TABLE_NAME,
+        Item: { hashedSub: businesses[0].hashedSub, sk: "count", businesses: 50, rows: 0, countedAt: 0 },
+      }),
+    );
+
+    expect((await putBusiness("shop-40")).statusCode).toBe(200);
+    await watch("00000010");
+    expect((await list()).businesses).toHaveLength(52);
+  });
+
   test("two writes of one new row at once count it once", async () => {
     await putBusiness("a");
     const responses = await Promise.all([postRows("a", vatRows(1, 0)), postRows("a", vatRows(1, 0))]);

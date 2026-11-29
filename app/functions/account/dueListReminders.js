@@ -2,11 +2,14 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // app/functions/account/dueListReminders.js
-// The daily job that sends the due list's reminder emails. It reads every row whose reminder is due
-// today or earlier, groups the rows by account, and sends one email to each account whose due
-// reminders setting is on, listing every row it read for that account. Every row read, sent or not,
-// moves on to its next reminder date or off the job after its last, so an account that turns
-// reminders on later gets no old reminders. An account the job could not read is left for the next day.
+// The daily job that sends the due list's reminder emails and watch alert emails. It reads every row
+// whose reminder is due today or earlier, groups the rows by account, and sends one email to each
+// account whose due reminders setting is on, listing every row it read for that account. Every row
+// read, sent or not, moves on to its next reminder date or off the job after its last, so an account
+// that turns reminders on later gets no old reminders. It then reads every watched company filing
+// the hourly refresh kept, and sends one email to each account whose watch alerts are on, listing
+// each company it still watches with its filings; each alert dealt with is removed. An account the
+// job could not read, or whose email could not be asked for, is left for the next day.
 
 import { createLogger } from "../../lib/logger.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
@@ -15,7 +18,7 @@ import { resolveAccountSettings } from "../../lib/accountSettings.js";
 import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
 import { nextReminderAfter, todayUtc } from "../../lib/dueReminderDates.js";
 import { getAccountSettings } from "../../data/dynamoDbBundleRepository.js";
-import { advanceReminder, listBusinessesAndRows, queryJobsDue } from "../../data/dynamoDbDueListRepository.js";
+import { advanceReminder, deleteWatchAlert, listBusinessesAndRows, queryJobsDue } from "../../data/dynamoDbDueListRepository.js";
 
 const logger = createLogger({ source: "app/functions/account/dueListReminders.js" });
 
@@ -74,17 +77,8 @@ async function remindAccount(userSub, rows, today) {
 export async function runReminders({ now = new Date() } = {}) {
   const today = todayUtc(now);
   const due = await queryJobsDue("remind", today);
-  const rowsBySub = new Map();
-  let failures = 0;
-  for (const row of due) {
-    if (!row.sub) {
-      logger.warn({ message: "A due list row with a reminder job holds no sub; passed over" });
-      failures += 1;
-      continue;
-    }
-    if (!rowsBySub.has(row.sub)) rowsBySub.set(row.sub, []);
-    rowsBySub.get(row.sub).push(row);
-  }
+  const { bySub: rowsBySub, failures: passedOver } = groupBySub(due, "row");
+  let failures = passedOver;
 
   let emails = 0;
   let moved = 0;
@@ -111,11 +105,90 @@ export async function runReminders({ now = new Date() } = {}) {
   return { rows: due.length, accounts: rowsBySub.size, emails, moved, failures: failures + unmoved.length };
 }
 
+// Groups items by their raw sub; an item with none is counted and passed over.
+function groupBySub(items, what) {
+  const bySub = new Map();
+  let failures = 0;
+  for (const item of items) {
+    if (!item.sub) {
+      logger.warn({ message: `A due list ${what} with a job holds no sub; passed over` });
+      failures += 1;
+      continue;
+    }
+    if (!bySub.has(item.sub)) bySub.set(item.sub, []);
+    bySub.get(item.sub).push(item);
+  }
+  return { bySub, failures };
+}
+
+// The account's alert email, when its watch alerts are on: each company it still watches, with its
+// kept filings oldest first. True when an email was asked for.
+async function alertAccount(userSub, alerts) {
+  const settings = resolveAccountSettings(await getAccountSettings(userSub));
+  if (!settings.watchAlerts) return false;
+  const { businesses } = await listBusinessesAndRows(userSub);
+  const watched = new Set(businesses.filter((business) => business.kind === "watched").map((business) => business.companyNumber));
+  const companies = new Map();
+  for (const alert of alerts) {
+    if (!watched.has(alert.companyNumber)) continue;
+    if (!companies.has(alert.companyNumber))
+      companies.set(alert.companyNumber, { companyNumber: alert.companyNumber, label: alert.label, filings: [] });
+    companies.get(alert.companyNumber).filings.push(alert.filing);
+  }
+  if (companies.size === 0) return false;
+  for (const company of companies.values()) company.filings.sort((a, b) => a.date.localeCompare(b.date));
+  await requestCustomerEmail({
+    kind: "watched-company-filed",
+    userSub,
+    data: { companies: [...companies.values()], ...(settings.language === "cy" ? { language: "cy" } : {}) },
+  });
+  return true;
+}
+
+/**
+ * One run of the watch alerts: every filing the refresh kept up to today, one email per account
+ * whose watch alerts are on, and each alert removed once its account's email is asked for or not
+ * wanted. An account whose email could not be asked for keeps its alerts for the next run.
+ * @param {{now?: Date}} [options]
+ * @returns {Promise<{alerts: number, accounts: number, emails: number, removed: number, failures: number}>}
+ */
+export async function runWatchAlerts({ now = new Date() } = {}) {
+  const due = await queryJobsDue("alert", todayUtc(now));
+  const { bySub, failures: passedOver } = groupBySub(due, "watch alert");
+  let failures = passedOver;
+  let emails = 0;
+  let removed = 0;
+  const unremoved = [];
+  for (const [userSub, alerts] of bySub) {
+    try {
+      if (await alertAccount(userSub, alerts)) emails += 1;
+    } catch (error) {
+      logger.warn({ message: "A watch alert email was not asked for; its alerts wait for the next run", error: error.message });
+      failures += 1;
+      continue;
+    }
+    for (const alert of alerts) {
+      try {
+        await deleteWatchAlert({ hashedSub: alert.hashedSub, sk: alert.sk });
+        removed += 1;
+      } catch (error) {
+        unremoved.push({ sk: alert.sk, error: error.message });
+      }
+    }
+  }
+  if (unremoved.length > 0) logger.warn({ message: "Watch alerts not removed; they are sent again next run", unremoved });
+  return { alerts: due.length, accounts: bySub.size, emails, removed, failures: failures + unremoved.length };
+}
+
 export async function handler() {
   await initializeSalt();
   const outcome = await runReminders();
   emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListReminderEmails", value: outcome.emails });
   emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListReminderFailures", value: outcome.failures });
   logger.info({ message: "Due list reminders finished", ...outcome });
-  return outcome;
+  const alerts = await runWatchAlerts();
+  emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListWatchAlertEmails", value: alerts.emails });
+  emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListWatchAlertFailures", value: alerts.failures });
+  logger.info({ message: "Due list watch alerts finished", ...alerts });
+  return { reminders: outcome, watchAlerts: alerts };
 }

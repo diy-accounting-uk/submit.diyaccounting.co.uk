@@ -421,6 +421,24 @@ test.describe("Settings page", () => {
       await expect(page.locator("#dueRemindersSwitch")).not.toBeChecked();
       await expect(page.locator("#statusMessagesContainer")).toContainText("The setting was not saved. Try again.");
     });
+
+    test("watch alerts saved while the watch list did not reach the due list stay on and say no alert comes yet", async ({ page }) => {
+      const { account } = await serveSite(page, { environmentName: "ci" });
+      await page.route("**/api/v1/account/settings", async (route) => {
+        Object.assign(account, route.request().postDataJSON());
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ settings: account, watchListMirror: "failed" }),
+        });
+      });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await page.locator("#watchAlertsSwitch").check();
+      await expect(page.locator("#watchAlertsSwitch")).toBeChecked();
+      await expect(page.locator("#statusMessagesContainer")).toContainText("your watch list was not added to your due list");
+      await shoot(page, "watch-alerts-not-mirrored");
+    });
   });
 
   test.describe("the language the account keeps for its emails", () => {

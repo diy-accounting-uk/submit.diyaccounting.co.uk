@@ -220,9 +220,11 @@ export async function updateAccountSetting(name, value) {
   });
   if (!response.ok) throw new Error(`The setting was not saved (HTTP ${response.status})`);
   window.requestCache?.invalidate?.("/api/v1/bundle");
-  const settings = { ...ACCOUNT_SETTING_DEFAULTS, ...((await response.json()).settings ?? {}) };
+  const body = await response.json();
+  const settings = { ...ACCOUNT_SETTING_DEFAULTS, ...(body.settings ?? {}) };
   rememberAccountSettings(settings);
-  return settings;
+  // watchListMirror "failed": the settings were saved, but the watch list did not reach the due list.
+  return body.watchListMirror ? { ...settings, watchListMirror: body.watchListMirror } : settings;
 }
 
 /**

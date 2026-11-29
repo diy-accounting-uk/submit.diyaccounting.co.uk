@@ -709,15 +709,45 @@ describe("lib/customerEmailTemplates", () => {
 
   describe("watched-company-filed lists what each watched company filed", () => {
     const companies = [
-      { companyNumber: "00000001", label: "00000001", filings: [{ date: "2026-11-20", category: "accounts", type: "AA" }] },
+      {
+        companyNumber: "00000001",
+        label: "00000001",
+        filings: [
+          {
+            date: "2026-11-20",
+            category: "accounts",
+            type: "AA",
+            description: "accounts-with-accounts-type-total-exemption-full",
+            descriptionValues: { made_up_date: "2026-03-31" },
+          },
+        ],
+      },
       { companyNumber: "SC000000", label: "Acme Ltd", filings: [{ date: "2026-11-24", category: "unknown-category", type: "XX01" }] },
     ];
+
+    test("names each filing by its description in the register's words, with its dates in the email's form", () => {
+      const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies }, baseUrl, catalog });
+
+      expect(message.text).toContain("00000001: Total exemption full accounts made up to 31 March 2026, filed 20 November 2026");
+    });
+
+    test("a filing whose description the register's enumeration does not hold is named by its category and form", () => {
+      const message = buildCustomerEmail({
+        kind: "watched-company-filed",
+        data: {
+          companies: [{ ...companies[0], filings: [{ date: "2026-11-20", category: "accounts", type: "AA", description: "no-such-key" }] }],
+        },
+        baseUrl,
+        catalog,
+      });
+
+      expect(message.text).toContain("00000001: Accounts (AA), filed 20 November 2026");
+    });
 
     test("one row per company with its filings, and a link to each company's filing history", () => {
       const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies }, baseUrl, catalog });
 
       expect(message.subject).toBe("2 companies you watch filed at Companies House");
-      expect(message.text).toContain("00000001: Accounts (AA), filed 20 November 2026");
       expect(message.text).toContain("Acme Ltd (SC000000): Other filing (XX01), filed 24 November 2026");
       expect(message.text).toContain(
         "Filing history of SC000000: https://submit.example.test/companies-house/company/SC000000/filing-history",
@@ -734,7 +764,7 @@ describe("lib/customerEmailTemplates", () => {
       const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies, language: "cy" }, baseUrl, catalog });
 
       expect(message.subject).toBe("Mae 2 cwmni rydych yn eu gwylio wedi ffeilio");
-      expect(message.text).toContain("00000001: Cyfrifon (AA), ffeiliwyd 20 Tachwedd 2026");
+      expect(message.text).toContain("00000001: Total exemption full accounts made up to 31 Mawrth 2026, ffeiliwyd 20 Tachwedd 2026");
       expect(message.text).toContain("https://submit.example.test/cy/companies-house/company/SC000000/filing-history");
     });
 
