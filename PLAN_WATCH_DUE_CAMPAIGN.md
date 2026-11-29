@@ -65,7 +65,7 @@ Dormant accounts are filed through the micro-entity form (`scripts/filing-pages.
 - **The listing register.** `web/marketing/marketing.toml` holds 28 listings: 8 live, 5 submitted, 15 planned. Each listing has a `utmSource` (for example line 1734). `[[listingProduct]]` packs hold the copy; MA1 adds one pack for each new feature.
 - **The `campaign` skill.** It drafts five forum answers a session into the review queue (https://claude.ai/artifact/FdKLWPhouk8swyX6z6Lt2G), and a person posts them. Its question shapes are VAT ones today (`.claude/skills/campaign/SKILL.md`, step 2). `scripts/campaign-threads.mjs` filters by date only, so the question shapes live in the skill's text.
 - **The spreadsheets site.** Its download page links Submit with `utm_source=spreadsheets` (`web/spreadsheets.diyaccounting.co.uk/public/download.html:101`, `:113`, in the sibling repository). The donor email is the operator's own reply, with a template that has an `[UPDATE]` slot (`../private.diyaccounting.co.uk/strategy/marketing/DONOR_THANK_YOU_TEMPLATE.md`).
-- **Partners.** The FSB proposal (`NEXT.md` OOS44) offers a CP1 pass with `utm_source=fsb`. The letters to other bodies are `../private.diyaccounting.co.uk/strategy/marketing/EDITOR_LETTERS.md`.
+- **Partners.** FSB members have a campaign pass for limited company filing with `utm_source=fsb` (`../private.diyaccounting.co.uk/strategy/marketing/FSB_PROPOSAL_DRAFT_2026-11-19.md`). The letters to other bodies are `../private.diyaccounting.co.uk/strategy/marketing/EDITOR_LETTERS.md`.
 - **Paid search.** Both platforms are paused: Google "Search: MTD VAT" at £2.00 a day (`infra/google/ads/ads.toml:121-127`), Microsoft at £1.00 a day (`infra/microsoft/ads/ads.toml:75-82`). No spend since 2026-11-08. The last measured Google cost was £1.11 a click (VAT queries, 18 to 29 October 2026, `MARKETING_GUIDANCE.md`, "Bid and budget rules").
 
 ### 1.4 The measurement that exists
@@ -184,7 +184,7 @@ Operator, 2026-11-22.
 | # | Decision | Design |
 | --- | --- | --- |
 | D1 | Paid search for company deadline queries | None until the free channels show a sign-up rate from the landing pages. WDM18 then prepares a Google Search campaign (£2 a day, about £61 a month, about 55 clicks a month at £1.11 a click, not confirmed for these queries), judged by the stop rule. |
-| D2 | What a partner pass gives | A CP1 pass per partner that grants Resident Ltd for a year (`P1Y`), up to 500 redemptions, for partner bodies only, as OOS44 does for VAT. It costs at most £9.99 a year of revenue per redeemer who would have paid, and needs a hidden `resident-ltd-comp` bundle (WDM14). |
+| D2 | What a partner pass gives | A CP1 pass per partner that grants Resident Ltd for a year (`P1Y`), up to 500 redemptions, for partner bodies only, as the FSB pass does. It costs at most £9.99 a year of revenue per redeemer who would have paid, and needs a hidden `resident-ltd-comp` bundle (WDM14). |
 
 Both the due list and the reports are in the `default` bundle (decision D2 of `PLAN_DUE_LIST.md`, D1 of `PLAN_COMPANY_REPORTS.md`), so this plan's messages state them as free with a sign-in.
 

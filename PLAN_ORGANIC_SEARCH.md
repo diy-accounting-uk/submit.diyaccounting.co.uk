@@ -5,7 +5,7 @@
 
 Every path that brings a customer to the DIY Accounting sites with no payment for placement: search engines, public registers, directories, app stores, AI assistants and the standards they read. 93 paths, each scored on build effort, gatekeeping and relevance, and 13 uplift tasks. Facts checked 2026-11-12.
 
-**Status**: 6 of the 7 open tasks (OOS17b, OOS17, OS24, OS24d, OOS30 and LIM1) are tracked in section 8.6, not on `NEXT.md`. OOS44 is on `NEXT.md`, where it carries its brief. The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
+**Status**: 6 open tasks (OOS17b, OOS17, OS24, OS24d, OOS30 and LIM1) are tracked in section 8.6, not on `NEXT.md`. The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
 
 ## Operator assertions (verbatim, 2026-11-12)
 
@@ -19,7 +19,7 @@ Every path that brings a customer to the DIY Accounting sites with no payment fo
 - **Nothing is posted to a site we do not own by automation.** A person posts, submits and sends. A session drafts, fills and prepares. This is the `/campaign` skill's rule and the reason is there: forum bans, the DMCC Act 2024 and the CAP Code.
 - **A page, a listing or a skill states only what prod offers.** The source of truth is `AVAILABILITY` in `scripts/build-mtd-calendar.mjs`. Today that is VAT, Companies House accounts, the confirmation statement, and registered office and email changes.
 - **The hosted connector is listed in the assistant directories with its VAT tool set** (operator, 2026-11-12). The assistant derives the figures and the user files in the browser. A tool for another filing joins the listing when that filing is live on prod, under MCP1 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_HOSTED_MCP.md`).
-- **The board holds the briefs of its rows.** A task that is a row on `NEXT.md` (OOS44) has its brief there and nowhere else. The briefs of the other open tasks are in section 8.6. This plan keeps the brief of a task that is not yet a row, and the operator moves it to the board when its turn comes.
+- **The board holds the briefs of its rows.** A task that is a row on `NEXT.md` has its brief there and nowhere else. The briefs of the other open tasks are in section 8.6. This plan keeps the brief of a task that is not yet a row, and the operator moves it to the board when its turn comes.
 
 The marketing strategy is `../private.diyaccounting.co.uk/strategy/PLAN_MARKETING_STRATEGY.md`. Its organic rows are carried here with their ids: MK-10 (OS41a), MK-14 (OS6), MK-18 (OS35), MK-19 (OS4). MK-20 is met: HMRC's VAT finder shows Submit with its four VAT features and the free version (read 2026-11-12). Its goal stands: paid Submit subscribers.
 
@@ -899,11 +899,11 @@ flowchart LR
 
 ### 8.5 Briefs of the tasks that are not yet on the board
 
-The brief of OOS44 is its row on `NEXT.md`. The briefs of the other open tasks are in section 8.6.
+The briefs of the open tasks are in section 8.6.
 
 ### 8.6 State and briefs of the open tasks
 
-OOS17b, OOS17, OS24, OS24d, OOS30 and LIM1 are tracked here, not on `NEXT.md`. OOS44 (the FSB proposal) is on `NEXT.md`. "Blocked by" lists the tasks and events not yet done.
+OOS17b, OOS17, OS24, OS24d, OOS30 and LIM1 are tracked here, not on `NEXT.md`. "Blocked by" lists the tasks and events not yet done.
 
 Facts for OS24, OS24d and LIM1: The listing register is `web/marketing/marketing.toml`: `npm run marketing:build` rebuilds `web/marketing/marketing.json` and `web/marketing/index.html`, and `web/unit-tests/marketing-site.test.js` holds three lists of the live listings in the register's order, so a row that moves an entry to `live` adds its id to each (OS24d, OS24).
 
