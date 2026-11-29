@@ -30368,3 +30368,100 @@ cy = '''Nid yw’r gofrestr yn dangos unrhyw achos ansolfedd ar gyfer y cwmni hw
 [strings."ch.reports.charges.case"]
 hash = "a499d39f639b"
 cy = '''Achos {number}: {type}'''
+
+# == The company accounts figures report, ids ch.reports.accounts.* ==
+[strings."ch.reports.accounts.type-micro-entity"]
+hash = "b8156d93e1d2"
+cy = '''Cyfrifon micro-endid'''
+
+[strings."ch.reports.accounts.type-total-exemption-full"]
+hash = "77ba8c1168e2"
+cy = '''Cyfrifon cwmni bach'''
+
+[strings."ch.reports.accounts.type-total-exemption-small"]
+hash = "1da31c71edff"
+cy = '''Cyfrifon cwmni bach cryno'''
+
+[strings."ch.reports.accounts.type-small"]
+hash = "77ba8c1168e2"
+cy = '''Cyfrifon cwmni bach'''
+
+[strings."ch.reports.accounts.type-unaudited-abridged"]
+hash = "26bc4f453a76"
+cy = '''Cyfrifon cryno'''
+
+[strings."ch.reports.accounts.type-dormant"]
+hash = "216dd85cf112"
+cy = '''Cyfrifon cwmni segur'''
+
+[strings."ch.reports.accounts.type-full"]
+hash = "ba3c03029b79"
+cy = '''Cyfrifon llawn'''
+
+[strings."ch.reports.accounts.change"]
+hash = "be724db05844"
+cy = '''{amount} ({percent})'''
+
+[strings."ch.reports.accounts.year-end-prior"]
+hash = "4d61fcf27ada"
+cy = '''{date} (y flwyddyn gynharach yn y ffeilio nesaf)'''
+
+[strings."ch.reports.accounts.state-paper"]
+hash = "4c967b48c1bd"
+cy = '''Ffeiliwyd ar bapur; mae’r ffigurau yn y ddogfen.'''
+
+[strings."ch.reports.accounts.state-no-ixbrl"]
+hash = "faebfbdcc91e"
+cy = '''Ffeiliwyd heb ffigurau y gall peiriant eu darllen; mae’r ffigurau yn y ddogfen.'''
+
+[strings."ch.reports.accounts.state-too-large"]
+hash = "8b0d822ee586"
+cy = '''Mae’r ddogfen yn rhy fawr i Submit ei darllen; mae’r ffigurau yn y ddogfen.'''
+
+[strings."ch.reports.accounts.state-unreadable"]
+hash = "e17af947a28e"
+cy = '''Ni ddarllenwyd ffigurau o’r ffeilio hwn: {reason}'''
+
+[strings."ch.reports.accounts.state-not-read"]
+hash = "9e39505e1a60"
+cy = '''Heb ei ddarllen: stopiodd Submit ar y terfyn galwadau i Dŷ’r Cwmnïau.'''
+
+[strings."ch.reports.accounts.not-stated-micro"]
+hash = "0f5c9aecb5c3"
+cy = '''Heb ei nodi: ffeiliodd y cwmni hwn gyfrifon micro-endid, nad ydynt yn cynnwys cyfrif elw a cholled.'''
+
+[strings."ch.reports.accounts.not-stated-dormant"]
+hash = "2d296af94cb0"
+cy = '''Heb ei nodi: mae cyfrifon cwmni segur yn nodi’r fantolen yn unig.'''
+
+[strings."ch.reports.accounts.not-stated-filleted"]
+hash = "62adbea3a316"
+cy = '''Heb ei nodi: ffeiliodd y cwmni hwn ei gyfrifon heb y cyfrif elw a cholled.'''
+
+[strings."ch.reports.accounts.none"]
+hash = "f03b61a54409"
+cy = '''Nid oes cyfrifon ar y gofrestr ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.accounts.type-unknown"]
+hash = "32ba29e1bb28"
+cy = '''Math heb ei nodi'''
+
+[strings."ch.reports.accounts.year-type"]
+hash = "e648da5d9083"
+cy = '''Blwyddyn a ddaeth i ben ar {date}: {type}.'''
+
+[strings."ch.reports.accounts.caption"]
+hash = "33fb08cb4e1a"
+cy = '''Ffigurau o bob set o gyfrifon a ffeiliwyd, yn ôl diwedd y flwyddyn'''
+
+[strings."ch.reports.accounts.figure"]
+hash = "1f5be66894e5"
+cy = '''Ffigur'''
+
+[strings."ch.reports.accounts.change-heading"]
+hash = "c0bf75bd78bf"
+cy = '''Newid'''
+
+[strings."ch.reports.accounts.not-in-filing"]
+hash = "068109fd3f73"
+cy = '''Heb ei nodi'''

@@ -583,6 +583,198 @@
 
   REPORT_VIEWS.people = renderPeople;
 
+  // --- The accounts figures report ----------------------------------------------------------------
+
+  const ACCOUNTS_FIGURES = () => [
+    ["netAssets", siteText("ch.reports.def.net-assets", "Net assets")],
+    ["cashAtBank", siteText("ch.reports.def.cash", "Cash at bank")],
+    ["debtors", siteText("ch.reports.def.debtors", "Debtors")],
+    ["creditorsWithinOneYear", siteText("ch.reports.def.creditors-within", "Creditors due within one year")],
+    ["creditorsAfterOneYear", siteText("ch.reports.def.creditors-after", "Creditors due after one year")],
+    ["turnover", siteText("ch.reports.def.turnover", "Turnover")],
+    ["profit", siteText("ch.reports.def.profit", "Profit or loss for the year")],
+    ["averageEmployees", siteText("ch.reports.def.employees", "Average employees")],
+  ];
+  const PROFIT_AND_LOSS_FIGURES = new Set(["turnover", "profit"]);
+
+  const ACCOUNTS_TYPES = () => ({
+    "micro-entity": siteText("ch.reports.accounts.type-micro-entity", "Micro-entity accounts"),
+    "total-exemption-full": siteText("ch.reports.accounts.type-total-exemption-full", "Small company accounts"),
+    "total-exemption-small": siteText("ch.reports.accounts.type-total-exemption-small", "Small company abridged accounts"),
+    "small": siteText("ch.reports.accounts.type-small", "Small company accounts"),
+    "unaudited-abridged": siteText("ch.reports.accounts.type-unaudited-abridged", "Abridged accounts"),
+    "dormant": siteText("ch.reports.accounts.type-dormant", "Dormant company accounts"),
+    "full": siteText("ch.reports.accounts.type-full", "Full accounts"),
+  });
+
+  const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+  const MINUS = "\u2212";
+
+  function moneyText(amount) {
+    return amount < 0 ? `${MINUS}${pounds.format(-amount)}` : pounds.format(amount);
+  }
+
+  function figureText(name, value) {
+    return name === "averageEmployees" ? String(value) : moneyText(value);
+  }
+
+  function changeText(name, change) {
+    const sign = change.amount < 0 ? MINUS : "+";
+    const amount = name === "averageEmployees" ? String(Math.abs(change.amount)) : pounds.format(Math.abs(change.amount));
+    if (change.percent === null) return `${sign}${amount}`;
+    const percentSign = change.percent < 0 ? MINUS : "+";
+    return siteText("ch.reports.accounts.change", "{amount} ({percent})", {
+      amount: `${sign}${amount}`,
+      percent: `${percentSign}${Math.abs(change.percent)}%`,
+    });
+  }
+
+  // The filed document on the Companies House register.
+  function filingHref(companyNumber, transactionId) {
+    return `https://find-and-update.company-information.service.gov.uk/company/${encodeURIComponent(companyNumber)}/filing-history/${encodeURIComponent(transactionId)}/document?format=pdf&download=0`;
+  }
+
+  function filingLink(companyNumber, column, text) {
+    const link = element("a", null, text);
+    link.href = filingHref(companyNumber, column.transactionId);
+    link.rel = "noopener";
+    link.target = "_blank";
+    return link;
+  }
+
+  function yearEndText(column) {
+    const date = window.companiesHouseLabels.formatCompanyDate(column.periodEnd);
+    return column.fromPriorYear
+      ? siteText("ch.reports.accounts.year-end-prior", "{date} (the earlier year in the next filing)", { date })
+      : date;
+  }
+
+  // What a column without figures says, in place of its figures.
+  function columnStateText(column) {
+    switch (column.state) {
+      case "paper":
+        return siteText("ch.reports.accounts.state-paper", "Filed on paper; the figures are in the document.");
+      case "no-ixbrl":
+        return siteText("ch.reports.accounts.state-no-ixbrl", "Filed without machine-readable figures; the figures are in the document.");
+      case "too-large":
+        return siteText(
+          "ch.reports.accounts.state-too-large",
+          "The document is too large for Submit to read; the figures are in the document.",
+        );
+      case "unreadable":
+        return siteText("ch.reports.accounts.state-unreadable", "Figures not read from this filing: {reason}", {
+          reason: column.reason || "",
+        });
+      default:
+        return siteText("ch.reports.accounts.state-not-read", "Not read: Submit stopped at the limit of calls to Companies House.");
+    }
+  }
+
+  function notStatedText(column) {
+    if (column.profitAndLossNotStated === "micro-entity") {
+      return siteText(
+        "ch.reports.accounts.not-stated-micro",
+        "Not stated: this company filed micro-entity accounts, which do not include a profit and loss account.",
+      );
+    }
+    if (column.profitAndLossNotStated === "dormant") {
+      return siteText("ch.reports.accounts.not-stated-dormant", "Not stated: dormant accounts state the balance sheet only.");
+    }
+    return siteText(
+      "ch.reports.accounts.not-stated-filleted",
+      "Not stated: this company filed its accounts without the profit and loss account.",
+    );
+  }
+
+  function renderAccountsReport(container, answer) {
+    const columns = answer.columns || [];
+    if (columns.length === 0) {
+      // A report cut short already says so; one read to its end with no accounts says there are none.
+      const cutShort = answer.partial || answer.callLimitReached || answer.tooLarge;
+      if (!cutShort) {
+        container.appendChild(
+          element("p", null, siteText("ch.reports.accounts.none", "No accounts are on the register for this company.")),
+        );
+      }
+      return;
+    }
+    const types = ACCOUNTS_TYPES();
+    const typeList = element("ul", "company-report-accounts-types");
+    columns
+      .filter((column) => !column.fromPriorYear)
+      .forEach((column) => {
+        const type = types[column.accountsType] || column.accountsType || siteText("ch.reports.accounts.type-unknown", "Type not stated");
+        typeList.appendChild(
+          element(
+            "li",
+            null,
+            siteText("ch.reports.accounts.year-type", "Year ended {date}: {type}.", {
+              date: window.companiesHouseLabels.formatCompanyDate(column.periodEnd),
+              type,
+            }),
+          ),
+        );
+      });
+    container.appendChild(typeList);
+
+    const changes = answer.changes || {};
+    const showChange = Object.keys(changes).length > 0;
+    const wrap = element("div", "table-scroll company-report-table-wrap");
+    const table = element("table", "company-report-accounts");
+    table.appendChild(
+      element("caption", null, siteText("ch.reports.accounts.caption", "Figures from each filed set of accounts, by year end")),
+    );
+    const head = element("thead");
+    const headRow = element("tr");
+    headRow.appendChild(element("th", null, siteText("ch.reports.accounts.figure", "Figure")));
+    columns.forEach((column) => {
+      const cell = element("th");
+      cell.setAttribute("scope", "col");
+      cell.appendChild(filingLink(answer.companyNumber, column, yearEndText(column)));
+      headRow.appendChild(cell);
+    });
+    if (showChange) headRow.appendChild(element("th", null, siteText("ch.reports.accounts.change-heading", "Change")));
+    head.appendChild(headRow);
+    table.appendChild(head);
+
+    const body = element("tbody");
+    ACCOUNTS_FIGURES().forEach(([name, label], rowIndex) => {
+      const row = element("tr");
+      row.dataset.figure = name;
+      const heading = element("th", null, label);
+      heading.setAttribute("scope", "row");
+      row.appendChild(heading);
+      columns.forEach((column) => {
+        if (column.state !== "figures") {
+          if (rowIndex > 0) return;
+          const cell = element("td", "company-report-accounts-state");
+          cell.rowSpan = ACCOUNTS_FIGURES().length;
+          cell.appendChild(filingLink(answer.companyNumber, column, columnStateText(column)));
+          row.appendChild(cell);
+          return;
+        }
+        const value = column.figures[name];
+        if (PROFIT_AND_LOSS_FIGURES.has(name) && column.profitAndLossNotStated) {
+          row.appendChild(element("td", "company-report-accounts-not-stated", notStatedText(column)));
+        } else if (value === null || value === undefined) {
+          row.appendChild(element("td", "company-report-accounts-empty", siteText("ch.reports.accounts.not-in-filing", "Not stated")));
+        } else {
+          const cell = element("td", "company-report-accounts-figure");
+          cell.appendChild(filingLink(answer.companyNumber, column, figureText(name, value)));
+          row.appendChild(cell);
+        }
+      });
+      if (showChange)
+        row.appendChild(element("td", "company-report-accounts-change", changes[name] ? changeText(name, changes[name]) : ""));
+      body.appendChild(row);
+    });
+    table.appendChild(body);
+    wrap.appendChild(table);
+    container.appendChild(wrap);
+  }
+
+  REPORT_VIEWS.accounts = renderAccountsReport;
+
   const reportNamed = (name) => REPORTS().find((report) => report.name === name);
 
   function element(tag, className, content) {

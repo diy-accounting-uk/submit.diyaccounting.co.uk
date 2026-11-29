@@ -16,6 +16,7 @@ export const REPORT_BANNED_WORDS = {
   people: ["left", "stepped down", "joined"],
   capital: ["raised", "invested", "diluted"],
   charges: ["debt", "secured lender at risk", "in trouble"],
+  accounts: ["profitable", "loss-making", "growth", "decline", "solvent"],
 };
 
 // The same rules in Welsh. Welsh changes a word's first letter after some words (cryf, gryf,
@@ -66,6 +67,7 @@ export const REPORT_BANNED_WORDS_CY = {
   people: ["gadael", "adael", "gadawodd", "ymuno", "ymunodd", "camu i lawr", "gamu i lawr"],
   capital: ["codi", "godi", "codwyd", "buddsoddi", "fuddsoddi", "buddsoddwyd", "gwanhau", "wanhau"],
   charges: ["dyled", "ddyled", "nyled", "dyledion", "ddyledion", "mewn trafferth", "benthyciwr mewn perygl"],
+  accounts: ["proffidiol", "broffidiol", "mhroffidiol", "phroffidiol", "twf", "dwf", "nhwf", "dirywiad", "ddirywiad", "diddyled"],
 };
 
 const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

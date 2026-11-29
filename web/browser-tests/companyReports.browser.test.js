@@ -860,3 +860,179 @@ test.describe("The people report's view", () => {
     await expect(rows.locator(".company-report-natures li")).toHaveText(["part right to share surplus assets 25 to 50 percent"]);
   });
 });
+
+// Two years read from filed accounts and the earlier year of the older filing, and a set filed on
+// paper, as the route answers them.
+const ACCOUNTS_ANSWER = {
+  readAt: READ_AT,
+  columns: [
+    {
+      transactionId: "TX2025",
+      periodStart: "2024-04-01",
+      periodEnd: "2025-03-31",
+      accountsType: "micro-entity",
+      fromPriorYear: false,
+      state: "figures",
+      regime: "micro",
+      dormant: false,
+      profitAndLossNotStated: "micro-entity",
+      figures: {
+        netAssets: 12400,
+        cashAtBank: null,
+        debtors: null,
+        creditorsWithinOneYear: 3000,
+        creditorsAfterOneYear: 2000,
+        turnover: null,
+        profit: null,
+        averageEmployees: 2,
+      },
+    },
+    {
+      transactionId: "TX2024",
+      periodStart: "2023-04-01",
+      periodEnd: "2024-03-31",
+      accountsType: "total-exemption-full",
+      fromPriorYear: false,
+      state: "figures",
+      regime: "small",
+      dormant: false,
+      profitAndLossNotStated: null,
+      figures: {
+        netAssets: 9100,
+        cashAtBank: 4000,
+        debtors: 1000,
+        creditorsWithinOneYear: 2500,
+        creditorsAfterOneYear: 1500,
+        turnover: 52000,
+        profit: -2400,
+        averageEmployees: 2,
+      },
+    },
+    {
+      transactionId: "TX2024",
+      periodStart: "2022-04-01",
+      periodEnd: "2023-03-31",
+      accountsType: "total-exemption-full",
+      fromPriorYear: true,
+      state: "figures",
+      regime: "small",
+      dormant: false,
+      profitAndLossNotStated: null,
+      figures: {
+        netAssets: 11500,
+        cashAtBank: 3000,
+        debtors: 900,
+        creditorsWithinOneYear: 2000,
+        creditorsAfterOneYear: 1000,
+        turnover: 48000,
+        profit: 1200,
+        averageEmployees: null,
+      },
+    },
+    { transactionId: "TX2022", periodEnd: "2022-03-31", accountsType: "total-exemption-full", fromPriorYear: false, state: "paper" },
+  ],
+  changes: {
+    netAssets: { amount: 3300, percent: 36 },
+    creditorsWithinOneYear: { amount: 500, percent: 20 },
+    creditorsAfterOneYear: { amount: 500, percent: 33 },
+    averageEmployees: { amount: 0, percent: 0 },
+  },
+};
+
+test.describe("The accounts figures report", () => {
+  for (const width of [1280, 390]) {
+    test(`shows each year's figures with the filing they come from, and the change between the two latest, at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
+      await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+      const table = page.locator("table.company-report-accounts");
+      await expect(table).toBeVisible({ timeout: 15000 });
+
+      await expect(page.locator(".company-report-accounts-types li")).toHaveText([
+        "Year ended 31 March 2025: Micro-entity accounts.",
+        "Year ended 31 March 2024: Small company accounts.",
+        "Year ended 31 March 2022: Small company accounts.",
+      ]);
+      await expect(table.locator("thead th")).toHaveText([
+        "Figure",
+        "31 March 2025",
+        "31 March 2024",
+        "31 March 2023 (the earlier year in the next filing)",
+        "31 March 2022",
+        "Change",
+      ]);
+      const netAssets = table.locator('tr[data-figure="netAssets"]');
+      await expect(netAssets.locator("td")).toHaveText([
+        "£12,400",
+        "£9,100",
+        "£11,500",
+        "Filed on paper; the figures are in the document.",
+        "+£3,300 (+36%)",
+      ]);
+      await expect(netAssets.locator("td a").first()).toHaveAttribute(
+        "href",
+        "https://find-and-update.company-information.service.gov.uk/company/04512345/filing-history/TX2025/document?format=pdf&download=0",
+      );
+      await expect(table.locator('tr[data-figure="profit"] td').nth(1)).toHaveText("−£2,400");
+      await expect(table.locator('tr[data-figure="turnover"] td').first()).toHaveText(
+        "Not stated: this company filed micro-entity accounts, which do not include a profit and loss account.",
+      );
+      await expect(table.locator('tr[data-figure="cashAtBank"] td').first()).toHaveText("Not stated");
+      const paper = table.locator(".company-report-accounts-state");
+      await expect(paper).toHaveText("Filed on paper; the figures are in the document.");
+      await expect(paper.locator("a")).toHaveAttribute("href", /\/filing-history\/TX2022\/document/);
+      await expect(table.locator('tr[data-figure="averageEmployees"] td').last()).toHaveText("+0 (+0%)");
+
+      expect(bannedWordsIn([await table.innerText()], "accounts")).toEqual([]);
+      expect(await scrollsSideways(page)).toBe(false);
+      fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `accounts-report-${width}.png`), fullPage: true });
+    });
+  }
+
+  test("shows the figures, the change and a paper filing in Welsh", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    const table = page.locator("table.company-report-accounts");
+    await expect(table).toBeVisible({ timeout: 15000 });
+    await expect(table.locator("thead th").last()).toHaveText("Newid");
+    await expect(table.locator(".company-report-accounts-state")).toHaveText("Ffeiliwyd ar bapur; mae’r ffigurau yn y ddogfen.");
+    await expect(table.locator('tr[data-figure="turnover"] td').first()).toContainText("micro-endid");
+    await expect(page.locator(".company-report-accounts-types li").first()).toHaveText(
+      "Blwyddyn a ddaeth i ben ar 31 Mawrth 2025: Cyfrifon micro-endid.",
+    );
+    expect(bannedWordsIn([await table.innerText()], "accounts", "cy")).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "accounts-report-cy-1280.png"), fullPage: true });
+  });
+
+  test("says a company with no accounts on the register has none", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { readAt: READ_AT, columns: [], changes: {} } } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-rows")).toHaveText("No accounts are on the register for this company.");
+  });
+
+  test("names the reader's reason for a filing whose figures were not read", async ({ page }) => {
+    const answer = {
+      readAt: READ_AT,
+      columns: [
+        {
+          transactionId: "TX2025",
+          periodEnd: "2025-03-31",
+          accountsType: "micro-entity",
+          fromPriorYear: false,
+          state: "unreadable",
+          reason: "Current year: the balance sheet does not balance.",
+        },
+      ],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-accounts-state")).toHaveText(
+      "Figures not read from this filing: Current year: the balance sheet does not balance.",
+    );
+    await expect(page.locator("table.company-report-accounts thead th")).toHaveText(["Figure", "31 March 2025"]);
+  });
+});
