@@ -16749,10 +16749,6 @@ cy = '''Math y cyfrifon diwethaf'''
 hash = "aa241b146e40"
 cy = '''Cyfnod cyfrifyddu nesaf'''
 
-[strings."ch.drill.next-accounts-due"]
-hash = "b038409b1bdb"
-cy = '''Cyfrifon nesaf yn ddyledus'''
-
 [strings."ch.drill.accounts-overdue"]
 hash = "424c35083cd3"
 cy = '''Mae’r cyfrifon yn hwyr.'''
@@ -16780,10 +16776,6 @@ cy = '''Wedi’i wneud hyd at ddiwethaf'''
 [strings."ch.drill.next-made-up-to"]
 hash = "95b5cd885910"
 cy = '''Nesaf wedi’i wneud hyd at'''
-
-[strings."ch.drill.next-due"]
-hash = "98440480a76c"
-cy = '''Nesaf yn ddyledus'''
 
 [strings."ch.drill.file-confirmation-statement"]
 hash = "5ed424f12539"
@@ -30465,3 +30457,52 @@ cy = '''Newid'''
 [strings."ch.reports.accounts.not-in-filing"]
 hash = "068109fd3f73"
 cy = '''Heb ei nodi'''
+
+# the company lookup: the filings that are due, above the filed ones
+[strings."ch.drill.due-overdue-days"]
+hash = "f552fb689866"
+cy = '''{date} ({days} diwrnod yn hwyr)'''
+
+[strings."ch.drill.due-overdue-day"]
+hash = "b9baf5addabe"
+cy = '''{date} (1 diwrnod yn hwyr)'''
+
+[strings."ch.drill.due-today"]
+hash = "e29efbb028fc"
+cy = '''{date} (yn ddyledus heddiw)'''
+
+[strings."ch.drill.due-day-left"]
+hash = "3416cbae6573"
+cy = '''{date} (1 diwrnod ar ôl)'''
+
+[strings."ch.drill.due-days-left"]
+hash = "04f213a25a35"
+cy = '''{date} ({days} diwrnod ar ôl)'''
+
+[strings."ch.drill.due-heading"]
+hash = "eebb791e426d"
+cy = '''Nesaf i’w ffeilio'''
+
+[strings."ch.drill.due"]
+hash = "9071738f1459"
+cy = '''Yn ddyledus'''
+
+[strings."ch.drill.filed-heading"]
+hash = "2f7eb106b3f9"
+cy = '''Ar y gofrestr'''
+
+[strings."ch.drill.statement-overdue"]
+hash = "79bf0aa6d2b3"
+cy = '''Mae’r datganiad cadarnhau yn hwyr.'''
+
+[strings."ch.drill.overdue"]
+hash = "d660945bc299"
+cy = '''Yn hwyr'''
+
+[strings."ch.drill.not-yet-filed"]
+hash = "af6a276ea34f"
+cy = '''Heb ei ffeilio eto'''
+
+[strings."ch.drill.due-on"]
+hash = "2d6284c7929f"
+cy = '''Yn ddyledus {when}'''
