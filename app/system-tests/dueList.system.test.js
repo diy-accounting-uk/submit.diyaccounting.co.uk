@@ -127,8 +127,12 @@ describe("System: the due list against DynamoDB", () => {
       (await routes.rows(event("POST", "/api/v1/due-list/rows", { body: { businessId: "s1", rows: [finalDeclaration] } }))).statusCode,
     ).toBe(200);
 
+    // HMRC's final declaration replaces the worked-out ones; the sole trader's other worked-out rows stay.
     const { rows } = bodyOf(await routes.get(event("GET", "/api/v1/due-list")));
-    expect(rows.map((row) => row.sk)).toEqual(["row#s1#itsa-final-declaration#2028-01-31"]);
+    expect(rows.filter((row) => row.type === "itsa-final-declaration").map((row) => [row.sk, row.source])).toEqual([
+      ["row#s1#itsa-final-declaration#2028-01-31", "hmrc"],
+    ]);
+    expect(rows.some((row) => row.type === "sa-payment-on-account" && row.source === "computed")).toBe(true);
   });
 });
 

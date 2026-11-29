@@ -593,6 +593,8 @@ public class SubmitApplication {
                         .cloudTrailEnabled(cloudTrailEnabled)
                         .stripeSecretKeyArn(stripeSecretKeyArn != null ? stripeSecretKeyArn : "")
                         .stripeTestSecretKeyArn(stripeTestSecretKeyArn != null ? stripeTestSecretKeyArn : "")
+                        .companiesHouseBaseUri(companiesHouseBaseUri != null ? companiesHouseBaseUri : "")
+                        .companiesHouseApiKeyArn(companiesHouseApiKeyArn != null ? companiesHouseApiKeyArn : "")
                         .baseUrl(sharedNames.publicBaseUrl)
                         .sharedNames(sharedNames)
                         .baseImageTag(baseImageTag)

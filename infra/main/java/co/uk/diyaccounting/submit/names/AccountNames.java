@@ -305,6 +305,10 @@ public class AccountNames {
     public String bundleCapacityReconcileLambdaFunctionName;
     public String bundleCapacityReconcileLambdaArn;
     public String bundleCapacityReconcileProvisionedConcurrencyLambdaAliasArn;
+    public String dueListRefreshLambdaHandler;
+    public String dueListRefreshLambdaFunctionName;
+    public String dueListRefreshLambdaArn;
+    public String dueListRefreshProvisionedConcurrencyLambdaAliasArn;
 
     public String commissionReleaseLambdaHandler;
     public String commissionReleaseLambdaFunctionName;
@@ -1203,6 +1207,18 @@ public class AccountNames {
                 "%s-%s".formatted(root.appLambdaArnPrefix, bundleCapacityReconcileLambdaHandlerDashed);
         this.bundleCapacityReconcileProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.bundleCapacityReconcileLambdaArn, root.provisionedConcurrencyAliasName);
+
+        // Due list refresh Lambda (scheduled, not API)
+        var dueListRefreshLambdaHandlerName = "dueListRefresh.handler";
+        var dueListRefreshLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(dueListRefreshLambdaHandlerName);
+        this.dueListRefreshLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, dueListRefreshLambdaHandlerDashed);
+        this.dueListRefreshLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, dueListRefreshLambdaHandlerName);
+        this.dueListRefreshLambdaArn = "%s-%s".formatted(root.appLambdaArnPrefix, dueListRefreshLambdaHandlerDashed);
+        this.dueListRefreshProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.dueListRefreshLambdaArn, root.provisionedConcurrencyAliasName);
 
         var commissionReleaseLambdaHandlerName = "commissionRelease.handler";
         var commissionReleaseLambdaHandlerDashed =

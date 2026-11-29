@@ -202,6 +202,9 @@ public class AccountStack extends Stack {
     public AbstractApiLambdaProps dueListBusinessPutLambdaProps;
     public Function dueListBusinessPutLambda;
     public ILogGroup dueListBusinessPutLambdaLogGroup;
+    public Function dueListRefreshLambda;
+    public ILogGroup dueListRefreshLambdaLogGroup;
+    public Rule dueListRefreshSchedule;
     public AbstractApiLambdaProps dueListRowsPostLambdaProps;
     public Function dueListRowsPostLambda;
     public ILogGroup dueListRowsPostLambdaLogGroup;
@@ -320,6 +323,18 @@ public class AccountStack extends Stack {
 
         @Value.Default
         default String stripeTestSecretKeyArn() {
+            return "";
+        }
+
+        // The Companies House key the due list reads company profiles with, on the business route
+        // when a company is added and on the hourly refresh.
+        @Value.Default
+        default String companiesHouseApiKeyArn() {
+            return "";
+        }
+
+        @Value.Default
+        default String companiesHouseBaseUri() {
             return "";
         }
 
@@ -2506,7 +2521,9 @@ public class AccountStack extends Stack {
         var dueListBusinessPutLambdaEnv = new PopulatedMap<String, String>()
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
                 .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
                 .with("ENVIRONMENT_NAME", props.envName());
+        withCompaniesHouseKey(dueListBusinessPutLambdaEnv, props);
         // The business check reads the company number through companiesHouseApi.js, which records the
         // calls it sends, so this Lambda carries the integration calls table as every such Lambda does.
         IntegrationCallAccess.addEnv(
@@ -2559,6 +2576,9 @@ public class AccountStack extends Stack {
                 "dynamodb:UpdateItem",
                 "dynamodb:DeleteItem",
                 "dynamodb:BatchWriteItem");
+        // A company added is read from Companies House at once, under the shared stop of a 429.
+        grantCompaniesHouseKey(this.dueListBusinessPutLambda, props);
+        securityStateTable.grant(this.dueListBusinessPutLambda, "dynamodb:GetItem", "dynamodb:PutItem");
 
         var dueListRowsPostLambdaEnv = new PopulatedMap<String, String>()
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
@@ -2603,6 +2623,59 @@ public class AccountStack extends Stack {
                 "dynamodb:UpdateItem",
                 "dynamodb:DeleteItem",
                 "dynamodb:BatchWriteItem");
+        // ============================================================================
+        // Due list refresh Lambda (EventBridge scheduled, every hour)
+        // ============================================================================
+        var dueListRefreshLambdaEnv = new PopulatedMap<String, String>()
+                .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        withCompaniesHouseKey(dueListRefreshLambdaEnv, props);
+        IntegrationCallAccess.addEnv(
+                dueListRefreshLambdaEnv, props.sharedNames().data.integrationCallsTableName, props.deploymentName());
+        var dueListRefreshLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.dueListRefreshLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.dueListRefreshLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.dueListRefreshLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.dueListRefreshLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().account.dueListRefreshProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.minutes(15))
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(dueListRefreshLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(dueListRefreshLambda);
+        this.dueListRefreshLambda = dueListRefreshLambda.ingestLambda;
+        this.dueListRefreshLambdaLogGroup = dueListRefreshLambda.logGroup;
+        // The job finds its businesses through the job index, which a table grant alone does not
+        // reach, and writes each account's rows as the rows route does.
+        dueListTable.grant(
+                this.dueListRefreshLambda,
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:BatchWriteItem");
+        grantTableIndexActions(dueListTable, this.dueListRefreshLambda, "job-jobOn-index", "dynamodb:Query");
+        SubHashSaltHelper.grantSaltAccess(this.dueListRefreshLambda, region, account, props.envName());
+        grantCompaniesHouseKey(this.dueListRefreshLambda, props);
+        securityStateTable.grant(this.dueListRefreshLambda, "dynamodb:GetItem", "dynamodb:PutItem");
+        this.dueListRefreshSchedule = Rule.Builder.create(
+                        this, props.sharedNames().account.dueListRefreshLambdaFunctionName + "-Schedule")
+                .ruleName(props.sharedNames().account.dueListRefreshLambdaFunctionName + "-schedule")
+                .description("Read the due list's companies from Companies House every hour")
+                .schedule(Schedule.rate(Duration.hours(1)))
+                .targets(List.of(
+                        LambdaFunction.Builder.create(this.dueListRefreshLambda).build()))
+                .build();
+
         infof(
                 "Created the due list Lambdas %s, %s and %s",
                 this.dueListGetLambda.getNode().getId(),
@@ -2639,6 +2712,28 @@ public class AccountStack extends Stack {
         infof(
                 "AccountStack %s created successfully for %s",
                 this.getNode().getId(), props.sharedNames().dashedDeploymentDomainName);
+    }
+
+    private static void withCompaniesHouseKey(PopulatedMap<String, String> environment, AccountStackProps props) {
+        if (props.companiesHouseBaseUri() != null
+                && !props.companiesHouseBaseUri().isBlank()) {
+            environment.with("COMPANIES_HOUSE_BASE_URI", props.companiesHouseBaseUri());
+        }
+        if (props.companiesHouseApiKeyArn() != null
+                && !props.companiesHouseApiKeyArn().isBlank()) {
+            environment.with("COMPANIES_HOUSE_API_KEY_ARN", props.companiesHouseApiKeyArn());
+        }
+    }
+
+    private static void grantCompaniesHouseKey(Function function, AccountStackProps props) {
+        var secretArn = props.companiesHouseApiKeyArn();
+        if (secretArn == null || secretArn.isBlank()) return;
+        var withWildcard = secretArn.endsWith("-*") ? secretArn : secretArn + "-*";
+        function.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("secretsmanager:GetSecretValue"))
+                .resources(List.of(withWildcard))
+                .build());
     }
 
     private static void withStripeSecretArns(PopulatedMap<String, String> environment, AccountStackProps props) {

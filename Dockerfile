@@ -69,6 +69,7 @@ COPY web/public/lib/accounts-revision-register.js web/public/lib/accounts-revisi
 # The due list's business id rule and row types, which the due list routes share with the page.
 COPY web/public/lib/due/due-business-id.js web/public/lib/due/due-business-id.js
 COPY web/public/lib/due/due-row-types.js web/public/lib/due/due-row-types.js
+COPY web/public/lib/due/due-rules.js web/public/lib/due/due-rules.js
 COPY mcp/package.json mcp/package.json
 COPY mcp/lib mcp/lib
 COPY mcp/bin mcp/bin

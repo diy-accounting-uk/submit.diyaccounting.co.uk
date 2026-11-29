@@ -1269,6 +1269,7 @@ describe("http-simulator/routes/companies-house-xmlgw forms on the shared filing
         period_start_on: DATES.next.start,
         period_end_on: SHORTENED_END,
         due_on: accountsDueNineMonthsAfter(SHORTENED_END),
+        overdue: accountsDueNineMonthsAfter(SHORTENED_END) < new Date().toISOString().slice(0, 10),
       });
       expect(getCompany("00000001").accounts.accounting_reference_date).toEqual({
         day: SHORTENED_END.slice(8),

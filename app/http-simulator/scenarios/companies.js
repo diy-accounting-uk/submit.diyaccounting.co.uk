@@ -38,6 +38,7 @@ function profileOf(company) {
         due_on: company.accounts.next.due,
         period_start_on: company.accounts.next.start,
         period_end_on: company.accounts.next.end,
+        overdue: company.accounts.next.due < new Date().toISOString().slice(0, 10),
       },
       ...(company.accounts.last
         ? {
@@ -53,6 +54,7 @@ function profileOf(company) {
     confirmation_statement: {
       next_due: company.confirmationStatementDates.due,
       next_made_up_to: company.confirmationStatementDates.madeUpTo,
+      overdue: company.confirmationStatementDates.due < new Date().toISOString().slice(0, 10),
     },
   };
 }
@@ -120,7 +122,13 @@ export function setNextAccountingPeriodEnd(companyNumber, periodEnd) {
   if (!accounts?.next_accounts) return;
   const [, month, day] = periodEnd.split("-");
   accounts.accounting_reference_date = { day, month };
-  accounts.next_accounts = { ...accounts.next_accounts, period_end_on: periodEnd, due_on: accountsDueNineMonthsAfter(periodEnd) };
+  const dueOn = accountsDueNineMonthsAfter(periodEnd);
+  accounts.next_accounts = {
+    ...accounts.next_accounts,
+    period_end_on: periodEnd,
+    due_on: dueOn,
+    overdue: dueOn < new Date().toISOString().slice(0, 10),
+  };
 }
 
 const verification = (verified) =>
