@@ -79,6 +79,17 @@ const EXPECTED_TEXT = {
     "Yn hwyr ers 28 Tachwedd 2026",
     "Gweld y rhestr dyddiadau dyledus",
   ],
+  "watched-company-filed": [
+    "What the companies you watch filed",
+    "Accounts (AA), filed 20 November 2026",
+    "Officers (AP01), filed 24 November 2026; Confirmation statement (CS01), filed 24 November 2026",
+    "Filing history of SC000000",
+  ],
+  "watched-company-filed-cy": [
+    "Beth mae’r cwmnïau rydych yn eu gwylio wedi’i ffeilio",
+    "Cyfrifon (AA), ffeiliwyd 20 Tachwedd 2026",
+    "Hanes ffeilio SC000000",
+  ],
 };
 
 let written;

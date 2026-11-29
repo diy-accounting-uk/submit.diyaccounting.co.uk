@@ -34,6 +34,9 @@ import { resolveAccountSettings, validateAccountSettingsUpdate, WATCH_LIST_CAP }
 import { updateAccountSettings, addToWatchedCompanies, removeFromWatchedCompanies } from "../../data/dynamoDbBundleRepository.js";
 import { enforceBundles, BundleAuthorizationError, BundleEntitlementError } from "../../services/bundleManagement.js";
 import { initializeSalt } from "../../services/subHasher.js";
+import { DUE_LIST_BUSINESS_CAP } from "../../services/dueList.js";
+import { watchedBusinessChanges, watchedBusinessId } from "../../services/dueListWatched.js";
+import { deleteBusiness, deleteSeen, listBusinessesAndRows, putBusiness } from "../../data/dynamoDbDueListRepository.js";
 import { corsOriginHeaders } from "../../lib/corsOrigins.js";
 
 const logger = createLogger({ source: "app/functions/account/accountSettingsPut.js" });
@@ -121,5 +124,44 @@ export async function ingestHandler(event) {
     logger.info({ message: "Watch list changed", op, status: outcome.status });
   }
   logger.info({ message: "Account settings updated", settings: update });
-  return http200OkResponse({ request, headers: responseHeaders, data: { settings: resolveAccountSettings(stored) } });
+  const settings = resolveAccountSettings(stored);
+  // An account with watch alerts on, or one turning them off, has its watch list mirrored on the
+  // due list, so the daily refresh reads the companies it watches.
+  if (settings.watchAlerts || update.watchAlerts === false) {
+    try {
+      await mirrorWatchList(user.sub, settings);
+    } catch (error) {
+      logger.warn({
+        message: "The watch list was not mirrored on the due list; the next settings write tries again",
+        error: error.message,
+      });
+    }
+  }
+  return http200OkResponse({ request, headers: responseHeaders, data: { settings } });
+}
+
+/**
+ * Makes the due list's watched businesses match the watch list: one for each company it watches,
+ * due its first read today, and none for a company taken off it or while watch alerts are off.
+ * @param {string} userSub
+ * @param {{watchedCompanies: string[], watchAlerts: boolean}} settings
+ */
+export async function mirrorWatchList(userSub, settings) {
+  const { businesses } = await listBusinessesAndRows(userSub);
+  const { add, remove } = watchedBusinessChanges({ ...settings, businesses });
+  const today = new Date().toISOString().slice(0, 10);
+  for (const companyNumber of add) {
+    await putBusiness(
+      userSub,
+      { id: watchedBusinessId(companyNumber), kind: "watched", label: companyNumber, companyNumber, job: "refresh", jobOn: today },
+      DUE_LIST_BUSINESS_CAP + WATCH_LIST_CAP,
+    );
+  }
+  for (const businessId of remove) {
+    const companyNumber = businesses.find((business) => business.businessId === businessId)?.companyNumber;
+    await deleteBusiness(userSub, businessId);
+    if (companyNumber) await deleteSeen(userSub, companyNumber);
+  }
+  if (add.length || remove.length)
+    logger.info({ message: "Watch list mirrored on the due list", added: add.length, removed: remove.length });
 }

@@ -4,8 +4,8 @@
 // web/public/settings.page.js
 // The settings page: preview features, kept on the account when the person is signed in and in this
 // browser always; operator features, for an operator, kept in this browser session; pass
-// generation, kept on the account; and due date reminders, kept on the account and shown where the
-// due list is offered.
+// generation, kept on the account; and due date reminders and watch alerts, kept on the account and
+// shown where the due list is offered.
 
 import {
   isPreviewOn,
@@ -61,6 +61,7 @@ async function init() {
   const operatorSwitch = byId("operatorFeaturesSwitch");
   const passSwitch = byId("passGenerationSwitch");
   const remindersSwitch = byId("dueRemindersSwitch");
+  const watchAlertsSwitch = byId("watchAlertsSwitch");
 
   previewSwitch.checked = isPreviewOn();
   byId("previewFeaturesTwoSettings").textContent = siteText(
@@ -119,12 +120,16 @@ async function init() {
     passSwitch.disabled = false;
     byId("operatorFeaturesRow").hidden = !(response.bundles ?? []).some((bundle) => bundle.bundleId === "operator" && bundle.allocated);
     remindersSwitch.checked = response.settings?.dueReminders ?? ACCOUNT_SETTING_DEFAULTS.dueReminders;
-    byId("dueRemindersRow").hidden = !(await isDueListShown().catch((error) => {
+    watchAlertsSwitch.checked = response.settings?.watchAlerts ?? ACCOUNT_SETTING_DEFAULTS.watchAlerts;
+    const dueListShown = await isDueListShown().catch((error) => {
       console.error("settings: could not read whether the due list is offered", error);
       return false;
-    }));
+    });
+    byId("dueRemindersRow").hidden = !dueListShown;
+    byId("watchAlertsRow").hidden = !dueListShown;
   }
   saveOnChange(remindersSwitch, "dueReminders");
+  saveOnChange(watchAlertsSwitch, "watchAlerts");
   passSwitch.addEventListener("change", async () => {
     const wanted = passSwitch.checked;
     passSwitch.disabled = true;

@@ -13,8 +13,19 @@ vi.mock("@app/data/dynamoDbDueListRepository.js", async (importOriginal) => {
     ...actual,
     queryJobsDue: (...args) => mockQueryJobsDue(...args),
     putRows: (...args) => mockPutRows(...args),
+    getSeen: (...args) => mockGetSeen(...args),
+    putSeen: (...args) => mockPutSeen(...args),
   };
 });
+const mockGetSeen = vi.fn();
+const mockPutSeen = vi.fn();
+const mockGetAccountSettings = vi.fn();
+vi.mock("@app/data/dynamoDbBundleRepository.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  getAccountSettings: (...args) => mockGetAccountSettings(...args),
+}));
+const mockRequestCustomerEmail = vi.fn();
+vi.mock("@app/lib/customerEmailRequest.js", () => ({ requestCustomerEmail: (...args) => mockRequestCustomerEmail(...args) }));
 const mockStopSecondsLeft = vi.fn();
 const mockStop = vi.fn();
 vi.mock("@app/services/companiesHouseLookupLimit.js", () => ({
@@ -56,11 +67,121 @@ function clock() {
 
 const answered = (profile = PROFILE) => ({ chResponse: { ok: true, status: 200 }, profile });
 
+function watched(id, companyNumber, sub = `sub-${id}`) {
+  return {
+    sk: `business#${id}`,
+    businessId: id,
+    kind: "watched",
+    label: companyNumber,
+    companyNumber,
+    sub,
+    job: "refresh",
+    jobOn: "2026-11-29",
+  };
+}
+
+// A page of filing history as Companies House answers it, newest first.
+const historyPage = (...items) => ({
+  ok: true,
+  status: 200,
+  data: { items: items.map(([transactionId, date, category, type]) => ({ transaction_id: transactionId, date, category, type })) },
+});
+
 describe("the due list refresh", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPutRows.mockResolvedValue({ written: 1, refreshed: 0, removed: 0, unwritten: [] });
     mockStopSecondsLeft.mockResolvedValue(0);
+    mockGetSeen.mockResolvedValue(null);
+    mockPutSeen.mockResolvedValue(undefined);
+    mockGetAccountSettings.mockResolvedValue({ watchAlerts: true });
+    mockRequestCustomerEmail.mockResolvedValue({ requested: true });
+  });
+
+  describe("watched companies", () => {
+    test("reads a company that two accounts watch once, and moves both reads to tomorrow", async () => {
+      mockQueryJobsDue.mockResolvedValue([watched("w1", "00000001", "sub-1"), watched("w2", "00000001", "sub-2")]);
+      const readHistory = vi.fn().mockResolvedValue(historyPage(["t1", "2026-11-20", "accounts", "AA"]));
+      const { now, wait } = clock();
+
+      const outcome = await refreshDueList({ now, wait, readProfile: vi.fn(), readHistory });
+
+      expect(readHistory).toHaveBeenCalledTimes(1);
+      expect(readHistory).toHaveBeenCalledWith("00000001");
+      expect(mockPutRows.mock.calls.map((call) => [call[0], call[3]])).toEqual([
+        ["sub-1", { forBusiness: { id: "w1", set: { jobOn: "2026-11-30" } } }],
+        ["sub-2", { forBusiness: { id: "w2", set: { jobOn: "2026-11-30" } } }],
+      ]);
+      expect(outcome).toMatchObject({ historiesRead: 1, companiesRead: 0 });
+    });
+
+    test("the first read records what the account sees and sends nothing", async () => {
+      mockQueryJobsDue.mockResolvedValue([watched("w1", "00000001", "sub-1")]);
+      const readHistory = vi
+        .fn()
+        .mockResolvedValue(historyPage(["t2", "2026-11-20", "accounts", "AA"], ["t1", "2026-10-01", "officers", "AP01"]));
+      const { now, wait } = clock();
+
+      const outcome = await refreshDueList({ now, wait, readProfile: vi.fn(), readHistory });
+
+      expect(mockPutSeen).toHaveBeenCalledWith("sub-1", "00000001", { lastTransactionId: "t2", lastTransactionDate: "2026-11-20" });
+      expect(mockRequestCustomerEmail).not.toHaveBeenCalled();
+      expect(outcome.alertEmails).toBe(0);
+    });
+
+    test("filings newer than the last seen go in one email per account, with the next last seen recorded", async () => {
+      mockQueryJobsDue.mockResolvedValue([watched("w1", "00000001", "sub-1"), watched("w2", "00000002", "sub-1")]);
+      mockGetSeen.mockResolvedValue({ lastTransactionId: "t1", lastTransactionDate: "2026-10-01" });
+      const readHistory = vi
+        .fn()
+        .mockResolvedValueOnce(historyPage(["t2", "2026-11-20", "accounts", "AA"], ["t1", "2026-10-01", "officers", "AP01"]))
+        .mockResolvedValueOnce(historyPage(["t1", "2026-10-01", "officers", "AP01"]));
+      const { now, wait } = clock();
+
+      const outcome = await refreshDueList({ now, wait, readProfile: vi.fn(), readHistory });
+
+      expect(mockRequestCustomerEmail).toHaveBeenCalledTimes(1);
+      expect(mockRequestCustomerEmail).toHaveBeenCalledWith({
+        kind: "watched-company-filed",
+        userSub: "sub-1",
+        data: {
+          companies: [
+            { companyNumber: "00000001", label: "00000001", filings: [{ date: "2026-11-20", category: "accounts", type: "AA" }] },
+          ],
+        },
+      });
+      expect(mockPutSeen.mock.calls).toEqual([["sub-1", "00000001", { lastTransactionId: "t2", lastTransactionDate: "2026-11-20" }]]);
+      expect(outcome.alertEmails).toBe(1);
+    });
+
+    test("an account with watch alerts off gets no email, and its last seen still moves on", async () => {
+      mockQueryJobsDue.mockResolvedValue([watched("w1", "00000001", "sub-1")]);
+      mockGetSeen.mockResolvedValue({ lastTransactionId: "t1", lastTransactionDate: "2026-10-01" });
+      mockGetAccountSettings.mockResolvedValue({});
+      const readHistory = vi
+        .fn()
+        .mockResolvedValue(historyPage(["t2", "2026-11-20", "accounts", "AA"], ["t1", "2026-10-01", "officers", "AP01"]));
+      const { now, wait } = clock();
+
+      await refreshDueList({ now, wait, readProfile: vi.fn(), readHistory });
+
+      expect(mockRequestCustomerEmail).not.toHaveBeenCalled();
+      expect(mockPutSeen).toHaveBeenCalledTimes(1);
+    });
+
+    test("a history read shares the pace with the profile reads, and a 429 on it stops the run", async () => {
+      mockQueryJobsDue.mockResolvedValue([company("a", "00000001"), watched("w1", "00000002"), watched("w2", "00000003")]);
+      const readProfile = vi.fn().mockResolvedValue(answered());
+      const readHistory = vi.fn().mockResolvedValue({ ok: false, status: 429, headers: { "retry-after": "60" } });
+      const { now, wait } = clock();
+
+      const outcome = await refreshDueList({ now, wait, readProfile, readHistory });
+
+      expect(wait.mock.calls.map(([milliseconds]) => milliseconds)).toEqual([CALL_SPACING_MS]);
+      expect(readHistory).toHaveBeenCalledTimes(1);
+      expect(mockStop).toHaveBeenCalledWith("60");
+      expect(outcome).toMatchObject({ companiesRead: 1, rateLimited: 1, stoppedEarly: true });
+    });
   });
 
   test("reads a company that two accounts hold once, and writes the rows of both", async () => {

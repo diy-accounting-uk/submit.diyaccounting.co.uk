@@ -114,7 +114,7 @@ describe("account settings route", () => {
 
     expect(response.statusCode).toBe(200);
     expect(parseResponseBody(response)).toEqual({
-      settings: { passGeneration: false, watchedCompanies: [], previewFeatures: false, dueReminders: false },
+      settings: { passGeneration: false, watchedCompanies: [], previewFeatures: false, dueReminders: false, watchAlerts: false },
     });
     expect(storedItem).toMatchObject({ bundleId: ACCOUNT_SETTINGS_ITEM_ID, settings: { passGeneration: false } });
     expect(storedItem.hashedSub).toBeTruthy();
@@ -140,6 +140,7 @@ describe("account settings route", () => {
       watchedCompanies: ["00000001", "SC000000"],
       previewFeatures: false,
       dueReminders: false,
+      watchAlerts: false,
     });
   });
 
@@ -252,6 +253,7 @@ describe("account settings route", () => {
       watchedCompanies: [],
       previewFeatures: false,
       dueReminders: false,
+      watchAlerts: false,
     });
   });
 
@@ -261,7 +263,13 @@ describe("account settings route", () => {
     const response = await bundleGetHandler(buildEventWithToken(makeIdToken("settings-user"), {}));
 
     const body = parseResponseBody(response);
-    expect(body.settings).toEqual({ passGeneration: false, watchedCompanies: [], previewFeatures: false, dueReminders: false });
+    expect(body.settings).toEqual({
+      passGeneration: false,
+      watchedCompanies: [],
+      previewFeatures: false,
+      dueReminders: false,
+      watchAlerts: false,
+    });
     expect(body.bundles.map((bundle) => bundle.bundleId)).not.toContain(ACCOUNT_SETTINGS_ITEM_ID);
   });
 });

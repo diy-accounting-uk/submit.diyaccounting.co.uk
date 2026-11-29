@@ -57,6 +57,20 @@ const DUE_REMINDER_ROWS = [
   },
 ];
 
+// Two watched companies that filed: one with its accounts, one with an officer change and its
+// confirmation statement.
+const WATCHED_COMPANIES = [
+  { companyNumber: "00000001", label: "00000001", filings: [{ date: "2026-11-20", category: "accounts", type: "AA" }] },
+  {
+    companyNumber: "SC000000",
+    label: "SC000000",
+    filings: [
+      { date: "2026-11-24", category: "officers", type: "AP01" },
+      { date: "2026-11-24", category: "confirmation-statement", type: "CS01" },
+    ],
+  },
+];
+
 /** The cases: a name, the kind, the request data, and the stored receipt where the kind reads one. */
 export const CASES = [
   {
@@ -185,6 +199,16 @@ export const CASES = [
     name: "due-reminder-cy",
     kind: "due-reminder",
     data: { rows: DUE_REMINDER_ROWS, language: "cy" },
+  },
+  {
+    name: "watched-company-filed",
+    kind: "watched-company-filed",
+    data: { companies: WATCHED_COMPANIES },
+  },
+  {
+    name: "watched-company-filed-cy",
+    kind: "watched-company-filed",
+    data: { companies: WATCHED_COMPANIES, language: "cy" },
   },
 ];
 

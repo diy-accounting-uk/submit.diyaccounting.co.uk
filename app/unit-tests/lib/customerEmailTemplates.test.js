@@ -693,4 +693,48 @@ describe("lib/customerEmailTemplates", () => {
       expect(message.html).toContain('<html lang="cy">');
     });
   });
+
+  describe("watched-company-filed lists what each watched company filed", () => {
+    const companies = [
+      { companyNumber: "00000001", label: "00000001", filings: [{ date: "2026-11-20", category: "accounts", type: "AA" }] },
+      { companyNumber: "SC000000", label: "Acme Ltd", filings: [{ date: "2026-11-24", category: "unknown-category", type: "XX01" }] },
+    ];
+
+    test("one row per company with its filings, and a link to each company's filing history", () => {
+      const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies }, baseUrl, catalog });
+
+      expect(message.subject).toBe("2 companies you watch filed at Companies House");
+      expect(message.text).toContain("00000001: Accounts (AA), filed 20 November 2026");
+      expect(message.text).toContain("Acme Ltd (SC000000): Other filing (XX01), filed 24 November 2026");
+      expect(message.text).toContain(
+        "Filing history of SC000000: https://submit.example.test/companies-house/company/SC000000/filing-history",
+      );
+    });
+
+    test("one company names itself in the subject", () => {
+      const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies: [companies[0]] }, baseUrl, catalog });
+
+      expect(message.subject).toBe("00000001 filed at Companies House");
+    });
+
+    test("in Welsh, with the Welsh filing history page", () => {
+      const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies, language: "cy" }, baseUrl, catalog });
+
+      expect(message.subject).toBe("Mae 2 cwmni rydych yn eu gwylio wedi ffeilio");
+      expect(message.text).toContain("00000001: Cyfrifon (AA), ffeiliwyd 20 Tachwedd 2026");
+      expect(message.text).toContain("https://submit.example.test/cy/companies-house/company/SC000000/filing-history");
+    });
+
+    test("escapes hostile data", () => {
+      const message = buildCustomerEmail({
+        kind: "watched-company-filed",
+        data: { companies: [{ companyNumber: hostile, label: hostile, filings: [{ date: hostile, category: hostile, type: hostile }] }] },
+        baseUrl,
+        catalog,
+      });
+
+      expect(message.html).not.toContain("<script>");
+      expect(message.subject).not.toMatch(/[\r\n]/);
+    });
+  });
 });

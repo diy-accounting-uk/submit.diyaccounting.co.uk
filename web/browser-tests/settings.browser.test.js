@@ -394,6 +394,20 @@ test.describe("Settings page", () => {
 
       await expect(page.locator("#passGenerationSwitch")).toBeEnabled();
       await expect(page.locator("#dueRemindersRow")).toBeHidden();
+      await expect(page.locator("#watchAlertsRow")).toBeHidden();
+    });
+
+    test("where the due list is offered, the watch alerts switch is off by default and saves to the account", async ({ page }) => {
+      const { account, settingsWrites } = await serveSite(page, { environmentName: "ci" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await expect(page.locator("#watchAlertsRow")).toBeVisible();
+      await expect(page.locator("#watchAlertsSwitch")).not.toBeChecked();
+      await page.locator("#watchAlertsSwitch").check();
+      await expect.poll(() => account.watchAlerts).toBe(true);
+      expect(settingsWrites).toEqual([{ watchAlerts: true }]);
+      await expect(page.locator("#watchAlertsSwitch")).toBeChecked();
+      await shoot(page, "watch-alerts-on");
     });
 
     test("a save that fails turns the switch back and says the setting was not saved", async ({ page }) => {

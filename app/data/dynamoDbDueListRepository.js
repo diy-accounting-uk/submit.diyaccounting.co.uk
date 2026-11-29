@@ -605,6 +605,51 @@ export async function queryJobsDue(job, date) {
   });
 }
 
+const seenSk = (companyNumber) => `seen#${companyNumber}`;
+
+/**
+ * What the account last saw of a watched company's filing history, or null before the first read.
+ * @param {string} userSub
+ * @param {string} companyNumber
+ * @returns {Promise<{lastTransactionId: string|null, lastTransactionDate: string|null}|null>}
+ */
+export async function getSeen(userSub, companyNumber) {
+  for (const { hashedSub } of subHashCandidates(userSub)) {
+    const result = await executeDynamoDbCommand(
+      (module) => new module.GetCommand({ TableName: getResourceName(TABLE), Key: { hashedSub, sk: seenSk(companyNumber) } }),
+    );
+    if (result?.Item) {
+      return { lastTransactionId: result.Item.lastTransactionId ?? null, lastTransactionDate: result.Item.lastTransactionDate ?? null };
+    }
+  }
+  return null;
+}
+
+/**
+ * Records the newest filing the account has seen of a watched company.
+ * @param {string} userSub
+ * @param {string} companyNumber
+ * @param {{lastTransactionId: string|null, lastTransactionDate: string|null}} seen
+ */
+export async function putSeen(userSub, companyNumber, seen) {
+  await executeDynamoDbCommand(
+    (module) =>
+      new module.PutCommand({
+        TableName: getResourceName(TABLE),
+        Item: { hashedSub: hashSub(userSub), sk: seenSk(companyNumber), ...seen },
+      }),
+  );
+}
+
+/**
+ * Forgets what the account saw of a company it no longer watches.
+ * @param {string} userSub
+ * @param {string} companyNumber
+ */
+export async function deleteSeen(userSub, companyNumber) {
+  for (const { hashedSub } of subHashCandidates(userSub)) await removeItem({ hashedSub, sk: seenSk(companyNumber) });
+}
+
 /**
  * Stores the account's calendar feed token, by its hash: the lookup the feed URL reads, and a
  * pointer from the account to it. A token the account held before is removed.

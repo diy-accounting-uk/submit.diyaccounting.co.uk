@@ -453,6 +453,74 @@ function dueReminderEmail(data, baseUrl) {
   });
 }
 
+// The name of each Companies House filing history category in an email, in English and Welsh.
+const FILING_CATEGORY_NAMES = {
+  "accounts": ["Accounts", "Cyfrifon"],
+  "annual-return": ["Annual return", "Ffurflen flynyddol"],
+  "address": ["Registered office address", "Cyfeiriad y swyddfa gofrestredig"],
+  "capital": ["Share capital", "Cyfalaf cyfrannau"],
+  "change-of-name": ["Change of name", "Newid enw"],
+  "confirmation-statement": ["Confirmation statement", "Datganiad cadarnhau"],
+  "gazette": ["Gazette notice", "Hysbysiad yn y Gazette"],
+  "incorporation": ["Incorporation", "Corffori"],
+  "insolvency": ["Insolvency", "Ansolfedd"],
+  "liquidation": ["Liquidation", "Diddymiad"],
+  "mortgage": ["Charges", "Arwystlon"],
+  "officers": ["Officers", "Swyddogion"],
+  "persons-with-significant-control": ["Persons with significant control", "Personau â rheolaeth arwyddocaol"],
+  "resolution": ["Resolution", "Penderfyniad"],
+};
+
+// One filing in the watched company email: its category, its form and the date it was filed.
+function filingText({ category, type, date }, welsh) {
+  const name = FILING_CATEGORY_NAMES[category]?.[welsh ? 1 : 0] ?? (welsh ? "Ffeilio arall" : "Other filing");
+  const form = type ? ` (${type})` : "";
+  const filed = formatDate(date, welsh ? "cy-GB" : "en-GB");
+  return welsh ? `${name}${form}, ffeiliwyd ${filed}` : `${name}${form}, filed ${filed}`;
+}
+
+/**
+ * The watched company email: one row per watched company that filed since the account last saw
+ * it, listing the filings, and a link to each company's filing history.
+ * @param {{companies: Array<{companyNumber: string, label: string, filings: Array<{date: string, category: string, type: string}>}>, language?: string}} data
+ * @param {string} baseUrl
+ */
+function watchedCompanyFiledEmail(data, baseUrl) {
+  const welsh = data.language === "cy";
+  const companies = data.companies ?? [];
+  const nameOf = (company) =>
+    company.label && company.label !== company.companyNumber ? `${company.label} (${company.companyNumber})` : company.companyNumber;
+  const count = companies.length;
+  let subject;
+  if (welsh)
+    subject =
+      count === 1 ? `Mae ${nameOf(companies[0])} wedi ffeilio yn Nhŷ’r Cwmnïau` : `Mae ${count} cwmni rydych yn eu gwylio wedi ffeilio`;
+  else subject = count === 1 ? `${nameOf(companies[0])} filed at Companies House` : `${count} companies you watch filed at Companies House`;
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: welsh ? "Beth mae’r cwmnïau rydych yn eu gwylio wedi’i ffeilio" : "What the companies you watch filed",
+    intro: welsh
+      ? "Dyma’r hyn a ffeiliodd y cwmnïau ar eich rhestr wylio yn Nhŷ’r Cwmnïau ers i ni edrych ddiwethaf."
+      : "The companies on your watch list filed these at Companies House since we last looked.",
+    rows: companies.map((company) => ({
+      label: nameOf(company),
+      value: company.filings.map((filing) => filingText(filing, welsh)).join("; "),
+    })),
+    actions: companies.map((company) => ({
+      href: siteUrl(baseUrl, `${welsh ? "cy/" : ""}companies-house/company/${encodeURIComponent(company.companyNumber)}/filing-history`),
+      text: welsh ? `Hanes ffeilio ${company.companyNumber}` : `Filing history of ${company.companyNumber}`,
+    })),
+    notes: [
+      welsh
+        ? "Rydych yn cael yr e-bost hwn oherwydd eich bod wedi troi rhybuddion gwylio ymlaen. Gallwch eu diffodd yn y Gosodiadau."
+        : "You get this email because you turned watch alerts on. You can turn them off in Settings.",
+    ],
+    reason: welsh ? WELSH_REASON : "You get this email because of an action on your DIY Accounting Submit account.",
+    language: welsh ? "cy" : "en",
+  });
+}
+
 function siteUrl(baseUrl, path = "") {
   const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   return `${base}${path}`;
@@ -667,6 +735,8 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
     }
     case "due-reminder":
       return { ...dueReminderEmail(data, baseUrl), passQr: null };
+    case "watched-company-filed":
+      return { ...watchedCompanyFiledEmail(data, baseUrl), passQr: null };
     default:
       throw new Error("UnknownEmailKind");
   }

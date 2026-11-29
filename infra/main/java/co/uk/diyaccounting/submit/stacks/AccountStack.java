@@ -2486,6 +2486,18 @@ public class AccountStack extends Stack {
                 this,
                 "ImportedDueListTable-%s".formatted(props.deploymentName()),
                 props.sharedNames().data.dueListTableName);
+        // A settings write mirrors the watch list as watched businesses on the due list: it reads the
+        // account's items, adds and removes businesses on the account's count, and removes what the
+        // account saw of a company it no longer watches.
+        this.accountSettingsPutLambda.addEnvironment("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName());
+        dueListTable.grant(
+                this.accountSettingsPutLambda,
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:BatchWriteItem");
         var dueListGetLambdaEnv = new PopulatedMap<String, String>()
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
                 .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
@@ -2632,6 +2644,8 @@ public class AccountStack extends Stack {
         var dueListRefreshLambdaEnv = new PopulatedMap<String, String>()
                 .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
                 .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
                 .with("ENVIRONMENT_NAME", props.envName());
         withCompaniesHouseKey(dueListRefreshLambdaEnv, props);
         IntegrationCallAccess.addEnv(
@@ -2670,6 +2684,13 @@ public class AccountStack extends Stack {
         SubHashSaltHelper.grantSaltAccess(this.dueListRefreshLambda, region, account, props.envName());
         grantCompaniesHouseKey(this.dueListRefreshLambda, props);
         securityStateTable.grant(this.dueListRefreshLambda, "dynamodb:GetItem", "dynamodb:PutItem");
+        // The watched company alerts: each account's settings item, and the email request.
+        bundlesTable.grant(this.dueListRefreshLambda, "dynamodb:GetItem");
+        this.dueListRefreshLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(activityBusArn))
+                .build());
         this.dueListRefreshSchedule = Rule.Builder.create(
                         this, props.sharedNames().account.dueListRefreshLambdaFunctionName + "-Schedule")
                 .ruleName(props.sharedNames().account.dueListRefreshLambdaFunctionName + "-schedule")
