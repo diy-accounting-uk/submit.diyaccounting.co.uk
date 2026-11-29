@@ -554,6 +554,22 @@ keywords = ["ct600", "company tax return", "corporation tax", "hmrc company tax"
 priority = 32
 
 [[faq]]
+id = "due-list"
+activity = "due-list"
+category = "submission"
+question = "What does the due list read, and when?"
+answer = """
+The due list puts everything you have to file next in one list, with the days left for each.
+
+- **A company**: enter its company number. The list reads the company's next accounts and confirmation statement dates from the Companies House register each time you open it.
+- **HMRC**: sign in to HMRC once. The list reads your VAT and Income Tax obligations from HMRC when you open it, for the year ahead.
+
+Each row opens the form that files it. The list keeps the company numbers you add, so you do not type them again.
+"""
+keywords = ["due list", "what is due", "deadlines", "due dates", "obligations", "reminders"]
+priority = 30
+
+[[faq]]
 id = "accounts-and-company-tax-return-together"
 activity = "file-company-tax-return-with-accounts"
 category = "submission"

@@ -31659,3 +31659,17 @@ cy = '''1 diwrnod ar ôl'''
 [strings."due-list.days-left"]
 hash = "8652c561e4f6"
 cy = '''{days} diwrnod ar ôl'''
+
+# the get-started page's entry to the due list
+[strings."get-started.due-heading"]
+hash = "144d13a6aa63"
+cy = '''Gweld beth sy’n ddyledus'''
+
+[strings."get-started.due-1"]
+hash = "51407b7b1afc"
+cy = '''Rhowch rif cwmni neu mewngofnodwch i CThEF i weld beth sy’n ddyledus: cyfrifon a datganiad cadarnhau eich cwmni, a’ch rhwymedigaethau TAW a Threth Incwm, mewn un <a href="due.html">rhestr dyddiadau dyledus</a>.'''
+
+# the home page's entry to the due list
+[strings."index.due-list"]
+hash = "bf8c76c9f7ef"
+cy = '''<a href="due.html">Gweld popeth sy’n ddyledus</a>: ffeilio eich cwmnïau a’ch rhwymedigaethau CThEF, mewn un rhestr.'''

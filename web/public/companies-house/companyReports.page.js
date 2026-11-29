@@ -934,9 +934,17 @@
     const showChange = Object.keys(changes).length > 0;
     const wrap = element("div", "table-scroll company-report-table-wrap");
     const table = element("table", "company-report-accounts");
-    table.appendChild(
-      element("caption", null, siteText("ch.reports.accounts.caption", "Figures from each filed set of accounts, by year end")),
+    const caption = element(
+      "caption",
+      null,
+      siteText("ch.reports.accounts.caption", "Figures from each filed set of accounts, by year end"),
     );
+    caption.id = "accountsReportCaption";
+    table.appendChild(caption);
+    // A table wider than a phone scrolls sideways in its region, which a keyboard reaches and a screen reader names.
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("tabindex", "0");
+    wrap.setAttribute("aria-labelledby", caption.id);
     const head = element("thead");
     const headRow = element("tr");
     headRow.appendChild(element("th", null, siteText("ch.reports.accounts.figure", "Figure")));

@@ -1287,6 +1287,10 @@ test.describe("The accounts figures report", () => {
 
       expect(bannedWordsIn([await table.innerText()], "accounts")).toEqual([]);
       expect(await scrollsSideways(page)).toBe(false);
+      const region = page.getByRole("region", { name: "Figures from each filed set of accounts, by year end" });
+      await expect(region).toHaveAttribute("tabindex", "0");
+      await region.focus();
+      await expect(region).toBeFocused();
       fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, `accounts-report-${width}.png`), fullPage: true });
     });

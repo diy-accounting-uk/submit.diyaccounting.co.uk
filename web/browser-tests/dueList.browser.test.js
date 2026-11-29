@@ -43,8 +43,8 @@ const ROWS = [
     businessId: "acme",
     type: "accounts",
     filterType: "accounts",
-    periodStart: isoDay(-400),
-    periodEnd: isoDay(-35),
+    periodStart: isoDay(-643),
+    periodEnd: isoDay(-279),
     dueDate: isoDay(-5),
     source: "companies-house",
   }),
@@ -61,7 +61,7 @@ const ROWS = [
     type: "ct-payment",
     filterType: "taxes",
     kind: "payment",
-    periodStart: isoDay(-400),
+    periodStart: isoDay(-399),
     periodEnd: isoDay(-35),
     dueDate: isoDay(240),
     source: "computed",
@@ -193,6 +193,18 @@ test.describe("the due list", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: `${SCREENSHOTS}/due-list-390.png`, fullPage: true });
   });
+
+  for (const width of [1280, 390]) {
+    test(`the Income Tax box sits on one row with its label at ${width}px`, async ({ page }) => {
+      await openDuePage(page);
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator("#businessItsa").scrollIntoViewIfNeeded();
+      const box = await page.locator("#businessItsa").boundingBox();
+      const label = await page.locator('label[for="businessItsa"]').boundingBox();
+      expect(label.x).toBeGreaterThan(box.x + box.width);
+      expect(Math.abs(label.y - box.y)).toBeLessThan(box.height);
+    });
+  }
 
   test("each filter narrows the rows and writes itself to the address", async ({ page }) => {
     await openDuePage(page);
