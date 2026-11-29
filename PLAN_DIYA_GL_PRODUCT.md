@@ -54,7 +54,7 @@ The review ranks them: 1 Clear the cards, 2 Year path, 3 Money diary, 4 Pots.
 
 ## Round 2
 
-The operator chose Year path for round 2 (2026-11-29). Round 2 draws Year path in four layouts, with one neutral scheme, so the layouts are compared on structure. Each layout carries "Coming up" as the list of the next stops, the year end as a stop on the same road as VAT, and the fixes for the review's WCAG points. The operator then chooses a layout, and round 2 draws it in four colour and type schemes (Libre Franklin and Besley; Literata and Sofia Sans; Archivo; Schibsted Grotesk and Zilla Slab).
+The operator chose Year path for round 2 (2026-11-29). Round 2 draws Year path in four layouts, with one neutral scheme, so the layouts are compared on structure. Each layout carries "Coming up" as the list of the next stops, the year end as a stop on the same road as VAT, and the fixes for the review's WCAG points. The operator chose Timeline across the top (2026-11-29), and round 2 draws it in four colour and type schemes (Libre Franklin and Besley; Literata and Sofia Sans; Archivo; Schibsted Grotesk and Zilla Slab).
 
 ## What stays from today's app
 
