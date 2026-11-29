@@ -52,9 +52,9 @@ Each concept has three pages and six PNGs in `round1/<concept>/` of the private 
 
 The review ranks them: 1 Clear the cards, 2 Year path, 3 Money diary, 4 Pots.
 
-## The decision the operator makes next
+## Round 2
 
-Choose the concept that goes to round 2. Round 2 draws the chosen concept in four layouts, then the chosen layout in four colour and type schemes (Libre Franklin and Besley; Literata and Sofia Sans; Archivo; Schibsted Grotesk and Zilla Slab). The review recommends Clear the cards, with Year path as its "Coming up" view.
+The operator chose Year path for round 2 (2026-11-29). Round 2 draws Year path in four layouts, with one neutral scheme, so the layouts are compared on structure. Each layout carries "Coming up" as the list of the next stops, the year end as a stop on the same road as VAT, and the fixes for the review's WCAG points. The operator then chooses a layout, and round 2 draws it in four colour and type schemes (Libre Franklin and Besley; Literata and Sofia Sans; Archivo; Schibsted Grotesk and Zilla Slab).
 
 ## What stays from today's app
 
