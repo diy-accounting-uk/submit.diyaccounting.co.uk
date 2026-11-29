@@ -289,6 +289,8 @@
     "test:fileConfirmationStatementBehaviour-ci": "bash -c 'set -o pipefail; npx dotenv -e .env.ci -- node scripts/use-deployed-base-url.js -- npm run test:fileConfirmationStatementBehaviour 2>&1 | tee fileConfirmationStatementBehaviour-ci.log'",
     "test:fileConfirmationStatementBehaviour-prod": "bash -c 'set -o pipefail; npx dotenv -e .env.prod -- npm run test:fileConfirmationStatementBehaviour 2>&1 | tee fileConfirmationStatementBehaviour-prod.log'",
     "test:fileConfirmationStatementBehaviour-simulator": "bash -c 'set -o pipefail; npx dotenv -e .env.simulator -- npm run test:fileConfirmationStatementBehaviour 2>&1 | tee fileConfirmationStatementBehaviour-simulator.log'",
+    "test:ffpProof-simulator": "bash -c 'set -o pipefail; npx dotenv -e .env.simulator -- node scripts/ffp-ci-proof.mjs --target simulator 2>&1 | tee ffpProof-simulator.log'",
+    "test:ffpProof-ci": "bash -c 'set -o pipefail; npx dotenv -e .env.ci -- node scripts/use-deployed-base-url.js -- node scripts/ffp-ci-proof.mjs --target ci --env ci 2>&1 | tee ffpProof-ci.log'",
     "test-report": "node scripts/generate-test-reports.js --testName html-report",
     "server": "npx dotenv -e .env.proxy -- node app/bin/server.js",
     "server:simulator": "npx dotenv -e .env.simulator -- node app/bin/server.js",
