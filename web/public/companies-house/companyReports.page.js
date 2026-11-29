@@ -169,6 +169,205 @@
   // answer. A report with no entry here shows its read time, definitions and source line only.
   const REPORT_VIEWS = {};
 
+  // The filing record: the next due dates, any change of accounting reference date, the count line,
+  // then one entry for each accounts filing, confirmation statement and annual return, newest first.
+  REPORT_VIEWS.filings = (container, answer) => {
+    const date = (isoDate) => window.companiesHouseLabels.formatCompanyDate(isoDate);
+    const welsh = window.location.pathname.startsWith("/cy/");
+    const next = answer.next || {};
+    if (next.accounts && next.accounts.dueOn) {
+      container.appendChild(
+        element(
+          "p",
+          "company-report-next",
+          siteText("ch.reports.filings.next-accounts", "Next accounts: made up to {madeup}, due by {due}.", {
+            madeup: date(next.accounts.madeUpTo),
+            due: date(next.accounts.dueOn),
+          }),
+        ),
+      );
+      if (next.accounts.overdue) {
+        container.appendChild(
+          element(
+            "p",
+            "company-report-overdue",
+            siteText("ch.reports.filings.accounts-overdue", "The register marks these accounts as overdue."),
+          ),
+        );
+      }
+    }
+    (answer.referenceDateChanges || []).forEach((change) => {
+      container.appendChild(
+        element(
+          "p",
+          "company-report-reference-date",
+          siteText(
+            "ch.reports.filings.reference-date-change",
+            "Change of accounting reference date processed on {date}. A change of accounting reference date can move the time limit.",
+            { date: date(change.processedOn) },
+          ),
+        ),
+      );
+    });
+    if (next.confirmationStatement && next.confirmationStatement.dueOn) {
+      container.appendChild(
+        element(
+          "p",
+          "company-report-next",
+          siteText("ch.reports.filings.next-statement", "Next confirmation statement: made up to {madeup}, due by {due}.", {
+            madeup: date(next.confirmationStatement.madeUpTo),
+            due: date(next.confirmationStatement.dueOn),
+          }),
+        ),
+      );
+      if (next.confirmationStatement.overdue) {
+        container.appendChild(
+          element(
+            "p",
+            "company-report-overdue",
+            siteText("ch.reports.filings.statement-overdue", "The register marks this confirmation statement as overdue."),
+          ),
+        );
+      }
+    }
+
+    const counts = answer.counts || {};
+    container.appendChild(
+      element(
+        "p",
+        "company-report-count",
+        [
+          counts.accounts === 1
+            ? siteText("ch.reports.filings.count-accounts-one", "1 accounts filing; {after} processed after the usual time limit.", {
+                after: counts.accountsAfterLimit,
+              })
+            : siteText("ch.reports.filings.count-accounts", "{count} accounts filings; {after} processed after the usual time limit.", {
+                count: counts.accounts || 0,
+                after: counts.accountsAfterLimit || 0,
+              }),
+          counts.confirmationStatements === 1
+            ? siteText(
+                "ch.reports.filings.count-statements-one",
+                "1 confirmation statement; {after} processed after the usual time limit.",
+                { after: counts.confirmationStatementsAfterLimit },
+              )
+            : siteText(
+                "ch.reports.filings.count-statements",
+                "{count} confirmation statements; {after} processed after the usual time limit.",
+                { count: counts.confirmationStatements || 0, after: counts.confirmationStatementsAfterLimit || 0 },
+              ),
+        ].join(" "),
+      ),
+    );
+    if (answer.limitsApply === false) {
+      container.appendChild(
+        element(
+          "p",
+          "hint company-report-days-only",
+          siteText(
+            "ch.reports.filings.days-only",
+            "GOV.UK's usual time limits are for a private company, so this report shows the days for each filing only.",
+          ),
+        ),
+      );
+    }
+
+    const rows = answer.rows || [];
+    if (rows.length === 0) {
+      container.appendChild(
+        element(
+          "p",
+          "company-report-empty",
+          siteText("ch.reports.filings.none", "The register holds no accounts or confirmation statements for this company."),
+        ),
+      );
+      return;
+    }
+    const list = element("ol", "company-report-filings");
+    rows.forEach((row) => {
+      const item = element("li", row.daysAfterLimit ? "company-report-filing company-report-filing--after-limit" : "company-report-filing");
+      const title =
+        row.kind === "accounts"
+          ? siteText("ch.reports.filings.accounts-title", "Accounts made up to {date}", { date: date(row.madeUpTo) })
+          : row.kind === "confirmation-statement"
+            ? siteText("ch.reports.filings.statement-title", "Confirmation statement made up to {date}", { date: date(row.madeUpTo) })
+            : siteText("ch.reports.filings.annual-return-title", "Annual return made up to {date}", { date: date(row.madeUpTo) });
+      const heading = element("p", "company-report-filing-title");
+      const drillState =
+        row.kind === "accounts" && row.madeUpTo && row.transactionId
+          ? { view: "accounts-set", periodEnd: row.madeUpTo, filingId: row.transactionId }
+          : row.kind === "confirmation-statement" && row.madeUpTo
+            ? { view: "confirmation-statement", madeUpDate: row.madeUpTo }
+            : null;
+      if (drillState) {
+        const link = element("a", null, title);
+        link.href = window.companyDrillPaths.drillPath({ welsh, companyNumber: answer.companyNumber, ...drillState });
+        heading.appendChild(link);
+      } else {
+        heading.textContent = title;
+      }
+      item.appendChild(heading);
+      if (row.processedOn && row.daysAfterPeriodEnd !== null && row.daysAfterPeriodEnd !== undefined) {
+        item.appendChild(
+          element(
+            "p",
+            null,
+            row.kind === "accounts"
+              ? siteText(
+                  "ch.reports.filings.processed-after-period",
+                  "Processed by Companies House on {date}, {days} days after the period end.",
+                  {
+                    date: date(row.processedOn),
+                    days: row.daysAfterPeriodEnd,
+                  },
+                )
+              : siteText(
+                  "ch.reports.filings.processed-after-made-up",
+                  "Processed by Companies House on {date}, {days} days after the made-up date.",
+                  { date: date(row.processedOn), days: row.daysAfterPeriodEnd },
+                ),
+          ),
+        );
+      }
+      if (row.rule === "accounts") {
+        item.appendChild(
+          element(
+            "p",
+            null,
+            siteText("ch.reports.filings.limit-accounts", "The usual time limit is 9 months ({days} days).", { days: row.limitDays }),
+          ),
+        );
+      } else if (row.rule === "first-accounts") {
+        item.appendChild(
+          element(
+            "p",
+            null,
+            siteText(
+              "ch.reports.filings.limit-first-accounts",
+              "The usual time limit for a company's first accounts is 21 months after incorporation, {date} ({days} days after the period end).",
+              { date: date(row.limitDate), days: row.limitDays },
+            ),
+          ),
+        );
+      } else if (row.rule === "confirmation-statement") {
+        item.appendChild(
+          element("p", null, siteText("ch.reports.filings.limit-statement", "The usual time limit is 14 days after the made-up date.")),
+        );
+      }
+      if (row.daysAfterLimit) {
+        item.appendChild(
+          element(
+            "p",
+            "company-report-after-limit",
+            siteText("ch.reports.filings.after-limit", "Processed {days} days after the usual time limit.", { days: row.daysAfterLimit }),
+          ),
+        );
+      }
+      list.appendChild(item);
+    });
+    container.appendChild(list);
+  };
+
   const reportNamed = (name) => REPORTS().find((report) => report.name === name);
 
   function element(tag, className, content) {

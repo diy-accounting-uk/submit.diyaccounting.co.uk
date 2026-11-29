@@ -22,6 +22,7 @@ import { LOOKUP_CALLS, lookupLimitResponse, lookupRefusalSeconds } from "../../s
 import { isValidCompanyNumber, http403ForbiddenFromBundleEnforcement } from "../../services/companiesHouseApi.js";
 import { withCompaniesHouseCallLimit } from "../../services/companiesHouseCache.js";
 import { initializeSalt } from "../../services/subHasher.js";
+import { filingsReport } from "../../lib/companyReports/filings.js";
 
 const logger = createLogger({ source: "app/functions/companies-house/companiesHouseCompanyReportGet.js" });
 
@@ -31,7 +32,9 @@ export const REPORT_NAMES = ["filings", "people", "capital", "charges", "history
 // Each report's module: (companyNumber) => Promise<object>. A report named here with no module yet
 // answers 404 as an unknown report does. The route runs a module under a limit of the calls it
 // charges the account for, so a module that reads more lists than that gets a partial answer.
-export const REPORT_MODULES = {};
+export const REPORT_MODULES = {
+  filings: filingsReport,
+};
 
 /* v8 ignore start */
 export function apiEndpoint(app) {

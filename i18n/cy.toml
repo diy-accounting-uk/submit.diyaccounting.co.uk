@@ -29918,3 +29918,83 @@ cy = '''cynhyrchu (production) <span class="calendar-date">micro-endid a chwmni 
 [strings."mtd-calendar.web-form-guide-video-e8059b"]
 hash = "e8059b27da61"
 cy = '''<a href="companies-house/fileConfirmationStatement.html" data-activity="file-confirmation-statement">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=OExNkU6FYOE" rel="noopener">Fideo</a> (yn Saesneg)'''
+
+[strings."ch.reports.filings.next-accounts"]
+hash = "0243e684a566"
+cy = '''Cyfrifon nesaf: wedi’u gwneud hyd at {madeup}, yn ddyledus erbyn {due}.'''
+
+[strings."ch.reports.filings.accounts-overdue"]
+hash = "ca3a1bdb23b4"
+cy = '''Mae’r gofrestr yn nodi bod y cyfrifon hyn yn orddyledus.'''
+
+[strings."ch.reports.filings.reference-date-change"]
+hash = "14fc96fe56a1"
+cy = '''Newid i’r dyddiad cyfeirnod cyfrifyddu wedi’i brosesu ar {date}. Gall newid i’r dyddiad cyfeirnod cyfrifyddu symud y terfyn amser.'''
+
+[strings."ch.reports.filings.next-statement"]
+hash = "7c5c3a4c36f5"
+cy = '''Datganiad cadarnhau nesaf: wedi’i wneud hyd at {madeup}, yn ddyledus erbyn {due}.'''
+
+[strings."ch.reports.filings.statement-overdue"]
+hash = "69fc9930f6be"
+cy = '''Mae’r gofrestr yn nodi bod y datganiad cadarnhau hwn yn orddyledus.'''
+
+[strings."ch.reports.filings.count-accounts-one"]
+hash = "2e1f457a63ba"
+cy = '''1 ffeilio cyfrifon; {after} wedi’u prosesu ar ôl y terfyn amser arferol.'''
+
+[strings."ch.reports.filings.count-accounts"]
+hash = "f4ded51ef74c"
+cy = '''{count} ffeilio cyfrifon; {after} wedi’u prosesu ar ôl y terfyn amser arferol.'''
+
+[strings."ch.reports.filings.count-statements-one"]
+hash = "87c28b0ba4a0"
+cy = '''1 datganiad cadarnhau; {after} wedi’u prosesu ar ôl y terfyn amser arferol.'''
+
+[strings."ch.reports.filings.count-statements"]
+hash = "879eeda35ef7"
+cy = '''{count} datganiad cadarnhau; {after} wedi’u prosesu ar ôl y terfyn amser arferol.'''
+
+[strings."ch.reports.filings.days-only"]
+hash = "0242d0e5dce3"
+cy = '''Mae terfynau amser arferol GOV.UK ar gyfer cwmni preifat, felly mae’r adroddiad hwn yn dangos y dyddiau ar gyfer pob ffeilio yn unig.'''
+
+[strings."ch.reports.filings.none"]
+hash = "2099b56ca0bb"
+cy = '''Nid oes gan y gofrestr gyfrifon na datganiadau cadarnhau ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.filings.accounts-title"]
+hash = "f15573e52ae4"
+cy = '''Cyfrifon wedi’u gwneud hyd at {date}'''
+
+[strings."ch.reports.filings.statement-title"]
+hash = "668c5f0b5371"
+cy = '''Datganiad cadarnhau wedi’i wneud hyd at {date}'''
+
+[strings."ch.reports.filings.annual-return-title"]
+hash = "8657317dddaa"
+cy = '''Ffurflen flynyddol wedi’i gwneud hyd at {date}'''
+
+[strings."ch.reports.filings.processed-after-period"]
+hash = "8d02bd3acd90"
+cy = '''Proseswyd gan Dŷ’r Cwmnïau ar {date}, {days} diwrnod ar ôl diwedd y cyfnod.'''
+
+[strings."ch.reports.filings.processed-after-made-up"]
+hash = "34b60ff135e1"
+cy = '''Proseswyd gan Dŷ’r Cwmnïau ar {date}, {days} diwrnod ar ôl y dyddiad llunio.'''
+
+[strings."ch.reports.filings.limit-accounts"]
+hash = "736ec2d3d0d0"
+cy = '''Y terfyn amser arferol yw 9 mis ({days} diwrnod).'''
+
+[strings."ch.reports.filings.limit-first-accounts"]
+hash = "71f1d87432fd"
+cy = '''Y terfyn amser arferol ar gyfer cyfrifon cyntaf cwmni yw 21 mis ar ôl ei gorffori, {date} ({days} diwrnod ar ôl diwedd y cyfnod).'''
+
+[strings."ch.reports.filings.limit-statement"]
+hash = "58e10396a59e"
+cy = '''Y terfyn amser arferol yw 14 diwrnod ar ôl y dyddiad llunio.'''
+
+[strings."ch.reports.filings.after-limit"]
+hash = "4a70e88813d4"
+cy = '''Proseswyd {days} diwrnod ar ôl y terfyn amser arferol.'''

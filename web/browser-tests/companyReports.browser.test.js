@@ -473,3 +473,146 @@ test.describe("The words a reader of the reports sees", () => {
     });
   }
 });
+
+// The filing record of a private company: its first accounts processed 30 days after the usual
+// time limit, its later accounts and its confirmation statement within theirs, and a change of
+// accounting reference date.
+const FILINGS = {
+  companyNumber: "04512345",
+  readAt: READ_AT,
+  companyType: "ltd",
+  limitsApply: true,
+  next: {
+    accounts: { madeUpTo: "2026-03-31", dueOn: "2026-12-31", overdue: false },
+    confirmationStatement: { madeUpTo: "2027-08-14", dueOn: "2027-08-28", overdue: true },
+  },
+  referenceDateChanges: [{ transactionId: "MzR1", processedOn: "2024-02-01", newDate: "2024-03-31" }],
+  rows: [
+    {
+      kind: "confirmation-statement",
+      type: "CS01",
+      transactionId: "MzC1",
+      madeUpTo: "2026-08-14",
+      processedOn: "2026-08-20",
+      daysAfterPeriodEnd: 6,
+      rule: "confirmation-statement",
+      limitDate: "2026-08-28",
+      limitDays: 14,
+    },
+    {
+      kind: "accounts",
+      type: "AA",
+      transactionId: "MzA2",
+      madeUpTo: "2024-03-31",
+      processedOn: "2024-12-18",
+      daysAfterPeriodEnd: 262,
+      rule: "accounts",
+      limitDate: "2024-12-31",
+      limitDays: 275,
+    },
+    {
+      kind: "accounts",
+      type: "AA",
+      transactionId: "MzA1",
+      madeUpTo: "2003-08-31",
+      processedOn: "2004-06-13",
+      daysAfterPeriodEnd: 287,
+      rule: "first-accounts",
+      limitDate: "2004-05-14",
+      limitDays: 257,
+      daysAfterLimit: 30,
+    },
+  ],
+  counts: { accounts: 2, accountsAfterLimit: 1, confirmationStatements: 1, confirmationStatementsAfterLimit: 0, annualReturns: 0 },
+};
+
+test.describe("The filing record view", () => {
+  for (const width of [1280, 390]) {
+    test(`states each filing's processed date, its days and its usual time limit, with no word that judges, at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page, { reportAnswer: { status: 200, body: FILINGS } });
+      await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+      const view = page.locator("#drillView");
+      await expect(view.locator(".company-report-filing")).toHaveCount(3);
+
+      await expect(view.locator(".company-report-next")).toHaveText([
+        "Next accounts: made up to 31 March 2026, due by 31 December 2026.",
+        "Next confirmation statement: made up to 14 August 2027, due by 28 August 2027.",
+      ]);
+      await expect(view.locator(".company-report-overdue")).toHaveText("The register marks this confirmation statement as overdue.");
+      await expect(view.locator(".company-report-reference-date")).toHaveText(
+        "Change of accounting reference date processed on 1 February 2024. A change of accounting reference date can move the time limit.",
+      );
+      await expect(view.locator(".company-report-count")).toHaveText(
+        "2 accounts filings; 1 processed after the usual time limit. 1 confirmation statement; 0 processed after the usual time limit.",
+      );
+
+      const later = view.locator(".company-report-filing").nth(1);
+      await expect(later).toContainText("Accounts made up to 31 March 2024");
+      await expect(later).toContainText("Processed by Companies House on 18 December 2024, 262 days after the period end.");
+      await expect(later).toContainText("The usual time limit is 9 months (275 days).");
+      await expect(later.locator("a")).toHaveAttribute("href", "/companies-house/company/04512345/accounts/2024-03-31/MzA2");
+
+      const first = view.locator(".company-report-filing--after-limit");
+      await expect(first).toHaveCount(1);
+      await expect(first).toContainText(
+        "The usual time limit for a company's first accounts is 21 months after incorporation, 14 May 2004 (257 days after the period end).",
+      );
+      await expect(first.locator(".company-report-after-limit")).toHaveText("Processed 30 days after the usual time limit.");
+
+      const statement = view.locator(".company-report-filing").first();
+      await expect(statement).toContainText("Processed by Companies House on 20 August 2026, 6 days after the made-up date.");
+      await expect(statement).toContainText("The usual time limit is 14 days after the made-up date.");
+      await expect(statement.locator("a")).toHaveAttribute("href", "/companies-house/company/04512345/confirmation-statement/2026-08-14");
+
+      expect(bannedWordsIn([await view.innerText()], "filings")).toEqual([]);
+      expect(await scrollsSideways(page)).toBe(false);
+      fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `report-filings-${width}.png`), fullPage: true });
+    });
+  }
+
+  test("shows a public company's days only, and says why", async ({ page }) => {
+    const rows = [{ ...FILINGS.rows[1], rule: null, limitDate: undefined, limitDays: undefined }];
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: {
+          ...FILINGS,
+          companyType: "plc",
+          limitsApply: false,
+          rows,
+          counts: { ...FILINGS.counts, accounts: 1, accountsAfterLimit: 0 },
+        },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-days-only")).toHaveText(
+      "GOV.UK's usual time limits are for a private company, so this report shows the days for each filing only.",
+    );
+    await expect(page.locator(".company-report-filing")).not.toContainText("usual time limit is");
+    await expect(page.locator(".company-report-count")).toContainText("1 accounts filing; 0 processed after the usual time limit.");
+  });
+
+  test("says when the register holds no accounts or confirmation statements", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { ...FILINGS, rows: [], referenceDateChanges: [], counts: {} } } });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-empty")).toHaveText(
+      "The register holds no accounts or confirmation statements for this company.",
+    );
+  });
+
+  test("states the filing record in Welsh, with Welsh dates and a link to the Welsh drill-down", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: FILINGS } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    const view = page.locator("#drillView");
+    const later = view.locator(".company-report-filing").nth(1);
+    await expect(later).toContainText("Cyfrifon wedi’u gwneud hyd at 31 Mawrth 2024");
+    await expect(later).toContainText("Proseswyd gan Dŷ’r Cwmnïau ar 18 Rhagfyr 2024, 262 diwrnod ar ôl diwedd y cyfnod.");
+    await expect(later.locator("a")).toHaveAttribute("href", "/cy/companies-house/company/04512345/accounts/2024-03-31/MzA2");
+    expect(bannedWordsIn([await view.innerText()], "filings", "cy")).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "report-filings-welsh.png"), fullPage: true });
+  });
+});

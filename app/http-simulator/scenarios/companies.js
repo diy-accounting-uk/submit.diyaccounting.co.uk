@@ -13,6 +13,7 @@
 
 import { accountsDueNineMonthsAfter } from "../../../web/public/lib/accounting-reference-period.js";
 import { registerCompanies, addressLine1 } from "../fixtures/register.js";
+import { registerDates, confirmationStatementDates } from "../fixtures/register.js";
 
 const REGISTER = registerCompanies();
 
@@ -245,3 +246,41 @@ export function searchCompanies(query, itemsPerPage, startIndex) {
     })),
   };
 }
+
+// 00000012 filed its first accounts after the usual time limit and its later accounts and
+// confirmation statement within theirs: the filing record report's company. It is incorporated on
+// the first day of the earlier period, so the accounts of that period are its first.
+export const LATE_FIRST_ACCOUNTS_COMPANY_NUMBER = "00000012";
+const lateFilerDates = registerDates();
+const lateFilerStatement = confirmationStatementDates(lateFilerDates.earlier.start);
+companies[LATE_FIRST_ACCOUNTS_COMPANY_NUMBER] = {
+  company_name: "KESTREL QUAY CANDLES LIMITED",
+  company_number: LATE_FIRST_ACCOUNTS_COMPANY_NUMBER,
+  company_status: "active",
+  type: "ltd",
+  date_of_creation: lateFilerDates.earlier.start,
+  jurisdiction: "england-wales",
+  registered_office_address: { address_line_1: "7 Kestrel Quay", locality: "Whitby", postal_code: "YO21 3PU", country: "England" },
+  sic_codes: ["32990"],
+  accounts: {
+    accounting_reference_date: { day: "31", month: "03" },
+    next_accounts: {
+      due_on: lateFilerDates.next.due,
+      period_start_on: lateFilerDates.next.start,
+      period_end_on: lateFilerDates.next.end,
+      overdue: false,
+    },
+    last_accounts: {
+      made_up_to: lateFilerDates.filed.end,
+      period_start_on: lateFilerDates.filed.start,
+      period_end_on: lateFilerDates.filed.end,
+      type: "micro-entity",
+    },
+  },
+  confirmation_statement: {
+    last_made_up_to: lateFilerStatement.lastMadeUpTo,
+    next_due: lateFilerStatement.due,
+    next_made_up_to: lateFilerStatement.madeUpTo,
+    overdue: false,
+  },
+};

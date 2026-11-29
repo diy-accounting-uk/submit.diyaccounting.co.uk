@@ -27,6 +27,7 @@ import {
   addDays,
   PEOPLE,
 } from "../fixtures/register.js";
+import { addMonths } from "../fixtures/register.js";
 
 const DATES = registerDates();
 const FILED_YEAR = DATES.filed.end.slice(0, 4);
@@ -178,6 +179,52 @@ function incorporationOnly(company) {
     }),
   ];
 }
+
+// 00000012's history: its first accounts processed 30 days after the 21 months GOV.UK gives from
+// incorporation, then its later accounts and its confirmation statement within their time limits.
+const LATE_FILER = "00000012";
+const lateFilerStatementDate = confirmationStatementDates(DATES.earlier.start).lastMadeUpTo;
+historyByCompanyNumber[LATE_FILER] = [
+  filing({
+    companyNumber: LATE_FILER,
+    transactionId: `SIMTX${LATE_FILER}CS${lateFilerStatementDate.slice(0, 4)}`,
+    category: "confirmation-statement",
+    type: "CS01",
+    description: "confirmation-statement-with-no-updates",
+    madeUpDate: lateFilerStatementDate,
+    date: addDays(lateFilerStatementDate, 6),
+    pages: 3,
+  }),
+  filing({
+    companyNumber: LATE_FILER,
+    transactionId: `SIMTX${LATE_FILER}AA${FILED_YEAR}`,
+    category: "accounts",
+    type: "AA",
+    description: "accounts-with-accounts-type-micro-entity",
+    madeUpDate: DATES.filed.end,
+    date: DATES.filed.filedOn,
+    pages: 4,
+  }),
+  filing({
+    companyNumber: LATE_FILER,
+    transactionId: `SIMTX${LATE_FILER}AA${EARLIER_YEAR}`,
+    category: "accounts",
+    type: "AA",
+    description: "accounts-with-accounts-type-micro-entity",
+    madeUpDate: DATES.earlier.end,
+    date: addDays(addMonths(DATES.earlier.start, 21), 30),
+    pages: 4,
+  }),
+  filing({
+    companyNumber: LATE_FILER,
+    transactionId: `SIMTX${LATE_FILER}NEWINC`,
+    category: "incorporation",
+    type: "NEWINC",
+    description: "incorporation-company",
+    date: DATES.earlier.start,
+    pages: 12,
+  }),
+];
 
 const LONG_HISTORY_COMPANY_NUMBER = "00000007";
 const LONG_HISTORY_ADDRESS_CHANGES = 620;

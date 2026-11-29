@@ -2155,6 +2155,29 @@ window.WELSH_TEXT = {
   "ch.reports.filings-summary":
     "Pob ffeilio cyfrifon a datganiad cadarnhau, y dyddiad y gwnaeth Tŷ’r Cwmnïau ei brosesu, a’r terfyn amser arferol ar ei gyfer.",
   "ch.reports.filings-title": "Cofnod ffeilio ac amseroldeb",
+  "ch.reports.filings.accounts-overdue": "Mae’r gofrestr yn nodi bod y cyfrifon hyn yn orddyledus.",
+  "ch.reports.filings.accounts-title": "Cyfrifon wedi’u gwneud hyd at {date}",
+  "ch.reports.filings.after-limit": "Proseswyd {days} diwrnod ar ôl y terfyn amser arferol.",
+  "ch.reports.filings.annual-return-title": "Ffurflen flynyddol wedi’i gwneud hyd at {date}",
+  "ch.reports.filings.count-accounts": "{count} ffeilio cyfrifon; {after} wedi’u prosesu ar ôl y terfyn amser arferol.",
+  "ch.reports.filings.count-accounts-one": "1 ffeilio cyfrifon; {after} wedi’u prosesu ar ôl y terfyn amser arferol.",
+  "ch.reports.filings.count-statements": "{count} datganiad cadarnhau; {after} wedi’u prosesu ar ôl y terfyn amser arferol.",
+  "ch.reports.filings.count-statements-one": "1 datganiad cadarnhau; {after} wedi’u prosesu ar ôl y terfyn amser arferol.",
+  "ch.reports.filings.days-only":
+    "Mae terfynau amser arferol GOV.UK ar gyfer cwmni preifat, felly mae’r adroddiad hwn yn dangos y dyddiau ar gyfer pob ffeilio yn unig.",
+  "ch.reports.filings.limit-accounts": "Y terfyn amser arferol yw 9 mis ({days} diwrnod).",
+  "ch.reports.filings.limit-first-accounts":
+    "Y terfyn amser arferol ar gyfer cyfrifon cyntaf cwmni yw 21 mis ar ôl ei gorffori, {date} ({days} diwrnod ar ôl diwedd y cyfnod).",
+  "ch.reports.filings.limit-statement": "Y terfyn amser arferol yw 14 diwrnod ar ôl y dyddiad llunio.",
+  "ch.reports.filings.next-accounts": "Cyfrifon nesaf: wedi’u gwneud hyd at {madeup}, yn ddyledus erbyn {due}.",
+  "ch.reports.filings.next-statement": "Datganiad cadarnhau nesaf: wedi’i wneud hyd at {madeup}, yn ddyledus erbyn {due}.",
+  "ch.reports.filings.none": "Nid oes gan y gofrestr gyfrifon na datganiadau cadarnhau ar gyfer y cwmni hwn.",
+  "ch.reports.filings.processed-after-made-up": "Proseswyd gan Dŷ’r Cwmnïau ar {date}, {days} diwrnod ar ôl y dyddiad llunio.",
+  "ch.reports.filings.processed-after-period": "Proseswyd gan Dŷ’r Cwmnïau ar {date}, {days} diwrnod ar ôl diwedd y cyfnod.",
+  "ch.reports.filings.reference-date-change":
+    "Newid i’r dyddiad cyfeirnod cyfrifyddu wedi’i brosesu ar {date}. Gall newid i’r dyddiad cyfeirnod cyfrifyddu symud y terfyn amser.",
+  "ch.reports.filings.statement-overdue": "Mae’r gofrestr yn nodi bod y datganiad cadarnhau hwn yn orddyledus.",
+  "ch.reports.filings.statement-title": "Datganiad cadarnhau wedi’i wneud hyd at {date}",
   "ch.reports.history-summary": "Enwau blaenorol y cwmni a phob newid i’r swyddfa gofrestredig.",
   "ch.reports.history-title": "Hanes y swyddfa gofrestredig a’r enw",
   "ch.reports.index-intro":
