@@ -622,7 +622,7 @@ OIAX1, IAX1 ──► IAX2, IAX3, IAX4, IAX5 ──► IAX6 ──► IAX7 ─�
 
 ## Income Tax passes for spreadsheets customers
 
-The operator, 2026-11-28: spreadsheets customers do not need to pay. Each year the operator sends a pass link (`NEXT.md` DON1) that grants a filing year with room to redeem it twice. When MTD Income Tax opens on prod, that pass adds an Income Tax year, and the day pass covers the quarterly updates as it covers VAT. Today the Income Tax activities are in `resident-pro` only and are not listed on prod (`web/public/submit.catalogue.toml`, `self-employed` and `self-employed-year-end`).
+The operator, 2026-11-28: spreadsheets customers do not need to pay. Each year the operator sends a pass link (`../private.diyaccounting.co.uk/strategy/marketing/DONOR_THANK_YOU_TEMPLATE.md`) that grants a filing year with room to redeem it twice. When MTD Income Tax opens on prod, that pass adds an Income Tax year, and the day pass covers the quarterly updates as it covers VAT. Today the Income Tax activities are in `resident-pro` only and are not listed on prod (`web/public/submit.catalogue.toml`, `self-employed` and `self-employed-year-end`).
 
 | # | Task | Owner | Model | Size | Follows |
 |---|---|---|---|---|---|

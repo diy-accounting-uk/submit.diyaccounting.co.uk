@@ -64,7 +64,7 @@ Dormant accounts are filed through the micro-entity form (`scripts/filing-pages.
 - **Search pages.** `scripts/build-filing-pages.mjs` writes the landing pages from `scripts/filing-pages.toml` (capability SITE-32). Five filing pages (`[[page]]`) and the public deadline lookup (an `[[article]]`) exist. An article reads no catalogue and has no video (`renderArticlePage(article, sources)`); its sections take text, lists, a widget and a filing `status` from `AVAILABILITY`. A new public page needs the five things of `PLAN_ORGANIC_SEARCH.md` section 8.4. Search Console reads pages by family; a new page falls in family `other` (`infra/main/resources/analytics/views/v_search_console_pages_daily.sql:31-48`).
 - **The listing register.** `web/marketing/marketing.toml` holds 28 listings: 8 live, 5 submitted, 15 planned. Each listing has a `utmSource` (for example line 1734). `[[listingProduct]]` packs hold the copy; MA1 adds one pack for each new feature.
 - **The `campaign` skill.** It drafts five forum answers a session into the review queue (https://claude.ai/artifact/FdKLWPhouk8swyX6z6Lt2G), and a person posts them. Its question shapes are VAT ones today (`.claude/skills/campaign/SKILL.md`, step 2). `scripts/campaign-threads.mjs` filters by date only, so the question shapes live in the skill's text.
-- **The spreadsheets site.** Its download page links Submit with `utm_source=spreadsheets` (`web/spreadsheets.diyaccounting.co.uk/public/download.html:101`, `:113`, in the sibling repository). The donor email is the operator's own reply, with a template that has an `[UPDATE]` slot (`NEXT.md` DON1).
+- **The spreadsheets site.** Its download page links Submit with `utm_source=spreadsheets` (`web/spreadsheets.diyaccounting.co.uk/public/download.html:101`, `:113`, in the sibling repository). The donor email is the operator's own reply, with a template that has an `[UPDATE]` slot (`../private.diyaccounting.co.uk/strategy/marketing/DONOR_THANK_YOU_TEMPLATE.md`).
 - **Partners.** The FSB proposal (`NEXT.md` OOS44) offers a CP1 pass with `utm_source=fsb`. The letters to other bodies are `../private.diyaccounting.co.uk/strategy/marketing/EDITOR_LETTERS.md`.
 - **Paid search.** Both platforms are paused: Google "Search: MTD VAT" at £2.00 a day (`infra/google/ads/ads.toml:121-127`), Microsoft at £1.00 a day (`infra/microsoft/ads/ads.toml:75-82`). No spend since 2026-11-08. The last measured Google cost was £1.11 a click (VAT queries, 18 to 29 October 2026, `MARKETING_GUIDANCE.md`, "Bid and budget rules").
 
@@ -155,7 +155,7 @@ There is no paid search until the free channels show a sign-up rate from the lan
 | Due list view | accounts that opened the due list | `activity-completed` for `due-list` | WDM3 adds |
 | Paid bundle | accounts with a first paid charge | `v_paid_subscribers_by_channel` | yes |
 
-The four account rows count only accounts whose earliest `account-acquisition` event has `utmCampaign` `watch-due`, as the visit row counts only `watch-due` landings. So a DON1 or FSB pass with the same `utm_source` and another campaign does not count. WDM4 joins these in one view, by day and `utm_source`, and puts a 30-day table on the operator dashboard. GA4 gets `sign_up`, `watch_list_add` and `due_list_view` events (WDM2, WDM3) for the consenting visitors.
+The four account rows count only accounts whose earliest `account-acquisition` event has `utmCampaign` `watch-due`, as the visit row counts only `watch-due` landings. So a donor, subscriber or FSB pass with the same `utm_source` and another campaign does not count. WDM4 joins these in one view, by day and `utm_source`, and puts a 30-day table on the operator dashboard. GA4 gets `sign_up`, `watch_list_add` and `due_list_view` events (WDM2, WDM3) for the consenting visitors.
 
 The visit row counts every visit. The four account rows count only visitors who accept the cookie banner, because the page stores the landing only after consent (`web/public/lib/analytics.js:116-118`) and WDM2 reads it from there. About 13% of visits accept (the `campaign` skill, "Monthly organic read"), so the account rows are floors. A stop rule in section 6 reads the visit row or the pass redemptions against a fixed count, and an account row only against a limit set from its own first reading.
 
@@ -173,7 +173,7 @@ A campaign session (WDM9) reads the figures of section 5 and applies these. Each
 | Listing register | A live listing with no landing in 90 days gets no further copy update. |
 | Forums and newsletters | Fewer than 10 landings from a place in six weeks of posted drafts: change the place. |
 | Spreadsheets site | Fewer than 20 landings a month after two months: move the link higher on the download page once, then leave it. |
-| Donor emails | Fewer than 10 landings with `utm_source=donors` in three months: rewrite the `[UPDATE]` paragraph. The pass itself follows DON1's rule. |
+| Donor emails | Fewer than 10 landings with `utm_source=donors` in three months: rewrite the `[UPDATE]` paragraph. The pass itself follows the yearly pass in `../private.diyaccounting.co.uk/strategy/marketing/DONOR_THANK_YOU_TEMPLATE.md`. |
 | Partner passes | Fewer than 10 redemptions of a pass in six weeks after the partner shares it: make no further pass for that partner. |
 | Paid search | The rules of `MARKETING_GUIDANCE.md` ("Bid and budget rules"), with a WDM4 sign-up in place of the day-pass grant: read cost per click until 50 clicks; then stop when the cost per sign-up is above the limit and the sign-ups do not rise against the period before. The limit is set from the first reading of WDM4 sign-ups, as that section sets the £22 limit from the first reading of day-pass grants. |
 
@@ -304,7 +304,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text. Ever
 #### WDM13. The donor email update paragraph
 
 - **Goal.** The `[UPDATE]` text of the donor thank-you reply names the watch list and the due list, in the operator's voice.
-- **Output.** Through the `email-draft` skill, one paragraph of three or four sentences in `../private.diyaccounting.co.uk/strategy/marketing/DONOR_THANK_YOU_TEMPLATE.md`, beside the `[UPDATE]` slot: what each list shows, that both are free with a sign-in, and the link `https://submit.diyaccounting.co.uk/company-filing-and-payment-dates.html?utm_source=donors&utm_medium=email&utm_campaign=watch-due`. The operator pastes it under DON1.
+- **Output.** Through the `email-draft` skill, one paragraph of three or four sentences in `../private.diyaccounting.co.uk/strategy/marketing/DONOR_THANK_YOU_TEMPLATE.md`, beside the `[UPDATE]` slot: what each list shows, that both are free with a sign-in, and the link `https://submit.diyaccounting.co.uk/company-filing-and-payment-dates.html?utm_source=donors&utm_medium=email&utm_campaign=watch-due`. The operator pastes it into the next donor emails.
 - **Waits on**: DUE14 (`PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: private. **Model**: Opus. **Size**: 1 file.
 
 #### WDM14. The `resident-ltd-comp` bundle
