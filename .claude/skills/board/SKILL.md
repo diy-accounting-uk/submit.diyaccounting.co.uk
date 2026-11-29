@@ -144,19 +144,20 @@ by it says so in its `Status` (`unblocks CS-9`).
 - **Wave sets.** A row that ends with `**Wave set**: <name> W<n> <batch>.` starts its `Status` with
   `<name> W<n>` (or `<name> beside`), and a row of a wave in progress is `in-flight` with the wave
   branch in `Where`. A `PLAN_WAVE_SET_<NAME>.md` is a tracking plan with no task of its own: Part
-  2b gives it one line with its Status and its count of rows by wave state
-  (`PLAN_WAVE_SET_RIDGE.md: defined; 53 rows, 0 of 11 waves gated`), and Part 5 lists its wave and
-  batch branches as `open` while the set is not on `main`; none of them goes in the removal block.
+  2b lists it with the plans it carries, and Part 5 lists its wave and batch branches as `open`
+  while the set is not on `main`; none of them goes in the removal block.
 
 **Part 2 — the plans.** Every `PLAN_*.md` at the repo root appears once, in exactly one of
-the two sub-parts, so a plan missing from both reads as unread. A task is open when the plan's
-own status line or task entry does not record it as landed (a merge commit, a PR number, "on
-main"); it is on the board when its label, or a NEXT.md row whose **Source** names it, appears in
-`NEXT.md` (grep both, never recall).
+the five sub-parts below, so a plan missing from all of them reads as unread. Each sub-part has
+its own heading, printed as written here; a sub-part with no plan prints its heading and `none`.
+A task is open when the plan's own status line or task entry does not record it as landed (a
+merge commit, a PR number, "on main"); it is on the board when its label, or a NEXT.md row whose
+**Source** names it, appears in `NEXT.md` (grep both, never recall).
 
-**Part 2a — one list per plan with an open task not on `NEXT.md`**, each headed
-`**PLAN_<NAME>.md**`, holding only those tasks. Within a list, one task per line, in the plan's
-own order: the plan's task label, a short name, then a bracketed status of two fields:
+**Part 2a — Plans with open tasks not on the board.** One list per plan with an open task not on
+`NEXT.md`, each headed `**PLAN_<NAME>.md**`, holding only those tasks. Within a list, one task per
+line, in the plan's own order: the plan's task label, a short name, then a bracketed status of
+two fields:
 
 ```
 **PLAN_COMPANIES_HOUSE_APPROVAL.md**
@@ -171,10 +172,30 @@ own order: the plan's task label, a short name, then a bracketed status of two f
 These lists are the board's intake: a `ready` task here is what `/refine` pulls onto `NEXT.md`
 next. Pulling is not part of a render.
 
-**Part 2b — one line per remaining plan**, in two groups. First the plans whose every open task
-is on the board: the plan's name, the count of its open tasks and the board labels that carry
-them (`PLAN_HMRC_ASSIST_APPROVAL.md: 8 open, all boarded (HA1 to HA8)`). Then the plans with no open task
-at all, each marked as a candidate for the archive
+**Part 2b — Wave sets.** One entry per `PLAN_WAVE_SET_<NAME>.md`: its Status, then one indented
+line per repository the set changes, saying where that repository's part is (branch, PR, gate
+state), then one indented line per plan whose tasks the set carries, with the labels it carries
+and their wave state. A plan whose every open task the set carries is listed here only, not again
+in Part 2c.
+
+```
+- PLAN_WAVE_SET_BRAMBLE.md: started.
+  - Submit: the set and DSC9 are on PR #895; all gates passed on ce6cbf3.
+  - Spreadsheets: S1 to S3 landed; gl-reject going onto the head; S4 building.
+  - PLAN_FILING_FEE_PROTECTION.md: FFP1 to FFP4, on PR #895.
+  - PLAN_DIYA_GL_STANDARDS.md: GLS14, GLS18, GLS20, on the spreadsheets set.
+```
+
+**Part 2c — Plans with every open task on the board.** One line per plan: the plan's name, the
+count of its open tasks and the board labels that carry them
+(`PLAN_HMRC_ASSIST_APPROVAL.md: 8 open, all boarded (HA1 to HA8)`).
+
+**Part 2d — Plans held off the board.** One line per plan that the operator keeps off the board
+(planning only, a draft whose tasks follow a later step), with the reason in a few words
+(`PLAN_SELF_ASSESSMENT.md: planning only`). The plan's own status line or `NEXT.md` records the
+decision; a plan with open tasks and no such record belongs in Part 2a.
+
+**Part 2e — Plans with no open task.** One line per plan, each a candidate for the archive
 (`PLAN_<NAME>.md: no open task; candidate for ../private.diyaccounting.co.uk/engineering/submit/archive/`).
 Archiving is not part of a render.
 
