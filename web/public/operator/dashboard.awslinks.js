@@ -130,6 +130,15 @@
       operationsQueries.forEach(([slug, label, query]) => {
         operations.links.push(link(env, slug, label, metricsSearchUrl(env.region, query)));
       });
+      // AWS/WAFV2 reports a CloudFront web ACL's metrics in us-east-1.
+      operations.links.push(
+        link(
+          env,
+          "waf-blocked",
+          "WAF blocked requests by rule",
+          metricsSearchUrl("us-east-1", '{AWS/WAFV2,Rule,WebACL} MetricName="BlockedRequests" ' + env.id + "-"),
+        ),
+      );
       operations.links.push(
         link(
           env,

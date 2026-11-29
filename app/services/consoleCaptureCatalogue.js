@@ -11,6 +11,9 @@
 
 const SUBMIT_REGION = "eu-west-2";
 const SIBLING_REGION = "us-east-1";
+// The edge web ACL protects a CloudFront distribution, and AWS/WAFV2 reports a CloudFront web ACL's
+// metrics in us-east-1, whatever region its stack names.
+const CLOUDFRONT_WAF_REGION = "us-east-1";
 
 // Where a capture run reads, by target key. prod and ci are this repository's accounts; the two
 // sibling keys are the spreadsheets and gateway accounts, which hold their RUM monitors in
@@ -48,8 +51,21 @@ function searchExpression({ query, stat, period, sortBy, limit, skip }) {
 // `yAxisLabel` names the unit on the y axis for a search whose series share one unit. CloudWatch
 // prints "No unit" on a custom or math series otherwise; a search that mixes units sets none.
 // Every search graph starts its y axis at 0.
-function metricSearch({ slug, title, query, stat, period, start, sortBy = "SUM", limit = SEARCH_SERIES_LIMIT, skip = 0, yAxisLabel }) {
-  return { slug, title, kind: "metric-search", query, stat, period, start, sortBy, limit, skip, yAxisLabel };
+// region, when set, is where this one item's metrics are read, in place of its target's region.
+function metricSearch({
+  slug,
+  title,
+  query,
+  stat,
+  period,
+  start,
+  sortBy = "SUM",
+  limit = SEARCH_SERIES_LIMIT,
+  skip = 0,
+  yAxisLabel,
+  region,
+}) {
+  return { slug, title, kind: "metric-search", query, stat, period, start, sortBy, limit, skip, yAxisLabel, ...(region ? { region } : {}) };
 }
 
 // Every Submit/Analytics metric is a gauge: analyticsMetricsPublish.js writes the prior day's value
@@ -171,6 +187,19 @@ function operationsItems(envName) {
       period: 3600,
       start: "-P3D",
       yAxisLabel: "Count",
+    }),
+    // The web ACL of each deployment is <deployment>-app-waf (EdgeStack), and a deployment name
+    // starts with its environment. AWS/WAFV2 dimensions a CloudFront web ACL's rule metrics by
+    // WebACL and Rule, as the stack's own WAF alarms read them.
+    metricSearch({
+      slug: "waf-blocked",
+      title: "WAF blocked requests by rule",
+      query: '{AWS/WAFV2,Rule,WebACL} MetricName="BlockedRequests" ' + envName + "-",
+      stat: "Sum",
+      period: 3600,
+      start: "-P3D",
+      yAxisLabel: "Count",
+      region: CLOUDFRONT_WAF_REGION,
     }),
     metricSearch({
       slug: "lambda-duration-slowest",

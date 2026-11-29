@@ -40,10 +40,10 @@ describe("consoleCaptureCatalogue", () => {
     expect(() => targetsForRun("test")).toThrow(/prod and ci only/);
   });
 
-  test("a submit target has 10 analytics, 6 operations metric searches, the RUM set, alarms, Bedrock and X-Ray", () => {
+  test("a submit target has 10 analytics, 7 operations metric searches, the RUM set, alarms, Bedrock and X-Ray", () => {
     const items = itemsForTarget("prod");
     expect(items.filter((item) => item.group === "analytics")).toHaveLength(10);
-    expect(items.filter((item) => item.kind === "metric-search")).toHaveLength(16);
+    expect(items.filter((item) => item.kind === "metric-search")).toHaveLength(17);
     expect(items.filter((item) => item.kind === "rum")).toHaveLength(3);
     expect(items.map((item) => item.kind)).toEqual(expect.arrayContaining(["alarms", "bedrock", "service-graph"]));
     expect(items.every((item) => item.id.startsWith("prod-"))).toBe(true);
@@ -54,6 +54,22 @@ describe("consoleCaptureCatalogue", () => {
     expect(itemsForTarget("gateway")[0].application).toBe("gateway-web");
     expect(regionForTarget("gateway")).toBe("us-east-1");
     expect(regionForTarget("prod")).toBe("eu-west-2");
+  });
+
+  test("the WAF graph searches the environment's web ACL blocks by rule, read in us-east-1", () => {
+    for (const env of ["prod", "ci"]) {
+      const item = itemsForTarget(env).find((entry) => entry.slug === "waf-blocked");
+      expect(item).toMatchObject({
+        id: `${env}-waf-blocked`,
+        title: "WAF blocked requests by rule",
+        stat: "Sum",
+        period: 3600,
+        start: "-P3D",
+      });
+      expect(item.region).toBe("us-east-1");
+      expect(item.query).toBe(`{AWS/WAFV2,Rule,WebACL} MetricName="BlockedRequests" ${env}-`);
+    }
+    expect(itemsForTarget("prod").find((entry) => entry.slug === "lambda-errors").region).toBeUndefined();
   });
 
   test("a search widget wraps its search in SORT so more than 100 series cannot blank the graph", () => {

@@ -103,8 +103,10 @@ async function clientsForTarget({ targetKey, envName, roleArns, externalId, stsC
   });
 }
 
+// An item that names its own region reads its metrics there; GetMetricWidgetImage reads the region
+// the widget names, so the target's clients serve it.
 async function renderMetricImage({ item, clients, region }) {
-  const widget = buildMetricWidget(item, region);
+  const widget = buildMetricWidget(item, item.region ?? region);
   const response = await clients.cloudWatch.send(
     new GetMetricWidgetImageCommand({ MetricWidget: JSON.stringify(widget), OutputFormat: "png" }),
   );
