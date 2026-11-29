@@ -3451,6 +3451,10 @@ cy = '''Nid oedd Submit yn gallu darllen sut mae’ch taliad yn sefyll gan CThEF
 hash = "478d3c34bcc9"
 cy = '''Wedi talu {amount}.'''
 
+[strings."vat-pay.status-paid-no-amount"]
+hash = "9d5a902af6ab"
+cy = '''Wedi talu.'''
+
 [strings."vat-pay.status-failed"]
 hash = "6da3c87be291"
 cy = '''Methodd y taliad. Gallwch dalu eto.'''

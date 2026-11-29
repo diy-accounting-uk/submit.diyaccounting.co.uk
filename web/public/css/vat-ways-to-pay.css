@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 */
+/* Copyright (C) 2006-2026 DIY Accounting Limited */
+
+/* The VAT ways-to-pay panel (widgets/vat-ways-to-pay.js) */
+.vat-ways-to-pay section {
+  margin-bottom: 1.5rem;
+}
+
+.vat-ways-to-pay-detail dd {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}

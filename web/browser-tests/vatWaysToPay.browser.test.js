@@ -241,6 +241,35 @@ test.describe("The VAT ways-to-pay panel", () => {
   });
 });
 
+test.describe("The panel's copy buttons and layout", () => {
+  test("copies the payee name with its space, and the sort code, account number and reference without spaces", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+    await serveSite(page);
+    await renderPanel(page, DUE);
+    const copied = [];
+    for (const button of await page.locator(".vat-ways-to-pay-copy").all()) {
+      await button.click();
+      await expect(button).toHaveText("Copied");
+      copied.push(await page.evaluate(() => navigator.clipboard.readText()));
+    }
+    expect(copied).toEqual(["HMRC VAT", "083200", "11963155", VRN]);
+  });
+
+  test("lays out each detail beside its copy button and spaces the sections from the stylesheet", async ({ page }) => {
+    await serveSite(page);
+    await renderPanel(page, DUE);
+    const detail = page.locator(".vat-ways-to-pay-detail dd").first();
+    expect(await detail.evaluate((node) => getComputedStyle(node).display)).toBe("flex");
+    expect(await detail.getAttribute("style")).toBeNull();
+    const section = page.locator(".vat-ways-to-pay section").first();
+    expect(await section.evaluate((node) => getComputedStyle(node).marginBottom)).toBe("24px");
+    expect(await section.getAttribute("style")).toBeNull();
+  });
+});
+
 test.describe("The readback on the payment's back page", () => {
   const cases = [
     ["Completed", { paymentStatus: "Completed", amountInPence: 123456 }, "Paid £1,234.56.", null],
@@ -275,6 +304,15 @@ test.describe("The readback on the payment's back page", () => {
 
     expect(await readBack(page)).toBe("Failed");
     expect(requests[0].headers["gov-test-scenario"]).toBe("FAILED");
+  });
+
+  test("says a completed payment is paid, with no amount, when HMRC gives none", async ({ page }) => {
+    await serveSite(page, {
+      statusAnswer: { status: 200, body: { clientJourneyId: JOURNEY, taxRegime: "Vat", paymentStatus: "Completed" } },
+    });
+    await page.evaluate((id) => sessionStorage.setItem("vatPaymentJourney", JSON.stringify({ clientJourneyId: id })), JOURNEY);
+    expect(await readBack(page)).toBe("Completed");
+    await expect(page.locator("#status")).toHaveText("Paid.");
   });
 
   test("asks nothing when no payment was started", async ({ page }) => {

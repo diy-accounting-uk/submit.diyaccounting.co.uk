@@ -3762,6 +3762,7 @@ window.WELSH_TEXT = {
   "vat-pay.status-failed": "Methodd y taliad. Gallwch dalu eto.",
   "vat-pay.status-in-progress": "Taliad ar y gweill. Nid yw CThEF wedi gorffen ei gymryd eto.",
   "vat-pay.status-paid": "Wedi talu {amount}.",
+  "vat-pay.status-paid-no-amount": "Wedi talu.",
   "vat-pay.status-unknown":
     "Nid oedd Submit yn gallu darllen sut mae’ch taliad yn sefyll gan CThEF. Rhowch gynnig arall arni yn nes ymlaen.",
   "vat-pay.test-scenario": "Senario prawf",

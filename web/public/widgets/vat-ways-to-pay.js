@@ -177,20 +177,19 @@ function payNowSection({ reference, amountInPence, backPath, directDebit }) {
   return section;
 }
 
-function copyRow(label, value) {
+// A detail as it reads, with a button that copies it as a bank's form takes it: a payee name keeps
+// its spaces for Confirmation of Payee, and a number is copied without them.
+function copyRow(label, value, copied) {
   const row = element("div", "vat-ways-to-pay-detail");
   row.appendChild(element("dt", null, label));
   const cell = element("dd");
-  cell.style.display = "flex";
-  cell.style.alignItems = "center";
-  cell.style.gap = "0.75rem";
   cell.appendChild(element("span", "vat-ways-to-pay-value", value));
   const button = element("button", "btn-secondary btn-compact vat-ways-to-pay-copy", siteText("vat-pay.copy", "Copy"));
   button.type = "button";
   button.setAttribute("aria-label", siteText("vat-pay.copy-label", "Copy {label}", { label }));
   button.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(value.replace(/\s/g, ""));
+      await navigator.clipboard.writeText(copied);
       button.textContent = siteText("vat-pay.copied", "Copied");
     } catch (error) {
       console.warn("vat-ways-to-pay: the clipboard refused the copy", error);
@@ -216,10 +215,12 @@ function bankTransferSection({ reference }) {
     ),
   );
   const details = element("dl", "vat-ways-to-pay-details");
-  details.appendChild(copyRow(siteText("vat-pay.account-name", "Account name"), HMRC_VAT_BANK_DETAILS.accountName));
-  details.appendChild(copyRow(siteText("vat-pay.sort-code", "Sort code"), HMRC_VAT_BANK_DETAILS.sortCode));
-  details.appendChild(copyRow(siteText("vat-pay.account-number", "Account number"), HMRC_VAT_BANK_DETAILS.accountNumber));
-  details.appendChild(copyRow(siteText("vat-pay.reference", "Payment reference"), reference));
+  const digits = (text) => text.replace(/\s/g, "");
+  const { accountName, sortCode, accountNumber } = HMRC_VAT_BANK_DETAILS;
+  details.appendChild(copyRow(siteText("vat-pay.account-name", "Account name"), accountName, accountName));
+  details.appendChild(copyRow(siteText("vat-pay.sort-code", "Sort code"), sortCode, digits(sortCode)));
+  details.appendChild(copyRow(siteText("vat-pay.account-number", "Account number"), accountNumber, digits(accountNumber)));
+  details.appendChild(copyRow(siteText("vat-pay.reference", "Payment reference"), reference, digits(reference)));
   section.appendChild(details);
   const source = element("p", "hint");
   source.appendChild(govUkLink(VAT_PAYMENT_LINKS.otherPaymentMethods, siteText("vat-pay.bank-source", "HMRC's bank details on GOV.UK")));
@@ -294,9 +295,6 @@ export async function renderWaysToPay(container, { taxRegime, reference, amountI
   panel.appendChild(bankTransferSection({ reference }));
   panel.appendChild(directDebitSection());
   panel.appendChild(helpSection({ dueDate }));
-  panel.querySelectorAll("section").forEach((section) => {
-    section.style.marginBottom = "1.5rem";
-  });
   container.replaceChildren(panel);
   return true;
 }
@@ -341,7 +339,9 @@ export async function readBackPayment(container) {
   }
 
   if (answer.paymentStatus === "Completed") {
-    status.textContent = siteText("vat-pay.status-paid", "Paid {amount}.", { amount: poundsText(answer.amountInPence ?? 0) });
+    status.textContent = Number.isFinite(answer.amountInPence)
+      ? siteText("vat-pay.status-paid", "Paid {amount}.", { amount: poundsText(answer.amountInPence) })
+      : siteText("vat-pay.status-paid-no-amount", "Paid.");
   } else if (answer.paymentStatus === "Failed") {
     status.textContent = siteText("vat-pay.status-failed", "Payment failed. You can pay again.");
   } else {
