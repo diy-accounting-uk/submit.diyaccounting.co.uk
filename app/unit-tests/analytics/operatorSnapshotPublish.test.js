@@ -2369,7 +2369,7 @@ describe("operatorSnapshotPublish", () => {
 
       const startCalls = mockAthenaSend.mock.calls.filter(([command]) => command.constructor.name === "StartQueryExecutionCommand");
       expect(startCalls).toHaveLength(WINDOWED_QUERY_COUNT + FAST_WINDOW_VIEW_COUNT);
-      expect(startCalls).toHaveLength(45);
+      expect(startCalls).toHaveLength(46);
 
       expect(snapshot.environment).toBe("test");
       expect(snapshot.objectives).toHaveLength(10);
@@ -2564,7 +2564,7 @@ describe("operatorSnapshotPublish", () => {
       const queries = mockAthenaSend.mock.calls
         .filter(([command]) => command.constructor.name === "StartQueryExecutionCommand")
         .map(([command]) => command.input.QueryString);
-      for (const table of ["security_hub_findings", "guardduty_findings", "github_alerts"]) {
+      for (const table of ["security_hub_findings", "guardduty_findings", "github_alerts", "secret_rotation"]) {
         expect(queries.some((q) => q.includes(table))).toBe(false);
       }
 
@@ -2574,6 +2574,8 @@ describe("operatorSnapshotPublish", () => {
         "security-hub-critical-findings",
         "guardduty-open-findings",
         "github-open-alerts",
+        "secrets-overdue",
+        "secrets-due-30-days",
       ]);
       for (const observation of security.observations) {
         expect(observation.notCollected).toBe(true);

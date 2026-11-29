@@ -212,6 +212,8 @@ const BETTER_DOWN_IDS = [
   "security-hub-critical-findings",
   "guardduty-open-findings",
   "github-open-alerts",
+  "secrets-overdue",
+  "secrets-due-30-days",
   "subscription-cancellations",
   "operator-interventions-total",
   "operator-manual-dispatches",

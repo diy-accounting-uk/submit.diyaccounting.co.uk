@@ -32,6 +32,21 @@ describe("securityObjective", () => {
     }
   });
 
+  test("counts the newest night's secrets past their rotation date and those due within 30 days, by status only", () => {
+    const byId = Object.fromEntries(securityObjective.observations.map((observation) => [observation.id, observation]));
+    for (const [id, status] of [
+      ["secrets-overdue", "overdue"],
+      ["secrets-due-30-days", "due-soon"],
+    ]) {
+      const observation = byId[id];
+      expect(observation.view, id).toBe("secret_rotation");
+      expect(observation.requiresSecurityLake, id).toBe(true);
+      expect(observation.aggregation, id).toBe("latest-total");
+      expect(observation.valueExpr, id).toBe(`CASE WHEN status = '${status}' THEN 1 ELSE 0 END`);
+      expect(observation.valueExpr, id).not.toMatch(/secret_name|rotated_at|console/);
+    }
+  });
+
   test("every deep link resolves to a URL", () => {
     for (const observation of securityObjective.observations) {
       expect(observation.deepLink(context), observation.id).toEqual(expect.stringMatching(/^https:\/\//));

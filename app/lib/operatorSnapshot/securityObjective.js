@@ -63,5 +63,31 @@ export const securityObjective = {
       aggregation: "latest-total",
       deepLink: (ctx) => buildAthenaSavedQueryLink(ctx.region, ctx.athenaWorkGroupName),
     },
+    // secret_rotation holds one row per secrets-rotation.toml entry each night, with the status
+    // rotationSchedule gives it from the secret's rotated-at tag, plus a zero_findings row on a
+    // night with no entry, which has no status and counts zero. The figure is the newest night's
+    // count. Only the status is read: no secret value and no tag other than the roll date reach it.
+    {
+      id: "secrets-overdue",
+      label: "Secrets past their rotation date",
+      unit: "count",
+      requiresSecurityLake: true,
+      view: "secret_rotation",
+      dayColumn: "dt",
+      valueExpr: "CASE WHEN status = 'overdue' THEN 1 ELSE 0 END",
+      aggregation: "latest-total",
+      deepLink: (ctx) => buildAthenaSavedQueryLink(ctx.region, ctx.athenaWorkGroupName),
+    },
+    {
+      id: "secrets-due-30-days",
+      label: "Secrets due for rotation within 30 days",
+      unit: "count",
+      requiresSecurityLake: true,
+      view: "secret_rotation",
+      dayColumn: "dt",
+      valueExpr: "CASE WHEN status = 'due-soon' THEN 1 ELSE 0 END",
+      aggregation: "latest-total",
+      deepLink: (ctx) => buildAthenaSavedQueryLink(ctx.region, ctx.athenaWorkGroupName),
+    },
   ],
 };
