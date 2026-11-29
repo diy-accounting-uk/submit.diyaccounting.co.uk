@@ -3,7 +3,7 @@
 
 // @capability DEV-08 Simulate HMRC VAT MTD API
 // - **Use when:** a test needs VAT returns, obligations, liabilities, payments or penalties without a real HMRC call.
-// - **Does:** apiEndpoint in vat-returns.js handles POST and GET /organisations/vat/{vrn}/returns. It validates the 9-box body with validateVatReturnBody, then stores the return and returns a mock receipt. Companion route files answer VAT obligations, liabilities, payments and penalties, each keyed by the Gov-Test-Scenario header.
+// - **Does:** apiEndpoint in vat-returns.js handles POST and GET /organisations/vat/{vrn}/returns. It validates the 9-box body with validateVatReturnBody, then stores the return and returns a mock receipt; a GET answers the stored return, or 404 NOT_FOUND for a period key with none, as HMRC does. Obligations carry random period keys kept for each VAT registration number. Companion route files answer VAT obligations, liabilities, payments and penalties, each keyed by the Gov-Test-Scenario header.
 // - **Run:** `import { apiEndpoint } from "app/http-simulator/routes/vat-returns.js"`; `import { apiEndpoint } from "app/http-simulator/routes/vat-obligations.js"`
 // - **Entry:** `app/http-simulator/routes/vat-returns.js:apiEndpoint`; `app/http-simulator/routes/vat-obligations.js:apiEndpoint`
 // - **Files:** app/http-simulator/routes/vat-returns.js, app/http-simulator/routes/vat-obligations.js, app/http-simulator/routes/vat-liabilities.js, app/http-simulator/routes/vat-payments.js, app/http-simulator/routes/vat-penalties.js, app/http-simulator/scenarios/returns.js, app/http-simulator/scenarios/obligations.js, app/http-simulator/scenarios/liabilities.js, app/http-simulator/scenarios/payments.js, app/http-simulator/scenarios/penalties.js, app/unit-tests/http-simulator/scenarios/liabilities.test.js, app/unit-tests/http-simulator/scenarios/obligations.test.js, app/unit-tests/http-simulator/scenarios/payments.test.js, app/unit-tests/http-simulator/scenarios/penalties.test.js
@@ -176,21 +176,11 @@ export function apiEndpoint(app) {
       return res.json(storedReturn);
     }
 
-    // Return default test data if not stored
-    const defaultReturn = {
-      periodKey,
-      vatDueSales: 1000,
-      vatDueAcquisitions: 0,
-      totalVatDue: 1000,
-      vatReclaimedCurrPeriod: 0,
-      netVatDue: 1000,
-      totalValueSalesExVAT: 0,
-      totalValuePurchasesExVAT: 0,
-      totalValueGoodsSuppliedExVAT: 0,
-      totalAcquisitionsExVAT: 0,
-    };
-
+    // HMRC answers a period key it holds no return for with 404 NOT_FOUND.
     res.setHeader("x-correlationid", randomUUID());
-    res.json(defaultReturn);
+    res.status(404).json({
+      code: "NOT_FOUND",
+      message: "The remote endpoint has indicated that no data can be found",
+    });
   });
 }

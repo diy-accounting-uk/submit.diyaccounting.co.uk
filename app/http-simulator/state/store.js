@@ -7,6 +7,8 @@
 const state = {
   // Submitted VAT returns keyed by `${vrn}:${periodKey}`
   submittedReturns: new Map(),
+  // The period key each obligation was given, keyed by `${vrn}:${scenario}:${start}:${end}`
+  periodKeys: new Map(),
   // Authorization codes keyed by code value
   authorizationCodes: new Map(),
   // Businesses created through the Self Assessment Test Support API, keyed by normalised NINO
@@ -27,6 +29,7 @@ const state = {
  */
 export function reset() {
   state.submittedReturns.clear();
+  state.periodKeys.clear();
   state.authorizationCodes.clear();
   state.testSupportBusinesses.clear();
   state.assistReports.clear();
@@ -80,6 +83,18 @@ export function storeAssistReport(reportId, data) {
  */
 export function getAssistReport(reportId) {
   return state.assistReports.get(reportId);
+}
+
+/**
+ * The period key an obligation was given the first time it was listed, so every later listing,
+ * submission and read for that VAT registration number names the same key, as HMRC's do.
+ * @param {string} key - `${vrn}:${scenario}:${start}:${end}`
+ * @param {() => string} makeKey - makes the key the first time
+ * @returns {string}
+ */
+export function periodKeyFor(key, makeKey) {
+  if (!state.periodKeys.has(key)) state.periodKeys.set(key, makeKey());
+  return state.periodKeys.get(key);
 }
 
 /**

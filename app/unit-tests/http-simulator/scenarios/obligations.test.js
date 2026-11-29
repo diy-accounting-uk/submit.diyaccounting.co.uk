@@ -86,7 +86,7 @@ describe("http-simulator/scenarios/obligations", () => {
 
   describe("getObligationsForScenario", () => {
     test("returns obligations for default scenario (no scenario header)", () => {
-      const result = getObligationsForScenario(undefined);
+      const result = getObligationsForScenario(undefined, "123456789");
       expect(result).toHaveProperty("obligations");
       expect(Array.isArray(result.obligations)).toBe(true);
       expect(result.obligations.length).toBeGreaterThan(0);
@@ -104,7 +104,7 @@ describe("http-simulator/scenarios/obligations", () => {
     });
 
     test("returns obligations for QUARTERLY_NONE_MET scenario", () => {
-      const result = getObligationsForScenario("QUARTERLY_NONE_MET");
+      const result = getObligationsForScenario("QUARTERLY_NONE_MET", "123456789");
       expect(result).toHaveProperty("obligations");
       expect(result.obligations).toHaveLength(4);
 
@@ -116,36 +116,36 @@ describe("http-simulator/scenarios/obligations", () => {
     });
 
     test("returns error for NOT_FOUND scenario", () => {
-      const result = getObligationsForScenario("NOT_FOUND");
+      const result = getObligationsForScenario("NOT_FOUND", "123456789");
       expect(result).toHaveProperty("status", 404);
       expect(result).toHaveProperty("body");
       expect(result.body.code).toBe("NOT_FOUND");
     });
 
     test("returns error for INSOLVENT_TRADER scenario", () => {
-      const result = getObligationsForScenario("INSOLVENT_TRADER");
+      const result = getObligationsForScenario("INSOLVENT_TRADER", "123456789");
       expect(result).toHaveProperty("status", 403);
       expect(result).toHaveProperty("body");
       expect(result.body.code).toBe("INSOLVENT_TRADER");
     });
 
     test("returns error for VRN_INVALID scenario", () => {
-      const result = getObligationsForScenario("VRN_INVALID");
+      const result = getObligationsForScenario("VRN_INVALID", "123456789");
       expect(result).toHaveProperty("status", 400);
       expect(result).toHaveProperty("body");
       expect(result.body.code).toBe("VRN_INVALID");
     });
 
     test("returns delay for slow scenario", () => {
-      const result = getObligationsForScenario("SUBMIT_HMRC_API_HTTP_SLOW_10S");
+      const result = getObligationsForScenario("SUBMIT_HMRC_API_HTTP_SLOW_10S", "123456789");
       expect(result).toHaveProperty("delayMs", 10000);
       expect(result).toHaveProperty("obligations");
       expect(Array.isArray(result.obligations)).toBe(true);
     });
 
     test("handles case-insensitive scenario names", () => {
-      const result1 = getObligationsForScenario("quarterly_none_met");
-      const result2 = getObligationsForScenario("QUARTERLY_NONE_MET");
+      const result1 = getObligationsForScenario("quarterly_none_met", "123456789");
+      const result2 = getObligationsForScenario("QUARTERLY_NONE_MET", "123456789");
 
       expect(result1).toHaveProperty("obligations");
       expect(result2).toHaveProperty("obligations");
@@ -153,20 +153,28 @@ describe("http-simulator/scenarios/obligations", () => {
     });
 
     test("returns default obligations for unknown scenario", () => {
-      const result = getObligationsForScenario("UNKNOWN_SCENARIO_XYZ");
+      const result = getObligationsForScenario("UNKNOWN_SCENARIO_XYZ", "123456789");
       expect(result).toHaveProperty("obligations");
       expect(Array.isArray(result.obligations)).toBe(true);
       expect(result.obligations.length).toBeGreaterThan(0);
     });
 
-    test("randomizes period keys for each call", () => {
+    test("gives each VAT registration number random period keys", () => {
       const periodKeys = new Set();
       for (let i = 0; i < 10; i++) {
-        const result = getObligationsForScenario(undefined);
+        const result = getObligationsForScenario(undefined, `10000000${i}`);
         periodKeys.add(result.obligations[0].periodKey);
       }
-      // Should have at least some variation (statistically almost certain with 10 calls)
+      // Should have at least some variation (statistically almost certain with 10 numbers)
       expect(periodKeys.size).toBeGreaterThan(1);
+    });
+
+    test("keeps a VAT registration number's period keys from one listing to the next", () => {
+      const first = getObligationsForScenario(undefined, "223456789").obligations.map((ob) => ob.periodKey);
+      const second = getObligationsForScenario(undefined, "223456789").obligations.map((ob) => ob.periodKey);
+      expect(second).toEqual(first);
+      const quarterly = getObligationsForScenario("QUARTERLY_ONE_MET", "223456789").obligations.map((ob) => ob.periodKey);
+      expect(getObligationsForScenario("QUARTERLY_ONE_MET", "223456789").obligations.map((ob) => ob.periodKey)).toEqual(quarterly);
     });
   });
 });

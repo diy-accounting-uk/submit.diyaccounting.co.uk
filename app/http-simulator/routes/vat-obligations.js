@@ -74,7 +74,7 @@ export function apiEndpoint(app) {
     }
 
     // Get obligations based on scenario
-    const result = getObligationsForScenario(govTestScenario);
+    const result = getObligationsForScenario(govTestScenario, vrn);
 
     // If it's an error response
     if (result.status) {
