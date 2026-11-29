@@ -4,7 +4,7 @@
 // mcp/lib/vat-payment-links.js
 // The GOV.UK pages a customer reads to pay their VAT, and HMRC's VAT bank details, as constants.
 // A copy of web/public/lib/vat-payment-links.js, which the npm package and the Lambda image cannot
-// import from here; mcp/test/handoff-tools.test.js holds the two equal.
+// import from here; mcp/test/vat-payment.test.js holds the two equal.
 
 /** GOV.UK's pages on paying VAT, each with its title as GOV.UK gives it. */
 export const VAT_PAYMENT_LINKS = Object.freeze({

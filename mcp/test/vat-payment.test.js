@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createSession, openBook } from "../lib/book-tools.js";
-import { prepareVatPayment, VAT_PAYMENT_SENTENCE, VAT_REPAYMENT_SENTENCE } from "../lib/handoff-tools.js";
+import { prepareVatPayment, VAT_PAYMENT_SENTENCE, VAT_REFERENCE_MISSING_SENTENCE, VAT_REPAYMENT_SENTENCE } from "../lib/handoff-tools.js";
 import { createServer, TOOLS } from "../lib/server.js";
 import { HOSTED_TOOL_NAMES, hostedToolNames } from "../lib/hosted-tools.js";
 import * as mcpLinks from "../lib/vat-payment-links.js";
@@ -18,6 +18,7 @@ import * as webLinks from "../../web/public/lib/vat-payment-links.js";
 
 const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const SITE = "https://ci-example.submit.diyaccounting.co.uk";
+const PUBLIC_BASE_URL_AT_LOAD = process.env.DIY_SUBMIT_BASE_URL;
 
 describe("prepare_vat_payment", () => {
   let previousPublicBaseUrl;
@@ -64,6 +65,25 @@ describe("prepare_vat_payment", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("refuses a VAT number given that is not 9 digits", async () => {
+    for (const vrn of ["GB123456789", "123 456 789", "12345678", "1234567890", ""]) {
+      await expect(prepareVatPayment(createSession(), { amount: 10, vrn })).rejects.toThrow(/9 digits/);
+    }
+  });
+
+  it("says the reference is missing, and where to find the VAT number, when neither the call nor the book gives one", async () => {
+    const answer = await prepareVatPayment(createSession(), { amount: 10 });
+
+    expect(answer.bankDetails.reference).toBeNull();
+    expect(answer.referenceMissing).toBe(VAT_REFERENCE_MISSING_SENTENCE);
+    expect(VAT_REFERENCE_MISSING_SENTENCE).toMatch(/9 digits on your VAT registration certificate/);
+    expect((await prepareVatPayment(createSession(), { amount: 10, vrn: "123456789" })).referenceMissing).toBeUndefined();
+  });
+
+  it("refuses a period and an amount together, because a period's amount is box 5", async () => {
+    await expect(prepareVatPayment(createSession(), { periodEnd: "2025-06-30", amount: 5 })).rejects.toThrow(/not both/);
+  });
+
   it("refuses with neither a period nor an amount", async () => {
     await expect(prepareVatPayment(createSession(), {})).rejects.toThrow(/periodEnd, or the amount/);
     await expect(prepareVatPayment(createSession(), { amount: -1 })).rejects.toThrow(/periodEnd, or the amount/);
@@ -84,7 +104,9 @@ describe("prepare_vat_payment", () => {
 });
 
 describe("prepare_vat_payment for a return that HMRC repays", () => {
+  let previousPublicBaseUrl;
   beforeEach(() => {
+    previousPublicBaseUrl = process.env.DIY_SUBMIT_BASE_URL;
     process.env.DIY_SUBMIT_BASE_URL = `${SITE}/`;
     vi.resetModules();
     vi.doMock("../lib/vat-tools.js", () => ({
@@ -99,6 +121,8 @@ describe("prepare_vat_payment for a return that HMRC repays", () => {
   afterEach(() => {
     vi.doUnmock("../lib/vat-tools.js");
     vi.resetModules();
+    if (previousPublicBaseUrl === undefined) delete process.env.DIY_SUBMIT_BASE_URL;
+    else process.env.DIY_SUBMIT_BASE_URL = previousPublicBaseUrl;
   });
 
   it("says HMRC owes the person box 5, and that there is nothing to pay", async () => {
@@ -108,5 +132,11 @@ describe("prepare_vat_payment for a return that HMRC repays", () => {
     expect(answer).toMatchObject({ amount: 800, direction: "repayment", summary: "HMRC owes you £800.00." });
     expect(answer.instruction).toBe(tools.VAT_REPAYMENT_SENTENCE);
     expect(VAT_REPAYMENT_SENTENCE).toMatch(/there is nothing to pay.*Nothing has been paid\.$/);
+  });
+});
+
+describe("prepare_vat_payment's tests", () => {
+  it("leave the site address as they found it", () => {
+    expect(process.env.DIY_SUBMIT_BASE_URL).toBe(PUBLIC_BASE_URL_AT_LOAD);
   });
 });
