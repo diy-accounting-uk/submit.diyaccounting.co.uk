@@ -18,11 +18,14 @@ description: Spend a bounded block of time (default one hour) campaigning for on
 
 # campaign
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 `/campaign <goal> [minutes]`. One session, one goal, one review queue, one PR, one report. The
 default is 60 minutes. The goal names the outcome and the pass it counts through, for example
@@ -291,4 +294,4 @@ when the operator pastes the reply into the chat.
 - OMAT1 done: the poster's account is on the family list, holds Resident Pro, is approved as a
   Family affiliate, and has a digital pass; the Gmail filter labels newsletters "Reading".
 - COM25 on prod before any draft or brief states 25% of an annual purchase.
-- An SSO session for the ledger and lake reads (`aws sso login --sso-session diyaccounting`).
+- The session profile (`scripts/aws-session.sh`) for ci reads; for the prod ledger and lake reads, the operator API first, then an SSO session (`aws sso login --sso-session diyaccounting`) after the operator says yes.

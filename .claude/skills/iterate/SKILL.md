@@ -18,11 +18,14 @@ description: Run the delivery cycle unattended until the board has no machine-on
 
 # iterate
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 The cycle this repository has settled on, run under `/loop` in dynamic mode:
 
@@ -87,7 +90,7 @@ active` line carrying a `https://claude.ai/code/session_…` URL means the sessi
    session is connected, print `/rc` once for the operator; it is their command, not the session's.
    The `/config` toggle "Enable Remote Control for all sessions" (user settings; a `true` in a
    project's `.claude/settings.local.json` is ignored) connects every new session on its own.
-2. **SSO.** `scripts/sso-check.sh`. If it reports a profile not live, print
+2. **AWS credentials.** `scripts/sso-check.sh`. If it reports the session profile not live, run `scripts/aws-session.sh`. When a row needs an SSO profile, ask the operator first; if the SSO profile is not live, print
    `aws sso login --sso-session diyaccounting` and wait; the window it opens (8 to 12 hours) is the
    budget every wave is sized to. Note the login time; read every AWS fact a cycle needs while the
    token is fresh, and when a render finds it expired, say so on the prod line and print the login
@@ -113,7 +116,7 @@ are not startable; leave them.
 ### 2. Wave
 
 Before a push that starts a branch deploy, read the ci slots:
-`aws --profile diya-submit-ci ssm get-parameters-by-path --path /submit/ci/slots`. An absent parameter
+`aws --profile diya-submit-ci-session ssm get-parameters-by-path --path /submit/ci/slots`. An absent parameter
 is a free slot; a parameter naming a running `deploy.yml` run holds its slot. Hold the push while
 every slot is held; `main` deploys to prod and takes no ci slot.
 
@@ -142,7 +145,7 @@ every slot is held; `main` deploys to prod and takes no ci slot.
   carries the called-workflow checklist: inherited `github.event_name`, permissions the callers
   must grant, `--repo` on `gh` with no checkout, grep the siblings for the same defect. A brief
   that adds or changes an Athena view names the ci type proof: `SELECT * FROM (<view sql>) LIMIT 0`
-  via `aws --profile diya-submit-ci athena start-query-execution` (workgroup `ci-env-analytics`, database
+  via `aws --profile diya-submit-ci-session athena start-query-execution` (workgroup `ci-env-analytics`, database
   `ci_env_analytics`; prod's are `prod-env-analytics` and `prod_env_analytics`), column types read
   back from `get-query-results` ResultSetMetadata, read-only. A brief
   that dispatches a workflow names the exact inputs (`destroy-ci.yml` needs

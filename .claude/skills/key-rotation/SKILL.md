@@ -18,11 +18,14 @@ description: Run a full key rotation with the operator present. Rolls every key 
 
 # key-rotation
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 The authority for the order and for each key's procedure is
 `../private.diyaccounting.co.uk/security/RUNBOOK_INFORMATION_SECURITY.md` sections 3 and 4. This
@@ -87,7 +90,7 @@ The sections below use these names.
 
 ## 1. Preconditions
 
-1. machine: `scripts/sso-check.sh diya-submit-prod diya-submit-ci`. If it reports a profile not live, print
+1. machine: `scripts/sso-check.sh`, then, with the operator's yes to the SSO profiles, `scripts/sso-check.sh diya-submit-prod diya-submit-ci`. If an SSO profile is not live, print
    this and wait:
 
    ```
@@ -178,7 +181,7 @@ One sandbox application serves ci, prod and the local proxy. It fills `HMRC_SAND
    `hmrc/sandbox_client_secret` prod. Each runs `infra/hmrc/hmrc-assert.js`.
 4. machine: Spread.
 5. machine after go: proof. Read the live ci deployment:
-   `aws --profile diya-submit-ci ssm get-parameter --name /submit/ci/last-known-good-deployment --query Parameter.Value --output text`.
+   `aws --profile diya-submit-ci-session ssm get-parameter --name /submit/ci/last-known-good-deployment --query Parameter.Value --output text`.
    Then run
    `gh workflow run probe-test.yml --ref main -f environment-name=ci -f deployment-name=<it> -f behaviour-test-suite=submitVatBehaviour`.
 6. operator: delete the old secret on the Developer Hub.

@@ -8,11 +8,14 @@ description: Put a candidate fix live on a ci deployment in minutes, from the lo
 
 # fast-deploy
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 A full push costs a ci deploy (35 to 45 minutes) and a redeploy for every wrong guess. Fast
 deploy puts the local tree onto a ci set directly, proves the fix there, and only then pushes,
@@ -38,7 +41,7 @@ House's sandbox is iterated against the local proxy variant first (`npm run star
 
 - **ci**: the operator authorised these writes when this skill's trigger applies
   (2026-09-27). Target the set the failing branch deployed (its slot in
-  `aws --profile diya-submit-ci ssm get-parameters-by-path --path /submit/ci/slots`), never the live
+  `aws --profile diya-submit-ci-session ssm get-parameters-by-path --path /submit/ci/slots`), never the live
   ci apex another branch is testing on, unless the apex is that set.
 - **prod**: only when the operator says so in the current conversation, naming prod. Never
   inferred from a ci success.

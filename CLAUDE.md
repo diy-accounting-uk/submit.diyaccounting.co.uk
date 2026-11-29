@@ -414,7 +414,8 @@ The `fast-deploy` skill says when to use this and how to hand back to the pipeli
 For rapid iteration on `./app` code or `./web/public` assets without full CDK deploy (~15-25 min), use the lean deploy script which directly updates Lambda images and S3 assets (~3-5 min):
 
 ```bash
-# Select the environment's SSO profile first (aws sso login --sso-session diyaccounting)
+# Select the environment's profile first: the session profile (scripts/aws-session.sh) for ci;
+# an SSO profile (aws sso login --sso-session diyaccounting) only after the operator says yes
 . ./scripts/aws-use-submit-profile.sh ci   # prod before npm run deploy:app-prod
 
 # Full lean deploy to last-known-good CI deployment
@@ -554,9 +555,16 @@ See `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_ACCOUNT_SEPA
 
 **Read-only AWS operations are always permitted.** You may always query AWS resources (describe, get, list, logs, etc.) without asking for permission. This includes CloudFormation stack status, Lambda configuration, CloudWatch logs, DynamoDB scans, CloudFront distributions, and any other read-only API calls needed for investigation and debugging.
 
-Before dispatching a wave of sub-agents that read AWS, run `aws --profile diya-submit-ci sts get-caller-identity` and ask the user to log in up front if needed, rather than waiting for the first agent to fail with `UnauthorizedSSOTokenError`.
+**Credential order** (`PLAN_AGENT_CREDENTIALS.md` section 1): reach for the next step only when the step before cannot answer.
 
-Use SSO profiles to access any account. Login once, then use `--profile` on each command:
+1. A Submit API or page with the operator token (`scripts/operator-api.mjs`).
+2. A GitHub Actions workflow (deploys, destroys, proofs and reports run as workflows).
+3. The session profile: `scripts/aws-session.sh` makes one-hour ci credentials, and `--profile diya-submit-ci-session` uses them.
+4. The SSO profiles, last. Ask the operator first and wait for a yes in the chat.
+
+Before dispatching a wave of sub-agents that read AWS, run `scripts/sso-check.sh`. It checks the session profile. When it reports not live, run `scripts/aws-session.sh`. Ask the operator for an SSO login up front only when a row needs a step 4 profile, rather than waiting for the first agent to fail with `UnauthorizedSSOTokenError`.
+
+After the operator says yes to an SSO profile, log in once, then use `--profile` on each command:
 
 ```bash
 aws sso login --sso-session diyaccounting
@@ -576,7 +584,7 @@ aws --profile diya-management route53 list-hosted-zones
 | `submit-prod` | 972912397388 | Submit prod deployments |
 | `submit-backup` | 914216784828 | Cross-account backup vault |
 
-SSO credentials last ~8-12 hours across all profiles. When an AWS command fails with an expired token or `UnauthorizedSSOTokenError`, ask the user to run `aws sso login --sso-session diyaccounting` to refresh the session, then retry.
+SSO credentials last ~8-12 hours across all profiles. When an SSO command fails with an expired token or `UnauthorizedSSOTokenError`, ask the operator to run `aws sso login --sso-session diyaccounting` to refresh the session, then retry.
 
 **For scripts that need AWS env vars** (e.g., Cognito test scripts), export the profile:
 ```bash
@@ -602,14 +610,14 @@ For faster iteration than pushing commits and waiting for GitHub Actions (`probe
 
 ### Prerequisites
 
-- AWS CLI installed and configured with SSO profiles (see AWS CLI Access above)
-- Logged in: `aws sso login --sso-session diyaccounting`
+- AWS CLI installed and configured (see AWS CLI Access above)
+- ci: the session profile from `scripts/aws-session.sh`; prod: the operator's yes to the SSO profile, then `aws sso login --sso-session diyaccounting`
 
 ### Workflow
 
 **1. Set the AWS profile for the target environment:**
 ```bash
-export AWS_PROFILE=diya-submit-ci    # or submit-prod
+export AWS_PROFILE=diya-submit-ci-session    # ci; diya-submit-prod only after the operator says yes
 ```
 
 **2. Enable Cognito native auth and refresh the test user:**
@@ -813,7 +821,14 @@ AWS Organization Root (887764105431) ── Management
 
 ### AWS CLI Access
 
-Use SSO profiles to access any account. Login once, then use `--profile` on each command:
+A session uses AWS credentials in this order. It reaches for the next step only when the step before cannot answer (`submit.diyaccounting.co.uk/PLAN_AGENT_CREDENTIALS.md` section 1):
+
+1. A Submit API or page with the operator token (`scripts/operator-api.mjs` in submit).
+2. A GitHub Actions workflow.
+3. The session profile: `scripts/aws-session.sh` in submit makes one-hour ci credentials. Use `--profile diya-submit-ci-session`. `scripts/sso-check.sh` checks it.
+4. The SSO profiles, last. Ask the operator first and wait for a yes in the chat.
+
+After the operator says yes, log in once and use `--profile` on each command:
 
 ```bash
 aws sso login --sso-session diyaccounting
@@ -822,9 +837,9 @@ aws --profile diya-management route53 list-hosted-zones
 aws --profile diya-gateway cloudfront list-distributions
 ```
 
-SSO credentials last ~8-12 hours. When an AWS command fails with `UnauthorizedSSOTokenError`, ask the user to run `aws sso login --sso-session diyaccounting`.
+SSO credentials last ~8-12 hours. When an SSO command fails with `UnauthorizedSSOTokenError`, ask the operator to run `aws sso login --sso-session diyaccounting`.
 
-**Read-only AWS operations are always permitted** (describe, get, list, scan, logs, etc.) — no need to ask.
+**Read-only AWS operations are always permitted** (describe, get, list, scan, logs, etc.). The credential order above says which credentials a session uses.
 
 ### AWS Write Operations (CRITICAL)
 

@@ -18,11 +18,14 @@ description: Render the open-work board — one table for NEXT.md items, then on
 
 # board
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 Render the current open-work board from `NEXT.md` and the `PLAN_*.md` documents (all at the repo
 root). Read every file fresh every time — never render from memory of an earlier turn.
@@ -186,8 +189,8 @@ family, deployment-scoped and environment-scoped kept apart:
 
 - `Exists now`: whether the alarm still exists — a deployment-scoped alarm on a destroyed
   deployment does not (`gh run list --workflow destroy-ci.yml` and `NEXT.md`'s prod line say
-  which deployments are gone; a read-only `aws cloudwatch describe-alarms` settles it when an
-  SSO session exists, otherwise say "unverified").
+  which deployments are gone; a read-only `aws cloudwatch describe-alarms` settles it when the
+  session profile or an approved SSO session exists, otherwise say "unverified").
 - `Recommended action`: exactly one of `close as stale` (deployment gone or alarm type deleted),
   `close as superseded` (renamed or moved by landed work; name the new alarm), `fix` (name the
   file), `tune` (name the threshold or filter), `keep open and watch` (real signal, action
@@ -195,8 +198,8 @@ family, deployment-scoped and environment-scoped kept apart:
 - `NEXT.md item`: the label of the item that carries the action, or `new` when this render
   creates one.
 
-**Part 4 — deployments.** Read-only AWS; needs an SSO session (`aws sso login --sso-session
-diyaccounting`), otherwise render the part as "unverified: no SSO session" and move on. For
+**Part 4 — deployments.** Read it from the operator API first (`scripts/operator-api.mjs`), then the session profile (`scripts/aws-session.sh`); an SSO session (`aws sso login --sso-session
+diyaccounting`) comes only after the operator says yes. With none, render the part as "unverified: no AWS credentials" and move on. For
 each of `submit-ci` and `submit-prod`:
 `aws --profile <p> cloudformation list-stacks --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE UPDATE_ROLLBACK_COMPLETE --query "StackSummaries[?contains(StackName,'-app-')].[StackName,CreationTime]" --output text`
 grouped by deployment name (the part before `-app-`), and
@@ -296,8 +299,8 @@ the end) gets a note in `Action`: rename before its next push.
   missing; keep the list current, adding new numbers and dropping closed ones). A family whose
   action is `fix`, `tune` or `investigate` gets its own Claude Code item labelled `AL<n>` (the
   next free number) with the file or lookup it needs, the owner and the model
-  tier, in the ready or blocked section its blocker dictates (an AWS lookup with no SSO session
-  is blocked on `aws sso login --sso-session diyaccounting`). `keep open and watch` needs no
+  tier, in the ready or blocked section its blocker dictates (an AWS lookup with no session profile
+  is blocked on `scripts/aws-session.sh`, then on the operator's yes to `aws sso login --sso-session diyaccounting`). `keep open and watch` needs no
   item. **Never close, label or comment on an issue while rendering the board.** A render is a
   read-and-report pass: it must not change GitHub state, or the thing being reported moves while it
   is being described. That is this skill's own restriction and nothing wider — outside a render,

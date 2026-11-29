@@ -17,11 +17,14 @@ description: Read every tab of the prod operator dashboard (https://submit.diyac
 
 # dashboard-review
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 The operator dashboard draws every number from one JSON snapshot. `operatorSnapshotPublish.js`
 writes it in prod every six hours (02:15, 08:15, 14:15 and 20:15 UTC) as the last step of the ingestion workflow, to
@@ -46,7 +49,7 @@ goes to the scratchpad, never into the public repository.
 aws --profile diya-submit-prod s3 cp s3://prod-env-analytics-lake-972912397388/snapshots/prod/latest.json <scratchpad>/dashboard-snapshot.json
 ```
 
-When the SSO session is expired, print `aws sso login --sso-session diyaccounting` once, and
+When the operator API and the session profile fail and the operator has said yes to SSO, and the SSO session is expired, print `aws sso login --sso-session diyaccounting` once, and
 take the snapshot from the page instead. Load the dashboard tab and wait until it has finished
 loading. Then run this in the tab with the `javascript_tool`. The stored id token may have
 expired, so the first run can answer 401 while the page refreshes its token. Run the script once

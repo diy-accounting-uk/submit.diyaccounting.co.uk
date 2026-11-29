@@ -17,11 +17,14 @@ description: Walk the deployed ci site as a person would, one role at a time (vi
 
 # explore
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 A test checks what its author thought of. This pass follows a link that looked promising, resizes
 the window, reads a result and asks whether it says what it should. The design is in
@@ -33,8 +36,8 @@ reports text.
 
 ## Before
 
-1. Check the SSO session: `scripts/sso-check.sh diya-submit-ci`. If it reports the profile not live,
-   ask the operator to run `aws sso login --sso-session diyaccounting`, then stop.
+1. Check the session profile: `scripts/sso-check.sh`. If it reports not live, run `scripts/aws-session.sh`. If that fails,
+   ask the operator first to run `aws sso login --sso-session diyaccounting`, then stop.
 2. Install the browser once per machine:
    `npx -y @playwright/mcp@0.0.83 install-browser chrome-for-testing`.
 3. Enable native auth, mint the state files, disable native auth, in one Bash call so the disable

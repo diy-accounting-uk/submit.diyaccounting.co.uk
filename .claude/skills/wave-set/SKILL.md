@@ -57,7 +57,7 @@ Read `NEXT.md` in full. The candidates are the rows under `## Machine-only`. **N
 from a `PLAN_*.md` that has no row on `NEXT.md`**: the operator decides what is boarded, and a task
 held in a plan is held on purpose. Read the plans only for the facts a boarded row cites.
 
-Run the SSO check of the other skills before any AWS read.
+Run the AWS credentials check of the other skills before any AWS read.
 
 ## 2. Choose the rows
 

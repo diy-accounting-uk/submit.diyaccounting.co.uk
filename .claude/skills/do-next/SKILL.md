@@ -18,11 +18,14 @@ description: Work NEXT.md top to bottom as waves of concurrent worktree sub-agen
 
 # do-next — work `NEXT.md` with the coordinator model
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 You are the coordinator. You plan, dispatch, merge, push and answer the operator. You do not
 write the code. **Keep the main chat free for chat**: anything long-running goes to a sub-agent
@@ -243,7 +246,7 @@ A fresh agent carries none of your context, so the brief stands alone. Every bri
 - **What it owns and what it must not touch**, with the reason. Where another agent in the same
   wave is nearby, name it.
 - **For a brief that adds or changes an Athena view, name the ci type proof.** Run
-  `SELECT * FROM (<view sql>) LIMIT 0` with `aws --profile diya-submit-ci athena start-query-execution`
+  `SELECT * FROM (<view sql>) LIMIT 0` with `aws --profile diya-submit-ci-session athena start-query-execution`
   (workgroup `ci-env-analytics`, database `ci_env_analytics`; prod's are `prod-env-analytics` and
   `prod_env_analytics`) and read the column types back from `get-query-results` ResultSetMetadata,
   read-only. `AthenaViewColumnTypesTest` catches the time-zone family before a deploy; the run
@@ -336,7 +339,7 @@ someone counts the rows. Split on the row boundary, filter by row key, and rejoi
 
 **Push once per wave, not once per workstream.** Gather what has landed and push it together.
 
-Before the push, read the ci slot parameters: `aws --profile diya-submit-ci ssm get-parameters-by-path --path /submit/ci/slots`.
+Before the push, read the ci slot parameters: `aws --profile diya-submit-ci-session ssm get-parameters-by-path --path /submit/ci/slots`.
 An absent parameter is a free slot; hold the push while every slot is claimed by a running deploy.
 `main` deploys to prod and takes no ci slot.
 

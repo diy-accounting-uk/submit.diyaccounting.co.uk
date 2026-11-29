@@ -18,11 +18,14 @@ description: Find what the workspace repositories have left behind (stale deploy
 
 # clean
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 Gather every category first, show them together, ask once, act once. Nothing is removed or
 closed before the operator has answered, and nothing outside the agreed categories is touched.
@@ -51,8 +54,8 @@ Read, do not assume. Run all the gathers before showing anything. Categories 1 t
 that can be removed. Categories 6 to 13 are items that need attention: some can be closed or
 fixed by this skill, the rest are reported with the action that clears them.
 
-**1. Stale deployments (submit only).** Needs an SSO session (`aws sso login --sso-session
-diyaccounting`); without one, report the category as "unverified: no SSO session" and leave it
+**1. Stale deployments (submit only).** Needs the session profile (`scripts/aws-session.sh`) or, after the operator says yes, an SSO session (`aws sso login --sso-session
+diyaccounting`); without either, report the category as "unverified: no AWS credentials" and leave it
 out of the question.
 
 ```bash
@@ -61,7 +64,7 @@ for p in diya-submit-ci diya-submit-prod; do
     --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE UPDATE_ROLLBACK_COMPLETE DELETE_FAILED \
     --query "StackSummaries[?contains(StackName,'-app-')].[StackName,StackStatus,CreationTime]" --output text
 done
-aws --profile diya-submit-ci  ssm get-parameter --name /submit/ci/last-known-good-deployment   --query Parameter.Value --output text
+aws --profile diya-submit-ci-session  ssm get-parameter --name /submit/ci/last-known-good-deployment   --query Parameter.Value --output text
 aws --profile diya-submit-prod ssm get-parameter --name /submit/prod/last-known-good-deployment --query Parameter.Value --output text
 ```
 

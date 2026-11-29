@@ -18,11 +18,14 @@ description: From a prod-env-charges-without-activation alarm (or its [ALARM] is
 
 # paid-without-activation
 
-**SSO check.** Before the first AWS call, and before any request that the operator log in, run
-`scripts/sso-check.sh`. It calls `diya-submit-ci` and `diya-submit-prod` through the CLI and a Node SDK
-client and prints one line per profile: live, CLI cache only, or expired. Ask for
-`aws sso login --sso-session diyaccounting` only when it reports a profile not live, and name the
-profile and its line. Never ask for a login from memory.
+**AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
+or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
+the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
+reports not live, run `scripts/aws-session.sh`. Ask the operator first for
+`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
+from memory.
 
 The alarm `prod-env-charges-without-activation` fires when `ChargesWithoutActivation` in
 `Submit/Analytics` is above 0 for a day. The metric is
@@ -30,8 +33,8 @@ The alarm `prod-env-charges-without-activation` fires when `ChargesWithoutActiva
 reconciliation day (two days before the run): Stripe has more first charges (a charge within an hour of its subscription's creation; renewals are left out) than the lake has
 `subscription-activated` events from `billingWebhookPost.js`. A customer paid and may hold no bundle.
 
-All lookups are read-only. Use the `diya-submit-prod` SSO profile
-(`aws sso login --sso-session diyaccounting` first). Never run a DynamoDB `Scan` on a customer
+All lookups are read-only. Read the operator API and the lake through a workflow first. Use the `diya-submit-prod` SSO profile
+only after the operator says yes (`aws sso login --sso-session diyaccounting` first). Never run a DynamoDB `Scan` on a customer
 table; every table below is read with `Query` on a known key. Personal data (email, name) goes to
 the operator in chat and nowhere else. The alarm issue is public: write only the date, the charge
 count and the request ids.
