@@ -25,7 +25,7 @@ import {
 } from "./steps/behaviour-hmrc-steps.js";
 import { consentToDataCollection, goToHomePageExpectNotLoggedIn } from "./steps/behaviour-steps.js";
 import { clickLogIn, loginWithCognitoOrMockAuth, verifyLoggedInStatus } from "./steps/behaviour-login-steps.js";
-import { ensureBundlePresent, goToBundlesPage } from "./steps/behaviour-bundle-steps.js";
+import { ensureBundlePresent, ensureBundleViaPassApi, goToBundlesPage } from "./steps/behaviour-bundle-steps.js";
 import { REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
 dotenvConfigIfNotBlank({ path: ".env" }); // Not checked in, real credentials for the ci/prod lanes
@@ -54,13 +54,15 @@ const hmrcTestPassword = getEnvVarAndLog("hmrcTestPassword", "TEST_HMRC_PASSWORD
 const companyNumber = REGISTER_COMPANY_NUMBERS[0];
 
 // The HMRC test user the run signs in as: the one the environment names, or one made in HMRC's sandbox.
-async function hmrcTestUser() {
-  if (hmrcTestUsername) return { userId: hmrcTestUsername, password: hmrcTestPassword, vrn: hmrcTestVatNumber };
+async function hmrcTestUser(serviceNames = ["mtd-vat"]) {
+  if (hmrcTestUsername && !serviceNames.includes("mtd-income-tax")) {
+    return { userId: hmrcTestUsername, password: hmrcTestPassword, vrn: hmrcTestVatNumber };
+  }
   const clientId = process.env.HMRC_SANDBOX_CLIENT_ID || process.env.HMRC_CLIENT_ID;
   const clientSecret = process.env.HMRC_SANDBOX_CLIENT_SECRET || process.env.HMRC_CLIENT_SECRET;
   if (!clientId || !clientSecret)
     throw new Error("HMRC_SANDBOX_CLIENT_ID and HMRC_SANDBOX_CLIENT_SECRET are needed to make an HMRC test user");
-  return createHmrcTestUser(clientId, clientSecret, { serviceNames: ["mtd-vat"] });
+  return createHmrcTestUser(clientId, clientSecret, { serviceNames });
 }
 
 async function signIn(page, bundleName) {
@@ -169,5 +171,45 @@ test("Click through: add a VAT business, give its VAT number, sign in to HMRC fr
     await expect(page.locator("#hmrcSignIn")).toHaveCount(0);
     await expect(page.locator("[data-vrn-held]")).toBeVisible();
     await page.screenshot({ path: `${screenshotPath}/05-vat-rows-read.png`, fullPage: true });
+  });
+});
+
+test("Click through: add a sole trader in Making Tax Digital for Income Tax, give the National Insurance number, sign in to HMRC, and see HMRC's dates stored", async ({
+  page,
+}) => {
+  addOnPageLogging(page);
+  const hmrcUser = await hmrcTestUser(["mtd-vat", "mtd-income-tax"]);
+  await signIn(page, "Day pass");
+  // The Income Tax read needs the resident bundle, granted through the admin pass API as the Income Tax journeys do.
+  await ensureBundleViaPassApi(page, "resident-pro", screenshotPath, { testPass: true });
+
+  await test.step("The user adds a sole trader and gives the National Insurance number, which stays in the browser", async () => {
+    await page.goto(new URL("due.html", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#businessesView")).toBeVisible({ timeout: 20000 });
+    await page.fill("#businessLabel", "Me, sole trader");
+    await page.selectOption("#businessKind", "sole-trader");
+    await page.check("#businessItsa");
+    await page.click("#addLabelBtn");
+    await expect(page.locator('#dueRows tr[data-row-type="itsa-quarterly-update"]').first()).toBeVisible({ timeout: 20000 });
+    const ninoInput = page.locator(".due-nino input");
+    await expect(ninoInput).toBeVisible({ timeout: 20000 });
+    await ninoInput.fill(hmrcUser.nino);
+    await page.locator('.due-nino [data-action="nino"]').click();
+    await expect(page.locator("#hmrcSignInBtn")).toBeVisible({ timeout: 20000 });
+  });
+
+  await test.step("The user signs in to HMRC and comes back to the due list, which reads and stores the Income Tax dates", async () => {
+    await page.click("#hmrcSignInBtn");
+    await acceptCookiesHmrc(page, screenshotPath);
+    await goToHmrcAuth(page, screenshotPath);
+    await initHmrcAuth(page, screenshotPath);
+    await fillInHmrcAuth(page, hmrcUser.userId, hmrcUser.password, screenshotPath);
+    await submitHmrcAuth(page, screenshotPath);
+    const stored = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/v1/due-list/rows", { timeout: 120000 });
+    await grantPermissionHmrcAuth(page, screenshotPath);
+    await page.waitForURL(/\/due\.html/, { timeout: 60000 });
+    expect((await stored).status()).toBe(200);
+    await expect(page.locator("[data-nino-held]")).toBeVisible();
+    await page.screenshot({ path: `${screenshotPath}/06-income-tax-rows-read.png`, fullPage: true });
   });
 });

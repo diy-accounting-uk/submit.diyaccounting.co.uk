@@ -440,6 +440,9 @@ function renderBusinesses() {
       item.append(" ", element("a", { href: `${pagePrefix()}/companies-house/watchList.html` }, text("due.watch-list", "Watch list")));
     }
     if (business.kind === "vat") item.append(" ", vatNumberControl(business));
+    if (business.kind === "sole-trader" && business.itsa && state.offered("self-employed-read").held) {
+      item.append(" ", ninoControl(business));
+    }
     const rename = element(
       "button",
       { "type": "button", "class": "secondary-button", "data-action": "rename" },
@@ -731,7 +734,12 @@ async function startHmrcSignIn() {
     const oauthState = window.generateRandomState ? window.generateRandomState() : globalThis.crypto.randomUUID();
     sessionStorage.setItem("oauth_state", oauthState);
     sessionStorage.setItem("currentActivity", window.location.pathname);
-    const scope = window.hmrcScopeCheck ? await window.hmrcScopeCheck.getOAuthScopeString("/hmrc/vat/vatObligations.html") : "read:vat";
+    // One sign-in covers the VAT read and, where it is offered, the Income Tax read.
+    const pages = ["/hmrc/vat/vatObligations.html", ...(state.offered("self-employed-read").held ? ["/hmrc/itsa/obligations.html"] : [])];
+    const scopes = window.hmrcScopeCheck
+      ? (await Promise.all(pages.map((pagePath) => window.hmrcScopeCheck.getOAuthScopeString(pagePath)))).join(" ")
+      : "read:vat";
+    const scope = [...new Set(scopes.split(/\s+/).filter(Boolean))].join(" ");
     const account = typeof window.readHmrcAccount === "function" ? await window.readHmrcAccount() : null;
     const url = await window.authUrlBuilder.buildHmrcAuthUrl(oauthState, scope, account || "live");
     try {
@@ -741,6 +749,133 @@ async function startHmrcSignIn() {
   } catch (error) {
     window.showStatus(text("due.hmrc-sign-in-failed", "The HMRC sign-in could not start: {reason}", { reason: error.message }), "error");
   }
+}
+
+// --- Income Tax rows read from HMRC with the person present ---------------------------------------
+
+// Each sole trader's National Insurance number stays in this browser for the session.
+const ninoKey = (businessId) => `dueListNino.${businessId}`;
+
+export function storedNino(businessId) {
+  try {
+    return sessionStorage.getItem(ninoKey(businessId)) || "";
+  } catch {
+    return "";
+  }
+}
+
+function ninoControl(business) {
+  if (storedNino(business.businessId)) {
+    return element(
+      "span",
+      { "class": "hint", "data-nino-held": "" },
+      text("due.nino-held", "National Insurance number held in this browser"),
+    );
+  }
+  const id = `nino-${business.businessId}`;
+  const input = element("input", { id, type: "text", maxlength: "13", autocapitalize: "characters" });
+  const save = element(
+    "button",
+    { "type": "button", "class": "secondary-button", "data-action": "nino" },
+    text("due.vrn-read", "Read from HMRC"),
+  );
+  save.addEventListener("click", async () => {
+    const value = input.value.replace(/\s+/g, "").toUpperCase();
+    if (!/^[A-Z]{2}\d{6}[A-D]$/.test(value)) {
+      window.showStatus(text("due.nino-invalid", "Enter a National Insurance number like QQ123456C"), "error");
+      return;
+    }
+    try {
+      sessionStorage.setItem(ninoKey(business.businessId), value);
+    } catch {}
+    window.CarriedIdentifiers?.remember?.("nino", value);
+    await readIncomeTaxFromHmrc();
+  });
+  return element(
+    "span",
+    { class: "due-nino" },
+    element("label", { for: id }, text("due.nino-label", "National Insurance number")),
+    " ",
+    input,
+    " ",
+    save,
+  );
+}
+
+/**
+ * The due list rows of one sole trader from HMRC's open Income Tax obligations: a quarterly update
+ * row per open period of any of its income sources, and a final declaration row per open tax year.
+ * Two sources with the same quarter give one row.
+ */
+export function incomeTaxRowsFromHmrc(quarterly, finalDeclarations) {
+  const rows = new Map();
+  const add = (type, detail) => {
+    if (detail?.status !== "open" || !detail.dueDate || !detail.periodEndDate) return;
+    const key = `${type}#${detail.periodEndDate}`;
+    if (rows.has(key) && rows.get(key).dueDate <= detail.dueDate) return;
+    rows.set(key, {
+      type,
+      kind: "filing",
+      periodStart: detail.periodStartDate,
+      periodEnd: detail.periodEndDate,
+      dueDate: detail.dueDate,
+      source: "hmrc",
+    });
+  };
+  for (const source of quarterly || []) for (const detail of source.obligationDetails || []) add("itsa-quarterly-update", detail);
+  for (const source of finalDeclarations || []) for (const detail of source.obligationDetails || []) add("itsa-final-declaration", detail);
+  return [...rows.values()].map((row) => Object.fromEntries(Object.entries(row).filter(([, value]) => value !== undefined)));
+}
+
+async function hmrcGrantFor(pagePath) {
+  let grantId = "";
+  try {
+    grantId = sessionStorage.getItem("hmrcGrantId") || "";
+  } catch {}
+  if (!grantId) return "";
+  if (window.hmrcScopeCheck && !(await window.hmrcScopeCheck.isTokenSufficient(pagePath))) return "";
+  return grantId;
+}
+
+/**
+ * Reads each sole trader in Making Tax Digital for Income Tax with a National Insurance number in this
+ * browser from HMRC, where the account holds the Income Tax read here; the rows read replace the
+ * standard ones. Elsewhere (and on prod, where that read is not offered) the standard rows stand.
+ */
+async function readIncomeTaxFromHmrc() {
+  if (!state.offered("self-employed-read").held) return;
+  const soleTraders = state.businesses.filter((business) => business.kind === "sole-trader" && business.itsa);
+  if (soleTraders.length === 0) return;
+  const grantId = await hmrcGrantFor("/hmrc/itsa/obligations.html");
+  if (!grantId) {
+    if (soleTraders.some((business) => storedNino(business.businessId))) showHmrcSignIn(true);
+    return;
+  }
+  let read = 0;
+  for (const business of soleTraders) {
+    const nino = storedNino(business.businessId);
+    if (!nino) continue;
+    try {
+      const quarterly = await hmrcRead("/api/v1/hmrc/itsa/obligations", { nino, status: "open" }, grantId);
+      const finalDeclarations = await hmrcRead("/api/v1/hmrc/itsa/obligations/crystallisation", { nino, status: "open" }, grantId);
+      const rows = incomeTaxRowsFromHmrc(quarterly?.obligations, finalDeclarations?.obligations);
+      await api("/api/v1/due-list/rows", { method: "POST", body: JSON.stringify({ businessId: business.businessId, rows }) });
+      read += 1;
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        showHmrcSignIn(true);
+        return;
+      }
+      window.showStatus(
+        text("due.hmrc-itsa-failed", "HMRC's Income Tax dates for {name} could not be read: {reason}", {
+          name: business.label,
+          reason: error.message,
+        }),
+        "error",
+      );
+    }
+  }
+  if (read > 0) await loadList();
 }
 
 // --- Signed out: one company's dates from the public lookup ---------------------------------------
@@ -802,6 +937,7 @@ async function start() {
     await loadOffered();
     await loadList();
     await readVatFromHmrc();
+    await readIncomeTaxFromHmrc();
   } catch (error) {
     window.showStatus(error.message, "error");
   } finally {

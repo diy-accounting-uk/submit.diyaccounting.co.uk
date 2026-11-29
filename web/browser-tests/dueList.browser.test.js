@@ -100,6 +100,8 @@ async function openDuePage(
     session = {},
     obligations = [],
     liabilities = [],
+    itsaObligations = [],
+    finalDeclarations = [],
   } = {},
 ) {
   const requests = [];
@@ -122,6 +124,8 @@ async function openDuePage(
       if (url.pathname === "/api/v1/public/company-deadlines") answer = lookup;
       if (url.pathname === "/api/v1/hmrc/vat/obligation") answer = { obligations };
       if (url.pathname === "/api/v1/hmrc/vat/liability") answer = { liabilities };
+      if (url.pathname === "/api/v1/hmrc/itsa/obligations") answer = { obligations: itsaObligations };
+      if (url.pathname === "/api/v1/hmrc/itsa/obligations/crystallisation") answer = { obligations: finalDeclarations };
       if (url.pathname === "/api/v1/companies-house/search") {
         answer = { items: [{ title: "Bramble Bakery Ltd", companyNumber: "00000002", companyStatus: "active" }] };
       }
@@ -331,5 +335,84 @@ test.describe("the due list's VAT rows from HMRC", () => {
     await page.locator('[data-business="shop"] [data-action="vrn"]').click();
     await expect.poll(() => requests.filter((request) => request.path === "/api/v1/due-list/rows").length).toBe(1);
     expect(await page.evaluate(() => sessionStorage.getItem("dueListVrn.shop"))).toBe(VRN);
+  });
+});
+
+test.describe("the due list's Income Tax rows", () => {
+  const NINO = "QQ123456C";
+  const SOLE = { businessId: "sole", kind: "sole-trader", label: "Me", itsa: true };
+  const GRANT = {
+    hmrcGrantId: "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f",
+    hmrcTokenScope: "read:self-assessment write:self-assessment read:vat write:vat",
+  };
+  const STANDARD = [
+    row({
+      businessId: "sole",
+      type: "itsa-quarterly-update",
+      filterType: "taxes",
+      periodStart: isoDay(-200),
+      periodEnd: isoDay(10),
+      dueDate: isoDay(43),
+      source: "computed",
+    }),
+    row({
+      businessId: "sole",
+      type: "sa-payment-on-account",
+      filterType: "taxes",
+      kind: "payment",
+      dueDate: isoDay(60),
+      source: "computed",
+    }),
+  ];
+  const quarter = (start, end, due, status = "open") => ({
+    periodStartDate: isoDay(start),
+    periodEndDate: isoDay(end),
+    dueDate: isoDay(due),
+    status,
+  });
+
+  test("with no read, the standard rows that were worked out show", async ({ page }) => {
+    await openDuePage(page, { businesses: [SOLE], rows: STANDARD, heldBundles: ["resident-pro"] });
+    await expect.poll(() => shownTypes(page)).toEqual(["itsa-quarterly-update", "sa-payment-on-account"]);
+    await expect(page.locator('#dueRows tr[data-row-type="itsa-quarterly-update"]')).toContainText("Worked out from the tax rules");
+  });
+
+  test("where the account holds the Income Tax read and a grant, HMRC's open obligations are posted to replace the standard rows", async ({
+    page,
+  }) => {
+    const requests = await openDuePage(page, {
+      businesses: [SOLE],
+      rows: STANDARD,
+      heldBundles: ["resident-pro"],
+      session: { ...GRANT, "dueListNino.sole": NINO },
+      itsaObligations: [
+        { typeOfBusiness: "self-employment", obligationDetails: [quarter(-90, 0, 33), quarter(-180, -91, -58, "fulfilled")] },
+        { typeOfBusiness: "uk-property", obligationDetails: [quarter(-90, 0, 33)] },
+      ],
+      finalDeclarations: [{ obligationDetails: [quarter(-235, 129, 430)] }],
+    });
+    await expect.poll(() => requests.filter((request) => request.path === "/api/v1/due-list/rows").length).toBe(1);
+    expect(new URLSearchParams(requests.find((request) => request.path === "/api/v1/hmrc/itsa/obligations").search).get("nino")).toBe(NINO);
+    const post = requests.find((request) => request.path === "/api/v1/due-list/rows");
+    expect(post.body).not.toContain(NINO);
+    expect(JSON.parse(post.body).rows.map((posted) => [posted.type, posted.periodEnd, posted.dueDate, posted.source])).toEqual([
+      ["itsa-quarterly-update", isoDay(0), isoDay(33), "hmrc"],
+      ["itsa-final-declaration", isoDay(129), isoDay(430), "hmrc"],
+    ]);
+  });
+
+  test("where the account does not hold the Income Tax read, nothing is read and no number is asked for", async ({ page }) => {
+    const requests = await openDuePage(page, { businesses: [SOLE], rows: STANDARD, heldBundles: [], session: GRANT });
+    await expect(page.locator('[data-business="sole"]')).toBeVisible();
+    await expect(page.locator("#nino-sole")).toHaveCount(0);
+    expect(requests.some((request) => request.path.startsWith("/api/v1/hmrc/itsa/"))).toBe(false);
+  });
+
+  test("a sole trader with no number in this browser asks for one and reads HMRC", async ({ page }) => {
+    const requests = await openDuePage(page, { businesses: [SOLE], rows: STANDARD, heldBundles: ["resident-pro"], session: GRANT });
+    await page.fill("#nino-sole", "qq 12 34 56 c");
+    await page.locator('[data-business="sole"] [data-action="nino"]').click();
+    await expect.poll(() => requests.filter((request) => request.path === "/api/v1/due-list/rows").length).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.getItem("dueListNino.sole"))).toBe(NINO);
   });
 });
