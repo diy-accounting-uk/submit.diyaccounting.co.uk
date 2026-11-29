@@ -3326,6 +3326,139 @@ cy = '''Mewngofnodwch i weld eich rhwymedigaethau TAW'''
 hash = "9a159fcb24d7"
 cy = '''Mewngofnodwch i gael eich rhwymedigaethau TAW gan CThEF. Maen nhw’n dangos pa Ffurflenni TAW y mae CThEF yn aros amdanynt.'''
 
+# The VAT ways-to-pay panel (web/public/widgets/vat-ways-to-pay.js).
+[strings."vat-pay.now-heading"]
+hash = "42a072330040"
+cy = '''Talu nawr drwy CThEF'''
+
+[strings."vat-pay.collected-by-direct-debit"]
+hash = "f374620d2cbd"
+cy = '''Mae CThEF yn casglu’r TAW hon drwy Ddebyd Uniongyrchol, felly nid oes angen i chi ei thalu eto yma.'''
+
+[strings."vat-pay.now-amount"]
+hash = "e34cfaa19ae6"
+cy = '''Talwch {amount} ar dudalennau CThEF ei hun, drwy gyfrif banc neu gerdyn debyd.'''
+
+[strings."vat-pay.now-no-amount"]
+hash = "4d5ce189b8b8"
+cy = '''Talwch ar dudalennau CThEF ei hun, drwy gyfrif banc neu gerdyn debyd. Rydych yn teipio’r swm yno.'''
+
+[strings."vat-pay.test-scenario"]
+hash = "5b75112c0074"
+cy = '''Senario prawf'''
+
+[strings."vat-pay.test-scenario-none"]
+hash = "dc937b598926"
+cy = '''Dim'''
+
+[strings."vat-pay.now-button"]
+hash = "42a072330040"
+cy = '''Talu nawr drwy CThEF'''
+
+[strings."vat-pay.start-failed"]
+hash = "b9dd9821b98b"
+cy = '''Nid oedd CThEF yn gallu dechrau’r taliad. Rhowch gynnig arall arni, neu talwch drwy drosglwyddiad banc gyda’r manylion isod.'''
+
+[strings."vat-pay.copy"]
+hash = "e21f935f11d7"
+cy = '''Copïo'''
+
+[strings."vat-pay.copy-label"]
+hash = "63ba394601c5"
+cy = '''Copïo {label}'''
+
+[strings."vat-pay.copied"]
+hash = "8d525e5f158b"
+cy = '''Wedi’i gopïo'''
+
+[strings."vat-pay.copy-failed"]
+hash = "24f612ab3b01"
+cy = '''Dewiswch a’i gopïo'''
+
+[strings."vat-pay.bank-heading"]
+hash = "1c7c52852a62"
+cy = '''Talu drwy drosglwyddiad banc'''
+
+[strings."vat-pay.bank-intro"]
+hash = "14bb6b4a6647"
+cy = '''Talwch CThEF o gyfrif banc yn y DU drwy Daliadau Cyflymach, CHAPS neu Bacs. Defnyddiwch eich rhif cofrestru TAW fel y cyfeirnod.'''
+
+[strings."vat-pay.account-name"]
+hash = "a704d8d4a818"
+cy = '''Enw’r cyfrif'''
+
+[strings."vat-pay.sort-code"]
+hash = "a9002dd70f73"
+cy = '''Cod didoli'''
+
+[strings."vat-pay.account-number"]
+hash = "f7573b7f5db0"
+cy = '''Rhif y cyfrif'''
+
+[strings."vat-pay.reference"]
+hash = "cca7c457de7c"
+cy = '''Cyfeirnod talu'''
+
+[strings."vat-pay.bank-source"]
+hash = "090f767161bd"
+cy = '''Manylion banc CThEF ar GOV.UK'''
+
+[strings."vat-pay.direct-debit-heading"]
+hash = "aecff72fd4fd"
+cy = '''Talu drwy Ddebyd Uniongyrchol'''
+
+[strings."vat-pay.direct-debit-lead"]
+hash = "319a29db1e4d"
+cy = '''Trefnwch y Debyd Uniongyrchol yn eich cyfrif TAW ar-lein o leiaf {days} diwrnod gwaith cyn i chi anfon eich Ffurflen TAW, neu ni fydd CThEF yn cymryd taliad y Ffurflen honno drwy Ddebyd Uniongyrchol.'''
+
+[strings."vat-pay.direct-debit-link"]
+hash = "1ba0b5c0299e"
+cy = '''Trefnu Debyd Uniongyrchol ar gyfer TAW ar GOV.UK'''
+
+[strings."vat-pay.help-heading"]
+hash = "999b9ccff859"
+cy = '''Dyddiad dyledus a help'''
+
+[strings."vat-pay.due-date"]
+hash = "f7f73c254fba"
+cy = '''Rhaid i CThEF gael y taliad hwn erbyn {date}.'''
+
+[strings."vat-pay.link-pay-vat"]
+hash = "dd47f55c3f82"
+cy = '''Talu’ch bil TAW'''
+
+[strings."vat-pay.link-deadlines"]
+hash = "e919d8c551fb"
+cy = '''Cyfrifiannell dyddiad cau ar gyfer talu TAW'''
+
+[strings."vat-pay.link-penalties"]
+hash = "2fba538a336b"
+cy = '''Sut mae cosbau am dalu’n hwyr yn gweithio'''
+
+[strings."vat-pay.link-interest"]
+hash = "14eed2b20948"
+cy = '''Llog taliadau hwyr'''
+
+[strings."vat-pay.heading"]
+hash = "f30bc5929aa0"
+cy = '''Ffyrdd o dalu'''
+
+[strings."vat-pay.status-unknown"]
+hash = "c4537eef3440"
+cy = '''Nid oedd Submit yn gallu darllen sut mae’ch taliad yn sefyll gan CThEF. Rhowch gynnig arall arni yn nes ymlaen.'''
+
+[strings."vat-pay.status-paid"]
+hash = "478d3c34bcc9"
+cy = '''Wedi talu {amount}.'''
+
+[strings."vat-pay.status-failed"]
+hash = "6da3c87be291"
+cy = '''Methodd y taliad. Gallwch dalu eto.'''
+
+[strings."vat-pay.status-in-progress"]
+hash = "e67c4dacbcb3"
+cy = '''Taliad ar y gweill. Nid yw CThEF wedi gorffen ei gymryd eto.'''
+
 [strings."vat-liabilities.title"]
 hash = "20f34fbf5383"
 cy = '''Rhwymedigaethau talu TAW - DIY Accounting Submit'''
