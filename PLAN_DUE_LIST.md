@@ -469,6 +469,8 @@ Each brief stands alone. Line numbers drift, so each names its anchor text. Ever
 
 #### DUE14. Launch on prod
 
+The operator tried the due list on ci-set1 and approved the launch (2026-11-29); dusk builds it on the set.
+
 - **Goal.** `due-list` lists `prod`.
 - **Change.** Add `"prod"` to the activity's `environments`; update `app/unit-tests/services/prodSurface.test.js`. Apply D3's lines of section 6.3 to `web/public/privacy.html` and its Welsh text (moved here from DUE10). Make the guide video public after the operator has watched it.
 - **Run.** `npx vitest run app/unit-tests/services/prodSurface.test.js`.

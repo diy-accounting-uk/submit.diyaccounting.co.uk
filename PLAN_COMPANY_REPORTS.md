@@ -343,6 +343,8 @@ CR4, CR5, CR7 and CR9 run in parallel (wave set bramble, wave 1); CR6 and CR8 fo
 
 #### CR14. Copy, privacy line, guide and launch on prod
 
+The operator looked at the reports on ci-set1 and approved the launch (2026-11-29); dusk builds it on the set after DUE14, with anvil's fix of the Companies House budget charge beside it.
+
 - **Goal.** The reports on prod, with their copy and proof.
 - **Files.** `prod` on `company-reports`; the privacy line (section 3.6) in `web/public/privacy.html`; an FAQ entry; the capability entry in `REPORT_CAPABILITIES.md` (the `capabilities` skill); the guide screenshots (`npm run video:walkthrough`) for the reports journey; `visual-review` and `ui-ux-pro-max` on them.
 - **Waits on**: CR4, CR5, CR6, CR7, CR8, CR9. **Class**: machine-only. **Model**: Sonnet. **Size**: ~8 files.
