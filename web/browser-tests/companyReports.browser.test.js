@@ -723,3 +723,140 @@ test.describe("The charges and insolvency report", () => {
     await expect(rows).toContainText("The register shows no insolvency case for this company.");
   });
 });
+
+const PEOPLE_ANSWER = {
+  readAt: READ_AT,
+  counts: {
+    currentDirectors: 2,
+    currentPersonsWithSignificantControl: 1,
+    directorsByYear: [
+      { year: 2026, appointed: 0, resigned: 0 },
+      { year: 2025, appointed: 1, resigned: 0 },
+      { year: 2024, appointed: 0, resigned: 0 },
+      { year: 2023, appointed: 0, resigned: 1 },
+      { year: 2022, appointed: 0, resigned: 0 },
+    ],
+  },
+  personsWithSignificantControl: [
+    {
+      name: "Mrs Eleanor Bramwell",
+      kind: "individual-person-with-significant-control",
+      notifiedOn: "2019-05-04",
+      naturesOfControl: ["ownership-of-shares-75-to-100-percent", "voting-rights-75-to-100-percent-as-trust"],
+    },
+    {
+      name: "Mr Marcus Tennant",
+      kind: "individual-person-with-significant-control",
+      notifiedOn: "2019-05-04",
+      ceasedOn: "2023-06-30",
+      naturesOfControl: ["ownership-of-shares-25-to-50-percent"],
+    },
+  ],
+  statements: [{ statement: "psc-details-not-confirmed", notifiedOn: "2023-07-14", ceasedOn: "2023-09-01" }],
+  events: [
+    { date: "2025-03-10", event: "appointed", name: "HALDANE, Priya", role: "director" },
+    { date: "2023-09-01", event: "statement-ceased", statement: "psc-details-not-confirmed" },
+    { date: "2023-07-14", event: "statement-notified", statement: "psc-details-not-confirmed" },
+    { date: "2023-06-30", event: "resigned", name: "TENNANT, Marcus", role: "director" },
+    { date: "2023-06-30", event: "psc-ceased", name: "Mr Marcus Tennant", kind: "individual-person-with-significant-control" },
+    { date: "2021-02-01", event: "appointed", name: "PRYS, Owen", role: "secretary" },
+    { date: "2019-05-04", event: "appointed", name: "BRAMWELL, Eleanor", role: "director" },
+    { date: "2019-05-04", event: "psc-notified", name: "Mrs Eleanor Bramwell", kind: "individual-person-with-significant-control" },
+  ],
+};
+
+const PEOPLE_LANGUAGES = [
+  {
+    name: "English",
+    language: "en",
+    prefix: "",
+    counts: ["Current directors: 2", "Current persons with significant control: 1"],
+    firstEvent: "HALDANE, Priya appointed director on 10 March 2025.",
+    resigned: "TENNANT, Marcus resigned as director on 30 June 2023.",
+    ceased: "Mr Marcus Tennant ceased to be a person with significant control on 30 June 2023.",
+    nature: "Holds 75% or more of the shares",
+    trust: "Holds 75% or more of the voting rights, as a trustee of a trust",
+    statement:
+      "The company has identified a person with significant control but has not confirmed all their details. Notified on 14 July 2023. Ceased on 1 September 2023.",
+    none: "The register lists no officers or persons with significant control.",
+  },
+  {
+    name: "Welsh",
+    language: "cy",
+    prefix: "/cy",
+    counts: ["Cyfarwyddwyr presennol: 2", "Personau presennol â rheolaeth arwyddocaol: 1"],
+    firstEvent: "Penodwyd HALDANE, Priya yn gyfarwyddwr ar 10 Mawrth 2025.",
+    resigned: "Ymddiswyddodd TENNANT, Marcus o fod yn gyfarwyddwr ar 30 Mehefin 2023.",
+    ceased: "Peidiodd Mr Marcus Tennant â bod yn berson â rheolaeth arwyddocaol ar 30 Mehefin 2023.",
+    nature: "Yn dal 75% neu fwy o’r cyfranddaliadau",
+    trust: "Yn dal 75% neu fwy o’r hawliau pleidleisio, fel ymddiriedolwr ymddiriedolaeth",
+    statement:
+      "Mae’r cwmni wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion. Hysbyswyd ar 14 Gorffennaf 2023. Daeth i ben ar 1 Medi 2023.",
+    none: "Nid yw’r gofrestr yn rhestru unrhyw swyddogion na phersonau â rheolaeth arwyddocaol.",
+  },
+];
+
+test.describe("The people report's view", () => {
+  for (const language of PEOPLE_LANGUAGES) {
+    for (const width of [1280, 390]) {
+      test(`shows the counts, the years, the timeline, the persons with significant control and the statements in ${language.name} at ${width}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: { status: 200, body: PEOPLE_ANSWER } });
+        await page.goto(`${BASE}${language.prefix}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
+        const rows = page.locator("#drillView .company-report-rows");
+        await expect(rows.locator(".company-report-counts li")).toHaveText(language.counts);
+        await expect(rows.locator(".company-report-people-years tbody tr")).toHaveCount(5);
+        await expect(rows.locator(".company-report-people-years tbody tr").nth(1)).toHaveText(/2025\s*1\s*0/);
+        const timeline = rows.locator(".company-report-timeline li");
+        await expect(timeline).toHaveCount(8);
+        await expect(timeline.first()).toHaveText(language.firstEvent);
+        await expect(timeline.nth(3)).toHaveText(language.resigned);
+        await expect(timeline.nth(4)).toHaveText(language.ceased);
+        await expect(rows.locator(".company-report-pscs > li")).toHaveCount(2);
+        await expect(rows.locator(".company-report-natures li").first()).toHaveText(language.nature);
+        await expect(rows.locator(".company-report-natures li").nth(1)).toHaveText(language.trust);
+        await expect(rows.locator(".company-report-statements li")).toHaveText([language.statement]);
+        expect(bannedWordsIn([await rows.innerText()], "people", language.language)).toEqual([]);
+        expect(await scrollsSideways(page)).toBe(false);
+        fs.mkdirSync(path.join(process.cwd(), "target/cr5"), { recursive: true });
+        await page.screenshot({ path: path.join(process.cwd(), `target/cr5/people-${language.language}-${width}.png`), fullPage: true });
+      });
+    }
+  }
+
+  test("says the register lists no one for a company with no officers or persons with significant control", async ({ page }) => {
+    const empty = {
+      readAt: READ_AT,
+      counts: { currentDirectors: 0, currentPersonsWithSignificantControl: 0, directorsByYear: [] },
+      events: [],
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: empty } });
+    await page.goto(`${BASE}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView .company-report-rows");
+    await expect(rows).toContainText(PEOPLE_LANGUAGES[0].none);
+    await expect(rows.locator(".company-report-pscs")).toHaveCount(0);
+    await expect(rows.locator(".company-report-statements")).toHaveCount(0);
+  });
+
+  test("gives a role and a nature of control the page has no words for as the register's own words", async ({ page }) => {
+    const answer = {
+      ...PEOPLE_ANSWER,
+      events: [{ date: "2024-01-02", event: "appointed", name: "QUAY STREET LLP", role: "judicial-factor" }],
+      personsWithSignificantControl: [
+        {
+          name: "Quay Holdings Limited",
+          notifiedOn: "2024-01-02",
+          naturesOfControl: ["part-right-to-share-surplus-assets-25-to-50-percent"],
+        },
+      ],
+      statements: [],
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView .company-report-rows");
+    await expect(rows.locator(".company-report-timeline li")).toHaveText(["QUAY STREET LLP appointed judicial factor on 2 January 2024."]);
+    await expect(rows.locator(".company-report-natures li")).toHaveText(["part right to share surplus assets 25 to 50 percent"]);
+  });
+});

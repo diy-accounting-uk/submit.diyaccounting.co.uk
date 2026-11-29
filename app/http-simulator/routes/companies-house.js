@@ -8,13 +8,14 @@
 // Handles: GET /search/companies, GET /company/{companyNumber}, GET
 // /company/{companyNumber}/registered-office-address, GET /company/{companyNumber}/officers, GET
 // /company/{companyNumber}/persons-with-significant-control, GET
+// /company/{companyNumber}/persons-with-significant-control-statements, GET
 // /company/{companyNumber}/filing-history, GET /company/{companyNumber}/filing-history/{transactionId},
 // GET /document/{documentId}, GET /document/{documentId}/content, GET
 // /registered-email-address/company/{companyNumber}/eligibility, POST /transactions, GET/PUT
 // /transactions/{id}, POST /transactions/{id}/registered-office-address, POST
 // /transactions/{id}/registered-email-address
 
-import { getCompany, searchCompanies, getOfficers, getPscs } from "../scenarios/companies.js";
+import { getCompany, searchCompanies, getOfficers, getPscs, getPscStatements } from "../scenarios/companies.js";
 import { getCharges, getInsolvency } from "../scenarios/companies.js";
 import { getFilingHistory, getFiling, getDocumentMetadata, getDocumentContent } from "../scenarios/filing-history.js";
 import {
@@ -111,7 +112,7 @@ export function apiEndpoint(app) {
       return res.status(401).json({ errors: [{ error: "invalid-authorization-header", type: "ch:service" }] });
     }
 
-    const result = getOfficers(companyNumber);
+    const result = getOfficers(companyNumber, { itemsPerPage: req.query.items_per_page, startIndex: req.query.start_index });
     if (!result) {
       return res.status(404).json({ errors: [{ error: "officers-not-found", type: "ch:service" }] });
     }
@@ -130,7 +131,7 @@ export function apiEndpoint(app) {
       return res.status(401).json({ errors: [{ error: "invalid-authorization-header", type: "ch:service" }] });
     }
 
-    const result = getPscs(companyNumber);
+    const result = getPscs(companyNumber, { itemsPerPage: req.query.items_per_page, startIndex: req.query.start_index });
     if (!result) {
       return res.status(404).json({ errors: [{ error: "persons-with-significant-control-not-found", type: "ch:service" }] });
     }
@@ -161,6 +162,25 @@ export function apiEndpoint(app) {
     }
     const result = getInsolvency(companyNumber);
     if (!result) return res.status(404).json({ errors: [{ error: "company-insolvency-not-found", type: "ch:service" }] });
+    res.json(result);
+  });
+
+  // GET /company/{companyNumber}/persons-with-significant-control-statements - public register
+  // read, API key authenticated in the real service.
+  app.get("/company/:companyNumber/persons-with-significant-control-statements", (req, res) => {
+    const { companyNumber } = req.params;
+
+    console.log(`[http-simulator:companies-house] GET /company/${companyNumber}/persons-with-significant-control-statements`);
+
+    if (!req.headers.authorization) {
+      return res.status(401).json({ errors: [{ error: "invalid-authorization-header", type: "ch:service" }] });
+    }
+
+    const result = getPscStatements(companyNumber);
+    if (!result) {
+      return res.status(404).json({ errors: [{ error: "psc-statements-not-found", type: "ch:service" }] });
+    }
+
     res.json(result);
   });
 

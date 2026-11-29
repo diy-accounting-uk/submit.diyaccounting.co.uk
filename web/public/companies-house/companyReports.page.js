@@ -368,6 +368,221 @@
     container.appendChild(list);
   };
 
+  // People over time: the counts, the timeline newest first, each person with significant control
+  // with the natures of control in words, and the PSC statements.
+  const PEOPLE_ROLES = () => ({
+    "director": siteText("ch.reports.people.role-director", "director"),
+    "secretary": siteText("ch.reports.people.role-secretary", "secretary"),
+    "corporate-director": siteText("ch.reports.people.role-corporate-director", "corporate director"),
+    "corporate-secretary": siteText("ch.reports.people.role-corporate-secretary", "corporate secretary"),
+    "nominee-director": siteText("ch.reports.people.role-nominee-director", "nominee director"),
+    "corporate-nominee-director": siteText("ch.reports.people.role-corporate-nominee-director", "corporate nominee director"),
+    "llp-member": siteText("ch.reports.people.role-llp-member", "LLP member"),
+    "llp-designated-member": siteText("ch.reports.people.role-llp-designated-member", "LLP designated member"),
+  });
+
+  // A code of the register this page has no words for reads as its own words.
+  const slugWords = (slug) => String(slug || "").replace(/-/g, " ");
+
+  const peopleRole = (role) => PEOPLE_ROLES()[role] || slugWords(role);
+
+  // A nature of control in words, as Companies House describes it: the share or vote band, the right
+  // over the board, or influence, and whether it is held as a trustee or as a member of a firm.
+  function peopleNature(slug) {
+    const words = String(slug || "");
+    const holding = /-as-(trust|firm)$/.exec(words)?.[1];
+    const base = holding ? words.slice(0, -`-as-${holding}`.length) : words;
+    const natures = {
+      "ownership-of-shares-25-to-50-percent": () =>
+        siteText("ch.reports.people.nature-shares-25", "Holds more than 25% but not more than 50% of the shares"),
+      "ownership-of-shares-50-to-75-percent": () =>
+        siteText("ch.reports.people.nature-shares-50", "Holds more than 50% but less than 75% of the shares"),
+      "ownership-of-shares-75-to-100-percent": () => siteText("ch.reports.people.nature-shares-75", "Holds 75% or more of the shares"),
+      "voting-rights-25-to-50-percent": () =>
+        siteText("ch.reports.people.nature-votes-25", "Holds more than 25% but not more than 50% of the voting rights"),
+      "voting-rights-50-to-75-percent": () =>
+        siteText("ch.reports.people.nature-votes-50", "Holds more than 50% but less than 75% of the voting rights"),
+      "voting-rights-75-to-100-percent": () => siteText("ch.reports.people.nature-votes-75", "Holds 75% or more of the voting rights"),
+      "right-to-appoint-and-remove-directors": () =>
+        siteText("ch.reports.people.nature-directors", "Has the right to appoint or remove a majority of the board of directors"),
+      "significant-influence-or-control": () =>
+        siteText("ch.reports.people.nature-influence", "Has significant influence or control over the company"),
+    };
+    if (!natures[base]) return slugWords(words);
+    const nature = natures[base]();
+    if (holding === "trust") return siteText("ch.reports.people.nature-as-trust", "{nature}, as a trustee of a trust", { nature });
+    if (holding === "firm") return siteText("ch.reports.people.nature-as-firm", "{nature}, as a member of a firm", { nature });
+    return nature;
+  }
+
+  function peopleStatement(statement) {
+    const statements = {
+      "no-individual-or-entity-with-signficant-control": () =>
+        siteText("ch.reports.people.statement-none", "No individual or legal entity has significant control of the company."),
+      "steps-to-find-psc-not-yet-completed": () =>
+        siteText(
+          "ch.reports.people.statement-steps",
+          "The company has not finished its steps to find out whether anyone has significant control.",
+        ),
+      "psc-exists-but-not-identified": () =>
+        siteText(
+          "ch.reports.people.statement-not-identified",
+          "The company believes someone has significant control but has not identified them.",
+        ),
+      "psc-details-not-confirmed": () =>
+        siteText(
+          "ch.reports.people.statement-not-confirmed",
+          "The company has identified a person with significant control but has not confirmed all their details.",
+        ),
+    };
+    return statements[statement] ? statements[statement]() : slugWords(statement);
+  }
+
+  function peopleEventText(event) {
+    const date = window.companiesHouseLabels.formatCompanyDate(event.date);
+    if (event.event === "appointed") {
+      return siteText("ch.reports.people.event-appointed", "{name} appointed {role} on {date}.", {
+        name: event.name,
+        role: peopleRole(event.role),
+        date,
+      });
+    }
+    if (event.event === "resigned") {
+      return siteText("ch.reports.people.event-resigned", "{name} resigned as {role} on {date}.", {
+        name: event.name,
+        role: peopleRole(event.role),
+        date,
+      });
+    }
+    if (event.event === "psc-notified") {
+      return siteText("ch.reports.people.event-psc-notified", "{name} notified as a person with significant control on {date}.", {
+        name: event.name,
+        date,
+      });
+    }
+    if (event.event === "psc-ceased") {
+      return siteText("ch.reports.people.event-psc-ceased", "{name} ceased to be a person with significant control on {date}.", {
+        name: event.name,
+        date,
+      });
+    }
+    if (event.event === "statement-notified") {
+      return siteText("ch.reports.people.event-statement-notified", "Statement notified on {date}: {statement}", {
+        date,
+        statement: peopleStatement(event.statement),
+      });
+    }
+    return siteText("ch.reports.people.event-statement-ceased", "Statement ceased on {date}: {statement}", {
+      date,
+      statement: peopleStatement(event.statement),
+    });
+  }
+
+  // The date a person with significant control or a statement was notified, and ceased.
+  function peopleDates({ notifiedOn, ceasedOn }) {
+    const notified = window.companiesHouseLabels.formatCompanyDate(notifiedOn);
+    return ceasedOn
+      ? siteText("ch.reports.people.dates-ceased", "Notified on {notified}. Ceased on {ceased}.", {
+          notified,
+          ceased: window.companiesHouseLabels.formatCompanyDate(ceasedOn),
+        })
+      : siteText("ch.reports.people.dates", "Notified on {notified}.", { notified });
+  }
+
+  function renderPeople(container, answer) {
+    const counts = answer.counts || { directorsByYear: [] };
+    const summary = element("ul", "company-report-counts");
+    summary.appendChild(
+      element(
+        "li",
+        null,
+        siteText("ch.reports.people.current-directors", "Current directors: {count}", { count: counts.currentDirectors ?? 0 }),
+      ),
+    );
+    summary.appendChild(
+      element(
+        "li",
+        null,
+        siteText("ch.reports.people.current-pscs", "Current persons with significant control: {count}", {
+          count: counts.currentPersonsWithSignificantControl ?? 0,
+        }),
+      ),
+    );
+    container.appendChild(summary);
+
+    const years = element("table", "data-table company-report-people-years");
+    years.appendChild(
+      element(
+        "caption",
+        null,
+        siteText("ch.reports.people.years-caption", "Directors appointed and resigned in each of the last five years"),
+      ),
+    );
+    const head = element("tr");
+    head.appendChild(element("th", null, siteText("ch.reports.people.years-year", "Year")));
+    head.appendChild(element("th", null, siteText("ch.reports.people.years-appointed", "Appointed")));
+    head.appendChild(element("th", null, siteText("ch.reports.people.years-resigned", "Resigned")));
+    years.appendChild(element("thead")).appendChild(head);
+    const yearRows = years.appendChild(element("tbody"));
+    counts.directorsByYear.forEach((row) => {
+      const tr = element("tr");
+      tr.appendChild(element("th", null, String(row.year))).setAttribute("scope", "row");
+      tr.appendChild(element("td", null, String(row.appointed)));
+      tr.appendChild(element("td", null, String(row.resigned)));
+      yearRows.appendChild(tr);
+    });
+    container.appendChild(years);
+
+    container.appendChild(
+      element("h5", null, siteText("ch.reports.people.timeline-heading", "Appointments, resignations and notifications")),
+    );
+    const events = answer.events || [];
+    if (events.length === 0) {
+      container.appendChild(
+        element("p", null, siteText("ch.reports.people.none", "The register lists no officers or persons with significant control.")),
+      );
+    } else {
+      const timeline = element("ol", "company-report-timeline");
+      events.forEach((event) => timeline.appendChild(element("li", null, peopleEventText(event))));
+      container.appendChild(timeline);
+    }
+    if (answer.officersTruncated) {
+      container.appendChild(
+        element("p", "hint", siteText("ch.reports.people.officers-truncated", "The register lists more officers than this report reads.")),
+      );
+    }
+
+    const pscs = answer.personsWithSignificantControl || [];
+    if (pscs.length > 0) {
+      container.appendChild(element("h5", null, siteText("ch.reports.people.pscs-heading", "Persons with significant control")));
+      const list = element("ul", "company-report-pscs");
+      pscs.forEach((psc) => {
+        const item = element("li");
+        item.appendChild(
+          element("strong", null, psc.name || siteText("ch.reports.people.psc-protected", "A person whose details are protected")),
+        );
+        item.appendChild(element("p", null, peopleDates(psc)));
+        const natures = element("ul", "company-report-natures");
+        (psc.naturesOfControl || []).forEach((nature) => natures.appendChild(element("li", null, peopleNature(nature))));
+        item.appendChild(natures);
+        list.appendChild(item);
+      });
+      container.appendChild(list);
+    }
+
+    const statements = answer.statements || [];
+    if (statements.length > 0) {
+      container.appendChild(element("h5", null, siteText("ch.reports.people.statements-heading", "Statements about significant control")));
+      const list = element("ul", "company-report-statements");
+      statements.forEach((statement) => {
+        list.appendChild(element("li", null, [peopleStatement(statement.statement), peopleDates(statement)].join(" ")));
+      });
+      container.appendChild(list);
+    }
+  }
+
+  REPORT_VIEWS.people = renderPeople;
+
   const reportNamed = (name) => REPORTS().find((report) => report.name === name);
 
   function element(tag, className, content) {

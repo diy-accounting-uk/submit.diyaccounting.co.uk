@@ -24,6 +24,7 @@ import { withCompaniesHouseCallLimit } from "../../services/companiesHouseCache.
 import { initializeSalt } from "../../services/subHasher.js";
 import { filingsReport } from "../../lib/companyReports/filings.js";
 import { chargesReport } from "../../lib/companyReports/charges.js";
+import { buildPeopleReport } from "../../lib/companyReports/people.js";
 
 const logger = createLogger({ source: "app/functions/companies-house/companiesHouseCompanyReportGet.js" });
 
@@ -36,6 +37,7 @@ export const REPORT_NAMES = ["filings", "people", "capital", "charges", "history
 export const REPORT_MODULES = {
   filings: filingsReport,
   charges: chargesReport,
+  people: buildPeopleReport,
 };
 
 /* v8 ignore start */

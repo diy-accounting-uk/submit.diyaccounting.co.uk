@@ -41,6 +41,10 @@ vi.mock("@app/services/subHasher.js", async (importOriginal) => ({ ...(await imp
 const { ingestHandler, REPORT_MODULES, REPORT_NAMES } = await import("@app/functions/companies-house/companiesHouseCompanyReportGet.js");
 const { BundleEntitlementError } = await import("@app/services/bundleManagement.js");
 const { cachedCompaniesHouseGetAllPages } = await import("@app/services/companiesHouseCache.js");
+const { buildPeopleReport } = await import("@app/lib/companyReports/people.js");
+
+// The modules the route registers, before each test below replaces them with its own.
+const REGISTERED_MODULES = { ...REPORT_MODULES };
 
 function reportEvent(companyNumber, report) {
   return {
@@ -61,9 +65,13 @@ describe("functions/companiesHouseCompanyReportGet", () => {
     for (const name of Object.keys(REPORT_MODULES)) delete REPORT_MODULES[name];
   });
 
-  test("names the six reports and registers no report module of its own", () => {
+  test("names the six reports", () => {
     expect(REPORT_NAMES).toEqual(["filings", "people", "capital", "charges", "history", "accounts"]);
-    expect(REPORT_MODULES).toEqual({});
+    expect(Object.keys(REGISTERED_MODULES).every((name) => REPORT_NAMES.includes(name))).toBe(true);
+  });
+
+  test("answers the people report from its module", () => {
+    expect(REGISTERED_MODULES.people).toBe(buildPeopleReport);
   });
 
   test("answers a JSON 403 for an account without the company reports activity", async () => {

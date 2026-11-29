@@ -180,24 +180,119 @@ const officersByCompanyNumber = Object.fromEntries(
 );
 const pscsByCompanyNumber = Object.fromEntries(REGISTER.map((company) => [company.number, pscsOf(company)]).filter(([, pscs]) => pscs));
 
-/**
- * Get a company's officers fixture. Returns null for an unknown company number so the caller can
- * respond 404.
- * @param {string} companyNumber
- * @returns {object|null}
- */
-export function getOfficers(companyNumber) {
-  return officersByCompanyNumber[companyNumber] || null;
+// The people report's company: 00000002, a printer dissolved after 36 years, lists only past
+// officers, more than one page of them, a person with significant control who ceased, and the
+// statement the company gave after that, that no one has significant control.
+const PEOPLE_HISTORY_COMPANY_NUMBER = "00000002";
+const PAST_FORENAMES = [
+  "Alan",
+  "Brenda",
+  "Colin",
+  "Dorothy",
+  "Edward",
+  "Fiona",
+  "Graham",
+  "Helen",
+  "Ian",
+  "Joan",
+  "Keith",
+  "Linda",
+  "Martin",
+];
+const PAST_SURNAMES = ["Ackroyd", "Barraclough", "Crabtree", "Dewhirst", "Greenwood", "Holroyd", "Midgley", "Sutcliffe"];
+
+function pastOfficers() {
+  const items = [];
+  PAST_SURNAMES.forEach((surname, surnameIndex) =>
+    PAST_FORENAMES.forEach((forename, forenameIndex) => {
+      const index = surnameIndex * PAST_FORENAMES.length + forenameIndex;
+      const appointedYear = 1990 + (index % 20);
+      items.push({
+        name: `${surname.toUpperCase()}, ${forename}`,
+        officer_role: index % 4 === 0 ? "secretary" : "director",
+        appointed_on: `${appointedYear}-0${(index % 9) + 1}-01`,
+        resigned_on: `${appointedYear + 2 + (index % 5)}-${String((index % 12) + 1).padStart(2, "0")}-15`,
+        date_of_birth: { month: (index % 12) + 1, year: 1940 + (index % 25) },
+        nationality: "British",
+        country_of_residence: "England",
+      });
+    }),
+  );
+  return items.sort((a, b) => (a.appointed_on < b.appointed_on ? 1 : a.appointed_on > b.appointed_on ? -1 : 0));
+}
+
+officersByCompanyNumber[PEOPLE_HISTORY_COMPANY_NUMBER] = { active_count: 0, resigned_count: 104, items: pastOfficers() };
+pscsByCompanyNumber[PEOPLE_HISTORY_COMPANY_NUMBER] = {
+  active_count: 0,
+  ceased_count: 1,
+  items: [
+    {
+      name: "Mr Marcus Tennant",
+      name_elements: { title: "Mr", forename: "Marcus", surname: "Tennant" },
+      kind: "individual-person-with-significant-control",
+      natures_of_control: ["ownership-of-shares-75-to-100-percent", "voting-rights-75-to-100-percent"],
+      notified_on: "2016-04-06",
+      ceased_on: "2024-09-30",
+      ceased: true,
+      date_of_birth: { month: 2, year: 1975 },
+      nationality: "British",
+    },
+  ],
+};
+const pscStatementsByCompanyNumber = {
+  [PEOPLE_HISTORY_COMPANY_NUMBER]: {
+    active_count: 1,
+    ceased_count: 0,
+    items: [{ statement: "no-individual-or-entity-with-signficant-control", notified_on: "2024-10-01" }],
+  },
+};
+
+// One page of a list, as Companies House pages it by items_per_page (at most 100) and start_index.
+function pageOf(list, { itemsPerPage = 35, startIndex = 0 } = {}) {
+  const size = Math.min(Math.max(Number(itemsPerPage) || 35, 1), 100);
+  const start = Math.max(Number(startIndex) || 0, 0);
+  return {
+    ...list,
+    total_results: list.items.length,
+    items_per_page: size,
+    start_index: start,
+    items: list.items.slice(start, start + size),
+  };
 }
 
 /**
- * Get a company's persons with significant control fixture. Returns null for an unknown company
- * number so the caller can respond 404.
+ * Get one page of a company's officers fixture, resigned officers included. Returns null for an
+ * unknown company number so the caller can respond 404.
+ * @param {string} companyNumber
+ * @param {{itemsPerPage?: number, startIndex?: number}} [page]
+ * @returns {object|null}
+ */
+export function getOfficers(companyNumber, page) {
+  const officers = officersByCompanyNumber[companyNumber];
+  return officers ? pageOf(officers, page) : null;
+}
+
+/**
+ * Get one page of a company's persons with significant control fixture. Returns null for an unknown
+ * company number so the caller can respond 404.
+ * @param {string} companyNumber
+ * @param {{itemsPerPage?: number, startIndex?: number}} [page]
+ * @returns {object|null}
+ */
+export function getPscs(companyNumber, page) {
+  const pscs = pscsByCompanyNumber[companyNumber];
+  return pscs ? pageOf(pscs, page) : null;
+}
+
+/**
+ * Get a company's PSC statements fixture. Returns null for a company that has given none, so the
+ * caller can respond 404 as Companies House does.
  * @param {string} companyNumber
  * @returns {object|null}
  */
-export function getPscs(companyNumber) {
-  return pscsByCompanyNumber[companyNumber] || null;
+export function getPscStatements(companyNumber) {
+  const statements = pscStatementsByCompanyNumber[companyNumber];
+  return statements ? pageOf(statements) : null;
 }
 
 /**

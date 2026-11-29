@@ -22739,6 +22739,174 @@ cy = '''Rhoddodd Submit y gorau i ddarllen cofnod y cwmni hwn ar ôl cyrraedd ei
 hash = "b7f68c64cabe"
 cy = '''Mae cofnod y cwmni hwn yn rhy fawr i Submit ei ddangos yn yr adroddiad hwn.'''
 
+[strings."ch.reports.people.role-director"]
+hash = "ef7d74898c22"
+cy = '''gyfarwyddwr'''
+
+[strings."ch.reports.people.role-secretary"]
+hash = "a8148532caf6"
+cy = '''ysgrifennydd'''
+
+[strings."ch.reports.people.role-corporate-director"]
+hash = "b79636ec9be1"
+cy = '''gyfarwyddwr corfforaethol'''
+
+[strings."ch.reports.people.role-corporate-secretary"]
+hash = "a8a8b462baf7"
+cy = '''ysgrifennydd corfforaethol'''
+
+[strings."ch.reports.people.role-nominee-director"]
+hash = "772074a4be93"
+cy = '''gyfarwyddwr enwebai'''
+
+[strings."ch.reports.people.role-corporate-nominee-director"]
+hash = "63ebe06563ed"
+cy = '''gyfarwyddwr enwebai corfforaethol'''
+
+[strings."ch.reports.people.role-llp-member"]
+hash = "746b0dafce4e"
+cy = '''aelod PAC'''
+
+[strings."ch.reports.people.role-llp-designated-member"]
+hash = "e8866b01584e"
+cy = '''aelod dynodedig PAC'''
+
+[strings."ch.reports.people.nature-shares-25"]
+hash = "3ad2c338ec2a"
+cy = '''Yn dal mwy na 25% ond dim mwy na 50% o’r cyfranddaliadau'''
+
+[strings."ch.reports.people.nature-shares-50"]
+hash = "a1f9f42d81de"
+cy = '''Yn dal mwy na 50% ond llai na 75% o’r cyfranddaliadau'''
+
+[strings."ch.reports.people.nature-shares-75"]
+hash = "b8919ca5cc88"
+cy = '''Yn dal 75% neu fwy o’r cyfranddaliadau'''
+
+[strings."ch.reports.people.nature-votes-25"]
+hash = "c757c17d4a1d"
+cy = '''Yn dal mwy na 25% ond dim mwy na 50% o’r hawliau pleidleisio'''
+
+[strings."ch.reports.people.nature-votes-50"]
+hash = "ec9e133238c4"
+cy = '''Yn dal mwy na 50% ond llai na 75% o’r hawliau pleidleisio'''
+
+[strings."ch.reports.people.nature-votes-75"]
+hash = "2e79e56d4a02"
+cy = '''Yn dal 75% neu fwy o’r hawliau pleidleisio'''
+
+[strings."ch.reports.people.nature-directors"]
+hash = "4ae9b5606721"
+cy = '''Yr hawl i benodi neu ddiswyddo mwyafrif bwrdd y cyfarwyddwyr'''
+
+[strings."ch.reports.people.nature-influence"]
+hash = "37e97a11bac8"
+cy = '''Dylanwad neu reolaeth arwyddocaol dros y cwmni'''
+
+[strings."ch.reports.people.nature-as-trust"]
+hash = "f258c8e0326e"
+cy = '''{nature}, fel ymddiriedolwr ymddiriedolaeth'''
+
+[strings."ch.reports.people.nature-as-firm"]
+hash = "b977321d5fbc"
+cy = '''{nature}, fel aelod o ffyrm'''
+
+[strings."ch.reports.people.statement-none"]
+hash = "2f2aa0efbe0b"
+cy = '''Nid oes gan unrhyw unigolyn nac endid cyfreithiol reolaeth arwyddocaol dros y cwmni.'''
+
+[strings."ch.reports.people.statement-steps"]
+hash = "6d1e2ca06bb0"
+cy = '''Nid yw’r cwmni wedi gorffen ei gamau i ganfod a oes gan unrhyw un reolaeth arwyddocaol.'''
+
+[strings."ch.reports.people.statement-not-identified"]
+hash = "ac5d0523bd4f"
+cy = '''Mae’r cwmni’n credu bod gan rywun reolaeth arwyddocaol ond nid yw wedi’u nodi.'''
+
+[strings."ch.reports.people.statement-not-confirmed"]
+hash = "065df14f36ab"
+cy = '''Mae’r cwmni wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion.'''
+
+[strings."ch.reports.people.event-appointed"]
+hash = "601ee168af3b"
+cy = '''Penodwyd {name} yn {role} ar {date}.'''
+
+[strings."ch.reports.people.event-resigned"]
+hash = "479f4429ecfe"
+cy = '''Ymddiswyddodd {name} o fod yn {role} ar {date}.'''
+
+[strings."ch.reports.people.event-psc-notified"]
+hash = "508179bbab94"
+cy = '''Hysbyswyd {name} fel person â rheolaeth arwyddocaol ar {date}.'''
+
+[strings."ch.reports.people.event-psc-ceased"]
+hash = "ed274002c316"
+cy = '''Peidiodd {name} â bod yn berson â rheolaeth arwyddocaol ar {date}.'''
+
+[strings."ch.reports.people.event-statement-notified"]
+hash = "653c6ececc0c"
+cy = '''Hysbyswyd datganiad ar {date}: {statement}'''
+
+[strings."ch.reports.people.event-statement-ceased"]
+hash = "b4a1e41544ba"
+cy = '''Daeth datganiad i ben ar {date}: {statement}'''
+
+[strings."ch.reports.people.dates-ceased"]
+hash = "3e771b0060bb"
+cy = '''Hysbyswyd ar {notified}. Daeth i ben ar {ceased}.'''
+
+[strings."ch.reports.people.dates"]
+hash = "bb57504c83f8"
+cy = '''Hysbyswyd ar {notified}.'''
+
+[strings."ch.reports.people.current-directors"]
+hash = "31708e14c165"
+cy = '''Cyfarwyddwyr presennol: {count}'''
+
+[strings."ch.reports.people.current-pscs"]
+hash = "1e2306cbb84c"
+cy = '''Personau presennol â rheolaeth arwyddocaol: {count}'''
+
+[strings."ch.reports.people.years-caption"]
+hash = "972222729321"
+cy = '''Cyfarwyddwyr a benodwyd ac a ymddiswyddodd ym mhob un o’r pum mlynedd diwethaf'''
+
+[strings."ch.reports.people.years-year"]
+hash = "89f6832560de"
+cy = '''Blwyddyn'''
+
+[strings."ch.reports.people.years-appointed"]
+hash = "fb1899d48486"
+cy = '''Penodwyd'''
+
+[strings."ch.reports.people.years-resigned"]
+hash = "a7f4e29501b7"
+cy = '''Ymddiswyddodd'''
+
+[strings."ch.reports.people.timeline-heading"]
+hash = "7f515f4f2ad3"
+cy = '''Penodiadau, ymddiswyddiadau a hysbysiadau'''
+
+[strings."ch.reports.people.none"]
+hash = "57cfc04bb6b3"
+cy = '''Nid yw’r gofrestr yn rhestru unrhyw swyddogion na phersonau â rheolaeth arwyddocaol.'''
+
+[strings."ch.reports.people.officers-truncated"]
+hash = "ce378102004f"
+cy = '''Mae’r gofrestr yn rhestru mwy o swyddogion nag y mae’r adroddiad hwn yn eu darllen.'''
+
+[strings."ch.reports.people.pscs-heading"]
+hash = "a9d753d49b58"
+cy = '''Personau â rheolaeth arwyddocaol'''
+
+[strings."ch.reports.people.psc-protected"]
+hash = "111007c3873a"
+cy = '''Person y mae ei fanylion wedi’u diogelu'''
+
+[strings."ch.reports.people.statements-heading"]
+hash = "ce820154fc9c"
+cy = '''Datganiadau am reolaeth arwyddocaol'''
+
 [strings."ch.drill.nav-reports"]
 hash = "dacca3cba3f3"
 cy = '''Adroddiadau'''
