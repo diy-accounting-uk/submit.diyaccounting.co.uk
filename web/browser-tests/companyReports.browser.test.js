@@ -441,6 +441,85 @@ test.describe("A company report's view", () => {
   });
 });
 
+test.describe("The share capital report's view", () => {
+  const CAPITAL_ANSWER = {
+    readAt: READ_AT,
+    filings: [
+      {
+        transactionId: "TX1",
+        category: "capital",
+        type: "SH01",
+        date: "2022-02-03",
+        description: "capital-allotment-shares",
+        capital: [{ currency: "GBP", figure: "100" }],
+      },
+      { transactionId: "TX2", category: "capital", type: "SH01", date: "2023-04-05", description: "capital-allotment-shares", capital: [] },
+      {
+        transactionId: "TX3",
+        category: "confirmation-statement",
+        type: "CS01",
+        date: "2024-03-10",
+        description: "confirmation-statement-with-no-updates",
+        capital: [],
+        madeUpDate: "2024-03-06",
+        documentUrl:
+          "https://find-and-update.company-information.service.gov.uk/company/04512345/filing-history/TX3/document?format=pdf&download=0",
+      },
+    ],
+    soleControllingPsc: true,
+    shares: { shares: 1000, nominalValue: 1000, shareClass: "OrdinaryShareClass1Member", periodEnd: "2025-03-31", transactionId: "AA1" },
+  };
+
+  test("shows each allotment and confirmation statement, the 75% line, the shares and the definitions", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: CAPITAL_ANSWER } });
+    await page.goto(`${BASE}${COMPANY}/reports/capital`, { waitUntil: "networkidle" });
+    const view = page.locator("#drillView");
+    const rows = view.locator(".company-report-filing");
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toHaveText("Allotment of shares (SH01), processed 3 February 2022. Statement of capital: £100.");
+    await expect(rows.nth(1)).toHaveText("Allotment of shares (SH01), processed 5 April 2023.");
+    await expect(rows.nth(2)).toContainText("Confirmation statement (CS01), processed 10 March 2024, made up to 6 March 2024.");
+    await expect(rows.nth(2)).toContainText("The shareholder list is in this document.");
+    await expect(rows.nth(2).locator("a")).toHaveAttribute("href", /\/company\/04512345\/filing-history\/TX3\/document/);
+    await expect(rows.nth(0).locator("a")).toHaveCount(0);
+    await expect(view.locator(".company-report-sole-psc")).toHaveText(
+      "One person with significant control holds 75% or more of the shares",
+    );
+    await expect(view.locator(".company-report-shares")).toHaveText(
+      "Last filed accounts, year ended 31 March 2025: 1,000 shares. Nominal value: £1,000. Class: ordinary share class 1.",
+    );
+    await expect(view.locator(".company-report-terms dt")).toHaveText(["Allotment", "Statement of capital", "Nominal value"]);
+    await expect(view.locator(".company-report-terms dd").nth(1)).toHaveText(
+      "The number, class and value of the company's shares on a date.",
+    );
+    expect(await scrollsSideways(page)).toBe(false);
+  });
+
+  test("says when the register shows no capital filings and no shares were read", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: { readAt: READ_AT, filings: [], soleControllingPsc: false, shares: null, sharesReason: "not-read" },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/capital`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-empty")).toHaveText(
+      "The register shows no capital filings or confirmation statements for this company.",
+    );
+    await expect(page.locator(".company-report-sole-psc")).toHaveCount(0);
+    await expect(page.locator(".company-report-shares")).toHaveText("Submit has not read the shares from the last filed accounts.");
+  });
+
+  test("gives the rows in Welsh", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: CAPITAL_ANSWER } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/capital`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-filing").first()).toHaveText(
+      "Dyraniad cyfranddaliadau (SH01), proseswyd ar 3 Chwefror 2022. Datganiad cyfalaf: £100.",
+    );
+    await expect(page.locator(".company-report-horizon")).toContainText("Mae’r rhestr cyfranddalwyr yn y ddogfen hon.");
+  });
+});
+
 test.describe("The words a reader of the reports sees", () => {
   const reports = ["filings", "people", "capital", "charges", "history", "accounts"];
   const answers = [

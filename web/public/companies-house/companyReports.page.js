@@ -775,6 +775,115 @@
 
   REPORT_VIEWS.accounts = renderAccountsReport;
 
+  const capitalFigures = (capital) =>
+    capital.map(({ currency, figure }) => (currency === "GBP" ? `£${figure}` : `${currency} ${figure}`)).join(", ");
+
+  const shareClassWords = (shareClass) =>
+    String(shareClass)
+      .replace(/Member$/, "")
+      .replace(/([a-z])([A-Z0-9])/g, "$1 $2")
+      .toLowerCase();
+
+  function capitalRowText(filing) {
+    const labels = window.companiesHouseLabels;
+    const values = { type: filing.type, date: labels.formatCompanyDate(filing.date) };
+    if (filing.category === "confirmation-statement") {
+      return filing.madeUpDate
+        ? siteText("ch.reports.capital.confirmation-made-up", "Confirmation statement ({type}), processed {date}, made up to {madeup}.", {
+            ...values,
+            madeup: labels.formatCompanyDate(filing.madeUpDate),
+          })
+        : siteText("ch.reports.capital.confirmation", "Confirmation statement ({type}), processed {date}.", values);
+    }
+    if (filing.category === "annual-return") {
+      return siteText("ch.reports.capital.annual-return", "Annual return ({type}), processed {date}.", values);
+    }
+    const head =
+      filing.type === "SH01"
+        ? siteText("ch.reports.capital.allotment", "Allotment of shares ({type}), processed {date}.", values)
+        : siteText("ch.reports.capital.other", "Capital filing ({type}), processed {date}.", values);
+    if (!filing.capital || filing.capital.length === 0) return head;
+    const statement = siteText("ch.reports.capital.statement", "Statement of capital: {figure}.", {
+      figure: capitalFigures(filing.capital),
+    });
+    return `${head} ${statement}`;
+  }
+
+  function capitalSharesText(shares) {
+    const notStated = siteText("ch.reports.capital.not-stated", "not stated");
+    const text = siteText(
+      "ch.reports.capital.shares",
+      "Last filed accounts, year ended {date}: {shares} shares. Nominal value: {nominal}.",
+      {
+        date: shares.periodEnd ? window.companiesHouseLabels.formatCompanyDate(shares.periodEnd) : notStated,
+        shares: shares.shares === null || shares.shares === undefined ? notStated : Number(shares.shares).toLocaleString("en-GB"),
+        nominal:
+          shares.nominalValue === null || shares.nominalValue === undefined
+            ? notStated
+            : `£${Number(shares.nominalValue).toLocaleString("en-GB")}`,
+      },
+    );
+    if (!shares.shareClass) return text;
+    return `${text} ${siteText("ch.reports.capital.share-class", "Class: {class}.", { class: shareClassWords(shares.shareClass) })}`;
+  }
+
+  function renderCapitalView(rows, answer) {
+    const filings = answer.filings || [];
+    if (filings.length === 0) {
+      rows.appendChild(
+        element(
+          "p",
+          "company-report-empty",
+          siteText("ch.reports.capital.none", "The register shows no capital filings or confirmation statements for this company."),
+        ),
+      );
+    } else {
+      const list = element("ul", "company-report-filings");
+      filings.forEach((filing) => {
+        const item = element("li", "company-report-filing");
+        item.appendChild(element("span", "company-report-filing-text", capitalRowText(filing)));
+        if (filing.documentUrl) {
+          item.append(" ");
+          const link = element("a", "company-report-document", siteText("ch.reports.capital.open-document", "Open the document"));
+          link.href = filing.documentUrl;
+          link.rel = "noopener noreferrer";
+          item.appendChild(link);
+          item.append(" ");
+          item.appendChild(
+            element(
+              "span",
+              "hint company-report-horizon",
+              siteText("ch.reports.capital.shareholder-list", "The shareholder list is in this document."),
+            ),
+          );
+        }
+        list.appendChild(item);
+      });
+      rows.appendChild(list);
+    }
+    if (answer.soleControllingPsc === true) {
+      rows.appendChild(
+        element(
+          "p",
+          "company-report-sole-psc",
+          siteText("ch.reports.capital.sole-psc", "One person with significant control holds 75% or more of the shares"),
+        ),
+      );
+    }
+    if (answer.shares) {
+      rows.appendChild(element("p", "company-report-shares", capitalSharesText(answer.shares)));
+    } else if (answer.sharesReason) {
+      const reason = {
+        "no-accounts": siteText("ch.reports.capital.no-accounts", "The register shows no filed accounts, so no shares are shown."),
+        "no-share-note": siteText("ch.reports.capital.no-share-note", "The last filed accounts state no shares."),
+        "not-read": siteText("ch.reports.capital.not-read", "Submit has not read the shares from the last filed accounts."),
+      }[answer.sharesReason];
+      if (reason) rows.appendChild(element("p", "company-report-shares", reason));
+    }
+  }
+
+  REPORT_VIEWS.capital = renderCapitalView;
+
   const reportNamed = (name) => REPORTS().find((report) => report.name === name);
 
   function element(tag, className, content) {

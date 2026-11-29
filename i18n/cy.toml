@@ -30506,3 +30506,67 @@ cy = '''Heb ei ffeilio eto'''
 [strings."ch.drill.due-on"]
 hash = "2d6284c7929f"
 cy = '''Yn ddyledus {when}'''
+
+[strings."ch.reports.capital.confirmation-made-up"]
+hash = "53f7f1f6d74a"
+cy = '''Datganiad cadarnhau ({type}), proseswyd ar {date}, wedi’i lunio hyd at {madeup}.'''
+
+[strings."ch.reports.capital.confirmation"]
+hash = "cc0738801354"
+cy = '''Datganiad cadarnhau ({type}), proseswyd ar {date}.'''
+
+[strings."ch.reports.capital.annual-return"]
+hash = "8bbfe9d83c5f"
+cy = '''Ffurflen flynyddol ({type}), proseswyd ar {date}.'''
+
+[strings."ch.reports.capital.allotment"]
+hash = "19720f71535d"
+cy = '''Dyraniad cyfranddaliadau ({type}), proseswyd ar {date}.'''
+
+[strings."ch.reports.capital.other"]
+hash = "955424d6bfba"
+cy = '''Ffeilio cyfalaf ({type}), proseswyd ar {date}.'''
+
+[strings."ch.reports.capital.statement"]
+hash = "fca9a610d2d9"
+cy = '''Datganiad cyfalaf: {figure}.'''
+
+[strings."ch.reports.capital.not-stated"]
+hash = "109df22c5a75"
+cy = '''heb ei nodi'''
+
+[strings."ch.reports.capital.shares"]
+hash = "d43e7f712ac6"
+cy = '''Y cyfrifon diwethaf a ffeiliwyd, blwyddyn yn diweddu {date}: {shares} cyfranddaliad. Gwerth enwol: {nominal}.'''
+
+[strings."ch.reports.capital.share-class"]
+hash = "f973e68e888a"
+cy = '''Dosbarth: {class}.'''
+
+[strings."ch.reports.capital.none"]
+hash = "9d50681ed337"
+cy = '''Nid yw’r gofrestr yn dangos unrhyw ffeilio cyfalaf na datganiadau cadarnhau ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.capital.open-document"]
+hash = "50f2564b7eaa"
+cy = '''Agor y ddogfen'''
+
+[strings."ch.reports.capital.shareholder-list"]
+hash = "4a551dc431b8"
+cy = '''Mae’r rhestr cyfranddalwyr yn y ddogfen hon.'''
+
+[strings."ch.reports.capital.sole-psc"]
+hash = "282f76fbe978"
+cy = '''Mae un person â rheolaeth arwyddocaol yn dal 75% neu fwy o’r cyfranddaliadau'''
+
+[strings."ch.reports.capital.no-accounts"]
+hash = "028f8de373c0"
+cy = '''Nid yw’r gofrestr yn dangos unrhyw gyfrifon a ffeiliwyd, felly ni ddangosir unrhyw gyfranddaliadau.'''
+
+[strings."ch.reports.capital.no-share-note"]
+hash = "530465148016"
+cy = '''Nid yw’r cyfrifon diwethaf a ffeiliwyd yn nodi unrhyw gyfranddaliadau.'''
+
+[strings."ch.reports.capital.not-read"]
+hash = "f74c6ebb7bd5"
+cy = '''Nid yw Submit wedi darllen y cyfranddaliadau o’r cyfrifon diwethaf a ffeiliwyd.'''

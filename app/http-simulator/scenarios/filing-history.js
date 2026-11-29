@@ -50,6 +50,7 @@ const PAPER_DOCUMENT_ID = `SIMDOC00000001AA${EARLIER_YEAR}`;
 const CONFIRMATION_DOCUMENT_ID = `SIMDOC00000001CS${FILED_YEAR}`;
 const PDF_ONLY_DOCUMENT_ID = `SIMDOC00000003AA${FILED_YEAR}`;
 const SMALL_IXBRL_DOCUMENT_ID = `SIMDOCSC000001AA${FILED_YEAR}`;
+const BAKERY_CONFIRMATION_DOCUMENT_ID = `SIMDOC00000003CS${FILED_YEAR}`;
 
 function filing({
   companyNumber,
@@ -149,6 +150,38 @@ const historyByCompanyNumber = {
       pages: 5,
       paperFiled: true,
       documentId: PDF_ONLY_DOCUMENT_ID,
+    }),
+    {
+      ...filing({
+        companyNumber: "00000003",
+        transactionId: `SIMTX00000003SH01A${FILED_YEAR}`,
+        category: "capital",
+        type: "SH01",
+        description: "capital-allotment-shares",
+        date: addDays(DATES.filed.filedOn, -40),
+        pages: 3,
+      }),
+      description_values: { date: addDays(DATES.filed.filedOn, -45), capital: [{ currency: "GBP", figure: "1,000" }] },
+    },
+    filing({
+      companyNumber: "00000003",
+      transactionId: `SIMTX00000003SH01B${FILED_YEAR}`,
+      category: "capital",
+      type: "SH01",
+      description: "capital-allotment-shares",
+      date: addDays(DATES.filed.filedOn, -400),
+      pages: 3,
+    }),
+    filing({
+      companyNumber: "00000003",
+      transactionId: `SIMTX00000003CS${FILED_YEAR}`,
+      category: "confirmation-statement",
+      type: "CS01",
+      description: "confirmation-statement-with-updates",
+      madeUpDate: addDays(DATES.filed.filedOn, -50),
+      date: addDays(DATES.filed.filedOn, -46),
+      pages: 3,
+      documentId: BAKERY_CONFIRMATION_DOCUMENT_ID,
     }),
   ],
   "SC000001": [
@@ -609,6 +642,12 @@ const documents = {
   [TEIFI_PDF_DOCUMENT_ID]: { companyNumber: "00000006", category: "accounts", pages: 7, content: { "application/pdf": () => PDF_CONTENT } },
   [CONFIRMATION_DOCUMENT_ID]: {
     companyNumber: "00000001",
+    category: "confirmation-statement",
+    pages: 3,
+    content: { "application/pdf": () => PDF_CONTENT },
+  },
+  [BAKERY_CONFIRMATION_DOCUMENT_ID]: {
+    companyNumber: "00000003",
     category: "confirmation-statement",
     pages: 3,
     content: { "application/pdf": () => PDF_CONTENT },

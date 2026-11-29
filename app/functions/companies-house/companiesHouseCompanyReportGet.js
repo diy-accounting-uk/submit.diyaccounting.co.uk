@@ -26,6 +26,7 @@ import { filingsReport } from "../../lib/companyReports/filings.js";
 import { chargesReport } from "../../lib/companyReports/charges.js";
 import { buildPeopleReport } from "../../lib/companyReports/people.js";
 import { accountsReport } from "../../lib/companyReports/accounts.js";
+import { capitalReport } from "../../lib/companyReports/capital.js";
 
 const logger = createLogger({ source: "app/functions/companies-house/companiesHouseCompanyReportGet.js" });
 
@@ -40,6 +41,7 @@ export const REPORT_MODULES = {
   charges: chargesReport,
   people: buildPeopleReport,
   accounts: accountsReport,
+  capital: capitalReport,
 };
 
 /* v8 ignore start */
