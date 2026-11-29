@@ -54,7 +54,11 @@ The review ranks them: 1 Clear the cards, 2 Year path, 3 Money diary, 4 Pots.
 
 ## Round 2
 
-The operator chose Year path for round 2 (2026-11-29). Round 2 draws Year path in four layouts, with one neutral scheme, so the layouts are compared on structure. Each layout carries "Coming up" as the list of the next stops, the year end as a stop on the same road as VAT, and the fixes for the review's WCAG points. The operator chose Timeline across the top (2026-11-29), and round 2 draws it in four colour and type schemes (Libre Franklin and Besley; Literata and Sofia Sans; Archivo; Schibsted Grotesk and Zilla Slab).
+The operator chose Year path for round 2 (2026-11-29). Round 2 draws Year path in four layouts, with one neutral scheme, so the layouts are compared on structure. Each layout carries "Coming up" as the list of the next stops, the year end as a stop on the same road as VAT, and the fixes for the review's WCAG points. The operator chose Timeline across the top (2026-11-29), and round 2 draws it in four colour and type schemes (Libre Franklin and Besley; Literata and Sofia Sans; Archivo; Schibsted Grotesk and Zilla Slab). A fifth scheme, Submit (Arial and Arimo, Atkinson Hyperlegible for figures, Submit's colours), was added; the operator chose Submit (2026-11-29).
+
+## Round 3
+
+Round 3 draws Year path, Timeline across the top, in the Submit scheme, in full: the five journeys (record, bank, VAT, year end and accounts, what is due), one page of every component and state, stop states that differ in lightness within Submit's tokens, the owner's words for every book check (`checks.md`), and the bank statement comparison for a sole trader as two options. Its pages go to `../private.diyaccounting.co.uk/engineering/diya-gl-product/round3/`.
 
 ## What stays from today's app
 
