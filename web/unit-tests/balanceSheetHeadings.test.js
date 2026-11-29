@@ -27,6 +27,16 @@ describe("foldBalanceSheetHeadings", () => {
     });
   });
 
+  test("a form with a prepayments part under debtors takes prepayments and accrued income into debtors and into that part", () => {
+    const year = { debtors: 1000, tradeDebtors: 1000, prepaymentsAccruedIncome: 200, calledUpShareCapitalNotPaid: 1 };
+
+    expect(foldBalanceSheetHeadings(year, ["debtors", "tradeDebtors", "prepayments"])).toEqual({
+      debtors: 1201,
+      tradeDebtors: 1000,
+      prepayments: 200,
+    });
+  });
+
   test("a form with neither the heading's box nor its first line takes it into the next line it has", () => {
     const year = {
       currentAssets: 5000,

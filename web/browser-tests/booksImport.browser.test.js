@@ -1318,6 +1318,27 @@ test.describe("books import of an iXBRL accounts document", () => {
     }
   });
 
+  test("a small company document's prepayments and accrued income fill debtors and the prepayments line under them", async ({ page }) => {
+    await openAccountsPage(page, SMALL_URL, PRECISION.number);
+    const document = builtAccountsDocument("small-company-accounts-full")
+      .toString("utf8")
+      .replace(
+        /(<ix:nonFraction name="core:Debtors" contextRef="e2026"[^>]*>800<\/ix:nonFraction>)/,
+        '$1<ix:nonFraction name="core:PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal" contextRef="e2026" unitRef="GBP" decimals="0" format="ixt2:numdotdecimal">200</ix:nonFraction>',
+      )
+      // The 200 moves out of cash, so net current assets and the totals after it stay as filed.
+      .replace(/(name="core:CashBankOnHand" contextRef="e2026"[^>]*>)5,200</, "$15,000<")
+      .replace(/(name="core:CurrentAssets" contextRef="e2026"[^>]*>)6,000</, "$15,800<");
+    expect(document).toContain("PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal");
+    await chooseFile(page, "prepayments.xhtml", Buffer.from(document, "utf8"), "application/xhtml+xml");
+
+    await expect(page.locator("#booksImportStatus")).toContainText("from prepayments.xhtml", { timeout: 60_000 });
+    await expect(page.locator("#currentDebtors")).toHaveValue("1000");
+    await expect(page.locator("#currentPrepayments")).toHaveValue("200");
+    await expect(page.locator("#currentCashAtBank")).toHaveValue("5000");
+    await expect(page.locator("#priorPrepayments")).toHaveValue("");
+  });
+
   test("a filleted small company document selects the filleted copy and leaves the profit and loss account at 0", async ({ page }) => {
     await openAccountsPage(page, SMALL_URL, PRECISION.number);
     await chooseFile(page, "filleted.xhtml", builtAccountsDocument("small-company-accounts-filleted"), "application/xhtml+xml");
@@ -1698,6 +1719,40 @@ test.describe("books import on an accounts form that revises filed accounts", ()
         ),
       ),
     ).toEqual(filedFigures);
+  });
+
+  test("a summary book read from a filed small company document fills the filed balance sheet", async ({ page }) => {
+    const filed = smallFiled();
+    const summary = await readBookSource(Buffer.from(filed, "utf8"), "accounts.xhtml");
+    const summaryZip = await writeDiyaGlZip({ book: summary.book, lines: summary.lines });
+    await openAmendPage(page, SMALL_URL, filed, PRECISION.number);
+    // The summary book holds the creditors within one year other than Corporation Tax as one trade
+    // creditor, so the lines that make up that total are compared as the total.
+    const balanceSheet = () =>
+      page.evaluate(() => {
+        const value = (id) => Number(document.getElementById(id).value || 0);
+        const within = ["BankLoansOverdrafts", "TradeCreditors", "CorporationTax", "TaxationSocialSecurity", "Accruals", "OtherCreditors"];
+        return {
+          fixedAssets: value("currentFixedAssets"),
+          stocks: value("currentStocks"),
+          debtors: value("currentDebtors"),
+          cashAtBank: value("currentCashAtBank"),
+          corporationTax: value("currentCorporationTax"),
+          creditorsWithinOneYear: within.reduce((total, line) => total + value("current" + line), 0),
+          creditorsAfterOneYear: value("currentCreditorsAfterOneYear"),
+          calledUpShareCapital: value("currentCalledUpShareCapital"),
+          profitAndLossAccount: value("currentProfitAndLossAccount"),
+        };
+      });
+    const filedFigures = await balanceSheet();
+    expect(filedFigures.creditorsWithinOneYear).toBe(1968);
+    await page.evaluate(() => {
+      for (const input of document.querySelectorAll("input[id^='current']")) if (input.type !== "checkbox") input.value = "";
+    });
+    await chooseFile(page, "summary.diya-gl.zip", Buffer.from(summaryZip));
+
+    await expect(page.locator("#booksImportStatus")).toContainText("from summary.diya-gl.zip", { timeout: 60_000 });
+    expect(await balanceSheet()).toEqual(filedFigures);
   });
 
   for (const width of [1280, 390]) {

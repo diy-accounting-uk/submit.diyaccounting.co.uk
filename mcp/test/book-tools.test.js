@@ -6,7 +6,7 @@
 // reads back: the reopened book must answer the same summary, the same
 // canonical lines and the same report figures as the original.
 
-import { mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,6 +75,32 @@ describe("open_book", () => {
       expect(session.lines).toHaveLength(example.lineCount);
     });
   }
+
+  it("opens a v3 book with the summary and report figures of the same book in v2, keeping the fields v3 adds", async () => {
+    const source = join(FIXTURES, EXAMPLES[0].dir);
+    const v3 = join(scratch, "brickwork-v3");
+    mkdirSync(v3, { recursive: true });
+    const toml =
+      readFileSync(join(source, "book.toml"), "utf8")
+        .replace('defaultCurrency = "GBP"', 'defaultCurrency = "GBP"\n"diya-gl:formatVersion" = "diya-gl/3"')
+        .replace("shares = 100\nacquiredDate", "shares = 100\nnominalValue = 1\nacquiredDate")
+        .replace(
+          '[accounts.sales."4000"]\n',
+          '[accounts.sales."4000"]\n"diya-gl:accountClass" = "income"\n"diya-gl:labels" = { cy = "Gwerthiant" }\n',
+        ) + '\n[["diya-gl:filings"]]\nkind = "vat"\nperiodStart = 2025-04-01\nperiodEnd = 2025-06-30\nfiledDate = 2025-08-01\n';
+    writeFileSync(join(v3, "book.toml"), toml);
+    copyFileSync(join(source, "lines.jsonl"), join(v3, "lines.jsonl"));
+
+    const original = createSession();
+    const before = await openBook(original, { path: source });
+    const session = createSession();
+    const summary = await openBook(session, { path: v3 });
+    expect({ ...summary, sourcePath: undefined }).toEqual({ ...before, sourcePath: undefined });
+    expect(session.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/3");
+    expect(session.book.accounts.sales["4000"]["diya-gl:accountClass"]).toBe("income");
+    expect(session.book["diya-gl:filings"]).toHaveLength(1);
+    expect(figures(session.book, session.lines)).toEqual(figures(original.book, original.lines));
+  });
 
   it("refuses a path that does not exist", async () => {
     await expect(openBook(createSession(), { path: join(FIXTURES, "no-such-book") })).rejects.toThrow(/No such file or directory/);
