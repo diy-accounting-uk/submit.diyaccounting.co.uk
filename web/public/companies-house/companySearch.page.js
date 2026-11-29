@@ -1009,13 +1009,13 @@ function officeFields(profile) {
   };
 }
 
-// Today as the register writes a date, so the days left count whole days.
-const todayIso = () => new Date().toISOString().slice(0, 10);
-
 // The due date with the days left, or how many days late it is, in the reader's language.
 async function dueWords(dueIso) {
-  const { daysLeft } = await import("/lib/company/deadline-rules.js");
-  const days = daysLeft(dueIso, todayIso());
+  const [{ daysLeft }, { todayInLondon }] = await Promise.all([
+    import("/lib/company/deadline-rules.js"),
+    import("/lib/approval-date-check.js"),
+  ]);
+  const days = daysLeft(dueIso, todayInLondon(new Date()));
   const date = labels().formatCompanyDate(dueIso);
   if (days < -1)
     return { overdue: true, text: window.siteText("ch.drill.due-overdue-days", "{date} (overdue by {days} days)", { date, days: -days }) };
@@ -1028,7 +1028,10 @@ async function dueWords(dueIso) {
 // A filing that is due, as a row above the filed ones: what it covers, when it is due and the days
 // left, a line when it is overdue, and the holder its file buttons go in. Null when the register
 // holds no due date.
-async function dueFilingRow(container, { id, kind, terms, dueIso, overdueText, alsoOverdue = Promise.resolve(false), showTerms = true }) {
+async function dueFilingRow(
+  container,
+  { id, kind, terms, dueIso, overdueText, readOverdue = () => Promise.resolve(false), showTerms = true },
+) {
   if (!dueIso) return null;
   const row = document.createElement("div");
   row.id = id;
@@ -1036,6 +1039,7 @@ async function dueFilingRow(container, { id, kind, terms, dueIso, overdueText, a
   row.dataset.filing = kind;
   container.appendChild(row);
   const heading = document.createElement("h5");
+  heading.className = "drill-subheading";
   heading.textContent = window.siteText("ch.drill.due-heading", "Next to file");
   row.appendChild(heading);
   if (!showTerms) return row;
@@ -1051,14 +1055,17 @@ async function dueFilingRow(container, { id, kind, terms, dueIso, overdueText, a
     if (!overdueNote.isConnected) dl.after(overdueNote);
   };
   if (due.overdue) markOverdue();
-  alsoOverdue.then((overdue) => overdue && markOverdue()).catch((error) => console.warn("Could not read the company's deadlines:", error));
+  readOverdue()
+    .then((overdue) => overdue && markOverdue())
+    .catch((error) => console.warn("Could not read the company's deadlines:", error));
   return row;
 }
 
-// The next accounts as a due row: their period, the due date and days left, the forms that file
-// them and, where the account holds it, the next year's DIYA-GL book for that period.
 // The register says the accounts are overdue, as well as the due date having passed.
 const accountsOverdueOnRegister = (profile) => readDeadlines(profile.companyNumber).then((deadlines) => deadlines.accountsOverdue === true);
+
+// The next accounts as a due row: their period, the due date and days left, the forms that file
+// them and, where the account holds it, the next year's DIYA-GL book for that period.
 
 async function appendAccountsDue(container, profile, { showTerms = true } = {}) {
   const nextPeriod =
@@ -1074,7 +1081,7 @@ async function appendAccountsDue(container, profile, { showTerms = true } = {}) 
     terms: [[window.siteText("ch.drill.next-period", "Next accounting period"), nextPeriod]],
     dueIso: profile.accountsNextDue,
     overdueText: window.siteText("ch.drill.accounts-overdue", "The accounts are overdue."),
-    alsoOverdue: accountsOverdueOnRegister(profile),
+    readOverdue: () => accountsOverdueOnRegister(profile),
     showTerms,
   });
   if (!row) return;
@@ -1117,6 +1124,7 @@ async function renderAccountsSection(profile) {
   sectionHeading(section, window.siteText("ch.drill.accounts", "Accounts"));
   await appendAccountsDue(section, profile);
   const filedHeading = document.createElement("h5");
+  filedHeading.className = "drill-subheading";
   filedHeading.textContent = window.siteText("ch.drill.filed-heading", "On the register");
   section.appendChild(filedHeading);
   const dl = document.createElement("dl");
@@ -1198,6 +1206,7 @@ async function renderConfirmationSection(profile) {
     overdueText: window.siteText("ch.drill.statement-overdue", "The confirmation statement is overdue."),
   });
   const filedHeading = document.createElement("h5");
+  filedHeading.className = "drill-subheading";
   filedHeading.textContent = window.siteText("ch.drill.filed-heading", "On the register");
   section.appendChild(filedHeading);
   const dl = document.createElement("dl");
@@ -1773,7 +1782,8 @@ const setHeadings = () => [
 ];
 
 // The accounts that are due as the first row of the accounts table: the period they are made up to,
-// the due date with the days left, and "Overdue" in the note when they are.
+// the type the last accounts took (the type the file buttons offer first), "Not yet filed" with the
+// due date and days left, and "Overdue" in the note when they are.
 async function accountsDueCells(profile) {
   const due = await dueWords(profile.accountsNextDue);
   const note = document.createElement("span");
@@ -1786,15 +1796,14 @@ async function accountsDueCells(profile) {
     .catch((error) => console.warn("Could not read the company's deadlines:", error));
   return [
     labels().formatCompanyDate(profile.accountsNextPeriodEnd),
-    window.siteText("ch.drill.not-yet-filed", "Not yet filed"),
-    window.siteText("ch.drill.due-on", "Due {when}", { when: due.text }),
+    accountsTypeLabel(profile.accountsLastType),
+    window.siteText("ch.drill.not-yet-filed-due", "Not yet filed, due {when}", { when: due.text }),
     note,
   ];
 }
 
-async function renderAccountsList(container, companyNumber) {
+async function renderAccountsList(container, companyNumber, profile) {
   sectionHeading(container, window.siteText("ch.drill.accounts-on-register", "Accounts on the register"));
-  const profile = await readProfile(companyNumber);
   const answer = await readAccountSetsAnswer(companyNumber);
   const sets = answer.sets.filter((set) => set.madeUpDate);
   const dueInTable = Boolean(profile.accountsNextDue && profile.accountsNextPeriodEnd && sets.length > 0);
@@ -1802,6 +1811,7 @@ async function renderAccountsList(container, companyNumber) {
     await appendAccountsDue(container, profile);
     return emptyNote(container, window.siteText("ch.drill.no-accounts", "The register lists no accounts for this company."));
   }
+  if (!dueInTable) await appendAccountsDue(container, profile);
   if (answer.truncated) {
     truncatedNote(
       container,
@@ -1818,7 +1828,7 @@ async function renderAccountsList(container, companyNumber) {
   const accountsTable = table(setHeadings(), dueInTable ? [await accountsDueCells(profile), ...filedRows] : filedRows);
   if (dueInTable) accountsTable.tBodies[0].rows[0].classList.add("due-filing-row");
   container.appendChild(accountsTable);
-  await appendAccountsDue(container, profile, { showTerms: !dueInTable });
+  if (dueInTable) await appendAccountsDue(container, profile, { showTerms: false });
 }
 
 async function renderAccountsPeriod(container, companyNumber, periodEnd) {
@@ -1934,7 +1944,7 @@ const VIEW_RENDERERS = {
   "officers": (container, state) => renderOfficers(container, state.companyNumber).then(() => true),
   "psc": (container, state) => renderPscs(container, state.companyNumber).then(() => true),
   "filing-history": (container, state) => renderFilingHistory(container, state.companyNumber).then(() => true),
-  "accounts": (container, state) => renderAccountsList(container, state.companyNumber).then(() => true),
+  "accounts": (container, state, profile) => renderAccountsList(container, state.companyNumber, profile).then(() => true),
   "accounts-period": (container, state) => renderAccountsPeriod(container, state.companyNumber, state.periodEnd),
   "accounts-set": (container, state) => renderAccountsSet(container, state.companyNumber, state.periodEnd, state.filingId),
   "confirmation-statement": (container, state) => renderConfirmationStatementView(container, state.companyNumber, state.madeUpDate),
@@ -2018,7 +2028,7 @@ async function showView(state) {
     view.innerHTML = "";
     const holder = document.createElement("div");
     view.appendChild(holder);
-    const found = await VIEW_RENDERERS[state.view](holder, state);
+    const found = await VIEW_RENDERERS[state.view](holder, state, profile);
     if (overtaken()) return;
     if (!found) {
       showNotFound(

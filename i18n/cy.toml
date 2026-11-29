@@ -30925,13 +30925,9 @@ cy = '''Mae’r datganiad cadarnhau yn hwyr.'''
 hash = "d660945bc299"
 cy = '''Yn hwyr'''
 
-[strings."ch.drill.not-yet-filed"]
-hash = "af6a276ea34f"
-cy = '''Heb ei ffeilio eto'''
-
-[strings."ch.drill.due-on"]
-hash = "2d6284c7929f"
-cy = '''Yn ddyledus {when}'''
+[strings."ch.drill.not-yet-filed-due"]
+hash = "df25de0dc99a"
+cy = '''Heb ei ffeilio eto, yn ddyledus {when}'''
 
 [strings."ch.reports.capital.confirmation-made-up"]
 hash = "53f7f1f6d74a"

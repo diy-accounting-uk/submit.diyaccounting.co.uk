@@ -207,6 +207,12 @@
   margin-top: 1.5rem;
 }
 
+/* The company lookup's "Next to file" and "On the register" headings under a section heading */
+h5.drill-subheading {
+  font-size: 1rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
 /* The company reports: each report's line under its link in the index, and a report's definitions */
 .company-reports-list li {
   margin-bottom: 0.75rem;
