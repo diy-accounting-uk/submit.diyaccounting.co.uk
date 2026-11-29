@@ -105,4 +105,10 @@ describe("sso-check.sh profile lines", () => {
     ]);
     expect(result.status).toBe(1);
   });
+
+  it("checks the session profile by default and says to run aws-session.sh when it is not live", () => {
+    const result = run([], { awsExitCode: 255 });
+    expect(result.stdout.trim()).toBe("diya-submit-ci-session: not live (run scripts/aws-session.sh)");
+    expect(result.status).toBe(1);
+  });
 });
