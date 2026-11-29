@@ -30570,3 +30570,68 @@ cy = '''Nid yw’r cyfrifon diwethaf a ffeiliwyd yn nodi unrhyw gyfranddaliadau.
 [strings."ch.reports.capital.not-read"]
 hash = "f74c6ebb7bd5"
 cy = '''Nid yw Submit wedi darllen y cyfranddaliadau o’r cyfrifon diwethaf a ffeiliwyd.'''
+
+# == The company registered office and name history report, ids ch.reports.history.* ==
+[strings."ch.reports.history.in-dispute"]
+hash = "1114d5109e18"
+cy = '''Mae Tŷ’r Cwmnïau yn nodi bod anghydfod ynghylch y swyddfa gofrestredig.'''
+
+[strings."ch.reports.history.undeliverable"]
+hash = "48500e34b5e3"
+cy = '''Mae Tŷ’r Cwmnïau yn cofnodi na ellir danfon post i’r swyddfa gofrestredig.'''
+
+[strings."ch.reports.history.names-heading"]
+hash = "3c8a21eb4979"
+cy = '''Enwau blaenorol'''
+
+[strings."ch.reports.history.no-names"]
+hash = "6c45fc684529"
+cy = '''Dim enwau blaenorol ar y gofrestr.'''
+
+[strings."ch.reports.history.name-changed"]
+hash = "b58b742569b3"
+cy = '''Newidiwyd yr enw o {name} ar {date}.'''
+
+[strings."ch.reports.history.name-used"]
+hash = "46b62e5c62d0"
+cy = '''Cofrestrwyd fel {name}.'''
+
+[strings."ch.reports.history.name-from"]
+hash = "1ca0c24e4fa6"
+cy = ''' Yn cael ei ddefnyddio o {date}.'''
+
+[strings."ch.reports.history.see-filing"]
+hash = "015cbdc2be97"
+cy = '''Gweld y ffeilio'''
+
+[strings."ch.reports.history.office-heading"]
+hash = "f5f670f4ba1c"
+cy = '''Newidiadau i’r swyddfa gofrestredig'''
+
+[strings."ch.reports.history.no-office-changes"]
+hash = "1f27ba2a6929"
+cy = '''Dim newidiadau i’r swyddfa gofrestredig ar y gofrestr.'''
+
+[strings."ch.reports.history.office-changed"]
+hash = "de4114ca5fa6"
+cy = '''Newidiwyd y swyddfa gofrestredig ar {date}.'''
+
+[strings."ch.reports.history.office-changed-undated"]
+hash = "83ab80dc89f3"
+cy = '''Newidiwyd y swyddfa gofrestredig.'''
+
+[strings."ch.reports.history.office-from-to"]
+hash = "0d1bbd2904ee"
+cy = ''' O {old} i {new}.'''
+
+[strings."ch.reports.history.office-to"]
+hash = "a94c3a2ed581"
+cy = ''' I {new}.'''
+
+[strings."ch.reports.history.see-filing-address"]
+hash = "7fda38e25e50"
+cy = '''Mae’r ffeilio yn nodi’r cyfeiriad'''
+
+[strings."ch.reports.history.truncated"]
+hash = "de3bb932c139"
+cy = '''Mae gan y cwmni hwn fwy o ffeiliadau nag y mae Submit yn eu darllen ar gyfer un adroddiad; nid yw’r rhai hynaf wedi’u rhestru.'''

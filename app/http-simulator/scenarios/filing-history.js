@@ -242,6 +242,31 @@ historyByCompanyNumber["00000006"] = [
     pages: 7,
     documentId: TEIFI_PDF_DOCUMENT_ID,
   }),
+  {
+    ...filing({
+      companyNumber: "00000006",
+      transactionId: "SIMTX00000006AD01",
+      category: "address",
+      type: "AD01",
+      description: "change-registered-office-address-company-with-date-old-address-new-address",
+      date: "2020-09-14",
+      pages: 1,
+    }),
+    description_values: {
+      change_date: "2020-09-10",
+      old_address: "Old Mill, Station Road, Cardigan, SA43 1AB",
+      new_address: `${addressLine1(TEIFI_VALLEY.address)}, ${TEIFI_VALLEY.address.locality}, ${TEIFI_VALLEY.address.postalCode}`,
+    },
+  },
+  filing({
+    companyNumber: "00000006",
+    transactionId: "SIMTX00000006CERTNM",
+    category: "change-of-name",
+    type: "CERTNM",
+    description: "change-of-name-by-resolution",
+    date: "2019-07-15",
+    pages: 3,
+  }),
 ];
 
 function incorporationOnly(company) {

@@ -74,6 +74,8 @@ export const KINDS = {
         "confirmation_statement",
         "sic_codes",
         "previous_company_names",
+        "registered_office_is_in_dispute",
+        "undeliverable_registered_office_address",
         "has_charges",
         "has_insolvency_history",
       ]),

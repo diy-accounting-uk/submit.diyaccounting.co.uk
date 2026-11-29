@@ -1115,3 +1115,72 @@ test.describe("The accounts figures report", () => {
     await expect(page.locator("table.company-report-accounts thead th")).toHaveText(["Figure", "31 March 2025"]);
   });
 });
+
+// A previous name, two changes of registered office (one whose filing states no old address), and
+// both flags Companies House sets on a registered office.
+const HISTORY_ANSWER = {
+  readAt: READ_AT,
+  names: [{ name: "ACME WIDGETS LTD", from: "2015-03-01", to: "2021-06-05", transactionId: "NM1" }],
+  officeChanges: [
+    {
+      transactionId: "AD2",
+      changedOn: "2023-01-09",
+      processedOn: "2023-01-12",
+      oldAddress: "1 Old Road, Swansea, SA1 1AB",
+      newAddress: "12 Harbour Lane, Swansea, SA1 1AA",
+    },
+    { transactionId: "AD1", changedOn: "2016-04-01", processedOn: "2016-04-04", oldAddress: null, newAddress: null },
+  ],
+  inDispute: true,
+  undeliverable: true,
+};
+
+test.describe("The registered office and name history report", () => {
+  for (const width of [1280, 390]) {
+    test(`lists previous names and changes of registered office with their filings, and the flags, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page, { reportAnswer: { status: 200, body: HISTORY_ANSWER } });
+      await page.goto(`${BASE}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+      const rows = page.locator(".company-report-rows");
+      await expect(rows.locator(".company-report-history-flags li")).toHaveText([
+        "Companies House marks the registered office as in dispute.",
+        "Companies House records that post cannot be delivered to the registered office.",
+      ]);
+      await expect(rows.locator(".company-report-history-names li")).toHaveText(
+        "Name changed from ACME WIDGETS LTD on 5 June 2021. In use from 1 March 2015. See the filing",
+      );
+      const offices = rows.locator(".company-report-history-office li");
+      await expect(offices).toHaveText([
+        "Registered office changed on 9 January 2023. From 1 Old Road, Swansea, SA1 1AB to 12 Harbour Lane, Swansea, SA1 1AA. See the filing",
+        "Registered office changed on 1 April 2016. The filing states the address",
+      ]);
+      await expect(offices.nth(1).locator("a")).toHaveAttribute("href", /\/filing-history\/AD1\/document/);
+      expect(bannedWordsIn([await rows.innerText()], "history")).toEqual([]);
+      expect(await scrollsSideways(page)).toBe(false);
+      fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `history-report-${width}.png`), fullPage: true });
+    });
+  }
+
+  test("says so in Welsh", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: HISTORY_ANSWER } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+    const rows = page.locator(".company-report-rows");
+    await expect(rows.locator(".company-report-history-names li")).toContainText("Newidiwyd yr enw o ACME WIDGETS LTD ar 5 Mehefin 2021.");
+    await expect(rows.locator(".company-report-history-office li").first()).toContainText(
+      "Newidiwyd y swyddfa gofrestredig ar 9 Ionawr 2023.",
+    );
+    expect(bannedWordsIn([await rows.innerText()], "history", "cy")).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "history-report-cy-1280.png"), fullPage: true });
+  });
+
+  test("says a company with no previous names and no changes of registered office has none", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: { status: 200, body: { readAt: READ_AT, names: [], officeChanges: [], inDispute: false, undeliverable: false } },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+    const rows = page.locator(".company-report-rows");
+    await expect(rows.locator("p")).toHaveText(["No previous names on the register.", "No changes of registered office on the register."]);
+    await expect(rows.locator(".company-report-history-flags")).toHaveCount(0);
+  });
+});

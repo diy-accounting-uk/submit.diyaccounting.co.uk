@@ -884,6 +884,137 @@
 
   REPORT_VIEWS.capital = renderCapitalView;
 
+  // --- The registered office and name history report ----------------------------------------------
+
+  function registerFilingLink(companyNumber, transactionId, text) {
+    const link = element("a", null, text);
+    link.href = filingHref(companyNumber, transactionId);
+    link.rel = "noopener";
+    link.target = "_blank";
+    return link;
+  }
+
+  function renderHistoryReport(container, answer) {
+    const formatDate = (isoDate) => window.companiesHouseLabels.formatCompanyDate(isoDate);
+    if (answer.inDispute || answer.undeliverable) {
+      const flags = element("ul", "company-report-history-flags");
+      if (answer.inDispute) {
+        flags.appendChild(
+          element("li", null, siteText("ch.reports.history.in-dispute", "Companies House marks the registered office as in dispute.")),
+        );
+      }
+      if (answer.undeliverable) {
+        flags.appendChild(
+          element(
+            "li",
+            null,
+            siteText("ch.reports.history.undeliverable", "Companies House records that post cannot be delivered to the registered office."),
+          ),
+        );
+      }
+      container.appendChild(flags);
+    }
+
+    container.appendChild(element("h5", null, siteText("ch.reports.history.names-heading", "Previous names")));
+    const names = answer.names || [];
+    if (names.length === 0) {
+      container.appendChild(element("p", null, siteText("ch.reports.history.no-names", "No previous names on the register.")));
+    } else {
+      const list = element("ul", "company-report-history-names");
+      names.forEach((previous) => {
+        const item = element(
+          "li",
+          null,
+          previous.to
+            ? siteText("ch.reports.history.name-changed", "Name changed from {name} on {date}.", {
+                name: previous.name,
+                date: formatDate(previous.to),
+              })
+            : siteText("ch.reports.history.name-used", "Registered as {name}.", { name: previous.name }),
+        );
+        if (previous.from) {
+          item.appendChild(
+            element(
+              "span",
+              "company-report-history-detail",
+              siteText("ch.reports.history.name-from", " In use from {date}.", { date: formatDate(previous.from) }),
+            ),
+          );
+        }
+        if (previous.transactionId) {
+          item.append(
+            " ",
+            registerFilingLink(answer.companyNumber, previous.transactionId, siteText("ch.reports.history.see-filing", "See the filing")),
+          );
+        }
+        list.appendChild(item);
+      });
+      container.appendChild(list);
+    }
+
+    container.appendChild(element("h5", null, siteText("ch.reports.history.office-heading", "Changes of registered office")));
+    const changes = answer.officeChanges || [];
+    if (changes.length === 0) {
+      container.appendChild(
+        element("p", null, siteText("ch.reports.history.no-office-changes", "No changes of registered office on the register.")),
+      );
+      return;
+    }
+    const list = element("ul", "company-report-history-office");
+    changes.forEach((change) => {
+      const item = element(
+        "li",
+        null,
+        change.changedOn
+          ? siteText("ch.reports.history.office-changed", "Registered office changed on {date}.", { date: formatDate(change.changedOn) })
+          : siteText("ch.reports.history.office-changed-undated", "Registered office changed."),
+      );
+      if (change.oldAddress && change.newAddress) {
+        item.appendChild(
+          element(
+            "span",
+            "company-report-history-detail",
+            siteText("ch.reports.history.office-from-to", " From {old} to {new}.", { old: change.oldAddress, new: change.newAddress }),
+          ),
+        );
+      } else if (change.newAddress) {
+        item.appendChild(
+          element(
+            "span",
+            "company-report-history-detail",
+            siteText("ch.reports.history.office-to", " To {new}.", { new: change.newAddress }),
+          ),
+        );
+      }
+      item.append(
+        " ",
+        registerFilingLink(
+          answer.companyNumber,
+          change.transactionId,
+          change.oldAddress
+            ? siteText("ch.reports.history.see-filing", "See the filing")
+            : siteText("ch.reports.history.see-filing-address", "The filing states the address"),
+        ),
+      );
+      list.appendChild(item);
+    });
+    container.appendChild(list);
+    if (answer.truncated) {
+      container.appendChild(
+        element(
+          "p",
+          "hint",
+          siteText(
+            "ch.reports.history.truncated",
+            "This company has more filings than Submit reads for one report; the oldest are not listed.",
+          ),
+        ),
+      );
+    }
+  }
+
+  REPORT_VIEWS.history = renderHistoryReport;
+
   const reportNamed = (name) => REPORTS().find((report) => report.name === name);
 
   function element(tag, className, content) {

@@ -59,6 +59,13 @@ function profileOf(company) {
 
 const companies = Object.fromEntries(REGISTER.map((company) => [company.number, profileOf(company)]));
 
+// 00000006 was registered under another name, and Companies House records that post cannot be
+// delivered to its registered office.
+Object.assign(companies["00000006"], {
+  previous_company_names: [{ name: "TEIFI VALLEY FARMS LIMITED", effective_from: "2012-02-28", ceased_on: "2019-07-15" }],
+  undeliverable_registered_office_address: true,
+});
+
 const RATE_LIMITED_COMPANY_NUMBER = "42942942";
 
 // Each company's name and accounts as the fixtures give them, to put back between test runs.
