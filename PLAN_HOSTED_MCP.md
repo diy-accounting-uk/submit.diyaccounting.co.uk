@@ -21,7 +21,7 @@ Recorded in MCP1's row: the operator approved the launch on 2026-11-22, each too
 
 Prod's hosted MCP connector offers each filing tool as its journey goes live, with the harness behind an operator-only activity and the listings current.
 
-**Status**: 1 open task (MCP1), boarded on `NEXT.md` with this plan's section as its brief; MCP2 and MCP4 to MCP8 are on `main` (PR #882, ba00a8050) and MCP9 is on `main` (PR #885, 93e2924c7).
+**Status**: no open task; MCP1 is on `main` and prod (PR #891, prod-f1db611); MCP2 and MCP4 to MCP8 are on `main` (PR #882, ba00a8050) and MCP9 is on `main` (PR #885, 93e2924c7).
 
 ## Facts the tasks share
 
