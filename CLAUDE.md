@@ -125,6 +125,7 @@ captions, listings, MCP tool titles and descriptions):
    "keep the books". Several DIYA-GL files are "DIYA-GL books".
 5. A spreadsheet is a "spreadsheet", a "workbook" or a "package zip", never a "book".
 6. "Net book value" and Companies House's "Bookkeeping activities" are terms of art and stay.
+7. Never describe the writing itself: no "in plain words", "in plain English", "simply", "put simply", "jargon-free" or "explained" in a heading or a sentence. Say the thing ("The nine boxes", "What each box holds"). The operator reads these phrases as prompt leakage (2026-11-29).
 
 Code identifiers keep "book" (`books-import.js`, `/api/v1/books`, `open_book`, `book.toml`).
 
