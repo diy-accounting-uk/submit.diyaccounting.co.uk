@@ -17,6 +17,8 @@ Operator, 2026-11-29, after round 3:
 
 The name (operator, 2026-11-29): **DIY Accounting Annual Ledger**, at `ledger.diyaccounting.co.uk`; short forms "DIY Ledger" and "Ledger".
 
+> " a phone app for receipt photos." - this MCP covers this. "MTD for Income Tax and Self Assessment, not yet in the brief;" - will come when we have that for submit. " live Open Banking bank feeds, which Xero and FreeAgent have;" - designs paths for how we can get back statements in and give me a give me a few options that don't cost any money (or very much money) e.g. user puts on google drive or uses some client side connector, options for ai processing of unstructred formats.
+
 Round 3's changes taken: 1a (the next deadline card covers both businesses, overdue first), 1b (the save status line on every journey page), 1c (the two bank page fixes), and 2A for the sole trader's statement balance: recorded only, as the engine does today.
 
 ## Goal
@@ -100,6 +102,23 @@ Two points from the diya-gl standards work to weigh in the later rounds (operato
 - The check `book-posting-status-counted` keeps its id, though lines that are not posted now leave every total. When the new layer words the book checks for the owner, decide whether the id changes, with every caller of `bookchecks.json`.
 
 The bank statement balances already have a home in the book (`diya-gl-book-v3.schema.json:717`, `diya-gl:statementBalances`).
+
+## Bank statements in, at little or no cost
+
+A live Open Banking feed has a fixed or per-transaction cost (`../private.diyaccounting.co.uk/strategy/PLAN_OPEN_BANKING.md`: about £150 to £500 a month, or £0.20 to £0.30 a transaction) and waits for revenue to cover it. Until then, statements come in by routes that cost DIY Accounting nothing or close to nothing. A person who is not signed in costs only CDN downloads, so every route for them runs in the browser.
+
+| # | Route | Cost to DIY Accounting | Notes |
+| --- | --- | --- | --- |
+| S1 | Upload a bank export (CSV, OFX, QIF, CAMT.053, MT940), parsed in the browser, with a preset per UK bank and header detection | CDN only | The base every other route feeds; presets as a data file anyone can add to |
+| S2 | Share to Ledger from the phone: an installed web app (PWA) with a Web Share Target takes a PDF, CSV or screenshot from the banking app | CDN only | No native app; Android and desktop Chrome support share targets; iOS Safari does not, so iOS uses the file picker or S5 |
+| S3 | A Google Drive folder the person picks ("Bank statements"); Ledger reads new files there when it opens | Nothing (the person's Drive) | Drive's `drive.file` scope through the Picker; an optional Apps Script in the person's own Google account copies statement emails' attachments from Gmail into the folder |
+| S4 | A PDF statement read in the browser: pdf.js text and layout, then the bank's preset; a scanned PDF or a screenshot goes through Tesseract.js | CDN only, or the publisher's CDN | Every route checks the statement's opening balance plus its lines against its closing balance before a line is added, and finds lines already in the book from an overlapping statement |
+| S5 | The person's own assistant: ChatGPT or Claude reads the statement or screenshot and calls Submit's MCP to add the bank lines | Nothing (the person's assistant plan) | Needs an MCP tool that adds bank lines from plain fields and returns the balance check |
+| S6 | A bank's own personal access token (some UK banks offer one for a person's own accounts), called from the browser | Nothing | Check each bank's terms and whether its API allows browser calls (CORS); without that it needs a small server and is a paid-tier route |
+| S7 | An email address to forward statements to | Pennies (SES and storage) | Signed-in tier only, because it needs a server |
+| S8 | Open Banking through an aggregator | Fixed or per-transaction fee | When revenue covers it (`PLAN_OPEN_BANKING.md`) |
+
+AI for statements that are not tidy files, from free to metered, chosen in Settings: rules and the bank presets first; then in the browser, a small model (Chrome's built-in AI, or a downloaded model from the publisher's CDN) that maps a page's text to rows under a fixed schema, with the balance check deciding whether the rows are accepted; then the person's own assistant (S5); then DIY Accounting AI on Bedrock (Nova Lite reading a statement page) for Resident Pro, paid from AI credits under bedrock-meter's caps.
 
 ## The link to Submit's filing
 
