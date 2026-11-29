@@ -13,6 +13,8 @@
 
 # DIY Accounting Submit™
 
+[![mcptry](https://mcptry.com/badge/io.github.diy-accounting-uk/diya-submit)](https://mcptry.com/servers/io.github.diy-accounting-uk/diya-submit)
+
 **HMRC recognised software for Making Tax Digital VAT submissions**
 
 Submit UK VAT returns to HMRC using the official Making Tax Digital (MTD) APIs.

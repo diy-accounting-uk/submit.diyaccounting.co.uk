@@ -13,6 +13,8 @@
 
 # @diy-accounting-uk/diya-submit
 
+[![mcptry](https://mcptry.com/badge/io.github.diy-accounting-uk/diya-submit)](https://mcptry.com/servers/io.github.diy-accounting-uk/diya-submit)
+
 The submission MCP for DIY Accounting Submit (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_SUBMISSION_MCP.md`). It opens a customer's
 books with the published `@diy-accounting-uk/diya-gl` engine, derives the figures a filing
 needs, and drives the VAT return and the micro-entity accounts through this service's
