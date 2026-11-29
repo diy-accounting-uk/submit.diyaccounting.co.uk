@@ -388,8 +388,8 @@ test.describe("Settings page", () => {
       await shoot(page, "due-reminders-on");
     });
 
-    test("where the due list is not offered, as on prod, the switch is not shown", async ({ page }) => {
-      await serveSite(page, { environmentName: "prod" });
+    test("where the due list is not offered, the switch is not shown", async ({ page }) => {
+      await serveSite(page, { environmentName: "unlisted" });
       await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
 
       await expect(page.locator("#passGenerationSwitch")).toBeEnabled();
