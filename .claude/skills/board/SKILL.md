@@ -52,7 +52,7 @@ say nothing about it — an absent mode needs no announcement.
 started is not yours to report and yours does not survive this one:
 
 ```bash
-pgrep -fl 'watch.sh' 2>/dev/null | head -5
+pgrep -fl 'watch[-a-z]*\.sh' 2>/dev/null | head -5
 ```
 
 Say whether one is running and over what scope, or that none is. This matters because a red in
