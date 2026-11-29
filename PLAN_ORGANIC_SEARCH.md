@@ -289,7 +289,7 @@ Each path has one score per criterion and one sentence of reasoning per score. A
 - **D5.** Crozdesk, SaaSworthy, SoftwareSuggest, GoodFirms, Serchen, Cuspera, Tekpon, SoftwareWorld, PeerPush, SourceForge and Slashdot, FinancesOnline.
 - **D6.** SoftwareReview has an unclaimed page for the spreadsheets with one rating. FeaturedCustomers has a vendor page.
 - **D7.** money.co.uk (32 products), Finder UK, Simply Business, smallbusiness.co.uk, Startups.co.uk. Four of the sixteen ranking roundups are editorial.
-- **D8.** MoneySavingExpert, Which?, and the software pages of Starling, Tide, Monzo and Mettle.
+- **D8.** MoneySavingExpert, Which?, and the software pages of Starling, Monzo and Mettle.
 
 ### C. Professional bodies and trade directories
 

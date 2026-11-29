@@ -966,6 +966,10 @@ Plan/NEXT sentences serve open items only. Settled decisions are recorded nowher
 
 When investigating one reported bug turns up a second, adjacent one, fold it into the current fix by default, even if it's on a different code path. Don't quietly hive it off as a separate task on your own. Only treat something as separate work when it's genuinely a separate, large body of work, and say so explicitly so the operator can object rather than making that call silently. Getting this wrong means real bugs sit unfixed while looking handled.
 
+### A name never written
+
+Never name Tide, the business bank, in any committed file of any DIY Accounting repository: code, configuration, plans, research, comparisons, keyword lists and commit messages. This paragraph is the only exception (operator, 2026-11-29).
+
 ### Writing style
 
 **Output is facts, observations and theories. Fewest words. Flat and mechanical.**
