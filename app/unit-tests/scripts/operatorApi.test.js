@@ -26,6 +26,11 @@ describe("operator-api.mjs", () => {
     expect(DEFAULTS.key).toMatch(/\.ssh\/id_submit_operator_2026$/);
   });
 
+  it("keeps a record path's query, hashedSub and sort, as the path", () => {
+    const path = "/api/v1/operator/record?table=receipts&hashedSub=abc123&sort=2026-11-28T10:00:00.000Z-1";
+    expect(parseArgs([path]).path).toBe(path);
+  });
+
   it("takes a base, a key file and a handle", () => {
     expect(parseArgs(["/api/v1/operator/snapshot", "--base", "https://ci.example.test/", "--key", "/k", "--handle", "eve"])).toEqual({
       path: "/api/v1/operator/snapshot",

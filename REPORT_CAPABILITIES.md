@@ -4922,7 +4922,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 - **Use when:** a session or a skill needs one receipt's or one bundle's retention date and status by its key, without AWS credentials for DynamoDB.
 - **Does:** operatorRecordGet.js is the GET /api/v1/operator/record Lambda. Its ingestHandler takes the operator token or the operator bundle, does one GetItem on the receipts or the bundles table by hashed sub and sort key, and returns the record's ttl as a date, whether it is past, and the non-personal fields on an allow-list. It never scans or queries a table.
-- **Run:** `GET /api/v1/operator/record?table=receipts&key=<hashedSub>&sort=<receiptId>`
+- **Run:** `GET /api/v1/operator/record?table=receipts&hashedSub=<hashedSub>&sort=<receiptId>`
 - **Entry:** `app/functions/analytics/operatorRecordGet.js:ingestHandler`
 - **Files:** app/functions/analytics/operatorRecordGet.js, app/unit-tests/analytics/operatorRecordGet.test.js
 - **Keywords:** operator record, receipt ttl, bundle expiry, get item, operator token, record by key

@@ -6,6 +6,7 @@
 // and prints the JSON answer.
 // Usage: node scripts/operator-api.mjs <path> [--base <url>] [--key <file>] [--handle <name>]
 //   node scripts/operator-api.mjs /api/v1/operator/snapshot
+//   node scripts/operator-api.mjs "/api/v1/operator/record?table=receipts&hashedSub=<hashed sub>&sort=<receipt id>"
 // Exits non-zero on a non-2xx answer, with the status line.
 
 import { execFileSync } from "node:child_process";

@@ -4,7 +4,7 @@
 // @capability DATA-78 Read one receipt or bundle record by key for the operator
 // - **Use when:** a session or a skill needs one receipt's or one bundle's retention date and status by its key, without AWS credentials for DynamoDB.
 // - **Does:** operatorRecordGet.js is the GET /api/v1/operator/record Lambda. Its ingestHandler takes the operator token or the operator bundle, does one GetItem on the receipts or the bundles table by hashed sub and sort key, and returns the record's ttl as a date, whether it is past, and the non-personal fields on an allow-list. It never scans or queries a table.
-// - **Run:** `GET /api/v1/operator/record?table=receipts&key=<hashedSub>&sort=<receiptId>`
+// - **Run:** `GET /api/v1/operator/record?table=receipts&hashedSub=<hashedSub>&sort=<receiptId>`
 // - **Entry:** `app/functions/analytics/operatorRecordGet.js:ingestHandler`
 // - **Files:** app/functions/analytics/operatorRecordGet.js, app/unit-tests/analytics/operatorRecordGet.test.js
 // - **Keywords:** operator record, receipt ttl, bundle expiry, get item, operator token, record by key
@@ -26,7 +26,7 @@ import {
 } from "../../lib/httpResponseHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
-import { initializeSalt } from "../../services/subHasher.js";
+import { initializeSalt, hashSub } from "../../services/subHasher.js";
 import { isOperatorReadCaller } from "../../lib/operatorScope.js";
 import { executeDynamoDbCommand, getResourceName } from "../../lib/dynamoDbClient.js";
 import { http403ForbiddenFromBundleEnforcement } from "./operatorSnapshotGet.js";
@@ -101,9 +101,13 @@ export async function ingestHandler(event) {
   const { request } = extractRequest(event);
   const responseHeaders = { "Content-Type": "application/json" };
 
-  if (!isOperatorReadCaller(event)) {
+  let caller;
+  if (isOperatorReadCaller(event)) {
+    caller = `operator:${event.requestContext.authorizer.lambda.operatorHandle}`;
+  } else {
     try {
-      await enforceBundles(event);
+      const { userSub } = await enforceBundles(event);
+      caller = hashSub(userSub);
     } catch (error) {
       return http403ForbiddenFromBundleEnforcement(error, request);
     }
@@ -112,7 +116,9 @@ export async function ingestHandler(event) {
   const query = event.queryStringParameters || {};
   const definition = Object.hasOwn(RECORD_TABLES, query.table) ? RECORD_TABLES[query.table] : null;
   if (!definition) return badRequest(request, responseHeaders, "unknown-table", "table must be receipts or bundles");
-  if (!HASHED_SUB_PATTERN.test(query.key || "")) return badRequest(request, responseHeaders, "invalid-key", "key must be a hashed sub");
+  if (!HASHED_SUB_PATTERN.test(query.hashedSub || "")) {
+    return badRequest(request, responseHeaders, "invalid-hashed-sub", "hashedSub must be the record's hashed sub");
+  }
   if (!SORT_KEY_PATTERN.test(query.sort || "")) {
     return badRequest(request, responseHeaders, "invalid-sort", `sort must be the record's ${definition.sortKey}`);
   }
@@ -121,7 +127,7 @@ export async function ingestHandler(event) {
   try {
     const tableName = getResourceName(definition.tableNameVariable, true);
     ({ Item: item } = await executeDynamoDbCommand(
-      (module) => new module.GetCommand({ TableName: tableName, Key: { hashedSub: query.key, [definition.sortKey]: query.sort } }),
+      (module) => new module.GetCommand({ TableName: tableName, Key: { hashedSub: query.hashedSub, [definition.sortKey]: query.sort } }),
     ));
   } catch (error) {
     logger.error({ message: "Failed to read the operator record", table: query.table, error: error.message });
@@ -132,6 +138,15 @@ export async function ingestHandler(event) {
       error: { code: "record-read-failed" },
     });
   }
+
+  logger.info({
+    message: "Operator record read",
+    caller,
+    table: query.table,
+    hashedSub: query.hashedSub,
+    sort: query.sort,
+    found: Boolean(item),
+  });
 
   if (!item) {
     return http404NotFoundResponse({ request, headers: responseHeaders, message: "record-not-found", error: { code: "record-not-found" } });

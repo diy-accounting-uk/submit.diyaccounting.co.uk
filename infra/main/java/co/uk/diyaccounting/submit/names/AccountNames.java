@@ -680,7 +680,7 @@ public class AccountNames {
                 "getOperatorRecord",
                 List.of(
                         new ApiParameter("table", "query", true, "receipts or bundles"),
-                        new ApiParameter("key", "query", true, "The record's hashed sub"),
+                        new ApiParameter("hashedSub", "query", true, "The record's hashed sub"),
                         new ApiParameter("sort", "query", true, "The receipt id or the bundle id"))));
 
         var bundlePostProps = LambdaNameProps.builder()

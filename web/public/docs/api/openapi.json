@@ -4521,13 +4521,12 @@
             "type" : "string"
           }
         }, {
-          "name" : "key",
+          "name" : "hashedSub",
           "in" : "query",
           "required" : true,
           "description" : "The record's hashed sub",
           "schema" : {
-            "type" : "string",
-            "example" : "receipts/00000000-0000-0000-0000-000000000000/2025-03-31-123456789012.json"
+            "type" : "string"
           }
         }, {
           "name" : "sort",

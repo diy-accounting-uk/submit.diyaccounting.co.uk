@@ -84,7 +84,7 @@ A session whose `hashedSub` has no row is the charge to repair. Confirm the acco
 bundle with the operator token, by the session's `metadata.hashedSub` and `metadata.bundleId`:
 
 ```
-node scripts/operator-api.mjs "/api/v1/operator/record?table=bundles&key=<hashed_sub>&sort=<bundle_id>"
+node scripts/operator-api.mjs "/api/v1/operator/record?table=bundles&hashedSub=<hashed_sub>&sort=<bundle_id>"
 ```
 
 A 404 (`record-not-found`), or a record with no `subscriptionStatus`, confirms it. The route does one

@@ -479,4 +479,20 @@ describe("functions/auth/customAuthorizer with an operator token", () => {
     expect(res.principalId).toBe("user-sub");
     expect(res.policyDocument.Statement[0].Resource).toBe("arn:aws:execute-api:eu-west-2:123456789012:abc123/*/*/*");
   });
+
+  it("passes no operator handle or operator:read scope from a Cognito token, so its caller still takes the bundle check", async () => {
+    mockVerify.mockResolvedValueOnce({
+      sub: "user-sub",
+      username: "user",
+      scope: "aws.cognito.signin.user.admin operator:read",
+      operatorHandle: "antony",
+    });
+    const cognitoShaped = `${Buffer.from(JSON.stringify({ alg: "RS256", kid: "k" })).toString("base64url")}.e30.c2ln`;
+    const res = await authorize(cognitoShaped, RECORD_ARN);
+    expect(res.principalId).toBe("user-sub");
+    expect(res.context).not.toHaveProperty("operatorHandle");
+    expect(res.context.scope).toBe("aws.cognito.signin.user.admin");
+    const { isOperatorReadCaller } = await import("@app/lib/operatorScope.js");
+    expect(isOperatorReadCaller({ requestContext: { authorizer: { lambda: res.context } } })).toBe(false);
+  });
 });

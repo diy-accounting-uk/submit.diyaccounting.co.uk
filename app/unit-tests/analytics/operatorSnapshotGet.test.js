@@ -118,9 +118,14 @@ describe("operatorSnapshotGet", () => {
       expect(bodyOf(response).message).toMatch(/operator pass/);
     });
 
-    test("maps any other error to 500", () => {
-      const response = http403ForbiddenFromBundleEnforcement(new Error("boom"), { requestId: "r1" });
+    test("maps any other error to 500 with a fixed body, keeping the error out of it", () => {
+      const response = http403ForbiddenFromBundleEnforcement(
+        new Error("User: arn:aws:sts::123456789012:assumed-role/x is not authorized to perform: dynamodb:Query"),
+        { requestId: "r1" },
+      );
       expect(response.statusCode).toBe(500);
+      expect(bodyOf(response)).toEqual({ message: "Authorization failure while checking entitlements", code: "entitlement-check-failed" });
+      expect(response.body).not.toContain("arn:aws");
     });
   });
 
@@ -203,6 +208,7 @@ describe("operatorSnapshotGet", () => {
       const response = await ingestHandler(buildLambdaEvent({ path: "/api/v1/operator/snapshot" }));
 
       expect(response.statusCode).toBe(500);
+      expect(bodyOf(response)).toEqual({ message: "Internal server error", code: "snapshot-read-failed" });
     });
   });
 });

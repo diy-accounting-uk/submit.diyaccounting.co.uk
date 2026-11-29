@@ -131,6 +131,7 @@ describe("operatorConsoleImageGet", () => {
     mockS3Send.mockRejectedValueOnce(new Error("access denied"));
     const response = await ingestHandler(eventFor("ci-lambda-errors"));
     expect(response.statusCode).toBe(500);
+    expect(JSON.parse(response.body)).toEqual({ message: "Internal server error", code: "console-image-read-failed" });
   });
 });
 

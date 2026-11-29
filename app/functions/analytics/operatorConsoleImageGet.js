@@ -84,6 +84,11 @@ export async function ingestHandler(event) {
     });
   } catch (error) {
     logger.error({ message: "Failed to read console image", error: error.message, stack: error.stack });
-    return http500ServerErrorResponse({ request, headers: responseHeaders, message: "Internal server error", error: error.message });
+    return http500ServerErrorResponse({
+      request,
+      headers: responseHeaders,
+      message: "Internal server error",
+      error: { code: "console-image-read-failed" },
+    });
   }
 }
