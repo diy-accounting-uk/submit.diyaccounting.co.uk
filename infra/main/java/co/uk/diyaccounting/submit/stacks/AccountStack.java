@@ -205,6 +205,9 @@ public class AccountStack extends Stack {
     public Function dueListRefreshLambda;
     public ILogGroup dueListRefreshLambdaLogGroup;
     public Rule dueListRefreshSchedule;
+    public Function dueListRemindersLambda;
+    public ILogGroup dueListRemindersLambdaLogGroup;
+    public Rule dueListRemindersSchedule;
     public AbstractApiLambdaProps dueListRowsPostLambdaProps;
     public Function dueListRowsPostLambda;
     public ILogGroup dueListRowsPostLambdaLogGroup;
@@ -2674,6 +2677,55 @@ public class AccountStack extends Stack {
                 .schedule(Schedule.rate(Duration.hours(1)))
                 .targets(List.of(
                         LambdaFunction.Builder.create(this.dueListRefreshLambda).build()))
+                .build();
+
+        // ============================================================================
+        // Due list reminders Lambda (EventBridge scheduled, daily at 06:00 UTC)
+        // ============================================================================
+        var dueListRemindersLambdaEnv = new PopulatedMap<String, String>()
+                .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
+                .with("ENVIRONMENT_NAME", props.envName());
+        var dueListRemindersLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.dueListRemindersLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.dueListRemindersLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.dueListRemindersLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.dueListRemindersLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().account.dueListRemindersProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.minutes(15))
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(dueListRemindersLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(dueListRemindersLambda);
+        this.dueListRemindersLambda = dueListRemindersLambda.ingestLambda;
+        this.dueListRemindersLambdaLogGroup = dueListRemindersLambda.logGroup;
+        // The job finds its rows through the job index, reads each account's businesses for their
+        // labels, moves each row's reminder on, reads each account's settings and asks for its email.
+        dueListTable.grant(this.dueListRemindersLambda, "dynamodb:Query", "dynamodb:UpdateItem");
+        grantTableIndexActions(dueListTable, this.dueListRemindersLambda, "job-jobOn-index", "dynamodb:Query");
+        bundlesTable.grant(this.dueListRemindersLambda, "dynamodb:GetItem");
+        SubHashSaltHelper.grantSaltAccess(this.dueListRemindersLambda, region, account, props.envName());
+        this.dueListRemindersLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(activityBusArn))
+                .build());
+        this.dueListRemindersSchedule = Rule.Builder.create(
+                        this, props.sharedNames().account.dueListRemindersLambdaFunctionName + "-Schedule")
+                .ruleName(props.sharedNames().account.dueListRemindersLambdaFunctionName + "-schedule")
+                .description("Send the due list's reminder emails once a day")
+                .schedule(Schedule.cron(
+                        CronOptions.builder().minute("0").hour("6").build()))
+                .targets(List.of(LambdaFunction.Builder.create(this.dueListRemindersLambda)
+                        .build()))
                 .build();
 
         infof(

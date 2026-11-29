@@ -66,6 +66,19 @@ const EXPECTED_TEXT = {
   ],
   "itsa-receipt": ["Your receipt: Self-employment update", "Correlation id", "6 April 2026 to 5 July 2026", "2026-27", "See your receipts"],
   "subscription": ["Your Resident VAT subscription is active", "Renews on", "5 December 2026", "Manage billing"],
+  "due-reminder": [
+    "Dates coming up on your due list",
+    "Confirmation statement, Harbour Lane Joinery Ltd",
+    "Overdue since 28 November 2026",
+    "we last read this from HMRC on 12 October 2026",
+    "See the due list",
+  ],
+  "due-reminder-cy": [
+    "Dyddiadau sy’n dod ar eich rhestr dyddiadau dyledus",
+    "Datganiad cadarnhau, Harbour Lane Joinery Ltd",
+    "Yn hwyr ers 28 Tachwedd 2026",
+    "Gweld y rhestr dyddiadau dyledus",
+  ],
 };
 
 let written;

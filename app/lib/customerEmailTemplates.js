@@ -352,6 +352,107 @@ function passIssuerIntro({ generatedBy, restrictedTo }, welsh) {
   return parts.join(" ");
 }
 
+// The name of each due list row type in an email, in English and Welsh.
+const DUE_ROW_TYPE_NAMES = {
+  "accounts": ["Accounts", "Cyfrifon"],
+  "confirmation-statement": ["Confirmation statement", "Datganiad cadarnhau"],
+  "ct600": ["Company Tax Return", "Ffurflen Dreth Cwmni"],
+  "ct-payment": ["Corporation Tax payment", "Taliad Treth Gorfforaeth"],
+  "vat-return": ["VAT return", "Ffurflen TAW"],
+  "vat-payment": ["VAT payment", "Taliad TAW"],
+  "itsa-quarterly-update": ["Income Tax quarterly update", "Diweddariad chwarterol Treth Incwm"],
+  "itsa-final-declaration": ["Income Tax final declaration", "Datganiad terfynol Treth Incwm"],
+  "sa-payment-on-account": ["Self Assessment payment on account", "Taliad ar gyfrif Hunanasesiad"],
+  "sa-balancing-payment": ["Self Assessment balancing payment", "Taliad mantoli Hunanasesiad"],
+  "officer-change": ["Officer change", "Newid swyddog"],
+  "psc-change": ["Change to a person with significant control", "Newid i berson â rheolaeth arwyddocaol"],
+  "ico-fee": ["ICO fee", "Ffi ICO"],
+};
+
+// Where a due list row's date came from, and when it was read, in the email's language.
+function dueRowSourceText({ source, readAt }, welsh) {
+  const read = formatDate(readAt, welsh ? "cy-GB" : "en-GB");
+  switch (source) {
+    case "companies-house":
+      return welsh ? `Darllenwyd gan Dŷ’r Cwmnïau ar ${read}` : `Read from Companies House on ${read}`;
+    case "hmrc":
+      return welsh ? `Darllenwyd gan CThEF ar ${read}` : `Read from HMRC on ${read}`;
+    case "ico":
+      return welsh ? `Darllenwyd gan yr ICO ar ${read}` : `Read from the ICO on ${read}`;
+    case "user":
+      return welsh ? "Rydych wedi ei nodi" : "Entered by you";
+    default:
+      return welsh ? "Wedi’i gyfrifo o’r rheolau ffeilio" : "Worked out from the filing rules";
+  }
+}
+
+// The due reminder's subject: how many rows, and the business when they all belong to one.
+function dueReminderSubject(count, business, welsh) {
+  if (welsh) {
+    const lead = `Yn ddyledus cyn bo hir: ${count} eitem`;
+    return business ? `${lead} ar gyfer ${business}` : lead;
+  }
+  const lead = `Due soon: ${count} ${count === 1 ? "filing" : "filings"}`;
+  return business ? `${lead} for ${business}` : lead;
+}
+
+// A row's due date, or the date it has been overdue since.
+function dueWhenText(row, locale, welsh) {
+  const due = formatDate(row.dueDate, locale);
+  if (row.overdue) return welsh ? `Yn hwyr ers ${due}` : `Overdue since ${due}`;
+  return welsh ? `Yn ddyledus ${due}` : `Due ${due}`;
+}
+
+/**
+ * The due reminder email: one line per due list row the reminder job read for the account, with
+ * its due date, where the date came from and when it was read, and a note for an HMRC row read long
+ * ago.
+ * @param {{rows: Array<{business: string, type: string, dueDate: string, overdue: boolean, source: string, readAt: string, stale: boolean}>, language?: string}} data
+ * @param {string} baseUrl
+ */
+function dueReminderEmail(data, baseUrl) {
+  const welsh = data.language === "cy";
+  const locale = welsh ? "cy-GB" : "en-GB";
+  const rows = data.rows ?? [];
+  const businesses = [...new Set(rows.map((row) => row.business))];
+  const one = businesses.length === 1 ? businesses[0] : null;
+  const count = rows.length;
+  const typeName = (type) => DUE_ROW_TYPE_NAMES[type]?.[welsh ? 1 : 0] ?? type;
+  const subject = dueReminderSubject(count, one, welsh);
+  const lines = rows.map((row) => ({
+    label: `${typeName(row.type)}, ${row.business}`,
+    value: `${dueWhenText(row, locale, welsh)}. ${dueRowSourceText(row, welsh)}.`,
+  }));
+  const notes = rows
+    .filter((row) => row.stale)
+    .map((row) => {
+      const read = formatDate(row.readAt, locale);
+      return welsh
+        ? `${typeName(row.type)}, ${row.business}: darllenwyd hwn gan CThEF ddiwethaf ar ${read}. Mewngofnodwch i CThEF i’w wirio.`
+        : `${typeName(row.type)}, ${row.business}: we last read this from HMRC on ${read}. Sign in to HMRC to check it.`;
+    });
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: welsh ? "Dyddiadau sy’n dod ar eich rhestr dyddiadau dyledus" : "Dates coming up on your due list",
+    intro: welsh
+      ? "Dyma’r ffeilio a’r taliadau ar eich rhestr dyddiadau dyledus sy’n ddyledus cyn bo hir neu sy’n hwyr."
+      : "These filings and payments on your due list are due soon or overdue.",
+    rows: lines,
+    actions: [
+      { href: siteUrl(baseUrl, welsh ? "cy/due.html" : "due.html"), text: welsh ? "Gweld y rhestr dyddiadau dyledus" : "See the due list" },
+    ],
+    notes: [
+      ...notes,
+      welsh
+        ? "Rydych yn cael y nodiadau atgoffa hyn oherwydd eich bod wedi eu troi ymlaen. Gallwch eu diffodd yn y Gosodiadau."
+        : "You get these reminders because you turned them on. You can turn them off in Settings.",
+    ],
+    reason: welsh ? WELSH_REASON : "You get this email because of an action on your DIY Accounting Submit account.",
+    language: welsh ? "cy" : "en",
+  });
+}
+
 function siteUrl(baseUrl, path = "") {
   const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   return `${base}${path}`;
@@ -564,6 +665,8 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
         passQr: null,
       };
     }
+    case "due-reminder":
+      return { ...dueReminderEmail(data, baseUrl), passQr: null };
     default:
       throw new Error("UnknownEmailKind");
   }

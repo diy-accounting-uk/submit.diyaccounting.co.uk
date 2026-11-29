@@ -26,6 +26,7 @@ import { createLogger } from "../lib/logger.js";
 import { hashSub, subHashCandidates } from "../services/subHasher.js";
 import { executeDynamoDbCommand, getResourceName } from "../lib/dynamoDbClient.js";
 import { dueListRowRetention } from "../lib/recordRetention.js";
+import { firstReminderOn, todayUtc } from "../lib/dueReminderDates.js";
 import { DUE_LIST_BUSINESS_CAP, DUE_LIST_ROW_CAP } from "../services/dueList.js";
 import { COUNT_SETTLE_MS, COUNT_SK } from "../lib/dueListCount.js";
 
@@ -408,7 +409,9 @@ function rowWrites(userSub, rows, storedBySk, hashedSub) {
       continue;
     }
     const { ttl } = dueListRowRetention(row.dueDate);
-    const item = withJobSub({ ...row, hashedSub: stored?.hashedSub ?? hashedSub, sk, status: "open", ttl }, userSub);
+    const reminderOn = firstReminderOn(row.dueDate, todayUtc());
+    const reminder = reminderOn ? { job: "remind", jobOn: reminderOn } : {};
+    const item = withJobSub({ ...row, hashedSub: stored?.hashedSub ?? hashedSub, sk, status: "open", ttl, ...reminder }, userSub);
     puts.push({ request: { PutRequest: { Item: item } }, isNew: !stored });
   }
   return { newSks, refreshes, puts };
@@ -557,6 +560,34 @@ export async function closeRow(userSub, sk) {
     }
   }
   return false;
+}
+
+/**
+ * Moves an open row's reminder on: to its next reminder date, or, after the last one, off the job
+ * with the raw sub that went with it. A row closed or removed meanwhile is left as it is.
+ * @param {{hashedSub: string, sk: string}} key - The row's key, as the job index answered it
+ * @param {string|null} nextJobOn - YYYY-MM-DD, or null after the last reminder
+ * @returns {Promise<boolean>} False when the row no longer holds a reminder job
+ */
+export async function advanceReminder(key, nextJobOn) {
+  try {
+    await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: getResourceName(TABLE),
+          Key: { hashedSub: key.hashedSub, sk: key.sk },
+          ...(nextJobOn
+            ? { UpdateExpression: "SET jobOn = :jobOn", ExpressionAttributeValues: { ":jobOn": nextJobOn, ":remind": "remind" } }
+            : { UpdateExpression: "REMOVE job, jobOn, #sub", ExpressionAttributeValues: { ":remind": "remind" } }),
+          ConditionExpression: "job = :remind",
+          ...(nextJobOn ? {} : { ExpressionAttributeNames: { "#sub": "sub" } }),
+        }),
+    );
+    return true;
+  } catch (error) {
+    if (!isConditionFailure(error)) throw error;
+    return false;
+  }
 }
 
 /**

@@ -25,6 +25,38 @@ export const DEFAULT_OUTPUT = join(ROOT, "target", "customer-emails");
 const BASE_URL = "https://submit.diyaccounting.co.uk/";
 const CATALOG = parseCatalog(readFileSync(join(ROOT, "web/public/submit.catalogue.toml"), "utf-8"));
 
+// A due reminder for one company and a sole trader: a filing two weeks off, one two days off, and
+// an HMRC row read long ago.
+const DUE_REMINDER_ROWS = [
+  {
+    business: "Harbour Lane Joinery Ltd",
+    type: "confirmation-statement",
+    dueDate: "2026-12-14",
+    overdue: false,
+    source: "companies-house",
+    readAt: "2026-11-29T05:00:00.000Z",
+    stale: false,
+  },
+  {
+    business: "Harbour Lane Joinery Ltd",
+    type: "accounts",
+    dueDate: "2026-12-02",
+    overdue: false,
+    source: "companies-house",
+    readAt: "2026-11-29T05:00:00.000Z",
+    stale: false,
+  },
+  {
+    business: "Sam Patel",
+    type: "vat-return",
+    dueDate: "2026-11-28",
+    overdue: true,
+    source: "hmrc",
+    readAt: "2026-10-12T09:30:00.000Z",
+    stale: true,
+  },
+];
+
 /** The cases: a name, the kind, the request data, and the stored receipt where the kind reads one. */
 export const CASES = [
   {
@@ -143,6 +175,16 @@ export const CASES = [
     name: "subscription",
     kind: "subscription-started",
     data: { bundleId: "resident-vat", currentPeriodEnd: "2026-12-05T00:00:00.000Z" },
+  },
+  {
+    name: "due-reminder",
+    kind: "due-reminder",
+    data: { rows: DUE_REMINDER_ROWS },
+  },
+  {
+    name: "due-reminder-cy",
+    kind: "due-reminder",
+    data: { rows: DUE_REMINDER_ROWS, language: "cy" },
   },
 ];
 

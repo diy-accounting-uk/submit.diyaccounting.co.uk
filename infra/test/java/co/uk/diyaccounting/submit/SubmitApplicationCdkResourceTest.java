@@ -294,7 +294,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 "PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME");
 
         infof("Created stack:", submitApplication.accountStack.getStackName());
-        // 43 Lambdas: bundleGet(1), bundlePost(2), bundleDelete(2), operatorSnapshotGet(1), operatorConsoleImageGet(1),
+        // 44 Lambdas: bundleGet(1), bundlePost(2), bundleDelete(2), operatorSnapshotGet(1), operatorConsoleImageGet(1),
         // operatorRecordGet(1),
         // practiceClientsListGet(1), practiceClientsPost(1), practiceClientGet(1),
         // practiceClientDelete(1), practiceClientAuthorisationInvitePost(1),
@@ -307,9 +307,9 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // commissionCreditPayout(1), commissionCashPayout(1),
         // sessionBeaconPost(1),
         // sessionSignOutPost(1), activityStartedPost(1), accountAcquisitionPost(1), accountSettingsPut(1),
-        // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1), dueListRefresh(1)
+        // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1), dueListRefresh(1), dueListReminders(1)
         Template accountStackTemplate = Template.fromStack(submitApplication.accountStack);
-        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 43);
+        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 44);
         assertGroupedStackHealthAlarm(
                 accountStackTemplate,
                 List.of(
@@ -324,6 +324,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                         "commission-release",
                         "due-list",
                         "due-list-refresh",
+                        "due-list-reminders",
                         "interest-post",
                         "operator",
                         "pass",

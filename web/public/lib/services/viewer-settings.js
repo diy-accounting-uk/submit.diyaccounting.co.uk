@@ -16,7 +16,7 @@ const PREVIEW_FEATURES_KEY = "previewFeatures";
 export const ACCOUNT_PREVIEW_FEATURES_KEY = "accountPreviewFeatures";
 const OPERATOR_FEATURES_KEY = "operatorFeatures";
 
-export const ACCOUNT_SETTING_DEFAULTS = { passGeneration: true, watchedCompanies: [], previewFeatures: false };
+export const ACCOUNT_SETTING_DEFAULTS = { passGeneration: true, watchedCompanies: [], previewFeatures: false, dueReminders: false };
 
 function readSession(key) {
   try {

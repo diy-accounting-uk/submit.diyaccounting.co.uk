@@ -113,7 +113,9 @@ describe("account settings route", () => {
     const response = await accountSettingsPutHandler(putEvent({ passGeneration: false }));
 
     expect(response.statusCode).toBe(200);
-    expect(parseResponseBody(response)).toEqual({ settings: { passGeneration: false, watchedCompanies: [], previewFeatures: false } });
+    expect(parseResponseBody(response)).toEqual({
+      settings: { passGeneration: false, watchedCompanies: [], previewFeatures: false, dueReminders: false },
+    });
     expect(storedItem).toMatchObject({ bundleId: ACCOUNT_SETTINGS_ITEM_ID, settings: { passGeneration: false } });
     expect(storedItem.hashedSub).toBeTruthy();
   });
@@ -137,6 +139,7 @@ describe("account settings route", () => {
       passGeneration: false,
       watchedCompanies: ["00000001", "SC000000"],
       previewFeatures: false,
+      dueReminders: false,
     });
   });
 
@@ -244,7 +247,12 @@ describe("account settings route", () => {
   test("GET /api/v1/bundle returns pass generation on for a user with no stored settings", async () => {
     const response = await bundleGetHandler(buildEventWithToken(makeIdToken("settings-user"), {}));
 
-    expect(parseResponseBody(response).settings).toEqual({ passGeneration: true, watchedCompanies: [], previewFeatures: false });
+    expect(parseResponseBody(response).settings).toEqual({
+      passGeneration: true,
+      watchedCompanies: [],
+      previewFeatures: false,
+      dueReminders: false,
+    });
   });
 
   test("GET /api/v1/bundle returns the stored setting and leaves the settings item out of the bundles", async () => {
@@ -253,7 +261,7 @@ describe("account settings route", () => {
     const response = await bundleGetHandler(buildEventWithToken(makeIdToken("settings-user"), {}));
 
     const body = parseResponseBody(response);
-    expect(body.settings).toEqual({ passGeneration: false, watchedCompanies: [], previewFeatures: false });
+    expect(body.settings).toEqual({ passGeneration: false, watchedCompanies: [], previewFeatures: false, dueReminders: false });
     expect(body.bundles.map((bundle) => bundle.bundleId)).not.toContain(ACCOUNT_SETTINGS_ITEM_ID);
   });
 });

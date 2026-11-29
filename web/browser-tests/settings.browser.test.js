@@ -4,7 +4,8 @@
 // web/browser-tests/settings.browser.test.js
 //
 // The settings page behind the header cog: the preview features switch (this account and this
-// browser), the operator features switch (this session), and the pass generation switch (this account).
+// browser), the operator features switch (this session), the pass generation switch (this account), and
+// the due date reminders switch (this account, where the due list is offered).
 
 import { test, expect } from "@playwright/test";
 import fs from "fs";
@@ -365,6 +366,46 @@ test.describe("Settings page", () => {
       await expect.poll(() => account.passGeneration).toBe(true);
       await page.goto("http://localhost:3000/passes/generate-physical.html", { waitUntil: "networkidle" });
       await expect(page.locator("#activityUnavailablePanel")).toHaveCount(0);
+    });
+  });
+
+  test.describe("due date reminders", () => {
+    test("where the due list is offered, the switch is off by default and saves to the account", async ({ page }) => {
+      const { account, settingsWrites } = await serveSite(page, { environmentName: "ci" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      const row = page.locator("#dueRemindersRow");
+      await expect(row).toBeVisible();
+      await expect(row).toContainText("Due date reminders");
+      await expect(page.locator("#dueRemindersSwitch")).not.toBeChecked();
+      await page.locator("#dueRemindersSwitch").check();
+      await expect.poll(() => account.dueReminders).toBe(true);
+      expect(settingsWrites).toEqual([{ dueReminders: true }]);
+      await expect(page.locator("#dueRemindersSwitch")).toBeChecked();
+
+      await page.reload({ waitUntil: "networkidle" });
+      await expect(page.locator("#dueRemindersSwitch")).toBeChecked();
+      await shoot(page, "due-reminders-on");
+    });
+
+    test("where the due list is not offered, as on prod, the switch is not shown", async ({ page }) => {
+      await serveSite(page, { environmentName: "prod" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await expect(page.locator("#passGenerationSwitch")).toBeEnabled();
+      await expect(page.locator("#dueRemindersRow")).toBeHidden();
+    });
+
+    test("a save that fails turns the switch back and says the setting was not saved", async ({ page }) => {
+      await serveSite(page, { environmentName: "ci" });
+      await page.route("**/api/v1/account/settings", (route) =>
+        route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "Unavailable" }) }),
+      );
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await page.locator("#dueRemindersSwitch").check();
+      await expect(page.locator("#dueRemindersSwitch")).not.toBeChecked();
+      await expect(page.locator("#statusMessagesContainer")).toContainText("The setting was not saved. Try again.");
     });
   });
 });

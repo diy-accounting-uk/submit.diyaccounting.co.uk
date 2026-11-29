@@ -309,6 +309,10 @@ public class AccountNames {
     public String dueListRefreshLambdaFunctionName;
     public String dueListRefreshLambdaArn;
     public String dueListRefreshProvisionedConcurrencyLambdaAliasArn;
+    public String dueListRemindersLambdaHandler;
+    public String dueListRemindersLambdaFunctionName;
+    public String dueListRemindersLambdaArn;
+    public String dueListRemindersProvisionedConcurrencyLambdaAliasArn;
 
     public String commissionReleaseLambdaHandler;
     public String commissionReleaseLambdaFunctionName;
@@ -1219,6 +1223,19 @@ public class AccountNames {
         this.dueListRefreshLambdaArn = "%s-%s".formatted(root.appLambdaArnPrefix, dueListRefreshLambdaHandlerDashed);
         this.dueListRefreshProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.dueListRefreshLambdaArn, root.provisionedConcurrencyAliasName);
+
+        // Due list reminders Lambda (scheduled, not API)
+        var dueListRemindersLambdaHandlerName = "dueListReminders.handler";
+        var dueListRemindersLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(dueListRemindersLambdaHandlerName);
+        this.dueListRemindersLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, dueListRemindersLambdaHandlerDashed);
+        this.dueListRemindersLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, dueListRemindersLambdaHandlerName);
+        this.dueListRemindersLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, dueListRemindersLambdaHandlerDashed);
+        this.dueListRemindersProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.dueListRemindersLambdaArn, root.provisionedConcurrencyAliasName);
 
         var commissionReleaseLambdaHandlerName = "commissionRelease.handler";
         var commissionReleaseLambdaHandlerDashed =

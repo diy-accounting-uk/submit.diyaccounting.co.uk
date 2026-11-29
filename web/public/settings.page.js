@@ -3,8 +3,9 @@
 
 // web/public/settings.page.js
 // The settings page: preview features, kept on the account when the person is signed in and in this
-// browser always; operator features, for an operator, kept in this browser session; and pass
-// generation, kept on the account.
+// browser always; operator features, for an operator, kept in this browser session; pass
+// generation, kept on the account; and due date reminders, kept on the account and shown where the
+// due list is offered.
 
 import {
   isPreviewOn,
@@ -16,12 +17,38 @@ import {
   fetchBundleResponse,
   updateAccountSetting,
   ACCOUNT_SETTING_DEFAULTS,
+  fetchViewer,
 } from "./lib/services/viewer-settings.js";
+import { fetchCatalogText, parseCatalogueText, fetchCurrentEnvironmentName, isActivityShown } from "./lib/services/catalog-service.js";
 
 const siteText = (id, english, values) => (window.siteText ? window.siteText(id, english, values) : english);
 
 function byId(id) {
   return document.getElementById(id);
+}
+
+// Whether the due list is offered to this person here: the catalogue lists it in this environment,
+// or their preview features are on.
+async function isDueListShown() {
+  const [catalogText, environmentName, viewer] = await Promise.all([fetchCatalogText(), fetchCurrentEnvironmentName(), fetchViewer()]);
+  const activity = parseCatalogueText(catalogText).activities?.find((candidate) => candidate.id === "due-list");
+  return Boolean(activity) && isActivityShown(activity, environmentName, viewer);
+}
+
+// A switch that saves one boolean account setting, and turns back when the save fails.
+function saveOnChange(input, name) {
+  input.addEventListener("change", async () => {
+    const wanted = input.checked;
+    input.disabled = true;
+    try {
+      input.checked = (await updateAccountSetting(name, wanted))[name];
+    } catch (error) {
+      input.checked = !wanted;
+      showSaveFailure(error);
+    } finally {
+      input.disabled = false;
+    }
+  });
 }
 
 function showSaveFailure(error) {
@@ -33,6 +60,7 @@ async function init() {
   const previewSwitch = byId("previewFeaturesSwitch");
   const operatorSwitch = byId("operatorFeaturesSwitch");
   const passSwitch = byId("passGenerationSwitch");
+  const remindersSwitch = byId("dueRemindersSwitch");
 
   previewSwitch.checked = isPreviewOn();
   byId("previewFeaturesTwoSettings").textContent = siteText(
@@ -90,7 +118,13 @@ async function init() {
     passSwitch.checked = response.settings?.passGeneration ?? ACCOUNT_SETTING_DEFAULTS.passGeneration;
     passSwitch.disabled = false;
     byId("operatorFeaturesRow").hidden = !(response.bundles ?? []).some((bundle) => bundle.bundleId === "operator" && bundle.allocated);
+    remindersSwitch.checked = response.settings?.dueReminders ?? ACCOUNT_SETTING_DEFAULTS.dueReminders;
+    byId("dueRemindersRow").hidden = !(await isDueListShown().catch((error) => {
+      console.error("settings: could not read whether the due list is offered", error);
+      return false;
+    }));
   }
+  saveOnChange(remindersSwitch, "dueReminders");
   passSwitch.addEventListener("change", async () => {
     const wanted = passSwitch.checked;
     passSwitch.disabled = true;

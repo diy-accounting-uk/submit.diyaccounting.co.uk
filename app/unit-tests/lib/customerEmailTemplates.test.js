@@ -69,6 +69,10 @@ describe("lib/customerEmailTemplates", () => {
       },
       { kind: "pass-generated", data: { code: hostile, bundleId: hostile, validUntil: hostile, maxUses: hostile } },
       { kind: "pass-redeemed", data: { bundleId: hostile, expiry: hostile } },
+      {
+        kind: "due-reminder",
+        data: { rows: [{ business: hostile, type: hostile, dueDate: hostile, source: "hmrc", readAt: hostile, stale: true }] },
+      },
     ];
     for (const input of cases) {
       const message = buildCustomerEmail({ ...input, baseUrl, catalog });
@@ -609,5 +613,84 @@ describe("lib/customerEmailTemplates", () => {
     expect(buildOperatorCopy({ kind: "pass-redeemed", data: {}, address: "a@b.c", environmentName: "ci", catalog }).subject).toBe(
       "Pass redeemed: your bundle",
     );
+  });
+
+  describe("due-reminder lists each row that is due soon or overdue", () => {
+    const rows = [
+      {
+        business: "Acme Ltd",
+        type: "accounts",
+        dueDate: "2026-12-02",
+        overdue: false,
+        source: "companies-house",
+        readAt: "2026-11-29T05:00:00.000Z",
+        stale: false,
+      },
+      {
+        business: "Acme Ltd",
+        type: "vat-return",
+        dueDate: "2026-11-28",
+        overdue: true,
+        source: "hmrc",
+        readAt: "2026-10-12T09:30:00.000Z",
+        stale: true,
+      },
+    ];
+
+    test("one business: the subject counts the filings and names it, and each row says when, where from and when read", () => {
+      const message = buildCustomerEmail({ kind: "due-reminder", data: { rows }, baseUrl, catalog });
+
+      expect(message.subject).toBe("Due soon: 2 filings for Acme Ltd");
+      expect(message.text).toContain("Accounts, Acme Ltd: Due 2 December 2026. Read from Companies House on 29 November 2026.");
+      expect(message.text).toContain("VAT return, Acme Ltd: Overdue since 28 November 2026. Read from HMRC on 12 October 2026.");
+      expect(message.text).toContain("See the due list: https://submit.example.test/due.html");
+      expect(message.passQr).toBeNull();
+    });
+
+    test("an HMRC row read long ago says when it was read and to check it with HMRC", () => {
+      const message = buildCustomerEmail({ kind: "due-reminder", data: { rows }, baseUrl, catalog });
+
+      expect(message.text).toContain("VAT return, Acme Ltd: we last read this from HMRC on 12 October 2026. Sign in to HMRC to check it.");
+      expect(message.text).not.toContain("Accounts, Acme Ltd: we last read");
+    });
+
+    test("rows of several businesses name none in the subject, and one row is one filing", () => {
+      const several = buildCustomerEmail({
+        kind: "due-reminder",
+        data: { rows: [rows[0], { ...rows[0], business: "Sam Patel" }] },
+        baseUrl,
+        catalog,
+      });
+      const single = buildCustomerEmail({ kind: "due-reminder", data: { rows: [rows[0]] }, baseUrl, catalog });
+
+      expect(several.subject).toBe("Due soon: 2 filings");
+      expect(single.subject).toBe("Due soon: 1 filing for Acme Ltd");
+    });
+
+    test("a row worked out from the rules or entered by the person says so with no read date", () => {
+      const message = buildCustomerEmail({
+        kind: "due-reminder",
+        data: {
+          rows: [
+            { ...rows[0], source: "computed" },
+            { ...rows[0], type: "ico-fee", source: "user" },
+          ],
+        },
+        baseUrl,
+        catalog,
+      });
+
+      expect(message.text).toContain("Accounts, Acme Ltd: Due 2 December 2026. Worked out from the filing rules.");
+      expect(message.text).toContain("ICO fee, Acme Ltd: Due 2 December 2026. Entered by you.");
+    });
+
+    test("in Welsh, with the Welsh due list page and footer", () => {
+      const message = buildCustomerEmail({ kind: "due-reminder", data: { rows, language: "cy" }, baseUrl, catalog });
+
+      expect(message.subject).toBe("Yn ddyledus cyn bo hir: 2 eitem ar gyfer Acme Ltd");
+      expect(message.text).toContain("Ffurflen TAW, Acme Ltd: Yn hwyr ers 28 Tachwedd 2026. Darllenwyd gan CThEF ar 12 Hydref 2026.");
+      expect(message.text).toContain("https://submit.example.test/cy/due.html");
+      expect(message.html).toContain('<html lang="cy">');
+    });
   });
 });
