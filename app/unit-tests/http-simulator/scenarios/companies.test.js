@@ -46,6 +46,10 @@ describe("the people report's company in the simulator", () => {
     ]);
   });
 
+  test("pages the statements by items_per_page and start_index", () => {
+    expect(getPscStatements("00000002", { itemsPerPage: 1, startIndex: 1 })).toMatchObject({ total_results: 1, start_index: 1, items: [] });
+  });
+
   test("answers no statements for a company that has given none", () => {
     expect(getPscStatements("00000001")).toBeNull();
     expect(getOfficers("00000001").items.length).toBeGreaterThan(0);

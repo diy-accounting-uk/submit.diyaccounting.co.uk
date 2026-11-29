@@ -87,5 +87,7 @@ export function bannedWordsIn(texts, report, language = "en") {
       ? [...BANNED_WORDS_CY, ...(REPORT_BANNED_WORDS_CY[report] || [])]
       : [...BANNED_WORDS, ...(REPORT_BANNED_WORDS[report] || [])];
   const joined = texts.join("\n");
-  return words.filter((word) => new RegExp(`(^|[^\\p{L}])${escape(word)}($|[^\\p{L}])`, "iu").test(joined));
+  // A word is letters with no letter or digit beside it, so the letters of a section number such as
+  // 790DA are not a word.
+  return words.filter((word) => new RegExp(`(^|[^\\p{L}\\p{N}])${escape(word)}($|[^\\p{L}\\p{N}])`, "iu").test(joined));
 }

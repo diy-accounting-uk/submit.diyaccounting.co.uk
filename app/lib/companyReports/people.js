@@ -10,7 +10,7 @@
 // names, roles, dates and the register's codes for natures of control and statements; the page
 // writes every sentence from them.
 
-import { cachedCompaniesHouseGet, cachedCompaniesHouseGetAllPages } from "../../services/companiesHouseCache.js";
+import { cachedCompaniesHouseGetAllPages } from "../../services/companiesHouseCache.js";
 
 /** The sentences this module shows: none, since the page writes each row from the answer's data. */
 export const REPORT_WORDING = [];
@@ -71,13 +71,13 @@ export function peopleEvents(officers, pscs, statements) {
     if (officer.resigned_on) events.push({ date: officer.resigned_on, event: "resigned", ...person });
   });
   pscs.forEach((psc) => {
-    const person = { name: psc.name, kind: psc.kind, naturesOfControl: psc.natures_of_control || [] };
-    if (psc.notified_on) events.push({ date: psc.notified_on, event: "psc-notified", ...person });
-    if (psc.ceased_on) events.push({ date: psc.ceased_on, event: "psc-ceased", ...person });
+    if (psc.notified_on) events.push({ date: psc.notified_on, event: "psc-notified", name: psc.name });
+    if (psc.ceased_on) events.push({ date: psc.ceased_on, event: "psc-ceased", name: psc.name });
   });
   statements.forEach((statement) => {
-    if (statement.notified_on) events.push({ date: statement.notified_on, event: "statement-notified", statement: statement.statement });
-    if (statement.ceased_on) events.push({ date: statement.ceased_on, event: "statement-ceased", statement: statement.statement });
+    const said = { statement: statement.statement, ...(statement.linked_psc_name ? { linkedPscName: statement.linked_psc_name } : {}) };
+    if (statement.notified_on) events.push({ date: statement.notified_on, event: "statement-notified", ...said });
+    if (statement.ceased_on) events.push({ date: statement.ceased_on, event: "statement-ceased", ...said });
   });
   // Array.prototype.sort is stable, so events on one day keep the order they were added in.
   return events.sort((a, b) => b.date.localeCompare(a.date));
@@ -101,13 +101,18 @@ export async function buildPeopleReport(companyNumber) {
   answers.push(await cachedCompaniesHouseGetAllPages(companyNumber, `${base}/officers`, {}, { kind: "officers" }));
   answers.push(await cachedCompaniesHouseGetAllPages(companyNumber, `${base}/persons-with-significant-control`, {}, { kind: "psc" }));
   answers.push(
-    await cachedCompaniesHouseGet(companyNumber, `${base}/persons-with-significant-control-statements`, {}, { kind: "pscStatements" }),
+    await cachedCompaniesHouseGetAllPages(
+      companyNumber,
+      `${base}/persons-with-significant-control-statements`,
+      {},
+      { kind: "pscStatements" },
+    ),
   );
   const [officersAnswer, pscAnswer, statementsAnswer] = answers;
 
   const officers = listItems(officersAnswer);
   const pscs = listItems(pscAnswer);
-  const statements = statementsAnswer.ok ? statementsAnswer.data.items || [] : [];
+  const statements = listItems(statementsAnswer);
 
   const failed = answers.filter((answer) => !answer.ok && answer.status !== 404);
   const readTimes = answers.map((answer) => answer.readAt).filter(Boolean);
@@ -130,6 +135,7 @@ export async function buildPeopleReport(companyNumber) {
     })),
     statements: statements.map((statement) => ({
       statement: statement.statement,
+      ...(statement.linked_psc_name ? { linkedPscName: statement.linked_psc_name } : {}),
       notifiedOn: statement.notified_on,
       ...(statement.ceased_on ? { ceasedOn: statement.ceased_on } : {}),
     })),

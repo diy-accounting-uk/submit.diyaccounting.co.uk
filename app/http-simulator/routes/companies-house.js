@@ -176,7 +176,7 @@ export function apiEndpoint(app) {
       return res.status(401).json({ errors: [{ error: "invalid-authorization-header", type: "ch:service" }] });
     }
 
-    const result = getPscStatements(companyNumber);
+    const result = getPscStatements(companyNumber, { itemsPerPage: req.query.items_per_page, startIndex: req.query.start_index });
     if (!result) {
       return res.status(404).json({ errors: [{ error: "psc-statements-not-found", type: "ch:service" }] });
     }

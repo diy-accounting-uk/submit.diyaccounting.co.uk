@@ -2320,6 +2320,10 @@ window.WELSH_TEXT = {
   "ch.reports.people-summary":
     "Penodiadau ac ymddiswyddiadau cyfarwyddwyr ac ysgrifenyddion, a phersonau â rheolaeth arwyddocaol a hysbyswyd ac a ddaeth i ben.",
   "ch.reports.people-title": "Pobl dros amser",
+  "ch.reports.people.band-25": "Mwy na 25% ond dim mwy na 50%",
+  "ch.reports.people.band-50": "Mwy na 50% ond llai na 75%",
+  "ch.reports.people.band-75": "75% neu fwy",
+  "ch.reports.people.band-more-than-25": "Mwy na 25%",
   "ch.reports.people.current-directors": "Cyfarwyddwyr presennol: {count}",
   "ch.reports.people.current-pscs": "Personau presennol â rheolaeth arwyddocaol: {count}",
   "ch.reports.people.dates": "Hysbyswyd ar {notified}.",
@@ -2331,17 +2335,26 @@ window.WELSH_TEXT = {
   "ch.reports.people.event-statement-ceased": "Daeth datganiad i ben ar {date}: {statement}",
   "ch.reports.people.event-statement-notified": "Hysbyswyd datganiad ar {date}: {statement}",
   "ch.reports.people.nature-as-firm": "{nature}, fel aelod o ffyrm",
-  "ch.reports.people.nature-as-trust": "{nature}, fel ymddiriedolwr ymddiriedolaeth",
-  "ch.reports.people.nature-directors": "Yr hawl i benodi neu ddiswyddo mwyafrif bwrdd y cyfarwyddwyr",
-  "ch.reports.people.nature-influence": "Dylanwad neu reolaeth arwyddocaol dros y cwmni",
-  "ch.reports.people.nature-shares-25": "Yn dal mwy na 25% ond dim mwy na 50% o’r cyfranddaliadau",
-  "ch.reports.people.nature-shares-50": "Yn dal mwy na 50% ond llai na 75% o’r cyfranddaliadau",
-  "ch.reports.people.nature-shares-75": "Yn dal 75% neu fwy o’r cyfranddaliadau",
-  "ch.reports.people.nature-votes-25": "Yn dal mwy na 25% ond dim mwy na 50% o’r hawliau pleidleisio",
-  "ch.reports.people.nature-votes-50": "Yn dal mwy na 50% ond llai na 75% o’r hawliau pleidleisio",
-  "ch.reports.people.nature-votes-75": "Yn dal 75% neu fwy o’r hawliau pleidleisio",
+  "ch.reports.people.nature-as-trust": "{nature}, gyda rheolaeth dros ymddiriedolwyr ymddiriedolaeth",
+  "ch.reports.people.nature-as-trustee": "{nature}, fel ymddiriedolwr ymddiriedolaeth",
+  "ch.reports.people.nature-control-over-firm": "{nature}, a ddelir gan ffyrm y mae gan y person hwn ddylanwad arwyddocaol drosti",
+  "ch.reports.people.nature-control-over-trust":
+    "{nature}, a ddelir gan ymddiriedolaeth y mae gan y person hwn ddylanwad arwyddocaol drosti",
+  "ch.reports.people.nature-directors": "Yr hawl i benodi neu ddiswyddo cyfarwyddwyr",
+  "ch.reports.people.nature-influence": "Dylanwad neu reolaeth arwyddocaol",
+  "ch.reports.people.nature-members": "Yr hawl i benodi neu ddiswyddo aelodau",
+  "ch.reports.people.nature-nominee-entity":
+    "Mae endid tramor yn dal tir neu eiddo {place} fel enwebai ar ran endid arall y mae’r person hwn yn berchennog llesiannol cofrestredig arno",
+  "ch.reports.people.nature-nominee-person": "Mae endid tramor yn dal tir neu eiddo {place} fel enwebai ar ran y person hwn",
+  "ch.reports.people.nature-persons": "Yr hawl i benodi neu ddiswyddo personau",
+  "ch.reports.people.nature-shares": "{band} o’r cyfranddaliadau",
+  "ch.reports.people.nature-surplus-assets": "Hawl i’r asedau dros ben: {band}",
+  "ch.reports.people.nature-votes": "{band} o’r hawliau pleidleisio",
   "ch.reports.people.none": "Nid yw’r gofrestr yn rhestru unrhyw swyddogion na phersonau â rheolaeth arwyddocaol.",
   "ch.reports.people.officers-truncated": "Mae’r gofrestr yn rhestru mwy o swyddogion nag y mae’r adroddiad hwn yn eu darllen.",
+  "ch.reports.people.place-england-wales": "yng Nghymru a Lloegr",
+  "ch.reports.people.place-northern-ireland": "yng Ngogledd Iwerddon",
+  "ch.reports.people.place-scotland": "yn yr Alban",
   "ch.reports.people.psc-protected": "Person y mae ei fanylion wedi’u diogelu",
   "ch.reports.people.pscs-heading": "Personau â rheolaeth arwyddocaol",
   "ch.reports.people.role-corporate-director": "gyfarwyddwr corfforaethol",
@@ -2352,11 +2365,59 @@ window.WELSH_TEXT = {
   "ch.reports.people.role-llp-member": "aelod PAC",
   "ch.reports.people.role-nominee-director": "gyfarwyddwr enwebai",
   "ch.reports.people.role-secretary": "ysgrifennydd",
+  "ch.reports.people.statement-awaiting-confirmation":
+    "Mae’r cwmni’n credu bod ganddo berson â rheolaeth arwyddocaol ond nid yw wedi cael cadarnhad ganddo eto.",
+  "ch.reports.people.statement-beneficiaries-change-relevant":
+    "Mae’r endid yn credu bod rhywun wedi dod yn fuddiolwr neu wedi peidio â bod yn un yn ystod y cyfnod perthnasol.",
+  "ch.reports.people.statement-beneficiaries-no-change-relevant":
+    "Mae’r endid yn credu na ddaeth neb yn fuddiolwr nac yn peidio â bod yn un yn ystod y cyfnod perthnasol.",
+  "ch.reports.people.statement-failed-to-confirm":
+    "Nid yw {name} wedi cydymffurfio â hysbysiad a roddodd y cwmni o dan adran 790E neu 790EA o Ddeddf Cwmnïau 2006.",
+  "ch.reports.people.statement-no-response":
+    "Rhoddodd y cwmni hysbysiad o dan adran 790D neu 790DA o Ddeddf Cwmnïau 2006 na chydymffurfiwyd ag ef.",
   "ch.reports.people.statement-none": "Nid oes gan unrhyw unigolyn nac endid cyfreithiol reolaeth arwyddocaol dros y cwmni.",
   "ch.reports.people.statement-not-confirmed":
     "Mae’r cwmni wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion.",
   "ch.reports.people.statement-not-identified": "Mae’r cwmni’n credu bod gan rywun reolaeth arwyddocaol ond nid yw wedi’u nodi.",
+  "ch.reports.people.statement-owners-all-identified":
+    "Mae’r holl berchnogion llesiannol wedi’u nodi a gellir rhoi’r holl wybodaeth ofynnol.",
+  "ch.reports.people.statement-owners-change-relevant":
+    "Mae’r endid yn credu bod rhywun wedi dod yn berchennog llesiannol neu wedi peidio â bod yn un yn ystod y cyfnod perthnasol.",
+  "ch.reports.people.statement-owners-change-update":
+    "Daeth rhywun yn berchennog llesiannol neu peidiodd â bod yn un yn ystod y cyfnod diweddaru.",
+  "ch.reports.people.statement-owners-no-change-relevant":
+    "Mae’r endid yn credu na ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un yn ystod y cyfnod perthnasol.",
+  "ch.reports.people.statement-owners-no-change-update":
+    "Ni ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un yn ystod y cyfnod diweddaru.",
+  "ch.reports.people.statement-owners-none-identified": "Nid oes unrhyw berchnogion llesiannol wedi’u nodi.",
+  "ch.reports.people.statement-owners-some-identified":
+    "Mae rhai perchnogion llesiannol wedi’u nodi a gellir rhoi’r holl wybodaeth ofynnol.",
+  "ch.reports.people.statement-owners-some-identified-some-information":
+    "Mae rhai perchnogion llesiannol wedi’u nodi a dim ond rhywfaint o’r wybodaeth ofynnol y gellir ei rhoi.",
+  "ch.reports.people.statement-owners-some-information":
+    "Mae’r holl berchnogion llesiannol wedi’u nodi ond dim ond rhywfaint o’r wybodaeth ofynnol y gellir ei rhoi.",
+  "ch.reports.people.statement-partnership-failed-to-confirm":
+    "Rhoddodd y bartneriaeth hysbysiad o dan reoliad 11 o’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017 na chydymffurfiwyd ag ef.",
+  "ch.reports.people.statement-partnership-no-response":
+    "Rhoddodd y bartneriaeth hysbysiad o dan reoliad 10 o’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017 na chydymffurfiwyd ag ef.",
+  "ch.reports.people.statement-partnership-none":
+    "Nid oes gan unrhyw unigolyn nac endid cyfreithiol reolaeth arwyddocaol dros y bartneriaeth.",
+  "ch.reports.people.statement-partnership-not-confirmed":
+    "Mae’r bartneriaeth wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion.",
+  "ch.reports.people.statement-partnership-not-identified":
+    "Mae’r bartneriaeth yn credu bod gan rywun reolaeth arwyddocaol ond nid yw wedi’u nodi.",
+  "ch.reports.people.statement-partnership-restrictions":
+    "Mae’r bartneriaeth wedi cyhoeddi hysbysiad cyfyngu o dan baragraff 1 o Atodlen 2 i’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017.",
+  "ch.reports.people.statement-partnership-steps":
+    "Nid yw’r bartneriaeth wedi gorffen ei chamau i ganfod a oes gan unrhyw un reolaeth arwyddocaol.",
+  "ch.reports.people.statement-restrictions":
+    "Mae’r cwmni wedi cyhoeddi hysbysiad cyfyngu o dan baragraff 1 o Atodlen 1B i Ddeddf Cwmnïau 2006.",
   "ch.reports.people.statement-steps": "Nid yw’r cwmni wedi gorffen ei gamau i ganfod a oes gan unrhyw un reolaeth arwyddocaol.",
+  "ch.reports.people.statement-trustees-change-relevant":
+    "Mae’r endid yn credu bod rhywun wedi dod yn berchennog llesiannol neu wedi peidio â bod yn un fel ymddiriedolwr yn ystod y cyfnod perthnasol.",
+  "ch.reports.people.statement-trustees-no-change-relevant":
+    "Mae’r endid yn credu na ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un fel ymddiriedolwr yn ystod y cyfnod perthnasol.",
+  "ch.reports.people.statement-unnamed-psc": "Person â rheolaeth arwyddocaol",
   "ch.reports.people.statements-heading": "Datganiadau am reolaeth arwyddocaol",
   "ch.reports.people.timeline-heading": "Penodiadau, ymddiswyddiadau a hysbysiadau",
   "ch.reports.people.years-appointed": "Penodwyd",

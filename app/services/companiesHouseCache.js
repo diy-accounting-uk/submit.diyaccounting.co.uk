@@ -121,7 +121,7 @@ export const KINDS = {
     seconds: HOUR,
     trim: (data) => ({
       ...pick(data, LIST_FIELDS),
-      items: (data?.items || []).map((item) => pick(item, ["statement", "notified_on", "ceased_on"])),
+      items: (data?.items || []).map((item) => pick(item, ["statement", "linked_psc_name", "notified_on", "ceased_on"])),
     }),
   },
   charges: {

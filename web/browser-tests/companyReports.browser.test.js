@@ -890,10 +890,10 @@ const PEOPLE_ANSWER = {
     { date: "2023-09-01", event: "statement-ceased", statement: "psc-details-not-confirmed" },
     { date: "2023-07-14", event: "statement-notified", statement: "psc-details-not-confirmed" },
     { date: "2023-06-30", event: "resigned", name: "TENNANT, Marcus", role: "director" },
-    { date: "2023-06-30", event: "psc-ceased", name: "Mr Marcus Tennant", kind: "individual-person-with-significant-control" },
+    { date: "2023-06-30", event: "psc-ceased", name: "Mr Marcus Tennant" },
     { date: "2021-02-01", event: "appointed", name: "PRYS, Owen", role: "secretary" },
     { date: "2019-05-04", event: "appointed", name: "BRAMWELL, Eleanor", role: "director" },
-    { date: "2019-05-04", event: "psc-notified", name: "Mrs Eleanor Bramwell", kind: "individual-person-with-significant-control" },
+    { date: "2019-05-04", event: "psc-notified", name: "Mrs Eleanor Bramwell" },
   ],
 };
 
@@ -906,8 +906,8 @@ const PEOPLE_LANGUAGES = [
     firstEvent: "HALDANE, Priya appointed director on 10 March 2025.",
     resigned: "TENNANT, Marcus resigned as director on 30 June 2023.",
     ceased: "Mr Marcus Tennant ceased to be a person with significant control on 30 June 2023.",
-    nature: "Holds 75% or more of the shares",
-    trust: "Holds 75% or more of the voting rights, as a trustee of a trust",
+    nature: "75% or more of the shares",
+    trust: "75% or more of the voting rights, with control over the trustees of a trust",
     statement:
       "The company has identified a person with significant control but has not confirmed all their details. Notified on 14 July 2023. Ceased on 1 September 2023.",
     none: "The register lists no officers or persons with significant control.",
@@ -920,8 +920,8 @@ const PEOPLE_LANGUAGES = [
     firstEvent: "Penodwyd HALDANE, Priya yn gyfarwyddwr ar 10 Mawrth 2025.",
     resigned: "Ymddiswyddodd TENNANT, Marcus o fod yn gyfarwyddwr ar 30 Mehefin 2023.",
     ceased: "Peidiodd Mr Marcus Tennant â bod yn berson â rheolaeth arwyddocaol ar 30 Mehefin 2023.",
-    nature: "Yn dal 75% neu fwy o’r cyfranddaliadau",
-    trust: "Yn dal 75% neu fwy o’r hawliau pleidleisio, fel ymddiriedolwr ymddiriedolaeth",
+    nature: "75% neu fwy o’r cyfranddaliadau",
+    trust: "75% neu fwy o’r hawliau pleidleisio, gyda rheolaeth dros ymddiriedolwyr ymddiriedolaeth",
     statement:
       "Mae’r cwmni wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion. Hysbyswyd ar 14 Gorffennaf 2023. Daeth i ben ar 1 Medi 2023.",
     none: "Nid yw’r gofrestr yn rhestru unrhyw swyddogion na phersonau â rheolaeth arwyddocaol.",
@@ -980,7 +980,7 @@ test.describe("The people report's view", () => {
         {
           name: "Quay Holdings Limited",
           notifiedOn: "2024-01-02",
-          naturesOfControl: ["part-right-to-share-surplus-assets-25-to-50-percent"],
+          naturesOfControl: ["right-to-name-the-ship"],
         },
       ],
       statements: [],
@@ -989,7 +989,175 @@ test.describe("The people report's view", () => {
     await page.goto(`${BASE}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
     const rows = page.locator("#drillView .company-report-rows");
     await expect(rows.locator(".company-report-timeline li")).toHaveText(["QUAY STREET LLP appointed judicial factor on 2 January 2024."]);
-    await expect(rows.locator(".company-report-natures li")).toHaveText(["part right to share surplus assets 25 to 50 percent"]);
+    await expect(rows.locator(".company-report-natures li")).toHaveText(["right to name the ship"]);
+  });
+});
+
+// Every nature of control and every PSC statement code in Companies House's published enumeration
+// (psc_descriptions.yml in companieshouse/api-enumerations).
+const PSC_NATURE_CODES = [
+  "ownership-of-shares-25-to-50-percent",
+  "ownership-of-shares-50-to-75-percent",
+  "ownership-of-shares-75-to-100-percent",
+  "ownership-of-shares-25-to-50-percent-as-trust",
+  "ownership-of-shares-50-to-75-percent-as-trust",
+  "ownership-of-shares-75-to-100-percent-as-trust",
+  "ownership-of-shares-25-to-50-percent-as-firm",
+  "ownership-of-shares-50-to-75-percent-as-firm",
+  "ownership-of-shares-75-to-100-percent-as-firm",
+  "ownership-of-shares-more-than-25-percent-registered-overseas-entity",
+  "ownership-of-shares-more-than-25-percent-as-trust-registered-overseas-entity",
+  "ownership-of-shares-more-than-25-percent-as-firm-registered-overseas-entity",
+  "ownership-of-shares-more-than-25-percent-as-control-over-trust-registered-overseas-entity",
+  "ownership-of-shares-more-than-25-percent-as-control-over-firm-registered-overseas-entity",
+  "voting-rights-25-to-50-percent",
+  "voting-rights-50-to-75-percent",
+  "voting-rights-75-to-100-percent",
+  "voting-rights-25-to-50-percent-as-trust",
+  "voting-rights-50-to-75-percent-as-trust",
+  "voting-rights-75-to-100-percent-as-trust",
+  "voting-rights-25-to-50-percent-as-firm",
+  "voting-rights-50-to-75-percent-as-firm",
+  "voting-rights-75-to-100-percent-as-firm",
+  "voting-rights-more-than-25-percent-registered-overseas-entity",
+  "voting-rights-more-than-25-percent-as-trust-registered-overseas-entity",
+  "voting-rights-more-than-25-percent-as-firm-registered-overseas-entity",
+  "voting-rights-more-than-25-percent-as-control-over-trust-registered-overseas-entity",
+  "voting-rights-more-than-25-percent-as-control-over-firm-registered-overseas-entity",
+  "right-to-appoint-and-remove-directors",
+  "right-to-appoint-and-remove-directors-as-trust",
+  "right-to-appoint-and-remove-directors-as-firm",
+  "right-to-appoint-and-remove-directors-as-control-over-trust-registered-overseas-entity",
+  "right-to-appoint-and-remove-directors-as-control-over-firm-registered-overseas-entity",
+  "significant-influence-or-control",
+  "significant-influence-or-control-as-trust",
+  "significant-influence-or-control-as-firm",
+  "significant-influence-or-control-as-control-over-trust-registered-overseas-entity",
+  "significant-influence-or-control-as-control-over-firm-registered-overseas-entity",
+  "right-to-share-surplus-assets-25-to-50-percent-limited-liability-partnership",
+  "right-to-share-surplus-assets-50-to-75-percent-limited-liability-partnership",
+  "right-to-share-surplus-assets-75-to-100-percent-limited-liability-partnership",
+  "right-to-share-surplus-assets-25-to-50-percent-as-trust-limited-liability-partnership",
+  "right-to-share-surplus-assets-50-to-75-percent-as-trust-limited-liability-partnership",
+  "right-to-share-surplus-assets-75-to-100-percent-as-trust-limited-liability-partnership",
+  "right-to-share-surplus-assets-25-to-50-percent-as-firm-limited-liability-partnership",
+  "right-to-share-surplus-assets-50-to-75-percent-as-firm-limited-liability-partnership",
+  "right-to-share-surplus-assets-75-to-100-percent-as-firm-limited-liability-partnership",
+  "voting-rights-25-to-50-percent-limited-liability-partnership",
+  "voting-rights-50-to-75-percent-limited-liability-partnership",
+  "voting-rights-75-to-100-percent-limited-liability-partnership",
+  "voting-rights-25-to-50-percent-as-trust-limited-liability-partnership",
+  "voting-rights-50-to-75-percent-as-trust-limited-liability-partnership",
+  "voting-rights-75-to-100-percent-as-trust-limited-liability-partnership",
+  "voting-rights-25-to-50-percent-as-firm-limited-liability-partnership",
+  "voting-rights-50-to-75-percent-as-firm-limited-liability-partnership",
+  "voting-rights-75-to-100-percent-as-firm-limited-liability-partnership",
+  "right-to-appoint-and-remove-members-limited-liability-partnership",
+  "right-to-appoint-and-remove-members-as-trust-limited-liability-partnership",
+  "right-to-appoint-and-remove-members-as-firm-limited-liability-partnership",
+  "significant-influence-or-control-limited-liability-partnership",
+  "significant-influence-or-control-as-trust-limited-liability-partnership",
+  "significant-influence-or-control-as-firm-limited-liability-partnership",
+  "significant-influence-or-control-registered-overseas-entity",
+  "significant-influence-or-control-as-trust-registered-overseas-entity",
+  "significant-influence-or-control-as-firm-registered-overseas-entity",
+  "part-right-to-share-surplus-assets-25-to-50-percent",
+  "part-right-to-share-surplus-assets-50-to-75-percent",
+  "part-right-to-share-surplus-assets-75-to-100-percent",
+  "part-right-to-share-surplus-assets-25-to-50-percent-as-trust",
+  "part-right-to-share-surplus-assets-50-to-75-percent-as-trust",
+  "part-right-to-share-surplus-assets-75-to-100-percent-as-trust",
+  "part-right-to-share-surplus-assets-25-to-50-percent-as-firm",
+  "part-right-to-share-surplus-assets-50-to-75-percent-as-firm",
+  "part-right-to-share-surplus-assets-75-to-100-percent-as-firm",
+  "right-to-appoint-and-remove-person",
+  "right-to-appoint-and-remove-person-as-firm",
+  "right-to-appoint-and-remove-person-as-trust",
+  "right-to-appoint-and-remove-directors-registered-overseas-entity",
+  "right-to-appoint-and-remove-directors-as-trust-registered-overseas-entity",
+  "right-to-appoint-and-remove-directors-as-firm-registered-overseas-entity",
+  "registered-owner-as-nominee-person-england-wales-registered-overseas-entity",
+  "registered-owner-as-nominee-person-scotland-registered-overseas-entity",
+  "registered-owner-as-nominee-person-northern-ireland-registered-overseas-entity",
+  "registered-owner-as-nominee-another-entity-england-wales-registered-overseas-entity",
+  "registered-owner-as-nominee-another-entity-scotland-registered-overseas-entity",
+  "registered-owner-as-nominee-another-entity-northern-ireland-registered-overseas-entity",
+];
+const PSC_STATEMENT_CODES = [
+  "no-individual-or-entity-with-signficant-control",
+  "psc-exists-but-not-identified",
+  "psc-details-not-confirmed",
+  "steps-to-find-psc-not-yet-completed",
+  "psc-contacted-but-no-response",
+  "psc-has-failed-to-confirm-changed-details",
+  "restrictions-notice-issued-to-psc",
+  "no-individual-or-entity-with-signficant-control-partnership",
+  "psc-exists-but-not-identified-partnership",
+  "psc-details-not-confirmed-partnership",
+  "steps-to-find-psc-not-yet-completed-partnership",
+  "psc-contacted-but-no-response-partnership",
+  "psc-has-failed-to-confirm-changed-details-partnership",
+  "restrictions-notice-issued-to-psc-partnership",
+  "all-beneficial-owners-identified",
+  "no-beneficial-owner-identified",
+  "at-least-one-beneficial-owner-unidentified",
+  "information-not-provided-for-at-least-one-beneficial-owner",
+  "at-least-one-beneficial-owner-unidentified-and-information-not-provided-for-at-least-one-beneficial-owner",
+  "nobody-has-become-or-ceased-to-be-a-beneficial-owner",
+  "somebody-has-become-or-ceased-to-be-a-beneficial-owner",
+  "no-change-beneficial-owner-relevant-period",
+  "change-beneficial-owner-relevant-period",
+  "no-trust-involved-relevant-period",
+  "trust-involved-relevant-period",
+  "no-change-beneficiary-relevant-period",
+  "change-beneficiary-relevant-period",
+  "awaiting-confirmation-from-psc",
+];
+
+test.describe("The people report's words for the register's codes", () => {
+  const answer = {
+    readAt: READ_AT,
+    counts: { currentDirectors: 0, currentPersonsWithSignificantControl: 1, directorsByYear: [] },
+    events: [],
+    personsWithSignificantControl: [{ name: "Quay Holdings LLP", notifiedOn: "2024-01-02", naturesOfControl: PSC_NATURE_CODES }],
+    statements: PSC_STATEMENT_CODES.map((statement) => ({ statement, linkedPscName: "Mr Marcus Tennant", notifiedOn: "2024-01-02" })),
+  };
+
+  async function wordsFor(page, prefix) {
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${prefix}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView .company-report-rows");
+    await expect(rows.locator(".company-report-natures li")).toHaveCount(PSC_NATURE_CODES.length);
+    return {
+      natures: await rows.locator(".company-report-natures li").allInnerTexts(),
+      statements: await rows.locator(".company-report-statements li").allInnerTexts(),
+    };
+  }
+
+  test("gives every nature of control and every statement its words, in English and in Welsh", async ({ page }) => {
+    const english = await wordsFor(page, "");
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    const welsh = await wordsFor(page, "/cy");
+
+    const codeLike = /[a-z0-9]+(-[a-z0-9]+){2,}/;
+    PSC_NATURE_CODES.forEach((code, index) => {
+      expect(english.natures[index], code).not.toMatch(codeLike);
+      expect(english.natures[index], code).not.toBe(code.replace(/-/g, " "));
+      expect(welsh.natures[index], code).not.toMatch(codeLike);
+      expect(welsh.natures[index], code).not.toBe(english.natures[index]);
+    });
+    expect(welsh.statements).toHaveLength(PSC_STATEMENT_CODES.length);
+    PSC_STATEMENT_CODES.forEach((code, index) => {
+      expect(english.statements[index], code).not.toMatch(codeLike);
+      expect(english.statements[index], code).not.toContain(code.replace(/-/g, " "));
+      expect(welsh.statements[index], code).not.toMatch(codeLike);
+      expect(welsh.statements[index], code).not.toBe(english.statements[index]);
+    });
+    const failed = PSC_STATEMENT_CODES.indexOf("psc-has-failed-to-confirm-changed-details");
+    expect(english.statements[failed]).toContain("Mr Marcus Tennant has not complied with a notice");
+    expect(welsh.statements[failed]).toContain("Nid yw Mr Marcus Tennant wedi cydymffurfio");
+    expect(bannedWordsIn([...english.natures, ...english.statements], "people", "en")).toEqual([]);
+    expect(bannedWordsIn([...welsh.natures, ...welsh.statements], "people", "cy")).toEqual([]);
   });
 });
 

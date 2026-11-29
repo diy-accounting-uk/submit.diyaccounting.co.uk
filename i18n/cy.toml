@@ -22763,41 +22763,17 @@ cy = '''aelod PAC'''
 hash = "e8866b01584e"
 cy = '''aelod dynodedig PAC'''
 
-[strings."ch.reports.people.nature-shares-25"]
-hash = "3ad2c338ec2a"
-cy = '''Yn dal mwy na 25% ond dim mwy na 50% o’r cyfranddaliadau'''
-
-[strings."ch.reports.people.nature-shares-50"]
-hash = "a1f9f42d81de"
-cy = '''Yn dal mwy na 50% ond llai na 75% o’r cyfranddaliadau'''
-
-[strings."ch.reports.people.nature-shares-75"]
-hash = "b8919ca5cc88"
-cy = '''Yn dal 75% neu fwy o’r cyfranddaliadau'''
-
-[strings."ch.reports.people.nature-votes-25"]
-hash = "c757c17d4a1d"
-cy = '''Yn dal mwy na 25% ond dim mwy na 50% o’r hawliau pleidleisio'''
-
-[strings."ch.reports.people.nature-votes-50"]
-hash = "ec9e133238c4"
-cy = '''Yn dal mwy na 50% ond llai na 75% o’r hawliau pleidleisio'''
-
-[strings."ch.reports.people.nature-votes-75"]
-hash = "2e79e56d4a02"
-cy = '''Yn dal 75% neu fwy o’r hawliau pleidleisio'''
-
 [strings."ch.reports.people.nature-directors"]
-hash = "4ae9b5606721"
-cy = '''Yr hawl i benodi neu ddiswyddo mwyafrif bwrdd y cyfarwyddwyr'''
+hash = "aa8580da0d9d"
+cy = '''Yr hawl i benodi neu ddiswyddo cyfarwyddwyr'''
 
 [strings."ch.reports.people.nature-influence"]
-hash = "37e97a11bac8"
-cy = '''Dylanwad neu reolaeth arwyddocaol dros y cwmni'''
+hash = "f726f4b44bc2"
+cy = '''Dylanwad neu reolaeth arwyddocaol'''
 
 [strings."ch.reports.people.nature-as-trust"]
-hash = "f258c8e0326e"
-cy = '''{nature}, fel ymddiriedolwr ymddiriedolaeth'''
+hash = "15a627b9c2f6"
+cy = '''{nature}, gyda rheolaeth dros ymddiriedolwyr ymddiriedolaeth'''
 
 [strings."ch.reports.people.nature-as-firm"]
 hash = "b977321d5fbc"
@@ -22818,6 +22794,174 @@ cy = '''Mae’r cwmni’n credu bod gan rywun reolaeth arwyddocaol ond nid yw we
 [strings."ch.reports.people.statement-not-confirmed"]
 hash = "065df14f36ab"
 cy = '''Mae’r cwmni wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion.'''
+
+[strings."ch.reports.people.place-england-wales"]
+hash = "f145ec04ee97"
+cy = '''yng Nghymru a Lloegr'''
+
+[strings."ch.reports.people.place-scotland"]
+hash = "7d425cb4d84e"
+cy = '''yn yr Alban'''
+
+[strings."ch.reports.people.place-northern-ireland"]
+hash = "06211647d8b8"
+cy = '''yng Ngogledd Iwerddon'''
+
+[strings."ch.reports.people.nature-nominee-person"]
+hash = "bba0eec364cb"
+cy = '''Mae endid tramor yn dal tir neu eiddo {place} fel enwebai ar ran y person hwn'''
+
+[strings."ch.reports.people.nature-nominee-entity"]
+hash = "011c04ec2341"
+cy = '''Mae endid tramor yn dal tir neu eiddo {place} fel enwebai ar ran endid arall y mae’r person hwn yn berchennog llesiannol cofrestredig arno'''
+
+[strings."ch.reports.people.band-25"]
+hash = "d87c01e45fd3"
+cy = '''Mwy na 25% ond dim mwy na 50%'''
+
+[strings."ch.reports.people.band-50"]
+hash = "6c764aaf15e8"
+cy = '''Mwy na 50% ond llai na 75%'''
+
+[strings."ch.reports.people.band-75"]
+hash = "c9f7df5050c7"
+cy = '''75% neu fwy'''
+
+[strings."ch.reports.people.band-more-than-25"]
+hash = "68a82da404ec"
+cy = '''Mwy na 25%'''
+
+[strings."ch.reports.people.nature-shares"]
+hash = "f15460d03ad3"
+cy = '''{band} o’r cyfranddaliadau'''
+
+[strings."ch.reports.people.nature-votes"]
+hash = "d393a01dec66"
+cy = '''{band} o’r hawliau pleidleisio'''
+
+[strings."ch.reports.people.nature-surplus-assets"]
+hash = "b6daffd2b08a"
+cy = '''Hawl i’r asedau dros ben: {band}'''
+
+[strings."ch.reports.people.nature-members"]
+hash = "f1efb1bcc4d2"
+cy = '''Yr hawl i benodi neu ddiswyddo aelodau'''
+
+[strings."ch.reports.people.nature-persons"]
+hash = "06bc0977a5ba"
+cy = '''Yr hawl i benodi neu ddiswyddo personau'''
+
+[strings."ch.reports.people.nature-as-trustee"]
+hash = "f258c8e0326e"
+cy = '''{nature}, fel ymddiriedolwr ymddiriedolaeth'''
+
+[strings."ch.reports.people.nature-control-over-trust"]
+hash = "430e66e39656"
+cy = '''{nature}, a ddelir gan ymddiriedolaeth y mae gan y person hwn ddylanwad arwyddocaol drosti'''
+
+[strings."ch.reports.people.nature-control-over-firm"]
+hash = "1ab0514b6854"
+cy = '''{nature}, a ddelir gan ffyrm y mae gan y person hwn ddylanwad arwyddocaol drosti'''
+
+[strings."ch.reports.people.statement-unnamed-psc"]
+hash = "959a497390f7"
+cy = '''Person â rheolaeth arwyddocaol'''
+
+[strings."ch.reports.people.statement-no-response"]
+hash = "3626c58134f1"
+cy = '''Rhoddodd y cwmni hysbysiad o dan adran 790D neu 790DA o Ddeddf Cwmnïau 2006 na chydymffurfiwyd ag ef.'''
+
+[strings."ch.reports.people.statement-failed-to-confirm"]
+hash = "38a08384182b"
+cy = '''Nid yw {name} wedi cydymffurfio â hysbysiad a roddodd y cwmni o dan adran 790E neu 790EA o Ddeddf Cwmnïau 2006.'''
+
+[strings."ch.reports.people.statement-restrictions"]
+hash = "f24abe7c1481"
+cy = '''Mae’r cwmni wedi cyhoeddi hysbysiad cyfyngu o dan baragraff 1 o Atodlen 1B i Ddeddf Cwmnïau 2006.'''
+
+[strings."ch.reports.people.statement-awaiting-confirmation"]
+hash = "30bcdb54f415"
+cy = '''Mae’r cwmni’n credu bod ganddo berson â rheolaeth arwyddocaol ond nid yw wedi cael cadarnhad ganddo eto.'''
+
+[strings."ch.reports.people.statement-partnership-none"]
+hash = "8970b88990cc"
+cy = '''Nid oes gan unrhyw unigolyn nac endid cyfreithiol reolaeth arwyddocaol dros y bartneriaeth.'''
+
+[strings."ch.reports.people.statement-partnership-not-identified"]
+hash = "537a853db9ae"
+cy = '''Mae’r bartneriaeth yn credu bod gan rywun reolaeth arwyddocaol ond nid yw wedi’u nodi.'''
+
+[strings."ch.reports.people.statement-partnership-not-confirmed"]
+hash = "fdb5adebd628"
+cy = '''Mae’r bartneriaeth wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion.'''
+
+[strings."ch.reports.people.statement-partnership-steps"]
+hash = "8f157e258647"
+cy = '''Nid yw’r bartneriaeth wedi gorffen ei chamau i ganfod a oes gan unrhyw un reolaeth arwyddocaol.'''
+
+[strings."ch.reports.people.statement-partnership-no-response"]
+hash = "949fa240010e"
+cy = '''Rhoddodd y bartneriaeth hysbysiad o dan reoliad 10 o’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017 na chydymffurfiwyd ag ef.'''
+
+[strings."ch.reports.people.statement-partnership-failed-to-confirm"]
+hash = "14c41ae0b835"
+cy = '''Rhoddodd y bartneriaeth hysbysiad o dan reoliad 11 o’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017 na chydymffurfiwyd ag ef.'''
+
+[strings."ch.reports.people.statement-partnership-restrictions"]
+hash = "bf38329427c9"
+cy = '''Mae’r bartneriaeth wedi cyhoeddi hysbysiad cyfyngu o dan baragraff 1 o Atodlen 2 i’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017.'''
+
+[strings."ch.reports.people.statement-owners-all-identified"]
+hash = "21078760853f"
+cy = '''Mae’r holl berchnogion llesiannol wedi’u nodi a gellir rhoi’r holl wybodaeth ofynnol.'''
+
+[strings."ch.reports.people.statement-owners-none-identified"]
+hash = "e43aa50f6164"
+cy = '''Nid oes unrhyw berchnogion llesiannol wedi’u nodi.'''
+
+[strings."ch.reports.people.statement-owners-some-identified"]
+hash = "eb627dd20696"
+cy = '''Mae rhai perchnogion llesiannol wedi’u nodi a gellir rhoi’r holl wybodaeth ofynnol.'''
+
+[strings."ch.reports.people.statement-owners-some-information"]
+hash = "499dd8c0a613"
+cy = '''Mae’r holl berchnogion llesiannol wedi’u nodi ond dim ond rhywfaint o’r wybodaeth ofynnol y gellir ei rhoi.'''
+
+[strings."ch.reports.people.statement-owners-some-identified-some-information"]
+hash = "0e417a565798"
+cy = '''Mae rhai perchnogion llesiannol wedi’u nodi a dim ond rhywfaint o’r wybodaeth ofynnol y gellir ei rhoi.'''
+
+[strings."ch.reports.people.statement-owners-no-change-update"]
+hash = "ff3e01d80d91"
+cy = '''Ni ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un yn ystod y cyfnod diweddaru.'''
+
+[strings."ch.reports.people.statement-owners-change-update"]
+hash = "26f10a0c6cfc"
+cy = '''Daeth rhywun yn berchennog llesiannol neu peidiodd â bod yn un yn ystod y cyfnod diweddaru.'''
+
+[strings."ch.reports.people.statement-owners-no-change-relevant"]
+hash = "7f89a4138173"
+cy = '''Mae’r endid yn credu na ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-owners-change-relevant"]
+hash = "7d27b9aa3516"
+cy = '''Mae’r endid yn credu bod rhywun wedi dod yn berchennog llesiannol neu wedi peidio â bod yn un yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-trustees-no-change-relevant"]
+hash = "fbde1a6a70c8"
+cy = '''Mae’r endid yn credu na ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un fel ymddiriedolwr yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-trustees-change-relevant"]
+hash = "e4e471283dcb"
+cy = '''Mae’r endid yn credu bod rhywun wedi dod yn berchennog llesiannol neu wedi peidio â bod yn un fel ymddiriedolwr yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-beneficiaries-no-change-relevant"]
+hash = "79e973ac66c6"
+cy = '''Mae’r endid yn credu na ddaeth neb yn fuddiolwr nac yn peidio â bod yn un yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-beneficiaries-change-relevant"]
+hash = "5009bcaac79d"
+cy = '''Mae’r endid yn credu bod rhywun wedi dod yn fuddiolwr neu wedi peidio â bod yn un yn ystod y cyfnod perthnasol.'''
 
 [strings."ch.reports.people.event-appointed"]
 hash = "601ee168af3b"

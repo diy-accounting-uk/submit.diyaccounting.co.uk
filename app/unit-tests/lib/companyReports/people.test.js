@@ -133,30 +133,12 @@ describe("the people report", () => {
       { date: "2023-09-01", event: "statement-ceased", statement: "psc-details-not-confirmed" },
       { date: "2023-07-14", event: "statement-notified", statement: "psc-details-not-confirmed" },
       { date: "2023-06-30", event: "resigned", name: "TENNANT, Marcus", role: "director" },
-      {
-        date: "2023-06-30",
-        event: "psc-ceased",
-        name: "Mr Marcus Tennant",
-        kind: "individual-person-with-significant-control",
-        naturesOfControl: ["ownership-of-shares-25-to-50-percent"],
-      },
+      { date: "2023-06-30", event: "psc-ceased", name: "Mr Marcus Tennant" },
       { date: "2021-02-01", event: "appointed", name: "PRYS, Owen", role: "secretary" },
       { date: "2019-05-04", event: "appointed", name: "TENNANT, Marcus", role: "director" },
       { date: "2019-05-04", event: "appointed", name: "BRAMWELL, Eleanor", role: "director" },
-      {
-        date: "2019-05-04",
-        event: "psc-notified",
-        name: "Mrs Eleanor Bramwell",
-        kind: "individual-person-with-significant-control",
-        naturesOfControl: ["ownership-of-shares-75-to-100-percent", "voting-rights-75-to-100-percent"],
-      },
-      {
-        date: "2019-05-04",
-        event: "psc-notified",
-        name: "Mr Marcus Tennant",
-        kind: "individual-person-with-significant-control",
-        naturesOfControl: ["ownership-of-shares-25-to-50-percent"],
-      },
+      { date: "2019-05-04", event: "psc-notified", name: "Mrs Eleanor Bramwell" },
+      { date: "2019-05-04", event: "psc-notified", name: "Mr Marcus Tennant" },
     ]);
   });
 
@@ -195,6 +177,45 @@ describe("the people report", () => {
       },
     ]);
     expect(report.statements).toEqual([{ statement: "psc-details-not-confirmed", notifiedOn: "2023-07-14", ceasedOn: "2023-09-01" }]);
+  });
+
+  test("puts on each person with significant control's event only the date and the name, since the list below the timeline gives the natures", async () => {
+    const { events } = await buildPeopleReport(COMPANY);
+
+    for (const event of events.filter((item) => item.event.startsWith("psc-"))) {
+      expect(Object.keys(event).sort()).toEqual(["date", "event", "name"]);
+    }
+  });
+
+  test("reads every page of the PSC statements", async () => {
+    const later = { statement: "no-individual-or-entity-with-signficant-control", notified_on: "2023-09-01" };
+    register[STATEMENTS] = { items: [later, STATEMENT], pageSize: 1 };
+
+    const report = await buildPeopleReport(COMPANY);
+
+    expect(calls.filter((call) => call.endpoint === STATEMENTS).map((call) => call.queryParams.start_index)).toEqual([0, 1]);
+    expect(report.statements.map((statement) => statement.statement)).toEqual([
+      "no-individual-or-entity-with-signficant-control",
+      "psc-details-not-confirmed",
+    ]);
+  });
+
+  test("keeps the name of the person a statement says has not complied with a notice", async () => {
+    register[STATEMENTS] = {
+      items: [{ statement: "psc-has-failed-to-confirm-changed-details", linked_psc_name: "Mr Marcus Tennant", notified_on: "2024-02-01" }],
+    };
+
+    const report = await buildPeopleReport(COMPANY);
+
+    expect(report.statements).toEqual([
+      { statement: "psc-has-failed-to-confirm-changed-details", linkedPscName: "Mr Marcus Tennant", notifiedOn: "2024-02-01" },
+    ]);
+    expect(report.events.find((event) => event.event === "statement-notified")).toEqual({
+      date: "2024-02-01",
+      event: "statement-notified",
+      statement: "psc-has-failed-to-confirm-changed-details",
+      linkedPscName: "Mr Marcus Tennant",
+    });
   });
 
   test("reads every page of the officers when a page is full to its own size", async () => {

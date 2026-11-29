@@ -300,14 +300,15 @@ export function getPscs(companyNumber, page) {
 }
 
 /**
- * Get a company's PSC statements fixture. Returns null for a company that has given none, so the
- * caller can respond 404 as Companies House does.
+ * Get one page of a company's PSC statements fixture. Returns null for a company that has given
+ * none, so the caller can respond 404 as Companies House does.
  * @param {string} companyNumber
+ * @param {{itemsPerPage?: number, startIndex?: number}} [page]
  * @returns {object|null}
  */
-export function getPscStatements(companyNumber) {
+export function getPscStatements(companyNumber, page) {
   const statements = pscStatementsByCompanyNumber[companyNumber];
-  return statements ? pageOf(statements) : null;
+  return statements ? pageOf(statements, page) : null;
 }
 
 /**

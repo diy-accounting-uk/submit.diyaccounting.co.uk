@@ -407,36 +407,91 @@
 
   const peopleRole = (role) => PEOPLE_ROLES()[role] || slugWords(role);
 
-  // A nature of control in words, as Companies House describes it: the share or vote band, the right
-  // over the board, or influence, and whether it is held as a trustee or as a member of a firm.
-  function peopleNature(slug) {
-    const words = String(slug || "");
-    const holding = /-as-(trust|firm)$/.exec(words)?.[1];
+  // A nature of control in words, from the parts of the register's code: the right (shares, voting
+  // rights, surplus assets, appointing directors, members or persons, influence) with its band, then
+  // how it is held (through a trust or a firm). A limited liability partnership's and an overseas
+  // entity's codes end in their kind; an overseas entity's land held by a nominee has words of its own.
+  function peopleNature(code) {
+    const kinds = /-(limited-liability-partnership|registered-overseas-entity)$/.exec(String(code || ""));
+    const overseas = kinds?.[1] === "registered-overseas-entity";
+    const words = kinds ? String(code).slice(0, -kinds[0].length) : String(code || "");
+
+    const nominee = /^registered-owner-as-nominee-(person|another-entity)-(england-wales|scotland|northern-ireland)$/.exec(words);
+    if (nominee) {
+      const places = {
+        "england-wales": () => siteText("ch.reports.people.place-england-wales", "in England and Wales"),
+        "scotland": () => siteText("ch.reports.people.place-scotland", "in Scotland"),
+        "northern-ireland": () => siteText("ch.reports.people.place-northern-ireland", "in Northern Ireland"),
+      };
+      const place = places[nominee[2]]();
+      return nominee[1] === "person"
+        ? siteText(
+            "ch.reports.people.nature-nominee-person",
+            "An overseas entity holds land or property {place} as a nominee for this person",
+            {
+              place,
+            },
+          )
+        : siteText(
+            "ch.reports.people.nature-nominee-entity",
+            "An overseas entity holds land or property {place} as a nominee for another entity of which this person is the registered beneficial owner",
+            { place },
+          );
+    }
+
+    const holding = /-as-(control-over-trust|control-over-firm|trust|firm)$/.exec(words)?.[1];
     const base = holding ? words.slice(0, -`-as-${holding}`.length) : words;
-    const natures = {
-      "ownership-of-shares-25-to-50-percent": () =>
-        siteText("ch.reports.people.nature-shares-25", "Holds more than 25% but not more than 50% of the shares"),
-      "ownership-of-shares-50-to-75-percent": () =>
-        siteText("ch.reports.people.nature-shares-50", "Holds more than 50% but less than 75% of the shares"),
-      "ownership-of-shares-75-to-100-percent": () => siteText("ch.reports.people.nature-shares-75", "Holds 75% or more of the shares"),
-      "voting-rights-25-to-50-percent": () =>
-        siteText("ch.reports.people.nature-votes-25", "Holds more than 25% but not more than 50% of the voting rights"),
-      "voting-rights-50-to-75-percent": () =>
-        siteText("ch.reports.people.nature-votes-50", "Holds more than 50% but less than 75% of the voting rights"),
-      "voting-rights-75-to-100-percent": () => siteText("ch.reports.people.nature-votes-75", "Holds 75% or more of the voting rights"),
-      "right-to-appoint-and-remove-directors": () =>
-        siteText("ch.reports.people.nature-directors", "Has the right to appoint or remove a majority of the board of directors"),
-      "significant-influence-or-control": () =>
-        siteText("ch.reports.people.nature-influence", "Has significant influence or control over the company"),
+    const bands = {
+      "25-to-50-percent": () => siteText("ch.reports.people.band-25", "More than 25% but not more than 50%"),
+      "50-to-75-percent": () => siteText("ch.reports.people.band-50", "More than 50% but less than 75%"),
+      "75-to-100-percent": () => siteText("ch.reports.people.band-75", "75% or more"),
+      "more-than-25-percent": () => siteText("ch.reports.people.band-more-than-25", "More than 25%"),
     };
-    if (!natures[base]) return slugWords(words);
-    const nature = natures[base]();
-    if (holding === "trust") return siteText("ch.reports.people.nature-as-trust", "{nature}, as a trustee of a trust", { nature });
+    const banded = /^(ownership-of-shares|voting-rights|part-right-to-share-surplus-assets|right-to-share-surplus-assets)-(.+)$/.exec(base);
+    let nature;
+    if (banded && bands[banded[2]]) {
+      const band = bands[banded[2]]();
+      if (banded[1] === "ownership-of-shares") nature = siteText("ch.reports.people.nature-shares", "{band} of the shares", { band });
+      else if (banded[1] === "voting-rights") nature = siteText("ch.reports.people.nature-votes", "{band} of the voting rights", { band });
+      else nature = siteText("ch.reports.people.nature-surplus-assets", "A right to the surplus assets: {band}", { band });
+    } else {
+      const rights = {
+        "right-to-appoint-and-remove-directors": () =>
+          siteText("ch.reports.people.nature-directors", "The right to appoint or remove directors"),
+        "right-to-appoint-and-remove-members": () => siteText("ch.reports.people.nature-members", "The right to appoint or remove members"),
+        "right-to-appoint-and-remove-person": () => siteText("ch.reports.people.nature-persons", "The right to appoint or remove persons"),
+        "significant-influence-or-control": () => siteText("ch.reports.people.nature-influence", "Significant influence or control"),
+      };
+      if (!rights[base]) return slugWords(code);
+      nature = rights[base]();
+    }
+    if (holding === "trust") {
+      return overseas
+        ? siteText("ch.reports.people.nature-as-trustee", "{nature}, as a trustee of a trust", { nature })
+        : siteText("ch.reports.people.nature-as-trust", "{nature}, with control over the trustees of a trust", { nature });
+    }
     if (holding === "firm") return siteText("ch.reports.people.nature-as-firm", "{nature}, as a member of a firm", { nature });
+    if (holding === "control-over-trust") {
+      return siteText(
+        "ch.reports.people.nature-control-over-trust",
+        "{nature}, held by a trust over which this person has significant influence",
+        { nature },
+      );
+    }
+    if (holding === "control-over-firm") {
+      return siteText(
+        "ch.reports.people.nature-control-over-firm",
+        "{nature}, held by a firm over which this person has significant influence",
+        { nature },
+      );
+    }
     return nature;
   }
 
-  function peopleStatement(statement) {
+  // A PSC statement in words. A statement that names a person with significant control who has not
+  // complied with a notice carries that person's name.
+  function peopleStatement(statement, linkedPscName) {
+    const name = linkedPscName || siteText("ch.reports.people.statement-unnamed-psc", "A person with significant control");
     const statements = {
       "no-individual-or-entity-with-signficant-control": () =>
         siteText("ch.reports.people.statement-none", "No individual or legal entity has significant control of the company."),
@@ -454,6 +509,124 @@
         siteText(
           "ch.reports.people.statement-not-confirmed",
           "The company has identified a person with significant control but has not confirmed all their details.",
+        ),
+      "psc-contacted-but-no-response": () =>
+        siteText(
+          "ch.reports.people.statement-no-response",
+          "The company gave a notice under section 790D or 790DA of the Companies Act 2006 that has not been complied with.",
+        ),
+      "psc-has-failed-to-confirm-changed-details": () =>
+        siteText(
+          "ch.reports.people.statement-failed-to-confirm",
+          "{name} has not complied with a notice the company gave under section 790E or 790EA of the Companies Act 2006.",
+          { name },
+        ),
+      "restrictions-notice-issued-to-psc": () =>
+        siteText(
+          "ch.reports.people.statement-restrictions",
+          "The company has issued a restrictions notice under paragraph 1 of Schedule 1B to the Companies Act 2006.",
+        ),
+      "awaiting-confirmation-from-psc": () =>
+        siteText(
+          "ch.reports.people.statement-awaiting-confirmation",
+          "The company believes it has a person with significant control but has not yet had their confirmation.",
+        ),
+      "no-individual-or-entity-with-signficant-control-partnership": () =>
+        siteText(
+          "ch.reports.people.statement-partnership-none",
+          "No individual or legal entity has significant control of the partnership.",
+        ),
+      "psc-exists-but-not-identified-partnership": () =>
+        siteText(
+          "ch.reports.people.statement-partnership-not-identified",
+          "The partnership believes someone has significant control but has not identified them.",
+        ),
+      "psc-details-not-confirmed-partnership": () =>
+        siteText(
+          "ch.reports.people.statement-partnership-not-confirmed",
+          "The partnership has identified a person with significant control but has not confirmed all their details.",
+        ),
+      "steps-to-find-psc-not-yet-completed-partnership": () =>
+        siteText(
+          "ch.reports.people.statement-partnership-steps",
+          "The partnership has not finished its steps to find out whether anyone has significant control.",
+        ),
+      "psc-contacted-but-no-response-partnership": () =>
+        siteText(
+          "ch.reports.people.statement-partnership-no-response",
+          "The partnership gave a notice under regulation 10 of the Scottish Partnerships (Register of People with Significant Control) Regulations 2017 that has not been complied with.",
+        ),
+      "psc-has-failed-to-confirm-changed-details-partnership": () =>
+        siteText(
+          "ch.reports.people.statement-partnership-failed-to-confirm",
+          "The partnership gave a notice under regulation 11 of the Scottish Partnerships (Register of People with Significant Control) Regulations 2017 that has not been complied with.",
+        ),
+      "restrictions-notice-issued-to-psc-partnership": () =>
+        siteText(
+          "ch.reports.people.statement-partnership-restrictions",
+          "The partnership has issued a restrictions notice under paragraph 1 of Schedule 2 to the Scottish Partnerships (Register of People with Significant Control) Regulations 2017.",
+        ),
+      "all-beneficial-owners-identified": () =>
+        siteText(
+          "ch.reports.people.statement-owners-all-identified",
+          "All beneficial owners have been identified and all the required information can be given.",
+        ),
+      "no-beneficial-owner-identified": () =>
+        siteText("ch.reports.people.statement-owners-none-identified", "No beneficial owners have been identified."),
+      "at-least-one-beneficial-owner-unidentified": () =>
+        siteText(
+          "ch.reports.people.statement-owners-some-identified",
+          "Some beneficial owners have been identified and all the required information can be given.",
+        ),
+      "information-not-provided-for-at-least-one-beneficial-owner": () =>
+        siteText(
+          "ch.reports.people.statement-owners-some-information",
+          "All beneficial owners have been identified but only some of the required information can be given.",
+        ),
+      "at-least-one-beneficial-owner-unidentified-and-information-not-provided-for-at-least-one-beneficial-owner": () =>
+        siteText(
+          "ch.reports.people.statement-owners-some-identified-some-information",
+          "Some beneficial owners have been identified and only some of the required information can be given.",
+        ),
+      "nobody-has-become-or-ceased-to-be-a-beneficial-owner": () =>
+        siteText(
+          "ch.reports.people.statement-owners-no-change-update",
+          "Nobody became or ceased to be a beneficial owner during the update period.",
+        ),
+      "somebody-has-become-or-ceased-to-be-a-beneficial-owner": () =>
+        siteText(
+          "ch.reports.people.statement-owners-change-update",
+          "Somebody became or ceased to be a beneficial owner during the update period.",
+        ),
+      "no-change-beneficial-owner-relevant-period": () =>
+        siteText(
+          "ch.reports.people.statement-owners-no-change-relevant",
+          "The entity believes nobody became or ceased to be a beneficial owner during the relevant period.",
+        ),
+      "change-beneficial-owner-relevant-period": () =>
+        siteText(
+          "ch.reports.people.statement-owners-change-relevant",
+          "The entity believes somebody became or ceased to be a beneficial owner during the relevant period.",
+        ),
+      "no-trust-involved-relevant-period": () =>
+        siteText(
+          "ch.reports.people.statement-trustees-no-change-relevant",
+          "The entity believes nobody became or ceased to be a beneficial owner as a trustee during the relevant period.",
+        ),
+      "trust-involved-relevant-period": () =>
+        siteText(
+          "ch.reports.people.statement-trustees-change-relevant",
+          "The entity believes somebody became or ceased to be a beneficial owner as a trustee during the relevant period.",
+        ),
+      "no-change-beneficiary-relevant-period": () =>
+        siteText(
+          "ch.reports.people.statement-beneficiaries-no-change-relevant",
+          "The entity believes nobody became or ceased to be a beneficiary during the relevant period.",
+        ),
+      "change-beneficiary-relevant-period": () =>
+        siteText(
+          "ch.reports.people.statement-beneficiaries-change-relevant",
+          "The entity believes somebody became or ceased to be a beneficiary during the relevant period.",
         ),
     };
     return statements[statement] ? statements[statement]() : slugWords(statement);
@@ -490,12 +663,12 @@
     if (event.event === "statement-notified") {
       return siteText("ch.reports.people.event-statement-notified", "Statement notified on {date}: {statement}", {
         date,
-        statement: peopleStatement(event.statement),
+        statement: peopleStatement(event.statement, event.linkedPscName),
       });
     }
     return siteText("ch.reports.people.event-statement-ceased", "Statement ceased on {date}: {statement}", {
       date,
-      statement: peopleStatement(event.statement),
+      statement: peopleStatement(event.statement, event.linkedPscName),
     });
   }
 
@@ -596,7 +769,9 @@
       container.appendChild(element("h5", null, siteText("ch.reports.people.statements-heading", "Statements about significant control")));
       const list = element("ul", "company-report-statements");
       statements.forEach((statement) => {
-        list.appendChild(element("li", null, [peopleStatement(statement.statement), peopleDates(statement)].join(" ")));
+        list.appendChild(
+          element("li", null, [peopleStatement(statement.statement, statement.linkedPscName), peopleDates(statement)].join(" ")),
+        );
       });
       container.appendChild(list);
     }
