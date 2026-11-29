@@ -45,6 +45,7 @@ import { apiEndpoint as testUserEndpoint } from "./routes/test-user.js";
 import { apiEndpoint as companiesHouseEndpoint } from "./routes/companies-house.js";
 import { apiEndpoint as companiesHouseXmlGatewayEndpoint } from "./routes/companies-house-xmlgw.js";
 import { apiEndpoint as hmrcTransactionEngineEndpoint } from "./routes/hmrc-transaction-engine.js";
+import { apiEndpoint as hmrcMakePaymentEndpoint } from "./routes/hmrc-make-payment.js";
 import { apiEndpoint as openapiEndpoint } from "./routes/openapi.js";
 
 /**
@@ -124,6 +125,7 @@ export function createApp() {
   companiesHouseEndpoint(app);
   companiesHouseXmlGatewayEndpoint(app);
   hmrcTransactionEngineEndpoint(app);
+  hmrcMakePaymentEndpoint(app);
 
   // OpenAPI spec serving
   openapiEndpoint(app);
