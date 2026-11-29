@@ -8,7 +8,8 @@
 // the browser sent to HMRC), Direct Debit in place of the button, an amount of 0, bank transfer with
 // copy buttons, the due date and GOV.UK links, the readback of each status, the test scenario under
 // developer options, Welsh, and no panel where the catalogue does not list the activity. The payment
-// routes are stubbed.
+// routes are stubbed; the start and status calls carry the ID token in the Authorization header,
+// which the routes' JWT authorizer reads.
 
 import { test, expect } from "@playwright/test";
 import fs from "fs";
@@ -20,6 +21,7 @@ const BASE = "http://localhost:3000";
 const VRN = "123456789";
 const JOURNEY = "6f9a1c2e-4b3d-4e5f-8a7b-9c0d1e2f3a4b";
 const HMRC_PAGE = "https://www.tax.service.gov.uk/pay/vat/simulated-journey";
+const ID_TOKEN = "header.id-token-payload.signature";
 
 const CONTENT_TYPES = { ".js": "application/javascript", ".css": "text/css", ".toml": "text/x-toml" };
 
@@ -40,10 +42,11 @@ function hostPage(language) {
     <script src="/lib/toml-parser.js"></script>
     <script src="/lib/money-format.js"></script>
     <script>
+      localStorage.setItem("cognitoIdToken", "${ID_TOKEN}");
       window.getGovClientHeaders = async () => ({ "Gov-Client-Device-ID": "device-1" });
       window.readHmrcAccount = async () => "synthetic";
-      window.authorizedFetch = (url, options) => fetch(url, options);
     </script>
+    <script type="module" src="/lib/services/api-client.js"></script>
   </body>
 </html>`;
 }
@@ -140,6 +143,8 @@ test.describe("The VAT ways-to-pay panel", () => {
     expect(requests[0].body).toEqual({ vrn: VRN, amountInPence: 123456, backPath: "hmrc/vat/vatLiabilities.html" });
     expect(requests[0].headers["gov-client-device-id"]).toBe("device-1");
     expect(requests[0].headers.hmrcaccount).toBe("synthetic");
+    expect(requests[0].headers.authorization).toBe(`Bearer ${ID_TOKEN}`);
+    expect(requests[0].headers["x-authorization"]).toBeUndefined();
     expect(requests[0].headers["gov-test-scenario"]).toBeUndefined();
     await page.goto(`${BASE}/host.html`);
     expect(await page.evaluate(() => sessionStorage.getItem("vatPaymentJourney"))).toBe(JSON.stringify({ clientJourneyId: JOURNEY }));
@@ -286,6 +291,7 @@ test.describe("The readback on the payment's back page", () => {
       await expect(page.locator("#status .vat-ways-to-pay-status")).toHaveText(text);
       expect(requests.map((request) => request.pathname)).toEqual([`/api/v1/hmrc/vat/payment/${JOURNEY}`]);
       expect(requests[0].headers["gov-client-device-id"]).toBe("device-1");
+      expect(requests[0].headers.authorization).toBe(`Bearer ${ID_TOKEN}`);
       const journey = await page.evaluate(() => sessionStorage.getItem("vatPaymentJourney"));
       expect(journey && JSON.parse(journey).clientJourneyId).toBe(kept ?? null);
     });

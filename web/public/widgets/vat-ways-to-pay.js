@@ -152,7 +152,7 @@ function payNowSection({ reference, amountInPence, backPath, directDebit }) {
     button.disabled = true;
     problem.hidden = true;
     try {
-      const response = await window.authorizedFetch("/api/v1/hmrc/vat/payment", {
+      const response = await window.fetchWithIdToken("/api/v1/hmrc/vat/payment", {
         method: "POST",
         headers: await requestHeaders(scenario?.value),
         body: JSON.stringify({ vrn: reference, amountInPence, backPath: backPathFor(backPath) }),
@@ -320,7 +320,7 @@ export async function readBackPayment(container) {
   status.setAttribute("role", "status");
   let answer;
   try {
-    const response = await window.authorizedFetch(`/api/v1/hmrc/vat/payment/${encodeURIComponent(journey.clientJourneyId)}`, {
+    const response = await window.fetchWithIdToken(`/api/v1/hmrc/vat/payment/${encodeURIComponent(journey.clientJourneyId)}`, {
       method: "GET",
       // HMRC's sandbox keeps no journey: the status answers from the scenario the start chose.
       headers: await requestHeaders(journey.testScenario),
