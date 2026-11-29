@@ -31,7 +31,7 @@
 
 ## Status
 
-defined 2026-11-25; its rows are off `NEXT.md`, and both plans have passed `/plan-review-loop`. Bramble starts only when the operator asks for it; comet's merge does not start it (operator, 2026-11-27). On that request its rows go on the board and wave 1 branches from `origin/main`. Refined 2026-11-29 against `main`: every path the rows name resolves or is a file the row creates; `AccountStack`'s Lambda count is 41 (`SubmitApplicationCdkResourceTest.java` line 309); the `AWS::Athena::NamedQuery` count is 84 (`VIEW_COUNT` 83), so a row that adds a view raises both; OPAY1 step 2 is done, so PAY6 follows only PAY4 and PAY5; no wave order or shared-file clash.
+defined 2026-11-25; its rows are off `NEXT.md`, and both plans have passed `/plan-review-loop`. The operator started bramble on 2026-11-29; its waves are on `NEXT.md` as one row, BRM, with this plan as the brief. Refined 2026-11-29 against `main`: every path the rows name resolves or is a file the row creates; `AccountStack`'s Lambda count is 41 (`SubmitApplicationCdkResourceTest.java` line 309); the `AWS::Athena::NamedQuery` count is 84 (`VIEW_COUNT` 83), so a row that adds a view raises both; OPAY1 step 2 is done, so PAY6 follows only PAY4 and PAY5; no wave order or shared-file clash.
 
 ## The goal
 
@@ -93,7 +93,7 @@ Use what is paid for (the laptop, the subscriptions, the cloud workers) and spen
 
 The due page chain (DUE6, DUE7, DUE8, DUE9, DUE12) and the email chain (DUE10, DUE11) each stay on one worker across waves, as a queue.
 
-W1 state: pending.
+W1 state: building (2026-11-29): cr4 flint, cr5 harbour, cr7 indigo, cr9 jasper, due5 kestrel, cl4 lantern, pay-client maple, fee-disputes nimbus, gl-read onyx; pebble integrates onto `claude/bramble-set`.
 
 ## Waves (spreadsheets)
 
@@ -107,7 +107,7 @@ W1 state: pending.
 | S4 | gl-books-page | GLS14 | Sonnet | the books page records a filing from a link (section 3.8) |
 
 
-S1 state: pending.
+S1 state: building (2026-11-29): gl-ties cedar, gl-labels dynamo.
 
 ## Gates
 
