@@ -63,6 +63,24 @@ export async function setZoom(page, percent) {
   await page.waitForTimeout(1500);
 }
 
+/** The cell in row 1 of each column, as GoToCell wants it: sheet "PurchasesApr", columns ["C", "F"] give $PurchasesApr.C1 and $PurchasesApr.F1. */
+export function firstRowCells(sheet, columns) {
+  return columns.map((column) => {
+    if (!/^[A-Z]{1,3}$/.test(column)) throw new Error(`"${column}" is not a column letter`);
+    return libreOfficeReference(`${sheet}!${column}1`);
+  });
+}
+
+// Hides each column of the sheet, so a crop over the columns either side of it shows them side by side.
+// The cursor visits each column and LibreOffice hides the column the cursor is in.
+export async function hideColumns(page, sheet, columns) {
+  for (const cell of firstRowCells(sheet, columns)) {
+    await goToCell(page, cell);
+    await page.evaluate(() => window.app.map.sendUnoCommand(".uno:HideColumn"));
+    await page.waitForTimeout(300);
+  }
+}
+
 export async function waitForWorkbook(page, { timeoutMs = 120000 } = {}) {
   await page.locator("#pos_window-input-address").waitFor({ state: "visible", timeout: timeoutMs });
   await page.waitForFunction(() => window.app?.socket && window.app?.calc?.cellCursorRectangle, null, { timeout: timeoutMs });

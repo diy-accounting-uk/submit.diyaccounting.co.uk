@@ -15,12 +15,22 @@ vi.mock("../../../scripts/lib/video/overlay.js", () => ({
   typeChar: vi.fn(async () => {}),
 }));
 
-import { libreOfficeReference, zoomStepFor } from "../../../scripts/lib/video/collabora.js";
+import { libreOfficeReference, zoomStepFor, firstRowCells } from "../../../scripts/lib/video/collabora.js";
 import { groupFor } from "../../../scripts/lib/video/pacing.js";
 import { validateScript } from "../../../scripts/lib/video/scriptSchema.js";
 import { executeAction } from "../../../scripts/lib/video/actions.js";
 import * as overlay from "../../../scripts/lib/video/overlay.js";
 import fs from "fs";
+
+describe("firstRowCells", () => {
+  test("names row 1 of each column on the sheet", () => {
+    expect(firstRowCells("PurchasesApr", ["C", "D", "F"])).toEqual(["$PurchasesApr.C1", "$PurchasesApr.D1", "$PurchasesApr.F1"]);
+  });
+
+  test("refuses a column that is not letters", () => {
+    expect(() => firstRowCells("PurchasesApr", ["C1"])).toThrow(/column letter/);
+  });
+});
 
 describe("libreOfficeReference", () => {
   test("a one-word sheet name takes a leading dollar", () => {
@@ -62,6 +72,15 @@ describe("sheet actions in the scene script", () => {
     expect(groupFor("sheetPoint")).toBe(2);
     expect(groupFor("sheetPrepare")).toBeNull();
     expect(groupFor("sheetZoom")).toBeNull();
+    expect(groupFor("sheetHideColumns")).toBeNull();
+  });
+
+  test("a sheetHideColumns step names a sheet and column letters", () => {
+    const script = JSON.parse(fs.readFileSync("videos/accounting-spreadsheet-profit.json", "utf8"));
+    const withStep = (step) => ({ ...script, scenes: [{ id: "setup", chapter: "Setup", offCamera: true, steps: [step] }] });
+    expect(() => validateScript(withStep({ action: "sheetHideColumns", sheet: "PurchasesApr", columns: ["C", "D", "F"] }))).not.toThrow();
+    expect(() => validateScript(withStep({ action: "sheetHideColumns", sheet: "PurchasesApr", columns: ["c"] }))).toThrow(/columns/);
+    expect(() => validateScript(withStep({ action: "sheetHideColumns", sheet: "PurchasesApr", columns: [] }))).toThrow(/columns/);
   });
 
   test("the accounting spreadsheet script validates", () => {

@@ -59,6 +59,21 @@
         {
           "action": "sheetZoom",
           "percent": 120
+        },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "PurchasesApr",
+          "columns": ["C", "D", "F"],
+          "note": "The purchases stills show the date, supplier, expense letter and amount side by side."
+        },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "PurchasesMay",
+          "columns": ["C", "D", "F"]
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Home!A1"
         }
       ]
     },
@@ -73,7 +88,7 @@
           "headline": "The Basic Sole Trader workbook",
           "keyWord": "Basic Sole Trader",
           "crop": {
-            "cells": "Home!B6:E19"
+            "cells": "Home!C6:D19"
           }
         },
         {
@@ -85,7 +100,7 @@
           "dwellMs": 600,
           "instruction": "Download the Basic Sole Trader workbook from the spreadsheets site and open it; each month has a sheet for sales and one for purchases.",
           "crop": {
-            "cells": "Home!B6:E19"
+            "cells": "Home!C6:D19"
           }
         }
       ]
@@ -232,7 +247,7 @@
           "keyWord": "purchase",
           "instruction": "Choose the sheet for April's purchases.",
           "crop": {
-            "cells": "PurchasesApr!A1:F15"
+            "cells": "PurchasesApr!A1:G15"
           }
         },
         {
@@ -251,16 +266,6 @@
         },
         {
           "action": "sheetType",
-          "text": "",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
-          "text": "Bank",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
           "text": "s",
           "then": "Tab",
           "caption": "The expense letter sorts it. S is for stock you sell.",
@@ -268,13 +273,8 @@
           "keyWord": "S",
           "instruction": "Enter the expense letter, such as s for stock and materials.",
           "crop": {
-            "cells": "PurchasesApr!A28:F39"
+            "cells": "PurchasesApr!A28:G39"
           }
-        },
-        {
-          "action": "sheetType",
-          "text": "",
-          "then": "Tab"
         },
         {
           "action": "sheetType",
@@ -285,7 +285,7 @@
           "keyWord": "200",
           "instruction": "Enter the amount of the purchase.",
           "crop": {
-            "cells": "PurchasesApr!A28:F39"
+            "cells": "PurchasesApr!A28:G39"
           }
         }
       ]
@@ -359,29 +359,14 @@
         },
         {
           "action": "sheetType",
-          "text": "",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
-          "text": "Bank",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
           "text": "a",
           "then": "Tab",
           "caption": "And leaflets to find new customers. A is for advertising.",
           "headline": "Letter A: advertising",
           "keyWord": "advertising",
           "crop": {
-            "cells": "PurchasesMay!A31:F42"
+            "cells": "PurchasesMay!A31:G42"
           }
-        },
-        {
-          "action": "sheetType",
-          "text": "",
-          "then": "Tab"
         },
         {
           "action": "sheetType",
@@ -392,7 +377,7 @@
           "keyWord": "100",
           "instruction": "Enter May's sale and each purchase on May's sheets, using a for advertising.",
           "crop": {
-            "cells": "PurchasesMay!A31:F42"
+            "cells": "PurchasesMay!A31:G42"
           }
         }
       ]

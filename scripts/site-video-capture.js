@@ -216,6 +216,8 @@ function describeStep(step, waitMs, values, now) {
       return "opens the workbook";
     case "sheetZoom":
       return `zooms the sheet to ${step.percent}%`;
+    case "sheetHideColumns":
+      return `hides columns ${step.columns.join(", ")} of ${step.sheet}`;
     case "sheetCell":
     case "sheetPoint":
       return `points at ${step.cell}`;
