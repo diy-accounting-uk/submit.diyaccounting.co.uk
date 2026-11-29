@@ -21,6 +21,8 @@ The name (operator, 2026-11-29): **DIY Accounting Annual Ledger**, at `ledger.di
 
 > "Option C: two strands, this year and last" - but it expands in to something like "Option B: one row per filing" - and you can look right and left to see the year before or after, and pinch out to see 3 years with different overlapping periods from "Option B: one row per filing" clearly visible accross the years.
 
+Round 4's review changes taken (operator, 2026-11-29): all five. Before "Check and file on Submit", say what Submit needs and offer "Save to your account and continue"; "1 more due soon" on the phone header; the pages agree on state; the bank page's opening balance agrees with year-end cash; Priya's overdue payment on account is not deducted from her 31 January total.
+
 Round 3's changes taken: 1a (the next deadline card covers both businesses, overdue first), 1b (the save status line on every journey page), 1c (the two bank page fixes), and 2A for the sole trader's statement balance: recorded only, as the engine does today.
 
 ## Goal
