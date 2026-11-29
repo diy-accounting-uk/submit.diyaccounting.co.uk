@@ -343,32 +343,28 @@ const BOOK_TOOLS_PROVED = [
   "look_up_rule",
   "find_help",
   "book_format",
-  "extract_book",
-  "save_workbook",
-  "edit_lines",
+  "upload_book_link",
+  "download_book_link",
+  "add_sale_line",
+  "change_line",
+  "remove_line",
   "undo_book_change",
   "roll_forward",
   "new_book",
   "new_book_from_register",
 ];
 
-const SALE_EDIT = {
-  edit: "addSaleLine",
-  params: {
-    line: {
-      entryNumber: "TXN-9001",
-      sourceJournalID: "sales",
-      postingDate: "2025-06-15",
-      accountMainID: "4000",
-      amount: 1200,
-      documentType: "invoice",
-      documentReference: "INV-9001",
-      detailComment: "Acme Ltd",
-      lineItemComment: "Brickwork",
-      taxCode: "S",
-      taxRate: 0.2,
-    },
-  },
+const SALE = {
+  entryNumber: "TXN-9001",
+  postingDate: "2025-06-15",
+  accountMainID: "4000",
+  amount: 1200,
+  documentType: "invoice",
+  documentReference: "INV-9001",
+  detailComment: "Acme Ltd",
+  lineItemComment: "Brickwork",
+  taxCode: "S",
+  taxRate: 0.2,
 };
 
 test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new ones, and gets rules, help and the form links", async ({
@@ -452,22 +448,26 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       /*  THE UPLOAD AND DOWNLOAD LINKS      */
       /* ********************************** */
 
-      const upload = await answerOf("extract_book");
+      const upload = await answerOf("upload_book_link");
       expect(new URL(upload.uploadLink).pathname).toBe("/records.html");
-      const download = await answerOf("save_workbook", { format: "zip" });
+      const download = await answerOf("download_book_link", { format: "zip" });
       expect(new URL(download.downloadLink).searchParams.get("bookId")).toBe(bookId);
 
-      /* ************************************************* */
-      /*  A CHANGE SAVED, THEN UNDONE TO THE FIRST VERSION   */
-      /* ************************************************* */
+      /* ************************************************************ */
+      /*  A LINE ADDED, CHANGED AND REMOVED, EACH A VERSION; AN UNDO    */
+      /* ************************************************************ */
 
-      const edited = await answerOf("edit_lines", { edits: [SALE_EDIT] });
-      expect(edited.bookId).toBe(bookId);
-      expect(edited.version).toBe(edited.previousVersion + 1);
-      expect(edited.movedFigures.length).toBeGreaterThan(0);
+      const added = await answerOf("add_sale_line", SALE);
+      expect(added.bookId).toBe(bookId);
+      expect(added.version).toBe(added.previousVersion + 1);
+      expect(added.movedFigures.length).toBeGreaterThan(0);
+      const changed = await answerOf("change_line", { entryNumber: SALE.entryNumber, amount: 1250 });
+      expect(changed).toMatchObject({ previousVersion: added.version, lineCount: added.lineCount });
+      const removed = await answerOf("remove_line", { entryNumber: SALE.entryNumber });
+      expect(removed).toMatchObject({ previousVersion: changed.version, lineCount: added.lineCount - 1 });
       const undone = await answerOf("undo_book_change");
-      expect(undone).toMatchObject({ bookId, restoredVersion: edited.previousVersion, previousVersion: edited.version });
-      expect(undone.lineCount).toBe(edited.lineCount - 1);
+      expect(undone).toMatchObject({ bookId, restoredVersion: removed.previousVersion, previousVersion: removed.version });
+      expect(undone.lineCount).toBe(added.lineCount);
 
       /* ******************************************************** */
       /*  NEW DIYA-GL BOOKS: NEXT YEAR, AN EMPTY ONE, THE REGISTER   */

@@ -56,8 +56,25 @@ const VALID_PRODUCTS = ["bst", "se", "taxi", "ltd"];
 const PROVENANCE_FIELDS = ["formatVersion", "engineVersion", "taxDataHash", "templateHash", "reconciledCommit"];
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 // What may have made a version: an assistant's tool on the hosted connector, or an import on the
-// records page.
-const CHANGE_TOOLS = ["edit_lines", "new_book", "new_book_from_register", "roll_forward", "undo_book_change", "import"];
+// records page. edit_lines made the versions saved before each line edit became a tool of its own.
+const CHANGE_TOOLS = [
+  "edit_lines",
+  "add_sale_line",
+  "add_purchase_line",
+  "add_bank_line",
+  "add_payroll_line",
+  "change_line",
+  "remove_line",
+  "change_payroll_line",
+  "set_dividend",
+  "set_members",
+  "set_charges",
+  "new_book",
+  "new_book_from_register",
+  "roll_forward",
+  "undo_book_change",
+  "import",
+];
 const MAX_EDITS_PER_CHANGE = 50;
 
 class WriteRaceError extends Error {}

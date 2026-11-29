@@ -30050,6 +30050,10 @@ cy = '''Caiff eich llyfrau DIYA-GL eu cadw gyda’ch cyfrif. Mewngofnodwch i’w
 hash = "b4a458ae826c"
 cy = '''{count} newid i linellau gan gynorthwyydd'''
 
+[strings."records.change-company"]
+hash = "4b8f0be1f109"
+cy = '''Difidend neu gofrestrau’r cwmni wedi’u newid gan gynorthwyydd'''
+
 [strings."records.change-undo"]
 hash = "259a991dcc14"
 cy = '''Dadwneud, yn ôl i fersiwn {version}'''
@@ -30285,7 +30289,7 @@ cy = '''Nid oes dim wedi’i anfon at Dŷ’r Cwmnïau. Nid oes gan eich cyfrif 
 hash = "588425249452"
 cy = '''Cael tocyn diwrnod'''
 
-# == The hosted MCP connector on prod: Your records on the tools page, and the privacy policy's part for thirty tools ==
+# == The hosted MCP connector on prod: Your records on the tools page, and the privacy policy's part for thirty-nine tools ==
 
 [strings."tools.your-records-dbfeba"]
 hash = "dbfeba7e4e0e"
@@ -30295,9 +30299,9 @@ cy = '''Eich cofnodion'''
 hash = "dbc56620a9e5"
 cy = '''Y llyfrau DIYA-GL sydd wedi’u cadw yn eich cyfrif: uwchlwytho taenlen fel un, lawrlwytho un, a gweld pob fersiwn.'''
 
-[strings."privacy.you-can-connect-an-ai-client-a47872"]
-hash = "a47872cc84e1"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw deg ar hugain o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
+[strings."privacy.you-can-connect-an-ai-client-1e3b68"]
+hash = "1e3b68e6f613"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw pedwar ar bymtheg ar hugain o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
 
 [strings."privacy.the-figures-and-lines-of-an-c96b42"]
 hash = "c96b4218a116"

@@ -19,7 +19,7 @@ import { deriveItsaAnnualSubmission } from "./itsa-tools.js";
 import { CHANGES_OUTSIDE, READS } from "./tool-annotations.js";
 import { runForClients, RUN_FOR_CLIENTS_TOOLS } from "./batch-tools.js";
 import { ACCOUNTS_FILING_SENTENCE, COMPANY_TAX_RETURN_FILING_SENTENCE, VAT_FILING_SENTENCE } from "./handoff-tools.js";
-import { HOSTED_WRITE_OVERRIDES } from "./hosted-write-tools.js";
+import { HOSTED_WRITE_OVERRIDES, LINE_EDIT_TOOL_NAMES } from "./hosted-write-tools.js";
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "./hosted-register-book.js";
 
 // The book tools read and write the server's filesystem, which a hosted caller never reaches.
@@ -76,12 +76,12 @@ export const HOSTED_TOOL_NAMES = [
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
   "prepare_company_tax_return",
-  "edit_lines",
+  ...LINE_EDIT_TOOL_NAMES,
   "new_book",
   "roll_forward",
   "undo_book_change",
-  "extract_book",
-  "save_workbook",
+  "upload_book_link",
+  "download_book_link",
   "new_book_from_register",
   "find_help",
   "book_format",
@@ -115,12 +115,12 @@ const PROD_HOSTED_TOOL_NAMES = [
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
   "prepare_company_tax_return",
-  "edit_lines",
+  ...LINE_EDIT_TOOL_NAMES,
   "new_book",
   "roll_forward",
   "undo_book_change",
-  "extract_book",
-  "save_workbook",
+  "upload_book_link",
+  "download_book_link",
   "new_book_from_register",
   "find_help",
   "book_format",
@@ -160,12 +160,14 @@ const PROD_HOSTED_INSTRUCTIONS =
   "range. checks gives every book check with its verdict and the lines that fail it. lines reads the book's lines, " +
   "filtered and grouped, to answer who the best customer is or what was spent on something. chart gives the chart of " +
   "accounts and where each account lands in the accounts. book gives the book's period, business, tax settings and " +
-  "registers. edit_lines records or corrects sales, purchases and bank lines and saves the book as its next version; " +
-  "say what changed, and use undo_book_change when the person says a change was wrong. new_book starts an empty " +
+  "registers. add_sale_line, add_purchase_line, add_bank_line and add_payroll_line record a line; change_line and " +
+  "change_payroll_line correct one; remove_line removes one; set_dividend, set_members and set_charges set a company's " +
+  "dividend and registers. Each saves the book as its next version; say what changed, and use undo_book_change when " +
+  "the person says a change was wrong. new_book starts an empty " +
   "DIYA-GL book for a new business. roll_forward starts next year's DIYA-GL book from the open one. " +
   "new_book_from_register starts a company's next DIYA-GL book from the Companies House register and its last filed " +
-  "accounts. extract_book gives the link where the person uploads a spreadsheet or package zip as a DIYA-GL book. " +
-  "save_workbook gives the link that downloads the open book as a spreadsheet or a file. look_up_rule answers a tax " +
+  "accounts. upload_book_link gives the link where the person uploads a spreadsheet or package zip as a DIYA-GL book. " +
+  "download_book_link gives the link that downloads the open book as a spreadsheet or a file. look_up_rule answers a tax " +
   "rule, rate or deadline with its gov.uk source; quote the source and send the person to HMRC or Companies House for " +
   "a ruling. find_help finds the Submit guide, the MCP page or the knowledge base article that answers a question; " +
   "give its link. book_format describes the DIYA-GL book's files and fields, or the CT600 box map. " +

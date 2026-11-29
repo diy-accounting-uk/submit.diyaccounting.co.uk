@@ -3769,6 +3769,7 @@ window.WELSH_TEXT = {
   "receipts.submission-number": "rhif cyflwyniad {number}",
   "receipts.unnamed": "Derbynneb heb enw",
   "records.book-period": "{start} i {end}, fersiwn {version}",
+  "records.change-company": "Difidend neu gofrestrau’r cwmni wedi’u newid gan gynorthwyydd",
   "records.change-edit": "{count} newid i linellau gan gynorthwyydd",
   "records.change-import": "Wedi’i uwchlwytho ar y dudalen hon",
   "records.change-new": "Wedi’i ddechrau gan gynorthwyydd",

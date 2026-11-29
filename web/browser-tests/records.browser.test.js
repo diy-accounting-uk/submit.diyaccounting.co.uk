@@ -44,11 +44,14 @@ const STORED_BOOK = {
   product: "ltd",
   periodCoveredStart: "2025-04-01",
   periodCoveredEnd: "2026-03-31",
-  latestVersion: 3,
+  latestVersion: 6,
   versions: [
     { version: 1, createdAt: "2026-11-01T10:00:00.000Z", change: { tool: "import" } },
     { version: 2, createdAt: "2026-11-02T10:00:00.000Z", change: { tool: "edit_lines", editCount: 2 } },
     { version: 3, createdAt: "2026-11-03T10:00:00.000Z", change: { tool: "undo_book_change", restoredVersion: 1 } },
+    { version: 4, createdAt: "2026-11-04T10:00:00.000Z", change: { tool: "add_sale_line", editCount: 1 } },
+    { version: 5, createdAt: "2026-11-05T10:00:00.000Z", change: { tool: "change_line", editCount: 3 } },
+    { version: 6, createdAt: "2026-11-06T10:00:00.000Z", change: { tool: "set_dividend", editCount: 1 } },
   ],
 };
 
@@ -111,8 +114,11 @@ test.describe("the records page", () => {
 
     const item = page.locator(`#bookList li[data-book-id="${STORED_BOOK.bookId}"]`);
     await expect(item.locator("h3")).toHaveText("Precision Code Ltd");
-    await expect(item).toContainText("2025-04-01 to 2026-03-31, version 3");
+    await expect(item).toContainText("2025-04-01 to 2026-03-31, version 6");
     await expect(item.locator(".record-versions li")).toHaveText([
+      "2026-11-06 The company's dividend or registers changed by an assistant",
+      "2026-11-05 3 line changes by an assistant",
+      "2026-11-04 1 line changes by an assistant",
       "2026-11-03 Undo, back to version 1",
       "2026-11-02 2 line changes by an assistant",
       "2026-11-01 Uploaded on this page",

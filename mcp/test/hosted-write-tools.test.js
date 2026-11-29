@@ -10,7 +10,15 @@ import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames, REVIEWER_GROUP } from "../lib/hosted-tools.js";
-import { HOSTED_WRITE_OVERRIDES, HOSTED_WRITE_TOOL_NAMES, STALE_BOOK_MESSAGE } from "../lib/hosted-write-tools.js";
+import { z } from "zod";
+
+import {
+  HOSTED_WRITE_OVERRIDES,
+  HOSTED_WRITE_TOOL_NAMES,
+  LINE_EDIT_TOOL_NAMES,
+  LINE_SCHEMA,
+  STALE_BOOK_MESSAGE,
+} from "../lib/hosted-write-tools.js";
 import { createServer } from "../lib/server.js";
 import { fakeBookStore } from "./helpers/fake-book-store.js";
 
@@ -28,23 +36,20 @@ async function openSavedBook(store, bookId = "11111111-2222-4333-8444-5555555555
 }
 
 const SALE = {
-  edit: "addSaleLine",
-  params: {
-    line: {
-      entryNumber: "TXN-9001",
-      sourceJournalID: "sales",
-      postingDate: "2025-06-15",
-      accountMainID: "4000",
-      amount: 1200,
-      documentType: "invoice",
-      documentReference: "INV-9001",
-      detailComment: "Acme Ltd",
-      lineItemComment: "Brickwork",
-      taxCode: "S",
-      taxRate: 0.2,
-    },
-  },
+  entryNumber: "TXN-9001",
+  postingDate: "2025-06-15",
+  accountMainID: "4000",
+  amount: 1200,
+  documentType: "invoice",
+  documentReference: "INV-9001",
+  detailComment: "Acme Ltd",
+  lineItemComment: "Brickwork",
+  taxCode: "S",
+  taxRate: 0.2,
 };
+
+const addSale = (session, fields = SALE) => HOSTED_WRITE_OVERRIDES.add_sale_line.handler(session, fields);
+const inputOf = (name) => z.object(HOSTED_WRITE_OVERRIDES[name].inputSchema);
 
 describe("the hosted write tools", () => {
   let store;
@@ -73,29 +78,76 @@ describe("the hosted write tools", () => {
     for (const name of HOSTED_WRITE_TOOL_NAMES) expect(Object.keys(server._registeredTools), name).toContain(name);
   });
 
-  it("annotate a change to a book destructive, a new book additive, and a link read-only", () => {
+  it("annotate removing a line destructive, every other line edit an undoable change, a new book additive, and a link read-only", () => {
     const hints = (name) => HOSTED_WRITE_OVERRIDES[name].annotations;
-    for (const name of ["edit_lines", "undo_book_change"]) {
-      expect(hints(name), name).toEqual({ readOnlyHint: false, destructiveHint: true, openWorldHint: true });
+    expect(hints("remove_line")).toEqual({ readOnlyHint: false, destructiveHint: true, openWorldHint: true });
+    for (const name of LINE_EDIT_TOOL_NAMES.filter((tool) => tool !== "remove_line")) {
+      expect(hints(name), name).toEqual({ readOnlyHint: false, destructiveHint: false, openWorldHint: true });
     }
+    expect(hints("undo_book_change")).toEqual({ readOnlyHint: false, destructiveHint: true, openWorldHint: true });
     for (const name of ["new_book", "roll_forward"]) {
       expect(hints(name), name).toEqual({ readOnlyHint: false, destructiveHint: false, openWorldHint: true });
     }
-    for (const name of ["extract_book", "save_workbook"]) {
+    for (const name of ["upload_book_link", "download_book_link"]) {
       expect(hints(name), name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
     }
   });
 
-  it("edit_lines saves once with the open version's etag and answers the moved figures, never the lines", async () => {
+  it("offer one tool per edit and no tool that takes a list of named edits", () => {
+    expect(LINE_EDIT_TOOL_NAMES).toEqual([
+      "add_sale_line",
+      "add_purchase_line",
+      "add_bank_line",
+      "add_payroll_line",
+      "change_line",
+      "remove_line",
+      "change_payroll_line",
+      "set_dividend",
+      "set_members",
+      "set_charges",
+    ]);
+    expect(HOSTED_TOOL_NAMES).not.toContain("edit_lines");
+    expect(hostedToolNames("prod")).not.toContain("edit_lines");
+    for (const name of HOSTED_WRITE_TOOL_NAMES) expect(Object.keys(HOSTED_WRITE_OVERRIDES[name].inputSchema), name).not.toContain("edits");
+  });
+
+  it("type each add-line tool's fields from the line format, with the journal set by the tool", () => {
+    const sale = HOSTED_WRITE_OVERRIDES.add_sale_line.inputSchema;
+    expect(Object.keys(sale)).not.toContain("sourceJournalID");
+    expect(Object.keys(sale)).not.toContain("diya-gl:grossPay");
+    expect(sale.amount.description).toBe(LINE_SCHEMA.properties.amount.description);
+    expect(inputOf("add_sale_line").safeParse(SALE).success).toBe(true);
+    expect(inputOf("add_sale_line").safeParse({ ...SALE, taxCode: "X" }).success).toBe(false);
+    expect(inputOf("add_sale_line").safeParse({ ...SALE, amount: "1200" }).success).toBe(false);
+    expect(inputOf("add_sale_line").safeParse({ postingDate: "2025-06-15", amount: 1 }).success).toBe(false);
+    expect(inputOf("add_bank_line").safeParse({ postingDate: "2025-06-15", accountMainID: "4000", amount: 5 }).success).toBe(false);
+    expect(Object.keys(HOSTED_WRITE_OVERRIDES.add_payroll_line.inputSchema)).not.toContain("amount");
+    expect(inputOf("change_line").safeParse({ entryNumber: "TXN-1", amount: -1 }).success).toBe(false);
+    expect(inputOf("set_dividend").safeParse({ boardMeetingDate: "2025-06-30" }).success).toBe(false);
+  });
+
+  it("list each line edit with its typed input schema", async () => {
+    const server = createServer(createSession(), { toolNames: hostedToolNames("prod"), overrides: HOSTED_OVERRIDES });
+    const listed = Object.fromEntries(
+      Object.entries(server._registeredTools).map(([name, tool]) => [name, z.toJSONSchema(tool.inputSchema)]),
+    );
+    expect(listed.add_sale_line.properties.amount.type).toBe("number");
+    expect(listed.add_sale_line.properties.taxCode.enum).toEqual(LINE_SCHEMA.properties.taxCode.enum);
+    expect(listed.add_sale_line.required.sort()).toEqual(["accountMainID", "amount", "postingDate"]);
+    expect(listed.remove_line.required).toEqual(["entryNumber"]);
+    expect(listed.set_members.properties.members.items.required.sort()).toEqual(["memberID", "name", "shares"]);
+  });
+
+  it("add_sale_line saves once with the open version's etag under its own name and answers the moved figures, never the lines", async () => {
     const session = await openSavedBook(store);
     const before = session.lines.length;
 
-    const answer = await HOSTED_WRITE_OVERRIDES.edit_lines.handler(session, { edits: [SALE] });
+    const answer = await addSale(session);
 
     const puts = store.calls.filter((call) => call.method === "PUT");
     expect(puts).toHaveLength(1);
     expect(puts[0].headers["if-match"]).toBe("etag-1111-1");
-    expect(puts[0].body.change).toEqual({ tool: "edit_lines", editCount: 1 });
+    expect(puts[0].body.change).toEqual({ tool: "add_sale_line", editCount: 1 });
     expect(answer.version).toBe(2);
     expect(answer.previousVersion).toBe(1);
     expect(answer.lineCount).toBe(before + 1);
@@ -105,21 +157,82 @@ describe("the hosted write tools", () => {
     expect(session.cloud.etag).toBe("etag-1111-2");
   });
 
-  it("edit_lines leaves the session as it was when the book changed in the account meanwhile", async () => {
+  it("a line edit leaves the session as it was when the book changed in the account meanwhile", async () => {
     const session = await openSavedBook(store);
     store.books.get(session.cloud.bookId).metadata.latestETag = "changed-elsewhere";
     const { book, lines, cloud } = session;
 
-    await expect(HOSTED_WRITE_OVERRIDES.edit_lines.handler(session, { edits: [SALE] })).rejects.toThrow(STALE_BOOK_MESSAGE);
+    await expect(addSale(session)).rejects.toThrow(STALE_BOOK_MESSAGE);
 
     expect(session.book).toBe(book);
     expect(session.lines).toBe(lines);
     expect(session.cloud).toEqual(cloud);
   });
 
-  it("edit_lines refuses with no saved DIYA-GL book open, and makes no call", async () => {
-    await expect(HOSTED_WRITE_OVERRIDES.edit_lines.handler(createSession(), { edits: [SALE] })).rejects.toThrow(/open_book/);
+  it("a line edit refuses with no saved DIYA-GL book open, and makes no call", async () => {
+    await expect(addSale(createSession())).rejects.toThrow(/open_book/);
     expect(store.fetch).not.toHaveBeenCalled();
+  });
+
+  it("add_sale_line sets the sales journal on the line, whatever the caller sends", async () => {
+    const session = await openSavedBook(store);
+
+    await addSale(session, { ...SALE, sourceJournalID: "purchases" });
+
+    expect(session.lines.find((line) => line.entryNumber === "TXN-9001").sourceJournalID).toBe("sales");
+  });
+
+  it("change_line applies each named field to the line as one saved change, in order", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session);
+    store.calls.length = 0;
+
+    const answer = await HOSTED_WRITE_OVERRIDES.change_line.handler(session, {
+      entryNumber: "TXN-9001",
+      amount: 1250,
+      postingDate: "2025-06-14",
+      detailComment: "Acme Holdings Ltd",
+      documentReference: "INV-9001A",
+    });
+
+    const puts = store.calls.filter((call) => call.method === "PUT");
+    expect(puts).toHaveLength(1);
+    expect(puts[0].body.change).toEqual({ tool: "change_line", editCount: 4 });
+    expect(answer.version).toBe(3);
+    expect(session.lines.find((line) => line.entryNumber === "TXN-9001")).toMatchObject({
+      amount: 1250,
+      postingDate: "2025-06-14",
+      detailComment: "Acme Holdings Ltd",
+      documentReference: "INV-9001A",
+    });
+  });
+
+  it("change_line refuses with no field to change, and makes no call", async () => {
+    const session = await openSavedBook(store);
+
+    await expect(HOSTED_WRITE_OVERRIDES.change_line.handler(session, { entryNumber: "TXN-9001" })).rejects.toThrow(/at least one field/);
+    expect(store.fetch).not.toHaveBeenCalled();
+  });
+
+  it("remove_line removes the line and saves the book under its own name", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session);
+    const before = session.lines.length;
+    store.calls.length = 0;
+
+    await HOSTED_WRITE_OVERRIDES.remove_line.handler(session, { entryNumber: "TXN-9001" });
+
+    expect(session.lines).toHaveLength(before - 1);
+    expect(store.calls.find((call) => call.method === "PUT").body.change).toEqual({ tool: "remove_line", editCount: 1 });
+  });
+
+  it("set_dividend sets the company's dividend and saves the book under its own name", async () => {
+    const session = await openSavedBook(store);
+
+    await HOSTED_WRITE_OVERRIDES.set_dividend.handler(session, { boardMeetingDate: "2025-06-30", amount: 5000 });
+
+    expect(session.book.dividends).toEqual([{ boardMeetingDate: "2025-06-30", amount: 5000 }]);
+    expect(store.calls.find((call) => call.method === "PUT").body.change).toEqual({ tool: "set_dividend", editCount: 1 });
   });
 
   it("new_book saves a new version 4 bookId with no if-match and opens it", async () => {
@@ -161,7 +274,7 @@ describe("the hosted write tools", () => {
   it("undo_book_change saves the version before the latest as the next version, with the latest etag", async () => {
     const session = await openSavedBook(store);
     const original = session.lines.length;
-    await HOSTED_WRITE_OVERRIDES.edit_lines.handler(session, { edits: [SALE] });
+    await addSale(session);
     store.calls.length = 0;
 
     const answer = await HOSTED_WRITE_OVERRIDES.undo_book_change.handler(session, {});
@@ -185,29 +298,27 @@ describe("the hosted write tools", () => {
     store = fakeBookStore({ versionsKept: 2 });
     vi.stubGlobal("fetch", store.fetch);
     const session = await openSavedBook(store);
-    await HOSTED_WRITE_OVERRIDES.edit_lines.handler(session, { edits: [SALE] });
-    await HOSTED_WRITE_OVERRIDES.edit_lines.handler(session, {
-      edits: [{ edit: "addSaleLine", params: { line: { ...SALE.params.line, entryNumber: "TXN-9002", amount: 50 } } }],
-    });
+    await addSale(session);
+    await addSale(session, { ...SALE, entryNumber: "TXN-9002", amount: 50 });
 
     await expect(HOSTED_WRITE_OVERRIDES.undo_book_change.handler(session, { toVersion: 1 })).rejects.toThrow(
-      /oldest kept is 2.*"tool":"edit_lines","editCount":1/,
+      /oldest kept is 2.*"tool":"add_sale_line","editCount":1/,
     );
     expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(2);
   });
 
-  it("extract_book answers the upload page on the public address and makes no call", () => {
-    const answer = HOSTED_WRITE_OVERRIDES.extract_book.handler(createSession(), { clientId: "client 1" });
+  it("upload_book_link answers the upload page on the public address and makes no call", () => {
+    const answer = HOSTED_WRITE_OVERRIDES.upload_book_link.handler(createSession(), { clientId: "client 1" });
     expect(answer.uploadLink).toBe(`${BASE}/records.html?clientId=client%201#upload`);
     expect(answer.instruction).toMatch(/DIYA-GL book/);
     expect(store.fetch).not.toHaveBeenCalled();
   });
 
-  it("save_workbook answers the download page for the open book and refuses xlsx for a set of workbooks", async () => {
+  it("download_book_link answers the download page for the open book and refuses xlsx for a set of workbooks", async () => {
     const session = await openSavedBook(store);
-    const answer = HOSTED_WRITE_OVERRIDES.save_workbook.handler(session, { format: "zip" });
+    const answer = HOSTED_WRITE_OVERRIDES.download_book_link.handler(session, { format: "zip" });
     expect(answer.downloadLink).toBe(`${BASE}/records.html?bookId=${session.cloud.bookId}&format=zip`);
-    expect(() => HOSTED_WRITE_OVERRIDES.save_workbook.handler(session, {})).toThrow(/package zip/);
+    expect(() => HOSTED_WRITE_OVERRIDES.download_book_link.handler(session, {})).toThrow(/package zip/);
     expect(store.fetch).not.toHaveBeenCalled();
   });
 });
