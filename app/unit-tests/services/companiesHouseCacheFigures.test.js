@@ -61,8 +61,8 @@ vi.mock("@app/services/companiesHouseDocumentApi.js", async (importOriginal) => 
   };
 });
 
-const { cachedAccountsFigures, withCompaniesHouseCallLimit, figuresSk, KINDS, READER_FIGURES_SECONDS } =
-  await import("@app/services/companiesHouseCache.js");
+const { withCompaniesHouseCallLimit, figuresSk, KINDS } = await import("@app/services/companiesHouseCache.js");
+const { cachedAccountsFigures, READER_FIGURES_SECONDS } = await import("@app/services/companiesHouseAccountsFigures.js");
 
 const FIXTURES = path.join(process.cwd(), "app/unit-tests/fixtures/filed-accounts");
 const fixture = (name) => fs.readFileSync(path.join(FIXTURES, name), "utf8");
@@ -83,7 +83,7 @@ function filed(documentId, { xhtml, paperFiled = false, description = "accounts-
 
 const storedFor = (companyNumber, item) => table.get(key(companyNumber, figuresSk(item.transaction_id)));
 
-describe("services/companiesHouseCache cachedAccountsFigures", () => {
+describe("services/companiesHouseAccountsFigures cachedAccountsFigures", () => {
   beforeEach(() => {
     table.clear();
     documents.clear();

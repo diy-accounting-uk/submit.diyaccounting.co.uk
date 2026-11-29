@@ -980,6 +980,101 @@ function renderOperators(snapshot) {
   });
 }
 
+// How long ago a time was, in whole hours or days.
+function formatAge(hours) {
+  return hours < 48 ? hours + " h" : Math.floor(hours / 24) + " d";
+}
+
+function deploymentStatusText(deployment) {
+  if (!deployment.firstFailure) return deployment.status;
+  const failure = deployment.firstFailure;
+  return (
+    deployment.status +
+    ". First failure: " +
+    failure.resource +
+    " in " +
+    failure.stack +
+    ", " +
+    failure.status +
+    (failure.reason ? ": " + failure.reason : "")
+  );
+}
+
+function deploymentRow(deployment) {
+  const row = document.createElement("tr");
+  row.className = "deployment-row" + (deployment.failed ? " deployment-row--failed" : "");
+  row.dataset.deployment = deployment.name;
+  const claim = deployment.claim;
+  [
+    deployment.name,
+    formatAge(deployment.ageHours),
+    deploymentStatusText(deployment),
+    deployment.lastKnownGood ? "Last-known-good" : "",
+    deployment.selfDestructAt ? formatTimestamp(deployment.selfDestructAt) : "",
+    claim ? "Run " + (claim.runId ?? "?") + (claim.ref ? " for " + claim.ref : "") : "",
+  ].forEach((text) => {
+    const cell = document.createElement("td");
+    cell.textContent = text;
+    row.appendChild(cell);
+  });
+  return row;
+}
+
+const DEPLOYMENT_COLUMNS = ["Deployment", "Age", "Status", "Pointer", "Self-destruct", "Slot claim"];
+
+// One table per environment the snapshot read: a row per deployment, newest first. An
+// environment that could not be read shows its error.
+function renderDeployments(snapshot) {
+  const panel = document.getElementById("deploymentsPanel");
+  const body = document.getElementById("deploymentsBody");
+  body.replaceChildren();
+  const environments = snapshot.deployments?.environments;
+  if (!environments || environments.length === 0) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  environments.forEach((environment) => {
+    const heading = document.createElement("h3");
+    heading.textContent = environment.envName;
+    body.appendChild(heading);
+    if (environment.error) {
+      const error = document.createElement("p");
+      error.className = "status-message deployments-error";
+      error.textContent = "Not read at " + formatTimestamp(environment.readAt) + ": " + environment.error;
+      body.appendChild(error);
+      return;
+    }
+    const note = document.createElement("p");
+    note.className = "subtitle";
+    note.textContent =
+      "Read " +
+      formatTimestamp(environment.readAt) +
+      ". Last-known-good: " +
+      (environment.lastKnownGood || "none") +
+      ". " +
+      environment.deployments.length +
+      (environment.deployments.length === 1 ? " deployment." : " deployments.");
+    body.appendChild(note);
+    if (environment.deployments.length === 0) return;
+    const table = document.createElement("table");
+    table.className = "observations data-table deployments-table";
+    table.dataset.environment = environment.envName;
+    const head = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    DEPLOYMENT_COLUMNS.forEach((label) => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      headRow.appendChild(th);
+    });
+    head.appendChild(headRow);
+    const rows = document.createElement("tbody");
+    environment.deployments.forEach((deployment) => rows.appendChild(deploymentRow(deployment)));
+    table.append(head, rows);
+    body.appendChild(table);
+  });
+}
+
 // One table per measure, one row per email on the family affiliate list, the standard windows.
 function renderFamilyAffiliates(snapshot) {
   const panel = document.getElementById("familyAffiliatesPanel");
@@ -1276,6 +1371,7 @@ const STATIC_TABLE_PANELS = [
   "companyAccountsPanel",
   "reservePanel",
   "monthlyMarketingBudgetPanel",
+  "deploymentsPanel",
   "operatorsPanel",
   "familyAffiliatesPanel",
   "affiliateGroupsPanel",
@@ -1465,6 +1561,7 @@ async function initPage() {
     window.renderDailyCharts(snapshot);
     renderVisitors(snapshot);
     renderOperators(snapshot);
+    renderDeployments(snapshot);
     renderFamilyAffiliates(snapshot);
     renderAffiliateGroups(snapshot);
     window.renderAwsLinks(snapshot.console);

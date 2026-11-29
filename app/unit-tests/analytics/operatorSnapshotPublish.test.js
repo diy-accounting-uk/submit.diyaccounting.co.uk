@@ -46,6 +46,61 @@ vi.mock("@aws-sdk/client-s3", () => ({
   },
 }));
 
+const { commandClass, mockCloudFormationConfigs } = vi.hoisted(() => ({
+  // A command class with the SDK's name, which the tests read from command.constructor.name.
+  commandClass: (name) =>
+    ({
+      [name]: class {
+        constructor(input) {
+          this.input = input;
+        }
+      },
+    })[name],
+  mockCloudFormationConfigs: [],
+}));
+
+const mockCloudFormationSend = vi.fn();
+vi.mock("@aws-sdk/client-cloudformation", () => ({
+  CloudFormationClient: class {
+    constructor(config) {
+      mockCloudFormationConfigs.push(config);
+      this.config = config;
+    }
+    send(command) {
+      return mockCloudFormationSend(command, this.config);
+    }
+  },
+  ListStacksCommand: commandClass("ListStacksCommand"),
+  DescribeStacksCommand: commandClass("DescribeStacksCommand"),
+  DescribeStackEventsCommand: commandClass("DescribeStackEventsCommand"),
+}));
+
+const mockSsmSend = vi.fn();
+vi.mock("@aws-sdk/client-ssm", () => ({
+  SSMClient: class {
+    constructor(config) {
+      this.config = config;
+    }
+    send(command) {
+      return mockSsmSend(command, this.config);
+    }
+  },
+  GetParameterCommand: commandClass("GetParameterCommand"),
+  GetParametersByPathCommand: commandClass("GetParametersByPathCommand"),
+}));
+
+const mockStsSend = vi.fn();
+vi.mock("@aws-sdk/client-sts", () => ({
+  STSClient: class {
+    send(command) {
+      return mockStsSend(command);
+    }
+  },
+  AssumeRoleCommand: commandClass("AssumeRoleCommand"),
+}));
+
+const parameterNotFound = () => Object.assign(new Error("ParameterNotFound"), { name: "ParameterNotFound" });
+
 const mockBuildDataSection = vi.fn();
 vi.mock("@app/lib/operatorSnapshot/dataSection.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -118,6 +173,7 @@ import {
   metricPoints,
   consumedCapacity,
   logGroupStoredBytes,
+  buildDeployments,
 } from "@app/functions/analytics/operatorSnapshotPublish.js";
 
 const WINDOWED_QUERY_COUNT = new Set(
@@ -236,6 +292,16 @@ describe("operatorSnapshotPublish", () => {
     mockGetFamilyAffiliateByEmailKey.mockReset();
     mockBuildDataSection.mockReset();
     mockBuildDataSection.mockResolvedValue({ tables: [], buckets: [], books: [] });
+    mockCloudFormationSend.mockReset();
+    mockCloudFormationSend.mockResolvedValue({ StackSummaries: [] });
+    mockCloudFormationConfigs.length = 0;
+    mockSsmSend.mockReset();
+    mockSsmSend.mockImplementation((command) =>
+      command.constructor.name === "GetParameterCommand" ? Promise.reject(parameterNotFound()) : Promise.resolve({ Parameters: [] }),
+    );
+    mockStsSend.mockReset();
+    delete process.env.CI_DEPLOYMENTS_READ_ROLE_ARN;
+    delete process.env.CI_DEPLOYMENTS_READ_EXTERNAL_ID;
 
     process.env.ENVIRONMENT_NAME = "test";
     process.env.ATHENA_WORK_GROUP_NAME = "test-workgroup";
@@ -572,12 +638,25 @@ describe("operatorSnapshotPublish", () => {
       const chart = buildDailyChartDefinitions().find((definition) => definition.id === "low-running-cost");
 
       expect(chart.title).toBe("AWS costs");
-      expect(chart.modes.map((mode) => mode.id)).toEqual(["cost", "account", "deployment", "charge", "bedrock-model", "agent"]);
+      expect(chart.modes.map((mode) => mode.id)).toEqual(["cost", "account", "service", "deployment", "charge", "bedrock-model", "agent"]);
       expect(chart.modes[0].maxComponents).toBe(12);
       const account = chart.modes.find((mode) => mode.id === "account");
       expect(account.labelOf("972912397388")).toBe("submit-prod");
       expect(account.labelOf("887764105431")).toBe("management");
       expect(chart.modes.find((mode) => mode.id === "deployment").sql).toContain("deployment AS component");
+    });
+
+    test("the AWS costs chart has a By service tab over the daily cost view, with every service totalled", () => {
+      const chart = buildDailyChartDefinitions().find((definition) => definition.id === "low-running-cost");
+      const service = chart.modes.find((mode) => mode.id === "service");
+
+      expect(service.label).toBe("By service");
+      expect(service.total).toBe("All services");
+      expect(service.maxComponents).toBe(12);
+      expect(service.labelOf("AWS Lambda")).toBe("AWS Lambda");
+      expect(service.descriptionOf("AWS Lambda")).toBe("Dollars billed for the AWS service AWS Lambda across all accounts.");
+      expect(service.sql).toContain("service_name AS component");
+      expect(service.sql).toMatch(/FROM\s+v_cost_daily\n/);
     });
 
     test("the Bedrock by model tab draws All Bedrock, each model in use and Other", () => {
@@ -3008,6 +3087,89 @@ describe("operatorSnapshotPublish", () => {
     });
   });
 
+  describe("buildDeployments", () => {
+    const NOW = new Date("2026-11-29T12:00:00Z");
+
+    test("in prod reads ci too, through the ci read role with its external id", async () => {
+      mockStsSend.mockResolvedValue({ Credentials: { AccessKeyId: "AK", SecretAccessKey: "SK", SessionToken: "ST" } });
+      mockCloudFormationSend.mockImplementation((command, config) =>
+        Promise.resolve({
+          StackSummaries: config.credentials
+            ? [{ StackName: "ci-set1-app-ApiStack", StackStatus: "CREATE_COMPLETE", CreationTime: new Date("2026-11-29T09:00:00Z") }]
+            : [{ StackName: "prod-f1db611-app-ApiStack", StackStatus: "UPDATE_COMPLETE", CreationTime: new Date("2026-11-20T09:00:00Z") }],
+        }),
+      );
+
+      const { environments } = await buildDeployments({
+        envName: "prod",
+        region: "eu-west-2",
+        ciReadRoleArn: "arn:aws:iam::367191799875:role/ci-env-console-capture-read",
+        ciReadExternalId: "submit-console-capture",
+        now: NOW,
+      });
+
+      expect(mockStsSend.mock.calls[0][0].input).toEqual({
+        RoleArn: "arn:aws:iam::367191799875:role/ci-env-console-capture-read",
+        RoleSessionName: "operator-snapshot-deployments",
+        ExternalId: "submit-console-capture",
+      });
+      expect(mockCloudFormationConfigs.at(-1).credentials).toEqual({ accessKeyId: "AK", secretAccessKey: "SK", sessionToken: "ST" });
+      expect(environments.map(({ envName, deployments }) => [envName, deployments.map(({ name }) => name)])).toEqual([
+        ["prod", ["prod-f1db611"]],
+        ["ci", ["ci-set1"]],
+      ]);
+    });
+
+    test("reads the first failure of a failed stack from its events, and a slot claim from its record", async () => {
+      mockCloudFormationSend.mockImplementation((command) => {
+        if (command.constructor.name === "ListStacksCommand") {
+          return Promise.resolve({
+            StackSummaries: [
+              {
+                StackName: "ci-set2-app-EdgeStack",
+                StackStatus: "UPDATE_ROLLBACK_COMPLETE",
+                CreationTime: new Date("2026-11-29T09:00:00Z"),
+              },
+            ],
+          });
+        }
+        return Promise.resolve({
+          StackEvents: [
+            {
+              LogicalResourceId: "Distribution",
+              ResourceType: "AWS::CloudFront::Distribution",
+              ResourceStatus: "UPDATE_FAILED",
+              ResourceStatusReason: "Invalid request",
+              Timestamp: new Date("2026-11-29T09:30:00Z"),
+            },
+          ],
+        });
+      });
+      mockSsmSend.mockImplementation((command) =>
+        command.constructor.name === "GetParameterCommand"
+          ? Promise.resolve({ Parameter: { Value: "None" } })
+          : Promise.resolve({
+              Parameters: [
+                {
+                  Name: "/submit/ci/slots/ci-set2",
+                  Value: JSON.stringify({ ref: "refs/heads/main", runId: "77", claimedAt: "2026-11-29T08:59:00Z" }),
+                },
+              ],
+            }),
+      );
+
+      const { environments } = await buildDeployments({ envName: "ci", region: "eu-west-2", now: NOW });
+
+      expect(environments[0].lastKnownGood).toBeNull();
+      expect(environments[0].deployments[0]).toMatchObject({
+        name: "ci-set2",
+        failed: true,
+        claim: { ref: "refs/heads/main", runId: "77", claimedAt: "2026-11-29T08:59:00Z" },
+        firstFailure: { stack: "ci-set2-app-EdgeStack", resource: "Distribution", reason: "Invalid request" },
+      });
+    });
+  });
+
   describe("handler", () => {
     test("requires its environment variables", async () => {
       delete process.env.ANALYTICS_LAKE_BUCKET_NAME;
@@ -3041,6 +3203,76 @@ describe("operatorSnapshotPublish", () => {
       ]);
     });
 
+    test("publishes the deployments of the environment's account in the snapshot", async () => {
+      mockAllQueriesSucceedWith(["10", "5", "30", "20"]);
+      mockCloudFormationSend.mockImplementation((command) => {
+        if (command.constructor.name === "ListStacksCommand") {
+          return Promise.resolve({
+            StackSummaries: [
+              { StackName: "test-a1-app-ApiStack", StackStatus: "UPDATE_COMPLETE", CreationTime: new Date("2026-11-28T10:00:00Z") },
+              {
+                StackName: "test-a1-app-SelfDestructStack",
+                StackStatus: "CREATE_COMPLETE",
+                CreationTime: new Date("2026-11-28T10:05:00Z"),
+              },
+              { StackName: "test-env-DataStack", StackStatus: "UPDATE_COMPLETE", CreationTime: new Date("2026-01-01T00:00:00Z") },
+            ],
+          });
+        }
+        if (command.constructor.name === "DescribeStacksCommand") {
+          return Promise.resolve({
+            Stacks: [
+              {
+                Outputs: [
+                  { OutputKey: "SelfDestructStartAt", OutputValue: "2099-01-01T00:00Z" },
+                  { OutputKey: "SelfDestructDelayHours", OutputValue: "6" },
+                ],
+              },
+            ],
+          });
+        }
+        return Promise.reject(new Error(`unexpected ${command.constructor.name}`));
+      });
+      mockSsmSend.mockImplementation((command) =>
+        command.constructor.name === "GetParameterCommand"
+          ? Promise.resolve({ Parameter: { Value: "test-a1" } })
+          : Promise.resolve({ Parameters: [] }),
+      );
+
+      await handler();
+
+      const published = JSON.parse(
+        mockS3Send.mock.calls.find(([command]) => command.constructor.name === "PutObjectCommand")[0].input.Body,
+      );
+      expect(published.deployments.environments).toHaveLength(1);
+      expect(published.deployments.environments[0]).toMatchObject({
+        envName: "test",
+        lastKnownGood: "test-a1",
+        deployments: [
+          { name: "test-a1", stackCount: 2, status: "UPDATE_COMPLETE", lastKnownGood: true, selfDestructAt: "2099-01-01T00:00:00.000Z" },
+        ],
+      });
+      expect(mockSsmSend.mock.calls.map(([command]) => command.input)).toEqual([
+        { Name: "/submit/test/last-known-good-deployment" },
+        { Path: "/submit/test/slots", NextToken: undefined },
+      ]);
+    });
+
+    test("a deployments read that fails publishes the environment's error and does not fail the run", async () => {
+      mockAllQueriesSucceedWith(["10", "5", "30", "20"]);
+      mockCloudFormationSend.mockRejectedValue(new Error("AccessDenied: cloudformation:ListStacks"));
+
+      const result = await handler();
+
+      expect(result).toEqual({ environment: "test", objectives: 10 });
+      const published = JSON.parse(
+        mockS3Send.mock.calls.find(([command]) => command.constructor.name === "PutObjectCommand")[0].input.Body,
+      );
+      expect(published.deployments.environments).toEqual([
+        { envName: "test", readAt: expect.any(String), error: "AccessDenied: cloudformation:ListStacks" },
+      ]);
+    });
+
     test("reads the last published snapshot and reuses its daily chart series", async () => {
       mockAllQueriesSucceedWith(["10", "5", "30", "20"]);
       const startCount = () =>
@@ -3056,7 +3288,7 @@ describe("operatorSnapshotPublish", () => {
       await handler();
 
       expect(mockS3Send.mock.calls.at(-3)[0].input).toEqual({ Bucket: "test-env-analytics-lake", Key: "snapshots/test/latest.json" });
-      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 48);
+      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 49);
     });
 
     test("a failing cost drivers query publishes the snapshot without them and counts as one failure", async () => {

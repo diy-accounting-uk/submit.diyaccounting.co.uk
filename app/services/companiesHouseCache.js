@@ -10,10 +10,7 @@
 // (companiesHouseLookupLimit.js); while it lasts the layer reads the cache only.
 
 import { AsyncLocalStorage } from "node:async_hooks";
-import { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
-import { IxbrlError } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-reader.js";
-import { companiesHouseHttpGet, isValidCompanyNumber } from "./companiesHouseApi.js";
-import { accountsTypeOf, documentOfItem } from "./companiesHouseFiledAccounts.js";
+import { companiesHouseHttpGet } from "./companiesHouseApi.js";
 import { companiesHouseStopSecondsLeft, stopCompaniesHouseLookups } from "./companiesHouseLookupLimit.js";
 import { getCacheEntry, putCacheEntry } from "../data/dynamoDbCompaniesHouseCacheRepository.js";
 import { acceptedFilingAt, AFTER_ACCEPTED_FILING_SECONDS } from "./companiesHouseAcceptedFiling.js";
@@ -210,7 +207,7 @@ async function valueFromParts(companyNumber, sk, parts) {
   return JSON.parse(Buffer.concat(slices).toString("utf8"));
 }
 
-async function readCache(companyNumber, sk) {
+export async function readCache(companyNumber, sk) {
   try {
     const entry = await getCacheEntry(companyNumber, sk);
     if (!entry?.value?.parts) return entry;
@@ -226,7 +223,7 @@ async function readCache(companyNumber, sk) {
 // JSON, the parts before the entry that names them. One too large for MAX_PARTS parts is not stored:
 // a marker takes its place for the same lifetime, so later views answer from the marker and make no
 // call for it.
-async function writeCache(companyNumber, sk, value, readAt, seconds, kind) {
+export async function writeCache(companyNumber, sk, value, readAt, seconds, kind) {
   try {
     const json = Buffer.from(JSON.stringify(value), "utf8");
     if (json.length <= ITEM_VALUE_BYTES) {
@@ -250,14 +247,14 @@ async function writeCache(companyNumber, sk, value, readAt, seconds, kind) {
   }
 }
 
-function fromEntry(entry) {
+export function fromEntry(entry) {
   if (entry.value?.notFound) return { ok: false, status: 404, readAt: entry.readAt, fromCache: true };
   if (entry.value?.tooLarge) return { ok: false, status: 413, tooLarge: true, readAt: entry.readAt, fromCache: true };
   return { ok: true, data: entry.value, readAt: entry.readAt, fromCache: true };
 }
 
 // The Companies House calls left to the report view that is running, when one is.
-const viewCalls = new AsyncLocalStorage();
+export const viewCalls = new AsyncLocalStorage();
 
 /**
  * Runs one report view with a limit on the Companies House calls the layer makes for it, however
@@ -362,116 +359,6 @@ export async function cachedCompaniesHouseGetAllPages(companyNumber, endpoint, q
       return { ok: true, data: { items, totalCount, truncated: items.length < (totalCount ?? 0) }, readAt: oldestReadAt, fromCache };
   }
   return { ok: true, data: { items, totalCount, truncated: true }, readAt: oldestReadAt, fromCache };
-}
-
-// A set our reader could not read, or one over the size limit, is read again after a day, so a
-// better reader shows its figures; a set it read, or one with no iXBRL document, does not change.
-export const READER_FIGURES_SECONDS = DAY;
-
-// The most characters of a reader's reason the cache keeps: its message can quote the document.
-const MAX_REASON_LENGTH = 300;
-
-// The Companies House calls one set's figures can take: its document metadata and its content.
-const FIGURES_CALLS = 2;
-
-// A balance sheet's net assets are its capital and reserves, so a document that states only one of
-// the two totals gives both.
-function withBothTotals(balanceSheet) {
-  const total = balanceSheet?.netAssets ?? balanceSheet?.capitalAndReserves;
-  return total === undefined ? (balanceSheet ?? {}) : { ...balanceSheet, netAssets: total, capitalAndReserves: total };
-}
-
-function figuresOfDocument(companyNumber, document, firstAccounts) {
-  const mapped = mapIxbrlAccounts(document, { regime: "any", firstAccounts });
-  const { normalised } = isValidCompanyNumber(mapped.company.number);
-  if (normalised !== companyNumber) {
-    return { outcome: "unreadable", reason: `The document states the company number ${normalised}, not ${companyNumber}.` };
-  }
-  return {
-    outcome: "mapped",
-    period: mapped.period,
-    priorPeriod: mapped.priorPeriod,
-    regime: mapped.regime,
-    balanceSheet: {
-      currentYear: withBothTotals(mapped.balanceSheet.currentYear),
-      priorYear: withBothTotals(mapped.balanceSheet.priorYear),
-    },
-    profitAndLoss: mapped.profitAndLoss
-      ? { format: mapped.profitAndLoss.format, currentYear: mapped.profitAndLoss.currentYear, priorYear: mapped.profitAndLoss.priorYear }
-      : null,
-    filleted: mapped.filleted,
-    dormant: mapped.dormant,
-    averageEmployees: mapped.averageEmployees,
-    shareNote: mapped.shareNote,
-  };
-}
-
-function unreadableFigures(reason) {
-  return { outcome: "unreadable", reason: reason.length > MAX_REASON_LENGTH ? `${reason.slice(0, MAX_REASON_LENGTH)}…` : reason };
-}
-
-/**
- * The figures of one filed set of accounts, through the cache by its transaction id. A hit makes no
- * call. A miss reads the set's document metadata and its iXBRL content through the Document API and
- * maps it with either regime; the value holds the mapped figures and the facts a report shows, and
- * never the directors or the signer. outcome says what the set gave: "mapped", "paper" (filed on
- * paper), "no-ixbrl" (filed electronically with no iXBRL document), "too-large" or "unreadable"
- * (reason says why). During the stop a 429 sets it reads the cache only, and a 429 from the
- * Document API sets the stop.
- * @param {string} companyNumber
- * @param {object} filingItem - the filing history item of the set
- * @param {{firstAccounts: boolean}} options - firstAccounts for the oldest accounts filing in the history
- * @returns {Promise<{ok: true, data: object, readAt: string, fromCache: boolean}
- *   | {ok: false, status: number, retryAfterSeconds?: number, callLimitReached?: boolean}>}
- */
-export async function cachedAccountsFigures(companyNumber, filingItem, { firstAccounts }) {
-  const transactionId = filingItem.transaction_id;
-  const sk = figuresSk(transactionId);
-  const cached = await readCache(companyNumber, sk);
-  if (cached) return fromEntry(cached);
-
-  const stoppedSeconds = await companiesHouseStopSecondsLeft();
-  if (stoppedSeconds) return { ok: false, status: 429, retryAfterSeconds: stoppedSeconds };
-
-  const view = viewCalls.getStore();
-  if (view && view.left <= 0) return { ok: false, status: 429, callLimitReached: true };
-  if (view) view.left = Math.max(0, view.left - FIGURES_CALLS);
-
-  emitMetric({ namespace: METRICS_NAMESPACE, metricName: CALL_METRIC, dimensions: { Kind: "figures" } });
-  const { chResponse, problem, set, document } = await documentOfItem(filingItem);
-  const readAt = new Date().toISOString();
-  if (chResponse) {
-    if (chResponse.status === 429) {
-      emitMetric({ namespace: METRICS_NAMESPACE, metricName: RATE_LIMITED_METRIC });
-      await stopCompaniesHouseLookups(chResponse.headers?.["retry-after"]);
-      return { ok: false, status: 429, retryAfterSeconds: (await companiesHouseStopSecondsLeft()) || undefined };
-    }
-    logger.warn({ message: "Accounts figures not cached", status: chResponse.status });
-    return { ok: false, status: chResponse.status };
-  }
-
-  let figures;
-  let seconds = KINDS.figures.seconds;
-  if (problem === "no-ixbrl") {
-    figures = { outcome: set.paperFiled ? "paper" : "no-ixbrl" };
-  } else if (problem === "too-large") {
-    figures = { outcome: "too-large" };
-    seconds = READER_FIGURES_SECONDS;
-  } else {
-    try {
-      figures = figuresOfDocument(companyNumber, document, firstAccounts);
-    } catch (error) {
-      if (error instanceof IxbrlError) figures = unreadableFigures(error.message);
-      // The reader walks the document's markup by recursion, so markup nested deeper than the call
-      // stack allows cannot be read.
-      else if (error instanceof RangeError) figures = unreadableFigures("The document's markup is nested too deeply to read.");
-      else throw error;
-    }
-    if (figures.outcome !== "mapped") seconds = READER_FIGURES_SECONDS;
-  }
-  const data = KINDS.figures.trim({ transactionId, type: accountsTypeOf(filingItem), ...figures });
-  await writeCache(companyNumber, sk, data, readAt, seconds, "figures");
-  return { ok: true, data, readAt, fromCache: false };
 }
 
 export { invalidateCompany } from "./companiesHouseCacheDrop.js";

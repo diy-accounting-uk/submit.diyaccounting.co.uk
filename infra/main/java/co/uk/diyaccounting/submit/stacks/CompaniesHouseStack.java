@@ -1653,13 +1653,15 @@ public class CompaniesHouseStack extends Stack {
                 this.companiesHouseFilingHistoryGetLambda, bundlesTable, region, account, props, activityBusArn, true);
 
         // The company reports: one Lambda for every report, reading the register through the shared
-        // Companies House cache and the stop a Companies House 429 sets.
+        // Companies House cache and the stop a Companies House 429 sets, and a filed set's iXBRL
+        // document through the Document API for the accounts report.
         ITable companiesHouseCacheTable = Table.fromTableName(
                 this,
                 "ImportedCompaniesHouseCacheTable-%s".formatted(props.deploymentName()),
                 props.sharedNames().data.companiesHouseCacheTableName);
         var companiesHouseCompanyReportGetLambdaEnv = new PopulatedMap<String, String>()
                 .with("COMPANIES_HOUSE_BASE_URI", props.companiesHouseBaseUri())
+                .with("COMPANIES_HOUSE_DOCUMENT_BASE_URI", props.companiesHouseDocumentBaseUri())
                 .with("COMPANIES_HOUSE_CACHE_DYNAMODB_TABLE_NAME", companiesHouseCacheTable.getTableName())
                 .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)

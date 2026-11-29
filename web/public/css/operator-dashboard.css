@@ -688,3 +688,19 @@ body.page-dashboard #mainContent {
 #integrationsAccountNote {
   margin-top: var(--space-3);
 }
+
+/* Deployments: one heading and table per account. The status and slot claim cells take the long
+   texts, so the short cells (deployment, age, pointer, self-destruct) stay on one line. */
+#deploymentsBody h3 {
+  margin-top: var(--space-4);
+}
+
+#deploymentsBody h3:first-child {
+  margin-top: 0;
+}
+
+.deployments-table td:nth-child(-n + 2),
+.deployments-table td:nth-child(4),
+.deployments-table td:nth-child(5) {
+  white-space: nowrap;
+}

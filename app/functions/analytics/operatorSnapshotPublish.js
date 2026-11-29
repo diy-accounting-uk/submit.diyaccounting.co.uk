@@ -27,6 +27,9 @@ import { S3Client, PutObjectCommand, GetObjectCommand, ListBucketsCommand, ListO
 import { DynamoDBClient, DescribeTableCommand, DescribeTimeToLiveCommand } from "@aws-sdk/client-dynamodb";
 import { CloudWatchClient, GetMetricDataCommand } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient, DescribeLogGroupsCommand } from "@aws-sdk/client-cloudwatch-logs";
+import { CloudFormationClient, ListStacksCommand, DescribeStacksCommand, DescribeStackEventsCommand } from "@aws-sdk/client-cloudformation";
+import { SSMClient, GetParameterCommand, GetParametersByPathCommand } from "@aws-sdk/client-ssm";
+import { STSClient, AssumeRoleCommand } from "@aws-sdk/client-sts";
 import { createLogger } from "../../lib/logger.js";
 import { loadCatalogFromRoot } from "../../services/productCatalog.js";
 import { AWS_ACCOUNT_NAMES_BY_ID } from "../../lib/operatorSnapshot/awsAccounts.js";
@@ -55,6 +58,14 @@ import {
   bedrockModelObservationId,
 } from "../../lib/bedrockModels.js";
 import { actorClassSql, buildDataSection } from "../../lib/operatorSnapshot/dataSection.js";
+import {
+  LIVE_STACK_STATUSES,
+  SELF_DESTRUCT_STACK,
+  appStackParts,
+  buildDeploymentsSection,
+  claimOf,
+  isFailedStatus,
+} from "../../lib/operatorSnapshot/deploymentsSection.js";
 import { loadFixedRunningCosts } from "../../lib/runningCosts.js";
 import { loadOperators } from "../../lib/operators.js";
 import { loadFamilyAffiliateEmails } from "../../lib/familyAffiliates.js";
@@ -2041,6 +2052,22 @@ export function buildDailyChartDefinitions() {
           }),
         },
         {
+          id: "service",
+          label: "By service",
+          total: "All services",
+          totalDescription: "Every service in every account added together, in dollars.",
+          maxComponents: 12,
+          labelOf: (id) => id,
+          descriptionOf: (id) => `Dollars billed for the AWS service ${id} across all accounts.`,
+          sql: longFormSql({
+            dayExpression: "day",
+            componentExpression: "service_name",
+            valueExpression: "billed_cost_usd",
+            view: "v_cost_daily",
+            dayColumn: "day",
+          }),
+        },
+        {
           id: "deployment",
           label: "By deployment",
           total: "All deployments",
@@ -3025,6 +3052,144 @@ export async function buildData({ workGroup, database, envName, lakeBucket }) {
 
 const splitList = (value) => (value ? value.split(",").filter(Boolean) : []);
 
+// The pages of stack events read for a failed stack: its first failure is in the latest deploy's events.
+const STACK_EVENT_PAGE_LIMIT = 5;
+
+/** The CloudFormation and SSM reads of one environment's account, with the given credentials or the Lambda's own. */
+export function deploymentsIo({ region, credentials }) {
+  const cloudFormation = new CloudFormationClient({ region, ...(credentials ? { credentials } : {}) });
+  const ssm = new SSMClient({ region, ...(credentials ? { credentials } : {}) });
+  return {
+    listStacks: async () => {
+      const stacks = [];
+      let NextToken;
+      do {
+        const response = await cloudFormation.send(new ListStacksCommand({ StackStatusFilter: LIVE_STACK_STATUSES, NextToken }));
+        (response.StackSummaries || []).forEach((summary) =>
+          stacks.push({ name: summary.StackName, status: summary.StackStatus, createdAt: new Date(summary.CreationTime).toISOString() }),
+        );
+        NextToken = response.NextToken;
+      } while (NextToken);
+      return stacks;
+    },
+    stackOutputs: async (StackName) => {
+      const { Stacks } = await cloudFormation.send(new DescribeStacksCommand({ StackName }));
+      return Object.fromEntries((Stacks?.[0]?.Outputs || []).map((output) => [output.OutputKey, output.OutputValue]));
+    },
+    stackEvents: async (StackName) => {
+      const events = [];
+      let NextToken;
+      for (let page = 0; page < STACK_EVENT_PAGE_LIMIT; page += 1) {
+        const response = await cloudFormation.send(new DescribeStackEventsCommand({ StackName, NextToken }));
+        (response.StackEvents || []).forEach((event) =>
+          events.push({
+            logicalResourceId: event.LogicalResourceId,
+            resourceType: event.ResourceType,
+            status: event.ResourceStatus,
+            reason: event.ResourceStatusReason,
+            time: new Date(event.Timestamp).toISOString(),
+          }),
+        );
+        NextToken = response.NextToken;
+        if (!NextToken) break;
+      }
+      return events;
+    },
+    parameter: async (Name) => {
+      try {
+        const { Parameter } = await ssm.send(new GetParameterCommand({ Name }));
+        return Parameter?.Value ?? null;
+      } catch (error) {
+        if (error.name === "ParameterNotFound") return null;
+        throw error;
+      }
+    },
+    parametersByPath: async (Path) => {
+      const parameters = [];
+      let NextToken;
+      do {
+        const response = await ssm.send(new GetParametersByPathCommand({ Path, NextToken }));
+        (response.Parameters || []).forEach((parameter) => parameters.push({ name: parameter.Name, value: parameter.Value }));
+        NextToken = response.NextToken;
+      } while (NextToken);
+      return parameters;
+    },
+  };
+}
+
+/**
+ * One environment's deployments: its live stacks, the last-known-good pointer, its ci slot
+ * claims, the self-destruct schedule of each deployment and the events of each failed stack.
+ */
+export async function buildEnvironmentDeployments({ envName, io, now }) {
+  const stacks = (await io.listStacks()).filter((stack) => appStackParts(stack.name));
+  const pointer = await io.parameter(`/submit/${envName}/last-known-good-deployment`);
+  const slotPath = `/submit/${envName}/slots`;
+  const claims = (await io.parametersByPath(slotPath)).map(({ name, value }) => claimOf(name.slice(slotPath.length + 1), value));
+  const selfDestruct = {};
+  for (const stack of stacks.filter((candidate) => appStackParts(candidate.name).stack === SELF_DESTRUCT_STACK)) {
+    const outputs = await io.stackOutputs(stack.name);
+    if (outputs.SelfDestructStartAt) {
+      selfDestruct[appStackParts(stack.name).deployment] = {
+        startAt: outputs.SelfDestructStartAt,
+        delayHours: Number(outputs.SelfDestructDelayHours),
+      };
+    }
+  }
+  const stackEvents = {};
+  for (const stack of stacks.filter((candidate) => isFailedStatus(candidate.status))) {
+    stackEvents[stack.name] = await io.stackEvents(stack.name);
+  }
+  return buildDeploymentsSection({
+    envName,
+    stacks,
+    lastKnownGood: pointer && pointer !== "None" ? pointer : null,
+    claims,
+    selfDestruct,
+    stackEvents,
+    now,
+  });
+}
+
+/**
+ * The deployments section: this environment's account, and in prod also ci's, read through the
+ * ci read role. An environment that cannot be read is an entry with its error on the panel; it
+ * does not fail the run, because the board reads CloudFormation itself when the section is missing.
+ */
+export async function buildDeployments({ envName, region, ciReadRoleArn, ciReadExternalId, now = new Date() }) {
+  const targets = [{ envName, credentials: async () => null }];
+  if (ciReadRoleArn) {
+    targets.push({
+      envName: "ci",
+      credentials: async () => {
+        const { Credentials } = await new STSClient({ region }).send(
+          new AssumeRoleCommand({ RoleArn: ciReadRoleArn, RoleSessionName: "operator-snapshot-deployments", ExternalId: ciReadExternalId }),
+        );
+        return {
+          accessKeyId: Credentials.AccessKeyId,
+          secretAccessKey: Credentials.SecretAccessKey,
+          sessionToken: Credentials.SessionToken,
+        };
+      },
+    });
+  }
+  const environments = [];
+  for (const target of targets) {
+    try {
+      const io = deploymentsIo({ region, credentials: await target.credentials() });
+      environments.push(await buildEnvironmentDeployments({ envName: target.envName, io, now }));
+    } catch (error) {
+      logger.warn({
+        message: "Deployments not read, publishing the environment's error",
+        environment: target.envName,
+        error: error.message,
+      });
+      environments.push({ envName: target.envName, readAt: now.toISOString(), error: error.message });
+    }
+  }
+  return { environments };
+}
+
 // A book is a metadata.json under users/<owner>/books/<id>/; each version is a zip beside it. The
 // owner is the hash of the subject (`resolveOwnerPrefix`), the key's second segment. The listing
 // stops after DIYA_GL_LIST_PAGE_LIMIT pages of 1,000 keys and says so. `owners` counts each
@@ -3330,6 +3495,12 @@ export async function handler() {
     failedData = 1;
     logger.warn({ message: "Data section failed, publishing none", error: error.message });
   }
+  const deploymentsRead = await buildDeployments({
+    envName,
+    region: context.region,
+    ciReadRoleArn: process.env.CI_DEPLOYMENTS_READ_ROLE_ARN || null,
+    ciReadExternalId: process.env.CI_DEPLOYMENTS_READ_EXTERNAL_ID || null,
+  });
   let operators = null;
   let failedOperators = 0;
   try {
@@ -3371,6 +3542,7 @@ export async function handler() {
     ...(pageVisitors ? { pageVisitors } : {}),
     ...(integrations ? { integrations } : {}),
     ...(data ? { data } : {}),
+    deployments: { environments: deploymentsRead.environments },
     ...(operators ? { operators } : {}),
     ...(familyAffiliates ? { familyAffiliates } : {}),
     ...(affiliateGroups ? { affiliateGroups } : {}),

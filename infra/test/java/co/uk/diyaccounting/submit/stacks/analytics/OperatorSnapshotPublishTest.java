@@ -230,6 +230,98 @@ class OperatorSnapshotPublishTest {
         assertTrue(listsBuckets, "the bucket list is not granted");
     }
 
+    @Test
+    void lambdaRunsAsTheRoleItsNameGivesTheCiReadRoleTrust() {
+        Template template = synthOperatorSnapshotPublish("prod");
+        var prefix = SubmitSharedNames.forDocs().envResourceNamePrefix;
+
+        template.hasResourceProperties(
+                "AWS::IAM::Role", Map.of("RoleName", OperatorSnapshotPublish.executionRoleName(prefix)));
+        assertEquals(prefix + "-operator-snapshot", OperatorSnapshotPublish.executionRoleName(prefix));
+    }
+
+    @Test
+    void lambdaReadsTheDeploymentsOfItsOwnEnvironmentOnly() {
+        var statements = statementsOf(synthOperatorSnapshotPublish("prod"));
+
+        assertEquals(List.of("*"), resourcesOf(statements, "cloudformation:ListStacks"));
+        assertEquals(
+                List.of("arn:aws:cloudformation:eu-west-2:111111111111:stack/prod-*-app-*/*"),
+                resourcesOf(statements, "cloudformation:DescribeStacks"));
+        assertEquals(
+                List.of("arn:aws:cloudformation:eu-west-2:111111111111:stack/prod-*-app-*/*"),
+                resourcesOf(statements, "cloudformation:DescribeStackEvents"));
+        assertEquals(
+                List.of("arn:aws:ssm:eu-west-2:111111111111:parameter/submit/prod/last-known-good-deployment"),
+                resourcesOf(statements, "ssm:GetParameter"));
+        assertEquals(
+                List.of(
+                        "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/prod/slots",
+                        "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/prod/slots/*"),
+                resourcesOf(statements, "ssm:GetParametersByPath"));
+        var writes = statements.stream()
+                .flatMap(statement -> actionList(statement).stream())
+                .filter(action -> action.startsWith("cloudformation:") || action.startsWith("ssm:"))
+                .filter(action -> !action.matches("cloudformation:(ListStacks|DescribeStacks|DescribeStackEvents)")
+                        && !action.matches("ssm:(GetParameter|GetParametersByPath)"))
+                .toList();
+        assertEquals(List.of(), writes);
+    }
+
+    @Test
+    void prodAssumesTheCiReadRoleWithItsExternalIdAndCiAssumesNone() {
+        Template prod = synthOperatorSnapshotPublish("prod");
+        var ciRoleArn = "arn:aws:iam::367191799875:role/ci-env-console-capture-read";
+
+        assertEquals(List.of(ciRoleArn), resourcesOf(statementsOf(prod), "sts:AssumeRole"));
+        prod.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "Environment",
+                        Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "CI_DEPLOYMENTS_READ_ROLE_ARN",
+                                        ciRoleArn,
+                                        "CI_DEPLOYMENTS_READ_EXTERNAL_ID",
+                                        "submit-console-capture"))))));
+
+        Template ci = synthOperatorSnapshotPublish("ci");
+        assertEquals(List.of(), resourcesOf(statementsOf(ci), "sts:AssumeRole"));
+        assertTrue(!ci.findResources("AWS::Lambda::Function").toString().contains("CI_DEPLOYMENTS_READ_ROLE_ARN"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> statementsOf(Template template) {
+        var statements = new java.util.ArrayList<Map<String, Object>>();
+        for (Map<String, Object> policy :
+                template.findResources("AWS::IAM::Policy").values()) {
+            var properties = (Map<String, Object>) policy.get("Properties");
+            var document = (Map<String, Object>) properties.get("PolicyDocument");
+            statements.addAll((List<Map<String, Object>>) document.get("Statement"));
+        }
+        return statements;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> actionList(Map<String, Object> statement) {
+        var action = statement.get("Action");
+        return action instanceof List<?> list ? (List<String>) list : List.of(String.valueOf(action));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> resourcesOf(List<Map<String, Object>> statements, String action) {
+        return statements.stream()
+                .filter(statement -> actionList(statement).contains(action))
+                .flatMap(statement -> {
+                    var resource = statement.get("Resource");
+                    return resource instanceof List<?> list
+                            ? ((List<Object>) list).stream().map(String::valueOf)
+                            : java.util.stream.Stream.of(String.valueOf(resource));
+                })
+                .toList();
+    }
+
     /**
      * The bucket ARN is an imported-by-name {@code Bucket.fromBucketName} reference, so
      * CloudFormation resolves it as an {@code Fn::Join} of the partition ref and the literal

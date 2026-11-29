@@ -341,6 +341,12 @@ public class SelfDestructStack extends Stack {
         // Output the function ARN for manual invocation
         cfnOutput(this, "SelfDestructFunctionArn", this.selfDestructFunction.getFunctionArn());
         cfnOutput(this, "SelfDestructScheduleArn", this.selfDestructSchedule.getRuleArn());
+        // The operator snapshot reads these two to say when the schedule next fires.
+        cfnOutput(
+                this,
+                "SelfDestructStartAt",
+                props.selfDestructStartDatetime().toOffsetDateTime().toString());
+        cfnOutput(this, "SelfDestructDelayHours", String.valueOf(props.selfDestructDelayHours()));
         cfnOutput(
                 this,
                 "SelfDestructScheduleInfo",

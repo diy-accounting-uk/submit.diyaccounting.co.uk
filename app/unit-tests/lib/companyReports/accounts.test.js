@@ -11,6 +11,9 @@ const figuresCalls = [];
 
 vi.mock("@app/services/companiesHouseCache.js", () => ({
   cachedCompaniesHouseGetAllPages: async () => historyAnswer,
+}));
+
+vi.mock("@app/services/companiesHouseAccountsFigures.js", () => ({
   cachedAccountsFigures: async (companyNumber, item, options) => {
     figuresCalls.push({ transactionId: item.transaction_id, ...options });
     return figuresByTransaction.get(item.transaction_id) ?? { ok: false, status: 500 };

@@ -217,13 +217,17 @@ public class ConsoleCapturePublish extends Construct {
     }
 
     private Role buildCiReadRole(String prefix, String region, String account) {
-        var prodExecutionRoleArn = "arn:aws:iam::%s:role/%s".formatted(PROD_ACCOUNT, executionRoleName("prod-env"));
-        // The trust names the prod account and requires the prod execution role by condition,
-        // not by principal: a role-ARN principal needs that role to exist before this deploys.
+        var prodExecutionRoleArns = List.of(
+                "arn:aws:iam::%s:role/%s".formatted(PROD_ACCOUNT, executionRoleName("prod-env")),
+                "arn:aws:iam::%s:role/%s"
+                        .formatted(PROD_ACCOUNT, OperatorSnapshotPublish.executionRoleName("prod-env")));
+        // The trust names the prod account and requires one of the prod execution roles, the
+        // console capture's and the operator snapshot's, by condition, not by principal: a
+        // role-ARN principal needs that role to exist before this deploys.
         var trust = new AccountPrincipal(PROD_ACCOUNT)
                 .withConditions(Map.of(
                         "StringEquals", Map.of("sts:ExternalId", EXTERNAL_ID),
-                        "ArnEquals", Map.of("aws:PrincipalArn", prodExecutionRoleArn)));
+                        "ArnEquals", Map.of("aws:PrincipalArn", prodExecutionRoleArns)));
         var role = Role.Builder.create(this, prefix + "-ConsoleCaptureRead-Role")
                 .roleName(prefix + "-console-capture-read")
                 .assumedBy(trust)
@@ -245,6 +249,8 @@ public class ConsoleCapturePublish extends Construct {
                 .resources(List.of("*"))
                 .build());
         role.addToPolicy(readPolicyStatement("xray:GetServiceGraph", List.of("*")));
+        // The operator snapshot's deployments section reads ci's deployments through this role.
+        OperatorSnapshotPublish.deploymentReadStatements(region, account, "ci").forEach(role::addToPolicy);
         return role;
     }
 

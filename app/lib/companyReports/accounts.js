@@ -7,7 +7,8 @@
 // Each year's figures come from the filing whose own year it is. A set filed on paper, one with no
 // iXBRL document, and one the reader refuses each say so in their column; nothing is guessed.
 
-import { cachedAccountsFigures, cachedCompaniesHouseGetAllPages } from "../../services/companiesHouseCache.js";
+import { cachedAccountsFigures } from "../../services/companiesHouseAccountsFigures.js";
+import { cachedCompaniesHouseGetAllPages } from "../../services/companiesHouseCache.js";
 import { isAccountsFiling, accountsTypeOf } from "../../services/companiesHouseFiledAccounts.js";
 
 // The module states figures and outcomes only; the words its view shows are on the reports page.

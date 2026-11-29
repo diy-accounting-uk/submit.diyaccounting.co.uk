@@ -299,6 +299,69 @@ export const FIXTURE_SNAPSHOT = {
       ],
     },
   ],
+  deployments: {
+    environments: [
+      {
+        envName: "prod",
+        readAt: "2026-09-08T03:15:00.000Z",
+        lastKnownGood: "prod-f1db611",
+        claims: [],
+        deployments: [
+          {
+            name: "prod-f1db611",
+            createdAt: "2026-09-05T10:00:00.000Z",
+            ageHours: 65,
+            stackCount: 14,
+            status: "UPDATE_COMPLETE",
+            failed: false,
+            selfDestructAt: null,
+            lastKnownGood: true,
+            claim: null,
+            firstFailure: null,
+          },
+        ],
+      },
+      {
+        envName: "ci",
+        readAt: "2026-09-08T03:15:00.000Z",
+        lastKnownGood: "ci-set1",
+        claims: [{ slot: "ci-set2", ref: "refs/heads/claude/harbour-fixes", runId: "46236570194", claimedAt: "2026-09-08T02:40:00.000Z" }],
+        deployments: [
+          {
+            name: "ci-set2",
+            createdAt: "2026-09-08T02:45:00.000Z",
+            ageHours: 0,
+            stackCount: 13,
+            status: "UPDATE_ROLLBACK_COMPLETE",
+            failed: true,
+            selfDestructAt: "2026-09-08T08:45:00.000Z",
+            lastKnownGood: false,
+            claim: { ref: "refs/heads/claude/harbour-fixes", runId: "46236570194", claimedAt: "2026-09-08T02:40:00.000Z" },
+            firstFailure: {
+              stack: "ci-set2-app-ApiStack",
+              resource: "HttpApiIntegration",
+              resourceType: "AWS::ApiGatewayV2::Integration",
+              status: "UPDATE_FAILED",
+              reason: "Invalid Lambda function ARN",
+              time: "2026-09-08T03:01:00.000Z",
+            },
+          },
+          {
+            name: "ci-set1",
+            createdAt: "2026-09-07T09:00:00.000Z",
+            ageHours: 18,
+            stackCount: 14,
+            status: "UPDATE_COMPLETE",
+            failed: false,
+            selfDestructAt: "2026-09-08T09:00:00.000Z",
+            lastKnownGood: true,
+            claim: null,
+            firstFailure: null,
+          },
+        ],
+      },
+    ],
+  },
 };
 
 export const FIXTURE_SNAPSHOT_NO_ACTIVITIES = {
@@ -846,6 +909,15 @@ function reviewedAwsCosts() {
     chartSeries("Amazon Simple Storage Service", "Amazon Simple Storage Service", 3, { description: "Dollars billed." }),
     chartSeries("AWS Lambda", "AWS Lambda", 1.4, { description: "Dollars billed." }),
   ];
+  const byService = [
+    chartSeries("Amazon Bedrock", "Amazon Bedrock", 6, {
+      description: "Dollars billed for the AWS service Amazon Bedrock across all accounts.",
+    }),
+    chartSeries("Amazon Simple Storage Service", "Amazon Simple Storage Service", 3, {
+      description: "Dollars billed for the AWS service Amazon Simple Storage Service across all accounts.",
+    }),
+    chartSeries("AWS Lambda", "AWS Lambda", 1.4, { description: "Dollars billed for the AWS service AWS Lambda across all accounts." }),
+  ];
   const untagged = chartSeries("untagged", "untagged", 9, { description: "Dollars billed for charges with no deployment tag." });
   const deployments = [
     chartSeries("prod", "prod", 1.2, { description: "Dollars billed for resources tagged with deployment prod." }),
@@ -873,6 +945,7 @@ function reviewedAwsCosts() {
     note: "AWS cost across every account in the organisation, one point per UTC day of the charge.",
     modes: [
       { id: "cost", label: "Cost", series: [sumOfSeries("total", "All services", [tax, ...services]), tax, ...services] },
+      { id: "service", label: "By service", series: [sumOfSeries("total", "All services", byService), ...byService] },
       {
         id: "deployment",
         label: "By deployment",

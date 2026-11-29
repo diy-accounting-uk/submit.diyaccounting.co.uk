@@ -19,7 +19,10 @@ import software.amazon.awscdk.services.ecr.IRepository;
 import software.amazon.awscdk.services.ecr.Repository;
 import software.amazon.awscdk.services.ecr.RepositoryAttributes;
 import software.amazon.awscdk.services.iam.Effect;
+import software.amazon.awscdk.services.iam.ManagedPolicy;
 import software.amazon.awscdk.services.iam.PolicyStatement;
+import software.amazon.awscdk.services.iam.Role;
+import software.amazon.awscdk.services.iam.ServicePrincipal;
 import software.amazon.awscdk.services.lambda.Architecture;
 import software.amazon.awscdk.services.lambda.DockerImageCode;
 import software.amazon.awscdk.services.lambda.DockerImageFunction;
@@ -45,6 +48,12 @@ public class OperatorSnapshotPublish extends Construct {
     private static final String EDGE_REGION = "us-east-1";
 
     public final Function snapshotPublishLambda;
+    public final Role executionRole;
+
+    /** The execution role's name; the ci read role's trust condition names the prod one. */
+    public static String executionRoleName(String idPrefix) {
+        return idPrefix + "-operator-snapshot";
+    }
 
     @Value.Immutable
     public interface OperatorSnapshotPublishProps {
@@ -119,6 +128,20 @@ public class OperatorSnapshotPublish extends Construct {
                 .with("DATA_BUCKET_NAMES", String.join(",", props.dataBucketNames()))
                 .with("DIYA_GL_BUCKET_NAME", props.diyaGlBucketName())
                 .with("ANALYTICS_LAKE_BUCKET_NAME", props.lakeBucket().getBucketName());
+        var isProd = "prod".equals(props.envName());
+        if (isProd) {
+            environment
+                    .with("CI_DEPLOYMENTS_READ_ROLE_ARN", ConsoleCapturePublish.READ_ROLE_ARNS.get("ci"))
+                    .with("CI_DEPLOYMENTS_READ_EXTERNAL_ID", ConsoleCapturePublish.EXTERNAL_ID);
+        }
+
+        // An explicit name, so the ci read role's trust can name the prod role by condition.
+        this.executionRole = Role.Builder.create(this, prefix + "-OperatorSnapshotPublish-Role")
+                .roleName(executionRoleName(prefix))
+                .assumedBy(new ServicePrincipal("lambda.amazonaws.com"))
+                .managedPolicies(
+                        List.of(ManagedPolicy.fromAwsManagedPolicyName("service-role/AWSLambdaBasicExecutionRole")))
+                .build();
 
         IRepository repository = Repository.fromRepositoryAttributes(
                 this,
@@ -144,6 +167,7 @@ public class OperatorSnapshotPublish extends Construct {
                 .timeout(Duration.minutes(15))
                 .memorySize(256)
                 .architecture(Architecture.ARM_64)
+                .role(this.executionRole)
                 .environment(environment)
                 .logGroup(snapshotPublishLogGroup.logGroup())
                 .build();
@@ -261,6 +285,50 @@ public class OperatorSnapshotPublish extends Construct {
                 .actions(List.of("s3:ListAllMyBuckets"))
                 .resources(List.of("*"))
                 .build());
+
+        // The deployments section: the live stacks of this account, the outputs and events of the
+        // app stacks, the last-known-good pointer and the ci slot claims. ListStacks takes no
+        // resource-level scope.
+        deploymentReadStatements(region, account, props.envName()).forEach(this.snapshotPublishLambda::addToRolePolicy);
+        if (isProd) {
+            this.snapshotPublishLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                    .effect(Effect.ALLOW)
+                    .actions(List.of("sts:AssumeRole"))
+                    .resources(List.of(ConsoleCapturePublish.READ_ROLE_ARNS.get("ci")))
+                    .build());
+        }
+    }
+
+    /**
+     * The read-only statements the deployments section needs in one environment's account: the
+     * snapshot Lambda's own, and those of the ci read role the prod Lambda assumes.
+     */
+    public static List<PolicyStatement> deploymentReadStatements(String region, String account, String envName) {
+        return List.of(
+                PolicyStatement.Builder.create()
+                        .effect(Effect.ALLOW)
+                        .actions(List.of("cloudformation:ListStacks"))
+                        .resources(List.of("*"))
+                        .build(),
+                PolicyStatement.Builder.create()
+                        .effect(Effect.ALLOW)
+                        .actions(List.of("cloudformation:DescribeStacks", "cloudformation:DescribeStackEvents"))
+                        .resources(List.of(
+                                "arn:aws:cloudformation:%s:%s:stack/%s-*-app-*/*".formatted(region, account, envName)))
+                        .build(),
+                PolicyStatement.Builder.create()
+                        .effect(Effect.ALLOW)
+                        .actions(List.of("ssm:GetParameter"))
+                        .resources(List.of("arn:aws:ssm:%s:%s:parameter/submit/%s/last-known-good-deployment"
+                                .formatted(region, account, envName)))
+                        .build(),
+                PolicyStatement.Builder.create()
+                        .effect(Effect.ALLOW)
+                        .actions(List.of("ssm:GetParametersByPath"))
+                        .resources(List.of(
+                                "arn:aws:ssm:%s:%s:parameter/submit/%s/slots".formatted(region, account, envName),
+                                "arn:aws:ssm:%s:%s:parameter/submit/%s/slots/*".formatted(region, account, envName)))
+                        .build());
     }
 
     private static String glueCatalogArn(String region, String account) {
