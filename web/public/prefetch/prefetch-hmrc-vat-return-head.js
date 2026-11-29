@@ -9,6 +9,9 @@
     try {
       const accessToken = localStorage.getItem("cognitoAccessToken");
       if (accessToken) headers["X-Authorization"] = `Bearer ${accessToken}`;
+      // The authorizer's answer is cached by the access token, so the ID token (the email) goes with it.
+      const idToken = localStorage.getItem("cognitoIdToken");
+      if (idToken) headers["X-Id-Token"] = idToken;
     } catch (err) {
       console.warn("Failed to retrieve cognitoAccessToken from localStorage for HEAD request to", url, ":", err.message);
     }

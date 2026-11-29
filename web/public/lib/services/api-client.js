@@ -220,6 +220,18 @@ function isHmrcApiPath(input) {
   }
 }
 
+// Uses X-Authorization (not Authorization) to match API Gateway Lambda authorizer configuration
+// (ApiStack.java identitySource("$request.header.X-Authorization")). The access token of this user
+// pool carries no email, so the ID token goes beside it: the custom authorizer verifies it and takes
+// the email from it, which the operator match and the actor class need. API Gateway caches the
+// authorizer's answer by the access token, so every call that carries one carries the ID token too.
+function setSessionTokenHeaders(headers) {
+  const accessToken = localStorage.getItem("cognitoAccessToken");
+  if (accessToken) headers.set("X-Authorization", `Bearer ${accessToken}`);
+  const idToken = localStorage.getItem("cognitoIdToken");
+  if (idToken && !headers.has("X-Id-Token")) headers.set("X-Id-Token", idToken);
+}
+
 async function authorizedFetchOnce(input, init) {
   // A sign-in this page already saw refused is refreshed before it is sent again. When it cannot be,
   // the page goes to sign in and sends nothing.
@@ -231,10 +243,7 @@ async function authorizedFetchOnce(input, init) {
     setSignInRefused(false);
   }
   const headers = new Headers(init.headers || {});
-  const accessToken = localStorage.getItem("cognitoAccessToken");
-  // Uses X-Authorization (not Authorization) to match API Gateway Lambda authorizer configuration
-  // See ApiStack.java identitySource("$request.header.X-Authorization")
-  if (accessToken) headers.set("X-Authorization", `Bearer ${accessToken}`);
+  setSessionTokenHeaders(headers);
   if (init.fireAndForget) headers.set("x-wait-time-ms", "0");
   headers.set("x-initial-request", "true");
 
@@ -271,8 +280,7 @@ async function authorizedFetchOnce(input, init) {
   }
 
   const headers2 = new Headers(init.headers || {});
-  const at2 = localStorage.getItem("cognitoAccessToken");
-  if (at2) headers2.set("X-Authorization", `Bearer ${at2}`);
+  setSessionTokenHeaders(headers2);
   headers2.set("x-initial-request", "true");
 
   // Carry over requestId if we had one from a previous 202 poll

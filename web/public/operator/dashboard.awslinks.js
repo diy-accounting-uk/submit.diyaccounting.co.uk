@@ -306,7 +306,7 @@
 
   // An <img src> to the API would send no token, so the bytes are fetched with it and set as a data URL.
   async function loadImageInto(image, captureId) {
-    // The route is behind the custom authorizer, which reads the access token authorizedFetch sends.
+    // The route is behind the custom authorizer, which reads the tokens authorizedFetch sends.
     const fetcher = window.authorizedFetch || window.fetch;
     try {
       const response = await fetcher("/api/v1/operator/console-image?id=" + encodeURIComponent(captureId), {});
