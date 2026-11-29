@@ -16,14 +16,14 @@ import {
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
-import { http403ForbiddenFromBundleEnforcement } from "../../services/hmrcApi.js";
+import { http403ForbiddenFromBundleEnforcement, HmrcFraudPreventionHeadersMissingError } from "../../services/hmrcApi.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
 import { paymentStatus } from "../../services/hmrcPaymentClient.js";
 import { getVatPaymentJourney, recordVatPaymentStatus } from "../../data/dynamoDbVatPaymentJourneyRepository.js";
-import { VAT_PAYMENT_ACTIVITY, amountBand } from "./hmrcVatPaymentStartPost.js";
+import { VAT_PAYMENT_ACTIVITY, amountBand, missingHeadersResponse } from "./hmrcVatPaymentStartPost.js";
 
 const logger = createLogger({ source: "app/functions/hmrc/hmrcVatPaymentStatusGet.js" });
 
@@ -62,12 +62,15 @@ export async function ingestHandler(event) {
   try {
     status = await paymentStatus(clientJourneyId, { hmrcAccount: journey.hmrcAccount, govClientHeaders });
   } catch (error) {
+    if (error instanceof HmrcFraudPreventionHeadersMissingError) return missingHeadersResponse(request, error, govClientHeaders);
     logger.error({ message: "HMRC payment status failed", error: error.message, status: error.status });
     return http502BadGatewayResponse({ request, message: "HMRC could not say how the payment stands", error: { status: error.status } });
   }
   if (!status) return http404NotFoundResponse({ request, message: "HMRC has no record of this payment" });
 
   await recordVatPaymentStatus(journey, status.paymentStatus);
+  // A page polls the status, so only a change of status is an event.
+  if (status.paymentStatus === journey.lastStatus) return http200OkResponse({ request, data: { clientJourneyId, ...status } });
   await publishActivityEvent({
     event: "hmrc-vat-payment-status",
     summary: `VAT payment ${status.paymentStatus}`,

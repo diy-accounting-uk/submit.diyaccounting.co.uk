@@ -29,12 +29,29 @@ vi.mock("@app/lib/buildFraudHeaders.js", async (importOriginal) => ({
     govClientErrorMessages: [],
   })),
 }));
+const logged = vi.hoisted(() => []);
+vi.mock("@app/lib/logger.js", async (importOriginal) => {
+  const actual = await importOriginal();
+  const record = (level) => (entry) => logged.push({ level, text: JSON.stringify(entry) });
+  return {
+    ...actual,
+    createLogger: () => ({
+      info: record("info"),
+      warn: record("warn"),
+      error: record("error"),
+      debug: record("debug"),
+      trace: record("trace"),
+      fatal: record("fatal"),
+    }),
+  };
+});
 vi.mock("@app/services/subHasher.js", async (importOriginal) => ({ ...(await importOriginal()), initializeSalt: vi.fn() }));
 
 const { ingestHandler: startHandler, amountBand } = await import("@app/functions/hmrc/hmrcVatPaymentStartPost.js");
 const { ingestHandler: statusHandler } = await import("@app/functions/hmrc/hmrcVatPaymentStatusGet.js");
 const actualBundleManagement = await vi.importActual("@app/services/bundleManagement.js");
 const { HmrcPaymentRequestError } = await vi.importActual("@app/services/hmrcPaymentClient.js");
+const { HmrcFraudPreventionHeadersMissingError } = await vi.importActual("@app/services/hmrcApi.js");
 
 const JOURNEY_ID = "4b2c4d6e-1f3a-4c5b-9d7e-8f9a0b1c2d3e";
 const START = { vrn: "193054661", amountInPence: 125075, backPath: "hmrc/vat/vatLiabilities.html" };
@@ -134,6 +151,70 @@ describe("starting a VAT payment", () => {
     client.startPayment.mockRejectedValue(Object.assign(new Error("HMRC payment start failed with status 503"), { status: 503 }));
 
     expect((await startHandler(startEvent())).statusCode).toBe(502);
+  });
+});
+
+describe("a request HMRC never received", () => {
+  test.each([
+    ["the start", () => startHandler(startEvent()), () => client.startPayment],
+    ["the status", () => statusHandler(statusEvent()), () => client.paymentStatus],
+  ])("%s answers 400 naming the fraud prevention headers it lacks", async (name, call, send) => {
+    send().mockRejectedValue(new HmrcFraudPreventionHeadersMissingError());
+
+    const response = await call();
+
+    expect(response.statusCode).toBe(400);
+    expect(bodyOf(response).message).toContain("Missing: Gov-Client-Public-IP");
+  });
+});
+
+describe("a journey HMRC started that is not stored", () => {
+  test("still answers the redirect, so the customer can pay, and logs that its status cannot be read", async () => {
+    logged.length = 0;
+    journeys.putVatPaymentJourney.mockRejectedValue(new Error("ProvisionedThroughputExceededException"));
+
+    const response = await startHandler(startEvent());
+
+    expect(response.statusCode).toBe(201);
+    expect(bodyOf(response).redirectURL).toBe("https://www.tax.service.gov.uk/pay/abc");
+    expect(logged.some(({ level, text }) => level === "error" && text.includes("not stored"))).toBe(true);
+  });
+});
+
+describe("the status event", () => {
+  test("is published when the status changes and not on a read that finds it unchanged", async () => {
+    journeys.getVatPaymentJourney.mockResolvedValue({
+      hashedSub: "hash-1",
+      clientJourneyId: JOURNEY_ID,
+      hmrcAccount: "synthetic",
+      lastStatus: "InProgress",
+    });
+    client.paymentStatus.mockResolvedValue({ taxRegime: "Vat", amountInPence: 125075, paymentStatus: "InProgress" });
+    await statusHandler(statusEvent());
+    expect(events.publishActivityEvent).not.toHaveBeenCalled();
+
+    client.paymentStatus.mockResolvedValue({ taxRegime: "Vat", amountInPence: 125075, paymentStatus: "Completed" });
+    const response = await statusHandler(statusEvent());
+
+    expect(response.statusCode).toBe(200);
+    expect(events.publishActivityEvent).toHaveBeenCalledTimes(1);
+    expect(events.publishActivityEvent.mock.calls[0][0].detail.paymentStatus).toBe("Completed");
+    expect(journeys.recordVatPaymentStatus).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("what the routes log", () => {
+  test("logs none of HMRC's words when HMRC refuses or fails a start that names the VRN", async () => {
+    logged.length = 0;
+    client.startPayment.mockRejectedValueOnce(
+      new HmrcPaymentRequestError([{ code: "INVALID_REFERENCE", message: "reference 193054661 is not valid" }]),
+    );
+    await startHandler(startEvent());
+    client.startPayment.mockRejectedValueOnce(Object.assign(new Error("HMRC payment start failed with status 500"), { status: 500 }));
+    await startHandler(startEvent());
+
+    expect(logged.length).toBeGreaterThan(0);
+    expect(logged.filter(({ text }) => text.includes("193054661"))).toEqual([]);
   });
 });
 

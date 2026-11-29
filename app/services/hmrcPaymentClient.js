@@ -14,8 +14,6 @@ import { recordedFetch } from "../lib/integrationCalls.js";
 import { hmrcCallTarget } from "../lib/hmrcHosts.js";
 
 export const PAYMENT_FRIENDLY_NAME = "DIY Accounting Submit";
-export const PAYMENT_TAX_REGIMES = ["Vat", "SelfAssessment"];
-export const PAYMENT_STATUSES = ["Completed", "Failed", "InProgress"];
 
 const PAYMENT_API_PATH = "/payments/make-payment";
 const ACCEPT = "application/vnd.hmrc.1.0+json";
@@ -65,7 +63,8 @@ async function requestToken(application, clientSecret) {
 
 // A client credentials token for the application, kept while it is valid. A rolled client secret
 // is read again once.
-async function applicationToken(application, nowMs = Date.now()) {
+async function applicationToken(application) {
+  const nowMs = Date.now();
   const cached = cachedTokens.get(application.key);
   if (cached && cached.expiresAtMs - TOKEN_MARGIN_MS > nowMs) return cached.value;
   const { secretOverride, secretArn } = application;

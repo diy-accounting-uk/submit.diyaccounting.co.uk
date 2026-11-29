@@ -19,7 +19,11 @@ import {
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
-import { http403ForbiddenFromBundleEnforcement } from "../../services/hmrcApi.js";
+import {
+  http403ForbiddenFromBundleEnforcement,
+  HmrcFraudPreventionHeadersMissingError,
+  missingFraudPreventionHeaders,
+} from "../../services/hmrcApi.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidVrn } from "../../lib/hmrcValidation.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
@@ -60,6 +64,22 @@ function isBackPath(backPath) {
 // sends it for a synthetic account only.
 function withoutTestScenario(headers) {
   return Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== "gov-test-scenario"));
+}
+
+/**
+ * The 400 for a request whose fraud prevention headers HMRC requires are missing: nothing reached
+ * HMRC, so the request is at fault and names the headers it lacks.
+ * @param {URL} request
+ * @param {HmrcFraudPreventionHeadersMissingError} error
+ * @param {object} govClientHeaders - the headers the request would have sent
+ */
+export function missingHeadersResponse(request, error, govClientHeaders) {
+  const { missing } = missingFraudPreventionHeaders(govClientHeaders);
+  return http400BadRequestResponse({
+    request,
+    message: `${error.message} Missing: ${missing.join(", ")}`,
+    error: { missingHeaders: missing },
+  });
 }
 
 /**
@@ -128,11 +148,25 @@ export async function ingestHandler(event) {
     if (error instanceof HmrcPaymentRequestError) {
       return http400BadRequestResponse({ request, message: error.message, error: { errors: error.errors } });
     }
+    if (error instanceof HmrcFraudPreventionHeadersMissingError) {
+      return missingHeadersResponse(request, error, withoutTestScenario(govClientHeaders));
+    }
     logger.error({ message: "HMRC payment start failed", error: error.message, status: error.status });
     return http502BadGatewayResponse({ request, message: "HMRC could not start the payment", error: { status: error.status } });
   }
 
-  await putVatPaymentJourney(userSub, { clientJourneyId: started.clientJourneyId, vrn, amountInPence, hmrcAccount });
+  // HMRC makes the journey id, so the journey can be kept only after HMRC has started it. A store
+  // that fails still answers the redirect, so the customer can pay; the journey's status then has
+  // no record to read, and the log says so.
+  try {
+    await putVatPaymentJourney(userSub, { clientJourneyId: started.clientJourneyId, vrn, amountInPence, hmrcAccount });
+  } catch (error) {
+    logger.error({
+      message: "VAT payment journey not stored; its status cannot be read",
+      clientJourneyId: started.clientJourneyId,
+      error: error.message,
+    });
+  }
   await publishActivityEvent({
     event: "hmrc-vat-payment-started",
     summary: "VAT payment started on HMRC's pages",

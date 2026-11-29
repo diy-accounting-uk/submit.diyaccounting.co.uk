@@ -21,6 +21,9 @@ const { startPayment, paymentStatus, resetPaymentTokensForTest, HmrcPaymentReque
 
 const VRN = "193054661";
 const ROLLED_SECRET = "the-secret-before-the-roll";
+const REFUSED_JOURNEY = "refused-journey";
+const FAILING_JOURNEY = "failing-journey";
+const FAILING_REFERENCE = "999999999";
 const FRAUD_HEADERS = { "Gov-Client-Connection-Method": "WEB_APP_VIA_SERVER", "Gov-Client-Device-ID": "device-1" };
 
 let server;
@@ -35,6 +38,16 @@ beforeAll(async () => {
     received.push({ method: req.method, path: req.path, headers: req.headers, body: req.body });
     if (req.path === "/oauth/token" && req.body.client_secret === ROLLED_SECRET) {
       return res.status(401).json({ error: "invalid_client", error_description: "Client secret is not valid" });
+    }
+    // HMRC's own failures, which the simulator never gives: a refused status read and a server error.
+    if (req.path === "/payments/make-payment/status" && req.query.clientJourneyId === REFUSED_JOURNEY) {
+      return res.status(400).json({ errors: [{ code: "INVALID_JOURNEY_ID", message: "clientJourneyId is not valid" }] });
+    }
+    if (req.path === "/payments/make-payment/status" && req.query.clientJourneyId === FAILING_JOURNEY) {
+      return res.status(500).json({ code: "INTERNAL_SERVER_ERROR", message: "Internal server error" });
+    }
+    if (req.path === "/payments/make-payment/pay" && req.body.reference === FAILING_REFERENCE) {
+      return res.status(500).json({ code: "INTERNAL_SERVER_ERROR", message: "Internal server error" });
     }
     return next();
   });
@@ -127,6 +140,32 @@ describe("starting a payment", () => {
         { code: "INVALID_REFERENCE", message: "reference is not valid for the tax regime" },
         { code: "INVALID_AMOUNT", message: "amountInPence must be a whole number of pence, 0 or more" },
       ],
+    });
+  });
+});
+
+describe("HMRC's failures", () => {
+  test("a 500 on the start is an error with HMRC's status, and no journey id", async () => {
+    const failed = startPayment({ taxRegime: "Vat", reference: FAILING_REFERENCE, amountInPence: 100, hmrcAccount: "synthetic" });
+
+    await expect(failed).rejects.not.toBeInstanceOf(HmrcPaymentRequestError);
+    await expect(failed).rejects.toMatchObject({ status: 500, message: "HMRC payment start failed with status 500" });
+  });
+
+  test("a 400 on the status read names HMRC's error", async () => {
+    const refused = paymentStatus(REFUSED_JOURNEY, { hmrcAccount: "synthetic" });
+
+    await expect(refused).rejects.toBeInstanceOf(HmrcPaymentRequestError);
+    await expect(refused).rejects.toMatchObject({
+      status: 400,
+      errors: [{ code: "INVALID_JOURNEY_ID", message: "clientJourneyId is not valid" }],
+    });
+  });
+
+  test("a 500 on the status read is an error with HMRC's status", async () => {
+    await expect(paymentStatus(FAILING_JOURNEY, { hmrcAccount: "synthetic" })).rejects.toMatchObject({
+      status: 500,
+      message: "HMRC payment status failed with status 500",
     });
   });
 });
