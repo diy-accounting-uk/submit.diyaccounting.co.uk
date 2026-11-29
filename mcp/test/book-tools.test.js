@@ -6,7 +6,7 @@
 // reads back: the reopened book must answer the same summary, the same
 // canonical lines and the same report figures as the original.
 
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,6 +60,25 @@ afterAll(() => {
   rmSync(scratch, { recursive: true, force: true });
 });
 
+// The BrickWork Pro Ltd example as a v3 DIYA-GL book: its format stated, the member's nominal value,
+// and the fields v3 adds, an account's class and Welsh label and the register of filings.
+function writeV3Book(name) {
+  const source = join(FIXTURES, EXAMPLES[0].dir);
+  const v3 = join(scratch, name);
+  mkdirSync(v3, { recursive: true });
+  const toml =
+    readFileSync(join(source, "book.toml"), "utf8")
+      .replace('defaultCurrency = "GBP"', 'defaultCurrency = "GBP"\n"diya-gl:formatVersion" = "diya-gl/3"')
+      .replace("shares = 100\nacquiredDate", "shares = 100\nnominalValue = 1\nacquiredDate")
+      .replace(
+        '[accounts.sales."4000"]\n',
+        '[accounts.sales."4000"]\n"diya-gl:accountClass" = "income"\n"diya-gl:labels" = { cy = "Gwerthiant" }\n',
+      ) + '\n[["diya-gl:filings"]]\nkind = "vat"\nperiodStart = 2025-04-01\nperiodEnd = 2025-06-30\nfiledDate = 2025-08-01\n';
+  writeFileSync(join(v3, "book.toml"), toml);
+  copyFileSync(join(source, "lines.jsonl"), join(v3, "lines.jsonl"));
+  return v3;
+}
+
 describe("open_book", () => {
   for (const example of EXAMPLES) {
     it(`opens the ${example.name} example from its directory`, async () => {
@@ -78,18 +97,7 @@ describe("open_book", () => {
 
   it("opens a v3 book with the summary and report figures of the same book in v2, keeping the fields v3 adds", async () => {
     const source = join(FIXTURES, EXAMPLES[0].dir);
-    const v3 = join(scratch, "brickwork-v3");
-    mkdirSync(v3, { recursive: true });
-    const toml =
-      readFileSync(join(source, "book.toml"), "utf8")
-        .replace('defaultCurrency = "GBP"', 'defaultCurrency = "GBP"\n"diya-gl:formatVersion" = "diya-gl/3"')
-        .replace("shares = 100\nacquiredDate", "shares = 100\nnominalValue = 1\nacquiredDate")
-        .replace(
-          '[accounts.sales."4000"]\n',
-          '[accounts.sales."4000"]\n"diya-gl:accountClass" = "income"\n"diya-gl:labels" = { cy = "Gwerthiant" }\n',
-        ) + '\n[["diya-gl:filings"]]\nkind = "vat"\nperiodStart = 2025-04-01\nperiodEnd = 2025-06-30\nfiledDate = 2025-08-01\n';
-    writeFileSync(join(v3, "book.toml"), toml);
-    copyFileSync(join(source, "lines.jsonl"), join(v3, "lines.jsonl"));
+    const v3 = writeV3Book("brickwork-v3");
 
     const original = createSession();
     const before = await openBook(original, { path: source });
@@ -112,6 +120,31 @@ describe("open_book", () => {
 
   it("refuses to save before a book is open", async () => {
     await expect(saveBook(createSession(), { path: join(scratch, "nothing") })).rejects.toThrow(/Call open_book first/);
+  });
+});
+
+describe("save_book of a v3 book", () => {
+  for (const format of ["diya-gl-dir", "diya-gl-zip", "json", "zip", "xlsx"]) {
+    it(`refuses ${format}, since the engine writes v2 books only, and writes nothing`, async () => {
+      const session = createSession();
+      await openBook(session, { path: writeV3Book(`brickwork-v3-save-${format}`) });
+      const target = join(scratch, "v3-saved", format);
+
+      await expect(saveBook(session, { path: target, format })).rejects.toThrow(
+        "This DIYA-GL book states the format diya-gl/3, and the diya-gl engine this server uses writes diya-gl/2 books only. Saving it would drop the fields its format adds, so nothing was saved.",
+      );
+      expect(existsSync(target)).toBe(false);
+    });
+  }
+
+  it("refuses to save a v3 book to the account, and sends nothing", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const session = createSession();
+    await openBook(session, { path: writeV3Book("brickwork-v3-save-cloud") });
+
+    await expect(saveBook(session, { cloud: true, bookId: "book-1" })).rejects.toThrow("so nothing was saved");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 });
 

@@ -64,6 +64,26 @@ async function zippedBook(directory) {
   return zip.generateAsync({ type: "nodebuffer" });
 }
 
+// The BrickWork Pro Ltd example as a v3 DIYA-GL book: its format stated, the member's nominal value,
+// and the fields v3 adds, an account's class, summary concept and Welsh label and the register of filings.
+async function zippedV3Book() {
+  const directory = path.join(BOOKS_DIR, "brickwork-pro-ltd-vat");
+  const toml =
+    fs
+      .readFileSync(path.join(directory, "book.toml"), "utf8")
+      .replace('defaultCurrency = "GBP"', 'defaultCurrency = "GBP"\n"diya-gl:formatVersion" = "diya-gl/3"')
+      .replace("shares = 100\nacquiredDate", "shares = 100\nnominalValue = 1\nacquiredDate")
+      .replace(
+        '[accounts.sales."4000"]\n',
+        '[accounts.sales."4000"]\n"diya-gl:accountClass" = "income"\n"diya-gl:summaryConcept" = "TurnoverRevenue"\n"diya-gl:labels" = { cy = "Gwerthiant" }\n',
+      ) + '\n[["diya-gl:filings"]]\nkind = "vat"\nperiodStart = 2025-04-01\nperiodEnd = 2025-06-30\nfiledDate = 2025-08-01\n';
+  expect(toml).toContain('"diya-gl:formatVersion" = "diya-gl/3"');
+  const zip = new JSZip();
+  zip.file("book.toml", toml);
+  zip.file("lines.jsonl", fs.readFileSync(path.join(directory, "lines.jsonl")));
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+
 async function serveRealSite(page) {
   await page.addInitScript((email) => {
     try {
@@ -136,6 +156,31 @@ test.describe("books import on the VAT return page", () => {
     await expect(page.locator("#totalValueGoodsSuppliedExVAT")).toHaveValue("0");
     await expect(page.locator("#totalAcquisitionsExVAT")).toHaveValue("0");
     await expect(page.locator("#periodStart")).toHaveValue("2026-01-01");
+  });
+
+  test("fills the nine boxes from a dropped v3 DIYA-GL book as from the same book in v2", async ({ page }) => {
+    await openPage(page, VAT_URL);
+    await page.locator("#periodEnd").fill("2026-03-31");
+    const bytes = [...(await zippedV3Book())];
+
+    await page.evaluate(async (zipBytes) => {
+      const file = new File([new Uint8Array(zipBytes)], "brickwork-v3.diya-gl.zip", { type: "application/zip" });
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      document
+        .getElementById("booksImportDrop")
+        .dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    }, bytes);
+
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "Filled the nine boxes from brickwork-v3.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
+      { timeout: 60_000 },
+    );
+    await expect(page.locator("#vatDueSales")).toHaveValue("5760");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679");
+    await expect(page.locator("#netVatDue")).toHaveValue("3081.00");
+    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28800");
+    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13395");
   });
 
   test("a period end the book does not carry names the periods the book covers and fills nothing", async ({ page }) => {
