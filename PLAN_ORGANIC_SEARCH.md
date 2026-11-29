@@ -5,7 +5,7 @@
 
 Every path that brings a customer to the DIY Accounting sites with no payment for placement: search engines, public registers, directories, app stores, AI assistants and the standards they read. 93 paths, each scored on build effort, gatekeeping and relevance, and 13 uplift tasks. Facts checked 2026-11-12.
 
-**Status**: 6 open tasks (OOS17b, OOS17, OS24, OS24d, OOS30 and LIM1) are tracked in section 8.6, not on `NEXT.md`. The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
+**Status**: 5 open tasks (OOS17b, OS24, OS24d, OOS30 and LIM1) are tracked in section 8.6, not on `NEXT.md`; OOS17 is on `NEXT.md`, which holds its brief. The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
 
 ## Operator assertions (verbatim, 2026-11-12)
 
@@ -903,14 +903,13 @@ The briefs of the open tasks are in section 8.6.
 
 ### 8.6 State and briefs of the open tasks
 
-OOS17b, OOS17, OS24, OS24d, OOS30 and LIM1 are tracked here, not on `NEXT.md`. "Blocked by" lists the tasks and events not yet done.
+OOS17b, OS24, OS24d, OOS30 and LIM1 are tracked here, not on `NEXT.md`; OOS17 is on `NEXT.md`. "Blocked by" lists the tasks and events not yet done.
 
 Facts for OS24, OS24d and LIM1: The listing register is `web/marketing/marketing.toml`: `npm run marketing:build` rebuilds `web/marketing/marketing.json` and `web/marketing/index.html`, and `web/unit-tests/marketing-site.test.js` holds three lists of the live listings in the register's order, so a row that moves an entry to `live` adds its id to each (OS24d, OS24).
 
 | Label | Class | State | Blocked by | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
 | OOS17b | machine-ask | ready | the operator's go for the click | nothing | none |
-| OOS17 | machine-only (reads the reply) | blocked | the directory team's review | OOS30 | none |
 | OS24 | machine-only | blocked | G2's answer, due by 2026-11-17 | LIM1 | submit |
 | OS24d | machine-only | blocked | Crozdesk's review | nothing | submit |
 | OOS30 | human-driven | blocked | OOS17's listing going live | nothing | none |
@@ -919,10 +918,6 @@ Facts for OS24, OS24d and LIM1: The listing register is `web/marketing/marketing
 #### OOS17b. Request publishing of the plugin in Claude's directory
 
 The operator submitted the plugin bundle on 2026-11-14 from https://claude.ai/directory/manage (source https://github.com/diy-accounting-uk/diya-submit-plugin, tracking `main`, which `sync-plugin-repo.yml` keeps equal to `plugins/diya-submit/`; contact `antony@diyaccounting.co.uk`). At 08:25 UTC on 2026-11-24 that page listed the plugin under "Needs you" with "Scan passed" and the button "Request publishing"; an Anthropic reviewer then publishes it. On the operator's go, the session presses "Request publishing" on that page in the operator's Chrome, where the operator is signed in, and reads the state back. The directory team writes to the contact address; a reply that asks for a change becomes its own row. The ask: the operator's go for the click. **Source**: `PLAN_ORGANIC_SEARCH.md` OOS17 (group 6, assistant connector). **Owner**: Claude Code, Operator (go). **Model**: Haiku. **Size**: 0 files. **Repository**: none. **Class**: machine-ask. **State**: ready. **Blocked by**: the operator's go for the click. **Unblocks**: nothing.
-
-#### OOS17. The connector's review in Claude's directory
-
-The MCP connector "DIY Accounting Submit" was submitted on 2026-11-14 and shows "In review" at https://claude.ai/directory/manage/diy-accounting-submit (slug `diy-accounting-submit`, categories Financial Services and Productivity, contact antony@diyaccounting.co.uk; the reviewer steps and password are in the Compliance step's "Additional notes"). Review can take a few weeks. The directory team writes to the contact email; a reply that asks for a change becomes its own row, and the listing going live unblocks OOS30. Blocked on the directory team's review. **Source**: `PLAN_ORGANIC_SEARCH.md` OOS17 (group 6, assistant connector). **Owner**: Claude Code (reads the reply in the mail mirror). **Model**: none. **Size**: 0 files. **Repository**: none. **Class**: machine-only (reads the reply). **State**: blocked. **Blocked by**: the directory team's review. **Unblocks**: OOS30.
 
 
 #### OS24. G2's address in the listing register
