@@ -3792,9 +3792,9 @@
           "thumb": "videos/file-micro-entity-accounts/accounts-form-8-thumb.webp",
           "full": "videos/file-micro-entity-accounts/accounts-form-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 500,
+          "thumbHeight": 494,
           "fullWidth": 1000,
-          "fullHeight": 1042
+          "fullHeight": 1030
         },
         {
           "scene": "accounts-form",
@@ -4128,9 +4128,9 @@
           "thumb": "videos/file-company-tax-return-book/result-5-thumb.webp",
           "full": "videos/file-company-tax-return-book/result-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 230,
+          "thumbHeight": 276,
           "fullWidth": 1000,
-          "fullHeight": 480
+          "fullHeight": 576
         },
         {
           "scene": "result",
@@ -4414,9 +4414,9 @@
           "thumb": "videos/file-company-tax-return-typed/result-5-thumb.webp",
           "full": "videos/file-company-tax-return-typed/result-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 230,
+          "thumbHeight": 276,
           "fullWidth": 1000,
-          "fullHeight": 480
+          "fullHeight": 576
         },
         {
           "scene": "result",
@@ -8571,9 +8571,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-18-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-18.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1060
+          "fullHeight": 1080
         },
         {
           "scene": "accounts-form",
@@ -8585,9 +8585,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-19-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-19.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1060
+          "fullHeight": 1080
         },
         {
           "scene": "accounts-form",
@@ -8613,9 +8613,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-38-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-38.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 470,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 980
         },
         {
           "scene": "accounts-form",
@@ -8627,9 +8627,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-39-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-39.webp",
           "thumbWidth": 480,
-          "thumbHeight": 448,
+          "thumbHeight": 470,
           "fullWidth": 1000,
-          "fullHeight": 934
+          "fullHeight": 980
         },
         {
           "scene": "accounts-form",
@@ -8641,9 +8641,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-41-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-41.webp",
           "thumbWidth": 480,
-          "thumbHeight": 480,
+          "thumbHeight": 492,
           "fullWidth": 1000,
-          "fullHeight": 1000
+          "fullHeight": 1024
         },
         {
           "scene": "preview",
@@ -8723,9 +8723,9 @@
           "thumb": "videos/file-small-company-accounts/result-6-thumb.webp",
           "full": "videos/file-small-company-accounts/result-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1070
         },
         {
           "scene": "result",
@@ -8737,9 +8737,9 @@
           "thumb": "videos/file-small-company-accounts/result-9-thumb.webp",
           "full": "videos/file-small-company-accounts/result-9.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1070
         }
       ]
     },
@@ -9925,9 +9925,9 @@
           "thumb": "videos/file-company-tax-return-with-accounts/result-6-thumb.webp",
           "full": "videos/file-company-tax-return-with-accounts/result-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 252,
+          "thumbHeight": 276,
           "fullWidth": 1000,
-          "fullHeight": 528
+          "fullHeight": 576
         },
         {
           "scene": "result",
@@ -10200,9 +10200,9 @@
           "thumb": "videos/file-company-tax-return-long-period/preview-0-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/preview-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "preview",
@@ -10242,9 +10242,9 @@
           "thumb": "videos/file-company-tax-return-long-period/preview-4-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/preview-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "submit",
@@ -10256,9 +10256,9 @@
           "thumb": "videos/file-company-tax-return-long-period/submit-0-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/submit-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "submit",
@@ -10270,9 +10270,9 @@
           "thumb": "videos/file-company-tax-return-long-period/submit-1-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/submit-1.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "submit",
@@ -10284,9 +10284,9 @@
           "thumb": "videos/file-company-tax-return-long-period/submit-2-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/submit-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "submit",
@@ -10354,9 +10354,9 @@
           "thumb": "videos/file-company-tax-return-long-period/result-5-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/result-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 264,
+          "thumbHeight": 310,
           "fullWidth": 1000,
-          "fullHeight": 552
+          "fullHeight": 648
         }
       ],
       "videoId": "Eih0tSGsYrA",
@@ -10570,9 +10570,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/accounts-form-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/accounts-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 488,
+          "thumbHeight": 510,
           "fullWidth": 1000,
-          "fullHeight": 1016
+          "fullHeight": 1062
         },
         {
           "scene": "director",
@@ -10583,9 +10583,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/director-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/director.webp",
           "thumbWidth": 480,
-          "thumbHeight": 398,
+          "thumbHeight": 378,
           "fullWidth": 1000,
-          "fullHeight": 830
+          "fullHeight": 788
         },
         {
           "scene": "preview",
@@ -10818,9 +10818,9 @@
           "thumb": "videos/short-file-small-company-accounts/preview-thumb.webp",
           "full": "videos/short-file-small-company-accounts/preview.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 474,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 988
         },
         {
           "scene": "submit",
@@ -10844,9 +10844,9 @@
           "thumb": "videos/short-file-small-company-accounts/result-thumb.webp",
           "full": "videos/short-file-small-company-accounts/result.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1070
         }
       ]
     },
