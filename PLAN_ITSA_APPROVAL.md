@@ -273,7 +273,7 @@ operator's approval to enable it for live users on prod.
   Preconditions: HMRC's recognition and production credentials for the ITSA APIs, Self
   Assessment Accounts among them (IA7); each activity in a bundle sold on prod; the operator's
   approval, asked when the other preconditions hold (operator, 2026-11-22: not given ahead).
-  The Income Tax tools of `HOSTED_TOOL_NAMES` (`derive_itsa_*`, `submit_itsa_*`, `derive_uk_property_*`) join `PROD_HOSTED_TOOL_NAMES` in the same change, with `web/public/mcp.html` and a plugin version (operator, 2026-11-28: the MCP launched with prod's current tools, `PLAN_HOSTED_MCP.md` MCP1).
+  The Income Tax tools of `HOSTED_TOOL_NAMES` (`derive_itsa_*`, `submit_itsa_*`, `derive_uk_property_*`) join `PROD_HOSTED_TOOL_NAMES` in the same change, with `web/public/mcp.html` and a plugin version (operator, 2026-11-28: the MCP launched with prod's current tools, `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_HOSTED_MCP.md` MCP1).
   **Owner**: Claude Code (build), Operator (approval). **Model**: Sonnet. **Size**: ~8 files.
 - [ ] **UH2. Income Tax and diya-gl storage in Resident Pro.** `prod` on the `self-employed*` and
   `diya-gl-storage` activities. Preconditions: UH3; the operator's approval, asked when the other preconditions hold
