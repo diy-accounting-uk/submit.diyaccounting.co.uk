@@ -532,9 +532,9 @@ export async function verifyVatSubmission(page, testScenario = null, screenshotP
       const receiptDisplay = page.locator("#receiptDisplay");
       await expect(receiptDisplay).toBeVisible();
 
-      // Check for the success message
-      const successHeader = receiptDisplay.locator("h3");
-      await expect(successHeader).toContainText("VAT return submitted successfully");
+      // The receipt's own heading; the ways-to-pay panel below it carries headings of its own.
+      const successHeader = receiptDisplay.locator("h3").filter({ hasText: "VAT return submitted successfully" });
+      await expect(successHeader).toBeVisible();
       await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-verify-vat-submitted.png`, readerView: true });
 
       // Verify receipt details are populated with correct HMRC formats

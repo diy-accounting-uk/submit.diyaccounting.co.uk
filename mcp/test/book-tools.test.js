@@ -226,6 +226,7 @@ describe("the server", () => {
       "prepare_company_tax_return",
       "prepare_micro_entity_accounts",
       "prepare_small_company_accounts",
+      "prepare_vat_payment",
       "prepare_vat_return",
       "render_confirmation_statement_sandbox",
       "render_micro_entity_accounts_sandbox",

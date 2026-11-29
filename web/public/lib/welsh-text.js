@@ -3818,6 +3818,7 @@ window.WELSH_TEXT = {
   "vat-submit.failure-sent-unknown":
     "Ni chafodd Submit ateb CThEF, felly ni all ddweud a oes gan CThEF y Ffurflen. Gwiriwch eich derbynebau cyn i chi ei hanfon eto.",
   "vat-submit.get-day-pass": "Cael tocyn diwrnod",
+  "vat-submit.hmrc-owes-you": "Mae {amount} yn ddyledus i chi gan CThEF.",
   "vat-submit.narrate-checking": "Wrthi’n gwirio eich atebion...",
   "vat-submit.narrate-sending": "Wrthi’n anfon y Ffurflen TAW at CThEF...",
   "vat-submit.narrate-waiting-hmrc": "Wrthi’n aros am ateb CThEF...",

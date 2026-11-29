@@ -23,6 +23,19 @@ function cancelRequest() {
   console.log("Request cancelled, session data cleared");
 }
 
+// How the payment the customer last started from this page stands, at the top of the page.
+async function showPaymentReadback() {
+  const holder = document.createElement("div");
+  holder.id = "vatPaymentReadback";
+  document.getElementById("mainContent")?.prepend(holder);
+  try {
+    const { readBackPayment } = await import("../../widgets/vat-ways-to-pay.js");
+    await readBackPayment(holder);
+  } catch (error) {
+    console.error("The payment's status could not be shown", error);
+  }
+}
+
 // Check if we're in synthetic/test mode to show developer options
 async function initializePage() {
   const hmrcAccount = await window.readHmrcAccount();
@@ -321,8 +334,44 @@ function resultsTable(headerCells, rows) {
   );
 }
 
+// The ways to pay below the table: one panel for each liability with an amount outstanding, with
+// that amount and its due date, or one with no amount when nothing is outstanding. This page is
+// the payment's back page.
+async function showLiabilitiesWaysToPay(liabilities) {
+  const tableContainer = document.getElementById("liabilitiesTable");
+  let holder = document.getElementById("liabilitiesWaysToPay");
+  if (!holder) {
+    holder = document.createElement("div");
+    holder.id = "liabilitiesWaysToPay";
+    tableContainer.after(holder);
+  }
+  holder.replaceChildren();
+  const reference = document.getElementById("vrn")?.value.trim();
+  if (!reference) return;
+  const outstanding = (liabilities || []).filter((liability) => Number(liability.outstandingAmount) > 0);
+  const panels = outstanding.length > 0 ? outstanding : [{}];
+  try {
+    const { renderWaysToPay } = await import("../../widgets/vat-ways-to-pay.js");
+    for (const liability of panels) {
+      const panel = document.createElement("div");
+      holder.appendChild(panel);
+      const shown = await renderWaysToPay(panel, {
+        taxRegime: "Vat",
+        reference,
+        amountInPence: liability.outstandingAmount ? Math.round(Number(liability.outstandingAmount) * 100) : 0,
+        dueDate: liability.due,
+        backPath: "hmrc/vat/vatLiabilities.html",
+      });
+      if (!shown) panel.remove();
+    }
+  } catch (error) {
+    console.error("The ways to pay could not be shown", error);
+  }
+}
+
 function displayLiabilities(liabilities) {
   const tableContainer = document.getElementById("liabilitiesTable");
+  showLiabilitiesWaysToPay(liabilities);
 
   if (!liabilities || liabilities.length === 0) {
     tableContainer.replaceChildren(
@@ -405,6 +454,7 @@ document.getElementById("vatLiabilitiesForm").addEventListener("submit", handleF
 document.addEventListener("DOMContentLoaded", function () {
   console.log("JS block started loading: DOMContentLoaded event handler");
   initializePage();
+  showPaymentReadback();
   // Check if we're returning from OAuth
   handleOAuthCallback();
   console.log("JS block finished loading: DOMContentLoaded event handler");

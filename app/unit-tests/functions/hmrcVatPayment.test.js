@@ -230,6 +230,12 @@ describe("a VAT payment's status", () => {
     expect(events.publishActivityEvent).toHaveBeenCalledWith(expect.objectContaining({ event: "hmrc-vat-payment-status" }));
   });
 
+  test("passes the request's test scenario to HMRC's status read", async () => {
+    await statusHandler(buildHmrcEvent({ pathParameters: { clientJourneyId: JOURNEY_ID }, headers: { "Gov-Test-Scenario": "FAILED" } }));
+
+    expect(client.paymentStatus).toHaveBeenCalledWith(JOURNEY_ID, expect.objectContaining({ testScenario: "FAILED" }));
+  });
+
   test("is refused to a customer who did not start the journey, and HMRC is not asked", async () => {
     bundles.enforceBundles.mockResolvedValue({ userSub: "customer-2", bundleIds: ["day-guest"] });
     journeys.getVatPaymentJourney.mockResolvedValue(null);

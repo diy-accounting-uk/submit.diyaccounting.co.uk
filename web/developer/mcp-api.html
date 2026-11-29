@@ -34,7 +34,7 @@
         </p>
       </section>
       <section class="panel">
-        <h2>Tools (55)</h2>
+        <h2>Tools (56)</h2>
       <details class="tool" id="tool-add_client">
         <summary><code>add_client</code></summary>
         <p>Adds one client to the practice's list, over the deployed API. Every identifier is optional, but a given one must match its HMRC or Companies House format.</p>
@@ -1176,6 +1176,45 @@
           <pre><code>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;properties&quot;: {},
+  &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
+}</code></pre>
+        </details>
+      </details>
+      <details class="tool" id="tool-prepare_vat_payment">
+        <summary><code>prepare_vat_payment</code></summary>
+        <p>Works out what a VAT return leaves to pay: for the quarter ending on periodEnd it derives the return from the open DIYA-GL book, as prepare_vat_return does, and takes box 5, or it takes an amount. It answers the amount and whether the person owes HMRC or HMRC owes them, a link to the VAT liabilities page on DIY Accounting Submit, where the person reads what HMRC says is due and presses Pay now, HMRC's bank details with the VAT registration number as the reference, and GOV.UK's Direct Debit and guidance pages. Use this when the person asks how to pay their VAT, what they owe HMRC for a quarter, or HMRC's bank details for VAT. It never pays anything and contacts no outside service: the payment starts in the person's own browser or bank.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>periodEnd</code></td><td>string</td><td>no</td><td>The return's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries</td></tr>
+            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The return's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd</td></tr>
+            <tr><td><code>amount</code></td><td>number</td><td>no</td><td>The amount to pay in pounds, when no periodEnd is given</td></tr>
+            <tr><td><code>vrn</code></td><td>string</td><td>no</td><td>The 9-digit VAT registration number, the payment reference; the book's own by default</td></tr>
+          </tbody>
+        </table>
+        <details>
+          <summary>Input schema (JSON Schema)</summary>
+          <pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;periodEnd&quot;: {
+      &quot;description&quot;: &quot;The return's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries&quot;,
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;periodStart&quot;: {
+      &quot;description&quot;: &quot;The return's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd&quot;,
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;amount&quot;: {
+      &quot;description&quot;: &quot;The amount to pay in pounds, when no periodEnd is given&quot;,
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;minimum&quot;: 0
+    },
+    &quot;vrn&quot;: {
+      &quot;description&quot;: &quot;The 9-digit VAT registration number, the payment reference; the book's own by default&quot;,
+      &quot;type&quot;: &quot;string&quot;
+    }
+  },
   &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
 }</code></pre>
         </details>

@@ -184,6 +184,11 @@ test.describe("The VAT ways-to-pay panel", () => {
     await page.locator(".vat-ways-to-pay-scenario").selectOption("FAILED");
     await Promise.all([page.waitForURL(HMRC_PAGE), page.locator(".vat-ways-to-pay-button").click()]);
     expect(requests[0].headers["gov-test-scenario"]).toBe("FAILED");
+    await page.goto(`${BASE}/host.html`);
+    expect(JSON.parse(await page.evaluate(() => sessionStorage.getItem("vatPaymentJourney")))).toEqual({
+      clientJourneyId: JOURNEY,
+      testScenario: "FAILED",
+    });
   });
 
   test("sends the Welsh back page from a Welsh page, and reads in Welsh", async ({ page }) => {
@@ -256,6 +261,21 @@ test.describe("The readback on the payment's back page", () => {
       expect(journey && JSON.parse(journey).clientJourneyId).toBe(kept ?? null);
     });
   }
+
+  test("sends the test scenario the journey started with on the status read, as HMRC's sandbox keeps no journey", async ({ page }) => {
+    const requests = [];
+    await serveSite(page, {
+      requests,
+      statusAnswer: { status: 200, body: { clientJourneyId: JOURNEY, taxRegime: "Vat", paymentStatus: "Failed" } },
+    });
+    await page.evaluate(
+      (id) => sessionStorage.setItem("vatPaymentJourney", JSON.stringify({ clientJourneyId: id, testScenario: "FAILED" })),
+      JOURNEY,
+    );
+
+    expect(await readBack(page)).toBe("Failed");
+    expect(requests[0].headers["gov-test-scenario"]).toBe("FAILED");
+  });
 
   test("asks nothing when no payment was started", async ({ page }) => {
     const requests = [];

@@ -707,3 +707,155 @@ test.describe("The VAT return page at phone width", () => {
     await expect(page.locator(".login-status .login-person")).toBeVisible();
   });
 });
+
+// A VAT page or the receipts page over the real site, with a synthetic account's bundles, the
+// payment routes answered by startAnswer and statusAnswer, and a payment journey already kept when
+// journeyId is given. paymentRequests records each payment request.
+async function openWithPayments(
+  page,
+  pagePath,
+  { environment = "test", journeyId, statusAnswer = { status: 404, body: {} }, paymentRequests = [] } = {},
+) {
+  await serveRealSite(page);
+  await page.route("**/submit.environment-name.txt", (route) =>
+    route.fulfill({ status: 200, contentType: "text/plain", body: environment }),
+  );
+  await page.route("**/api/v1/bundle", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ bundles: [{ bundleId: "day-guest", qualifiers: { synthetic: true } }] }),
+    }),
+  );
+  await page.route("**/api/v1/hmrc/vat/payment**", (route) => {
+    paymentRequests.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ status: statusAnswer.status, contentType: "application/json", body: JSON.stringify(statusAnswer.body) });
+  });
+  await page.addInitScript((journey) => {
+    localStorage.setItem("cognitoIdToken", "test-id-token");
+    sessionStorage.setItem("hmrcAccount", "synthetic");
+    if (journey) sessionStorage.setItem("vatPaymentJourney", JSON.stringify({ clientJourneyId: journey }));
+  }, journeyId);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`http://localhost:3000/${pagePath}`, { waitUntil: "load" });
+}
+
+const FILED = {
+  vatNumber: "123456789",
+  periodStart: "2026-07-01",
+  periodEnd: "2026-09-30",
+  vatDueSales: 2500,
+  vatDueAcquisitions: 0,
+  totalVatDue: 2500,
+  vatReclaimedCurrPeriod: 1265.44,
+  netVatDue: 1234.56,
+  totalValueSalesExVAT: 12500,
+  totalValuePurchasesExVAT: 6000,
+  totalValueGoodsSuppliedExVAT: 0,
+  totalAcquisitionsExVAT: 0,
+};
+const RECEIPT = { processingDate: "2026-11-29T10:00:00.000Z", formBundleNumber: "123456789012", chargeRefNumber: "XM002610011594" };
+const JOURNEY_ID = "6f9a1c2e-4b3d-4e5f-8a7b-9c0d1e2f3a4b";
+
+test.describe("The ways to pay on the VAT pages", () => {
+  async function showReceipt(page, receipt, filed) {
+    await openWithPayments(page, "hmrc/vat/submitVat.html");
+    await page.evaluate(([shownReceipt, shownFiled]) => window.displayReceipt({ receipt: shownReceipt }, shownFiled), [receipt, filed]);
+  }
+
+  test("the receipt of a return that pays HMRC, not by Direct Debit, offers pay now for the box 5 amount", async ({ page }) => {
+    await showReceipt(page, { ...RECEIPT, paymentIndicator: "BANK" }, FILED);
+    const panel = page.locator("#receiptWaysToPay .vat-ways-to-pay");
+    await expect(panel.locator(".vat-ways-to-pay-button")).toHaveText("Pay now through HMRC");
+    await expect(panel).toContainText("Pay £1,234.56 on HMRC's own pages");
+    await expect(panel.locator(".vat-ways-to-pay-due")).toHaveCount(0);
+  });
+
+  test("the receipt of a return HMRC collects by Direct Debit says so in place of pay now", async ({ page }) => {
+    await showReceipt(page, { ...RECEIPT, paymentIndicator: "DD" }, FILED);
+    const panel = page.locator("#receiptWaysToPay .vat-ways-to-pay");
+    await expect(panel.locator(".vat-ways-to-pay-direct-debit-note")).toBeVisible();
+    await expect(panel.locator(".vat-ways-to-pay-button")).toHaveCount(0);
+  });
+
+  test("the receipt of a repayment return says what HMRC owes and shows no panel", async ({ page }) => {
+    await showReceipt(page, { ...RECEIPT, paymentIndicator: "BANK" }, { ...FILED, totalVatDue: 1000, vatReclaimedCurrPeriod: 2234.56 });
+    await expect(page.locator("#receiptWaysToPay .vat-repayment-owed")).toHaveText("HMRC owes you £1,234.56.");
+    await expect(page.locator("#receiptWaysToPay .vat-ways-to-pay")).toHaveCount(0);
+  });
+
+  test("the receipt shows neither where the catalogue does not list the payment activity", async ({ page }) => {
+    await openWithPayments(page, "hmrc/vat/submitVat.html", { environment: "prod" });
+    await page.evaluate(([receipt, filed]) => window.displayReceipt({ receipt }, filed), [{ ...RECEIPT, paymentIndicator: "BANK" }, FILED]);
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.locator("#receiptWaysToPay")).toBeEmpty();
+  });
+
+  test("the liabilities page shows a panel for each outstanding liability with its amount and due date", async ({ page }) => {
+    await openWithPayments(page, "hmrc/vat/vatLiabilities.html");
+    await page.evaluate(() => {
+      document.getElementById("vrn").value = "123456789";
+      window.displayLiabilities([
+        {
+          taxPeriod: { from: "2026-04-01", to: "2026-06-30" },
+          type: "VAT Return Debit Charge",
+          originalAmount: 900,
+          outstandingAmount: 400,
+          due: "2026-08-07",
+        },
+        { taxPeriod: { from: "2026-01-01", to: "2026-03-31" }, type: "VAT Return Debit Charge", originalAmount: 700, due: "2026-05-07" },
+        {
+          taxPeriod: { from: "2026-07-01", to: "2026-09-30" },
+          type: "VAT Return Debit Charge",
+          originalAmount: 650.5,
+          outstandingAmount: 650.5,
+          due: "2026-11-07",
+        },
+      ]);
+    });
+    const panels = page.locator("#liabilitiesWaysToPay .vat-ways-to-pay");
+    await expect(panels).toHaveCount(2);
+    await expect(panels.nth(0)).toContainText("Pay £400.00 on HMRC's own pages");
+    await expect(panels.nth(0).locator(".vat-ways-to-pay-due")).toHaveText("HMRC must receive this payment by 7 August 2026.");
+    await expect(panels.nth(1)).toContainText("Pay £650.50 on HMRC's own pages");
+  });
+
+  test("the liabilities page shows one panel with no amount when nothing is outstanding", async ({ page }) => {
+    await openWithPayments(page, "hmrc/vat/vatLiabilities.html");
+    await page.evaluate(() => {
+      document.getElementById("vrn").value = "123456789";
+      window.displayLiabilities([{ taxPeriod: { from: "2026-01-01", to: "2026-03-31" }, originalAmount: 700, due: "2026-05-07" }]);
+    });
+    const panels = page.locator("#liabilitiesWaysToPay .vat-ways-to-pay");
+    await expect(panels).toHaveCount(1);
+    await expect(panels).toContainText("You type the amount there.");
+  });
+
+  test("the payments page shows one panel with no amount after a read", async ({ page }) => {
+    await openWithPayments(page, "hmrc/vat/vatPayments.html");
+    await page.evaluate(() => {
+      document.getElementById("vrn").value = "123456789";
+      window.displayPayments([{ amount: 500.25, received: "2026-07-15" }]);
+    });
+    const panels = page.locator("#paymentsWaysToPay .vat-ways-to-pay");
+    await expect(panels).toHaveCount(1);
+    await expect(panels).toContainText("You type the amount there.");
+  });
+
+  for (const pagePath of ["hmrc/vat/vatLiabilities.html", "hmrc/vat/vatPayments.html", "hmrc/receipt/receipts.html"]) {
+    test(`${pagePath} reads back the payment started from it`, async ({ page }) => {
+      const paymentRequests = [];
+      await openWithPayments(page, pagePath, {
+        journeyId: JOURNEY_ID,
+        paymentRequests,
+        statusAnswer: {
+          status: 200,
+          body: { clientJourneyId: JOURNEY_ID, taxRegime: "Vat", paymentStatus: "Completed", amountInPence: 40000 },
+        },
+      });
+      await expect(page.locator("#vatPaymentReadback")).toHaveText("Paid £400.00.");
+      expect(paymentRequests).toEqual([`/api/v1/hmrc/vat/payment/${JOURNEY_ID}`]);
+    });
+  }
+});

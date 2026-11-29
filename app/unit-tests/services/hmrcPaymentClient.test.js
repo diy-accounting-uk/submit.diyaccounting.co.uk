@@ -263,6 +263,18 @@ describe("a journey's status", () => {
     expect((await paymentStatus(clientJourneyId, { hmrcAccount: "synthetic" })).paymentStatus).toBe("Completed");
   });
 
+  test("sends the test scenario on the status read for a synthetic account only, as HMRC's sandbox keeps no journey", async () => {
+    const { clientJourneyId } = await startPayment({ taxRegime: "Vat", reference: VRN, amountInPence: 5000, hmrcAccount: "synthetic" });
+    await paymentStatus(clientJourneyId, { hmrcAccount: "synthetic", testScenario: "COMPLETED" });
+    await paymentStatus(clientJourneyId, { hmrcAccount: "live", testScenario: "COMPLETED" });
+    await paymentStatus(clientJourneyId, { hmrcAccount: "synthetic" });
+
+    const [synthetic, live, none] = sent("/payments/make-payment/status");
+    expect(synthetic.headers["gov-test-scenario"]).toBe("COMPLETED");
+    expect(live.headers).not.toHaveProperty("gov-test-scenario");
+    expect(none.headers).not.toHaveProperty("gov-test-scenario");
+  });
+
   test("is null when HMRC has no record of the journey", async () => {
     expect(await paymentStatus("7f1c1d6e-0000-4000-8000-000000000000", { hmrcAccount: "synthetic" })).toBeNull();
   });

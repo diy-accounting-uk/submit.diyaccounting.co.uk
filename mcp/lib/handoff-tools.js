@@ -22,8 +22,10 @@ import { packageVersion } from "@diy-accounting-uk/diya-gl/dist/app/lib/package-
 
 import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAccounts } from "./accounts-tools.js";
 import { deriveVatReturn } from "./vat-tools.js";
+import { HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "./vat-payment-links.js";
 
 const VAT_FORM_PATH = "/hmrc/vat/submitVat.html";
+const VAT_LIABILITIES_PATH = "/hmrc/vat/vatLiabilities.html";
 const MICRO_ENTITY_ACCOUNTS_FORM_PATH = "/companies-house/fileMicroEntityAccounts.html";
 const SMALL_COMPANY_ACCOUNTS_FORM_PATH = "/companies-house/fileSmallCompanyAccounts.html";
 const COMPANY_TAX_RETURN_FORM_PATH = "/companies-house/fileCompanyTaxReturn.html";
@@ -98,6 +100,64 @@ export async function prepareVatReturn(session, params = {}) {
     period,
     figures,
     instruction: VAT_FILING_SENTENCE,
+  };
+}
+
+// What the person does with a payment: the payment starts in their own browser, from what HMRC says
+// is due, or by their own bank transfer; this tool pays nothing.
+export const VAT_PAYMENT_SENTENCE =
+  "Open this link to see what HMRC says is due and press Pay now there, or pay by bank transfer to HMRC's account with your VAT registration number as the reference. Nothing has been paid.";
+export const VAT_REPAYMENT_SENTENCE =
+  "HMRC pays a repayment once it has the return; there is nothing to pay. Open this link to see what HMRC says it owes you. Nothing has been paid.";
+
+const pounds = (amount) => `£${amount.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/**
+ * prepare_vat_payment: what a VAT return leaves to pay and where to pay it. With a period it derives
+ * the return from the session's loaded book, as prepare_vat_return does, and takes box 5, with the
+ * direction from box 3 against box 4; with an amount it takes that. It answers the amount, the link
+ * to the VAT liabilities page, HMRC's bank details with the VAT registration number as the
+ * reference, and GOV.UK's Direct Debit and guidance pages. It calls no service and pays nothing.
+ * @param {Object} session
+ * @param {{periodEnd?: string, periodStart?: string, amount?: number, vrn?: string}} params
+ */
+export async function prepareVatPayment(session, params = {}) {
+  let amount;
+  let direction = "pay";
+  let period = null;
+  let vrn = params.vrn ?? null;
+  if (params.periodEnd) {
+    const derived = await deriveVatReturn(session, { periodEnd: params.periodEnd, periodStart: params.periodStart });
+    const { totalVatDue, vatReclaimedCurrPeriod, netVatDue } = derived.hmrc ?? {};
+    if (![totalVatDue, vatReclaimedCurrPeriod, netVatDue].every((value) => typeof value === "number" && Number.isFinite(value))) {
+      throw new Error("The derived return carries no numbers for boxes 3, 4 and 5");
+    }
+    amount = netVatDue;
+    direction = vatReclaimedCurrPeriod > totalVatDue ? "repayment" : "pay";
+    period = { periodStart: derived.periodStart, periodEnd: derived.periodEnd };
+    vrn = vrn ?? derived.vatRegistrationNumber ?? null;
+  } else if (typeof params.amount === "number" && Number.isFinite(params.amount) && params.amount >= 0) {
+    amount = params.amount;
+  } else {
+    throw new Error("Give the return's periodEnd, or the amount to pay in pounds");
+  }
+  const campaign = `?utm_source=${encodeURIComponent(session.client)}&utm_medium=mcp`;
+  return {
+    amount,
+    direction,
+    ...(period ? { period } : {}),
+    summary: direction === "repayment" ? `HMRC owes you ${pounds(amount)}.` : `You owe HMRC ${pounds(amount)}.`,
+    link: `${publicBaseUrl()}${VAT_LIABILITIES_PATH}${campaign}`,
+    bankDetails: { ...HMRC_VAT_BANK_DETAILS, reference: vrn },
+    directDebit: VAT_PAYMENT_LINKS.directDebit,
+    guidance: [
+      VAT_PAYMENT_LINKS.payVat,
+      VAT_PAYMENT_LINKS.otherPaymentMethods,
+      VAT_PAYMENT_LINKS.paymentDeadlines,
+      VAT_PAYMENT_LINKS.latePaymentPenalties,
+      VAT_PAYMENT_LINKS.latePaymentInterest,
+    ],
+    instruction: direction === "repayment" ? VAT_REPAYMENT_SENTENCE : VAT_PAYMENT_SENTENCE,
   };
 }
 

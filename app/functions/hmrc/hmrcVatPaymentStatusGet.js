@@ -13,6 +13,7 @@ import {
   http404NotFoundResponse,
   http502BadGatewayResponse,
   buildValidationError,
+  getHeader,
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
@@ -60,7 +61,8 @@ export async function ingestHandler(event) {
 
   let status;
   try {
-    status = await paymentStatus(clientJourneyId, { hmrcAccount: journey.hmrcAccount, govClientHeaders });
+    const testScenario = event.queryStringParameters?.["Gov-Test-Scenario"] || getHeader(event.headers, "Gov-Test-Scenario") || undefined;
+    status = await paymentStatus(clientJourneyId, { hmrcAccount: journey.hmrcAccount, govClientHeaders, testScenario });
   } catch (error) {
     if (error instanceof HmrcFraudPreventionHeadersMissingError) return missingHeadersResponse(request, error, govClientHeaders);
     logger.error({ message: "HMRC payment status failed", error: error.message, status: error.status });

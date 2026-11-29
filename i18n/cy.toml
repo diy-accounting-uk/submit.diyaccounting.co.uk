@@ -4372,6 +4372,10 @@ cy = '''Blwch 8: Nwyddau a anfonwyd i’r UE'''
 hash = "06efff5b1057"
 cy = '''Blwch 9: Caffaeliadau o’r UE'''
 
+[strings."vat-submit.hmrc-owes-you"]
+hash = "266474354c11"
+cy = '''Mae {amount} yn ddyledus i chi gan CThEF.'''
+
 [strings."vat-submit.connect-for-periods"]
 hash = "94a3d70bb6df"
 cy = '''Cysylltwch â CThEF i ddewis o’ch cyfnodau TAW agored, neu nodwch y dyddiadau isod.'''

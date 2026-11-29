@@ -149,15 +149,19 @@ export async function startPayment({ taxRegime, reference, amountInPence, backUR
  * @param {object} [options]
  * @param {string} [options.hmrcAccount] - the account the journey was started under
  * @param {object} [options.govClientHeaders] - the fraud prevention headers of the customer's request
+ * @param {string} [options.testScenario] - the sandbox outcome, sent only for a synthetic account; the
+ *   sandbox keeps no journey, so its status answer comes from this header alone
  * @returns {Promise<{taxRegime: string, amountInPence: number, paymentStatus: string}|null>} null when HMRC has no record of the journey
  * @throws {HmrcPaymentRequestError} when HMRC answers 400
  */
-export async function paymentStatus(clientJourneyId, { hmrcAccount, govClientHeaders = {} } = {}) {
+export async function paymentStatus(clientJourneyId, { hmrcAccount, govClientHeaders = {}, testScenario } = {}) {
   const application = applicationOf(hmrcAccount);
   const url = `${application.baseUrl}${PAYMENT_API_PATH}/status?clientJourneyId=${encodeURIComponent(clientJourneyId)}`;
+  const headers = await paymentHeaders(application, govClientHeaders);
+  if (testScenario && hmrcAccount === "synthetic") headers["Gov-Test-Scenario"] = testScenario;
   const response = await sendToHmrc(url, {
     method: "GET",
-    headers: await paymentHeaders(application, govClientHeaders),
+    headers,
     signal: AbortSignal.timeout(REQUEST_LIMIT_MS),
   });
   if (response.status === 404) return null;

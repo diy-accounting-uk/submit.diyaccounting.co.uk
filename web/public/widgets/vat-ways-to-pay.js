@@ -159,7 +159,8 @@ function payNowSection({ reference, amountInPence, backPath, directDebit }) {
       });
       const answer = await response.json();
       if (!response.ok || !answer.redirectURL) throw new Error(answer.message || `HTTP ${response.status}`);
-      sessionStorage.setItem(PAYMENT_JOURNEY_KEY, JSON.stringify({ clientJourneyId: answer.clientJourneyId }));
+      const testScenario = scenario?.value || undefined;
+      sessionStorage.setItem(PAYMENT_JOURNEY_KEY, JSON.stringify({ clientJourneyId: answer.clientJourneyId, testScenario }));
       window.location.assign(answer.redirectURL);
     } catch (error) {
       console.error("vat-ways-to-pay: the payment could not start", error);
@@ -323,7 +324,8 @@ export async function readBackPayment(container) {
   try {
     const response = await window.authorizedFetch(`/api/v1/hmrc/vat/payment/${encodeURIComponent(journey.clientJourneyId)}`, {
       method: "GET",
-      headers: await requestHeaders(),
+      // HMRC's sandbox keeps no journey: the status answers from the scenario the start chose.
+      headers: await requestHeaders(journey.testScenario),
     });
     if (response.status === 404) {
       sessionStorage.removeItem(PAYMENT_JOURNEY_KEY);

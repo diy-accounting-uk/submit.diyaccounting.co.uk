@@ -625,8 +625,23 @@ function openLinkedReceipt() {
   if (name && /^[\w:.-]+\.json$/.test(name)) viewReceipt(name);
 }
 
+// How a VAT payment started from a filing's receipt stands: the receipts page is that payment's
+// back page.
+async function showPaymentReadback() {
+  const holder = document.createElement("div");
+  holder.id = "vatPaymentReadback";
+  document.querySelector("#mainContent .form-container")?.prepend(holder);
+  try {
+    const { readBackPayment } = await import("../../widgets/vat-ways-to-pay.js");
+    await readBackPayment(holder);
+  } catch (error) {
+    console.error("The payment's status could not be shown", error);
+  }
+}
+
 function initPage() {
   checkAuthStatus();
+  showPaymentReadback();
   fetchReceipts();
   if (getIdToken()) showClientChoice();
   openLinkedReceipt();
