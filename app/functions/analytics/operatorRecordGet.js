@@ -125,7 +125,12 @@ export async function ingestHandler(event) {
     ));
   } catch (error) {
     logger.error({ message: "Failed to read the operator record", table: query.table, error: error.message });
-    return http500ServerErrorResponse({ request, headers: responseHeaders, message: "Internal server error", error: error.message });
+    return http500ServerErrorResponse({
+      request,
+      headers: responseHeaders,
+      message: "Internal server error",
+      error: { code: "record-read-failed" },
+    });
   }
 
   if (!item) {

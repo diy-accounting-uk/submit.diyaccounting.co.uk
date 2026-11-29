@@ -137,6 +137,18 @@ describe("operatorRecordGet", () => {
     expect(body.record).not.toHaveProperty("stripeCustomerId");
   });
 
+  test("answers 500 in JSON with a fixed message when the read fails, keeping the AWS error out of the body", async () => {
+    mockSend.mockRejectedValueOnce(
+      new Error("User: arn:aws:sts::123456789012:assumed-role/x is not authorized to perform: dynamodb:GetItem"),
+    );
+
+    const response = await ingestHandler(eventFor({ table: "receipts", key: HASHED_SUB, sort: RECEIPT_ID }));
+
+    expect(response.statusCode).toBe(500);
+    expect(bodyOf(response)).toEqual({ message: "Internal server error", code: "record-read-failed" });
+    expect(response.body).not.toContain("arn:aws");
+  });
+
   test("answers 404 in JSON when no record holds the key", async () => {
     mockSend.mockResolvedValueOnce({});
 
