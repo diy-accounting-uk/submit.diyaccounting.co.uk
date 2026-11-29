@@ -174,6 +174,23 @@
   REPORT_VIEWS.filings = (container, answer) => {
     const date = (isoDate) => window.companiesHouseLabels.formatCompanyDate(isoDate);
     const welsh = window.location.pathname.startsWith("/cy/");
+    if (answer.notFound) {
+      container.appendChild(
+        element("p", "company-report-empty", siteText("ch.reports.filings.not-found", "Companies House has no company with this number.")),
+      );
+      return;
+    }
+    // With no read time nothing was read, so the view states nothing about the register.
+    if (!answer.readAt) {
+      container.appendChild(
+        element(
+          "p",
+          "company-report-empty",
+          siteText("ch.reports.filings.not-read", "Submit could not read this company's record from Companies House. Try again later."),
+        ),
+      );
+      return;
+    }
     const next = answer.next || {};
     if (next.accounts && next.accounts.dueOn) {
       container.appendChild(
@@ -273,7 +290,9 @@
     }
 
     const rows = answer.rows || [];
+    const readWhole = !answer.partial && !answer.callLimitReached && !answer.tooLarge;
     if (rows.length === 0) {
+      if (!readWhole) return;
       container.appendChild(
         element(
           "p",
@@ -289,12 +308,14 @@
       const title =
         row.kind === "accounts"
           ? siteText("ch.reports.filings.accounts-title", "Accounts made up to {date}", { date: date(row.madeUpTo) })
-          : row.kind === "confirmation-statement"
-            ? siteText("ch.reports.filings.statement-title", "Confirmation statement made up to {date}", { date: date(row.madeUpTo) })
-            : siteText("ch.reports.filings.annual-return-title", "Annual return made up to {date}", { date: date(row.madeUpTo) });
+          : row.kind === "amended-accounts"
+            ? siteText("ch.reports.filings.amended-accounts-title", "Amended accounts made up to {date}", { date: date(row.madeUpTo) })
+            : row.kind === "confirmation-statement"
+              ? siteText("ch.reports.filings.statement-title", "Confirmation statement made up to {date}", { date: date(row.madeUpTo) })
+              : siteText("ch.reports.filings.annual-return-title", "Annual return made up to {date}", { date: date(row.madeUpTo) });
       const heading = element("p", "company-report-filing-title");
       const drillState =
-        row.kind === "accounts" && row.madeUpTo && row.transactionId
+        (row.kind === "accounts" || row.kind === "amended-accounts") && row.madeUpTo && row.transactionId
           ? { view: "accounts-set", periodEnd: row.madeUpTo, filingId: row.transactionId }
           : row.kind === "confirmation-statement" && row.madeUpTo
             ? { view: "confirmation-statement", madeUpDate: row.madeUpTo }
@@ -312,7 +333,7 @@
           element(
             "p",
             null,
-            row.kind === "accounts"
+            row.kind === "accounts" || row.kind === "amended-accounts"
               ? siteText(
                   "ch.reports.filings.processed-after-period",
                   "Processed by Companies House on {date}, {days} days after the period end.",

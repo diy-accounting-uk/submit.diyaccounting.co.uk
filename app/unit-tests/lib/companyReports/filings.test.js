@@ -80,7 +80,7 @@ describe("the usual time limit of a filing", () => {
 });
 
 describe("the filing record of a company", () => {
-  test("the worked example: accounts to 31 March 2024 processed on 18 December 2024, 262 days after, against 275", () => {
+  test("a later accounts row gives its days after the period end and its 9-month limit in days", () => {
     const report = filingsFromRecord(PRIVATE, [accounts("2024-03-31", "2024-12-18", "T2"), accounts("2021-06-30", "2022-03-01", "T1")], {
       historyComplete: true,
     });
@@ -124,19 +124,56 @@ describe("the filing record of a company", () => {
       accountsAfterLimit: 1,
       confirmationStatements: 1,
       confirmationStatementsAfterLimit: 0,
+      amendedAccounts: 0,
       annualReturns: 0,
     });
   });
 
-  test("lists a change of accounting reference date beside the next accounts", () => {
+  test("lists a change of accounting reference date beside the next accounts, and never as accounts", () => {
     const report = filingsFromRecord(
       PRIVATE,
-      [{ transaction_id: "R1", category: "accounts", type: "AA01", date: "2024-02-01", description_values: { new_date: "2024-03-31" } }],
+      [
+        accounts("2024-03-31", "2024-12-18", "T2"),
+        { transaction_id: "R1", category: "accounts", type: "AA01", date: "2024-02-01", description_values: { new_date: "2024-03-31" } },
+        accounts("2021-06-30", "2022-03-01", "T1"),
+      ],
       { historyComplete: true },
     );
     expect(report.referenceDateChanges).toEqual([{ transactionId: "R1", processedOn: "2024-02-01", newDate: "2024-03-31" }]);
+    expect(report.rows.map((row) => row.transactionId)).toEqual(["T2", "T1"]);
+    expect(report.rows[1]).toMatchObject({ rule: "first-accounts" });
+    expect(report.counts).toMatchObject({ accounts: 2, accountsAfterLimit: 0 });
     expect(report.next.accounts).toEqual({ madeUpTo: "2025-03-31", dueOn: "2025-12-31", overdue: false });
     expect(report.next.confirmationStatement).toEqual({ madeUpTo: "2026-06-14", dueOn: "2026-06-28", overdue: true });
+  });
+
+  test("amended accounts are listed as an amendment of their period, counted apart and timed against no limit", () => {
+    const amended = {
+      transaction_id: "M1",
+      category: "accounts",
+      type: "AAMD",
+      date: "2025-06-02",
+      description: "accounts-amended-with-accounts-type-micro-entity",
+      description_values: { made_up_date: "2024-03-31" },
+    };
+    const report = filingsFromRecord(
+      PRIVATE,
+      [amended, accounts("2024-03-31", "2024-12-18", "T2"), accounts("2021-06-30", "2022-03-01", "T1")],
+      {
+        historyComplete: true,
+      },
+    );
+    expect(report.rows[0]).toEqual({
+      kind: "amended-accounts",
+      type: "AAMD",
+      transactionId: "M1",
+      madeUpTo: "2024-03-31",
+      processedOn: "2025-06-02",
+      daysAfterPeriodEnd: 428,
+      rule: null,
+    });
+    expect(report.rows[2]).toMatchObject({ transactionId: "T1", rule: "first-accounts" });
+    expect(report.counts).toMatchObject({ accounts: 2, accountsAfterLimit: 0, amendedAccounts: 1 });
   });
 
   test("a public company's rows show the days only", () => {
@@ -190,6 +227,7 @@ describe("the filing record of a company", () => {
       accountsAfterLimit: 0,
       confirmationStatements: 0,
       confirmationStatementsAfterLimit: 0,
+      amendedAccounts: 0,
       annualReturns: 0,
     });
     expect(report.referenceDateChanges).toEqual([]);
@@ -258,5 +296,24 @@ describe("the report read through the cache", () => {
     expect(report.callLimitReached).toBe(true);
     expect(report.limitsApply).toBe(false);
     expect(report.next).toEqual({ accounts: null, confirmationStatement: null });
+  });
+
+  test("gives no read time when neither read answered, so the page does not claim a read", async () => {
+    mockGet.mockResolvedValue({ ok: false, status: 429, retryAfterSeconds: 60 });
+    mockGetAllPages.mockResolvedValue({ ok: false, status: 429, retryAfterSeconds: 60, partialItems: [] });
+
+    const report = await filingsReport("04512345");
+
+    expect(report.readAt).toBeUndefined();
+    expect(report).toMatchObject({ partial: true, retryAfterSeconds: 60, rows: [] });
+  });
+
+  test("says the register has no such company, and reads no filing history for it", async () => {
+    mockGet.mockResolvedValue({ ok: false, status: 404, readAt: "2026-11-22T14:05:00.000Z" });
+
+    const report = await filingsReport("04512345");
+
+    expect(report).toEqual({ notFound: true, readAt: "2026-11-22T14:05:00.000Z" });
+    expect(mockGetAllPages).not.toHaveBeenCalled();
   });
 });

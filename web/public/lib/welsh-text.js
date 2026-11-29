@@ -2260,6 +2260,7 @@ window.WELSH_TEXT = {
   "ch.reports.filings.accounts-overdue": "Mae’r gofrestr yn nodi bod y cyfrifon hyn yn orddyledus.",
   "ch.reports.filings.accounts-title": "Cyfrifon wedi’u gwneud hyd at {date}",
   "ch.reports.filings.after-limit": "Proseswyd {days} diwrnod ar ôl y terfyn amser arferol.",
+  "ch.reports.filings.amended-accounts-title": "Cyfrifon diwygiedig wedi’u gwneud hyd at {date}",
   "ch.reports.filings.annual-return-title": "Ffurflen flynyddol wedi’i gwneud hyd at {date}",
   "ch.reports.filings.count-accounts": "{count} ffeilio cyfrifon; {after} wedi’u prosesu ar ôl y terfyn amser arferol.",
   "ch.reports.filings.count-accounts-one": "1 ffeilio cyfrifon; {after} wedi’u prosesu ar ôl y terfyn amser arferol.",
@@ -2274,6 +2275,8 @@ window.WELSH_TEXT = {
   "ch.reports.filings.next-accounts": "Cyfrifon nesaf: wedi’u gwneud hyd at {madeup}, yn ddyledus erbyn {due}.",
   "ch.reports.filings.next-statement": "Datganiad cadarnhau nesaf: wedi’i wneud hyd at {madeup}, yn ddyledus erbyn {due}.",
   "ch.reports.filings.none": "Nid oes gan y gofrestr gyfrifon na datganiadau cadarnhau ar gyfer y cwmni hwn.",
+  "ch.reports.filings.not-found": "Nid oes gan Dŷ’r Cwmnïau gwmni â’r rhif hwn.",
+  "ch.reports.filings.not-read": "Ni allai Submit ddarllen cofnod y cwmni hwn gan Dŷ’r Cwmnïau. Rhowch gynnig arall arni nes ymlaen.",
   "ch.reports.filings.processed-after-made-up": "Proseswyd gan Dŷ’r Cwmnïau ar {date}, {days} diwrnod ar ôl y dyddiad llunio.",
   "ch.reports.filings.processed-after-period": "Proseswyd gan Dŷ’r Cwmnïau ar {date}, {days} diwrnod ar ôl diwedd y cyfnod.",
   "ch.reports.filings.reference-date-change":

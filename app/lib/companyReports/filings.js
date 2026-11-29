@@ -18,6 +18,7 @@
 
 import { cachedCompaniesHouseGet, cachedCompaniesHouseGetAllPages } from "../../services/companiesHouseCache.js";
 import { addDays, addMonths } from "../../services/ct600Figures.js";
+import { isAccountsFiling, isAmendedAccounts } from "../../services/companiesHouseFiledAccounts.js";
 
 // The module returns dates, counts and codes; the page words them. This is the text it returns.
 export const REPORT_WORDING = [];
@@ -36,11 +37,16 @@ const PRIVATE_COMPANY_TYPES = new Set([
   "private-unlimited-nsc",
 ]);
 
-const KIND_OF_CATEGORY = {
-  "accounts": "accounts",
-  "confirmation-statement": "confirmation-statement",
-  "annual-return": "annual-return",
-};
+// The row a filing history item gives, or null. The register files more than accounts under the
+// accounts category (a change of accounting reference date is AA01), so accounts are told by their
+// type: a set of accounts is timed against its limit, and amended accounts are a second filing for a
+// period already filed, listed beside it and timed against nothing.
+function kindOf(item) {
+  if (isAccountsFiling(item)) return isAmendedAccounts(item) ? "amended-accounts" : "accounts";
+  if (item.category === "confirmation-statement") return "confirmation-statement";
+  if (item.category === "annual-return") return "annual-return";
+  return null;
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -95,9 +101,9 @@ export function filingsFromRecord(profile, items, { historyComplete }) {
   const privateCompany = PRIVATE_COMPANY_TYPES.has(profile?.type);
   const incorporatedOn = profile?.date_of_creation;
   const filings = items
-    .filter((item) => KIND_OF_CATEGORY[item.category])
+    .filter((item) => kindOf(item))
     .map((item) => ({
-      kind: KIND_OF_CATEGORY[item.category],
+      kind: kindOf(item),
       type: item.type,
       transactionId: item.transaction_id,
       madeUpTo: madeUpDateOf(item),
@@ -149,6 +155,7 @@ export function filingsFromRecord(profile, items, { historyComplete }) {
       accountsAfterLimit: afterLimitOf("accounts"),
       confirmationStatements: countOf("confirmation-statement"),
       confirmationStatementsAfterLimit: afterLimitOf("confirmation-statement"),
+      amendedAccounts: countOf("amended-accounts"),
       annualReturns: countOf("annual-return"),
     },
   };
@@ -157,10 +164,13 @@ export function filingsFromRecord(profile, items, { historyComplete }) {
 /**
  * The filing record and timeliness report of one company.
  * @param {string} companyNumber
- * @returns {Promise<object>} the report, with readAt and, when a read was cut short, its state
+ * @returns {Promise<object>} the report, with readAt when a read answered and, when a read was cut
+ *   short, its state; notFound when the register has no such company
  */
 export async function filingsReport(companyNumber) {
   const profileAnswer = await cachedCompaniesHouseGet(companyNumber, `/company/${companyNumber}`, {}, { kind: "profile" });
+  if (!profileAnswer.ok && profileAnswer.status === 404)
+    return { notFound: true, ...(profileAnswer.readAt ? { readAt: profileAnswer.readAt } : {}) };
   const historyAnswer = await cachedCompaniesHouseGetAllPages(
     companyNumber,
     `/company/${companyNumber}/filing-history`,
@@ -174,7 +184,7 @@ export async function filingsReport(companyNumber) {
   const readTimes = [profileAnswer.readAt, historyAnswer.readAt].filter(Boolean).sort();
   return {
     ...filingsFromRecord(profileAnswer.ok ? profileAnswer.data : null, items, { historyComplete }),
-    readAt: readTimes[0] ?? new Date().toISOString(),
+    ...(readTimes.length > 0 ? { readAt: readTimes[0] } : {}),
     ...cutShortOf(profileAnswer),
     ...cutShortOf(historyAnswer),
   };

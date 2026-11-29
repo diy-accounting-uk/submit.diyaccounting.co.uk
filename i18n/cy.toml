@@ -30635,3 +30635,15 @@ cy = '''Mae’r ffeilio yn nodi’r cyfeiriad'''
 [strings."ch.reports.history.truncated"]
 hash = "de3bb932c139"
 cy = '''Mae gan y cwmni hwn fwy o ffeiliadau nag y mae Submit yn eu darllen ar gyfer un adroddiad; nid yw’r rhai hynaf wedi’u rhestru.'''
+
+[strings."ch.reports.filings.not-found"]
+hash = "61a132bc2f3b"
+cy = '''Nid oes gan Dŷ’r Cwmnïau gwmni â’r rhif hwn.'''
+
+[strings."ch.reports.filings.not-read"]
+hash = "d0b592882a99"
+cy = '''Ni allai Submit ddarllen cofnod y cwmni hwn gan Dŷ’r Cwmnïau. Rhowch gynnig arall arni nes ymlaen.'''
+
+[strings."ch.reports.filings.amended-accounts-title"]
+hash = "62f514992d43"
+cy = '''Cyfrifon diwygiedig wedi’u gwneud hyd at {date}'''

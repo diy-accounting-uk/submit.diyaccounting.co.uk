@@ -694,6 +694,55 @@ test.describe("The filing record view", () => {
     expect(bannedWordsIn([await view.innerText()], "filings", "cy")).toEqual([]);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "report-filings-welsh.png"), fullPage: true });
   });
+
+  test("lists amended accounts as an amendment of their period, with no time limit and outside the count", async ({ page }) => {
+    const amended = {
+      kind: "amended-accounts",
+      type: "AAMD",
+      transactionId: "MzM1",
+      madeUpTo: "2024-03-31",
+      processedOn: "2025-06-02",
+      daysAfterPeriodEnd: 428,
+      rule: null,
+    };
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: { ...FILINGS, rows: [amended, ...FILINGS.rows], counts: { ...FILINGS.counts, amendedAccounts: 1 } },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    const row = page.locator(".company-report-filing").first();
+    await expect(row.locator("a")).toHaveText("Amended accounts made up to 31 March 2024");
+    await expect(row.locator("a")).toHaveAttribute("href", "/companies-house/company/04512345/accounts/2024-03-31/MzM1");
+    await expect(row).toContainText("Processed by Companies House on 2 June 2025, 428 days after the period end.");
+    await expect(row).not.toContainText("usual time limit");
+    await expect(page.locator(".company-report-count")).toContainText("2 accounts filings; 1 processed after the usual time limit.");
+  });
+
+  test("says Companies House has no company with the number", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { notFound: true, readAt: READ_AT } } });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-empty")).toHaveText("Companies House has no company with this number.");
+    await expect(page.locator(".company-report-count")).toHaveCount(0);
+  });
+
+  test("says the record could not be read, and states nothing about the register, when no read answered", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { partial: true, retryAfterSeconds: 60, rows: [], counts: {} } } });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-empty")).toHaveText(
+      "Submit could not read this company's record from Companies House. Try again later.",
+    );
+    await expect(page.locator(".company-report-read")).toHaveCount(0);
+    await expect(page.locator(".company-report-count")).toHaveCount(0);
+  });
+
+  test("claims no empty register when the filing history was cut short before any row", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { ...FILINGS, rows: [], partial: true, retryAfterSeconds: 60 } } });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-state")).toContainText("This report shows only the parts Submit had already read.");
+    await expect(page.locator(".company-report-empty")).toHaveCount(0);
+  });
 });
 
 test.describe("The charges and insolvency report", () => {
