@@ -24,6 +24,12 @@ export const DUE_ROW_TYPES = {
   "ico-fee": "other",
 };
 
+/**
+ * The row types worked out from the accounts period Companies House holds: a source of
+ * "computed" on one of them was read from Companies House.
+ */
+export const COMPANIES_HOUSE_WORKED_ROW_TYPES = ["ct600", "ct-payment"];
+
 /** @returns {boolean} Whether a value is the type of a due list row */
 export function isDueRowType(value) {
   return typeof value === "string" && Object.hasOwn(DUE_ROW_TYPES, value);

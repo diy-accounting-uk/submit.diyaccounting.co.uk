@@ -102,6 +102,9 @@ async function openDuePage(
     liabilities = [],
     itsaObligations = [],
     finalDeclarations = [],
+    environmentName = "ci",
+    language = "en",
+    businessPutStatus = 200,
   } = {},
 ) {
   const requests = [];
@@ -113,7 +116,7 @@ async function openDuePage(
       return;
     }
     if (url.pathname === "/submit.environment-name.txt") {
-      await route.fulfill({ status: 200, contentType: "text/plain", body: "ci" });
+      await route.fulfill({ status: 200, contentType: "text/plain", body: environmentName });
       return;
     }
     if (url.pathname.startsWith("/api/")) {
@@ -134,6 +137,15 @@ async function openDuePage(
       if (url.pathname === "/api/v1/companies-house/search") {
         answer = { items: [{ title: "Bramble Bakery Ltd", companyNumber: "00000002", companyStatus: "active" }] };
       }
+      const failedPut = request.method() === "PUT" && url.pathname.startsWith("/api/v1/due-list/businesses/") && businessPutStatus !== 200;
+      if (failedPut) {
+        await route.fulfill({
+          status: businessPutStatus,
+          contentType: "application/json",
+          body: JSON.stringify({ message: "The due list holds at most 20 businesses" }),
+        });
+        return;
+      }
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer) });
       return;
     }
@@ -149,16 +161,16 @@ async function openDuePage(
     }
   });
   await page.addInitScript(
-    ({ withToken, stored }) => {
-      localStorage.setItem("siteLanguage", "en");
+    ({ withToken, stored, reader }) => {
+      localStorage.setItem("siteLanguage", reader);
       localStorage.setItem("consent.analytics", "declined");
       if (withToken) localStorage.setItem("cognitoIdToken", "test-id-token");
       for (const [key, value] of Object.entries(stored)) sessionStorage.setItem(key, value);
     },
-    { withToken: signedIn, stored: session },
+    { withToken: signedIn, stored: session, reader: language },
   );
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(`http://localhost:3000/due.html${query}`, { waitUntil: "load" });
+  await page.goto(`http://localhost:3000${language === "cy" ? "/cy" : ""}/due.html${query}`, { waitUntil: "load" });
   return requests;
 }
 
@@ -548,5 +560,75 @@ test.describe("the due list's calendar feed", () => {
     await openDuePage(page, { signedIn: false });
     await expect(page.locator("#signedOutView")).toBeVisible();
     await expect(page.locator("#calendarView")).toBeHidden();
+  });
+});
+
+test.describe("the due list where it is not offered, and the businesses' controls", () => {
+  test("where the catalogue does not list the due list, the page says so and reads nothing", async ({ page }) => {
+    const requests = await openDuePage(page, { environmentName: "prod" });
+    await expect(page.locator("#notOfferedView")).toContainText("The due list is not offered here yet.");
+    await expect(page.locator("#listView")).toBeHidden();
+    await expect(page.locator("#businessesView")).toBeHidden();
+    await expect(page.locator("#signedOutView")).toBeHidden();
+    expect(requests.filter((request) => request.path.startsWith("/api/v1/due-list"))).toEqual([]);
+  });
+
+  test("a visitor where it is not offered sees no lookup", async ({ page }) => {
+    await openDuePage(page, { signedIn: false, environmentName: "prod" });
+    await expect(page.locator("#notOfferedView")).toBeVisible();
+    await expect(page.locator("#lookupForm")).toBeHidden();
+  });
+
+  test("a next step keeps its words on one line by the stylesheet, with no inline style", async ({ page }) => {
+    await openDuePage(page);
+    const step = page.locator("#dueRows [data-next-step]").first();
+    await expect(step).toHaveClass(/\bdue-next-step\b/);
+    expect(await step.getAttribute("style")).toBeNull();
+    expect(await step.evaluate((node) => getComputedStyle(node).whiteSpace)).toBe("nowrap");
+  });
+
+  test("a company that could not be added stays in the results, with the reason", async ({ page }) => {
+    await openDuePage(page, { businessPutStatus: 409 });
+    await page.fill("#companyQuery", "Bramble");
+    await page.click("#companySearchBtn");
+    await page.locator('#companyResults [data-company="00000002"]').click();
+    await expect(page.locator("#statusMessagesContainer")).toContainText(
+      "The business was not saved: The due list holds at most 20 businesses",
+    );
+    await expect(page.locator('#companyResults [data-company="00000002"]')).toBeVisible();
+  });
+
+  test("a business name that could not be added stays in the box", async ({ page }) => {
+    await openDuePage(page, { businessPutStatus: 409 });
+    await page.fill("#businessLabel", "Corner Shop");
+    await page.click("#addLabelBtn");
+    await expect(page.locator("#statusMessagesContainer")).toContainText("The business was not saved");
+    await expect(page.locator("#businessLabel")).toHaveValue("Corner Shop");
+  });
+
+  test("a watched company shows as watched, with the watch list to stop watching it, and no Rename or Remove", async ({ page }) => {
+    const watched = { businessId: "watched-1", kind: "watched", label: "Bramble Bakery Ltd", companyNumber: "00000002" };
+    await openDuePage(page, { businesses: [...BUSINESSES, watched] });
+    const item = page.locator('[data-business="watched-1"]');
+    await expect(item).toContainText("Watched company 00000002");
+    await expect(item.locator("[data-watched]")).toContainText("To stop watching it, remove it from your watch list.");
+    await expect(item.locator("[data-watched] a")).toHaveAttribute("href", "/companies-house/watchList.html");
+    await expect(item.locator('[data-action="rename"], [data-action="remove"]')).toHaveCount(0);
+    await expect(page.locator('[data-business="acme"] [data-action="rename"]')).toHaveCount(1);
+  });
+});
+
+test.describe("the due list in Welsh", () => {
+  test("a Welsh reader sees the list's headings, rows and dates in Welsh", async ({ page }) => {
+    await openDuePage(page, { language: "cy" });
+    const table = page.locator("#dueRows");
+    await expect(table.locator("th").first()).toHaveText("Busnes");
+    await expect(table).toContainText("Datganiad cadarnhau");
+    await expect(table).toContainText("Wedi’i ddarllen o Dŷ’r Cwmnïau ar");
+    await expect(page.locator("#filterBusiness option").first()).toHaveText("Y cyfan");
+    await expect(table).toContainText("diwrnod ar ôl");
+    await expect(table).not.toContainText("days left");
+    await expect(table).not.toContainText(/January|February|March|April|May|June|July|August|September|October|November|December/);
+    await page.screenshot({ path: "target/screenshots/due-list/due-list-welsh-1280.png", fullPage: true });
   });
 });

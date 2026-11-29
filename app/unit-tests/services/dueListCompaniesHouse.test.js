@@ -176,6 +176,14 @@ describe("the writes", () => {
     expect(options).toEqual({ forBusiness: { id: "acme", set: { jobOn: "2026-11-30" } } });
   });
 
+  test("a company write records the kind of the last accounts filed on the business", async () => {
+    await writeCompanyRows("user-1", { businessId: "acme" }, { ...firstYearCompany, accountsLastType: "dormant" }, new Date(READ_AT));
+    expect(mockPutRows.mock.calls[0][3]).toEqual({ forBusiness: { id: "acme", set: { jobOn: "2026-11-30", accountsType: "dormant" } } });
+
+    await writeCompanyRows("user-1", { businessId: "acme" }, { ...firstYearCompany, accountsLastType: "<b>" }, new Date(READ_AT));
+    expect(mockPutRows.mock.calls[1][3]).toEqual({ forBusiness: { id: "acme", set: { jobOn: "2026-11-30" } } });
+  });
+
   test("a sole trader write replaces nothing and moves the refresh to the next 6 April", async () => {
     await writeSoleTraderRows("user-1", { businessId: "sole" }, new Date(READ_AT));
     const [, , replace, options] = mockPutRows.mock.calls[0];

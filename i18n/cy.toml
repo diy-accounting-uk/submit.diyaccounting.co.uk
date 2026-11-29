@@ -31191,3 +31191,451 @@ cy = '''Ni ddarllenodd Submit hanes ffeilio’r cwmni hwn.'''
 [strings."ch.reports.history.office-part-read"]
 hash = "3587e45f89e0"
 cy = '''Dim ond rhan o hanes ffeilio’r cwmni hwn a ddarllenodd Submit.'''
+
+[strings."due-list.type-accounts"]
+hash = "8a7c8b67fe8b"
+cy = '''Cyfrifon'''
+
+[strings."due-list.type-confirmation-statement"]
+hash = "9e84a7fe6e03"
+cy = '''Datganiad cadarnhau'''
+
+[strings."due-list.type-ct600"]
+hash = "e84474d2d95e"
+cy = '''Ffurflen Dreth Cwmni'''
+
+[strings."due-list.type-ct-payment"]
+hash = "064d94cb51a6"
+cy = '''Taliad Treth Gorfforaeth'''
+
+[strings."due-list.type-vat-return"]
+hash = "aa015a068e3f"
+cy = '''Ffurflen TAW'''
+
+[strings."due-list.type-vat-payment"]
+hash = "6be3bb34d1f8"
+cy = '''Taliad TAW'''
+
+[strings."due-list.type-itsa-quarterly-update"]
+hash = "a10842859c13"
+cy = '''Diweddariad chwarterol Treth Incwm'''
+
+[strings."due-list.type-itsa-final-declaration"]
+hash = "31abe1a46f74"
+cy = '''Datganiad terfynol Treth Incwm'''
+
+[strings."due-list.type-sa-payment-on-account"]
+hash = "1608328f863d"
+cy = '''Taliad ar gyfrif Hunanasesiad'''
+
+[strings."due-list.type-sa-balancing-payment"]
+hash = "03d5e991ed0e"
+cy = '''Taliad mantoli Hunanasesiad'''
+
+[strings."due-list.type-officer-change"]
+hash = "55ce077a6fba"
+cy = '''Newid cyfarwyddwr neu ysgrifennydd'''
+
+[strings."due-list.type-psc-change"]
+hash = "0e16427cedb5"
+cy = '''Newid PSC'''
+
+[strings."due-list.type-ico-fee"]
+hash = "5b7056d0adee"
+cy = '''Ffi diogelu data yr ICO'''
+
+[strings."due-list.source-companies-house"]
+hash = "dbfbe8c46331"
+cy = '''Tŷ’r Cwmnïau'''
+
+[strings."due-list.source-hmrc"]
+hash = "e23afedb2045"
+cy = '''CThEF'''
+
+[strings."due-list.source-computed"]
+hash = "e94a959ac102"
+cy = '''Wedi’i gyfrifo'''
+
+[strings."due-list.source-user"]
+hash = "c9dbe7487003"
+cy = '''Wedi’i nodi gennych chi'''
+
+[strings."due-list.source-ico"]
+hash = "abe5fa001cd6"
+cy = '''ICO'''
+
+[strings."due-list.filter-taxes"]
+hash = "73f8938074f7"
+cy = '''Trethi'''
+
+[strings."due-list.filter-accounts"]
+hash = "8a7c8b67fe8b"
+cy = '''Cyfrifon'''
+
+[strings."due-list.filter-people"]
+hash = "7db20897053b"
+cy = '''Pobl'''
+
+[strings."due-list.filter-shareholders"]
+hash = "da31087015c2"
+cy = '''Cyfranddalwyr'''
+
+[strings."due-list.filter-other"]
+hash = "f97e9da0e3b8"
+cy = '''Arall'''
+
+[strings."due-list.pay-ico"]
+hash = "a5074ae50fd8"
+cy = '''Talu’r ICO'''
+
+[strings."due-list.read-companies-house"]
+hash = "178c49e9e7f0"
+cy = '''Wedi’i ddarllen o Dŷ’r Cwmnïau ar {date}'''
+
+[strings."due-list.read-hmrc"]
+hash = "2c898436d267"
+cy = '''Wedi’i ddarllen o CThEF ar {date}'''
+
+[strings."due-list.entered"]
+hash = "0b8d6618bc56"
+cy = '''Wedi’i nodi gennych chi ar {date}'''
+
+[strings."due-list.worked-companies-house"]
+hash = "e7a786981a52"
+cy = '''Wedi’i gyfrifo o’r cyfnod cyfrifyddu sydd gan Dŷ’r Cwmnïau, wedi’i ddarllen ar {date}'''
+
+[strings."due-list.worked-rules"]
+hash = "b66763014c8e"
+cy = '''Wedi’i gyfrifo o’r rheolau treth'''
+
+[strings."due-list.ico-expired"]
+hash = "2d4d9b781446"
+cy = '''Mae’r cofrestriad hwn wedi dod i ben. Ychwanegwch y dyddiad dod i ben nesaf.'''
+
+[strings."due-list.stale-hmrc"]
+hash = "bf803d9964d4"
+cy = '''Heb ei ddarllen o CThEF ers {days} diwrnod. Mewngofnodwch i CThEF i’w ddarllen eto.'''
+
+[strings."due-list.stale-companies-house"]
+hash = "3ac46e31d908"
+cy = '''Heb ei ddarllen o Dŷ’r Cwmnïau ers {days} diwrnod.'''
+
+[strings."due-list.period"]
+hash = "c72e51fdcb01"
+cy = '''{start} i {end}'''
+
+[strings."due-list.period-to"]
+hash = "2df5e9c4a5fb"
+cy = '''Hyd at {end}'''
+
+[strings."due-list.tax-year"]
+hash = "d19ed3b2a34e"
+cy = '''Blwyddyn dreth {year}'''
+
+[strings."due-list.file-this"]
+hash = "c291e6af2c61"
+cy = '''Ffeilio hwn'''
+
+[strings."due-list.needs-bundle"]
+hash = "b088ed6ed8a0"
+cy = '''Angen {bundle}'''
+
+[strings."due-list.a-bundle"]
+hash = "cd98c950d629"
+cy = '''bwndel'''
+
+[strings."due-list.pay-on-gov"]
+hash = "286c0a4736dd"
+cy = '''Talu ar GOV.UK'''
+
+[strings."due-list.file-on-gov"]
+hash = "1b812d28bdc4"
+cy = '''Ffeilio ar GOV.UK'''
+
+[strings."due-list.filter-all"]
+hash = "a52ace420f21"
+cy = '''Y cyfan'''
+
+[strings."due-list.column-business"]
+hash = "76f68a75f01e"
+cy = '''Busnes'''
+
+[strings."due-list.column-filing"]
+hash = "8e17d2e4afcf"
+cy = '''Ffeilio neu daliad'''
+
+[strings."due-list.column-period"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
+
+[strings."due-list.column-due"]
+hash = "9071738f1459"
+cy = '''Dyddiad dyledus'''
+
+[strings."due-list.column-source"]
+hash = "0e570ca6fabe"
+cy = '''Ffynhonnell'''
+
+[strings."due-list.column-next"]
+hash = "298a9207a732"
+cy = '''Cam nesaf'''
+
+[strings."due-list.marker"]
+hash = "5afa11dd2b48"
+cy = '''Yn ddyledus o heddiw'''
+
+[strings."due-list.not-changed"]
+hash = "7b7b5d3e5a4b"
+cy = '''Nid oedd modd darllen na newid y rhestr dyddiadau dyledus. Rhowch gynnig arall arni.'''
+
+[strings."due-list.no-businesses"]
+hash = "e68ef7c6dd11"
+cy = '''Ychwanegwch gwmni, busnes TAW neu unig fasnachwr i ddechrau eich rhestr.'''
+
+[strings."due-list.kind-company"]
+hash = "99c423d58864"
+cy = '''Cwmni {number}'''
+
+[strings."due-list.kind-watched"]
+hash = "c2c3846936cf"
+cy = '''Cwmni sy’n cael ei wylio {number}'''
+
+[strings."due-list.kind-vat"]
+hash = "d8e10bf2e320"
+cy = '''Busnes TAW'''
+
+[strings."due-list.kind-sole-trader-itsa"]
+hash = "7476b038a1c0"
+cy = '''Unig fasnachwr, yn Troi Treth yn Ddigidol ar gyfer Treth Incwm'''
+
+[strings."due-list.kind-sole-trader"]
+hash = "60377506a8b2"
+cy = '''Unig fasnachwr'''
+
+[strings."due-list.stop-watching"]
+hash = "35357db414b5"
+cy = '''I roi’r gorau i’w wylio, tynnwch ef o’ch'''
+
+[strings."due-list.watch-list"]
+hash = "8dadd8416c28"
+cy = '''rhestr wylio'''
+
+[strings."due-list.rename"]
+hash = "3064d79a295c"
+cy = '''Ailenwi'''
+
+[strings."due-list.remove"]
+hash = "c3812fc4acb8"
+cy = '''Tynnu'''
+
+[strings."due-list.business-not-stored"]
+hash = "a67cb2f698e9"
+cy = '''Ni chafodd y busnes ei gadw: {reason}'''
+
+[strings."due-list.new-name"]
+hash = "04eea2a4ae80"
+cy = '''Enw newydd'''
+
+[strings."due-list.save"]
+hash = "1509f561f241"
+cy = '''Cadw'''
+
+[strings."due-list.no-match"]
+hash = "cef84a5aa312"
+cy = '''Nid oedd unrhyw gwmnïau’n cyfateb i’r chwiliad hwnnw.'''
+
+[strings."due-list.add"]
+hash = "9fd728c66c9a"
+cy = '''Ychwanegu'''
+
+[strings."due-list.name-needed"]
+hash = "84d7329232c2"
+cy = '''Rhowch enw ar gyfer y busnes.'''
+
+[strings."due-list.mark-done"]
+hash = "62aa4b87cc52"
+cy = '''Marcio fel wedi’i wneud'''
+
+[strings."due-list.date-needed"]
+hash = "942de2a9bbf0"
+cy = '''Rhowch y dyddiad.'''
+
+[strings."due-list.record-change"]
+hash = "6f387905f4d6"
+cy = '''Cofnodi newid, gyda’i ddyddiad'''
+
+[strings."due-list.change-officer"]
+hash = "aa99608f23f8"
+cy = '''Ymunodd neu gadawodd cyfarwyddwr neu ysgrifennydd'''
+
+[strings."due-list.change-psc"]
+hash = "7cf11031e4e9"
+cy = '''Newidiodd PSC'''
+
+[strings."due-list.record"]
+hash = "bfdd510698ef"
+cy = '''Cofnodi'''
+
+[strings."due-list.ico-expiry"]
+hash = "63c84db4dfe8"
+cy = '''Ychwanegu ffi’r ICO: dyddiad dod i ben y cofrestriad'''
+
+[strings."due-list.add-ico"]
+hash = "0a492ce9a9f3"
+cy = '''Ychwanegu ffi’r ICO'''
+
+[strings."due-list.vrn-held"]
+hash = "69f114f317f9"
+cy = '''Rhif TAW wedi’i gadw yn y porwr hwn'''
+
+[strings."due-list.vrn-label"]
+hash = "2f419a32b774"
+cy = '''Rhif TAW ar gyfer {name}'''
+
+[strings."due-list.vrn-read"]
+hash = "03390701b43a"
+cy = '''Darllen o CThEF'''
+
+[strings."due-list.vrn-invalid"]
+hash = "b28449d6fa3f"
+cy = '''Rhaid i’r rhif cofrestru TAW fod yn 9 rhif'''
+
+[strings."due-list.vrn-visible-label"]
+hash = "059b86b5341a"
+cy = '''Rhif TAW'''
+
+[strings."due-list.hmrc-not-read"]
+hash = "49abca0cdc2e"
+cy = '''Nid oedd modd darllen dyddiadau TAW CThEF.'''
+
+[strings."due-list.hmrc-failed"]
+hash = "f953f0ac6f80"
+cy = '''Nid oedd modd darllen dyddiadau TAW CThEF ar gyfer {name}: {reason}'''
+
+[strings."due-list.hmrc-sign-in"]
+hash = "2b0abadb4b8e"
+cy = '''Mewngofnodi i CThEF'''
+
+[strings."due-list.hmrc-sign-in-why"]
+hash = "d4b5024551a7"
+cy = '''Mae eich dyddiadau TAW yn dangos fel y’u darllenwyd ddiwethaf. Mewngofnodwch i CThEF i’w darllen eto.'''
+
+[strings."due-list.hmrc-sign-in-failed"]
+hash = "33ad2e32bb61"
+cy = '''Nid oedd modd dechrau mewngofnodi i CThEF: {reason}'''
+
+[strings."due-list.nino-held"]
+hash = "c427155c03cc"
+cy = '''Rhif Yswiriant Gwladol wedi’i gadw yn y porwr hwn'''
+
+[strings."due-list.nino-invalid"]
+hash = "5989ea33f163"
+cy = '''Rhowch rif Yswiriant Gwladol fel QQ123456C'''
+
+[strings."due-list.nino-label"]
+hash = "21829e7b7b1b"
+cy = '''Rhif Yswiriant Gwladol'''
+
+[strings."due-list.hmrc-itsa-failed"]
+hash = "de7b54dbc936"
+cy = '''Nid oedd modd darllen dyddiadau Treth Incwm CThEF ar gyfer {name}: {reason}'''
+
+[strings."due-list.calendar-stopped"]
+hash = "67892c5416d4"
+cy = '''Mae’r cyfeiriad calendr wedi’i atal. Ni fydd calendrau sy’n ei ddefnyddio yn dangos dim byd newydd.'''
+
+[strings."due-list.calendar-copy"]
+hash = "da4a085a8e49"
+cy = '''Copïo’r cyfeiriad'''
+
+[strings."due-list.calendar-copied"]
+hash = "34b976642a67"
+cy = '''Mae’r cyfeiriad calendr wedi’i gopïo.'''
+
+[strings."due-list.calendar-address"]
+hash = "a3ffdc83f857"
+cy = '''Eich cyfeiriad calendr'''
+
+[strings."due-list.calendar-address-once"]
+hash = "a5e49fef9a44"
+cy = '''Dim ond nawr y mae’r dudalen hon yn dangos y cyfeiriad. Copïwch ef cyn gadael, neu ailosodwch ef yn nes ymlaen i gael un newydd.'''
+
+[strings."due-list.calendar-google"]
+hash = "53058d4697e3"
+cy = '''Ychwanegu at Google Calendar'''
+
+[strings."due-list.calendar-webcal"]
+hash = "79e754fd5bc6"
+cy = '''Ychwanegu at Apple Calendar neu Outlook'''
+
+[strings."due-list.calendar-reset"]
+hash = "212447a3c497"
+cy = '''Ailosod y cyfeiriad'''
+
+[strings."due-list.calendar-stop"]
+hash = "c0a173d72b1e"
+cy = '''Atal y ffrwd calendr'''
+
+[strings."due-list.calendar-reset-warning"]
+hash = "b7748a0c4837"
+cy = '''Bydd yr hen gyfeiriad yn stopio o fewn awr. Mae angen y cyfeiriad newydd ar bob calendr sy’n ei ddefnyddio.'''
+
+[strings."due-list.calendar-reset-confirm"]
+hash = "212447a3c497"
+cy = '''Ailosod y cyfeiriad'''
+
+[strings."due-list.calendar-reset-cancel"]
+hash = "de9652f9853b"
+cy = '''Cadw’r cyfeiriad'''
+
+[strings."due-list.calendar-heading"]
+hash = "ce7d16242780"
+cy = '''Tanysgrifio mewn calendr'''
+
+[strings."due-list.calendar-hint"]
+hash = "25f21ae52666"
+cy = '''Cyfeiriad cyfrinachol sy’n dangos y rhestr dyddiadau dyledus hon yn Google Calendar, Apple Calendar neu Outlook. Gall unrhyw un sydd ag ef weld enwau a dyddiadau eich busnesau, felly cadwch ef i chi’ch hun. Mae calendrau’n ei ddarllen bob ychydig oriau.'''
+
+[strings."due-list.calendar-make-hint"]
+hash = "a4c0aac494e6"
+cy = '''Os gwnaethoch gyfeiriad o’r blaen, bydd un newydd yn stopio’r hen un.'''
+
+[strings."due-list.calendar-make"]
+hash = "0448cc67e001"
+cy = '''Gwneud cyfeiriad calendr'''
+
+[strings."due-list.number-needed"]
+hash = "4de594734825"
+cy = '''Teipiwch rif cwmni o 8 nod, er enghraifft 00000001.'''
+
+[strings."due-list.lookup-heading"]
+hash = "f9fe8c29b4b3"
+cy = '''Beth sy’n ddyledus gan {name}'''
+
+[strings."due-list.lookup-failed"]
+hash = "00a2fde1b4aa"
+cy = '''Ni atebodd Tŷ’r Cwmnïau. Rhowch gynnig arall arni ymhen ychydig funudau.'''
+
+[strings."due-list.not-offered"]
+hash = "ef13c93390aa"
+cy = '''Nid yw’r rhestr dyddiadau dyledus ar gael yma eto.'''
+
+[strings."due-list.overdue-days"]
+hash = "9c6aa9bdc2b8"
+cy = '''{days} diwrnod yn hwyr'''
+
+[strings."due-list.overdue-day"]
+hash = "4b37e106cd0c"
+cy = '''1 diwrnod yn hwyr'''
+
+[strings."due-list.due-today"]
+hash = "c3f9637c4ba5"
+cy = '''yn ddyledus heddiw'''
+
+[strings."due-list.day-left"]
+hash = "94138aa699e8"
+cy = '''1 diwrnod ar ôl'''
+
+[strings."due-list.days-left"]
+hash = "8652c561e4f6"
+cy = '''{days} diwrnod ar ôl'''

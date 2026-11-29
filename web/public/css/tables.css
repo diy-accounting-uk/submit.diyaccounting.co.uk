@@ -420,3 +420,8 @@ caption {
   margin-top: var(--space-4);
   text-align: center;
 }
+
+/* The due list's next step keeps its words on one line in the narrow last column. */
+.due-next-step {
+  white-space: nowrap;
+}

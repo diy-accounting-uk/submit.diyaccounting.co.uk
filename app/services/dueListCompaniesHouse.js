@@ -176,6 +176,8 @@ export async function writeSoleTraderRows(userSub, business, now = new Date()) {
   return putRows(userSub, rows, () => false, { forBusiness: { id: business.businessId, set: { jobOn: nextTaxYearStart(today) } } });
 }
 
+const ACCOUNTS_TYPE = /^[a-z][a-z-]{0,40}$/;
+
 /**
  * Writes a company's rows from a profile already read and moves its refresh to tomorrow.
  * @param {string} userSub
@@ -187,8 +189,11 @@ export async function writeCompanyRows(userSub, business, profile, now = new Dat
   const today = now.toISOString().slice(0, 10);
   const rows = companyRowsFromProfile(business.businessId, profile, now.toISOString(), today);
   logger.info({ message: "Due list company rows built", rows: rows.length });
+  // The kind of the last accounts filed tells the page which accounts form is the company's.
+  const accountsType =
+    typeof profile?.accountsLastType === "string" && ACCOUNTS_TYPE.test(profile.accountsLastType) ? profile.accountsLastType : null;
   return putRows(userSub, rows, profileRowsOf(business.businessId), {
-    forBusiness: { id: business.businessId, set: { jobOn: nextReadDay(today) } },
+    forBusiness: { id: business.businessId, set: { jobOn: nextReadDay(today), ...(accountsType ? { accountsType } : {}) } },
   });
 }
 

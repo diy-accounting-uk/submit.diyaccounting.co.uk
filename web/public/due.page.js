@@ -7,18 +7,29 @@
 // a visitor's company lookup worked out in the browser, and the account's businesses.
 
 import { ct600Rows, ctPaymentRows } from "./lib/due/due-rules.js";
-import { DUE_ROW_FILTER_TYPES, filterTypeOf } from "./lib/due/due-row-types.js";
+import { COMPANIES_HOUSE_WORKED_ROW_TYPES, DUE_ROW_FILTER_TYPES, filterTypeOf } from "./lib/due/due-row-types.js";
 import { newBusinessId } from "./lib/due/due-business-id.js";
-import { deadlineLine, isCompanyNumber, LookupError, fetchLookup } from "./lib/company/deadline-rules.js";
+import { daysLeft, isCompanyNumber, LookupError, fetchLookup } from "./lib/company/deadline-rules.js";
 
-const text = (id, english, values) =>
+const siteText = (id, english, values) =>
   window.siteText
     ? window.siteText(id, english, values)
     : english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
 
 const welsh = () => window.location.pathname.startsWith("/cy/");
 const pagePrefix = () => (welsh() ? "/cy" : "");
-const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/** The day a moment falls on in London, as YYYY-MM-DD: due dates are UK days. */
+export function londonDate(moment) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(moment)
+      .map((part) => [part.type, part.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+const todayIso = () => londonDate(new Date());
 
 // The days after which a row read from a source is stale: Companies House is read daily, HMRC only
 // when the person signs in to it.
@@ -26,35 +37,35 @@ const STALE_DAYS = { "companies-house": 3, "hmrc": 31 };
 const MILLISECONDS_PER_DAY = 86400000;
 
 const TYPE_NAMES = {
-  "accounts": () => text("due.type-accounts", "Accounts"),
-  "confirmation-statement": () => text("due.type-confirmation-statement", "Confirmation statement"),
-  "ct600": () => text("due.type-ct600", "Company Tax Return"),
-  "ct-payment": () => text("due.type-ct-payment", "Corporation Tax payment"),
-  "vat-return": () => text("due.type-vat-return", "VAT return"),
-  "vat-payment": () => text("due.type-vat-payment", "VAT payment"),
-  "itsa-quarterly-update": () => text("due.type-itsa-quarterly-update", "Income Tax quarterly update"),
-  "itsa-final-declaration": () => text("due.type-itsa-final-declaration", "Income Tax final declaration"),
-  "sa-payment-on-account": () => text("due.type-sa-payment-on-account", "Self Assessment payment on account"),
-  "sa-balancing-payment": () => text("due.type-sa-balancing-payment", "Self Assessment balancing payment"),
-  "officer-change": () => text("due.type-officer-change", "Director or secretary change"),
-  "psc-change": () => text("due.type-psc-change", "PSC change"),
-  "ico-fee": () => text("due.type-ico-fee", "ICO data protection fee"),
+  "accounts": () => siteText("due-list.type-accounts", "Accounts"),
+  "confirmation-statement": () => siteText("due-list.type-confirmation-statement", "Confirmation statement"),
+  "ct600": () => siteText("due-list.type-ct600", "Company Tax Return"),
+  "ct-payment": () => siteText("due-list.type-ct-payment", "Corporation Tax payment"),
+  "vat-return": () => siteText("due-list.type-vat-return", "VAT return"),
+  "vat-payment": () => siteText("due-list.type-vat-payment", "VAT payment"),
+  "itsa-quarterly-update": () => siteText("due-list.type-itsa-quarterly-update", "Income Tax quarterly update"),
+  "itsa-final-declaration": () => siteText("due-list.type-itsa-final-declaration", "Income Tax final declaration"),
+  "sa-payment-on-account": () => siteText("due-list.type-sa-payment-on-account", "Self Assessment payment on account"),
+  "sa-balancing-payment": () => siteText("due-list.type-sa-balancing-payment", "Self Assessment balancing payment"),
+  "officer-change": () => siteText("due-list.type-officer-change", "Director or secretary change"),
+  "psc-change": () => siteText("due-list.type-psc-change", "PSC change"),
+  "ico-fee": () => siteText("due-list.type-ico-fee", "ICO data protection fee"),
 };
 
 const SOURCE_NAMES = {
-  "companies-house": () => text("due.source-companies-house", "Companies House"),
-  "hmrc": () => text("due.source-hmrc", "HMRC"),
-  "computed": () => text("due.source-computed", "Worked out"),
-  "user": () => text("due.source-user", "Entered by you"),
-  "ico": () => text("due.source-ico", "ICO"),
+  "companies-house": () => siteText("due-list.source-companies-house", "Companies House"),
+  "hmrc": () => siteText("due-list.source-hmrc", "HMRC"),
+  "computed": () => siteText("due-list.source-computed", "Worked out"),
+  "user": () => siteText("due-list.source-user", "Entered by you"),
+  "ico": () => siteText("due-list.source-ico", "ICO"),
 };
 
 const FILTER_TYPE_NAMES = {
-  taxes: () => text("due.filter-taxes", "Taxes"),
-  accounts: () => text("due.filter-accounts", "Accounts"),
-  people: () => text("due.filter-people", "People"),
-  shareholders: () => text("due.filter-shareholders", "Shareholders"),
-  other: () => text("due.filter-other", "Other"),
+  taxes: () => siteText("due-list.filter-taxes", "Taxes"),
+  accounts: () => siteText("due-list.filter-accounts", "Accounts"),
+  people: () => siteText("due-list.filter-people", "People"),
+  shareholders: () => siteText("due-list.filter-shareholders", "Shareholders"),
+  other: () => siteText("due-list.filter-other", "Other"),
 };
 
 // Where each filing is made: Submit's page and its activity, and the government's own service.
@@ -94,9 +105,24 @@ const NEXT_STEPS = {
   "ico-fee": {
     gov: "https://ico.org.uk/for-organisations/data-protection-fee/",
     pay: true,
-    label: () => text("due.pay-ico", "Pay the ICO"),
+    label: () => siteText("due-list.pay-ico", "Pay the ICO"),
   },
 };
+
+// The kinds of accounts Companies House records for a company that files small company accounts.
+const SMALL_ACCOUNTS_TYPES = new Set(["small", "total-exemption-full", "total-exemption-small", "unaudited-abridged", "audited-abridged"]);
+
+/**
+ * The accounts form for a company, by the kind of accounts it last filed: a small company's own form;
+ * otherwise the micro-entity form, where Submit also files a dormant company's accounts.
+ * @param {string} [accountsType] - Companies House's type of the last accounts
+ */
+export function accountsStep(accountsType) {
+  if (SMALL_ACCOUNTS_TYPES.has(accountsType)) {
+    return { ...NEXT_STEPS.accounts, activity: "file-small-company-accounts", page: "/companies-house/fileSmallCompanyAccounts.html" };
+  }
+  return NEXT_STEPS.accounts;
+}
 
 // --- What the list shows ------------------------------------------------------------------------
 
@@ -118,47 +144,89 @@ export function filterRows(rows, { business = "", source = "", type = "" }) {
   );
 }
 
-function dateWords(iso) {
-  const date = new Date(iso);
-  return date.toLocaleDateString(welsh() ? "cy-GB" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-}
+// Chromium's Intl has no Welsh dates, so a Welsh date is written with HMRC's Welsh month names.
+const WELSH_MONTHS = [
+  "Ionawr",
+  "Chwefror",
+  "Mawrth",
+  "Ebrill",
+  "Mai",
+  "Mehefin",
+  "Gorffennaf",
+  "Awst",
+  "Medi",
+  "Hydref",
+  "Tachwedd",
+  "Rhagfyr",
+];
 
-const WORKED_FROM_COMPANIES_HOUSE = new Set(["ct600", "ct-payment"]);
+const readsWelsh = () => (window.siteLanguage?.chrome?.() ?? (welsh() ? "cy" : "en")) === "cy";
+
+/**
+ * A date in words, in the reader's language: a date as it is, a moment as its day in London.
+ * @param {string} iso - YYYY-MM-DD, or an ISO time
+ */
+export function dateWords(iso, inWelsh = readsWelsh()) {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : londonDate(new Date(iso));
+  const [year, month, date] = day.split("-").map(Number);
+  if (inWelsh) return `${date} ${WELSH_MONTHS[month - 1]} ${year}`;
+  return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 /** Where the row's date came from and when that source was last read. */
 export function sourceLine(row) {
   const on = row.readAt ? dateWords(row.readAt) : "";
-  if (row.source === "companies-house") return text("due.read-companies-house", "Read from Companies House on {date}", { date: on });
-  if (row.source === "hmrc") return text("due.read-hmrc", "Read from HMRC on {date}", { date: on });
-  if (row.source === "user" || row.source === "ico") return text("due.entered", "Entered by you on {date}", { date: on });
-  if (WORKED_FROM_COMPANIES_HOUSE.has(row.type)) {
-    return text("due.worked-companies-house", "Worked out from the accounts period Companies House holds, read on {date}", { date: on });
+  if (row.source === "companies-house")
+    return siteText("due-list.read-companies-house", "Read from Companies House on {date}", { date: on });
+  if (row.source === "hmrc") return siteText("due-list.read-hmrc", "Read from HMRC on {date}", { date: on });
+  if (row.source === "user" || row.source === "ico") return siteText("due-list.entered", "Entered by you on {date}", { date: on });
+  if (COMPANIES_HOUSE_WORKED_ROW_TYPES.includes(row.type)) {
+    return siteText("due-list.worked-companies-house", "Worked out from the accounts period Companies House holds, read on {date}", {
+      date: on,
+    });
   }
-  return text("due.worked-rules", "Worked out from the tax rules");
+  return siteText("due-list.worked-rules", "Worked out from the tax rules");
 }
 
 /** The stale warning of a row, or "" when its source was read recently enough. */
 export function staleWarning(row, now = Date.now()) {
-  if (row.type === "ico-fee" && row.dueDate < new Date(now).toISOString().slice(0, 10)) {
-    return text("due.ico-expired", "This registration has expired. Add the next expiry date.");
+  if (row.type === "ico-fee" && row.dueDate < londonDate(new Date(now))) {
+    return siteText("due-list.ico-expired", "This registration has expired. Add the next expiry date.");
   }
-  const source = WORKED_FROM_COMPANIES_HOUSE.has(row.type) && row.source === "computed" ? "companies-house" : row.source;
+  const source = COMPANIES_HOUSE_WORKED_ROW_TYPES.includes(row.type) && row.source === "computed" ? "companies-house" : row.source;
   const limit = STALE_DAYS[source];
   if (!limit || !row.readAt) return "";
   const days = Math.floor((now - Date.parse(row.readAt)) / MILLISECONDS_PER_DAY);
   if (days < limit) return "";
   return source === "hmrc"
-    ? text("due.stale-hmrc", "Not read from HMRC for {days} days. Sign in to HMRC to read it again.", { days })
-    : text("due.stale-companies-house", "Not read from Companies House for {days} days.", { days });
+    ? siteText("due-list.stale-hmrc", "Not read from HMRC for {days} days. Sign in to HMRC to read it again.", { days })
+    : siteText("due-list.stale-companies-house", "Not read from Companies House for {days} days.", { days });
+}
+
+/** The due date in words, then the days left or overdue, in the reader's language. */
+export function dueWords(dueIso, today) {
+  const days = daysLeft(dueIso, today);
+  let left;
+  if (days < -1) left = siteText("due-list.overdue-days", "overdue by {days} days", { days: -days });
+  else if (days === -1) left = siteText("due-list.overdue-day", "overdue by 1 day");
+  else if (days === 0) left = siteText("due-list.due-today", "due today");
+  else if (days === 1) left = siteText("due-list.day-left", "1 day left");
+  else left = siteText("due-list.days-left", "{days} days left", { days });
+  return `${dateWords(dueIso)} (${left})`;
 }
 
 /** The period words of a row, or "" when it has no period. */
 export function periodWords(row) {
   if (row.periodStart && row.periodEnd) {
-    return text("due.period", "{start} to {end}", { start: dateWords(row.periodStart), end: dateWords(row.periodEnd) });
+    return siteText("due-list.period", "{start} to {end}", { start: dateWords(row.periodStart), end: dateWords(row.periodEnd) });
   }
-  if (row.periodEnd) return text("due.period-to", "To {end}", { end: dateWords(row.periodEnd) });
-  if (row.taxYear) return text("due.tax-year", "Tax year {year}", { year: row.taxYear });
+  if (row.periodEnd) return siteText("due-list.period-to", "To {end}", { end: dateWords(row.periodEnd) });
+  if (row.taxYear) return siteText("due-list.tax-year", "Tax year {year}", { year: row.taxYear });
   return "";
 }
 
@@ -169,25 +237,28 @@ export function periodWords(row) {
  * @param {{business?: object, offered: (activityId: string) => {held: boolean, listed: boolean, bundleName?: string}}} context
  */
 export function nextStep(row, { business, offered }) {
-  const step = NEXT_STEPS[row.type];
+  const step = row.type === "accounts" ? accountsStep(business?.accountsType ?? row.accountsType) : NEXT_STEPS[row.type];
   if (!step) return null;
   if (step.activity) {
     const state = offered(step.activity);
     if (state.held) {
       const query = business?.companyNumber ? `?companyNumber=${encodeURIComponent(business.companyNumber)}` : "";
-      return { kind: "file", label: text("due.file-this", "File this"), href: `${pagePrefix()}${step.page}${query}` };
+      return { kind: "file", label: siteText("due-list.file-this", "File this"), href: `${pagePrefix()}${step.page}${query}` };
     }
     if (state.listed) {
       return {
         kind: "bundle",
-        label: text("due.needs-bundle", "Needs {bundle}", { bundle: state.bundleName || text("due.a-bundle", "a bundle") }),
+        label: siteText("due-list.needs-bundle", "Needs {bundle}", {
+          bundle: state.bundleName || siteText("due-list.a-bundle", "a bundle"),
+        }),
         href: `${pagePrefix()}/bundles.html`,
       };
     }
   }
   return {
     kind: "gov",
-    label: step.label?.() ?? (step.pay ? text("due.pay-on-gov", "Pay on GOV.UK") : text("due.file-on-gov", "File on GOV.UK")),
+    label:
+      step.label?.() ?? (step.pay ? siteText("due-list.pay-on-gov", "Pay on GOV.UK") : siteText("due-list.file-on-gov", "File on GOV.UK")),
     href: step.gov,
   };
 }
@@ -205,6 +276,7 @@ export function companyRowsFromLookup(company, readAt) {
       businessId,
       type: "accounts",
       filterType: "accounts",
+      ...(company.lastAccountsType ? { accountsType: company.lastAccountsType } : {}),
       periodStart: company.accountsNextPeriodStart,
       periodEnd: company.accountsNextPeriodEnd,
       dueDate: company.accountsNextDue,
@@ -271,7 +343,7 @@ function writeFilters(filters) {
 
 function fillSelect(select, options, chosen) {
   select.replaceChildren(
-    element("option", { value: "" }, text("due.filter-all", "All")),
+    element("option", { value: "" }, siteText("due-list.filter-all", "All")),
     ...options.map(([value, label]) => element("option", { value, selected: value === chosen }, label)),
   );
   select.value = options.some(([value]) => value === chosen) ? chosen : "";
@@ -314,15 +386,13 @@ function rowElement(row, today) {
         "a",
         {
           "href": step.href,
-          "class": step.kind === "file" ? "btn" : undefined,
+          "class": step.kind === "file" ? "btn due-next-step" : "due-next-step",
           ...(step.kind === "gov" ? { target: "_blank", rel: "noopener" } : {}),
           "data-next-step": step.kind,
         },
         step.label,
       ),
     );
-    // A button's words stay on one line in the narrow last column.
-    stepCell.firstChild.style.whiteSpace = "nowrap";
   }
   if (state.signedIn && MARKED_DONE_TYPES.has(row.type)) stepCell.append(" ", markDoneButton(row));
   return element(
@@ -331,7 +401,7 @@ function rowElement(row, today) {
     element("td", {}, business?.label ?? (row.businessId === "lookup" ? (state.lookupName ?? "") : "")),
     element("td", {}, TYPE_NAMES[row.type]?.() ?? row.type),
     element("td", {}, periodWords(row)),
-    element("td", {}, deadlineLine(row.dueDate, today)),
+    element("td", {}, dueWords(row.dueDate, today)),
     source,
     stepCell,
   );
@@ -345,12 +415,12 @@ function renderList() {
   const table = element("table", { class: "data-table", id: "dueRows" });
   const head = table.createTHead().insertRow();
   for (const heading of [
-    text("due.column-business", "Business"),
-    text("due.column-filing", "Filing or payment"),
-    text("due.column-period", "Period"),
-    text("due.column-due", "Due"),
-    text("due.column-source", "Source"),
-    text("due.column-next", "Next step"),
+    siteText("due-list.column-business", "Business"),
+    siteText("due-list.column-filing", "Filing or payment"),
+    siteText("due-list.column-period", "Period"),
+    siteText("due-list.column-due", "Due"),
+    siteText("due-list.column-source", "Source"),
+    siteText("due-list.column-next", "Next step"),
   ]) {
     head.appendChild(element("th", { scope: "col" }, heading));
   }
@@ -361,7 +431,7 @@ function renderList() {
       element(
         "tr",
         { class: "due-marker", id: "dueFromToday" },
-        element("td", { colspan: "6" }, element("strong", {}, text("due.marker", "Due from today"))),
+        element("td", { colspan: "6" }, element("strong", {}, siteText("due-list.marker", "Due from today"))),
       ),
     );
   }
@@ -384,7 +454,7 @@ async function api(path, init = {}) {
   const response = await window.fetchWithIdToken(path, { headers: { "Content-Type": "application/json" }, ...init });
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = new Error(body?.message || text("due.not-changed", "The due list could not be read or changed. Try again."));
+    const error = new Error(body?.message || siteText("due-list.not-changed", "The due list could not be read or changed. Try again."));
     error.status = response.status;
     throw error;
   }
@@ -430,38 +500,55 @@ function renderBusinesses() {
   const list = element("ul", { class: "due-businesses" });
   if (state.businesses.length === 0) {
     list.appendChild(
-      element("li", { class: "hint" }, text("due.no-businesses", "Add a company, a VAT business or a sole trader to start your list.")),
+      element(
+        "li",
+        { class: "hint" },
+        siteText("due-list.no-businesses", "Add a company, a VAT business or a sole trader to start your list."),
+      ),
     );
   }
   for (const business of state.businesses) {
     const item = element("li", { "data-business": business.businessId });
     const kindWords = {
-      "company": text("due.kind-company", "Company {number}", { number: business.companyNumber ?? "" }),
-      "watched": text("due.kind-watched", "Watched company {number}", { number: business.companyNumber ?? "" }),
-      "vat": text("due.kind-vat", "VAT business"),
+      "company": siteText("due-list.kind-company", "Company {number}", { number: business.companyNumber ?? "" }),
+      "watched": siteText("due-list.kind-watched", "Watched company {number}", { number: business.companyNumber ?? "" }),
+      "vat": siteText("due-list.kind-vat", "VAT business"),
       "sole-trader": business.itsa
-        ? text("due.kind-sole-trader-itsa", "Sole trader, in Making Tax Digital for Income Tax")
-        : text("due.kind-sole-trader", "Sole trader"),
+        ? siteText("due-list.kind-sole-trader-itsa", "Sole trader, in Making Tax Digital for Income Tax")
+        : siteText("due-list.kind-sole-trader", "Sole trader"),
     }[business.kind];
     item.append(element("strong", {}, business.label), " ", element("span", { class: "hint" }, kindWords ?? ""));
     if (business.kind === "watched") {
-      item.append(" ", element("a", { href: `${pagePrefix()}/companies-house/watchList.html` }, text("due.watch-list", "Watch list")));
+      // A watched company comes from the account's watch list, so it changes there.
+      item.append(
+        " ",
+        element(
+          "span",
+          { "class": "hint", "data-watched": "" },
+          siteText("due-list.stop-watching", "To stop watching it, remove it from your"),
+          " ",
+          element("a", { href: `${pagePrefix()}/companies-house/watchList.html` }, siteText("due-list.watch-list", "watch list")),
+          ".",
+        ),
+      );
+      list.appendChild(item);
+      continue;
     }
     if (business.kind === "vat") item.append(" ", vatNumberControl(business));
-    if (business.kind !== "watched") for (const control of entryControls(business)) item.append(element("br"), control);
+    for (const control of entryControls(business)) item.append(element("br"), control);
     if (business.kind === "sole-trader" && business.itsa && state.offered("self-employed-read").held) {
       item.append(" ", ninoControl(business));
     }
     const rename = element(
       "button",
       { "type": "button", "class": "secondary-button", "data-action": "rename" },
-      text("due.rename", "Rename"),
+      siteText("due-list.rename", "Rename"),
     );
     rename.addEventListener("click", () => startRename(item, business));
     const remove = element(
       "button",
       { "type": "button", "class": "secondary-button", "data-action": "remove" },
-      text("due.remove", "Remove"),
+      siteText("due-list.remove", "Remove"),
     );
     remove.addEventListener("click", () => removeBusiness(business));
     item.append(" ", rename, " ", remove);
@@ -479,16 +566,27 @@ function businessBody(business, label) {
   };
 }
 
+/**
+ * Adds or changes a business, then reads the list again.
+ * @returns {Promise<boolean>} Whether the business was stored; on false the page has said why
+ */
 async function putBusiness(businessId, body) {
   window.showLoading?.();
   try {
     await api(`/api/v1/due-list/businesses/${encodeURIComponent(businessId)}`, { method: "PUT", body: JSON.stringify(body) });
+  } catch (error) {
+    window.showStatus(siteText("due-list.business-not-stored", "The business was not saved: {reason}", { reason: error.message }), "error");
+    window.hideLoading?.();
+    return false;
+  }
+  try {
     await loadList();
   } catch (error) {
     window.showStatus(error.message, "error");
   } finally {
     window.hideLoading?.();
   }
+  return true;
 }
 
 function startRename(item, business) {
@@ -496,9 +594,9 @@ function startRename(item, business) {
     "type": "text",
     "maxlength": "100",
     "value": business.label,
-    "aria-label": text("due.new-name", "New name"),
+    "aria-label": siteText("due-list.new-name", "New name"),
   });
-  const save = element("button", { type: "button", class: "btn" }, text("due.save", "Save"));
+  const save = element("button", { type: "button", class: "btn" }, siteText("due-list.save", "Save"));
   save.addEventListener("click", () => {
     const label = input.value.trim();
     if (label) putBusiness(business.businessId, businessBody(business, label));
@@ -528,16 +626,20 @@ async function searchCompany(event) {
     const results = await window.searchCompanies(query);
     const items = results?.items || [];
     if (items.length === 0) {
-      container.replaceChildren(element("p", { class: "hint" }, text("due.no-match", "No companies matched that search.")));
+      container.replaceChildren(element("p", { class: "hint" }, siteText("due-list.no-match", "No companies matched that search.")));
       return;
     }
     const list = element("ul", { class: "due-company-results" });
     for (const item of items.slice(0, 10)) {
-      const add = element("button", { "type": "button", "class": "btn", "data-company": item.companyNumber }, text("due.add", "Add"));
+      const add = element(
+        "button",
+        { "type": "button", "class": "btn", "data-company": item.companyNumber },
+        siteText("due-list.add", "Add"),
+      );
       add.addEventListener("click", () =>
-        putBusiness(newBusinessId(), { kind: "company", label: item.title, companyNumber: item.companyNumber }).then(() =>
-          container.replaceChildren(),
-        ),
+        putBusiness(newBusinessId(), { kind: "company", label: item.title, companyNumber: item.companyNumber }).then((stored) => {
+          if (stored) container.replaceChildren();
+        }),
       );
       list.appendChild(element("li", {}, `${item.title} (${item.companyNumber}) `, add));
     }
@@ -551,16 +653,16 @@ async function addLabelled(event) {
   event.preventDefault();
   const label = document.getElementById("businessLabel").value.trim();
   if (!label) {
-    window.showStatus(text("due.name-needed", "Enter a name for the business."), "error");
+    window.showStatus(siteText("due-list.name-needed", "Enter a name for the business."), "error");
     return;
   }
   const kind = document.getElementById("businessKind").value;
-  await putBusiness(newBusinessId(), {
+  const stored = await putBusiness(newBusinessId(), {
     kind,
     label,
     ...(kind === "sole-trader" ? { itsa: document.getElementById("businessItsa").checked } : {}),
   });
-  document.getElementById("businessLabel").value = "";
+  if (stored) document.getElementById("businessLabel").value = "";
 }
 
 // --- Rows the person enters, and marking a row as done -------------------------------------------
@@ -589,7 +691,7 @@ function markDoneButton(row) {
   const button = element(
     "button",
     { "type": "button", "class": "secondary-button", "data-action": "done" },
-    text("due.mark-done", "Mark as done"),
+    siteText("due-list.mark-done", "Mark as done"),
   );
   button.addEventListener("click", () => putUserRow(rowIdOf(row), { status: "closed" }));
   return button;
@@ -607,7 +709,7 @@ function datedForm(business, { id, legend, kinds, buttonText, onSave }) {
   const save = element("button", { "type": "button", "class": "secondary-button", "data-action": id }, buttonText);
   save.addEventListener("click", () => {
     if (!dateInput.value) {
-      window.showStatus(text("due.date-needed", "Enter the date."), "error");
+      window.showStatus(siteText("due-list.date-needed", "Enter the date."), "error");
       return;
     }
     onSave(dateInput.value, select?.value);
@@ -631,12 +733,12 @@ function entryControls(business) {
     controls.push(
       datedForm(business, {
         id: "change",
-        legend: text("due.record-change", "Record a change, with its date"),
+        legend: siteText("due-list.record-change", "Record a change, with its date"),
         kinds: [
-          ["officer-change", text("due.change-officer", "A director or secretary joined or left")],
-          ["psc-change", text("due.change-psc", "A PSC changed")],
+          ["officer-change", siteText("due-list.change-officer", "A director or secretary joined or left")],
+          ["psc-change", siteText("due-list.change-psc", "A PSC changed")],
         ],
-        buttonText: text("due.record", "Record"),
+        buttonText: siteText("due-list.record", "Record"),
         onSave: (date, type) => putUserRow(`${business.businessId}_${type}_${date}`, { source: "user" }),
       }),
     );
@@ -644,8 +746,8 @@ function entryControls(business) {
   controls.push(
     datedForm(business, {
       id: "ico",
-      legend: text("due.ico-expiry", "Add the ICO fee: the registration's expiry date"),
-      buttonText: text("due.add-ico", "Add the ICO fee"),
+      legend: siteText("due-list.ico-expiry", "Add the ICO fee: the registration's expiry date"),
+      buttonText: siteText("due-list.add-ico", "Add the ICO fee"),
       onSave: (date) => putUserRow(`${business.businessId}_ico-fee_${date}`, { source: "ico" }),
     }),
   );
@@ -674,24 +776,25 @@ function storeVatNumber(businessId, vrn) {
 
 function vatNumberControl(business) {
   const vrn = storedVatNumber(business.businessId);
-  if (vrn) return element("span", { "class": "hint", "data-vrn-held": "" }, text("due.vrn-held", "VAT number held in this browser"));
+  if (vrn)
+    return element("span", { "class": "hint", "data-vrn-held": "" }, siteText("due-list.vrn-held", "VAT number held in this browser"));
   const id = `vrn-${business.businessId}`;
   const input = element("input", {
     id,
     "type": "text",
     "inputmode": "numeric",
     "maxlength": "9",
-    "aria-label": text("due.vrn-label", "VAT number for {name}", { name: business.label }),
+    "aria-label": siteText("due-list.vrn-label", "VAT number for {name}", { name: business.label }),
   });
   const save = element(
     "button",
     { "type": "button", "class": "secondary-button", "data-action": "vrn" },
-    text("due.vrn-read", "Read from HMRC"),
+    siteText("due-list.vrn-read", "Read from HMRC"),
   );
   save.addEventListener("click", async () => {
     const value = input.value.replace(/\s+/g, "");
     if (!/^\d{9}$/.test(value)) {
-      window.showStatus(text("due.vrn-invalid", "The VAT registration number must be 9 numbers"), "error");
+      window.showStatus(siteText("due-list.vrn-invalid", "The VAT registration number must be 9 numbers"), "error");
       return;
     }
     storeVatNumber(business.businessId, value);
@@ -700,7 +803,7 @@ function vatNumberControl(business) {
   return element(
     "span",
     { class: "due-vrn" },
-    element("label", { for: id }, text("due.vrn-visible-label", "VAT number")),
+    element("label", { for: id }, siteText("due-list.vrn-visible-label", "VAT number")),
     " ",
     input,
     " ",
@@ -754,7 +857,7 @@ async function hmrcRead(path, params, grantId) {
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(body?.message || text("due.hmrc-not-read", "HMRC's VAT dates could not be read."));
+    const error = new Error(body?.message || siteText("due-list.hmrc-not-read", "HMRC's VAT dates could not be read."));
     error.status = response.status;
     throw error;
   }
@@ -800,7 +903,10 @@ async function readVatFromHmrc() {
         return;
       }
       window.showStatus(
-        text("due.hmrc-failed", "HMRC's VAT dates for {name} could not be read: {reason}", { name: business.label, reason: error.message }),
+        siteText("due-list.hmrc-failed", "HMRC's VAT dates for {name} could not be read: {reason}", {
+          name: business.label,
+          reason: error.message,
+        }),
         "error",
       );
     }
@@ -815,12 +921,16 @@ function showHmrcSignIn(show) {
     return;
   }
   if (panel) return;
-  const button = element("button", { type: "button", class: "btn", id: "hmrcSignInBtn" }, text("due.hmrc-sign-in", "Sign in to HMRC"));
+  const button = element(
+    "button",
+    { type: "button", class: "btn", id: "hmrcSignInBtn" },
+    siteText("due-list.hmrc-sign-in", "Sign in to HMRC"),
+  );
   button.addEventListener("click", startHmrcSignIn);
   panel = element(
     "p",
     { id: "hmrcSignIn", class: "hint", style: "margin-bottom: 1rem" },
-    text("due.hmrc-sign-in-why", "Your VAT dates show as last read. Sign in to HMRC to read them again."),
+    siteText("due-list.hmrc-sign-in-why", "Your VAT dates show as last read. Sign in to HMRC to read them again."),
     " ",
     button,
   );
@@ -845,7 +955,10 @@ async function startHmrcSignIn() {
     } catch {}
     window.location.href = url;
   } catch (error) {
-    window.showStatus(text("due.hmrc-sign-in-failed", "The HMRC sign-in could not start: {reason}", { reason: error.message }), "error");
+    window.showStatus(
+      siteText("due-list.hmrc-sign-in-failed", "The HMRC sign-in could not start: {reason}", { reason: error.message }),
+      "error",
+    );
   }
 }
 
@@ -867,7 +980,7 @@ function ninoControl(business) {
     return element(
       "span",
       { "class": "hint", "data-nino-held": "" },
-      text("due.nino-held", "National Insurance number held in this browser"),
+      siteText("due-list.nino-held", "National Insurance number held in this browser"),
     );
   }
   const id = `nino-${business.businessId}`;
@@ -875,12 +988,12 @@ function ninoControl(business) {
   const save = element(
     "button",
     { "type": "button", "class": "secondary-button", "data-action": "nino" },
-    text("due.vrn-read", "Read from HMRC"),
+    siteText("due-list.vrn-read", "Read from HMRC"),
   );
   save.addEventListener("click", async () => {
     const value = input.value.replace(/\s+/g, "").toUpperCase();
     if (!/^[A-Z]{2}\d{6}[A-D]$/.test(value)) {
-      window.showStatus(text("due.nino-invalid", "Enter a National Insurance number like QQ123456C"), "error");
+      window.showStatus(siteText("due-list.nino-invalid", "Enter a National Insurance number like QQ123456C"), "error");
       return;
     }
     try {
@@ -892,7 +1005,7 @@ function ninoControl(business) {
   return element(
     "span",
     { class: "due-nino" },
-    element("label", { for: id }, text("due.nino-label", "National Insurance number")),
+    element("label", { for: id }, siteText("due-list.nino-label", "National Insurance number")),
     " ",
     input,
     " ",
@@ -965,7 +1078,7 @@ async function readIncomeTaxFromHmrc() {
         return;
       }
       window.showStatus(
-        text("due.hmrc-itsa-failed", "HMRC's Income Tax dates for {name} could not be read: {reason}", {
+        siteText("due-list.hmrc-itsa-failed", "HMRC's Income Tax dates for {name} could not be read: {reason}", {
           name: business.label,
           reason: error.message,
         }),
@@ -1001,7 +1114,10 @@ async function changeFeed(method) {
     calendar.path = method === "POST" ? body.path : null;
     calendar.confirming = false;
     if (method === "DELETE")
-      window.showStatus(text("due.calendar-stopped", "The calendar address is stopped. Calendars that use it show nothing new."), "info");
+      window.showStatus(
+        siteText("due-list.calendar-stopped", "The calendar address is stopped. Calendars that use it show nothing new."),
+        "info",
+      );
   } catch (error) {
     window.showStatus(error.message, "error");
   } finally {
@@ -1018,10 +1134,10 @@ function calendarButton(id, label, onClick, secondary = false) {
 
 function calendarAddress(links) {
   const input = element("input", { type: "text", id: "calendarUrl", readonly: true, value: links.https, spellcheck: "false" });
-  const copy = calendarButton("calendarCopyBtn", text("due.calendar-copy", "Copy the address"), async () => {
+  const copy = calendarButton("calendarCopyBtn", siteText("due-list.calendar-copy", "Copy the address"), async () => {
     try {
       await navigator.clipboard.writeText(links.https);
-      window.showStatus(text("due.calendar-copied", "The calendar address is copied."), "info");
+      window.showStatus(siteText("due-list.calendar-copied", "The calendar address is copied."), "info");
     } catch {
       input.select();
     }
@@ -1030,12 +1146,12 @@ function calendarAddress(links) {
     element(
       "div",
       { class: "form-group" },
-      element("label", { for: "calendarUrl" }, text("due.calendar-address", "Your calendar address")),
+      element("label", { for: "calendarUrl" }, siteText("due-list.calendar-address", "Your calendar address")),
       element(
         "p",
         { class: "hint" },
-        text(
-          "due.calendar-address-once",
+        siteText(
+          "due-list.calendar-address-once",
           "This page shows the address only now. Copy it before you leave, or reset it later for a new one.",
         ),
       ),
@@ -1048,10 +1164,10 @@ function calendarAddress(links) {
       element(
         "a",
         { id: "calendarGoogle", href: links.google, target: "_blank", rel: "noopener" },
-        text("due.calendar-google", "Add to Google Calendar"),
+        siteText("due-list.calendar-google", "Add to Google Calendar"),
       ),
       " · ",
-      element("a", { id: "calendarWebcal", href: links.webcal }, text("due.calendar-webcal", "Add to Apple Calendar or Outlook")),
+      element("a", { id: "calendarWebcal", href: links.webcal }, siteText("due-list.calendar-webcal", "Add to Apple Calendar or Outlook")),
     ),
   ];
 }
@@ -1061,26 +1177,26 @@ function calendarReset() {
     return [
       calendarButton(
         "calendarResetBtn",
-        text("due.calendar-reset", "Reset the address"),
+        siteText("due-list.calendar-reset", "Reset the address"),
         () => {
           calendar.confirming = true;
           renderCalendar();
         },
         true,
       ),
-      calendarButton("calendarStopBtn", text("due.calendar-stop", "Stop the calendar feed"), () => changeFeed("DELETE"), true),
+      calendarButton("calendarStopBtn", siteText("due-list.calendar-stop", "Stop the calendar feed"), () => changeFeed("DELETE"), true),
     ];
   }
   return [
     element(
       "p",
       { id: "calendarResetWarning" },
-      text("due.calendar-reset-warning", "The old address stops within an hour. Every calendar that uses it needs the new one."),
+      siteText("due-list.calendar-reset-warning", "The old address stops within an hour. Every calendar that uses it needs the new one."),
     ),
-    calendarButton("calendarResetConfirmBtn", text("due.calendar-reset-confirm", "Reset the address"), () => changeFeed("POST")),
+    calendarButton("calendarResetConfirmBtn", siteText("due-list.calendar-reset-confirm", "Reset the address"), () => changeFeed("POST")),
     calendarButton(
       "calendarResetCancelBtn",
-      text("due.calendar-reset-cancel", "Keep the address"),
+      siteText("due-list.calendar-reset-cancel", "Keep the address"),
       () => {
         calendar.confirming = false;
         renderCalendar();
@@ -1095,12 +1211,12 @@ function renderCalendar() {
   if (!view) return;
   view.hidden = false;
   const children = [
-    element("h2", {}, text("due.calendar-heading", "Subscribe in a calendar")),
+    element("h2", {}, siteText("due-list.calendar-heading", "Subscribe in a calendar")),
     element(
       "p",
       { class: "hint" },
-      text(
-        "due.calendar-hint",
+      siteText(
+        "due-list.calendar-hint",
         "A secret address that shows this due list in Google Calendar, Apple Calendar or Outlook. Anyone with it can see your businesses' names and dates, so keep it to yourself. Calendars read it every few hours.",
       ),
     ),
@@ -1108,8 +1224,12 @@ function renderCalendar() {
   if (calendar.path) children.push(...calendarAddress(calendarLinks(window.location.origin, calendar.path)));
   else {
     children.push(
-      element("p", { class: "hint" }, text("due.calendar-make-hint", "If you made an address before, a new one stops the old one.")),
-      calendarButton("calendarMakeBtn", text("due.calendar-make", "Make a calendar address"), () => changeFeed("POST")),
+      element(
+        "p",
+        { class: "hint" },
+        siteText("due-list.calendar-make-hint", "If you made an address before, a new one stops the old one."),
+      ),
+      calendarButton("calendarMakeBtn", siteText("due-list.calendar-make", "Make a calendar address"), () => changeFeed("POST")),
     );
   }
   if (calendar.path || calendar.confirming) children.push(...calendarReset());
@@ -1120,7 +1240,7 @@ async function lookupCompany(event) {
   event.preventDefault();
   const number = document.getElementById("lookupNumber").value.trim();
   if (!isCompanyNumber(number)) {
-    window.showStatus(text("due.number-needed", "Type a company number of 8 characters, for example 00000001."), "error");
+    window.showStatus(siteText("due-list.number-needed", "Type a company number of 8 characters, for example 00000001."), "error");
     return;
   }
   window.hideStatus?.();
@@ -1129,7 +1249,9 @@ async function lookupCompany(event) {
     state.lookupName = company.companyName;
     state.businesses = [];
     state.rows = companyRowsFromLookup(company, new Date().toISOString());
-    document.getElementById("listHeading").textContent = text("due.lookup-heading", "What {name} has due", { name: company.companyName });
+    document.getElementById("listHeading").textContent = siteText("due-list.lookup-heading", "What {name} has due", {
+      name: company.companyName,
+    });
     document.getElementById("listView").hidden = false;
     document.getElementById("filters").hidden = true;
     renderList();
@@ -1137,10 +1259,35 @@ async function lookupCompany(event) {
     window.showStatus(
       error instanceof LookupError
         ? error.message
-        : text("due.lookup-failed", "Companies House did not answer. Try again in a few minutes."),
+        : siteText("due-list.lookup-failed", "Companies House did not answer. Try again in a few minutes."),
       "error",
     );
   }
+}
+
+/**
+ * Whether this deployment offers the due list: the page serves everywhere, and shows the list only
+ * where the catalogue lists its activity. A catalogue that cannot be read offers nothing.
+ */
+async function dueListListed() {
+  try {
+    const service = await import("./lib/services/catalog-service.js");
+    const [catalog, environmentName] = await Promise.all([
+      service.fetchCatalogText().then(service.parseCatalogueText),
+      service.fetchCurrentEnvironmentName(),
+    ]);
+    const activity = (catalog.activities || []).find((candidate) => candidate.id === "due-list");
+    return Boolean(activity) && service.isActivityListedInEnvironment(activity, environmentName);
+  } catch (error) {
+    console.warn("The catalogue could not be read; the due list is not shown:", error);
+    return false;
+  }
+}
+
+function showNotOffered() {
+  const view = document.getElementById("notOfferedView");
+  view.replaceChildren(element("p", {}, siteText("due-list.not-offered", "The due list is not offered here yet.")));
+  view.hidden = false;
 }
 
 async function submitReady() {
@@ -1153,6 +1300,11 @@ async function start() {
   document.getElementById("lookupForm").addEventListener("submit", lookupCompany);
   document.getElementById("companySearchForm").addEventListener("submit", searchCompany);
   document.getElementById("labelForm").addEventListener("submit", addLabelled);
+
+  if (!(await dueListListed())) {
+    showNotOffered();
+    return;
+  }
 
   let signedIn;
   try {
