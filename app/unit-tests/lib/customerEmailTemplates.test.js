@@ -8,6 +8,7 @@ import {
   renderEmail,
   buildCustomerEmail,
   buildOperatorCopy,
+  buildOperatorNotice,
   buildPassAttachments,
   passRecipientSection,
   softMutation,
@@ -735,6 +736,58 @@ describe("lib/customerEmailTemplates", () => {
 
       expect(message.html).not.toContain("<script>");
       expect(message.subject).not.toMatch(/[\r\n]/);
+    });
+  });
+  describe("the operator notices about filing fees", () => {
+    const hashedSub = "a".repeat(64);
+    const notice = (kind, data) => buildOperatorNotice({ kind, data, hashedSub, environmentName: "prod" });
+
+    test("a fee payment names the filing, the amount and whether the subscriber is seasoned", () => {
+      const message = notice("filing-fee-paid", { activityId: "file-confirmation-statement", amountPence: 6135, unseasoned: true });
+      expect(message.subject).toBe("Filing fee paid: £61.35");
+      expect(message.text).toContain("Environment: prod");
+      expect(message.text).toContain("Account: aaaaaaaa");
+      expect(message.text).toContain("Filing: file-confirmation-statement");
+      expect(message.text).toContain("Subscriber: unseasoned");
+      expect(message.text).not.toContain(hashedSub);
+    });
+
+    test("a notice with no account names none, and an unchecked cap says to look at the dashboard", () => {
+      const message = buildOperatorNotice({ kind: "filing-fee-cap", data: { cap: "unchecked", amountPence: 6135 }, environmentName: "ci" });
+      expect(message.subject).toBe("Filing fee caps not checked after a payment");
+      expect(message.text).toContain("Account: not known");
+      expect(message.text).toContain("Payment: £61.35");
+      expect(message.text).toContain("filing fees panel on the operator dashboard");
+    });
+
+    test("a cap notice says which cap and how far, with the totals", () => {
+      expect(
+        notice("filing-fee-cap", { cap: "subscriber", threshold: 1, totalPence: 15000, capPence: 15000, windowDays: 30 }).subject,
+      ).toBe("Filing fee cap reached by a subscriber");
+      expect(
+        notice("filing-fee-cap", { cap: "environment", threshold: 0.8, totalPence: 12270, capPence: 15000, windowDays: 30 }).subject,
+      ).toBe("Filing fees at 80% of the environment cap");
+      const reached = notice("filing-fee-cap", { cap: "environment", threshold: 1, totalPence: 15000, capPence: 15000, windowDays: 30 });
+      expect(reached.subject).toBe("Filing fee environment cap reached");
+      expect(reached.text).toContain("Paid: £150.00");
+      expect(reached.text).toContain("Window: 30 days");
+    });
+
+    test("a dispute and an early fraud warning name their Stripe ids, and no subject carries an address, card or name", () => {
+      const dispute = notice("fee-dispute", {
+        disputeId: "dp_1",
+        paymentKind: "fee",
+        outcome: "contested",
+        activityId: "change-company-name",
+        amountPence: 2100,
+      });
+      expect(dispute.subject).toBe("Payment disputed: dp_1");
+      expect(dispute.text).toContain("Answer: contested");
+      const warning = notice("early-fraud-warning", { chargeId: "ch_1", fraudType: "stolen_card", paymentKind: "fee" });
+      expect(warning.subject).toBe("Early fraud warning: ch_1");
+      expect(warning.text).toContain("Fraud type: stolen_card");
+      for (const message of [dispute, warning]) expect(message.subject).not.toMatch(/@|\d{4}\b/);
+      expect(() => notice("subscription-started", {})).toThrow("Unknown operator notice kind");
     });
   });
 });

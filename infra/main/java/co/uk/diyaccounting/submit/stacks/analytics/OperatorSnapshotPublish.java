@@ -12,6 +12,7 @@ import co.uk.diyaccounting.submit.utils.OperatorEmailsHelper;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
 import java.util.List;
+import java.util.Map;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Stack;
@@ -99,6 +100,9 @@ public class OperatorSnapshotPublish extends Construct {
         /** Whether the security lake tables exist in this environment (SecurityLakeStack builds them). */
         boolean securityServicesEnabled();
 
+        /** The filing fee caps the filing fees panel measures totals against, by environment variable name. */
+        Map<String, String> filingFeeSettings();
+
         static ImmutableOperatorSnapshotPublishProps.Builder builder() {
             return ImmutableOperatorSnapshotPublishProps.builder();
         }
@@ -128,6 +132,8 @@ public class OperatorSnapshotPublish extends Construct {
                 .with("DATA_BUCKET_NAMES", String.join(",", props.dataBucketNames()))
                 .with("DIYA_GL_BUCKET_NAME", props.diyaGlBucketName())
                 .with("ANALYTICS_LAKE_BUCKET_NAME", props.lakeBucket().getBucketName());
+        props.filingFeeSettings().forEach(environment::with);
+
         var isProd = "prod".equals(props.envName());
         if (isProd) {
             environment

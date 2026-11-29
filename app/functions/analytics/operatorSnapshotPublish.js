@@ -32,6 +32,7 @@ import { SSMClient, GetParameterCommand, GetParametersByPathCommand } from "@aws
 import { STSClient, AssumeRoleCommand } from "@aws-sdk/client-sts";
 import { createLogger } from "../../lib/logger.js";
 import { loadCatalogFromRoot } from "../../services/productCatalog.js";
+import { feeGateSettings } from "../../services/filingFeeSettings.js";
 import { AWS_ACCOUNT_NAMES_BY_ID } from "../../lib/operatorSnapshot/awsAccounts.js";
 import { STRIPE_DONATION_PRODUCT_FILTER, PAYPAL_DONATION_PRODUCT_FILTER } from "../../lib/operatorSnapshot/donationFilters.js";
 import { buildActivityObservations } from "../../lib/operatorSnapshot/activityObservations.js";
@@ -3255,6 +3256,98 @@ export async function buildPaidSubscribers({ workGroup, database }) {
   };
 }
 
+const FEE_AMOUNT = "cast(json_extract_scalar(detail_json, '$.amountPence') AS bigint)";
+const FEE_UNSEASONED = "json_extract_scalar(detail_json, '$.unseasoned') = 'true'";
+const PAYMENT_INTENT_ID = "json_extract_scalar(detail_json, '$.paymentIntentId')";
+const HOLD_ID = "json_extract_scalar(detail_json, '$.holdId')";
+const DISPUTE_ID = "json_extract_scalar(detail_json, '$.disputeId')";
+const NEAREST_CAP_COUNT = 5;
+
+/**
+ * The filing fees panel: the fee payments in the cap window, unseasoned and all, against the
+ * environment cap; the five subscribers nearest their own cap, by hash; the accounts held now, with
+ * their hold ids; and the disputes still open. It reads activity_events_all only.
+ * @param {{workGroup: string, database: string, settings: {subscriberCapPence: number, environmentCapPence: number, windowDays: number}}} params
+ */
+export async function buildFilingFees({ workGroup, database, settings }) {
+  const inWindow = `event_ts >= current_timestamp - INTERVAL '${settings.windowDays}' DAY`;
+  const paid = `event = 'activity-charge-paid' AND ${FEE_AMOUNT} IS NOT NULL AND ${inWindow}`;
+  // The payments the gate counts: a fee refunded in full since it was paid counts no more.
+  const counted =
+    `WITH paid AS (SELECT hashed_sub, ${FEE_AMOUNT} AS pence, ${FEE_UNSEASONED} AS unseasoned, ${PAYMENT_INTENT_ID} AS payment_intent_id\n` +
+    `              FROM   activity_events_all WHERE ${paid}),\n` +
+    `     refunded AS (SELECT DISTINCT ${PAYMENT_INTENT_ID} AS payment_intent_id\n` +
+    `                  FROM   activity_events_all\n` +
+    `                  WHERE  event = 'charge-refunded' AND json_extract_scalar(detail_json, '$.fullyRefunded') = 'true'),\n` +
+    `     counted AS (SELECT paid.* FROM paid LEFT JOIN refunded ON refunded.payment_intent_id = paid.payment_intent_id\n` +
+    `                 WHERE  refunded.payment_intent_id IS NULL)\n`;
+  const [totals, nearest, held, disputes] = await Promise.all([
+    runAthenaQuery({
+      workGroup,
+      database,
+      sql:
+        `${counted}SELECT cast(coalesce(sum(pence), 0) AS bigint) AS total_pence,\n` +
+        `       cast(coalesce(sum(CASE WHEN unseasoned THEN pence ELSE 0 END), 0) AS bigint) AS unseasoned_pence\n` +
+        `FROM   counted`,
+    }),
+    runAthenaQuery({
+      workGroup,
+      database,
+      sql:
+        `${counted}SELECT hashed_sub, cast(sum(pence) AS bigint) AS pence\n` +
+        `FROM   counted\nWHERE  hashed_sub IS NOT NULL\n` +
+        `GROUP  BY hashed_sub\nORDER  BY pence DESC, hashed_sub\nLIMIT  ${NEAREST_CAP_COUNT}`,
+    }),
+    runAthenaQuery({
+      workGroup,
+      database,
+      sql:
+        `WITH held AS (SELECT hashed_sub, ${HOLD_ID} AS hold_id, json_extract_scalar(detail_json, '$.reason') AS reason,\n` +
+        `                     max(event_ts) AS held_at\n` +
+        `              FROM   activity_events_all WHERE event = 'account-held' AND hashed_sub IS NOT NULL GROUP BY 1, 2, 3),\n` +
+        `     cleared AS (SELECT hashed_sub, ${HOLD_ID} AS hold_id, max(event_ts) AS cleared_at\n` +
+        `                 FROM   activity_events_all WHERE event = 'account-hold-cleared' GROUP BY 1, 2)\n` +
+        `SELECT held.hashed_sub, held.hold_id, held.reason, to_iso8601(held.held_at) AS held_at\n` +
+        `FROM   held LEFT JOIN cleared ON cleared.hashed_sub = held.hashed_sub AND cleared.hold_id = held.hold_id\n` +
+        `WHERE  cleared.cleared_at IS NULL OR cleared.cleared_at < held.held_at\nORDER  BY held.held_at DESC`,
+    }),
+    runAthenaQuery({
+      workGroup,
+      database,
+      sql:
+        `WITH created AS (SELECT ${DISPUTE_ID} AS dispute_id, max(hashed_sub) AS hashed_sub,\n` +
+        `                        max(json_extract_scalar(detail_json, '$.kind')) AS kind,\n` +
+        `                        max(json_extract_scalar(detail_json, '$.outcome')) AS outcome, min(event_ts) AS created_at\n` +
+        `                 FROM   activity_events_all WHERE event = 'dispute-created' GROUP BY 1),\n` +
+        `     closed AS (SELECT DISTINCT ${DISPUTE_ID} AS dispute_id FROM activity_events_all WHERE event = 'dispute-closed')\n` +
+        `SELECT created.dispute_id, created.hashed_sub, created.kind, created.outcome, to_iso8601(created.created_at) AS created_at\n` +
+        `FROM   created LEFT JOIN closed ON closed.dispute_id = created.dispute_id\n` +
+        `WHERE  closed.dispute_id IS NULL\nORDER  BY created.created_at DESC`,
+    }),
+  ]);
+  const unseasonedPence = Number(totals[0]?.unseasoned_pence ?? 0);
+  return {
+    windowDays: settings.windowDays,
+    caps: { perSubscriberPence: settings.subscriberCapPence, perEnvironmentPence: settings.environmentCapPence },
+    totalPence: Number(totals[0]?.total_pence ?? 0),
+    unseasonedPence,
+    environmentCapShare: unseasonedPence / settings.environmentCapPence,
+    nearestCap: nearest.map((row) => ({
+      hashedSub: row.hashed_sub,
+      pence: Number(row.pence),
+      share: Number(row.pence) / settings.subscriberCapPence,
+    })),
+    heldAccounts: held.map((row) => ({ hashedSub: row.hashed_sub, holdId: row.hold_id, reason: row.reason, heldAt: row.held_at })),
+    openDisputes: disputes.map((row) => ({
+      disputeId: row.dispute_id,
+      hashedSub: row.hashed_sub ?? null,
+      kind: row.kind ?? null,
+      outcome: row.outcome ?? null,
+      createdAt: row.created_at,
+    })),
+  };
+}
+
 /**
  * The operator list, for the Operators table at the end of the dashboard. The emails stay in this
  * snapshot, which only the operator route reads, and appear in no log, event or public file.
@@ -3527,6 +3620,14 @@ export async function handler() {
     failedAffiliateGroups = 1;
     logger.warn({ message: "Affiliate groups query failed, publishing none", error: error.message });
   }
+  let filingFees = null;
+  let failedFilingFees = 0;
+  try {
+    filingFees = await buildFilingFees({ workGroup, database, settings: feeGateSettings() });
+  } catch (error) {
+    failedFilingFees = 1;
+    logger.warn({ message: "Filing fees panel failed, publishing none", error: error.message });
+  }
   const monthlyMarketingBudget = buildMonthlyMarketingBudget(await buildMarketingBudgetInputs({ workGroup, database }), {
     cashAtBankGbp: cashAtBankOf(built.objectives),
     activePaidBase: paidSubscribers ? paidSubscribers.totals.subscribers : null,
@@ -3546,6 +3647,7 @@ export async function handler() {
     ...(operators ? { operators } : {}),
     ...(familyAffiliates ? { familyAffiliates } : {}),
     ...(affiliateGroups ? { affiliateGroups } : {}),
+    ...(filingFees ? { filingFees } : {}),
     failedObservationCount:
       built.failedObservationCount +
       failedChartIds.length +
@@ -3556,7 +3658,8 @@ export async function handler() {
       failedData +
       failedOperators +
       failedFamilyAffiliates +
-      failedAffiliateGroups,
+      failedAffiliateGroups +
+      failedFilingFees,
   };
   await writeSnapshot({ bucket: lakeBucket, envName, snapshot });
 

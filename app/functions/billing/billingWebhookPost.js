@@ -50,13 +50,21 @@ import {
   recordRefusedChargeByHashedSub,
   refundIdempotencyKey,
 } from "../../services/activityCharges.js";
+import { queryChargesCreatedSince } from "../../data/dynamoDbActivityChargeRepository.js";
 import { feeGate, subscriptionStanding, isFeeGatedActivity, FEE_REFUSAL_CODES } from "../../services/filingFeeGate.js";
-import { addUnseasonedDayTotal, putCardIndexEntry, querySubscriptionIdsForCard } from "../../data/dynamoDbFilingFeeRepository.js";
+import { feeGateSettings } from "../../services/filingFeeSettings.js";
+import {
+  addUnseasonedDayTotal,
+  putCardIndexEntry,
+  querySubscriptionIdsForCard,
+  queryUnseasonedDayTotalsSince,
+} from "../../data/dynamoDbFilingFeeRepository.js";
 import { feeDisputeEvidence } from "../../services/disputeEvidence.js";
 import { publishActivityEvent, maskEmail, classifyActor } from "../../lib/activityAlert.js";
 import { subscriptionRetention, endedSubscriptionRetention } from "../../lib/recordRetention.js";
 import { warmOperators, isOperatorEmail } from "../../lib/operators.js";
 import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
+import { UNRESOLVED_ACCOUNT } from "../../lib/customerEmailTemplates.js";
 import { SANDBOX_RETENTION_MS } from "../../services/diyaGlEntitlement.js";
 import { setOwnerBooksRetention } from "../../data/s3DiyaGlRepository.js";
 import { listClientsByHashedSub } from "../../data/dynamoDbPracticeClientRepository.js";
@@ -511,7 +519,83 @@ async function handleActivityChargeComplete(session, { test = false } = {}) {
   const unseasoned = !standing.seasoned;
   if (unseasoned && amountPence) await addUnseasonedDayTotal(new Date().toISOString().slice(0, 10), amountPence);
   if (!test && fingerprint && standing.subscriptionId) await putCardIndexEntry(fingerprint, standing.subscriptionId);
-  await publishChargePaid({ activityId, subjectKey, hashedSub, recorded, customerEmail, actor, detail: { amountPence, unseasoned } });
+  await publishChargePaid({
+    activityId,
+    subjectKey,
+    hashedSub,
+    recorded,
+    customerEmail,
+    actor,
+    detail: { amountPence, unseasoned, paymentIntentId: chargeDetails.stripePaymentIntentId },
+  });
+  const synthetic = test || isSyntheticActor(actor);
+  await requestCustomerEmail({ kind: "filing-fee-paid", hashedSub, synthetic, data: { activityId, amountPence, unseasoned } });
+  if (amountPence) {
+    try {
+      await requestFeeCapNotices({ hashedSub, amountPence, unseasoned, synthetic });
+    } catch (error) {
+      // The payment is recorded, so a re-delivery would stop before this point: tell the operator
+      // the caps went unchecked rather than fail the webhook.
+      logger.warn({ message: "Filing fee caps not checked after a recorded payment", hashedSub, activityId, error: error.message });
+      await requestCustomerEmail({ kind: "filing-fee-cap", hashedSub, synthetic, data: { cap: "unchecked", amountPence } });
+    }
+  }
+}
+
+// A test or probe account's notices go to the test sink, as its customer emails do.
+const SYNTHETIC_ACTORS = new Set(["test-user", "probe"]);
+
+function isSyntheticActor(actor) {
+  return SYNTHETIC_ACTORS.has(actor);
+}
+
+// The actor class of the account a disputed or warned payment belongs to, or null when unknown.
+function disputedPaymentActor(payment) {
+  if (payment.kind === "fee") return payment.customerEmail ? classifyActor(payment.customerEmail) : null;
+  return payment.record?.actor ?? null;
+}
+
+const CAP_COUNTED_STATUSES = new Set(["paid", "used", "disputed"]);
+const ENVIRONMENT_CAP_THRESHOLDS = [0.8, 1];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Whether a payment took a total from below a threshold of a cap to at or above it.
+function crossed(totalPence, amountPence, capPence, threshold) {
+  const line = capPence * threshold;
+  return totalPence >= line && totalPence - amountPence < line;
+}
+
+// After a fee payment: tell the operator when the payer's total reached the subscriber cap, and,
+// for an unseasoned payer, when unseasoned subscribers' fees together crossed 80% or reached the
+// environment cap, over the cap window.
+async function requestFeeCapNotices({ hashedSub, amountPence, unseasoned, synthetic }) {
+  const settings = feeGateSettings();
+  const windowStart = new Date(Date.now() - settings.windowDays * DAY_MS);
+  const notice = (cap, threshold, totalPence, capPence) =>
+    requestCustomerEmail({
+      kind: "filing-fee-cap",
+      hashedSub,
+      synthetic,
+      data: { cap, threshold, totalPence, capPence, windowDays: settings.windowDays },
+    });
+
+  const subscriberTotal = (await queryChargesCreatedSince(hashedSub, windowStart.toISOString()))
+    .filter((charge) => CAP_COUNTED_STATUSES.has(charge.status))
+    .reduce((sum, charge) => sum + Number(charge.amount ?? 0), 0);
+  if (crossed(subscriberTotal, amountPence, settings.subscriberCapPence, 1)) {
+    await notice("subscriber", 1, subscriberTotal, settings.subscriberCapPence);
+  }
+
+  if (!unseasoned) return;
+  const environmentTotal = (await queryUnseasonedDayTotalsSince(windowStart.toISOString().slice(0, 10))).reduce(
+    (sum, entry) => sum + entry.pence,
+    0,
+  );
+  for (const threshold of ENVIRONMENT_CAP_THRESHOLDS) {
+    if (crossed(environmentTotal, amountPence, settings.environmentCapPence, threshold)) {
+      await notice("environment", threshold, environmentTotal, settings.environmentCapPence);
+    }
+  }
 }
 
 async function publishChargePaid({ activityId, subjectKey, hashedSub, recorded, customerEmail, actor, detail }) {
@@ -1074,6 +1158,12 @@ async function handleDisputeCreated(dispute, { test }) {
       hashedSub: payment.hashedSub,
     },
   });
+  await requestCustomerEmail({
+    kind: "fee-dispute",
+    hashedSub: payment.hashedSub ?? UNRESOLVED_ACCOUNT,
+    synthetic: test || isSyntheticActor(disputedPaymentActor(payment)),
+    data: { disputeId: dispute.id, paymentKind: payment.kind, outcome, activityId: payment.activityId, amountPence: dispute.amount },
+  });
   await reverseCommission(chargeId, "dispute");
 }
 
@@ -1116,6 +1206,12 @@ async function handleEarlyFraudWarning(warning, { test }) {
     actor: test ? "test-user" : "customer",
     flow: "user-journey",
     detail: { hashedSub: payment.hashedSub, holdId: warning.id, chargeId, kind: payment.kind, fraudType: warning.fraud_type ?? null },
+  });
+  await requestCustomerEmail({
+    kind: "early-fraud-warning",
+    hashedSub: payment.hashedSub ?? UNRESOLVED_ACCOUNT,
+    synthetic: test || isSyntheticActor(disputedPaymentActor(payment)),
+    data: { chargeId, fraudType: warning.fraud_type ?? null, paymentKind: payment.kind },
   });
 }
 
@@ -1205,7 +1301,11 @@ export async function ingestHandler(event) {
           summary: `Charge refunded: ${stripeEvent.data.object.id}`,
           actor: test ? "test-user" : "customer",
           flow: "user-journey",
-          detail: { chargeId: stripeEvent.data.object.id },
+          detail: {
+            chargeId: stripeEvent.data.object.id,
+            paymentIntentId: idOf(stripeEvent.data.object.payment_intent),
+            fullyRefunded: stripeEvent.data.object.refunded === true,
+          },
         });
         await reverseCommission(stripeEvent.data.object.id, "refund");
         break;

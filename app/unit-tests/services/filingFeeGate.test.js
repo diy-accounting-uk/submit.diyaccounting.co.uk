@@ -16,7 +16,8 @@ vi.mock("@app/data/dynamoDbFilingFeeRepository.js", () => ({
   queryUnseasonedDayTotalsSince: (...args) => mockQueryUnseasonedDayTotalsSince(...args),
 }));
 
-const { feeGate, subscriptionStanding, isFeeGatedActivity, feeGateSettings } = await import("@app/services/filingFeeGate.js");
+const { feeGate, subscriptionStanding, isFeeGatedActivity } = await import("@app/services/filingFeeGate.js");
+const { feeGateSettings } = await import("@app/services/filingFeeSettings.js");
 
 const NOW = new Date("2026-06-15T12:00:00.000Z");
 const FEE = 6135;

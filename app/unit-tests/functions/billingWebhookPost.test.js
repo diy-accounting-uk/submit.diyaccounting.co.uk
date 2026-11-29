@@ -116,6 +116,7 @@ const mockGetActivityCharge = vi.fn();
 const mockMarkActivityChargeDisputed = vi.fn();
 const mockPutAccountHoldIfAbsent = vi.fn();
 const mockDeleteAccountHold = vi.fn();
+const mockQueryChargesCreatedSince = vi.fn();
 vi.mock("@app/data/dynamoDbActivityChargeRepository.js", () => ({
   buildChargeKey: (activityId, subjectKey) => `charge#${activityId}#${subjectKey}`,
   putActivityChargeIfAbsent: (...args) => mockPutActivityChargeIfAbsent(...args),
@@ -127,6 +128,7 @@ vi.mock("@app/data/dynamoDbActivityChargeRepository.js", () => ({
   markActivityChargeRefunded: vi.fn(),
   markActivityChargeAccepted: vi.fn(),
   queryAccountHolds: vi.fn(),
+  queryChargesCreatedSince: (...args) => mockQueryChargesCreatedSince(...args),
 }));
 
 // The fee gate's answers and its table; which activities it covers stays the real list
@@ -140,7 +142,9 @@ vi.mock("@app/services/filingFeeGate.js", async (importOriginal) => ({
 const mockAddUnseasonedDayTotal = vi.fn();
 const mockPutCardIndexEntry = vi.fn();
 const mockQuerySubscriptionIdsForCard = vi.fn();
+const mockQueryUnseasonedDayTotalsSince = vi.fn();
 vi.mock("@app/data/dynamoDbFilingFeeRepository.js", () => ({
+  queryUnseasonedDayTotalsSince: (...args) => mockQueryUnseasonedDayTotalsSince(...args),
   addUnseasonedDayTotal: (...args) => mockAddUnseasonedDayTotal(...args),
   putCardIndexEntry: (...args) => mockPutCardIndexEntry(...args),
   querySubscriptionIdsForCard: (...args) => mockQuerySubscriptionIdsForCard(...args),
@@ -283,6 +287,9 @@ describe("billingWebhookPost", () => {
     mockAddUnseasonedDayTotal.mockReset().mockResolvedValue(undefined);
     mockPutCardIndexEntry.mockReset().mockResolvedValue(undefined);
     mockQuerySubscriptionIdsForCard.mockReset().mockResolvedValue([]);
+    mockQueryChargesCreatedSince.mockReset().mockResolvedValue([]);
+    mockQueryUnseasonedDayTotalsSince.mockReset().mockResolvedValue([]);
+    mockRequestCustomerEmail.mockReset().mockResolvedValue({ requested: true });
     mockPutBundleByHashedSub.mockReset();
     mockPutSubscription.mockReset();
     mockGetSubscription.mockReset();
@@ -1702,6 +1709,23 @@ describe("billingWebhookPost", () => {
     expect(mockReverseCommissionForCharge).toHaveBeenCalledWith("ch_test_refund_123", "refund");
   });
 
+  test("charge.refunded names the payment intent and whether the refund is in full", async () => {
+    const payload = {
+      id: "evt_test_refund_full",
+      type: "charge.refunded",
+      data: { object: { id: "ch_test_refund_full", payment_intent: "pi_refunded", refunded: true } },
+    };
+    mockWebhooksConstructEvent.mockReturnValue(payload);
+
+    await ingestHandler(buildWebhookEvent(payload));
+
+    expect(activityEventsNamed("charge-refunded")[0]).toMatchObject({
+      chargeId: "ch_test_refund_full",
+      paymentIntentId: "pi_refunded",
+      fullyRefunded: true,
+    });
+  });
+
   test("charge.refunded returns 200 when the commission reversal throws", async () => {
     mockReverseCommissionForCharge.mockRejectedValue(new Error("ledger down"));
     const payload = { id: "evt_test_refund_fail", type: "charge.refunded", data: { object: { id: "ch_test_refund_123" } } };
@@ -1891,6 +1915,72 @@ describe("billingWebhookPost", () => {
       );
       expect(activityEventsNamed("fee-dispute-contested")[0]).toMatchObject({ hashedSub: "hashed_fee_owner", holdId: "dp_fee_1" });
       expect(activityEventsNamed("account-held")[0]).toMatchObject({ hashedSub: "hashed_fee_owner", holdId: "dp_fee_1" });
+    });
+
+    test("each dispute asks for a fee-dispute notice, one Stripe could not tie to an account included", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+      mockGetActivityCharge.mockResolvedValue(ACCEPTED_FEE_CHARGE);
+      await deliver("charge.dispute.created", { id: "dp_fee_9", charge: "ch_fee_9", payment_intent: "pi_fee_9", amount: 6135 });
+
+      mockCheckoutSessionsList.mockResolvedValue({ data: [] });
+      await deliver("charge.dispute.created", { id: "dp_unknown", charge: "ch_unknown", payment_intent: "pi_unknown", amount: 999 });
+
+      const notices = mockRequestCustomerEmail.mock.calls.map(([request]) => request).filter((request) => request.kind === "fee-dispute");
+      expect(notices).toEqual([
+        {
+          kind: "fee-dispute",
+          hashedSub: "hashed_fee_owner",
+          synthetic: true,
+          data: {
+            disputeId: "dp_fee_9",
+            paymentKind: "fee",
+            outcome: "contested",
+            activityId: "file-confirmation-statement",
+            amountPence: 6135,
+          },
+        },
+        expect.objectContaining({
+          hashedSub: "unresolved",
+          data: expect.objectContaining({ disputeId: "dp_unknown", outcome: "accepted" }),
+        }),
+      ]);
+    });
+
+    test("a live dispute of a test account's fee sends its notice to the test sink", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({
+        data: [{ ...FEE_SESSION, customer_details: { email: "synthetic-local@test.diyaccounting.co.uk" } }],
+      });
+      mockGetActivityCharge.mockResolvedValue({ ...ACCEPTED_FEE_CHARGE, status: "paid", acceptedAt: undefined });
+      const payload = {
+        id: "evt_dp_live",
+        type: "charge.dispute.created",
+        livemode: true,
+        data: { object: { id: "dp_live", charge: "ch_live", payment_intent: "pi_live", amount: 6135 } },
+      };
+      mockWebhooksConstructEvent.mockReturnValue(payload);
+
+      await ingestHandler(buildWebhookEvent(payload));
+
+      const notice = mockRequestCustomerEmail.mock.calls.map(([request]) => request).find((request) => request.kind === "fee-dispute");
+      expect(notice.synthetic).toBe(true);
+    });
+
+    test("an early fraud warning asks for an early-fraud-warning notice", async () => {
+      mockCheckoutSessionsList.mockResolvedValue({ data: [FEE_SESSION] });
+
+      await deliver("radar.early_fraud_warning.created", {
+        id: "issfr_9",
+        charge: "ch_fee_9",
+        payment_intent: "pi_fee_9",
+        fraud_type: "misc",
+      });
+
+      expect(mockRequestCustomerEmail).toHaveBeenCalledWith({
+        kind: "early-fraud-warning",
+        hashedSub: "hashed_fee_owner",
+        synthetic: true,
+        data: { chargeId: "ch_fee_9", fraudType: "misc", paymentKind: "fee" },
+      });
     });
 
     test("a dispute of a fee whose filing was not accepted is accepted, its charge disputed, and the account held", async () => {
@@ -2486,6 +2576,126 @@ describe("billingWebhookPost", () => {
       expect(activityEventsNamed("activity-charge-paid")[0]).toMatchObject({ unseasoned: false });
     });
 
+    function noticesOf(kind) {
+      return mockRequestCustomerEmail.mock.calls.map(([request]) => request).filter((request) => request.kind === kind);
+    }
+
+    test("a recorded payment asks for a filing-fee-paid notice to the operator", async () => {
+      await deliver();
+
+      expect(noticesOf("filing-fee-paid")).toEqual([
+        {
+          kind: "filing-fee-paid",
+          hashedSub: "hashed_sub_value",
+          synthetic: true,
+          data: { activityId: "file-confirmation-statement", amountPence: 6135, unseasoned: false },
+        },
+      ]);
+      expect(noticesOf("filing-fee-cap")).toEqual([]);
+    });
+
+    test("a payment that takes the subscriber's total to the cap asks for a cap notice, and one below it does not", async () => {
+      mockQueryChargesCreatedSince.mockResolvedValue([
+        { status: "used", amount: 8865 },
+        { status: "paid", amount: 6135 },
+        { status: "refunded", amount: 6135 },
+      ]);
+
+      await deliver();
+
+      expect(mockQueryChargesCreatedSince).toHaveBeenCalledWith("hashed_sub_value", expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/));
+      expect(noticesOf("filing-fee-cap")).toEqual([
+        expect.objectContaining({
+          hashedSub: "hashed_sub_value",
+          data: { cap: "subscriber", threshold: 1, totalPence: 15000, capPence: 15000, windowDays: 30 },
+        }),
+      ]);
+      expect(mockQueryUnseasonedDayTotalsSince).not.toHaveBeenCalled();
+
+      mockRequestCustomerEmail.mockClear();
+      mockQueryChargesCreatedSince.mockResolvedValue([{ status: "paid", amount: 6135 }]);
+      await deliver();
+      expect(noticesOf("filing-fee-cap")).toEqual([]);
+    });
+
+    test("an unseasoned payment that crosses 80% of the environment cap asks for that notice once", async () => {
+      mockSubscriptionStanding.mockReturnValue({ subscribed: true, seasoned: false, bundle: {}, subscriptionId: "sub_test_456" });
+      mockSubscriptionsRetrieve.mockResolvedValue({ id: "sub_test_456", default_payment_method: { card: { fingerprint: "fp_fee" } } });
+      mockQueryChargesCreatedSince.mockResolvedValue([{ status: "paid", amount: 6135 }]);
+      mockQueryUnseasonedDayTotalsSince.mockResolvedValue([
+        { day: "2026-11-01", pence: 6135 },
+        { day: "2026-11-02", pence: 6135 },
+      ]);
+
+      await deliver();
+
+      expect(mockQueryUnseasonedDayTotalsSince).toHaveBeenCalledWith(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+      expect(noticesOf("filing-fee-cap").map(({ data }) => data)).toEqual([
+        { cap: "environment", threshold: 0.8, totalPence: 12270, capPence: 15000, windowDays: 30 },
+      ]);
+    });
+
+    test("an unseasoned payment that takes the environment total to the cap asks for the cap-reached notice only", async () => {
+      mockSubscriptionStanding.mockReturnValue({ subscribed: true, seasoned: false, bundle: {}, subscriptionId: "sub_test_456" });
+      mockSubscriptionsRetrieve.mockResolvedValue({ id: "sub_test_456", default_payment_method: { card: { fingerprint: "fp_fee" } } });
+      mockQueryChargesCreatedSince.mockResolvedValue([{ status: "paid", amount: 2730 }]);
+      mockQueryUnseasonedDayTotalsSince.mockResolvedValue([
+        { day: "2026-11-01", pence: 12270 },
+        { day: "2026-11-02", pence: 2730 },
+      ]);
+
+      await deliver({ amount_total: 2730 });
+
+      expect(noticesOf("filing-fee-cap").map(({ data }) => data)).toEqual([
+        { cap: "environment", threshold: 1, totalPence: 15000, capPence: 15000, windowDays: 30 },
+      ]);
+    });
+
+    test("one unseasoned payment that crosses 80% and reaches the environment cap asks for both notices", async () => {
+      mockSubscriptionStanding.mockReturnValue({ subscribed: true, seasoned: false, bundle: {}, subscriptionId: "sub_test_456" });
+      mockSubscriptionsRetrieve.mockResolvedValue({ id: "sub_test_456", default_payment_method: { card: { fingerprint: "fp_fee" } } });
+      mockQueryChargesCreatedSince.mockResolvedValue([{ status: "paid", amount: 6135 }]);
+      mockQueryUnseasonedDayTotalsSince.mockResolvedValue([
+        { day: "2026-11-01", pence: 8865 },
+        { day: "2026-11-02", pence: 6135 },
+      ]);
+
+      await deliver();
+
+      expect(noticesOf("filing-fee-cap").map(({ data }) => [data.cap, data.threshold])).toEqual([
+        ["environment", 0.8],
+        ["environment", 1],
+      ]);
+    });
+
+    test("a cap check that cannot read its totals answers 200 and tells the operator the caps went unchecked", async () => {
+      mockQueryChargesCreatedSince.mockRejectedValue(new Error("throttled"));
+
+      const result = await deliver();
+
+      expect(result.statusCode).toBe(200);
+      expect(noticesOf("filing-fee-paid")).toHaveLength(1);
+      expect(noticesOf("filing-fee-cap")).toEqual([
+        { kind: "filing-fee-cap", hashedSub: "hashed_sub_value", synthetic: true, data: { cap: "unchecked", amountPence: 6135 } },
+      ]);
+    });
+
+    test("a live payment from a test account sends its notices to the test sink", async () => {
+      await deliver({ livemode: true, customer_email: "synthetic-local@test.diyaccounting.co.uk" });
+
+      expect(noticesOf("filing-fee-paid")[0].synthetic).toBe(true);
+
+      mockRequestCustomerEmail.mockClear();
+      await deliver({ livemode: true });
+      expect(noticesOf("filing-fee-paid")[0].synthetic).toBe(false);
+    });
+
+    test("the payment event names the payment intent, so a later full refund takes it out of the panel's totals", async () => {
+      await deliver();
+
+      expect(activityEventsNamed("activity-charge-paid")[0]).toMatchObject({ paymentIntentId: "pi_test_activity_charge" });
+    });
+
     test("a second payment for a filing whose first charge is live is refunded as fee-already-paid", async () => {
       mockPutActivityChargeIfAbsent.mockResolvedValue(false);
 
@@ -2618,13 +2828,13 @@ describe("billingWebhookPost", () => {
       expect(mockRequestCustomerEmail).not.toHaveBeenCalled();
     });
 
-    test("a payment-mode checkout requests no email", async () => {
+    test("a payment-mode checkout requests no customer email, only the operator's filing-fee-paid notice", async () => {
       const payload = buildActivityChargeSessionPayload();
       mockWebhooksConstructEvent.mockReturnValue(payload);
 
       await ingestHandler(buildWebhookEvent(payload));
 
-      expect(mockRequestCustomerEmail).not.toHaveBeenCalled();
+      expect(mockRequestCustomerEmail.mock.calls.map(([request]) => request.kind)).toEqual(["filing-fee-paid"]);
     });
 
     test("a renewal requests no email", async () => {

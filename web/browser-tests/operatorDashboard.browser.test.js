@@ -1402,6 +1402,54 @@ test.describe("Operator Dashboard", () => {
     await expect(page.locator("#activitiesPanel")).toBeHidden();
   });
 
+  test("shows the filing fees against the caps, the subscribers nearest their cap, the holds and the open disputes", async ({ page }) => {
+    const filingFees = {
+      windowDays: 30,
+      caps: { perSubscriberPence: 15000, perEnvironmentPence: 15000 },
+      totalPence: 12270,
+      unseasonedPence: 6135,
+      environmentCapShare: 0.409,
+      nearestCap: [
+        { hashedSub: "a".repeat(64), pence: 6135, share: 0.409 },
+        { hashedSub: "b".repeat(64), pence: 6135, share: 0.409 },
+      ],
+      heldAccounts: [{ hashedSub: "c".repeat(64), holdId: "dp_1", reason: "dispute", heldAt: "2026-11-20T10:00:00.000Z" }],
+      openDisputes: [],
+    };
+    await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT, filingFees } });
+    await loadDashboard(page);
+
+    const panel = page.locator("#filingFeesPanel");
+    await expect(panel).toBeVisible();
+    await expect(panel.locator("h2")).toHaveText("Filing fees");
+    await expect(panel.locator(".subtitle")).toHaveText("Fees paid in the last 30 days, against the caps");
+    const [totals, nearest, held, disputes] = await panel.locator("table").all();
+    await expect(totals.locator("tbody tr").nth(0).locator("td")).toHaveText(["All filing fees", "£122.70", "n/a", "n/a"]);
+    await expect(totals.locator("tbody tr").nth(1).locator("td")).toHaveText([
+      "Fees paid by unseasoned subscribers",
+      "£61.35",
+      "£150.00",
+      "40.9%",
+    ]);
+    await expect(nearest.locator("caption")).toHaveText("Nearest the subscriber cap of £150.00");
+    await expect(nearest.locator("tbody tr")).toHaveCount(2);
+    await expect(nearest.locator("tbody tr").nth(0).locator("td").nth(0)).toHaveText("aaaaaaaa");
+    await expect(nearest.locator("tbody tr").nth(0).locator("td").nth(0)).toHaveAttribute("title", "a".repeat(64));
+    await expect(held.locator("tbody tr td").nth(1)).toHaveText("dispute");
+    await expect(held.locator("tbody tr td").nth(2)).toContainText("UTC");
+    await expect(disputes.locator("tbody tr td")).toHaveText("none");
+
+    const panelIds = await page.locator("main section.objective[id$='Panel']").evaluateAll((nodes) => nodes.map((node) => node.id));
+    expect(panelIds.indexOf("filingFeesPanel")).toBe(panelIds.indexOf("operatorsPanel") - 1);
+  });
+
+  test("has no filing fees panel when the snapshot carries no filing fees block", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await expect(page.locator("#filingFeesPanel")).toHaveCount(0);
+  });
+
   test("leaves a 403 to the shared status message and draws no second notice", async ({ page }) => {
     await page.addInitScript(() => {
       window.shownFailures = [];

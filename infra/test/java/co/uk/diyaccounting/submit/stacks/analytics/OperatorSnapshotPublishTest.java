@@ -26,6 +26,11 @@ import software.amazon.awscdk.services.s3.Bucket;
  */
 class OperatorSnapshotPublishTest {
 
+    private static final Map<String, String> FILING_FEE_SETTINGS = Map.of(
+            "FILING_FEE_CAP_PENCE_PER_SUBSCRIBER", "15000",
+            "FILING_FEE_CAP_PENCE_PER_ENVIRONMENT", "15000",
+            "FILING_FEE_CAP_WINDOW_DAYS", "30");
+
     private Template synthOperatorSnapshotPublish(String envName) {
         return synthOperatorSnapshotPublish(envName, !"ci".equals(envName));
     }
@@ -63,6 +68,7 @@ class OperatorSnapshotPublishTest {
                 .glueDatabaseName(sharedNames.analytics.glueDatabaseName)
                 .athenaWorkGroupName(sharedNames.analytics.athenaWorkGroupName)
                 .securityServicesEnabled(securityServicesEnabled)
+                .filingFeeSettings(FILING_FEE_SETTINGS)
                 .build();
 
         new OperatorSnapshotPublish(stack, props);
@@ -92,6 +98,18 @@ class OperatorSnapshotPublishTest {
     void lambdaGetsTheSecurityServicesFlagItWasBuiltWith() {
         assertSecurityServicesEnvironment(synthOperatorSnapshotPublish("ci", false), "false");
         assertSecurityServicesEnvironment(synthOperatorSnapshotPublish("prod", true), "true");
+    }
+
+    @Test
+    void lambdaGetsTheFilingFeeCapsTheFilingFeesPanelMeasuresAgainst() {
+        synthOperatorSnapshotPublish("prod", true)
+                .hasResourceProperties(
+                        "AWS::Lambda::Function",
+                        Match.objectLike(Map.of(
+                                "FunctionName",
+                                "docs-env-operator-snapshot-publish",
+                                "Environment",
+                                Map.of("Variables", Match.objectLike(FILING_FEE_SETTINGS)))));
     }
 
     private void assertSecurityServicesEnvironment(Template template, String expected) {

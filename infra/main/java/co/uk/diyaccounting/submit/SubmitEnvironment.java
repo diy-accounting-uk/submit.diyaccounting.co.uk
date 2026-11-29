@@ -437,6 +437,7 @@ public class SubmitEnvironment {
                         .sharedNames(sharedNames)
                         .baseImageTag(baseImageTag)
                         .securityServicesEnabled(securityServicesEnabled)
+                        .filingFeeSettings(BillingStack.filingFeeSettingsFromEnvironment())
                         .build());
         this.analyticsStack.addStackDependency(this.activityStack);
         this.analyticsStack.addStackDependency(this.dataStack);

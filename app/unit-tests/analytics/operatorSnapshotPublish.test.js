@@ -174,7 +174,10 @@ import {
   consumedCapacity,
   logGroupStoredBytes,
   buildDeployments,
+  buildFilingFees,
 } from "@app/functions/analytics/operatorSnapshotPublish.js";
+import * as snapshotModule from "@app/functions/analytics/operatorSnapshotPublish.js";
+import { feeGateSettings } from "@app/services/filingFeeSettings.js";
 
 const WINDOWED_QUERY_COUNT = new Set(
   OBJECTIVE_DEFINITIONS.flatMap((objective) => objective.observations.map((o) => `${o.view}|${o.dayColumn}`)),
@@ -311,6 +314,11 @@ describe("operatorSnapshotPublish", () => {
     process.env.ATHENA_POLL_INTERVAL_MS = "1";
     process.env.ATHENA_POLL_MAX_ATTEMPTS = "3";
     process.env.ATHENA_THROTTLE_BACKOFF_MS = "1";
+    process.env.FILING_FEE_COOLING_OFF_HOURS = "72";
+    process.env.FILING_FEE_SEASONED_DAYS = "90";
+    process.env.FILING_FEE_CAP_PENCE_PER_SUBSCRIBER = "15000";
+    process.env.FILING_FEE_CAP_PENCE_PER_ENVIRONMENT = "15000";
+    process.env.FILING_FEE_CAP_WINDOW_DAYS = "30";
   });
 
   afterEach(() => {
@@ -322,6 +330,11 @@ describe("operatorSnapshotPublish", () => {
     delete process.env.ATHENA_POLL_MAX_ATTEMPTS;
     delete process.env.ATHENA_THROTTLE_BACKOFF_MS;
     delete process.env.GA4_PROPERTY_ID;
+    delete process.env.FILING_FEE_COOLING_OFF_HOURS;
+    delete process.env.FILING_FEE_SEASONED_DAYS;
+    delete process.env.FILING_FEE_CAP_PENCE_PER_SUBSCRIBER;
+    delete process.env.FILING_FEE_CAP_PENCE_PER_ENVIRONMENT;
+    delete process.env.FILING_FEE_CAP_WINDOW_DAYS;
     vi.restoreAllMocks();
   });
 
@@ -3455,5 +3468,141 @@ describe("withoutAllZeroComponents", () => {
         ") per_component\n" +
         "WHERE  window_total > 0",
     );
+  });
+});
+
+describe("the filing fees panel", () => {
+  // Answers each query with the rows of the first fragment its SQL contains.
+  function answerQueries(rowsByFragment) {
+    const sqlById = new Map();
+    let counter = 0;
+    mockAthenaSend.mockReset();
+    mockAthenaSend.mockImplementation((command) => {
+      switch (command.constructor.name) {
+        case "StartQueryExecutionCommand":
+          counter += 1;
+          sqlById.set(`qid-${counter}`, command.input.QueryString);
+          return Promise.resolve({ QueryExecutionId: `qid-${counter}` });
+        case "GetQueryExecutionCommand":
+          return Promise.resolve({ QueryExecution: { Status: { State: "SUCCEEDED" } } });
+        case "GetQueryResultsCommand": {
+          const sql = sqlById.get(command.input.QueryExecutionId);
+          const fragment = Object.keys(rowsByFragment).find((key) => sql.includes(key));
+          const { header, rows } = rowsByFragment[fragment];
+          return Promise.resolve({ ResultSet: resultSetOfRows(header, rows) });
+        }
+        default:
+          throw new Error(`unexpected command ${command.constructor.name}`);
+      }
+    });
+    return sqlById;
+  }
+
+  const SETTINGS = { subscriberCapPence: 15000, environmentCapPence: 15000, windowDays: 30 };
+
+  beforeEach(() => {
+    process.env.ATHENA_POLL_INTERVAL_MS = "1";
+    process.env.ATHENA_POLL_MAX_ATTEMPTS = "3";
+  });
+
+  test("gives the window's fee totals against the environment cap, the subscribers nearest their cap, the held accounts and the open disputes", async () => {
+    const sqlById = answerQueries({
+      "AS unseasoned_pence": { header: ["total_pence", "unseasoned_pence"], rows: [["18405", "12270"]] },
+      "GROUP  BY hashed_sub": {
+        header: ["hashed_sub", "pence"],
+        rows: [
+          ["hash-a", "12270"],
+          ["hash-b", "6135"],
+        ],
+      },
+      "account-hold-cleared": {
+        header: ["hashed_sub", "hold_id", "reason", "held_at"],
+        rows: [["hash-c", "du_1", "dispute", "2026-11-20 10:00:00.000"]],
+      },
+      "dispute-closed": {
+        header: ["dispute_id", "hashed_sub", "kind", "outcome", "created_at"],
+        rows: [["du_1", "hash-c", "fee", "contested", "2026-11-20 10:00:00.000"]],
+      },
+    });
+
+    const panel = await buildFilingFees({ workGroup: "wg", database: "db", settings: SETTINGS });
+
+    expect(panel).toEqual({
+      windowDays: 30,
+      caps: { perSubscriberPence: 15000, perEnvironmentPence: 15000 },
+      totalPence: 18405,
+      unseasonedPence: 12270,
+      environmentCapShare: 0.818,
+      nearestCap: [
+        { hashedSub: "hash-a", pence: 12270, share: 0.818 },
+        { hashedSub: "hash-b", pence: 6135, share: 0.409 },
+      ],
+      heldAccounts: [{ hashedSub: "hash-c", holdId: "du_1", reason: "dispute", heldAt: "2026-11-20 10:00:00.000" }],
+      openDisputes: [{ disputeId: "du_1", hashedSub: "hash-c", kind: "fee", outcome: "contested", createdAt: "2026-11-20 10:00:00.000" }],
+    });
+    const sql = [...sqlById.values()];
+    expect(sql).toHaveLength(4);
+    expect(sql.every((query) => query.includes("FROM   activity_events_all"))).toBe(true);
+    expect(sql.filter((query) => query.includes("INTERVAL '30' DAY"))).toHaveLength(2);
+    expect(sql.find((query) => query.includes("GROUP  BY hashed_sub"))).toMatch(/LIMIT  5/);
+  });
+
+  test("answers zeros and empty lists when the lake holds no fee events", async () => {
+    answerQueries({
+      "AS unseasoned_pence": { header: ["total_pence", "unseasoned_pence"], rows: [["0", "0"]] },
+      "GROUP  BY hashed_sub": { header: ["hashed_sub", "pence"], rows: [] },
+      "account-hold-cleared": { header: ["hashed_sub", "hold_id", "reason", "held_at"], rows: [] },
+      "dispute-closed": { header: ["dispute_id", "hashed_sub", "kind", "outcome", "created_at"], rows: [] },
+    });
+
+    const panel = await buildFilingFees({ workGroup: "wg", database: "db", settings: SETTINGS });
+
+    expect(panel).toMatchObject({
+      totalPence: 0,
+      unseasonedPence: 0,
+      environmentCapShare: 0,
+      nearestCap: [],
+      heldAccounts: [],
+      openDisputes: [],
+    });
+  });
+
+  test("takes its caps and window from the fee gate's own settings reader", async () => {
+    answerQueries({
+      "AS unseasoned_pence": { header: ["total_pence", "unseasoned_pence"], rows: [["0", "0"]] },
+      "GROUP  BY hashed_sub": { header: ["hashed_sub", "pence"], rows: [] },
+      "account-hold-cleared": { header: ["hashed_sub", "hold_id", "reason", "held_at"], rows: [] },
+      "dispute-closed": { header: ["dispute_id", "hashed_sub", "kind", "outcome", "created_at"], rows: [] },
+    });
+    vi.stubEnv("FILING_FEE_COOLING_OFF_HOURS", "72");
+    vi.stubEnv("FILING_FEE_SEASONED_DAYS", "90");
+    vi.stubEnv("FILING_FEE_CAP_PENCE_PER_SUBSCRIBER", "6135");
+    vi.stubEnv("FILING_FEE_CAP_PENCE_PER_ENVIRONMENT", "61350");
+    vi.stubEnv("FILING_FEE_CAP_WINDOW_DAYS", "30");
+
+    const panel = await buildFilingFees({ workGroup: "wg", database: "db", settings: feeGateSettings() });
+
+    expect(panel).toMatchObject({ windowDays: 30, caps: { perSubscriberPence: 6135, perEnvironmentPence: 61350 } });
+    expect(snapshotModule.filingFeeSettings).toBeUndefined();
+    vi.unstubAllEnvs();
+  });
+
+  test("counts a fee no more once Stripe shows it refunded in full, as the gate does", async () => {
+    const sqlById = answerQueries({
+      "AS unseasoned_pence": { header: ["total_pence", "unseasoned_pence"], rows: [["0", "0"]] },
+      "GROUP  BY hashed_sub": { header: ["hashed_sub", "pence"], rows: [] },
+      "account-hold-cleared": { header: ["hashed_sub", "hold_id", "reason", "held_at"], rows: [] },
+      "dispute-closed": { header: ["dispute_id", "hashed_sub", "kind", "outcome", "created_at"], rows: [] },
+    });
+
+    await buildFilingFees({ workGroup: "wg", database: "db", settings: SETTINGS });
+
+    const feeQueries = [...sqlById.values()].filter((query) => query.includes("activity-charge-paid"));
+    expect(feeQueries).toHaveLength(2);
+    for (const query of feeQueries) {
+      expect(query).toContain("event = 'charge-refunded' AND json_extract_scalar(detail_json, '$.fullyRefunded') = 'true'");
+      expect(query).toContain("refunded.payment_intent_id IS NULL");
+      expect(query).toMatch(/FROM\s+counted/);
+    }
   });
 });

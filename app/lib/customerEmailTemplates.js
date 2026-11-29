@@ -775,6 +775,8 @@ export async function buildPassAttachments({ code, url, physical }) {
   return attachments;
 }
 
+const OPERATOR_REASON = "You get this notice as an operator of DIY Accounting Submit.";
+
 /**
  * Build the short notice that goes to the operator after a subscription or a redemption.
  *
@@ -799,6 +801,99 @@ export function buildOperatorCopy({ kind, data = {}, address, environmentName, c
       { label: "Environment", value: environmentName },
       { label: "Customer", value: maskEmail(address) },
     ],
-    reason: "You get this notice as an operator of DIY Accounting Submit.",
+    reason: OPERATOR_REASON,
+  });
+}
+
+/** Kinds that go to the operator only: no customer address is looked up for them. */
+export const OPERATOR_ONLY_KINDS = new Set(["filing-fee-paid", "filing-fee-cap", "fee-dispute", "early-fraud-warning"]);
+
+function poundsFromPence(pence) {
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(Number(pence ?? 0) / 100);
+}
+
+/** The account a dispute or warning names when Stripe's payment resolves to no account. */
+export const UNRESOLVED_ACCOUNT = "unresolved";
+
+function accountReference(hashedSub) {
+  if (!hashedSub) return "not known";
+  return hashedSub === UNRESOLVED_ACCOUNT ? "not resolved" : hashedSub.slice(0, 8);
+}
+
+function filingFeeCapSubject({ cap, threshold }) {
+  if (cap === "unchecked") return "Filing fee caps not checked after a payment";
+  if (cap === "subscriber") return "Filing fee cap reached by a subscriber";
+  return threshold < 1 ? `Filing fees at ${Math.round(threshold * 100)}% of the environment cap` : "Filing fee environment cap reached";
+}
+
+/**
+ * Build a notice for the operator about a filing fee: a payment, a cap reached, a dispute or an
+ * early fraud warning. The subject names no customer address, card or name.
+ *
+ * @param {Object} params
+ * @param {"filing-fee-paid"|"filing-fee-cap"|"fee-dispute"|"early-fraud-warning"} params.kind
+ * @param {Object} [params.data]
+ * @param {string} [params.hashedSub]
+ * @param {string} params.environmentName
+ * @returns {{subject: string, text: string, html: string}}
+ */
+export function buildOperatorNotice({ kind, data = {}, hashedSub, environmentName }) {
+  const common = [
+    { label: "Environment", value: environmentName },
+    { label: "Account", value: accountReference(hashedSub) },
+  ];
+  let subject;
+  let rows;
+  switch (kind) {
+    case "filing-fee-paid":
+      subject = `Filing fee paid: ${poundsFromPence(data.amountPence)}`;
+      rows = [
+        { label: "Filing", value: data.activityId },
+        { label: "Amount", value: poundsFromPence(data.amountPence) },
+        { label: "Subscriber", value: data.unseasoned ? "unseasoned" : "seasoned" },
+      ];
+      break;
+    case "filing-fee-cap":
+      subject = filingFeeCapSubject(data);
+      rows =
+        data.cap === "unchecked"
+          ? [
+              { label: "Payment", value: poundsFromPence(data.amountPence) },
+              { label: "Check", value: "The cap totals could not be read; see the filing fees panel on the operator dashboard." },
+            ]
+          : [
+              { label: "Cap", value: data.cap === "subscriber" ? "per subscriber" : "unseasoned subscribers together" },
+              { label: "Paid", value: poundsFromPence(data.totalPence) },
+              { label: "Cap amount", value: poundsFromPence(data.capPence) },
+              { label: "Window", value: `${data.windowDays} days` },
+            ];
+      break;
+    case "fee-dispute":
+      subject = `Payment disputed: ${data.disputeId}`;
+      rows = [
+        { label: "Dispute", value: data.disputeId },
+        { label: "Payment", value: data.paymentKind },
+        { label: "Answer", value: data.outcome },
+        { label: "Filing", value: data.activityId },
+        { label: "Amount", value: poundsFromPence(data.amountPence) },
+      ];
+      break;
+    case "early-fraud-warning":
+      subject = `Early fraud warning: ${data.chargeId}`;
+      rows = [
+        { label: "Charge", value: data.chargeId },
+        { label: "Fraud type", value: data.fraudType },
+        { label: "Payment", value: data.paymentKind },
+      ];
+      break;
+    default:
+      throw new Error(`Unknown operator notice kind: ${kind}`);
+  }
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: subject,
+    rows: [...common, ...rows.filter((row) => row.value !== undefined && row.value !== null)],
+    reason: OPERATOR_REASON,
   });
 }
