@@ -43,6 +43,15 @@ public class AccountNames {
     public boolean operatorConsoleImageGetLambdaJwtAuthorizer;
     public boolean operatorConsoleImageGetLambdaCustomAuthorizer;
 
+    public String operatorRecordGetIngestLambdaHandler;
+    public String operatorRecordGetIngestLambdaFunctionName;
+    public String operatorRecordGetIngestLambdaArn;
+    public String operatorRecordGetIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod operatorRecordGetLambdaHttpMethod;
+    public String operatorRecordGetLambdaUrlPath;
+    public boolean operatorRecordGetLambdaJwtAuthorizer;
+    public boolean operatorRecordGetLambdaCustomAuthorizer;
+
     public String practiceClientsListGetIngestLambdaHandler;
     public String practiceClientsListGetIngestLambdaFunctionName;
     public String practiceClientsListGetIngestLambdaArn;
@@ -638,6 +647,33 @@ public class AccountNames {
                 "Returns one PNG the console capture rendered for the operator dashboard",
                 "getOperatorConsoleImage",
                 List.of(new ApiParameter("id", "query", true, "The capture id from snapshot.console"))));
+
+        this.operatorRecordGetLambdaHttpMethod = HttpMethod.GET;
+        this.operatorRecordGetLambdaUrlPath = "/api/v1/operator/record";
+        // The custom authorizer takes both a Cognito access token and an operator token.
+        this.operatorRecordGetLambdaJwtAuthorizer = false;
+        this.operatorRecordGetLambdaCustomAuthorizer = true;
+        var operatorRecordGetLambdaHandlerName = "operatorRecordGet.ingestHandler";
+        var operatorRecordGetLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(operatorRecordGetLambdaHandlerName);
+        this.operatorRecordGetIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, operatorRecordGetLambdaHandlerDashed);
+        this.operatorRecordGetIngestLambdaHandler =
+                "%s/analytics/%s".formatted(root.appLambdaHandlerPrefix, operatorRecordGetLambdaHandlerName);
+        this.operatorRecordGetIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, operatorRecordGetLambdaHandlerDashed);
+        this.operatorRecordGetIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.operatorRecordGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.operatorRecordGetLambdaHttpMethod,
+                this.operatorRecordGetLambdaUrlPath,
+                "Get one receipt or bundle record",
+                "Returns one record's retention date and its non-personal fields, read by its key",
+                "getOperatorRecord",
+                List.of(
+                        new ApiParameter("table", "query", true, "receipts or bundles"),
+                        new ApiParameter("key", "query", true, "The record's hashed sub"),
+                        new ApiParameter("sort", "query", true, "The receipt id or the bundle id"))));
 
         var bundlePostProps = LambdaNameProps.builder()
                 .apiHttpMethod(HttpMethod.POST)

@@ -90,7 +90,7 @@ describe("bundleEnforcement.js", () => {
       const expiry = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
       const cognitoCaller = { sub: "operator-sub", email: "operator@test.diyaccounting.co.uk", scope: "aws.cognito.signin.user.admin" };
 
-      for (const path of ["/api/v1/operator/snapshot", "/api/v1/operator/console-image"]) {
+      for (const path of ["/api/v1/operator/snapshot", "/api/v1/operator/console-image", "/api/v1/operator/record"]) {
         test(`lets a Cognito caller holding the operator bundle read ${path} from the custom authorizer's context`, async () => {
           getUserBundles.mockResolvedValue([{ bundleId: "operator", expiry: expiry() }]);
           await enforceBundles(buildEvent(null, cognitoCaller, path));

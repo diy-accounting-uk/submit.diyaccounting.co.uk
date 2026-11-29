@@ -4458,6 +4458,39 @@
         } ]
       }
     },
+    "/operator/record" : {
+      "get" : {
+        "summary" : "Get one receipt or bundle record",
+        "description" : "Returns one record's retention date and its non-personal fields, read by its key",
+        "operationId" : "getOperatorRecord",
+        "parameters" : [ {
+          "name" : "table",
+          "in" : "query",
+          "required" : true,
+          "description" : "receipts or bundles",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "key",
+          "in" : "query",
+          "required" : true,
+          "description" : "The record's hashed sub",
+          "schema" : {
+            "type" : "string",
+            "example" : "receipts/00000000-0000-0000-0000-000000000000/2025-03-31-123456789012.json"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : true,
+          "description" : "The receipt id or the bundle id",
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      }
+    },
     "/operator/snapshot" : {
       "get" : {
         "summary" : "Get the operator objectives snapshot",

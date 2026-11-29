@@ -31,6 +31,7 @@ import { apiEndpoint as mcpCodesEntryApiEndpoint } from "../functions/mcp/mcpCod
 import { apiEndpoint as mcpHarnessCallPostApiEndpoint } from "../functions/mcp/mcpHarnessCallPost.js";
 import { apiEndpoint as mcpHmrcGrantApiEndpoint } from "../functions/mcp/mcpHmrcGrant.js";
 import { apiEndpoint as operatorTokenPostApiEndpoint } from "../functions/auth/operatorTokenPost.js";
+import { apiEndpoint as operatorRecordGetApiEndpoint } from "../functions/analytics/operatorRecordGet.js";
 import { apiEndpoint as bundleGetApiEndpoint } from "../functions/account/bundleGet.js";
 import { apiEndpoint as bundlePostApiEndpoint } from "../functions/account/bundlePost.js";
 import { apiEndpoint as bundleDeleteApiEndpoint } from "../functions/account/bundleDelete.js";
@@ -389,6 +390,7 @@ if (!process.env.OPERATOR_PUBLIC_KEYS) {
   );
 }
 operatorTokenPostApiEndpoint(app);
+operatorRecordGetApiEndpoint(app);
 
 // Every view of the company lookup's drill-down is one page, as the edge's page router serves it.
 app.get(/^\/(cy\/)?companies-house\/company\/./, (req, res) => {

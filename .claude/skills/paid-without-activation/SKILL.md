@@ -81,8 +81,15 @@ WHERE dt = DATE '<day>' AND event = 'subscription-activated' AND actor = 'custom
 ```
 
 A session whose `hashedSub` has no row is the charge to repair. Confirm the account holds no paid
-bundle by `Query` on `prod-env-bundles` with `hashedSub = :h`; `day-guest` only, or no
-`stripeSubscriptionId`, confirms it.
+bundle with the operator token, by the session's `metadata.hashedSub` and `metadata.bundleId`:
+
+```
+node scripts/operator-api.mjs "/api/v1/operator/record?table=bundles&key=<hashed_sub>&sort=<bundle_id>"
+```
+
+A 404 (`record-not-found`), or a record with no `subscriptionStatus`, confirms it. The route does one
+`GetItem` and answers only non-personal fields. Without the token, `Query` `prod-env-bundles` with
+`hashedSub = :h`; `day-guest` only, or no `stripeSubscriptionId`, confirms it.
 
 ## 4. Why the webhook failed
 
@@ -124,8 +131,8 @@ with the account's hashed sub from the activity events, and `scripts/add-bundle.
 substitute (it writes a bundle without the Stripe subscription fields). Report that case to the
 operator with the evidence instead of improvising a write.
 
-After the operator runs the command, verify: a `Bundle granted via webhook` line in the log, a
-`prod-env-bundles` `Query` row with `subscriptionStatus: active`, and the next night's metric back
+After the operator runs the command, verify: a `Bundle granted via webhook` line in the log, the
+same `operator/record` read answering `subscriptionStatus: active`, and the next night's metric back
 at 0.
 
 ## 6. Tell the customer

@@ -108,6 +108,15 @@ aws --profile diya-submit-prod dynamodb query --table-name prod-env-bundles \
 
 `day-guest` with `tokensConsumed: 0` means a free trial that never got as far as a submission.
 `prod-env-receipts` uses the same key and says whether any return ever went through.
+
+To read one known record without AWS credentials, use the operator token. It does one `GetItem` and
+answers the record's `ttl` as a date, whether it is past, and its non-personal fields (never a
+receipt body, an email address or a VAT number):
+
+```
+node scripts/operator-api.mjs "/api/v1/operator/record?table=bundles&key=<hashed_sub>&sort=<bundle_id>"
+node scripts/operator-api.mjs "/api/v1/operator/record?table=receipts&key=<hashed_sub>&sort=<receipt_id>"
+```
 `prod-env-passes` and `prod-env-subscriptions` are keyed by `pk`, not `hashedSub`; leave them
 unless a subscription id appears in the activity events.
 

@@ -81,6 +81,9 @@ public class AccountStack extends Stack {
     public AbstractApiLambdaProps operatorConsoleImageGetLambdaProps;
     public Function operatorConsoleImageGetLambda;
     public ILogGroup operatorConsoleImageGetLambdaLogGroup;
+    public AbstractApiLambdaProps operatorRecordGetLambdaProps;
+    public Function operatorRecordGetLambda;
+    public ILogGroup operatorRecordGetLambdaLogGroup;
 
     public AbstractApiLambdaProps practiceClientsListGetLambdaProps;
     public Function practiceClientsListGetLambda;
@@ -372,6 +375,12 @@ public class AccountStack extends Stack {
                 this,
                 "ImportedBundlesTable-%s".formatted(props.deploymentName()),
                 props.sharedNames().data.bundlesTableName);
+
+        // Lookup existing DynamoDB Receipts Table
+        ITable receiptsTable = Table.fromTableName(
+                this,
+                "ImportedReceiptsTable-%s".formatted(props.deploymentName()),
+                props.sharedNames().data.receiptsTableName);
 
         // Lookup existing DynamoDB Commissions Table
         ITable commissionsTable = Table.fromTableName(
@@ -802,6 +811,53 @@ public class AccountStack extends Stack {
                 "Created API Lambda %s for the operator console image with ingestHandler %s",
                 this.operatorConsoleImageGetLambda.getNode().getId(),
                 props.sharedNames().account.operatorConsoleImageGetIngestLambdaHandler);
+
+        // Operator Record GET Lambda: the same authoriser and entitlement check as the snapshot
+        // route. One GetItem on the receipts or the bundles table by full key; the bundles Query is
+        // the entitlement check's read of a Cognito caller's own bundles.
+        var operatorRecordGetLambdaEnv = new PopulatedMap<String, String>()
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("RECEIPTS_DYNAMODB_TABLE_NAME", receiptsTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        var operatorRecordGetApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.operatorRecordGetIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.operatorRecordGetIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.operatorRecordGetIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.operatorRecordGetIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().account.operatorRecordGetIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().account.operatorRecordGetLambdaHttpMethod)
+                        .urlPath(props.sharedNames().account.operatorRecordGetLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().account.operatorRecordGetLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().account.operatorRecordGetLambdaCustomAuthorizer)
+                        .environment(operatorRecordGetLambdaEnv)
+                        .build());
+
+        healthCheckedFunctions.add(operatorRecordGetApiLambda);
+        this.operatorRecordGetLambdaProps = operatorRecordGetApiLambda.apiProps;
+        this.operatorRecordGetLambda = operatorRecordGetApiLambda.ingestLambda;
+        this.operatorRecordGetLambdaLogGroup = operatorRecordGetApiLambda.logGroup;
+        this.lambdaFunctionProps.add(this.operatorRecordGetLambdaProps);
+
+        this.operatorRecordGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("dynamodb:GetItem"))
+                .resources(List.of(receiptsTable.getTableArn(), bundlesTable.getTableArn()))
+                .build());
+        bundlesTable.grant(this.operatorRecordGetLambda, "dynamodb:Query");
+        SubHashSaltHelper.grantSaltAccess(this.operatorRecordGetLambda, region, account, props.envName());
+        OperatorEmailsHelper.grantOperatorEmailsAccess(this.operatorRecordGetLambda, region, account, props.envName());
+        infof(
+                "Created API Lambda %s for the operator record with ingestHandler %s",
+                this.operatorRecordGetLambda.getNode().getId(),
+                props.sharedNames().account.operatorRecordGetIngestLambdaHandler);
 
         // Practice clients: four single-Lambda routes, same JWT authoriser and shape as
         // bundleGet above. Each reads or writes only the caller's own hashedSub partition.
