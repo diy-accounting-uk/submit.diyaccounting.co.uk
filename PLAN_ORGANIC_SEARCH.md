@@ -5,7 +5,7 @@
 
 Every path that brings a customer to the DIY Accounting sites with no payment for placement: search engines, public registers, directories, app stores, AI assistants and the standards they read. 93 paths, each scored on build effort, gatekeeping and relevance, and 13 uplift tasks. Facts checked 2026-11-12.
 
-**Status**: every open task (OOS17, OOS17b, OS24, OS24d, OOS30 and LIM1) is a row on `NEXT.md`, which holds its brief (operator, 2026-11-29). The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
+**Status**: every open task (OOS17, OS24, OS24d, OOS30 and LIM1) is a row on `NEXT.md`, which holds its brief (operator, 2026-11-29). The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
 
 ## Operator assertions (verbatim, 2026-11-12)
 
