@@ -13,13 +13,15 @@ Operator, 2026-11-29, after round 3:
 
 > Also for an anonymous version the only cost to DIY is downloaded content from the CDN.
 
+> Ledger is not replacing it. We shall have diya-gl.co.uk alongside check what I said for the product DIYA GL is the data orientated and file format orientated view and both use the diya-gl library (from the spreadsheets repo), ledger shall be in it's own repo.
+
 The name (operator, 2026-11-29): **DIY Accounting Annual Ledger**, at `ledger.diyaccounting.co.uk`; short forms "DIY Ledger" and "Ledger".
 
 Round 3's changes taken: 1a (the next deadline card covers both businesses, overdue first), 1b (the save status line on every journey page), 1c (the two bank page fixes), and 2A for the sole trader's statement balance: recorded only, as the engine does today.
 
 ## Goal
 
-Make an accounting experience that a small business owner with no accounting training finds approachable. It replaces the data-oriented diya-gl web pages (`web/diya-gl.co.uk/public/`) for the work the owner does often:
+Make an accounting experience that a small business owner with no accounting training finds approachable. It stands beside diya-gl.co.uk, which stays as the data and file format view (`web/diya-gl.co.uk/public/`). Both use the diya-gl library from the spreadsheets repository and share its persistence. Ledger lives in its own repository. Ledger covers the work the owner does often:
 
 1. Record money in and money out: a sale, a purchase, a receipt photo or a typed line.
 2. Match the bank lines to sales and purchases.
