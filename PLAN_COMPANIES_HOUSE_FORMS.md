@@ -17,7 +17,7 @@ Recorded in the moved rows: the XML team decides test accounts by hand and nobod
 
 SH1 (allotment of shares) and ARD1 (change of accounting reference date) join prod's list when the XML team approves each form type, and the filing suites run on the proxy lane, on ci and on prod.
 
-**Status**: 5 open tasks (OXF1, XF2, CHT1, CHT2, LOOK1), tracked here, not on `NEXT.md`. The Companies House approval plan is `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANIES_HOUSE_APPROVAL.md`.
+**Status**: held off the board by the operator (2026-11-29); none of its tasks goes on `NEXT.md` or into a wave set until the operator says so. 5 open tasks (OXF1, XF2, CHT1, CHT2, LOOK1), tracked here, not on `NEXT.md`. The Companies House approval plan is `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANIES_HOUSE_APPROVAL.md`.
 
 ## Tasks
 
