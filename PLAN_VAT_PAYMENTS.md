@@ -13,7 +13,7 @@
 
 ## Status
 
-PAY1 to PAY6 are on prod (wave set bramble, PR #895). The open task is PAY7, the launch, which waits on HMRC's review of Initiate payment on the production application (OPAY1 step 3).
+PAY1 to PAY6 are on prod (wave set bramble, PR #895). The open tasks are PAY7, the launch, and OPAY1 step 3, HMRC's review of Initiate payment on the production application; both are on `NEXT.md`.
 
 ## The goal
 
