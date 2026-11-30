@@ -3,7 +3,7 @@
 
 # PLAN: diya-gl against accounting standards, part II
 
-**Status**: held off the board by the operator (2026-11-29). The tasks are in section 4. The operator kept all twelve and answered both decisions on 2026-11-30: journals reach the Ltd workbook too, and the ledger may carry other currencies while the spreadsheets and diya-gl.co.uk use pounds only. The tasks stay in this plan, off `NEXT.md` and out of any wave set, until the operator says go. It follows `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS.md`, which carries GLS2 to GLS20. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
+**Status**: every task (PII1 to PII12) is a row on `NEXT.md` (operator, 2026-11-30: board all of part II); section 4 holds the briefs the rows cite. Not in a wave set. The operator answered both decisions on 2026-11-30: journals reach the Ltd workbook too, and the ledger may carry other currencies while the spreadsheets and diya-gl.co.uk use pounds only. It follows `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS.md`, which carries GLS2 to GLS20. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
 
 ## Operator assertions (verbatim)
 
