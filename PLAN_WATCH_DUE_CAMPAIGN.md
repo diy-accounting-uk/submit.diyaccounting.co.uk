@@ -41,7 +41,7 @@ From board row WDM1, operator, 2026-11-22:
 | Drill-down addresses `/companies-house/company/<CRN>` | open row CL1, wave set zeppelin W2 | `default` | `NEXT.md` CL1 |
 | Watch list | open row WL1, zeppelin W3; up to 50 companies an account | `default` | `NEXT.md` WL1 |
 | Due list | plan `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`; launch is DUE14 | the `default` bundle (decision D2 of that plan) | `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md` sections 8, 9 |
-| Company reports | plan `PLAN_COMPANY_REPORTS.md`; launch is CR14 | the `default` bundle (decision D1 of that plan) | `PLAN_COMPANY_REPORTS.md` sections 5, 8 |
+| Company reports | plan `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANY_REPORTS.md`; launch is CR14 | the `default` bundle (decision D1 of that plan) | `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANY_REPORTS.md` sections 5, 8 |
 | Campaign passes | open row CP1, zeppelin W4 | operator page | `NEXT.md` CP1 |
 | Marketing assets (videos, screenshots, listing packs) | open task MA1, blocked on the due list | none | MA1 (section 8.3) |
 | Practice bundle (Resident Tax Agent) | listed on ci only; prod waits on UH1 | `resident-tax-agent` | `submit.catalogue.toml:241`; `PLAN_ITSA_APPROVAL.md` UH1 |
@@ -186,7 +186,7 @@ Operator, 2026-11-22.
 | D1 | Paid search for company deadline queries | None until the free channels show a sign-up rate from the landing pages. WDM18 then prepares a Google Search campaign (£2 a day, about £61 a month, about 55 clicks a month at £1.11 a click, not confirmed for these queries), judged by the stop rule. |
 | D2 | What a partner pass gives | A CP1 pass per partner that grants Resident Ltd for a year (`P1Y`), up to 500 redemptions, for partner bodies only, as the FSB pass does. It costs at most £9.99 a year of revenue per redeemer who would have paid, and needs a hidden `resident-ltd-comp` bundle (WDM14). |
 
-Both the due list and the reports are in the `default` bundle (decision D2 of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`, D1 of `PLAN_COMPANY_REPORTS.md`), so this plan's messages state them as free with a sign-in.
+Both the due list and the reports are in the `default` bundle (decision D2 of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`, D1 of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANY_REPORTS.md`), so this plan's messages state them as free with a sign-in.
 
 ## 8. Tasks
 
@@ -266,7 +266,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text. Ever
 #### WDM7. The company check landing page
 
 - **Goal.** A public page `check-a-company.html` that answers "how do I check a UK company", with section 2.5's message.
-- **Page.** An `[[article]]` with a company search that opens `/companies-house/company/<CRN>/reports` (the lookup widget of `company-filing-deadlines.html`, with its target changed by a field). Sections: the six reports, one line each; where the figures come from, with the source line of `PLAN_COMPANY_REPORTS.md` section 3.5 in the wording of its decision D5; "Add to watch list". A `tools_card`.
+- **Page.** An `[[article]]` with a company search that opens `/companies-house/company/<CRN>/reports` (the lookup widget of `company-filing-deadlines.html`, with its target changed by a field). Sections: the six reports, one line each; where the figures come from, with the source line of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANY_REPORTS.md` section 3.5 in the wording of its decision D5; "Add to watch list". A `tools_card`.
 - **New public page.** The five things of section 8.4. Tests as WDM5; `visual-review` on the new page.
 - **Waits on**: CR14 (the reports on prod), WDM6 (shared files). **Class**: machine-only. **Repository**: submit. **Model**: Sonnet. **Size**: ~7 files.
 
@@ -349,7 +349,7 @@ Source of each task: the operator, 2026-11-22. Owner is Claude Code, except WDM9
 | WDM4 | machine-only | blocked | WDM3 | WDM8, WDM9, WDM18 | submit |
 | WDM5 | machine-only | ready | nothing | WDM6, WDM8, WDM10, WDM18 | submit |
 | WDM6 | machine-only | blocked | DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`), WDM5 | WDM7 | submit |
-| WDM7 | machine-only | blocked | CR14 (`PLAN_COMPANY_REPORTS.md`), WDM6 | nothing | submit |
+| WDM7 | machine-only | blocked | CR14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANY_REPORTS.md`), WDM6 | nothing | submit |
 | WDM8 | machine-only | blocked | WDM5, WDM4 | WDM9 | submit |
 | WDM9 | human-driven | blocked | WDM8, WDM4 | nothing | none |
 | WDM10 | machine-only | blocked | WDM5 | nothing | spreadsheets |
