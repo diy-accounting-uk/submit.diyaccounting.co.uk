@@ -17,7 +17,7 @@
 
 (operator, 2026-11-28: `PLAN_DIYA_GL_DISTRIBUTION.md` is archived to `../private.diyaccounting.co.uk/engineering/submit/archive/`, so its DIST rows and the spreadsheets waves leave this set.)
 
-(operator, 2026-11-28: the `PLAN_AGENT_CREDENTIALS.md` rows AC1 to AC10 leave this set and go on `NEXT.md` now.)
+(operator, 2026-11-28: the `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_AGENT_CREDENTIALS.md` rows AC1 to AC10 leave this set and go on `NEXT.md` now.)
 
 > add PLAN_DIYA_GL_STANDARDS.md to the bramble waveset
 

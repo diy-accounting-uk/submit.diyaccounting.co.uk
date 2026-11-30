@@ -556,7 +556,7 @@ See `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_ACCOUNT_SEPA
 
 **Read-only AWS operations are always permitted.** You may always query AWS resources (describe, get, list, logs, etc.) without asking for permission. This includes CloudFormation stack status, Lambda configuration, CloudWatch logs, DynamoDB scans, CloudFront distributions, and any other read-only API calls needed for investigation and debugging.
 
-**Credential order** (`PLAN_AGENT_CREDENTIALS.md` section 1): reach for the next step only when the step before cannot answer.
+**Credential order**: reach for the next step only when the step before cannot answer.
 
 1. A Submit API or page with the operator token (`scripts/operator-api.mjs`).
 2. A GitHub Actions workflow (deploys, destroys, proofs and reports run as workflows).
@@ -822,7 +822,7 @@ AWS Organization Root (887764105431) ── Management
 
 ### AWS CLI Access
 
-A session uses AWS credentials in this order. It reaches for the next step only when the step before cannot answer (`submit.diyaccounting.co.uk/PLAN_AGENT_CREDENTIALS.md` section 1):
+A session uses AWS credentials in this order. It reaches for the next step only when the step before cannot answer:
 
 1. A Submit API or page with the operator token (`scripts/operator-api.mjs` in submit).
 2. A GitHub Actions workflow.
