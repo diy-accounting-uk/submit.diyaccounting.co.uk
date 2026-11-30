@@ -5,7 +5,7 @@
 
 A signed-in reader opens a company on the lookup and reads six plain reports built from the company's own public filings. Each report states figures, dates and changes, names the filing each one comes from, and defines each figure in one sentence. No report gives an opinion. Submit reads Companies House as a good citizen: inside the published rate limit, with a cache for each kind of answer, one request at a time for a company, and a stop on a 429. Facts checked 2026-11-22.
 
-**Status**: CR4 to CR9 and CR14 are on prod (wave set bramble, PR #895, 2026-11-30). The open task is OCR1, the operator's post of the data licence question (CR13's draft, `../private.diyaccounting.co.uk/companies-house/correspondence/DRAFT_DATA_LICENCE_QUESTION.md`), on `NEXT.md`. CR10 to CR12 are not built until a report needs them (section 8). Briefs are section 6.2.
+**Status**: CR4 to CR9 and CR14 are on prod (wave set bramble, PR #895, 2026-11-30). The open task is CR15, the OGL attribution in the reports' source line (D5), on `NEXT.md`. CR10 to CR12 are not built until a report needs them (section 8). Briefs are section 6.2.
 
 ## Operator assertions (verbatim)
 
@@ -90,7 +90,7 @@ Each item names the check that settles it. The task that needs the answer runs t
 | N3 | Whether the 600 limit is for each key or for each account (ci and prod hold different keys). | The forum, or the developer hub's application page. | CR2 |
 | N4 | Settled (CR2): a capital filing carries `description_values` (SH01 and SH06: `{ date, capital: [{ currency, figure }] }`; SH03 none). A registered office change (AD01) carries `{ change_date, old_address, new_address }`; a SAIL address change (AD02) `{ old_address, new_address }`. | — | CR2 |
 | N5 | Settled (CR2): a confirmation statement is category `confirmation-statement`, type CS01, description `confirmation-statement-with-updates` or `-with-no-updates`, with `description_values { made_up_date }`. | — | CR2 |
-| N6 | The licence of register data, given the OGL line on GOV.UK and the 2014 answer above. | A question to Companies House (OCR1). | CR13 |
+| N6 | Settled (operator, 2026-11-30): register data is under the Open Government Licence v3.0, as the GOV.UK guidance pages for the register and the data products say; the question to Companies House is not sent. | — | CR15 |
 | N7 | The size and reach back of the monthly Accounts Data Product files (the monthly page answered "Service Unavailable" on 2026-11-22). | Read `https://download.companieshouse.gov.uk/en_monthlyaccountsdata.html` again. | CR10 |
 
 ## 2. The reports
@@ -241,7 +241,7 @@ Every report page ends with one line, keyed `ch.reports.source`: "Source: the Co
 | CR7 | Charges and insolvency | nothing | machine-only | Sonnet | ~6 files |
 | CR8 | Registered office and name history | CR4 | machine-only | Sonnet | ~5 files |
 | CR9 | Accounts figures year on year | nothing | machine-only | Sonnet | ~9 files |
-| OCR1 | Ask Companies House the licence question | nothing | human-driven | operator | 0 files |
+| CR15 | The OGL attribution in the source line | nothing | machine-only | Haiku | ~4 files |
 | CR14 | Copy, privacy line, guide and launch on prod | CR4 to CR9 | machine-only | Sonnet | ~8 files |
 
 CR4, CR5, CR7 and CR9 run in parallel (wave set bramble, wave 1); CR6 and CR8 follow in wave 2. They share `i18n/cy.toml`, the page script, `REPORT_MODULES`, `wording.js` and the simulator files as append-only registries, and the later one rebuilds the Welsh text. CR10 to CR12 (the Accounts Data Product, the streaming key and the stream that clears the cache) are briefed below and are not tasks until a report needs them (D3, D4).
@@ -336,10 +336,10 @@ CR4, CR5, CR7 and CR9 run in parallel (wave set bramble, wave 1); CR6 and CR8 fo
 - **Tests.** Unit tests of the event reader (a filing event calls `invalidateCompany` with its company number, a 429, a 416, the timepoint stored).
 - **Waits on**: CR11, CR2. **Class**: machine-only. **Model**: Sonnet. **Size**: ~10 files.
 
-#### OCR1. Ask Companies House the licence question
+#### CR15. The OGL attribution in the source line
 
-- **Goal.** The operator posts the draft `../private.diyaccounting.co.uk/companies-house/correspondence/DRAFT_DATA_LICENCE_QUESTION.md` on the developer forum, and pastes the answer into the same folder; a session then records it in section 1.3 and in the source line (D5).
-- **Waits on**: nothing. **Class**: human-driven.
+- **Goal.** The source line keyed `ch.reports.source` (`web/public/companies-house/companyReports.page.js` line 1474) gains the OGL attribution after its two sentences: English "Contains public sector information licensed under the Open Government Licence v3.0."; Welsh, in `i18n/cy.toml` (`[strings."ch.reports.source"]`), "Yn cynnwys gwybodaeth y sector cyhoeddus a drwyddedir o dan y Drwydded Llywodraeth Agored v3.0." Then `npm run build:welsh`, and the expected text in `web/browser-tests/companyReports.browser.test.js` line 129.
+- **Waits on**: nothing. **Class**: machine-only.
 
 #### CR14. Copy, privacy line, guide and launch on prod
 
@@ -362,9 +362,8 @@ Source of each task: the operator, 2026-11-22. Owner is Claude Code, except OCR1
 | CR6 | machine-only | blocked | CR4, CR5, CR9 | CR14 | submit |
 | CR8 | machine-only | blocked | CR4 | CR14 | submit |
 | CR14 | machine-only | blocked | CR4, CR5, CR6, CR7, CR8, CR9 | WDM7 (`PLAN_WATCH_DUE_CAMPAIGN.md`) | submit |
-| OCR1 | human-driven | ready | nothing | the licence statement in the source line (D5) | none |
+| CR15 | machine-only | ready | nothing | nothing | submit |
 
-- OCR1: the draft is `../private.diyaccounting.co.uk/companies-house/correspondence/DRAFT_DATA_LICENCE_QUESTION.md`. The operator posts it on https://forum.companieshouse.gov.uk in the category "API Question", pastes the answer into a file in the same folder, and a session then records it in section 1.3 and in the reports' source line.
 - CR4, CR5, CR7 and CR9 run in parallel and land one after the other (shared `i18n/cy.toml` and page script).
 
 ## 7. Costs
@@ -383,4 +382,4 @@ Operator, 2026-11-22.
 | D2 | Where answers are cached | The DynamoDB cache of trimmed answers (section 3.2). One cache serves every reader and keeps Submit inside the limit. |
 | D3 | The streaming API | CR11 and CR12 wait until a report watches a company on demand; the six reports read one company, and the lifetimes in 3.2 bound their staleness. |
 | D4 | The Accounts Data Product | CR10 waits until a report reads figures for many companies; no report in this plan does. |
-| D5 | The source and licence line | The source sentence of section 3.5 without a licence statement until OCR1's answer, then that answer. |
+| D5 | The source and licence line | The source sentence of section 3.5, then the OGL attribution: "Contains public sector information licensed under the Open Government Licence v3.0." (operator, 2026-11-30; CR15). |
