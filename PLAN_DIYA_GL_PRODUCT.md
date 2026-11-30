@@ -162,7 +162,7 @@ A tutorial teaches the owner each common bookkeeping job on sample records, step
 
 - **Sample businesses.** Marlow Joinery Ltd and Priya Shah Photography as DIYA-GL books that the engine generates to any date in their year ("as on 22 April 2026"), so a tutorial starts from a known state. A sample book carries a marker in book.toml (`diya-gl:sample`, with the scenario and the date), Ledger shows a "Sample records" band on every page, and Submit refuses to file from a sample book outside its sandbox.
 - **Automatic and by hand.** Each tutorial can fill its sample records up to its starting point automatically, then gives the owner the next entries to make by hand (a sale, a receipt, a statement line), with the figures to use.
-- **Checked.** Each step has a check, a pure function over the book that says what is right and what to fix ("The sale is recorded, but the VAT is £720.00, not £72.00"). The tutorial moves on when the check passes.
+- **Checked.** Each step has a check, a pure function over the book that says what is right and what to fix ("The sale is recorded, but the VAT is £72.00, not £720.00. The sale is £3,600.00 before VAT, £4,320.00 with VAT. Change the amount, then check again."). The tutorial moves on when the check passes.
 - **Overviews.** Each tutorial opens with what the job is, when it is done and what it leads to (a filing, a payment), in two or three short paragraphs.
 - **With an assistant.** Each step shows the prompt to type in ChatGPT or Claude with Submit's MCP connected, for example "Add a sale to my DIYA-GL book: Hargreaves Builders, 14 April 2026, £3,600.00 plus VAT at 20%." and "Check my tutorial step.", and what the assistant should answer.
 
