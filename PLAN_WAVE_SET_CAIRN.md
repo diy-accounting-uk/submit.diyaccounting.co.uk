@@ -13,6 +13,8 @@
 
 > Gates: "Proxy before push" — simulator suites on every wave; on the set branch also the proxy suites against HMRC sandbox.
 
+> DRV1: "Prod SSO for W1" — the batch renders the prod snapshot locally under `diya-submit-prod` and reads Bedrock's message before its fix.
+
 (operator, 2026-11-30)
 
 ## Status
@@ -133,14 +135,16 @@ The wave branches live in this checkout as `claude/cairn-w01` and on. Code rows 
 | account-sim | ISA1 | Sonnet | `app/http-simulator/routes/itsa-accounts.js`, `app/http-simulator/scenarios/itsa-accounts.js` |
 | passes | IP1, then IP2 | Sonnet | `web/public/submit.catalogue.toml`, the bundles page, `web/public/privacy.html`, the terms page, the catalogue tests |
 | canary | SYN1 | Sonnet | `infra/main/java/co/uk/diyaccounting/submit/stacks/OpsStack.java`, `infra/test/java/co/uk/diyaccounting/submit/stacks/OpsStackTest.java` |
-| dash-review | DRV1 | Sonnet | `scripts/dashboard-review-nightly.mjs`, `scripts/dashboard-review-request.mjs`, their tests |
-| destroy | DSF1 | Sonnet | `scripts/delete-deployment-stacks.sh`, `app/functions/infra/selfDestruct.js`, their tests |
+| dash-review | DRV1 | Sonnet | `scripts/dashboard-review-nightly.mjs`, `scripts/dashboard-review-request.mjs`, their tests; the local run under `diya-submit-prod` |
+| destroy | DSF1 | Sonnet | `scripts/delete-deployment-stacks.sh`, `app/functions/infra/selfDestruct.js`, their tests; `infra/main/java/co/uk/diyaccounting/submit/stacks/SelfDestructStack.java` when the role needs `apigateway:DELETE` |
 
-`i18n/cy.toml` and `app/http-simulator/server.js` are registries: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`.
+`i18n/cy.toml`, `app/http-simulator/server.js`, `app/bin/server.js` (the Express routes) and `web/public/submit.catalogue.toml` are registries in every wave: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`. When W1 starts, the coordinator asks the operator for the `diya-submit-prod` yes that DRV1's batch needs.
 
 State: pending
 
 **W2** (from W1's gated tip; IAX2 needs IAX1's design on `main`)
+
+When IAX1's design lands, the coordinator lists the files IAX2 to IAX5 name and checks each against the other batches of its wave (`DataStack.java` and the stack ISA3 owns, `web/public/hmrc/itsa/dashboard.html` that ISA4 owns). A shared file moves that change into the owning batch as its own commit, or the row to the next wave.
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
