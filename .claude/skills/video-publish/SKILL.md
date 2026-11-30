@@ -130,14 +130,16 @@ captions attached, and writes each returned `videoId` into `videos/publish.json`
 uploads only what is missing. Commit `publish.json` after a successful run (a `claude/*`
 branch; it is JSON, not docs).
 
-Give the operator the unlisted links to watch. Then:
+When the operator asked for the publish (a board row that says publish, or a message), that is
+the approval: go straight on to `--public`, delete any video the new one replaces, and give the
+public links once. Only when nobody asked for the publish, give the unlisted links once and wait
+for the operator to say they watched them. Never repeat that ask in later reports. Then:
 
 ```bash
 AWS_PROFILE=diya-submit-prod npm run video:publish -- --public
 ```
 
-flips the uploaded entries to public. Never run `--public` before the operator has watched
-the unlisted uploads.
+flips the uploaded entries to public.
 
 Then build the walkthrough panels for the newly published ids and commit the result:
 
