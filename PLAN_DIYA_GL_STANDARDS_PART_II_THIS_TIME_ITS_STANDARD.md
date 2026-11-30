@@ -14,11 +14,13 @@
 >
 > For "UK government standards for accounting software" - I mean standards for allowing a system to be purchased by a government procurement department, their standards on vendors. Can we say we are GAAP? If not part II will consider making use gap.
 
+> For the part II stuff, I only want to bring the software up to a standard matching the what the government may procure as a quality yardstick, I am not trying to position diy accounting to sell to government. (operator, 2026-11-30)
+
 ## Goals
 
 1. A company's accounts that DIY Accounting prepares from a DIYA-GL book meet UK GAAP (FRS 105 for a micro-entity, FRS 102 Section 1A for a small company), and the product can say so, with the evidence for each requirement.
 2. The three constructs below are present in diya-gl code, each with its tests.
-3. A UK public sector buyer can buy DIY Accounting's products: the supplier and product requirements are listed, each with its state and the work to meet it.
+3. Submit and the spreadsheets meet the product standards a UK public sector buyer applies to software, used as a quality yardstick: each standard is listed with its state and the work to meet it. Selling to the public sector is not a goal (operator, 2026-11-30).
 
 ## 1. Can we say we are GAAP?
 
@@ -42,25 +44,19 @@ Part II makes the claim whole: the tasks in section 2, then a review of each FRS
 
 Each task follows part I's rules: report before reject, Company books carry double entry, the engine matches the workbook, every check is breakable, and a schema change states its version and its migration.
 
-## 3. UK public sector buyers: the standards on vendors
+## 3. The public sector yardstick for software quality
 
-What a UK public sector buyer looks for before it buys software from a supplier. Each row needs its state checked and a task where it is not met.
+The standards a UK public sector buyer applies to the software itself, used here as the bar Submit and the spreadsheets should meet. The supplier steps of a sale (registration, frameworks, tender documents) are out of this plan.
 
-| Requirement | What it asks | Source |
+| Standard | What it asks of the software | Source |
 | --- | --- | --- |
-| Supplier registration on the Central Digital Platform | Core supplier information registered and shared before a procurement under the Procurement Act 2023 | find-tender.service.gov.uk; Central Digital Platform guidance, May 2026 |
-| Not excluded or excludable | The Procurement Act 2023's exclusion grounds (for example fraud, tax non-compliance, poor performance) | Procurement Act 2023 Schedules 6 and 7 |
-| G-Cloud 15 (Crown Commercial Service, RM1557.15) | The route for cloud software (SaaS) to central and local government; runs 6 August 2026 to 5 February 2028; a supplier applies when a framework opens | gca.gov.uk/agreements/RM1557.15 |
-| Cyber Essentials, or Cyber Essentials Plus | Required by central government, its agencies and NHS bodies where relevant and proportionate; renewed every year of the contract | PPN 014 |
-| UK GDPR and the Data Protection Act 2018 | A controller and processor agreement, a data protection impact assessment, data held in the UK or with adequate safeguards, ICO registration | ICO |
-| Accessibility | WCAG 2.2 AA and an accessibility statement (Public Sector Bodies Accessibility Regulations 2018 for the buyer's own services; buyers ask the same of suppliers) | gov.uk accessibility requirements |
+| Cyber Essentials controls | The five technical controls: firewalls, secure configuration, security update management, user access control, malware protection | NCSC Cyber Essentials requirements |
 | NCSC Cloud Security Principles | The 14 principles a buyer assesses a cloud service against | ncsc.gov.uk |
-| ISO/IEC 27001 | Often asked, not mandatory | buyer's tender |
-| Carbon reduction plan | Contracts over £5 million a year (PPN 06/21, now under the Procurement Act guidance) | gov.uk |
-| Modern slavery statement | Suppliers with turnover of £36 million or more | Modern Slavery Act 2015 s54 |
-| Financial standing, insurance, payment terms | Accounts, professional indemnity and cyber insurance, prompt payment of subcontractors | buyer's tender |
+| UK GDPR and the Data Protection Act 2018 | Controller and processor terms, a data protection impact assessment, data held in the UK or with adequate safeguards | ICO |
+| Accessibility | WCAG 2.2 AA and an accessibility statement | gov.uk accessibility requirements |
+| ISO/IEC 27001 Annex A controls | A reference set of security controls, read as a checklist | ISO/IEC 27001:2022 |
 
-Known from the mail mirror on 2026-11-30: DIY Accounting Limited is registered with the ICO and pays the data protection fee each April (paid April 2026); it holds professional indemnity insurance, due for renewal on 27 July 2026, with the renewal not yet confirmed; the mirror holds no Cyber Essentials certificate. Submit publishes an accessibility statement that claims WCAG 2.2 AA (`submit:web/public/accessibility.html`). Not yet checked: whether the insurance includes cyber cover, whether G-Cloud 15 is open to new suppliers, and registration on the Central Digital Platform (PII11).
+Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid April 2026), and Submit publishes an accessibility statement that claims WCAG 2.2 AA.
 
 ## 4. Tasks
 
@@ -90,11 +86,8 @@ Known from the mail mirror on 2026-11-30: DIY Accounting Limited is registered w
 | PII8 | PAYE due by tax month, reconciled to the PAYE account | nothing | machine-only | Sonnet | ~4 files | spreadsheets |
 | PII9 | GAAP evidence register: each FRS 105 and FRS 102 Section 1A requirement against the code | nothing | machine-only | Opus | 1 file | submit (this plan) |
 | PII10 | The product states its UK GAAP claim | PII9, PII2, PII5 | machine-only | Sonnet | ~4 files | submit |
-| PII11 | Public sector readiness: the state of each requirement in section 3 | nothing | machine-only | Sonnet | 1 file | private |
-| PII12 | Buyer pack: NCSC Cloud Security Principles, processor terms, DPIA template | PII11 | machine-only | Opus | ~3 files | private, submit |
-| OPII3 | Get Cyber Essentials | PII11 | human-driven | operator | 0 files | none |
-| OPII4 | Register on the Central Digital Platform | PII11 | human-driven | operator | 0 files | none |
-| OPII5 | Apply to G-Cloud when a window is open | PII11, OPII3, OPII4 | human-driven | operator | 0 files | none |
+| PII11 | Yardstick gap list: Submit and the spreadsheets against each standard in section 3 | nothing | machine-only | Sonnet | 1 file | private |
+| PII12 | Close the gaps PII11 finds, and publish the security and data protection record | PII11 | machine-only | Opus | ~3 files | private, submit |
 
 ### 4.3 Briefs
 
@@ -177,29 +170,14 @@ Known from the mail mirror on 2026-11-30: DIY Accounting Limited is registered w
 - **Tests**: the page tests and the Welsh proof.
 - **Achieves**: a claim a customer, an accountant or a buyer can rely on.
 
-#### PII11. Public sector readiness
+#### PII11. Yardstick gap list
 
-- **Repository**: private (`../private.diyaccounting.co.uk/strategy/PUBLIC_SECTOR_READINESS.md`).
-- **Do**: for each row of section 3, the state today, the evidence and the work: the ICO registration and fee; the professional indemnity renewal of 27 July 2026 and whether the policy includes cyber cover (mail mirror); Cyber Essentials (none found); the accessibility statement; whether G-Cloud 15 takes new suppliers now and when the next window opens (web); what the Central Digital Platform registration asks; the exclusion grounds DIY Accounting Limited must confirm. Policy numbers and identifiers stay in the private file.
-- **Achieves**: a list of what blocks a public sector sale, with each owner.
+- **Repository**: private (`../private.diyaccounting.co.uk/engineering/QUALITY_YARDSTICK.md`).
+- **Do**: for each standard in section 3, the state of Submit and of the spreadsheets site today, the evidence (file and line, AWS setting, page) and the gap: the five Cyber Essentials controls across the AWS accounts, the build and the operator's devices; the 14 NCSC Cloud Security Principles; UK GDPR (processor terms, a DPIA, where data is held: AWS eu-west-2 and the backup account); WCAG 2.2 AA against the accessibility statement; ISO/IEC 27001 Annex A as a checklist. Security findings stay in the private repository.
+- **Achieves**: a ranked list of what the software lacks against the yardstick.
 
-#### PII12. Buyer pack
+#### PII12. Close the gaps and publish the record
 
 - **Repository**: private, and `submit:web/public/security.html` for the public parts.
-- **Do**: a self-assessment against the NCSC's 14 Cloud Security Principles with the evidence for each; controller and processor terms a buyer can sign; a data protection impact assessment template for a buyer's use of Submit; where the data is held (AWS eu-west-2 and the backup account).
-- **Achieves**: the documents a buyer's security and data protection reviewers ask for first.
-
-#### OPII3. Get Cyber Essentials
-
-- **Do**: the operator applies through an IASME certification body for Cyber Essentials (a self-assessment, renewed each year), using PII11's notes on the devices and cloud services in scope. Cyber Essentials Plus adds an audit and follows if a buyer asks for it.
-- **Achieves**: the certificate central government buyers require (PPN 014).
-
-#### OPII4. Register on the Central Digital Platform
-
-- **Do**: the operator registers DIY Accounting Limited's core supplier information on the Central Digital Platform (find-tender.service.gov.uk), from PII11's list of what it asks.
-- **Achieves**: the registration every procurement under the Procurement Act 2023 needs.
-
-#### OPII5. Apply to G-Cloud when a window is open
-
-- **Do**: when PII11 finds a window open to new suppliers, the operator decides whether to list Submit and the spreadsheets as cloud software and, if so, applies with the buyer pack (PII12) and the Cyber Essentials certificate (OPII3).
-- **Achieves**: the route central and local government use to buy cloud software.
+- **Do**: one fix or board row per gap from PII11, highest risk first; a self-assessment against the NCSC's 14 principles with the evidence for each; controller and processor terms and a DPIA for Submit; the public parts on the security page.
+- **Achieves**: the software meets the yardstick, and the evidence is written down.
