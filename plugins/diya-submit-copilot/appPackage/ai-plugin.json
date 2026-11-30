@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "DIY Accounting Submit",
+  "namespace": "diyasubmit",
+  "description_for_human": "Read and change your DIYA-GL book, and work out VAT returns, accounts and tax returns.",
+  "description_for_model": "The tools of DIY Accounting Submit, a UK bookkeeping service. A DIYA-GL book is one business's sales, purchases and bank lines for a year. The tools list, open, read, check and change the person's DIYA-GL books; derive an MTD VAT return, a company's micro-entity or small company accounts and a Company Tax Return; prepare the link that opens each form on the Submit site with the figures filled in; look up filing deadlines and tax rules; and read stored receipts. No tool files or pays anything.",
+  "functions": [],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "auth": { "type": "OAuthPluginVault", "reference_id": "${{DIYA_SUBMIT_OAUTH_REFERENCE_ID}}" },
+      "spec": { "url": "https://submit.diyaccounting.co.uk/mcp" },
+      "run_for_functions": ["*"]
+    }
+  ]
+}
