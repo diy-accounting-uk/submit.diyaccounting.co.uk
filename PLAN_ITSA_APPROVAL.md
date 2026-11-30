@@ -8,10 +8,11 @@ The build is done and proven in the sandbox; its plan is archived at
 carries what stands between that build and real customers: HMRC's production access for Income
 Tax (MTD), the software finder listing, the Income Tax ad group, and the unhide rows that put the
 forms on prod. It also carries the Income Tax account view from HMRC's Self Assessment Accounts
-API (ISA1 to ISA8, OISA1).
+API (ISA1 to ISA8).
 
 Status (2026-11-26): IA5 to IA10 and UH1 to UH3 are open, and each waits on HMRC's early-2027
-update on 2027-28 production access. ISA1 to ISA5, ISA7 and OISA1 can start now; ISA6 follows
+update on 2027-28 production access. ISA1 to ISA5 and ISA7 can start now (the sandbox application
+holds Self Assessment Accounts (MTD) 4.0 since 2026-11-30); ISA6 follows
 `PLAN_VAT_PAYMENTS.md` PAY4 and ISA8 follows ISA7. The ISA pages reach prod with UH3. `NEXT.md`
 carries none of these rows.
 
@@ -303,7 +304,7 @@ amounts. A practice sees the same for a client it is the main agent for. From th
 customer pays through the ways-to-pay panel of `PLAN_VAT_PAYMENTS.md`, with `taxRegime`
 `SelfAssessment`.
 
-ISA1 to ISA5, ISA7 and OISA1 can start now; ISA6 follows PAY4. They build and prove on ci against
+ISA1 to ISA5 and ISA7 can start now; ISA6 follows PAY4. They build and prove on ci against
 HMRC's sandbox, and the pages stay off prod until UH3 opens MTD Income Tax there.
 
 ### The facts the ISA rows rely on
@@ -383,9 +384,9 @@ HMRC's sandbox, and the pages stay off prod until UH3 opens MTD Income Tax there
   4.0" to CMQAA-531 with the other Income Tax subscriptions. IA5's sandbox re-run includes the
   account suite (ISA7). IA8's checklist and IA6's email name the six reads and the data items the
   page shows (ISA8).
-- The sandbox application (`uqMHA6RsDGGa7h8EG2VqfqAmv4tV`) must subscribe to the API before the
-  sandbox proof. The API carries no restricted marking, so the Developer Hub subscription is
-  self-service (OISA1).
+- The sandbox application (`uqMHA6RsDGGa7h8EG2VqfqAmv4tV`) holds the subscription to Self
+  Assessment Accounts (MTD) 4.0 (Beta), shown as "1 subscription" on the Developer Hub
+  (operator, 2026-11-30).
 
 ### How the account view uses the ways-to-pay panel
 
@@ -420,9 +421,8 @@ the UTR. ISA6 is that follow-on:
 | ISA4 | The account page | Claude Code | Sonnet | ~7 files | ISA2 |
 | ISA5 | The account page for a practice's client | Claude Code | Sonnet | ~4 files | ISA4 |
 | ISA6 | The ways-to-pay panel for Self Assessment | Claude Code | Sonnet | ~12 files | ISA3, ISA4, PAY4 |
-| ISA7 | The proofs on the simulator, the proxy and ci | Claude Code | Sonnet | ~4 files | ISA3, ISA4, OISA1 |
+| ISA7 | The proofs on the simulator, the proxy and ci | Claude Code | Sonnet | ~4 files | ISA3, ISA4 |
 | ISA8 | The application evidence for the API | Claude Code | Haiku | 3 files (private) | ISA7 |
-| OISA1 | The operator subscribes the sandbox application to the API | Operator | none | 0 files | none |
 
 ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 use.
 
@@ -547,23 +547,12 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
   run; `DRAFT_EMAIL_ITSA_RECOGNITION.md` lists the API among the requested ones and names the data
   items supported, as "How to integrate" asks for an API outside the standards. IA6 and IA8 send
   them. **Owner**: Claude Code. **Model**: Haiku. **Size**: 3 files (private).
-- [ ] **OISA1. The operator subscribes the sandbox application to the API.** Steps 1 and 5 are
-  Claude Code's; steps 2 to 4 are the operator's.
-
-  1. Claude Code reads the Developer Hub's current page and button labels (Claude in Chrome, read
-     only) and writes them into steps 3 and 4 before the operator is asked.
-  2. Sign in at https://developer.service.hmrc.gov.uk/developer/applications.
-  3. Open the sandbox application whose id is `uqMHA6RsDGGa7h8EG2VqfqAmv4tV`.
-  4. Subscribe it to "Self Assessment Accounts (MTD)" version 4.0.
-  5. Claude Code reads the subscription from the application's API list and records the date
-     here.
 
 ### Dependency graph
 
 ```
 ISA1 ──► ISA2 ──► ISA3 ──► ISA7 ──► ISA8 ──► IA6, IA8   (the application names the API)
            └────► ISA4 ──► ISA7
-OISA1 ───────────────────► ISA7
 ISA4 ──► ISA5                                            (on prod with UH1)
 ISA3, ISA4, PLAN_VAT_PAYMENTS.md PAY4 ──► ISA6           (on prod with UH3)
 ISA4                                                     (on prod with UH3)
