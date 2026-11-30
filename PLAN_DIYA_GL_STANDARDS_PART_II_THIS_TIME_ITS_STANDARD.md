@@ -3,7 +3,7 @@
 
 # PLAN: diya-gl against accounting standards, part II
 
-**Status**: held off the board by the operator (2026-11-29). The tasks are written in section 4 (2026-11-30); none goes on `NEXT.md` or into a wave set until the operator chooses which to keep. It follows `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS.md`, which carries GLS2 to GLS20. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
+**Status**: held off the board by the operator (2026-11-29). The tasks are in section 4. The operator kept all twelve and answered both decisions on 2026-11-30: journals reach the Ltd workbook too, and the ledger may carry other currencies while the spreadsheets and diya-gl.co.uk use pounds only. The tasks stay in this plan, off `NEXT.md` and out of any wave set, until the operator says go. It follows `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS.md`, which carries GLS2 to GLS20. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
 
 ## Operator assertions (verbatim)
 
@@ -62,7 +62,7 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 
 ### 4.1 Facts the tasks share
 
-- **The Ltd workbook has no journal input and no accruals or prepayments rows.** `app/templates/ltd/Financialaccounts.xlsx` has the sheets OpenAccounts, TrialBalance, MnthP&L, PubP&L, PubBalSht, PubNotes, Report, CorporationTax, CT600, WagesInterface, Stock and Admin. Its trial balance is opening balances plus the sales, purchases, bank and payroll workbooks plus the fixed asset schedule, stock, hire purchase, dividends and share issues (`buildTrialBalance`, `app/lib/calculators/ltd.js` line 1602, mirrors it). Part I's rule is that the engine matches the workbook, so an in-year journal that reaches the reports needs either a workbook change or a decision that the DIYA-GL book may differ from the spreadsheet for journal lines (OPII1).
+- **The Ltd workbook has no journal input and no accruals or prepayments rows.** `app/templates/ltd/Financialaccounts.xlsx` has the sheets OpenAccounts, TrialBalance, MnthP&L, PubP&L, PubBalSht, PubNotes, Report, CorporationTax, CT600, WagesInterface, Stock and Admin. Its trial balance is opening balances plus the sales, purchases, bank and payroll workbooks plus the fixed asset schedule, stock, hire purchase, dividends and share issues (`buildTrialBalance`, `app/lib/calculators/ltd.js` line 1602, mirrors it). Part I's rule is that the engine matches the workbook, so the workbook takes journals too (PII3; operator, 2026-11-30).
 - **Where a journal line stops today.** `reasonApart` (`app/lib/posting-rules.js` line 278) lists an in-year journal line apart at line 281 ("no calculator row reads it"); only an opening line (`OB-`) posts. `book-journal-reaches-no-report` (`app/lib/book-checks.js` line 549) warns on each one.
 - **Journals already exist as data.** `addJournalEntry` (`app/lib/diya-gl-edits.js` line 479) writes a balanced entry with a reason and an entry type (`ENTRY_TYPES` line 451: standard, adjusting, recurring, reclassifying, other); `reverseEntry` (line 574) writes the mirror, with `diya-gl:reversesEntry` and an optional `postingDate`.
 - **The Company chart has no accruals or prepayments account.** `COMPANY_PLACEMENTS` (`app/lib/account-classes.js` line 116) has debtors 1300, long-term debtors 1400, trade creditors 2100, net wages 2150, dividends 2160, VAT 2200, PAYE 2400 and 2410, corporation tax 2300, directors' loan 2500, long-term creditors 2600. FRS 105 lets prepayments and accrued income sit in debtors and accruals and deferred income in creditors, so new accounts need not add published lines.
@@ -74,15 +74,13 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 
 | Label | Task | Waits on | Class | Model | Size | Repository |
 | --- | --- | --- | --- | --- | --- | --- |
-| OPII1 | Decide how in-year journals reach the reports | nothing | human-driven (decision) | operator | 0 files | none |
-| PII1 | Design: journal postings, the accruals and prepayments accounts, reversal | OPII1 | machine-only | Opus | 1 file | submit (this plan) |
+| PII1 | Design: journal postings, the accruals and prepayments accounts, reversal | nothing | machine-only | Opus | 1 file | submit (this plan) |
 | PII2 | The engine posts in-year journals to the trial balance | PII1 | machine-only | Sonnet | ~8 files | spreadsheets |
-| PII3 | The Ltd workbook takes journals and the new accounts | PII1, and OPII1 choosing the workbook | machine-only | Sonnet | ~6 files | spreadsheets |
+| PII3 | The Ltd workbook takes journals and the new accounts | PII1 | machine-only | Sonnet | ~6 files | spreadsheets |
 | PII4 | An accrual or prepayment reverses on the first day of the next period | PII2 | machine-only | Sonnet | ~5 files | spreadsheets |
 | PII5 | Submit files the journals' figures | PII2 released to npm | machine-only | Sonnet | ~6 files | submit |
-| OPII2 | Decide whether to build foreign currency | nothing | human-driven (decision) | operator | 0 files | none |
-| PII6 | Foreign lines carry their original amount and rate | OPII2 | machine-only | Sonnet | ~6 files | spreadsheets |
-| PII7 | Year-end retranslation and exchange differences | PII6 | machine-only | Opus | ~6 files | spreadsheets |
+| PII6 | Foreign lines carry their original amount and rate | nothing | machine-only | Sonnet | ~6 files | spreadsheets |
+| PII7 | Year-end retranslation and exchange differences | PII6, PII2 | machine-only | Opus | ~6 files | spreadsheets |
 | PII8 | PAYE due by tax month, reconciled to the PAYE account | nothing | machine-only | Sonnet | ~4 files | spreadsheets |
 | PII9 | GAAP evidence register: each FRS 105 and FRS 102 Section 1A requirement against the code | nothing | machine-only | Opus | 1 file | submit (this plan) |
 | PII10 | The product states its UK GAAP claim | PII9, PII2, PII5 | machine-only | Sonnet | ~4 files | submit |
@@ -91,16 +89,10 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 
 ### 4.3 Briefs
 
-#### OPII1. Decide how in-year journals reach the reports
-
-- **Choose one.** (a) Change the Ltd workbook (`Financialaccounts.xlsx`) so the spreadsheet also takes journals and the new accounts (PII3), and the engine keeps matching the workbook. (b) Leave the workbook as it is: the DIYA-GL book and Submit post journals, and the spreadsheet does not; the rule "the engine matches the workbook" then has a stated exception for journal lines.
-- **What each gives.** (a) keeps one set of figures for spreadsheet customers and book customers, and costs a package release and its reconciliation work. (b) is faster and leaves spreadsheet customers without accruals.
-- **Where it lands.** The answer goes into PII1's brief in this plan.
-
 #### PII1. Design: journal postings, the accruals and prepayments accounts, reversal
 
 - **Repository**: submit (this plan's section 5); reads spreadsheets.
-- **Do**: decide and write: (1) the posting rule for an in-year journal line (each line posts its own `debitCreditCode` and `amount` to its `accountMainID`, which must be declared in the chart); (2) two Company accounts and their numbers, classes and placements: prepayments and accrued income (asset, inside debtors for FRS 105, its own FRS 102 concept `PrepaymentsAccruedIncome` or inside debtors), accruals and deferred income (liability, inside creditors within one year for FRS 105, `AccrualsDeferredIncome` for FRS 102); (3) which trial balance and published rows each account reaches, in the engine and, for OPII1 (a), in the workbook; (4) how an accrual or prepayment is marked for reversal (an `entryType` value or a field such as `diya-gl:reverseOn`), with the schema version and migration; (5) which checks change (`book-journal-reaches-no-report` becomes a check that a journal line posts to a declared account); (6) the roll forward (`rollForward`, `app/lib/diya-gl-roll-forward.js` line 484) of the new balances. Cite each FRS paragraph checked against the standard's text.
+- **Do**: decide and write: (1) the posting rule for an in-year journal line (each line posts its own `debitCreditCode` and `amount` to its `accountMainID`, which must be declared in the chart); (2) two Company accounts and their numbers, classes and placements: prepayments and accrued income (asset, inside debtors for FRS 105, its own FRS 102 concept `PrepaymentsAccruedIncome` or inside debtors), accruals and deferred income (liability, inside creditors within one year for FRS 105, `AccrualsDeferredIncome` for FRS 102); (3) which trial balance and published rows each account reaches, in the engine and in the workbook; (4) how an accrual or prepayment is marked for reversal (an `entryType` value or a field such as `diya-gl:reverseOn`), with the schema version and migration; (5) which checks change (`book-journal-reaches-no-report` becomes a check that a journal line posts to a declared account); (6) the roll forward (`rollForward`, `app/lib/diya-gl-roll-forward.js` line 484) of the new balances. Cite each FRS paragraph checked against the standard's text.
 - **Achieves**: one design that PII2 to PII5 build from, so the engine, the workbook and Submit agree.
 
 #### PII2. The engine posts in-year journals to the trial balance
@@ -112,7 +104,7 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 
 #### PII3. The Ltd workbook takes journals and the new accounts
 
-- **Repository**: spreadsheets (package pipeline). Runs only when OPII1 chooses (a).
+- **Repository**: spreadsheets (package pipeline). The operator chose that the workbook takes journals too, so spreadsheet and book customers get the same figures and the engine keeps matching the workbook (2026-11-30).
 - **Do**: per PII1: add the journal input and the two accounts' rows to `app/templates/ltd/Financialaccounts.xlsx` (TrialBalance, and PubBalSht and PubNotes where PII1 places them), by the `excel` skill's methods; regenerate the ltd packages; the engine's figures equal the workbook's for the PII2 example.
 - **Tests**: the reconciliation of the engine against the regenerated workbook on every Ltd example and on the accrual example.
 - **Achieves**: spreadsheet customers get the same accruals as book customers, and the engine still matches the workbook.
@@ -131,22 +123,18 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 - **Tests**: the accounts journey on the simulator lane with an accrual; the iXBRL validator.
 - **Achieves**: accruals reach a filed set of accounts.
 
-#### OPII2. Decide whether to build foreign currency
-
-- **Choose one.** (a) Build PII6 and PII7, so a book can hold an amount in another currency. (b) Keep books in pounds: a diya-gl/3 book already refuses another currency, and a diya-gl/2 book warns. The customer converts to pounds before entry.
-- **What each gives.** (a) serves a business that invoices or buys in euros or dollars. (b) costs nothing and is already complete.
-
 #### PII6. Foreign lines carry their original amount and rate
 
 - **Repository**: spreadsheets. **Saved book**: a schema minor change; no existing book changes.
-- **Do**: add `amountOriginalAmount`, `amountOriginalCurrency`, `amountOriginalExchangeRate`, `amountOriginalExchangeRateDate` and `amountOriginalExchangeSource` to the v3 lines schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json`); `amount` stays in pounds and equals the original amount times the rate, rounded to the penny; change the refusal at `app/lib/diya-gl-schema.js` line 292 to allow a line whose `amount` is in pounds and whose original fields are complete; a check for the arithmetic and for a missing rate source.
-- **Tests**: a EUR invoice converts at its stated rate; a line with a rate and no source warns; existing books validate unchanged.
-- **Achieves**: a foreign invoice recorded at its transaction-date rate, with an audit trail of the rate.
+- **Scope** (operator, 2026-11-30): the DIYA-GL ledger may hold lines in another currency; the spreadsheet packages and diya-gl.co.uk use pounds only. Every report, package writer and entry form keeps reading `amount`, which stays in pounds.
+- **Do**: add `amountOriginalAmount`, `amountOriginalCurrency`, `amountOriginalExchangeRate`, `amountOriginalExchangeRateDate` and `amountOriginalExchangeSource` to the v3 lines schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json`); `amount` stays in pounds and equals the original amount times the rate, rounded to the penny; change the refusal at `app/lib/diya-gl-schema.js` line 292 to allow a line whose `amount` is in pounds and whose original fields are complete; a check for the arithmetic and for a missing rate source. The spreadsheet writers and diya-gl.co.uk's forms gain no currency field.
+- **Tests**: a EUR invoice converts at its stated rate; a line with a rate and no source warns; existing books validate unchanged; a package written from a book with a EUR line carries the pounds amount only.
+- **Achieves**: a foreign invoice recorded in the ledger at its transaction-date rate, with an audit trail of the rate, while the spreadsheets stay in pounds.
 
 #### PII7. Year-end retranslation and exchange differences
 
 - **Repository**: spreadsheets.
-- **Do**: at the year end, monetary items held in another currency (a foreign bank account, foreign debtors and creditors still open) retranslate at the closing rate; the difference posts to an exchange gains and losses account in profit and loss; settled items post their realised difference. Cite the FRS 102 section 30 and FRS 105 paragraphs.
+- **Do**: at the year end, monetary items held in another currency (a foreign bank account, foreign debtors and creditors still open) retranslate at the closing rate; the difference posts, in pounds, as a journal entry to an exchange gains and losses account in profit and loss; settled items post their realised difference the same way. Because the difference is a pounds journal, it reaches the Ltd workbook through PII2 and PII3 with no currency in the spreadsheet. Cite the FRS 102 section 30 and FRS 105 paragraphs.
 - **Tests**: an open EUR debtor at a changed closing rate gives the expected exchange difference; a settled one gives its realised difference.
 - **Achieves**: foreign balances on the balance sheet at the rate the standards require.
 
