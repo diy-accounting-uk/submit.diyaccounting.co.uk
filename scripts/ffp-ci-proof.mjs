@@ -313,6 +313,9 @@ async function simulatorDriver() {
 
     holdTimeoutMs: 0,
 
+    // The simulator's run needs no AWS session.
+    async renewAwsAccess() {},
+
     users,
 
     async cleanup() {
@@ -356,8 +359,49 @@ async function ciDriver({ baseUrl, environment }) {
 
   const stacks = await new CloudFormationClient({}).send(new DescribeStacksCommand({ StackName: `${environmentName}-env-IdentityStack` }));
   const clientId = stacks.Stacks[0].Outputs.find((output) => output.OutputKey === "UserPoolClientId").OutputValue;
-  const cognito = new CognitoIdentityProviderClient({});
+  let cognito = new CognitoIdentityProviderClient({});
   const browser = await chromium.launch();
+
+  // The ci session's credentials last an hour and the run waits out ci's hour of cooling-off. When
+  // the credentials file scripts/aws-session.sh wrote expires within 20 minutes, the run makes a new
+  // one with that script, takes its keys into this process's environment (the SDK reads the
+  // environment first once no profile is named, so no cached copy of the file is used), and makes
+  // its AWS clients again. Credentials that came from anywhere else are left as they are.
+  const { resetDynamoDbDocClient } = await import("../app/lib/dynamoDbClient.js");
+  const credentialsFile = process.env.AWS_SHARED_CREDENTIALS_FILE;
+  const sessionProfile = process.env.AWS_PROFILE;
+  const profileFields = () => {
+    if (!credentialsFile || !sessionProfile || !fs.existsSync(credentialsFile)) return null;
+    const fields = {};
+    let inProfile = false;
+    for (const line of fs.readFileSync(credentialsFile, "utf8").split("\n")) {
+      const section = /^\s*\[(.+)\]\s*$/.exec(line);
+      if (section) inProfile = section[1] === sessionProfile;
+      else if (inProfile && line.includes("=")) fields[line.slice(0, line.indexOf("=")).trim()] = line.slice(line.indexOf("=") + 1).trim();
+    }
+    return fields.expiration ? fields : null;
+  };
+  async function renewAwsAccess() {
+    const current = profileFields();
+    if (!current || Date.parse(current.expiration) - Date.now() > 20 * 60 * 1000) return;
+    console.log(`Renewing the ci AWS session, which expires at ${current.expiration}`);
+    try {
+      execFileSync("bash", ["scripts/aws-session.sh", "--out", credentialsFile], { stdio: ["ignore", "ignore", "inherit"] });
+    } catch (error) {
+      throw new Error(`The ci AWS session could not be renewed with scripts/aws-session.sh: ${error.message}`);
+    }
+    const renewed = profileFields();
+    if (!renewed || !(Date.parse(renewed.expiration) > Date.now() + 20 * 60 * 1000) || !renewed.aws_access_key_id) {
+      throw new Error(`scripts/aws-session.sh wrote no unexpired [${sessionProfile}] profile to ${credentialsFile}`);
+    }
+    process.env.AWS_ACCESS_KEY_ID = renewed.aws_access_key_id;
+    process.env.AWS_SECRET_ACCESS_KEY = renewed.aws_secret_access_key;
+    process.env.AWS_SESSION_TOKEN = renewed.aws_session_token;
+    delete process.env.AWS_PROFILE;
+    cognito = new CognitoIdentityProviderClient({});
+    resetDynamoDbDocClient();
+    console.log(`The ci AWS session is renewed until ${renewed.expiration}`);
+  }
   const screenshotPath = "target/ffp-proof/screenshots";
 
   // Every user is kept for the cleanup as soon as it is made, before any checkout it starts.
@@ -498,6 +542,8 @@ async function ciDriver({ baseUrl, environment }) {
       return { opened: 200, status: recorded?.status ?? null, code: recorded?.refusedCode ?? null };
     },
 
+    renewAwsAccess,
+
     // Test card 4000000000000259 is disputed by Stripe as soon as it is paid.
     async dispute() {},
 
@@ -574,6 +620,7 @@ async function runCases(driver) {
         await sleep(waitMs);
       }
     }
+    await driver.renewAwsAccess();
 
     const firstFee = subjectKey("first-fee");
     await step("after the cooling-off, a fee paid with a card other than the subscription's is refunded", async () => {
@@ -595,6 +642,7 @@ async function runCases(driver) {
     });
 
     await step("a dispute on a subscription payment holds the account", async () => {
+      await driver.renewAwsAccess();
       const disputer = await driver.subscribe("dispute", { card: "dispute" });
       await driver.dispute(disputer);
       const answer = await holdOf(disputer);
@@ -602,6 +650,7 @@ async function runCases(driver) {
     });
 
     await step("an early fraud warning on a subscription payment holds the account", async () => {
+      await driver.renewAwsAccess();
       const warned = await driver.subscribe("fraud", { card: "fraud" });
       await driver.earlyFraudWarning(warned);
       const answer = await holdOf(warned);
