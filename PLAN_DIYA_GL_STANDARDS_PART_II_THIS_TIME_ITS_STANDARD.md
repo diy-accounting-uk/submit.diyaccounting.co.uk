@@ -129,7 +129,7 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 - **Scope** (operator, 2026-11-30): the DIYA-GL ledger may hold lines in another currency; the spreadsheet packages and diya-gl.co.uk use pounds only. Every report, package writer and entry form keeps reading `amount`, which stays in pounds.
 - **Do**: add `amountOriginalAmount`, `amountOriginalCurrency`, `amountOriginalExchangeRate`, `amountOriginalExchangeRateDate` and `amountOriginalExchangeSource` to the v3 lines schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json`); `amount` stays in pounds and equals the original amount times the rate, rounded to the penny; change the refusal at `app/lib/diya-gl-schema.js` line 292 to allow a line whose `amount` is in pounds and whose original fields are complete; a check for the arithmetic and for a missing rate source. The spreadsheet writers and diya-gl.co.uk's forms gain no currency field.
 - **Tests**: a EUR invoice converts at its stated rate; a line with a rate and no source warns; existing books validate unchanged; a package written from a book with a EUR line carries the pounds amount only.
-- **Achieves**: a foreign invoice recorded in the ledger at its transaction-date rate, with an audit trail of the rate, while the spreadsheets stay in pounds.
+- **Achieves**: a foreign invoice recorded in the ledger at its transaction-date rate, with an audit trail of the rate, while the spreadsheets stay in pounds. The purpose is the ledger's variants for other countries: a ledger that holds other currencies is the base they build on (operator, 2026-11-30).
 
 #### PII7. Year-end retranslation and exchange differences
 
