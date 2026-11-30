@@ -21,6 +21,7 @@ import {
   waitForWorkbook,
   prepareWorkbook,
   setZoom,
+  hideColumns,
   goToCell,
   libreOfficeReference,
   cellCursorRect,
@@ -707,6 +708,18 @@ async function publishSubmittedPeriod(page, ctx) {
 // {{submittedPeriodEnd}}, so a later scene can ask to see this return by naming the same period.
 // Any other period reads back a different return, or none: the period key HMRC files under is
 // derived from these dates, and the sandbox holds data only for a key it has been sent.
+// The nine boxes a small business's quarter files, so a later scene that reads the return back
+// shows figures a viewer would recognise as a real return.
+const SUBMITTED_RETURN_BOXES = {
+  vatDueSales: "5508.00",
+  vatDueAcquisitions: "0.00",
+  vatReclaimedCurrPeriod: "5364.00",
+  totalValueSalesExVAT: "27990",
+  totalValuePurchasesExVAT: "26820",
+  totalValueGoodsSuppliedExVAT: "0",
+  totalAcquisitionsExVAT: "0",
+};
+
 async function doSubmitReturn(page, step, ctx) {
   const steps = await behaviourSteps();
   const journey = requireJourney(step, ctx);
@@ -715,7 +728,16 @@ async function doSubmitReturn(page, step, ctx) {
 
   await steps.goToHomePageUsingMainNav(capturePage, ctx.stepScreenshotDir);
   await steps.initSubmitVat(capturePage, ctx.stepScreenshotDir);
-  await steps.fillInVat(capturePage, journey.hmrcUser.vatNumber, undefined, "1000.00", null, false, ctx.stepScreenshotDir, true);
+  await steps.fillInVat9Box(
+    capturePage,
+    journey.hmrcUser.vatNumber,
+    undefined,
+    SUBMITTED_RETURN_BOXES,
+    null,
+    false,
+    ctx.stepScreenshotDir,
+    true,
+  );
   await publishSubmittedPeriod(page, ctx);
   await steps.submitFormVat(capturePage, ctx.stepScreenshotDir);
 
@@ -762,6 +784,11 @@ async function doSheetPrepare(page, step, ctx) {
   return { waitMs: 0, rect: null };
 }
 
+async function doSheetHideColumns(page, step) {
+  await hideColumns(page, step.sheet, step.columns);
+  return { waitMs: 0, rect: null };
+}
+
 async function doSheetZoom(page, step) {
   await setZoom(page, step.percent);
   return { waitMs: 0, rect: null };
@@ -795,6 +822,7 @@ async function doSheetType(page, step, ctx) {
 const HANDLERS = {
   sheetPrepare: doSheetPrepare,
   sheetZoom: doSheetZoom,
+  sheetHideColumns: doSheetHideColumns,
   sheetCell: doSheetCell,
   sheetType: doSheetType,
   sheetPoint: (page, step, ctx) => doSheetCell(page, { ...step, dwellMs: step.dwellMs ?? 600 }, ctx),

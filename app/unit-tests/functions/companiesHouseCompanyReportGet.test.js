@@ -14,10 +14,12 @@ vi.mock("@app/services/bundleManagement.js", async (importOriginal) => ({
   enforceBundles: (...args) => mockEnforceBundles(...args),
 }));
 
-const mockLookupRefusalSeconds = vi.fn();
+const mockCachedLookupRefusal = vi.fn();
+const mockChargeLookupCalls = vi.fn();
 vi.mock("@app/services/companiesHouseLookupLimit.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  lookupRefusalSeconds: (...args) => mockLookupRefusalSeconds(...args),
+  cachedLookupRefusal: (...args) => mockCachedLookupRefusal(...args),
+  chargeLookupCalls: (...args) => mockChargeLookupCalls(...args),
   companiesHouseStopSecondsLeft: async () => 0,
 }));
 
@@ -31,9 +33,13 @@ vi.mock("@app/services/companiesHouseApi.js", async (importOriginal) => ({
   ...(await importOriginal()),
   companiesHouseHttpGet: (...args) => mockCompaniesHouseHttpGet(...args),
 }));
+// The shared cache, empty at the start of each test.
+const cacheEntries = new Map();
 vi.mock("@app/data/dynamoDbCompaniesHouseCacheRepository.js", () => ({
-  getCacheEntry: async () => null,
-  putCacheEntry: async () => {},
+  getCacheEntry: async (companyNumber, sk) => cacheEntries.get(`${companyNumber}#${sk}`) ?? null,
+  putCacheEntry: async (companyNumber, sk, value, readAt) => {
+    cacheEntries.set(`${companyNumber}#${sk}`, { value, readAt });
+  },
 }));
 
 vi.mock("@app/services/subHasher.js", async (importOriginal) => ({ ...(await importOriginal()), initializeSalt: async () => {} }));
@@ -41,6 +47,10 @@ vi.mock("@app/services/subHasher.js", async (importOriginal) => ({ ...(await imp
 const { ingestHandler, REPORT_MODULES, REPORT_NAMES } = await import("@app/functions/companies-house/companiesHouseCompanyReportGet.js");
 const { BundleEntitlementError } = await import("@app/services/bundleManagement.js");
 const { cachedCompaniesHouseGetAllPages } = await import("@app/services/companiesHouseCache.js");
+const { buildPeopleReport } = await import("@app/lib/companyReports/people.js");
+
+// The modules the route registers, before each test below replaces them with its own.
+const REGISTERED_MODULES = { ...REPORT_MODULES };
 
 function reportEvent(companyNumber, report) {
   return {
@@ -56,14 +66,20 @@ describe("functions/companiesHouseCompanyReportGet", () => {
   beforeEach(() => {
     process.env.COMPANIES_HOUSE_BASE_URI = "https://api.company-information.service.gov.uk";
     mockEnforceBundles.mockReset().mockResolvedValue({ userSub: "user-1" });
-    mockLookupRefusalSeconds.mockReset().mockResolvedValue(0);
+    mockCachedLookupRefusal.mockReset().mockResolvedValue(null);
+    mockChargeLookupCalls.mockReset().mockResolvedValue(undefined);
     mockCompaniesHouseHttpGet.mockClear();
+    cacheEntries.clear();
     for (const name of Object.keys(REPORT_MODULES)) delete REPORT_MODULES[name];
   });
 
-  test("names the six reports and registers no report module of its own", () => {
+  test("names the six reports", () => {
     expect(REPORT_NAMES).toEqual(["filings", "people", "capital", "charges", "history", "accounts"]);
-    expect(REPORT_MODULES).toEqual({});
+    expect(Object.keys(REGISTERED_MODULES).every((name) => REPORT_NAMES.includes(name))).toBe(true);
+  });
+
+  test("answers the people report from its module", () => {
+    expect(REGISTERED_MODULES.people).toBe(buildPeopleReport);
   });
 
   test("answers a JSON 403 for an account without the company reports activity", async () => {
@@ -73,7 +89,7 @@ describe("functions/companiesHouseCompanyReportGet", () => {
 
     expect(response.statusCode).toBe(403);
     expect(() => bodyOf(response)).not.toThrow();
-    expect(mockLookupRefusalSeconds).not.toHaveBeenCalled();
+    expect(mockCachedLookupRefusal).not.toHaveBeenCalled();
   });
 
   test("answers a JSON 400 for a value that is not a company number", async () => {
@@ -93,7 +109,7 @@ describe("functions/companiesHouseCompanyReportGet", () => {
 
       expect(response.statusCode).toBe(404);
       expect(bodyOf(response)).toMatchObject({ message: `No company report named ${report}` });
-      expect(mockLookupRefusalSeconds).not.toHaveBeenCalled();
+      expect(mockCachedLookupRefusal).not.toHaveBeenCalled();
     },
   );
 
@@ -105,22 +121,62 @@ describe("functions/companiesHouseCompanyReportGet", () => {
     expect(response.statusCode).toBe(200);
     expect(bodyOf(response)).toMatchObject({ companyNumber: "SC000001", report: "filings", rows: [{ type: "AA" }] });
     expect(REPORT_MODULES.filings).toHaveBeenCalledWith("SC000001");
-    expect(mockLookupRefusalSeconds).toHaveBeenCalledWith("user-1", 20);
+    expect(mockCachedLookupRefusal).toHaveBeenCalledWith("user-1");
   });
 
-  test("answers a JSON 429 with Retry-After while lookups on the shared key are refused", async () => {
+  test("is refused before it reads, with Retry-After and whose limit refused it, and charges nothing", async () => {
     REPORT_MODULES.people = vi.fn();
-    mockLookupRefusalSeconds.mockResolvedValue(42);
+    mockCachedLookupRefusal.mockResolvedValue({ seconds: 42, reason: "account_share" });
 
     const response = await ingestHandler(reportEvent("00000001", "people"));
 
     expect(response.statusCode).toBe(429);
     expect(response.headers["Retry-After"]).toBe("42");
-    expect(() => bodyOf(response)).not.toThrow();
+    expect(bodyOf(response)).toMatchObject({ reason: "account_share" });
     expect(REPORT_MODULES.people).not.toHaveBeenCalled();
+    expect(mockChargeLookupCalls).not.toHaveBeenCalled();
   });
 
-  test("a module that reads two long lists makes no more calls than the route charged for", async () => {
+  const officersAndCharges = async (companyNumber) => {
+    const officers = await cachedCompaniesHouseGetAllPages(
+      companyNumber,
+      `/company/${companyNumber}/officers`,
+      {},
+      { kind: "officers", maxPages: 2 },
+    );
+    const charges = await cachedCompaniesHouseGetAllPages(
+      companyNumber,
+      `/company/${companyNumber}/charges`,
+      {},
+      { kind: "charges", maxPages: 1 },
+    );
+    return { officers: officers.data.items.length, charges: charges.data.items.length };
+  };
+
+  test("a cold report charges the account the Companies House calls it made", async () => {
+    REPORT_MODULES.people = officersAndCharges;
+
+    const response = await ingestHandler(reportEvent("00000001", "people"));
+
+    expect(response.statusCode).toBe(200);
+    expect(mockCompaniesHouseHttpGet).toHaveBeenCalledTimes(3);
+    expect(mockChargeLookupCalls).toHaveBeenCalledWith("user-1", 3);
+  });
+
+  test("a report served wholly from the cache charges nothing", async () => {
+    REPORT_MODULES.people = officersAndCharges;
+    await ingestHandler(reportEvent("00000001", "people"));
+    mockCompaniesHouseHttpGet.mockClear();
+    mockChargeLookupCalls.mockClear();
+
+    const response = await ingestHandler(reportEvent("00000001", "people"));
+
+    expect(response.statusCode).toBe(200);
+    expect(mockCompaniesHouseHttpGet).not.toHaveBeenCalled();
+    expect(mockChargeLookupCalls).toHaveBeenCalledWith("user-1", 0);
+  });
+
+  test("a module that reads two long lists makes no more calls than a cold report may, and is charged them", async () => {
     REPORT_MODULES.filings = async (companyNumber) => {
       const filings = await cachedCompaniesHouseGetAllPages(
         companyNumber,
@@ -139,8 +195,8 @@ describe("functions/companiesHouseCompanyReportGet", () => {
 
     const response = await ingestHandler(reportEvent("00000001", "filings"));
 
-    expect(mockLookupRefusalSeconds).toHaveBeenCalledWith("user-1", 20);
     expect(mockCompaniesHouseHttpGet).toHaveBeenCalledTimes(20);
+    expect(mockChargeLookupCalls).toHaveBeenCalledWith("user-1", 20);
     expect(bodyOf(response)).toMatchObject({ filings: 1500, partial: true, charges: 500 });
   });
 

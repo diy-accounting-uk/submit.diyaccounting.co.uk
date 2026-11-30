@@ -677,6 +677,48 @@ function showFiledReturn(filed) {
   filedSection.style.display = "";
 }
 
+// Below the receipt: the ways to pay when the return pays HMRC, with the box 5 amount, or what
+// HMRC owes when it is a repayment. Box 5 is the size of the difference, so the direction comes
+// from box 3 against box 4. The receipt is gone when the page reloads, so a payment's back page is
+// the stored receipts page. When HMRC collects by Direct Debit the panel says so in place of the
+// pay now button.
+async function showPaymentAfterReceipt(receipt, filed) {
+  let holder = document.getElementById("receiptWaysToPay");
+  if (!holder) {
+    holder = document.createElement("div");
+    holder.id = "receiptWaysToPay";
+    receiptDisplay.appendChild(holder);
+  }
+  holder.replaceChildren();
+  if (!filed?.vatNumber) return;
+  const totalVatDue = Number(filed.totalVatDue);
+  const reclaimed = Number(filed.vatReclaimedCurrPeriod);
+  const amountInPence = Math.round(Math.abs(Number(filed.netVatDue)) * 100);
+  if (!Number.isFinite(totalVatDue) || !Number.isFinite(reclaimed) || !Number.isFinite(amountInPence) || amountInPence === 0) return;
+  try {
+    const widget = await import("../../widgets/vat-ways-to-pay.js");
+    if (reclaimed > totalVatDue) {
+      if (!(await widget.isVatPaymentListed())) return;
+      const owed = document.createElement("p");
+      owed.className = "vat-repayment-owed";
+      owed.textContent = siteText("vat-submit.hmrc-owes-you", "HMRC owes you {amount}.", {
+        amount: window.formatGbp(amountInPence / 100),
+      });
+      holder.appendChild(owed);
+      return;
+    }
+    await widget.renderWaysToPay(holder, {
+      taxRegime: "Vat",
+      reference: filed.vatNumber,
+      amountInPence,
+      backPath: "hmrc/receipt/receipts.html",
+      directDebit: receipt.paymentIndicator === "DD",
+    });
+  } catch (error) {
+    console.error("The ways to pay could not be shown", error);
+  }
+}
+
 function displayReceipt(response, filed) {
   console.log("Page display transition: Displaying receipt and hiding form", response);
   // Hide the form
@@ -709,6 +751,7 @@ function displayReceipt(response, filed) {
   setReceiptReference("chargeRefNumber", receipt.chargeRefNumber);
 
   showFiledReturn(filed);
+  showPaymentAfterReceipt(receipt, filed);
 
   // Show the receipt, with the way back to the form below it
   receiptDisplay.style.display = "block";

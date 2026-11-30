@@ -152,6 +152,25 @@
           page can show the result.
         </p>
 
+        <h3>Due list data</h3>
+        <ul>
+          <li>
+            <strong>Due list</strong>: the businesses you add to it (a name, and a company number for a company), and for each filing its
+            type, period, due date and when we last read it. We keep no VAT number, National Insurance number or amount. A row goes 90 days
+            after its due date.
+          </li>
+          <li>
+            <strong>Calendar feed</strong>: if you make one, a secret address that shows your due list to anyone who has it. Reset it in the
+            due list to stop the old address.
+          </li>
+        </ul>
+
+        <h3>Companies House records you look up</h3>
+        <p>
+          Submit keeps a copy of public Companies House records that a reader looks up for up to one hour, and the figures read from filed
+          accounts for up to 400 days.
+        </p>
+
         <h3>HMRC Assist</h3>
         <p>
           When you submit a VAT return, you can choose to send a draft return to HMRC Assist for review before filing. When you press the
@@ -392,7 +411,7 @@
         <h3 id="hosted-mcp-answers">What the hosted MCP endpoint sends to your AI client</h3>
         <p>
           You can connect an AI client, such as ChatGPT, Claude or Gemini, to the hosted MCP endpoint. You sign in with your Submit account.
-          The client can then call thirty tools. Each tool answers with data from your own account, except the filing deadlines and a
+          The client can then call thirty-nine tools. Each tool answers with data from your own account, except the filing deadlines and a
           company's register details, which come from the Companies House public register, and the tax rules and help pages, which are
           public:
         </p>
@@ -544,7 +563,9 @@
           <li>
             <strong>Service emails</strong>: To send you the details of a subscription, a copy of a filing receipt, and the link and QR code
             of a pass you generate or redeem. These emails are part of the service, and they contain no marketing. We send them from
-            support@diyaccounting.co.uk, and your reply reaches our support team.
+            support@diyaccounting.co.uk, and your reply reaches our support team. If you turn on reminders, we email you before a filing or
+            payment on your due list is due. If you turn on watch alerts, we email you when a company you watch files something at Companies
+            House. You can turn each off in Settings.
           </li>
           <li>
             <strong>Support requests</strong>: To answer a request you send from the help page. We keep the email address you type there
@@ -879,6 +900,15 @@
           systems.
         </p>
         <p>
+          For a filing fee, we compare the fingerprint Stripe gives the card that paid it with the fingerprints of the cards that pay your
+          subscription and that have paid Submit for other accounts. A fingerprint identifies a card number without revealing it. We keep
+          the fingerprints of live payments with the subscriptions they paid for, and no card number.
+        </p>
+        <p>
+          If you dispute a filing fee payment for a filing that Companies House accepted, we send Stripe the evidence for your card issuer:
+          the company number, the filing, its submission number and when Companies House accepted it, and your email address.
+        </p>
+        <p>
           Stripe is GDPR-compliant. See
           <a href="https://stripe.com/gb/privacy" target="_blank" rel="noopener">Stripe Privacy Policy</a> for details.
         </p>
@@ -999,7 +1029,7 @@
                 <td>Contract performance</td>
               </tr>
               <tr>
-                <td>Service emails (subscription, receipt copy, pass)</td>
+                <td>Service emails (subscription, receipt copy, pass, reminders and watch alerts)</td>
                 <td>Contract performance</td>
               </tr>
               <tr>

@@ -22,12 +22,7 @@ import { extractRequest, http200OkResponse, buildValidationError } from "../../l
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
-import {
-  LOOKUP_CALLS,
-  lookupFailureResponse,
-  lookupLimitResponse,
-  lookupRefusalSeconds,
-} from "../../services/companiesHouseLookupLimit.js";
+import { LOOKUP_CALLS, lookupFailureResponse, lookupLimitResponse, lookupRefusal } from "../../services/companiesHouseLookupLimit.js";
 import { companiesHouseHttpGet, isValidCompanyNumber, http403ForbiddenFromBundleEnforcement } from "../../services/companiesHouseApi.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
 import { initializeSalt } from "../../services/subHasher.js";
@@ -81,8 +76,8 @@ export async function ingestHandler(event) {
     return buildValidationError(request, errorMessages, responseHeaders);
   }
 
-  const refusalSeconds = await lookupRefusalSeconds(userSub, LOOKUP_CALLS.registeredOffice);
-  if (refusalSeconds) return lookupLimitResponse(request, responseHeaders, refusalSeconds);
+  const refusal = await lookupRefusal(userSub, LOOKUP_CALLS.registeredOffice);
+  if (refusal) return lookupLimitResponse(request, responseHeaders, refusal);
 
   const { chResponse, address } = await getRegisteredOfficeAddress(companyNumber);
 

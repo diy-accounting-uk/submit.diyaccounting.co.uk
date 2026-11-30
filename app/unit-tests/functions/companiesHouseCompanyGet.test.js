@@ -232,6 +232,17 @@ describe("companiesHouseCompanyGet ingestHandler", () => {
     expect(body.accountsLastType).toBe("micro-entity");
   });
 
+  test("answers whether the accounts and the confirmation statement are overdue", async () => {
+    mockCompaniesHouseSuccess(mockFetch, {
+      ...EXAMPLE_COMPANY_PROFILE,
+      accounts: { next_accounts: { due_on: "2026-01-31", period_start_on: "2024-05-01", period_end_on: "2025-04-30", overdue: true } },
+      confirmation_statement: { next_due: "2027-04-30", next_made_up_to: "2026-04-16", overdue: false },
+    });
+    const body = parseResponseBody(await companiesHouseCompanyGetHandler(eventForCompanyNumber("00000001")));
+    expect(body.accountsOverdue).toBe(true);
+    expect(body.confirmationStatementOverdue).toBe(false);
+  });
+
   test("answers the last accounts fields as absent for a company that has filed none", async () => {
     mockCompaniesHouseSuccess(mockFetch, EXAMPLE_COMPANY_PROFILE);
     const body = parseResponseBody(await companiesHouseCompanyGetHandler(eventForCompanyNumber("00000001")));

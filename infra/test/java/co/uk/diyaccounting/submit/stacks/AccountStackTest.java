@@ -6,6 +6,7 @@
 package co.uk.diyaccounting.submit.stacks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -216,7 +217,7 @@ class AccountStackTest {
         Template template = Template.fromStack(stack);
 
         for (String functionNameFragment :
-                List.of("bundle-get", "operator-snapshot-get", "operator-console-image-get")) {
+                List.of("bundle-get", "operator-snapshot-get", "operator-console-image-get", "operator-record-get")) {
             var functions = template.findResources("AWS::Lambda::Function").values().stream()
                     .map(resource -> (Map<String, Object>) resource.get("Properties"))
                     .filter(properties ->
@@ -245,6 +246,53 @@ class AccountStackTest {
                     operatorEmailsSecretReadResources.size(),
                     "the " + functionNameFragment
                             + " Lambda's own role must be able to read the operator-emails secret");
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void operatorRecordGetLambdaGetsItemsFromTheReceiptsAndBundlesTablesOnly() {
+        AccountStack stack = synthAccountStack(null);
+        Template template = Template.fromStack(stack);
+
+        var functions = template.findResources("AWS::Lambda::Function").values().stream()
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .filter(properties ->
+                        String.valueOf(properties.get("FunctionName")).contains("operator-record-get"))
+                .toList();
+        assertEquals(1, functions.size(), "expected exactly one operator-record-get Lambda");
+        var roleRef = (Map<String, Object>) functions.get(0).get("Role");
+        var roleLogicalId = String.valueOf(((List<Object>) roleRef.get("Fn::GetAtt")).get(0));
+
+        var dynamoStatements = template.findResources("AWS::IAM::Policy").values().stream()
+                .map(policy -> (Map<String, Object>) policy.get("Properties"))
+                .filter(properties -> ((List<Map<String, Object>>) properties.get("Roles"))
+                        .stream().anyMatch(role -> roleLogicalId.equals(String.valueOf(role.get("Ref")))))
+                .map(properties -> (Map<String, Object>) properties.get("PolicyDocument"))
+                .flatMap(document -> ((List<Map<String, Object>>) document.get("Statement")).stream())
+                .filter(statement -> String.valueOf(statement.get("Action")).contains("dynamodb:"))
+                .toList();
+
+        var getItemStatements = dynamoStatements.stream()
+                .filter(statement -> String.valueOf(statement.get("Action")).contains("dynamodb:GetItem"))
+                .toList();
+        assertEquals(1, getItemStatements.size(), "one dynamodb:GetItem statement: " + getItemStatements);
+        assertEquals("dynamodb:GetItem", getItemStatements.get(0).get("Action"), "GetItem and no other action");
+        var getItemResources = (List<Object>) getItemStatements.get(0).get("Resource");
+        assertEquals(2, getItemResources.size(), "GetItem on exactly two tables: " + getItemResources);
+        assertTrue(String.valueOf(getItemResources.get(0)).contains("receipts"), "first table: " + getItemResources);
+        assertTrue(String.valueOf(getItemResources.get(1)).contains("bundles"), "second table: " + getItemResources);
+
+        for (var statement : dynamoStatements) {
+            var actions = String.valueOf(statement.get("Action"));
+            assertFalse(actions.contains("dynamodb:Scan"), "no Scan: " + statement);
+            if (!actions.contains("dynamodb:GetItem")) {
+                assertEquals(
+                        "dynamodb:Query", statement.get("Action"), "only the entitlement check's Query: " + statement);
+                assertFalse(
+                        String.valueOf(statement.get("Resource")).contains("receipts"),
+                        "no Query on receipts: " + statement);
+            }
         }
     }
 

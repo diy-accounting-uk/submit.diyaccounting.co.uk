@@ -18,12 +18,7 @@ import { extractRequest, http200OkResponse, buildValidationError } from "../../l
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
-import {
-  LOOKUP_CALLS,
-  lookupFailureResponse,
-  lookupLimitResponse,
-  lookupRefusalSeconds,
-} from "../../services/companiesHouseLookupLimit.js";
+import { LOOKUP_CALLS, lookupFailureResponse, lookupLimitResponse, lookupRefusal } from "../../services/companiesHouseLookupLimit.js";
 import { companiesHouseHttpGet, isValidCompanyNumber, http403ForbiddenFromBundleEnforcement } from "../../services/companiesHouseApi.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
 import { initializeSalt } from "../../services/subHasher.js";
@@ -112,8 +107,8 @@ export async function ingestHandler(event) {
     return buildValidationError(request, errorMessages, responseHeaders);
   }
 
-  const refusalSeconds = await lookupRefusalSeconds(userSub, LOOKUP_CALLS.profile);
-  if (refusalSeconds) return lookupLimitResponse(request, responseHeaders, refusalSeconds);
+  const refusal = await lookupRefusal(userSub, LOOKUP_CALLS.profile);
+  if (refusal) return lookupLimitResponse(request, responseHeaders, refusal);
 
   const { chResponse, profile } = await getCompanyProfile(companyNumber);
 
@@ -157,12 +152,14 @@ export async function getCompanyProfile(companyNumber) {
     accountsNextDue: data.accounts?.next_accounts?.due_on,
     accountsNextPeriodEnd: data.accounts?.next_accounts?.period_end_on,
     accountsNextPeriodStart: data.accounts?.next_accounts?.period_start_on,
+    accountsOverdue: data.accounts?.next_accounts?.overdue,
     accountingReferenceDate: data.accounts?.accounting_reference_date,
     accountsLastPeriodStart: data.accounts?.last_accounts?.period_start_on,
     accountsLastPeriodEnd: data.accounts?.last_accounts?.period_end_on,
     accountsLastType: data.accounts?.last_accounts?.type,
     confirmationStatementNextDue: data.confirmation_statement?.next_due,
     confirmationStatementNextMadeUpTo: data.confirmation_statement?.next_made_up_to,
+    confirmationStatementOverdue: data.confirmation_statement?.overdue,
   };
 
   return { chResponse, profile };

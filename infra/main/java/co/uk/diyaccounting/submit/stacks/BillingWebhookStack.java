@@ -28,6 +28,7 @@ import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.Route53AliasUpsert;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
 import java.util.List;
+import java.util.Map;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
@@ -129,6 +130,12 @@ public class BillingWebhookStack extends Stack {
             return "";
         }
 
+        /** The filing fee gate's settings, by environment variable name (BillingStack.FILING_FEE_SETTING_NAMES). */
+        @Value.Default
+        default Map<String, String> filingFeeSettings() {
+            return Map.of();
+        }
+
         static ImmutableBillingWebhookStackProps.Builder builder() {
             return ImmutableBillingWebhookStackProps.builder();
         }
@@ -157,6 +164,8 @@ public class BillingWebhookStack extends Stack {
         ITable commissionsTable =
                 Table.fromTableName(this, "CommissionsTable", props.sharedNames().data.commissionsTableName);
         ITable passesTable = Table.fromTableName(this, "PassesTable", props.sharedNames().data.passesTableName);
+        ITable filingFeesTable =
+                Table.fromTableName(this, "FilingFeesTable", props.sharedNames().data.filingFeesTableName);
         String activityBusArn = "arn:aws:events:%s:%s:event-bus/%s"
                 .formatted(region, account, props.sharedNames().activity.activityBusName);
 
@@ -170,12 +179,14 @@ public class BillingWebhookStack extends Stack {
                 .with("SUBSCRIPTIONS_DYNAMODB_TABLE_NAME", subscriptionsTable.getTableName())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
                 .with("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME", activityChargesTable.getTableName())
+                .with("FILING_FEES_DYNAMODB_TABLE_NAME", filingFeesTable.getTableName())
                 .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
                 .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
                 .with("COMMISSIONS_DYNAMODB_TABLE_NAME", commissionsTable.getTableName())
                 .with("PASSES_DYNAMODB_TABLE_NAME", passesTable.getTableName())
                 .with("DIYA_GL_BUCKET_NAME", props.sharedNames().data.diyaGlBucketName)
                 .with("ENVIRONMENT_NAME", props.envName());
+        props.filingFeeSettings().forEach(lambdaEnv::with);
 
         IntegrationCallAccess.addEnv(
                 lambdaEnv, props.sharedNames().data.integrationCallsTableName, props.deploymentName());
@@ -225,11 +236,20 @@ public class BillingWebhookStack extends Stack {
 
         // Grant DynamoDB access
         subscriptionsTable.grant(webhookFunction, "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem");
-        bundlesTable.grant(webhookFunction, "dynamodb:PutItem", "dynamodb:UpdateItem");
-        // PutItem only - recordPaidChargeByHashedSub's conditional put is the only write this
-        // webhook makes to activity charges; marking a charge used happens on the activity's own
-        // consuming route, not here.
-        activityChargesTable.grant(webhookFunction, "dynamodb:PutItem");
+        // Query on bundles: a fee payment's checks read the payer's subscription bundles.
+        bundlesTable.grant(webhookFunction, "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query");
+        // The filing fees: the unseasoned day totals added to and read, the card index written and read.
+        filingFeesTable.grant(webhookFunction, "dynamodb:Query", "dynamodb:UpdateItem", "dynamodb:PutItem");
+        // The activity charges: the paid charge's conditional put; a disputed fee charge read and
+        // moved to disputed; an account's hold written, cleared and read. Marking a charge used
+        // happens on the activity's own consuming route, not here.
+        activityChargesTable.grant(
+                webhookFunction,
+                "dynamodb:PutItem",
+                "dynamodb:GetItem",
+                "dynamodb:Query",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem");
         // Query only - listClientsByHashedSub, to find a practice's clients on a resident-pro
         // lapse or reactivation.
         practiceClientsTable.grant(webhookFunction, "dynamodb:Query");

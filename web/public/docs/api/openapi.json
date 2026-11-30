@@ -1117,11 +1117,53 @@
         } ]
       }
     },
+    "/due-list/calendar-feed" : {
+      "post" : {
+        "summary" : "Make the due list's calendar feed address",
+        "description" : "Makes a new secret calendar feed address for the authenticated user's due list and ends the one they had",
+        "operationId" : "postDueListCalendarFeed"
+      },
+      "delete" : {
+        "summary" : "End the due list's calendar feed",
+        "description" : "Ends the authenticated user's calendar feed address",
+        "operationId" : "deleteDueListCalendarFeed"
+      }
+    },
     "/due-list/rows" : {
       "post" : {
         "summary" : "Store due list dates read from HMRC",
         "description" : "Stores the filing dates the page read from HMRC for one business on the due list, replacing that business's earlier HMRC dates",
         "operationId" : "postDueListRows"
+      }
+    },
+    "/due-list/user-rows/{rowId}" : {
+      "put" : {
+        "summary" : "Enter or close a due list row",
+        "description" : "Stores a row the authenticated user entered (a director, secretary or PSC change, or the ICO fee), or marks any of their rows as done",
+        "operationId" : "putDueListUserRow",
+        "parameters" : [ {
+          "name" : "rowId",
+          "in" : "path",
+          "required" : true,
+          "description" : "The row's business id, type and date, joined by underscores",
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      },
+      "delete" : {
+        "summary" : "Remove an entered due list row",
+        "description" : "Removes a row the authenticated user entered from their due list",
+        "operationId" : "deleteDueListUserRow",
+        "parameters" : [ {
+          "name" : "rowId",
+          "in" : "path",
+          "required" : true,
+          "description" : "The row's business id, type and date, joined by underscores",
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
       }
     },
     "/hmrc/ct/return" : {
@@ -4277,6 +4319,55 @@
             "description" : "Request completed successfully"
           }
         }
+      },
+      "post" : {
+        "summary" : "Start a VAT payment on HMRC's pages",
+        "description" : "Starts HMRC's payment journey for a VAT registration number and an amount, and keeps the journey for the customer",
+        "operationId" : "startVatPayment",
+        "parameters" : [ {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox payment outcome, for a synthetic account",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
+    "/hmrc/vat/payment/{clientJourneyId}" : {
+      "get" : {
+        "summary" : "Get how a VAT payment stands",
+        "description" : "Reads from HMRC how a VAT payment journey the customer started stands",
+        "operationId" : "getVatPaymentStatus",
+        "parameters" : [ {
+          "name" : "clientJourneyId",
+          "in" : "path",
+          "required" : true,
+          "description" : "HMRC's id of the payment journey",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
       }
     },
     "/hmrc/vat/penalty" : {
@@ -4452,6 +4543,38 @@
           "in" : "query",
           "required" : true,
           "description" : "The capture id from snapshot.console",
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      }
+    },
+    "/operator/record" : {
+      "get" : {
+        "summary" : "Get one receipt or bundle record",
+        "description" : "Returns one record's retention date and its non-personal fields, read by its key",
+        "operationId" : "getOperatorRecord",
+        "parameters" : [ {
+          "name" : "table",
+          "in" : "query",
+          "required" : true,
+          "description" : "receipts or bundles",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "hashedSub",
+          "in" : "query",
+          "required" : true,
+          "description" : "The record's hashed sub",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "required" : true,
+          "description" : "The receipt id or the bundle id",
           "schema" : {
             "type" : "string"
           }

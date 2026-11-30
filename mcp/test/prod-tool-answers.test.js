@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
 import { createServer } from "../lib/server.js";
 import { HOSTED_OVERRIDES, hostedToolNames } from "../lib/hosted-tools.js";
-import { ADDS_OUTSIDE, CHANGES_OUTSIDE, READS, READS_OUTSIDE } from "../lib/tool-annotations.js";
+import { ADDS_OUTSIDE, CHANGES_OUTSIDE, CHANGES_OUTSIDE_UNDOABLE, READS, READS_OUTSIDE, REMOVES_OUTSIDE } from "../lib/tool-annotations.js";
 import { buildMicroEntityAccounts } from "../../app/services/microEntityAccountsIxbrl.js";
 
 const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
@@ -325,12 +325,21 @@ const BOOK_TOOLS = [
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
   "prepare_company_tax_return",
-  "edit_lines",
+  "add_sale_line",
+  "add_purchase_line",
+  "add_bank_line",
+  "add_payroll_line",
+  "change_line",
+  "remove_line",
+  "change_payroll_line",
+  "set_dividend",
+  "set_members",
+  "set_charges",
   "new_book",
   "roll_forward",
   "undo_book_change",
-  "extract_book",
-  "save_workbook",
+  "upload_book_link",
+  "download_book_link",
   "new_book_from_register",
   "find_help",
   "book_format",
@@ -338,7 +347,16 @@ const BOOK_TOOLS = [
 
 const ANNOTATIONS = {
   company_filing_deadlines: READS_OUTSIDE,
-  edit_lines: CHANGES_OUTSIDE,
+  add_sale_line: CHANGES_OUTSIDE_UNDOABLE,
+  add_purchase_line: CHANGES_OUTSIDE_UNDOABLE,
+  add_bank_line: CHANGES_OUTSIDE_UNDOABLE,
+  add_payroll_line: CHANGES_OUTSIDE_UNDOABLE,
+  change_line: CHANGES_OUTSIDE_UNDOABLE,
+  remove_line: REMOVES_OUTSIDE,
+  change_payroll_line: CHANGES_OUTSIDE_UNDOABLE,
+  set_dividend: CHANGES_OUTSIDE_UNDOABLE,
+  set_members: CHANGES_OUTSIDE_UNDOABLE,
+  set_charges: CHANGES_OUTSIDE_UNDOABLE,
   undo_book_change: CHANGES_OUTSIDE,
   new_book: ADDS_OUTSIDE,
   roll_forward: ADDS_OUTSIDE,
@@ -661,7 +679,7 @@ describe("the privacy policy's part on the hosted MCP endpoint", () => {
     ];
     categories.push("form bundle number", "payment indicator", "charge reference");
     categories.push("filing deadlines", "Companies House", "company accounts", "Company Tax Return", "accounts filings");
-    categories.push("thirty tools", "trial balance", "registers", "directors and employees", "saved in your account", "Your records");
+    categories.push("thirty-nine tools", "trial balance", "registers", "directors and employees", "saved in your account", "Your records");
     for (const phrase of [...categories, "Purpose", "Recipient", "OpenAI", "Anthropic", "Google", "Retention", "24 hours"]) {
       expect(part, phrase).toContain(phrase);
     }

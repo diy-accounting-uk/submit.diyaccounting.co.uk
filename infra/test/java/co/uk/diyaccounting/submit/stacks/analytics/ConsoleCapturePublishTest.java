@@ -152,7 +152,7 @@ class ConsoleCapturePublishTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void ciCreatesTheReadRoleTrustingTheProdAccountOnlyWithTheExternalIdAndTheProdRole() {
+    void ciCreatesTheReadRoleTrustingTheProdAccountOnlyWithTheExternalIdAndTheProdRoles() {
         var template = synth("ci");
 
         var roles = template.findResources(
@@ -164,8 +164,13 @@ class ConsoleCapturePublishTest {
         var trust = String.valueOf(properties.get("AssumeRolePolicyDocument"));
         assertTrue(trust.contains("972912397388"), trust);
         assertTrue(trust.contains("sts:ExternalId=submit-console-capture"), trust);
-        assertTrue(trust.contains("aws:PrincipalArn=arn:aws:iam::972912397388:role/prod-env-console-capture"), trust);
+        assertTrue(trust.contains("arn:aws:iam::972912397388:role/prod-env-console-capture"), trust);
+        assertTrue(trust.contains("arn:aws:iam::972912397388:role/prod-env-operator-snapshot"), trust);
         var readActions = actionsOfStatements(statementsOfRole(template, "ConsoleCaptureRead"));
+        assertTrue(readActions.contains("cloudformation:ListStacks"));
+        assertTrue(readActions.contains("cloudformation:DescribeStackEvents"));
+        assertTrue(readActions.contains("ssm:GetParameter"));
+        assertTrue(readActions.contains("ssm:GetParametersByPath"));
         assertTrue(readActions.contains("cloudwatch:GetMetricWidgetImage"));
         assertTrue(readActions.contains("cloudwatch:GetMetricData"));
         assertTrue(readActions.contains("cloudwatch:DescribeAlarmHistory"));

@@ -88,6 +88,8 @@ describe("the words a company report may use", () => {
     expect(bannedWordsIn(["Arwystl i sicrhau dyled."], "charges", "cy")).toEqual(["dyled"]);
     expect(bannedWordsIn(["Arian sy’n ddyledus i’r cwmni."], "charges", "cy")).toEqual([]);
     expect(bannedWordsIn(["Ffeiliwyd yn hwyr."], "filings", "cy")).toEqual(["hwyr"]);
+    expect(bannedWordsIn(["o dan adran 790D neu 790DA o Ddeddf Cwmnïau 2006"], "people", "cy")).toEqual([]);
+    expect(bannedWordsIn(["Mae hynny’n da."], "people", "cy")).toEqual(["da"]);
     expect(Object.keys(REPORT_BANNED_WORDS_CY).sort()).toEqual(Object.keys(REPORT_BANNED_WORDS).sort());
   });
 

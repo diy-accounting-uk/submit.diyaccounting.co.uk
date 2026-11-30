@@ -19,3 +19,8 @@ export const CHANGES_OUTSIDE = annotations(false, true, true);
 export const ADDS = annotations(false, false, false);
 // Adds a DIYA-GL book to the person's DIY Accounting Submit account and replaces nothing.
 export const ADDS_OUTSIDE = annotations(false, false, true);
+// Changes the person's DIYA-GL book in their DIY Accounting Submit account as its next version, which
+// undo_book_change takes back, so nothing is lost.
+export const CHANGES_OUTSIDE_UNDOABLE = annotations(false, false, true);
+// Removes a line from the person's DIYA-GL book in their DIY Accounting Submit account, as its next version.
+export const REMOVES_OUTSIDE = annotations(false, true, true);

@@ -5,9 +5,12 @@
 // server keeps no book between calls (it reopens the session's cloud book from its stored bookId and
 // etag on every call), so each write saves the book to the person's DIY Accounting Submit account
 // before it answers, as the next version of the book, and only then takes the result into the
-// session. undo_book_change saves a kept earlier version as the next one. extract_book and
-// save_workbook change nothing: they answer the link to the page where the person uploads or
-// downloads a file. Every book change comes from the published diya-gl tools' own handlers.
+// session. undo_book_change saves a kept earlier version as the next one. upload_book_link and
+// download_book_link change nothing: they answer the link to the page where the person uploads or
+// downloads a file. Each line edit is a tool of its own with a typed input, built from the line
+// format's own schema; every book change comes from the published diya-gl tools' own handlers.
+
+import { readFileSync } from "node:fs";
 
 import { z } from "zod";
 
@@ -19,10 +22,19 @@ import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib
 
 import { listBookMetadata, loadedBookSummary, newCloudBookId, putCloudZip, readCloudVersion, saveBook } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
-import { ADDS_OUTSIDE, CHANGES_OUTSIDE, READS } from "./tool-annotations.js";
+import { ADDS_OUTSIDE, CHANGES_OUTSIDE, CHANGES_OUTSIDE_UNDOABLE, READS, REMOVES_OUTSIDE } from "./tool-annotations.js";
 
-export const EDITS = DIYA_GL_TOOLS.edit_lines.inputSchema.properties.edits.items.properties.edit.enum;
-export const MAX_EDITS_PER_CALL = 50;
+// The line format's own schema: each field's type, its allowed values and what it holds.
+export const LINE_SCHEMA = JSON.parse(
+  readFileSync(
+    new URL(
+      import.meta
+        .resolve("@diy-accounting-uk/diya-gl/dist/web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json"),
+    ),
+    "utf8",
+  ),
+);
+
 export const DOWNLOAD_FORMATS = ["xlsx", "zip", "diya-gl-zip", "json"];
 
 export const STALE_BOOK_MESSAGE =
@@ -104,16 +116,259 @@ function versionList(metadata) {
   }));
 }
 
-async function editLines(session, { edits } = {}) {
+// Applies named edits through the published edit_lines handler, saves the result as the book's next
+// version under the tool's name, and answers the summary, the version and the figures that moved.
+async function applyEdits(session, tool, edits) {
   const { bookId, clientId } = requireCloudBook(session);
-  if (!Array.isArray(edits) || edits.length === 0) throw new Error("edit_lines requires a non-empty edits array");
-  if (edits.length > MAX_EDITS_PER_CALL) throw new Error(`edit_lines takes at most ${MAX_EDITS_PER_CALL} edits a call`);
   const edited = DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, book: session.book, lines: session.lines });
   const candidate = candidateSession(session, edited.book, edited.lines);
-  const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool: "edit_lines", editCount: edits.length } });
+  const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool, editCount: edits.length } });
   adopt(session, candidate);
   return { ...(await summaryOf(session, saved.version)), previousVersion: saved.version - 1, movedFigures: edited.movedFigures };
 }
+
+// A field of the line format as a typed input, described in the format's own words.
+function lineField(name) {
+  const property = LINE_SCHEMA.properties[name];
+  if (!property) throw new Error(`The DIYA-GL line format has no field ${name}`);
+  let field;
+  if (Array.isArray(property.enum)) field = z.enum(property.enum);
+  else if (property.type === "string") field = z.string();
+  else if (property.type === "number") field = z.number();
+  else if (property.type === "integer") field = z.number().int();
+  else throw new Error(`The DIYA-GL line field ${name} has a type this connector does not offer: ${property.type}`);
+  return field.describe(property.description);
+}
+
+const PAYROLL_FIELDS = [
+  "diya-gl:employeeID",
+  "diya-gl:grossPay",
+  "diya-gl:incomeTax",
+  "diya-gl:employeeNI",
+  "diya-gl:employerNI",
+  "diya-gl:netPay",
+];
+
+/**
+ * The typed input of a tool that adds a line to one journal: every field of the line format except
+ * the journal, which the tool sets, and the fields the tool leaves out; the required ones required.
+ * @param {{required: string[], leaveOut: string[]}} fields
+ */
+export function lineInputSchema({ required, leaveOut }) {
+  const shape = {};
+  for (const name of Object.keys(LINE_SCHEMA.properties)) {
+    if (name === "sourceJournalID" || leaveOut.includes(name)) continue;
+    shape[name] = required.includes(name) ? lineField(name) : lineField(name).optional();
+  }
+  return shape;
+}
+
+const LINE_REQUIRED = LINE_SCHEMA.required.filter((name) => name !== "sourceJournalID");
+
+// A tool that adds one line to a journal of the open book.
+function addLineTool({ journal, edit, tool, title, description, required = LINE_REQUIRED, leaveOut }) {
+  return {
+    title,
+    annotations: CHANGES_OUTSIDE_UNDOABLE,
+    description,
+    inputSchema: lineInputSchema({ required, leaveOut }),
+    handler: (session, fields = {}) => applyEdits(session, tool, [{ edit, params: { line: { ...fields, sourceJournalID: journal } } }]),
+  };
+}
+
+const SAVED_AS_NEXT_VERSION =
+  "It saves the DIYA-GL book in the person's DIY Accounting Submit account as its next version and answers the book's " +
+  "summary, the version and the figures that moved; undo_book_change takes the change back. A refused change saves " +
+  "nothing. It does not file anything.";
+
+const entryNumberSchema = z.string().describe("The entryNumber of the line, as the lines tool gives it");
+
+// change_line's fields, each with the edit that applies it, in the order they are applied.
+const LINE_CHANGES = [
+  { field: "amount", edit: "changeLineAmount", params: ({ amount }) => ({ newAmount: amount }) },
+  { field: "postingDate", edit: "changeLinePostingDate", params: ({ postingDate }) => ({ newPostingDate: postingDate }) },
+  { field: "accountMainID", edit: "changeLineAccount", params: ({ accountMainID }) => ({ newAccountMainID: accountMainID }) },
+  { field: "bankAccountID", edit: "changeLineBankAccount", params: ({ bankAccountID }) => ({ newBankAccountID: bankAccountID }) },
+  { field: "detailComment", edit: "changeLineDetail", params: ({ detailComment }) => ({ detailComment }) },
+  {
+    field: "quantity",
+    edit: "changeLineQuantity",
+    params: ({ quantity, unit, quantityDescription }) => ({ quantity, unit, description: quantityDescription }),
+  },
+  { field: "documentReference", edit: "setLineReference", params: ({ documentReference }) => ({ documentReference }) },
+];
+
+async function changeLine(session, fields = {}) {
+  const { entryNumber } = fields;
+  if (!entryNumber) throw new Error("change_line requires entryNumber");
+  const chosen = LINE_CHANGES.filter(({ field }) => fields[field] !== undefined);
+  if (chosen.length === 0) {
+    throw new Error(`change_line needs at least one field to change: ${LINE_CHANGES.map(({ field }) => field).join(", ")}`);
+  }
+  if (fields.quantity && !fields.unit) throw new Error("change_line needs unit with a quantity above nil");
+  return applyEdits(
+    session,
+    "change_line",
+    chosen.map(({ edit, params }) => ({ edit, params: { entryNumber, ...params(fields) } })),
+  );
+}
+
+// A tool that applies one named edit with its typed parameters.
+function editTool({ edit, tool, title, annotations = CHANGES_OUTSIDE_UNDOABLE, description, inputSchema }) {
+  return { title, annotations, description, inputSchema, handler: (session, params = {}) => applyEdits(session, tool, [{ edit, params }]) };
+}
+
+const LINE_EDIT_TOOLS = {
+  add_sale_line: addLineTool({
+    journal: "sales",
+    edit: "addSaleLine",
+    tool: "add_sale_line",
+    title: "Add a sale to a DIYA-GL book",
+    description:
+      "Adds one sales line (an invoice or a takings entry) to the open DIYA-GL book: the date, the amount, the sales " +
+      `account from the book's chart and any VAT, customer and reference. Use this when the person records a sale. ${SAVED_AS_NEXT_VERSION}`,
+    leaveOut: PAYROLL_FIELDS,
+  }),
+  add_purchase_line: addLineTool({
+    journal: "purchases",
+    edit: "addPurchaseLine",
+    tool: "add_purchase_line",
+    title: "Add a purchase to a DIYA-GL book",
+    description:
+      "Adds one purchases line (a bill, a receipt or an expense) to the open DIYA-GL book: the date, the amount, the " +
+      "expense account from the book's chart and any VAT, supplier and reference. Use this when the person records a " +
+      `purchase or an expense. ${SAVED_AS_NEXT_VERSION}`,
+    leaveOut: PAYROLL_FIELDS,
+  }),
+  add_bank_line: addLineTool({
+    journal: "bank",
+    edit: "addBankLine",
+    tool: "add_bank_line",
+    title: "Add a bank line to a DIYA-GL book",
+    description:
+      "Adds one bank line (money in or out of a bank account) to the open DIYA-GL book: the date, the amount, D for " +
+      "money in or C for money out, the bank account the book declares and the bank code of the column it is analysed " +
+      `under. Use this when the person records a payment or a receipt through the bank. ${SAVED_AS_NEXT_VERSION}`,
+    required: [...LINE_REQUIRED, "debitCreditCode", "diya-gl:bankAccountID", "diya-gl:bankCode"],
+    leaveOut: PAYROLL_FIELDS,
+  }),
+  add_payroll_line: addLineTool({
+    journal: "payroll",
+    edit: "addPayrollLine",
+    tool: "add_payroll_line",
+    title: "Add a payslip to a DIYA-GL book",
+    description:
+      "Adds one payroll line (a payslip) to the open DIYA-GL book of a company: the date, the employee the book " +
+      "declares, the wage account, the gross pay, the income tax and the employee and employer National Insurance. " +
+      `The net pay and the amount are worked out from the gross. Use this when the person records a payslip. ${SAVED_AS_NEXT_VERSION}`,
+    required: ["postingDate", "accountMainID", "diya-gl:employeeID", "diya-gl:grossPay", "diya-gl:incomeTax", "diya-gl:employeeNI"],
+    leaveOut: ["amount", "diya-gl:netPay", "diya-gl:bankCode", "diya-gl:bankAccountID"],
+  }),
+  change_line: {
+    title: "Change a line in a DIYA-GL book",
+    annotations: CHANGES_OUTSIDE_UNDOABLE,
+    description:
+      "Changes one line of the open DIYA-GL book, found by its entryNumber: any of its amount, date, account, bank " +
+      "account, detail, measured quantity and reference, all in one change. Fields left out stay as they are. Use this " +
+      `when the person corrects a line. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      entryNumber: entryNumberSchema,
+      amount: z.number().positive().optional().describe("The line's new amount, positive, to the penny"),
+      postingDate: z.string().optional().describe("The line's new date, YYYY-MM-DD"),
+      accountMainID: z.string().optional().describe("The new account code, which the book's chart declares"),
+      bankAccountID: z.string().optional().describe("A bank line's new bank account code, which the book declares"),
+      detailComment: z.string().optional().describe("The new customer or supplier name, or narrative"),
+      quantity: z.number().min(0).nullable().optional().describe("The new measured quantity, such as miles; 0 or null removes it"),
+      unit: lineField("measurableUnitOfMeasure").optional(),
+      quantityDescription: z.string().optional().describe("What the quantity measures; miles take the book's own words"),
+      documentReference: z.string().optional().describe("The new invoice or receipt number"),
+    },
+    handler: changeLine,
+  },
+  remove_line: editTool({
+    edit: "removeLine",
+    tool: "remove_line",
+    title: "Remove a line from a DIYA-GL book",
+    annotations: REMOVES_OUTSIDE,
+    description:
+      "Removes one line from the open DIYA-GL book, found by its entryNumber. An opening balance line cannot be removed " +
+      `alone. Use this when the person says a line should not be in their records. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: { entryNumber: entryNumberSchema },
+  }),
+  change_payroll_line: editTool({
+    edit: "changePayrollLine",
+    tool: "change_payroll_line",
+    title: "Change a payslip in a DIYA-GL book",
+    description:
+      "Changes one payroll line of the open DIYA-GL book of a company, found by its entryNumber: its gross pay, income " +
+      "tax, employee or employer National Insurance, or the employee it is posted to. The net pay is worked out again. " +
+      `Use this when the person corrects a payslip. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      entryNumber: entryNumberSchema,
+      grossPay: z.number().min(0).optional().describe("The new gross pay"),
+      incomeTax: z.number().min(0).optional().describe("The new PAYE income tax deducted"),
+      employeeNI: z.number().min(0).optional().describe("The new employee National Insurance deducted"),
+      employerNI: z.number().min(0).optional().describe("The new employer National Insurance"),
+      employeeID: z.string().optional().describe("The employee to post the line to, which the book declares"),
+    },
+  }),
+  set_dividend: editTool({
+    edit: "setDividend",
+    tool: "set_dividend",
+    title: "Set the dividend in a DIYA-GL book",
+    description:
+      "Sets the dividend the board declared in the open DIYA-GL book of a company: the board meeting date and the " +
+      `amount; an amount of nil takes the dividend off. Use this when the person records a dividend. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      boardMeetingDate: z.string().describe("The date of the board meeting that declared the dividend, YYYY-MM-DD"),
+      amount: z.number().min(0).describe("The dividend declared; 0 takes it off"),
+    },
+  }),
+  set_members: editTool({
+    edit: "setMembers",
+    tool: "set_members",
+    title: "Set the members in a DIYA-GL book",
+    description:
+      "Replaces the register of members (the shareholders) in the open DIYA-GL book of a company. A member a line " +
+      `names must stay on it. Use this when the person records who holds the company's shares. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      members: z
+        .array(
+          z.object({
+            memberID: z.string().describe("The member's id, which lines name"),
+            name: z.string().describe("The member's name"),
+            shares: z.number().describe("The shares the member holds"),
+            acquiredDate: z.string().optional().describe("The date the member acquired the shares, YYYY-MM-DD"),
+          }),
+        )
+        .describe("The whole register of members"),
+    },
+  }),
+  set_charges: editTool({
+    edit: "setCharges",
+    tool: "set_charges",
+    title: "Set the charges in a DIYA-GL book",
+    description:
+      "Replaces the register of charges and debentures in the open DIYA-GL book of a company. Use this when the person " +
+      `records a charge over the company's assets. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      charges: z
+        .array(
+          z.object({
+            chargeDate: z.string().optional().describe("The date the charge was created, YYYY-MM-DD"),
+            description: z.string().optional().describe("What the charge is over"),
+            valuation: z.number().describe("The amount the charge secures"),
+            holder: z.string().optional().describe("Who holds the charge"),
+            terms: z.string().optional().describe("The charge's terms"),
+            boardMeetingDate: z.string().optional().describe("The date of the board meeting that approved it, YYYY-MM-DD"),
+          }),
+        )
+        .describe("The whole register of charges"),
+    },
+  }),
+};
+
+export const LINE_EDIT_TOOL_NAMES = Object.keys(LINE_EDIT_TOOLS);
 
 /**
  * Saves a book as a new DIYA-GL book in the person's account under a new bookId and opens it in the
@@ -220,29 +475,7 @@ function downloadLink(session, { format = "xlsx" } = {}) {
 const clientIdSchema = z.string().optional().describe("A practice client's id, to keep the DIYA-GL book in that client's set");
 
 export const HOSTED_WRITE_OVERRIDES = {
-  edit_lines: {
-    title: "Change lines in a DIYA-GL book",
-    annotations: CHANGES_OUTSIDE,
-    description:
-      "Changes the lines of the open DIYA-GL book (one business's sales, purchases and bank lines): adds, changes or removes them with " +
-      `named edits applied in order, at most ${MAX_EDITS_PER_CALL} a call, and saves the result in the person's DIY ` +
-      "Accounting Submit account as the next version of the book. Answers the book's summary, the version and the " +
-      "figures that moved. Use this when the person asks to record a sale, a purchase or a bank line, or to correct " +
-      "one. A refused edit changes nothing; undo_book_change takes a saved change back. It does not file anything.",
-    inputSchema: {
-      edits: z
-        .array(
-          z.object({
-            edit: z.enum(EDITS).describe("The named edit"),
-            params: z.record(z.string(), z.any()).describe("The edit's parameters"),
-          }),
-        )
-        .min(1)
-        .max(MAX_EDITS_PER_CALL)
-        .describe("The edits to apply, in order"),
-    },
-    handler: editLines,
-  },
+  ...LINE_EDIT_TOOLS,
   new_book: {
     title: "Start a new DIYA-GL book",
     annotations: ADDS_OUTSIDE,
@@ -286,23 +519,25 @@ export const HOSTED_WRITE_OVERRIDES = {
     },
     handler: undoBookChange,
   },
-  extract_book: {
-    title: "Upload a spreadsheet as a DIYA-GL book",
+  upload_book_link: {
+    title: "Get the link to upload a spreadsheet as a DIYA-GL book",
     annotations: READS,
     description:
-      "Answers the link to the DIY Accounting Submit page where the person uploads a spreadsheet, a package zip, a " +
-      "DIYA-GL zip or a DIYA-GL book as JSON, which is read in their browser and saved in their account as a new " +
-      "DIYA-GL book. Use this when the person wants to bring in records they keep in a spreadsheet. It does not change anything itself.",
+      "Returns a link to the DIY Accounting Submit page where the person uploads a spreadsheet, a package zip, a " +
+      "DIYA-GL zip or a DIYA-GL book as JSON; that page reads the file in their browser and saves it in their account " +
+      "as a new DIYA-GL book. Use this when the person wants to bring in records they keep in a spreadsheet. The tool " +
+      "itself changes nothing and does not upload or save a file.",
     inputSchema: { clientId: clientIdSchema },
     handler: uploadLink,
   },
-  save_workbook: {
-    title: "Download a DIYA-GL book as a spreadsheet",
+  download_book_link: {
+    title: "Get the link to download a DIYA-GL book",
     annotations: READS,
     description:
-      "Answers the link to the DIY Accounting Submit page that downloads the open DIYA-GL book as a workbook (xlsx), a " +
+      "Returns a link to the DIY Accounting Submit page that downloads the open DIYA-GL book as a workbook (xlsx), a " +
       "package zip, a DIYA-GL zip or a DIYA-GL book as JSON. A product whose spreadsheet is a set of workbooks " +
-      "downloads as a package zip. Use this when the person wants their records as a spreadsheet or a file. It does not change the book.",
+      "downloads as a package zip. Use this when the person wants their records as a spreadsheet or a file. The tool " +
+      "itself changes nothing and does not save a file or change the book.",
     inputSchema: {
       format: z.enum(DOWNLOAD_FORMATS).optional().describe("xlsx (the default), zip, diya-gl-zip or json"),
     },

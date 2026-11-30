@@ -413,6 +413,7 @@ describe("functions/auth/customAuthorizer with an operator token", () => {
   const API = "arn:aws:execute-api:eu-west-2:123456789012:abc123/$default";
   const SNAPSHOT_ARN = `${API}/GET/api/v1/operator/snapshot`;
   const CONSOLE_IMAGE_ARN = `${API}/GET/api/v1/operator/console-image`;
+  const RECORD_ARN = `${API}/GET/api/v1/operator/record`;
   const KEY = "operator-token-signing-key-for-authorizer-tests-0123456789";
 
   beforeEach(() => {
@@ -435,6 +436,7 @@ describe("functions/auth/customAuthorizer with an operator token", () => {
     expect(res.policyDocument.Statement.map((statement) => [statement.Effect, statement.Resource])).toEqual([
       ["Allow", SNAPSHOT_ARN],
       ["Allow", CONSOLE_IMAGE_ARN],
+      ["Allow", RECORD_ARN],
     ]);
     expect(res.principalId).toBe("operator:antony");
     expect(res.context).toEqual(expect.objectContaining({ scope: "operator:read", operatorHandle: "antony" }));
@@ -443,13 +445,20 @@ describe("functions/auth/customAuthorizer with an operator token", () => {
 
   it("allows the same token on the other GET operator route with the same policy", async () => {
     const res = await authorize(await tokenFor(), CONSOLE_IMAGE_ARN);
-    expect(res.policyDocument.Statement.map((statement) => statement.Resource)).toEqual([SNAPSHOT_ARN, CONSOLE_IMAGE_ARN]);
+    expect(res.policyDocument.Statement.map((statement) => statement.Resource)).toEqual([SNAPSHOT_ARN, CONSOLE_IMAGE_ARN, RECORD_ARN]);
+  });
+
+  it("allows the token on the operator record route with the same policy", async () => {
+    const res = await authorize(await tokenFor(), RECORD_ARN);
+    expect(res.principalId).toBe("operator:antony");
+    expect(res.policyDocument.Statement.map((statement) => statement.Resource)).toEqual([SNAPSHOT_ARN, CONSOLE_IMAGE_ARN, RECORD_ARN]);
   });
 
   const denials = [
     ["an expired token", async () => tokenFor({ now: Date.now() - 2 * 60 * 60 * 1000 }), SNAPSHOT_ARN],
     ["a token signed with another secret", async () => tokenFor({ key: "another-signing-key-0123456789abcdefghijkl" }), SNAPSHOT_ARN],
     ["a POST operator route", async () => tokenFor(), `${API}/POST/api/v1/operator/snapshot`],
+    ["a POST to the operator record route", async () => tokenFor(), `${API}/POST/api/v1/operator/record`],
     ["a route outside the operator routes", async () => tokenFor(), `${API}/GET/api/v1/bundle`],
     ["the operator token route itself", async () => tokenFor(), `${API}/POST/api/v1/operator/token`],
   ];
@@ -469,5 +478,21 @@ describe("functions/auth/customAuthorizer with an operator token", () => {
     expect(mockVerify).toHaveBeenCalledTimes(1);
     expect(res.principalId).toBe("user-sub");
     expect(res.policyDocument.Statement[0].Resource).toBe("arn:aws:execute-api:eu-west-2:123456789012:abc123/*/*/*");
+  });
+
+  it("passes no operator handle or operator:read scope from a Cognito token, so its caller still takes the bundle check", async () => {
+    mockVerify.mockResolvedValueOnce({
+      sub: "user-sub",
+      username: "user",
+      scope: "aws.cognito.signin.user.admin operator:read",
+      operatorHandle: "antony",
+    });
+    const cognitoShaped = `${Buffer.from(JSON.stringify({ alg: "RS256", kid: "k" })).toString("base64url")}.e30.c2ln`;
+    const res = await authorize(cognitoShaped, RECORD_ARN);
+    expect(res.principalId).toBe("user-sub");
+    expect(res.context).not.toHaveProperty("operatorHandle");
+    expect(res.context.scope).toBe("aws.cognito.signin.user.admin");
+    const { isOperatorReadCaller } = await import("@app/lib/operatorScope.js");
+    expect(isOperatorReadCaller({ requestContext: { authorizer: { lambda: res.context } } })).toBe(false);
   });
 });

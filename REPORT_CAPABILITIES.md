@@ -27,6 +27,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in: use when an account that landed from a tagged link must have its source recorded, whether or not it ever requests a bundle.
     - [SITE-05](#site-05-submit-support-tickets) Submit support tickets: use when a visitor needs to send a support request from the site.
     - [SITE-24](#site-24-change-an-account-setting) Change an account setting: use when a signed-in user changes a preference that belongs to the account, such as pass generation, and it must follow them to every browser.
+    - [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails: use when an account must get an email before a filing or payment on its due list is due.
+    - [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails: use when an account must learn by email what the companies on its watch list filed at Companies House.
     - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event: use when a handler must send the customer an email after a subscription, a filed receipt, or a pass generated or redeemed.
     - [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy: use when a handler records the receipt of a filing that HMRC or Companies House accepted.
     - [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check: use when a customer email template changed and a person or a browser test must see each message as a reader does.
@@ -34,6 +36,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site: use when a change to i18n/cy.toml, a Welsh page or a page script has deployed, and every Welsh page must be shown to read in Welsh, signed in.
     - [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML: use when faqs.toml, the guide's journeys or a video walkthrough changed, or a crawler or assistant must read the help page or the guide without JavaScript.
     - [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages: use when a filing goes to production, its price or its steps change, or a page must answer the search query for that filing.
+    - [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list: use when the due page or a test reads the account's businesses and the rows due for them, or adds, removes or closes one.
+    - [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current: use when the due list's company or sole trader rows must follow the register, or the hourly refresh needs a change.
+    - [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed: use when a person wants the due list in Google Calendar, Apple Calendar or Outlook, or must stop or reset the feed.
   - [Server and API plumbing](#server-and-api-plumbing-site)
     - [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes) Adapt Lambda handlers to Express routes: use when a Lambda-style apiEndpoint handler needs to run behind the local Express dev server.
     - [SITE-07](#site-07-format-http-responses-and-errors) Format HTTP responses and errors: use when a Lambda function needs a standard JSON response, or Express needs a JSON error page.
@@ -121,6 +126,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in: use when a director with no account wants to know when a company's accounts and confirmation statement are next due.
     - [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in: use when a page with no sign-in builds a company's book from what Companies House holds: its profile, its current officers and its last filed accounts.
     - [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies: use when a signed-in user wants the companies they look after in one list, with each one's next accounts and confirmation statement dates.
+    - [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record) Read plain reports on a company from its Companies House record: use when a reader wants a company's filing record, people, share capital, charges, history or accounts figures from the register.
   - [Registered office and email](#registered-office-and-email-ch)
     - [CH-05](#ch-05-file-a-change-of-registered-office-address) File a change of registered office address: use when a company needs to change its registered office address on the public register.
     - [CH-06](#ch-06-file-a-change-of-registered-email-address) File a change of registered email address: use when a company needs to register or change its registered email address with Companies House.
@@ -428,6 +434,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API: use when the operator dashboard page needs its snapshot data over HTTP.
     - [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard) Capture AWS console figures as images for the operator dashboard: use when a figure the operator dashboard links to in the AWS console (a metric search, the web vitals, the alarms, the Bedrock counts, the X-Ray services, a sibling site's RUM) must be readable on the dashboard itself.
     - [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators) Serve a captured AWS console image to operators: use when the operator dashboard shows a graph that consoleCapturePublish.js rendered.
+    - [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator) Read one receipt or bundle record by key for the operator: use when a session or a skill needs one receipt's or one bundle's retention date and status by its key, without AWS credentials for DynamoDB.
     - [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing) Publish the nightly raw export for indexing: use when a dashboard figure must be readable as a plain file, for the corpus index.
     - [DATA-21](#data-21-publish-nightly-business-metrics-to-cloudwatch) Publish nightly business metrics to CloudWatch: use when a business figure (active users, submissions, revenue, HMRC failures, cost) needs a CloudWatch metric for the dashboard.
     - [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow) Orchestrate the nightly ingestion workflow: use when a new ingestion job must join the nightly chain, or the chain's failure behaviour must be checked.
@@ -588,7 +595,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session: use when the coordinator needs a Claude Code cloud session as a worker, or a pool repository must be leased, re-synced, released or watched.
     - [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator: use when a Claude Code cloud session on a submit-cloud-<codename> or spreadsheets-cloud-<codename> work repository starts, or a task message from the coordinator arrives in it.
     - [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute: use when the operator says collab loop, offload to the cloud, keep the laptop light, or starts or resumes /iterate with cloud sessions running.
-    - [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk) Check that each AWS SSO profile is live for the CLI and the SDK: use when a skill or session is about to call AWS, or must decide whether to ask the operator for an SSO login.
+    - [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked: use when a skill or session is about to call AWS, or must decide whether the session profile needs a new `scripts/aws-session.sh` run or the operator needs asking for an SSO login.
     - [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials: use when a session needs ci AWS access and has no SSO token, or its session profile has expired.
 - **[Spreadsheets and diya-gl](#spreadsheets-and-diya-gl-ss)**
   - [diya-gl engine, CLI and MCP server](#diya-gl-engine-cli-and-mcp-server-ss)
@@ -661,7 +668,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area SITE -->
 - [Authentication and authorization](#authentication-and-authorization-site): [SITE-01](#site-01-sign-customers-in-via-cognito) Sign customers in via Cognito · [SITE-02](#site-02-verify-jwts-at-the-api-gateway) Verify JWTs at the API gateway
-- [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages
+- [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails · [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages · [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list · [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current · [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
 - [Server and API plumbing](#server-and-api-plumbing-site): [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes) Adapt Lambda handlers to Express routes · [SITE-07](#site-07-format-http-responses-and-errors) Format HTTP responses and errors · [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront) Check that an API request came through CloudFront · [SITE-08](#site-08-bootstrap-the-app-server) Bootstrap the app server · [SITE-09](#site-09-track-and-poll-async-api-requests) Track and poll async API requests
 - [Site pages and content](#site-pages-and-content-site): [SITE-10](#site-10-serve-general-site-pages) Serve general site pages · [SITE-11](#site-11-promote-sibling-products-and-partners) Promote sibling products and partners · [SITE-12](#site-12-map-the-site-structure) Map the site structure · [SITE-22](#site-22-source-and-publish-sourced-tax-facts) Source and publish sourced tax facts · [SITE-36](#site-36-compute-due-dates-from-sourced-rules) Compute due dates from sourced rules · [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs) Build the marketing site data, social images, brand shots and listing packs · [SITE-33](#site-33-check-the-tax-sources-each-week) Check the tax sources each week · [SITE-34](#site-34-check-the-compared-prices-each-month) Check the compared prices each month
 - [Frontend infrastructure](#frontend-infrastructure-site): [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts) Warm backend routes via prefetch scripts · [SITE-14](#site-14-render-page-chrome-and-widgets) Render page chrome and widgets · [SITE-15](#site-15-show-and-persist-cookie-consent) Show and persist cookie consent · [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries) Configure the frontend via TOML and env libraries · [SITE-17](#site-17-trace-and-secure-client-requests) Trace and secure client requests · [SITE-18](#site-18-bootstrap-the-frontend-module-bundle) Bootstrap the frontend module bundle · [SITE-19](#site-19-generate-qr-codes) Generate QR codes · [SITE-23](#site-23-render-a-submission-record-in-the-house-style) Render a submission record in the house style
@@ -703,6 +710,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in
 - [SITE-05](#site-05-submit-support-tickets) Submit support tickets
 - [SITE-24](#site-24-change-an-account-setting) Change an account setting
+- [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails
+- [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails
 - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event
 - [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy
 - [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check
@@ -710,6 +719,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site
 - [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML
 - [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages
+- [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list
+- [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current
+- [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
 <!-- /generated:group account-and-engagement-apis-site -->
 
 #### SITE-03 Capture feedback interest
@@ -761,6 +773,26 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** app/functions/account/accountSettingsPut.js, app/lib/accountSettings.js, app/data/dynamoDbBundleRepository.js, app/functions/account/bundleGet.js, web/public/settings.html, web/public/settings.page.js, web/public/lib/services/viewer-settings.js, app/unit-tests/functions/accountSettings.test.js, app/unit-tests/lib/accountSettings.test.js, web/browser-tests/settings.browser.test.js
 - **Keywords:** account settings, settings page, pass generation, preview features, operator features, settings cog, viewer settings
 - **Related:** SITE-05
+
+#### SITE-41 Send the due list's reminder emails
+
+- **Use when:** an account must get an email before a filing or payment on its due list is due.
+- **Does:** runReminders reads every row whose reminder job is due today or earlier from the job index. It groups rows by account. It sends one due-reminder email to each account whose dueReminders setting is on. It moves every row read to its next reminder date, or off the job after its last.
+- **Run:** daily at 06:00 UTC by the dueListReminders Lambda's schedule rule in AccountStack.java; `import { runReminders } from "app/functions/account/dueListReminders.js"`
+- **Entry:** `app/functions/account/dueListReminders.js:runReminders`; `app/lib/dueReminderDates.js:reminderDates`
+- **Files:** app/functions/account/dueListReminders.js, app/lib/dueReminderDates.js, app/data/dynamoDbDueListRepository.js, app/lib/customerEmailTemplates.js, app/lib/accountSettings.js, web/public/settings.page.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java, app/unit-tests/functions/dueListReminders.test.js, app/unit-tests/lib/customerEmailTemplates.test.js
+- **Keywords:** due list, due date reminders, reminder email, dueReminders, overdue, stale HMRC row, daily job
+- **Related:** SITE-24, SITE-42
+
+#### SITE-42 Send the watched company alert emails
+
+- **Use when:** an account must learn by email what the companies on its watch list filed at Companies House.
+- **Does:** dueListRefresh.js compareWatchedFilings keeps each filing newer than the last seen as an alert item, then moves seen. runWatchAlerts reads the kept alerts each day. It sends one watched-company-filed email to each account whose watchAlerts setting is on. It removes each alert it dealt with.
+- **Run:** daily at 06:00 UTC by the dueListReminders Lambda's schedule rule in AccountStack.java; `import { runWatchAlerts } from "app/functions/account/dueListReminders.js"`
+- **Entry:** `app/functions/account/dueListReminders.js:runWatchAlerts`; `app/functions/account/dueListRefresh.js:compareWatchedFilings`
+- **Files:** app/functions/account/dueListReminders.js, app/functions/account/dueListRefresh.js, app/services/dueListWatched.js, app/data/dynamoDbDueListRepository.js, app/lib/filingDescriptions.js, app/lib/customerEmailTemplates.js, app/functions/account/accountSettingsPut.js, app/unit-tests/functions/dueListReminders.test.js, app/unit-tests/functions/dueListRefresh.test.js, app/unit-tests/services/dueListWatched.test.js, app/unit-tests/lib/filingDescriptions.test.js
+- **Keywords:** watch alerts, watched company, filing history, company filed, watchAlerts, alert email, seen filing
+- **Related:** SITE-24, SITE-41
 
 #### SITE-27 Email the customer after a key event
 
@@ -831,6 +863,36 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** scripts/build-filing-pages.mjs, scripts/filing-pages.toml, web/unit-tests/filingPages.test.js, web/public/vat-return-from-a-spreadsheet.html, web/public/micro-entity-accounts.html, web/public/small-company-accounts.html, web/public/dormant-company-accounts.html, web/public/confirmation-statement.html, web/public/hmrc-company-tax-return-service-closed.html, web/public/company-accounts-by-software-from-april-2028.html, web/public/making-tax-digital-income-tax-over-30000.html, web/public/vat-return-due-date-and-penalty-points.html, web/public/lib/vat/penalty-rules.js, web/public/lib/vat/penalty-calculator.js, web/unit-tests/vatPenaltyRules.test.js, web/public/mtd-income-tax-checker.html, web/public/lib/itsa/scope-rules.js, web/public/lib/itsa/scope-checker.js, web/public/embed/mtd-income-tax-checker.html, web/public/embed/mtd-income-tax-checker.js, web/public/embed/mtd-income-tax-checker-frame.js, web/unit-tests/itsaScopeRules.test.js, web/public/compare/vendors.toml, web/public/mtd-vat-bridging-software-compared.html, web/public/company-accounts-filing-software-compared.html
 - **Keywords:** filing page, landing page, vat return from a spreadsheet, micro-entity accounts, small company accounts, dormant accounts, confirmation statement, search, seo, generated page
 - **Related:** SITE-14, SITE-31
+
+#### SITE-38 Read and change an account's due list
+
+- **Use when:** the due page or a test reads the account's businesses and the rows due for them, or adds, removes or closes one.
+- **Does:** dueListGet.js answers the account's businesses and rows from the due list table and reads no source. dueListBusinessPut.js adds, replaces or removes a business. dueListRowsPost.js stores the rows the page read from HMRC for one business. dueListUserRowPut.js stores a row the person entered, or closes a row.
+- **Run:** `GET /api/v1/due-list`; `PUT /api/v1/due-list/businesses/{id}`; `POST /api/v1/due-list/rows`; `PUT /api/v1/due-list/user-rows/{rowId}`
+- **Entry:** `app/functions/account/dueListGet.js:ingestHandler`; `app/functions/account/dueListBusinessPut.js:ingestHandler`; `app/functions/account/dueListRowsPost.js:ingestHandler`; `app/functions/account/dueListUserRowPut.js:ingestHandler`
+- **Files:** app/functions/account/dueListGet.js, app/functions/account/dueListBusinessPut.js, app/functions/account/dueListRowsPost.js, app/functions/account/dueListUserRowPut.js, app/data/dynamoDbDueListRepository.js, app/services/dueList.js, app/lib/dueListCount.js, web/public/due.html, web/public/due.page.js, app/unit-tests/functions/dueListGet.test.js, app/unit-tests/functions/dueListBusinessPut.test.js, app/unit-tests/functions/dueListRowsPost.test.js, app/unit-tests/functions/dueListUserRowPut.test.js, app/system-tests/dueList.system.test.js, web/browser-tests/dueList.browser.test.js, behaviour-tests/dueList.behaviour.test.js
+- **Keywords:** due list, what is due, deadlines, due dates, obligations, businesses, mark as done, director change, ico fee
+- **Related:** SITE-39, SITE-40
+
+#### SITE-39 Keep the due list's Companies House rows current
+
+- **Use when:** the due list's company or sole trader rows must follow the register, or the hourly refresh needs a change.
+- **Does:** dueListRefresh.js runs each hour. It reads each business whose refresh is due, reads each company's profile once and writes the rows of every account that holds it. It moves the next read to the next day.
+- **Run:** the hourly schedule `dueListRefreshSchedule` in AccountStack.java
+- **Entry:** `app/functions/account/dueListRefresh.js:refreshDueList`; `app/services/dueListCompaniesHouse.js:writeCompanyRows`
+- **Files:** app/functions/account/dueListRefresh.js, app/services/dueListCompaniesHouse.js, app/data/dynamoDbDueListRepository.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java, app/unit-tests/functions/dueListRefresh.test.js, app/unit-tests/services/dueListCompaniesHouse.test.js
+- **Keywords:** due list refresh, companies house rows, next accounts, confirmation statement due, sole trader rows, hourly job
+- **Related:** SITE-38
+
+#### SITE-40 Publish the due list as a calendar feed
+
+- **Use when:** a person wants the due list in Google Calendar, Apple Calendar or Outlook, or must stop or reset the feed.
+- **Does:** dueListCalendarFeedPost.js makes the account's feed address and stores only its hash; DELETE ends the feed. dueListCalendarGet.js answers the open rows as iCalendar for the address, with no sign-in.
+- **Run:** `POST /api/v1/due-list/calendar-feed`; `GET /api/v1/public/due-calendar/{token}`
+- **Entry:** `app/functions/account/dueListCalendarFeedPost.js:ingestHandler`; `app/functions/account/dueListCalendarGet.js:ingestHandler`
+- **Files:** app/functions/account/dueListCalendarFeedPost.js, app/functions/account/dueListCalendarGet.js, app/lib/dueListFeedToken.js, app/lib/dueListIcs.js, web/public/due.page.js, app/unit-tests/functions/dueListCalendarFeed.test.js, app/unit-tests/lib/dueListIcs.test.js
+- **Keywords:** calendar feed, ical, ics, webcal, google calendar, outlook, due list calendar
+- **Related:** SITE-38
 
 ### Server and API plumbing (SITE)
 
@@ -1616,7 +1678,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area CH -->
 - [OAuth and identity](#oauth-and-identity-ch): [CH-01](#ch-01-exchange-a-companies-house-oauth-token) Exchange a Companies House OAuth token · [CH-02](#ch-02-verify-the-companies-house-oauth-app-configuration) Verify the Companies House OAuth app configuration
-- [Company search and profile](#company-search-and-profile-ch): [CH-03](#ch-03-search-the-companies-house-register) Search the Companies House register · [CH-04](#ch-04-fetch-a-company-profile) Fetch a company profile · [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in · [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in · [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies
+- [Company search and profile](#company-search-and-profile-ch): [CH-03](#ch-03-search-the-companies-house-register) Search the Companies House register · [CH-04](#ch-04-fetch-a-company-profile) Fetch a company profile · [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in · [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in · [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies · [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record) Read plain reports on a company from its Companies House record
 - [Registered office and email](#registered-office-and-email-ch): [CH-05](#ch-05-file-a-change-of-registered-office-address) File a change of registered office address · [CH-06](#ch-06-file-a-change-of-registered-email-address) File a change of registered email address
 - [Micro-entity accounts filing](#micro-entity-accounts-filing-ch): [CH-07](#ch-07-render-micro-entity-and-small-company-accounts-for-review) Render micro-entity and small company accounts for review · [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house) File micro-entity accounts to Companies House · [CH-24](#ch-24-file-revised-accounts-to-companies-house) File revised accounts to Companies House · [CH-25](#ch-25-fill-the-accounts-forms-prior-year-from-the-last-filed-accounts) Fill the accounts forms' prior year from the last filed accounts · [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending) Poll Companies House for filings the reader left pending
 - [Company Tax Return filing](#company-tax-return-filing-ch): [CH-15](#ch-15-file-a-company-tax-return-with-hmrc) File a Company Tax Return with HMRC · [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets) File a Corporation Tax test scenario to TPVS or ETS · [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live) Send a company's own Company Tax Return to HMRC as a test in live · [CH-28](#ch-28-ask-hmrc-for-the-answer-to-a-company-tax-return-no-page-is-waiting-for) Ask HMRC for the answer to a Company Tax Return no page is waiting for
@@ -1659,6 +1721,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in
 - [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in
 - [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies
+- [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record) Read plain reports on a company from its Companies House record
 <!-- /generated:group company-search-and-profile-ch -->
 
 #### CH-03 Search the Companies House register
@@ -1710,6 +1773,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** web/public/companies-house/watchList.html, web/public/companies-house/watchList.page.js, web/public/lib/watch-list-button.js, web/public/lib/services/watch-list-service.js, app/lib/accountSettings.js, web/browser-tests/watchList.browser.test.js
 - **Keywords:** watch list, watched companies, company watch list, next accounts due, confirmation statement due, account setting
 - **Related:** CH-03, SITE-24
+
+#### CH-29 Read plain reports on a company from its Companies House record
+
+- **Use when:** a reader wants a company's filing record, people, share capital, charges, history or accounts figures from the register.
+- **Does:** companiesHouseCompanyReportGet.js answers one route for six reports. Each report is a module in app/lib/companyReports. Each module reads the register through companiesHouseCache.js. The cache trims each answer by its kind and keeps it for that kind's lifetime. cachedAccountsFigures maps a filed iXBRL document and keeps its figures for 400 days. The layer makes one call at a time and reads the cache only after a Companies House 429. The drill-down page shows each report with its definitions, read time and source line. No report gives an opinion; wording.js lists the words a report may not use.
+- **Run:** `GET /api/v1/companies-house/company/<company number>/reports/<filings|people|capital|charges|history|accounts>`; `npm run test:companiesHouseBehaviour-simulator`
+- **Entry:** `app/services/companiesHouseCache.js:cachedCompaniesHouseGet`; `app/functions/companies-house/companiesHouseCompanyReportGet.js:ingestHandler`; `web/public/companies-house/companyReports.page.js`
+- **Files:** app/services/companiesHouseCache.js, app/services/companiesHouseCacheDrop.js, app/functions/companies-house/companiesHouseCompanyReportGet.js, app/lib/companyReports/filings.js, app/lib/companyReports/people.js, app/lib/companyReports/capital.js, app/lib/companyReports/charges.js, app/lib/companyReports/history.js, app/lib/companyReports/accounts.js, app/lib/companyReports/wording.js, web/public/companies-house/companyReports.page.js, app/unit-tests/services/companiesHouseCache.test.js, app/unit-tests/services/companiesHouseCacheDrop.test.js, app/unit-tests/services/companiesHouseCacheFigures.test.js, app/unit-tests/functions/companiesHouseCompanyReportGet.test.js, app/unit-tests/lib/companyReports/accounts.test.js, app/unit-tests/lib/companyReports/capital.test.js, app/unit-tests/lib/companyReports/capitalShares.test.js, app/unit-tests/lib/companyReports/charges.test.js, app/unit-tests/lib/companyReports/filings.test.js, app/unit-tests/lib/companyReports/history.test.js, app/unit-tests/lib/companyReports/people.test.js, app/unit-tests/lib/companyReports/wording.test.js, web/browser-tests/companyReports.browser.test.js
+- **Keywords:** company reports, filing history, timeliness, officers, persons with significant control, share capital, charges, insolvency, registered office, name history, accounts figures, companies house cache
+- **Related:** CH-03, CH-04, CH-20
 
 ### Registered office and email (CH)
 
@@ -4615,7 +4688,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- generated:area DATA -->
 - [Lake ingestion](#lake-ingestion-data): [DATA-01](#data-01-publish-activity-events-to-the-bus) Publish activity events to the bus · [DATA-02](#data-02-transform-activity-events-into-lake-rows) Transform activity events into lake rows · [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows) Transform alarm state changes into lake rows · [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake) Stream DynamoDB table changes into the lake · [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables) Pull GA4 daily BigQuery aggregate tables · [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export) Pull GA4 reports and BigQuery event export · [DATA-07](#data-07-pull-github-operator-effort-data) Pull GitHub operator-effort data · [DATA-08](#data-08-copy-the-aws-focus-cost-export) Copy the AWS FOCUS cost export · [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake · [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake · [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake
 - [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data): [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views · [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks · [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events · [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month) Refresh the AI vendors' published address ranges each month · [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup · [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena · [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard · [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data · [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds · [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format
-- [Nightly publish and orchestration](#nightly-publish-and-orchestration-data): [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot · [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API · [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard) Capture AWS console figures as images for the operator dashboard · [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators) Serve a captured AWS console image to operators · [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing) Publish the nightly raw export for indexing · [DATA-21](#data-21-publish-nightly-business-metrics-to-cloudwatch) Publish nightly business metrics to CloudWatch · [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow) Orchestrate the nightly ingestion workflow · [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch) Replay one analytics nightly by dispatch
+- [Nightly publish and orchestration](#nightly-publish-and-orchestration-data): [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot · [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API · [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard) Capture AWS console figures as images for the operator dashboard · [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators) Serve a captured AWS console image to operators · [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator) Read one receipt or bundle record by key for the operator · [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing) Publish the nightly raw export for indexing · [DATA-21](#data-21-publish-nightly-business-metrics-to-cloudwatch) Publish nightly business metrics to CloudWatch · [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow) Orchestrate the nightly ingestion workflow · [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch) Replay one analytics nightly by dispatch
 - [Site-side analytics and RUM](#site-side-analytics-and-rum-data): [DATA-23](#data-23-classify-visitor-kind-as-human-bot-or-synthetic) Classify visitor kind as human, bot or synthetic · [DATA-24](#data-24-load-ga4-analytics-on-site-pages) Load GA4 analytics on site pages · [DATA-25](#data-25-configure-and-gate-cloudwatch-rum) Configure and gate CloudWatch RUM · [DATA-26](#data-26-render-the-operator-objectives-dashboard) Render the operator objectives dashboard
 - [SQL views](#sql-views-data): [DATA-27](#data-27-sql-views-activity-and-traffic) SQL views: activity and traffic · [DATA-68](#data-68-sql-view-campaign-results-by-place) SQL view: campaign results by place · [DATA-28](#data-28-sql-views-revenue-and-subscription) SQL views: revenue and subscription · [DATA-29](#data-29-sql-views-submission-and-compliance) SQL views: submission and compliance · [DATA-30](#data-30-sql-views-cost) SQL views: cost · [DATA-31](#data-31-sql-views-dora-and-operations) SQL views: DORA and operations
 - [Google Ads administration](#google-ads-administration-data): [DATA-32](#data-32-sync-the-google-ads-account) Sync the Google Ads account · [DATA-33](#data-33-read-the-google-ads-account-inventory) Read the Google Ads account inventory · [DATA-34](#data-34-report-google-ads-campaign-performance) Report Google Ads campaign performance · [DATA-35](#data-35-forecast-google-ads-keyword-performance) Forecast Google Ads keyword performance · [DATA-36](#data-36-answer-google-ads-questions-from-live-data) Answer Google Ads questions from live data
@@ -4870,6 +4943,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API
 - [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard) Capture AWS console figures as images for the operator dashboard
 - [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators) Serve a captured AWS console image to operators
+- [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator) Read one receipt or bundle record by key for the operator
 - [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing) Publish the nightly raw export for indexing
 - [DATA-21](#data-21-publish-nightly-business-metrics-to-cloudwatch) Publish nightly business metrics to CloudWatch
 - [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow) Orchestrate the nightly ingestion workflow
@@ -4915,6 +4989,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** app/functions/analytics/operatorConsoleImageGet.js, app/unit-tests/analytics/operatorConsoleImageGet.test.js, app/lib/consoleCaptureStore.js
 - **Keywords:** console image api, operator bundle entitlement, captured graph, png response, operator dashboard route
 - **Related:** DATA-19, DATA-65
+
+#### DATA-78 Read one receipt or bundle record by key for the operator
+
+- **Use when:** a session or a skill needs one receipt's or one bundle's retention date and status by its key, without AWS credentials for DynamoDB.
+- **Does:** operatorRecordGet.js is the GET /api/v1/operator/record Lambda. Its ingestHandler takes the operator token or the operator bundle, does one GetItem on the receipts or the bundles table by hashed sub and sort key, and returns the record's ttl as a date, whether it is past, and the non-personal fields on an allow-list. It never scans or queries a table.
+- **Run:** `GET /api/v1/operator/record?table=receipts&hashedSub=<hashedSub>&sort=<receiptId>`
+- **Entry:** `app/functions/analytics/operatorRecordGet.js:ingestHandler`
+- **Files:** app/functions/analytics/operatorRecordGet.js, app/unit-tests/analytics/operatorRecordGet.test.js
+- **Keywords:** operator record, receipt ttl, bundle expiry, get item, operator token, record by key
+- **Related:** DATA-19
 
 #### DATA-20 Publish the nightly raw export for indexing
 
@@ -5585,11 +5669,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### MCP-24 Hand the VAT, accounts and Company Tax Return figures to the browser to file
 
 - **Use when:** an assistant has derived a VAT return, a company's micro-entity or small company accounts or a Company Tax Return, and the user must check and file it on the Submit page.
-- **Does:** prepareVatReturn, prepareMicroEntityAccounts, prepareSmallCompanyAccounts and prepareCompanyTaxReturn in mcp/lib/handoff-tools.js derive the figures again from the loaded book and build the link to the form with them in the URL fragment as "#books=<base64url JSON>", after a query that names the assistant as the campaign source ("?utm_source=<client kind>&utm_medium=mcp"). They file nothing and call no service; the fragment never reaches a server.
+- **Does:** prepareVatReturn, prepareMicroEntityAccounts, prepareSmallCompanyAccounts and prepareCompanyTaxReturn in mcp/lib/handoff-tools.js derive the figures again from the loaded book and build the link to the form with them in the URL fragment as "#books=<base64url JSON>", after a query that names the assistant as the campaign source ("?utm_source=<client kind>&utm_medium=mcp"). They file nothing and call no service; the fragment never reaches a server. prepareVatPayment answers what a return leaves to pay, the link to the VAT liabilities page and HMRC's bank details with the 9-digit VAT registration number as the reference; it pays nothing.
 - **Run:** no command; see Does and Entry
-- **Entry:** `mcp/lib/handoff-tools.js:prepareVatReturn`; `mcp/lib/handoff-tools.js:prepareMicroEntityAccounts`; `mcp/lib/handoff-tools.js:prepareSmallCompanyAccounts`; `mcp/lib/handoff-tools.js:prepareCompanyTaxReturn`; `mcp/lib/handoff-tools.js:handoffLink`
-- **Files:** mcp/lib/handoff-tools.js, mcp/test/handoff-tools.test.js, web/public/widgets/books-import.js
-- **Keywords:** prepare_vat_return, prepare_micro_entity_accounts, prepare_small_company_accounts, prepare_company_tax_return, hand off, books fragment, form link, file in the browser
+- **Entry:** `mcp/lib/handoff-tools.js:prepareVatReturn`; `mcp/lib/handoff-tools.js:prepareVatPayment`; `mcp/lib/handoff-tools.js:prepareMicroEntityAccounts`; `mcp/lib/handoff-tools.js:prepareSmallCompanyAccounts`; `mcp/lib/handoff-tools.js:prepareCompanyTaxReturn`; `mcp/lib/handoff-tools.js:handoffLink`
+- **Files:** mcp/lib/handoff-tools.js, mcp/test/handoff-tools.test.js, mcp/lib/vat-payment-links.js, mcp/test/vat-payment.test.js, web/public/widgets/books-import.js
+- **Keywords:** prepare_vat_return, prepare_micro_entity_accounts, prepare_small_company_accounts, prepare_company_tax_return, prepare_vat_payment, pay VAT, hand off, books fragment, form link, file in the browser
 - **Related:** MCP-05
 
 #### MCP-25 Show a VAT return as a card inside the assistant
@@ -5809,7 +5893,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [Local dev environment & secrets](#local-dev-environment--secrets-dev): [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments) Start the proxy and simulator local dev environments · [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets) Fetch and publish proxy-variant secrets · [DEV-60](#dev-60-fetch-the-local-tls-certificate) Fetch the local TLS certificate · [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle) Manage the durable Cognito test-user lifecycle
 - [Test fixtures, reports & DynamoDB export](#test-fixtures-reports--dynamodb-export-dev): [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports) Export and embed DynamoDB test state in reports · [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures) Provide shared unit/system-test fixtures · [DEV-19](#dev-19-provide-shared-behaviour-test-fixtures-and-steps) Provide shared behaviour-test fixtures and steps · [DEV-20](#dev-20-check-spdx-licence-headers) Check SPDX licence headers · [DEV-21](#dev-21-verify-module-wiring-and-repository-shape) Verify module wiring and repository shape
 - [Build hygiene, toolchain & docs](#build-hygiene-toolchain--docs-dev): [DEV-22](#dev-22-clean-and-update-local-build-state) Clean and update local build state · [DEV-23](#dev-23-configure-the-test-and-lint-toolchains) Configure the test and lint toolchains · [DEV-24](#dev-24-document-developer-setup-and-repository-conventions) Document developer setup and repository conventions · [DEV-25](#dev-25-maintain-the-specialist-agent-prompt-library) Maintain the specialist agent prompt library · [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks) Enforce Claude Code conventions via rules and hooks
-- [Claude Code delivery-cycle skills](#claude-code-delivery-cycle-skills-dev): [DEV-27](#dev-27-render-the-open-work-board) Render the open-work board · [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents) Work NEXT.md as dispatched sub-agents · [DEV-29](#dev-29-refine-nextmd-before-a-wave) Refine NEXT.md before a wave · [DEV-30](#dev-30-run-the-delivery-cycle-unattended) Run the delivery cycle unattended · [DEV-31](#dev-31-watch-github-ci-to-green) Watch GitHub CI to green · [DEV-32](#dev-32-merge-every-pr-that-is-ready) Merge every PR that is ready · [DEV-33](#dev-33-preview-what-auto-merge-would-do) Preview what auto-merge would do · [DEV-34](#dev-34-clean-up-stale-deployments-and-branches) Clean up stale deployments and branches · [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts) Find unused and duplicated workflows, scripts and npm scripts · [DEV-35](#dev-35-cool-down-an-overloaded-batch) Cool down an overloaded batch · [DEV-36](#dev-36-resume-normal-work-from-cool-down) Resume normal work from cool-down · [DEV-37](#dev-37-write-the-session-report) Write the session report · [DEV-38](#dev-38-write-plain-human-prose) Write plain, human prose · [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue) Sync Stripe products and prices from the catalogue · [DEV-40](#dev-40-record-a-product-demo-video) Record a product demo video · [DEV-41](#dev-41-publish-videos-to-the-youtube-channel) Publish videos to the YouTube channel · [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer) Look up a VAT submission-failure alarm's customer · [DEV-43](#dev-43-find-existing-tooling-before-building-any) Find existing tooling before building any · [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally) Check a batch against every CI gate locally · [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions) Match donors to submit accounts and their submissions · [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them) Judge screenshots as a reader sees them · [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page) Capture a screenshot of every site page · [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server) Browse the deployed site with a headless browser MCP server · [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server) Mint the signed-in browser state for the MCP server · [DEV-50](#dev-50-explore-the-deployed-site-role-by-role) Explore the deployed site role by role · [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday) Crawl the deployed site blind every Sunday · [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page) Diff two weekly crawls page by page · [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation) Repair a paid Stripe charge that has no activation · [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report) Run a behaviour suite with synthetic account or report · [DEV-55](#dev-55-review-the-operator-dashboard) Review the operator dashboard · [DEV-56](#dev-56-audit-the-workspaces-technical-debt) Audit the workspace's technical debt · [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session) Run a time-boxed marketing campaign session · [DEV-58](#dev-58-search-community-threads-for-the-campaign-skill) Search community threads for the campaign skill · [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board · [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks · [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now · [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery · [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session · [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator · [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute · [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk) Check that each AWS SSO profile is live for the CLI and the SDK · [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
+- [Claude Code delivery-cycle skills](#claude-code-delivery-cycle-skills-dev): [DEV-27](#dev-27-render-the-open-work-board) Render the open-work board · [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents) Work NEXT.md as dispatched sub-agents · [DEV-29](#dev-29-refine-nextmd-before-a-wave) Refine NEXT.md before a wave · [DEV-30](#dev-30-run-the-delivery-cycle-unattended) Run the delivery cycle unattended · [DEV-31](#dev-31-watch-github-ci-to-green) Watch GitHub CI to green · [DEV-32](#dev-32-merge-every-pr-that-is-ready) Merge every PR that is ready · [DEV-33](#dev-33-preview-what-auto-merge-would-do) Preview what auto-merge would do · [DEV-34](#dev-34-clean-up-stale-deployments-and-branches) Clean up stale deployments and branches · [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts) Find unused and duplicated workflows, scripts and npm scripts · [DEV-35](#dev-35-cool-down-an-overloaded-batch) Cool down an overloaded batch · [DEV-36](#dev-36-resume-normal-work-from-cool-down) Resume normal work from cool-down · [DEV-37](#dev-37-write-the-session-report) Write the session report · [DEV-38](#dev-38-write-plain-human-prose) Write plain, human prose · [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue) Sync Stripe products and prices from the catalogue · [DEV-40](#dev-40-record-a-product-demo-video) Record a product demo video · [DEV-41](#dev-41-publish-videos-to-the-youtube-channel) Publish videos to the YouTube channel · [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer) Look up a VAT submission-failure alarm's customer · [DEV-43](#dev-43-find-existing-tooling-before-building-any) Find existing tooling before building any · [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally) Check a batch against every CI gate locally · [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions) Match donors to submit accounts and their submissions · [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them) Judge screenshots as a reader sees them · [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page) Capture a screenshot of every site page · [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server) Browse the deployed site with a headless browser MCP server · [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server) Mint the signed-in browser state for the MCP server · [DEV-50](#dev-50-explore-the-deployed-site-role-by-role) Explore the deployed site role by role · [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday) Crawl the deployed site blind every Sunday · [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page) Diff two weekly crawls page by page · [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation) Repair a paid Stripe charge that has no activation · [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report) Run a behaviour suite with synthetic account or report · [DEV-55](#dev-55-review-the-operator-dashboard) Review the operator dashboard · [DEV-56](#dev-56-audit-the-workspaces-technical-debt) Audit the workspace's technical debt · [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session) Run a time-boxed marketing campaign session · [DEV-58](#dev-58-search-community-threads-for-the-campaign-skill) Search community threads for the campaign skill · [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board · [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks · [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now · [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery · [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session · [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator · [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute · [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked · [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
 <!-- /generated:area DEV -->
 
 ### Simulator server & OAuth mocks (DEV)
@@ -5903,7 +5987,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### DEV-08 Simulate HMRC VAT MTD API
 
 - **Use when:** a test needs VAT returns, obligations, liabilities, payments or penalties without a real HMRC call.
-- **Does:** apiEndpoint in vat-returns.js handles POST and GET /organisations/vat/{vrn}/returns. It validates the 9-box body with validateVatReturnBody, then stores the return and returns a mock receipt. Companion route files answer VAT obligations, liabilities, payments and penalties, each keyed by the Gov-Test-Scenario header.
+- **Does:** apiEndpoint in vat-returns.js handles POST and GET /organisations/vat/{vrn}/returns. It validates the 9-box body with validateVatReturnBody, then stores the return and returns a mock receipt; a GET answers the stored return, or 404 NOT_FOUND for a period key with none, as HMRC does. Obligations carry random period keys kept for each VAT registration number. Companion route files answer VAT obligations, liabilities, payments and penalties, each keyed by the Gov-Test-Scenario header.
 - **Run:** `import { apiEndpoint } from "app/http-simulator/routes/vat-returns.js"`; `import { apiEndpoint } from "app/http-simulator/routes/vat-obligations.js"`
 - **Entry:** `app/http-simulator/routes/vat-returns.js:apiEndpoint`; `app/http-simulator/routes/vat-obligations.js:apiEndpoint`
 - **Files:** app/http-simulator/routes/vat-returns.js, app/http-simulator/routes/vat-obligations.js, app/http-simulator/routes/vat-liabilities.js, app/http-simulator/routes/vat-payments.js, app/http-simulator/routes/vat-penalties.js, app/http-simulator/scenarios/returns.js, app/http-simulator/scenarios/obligations.js, app/http-simulator/scenarios/liabilities.js, app/http-simulator/scenarios/payments.js, app/http-simulator/scenarios/penalties.js, app/unit-tests/http-simulator/scenarios/liabilities.test.js, app/unit-tests/http-simulator/scenarios/obligations.test.js, app/unit-tests/http-simulator/scenarios/payments.test.js, app/unit-tests/http-simulator/scenarios/penalties.test.js
@@ -6158,7 +6242,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session
 - [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator
 - [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute
-- [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk) Check that each AWS SSO profile is live for the CLI and the SDK
+- [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked
 - [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
 <!-- /generated:group claude-code-delivery-cycle-skills-dev -->
 
@@ -6559,11 +6643,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Keywords:** collab loop, cloud offload, cloud workers, submit-cloud, spreadsheets-cloud, spreadsheets rows, collaborate, iterate, wave set, idempotent loop, laptop load, setup currency, reload skills
 - **Related:** DEV-30, DEV-65, DEV-66
 
-#### DEV-68 Check that each AWS SSO profile is live for the CLI and the SDK
+#### DEV-68 Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked
 
-- **Use when:** a skill or session is about to call AWS, or must decide whether to ask the operator for an SSO login.
-- **Does:** sso-check.sh runs aws sts get-caller-identity and a Node default-chain GetCallerIdentity for each profile. It prints one line per profile: live, CLI cache only, or expired. The CLI answers from its cached role credentials for 8 hours, while Node scripts need the SSO token itself. It reads the token's expiresAt from the ~/.aws/sso/cache file of the profile's sso_session. It exits 1 when any profile is not live.
-- **Run:** `scripts/sso-check.sh`; `scripts/sso-check.sh diya-submit-ci diya-submit-prod`; `scripts/sso-check.sh --expires-at diya-submit-ci`
+- **Use when:** a skill or session is about to call AWS, or must decide whether the session profile needs a new `scripts/aws-session.sh` run or the operator needs asking for an SSO login.
+- **Does:** sso-check.sh checks the session profile (diya-submit-ci-session, made by aws-session.sh) by default, and each SSO profile named on the command line. For each profile it runs aws sts get-caller-identity and a Node default-chain GetCallerIdentity for each profile. It prints one line per profile: live, CLI cache only, or expired. The CLI answers from its cached role credentials for 8 hours, while Node scripts need the SSO token itself. It reads the token's expiresAt from the ~/.aws/sso/cache file of the profile's sso_session. It exits 1 when any profile is not live. An SSO profile is step 4 of the credential order: the session asks the operator first.
+- **Run:** `scripts/sso-check.sh`; `scripts/sso-check.sh diya-submit-ci diya-submit-prod` (SSO profiles: ask the operator first); `scripts/sso-check.sh --expires-at diya-submit-ci`
 - **Entry:** `scripts/sso-check.sh:check_profile`
 - **Files:** scripts/sso-check.sh, app/unit-tests/scripts/ssoCheck.test.js
 - **Keywords:** sso check, sso login, expired token, cli cache, get-caller-identity, aws profile, sso session, expiresAt
@@ -7287,6 +7371,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - accounts data product: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
 - accounts document: [CH-16](#ch-16-check-an-accounts-ixbrl-document-as-a-reader-sees-it)
 - accounts due: [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in)
+- accounts figures: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - accounts filing: [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - accounts review: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
 - accounts staging: [DATA-48](#data-48-stage-paypal-transactions-for-reconciliation), [DATA-49](#data-49-stage-stripe-transactions-for-reconciliation)
@@ -7359,6 +7444,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - alarm_state_changes: [DATA-11](#data-11-run-glue-data-quality-checks)
 - alarms table: [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard)
 - alarms view: [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows)
+- alert email: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - alert routing: [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms)
 - alert thresholds: [DATA-41](#data-41-assert-gcp-billing-budget-and-stray-project)
 - alert topic: [OPS-119](#ops-119-provision-the-ops-stack)
@@ -7453,7 +7539,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - aws credentials: [OPS-145](#ops-145-assume-an-aws-role-by-oidc-with-an-optional-chained-deploy-role), [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - aws health: [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events)
 - aws health fixture: [OPS-188](#ops-188-prove-the-trusted-event-path-on-ci-and-prod)
-- aws profile: [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk)
+- aws profile: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - aws sdk: [OPS-82](#ops-82-provide-a-shared-dynamodb-client)
 - aws security credentials supplier: [DATA-37](#data-37-federate-lambda-credentials-to-google-cloud)
 - aws session: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
@@ -7600,6 +7686,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - bundle auto-grant: [DEV-07](#dev-07-simulate-the-public-demos-billing-and-oauth)
 - bundle catalogue: [BILL-44](#bill-44-document-the-price-update-project), [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue)
 - bundle entitlement: [CH-04](#ch-04-fetch-a-company-profile), [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api)
+- bundle expiry: [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator)
 - bundle mapping: [BILL-35](#bill-35-load-and-query-the-productactivity-catalogue)
 - bundle not granted: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
 - bundleentitlementerror: [BILL-04](#bill-04-enforce-bundle-entitlement-on-a-request)
@@ -7615,12 +7702,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - business review: [DEV-55](#dev-55-review-the-operator-dashboard)
 - business source adjustable summary: [HMRC-16](#hmrc-16-trigger-and-adjust-the-business-source-adjustable-summary)
 - business views: [DATA-10](#data-10-create-or-replace-athena-business-views)
+- businesses: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - cache: [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in), [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in)
 - cache scope: [SS-29](#ss-29-serve-diya-gl-as-an-offline-pwa)
 - cached formula results: [SS-16](#ss-16-write-workbooks-from-diya-gl-data)
 - cached status: [BILL-13](#bill-13-check-a-clients-authorisation-status)
 - caching policy: [OPS-115](#ops-115-provision-the-edgecloudfront-stack)
 - calculator: [SITE-22](#site-22-source-and-publish-sourced-tax-facts), [SS-01](#ss-01-run-the-diya-gl-calculation-engine)
+- calendar feed: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - callback: [SITE-01](#site-01-sign-customers-in-via-cognito)
 - called workflow: [OPS-33](#ops-33-enforce-workflow-to-workflow-permission-grants)
 - calls projector: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
@@ -7686,7 +7775,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - channel uploads: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
 - charge no activation: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
 - charge reference: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
-- charges: [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
+- charges: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record), [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
 - chat harness: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
 - chat harness on prod: [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - chat routing: [OPS-70](#ops-70-forward-operational-activity-events-to-telegram)
@@ -7733,7 +7822,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - clear: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - clear-out: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - cli: [BILL-11](#bill-11-generate-admin-passes-from-cli-or-workflow)
-- cli cache: [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk)
+- cli cache: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - clicks: [DATA-69](#data-69-report-search-console-search-analytics-and-url-inspection)
 - client: [BILL-12](#bill-12-invite-a-client-to-authorise-agent-access), [BILL-13](#bill-13-check-a-clients-authorisation-status), [BILL-14](#bill-14-cancel-a-pending-client-authorisation-invite), [BILL-15](#bill-15-move-a-book-to-a-client)
 - client credentials: [HMRC-43](#hmrc-43-check-a-header-shape-with-hmrcs-validator-using-synthetic-values)
@@ -7815,9 +7904,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - compaction alternative: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - companies house: [CH-01](#ch-01-exchange-a-companies-house-oauth-token), [CH-02](#ch-02-verify-the-companies-house-oauth-app-configuration), [CH-03](#ch-03-search-the-companies-house-register), [CH-04](#ch-04-fetch-a-company-profile), [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in), [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in), [CH-05](#ch-05-file-a-change-of-registered-office-address), [CH-06](#ch-06-file-a-change-of-registered-email-address), [CH-07](#ch-07-render-micro-entity-and-small-company-accounts-for-review), [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house), [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending), [CH-09](#ch-09-query-and-submit-document-transactions), [CH-10](#ch-10-fetch-http-with-a-timeout), [CH-12](#ch-12-generate-synthetic-test-companies), [CH-13](#ch-13-map-the-frc-ixbrl-taxonomy-and-validate-accounts), [CH-26](#ch-26-build-validate-and-file-the-companies-house-forms-test-submissions), [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does), [CH-18](#ch-18-judge-a-companies-house-review-as-the-xml-team-would), [CH-14](#ch-14-provision-the-companies-house-cdk-stack), [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state), [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - companies house accounts: [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api)
+- companies house cache: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - companies house codes: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - companies house deadline: [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events)
 - companies house keys: [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets)
+- companies house rows: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - company accounts: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - company authentication code: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - company background page: [SITE-11](#site-11-promote-sibling-products-and-partners)
@@ -7825,11 +7916,13 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - company book owner prefix: [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake)
 - company book pull: [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake)
 - company facts: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
+- company filed: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - company filing deadlines: [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in)
 - company number: [CH-04](#ch-04-fetch-a-company-profile)
 - company package: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
 - company profile: [CH-04](#ch-04-fetch-a-company-profile)
 - company register: [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in)
+- company reports: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - company search: [CH-03](#ch-03-search-the-companies-house-register), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - company tax return: [CH-15](#ch-15-file-a-company-tax-return-with-hmrc), [CH-28](#ch-28-ask-hmrc-for-the-answer-to-a-company-tax-return-no-page-is-waiting-for)
 - company watch list: [CH-23](#ch-23-keep-a-watch-list-of-companies)
@@ -7859,7 +7952,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - configuration set: [OPS-182](#ops-182-provision-the-customer-email-sender)
 - configure-aws-credentials: [OPS-145](#ops-145-assume-an-aws-role-by-oidc-with-an-optional-chained-deploy-role)
 - confirmation statement: [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages)
-- confirmation statement due: [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in), [CH-23](#ch-23-keep-a-watch-list-of-companies)
+- confirmation statement due: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current), [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in), [CH-23](#ch-23-keep-a-watch-list-of-companies)
 - conflict card: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - connector directory: [MCP-27](#mcp-27-sync-the-plugin-folder-to-the-public-plugin-repository)
 - connector listing: [MCP-28](#mcp-28-record-where-claudes-connector-directory-shows-us-for-each-search-term), [MCP-23](#mcp-23-validate-and-publish-the-mcp-registry-entry)
@@ -7993,6 +8086,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - daily cap: [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths)
 - daily check: [OPS-48](#ops-48-verify-backup-health-daily)
 - daily cron: [SS-41](#ss-41-run-the-scheduled-dependency-and-tax-data-update-workflow)
+- daily job: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - daily sitemap: [OPS-163](#ops-163-submit-the-declared-sitemaps-to-search-console-daily)
 - dark mode: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - dashboard: [HMRC-09](#hmrc-09-retrieve-itsa-business-details)
@@ -8026,7 +8120,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - dead script: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
 - deadline read: [OPS-188](#ops-188-prove-the-trusted-event-path-on-ci-and-prod)
 - deadline rules: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
-- deadlines: [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
+- deadlines: [SITE-38](#site-38-read-and-change-an-accounts-due-list), [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
 - debugger client: [DEV-02](#dev-02-simulate-local-app-oauth)
 - decisions: [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board)
 - declare and verify: [BILL-29](#bill-29-assert-the-paypal-donate-button-configuration)
@@ -8107,6 +8201,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - device id: [HMRC-25](#hmrc-25-build-hmrc-fraud-prevention-headers), [MCP-22](#mcp-22-read-the-machine-for-hmrc-fraud-prevention-headers)
 - digital pass: [BILL-06](#bill-06-generate-a-token-charged-pass)
 - direct api gateway: [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront)
+- director change: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - directors advances: [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api)
 - directory listing: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs), [OPS-212](#ops-212-check-the-listing-register-against-the-bundle-catalogue-monthly)
 - directory reviewer: [MCP-26](#mcp-26-seed-the-demo-reviewer-user-and-its-two-sample-books)
@@ -8190,7 +8285,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - dry run: [BILL-41](#bill-41-backfill-the-stripe-test-mode-qualifier), [OPS-16](#ops-16-run-dynamodb-data-migrations), [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure)
 - dt partition: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - dt partition projection: [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data)
-- due dates: [SITE-36](#site-36-compute-due-dates-from-sourced-rules), [HMRC-03](#hmrc-03-retrieve-vat-obligations), [HMRC-10](#hmrc-10-retrieve-itsa-obligations)
+- due date reminders: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
+- due dates: [SITE-38](#site-38-read-and-change-an-accounts-due-list), [SITE-36](#site-36-compute-due-dates-from-sourced-rules), [HMRC-03](#hmrc-03-retrieve-vat-obligations), [HMRC-10](#hmrc-10-retrieve-itsa-obligations)
+- due list: [SITE-41](#site-41-send-the-due-lists-reminder-emails), [SITE-38](#site-38-read-and-change-an-accounts-due-list)
+- due list calendar: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
+- due list refresh: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
+- duereminders: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - duplicate mechanism: [DEV-43](#dev-43-find-existing-tooling-before-building-any)
 - duplicate script: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
 - duplicate workflow: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
@@ -8291,10 +8391,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - expire pass: [BILL-56](#bill-56-delete-generated-passes)
 - expire-sandbox: [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle)
 - expire-sandbox lifecycle: [BILL-39](#bill-39-cdk-diya-gl-stack)
-- expired token: [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk)
+- expired token: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - expiredtoken: [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id)
 - expires at: [OPS-165](#ops-165-check-every-secret-against-its-rotation-schedule)
-- expiresat: [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk)
+- expiresat: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - expiry: [BILL-42](#bill-42-parse-iso-8601-durations-for-expiry)
 - expiry window: [OPS-12](#ops-12-clean-up-expired-test-users)
 - explicit date: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
@@ -8346,6 +8446,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - filing api: [CH-09](#ch-09-query-and-submit-document-transactions)
 - filing base url: [CH-09](#ch-09-query-and-submit-document-transactions)
 - filing callback: [CH-01](#ch-01-exchange-a-companies-house-oauth-token)
+- filing history: [SITE-42](#site-42-send-the-watched-company-alert-emails), [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - filing page: [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages)
 - filing periods: [HMRC-03](#hmrc-03-retrieve-vat-obligations)
 - filleted: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
@@ -8445,10 +8546,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - geo state: [OPS-46](#ops-46-query-and-persist-per-consumer-security-state-records)
 - get /api/v1/companies-house/company: [CH-04](#ch-04-fetch-a-company-profile)
 - get /api/v1/companies-house/search: [CH-03](#ch-03-search-the-companies-house-register)
+- get item: [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator)
 - get snapshot: [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api)
 - get vat return: [HMRC-02](#hmrc-02-retrieve-a-submitted-vat-return)
 - get version: [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book)
-- get-caller-identity: [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk)
+- get-caller-identity: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - get-names: [OPS-02](#ops-02-derive-environment-and-deployment-names-from-a-branch)
 - get_vat_receipt: [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api)
 - getmetricwidgetimage: [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard)
@@ -8490,6 +8592,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - google analytics: [SS-31](#ss-31-load-ga4-analytics-with-consent-gating)
 - google application credentials: [DATA-53](#data-53-reach-google-cloud-from-a-local-session-via-aws-sso)
 - google auth helper: [DATA-47](#data-47-authenticate-google-cloud-scripts-via-federated-credentials)
+- google calendar: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - google cloud apply: [OPS-67](#ops-67-apply-google-cloud--ga4-infrastructure)
 - google cloud inventory: [DATA-43](#data-43-read-the-google-cloud-and-ga4-inventory)
 - google drive: [SS-28](#ss-28-store-books-in-google-drive)
@@ -8613,6 +8716,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - hosted ui: [SITE-01](#site-01-sign-customers-in-via-cognito), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - hotspots: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
 - hourly: [BILL-05](#bill-05-reconcile-bundle-capacity-counters)
+- hourly job: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - house style: [SITE-23](#site-23-render-a-submission-record-in-the-house-style)
 - hreflang: [SITE-30](#site-30-build-the-welsh-pages), [DATA-76](#data-76-check-every-sites-live-pages-the-way-the-search-engines-site-audits-do)
 - http client: [CH-10](#ch-10-fetch-http-with-a-timeout)
@@ -8632,8 +8736,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - iam workloadidentityuser: [DATA-42](#data-42-sync-gcp-workload-identity-and-org-policy)
 - iam-safe name: [OPS-125](#ops-125-name-and-tag-cdk-resources-consistently)
 - iap brand: [DATA-43](#data-43-read-the-google-cloud-and-ga4-inventory)
+- ical: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - ico checklist: [OPS-42](#ops-42-guide-icogdpr-compliance)
 - ico compliance: [OPS-42](#ops-42-guide-icogdpr-compliance)
+- ico fee: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
+- ics: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - id token: [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures)
 - idempotence: [SS-14](#ss-14-verify-export-and-report-roundtrip-and-stability)
 - idempotent enable: [DATA-40](#data-40-enable-required-google-cloud-apis)
@@ -8675,6 +8782,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - init fill submit verify: [HMRC-36](#hmrc-36-provide-itsa-behaviour-test-step-helpers)
 - inline css: [SITE-23](#site-23-render-a-submission-record-in-the-house-style)
 - inline xbrl: [CH-16](#ch-16-check-an-accounts-ixbrl-document-as-a-reader-sees-it)
+- insolvency: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - installation token: [OPS-85](#ops-85-obtain-and-use-github-app-api-tokens)
 - integration calls: [OPS-164](#ops-164-record-an-outbound-call-to-hmrc-companies-house-or-stripe), [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - integrations tab: [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot)
@@ -8884,6 +8992,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - manual review: [OPS-95](#ops-95-generate-wcag-accessibility-compliance-rows)
 - manual stack deploy: [OPS-08](#ops-08-deploy-a-single-cdk-stack-on-demand)
 - mapixbrlaccounts: [CH-25](#ch-25-fill-the-accounts-forms-prior-year-from-the-last-filed-accounts)
+- mark as done: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - markdown: [OPS-214](#ops-214-write-llmstxt-llms-fulltxt-and-a-markdown-copy-of-each-page-into-the-deployed-web-root)
 - marketing: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
 - marketing assets: [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video)
@@ -8983,6 +9092,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - my earnings: [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals)
 - my generated passes: [DATA-64](#data-64-publish-per-pass-figures-nightly)
 - my passes: [BILL-09](#bill-09-list-a-users-issued-passes)
+- name history: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - naming convention: [OPS-02](#ops-02-derive-environment-and-deployment-names-from-a-branch)
 - national insurance: [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
 - native auth: [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
@@ -8993,6 +9103,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - new applicant: [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets)
 - new-session: [DATA-68](#data-68-sql-view-campaign-results-by-place)
 - newsletters: [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session)
+- next accounts: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - next accounts due: [CH-23](#ch-23-keep-a-watch-list-of-companies)
 - next.md: [DEV-24](#dev-24-document-developer-setup-and-repository-conventions), [DEV-27](#dev-27-render-the-open-work-board), [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents), [SS-46](#ss-46-render-the-spreadsheets-work-board)
 - next.md readiness: [DEV-29](#dev-29-refine-nextmd-before-a-wave)
@@ -9054,13 +9165,13 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - object expiration: [OPS-128](#ops-128-generate-s3-lifecycle-rules-for-storage-tiering)
 - objectives report: [DEV-55](#dev-55-review-the-operator-dashboard)
 - obligation formatting: [HMRC-28](#hmrc-28-format-and-match-hmrc-obligations)
-- obligations: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
+- obligations: [SITE-38](#site-38-read-and-change-an-accounts-due-list), [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
 - observability: [OPS-118](#ops-118-provision-the-observability-stack-in-us-east-1)
 - observability stack: [OPS-117](#ops-117-provision-the-observability-stack)
 - observabilitystack: [OPS-09](#ops-09-deploy-environment-stacks-and-populate-secrets)
 - oembed: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
 - officer change 14 days: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
-- officers: [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in)
+- officers: [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in), [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - offline: [SS-29](#ss-29-serve-diya-gl-as-an-offline-pwa)
 - offline conversion: [DATA-62](#data-62-read-and-forecast-the-microsoft-advertising-account)
 - offline conversions: [DATA-56](#data-56-upload-paid-conversions-to-google-ads)
@@ -9100,8 +9211,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - operator interventions: [DATA-07](#data-07-pull-github-operator-effort-data), [DATA-31](#data-31-sql-views-dora-and-operations)
 - operator match: [BILL-04](#bill-04-enforce-bundle-entitlement-on-a-request)
 - operator objective: [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs), [DATA-59](#data-59-pull-google-ads-daily-cost-into-the-lake)
+- operator record: [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator)
 - operator snapshot: [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot)
 - operator snapshot api: [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api)
+- operator token: [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator)
 - operator tooling: [OPS-80](#ops-80-build-aws-console-deep-links-for-operators)
 - operator walk-through: [OPS-184](#ops-184-run-a-full-key-rotation-with-the-operator)
 - ops channel: [OPS-72](#ops-72-forward-bedrock-budget-alerts)
@@ -9116,9 +9229,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - originfor tag: [OPS-135](#ops-135-look-up-the-cloudfront-distribution-serving-an-origin), [OPS-116](#ops-116-provision-the-holding-page-stack)
 - outbound call: [CH-10](#ch-10-fetch-http-with-a-timeout)
 - outbound call record: [OPS-164](#ops-164-record-an-outbound-call-to-hmrc-companies-house-or-stripe)
+- outlook: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - output value: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
 - outside cdk: [OPS-32](#ops-32-detect-cloudformation-drift)
 - over budget: [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths)
+- overdue: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - overdue key: [OPS-165](#ops-165-check-every-secret-against-its-rotation-schedule)
 - overflow: [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday)
 - overlay: [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video)
@@ -9166,6 +9281,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - passphrase salt: [BILL-40](#bill-40-migrate-the-hashed-sub-salt)
 - passsummary: [BILL-58](#bill-58-pass-link-landing-page)
 - path template: [OPS-81](#ops-81-mask-and-redact-sensitive-data-from-logs)
+- pay vat: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
 - payable: [BILL-47](#bill-47-release-held-commission-lines-daily), [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals)
 - payment history: [HMRC-05](#hmrc-05-retrieve-vat-payments)
 - payments: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
@@ -9201,6 +9317,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - personal allowance: [SS-19](#ss-19-update-annual-hmrc-tax-rate-data)
 - personal code: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - personal data package: [OPS-41](#ops-41-export-a-customers-gdpr-subject-access-data)
+- persons with significant control: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - phone width: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - physical pass: [BILL-06](#bill-06-generate-a-token-charged-pass)
 - physicalresourceid: [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id)
@@ -9280,6 +9397,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - prepare_company_tax_return: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
 - prepare_micro_entity_accounts: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
 - prepare_small_company_accounts: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
+- prepare_vat_payment: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
 - prepare_vat_return: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
 - presenter credential: [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house)
 - presenter poll: [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending)
@@ -9403,6 +9521,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - recalculate mode: [SS-15](#ss-15-extract-diya-gl-data-and-financial-reports-from-populated-packages)
 - receipt: [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy), [SITE-23](#site-23-render-a-submission-record-in-the-house-style), [HMRC-01](#hmrc-01-submit-a-vat-return)
 - receipt email: [SITE-27](#site-27-email-the-customer-after-a-key-event), [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy), [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check)
+- receipt ttl: [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator)
 - receipts: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - receipts page: [HMRC-22](#hmrc-22-store-and-retrieve-hmrc-submission-receipts)
 - recently-updated: [SS-23](#ss-23-serve-knowledge-base-article-and-community-content)
@@ -9413,6 +9532,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - reconciliation alarm: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
 - reconciliation pages: [SS-17](#ss-17-build-reconciliation-pages-and-record-releases)
 - reconsent: [OPS-183](#ops-183-replace-a-google-refresh-token-or-oauth-client-without-a-gap)
+- record by key: [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator)
 - recording: [OPS-88](#ops-88-orchestrate-demo-video-recording-journeys)
 - recover checkout: [BILL-27](#bill-27-recover-an-abandoned-checkout)
 - redact: [OPS-17](#ops-17-redact-and-gate-unattended-agent-output-before-publishing)
@@ -9443,7 +9563,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - register: [CH-03](#ch-03-search-the-companies-house-register)
 - register lag: [CH-26](#ch-26-build-validate-and-file-the-companies-house-forms-test-submissions)
 - registered email: [CH-06](#ch-06-file-a-change-of-registered-email-address), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
-- registered office: [CH-05](#ch-05-file-a-change-of-registered-office-address), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
+- registered office: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record), [CH-05](#ch-05-file-a-change-of-registered-office-address), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - registerlambdaroute: [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes)
 - registry.modelcontextprotocol.io: [MCP-23](#mcp-23-validate-and-publish-the-mcp-registry-entry)
 - regression: [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page)
@@ -9460,6 +9580,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - reload skills: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - remedy budget: [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget)
 - remedy row: [OPS-21](#ops-21-auto-close-resolved-alarm-issues), [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope)
+- reminder email: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - remote worker: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
 - remove bundle: [BILL-03](#bill-03-delete-a-bundle)
 - remove pass: [BILL-56](#bill-56-delete-generated-passes)
@@ -9685,6 +9806,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - security state: [OPS-211](#ops-211-report-the-security-state-of-every-repository-in-one-ranked-report), [OPS-46](#ops-46-query-and-persist-per-consumer-security-state-records)
 - security.md: [OPS-65](#ops-65-document-security-policy-and-disclosure)
 - seed book.toml: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
+- seen filing: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - self assessment: [DEV-09](#dev-09-simulate-hmrc-itsa-mtd-api)
 - self employment business api: [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures)
 - self-destruct: [OPS-13](#ops-13-auto-destroy-stale-ci-deployments)
@@ -9727,6 +9849,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - sha256: [SITE-17](#site-17-trace-and-secure-client-requests)
 - shape hash: [HMRC-41](#hmrc-41-describe-fraud-prevention-headers-as-a-shape-and-build-a-synthetic-request-from-it)
 - shape sampling: [HMRC-42](#hmrc-42-queue-a-new-fraud-prevention-header-shape-for-hmrcs-validator)
+- share capital: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - share link: [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video)
 - share posts: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
 - shared auth client: [DATA-47](#data-47-authenticate-google-cloud-scripts-via-federated-credentials)
@@ -9776,6 +9899,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - soft delete: [BILL-56](#bill-56-delete-generated-passes)
 - software composition: [OPS-39](#ops-39-generate-a-software-bill-of-materials)
 - sole trader: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
+- sole trader rows: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
 - source age: [SITE-33](#site-33-check-the-tax-sources-each-week)
 - source check: [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events), [OPS-186](#ops-186-verify-a-trusted-event-issue-against-its-source-record)
 - source data: [CH-18](#ch-18-judge-a-companies-house-review-as-the-xml-team-would)
@@ -9803,10 +9927,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - ssh signature: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator)
 - sshsig: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator)
 - ssm parameter: [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows), [OPS-77](#ops-77-silence-alarms-during-deployment-teardown)
-- sso check: [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk)
-- sso login: [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk)
+- sso check: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
+- sso login: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - sso profile: [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials)
-- sso session: [DEV-68](#dev-68-check-that-each-aws-sso-profile-is-live-for-the-cli-and-the-sdk)
+- sso session: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - sso window: [DEV-30](#dev-30-run-the-delivery-cycle-unattended)
 - stack: [CH-14](#ch-14-provision-the-companies-house-cdk-stack)
 - stack job: [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys)
@@ -9819,6 +9943,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - stale blocker: [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board)
 - stale branches: [SS-53](#ss-53-clean-up-stale-branches-and-worktrees)
 - stale deployment sweep: [DEV-34](#dev-34-clean-up-stale-deployments-and-branches)
+- stale hmrc row: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - stale key cache: [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data)
 - stale passes: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - stale translation: [SITE-30](#site-30-build-the-welsh-pages)
@@ -10004,6 +10129,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - tiers: [SS-42](#ss-42-route-tests-by-blast-radius)
 - til: [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live)
 - time window: [OPS-76](#ops-76-gather-alarm-evidence-for-investigation)
+- timeliness: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
 - timeout: [CH-10](#ch-10-fetch-http-with-a-timeout)
 - timer pill: [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video)
 - timing checks: [OPS-91](#ops-91-validate-video-scene-scripts-and-timing)
@@ -10208,11 +10334,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - warm container: [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data), [OPS-167](#ops-167-read-a-secrets-manager-secret-with-a-five-minute-cache-and-a-forced-refresh)
 - warm route: [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts)
 - watch: [DEV-31](#dev-31-watch-github-ci-to-green)
+- watch alerts: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - watch ci: [OPS-134](#ops-134-monitor-github-actions-ci-from-the-cli)
 - watch list: [CH-23](#ch-23-keep-a-watch-list-of-companies)
 - watch skill: [SS-50](#ss-50-watch-github-ci-to-green)
+- watchalerts: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - watchdog: [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id)
 - watched companies: [CH-23](#ch-23-keep-a-watch-list-of-companies)
+- watched company: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - wave: [OPS-146](#ops-146-delete-a-deployments-app-stacks-in-parallel-waves)
 - wave branch: [DEV-64](#dev-64-define-a-wave-set-for-local-delivery)
 - wave dispatch: [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents)
@@ -10224,6 +10353,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - wcag standard: [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard)
 - web assets: [OPS-120](#ops-120-provision-the-publish-stack)
 - web-test-local: [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports)
+- webcal: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - webhook: [BILL-28](#bill-28-process-stripe-webhook-events)
 - webhook endpoints: [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue)
 - webhook failed: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
@@ -10243,6 +10373,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - welsh accounts: [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api)
 - welsh proof: [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site)
 - what does the repo do: [DEV-43](#dev-43-find-existing-tooling-before-building-any)
+- what is due: [SITE-38](#site-38-read-and-change-an-accounts-due-list)
 - whole-site design pass: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - window globals: [SITE-18](#site-18-bootstrap-the-frontend-module-bundle)
 - withdraw invite: [BILL-14](#bill-14-cancel-a-pending-client-authorisation-invite)

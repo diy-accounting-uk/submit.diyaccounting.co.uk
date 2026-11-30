@@ -35,6 +35,7 @@ import software.amazon.awscdk.assertions.Template;
  * {@link co.uk.diyaccounting.submit.constructs.AsyncApiLambda} gives a worker the same log group
  * as its ingest function and creates no group of its own.
  */
+@WithFilingFeeSettings
 class MetricFilterLogGroupCdkResourceTest {
 
     @Test

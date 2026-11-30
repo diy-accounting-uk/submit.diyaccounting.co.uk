@@ -375,7 +375,9 @@ function companyDeadlinesLookupHtml() {
     `<button type="submit" class="btn">Look up</button></form>` +
     `<p id="companyError" role="alert" hidden></p>` +
     `<div id="companyMatches" role="status" aria-live="polite" hidden></div>` +
-    `<div id="companyResult" role="status" aria-live="polite" hidden></div></div>`
+    `<div id="companyResult" role="status" aria-live="polite" hidden></div>` +
+    `<p id="dueListEntry" data-listed-activity="due-list" data-shown-by-page hidden><a href="due.html">See everything that is due</a>: ` +
+    `the company's filings beside your VAT and Income Tax obligations, in one list.</p></div>`
   );
 }
 
@@ -443,7 +445,11 @@ export function renderArticlePage(article, sources) {
     .map((section, index) => articleSectionHtml(section, sources, listed[index].id, index === submitIndex ? ending : ""))
     .join("\n");
   const closing = submitIndex === -1 ? `\n      <div class="form-container">${ending}</div>\n` : "";
-  const scripts = article.script ? `\n    <script type="module" src="${escapeHtml(article.script)}"></script>` : "";
+  const listedActivityScript = article.section.some((section) => section.widget === "company-deadlines-lookup")
+    ? `\n    <script src="widgets/listed-activity.js"></script>`
+    : "";
+  const scripts =
+    (article.script ? `\n    <script type="module" src="${escapeHtml(article.script)}"></script>` : "") + listedActivityScript;
   const main = `
       <div class="form-container">
         <p>${inlineHtml(article.summary)}</p>

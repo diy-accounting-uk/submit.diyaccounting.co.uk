@@ -26,6 +26,7 @@ import {
   runToggleScript,
   DEFAULT_STALE_AFTER_HOURS,
 } from "../.github/actions/hold-native-auth/hold-native-auth.mjs";
+import { resolveGitHubAccess } from "./lib/github-access.js";
 
 const credentialsFile = path.resolve("cognito-native-test-credentials.json");
 
@@ -53,14 +54,17 @@ async function main() {
   // Step 1: Release the hold, and disable native auth when no other holder remains
   console.log(`=== Disabling Cognito native auth ===`);
   try {
+    // The repository and token let the hold see that a run holding native auth has finished.
+    const github = resolveGitHubAccess();
+    if (github.skipped) console.log(`The check for a finished run's hold was skipped: ${github.skipped}.`);
     await applyHold({
       mode: "disable",
       environmentName: credentials.environment,
       holder: scriptHolder(),
       ssmClient: new SSMClient({}),
       staleAfterMs: DEFAULT_STALE_AFTER_HOURS * 60 * 60 * 1000,
-      repository: process.env.GITHUB_REPOSITORY,
-      token: process.env.GITHUB_TOKEN,
+      repository: github.repository,
+      token: github.token,
       toggle: (action) => runToggleScript(action, credentials.environment),
     });
   } catch (error) {

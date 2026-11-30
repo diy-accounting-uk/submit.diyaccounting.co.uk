@@ -57,7 +57,9 @@ const {
   queryJobsDue,
   putFeedToken,
   findFeedByTokenHash,
+  deleteFeedToken,
   rowSk,
+  advanceReminder,
 } = await import("@app/data/dynamoDbDueListRepository.js");
 
 const TABLE = "test-due-list-table";
@@ -292,6 +294,80 @@ describe("data/dynamoDbDueListRepository", () => {
     expect(sent("BatchWrite").map((command) => command.params.RequestItems[TABLE].length)).toEqual([25, 2, 5]);
   });
 
+  describe("reminders on the rows it writes", () => {
+    afterEach(() => vi.useRealTimers());
+    const newRowPut = () => sent("Put").find((command) => command.params.Item?.sk?.startsWith("row#"))?.params.Item;
+
+    test.each([
+      ["more than 14 days before the due date", "2026-10-01T09:00:00Z", "2026-10-24"],
+      ["on the day 14 days before", "2026-10-24T09:00:00Z", "2026-10-24"],
+      ["between 14 and 2 days before", "2026-10-30T09:00:00Z", "2026-11-05"],
+      ["on the due date", "2026-11-07T09:00:00Z", "2026-11-08"],
+      ["the day after the due date", "2026-11-08T23:00:00Z", "2026-11-08"],
+    ])("a row written as new %s is due its first reminder on %s, with the raw sub", async (_when, now, jobOn) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(now));
+      storeHolds([]);
+
+      await putRows("user-1", [VAT_ROW]);
+
+      expect(newRowPut()).toMatchObject({ sk: rowSk(VAT_ROW), status: "open", job: "remind", jobOn, sub: "user-1" });
+    });
+
+    test("a row written after its last reminder date has no reminder job and no raw sub", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-11-09T09:00:00Z"));
+      storeHolds([]);
+
+      await putRows("user-1", [VAT_ROW]);
+
+      expect(newRowPut()).not.toHaveProperty("job");
+      expect(newRowPut()).not.toHaveProperty("jobOn");
+      expect(newRowPut()).not.toHaveProperty("sub");
+    });
+
+    test("a refresh after the day's reminder keeps the next reminder date the job set", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-10-24T12:00:00Z"));
+      storeHolds([
+        { ...VAT_ROW, hashedSub: "hashed-user-1", sk: rowSk(VAT_ROW), status: "open", job: "remind", jobOn: "2026-11-05", sub: "user-1" },
+      ]);
+
+      await putRows("user-1", [VAT_ROW]);
+
+      expect(sent("Update").map((command) => command.params.UpdateExpression)).toEqual(["SET readAt = :readAt"]);
+      expect(sent("Put").filter((command) => command.params.Item?.sk?.startsWith("row#"))).toHaveLength(0);
+      expect(sent("BatchWrite")).toHaveLength(0);
+    });
+  });
+
+  describe("advanceReminder", () => {
+    test("moves the reminder to its next date while the row still holds the job", async () => {
+      expect(await advanceReminder({ hashedSub: "hashed-user-1", sk: rowSk(VAT_ROW) }, "2026-11-05")).toBe(true);
+
+      const [update] = sent("Update").map((command) => command.params);
+      expect(update.Key).toEqual({ hashedSub: "hashed-user-1", sk: rowSk(VAT_ROW) });
+      expect(update.UpdateExpression).toBe("SET jobOn = :jobOn");
+      expect(update.ConditionExpression).toBe("job = :remind");
+      expect(update.ExpressionAttributeValues).toEqual({ ":jobOn": "2026-11-05", ":remind": "remind" });
+    });
+
+    test("after the last reminder takes the row off the job with its raw sub", async () => {
+      await advanceReminder({ hashedSub: "hashed-user-1", sk: rowSk(VAT_ROW) }, null);
+
+      const [update] = sent("Update").map((command) => command.params);
+      expect(update.UpdateExpression).toBe("REMOVE job, jobOn, #sub");
+      expect(update.ExpressionAttributeNames).toEqual({ "#sub": "sub" });
+      expect(update.ConditionExpression).toBe("job = :remind");
+    });
+
+    test("leaves a row that was closed meanwhile as it is", async () => {
+      mockSend.mockRejectedValueOnce(new ConditionalCheckFailedException("closed"));
+
+      expect(await advanceReminder({ hashedSub: "hashed-user-1", sk: rowSk(VAT_ROW) }, "2026-11-05")).toBe(false);
+    });
+  });
+
   describe("a table that keeps leaving items unprocessed", () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
@@ -440,6 +516,25 @@ describe("data/dynamoDbDueListRepository", () => {
     expect(await findFeedByTokenHash("unknown")).toBeNull();
   });
 
+  test("deleteFeedToken removes the account's pointer and the lookup it points to", async () => {
+    storeHolds([{ hashedSub: "hashed-user-1", sk: "feed", tokenHash: "abc" }]);
+
+    expect(await deleteFeedToken("user-1")).toBe(true);
+
+    expect(batchRequests().map((request) => request.DeleteRequest.Key)).toEqual([
+      { hashedSub: "hashed-user-1", sk: "feed" },
+      { hashedSub: "feed#abc", sk: "feed" },
+    ]);
+  });
+
+  test("deleteFeedToken answers false and writes nothing for an account with no feed", async () => {
+    storeHolds([]);
+
+    expect(await deleteFeedToken("user-1")).toBe(false);
+
+    expect(sent("BatchWrite")).toHaveLength(0);
+  });
+
   test("closeVatReturnRow closes the one open VAT return row with that period end", async () => {
     storeHolds([
       { ...VAT_ROW, hashedSub: "hashed-user-1", sk: rowSk(VAT_ROW), type: "vat-return", status: "open" },
@@ -539,7 +634,7 @@ describe("data/dynamoDbDueListRepository limits", () => {
   });
 
   test("a count moved within the settle window is kept by a recount, because another write's rows may be on their way", async () => {
-    countRefuses({ count: { ...COUNT_KEY, businesses: 1, rows: 499, countedAt: Date.now() } });
+    countRefuses({ count: { ...COUNT_KEY, businesses: 1, watched: 0, rows: 499, countedAt: Date.now() } });
 
     await expect(putRows("user-1", rowsOf(2))).rejects.toMatchObject({ name: "DueListFullError" });
     expect(sent("Query").filter((command) => command.params.ConsistentRead)).toHaveLength(1);

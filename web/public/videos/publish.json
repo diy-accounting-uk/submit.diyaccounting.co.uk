@@ -666,9 +666,9 @@
           "thumb": "videos/view-return/view-return-12-thumb.webp",
           "full": "videos/view-return/view-return-12.webp",
           "thumbWidth": 480,
-          "thumbHeight": 504,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1052
+          "fullHeight": 1080
         }
       ]
     },
@@ -3792,9 +3792,9 @@
           "thumb": "videos/file-micro-entity-accounts/accounts-form-8-thumb.webp",
           "full": "videos/file-micro-entity-accounts/accounts-form-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 500,
+          "thumbHeight": 494,
           "fullWidth": 1000,
-          "fullHeight": 1042
+          "fullHeight": 1030
         },
         {
           "scene": "accounts-form",
@@ -4128,9 +4128,9 @@
           "thumb": "videos/file-company-tax-return-book/result-5-thumb.webp",
           "full": "videos/file-company-tax-return-book/result-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 230,
+          "thumbHeight": 276,
           "fullWidth": 1000,
-          "fullHeight": 480
+          "fullHeight": 576
         },
         {
           "scene": "result",
@@ -4414,9 +4414,9 @@
           "thumb": "videos/file-company-tax-return-typed/result-5-thumb.webp",
           "full": "videos/file-company-tax-return-typed/result-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 230,
+          "thumbHeight": 276,
           "fullWidth": 1000,
-          "fullHeight": 480
+          "fullHeight": 576
         },
         {
           "scene": "result",
@@ -7900,84 +7900,13 @@
       "pipelineVersion": 10,
       "walkthrough": [
         {
-          "scene": "new-book",
-          "step": 0,
-          "headline": "A sole trader's records",
-          "caption": "This is diya-gl's Basic Sole Trader book. It's free and runs in your browser.",
-          "instruction": "Open the Basic Sole Trader book in diya-gl.",
+          "scene": "open-book",
+          "headline": "Open the example book",
+          "caption": "The year table has a row for every month: its sales, costs and profit. April is open below. Sales go in the sales add row, purchases in the purchases row.",
+          "instruction": "Find the add row for sales and the one for purchases in the open month.",
           "startSeconds": 0,
-          "thumb": "videos/accounting-diya-gl-profit/new-book-0-thumb.webp",
-          "full": "videos/accounting-diya-gl-profit/new-book-0.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
-        },
-        {
-          "scene": "new-book",
-          "step": 1,
-          "headline": "Start a new book",
-          "caption": "Start a new book for your business.",
-          "instruction": "Choose Start a new book.",
-          "startSeconds": 10,
-          "thumb": "videos/accounting-diya-gl-profit/new-book-1-thumb.webp",
-          "full": "videos/accounting-diya-gl-profit/new-book-1.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
-        },
-        {
-          "scene": "new-book",
-          "step": 2,
-          "headline": "Your business name",
-          "caption": "Type your business name.",
-          "instruction": "Enter your business name.",
-          "startSeconds": 17,
-          "thumb": "videos/accounting-diya-gl-profit/new-book-2-thumb.webp",
-          "full": "videos/accounting-diya-gl-profit/new-book-2.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
-        },
-        {
-          "scene": "new-book",
-          "step": 3,
-          "headline": "Set the year end",
-          "caption": "Then the year end. 31 March 2027 covers the 2026 to 2027 tax year.",
-          "instruction": "Enter the year end of the book.",
-          "startSeconds": 25,
-          "thumb": "videos/accounting-diya-gl-profit/new-book-3-thumb.webp",
-          "full": "videos/accounting-diya-gl-profit/new-book-3.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
-        },
-        {
-          "scene": "new-book",
-          "step": 4,
-          "headline": "Create the book",
-          "caption": "Create it. The book starts empty, with a row for every month.",
-          "instruction": "Choose Create book.",
-          "startSeconds": 38,
-          "thumb": "videos/accounting-diya-gl-profit/new-book-4-thumb.webp",
-          "full": "videos/accounting-diya-gl-profit/new-book-4.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
-        },
-        {
-          "scene": "new-book",
-          "step": 5,
-          "headline": "Sales left, purchases right",
-          "caption": "April is open. Sales go on the left, purchases on the right.",
-          "instruction": "Find the add row for sales on the left and the one for purchases on the right.",
-          "startSeconds": 49,
-          "thumb": "videos/accounting-diya-gl-profit/new-book-5-thumb.webp",
-          "full": "videos/accounting-diya-gl-profit/new-book-5.webp",
+          "thumb": "videos/accounting-diya-gl-profit/open-book-thumb.webp",
+          "full": "videos/accounting-diya-gl-profit/open-book.webp",
           "thumbWidth": 480,
           "thumbHeight": 270,
           "fullWidth": 1600,
@@ -7989,27 +7918,27 @@
           "headline": "Date of the sale",
           "caption": "A sale. First, the date the customer paid you.",
           "instruction": "Enter the date the customer paid you in the new sales entry.",
-          "startSeconds": 59,
+          "startSeconds": 27,
           "thumb": "videos/accounting-diya-gl-profit/april-0-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 276,
+          "fullWidth": 820,
+          "fullHeight": 472
         },
         {
           "scene": "april",
           "step": 1,
-          "headline": "What the job was",
-          "caption": "Then what the job was.",
-          "instruction": "Enter what the job was in Detail.",
-          "startSeconds": 68,
+          "headline": "What the sale was",
+          "caption": "Then what the sale was.",
+          "instruction": "Enter what the sale was in Detail.",
+          "startSeconds": 34,
           "thumb": "videos/accounting-diya-gl-profit/april-1-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-1.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 276,
+          "fullWidth": 820,
+          "fullHeight": 472
         },
         {
           "scene": "april",
@@ -8017,13 +7946,13 @@
           "headline": "Amount: £500",
           "caption": "And how much they paid: £500.",
           "instruction": "Enter the amount the customer paid.",
-          "startSeconds": 77,
+          "startSeconds": 42,
           "thumb": "videos/accounting-diya-gl-profit/april-2-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 276,
+          "fullWidth": 820,
+          "fullHeight": 472
         },
         {
           "scene": "april",
@@ -8031,55 +7960,55 @@
           "headline": "Add the sale",
           "caption": "Add it. The book works out every total again.",
           "instruction": "Choose Add to save the sale.",
-          "startSeconds": 85,
+          "startSeconds": 48,
           "thumb": "videos/accounting-diya-gl-profit/april-3-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-3.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 264,
+          "fullWidth": 820,
+          "fullHeight": 452
         },
         {
           "scene": "april",
           "step": 4,
           "headline": "A second sale",
-          "caption": "A second job in April: a garden tidy for £300.",
+          "caption": "A second sale in April: a training day for £300.",
           "instruction": "Enter the date, detail and amount of a second sale, then choose Add.",
-          "startSeconds": 93,
+          "startSeconds": 54,
           "thumb": "videos/accounting-diya-gl-profit/april-4-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 296,
+          "fullWidth": 820,
+          "fullHeight": 504
         },
         {
           "scene": "april",
           "step": 8,
           "headline": "A purchase",
-          "caption": "Now a purchase: plants and compost for a job.",
+          "caption": "Now a purchase: cloud hosting for the software.",
           "instruction": "Enter the date of a purchase in the new purchases entry.",
-          "startSeconds": 110,
+          "startSeconds": 69,
           "thumb": "videos/accounting-diya-gl-profit/april-8-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 294,
+          "fullWidth": 822,
+          "fullHeight": 504
         },
         {
           "scene": "april",
           "step": 9,
           "headline": "Cost of sales",
-          "caption": "Materials for your jobs go under cost of sales.",
-          "instruction": "Choose the Account for the purchase, such as Materials under cost of sales.",
-          "startSeconds": 118,
+          "caption": "The cost of what you sell goes under cost of sales.",
+          "instruction": "Choose the Account for the purchase, such as Other direct costs under cost of sales.",
+          "startSeconds": 75,
           "thumb": "videos/accounting-diya-gl-profit/april-9-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-9.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 294,
+          "fullWidth": 822,
+          "fullHeight": 504
         },
         {
           "scene": "april",
@@ -8087,35 +8016,35 @@
           "headline": "Amount: £200",
           "caption": "They cost £200.",
           "instruction": "Enter the amount you paid.",
-          "startSeconds": 128,
+          "startSeconds": 85,
           "thumb": "videos/accounting-diya-gl-profit/april-11-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-11.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 294,
+          "fullWidth": 822,
+          "fullHeight": 504
         },
         {
           "scene": "april",
           "step": 12,
-          "headline": "Add the plants purchase",
+          "headline": "Add the hosting purchase",
           "caption": "Add it.",
           "instruction": "Choose Add to save the purchase.",
-          "startSeconds": 135,
+          "startSeconds": 89,
           "thumb": "videos/accounting-diya-gl-profit/april-12-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-12.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 264,
+          "fullWidth": 822,
+          "fullHeight": 452
         },
         {
           "scene": "april",
           "step": 13,
-          "headline": "April's profit: £600",
-          "caption": "April so far: £800 of sales, £200 of costs, £600 profit.",
+          "headline": "April's profit: £23,188.75",
+          "caption": "April now: £34,200 of sales and £23,188.75 profit.",
           "instruction": "Read April's row for its sales, costs and profit.",
-          "startSeconds": 140,
+          "startSeconds": 94,
           "thumb": "videos/accounting-diya-gl-profit/april-13-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/april-13.webp",
           "thumbWidth": 480,
@@ -8129,7 +8058,7 @@
           "headline": "Open May",
           "caption": "Open May by clicking its row.",
           "instruction": "Choose May's row in the year table to open the month.",
-          "startSeconds": 151,
+          "startSeconds": 102,
           "thumb": "videos/accounting-diya-gl-profit/may-0-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/may-0.webp",
           "thumbWidth": 480,
@@ -8143,7 +8072,7 @@
           "headline": "Show the entries",
           "caption": "Then show its entries.",
           "instruction": "Choose Show entries to list the month's entries.",
-          "startSeconds": 158,
+          "startSeconds": 108,
           "thumb": "videos/accounting-diya-gl-profit/may-1-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/may-1.webp",
           "thumbWidth": 480,
@@ -8155,15 +8084,15 @@
           "scene": "may",
           "step": 2,
           "headline": "A sale in May",
-          "caption": "A bigger job in May: a new border for £700.",
+          "caption": "A bigger sale in May: a support contract for £700.",
           "instruction": "Enter the date, detail and amount of a sale in May, then choose Add.",
-          "startSeconds": 165,
+          "startSeconds": 113,
           "thumb": "videos/accounting-diya-gl-profit/may-2-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/may-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 296,
+          "fullWidth": 820,
+          "fullHeight": 504
         },
         {
           "scene": "may",
@@ -8171,13 +8100,13 @@
           "headline": "A purchase in May",
           "caption": "And leaflets to find new customers.",
           "instruction": "Enter the date of a purchase in May.",
-          "startSeconds": 182,
+          "startSeconds": 128,
           "thumb": "videos/accounting-diya-gl-profit/may-6-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/may-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 294,
+          "fullWidth": 822,
+          "fullHeight": 504
         },
         {
           "scene": "may",
@@ -8185,13 +8114,13 @@
           "headline": "Advertising",
           "caption": "Leaflets go under advertising.",
           "instruction": "Choose Advertising as the Account.",
-          "startSeconds": 189,
+          "startSeconds": 134,
           "thumb": "videos/accounting-diya-gl-profit/may-7-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/may-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 294,
+          "fullWidth": 822,
+          "fullHeight": 504
         },
         {
           "scene": "may",
@@ -8199,13 +8128,13 @@
           "headline": "Amount: £100",
           "caption": "They cost £100.",
           "instruction": "Enter the amount you paid.",
-          "startSeconds": 199,
+          "startSeconds": 142,
           "thumb": "videos/accounting-diya-gl-profit/may-9-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/may-9.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 294,
+          "fullWidth": 822,
+          "fullHeight": 504
         },
         {
           "scene": "may",
@@ -8213,9 +8142,23 @@
           "headline": "Add the leaflets purchase",
           "caption": "Add it.",
           "instruction": "Choose Add to save the purchase.",
-          "startSeconds": 205,
+          "startSeconds": 146,
           "thumb": "videos/accounting-diya-gl-profit/may-10-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/may-10.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 220,
+          "fullWidth": 822,
+          "fullHeight": 378
+        },
+        {
+          "scene": "may",
+          "step": 11,
+          "headline": "Profit: £265,988",
+          "caption": "The year: £410,680 of sales, £125,952 of costs, £265,988 profit.",
+          "instruction": "Read the Year total row for the year's sales, costs and profit.",
+          "startSeconds": 152,
+          "thumb": "videos/accounting-diya-gl-profit/may-11-thumb.webp",
+          "full": "videos/accounting-diya-gl-profit/may-11.webp",
           "thumbWidth": 480,
           "thumbHeight": 270,
           "fullWidth": 1600,
@@ -8224,15 +8167,15 @@
         {
           "scene": "profit",
           "headline": "See the profit",
-          "caption": "The P&L tab sets the same figures out as a profit and loss account. Net profit: £1,200. That's your sales less what you spent to earn them.",
+          "caption": "The P&L tab sets the same figures out as a profit and loss account. Net profit: £265,988. That's your sales less what you spent to earn them.",
           "instruction": "Choose the P&L tab, then read Net profit on the profit and loss account.",
-          "startSeconds": 212,
+          "startSeconds": 160,
           "thumb": "videos/accounting-diya-gl-profit/profit-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/profit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
-          "fullWidth": 1600,
-          "fullHeight": 900
+          "thumbHeight": 574,
+          "fullWidth": 876,
+          "fullHeight": 1046
         }
       ]
     },
@@ -8260,9 +8203,9 @@
           "thumb": "videos/accounting-spreadsheet-profit/open-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/open.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 330,
+          "fullWidth": 830,
+          "fullHeight": 570
         },
         {
           "scene": "april",
@@ -8270,13 +8213,13 @@
           "headline": "April's sales",
           "caption": "Open April's sales.",
           "instruction": "Choose the sheet for April's sales.",
-          "startSeconds": 19,
+          "startSeconds": 18,
           "thumb": "videos/accounting-spreadsheet-profit/april-0-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/april-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 266,
+          "fullWidth": 1248,
+          "fullHeight": 690
         },
         {
           "scene": "april",
@@ -8284,27 +8227,27 @@
           "headline": "Date of the sale",
           "caption": "Type the date the customer paid you.",
           "instruction": "Enter the date the customer paid you in the first empty row.",
-          "startSeconds": 29,
+          "startSeconds": 26,
           "thumb": "videos/accounting-spreadsheet-profit/april-2-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/april-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 266,
+          "fullWidth": 1248,
+          "fullHeight": 690
         },
         {
           "scene": "april",
           "step": 3,
-          "headline": "The customer and the job",
-          "caption": "Then the customer and the job.",
+          "headline": "The customer",
+          "caption": "Then the customer.",
           "instruction": "Enter the customer and the job in the next column.",
-          "startSeconds": 37,
+          "startSeconds": 33,
           "thumb": "videos/accounting-spreadsheet-profit/april-3-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/april-3.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 266,
+          "fullWidth": 1248,
+          "fullHeight": 690
         },
         {
           "scene": "april",
@@ -8312,13 +8255,13 @@
           "headline": "How they paid",
           "caption": "How they paid. Leave this blank if they still owe you.",
           "instruction": "Enter Bank in the paid column; leave it blank if the customer still owes you.",
-          "startSeconds": 50,
+          "startSeconds": 42,
           "thumb": "videos/accounting-spreadsheet-profit/april-5-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/april-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 266,
+          "fullWidth": 1248,
+          "fullHeight": 690
         },
         {
           "scene": "april",
@@ -8326,109 +8269,109 @@
           "headline": "Amount: £500",
           "caption": "And the amount: £500.",
           "instruction": "Enter the amount of the sale.",
-          "startSeconds": 61,
+          "startSeconds": 52,
           "thumb": "videos/accounting-spreadsheet-profit/april-7-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/april-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 266,
+          "fullWidth": 1248,
+          "fullHeight": 690
         },
         {
           "scene": "april",
           "step": 8,
           "headline": "A second sale",
-          "caption": "A second job in April: a garden tidy for £300.",
+          "caption": "A second sale in April: £300 from Mill Lane Bakery.",
           "instruction": "Enter a second sale in the next row.",
-          "startSeconds": 69,
+          "startSeconds": 58,
           "thumb": "videos/accounting-spreadsheet-profit/april-8-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/april-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 266,
+          "fullWidth": 1248,
+          "fullHeight": 690
         },
         {
           "scene": "april",
           "step": 15,
-          "headline": "April's sales: £800",
-          "caption": "The month's total updates as you type: £800.",
+          "headline": "April's sales: £34,200",
+          "caption": "The month's total updates as you type: £34,200.",
           "instruction": "Read the month's total, which updates as you type.",
-          "startSeconds": 95,
+          "startSeconds": 77,
           "thumb": "videos/accounting-spreadsheet-profit/april-15-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/april-15.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 266,
+          "fullWidth": 1248,
+          "fullHeight": 690
         },
         {
           "scene": "april",
           "step": 17,
           "headline": "A purchase",
-          "caption": "Now April's purchases: plants and compost for a job.",
+          "caption": "Now April's purchases: licences you sell on.",
           "instruction": "Choose the sheet for April's purchases.",
-          "startSeconds": 105,
+          "startSeconds": 86,
           "thumb": "videos/accounting-spreadsheet-profit/april-17-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/april-17.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 312,
+          "fullWidth": 998,
+          "fullHeight": 648
         },
         {
           "scene": "april",
-          "step": 23,
-          "headline": "Letter S: materials",
-          "caption": "The expense letter sorts it. S is for stock and materials you use on jobs.",
+          "step": 21,
+          "headline": "Letter S: stock",
+          "caption": "The expense letter sorts it. S is for stock you sell.",
           "instruction": "Enter the expense letter, such as s for stock and materials.",
-          "startSeconds": 131,
-          "thumb": "videos/accounting-spreadsheet-profit/april-23-thumb.webp",
-          "full": "videos/accounting-spreadsheet-profit/april-23.webp",
+          "startSeconds": 101,
+          "thumb": "videos/accounting-spreadsheet-profit/april-21-thumb.webp",
+          "full": "videos/accounting-spreadsheet-profit/april-21.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 234,
+          "fullWidth": 998,
+          "fullHeight": 488
         },
         {
           "scene": "april",
-          "step": 25,
+          "step": 22,
           "headline": "Amount: £200",
           "caption": "They cost £200.",
           "instruction": "Enter the amount of the purchase.",
-          "startSeconds": 144,
-          "thumb": "videos/accounting-spreadsheet-profit/april-25-thumb.webp",
-          "full": "videos/accounting-spreadsheet-profit/april-25.webp",
+          "startSeconds": 108,
+          "thumb": "videos/accounting-spreadsheet-profit/april-22-thumb.webp",
+          "full": "videos/accounting-spreadsheet-profit/april-22.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 234,
+          "fullWidth": 998,
+          "fullHeight": 488
         },
         {
           "scene": "may",
           "headline": "May: a sale and a purchase",
           "caption": "And leaflets to find new customers. A is for advertising. They cost £100.",
           "instruction": "Enter May's sale and each purchase on May's sheets, using a for advertising.",
-          "startSeconds": 154,
+          "startSeconds": 115,
           "thumb": "videos/accounting-spreadsheet-profit/may-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/may.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 234,
+          "fullWidth": 998,
+          "fullHeight": 488
         },
         {
           "scene": "profit",
           "headline": "See the profit",
-          "caption": "£600 profit in April, and £600 in May. The year so far: £1,500 of sales, £300 of costs, £1,200 profit.",
+          "caption": "£23,180 profit in April, and £23,233 in May. The year: £410,680 of sales and £265,851 profit.",
           "instruction": "Choose the Profit & Loss sheet, then read each month's profit and the year so far.",
-          "startSeconds": 221,
+          "startSeconds": 159,
           "thumb": "videos/accounting-spreadsheet-profit/profit-thumb.webp",
           "full": "videos/accounting-spreadsheet-profit/profit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 210,
-          "fullWidth": 1600,
-          "fullHeight": 700
+          "thumbHeight": 568,
+          "fullWidth": 620,
+          "fullHeight": 734
         }
       ]
     },
@@ -8571,9 +8514,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-18-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-18.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1060
+          "fullHeight": 1080
         },
         {
           "scene": "accounts-form",
@@ -8585,9 +8528,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-19-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-19.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1060
+          "fullHeight": 1080
         },
         {
           "scene": "accounts-form",
@@ -8613,9 +8556,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-38-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-38.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 470,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 980
         },
         {
           "scene": "accounts-form",
@@ -8627,9 +8570,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-39-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-39.webp",
           "thumbWidth": 480,
-          "thumbHeight": 448,
+          "thumbHeight": 470,
           "fullWidth": 1000,
-          "fullHeight": 934
+          "fullHeight": 980
         },
         {
           "scene": "accounts-form",
@@ -8641,9 +8584,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-41-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-41.webp",
           "thumbWidth": 480,
-          "thumbHeight": 480,
+          "thumbHeight": 492,
           "fullWidth": 1000,
-          "fullHeight": 1000
+          "fullHeight": 1024
         },
         {
           "scene": "preview",
@@ -8723,9 +8666,9 @@
           "thumb": "videos/file-small-company-accounts/result-6-thumb.webp",
           "full": "videos/file-small-company-accounts/result-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1070
         },
         {
           "scene": "result",
@@ -8737,9 +8680,9 @@
           "thumb": "videos/file-small-company-accounts/result-9-thumb.webp",
           "full": "videos/file-small-company-accounts/result-9.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1070
         }
       ]
     },
@@ -9925,9 +9868,9 @@
           "thumb": "videos/file-company-tax-return-with-accounts/result-6-thumb.webp",
           "full": "videos/file-company-tax-return-with-accounts/result-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 252,
+          "thumbHeight": 276,
           "fullWidth": 1000,
-          "fullHeight": 528
+          "fullHeight": 576
         },
         {
           "scene": "result",
@@ -10200,9 +10143,9 @@
           "thumb": "videos/file-company-tax-return-long-period/preview-0-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/preview-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "preview",
@@ -10242,9 +10185,9 @@
           "thumb": "videos/file-company-tax-return-long-period/preview-4-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/preview-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "submit",
@@ -10256,9 +10199,9 @@
           "thumb": "videos/file-company-tax-return-long-period/submit-0-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/submit-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "submit",
@@ -10270,9 +10213,9 @@
           "thumb": "videos/file-company-tax-return-long-period/submit-1-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/submit-1.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "submit",
@@ -10284,9 +10227,9 @@
           "thumb": "videos/file-company-tax-return-long-period/submit-2-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/submit-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1058
+          "fullHeight": 1080
         },
         {
           "scene": "submit",
@@ -10354,9 +10297,9 @@
           "thumb": "videos/file-company-tax-return-long-period/result-5-thumb.webp",
           "full": "videos/file-company-tax-return-long-period/result-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 264,
+          "thumbHeight": 310,
           "fullWidth": 1000,
-          "fullHeight": 552
+          "fullHeight": 648
         }
       ],
       "videoId": "Eih0tSGsYrA",
@@ -10570,9 +10513,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/accounts-form-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/accounts-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 488,
+          "thumbHeight": 510,
           "fullWidth": 1000,
-          "fullHeight": 1016
+          "fullHeight": 1062
         },
         {
           "scene": "director",
@@ -10583,9 +10526,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/director-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/director.webp",
           "thumbWidth": 480,
-          "thumbHeight": 398,
+          "thumbHeight": 378,
           "fullWidth": 1000,
-          "fullHeight": 830
+          "fullHeight": 788
         },
         {
           "scene": "preview",
@@ -10818,9 +10761,9 @@
           "thumb": "videos/short-file-small-company-accounts/preview-thumb.webp",
           "full": "videos/short-file-small-company-accounts/preview.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 474,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 988
         },
         {
           "scene": "submit",
@@ -10844,9 +10787,9 @@
           "thumb": "videos/short-file-small-company-accounts/result-thumb.webp",
           "full": "videos/short-file-small-company-accounts/result.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1070
         }
       ]
     },

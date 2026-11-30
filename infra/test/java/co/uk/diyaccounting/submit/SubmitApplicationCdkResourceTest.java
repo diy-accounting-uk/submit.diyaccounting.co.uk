@@ -29,6 +29,7 @@ import software.amazon.awscdk.AppProps;
 import software.amazon.awscdk.assertions.Match;
 import software.amazon.awscdk.assertions.Template;
 
+@WithFilingFeeSettings
 class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironment {
 
     @Test
@@ -91,7 +92,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
 
         infof("Created stack:", submitApplication.hmrcStack.getStackName());
         Template hmrcStackTemplate = Template.fromStack(submitApplication.hmrcStack);
-        hmrcStackTemplate.resourceCountIs("AWS::Lambda::Function", 47);
+        hmrcStackTemplate.resourceCountIs("AWS::Lambda::Function", 49);
         assertFunctionsNameHeaderCheckQueue(hmrcStackTemplate, "hmrc-fph-check-queue");
         // Every HMRC caller keeps a log-errors alarm of its own; the receipt read is the only
         // function under /api/v1/hmrc here that does not call HMRC.
@@ -118,6 +119,8 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                         "hmrc-token-post",
                         "hmrc-vat-liabilities-get",
                         "hmrc-vat-obligation-get",
+                        "hmrc-vat-payment-start-post",
+                        "hmrc-vat-payment-status-get",
                         "hmrc-vat-payments-get",
                         "hmrc-vat-penalties-get",
                         "hmrc-vat-return-get",
@@ -292,7 +295,8 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 "PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME");
 
         infof("Created stack:", submitApplication.accountStack.getStackName());
-        // 41 Lambdas: bundleGet(1), bundlePost(2), bundleDelete(2), operatorSnapshotGet(1), operatorConsoleImageGet(1),
+        // 47 Lambdas: bundleGet(1), bundlePost(2), bundleDelete(2), operatorSnapshotGet(1), operatorConsoleImageGet(1),
+        // operatorRecordGet(1),
         // practiceClientsListGet(1), practiceClientsPost(1), practiceClientGet(1),
         // practiceClientDelete(1), practiceClientAuthorisationInvitePost(1),
         // practiceClientAuthorisationGet(1), practiceClientAuthorisationInviteDelete(1),
@@ -304,9 +308,10 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // commissionCreditPayout(1), commissionCashPayout(1),
         // sessionBeaconPost(1),
         // sessionSignOutPost(1), activityStartedPost(1), accountAcquisitionPost(1), accountSettingsPut(1),
-        // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1)
+        // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1), dueListRefresh(1), dueListReminders(1),
+        // dueListUserRowPut(1), dueListCalendarFeedPost(1), dueListCalendarGet(1)
         Template accountStackTemplate = Template.fromStack(submitApplication.accountStack);
-        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 41);
+        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 47);
         assertGroupedStackHealthAlarm(
                 accountStackTemplate,
                 List.of(
@@ -320,6 +325,9 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                         "commission-mine-get",
                         "commission-release",
                         "due-list",
+                        "due-list-calendar-get",
+                        "due-list-refresh",
+                        "due-list-reminders",
                         "interest-post",
                         "operator",
                         "pass",
@@ -456,7 +464,10 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 apiTemplates, Map.of("RouteKey", "GET /api/v1/operator/snapshot", "AuthorizationType", "CUSTOM"));
         assertApiRoute(
                 apiTemplates, Map.of("RouteKey", "GET /api/v1/operator/console-image", "AuthorizationType", "CUSTOM"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/operator/record", "AuthorizationType", "CUSTOM"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/bundle"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/hmrc/vat/payment"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/hmrc/vat/payment/{clientJourneyId}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle/{id}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/companies-house/search"));
@@ -465,6 +476,10 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/public/company-register"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "HEAD /api/v1/public/company-deadlines"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "HEAD /api/v1/public/company-register"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/due-list/calendar-feed"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/due-list/calendar-feed"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/public/due-calendar/{token}"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "HEAD /api/v1/public/due-calendar/{token}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/companies-house/token"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/companies-house/grants/{grantId}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/companies-house/transaction"));
@@ -565,7 +580,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                229,
+                240,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")

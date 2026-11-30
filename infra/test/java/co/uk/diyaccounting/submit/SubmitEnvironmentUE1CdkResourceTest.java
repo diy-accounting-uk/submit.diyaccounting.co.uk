@@ -46,6 +46,7 @@ import software.amazon.awscdk.assertions.Template;
     @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "us-east-1"),
 })
+@WithFilingFeeSettings
 class SubmitEnvironmentUE1CdkResourceTest {
 
     @Test

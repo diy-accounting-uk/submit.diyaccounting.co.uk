@@ -31,6 +31,7 @@ import { readSecret, refreshAfterAuthFailure } from "../../lib/cachedSecret.js";
 import { subscriptionPeriod, cancelsAtPeriodEnd } from "../../lib/stripeSubscriptionPeriod.js";
 import {
   putBundleByHashedSub,
+  getBundlesByHashedSub,
   updateBundleSubscriptionFields,
   resetTokensByHashedSub,
   BUNDLE_MISSING,
@@ -40,11 +41,30 @@ import { putSubscription, getSubscription, updateSubscription } from "../../data
 import { loadCatalogFromRoot, isUnlimitedTokenGrant } from "../../services/productCatalog.js";
 import { bundleIdsIncluding } from "../../../web/public/lib/services/catalogue-aggregates.js";
 import { parseIsoDurationToDate } from "../../lib/dateUtils.js";
-import { recordPaidChargeByHashedSub } from "../../services/activityCharges.js";
+import {
+  recordPaidChargeByHashedSub,
+  chargeByHashedSub,
+  markChargeDisputedByHashedSub,
+  holdAccount,
+  clearAccountHold,
+  recordRefusedChargeByHashedSub,
+  refundIdempotencyKey,
+} from "../../services/activityCharges.js";
+import { queryChargesCreatedSince } from "../../data/dynamoDbActivityChargeRepository.js";
+import { feeGate, subscriptionStanding, isFeeGatedActivity, FEE_REFUSAL_CODES } from "../../services/filingFeeGate.js";
+import { feeGateSettings } from "../../services/filingFeeSettings.js";
+import {
+  addUnseasonedDayTotal,
+  putCardIndexEntry,
+  querySubscriptionIdsForCard,
+  queryUnseasonedDayTotalsSince,
+} from "../../data/dynamoDbFilingFeeRepository.js";
+import { feeDisputeEvidence } from "../../services/disputeEvidence.js";
 import { publishActivityEvent, maskEmail, classifyActor } from "../../lib/activityAlert.js";
 import { subscriptionRetention, endedSubscriptionRetention } from "../../lib/recordRetention.js";
-import { warmOperators } from "../../lib/operators.js";
+import { warmOperators, isOperatorEmail } from "../../lib/operators.js";
 import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
+import { UNRESOLVED_ACCOUNT } from "../../lib/customerEmailTemplates.js";
 import { SANDBOX_RETENTION_MS } from "../../services/diyaGlEntitlement.js";
 import { setOwnerBooksRetention } from "../../data/s3DiyaGlRepository.js";
 import { listClientsByHashedSub } from "../../data/dynamoDbPracticeClientRepository.js";
@@ -298,16 +318,20 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
 
   logger.info({ message: "Processing checkout.session.completed", hashedSub, bundleId, subscriptionId });
 
-  // Retrieve subscription details from Stripe for period info
+  // Retrieve subscription details from Stripe for period info, and in live mode the card that pays
+  // it, for the filing fee card index.
   let currentPeriodEnd = null;
   let currentPeriodStart = null;
+  let subscriptionFingerprint = null;
   if (subscriptionId) {
     try {
       const stripe = await getStripeClient({ test });
-      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["default_payment_method"] });
       const period = subscriptionPeriod(subscription);
       currentPeriodEnd = period.end ? new Date(period.end * 1000).toISOString() : null;
       currentPeriodStart = period.start ? new Date(period.start * 1000).toISOString() : null;
+      const method = subscription.default_payment_method;
+      subscriptionFingerprint = typeof method === "object" ? (method?.card?.fingerprint ?? null) : null;
     } catch (error) {
       logger.warn({ message: "Failed to retrieve subscription details", subscriptionId, error: error.message });
     }
@@ -367,6 +391,7 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
     }
     await putSubscription(subscriptionRecord);
     logger.info({ message: "Subscription record stored", subscriptionId, hashedSub });
+    if (!test && subscriptionFingerprint) await putCardIndexEntry(subscriptionFingerprint, subscriptionId);
   }
 
   await publishActivityEvent({
@@ -392,8 +417,9 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
 
 // A Checkout Session in `payment` mode is a one-off activity charge (billingActivityCheckoutPost.js),
 // not a bundle subscription — handleCheckoutComplete handles `subscription` mode; the ingestHandler
-// switch below routes to this instead when session.mode is "payment".
-async function handleActivityChargeComplete(session) {
+// switch below routes to this instead when session.mode is "payment". A filing fee is checked
+// again here, now that Stripe shows the card and the risk score, and refunded when it fails.
+async function handleActivityChargeComplete(session, { test = false } = {}) {
   const hashedSub = session.metadata?.hashedSub;
   const activityId = session.metadata?.activityId;
   const subjectKey = session.metadata?.subjectKey;
@@ -410,25 +436,261 @@ async function handleActivityChargeComplete(session) {
 
   logger.info({ message: "Processing activity charge checkout.session.completed", hashedSub, activityId, sessionId: session.id });
 
-  const recorded = await recordPaidChargeByHashedSub(hashedSub, activityId, subjectKey, {
+  const existing = await chargeByHashedSub(hashedSub, activityId, subjectKey);
+  if (existing?.stripeSessionId === session.id) {
+    logger.info({
+      message: "Activity charge for this session already recorded, redelivery ignored",
+      hashedSub,
+      activityId,
+      sessionId: session.id,
+    });
+    return;
+  }
+
+  const customerEmail = session.customer_email || session.customer_details?.email || "";
+  const actor = classifyActor(customerEmail);
+  const amountPence = session.amount_total ?? null;
+  const chargeDetails = {
     stripeSessionId: session.id,
     stripePaymentIntentId: session.payment_intent || null,
-    amount: session.amount_total ?? null,
+    amount: amountPence,
     currency: session.currency ?? null,
     // Which of an activity's keyed prices was paid, and in which Stripe mode: a route checks the
     // price against the service it files, and a refund goes to the same mode's account.
     priceKey: session.metadata?.priceKey ?? null,
     stripeLivemode: session.livemode === true,
-  });
+  };
 
-  const customerEmail = session.customer_email || session.customer_details?.email || "";
+  if (!isFeeGatedActivity(activityId)) {
+    const recorded = await recordPaidChargeByHashedSub(hashedSub, activityId, subjectKey, chargeDetails);
+    await publishChargePaid({ activityId, subjectKey, hashedSub, recorded, customerEmail, actor, detail: {} });
+    return;
+  }
+
+  const stripe = await getStripeClient({ test });
+  const paymentIntent = await stripe.paymentIntents.retrieve(session.payment_intent, { expand: ["latest_charge"] });
+  const charge = typeof paymentIntent.latest_charge === "object" ? paymentIntent.latest_charge : null;
+  if (charge?.refunded) {
+    logger.info({ message: "Fee payment already refunded at Stripe, event ignored", hashedSub, activityId, sessionId: session.id });
+    return;
+  }
+
+  const fingerprint = charge?.payment_method_details?.card?.fingerprint ?? null;
+  const bundles = await getBundlesByHashedSub(hashedSub);
+  const operator = await isOperatorEmail(customerEmail);
+  const standing = subscriptionStanding(bundles, { operator });
+  const refusedCode = await feePaymentRefusal({ stripe, test, hashedSub, charge, fingerprint, standing, bundles, operator, amountPence });
+
+  if (refusedCode) {
+    await refuseFeePayment({
+      stripe,
+      hashedSub,
+      activityId,
+      subjectKey,
+      paymentIntent,
+      charge,
+      chargeDetails,
+      refusedCode,
+      actor,
+      customerEmail,
+    });
+    return;
+  }
+
+  const recorded = await recordPaidChargeByHashedSub(hashedSub, activityId, subjectKey, chargeDetails);
+  if (!recorded) {
+    // Another session's charge for this filing is paid, used or disputed: no filing can spend this one.
+    await refuseFeePayment({
+      stripe,
+      hashedSub,
+      activityId,
+      subjectKey,
+      paymentIntent,
+      charge,
+      chargeDetails,
+      refusedCode: FEE_REFUSAL_CODES.alreadyPaid,
+      actor,
+      customerEmail,
+      record: false,
+    });
+    return;
+  }
+
+  const unseasoned = !standing.seasoned;
+  if (unseasoned && amountPence) await addUnseasonedDayTotal(new Date().toISOString().slice(0, 10), amountPence);
+  if (!test && fingerprint && standing.subscriptionId) await putCardIndexEntry(fingerprint, standing.subscriptionId);
+  await publishChargePaid({
+    activityId,
+    subjectKey,
+    hashedSub,
+    recorded,
+    customerEmail,
+    actor,
+    detail: { amountPence, unseasoned, paymentIntentId: chargeDetails.stripePaymentIntentId },
+  });
+  const synthetic = test || isSyntheticActor(actor);
+  await requestCustomerEmail({ kind: "filing-fee-paid", hashedSub, synthetic, data: { activityId, amountPence, unseasoned } });
+  if (amountPence) {
+    try {
+      await requestFeeCapNotices({ hashedSub, amountPence, unseasoned, synthetic });
+    } catch (error) {
+      // The payment is recorded, so a re-delivery would stop before this point: tell the operator
+      // the caps went unchecked rather than fail the webhook.
+      logger.warn({ message: "Filing fee caps not checked after a recorded payment", hashedSub, activityId, error: error.message });
+      await requestCustomerEmail({ kind: "filing-fee-cap", hashedSub, synthetic, data: { cap: "unchecked", amountPence } });
+    }
+  }
+}
+
+// A test or probe account's notices go to the test sink, as its customer emails do.
+const SYNTHETIC_ACTORS = new Set(["test-user", "probe"]);
+
+function isSyntheticActor(actor) {
+  return SYNTHETIC_ACTORS.has(actor);
+}
+
+// The actor class of the account a disputed or warned payment belongs to, or null when unknown.
+function disputedPaymentActor(payment) {
+  if (payment.kind === "fee") return payment.customerEmail ? classifyActor(payment.customerEmail) : null;
+  return payment.record?.actor ?? null;
+}
+
+const CAP_COUNTED_STATUSES = new Set(["paid", "used", "disputed"]);
+const ENVIRONMENT_CAP_THRESHOLDS = [0.8, 1];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Whether a payment took a total from below a threshold of a cap to at or above it.
+function crossed(totalPence, amountPence, capPence, threshold) {
+  const line = capPence * threshold;
+  return totalPence >= line && totalPence - amountPence < line;
+}
+
+// After a fee payment: tell the operator when the payer's total reached the subscriber cap, and,
+// for an unseasoned payer, when unseasoned subscribers' fees together crossed 80% or reached the
+// environment cap, over the cap window.
+async function requestFeeCapNotices({ hashedSub, amountPence, unseasoned, synthetic }) {
+  const settings = feeGateSettings();
+  const windowStart = new Date(Date.now() - settings.windowDays * DAY_MS);
+  const notice = (cap, threshold, totalPence, capPence) =>
+    requestCustomerEmail({
+      kind: "filing-fee-cap",
+      hashedSub,
+      synthetic,
+      data: { cap, threshold, totalPence, capPence, windowDays: settings.windowDays },
+    });
+
+  const subscriberTotal = (await queryChargesCreatedSince(hashedSub, windowStart.toISOString()))
+    .filter((charge) => CAP_COUNTED_STATUSES.has(charge.status))
+    .reduce((sum, charge) => sum + Number(charge.amount ?? 0), 0);
+  if (crossed(subscriberTotal, amountPence, settings.subscriberCapPence, 1)) {
+    await notice("subscriber", 1, subscriberTotal, settings.subscriberCapPence);
+  }
+
+  if (!unseasoned) return;
+  const environmentTotal = (await queryUnseasonedDayTotalsSince(windowStart.toISOString().slice(0, 10))).reduce(
+    (sum, entry) => sum + entry.pence,
+    0,
+  );
+  for (const threshold of ENVIRONMENT_CAP_THRESHOLDS) {
+    if (crossed(environmentTotal, amountPence, settings.environmentCapPence, threshold)) {
+      await notice("environment", threshold, environmentTotal, settings.environmentCapPence);
+    }
+  }
+}
+
+async function publishChargePaid({ activityId, subjectKey, hashedSub, recorded, customerEmail, actor, detail }) {
   await publishActivityEvent({
     event: "activity-charge-paid",
     site: "submit",
     summary: `Activity charge paid: ${activityId} for ${maskEmail(customerEmail)}`,
-    actor: classifyActor(customerEmail),
+    actor,
     flow: "user-journey",
-    detail: { activityId, subjectKey, hashedSub, recorded },
+    detail: { activityId, subjectKey, hashedSub, recorded, ...detail },
+  });
+}
+
+// A card is another account's when the index holds a subscription whose record names another account.
+async function cardBelongsToAnotherAccount(fingerprint, hashedSub) {
+  for (const subscriptionId of await querySubscriptionIdsForCard(fingerprint)) {
+    const record = await getSubscription(`stripe#${subscriptionId}`);
+    if (record?.hashedSub && record.hashedSub !== hashedSub) return true;
+  }
+  return false;
+}
+
+async function subscriptionCardFingerprint(stripe, subscriptionId) {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["default_payment_method"] });
+  const method = subscription.default_payment_method;
+  return typeof method === "object" ? (method?.card?.fingerprint ?? null) : null;
+}
+
+// The checks a completed fee payment passes before it is recorded, in order; the first refusal's code, or null.
+async function feePaymentRefusal({ stripe, test, hashedSub, charge, fingerprint, standing, bundles, operator, amountPence }) {
+  const riskLevel = charge?.outcome?.risk_level;
+  if (riskLevel === "elevated" || riskLevel === "highest") {
+    await holdAccount({ hashedSub, holdId: charge.id, reason: `fee payment risk level ${riskLevel}`, chargeId: charge.id, test });
+    return FEE_REFUSAL_CODES.held;
+  }
+  if (!standing.seasoned && standing.subscriptionId) {
+    const subscriptionFingerprint = await subscriptionCardFingerprint(stripe, standing.subscriptionId);
+    if (!subscriptionFingerprint || subscriptionFingerprint !== fingerprint) return FEE_REFUSAL_CODES.cardNotSubscription;
+  }
+  if (!test && fingerprint && (await cardBelongsToAnotherAccount(fingerprint, hashedSub))) return FEE_REFUSAL_CODES.cardOtherAccount;
+  const gate = await feeGate({ hashedSub, bundles, amountPence: amountPence ?? 0, operator });
+  return gate.allowed ? null : gate.code;
+}
+
+// Refunds a refused fee payment, or records it disputed when Stripe already shows a dispute, and
+// publishes fee-refused. record: false refunds a payment whose subject already has a live charge.
+async function refuseFeePayment({
+  stripe,
+  hashedSub,
+  activityId,
+  subjectKey,
+  paymentIntent,
+  charge,
+  chargeDetails,
+  refusedCode,
+  actor,
+  customerEmail,
+  record = true,
+}) {
+  let refundId = null;
+  if (charge?.disputed) {
+    if (record)
+      await recordRefusedChargeByHashedSub(hashedSub, activityId, subjectKey, { ...chargeDetails, status: "disputed", refusedCode });
+  } else {
+    const refund = await stripe.refunds.create(
+      { payment_intent: paymentIntent.id, metadata: { activityId, subjectKey } },
+      { idempotencyKey: refundIdempotencyKey(paymentIntent.id) },
+    );
+    refundId = refund.id;
+    if (record) {
+      await recordRefusedChargeByHashedSub(hashedSub, activityId, subjectKey, {
+        ...chargeDetails,
+        status: "refunded",
+        refusedCode,
+        stripeRefundId: refund.id,
+        refundedAt: new Date().toISOString(),
+      });
+    }
+  }
+  logger.warn({ message: "Fee payment refused", hashedSub, activityId, refusedCode, refundId });
+  await publishActivityEvent({
+    event: "fee-refused",
+    site: "submit",
+    summary: `Fee payment refused (${refusedCode}): ${activityId} for ${maskEmail(customerEmail)}`,
+    actor,
+    flow: "user-journey",
+    detail: {
+      activityId,
+      subjectKey,
+      hashedSub,
+      refusedCode,
+      refundId,
+      amountPence: chargeDetails.amount,
+      disputed: charge?.disputed === true,
+    },
   });
 }
 
@@ -487,6 +749,8 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
 
   // The period dates and the subscription link go in one update, which also moves the item's TTL. An
   // item that earlier updates created alone, or that DynamoDB deleted, gets its link back here.
+  // A paid renewal seasons the subscriber for filing fees.
+  const renewedAt = invoice.billing_reason === "subscription_cycle" ? new Date().toISOString() : null;
   const renewal = await updateBundleSubscriptionFields(hashedSub, bundleId, {
     currentPeriodEnd,
     expiry: currentPeriodEnd,
@@ -495,14 +759,14 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
     stripeCustomerId: customerId || null,
     subscriptionStatus: subscription.status,
     cancelAtPeriodEnd: cancelsAtPeriodEnd(subscription),
+    ...(renewedAt ? { renewedAt } : {}),
   });
 
   if (renewal.reason === BUNDLE_MISSING) {
     // A paid renewal with no bundle item grants the whole bundle again, with a fresh token count.
     logger.warn({ message: "invoice.paid: bundle item missing, granting the bundle again", hashedSub, bundleId, subscriptionId });
-    await putBundleByHashedSub(
-      hashedSub,
-      buildSubscriptionBundleRecord({
+    await putBundleByHashedSub(hashedSub, {
+      ...buildSubscriptionBundleRecord({
         bundleId,
         expiry: currentPeriodEnd,
         currentPeriodEnd,
@@ -512,7 +776,8 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
         status: subscription.status,
         actor,
       }),
-    );
+      ...(renewedAt ? { renewedAt } : {}),
+    });
   } else if (!isUnlimitedTokenGrant(tokensGranted)) {
     // Reset tokens for the new billing period - an unlimited grant (the resident-tax-agent practice
     // licence) carries no count, so there is nothing to reset.
@@ -736,7 +1001,220 @@ async function handlePaymentFailed(invoice, { test = false } = {}) {
   });
 }
 
-// eslint-disable-next-line sonarjs/cognitive-complexity -- webhook handler switches on Stripe event types
+const idOf = (value) => (typeof value === "string" ? value : (value?.id ?? null));
+
+/**
+ * The account and the kind of the payment a dispute or an early fraud warning names. A filing fee
+ * payment is found by the Checkout Session that took it, whose metadata names the account, the
+ * activity and the subject. A subscription payment is found through its invoice: the account is the
+ * subscription record's, or the invoice's subscription metadata's when the record is not yet written.
+ * @returns {Promise<{kind: "fee", hashedSub: string, activityId: string, subjectKey: string, customerEmail: string|null}
+ *   | {kind: "subscription", hashedSub: string|null, subscriptionId: string|null, record: object|null}
+ *   | {kind: "unknown", hashedSub: null}>}
+ */
+async function resolveDisputedPayment(stripe, { chargeId, paymentIntentId }) {
+  let paymentIntent = paymentIntentId;
+  if (!paymentIntent && chargeId) paymentIntent = idOf((await stripe.charges.retrieve(chargeId)).payment_intent);
+  if (!paymentIntent) return { kind: "unknown", hashedSub: null };
+
+  const sessions = await stripe.checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 });
+  const session = sessions.data?.[0];
+  const { hashedSub, activityId, subjectKey } = session?.metadata ?? {};
+  if (session?.mode === "payment" && hashedSub && activityId && subjectKey) {
+    return {
+      kind: "fee",
+      hashedSub,
+      activityId,
+      subjectKey,
+      customerEmail: session.customer_details?.email || session.customer_email || null,
+    };
+  }
+
+  const payments = await stripe.invoicePayments.list({ payment: { type: "payment_intent", payment_intent: paymentIntent }, limit: 1 });
+  const invoiceRef = payments.data?.[0]?.invoice;
+  if (!invoiceRef) return { kind: "unknown", hashedSub: null };
+  const invoice = typeof invoiceRef === "string" ? await stripe.invoices.retrieve(invoiceRef) : invoiceRef;
+  const subscriptionId = subscriptionIdFromInvoice(invoice);
+  const record = subscriptionId ? await getSubscription(`stripe#${subscriptionId}`) : null;
+  return {
+    kind: "subscription",
+    hashedSub: record?.hashedSub ?? invoice.parent?.subscription_details?.metadata?.hashedSub ?? null,
+    subscriptionId,
+    record,
+  };
+}
+
+// The resolved payment, or an unknown one when Stripe could not be read: the dispute is then
+// handled as before, accepted with no account held.
+async function resolveOrUnknown(stripe, references) {
+  try {
+    return await resolveDisputedPayment(stripe, references);
+  } catch (error) {
+    logger.warn({ message: "Could not resolve the payment a dispute or warning names", ...references, error: error.message });
+    return { kind: "unknown", hashedSub: null };
+  }
+}
+
+async function flagDisputedSubscription(payment, dispute, { test }) {
+  const { record, subscriptionId } = payment;
+  if (!record) {
+    logger.warn({ message: "No subscription record found for dispute flagging", subscriptionId });
+    return;
+  }
+  await updateSubscription(`stripe#${subscriptionId}`, { disputed: true, disputeId: dispute.id }, { test });
+  warnWhenBundleMissing(await updateBundleSubscriptionFields(record.hashedSub, record.bundleId, { disputed: true }), {
+    hashedSub: record.hashedSub,
+    bundleId: record.bundleId,
+    subscriptionId,
+    handler: "dispute",
+  });
+  logger.info({ message: "Dispute flagged on subscription and bundle", disputeId: dispute.id, subscriptionId });
+}
+
+// Accepts a dispute: a subscription costs less than contesting it, and a fee whose filing was not
+// accepted bought nothing to show.
+async function acceptDispute(stripe, dispute) {
+  try {
+    await stripe.disputes.close(dispute.id);
+    logger.info({ message: "Dispute accepted", disputeId: dispute.id });
+  } catch (closeErr) {
+    // Non-fatal: the dispute may already be closed, or in a state that does not allow closing.
+    logger.warn({ message: "Failed to accept dispute", disputeId: dispute.id, error: closeErr.message });
+  }
+}
+
+/**
+ * A dispute holds the account it resolves to. A filing fee payment whose filing Companies House
+ * accepted is contested with the evidence; any other fee payment is accepted and its charge can no
+ * longer be spent; a subscription payment is flagged and accepted.
+ */
+async function contestFeeDispute({ stripe, dispute, charge, payment, chargeId, test }) {
+  const evidence = feeDisputeEvidence({ dispute, charge, customerEmail: payment.customerEmail });
+  await stripe.disputes.update(dispute.id, { evidence, submit: true });
+  logger.info({ message: "Fee dispute contested with evidence", disputeId: dispute.id, activityId: payment.activityId });
+  await publishActivityEvent({
+    event: "fee-dispute-contested",
+    site: "submit",
+    summary: `Fee dispute contested: ${dispute.id} (${payment.activityId})`,
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: { hashedSub: payment.hashedSub, holdId: dispute.id, disputeId: dispute.id, chargeId, activityId: payment.activityId },
+  });
+}
+
+async function handleDisputeCreated(dispute, { test }) {
+  const chargeId = idOf(dispute.charge);
+  logger.warn({ message: "Dispute created (alert)", disputeId: dispute.id, chargeId });
+  const stripe = await getStripeClient({ test });
+  const payment = await resolveOrUnknown(stripe, { chargeId, paymentIntentId: idOf(dispute.payment_intent) });
+
+  if (payment.hashedSub) {
+    await holdAccount({ hashedSub: payment.hashedSub, holdId: dispute.id, reason: "dispute", chargeId, test });
+  }
+
+  let outcome = "accepted";
+  if (payment.kind === "fee") {
+    const charge = await chargeByHashedSub(payment.hashedSub, payment.activityId, payment.subjectKey);
+    if (charge?.acceptedAt) {
+      outcome = "contested";
+      // Stripe refuses a second submission of evidence, so a redelivered event whose dispute already
+      // carries the evidence is done: it neither submits again nor publishes the contest again.
+      const current = await stripe.disputes.retrieve(dispute.id);
+      if ((current?.evidence_details?.submission_count ?? 0) > 0) {
+        logger.info({ message: "Fee dispute evidence already submitted, redelivery done", disputeId: dispute.id });
+      } else {
+        await contestFeeDispute({ stripe, dispute, charge, payment, chargeId, test });
+      }
+    } else {
+      await acceptDispute(stripe, dispute);
+      await markChargeDisputedByHashedSub(payment.hashedSub, payment.activityId, payment.subjectKey, dispute.id);
+    }
+  } else {
+    if (payment.kind === "subscription") await flagDisputedSubscription(payment, dispute, { test });
+    else logger.warn({ message: "Could not resolve the payment for dispute", disputeId: dispute.id });
+    await acceptDispute(stripe, dispute);
+  }
+
+  await publishActivityEvent({
+    event: "dispute-created",
+    site: "submit",
+    summary: [
+      `Dispute ${outcome}:`,
+      dispute.id,
+      `(charge: ${chargeId})`,
+      payment.kind === "subscription" && payment.subscriptionId ? `sub: ${payment.subscriptionId}` : "",
+      payment.kind === "fee" ? `fee: ${payment.activityId}` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: {
+      disputeId: dispute.id,
+      chargeId,
+      kind: payment.kind,
+      outcome,
+      subscriptionId: payment.subscriptionId ?? null,
+      hashedSub: payment.hashedSub,
+    },
+  });
+  await requestCustomerEmail({
+    kind: "fee-dispute",
+    hashedSub: payment.hashedSub ?? UNRESOLVED_ACCOUNT,
+    synthetic: test || isSyntheticActor(disputedPaymentActor(payment)),
+    data: { disputeId: dispute.id, paymentKind: payment.kind, outcome, activityId: payment.activityId, amountPence: dispute.amount },
+  });
+  await reverseCommission(chargeId, "dispute");
+}
+
+// A dispute Submit won, or a warning that closed, clears that dispute's hold. One the customer won
+// keeps the hold until the operator lifts it.
+const HOLD_CLEARING_STATUSES = ["won", "warning_closed"];
+
+async function handleDisputeClosed(dispute, { test }) {
+  logger.info({ message: "Dispute closed", disputeId: dispute.id, status: dispute.status, reason: dispute.reason });
+  if (HOLD_CLEARING_STATUSES.includes(dispute.status)) {
+    const stripe = await getStripeClient({ test });
+    const payment = await resolveOrUnknown(stripe, { chargeId: idOf(dispute.charge), paymentIntentId: idOf(dispute.payment_intent) });
+    if (payment.hashedSub) {
+      await clearAccountHold({ hashedSub: payment.hashedSub, holdId: dispute.id, reason: `dispute ${dispute.status}`, test });
+    }
+  }
+  await publishActivityEvent({
+    event: "dispute-closed",
+    site: "submit",
+    summary: `Dispute closed (${dispute.status}): ${dispute.id}`,
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: { disputeId: dispute.id, status: dispute.status, reason: dispute.reason },
+  });
+}
+
+/** An early fraud warning holds the account it resolves to, and refunds nothing. */
+async function handleEarlyFraudWarning(warning, { test }) {
+  const chargeId = idOf(warning.charge);
+  logger.warn({ message: "Early fraud warning (alert)", warningId: warning.id, chargeId, fraudType: warning.fraud_type });
+  const stripe = await getStripeClient({ test });
+  const payment = await resolveOrUnknown(stripe, { chargeId, paymentIntentId: idOf(warning.payment_intent) });
+  if (payment.hashedSub) {
+    await holdAccount({ hashedSub: payment.hashedSub, holdId: warning.id, reason: "early-fraud-warning", chargeId, test });
+  }
+  await publishActivityEvent({
+    event: "early-fraud-warning",
+    site: "submit",
+    summary: `Early fraud warning: ${warning.id} (charge: ${chargeId}, ${warning.fraud_type ?? "unknown type"})`,
+    actor: test ? "test-user" : "customer",
+    flow: "user-journey",
+    detail: { hashedSub: payment.hashedSub, holdId: warning.id, chargeId, kind: payment.kind, fraudType: warning.fraud_type ?? null },
+  });
+  await requestCustomerEmail({
+    kind: "early-fraud-warning",
+    hashedSub: payment.hashedSub ?? UNRESOLVED_ACCOUNT,
+    synthetic: test || isSyntheticActor(disputedPaymentActor(payment)),
+    data: { chargeId, fraudType: warning.fraud_type ?? null, paymentKind: payment.kind },
+  });
+}
+
 export async function ingestHandler(event) {
   await initializeSalt();
   extractRequest(event);
@@ -797,7 +1275,7 @@ export async function ingestHandler(event) {
       case "checkout.session.completed": {
         const session = stripeEvent.data.object;
         if (session.mode === "payment") {
-          await handleActivityChargeComplete(session);
+          await handleActivityChargeComplete(session, { test });
         } else {
           await handleCheckoutComplete(session, { test });
         }
@@ -823,115 +1301,23 @@ export async function ingestHandler(event) {
           summary: `Charge refunded: ${stripeEvent.data.object.id}`,
           actor: test ? "test-user" : "customer",
           flow: "user-journey",
-          detail: { chargeId: stripeEvent.data.object.id },
+          detail: {
+            chargeId: stripeEvent.data.object.id,
+            paymentIntentId: idOf(stripeEvent.data.object.payment_intent),
+            fullyRefunded: stripeEvent.data.object.refunded === true,
+          },
         });
         await reverseCommission(stripeEvent.data.object.id, "refund");
         break;
-      case "charge.dispute.created": {
-        const dispute = stripeEvent.data.object;
-        logger.warn({ message: "Dispute created (alert)", disputeId: dispute.id, chargeId: dispute.charge });
-
-        // Resolve subscription from dispute -> charge -> payment_intent -> subscription
-        let disputeSubscriptionId = null;
-        let disputeCustomerEmail = null;
-        let disputeHashedSub = null;
-        try {
-          const stripeClient = await getStripeClient({ test });
-          const charge = typeof dispute.charge === "string" ? await stripeClient.charges.retrieve(dispute.charge) : dispute.charge;
-          disputeCustomerEmail = charge.billing_details?.email || charge.receipt_email || "";
-          if (charge.payment_intent) {
-            const pi =
-              typeof charge.payment_intent === "string"
-                ? await stripeClient.paymentIntents.retrieve(charge.payment_intent)
-                : charge.payment_intent;
-            if (pi.invoice) {
-              const inv = typeof pi.invoice === "string" ? await stripeClient.invoices.retrieve(pi.invoice) : pi.invoice;
-              disputeSubscriptionId = subscriptionIdFromInvoice(inv);
-            }
-          }
-        } catch (lookupErr) {
-          logger.warn({ message: "Failed to resolve subscription from dispute", disputeId: dispute.id, error: lookupErr.message });
-        }
-
-        // Flag subscription and bundle records if subscription found
-        if (disputeSubscriptionId) {
-          const disputeSubRecord = await getSubscription(`stripe#${disputeSubscriptionId}`);
-          if (disputeSubRecord) {
-            disputeHashedSub = disputeSubRecord.hashedSub;
-            await updateSubscription(
-              `stripe#${disputeSubscriptionId}`,
-              {
-                disputed: true,
-                disputeId: dispute.id,
-              },
-              { test },
-            );
-            warnWhenBundleMissing(
-              await updateBundleSubscriptionFields(disputeSubRecord.hashedSub, disputeSubRecord.bundleId, {
-                disputed: true,
-              }),
-              {
-                hashedSub: disputeSubRecord.hashedSub,
-                bundleId: disputeSubRecord.bundleId,
-                subscriptionId: disputeSubscriptionId,
-                handler: "dispute",
-              },
-            );
-            logger.info({
-              message: "Dispute flagged on subscription and bundle",
-              disputeId: dispute.id,
-              subscriptionId: disputeSubscriptionId,
-            });
-          } else {
-            logger.warn({ message: "No subscription record found for dispute flagging", subscriptionId: disputeSubscriptionId });
-          }
-        } else {
-          logger.warn({ message: "Could not resolve subscription for dispute", disputeId: dispute.id });
-        }
-
-        // Auto-accept the dispute — at £9.99/month, contesting costs more (£20-£40 fees) than the charge.
-        // Accepting resolves it faster and avoids the counter fee.
-        try {
-          const stripeClient = await getStripeClient({ test });
-          await stripeClient.disputes.close(dispute.id);
-          logger.info({ message: "Dispute auto-accepted (no-quibble policy)", disputeId: dispute.id });
-        } catch (closeErr) {
-          // Non-fatal — dispute may already be closed or in a state that doesn't allow closing
-          logger.warn({ message: "Failed to auto-accept dispute", disputeId: dispute.id, error: closeErr.message });
-        }
-
-        await publishActivityEvent({
-          event: "dispute-created",
-          site: "submit",
-          summary: [
-            "Dispute auto-accepted:",
-            dispute.id,
-            `(charge: ${dispute.charge})`,
-            disputeSubscriptionId ? `sub: ${disputeSubscriptionId}` : "",
-            disputeCustomerEmail ? `email: ${maskEmail(disputeCustomerEmail)}` : "",
-          ]
-            .filter(Boolean)
-            .join(" "),
-          actor: test ? "test-user" : "customer",
-          flow: "user-journey",
-          detail: { disputeId: dispute.id, chargeId: dispute.charge, subscriptionId: disputeSubscriptionId, hashedSub: disputeHashedSub },
-        });
-        await reverseCommission(typeof dispute.charge === "string" ? dispute.charge : dispute.charge?.id, "dispute");
+      case "charge.dispute.created":
+        await handleDisputeCreated(stripeEvent.data.object, { test });
         break;
-      }
-      case "charge.dispute.closed": {
-        const closedDispute = stripeEvent.data.object;
-        logger.info({ message: "Dispute closed", disputeId: closedDispute.id, status: closedDispute.status, reason: closedDispute.reason });
-        await publishActivityEvent({
-          event: "dispute-closed",
-          site: "submit",
-          summary: `Dispute closed (${closedDispute.status}): ${closedDispute.id}`,
-          actor: test ? "test-user" : "customer",
-          flow: "user-journey",
-          detail: { disputeId: closedDispute.id, status: closedDispute.status, reason: closedDispute.reason },
-        });
+      case "charge.dispute.closed":
+        await handleDisputeClosed(stripeEvent.data.object, { test });
         break;
-      }
+      case "radar.early_fraud_warning.created":
+        await handleEarlyFraudWarning(stripeEvent.data.object, { test });
+        break;
       default:
         // Log text here must avoid the log-based-alarm's trigger words (ERROR, Error,
         // Exception, Unhandled, Task timed out, SEVERE, FATAL) — this is an expected,

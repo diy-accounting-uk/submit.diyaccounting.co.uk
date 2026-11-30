@@ -145,6 +145,9 @@ public class AnalyticsStack extends Stack {
         /** Whether SecurityLakeStack builds the security lake tables in this environment. */
         boolean securityServicesEnabled();
 
+        /** The filing fee gate's settings, by environment variable name (BillingStack.FILING_FEE_SETTING_NAMES). */
+        Map<String, String> filingFeeSettings();
+
         static ImmutableAnalyticsStackProps.Builder builder() {
             return ImmutableAnalyticsStackProps.builder();
         }
@@ -785,6 +788,7 @@ public class AnalyticsStack extends Stack {
                         .glueDatabaseName(sharedNames.analytics.glueDatabaseName)
                         .athenaWorkGroupName(sharedNames.analytics.athenaWorkGroupName)
                         .securityServicesEnabled(props.securityServicesEnabled())
+                        .filingFeeSettings(props.filingFeeSettings())
                         .build());
 
         new PassFiguresPublish(

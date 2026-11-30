@@ -445,6 +445,21 @@ paths = ["hmrc/vat/vatPayments.html", "^/api/v1/hmrc/vat/payment.*"]
 hmrcScopesRequired = ["read:vat"]
 environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
+# vat-payment: pay what is owed on HMRC's own pages, started from Submit with the VAT registration
+# number and the amount filled in. Unlocked by: the same bundles as vat-obligations; costs no token.
+# The routes use no customer HMRC token, so no HMRC scope. Off prod until the launch.
+# display: never - it is a panel on the receipt, liabilities and payments pages
+[[activities]]
+id = "vat-payment"
+name = "Pay VAT on HMRC's pages (preview)"
+nameCy = "Talu TAW ar dudalennau CThEF (rhagolwg (preview))"
+display = "never"
+bundles = ["day-guest", "week-guest", "invited-guest", "resident-vat", "resident-guest"]
+tokenCost = 0
+metered = false
+paths = ["^/api/v1/hmrc/vat/payment.*"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
 [[activities]]
 id = "vat-penalties"
 name = "VAT Penalties (HMRC)"
@@ -600,23 +615,23 @@ environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "due-list"
-name = "Due List (preview)"
-nameCy = "Rhestr dyddiadau dyledus (rhagolwg (preview))"
+name = "Due List"
+nameCy = "Rhestr dyddiadau dyledus"
 display = "on-entitlement"
 bundles = ["default"]
 metered = false
-paths = ["^/api/v1/due-list.*"]
-environments = ["local", "test", "simulator", "proxy", "ci"]
+paths = ["^/api/v1/due-list.*", "^/api/v1/public/due-calendar/[^/]+$"]
+environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "company-reports"
-name = "Company Reports (Companies House, preview)"
-nameCy = "Adroddiadau cwmni (Tŷ'r Cwmnïau, rhagolwg (preview))"
+name = "Company Reports (Companies House)"
+nameCy = "Adroddiadau cwmni (Tŷ'r Cwmnïau)"
 display = "on-entitlement"
 bundles = ["default"]
 metered = false
 paths = ["^/api/v1/companies-house/company/[^/]+/reports/[^/]+$", "^/companies-house/company/[^/]+/reports(/[^/]+)?$"]
-environments = ["local", "test", "simulator", "proxy", "ci"]
+environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "change-registered-office"

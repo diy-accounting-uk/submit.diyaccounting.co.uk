@@ -43,6 +43,15 @@ public class AccountNames {
     public boolean operatorConsoleImageGetLambdaJwtAuthorizer;
     public boolean operatorConsoleImageGetLambdaCustomAuthorizer;
 
+    public String operatorRecordGetIngestLambdaHandler;
+    public String operatorRecordGetIngestLambdaFunctionName;
+    public String operatorRecordGetIngestLambdaArn;
+    public String operatorRecordGetIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod operatorRecordGetLambdaHttpMethod;
+    public String operatorRecordGetLambdaUrlPath;
+    public boolean operatorRecordGetLambdaJwtAuthorizer;
+    public boolean operatorRecordGetLambdaCustomAuthorizer;
+
     public String practiceClientsListGetIngestLambdaHandler;
     public String practiceClientsListGetIngestLambdaFunctionName;
     public String practiceClientsListGetIngestLambdaArn;
@@ -296,6 +305,14 @@ public class AccountNames {
     public String bundleCapacityReconcileLambdaFunctionName;
     public String bundleCapacityReconcileLambdaArn;
     public String bundleCapacityReconcileProvisionedConcurrencyLambdaAliasArn;
+    public String dueListRefreshLambdaHandler;
+    public String dueListRefreshLambdaFunctionName;
+    public String dueListRefreshLambdaArn;
+    public String dueListRefreshProvisionedConcurrencyLambdaAliasArn;
+    public String dueListRemindersLambdaHandler;
+    public String dueListRemindersLambdaFunctionName;
+    public String dueListRemindersLambdaArn;
+    public String dueListRemindersProvisionedConcurrencyLambdaAliasArn;
 
     public String commissionReleaseLambdaHandler;
     public String commissionReleaseLambdaFunctionName;
@@ -354,6 +371,32 @@ public class AccountNames {
     public String dueListRowsPostLambdaUrlPath;
     public boolean dueListRowsPostLambdaJwtAuthorizer;
     public boolean dueListRowsPostLambdaCustomAuthorizer;
+    public String dueListUserRowPutIngestLambdaHandler;
+    public String dueListUserRowPutIngestLambdaFunctionName;
+    public String dueListUserRowPutIngestLambdaArn;
+    public String dueListUserRowPutIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod dueListUserRowPutLambdaHttpMethod;
+    public String dueListUserRowPutLambdaUrlPath;
+    public boolean dueListUserRowPutLambdaJwtAuthorizer;
+    public boolean dueListUserRowPutLambdaCustomAuthorizer;
+    public String dueListUserRowDeleteUrlPath;
+    public String dueListCalendarFeedPostIngestLambdaHandler;
+    public String dueListCalendarFeedPostIngestLambdaFunctionName;
+    public String dueListCalendarFeedPostIngestLambdaArn;
+    public String dueListCalendarFeedPostIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod dueListCalendarFeedPostLambdaHttpMethod;
+    public String dueListCalendarFeedPostLambdaUrlPath;
+    public boolean dueListCalendarFeedPostLambdaJwtAuthorizer;
+    public boolean dueListCalendarFeedPostLambdaCustomAuthorizer;
+    public String dueListCalendarGetIngestLambdaHandler;
+    public String dueListCalendarGetIngestLambdaFunctionName;
+    public String dueListCalendarGetIngestLambdaArn;
+    public String dueListCalendarGetIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod dueListCalendarGetLambdaHttpMethod;
+    public String dueListCalendarGetLambdaUrlPath;
+    public boolean dueListCalendarGetLambdaJwtAuthorizer;
+    public boolean dueListCalendarGetLambdaCustomAuthorizer;
+    public String dueListCalendarFeedDeleteUrlPath;
     public String accountSettingsPutIngestLambdaHandler;
     public String accountSettingsPutIngestLambdaFunctionName;
     public String accountSettingsPutIngestLambdaArn;
@@ -638,6 +681,33 @@ public class AccountNames {
                 "Returns one PNG the console capture rendered for the operator dashboard",
                 "getOperatorConsoleImage",
                 List.of(new ApiParameter("id", "query", true, "The capture id from snapshot.console"))));
+
+        this.operatorRecordGetLambdaHttpMethod = HttpMethod.GET;
+        this.operatorRecordGetLambdaUrlPath = "/api/v1/operator/record";
+        // The custom authorizer takes both a Cognito access token and an operator token.
+        this.operatorRecordGetLambdaJwtAuthorizer = false;
+        this.operatorRecordGetLambdaCustomAuthorizer = true;
+        var operatorRecordGetLambdaHandlerName = "operatorRecordGet.ingestHandler";
+        var operatorRecordGetLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(operatorRecordGetLambdaHandlerName);
+        this.operatorRecordGetIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, operatorRecordGetLambdaHandlerDashed);
+        this.operatorRecordGetIngestLambdaHandler =
+                "%s/analytics/%s".formatted(root.appLambdaHandlerPrefix, operatorRecordGetLambdaHandlerName);
+        this.operatorRecordGetIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, operatorRecordGetLambdaHandlerDashed);
+        this.operatorRecordGetIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.operatorRecordGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.operatorRecordGetLambdaHttpMethod,
+                this.operatorRecordGetLambdaUrlPath,
+                "Get one receipt or bundle record",
+                "Returns one record's retention date and its non-personal fields, read by its key",
+                "getOperatorRecord",
+                List.of(
+                        new ApiParameter("table", "query", true, "receipts or bundles"),
+                        new ApiParameter("hashedSub", "query", true, "The record's hashed sub"),
+                        new ApiParameter("sort", "query", true, "The receipt id or the bundle id"))));
 
         var bundlePostProps = LambdaNameProps.builder()
                 .apiHttpMethod(HttpMethod.POST)
@@ -1168,6 +1238,31 @@ public class AccountNames {
         this.bundleCapacityReconcileProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.bundleCapacityReconcileLambdaArn, root.provisionedConcurrencyAliasName);
 
+        // Due list refresh Lambda (scheduled, not API)
+        var dueListRefreshLambdaHandlerName = "dueListRefresh.handler";
+        var dueListRefreshLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(dueListRefreshLambdaHandlerName);
+        this.dueListRefreshLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, dueListRefreshLambdaHandlerDashed);
+        this.dueListRefreshLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, dueListRefreshLambdaHandlerName);
+        this.dueListRefreshLambdaArn = "%s-%s".formatted(root.appLambdaArnPrefix, dueListRefreshLambdaHandlerDashed);
+        this.dueListRefreshProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.dueListRefreshLambdaArn, root.provisionedConcurrencyAliasName);
+
+        // Due list reminders Lambda (scheduled, not API)
+        var dueListRemindersLambdaHandlerName = "dueListReminders.handler";
+        var dueListRemindersLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(dueListRemindersLambdaHandlerName);
+        this.dueListRemindersLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, dueListRemindersLambdaHandlerDashed);
+        this.dueListRemindersLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, dueListRemindersLambdaHandlerName);
+        this.dueListRemindersLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, dueListRemindersLambdaHandlerDashed);
+        this.dueListRemindersProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.dueListRemindersLambdaArn, root.provisionedConcurrencyAliasName);
+
         var commissionReleaseLambdaHandlerName = "commissionRelease.handler";
         var commissionReleaseLambdaHandlerDashed =
                 ResourceNameUtils.convertCamelCaseToDashSeparated(commissionReleaseLambdaHandlerName);
@@ -1363,5 +1458,83 @@ public class AccountNames {
                 "Store due list dates read from HMRC",
                 "Stores the filing dates the page read from HMRC for one business on the due list, replacing that business's earlier HMRC dates",
                 "postDueListRows"));
+
+        this.dueListUserRowPutLambdaHttpMethod = HttpMethod.PUT;
+        this.dueListUserRowPutLambdaUrlPath = "/api/v1/due-list/user-rows/{rowId}";
+        this.dueListUserRowPutLambdaJwtAuthorizer = true;
+        this.dueListUserRowPutLambdaCustomAuthorizer = false;
+        var dueListUserRowPutLambdaHandlerName = "dueListUserRowPut.ingestHandler";
+        var dueListUserRowPutLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(dueListUserRowPutLambdaHandlerName);
+        this.dueListUserRowPutIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, dueListUserRowPutLambdaHandlerDashed);
+        this.dueListUserRowPutIngestLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, dueListUserRowPutLambdaHandlerName);
+        this.dueListUserRowPutIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, dueListUserRowPutLambdaHandlerDashed);
+        this.dueListUserRowPutIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.dueListUserRowPutIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        var rowIdParameter =
+                new ApiParameter("rowId", "path", true, "The row's business id, type and date, joined by underscores");
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.dueListUserRowPutLambdaHttpMethod,
+                this.dueListUserRowPutLambdaUrlPath,
+                "Enter or close a due list row",
+                "Stores a row the authenticated user entered (a director, secretary or PSC change, or the ICO fee), or marks any of their rows as done",
+                "putDueListUserRow",
+                List.of(rowIdParameter)));
+        this.dueListUserRowDeleteUrlPath = this.dueListUserRowPutLambdaUrlPath;
+        root.publishedApiLambdas.add(new PublishedLambda(
+                HttpMethod.DELETE,
+                this.dueListUserRowDeleteUrlPath,
+                "Remove an entered due list row",
+                "Removes a row the authenticated user entered from their due list",
+                "deleteDueListUserRow",
+                List.of(rowIdParameter)));
+
+        this.dueListCalendarFeedPostLambdaHttpMethod = HttpMethod.POST;
+        this.dueListCalendarFeedPostLambdaUrlPath = "/api/v1/due-list/calendar-feed";
+        this.dueListCalendarFeedPostLambdaJwtAuthorizer = true;
+        this.dueListCalendarFeedPostLambdaCustomAuthorizer = false;
+        var dueListCalendarFeedPostLambdaHandlerName = "dueListCalendarFeedPost.ingestHandler";
+        var dueListCalendarFeedPostLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(dueListCalendarFeedPostLambdaHandlerName);
+        this.dueListCalendarFeedPostIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, dueListCalendarFeedPostLambdaHandlerDashed);
+        this.dueListCalendarFeedPostIngestLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, dueListCalendarFeedPostLambdaHandlerName);
+        this.dueListCalendarFeedPostIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, dueListCalendarFeedPostLambdaHandlerDashed);
+        this.dueListCalendarFeedPostIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.dueListCalendarFeedPostIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.dueListCalendarFeedPostLambdaHttpMethod,
+                this.dueListCalendarFeedPostLambdaUrlPath,
+                "Make the due list's calendar feed address",
+                "Makes a new secret calendar feed address for the authenticated user's due list and ends the one they had",
+                "postDueListCalendarFeed"));
+        this.dueListCalendarFeedDeleteUrlPath = this.dueListCalendarFeedPostLambdaUrlPath;
+        root.publishedApiLambdas.add(new PublishedLambda(
+                HttpMethod.DELETE,
+                this.dueListCalendarFeedDeleteUrlPath,
+                "End the due list's calendar feed",
+                "Ends the authenticated user's calendar feed address",
+                "deleteDueListCalendarFeed"));
+
+        this.dueListCalendarGetLambdaHttpMethod = HttpMethod.GET;
+        this.dueListCalendarGetLambdaUrlPath = "/api/v1/public/due-calendar/{token}";
+        this.dueListCalendarGetLambdaJwtAuthorizer = false;
+        this.dueListCalendarGetLambdaCustomAuthorizer = false;
+        var dueListCalendarGetLambdaHandlerName = "dueListCalendarGet.ingestHandler";
+        var dueListCalendarGetLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(dueListCalendarGetLambdaHandlerName);
+        this.dueListCalendarGetIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, dueListCalendarGetLambdaHandlerDashed);
+        this.dueListCalendarGetIngestLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, dueListCalendarGetLambdaHandlerName);
+        this.dueListCalendarGetIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, dueListCalendarGetLambdaHandlerDashed);
+        this.dueListCalendarGetIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.dueListCalendarGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
     }
 }

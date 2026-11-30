@@ -29,6 +29,8 @@ import {
 } from "../../services/dueList.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { isValidBusinessId } from "../../../web/public/lib/due/due-business-id.js";
+import { getCompanyProfile } from "../companies-house/companiesHouseCompanyGet.js";
+import { readAndWriteCompanyRows, writeSoleTraderRows } from "../../services/dueListCompaniesHouse.js";
 
 const logger = createLogger({ source: "app/functions/account/dueListBusinessPut.js" });
 
@@ -39,12 +41,24 @@ export function apiEndpoint(app) {
 }
 /* v8 ignore stop */
 
+// A company's rows are read from Companies House at once, and a sole trader's are worked out; when
+// that fails the business keeps its refresh for today and the hourly job writes the rows.
+async function writeRowsNow(userSub, business) {
+  try {
+    if (business.kind === "company") await readAndWriteCompanyRows(userSub, business, getCompanyProfile);
+    else if (business.kind === "sole-trader") await writeSoleTraderRows(userSub, business);
+  } catch (error) {
+    logger.warn({ message: "Due list rows not written when the business was added", kind: business.kind, error: error.message });
+  }
+}
+
 async function putOne(request, responseHeaders, userSub, businessId, body) {
   const { business, errors } = validateBusiness(body, isValidCompanyNumber);
   if (errors.length > 0) return buildValidationError(request, errors, responseHeaders);
   const today = new Date().toISOString().slice(0, 10);
   try {
     const { item } = await putBusiness(userSub, { id: businessId, ...business, ...refreshJobOf(business.kind, today) });
+    await writeRowsNow(userSub, item);
     return http200OkResponse({ request, headers: { ...responseHeaders }, data: { business: publicItem(item) } });
   } catch (error) {
     if (!(error instanceof DueListFullError)) throw error;

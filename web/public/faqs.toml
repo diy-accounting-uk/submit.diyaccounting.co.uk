@@ -503,6 +503,23 @@ keywords = ["companies house", "accounts", "confirmation statement", "micro-enti
 priority = 31
 
 [[faq]]
+id = "filing-fee-refused"
+activity = "file-confirmation-statement"
+category = "submission"
+question = "Why can I not pay a filing fee, or why was my payment refunded?"
+answer = """
+Filing fees are for paid subscribers. A new subscription, one less than 90 days old that has not yet renewed, can pay its first filing fee 72 hours after its first payment, and must pay with the card that pays the subscription.
+
+One account can pay up to £150 in filing fees in any 30 days, and filing fees for new subscribers together have their own limit of £150 in any 30 days. The page says when you can pay again.
+
+A payment that fails these checks, or that Stripe scores as a high risk, is refunded at once and nothing is filed. An account with a disputed payment or a card issuer's fraud warning cannot pay filing fees until we have checked it.
+
+See the [terms](terms.html#fees-and-bundles) for the rules in full.
+"""
+keywords = ["filing fee", "refund", "refunded", "cannot pay", "card", "limit", "confirmation statement", "change of name"]
+priority = 32
+
+[[faq]]
 id = "revised-accounts"
 activity = "file-revised-accounts"
 category = "submission"
@@ -535,6 +552,42 @@ See the [availability table](mtd-calendar.html#availability) for the current sta
 """
 keywords = ["ct600", "company tax return", "corporation tax", "hmrc company tax", "tax return"]
 priority = 32
+
+[[faq]]
+id = "company-reports"
+activity = "company-reports"
+category = "submission"
+question = "What do the company reports show?"
+answer = """
+Look up a company and open its reports. Six reports read the company's own public filings on the Companies House register:
+
+- **Filing record and timeliness**: each accounts filing and confirmation statement, the date Companies House processed it, and the usual time limit for it.
+- **People over time**: the directors, secretaries and persons with significant control appointed and ceased.
+- **Share capital**: the allotments and statements of capital, and the shares stated in the last filed accounts.
+- **Charges and insolvency**: the charges registered and satisfied, and any insolvency case.
+- **Registered office and name history**: each change of address and each previous name.
+- **Accounts figures year on year**: the main figures from each filed set of accounts.
+
+Each report states figures, dates and changes, names the filing each one comes from, and gives no opinion. Each says when Submit read the register. Submit keeps a copy of what it reads for up to one hour, and the figures read from filed accounts for up to 400 days.
+"""
+keywords = ["company reports", "companies house", "filing history", "directors", "share capital", "charges", "accounts figures"]
+priority = 30
+
+[[faq]]
+id = "due-list"
+activity = "due-list"
+category = "submission"
+question = "What does the due list read, and when?"
+answer = """
+The due list puts everything you have to file next in one list, with the days left for each.
+
+- **A company**: enter its company number. Submit reads the company's next accounts and confirmation statement dates from the Companies House register about once a day, and the list shows the dates from the latest read with the day it was read.
+- **HMRC**: sign in to HMRC once. The list reads your VAT and Income Tax obligations from HMRC when you open it, for the year ahead.
+
+Each row opens the form that files it. The list keeps the company numbers you add, so you do not type them again.
+"""
+keywords = ["due list", "what is due", "deadlines", "due dates", "obligations", "reminders"]
+priority = 30
 
 [[faq]]
 id = "accounts-and-company-tax-return-together"

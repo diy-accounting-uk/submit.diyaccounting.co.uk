@@ -46,6 +46,61 @@ vi.mock("@aws-sdk/client-s3", () => ({
   },
 }));
 
+const { commandClass, mockCloudFormationConfigs } = vi.hoisted(() => ({
+  // A command class with the SDK's name, which the tests read from command.constructor.name.
+  commandClass: (name) =>
+    ({
+      [name]: class {
+        constructor(input) {
+          this.input = input;
+        }
+      },
+    })[name],
+  mockCloudFormationConfigs: [],
+}));
+
+const mockCloudFormationSend = vi.fn();
+vi.mock("@aws-sdk/client-cloudformation", () => ({
+  CloudFormationClient: class {
+    constructor(config) {
+      mockCloudFormationConfigs.push(config);
+      this.config = config;
+    }
+    send(command) {
+      return mockCloudFormationSend(command, this.config);
+    }
+  },
+  ListStacksCommand: commandClass("ListStacksCommand"),
+  DescribeStacksCommand: commandClass("DescribeStacksCommand"),
+  DescribeStackEventsCommand: commandClass("DescribeStackEventsCommand"),
+}));
+
+const mockSsmSend = vi.fn();
+vi.mock("@aws-sdk/client-ssm", () => ({
+  SSMClient: class {
+    constructor(config) {
+      this.config = config;
+    }
+    send(command) {
+      return mockSsmSend(command, this.config);
+    }
+  },
+  GetParameterCommand: commandClass("GetParameterCommand"),
+  GetParametersByPathCommand: commandClass("GetParametersByPathCommand"),
+}));
+
+const mockStsSend = vi.fn();
+vi.mock("@aws-sdk/client-sts", () => ({
+  STSClient: class {
+    send(command) {
+      return mockStsSend(command);
+    }
+  },
+  AssumeRoleCommand: commandClass("AssumeRoleCommand"),
+}));
+
+const parameterNotFound = () => Object.assign(new Error("ParameterNotFound"), { name: "ParameterNotFound" });
+
 const mockBuildDataSection = vi.fn();
 vi.mock("@app/lib/operatorSnapshot/dataSection.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -118,7 +173,11 @@ import {
   metricPoints,
   consumedCapacity,
   logGroupStoredBytes,
+  buildDeployments,
+  buildFilingFees,
 } from "@app/functions/analytics/operatorSnapshotPublish.js";
+import * as snapshotModule from "@app/functions/analytics/operatorSnapshotPublish.js";
+import { feeGateSettings } from "@app/services/filingFeeSettings.js";
 
 const WINDOWED_QUERY_COUNT = new Set(
   OBJECTIVE_DEFINITIONS.flatMap((objective) => objective.observations.map((o) => `${o.view}|${o.dayColumn}`)),
@@ -236,6 +295,16 @@ describe("operatorSnapshotPublish", () => {
     mockGetFamilyAffiliateByEmailKey.mockReset();
     mockBuildDataSection.mockReset();
     mockBuildDataSection.mockResolvedValue({ tables: [], buckets: [], books: [] });
+    mockCloudFormationSend.mockReset();
+    mockCloudFormationSend.mockResolvedValue({ StackSummaries: [] });
+    mockCloudFormationConfigs.length = 0;
+    mockSsmSend.mockReset();
+    mockSsmSend.mockImplementation((command) =>
+      command.constructor.name === "GetParameterCommand" ? Promise.reject(parameterNotFound()) : Promise.resolve({ Parameters: [] }),
+    );
+    mockStsSend.mockReset();
+    delete process.env.CI_DEPLOYMENTS_READ_ROLE_ARN;
+    delete process.env.CI_DEPLOYMENTS_READ_EXTERNAL_ID;
 
     process.env.ENVIRONMENT_NAME = "test";
     process.env.ATHENA_WORK_GROUP_NAME = "test-workgroup";
@@ -245,6 +314,11 @@ describe("operatorSnapshotPublish", () => {
     process.env.ATHENA_POLL_INTERVAL_MS = "1";
     process.env.ATHENA_POLL_MAX_ATTEMPTS = "3";
     process.env.ATHENA_THROTTLE_BACKOFF_MS = "1";
+    process.env.FILING_FEE_COOLING_OFF_HOURS = "72";
+    process.env.FILING_FEE_SEASONED_DAYS = "90";
+    process.env.FILING_FEE_CAP_PENCE_PER_SUBSCRIBER = "15000";
+    process.env.FILING_FEE_CAP_PENCE_PER_ENVIRONMENT = "15000";
+    process.env.FILING_FEE_CAP_WINDOW_DAYS = "30";
   });
 
   afterEach(() => {
@@ -256,6 +330,11 @@ describe("operatorSnapshotPublish", () => {
     delete process.env.ATHENA_POLL_MAX_ATTEMPTS;
     delete process.env.ATHENA_THROTTLE_BACKOFF_MS;
     delete process.env.GA4_PROPERTY_ID;
+    delete process.env.FILING_FEE_COOLING_OFF_HOURS;
+    delete process.env.FILING_FEE_SEASONED_DAYS;
+    delete process.env.FILING_FEE_CAP_PENCE_PER_SUBSCRIBER;
+    delete process.env.FILING_FEE_CAP_PENCE_PER_ENVIRONMENT;
+    delete process.env.FILING_FEE_CAP_WINDOW_DAYS;
     vi.restoreAllMocks();
   });
 
@@ -572,12 +651,25 @@ describe("operatorSnapshotPublish", () => {
       const chart = buildDailyChartDefinitions().find((definition) => definition.id === "low-running-cost");
 
       expect(chart.title).toBe("AWS costs");
-      expect(chart.modes.map((mode) => mode.id)).toEqual(["cost", "account", "deployment", "charge", "bedrock-model", "agent"]);
+      expect(chart.modes.map((mode) => mode.id)).toEqual(["cost", "account", "service", "deployment", "charge", "bedrock-model", "agent"]);
       expect(chart.modes[0].maxComponents).toBe(12);
       const account = chart.modes.find((mode) => mode.id === "account");
       expect(account.labelOf("972912397388")).toBe("submit-prod");
       expect(account.labelOf("887764105431")).toBe("management");
       expect(chart.modes.find((mode) => mode.id === "deployment").sql).toContain("deployment AS component");
+    });
+
+    test("the AWS costs chart has a By service tab over the daily cost view, with every service totalled", () => {
+      const chart = buildDailyChartDefinitions().find((definition) => definition.id === "low-running-cost");
+      const service = chart.modes.find((mode) => mode.id === "service");
+
+      expect(service.label).toBe("By service");
+      expect(service.total).toBe("All services");
+      expect(service.maxComponents).toBe(12);
+      expect(service.labelOf("AWS Lambda")).toBe("AWS Lambda");
+      expect(service.descriptionOf("AWS Lambda")).toBe("Dollars billed for the AWS service AWS Lambda across all accounts.");
+      expect(service.sql).toContain("service_name AS component");
+      expect(service.sql).toMatch(/FROM\s+v_cost_daily\n/);
     });
 
     test("the Bedrock by model tab draws All Bedrock, each model in use and Other", () => {
@@ -2277,7 +2369,7 @@ describe("operatorSnapshotPublish", () => {
 
       const startCalls = mockAthenaSend.mock.calls.filter(([command]) => command.constructor.name === "StartQueryExecutionCommand");
       expect(startCalls).toHaveLength(WINDOWED_QUERY_COUNT + FAST_WINDOW_VIEW_COUNT);
-      expect(startCalls).toHaveLength(45);
+      expect(startCalls).toHaveLength(46);
 
       expect(snapshot.environment).toBe("test");
       expect(snapshot.objectives).toHaveLength(10);
@@ -2472,7 +2564,7 @@ describe("operatorSnapshotPublish", () => {
       const queries = mockAthenaSend.mock.calls
         .filter(([command]) => command.constructor.name === "StartQueryExecutionCommand")
         .map(([command]) => command.input.QueryString);
-      for (const table of ["security_hub_findings", "guardduty_findings", "github_alerts"]) {
+      for (const table of ["security_hub_findings", "guardduty_findings", "github_alerts", "secret_rotation"]) {
         expect(queries.some((q) => q.includes(table))).toBe(false);
       }
 
@@ -2482,6 +2574,8 @@ describe("operatorSnapshotPublish", () => {
         "security-hub-critical-findings",
         "guardduty-open-findings",
         "github-open-alerts",
+        "secrets-overdue",
+        "secrets-due-30-days",
       ]);
       for (const observation of security.observations) {
         expect(observation.notCollected).toBe(true);
@@ -3008,6 +3102,89 @@ describe("operatorSnapshotPublish", () => {
     });
   });
 
+  describe("buildDeployments", () => {
+    const NOW = new Date("2026-11-29T12:00:00Z");
+
+    test("in prod reads ci too, through the ci read role with its external id", async () => {
+      mockStsSend.mockResolvedValue({ Credentials: { AccessKeyId: "AK", SecretAccessKey: "SK", SessionToken: "ST" } });
+      mockCloudFormationSend.mockImplementation((command, config) =>
+        Promise.resolve({
+          StackSummaries: config.credentials
+            ? [{ StackName: "ci-set1-app-ApiStack", StackStatus: "CREATE_COMPLETE", CreationTime: new Date("2026-11-29T09:00:00Z") }]
+            : [{ StackName: "prod-f1db611-app-ApiStack", StackStatus: "UPDATE_COMPLETE", CreationTime: new Date("2026-11-20T09:00:00Z") }],
+        }),
+      );
+
+      const { environments } = await buildDeployments({
+        envName: "prod",
+        region: "eu-west-2",
+        ciReadRoleArn: "arn:aws:iam::367191799875:role/ci-env-console-capture-read",
+        ciReadExternalId: "submit-console-capture",
+        now: NOW,
+      });
+
+      expect(mockStsSend.mock.calls[0][0].input).toEqual({
+        RoleArn: "arn:aws:iam::367191799875:role/ci-env-console-capture-read",
+        RoleSessionName: "operator-snapshot-deployments",
+        ExternalId: "submit-console-capture",
+      });
+      expect(mockCloudFormationConfigs.at(-1).credentials).toEqual({ accessKeyId: "AK", secretAccessKey: "SK", sessionToken: "ST" });
+      expect(environments.map(({ envName, deployments }) => [envName, deployments.map(({ name }) => name)])).toEqual([
+        ["prod", ["prod-f1db611"]],
+        ["ci", ["ci-set1"]],
+      ]);
+    });
+
+    test("reads the first failure of a failed stack from its events, and a slot claim from its record", async () => {
+      mockCloudFormationSend.mockImplementation((command) => {
+        if (command.constructor.name === "ListStacksCommand") {
+          return Promise.resolve({
+            StackSummaries: [
+              {
+                StackName: "ci-set2-app-EdgeStack",
+                StackStatus: "UPDATE_ROLLBACK_COMPLETE",
+                CreationTime: new Date("2026-11-29T09:00:00Z"),
+              },
+            ],
+          });
+        }
+        return Promise.resolve({
+          StackEvents: [
+            {
+              LogicalResourceId: "Distribution",
+              ResourceType: "AWS::CloudFront::Distribution",
+              ResourceStatus: "UPDATE_FAILED",
+              ResourceStatusReason: "Invalid request",
+              Timestamp: new Date("2026-11-29T09:30:00Z"),
+            },
+          ],
+        });
+      });
+      mockSsmSend.mockImplementation((command) =>
+        command.constructor.name === "GetParameterCommand"
+          ? Promise.resolve({ Parameter: { Value: "None" } })
+          : Promise.resolve({
+              Parameters: [
+                {
+                  Name: "/submit/ci/slots/ci-set2",
+                  Value: JSON.stringify({ ref: "refs/heads/main", runId: "77", claimedAt: "2026-11-29T08:59:00Z" }),
+                },
+              ],
+            }),
+      );
+
+      const { environments } = await buildDeployments({ envName: "ci", region: "eu-west-2", now: NOW });
+
+      expect(environments[0].lastKnownGood).toBeNull();
+      expect(environments[0].deployments[0]).toMatchObject({
+        name: "ci-set2",
+        failed: true,
+        claim: { ref: "refs/heads/main", runId: "77", claimedAt: "2026-11-29T08:59:00Z" },
+        firstFailure: { stack: "ci-set2-app-EdgeStack", resource: "Distribution", reason: "Invalid request" },
+      });
+    });
+  });
+
   describe("handler", () => {
     test("requires its environment variables", async () => {
       delete process.env.ANALYTICS_LAKE_BUCKET_NAME;
@@ -3041,6 +3218,76 @@ describe("operatorSnapshotPublish", () => {
       ]);
     });
 
+    test("publishes the deployments of the environment's account in the snapshot", async () => {
+      mockAllQueriesSucceedWith(["10", "5", "30", "20"]);
+      mockCloudFormationSend.mockImplementation((command) => {
+        if (command.constructor.name === "ListStacksCommand") {
+          return Promise.resolve({
+            StackSummaries: [
+              { StackName: "test-a1-app-ApiStack", StackStatus: "UPDATE_COMPLETE", CreationTime: new Date("2026-11-28T10:00:00Z") },
+              {
+                StackName: "test-a1-app-SelfDestructStack",
+                StackStatus: "CREATE_COMPLETE",
+                CreationTime: new Date("2026-11-28T10:05:00Z"),
+              },
+              { StackName: "test-env-DataStack", StackStatus: "UPDATE_COMPLETE", CreationTime: new Date("2026-01-01T00:00:00Z") },
+            ],
+          });
+        }
+        if (command.constructor.name === "DescribeStacksCommand") {
+          return Promise.resolve({
+            Stacks: [
+              {
+                Outputs: [
+                  { OutputKey: "SelfDestructStartAt", OutputValue: "2099-01-01T00:00Z" },
+                  { OutputKey: "SelfDestructDelayHours", OutputValue: "6" },
+                ],
+              },
+            ],
+          });
+        }
+        return Promise.reject(new Error(`unexpected ${command.constructor.name}`));
+      });
+      mockSsmSend.mockImplementation((command) =>
+        command.constructor.name === "GetParameterCommand"
+          ? Promise.resolve({ Parameter: { Value: "test-a1" } })
+          : Promise.resolve({ Parameters: [] }),
+      );
+
+      await handler();
+
+      const published = JSON.parse(
+        mockS3Send.mock.calls.find(([command]) => command.constructor.name === "PutObjectCommand")[0].input.Body,
+      );
+      expect(published.deployments.environments).toHaveLength(1);
+      expect(published.deployments.environments[0]).toMatchObject({
+        envName: "test",
+        lastKnownGood: "test-a1",
+        deployments: [
+          { name: "test-a1", stackCount: 2, status: "UPDATE_COMPLETE", lastKnownGood: true, selfDestructAt: "2099-01-01T00:00:00.000Z" },
+        ],
+      });
+      expect(mockSsmSend.mock.calls.map(([command]) => command.input)).toEqual([
+        { Name: "/submit/test/last-known-good-deployment" },
+        { Path: "/submit/test/slots", NextToken: undefined },
+      ]);
+    });
+
+    test("a deployments read that fails publishes the environment's error and does not fail the run", async () => {
+      mockAllQueriesSucceedWith(["10", "5", "30", "20"]);
+      mockCloudFormationSend.mockRejectedValue(new Error("AccessDenied: cloudformation:ListStacks"));
+
+      const result = await handler();
+
+      expect(result).toEqual({ environment: "test", objectives: 10 });
+      const published = JSON.parse(
+        mockS3Send.mock.calls.find(([command]) => command.constructor.name === "PutObjectCommand")[0].input.Body,
+      );
+      expect(published.deployments.environments).toEqual([
+        { envName: "test", readAt: expect.any(String), error: "AccessDenied: cloudformation:ListStacks" },
+      ]);
+    });
+
     test("reads the last published snapshot and reuses its daily chart series", async () => {
       mockAllQueriesSucceedWith(["10", "5", "30", "20"]);
       const startCount = () =>
@@ -3056,7 +3303,7 @@ describe("operatorSnapshotPublish", () => {
       await handler();
 
       expect(mockS3Send.mock.calls.at(-3)[0].input).toEqual({ Bucket: "test-env-analytics-lake", Key: "snapshots/test/latest.json" });
-      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 48);
+      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 49);
     });
 
     test("a failing cost drivers query publishes the snapshot without them and counts as one failure", async () => {
@@ -3223,5 +3470,141 @@ describe("withoutAllZeroComponents", () => {
         ") per_component\n" +
         "WHERE  window_total > 0",
     );
+  });
+});
+
+describe("the filing fees panel", () => {
+  // Answers each query with the rows of the first fragment its SQL contains.
+  function answerQueries(rowsByFragment) {
+    const sqlById = new Map();
+    let counter = 0;
+    mockAthenaSend.mockReset();
+    mockAthenaSend.mockImplementation((command) => {
+      switch (command.constructor.name) {
+        case "StartQueryExecutionCommand":
+          counter += 1;
+          sqlById.set(`qid-${counter}`, command.input.QueryString);
+          return Promise.resolve({ QueryExecutionId: `qid-${counter}` });
+        case "GetQueryExecutionCommand":
+          return Promise.resolve({ QueryExecution: { Status: { State: "SUCCEEDED" } } });
+        case "GetQueryResultsCommand": {
+          const sql = sqlById.get(command.input.QueryExecutionId);
+          const fragment = Object.keys(rowsByFragment).find((key) => sql.includes(key));
+          const { header, rows } = rowsByFragment[fragment];
+          return Promise.resolve({ ResultSet: resultSetOfRows(header, rows) });
+        }
+        default:
+          throw new Error(`unexpected command ${command.constructor.name}`);
+      }
+    });
+    return sqlById;
+  }
+
+  const SETTINGS = { subscriberCapPence: 15000, environmentCapPence: 15000, windowDays: 30 };
+
+  beforeEach(() => {
+    process.env.ATHENA_POLL_INTERVAL_MS = "1";
+    process.env.ATHENA_POLL_MAX_ATTEMPTS = "3";
+  });
+
+  test("gives the window's fee totals against the environment cap, the subscribers nearest their cap, the held accounts and the open disputes", async () => {
+    const sqlById = answerQueries({
+      "AS unseasoned_pence": { header: ["total_pence", "unseasoned_pence"], rows: [["18405", "12270"]] },
+      "GROUP  BY hashed_sub": {
+        header: ["hashed_sub", "pence"],
+        rows: [
+          ["hash-a", "12270"],
+          ["hash-b", "6135"],
+        ],
+      },
+      "account-hold-cleared": {
+        header: ["hashed_sub", "hold_id", "reason", "held_at"],
+        rows: [["hash-c", "du_1", "dispute", "2026-11-20 10:00:00.000"]],
+      },
+      "dispute-closed": {
+        header: ["dispute_id", "hashed_sub", "kind", "outcome", "created_at"],
+        rows: [["du_1", "hash-c", "fee", "contested", "2026-11-20 10:00:00.000"]],
+      },
+    });
+
+    const panel = await buildFilingFees({ workGroup: "wg", database: "db", settings: SETTINGS });
+
+    expect(panel).toEqual({
+      windowDays: 30,
+      caps: { perSubscriberPence: 15000, perEnvironmentPence: 15000 },
+      totalPence: 18405,
+      unseasonedPence: 12270,
+      environmentCapShare: 0.818,
+      nearestCap: [
+        { hashedSub: "hash-a", pence: 12270, share: 0.818 },
+        { hashedSub: "hash-b", pence: 6135, share: 0.409 },
+      ],
+      heldAccounts: [{ hashedSub: "hash-c", holdId: "du_1", reason: "dispute", heldAt: "2026-11-20 10:00:00.000" }],
+      openDisputes: [{ disputeId: "du_1", hashedSub: "hash-c", kind: "fee", outcome: "contested", createdAt: "2026-11-20 10:00:00.000" }],
+    });
+    const sql = [...sqlById.values()];
+    expect(sql).toHaveLength(4);
+    expect(sql.every((query) => query.includes("FROM   activity_events_all"))).toBe(true);
+    expect(sql.filter((query) => query.includes("INTERVAL '30' DAY"))).toHaveLength(2);
+    expect(sql.find((query) => query.includes("GROUP  BY hashed_sub"))).toMatch(/LIMIT  5/);
+  });
+
+  test("answers zeros and empty lists when the lake holds no fee events", async () => {
+    answerQueries({
+      "AS unseasoned_pence": { header: ["total_pence", "unseasoned_pence"], rows: [["0", "0"]] },
+      "GROUP  BY hashed_sub": { header: ["hashed_sub", "pence"], rows: [] },
+      "account-hold-cleared": { header: ["hashed_sub", "hold_id", "reason", "held_at"], rows: [] },
+      "dispute-closed": { header: ["dispute_id", "hashed_sub", "kind", "outcome", "created_at"], rows: [] },
+    });
+
+    const panel = await buildFilingFees({ workGroup: "wg", database: "db", settings: SETTINGS });
+
+    expect(panel).toMatchObject({
+      totalPence: 0,
+      unseasonedPence: 0,
+      environmentCapShare: 0,
+      nearestCap: [],
+      heldAccounts: [],
+      openDisputes: [],
+    });
+  });
+
+  test("takes its caps and window from the fee gate's own settings reader", async () => {
+    answerQueries({
+      "AS unseasoned_pence": { header: ["total_pence", "unseasoned_pence"], rows: [["0", "0"]] },
+      "GROUP  BY hashed_sub": { header: ["hashed_sub", "pence"], rows: [] },
+      "account-hold-cleared": { header: ["hashed_sub", "hold_id", "reason", "held_at"], rows: [] },
+      "dispute-closed": { header: ["dispute_id", "hashed_sub", "kind", "outcome", "created_at"], rows: [] },
+    });
+    vi.stubEnv("FILING_FEE_COOLING_OFF_HOURS", "72");
+    vi.stubEnv("FILING_FEE_SEASONED_DAYS", "90");
+    vi.stubEnv("FILING_FEE_CAP_PENCE_PER_SUBSCRIBER", "6135");
+    vi.stubEnv("FILING_FEE_CAP_PENCE_PER_ENVIRONMENT", "61350");
+    vi.stubEnv("FILING_FEE_CAP_WINDOW_DAYS", "30");
+
+    const panel = await buildFilingFees({ workGroup: "wg", database: "db", settings: feeGateSettings() });
+
+    expect(panel).toMatchObject({ windowDays: 30, caps: { perSubscriberPence: 6135, perEnvironmentPence: 61350 } });
+    expect(snapshotModule.filingFeeSettings).toBeUndefined();
+    vi.unstubAllEnvs();
+  });
+
+  test("counts a fee no more once Stripe shows it refunded in full, as the gate does", async () => {
+    const sqlById = answerQueries({
+      "AS unseasoned_pence": { header: ["total_pence", "unseasoned_pence"], rows: [["0", "0"]] },
+      "GROUP  BY hashed_sub": { header: ["hashed_sub", "pence"], rows: [] },
+      "account-hold-cleared": { header: ["hashed_sub", "hold_id", "reason", "held_at"], rows: [] },
+      "dispute-closed": { header: ["dispute_id", "hashed_sub", "kind", "outcome", "created_at"], rows: [] },
+    });
+
+    await buildFilingFees({ workGroup: "wg", database: "db", settings: SETTINGS });
+
+    const feeQueries = [...sqlById.values()].filter((query) => query.includes("activity-charge-paid"));
+    expect(feeQueries).toHaveLength(2);
+    for (const query of feeQueries) {
+      expect(query).toContain("event = 'charge-refunded' AND json_extract_scalar(detail_json, '$.fullyRefunded') = 'true'");
+      expect(query).toContain("refunded.payment_intent_id IS NULL");
+      expect(query).toMatch(/FROM\s+counted/);
+    }
   });
 });

@@ -231,8 +231,14 @@ public class SecurityDetectionStack extends Stack {
         // sign-in enable runs) hashes the durable test user's sub, which needs the salt. Its read
         // carries the SDK app id TEST_USER_PURGE_APP_ID in its user agent, and only that read is
         // left out; every other read by a person still counts.
+        //
+        // The prod proof role, "submit-<env>-proof-role", is trusted only to the prod-proof.yml
+        // workflow on main, so no person can assume it. The behaviour suite it runs hashes the test
+        // user's sub through its helpers, which reads the salt with no app id, so it is excluded by
+        // exact name as the deployment role is.
         // ----------------------------------------------------------------------------------
         String deploymentRoleName = "submit-%s-deployment-role".formatted(props.envName());
+        String proofRoleName = "submit-%s-proof-role".formatted(props.envName());
         String saltReadMetricName = "SaltSecretUnexpectedRead";
         MetricFilter.Builder.create(this, props.resourceNamePrefix() + "-SaltSecretReadMetricFilter")
                 .logGroup(cloudTrailLogGroup)
@@ -241,8 +247,9 @@ public class SecurityDetectionStack extends Stack {
                                         + " && ($.requestParameters.secretId = \"*user-sub-hash-salt*\")"
                                         + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s-*\")"
                                         + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\")"
+                                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\")"
                                         + " && ($.userAgent != \"*app/%s*\") }")
-                                .formatted(props.envName(), deploymentRoleName, TEST_USER_PURGE_APP_ID)))
+                                .formatted(props.envName(), deploymentRoleName, proofRoleName, TEST_USER_PURGE_APP_ID)))
                 .metricNamespace("Submit/Security")
                 .metricName(saltReadMetricName)
                 .metricValue("1")

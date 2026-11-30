@@ -8,6 +8,7 @@ import { maskEmail } from "./activityAlert.js";
 import { generatePassQrCodeBuffer, generatePassQrCodeSvgString } from "./qrCodeGenerator.js";
 import { generateBackSvg, generateFrontSvg } from "./passMedia.js";
 import { companiesHouseReceiptTitles } from "../../web/public/lib/companies-house-forms.js";
+import { registerDescription } from "./filingDescriptions.js";
 
 const SUPPORT_ADDRESS = "support@diyaccounting.co.uk";
 const COMPANY_NAME = "DIY Accounting Limited";
@@ -352,6 +353,181 @@ function passIssuerIntro({ generatedBy, restrictedTo }, welsh) {
   return parts.join(" ");
 }
 
+// The name of each due list row type in an email, in English and Welsh.
+const DUE_ROW_TYPE_NAMES = {
+  "accounts": ["Accounts", "Cyfrifon"],
+  "confirmation-statement": ["Confirmation statement", "Datganiad cadarnhau"],
+  "ct600": ["Company Tax Return", "Ffurflen Dreth Cwmni"],
+  "ct-payment": ["Corporation Tax payment", "Taliad Treth Gorfforaeth"],
+  "vat-return": ["VAT return", "Ffurflen TAW"],
+  "vat-payment": ["VAT payment", "Taliad TAW"],
+  "itsa-quarterly-update": ["Income Tax quarterly update", "Diweddariad chwarterol Treth Incwm"],
+  "itsa-final-declaration": ["Income Tax final declaration", "Datganiad terfynol Treth Incwm"],
+  "sa-payment-on-account": ["Self Assessment payment on account", "Taliad ar gyfrif Hunanasesiad"],
+  "sa-balancing-payment": ["Self Assessment balancing payment", "Taliad mantoli Hunanasesiad"],
+  "officer-change": ["Officer change", "Newid swyddog"],
+  "psc-change": ["Change to a person with significant control", "Newid i berson â rheolaeth arwyddocaol"],
+  "ico-fee": ["ICO fee", "Ffi ICO"],
+};
+
+// Where a due list row's date came from, and when it was read, in the email's language.
+function dueRowSourceText({ source, readAt }, welsh) {
+  const read = formatDate(readAt, welsh ? "cy-GB" : "en-GB");
+  switch (source) {
+    case "companies-house":
+      return welsh ? `Darllenwyd gan Dŷ’r Cwmnïau ar ${read}` : `Read from Companies House on ${read}`;
+    case "hmrc":
+      return welsh ? `Darllenwyd gan CThEF ar ${read}` : `Read from HMRC on ${read}`;
+    case "ico":
+      return welsh ? `Darllenwyd gan yr ICO ar ${read}` : `Read from the ICO on ${read}`;
+    case "user":
+      return welsh ? "Rydych wedi ei nodi" : "Entered by you";
+    default:
+      return welsh ? "Wedi’i gyfrifo o’r rheolau ffeilio" : "Worked out from the filing rules";
+  }
+}
+
+// The due reminder's subject: how many dates, which covers filings, payments and overdue rows
+// alike, and the business when they all belong to one.
+function dueReminderSubject(count, business, welsh) {
+  if (welsh) {
+    const lead = "Dyddiadau ar eich rhestr dyddiadau dyledus";
+    return business ? `${lead} ar gyfer ${business} (${count})` : `${lead} (${count})`;
+  }
+  const lead = `${count} ${count === 1 ? "date" : "dates"} on your due list`;
+  return business ? `${lead} for ${business}` : lead;
+}
+
+// A row's due date, or the date it has been overdue since.
+function dueWhenText(row, locale, welsh) {
+  const due = formatDate(row.dueDate, locale);
+  if (row.overdue) return welsh ? `Yn hwyr ers ${due}` : `Overdue since ${due}`;
+  return welsh ? `Yn ddyledus ${due}` : `Due ${due}`;
+}
+
+/**
+ * The due reminder email: one line per due list row the reminder job read for the account, with
+ * its due date, where the date came from and when it was read, and a note for an HMRC row read long
+ * ago.
+ * @param {{rows: Array<{business: string, type: string, dueDate: string, overdue: boolean, source: string, readAt: string, stale: boolean}>, language?: string}} data
+ * @param {string} baseUrl
+ */
+function dueReminderEmail(data, baseUrl) {
+  const welsh = data.language === "cy";
+  const locale = welsh ? "cy-GB" : "en-GB";
+  const rows = data.rows ?? [];
+  const businesses = [...new Set(rows.map((row) => row.business))];
+  const one = businesses.length === 1 ? businesses[0] : null;
+  const count = rows.length;
+  const typeName = (type) => DUE_ROW_TYPE_NAMES[type]?.[welsh ? 1 : 0] ?? type;
+  const subject = dueReminderSubject(count, one, welsh);
+  const lines = rows.map((row) => ({
+    label: `${typeName(row.type)}, ${row.business}`,
+    value: `${dueWhenText(row, locale, welsh)}. ${dueRowSourceText(row, welsh)}.`,
+  }));
+  const notes = rows
+    .filter((row) => row.stale)
+    .map((row) => {
+      const read = formatDate(row.readAt, locale);
+      return welsh
+        ? `${typeName(row.type)}, ${row.business}: darllenwyd hwn gan CThEF ddiwethaf ar ${read}. Mewngofnodwch i CThEF i’w wirio.`
+        : `${typeName(row.type)}, ${row.business}: we last read this from HMRC on ${read}. Sign in to HMRC to check it.`;
+    });
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: welsh ? "Dyddiadau sy’n dod ar eich rhestr dyddiadau dyledus" : "Dates coming up on your due list",
+    intro: welsh
+      ? "Dyma’r ffeilio a’r taliadau ar eich rhestr dyddiadau dyledus sy’n ddyledus cyn bo hir neu sy’n hwyr."
+      : "These filings and payments on your due list are due soon or overdue.",
+    rows: lines,
+    actions: [
+      { href: siteUrl(baseUrl, welsh ? "cy/due.html" : "due.html"), text: welsh ? "Gweld y rhestr dyddiadau dyledus" : "See the due list" },
+    ],
+    notes: [
+      ...notes,
+      welsh
+        ? "Rydych yn cael y nodiadau atgoffa hyn oherwydd eich bod wedi eu troi ymlaen. Gallwch eu diffodd yn y Gosodiadau."
+        : "You get these reminders because you turned them on. You can turn them off in Settings.",
+    ],
+    reason: welsh ? WELSH_REASON : "You get this email because of an action on your DIY Accounting Submit account.",
+    language: welsh ? "cy" : "en",
+  });
+}
+
+// The name of each Companies House filing history category in an email, in English and Welsh.
+const FILING_CATEGORY_NAMES = {
+  "accounts": ["Accounts", "Cyfrifon"],
+  "annual-return": ["Annual return", "Ffurflen flynyddol"],
+  "address": ["Registered office address", "Cyfeiriad y swyddfa gofrestredig"],
+  "capital": ["Share capital", "Cyfalaf cyfrannau"],
+  "change-of-name": ["Change of name", "Newid enw"],
+  "confirmation-statement": ["Confirmation statement", "Datganiad cadarnhau"],
+  "gazette": ["Gazette notice", "Hysbysiad yn y Gazette"],
+  "incorporation": ["Incorporation", "Corffori"],
+  "insolvency": ["Insolvency", "Ansolfedd"],
+  "liquidation": ["Liquidation", "Diddymiad"],
+  "mortgage": ["Charges", "Arwystlon"],
+  "officers": ["Officers", "Swyddogion"],
+  "persons-with-significant-control": ["Persons with significant control", "Personau â rheolaeth arwyddocaol"],
+  "resolution": ["Resolution", "Penderfyniad"],
+};
+
+// One filing in the watched company email: its description in Companies House's words, which the
+// register publishes in English only, and the date it was filed. A filing whose description the
+// register's enumeration does not hold is named by its category and form.
+function filingText(filing, welsh) {
+  const locale = welsh ? "cy-GB" : "en-GB";
+  const described = registerDescription(filing, (value) => formatDate(value, locale));
+  const categoryName = FILING_CATEGORY_NAMES[filing.category]?.[welsh ? 1 : 0] ?? (welsh ? "Ffeilio arall" : "Other filing");
+  const form = filing.type ? ` (${filing.type})` : "";
+  const name = described ?? `${categoryName}${form}`;
+  const filed = formatDate(filing.date, locale);
+  return welsh ? `${name}, ffeiliwyd ${filed}` : `${name}, filed ${filed}`;
+}
+
+/**
+ * The watched company email: one row per watched company that filed since the account last saw
+ * it, listing the filings, and a link to each company's filing history.
+ * @param {{companies: Array<{companyNumber: string, label: string, filings: Array<{date: string, category: string, type: string, description?: string, descriptionValues?: object}>}>, language?: string}} data
+ * @param {string} baseUrl
+ */
+function watchedCompanyFiledEmail(data, baseUrl) {
+  const welsh = data.language === "cy";
+  const companies = data.companies ?? [];
+  const nameOf = (company) =>
+    company.label && company.label !== company.companyNumber ? `${company.label} (${company.companyNumber})` : company.companyNumber;
+  const count = companies.length;
+  let subject;
+  if (welsh)
+    subject =
+      count === 1 ? `Mae ${nameOf(companies[0])} wedi ffeilio yn Nhŷ’r Cwmnïau` : `Mae ${count} cwmni rydych yn eu gwylio wedi ffeilio`;
+  else subject = count === 1 ? `${nameOf(companies[0])} filed at Companies House` : `${count} companies you watch filed at Companies House`;
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: welsh ? "Beth mae’r cwmnïau rydych yn eu gwylio wedi’i ffeilio" : "What the companies you watch filed",
+    intro: welsh
+      ? "Dyma’r hyn a ffeiliodd y cwmnïau ar eich rhestr wylio yn Nhŷ’r Cwmnïau ers i ni edrych ddiwethaf."
+      : "The companies on your watch list filed these at Companies House since we last looked.",
+    rows: companies.map((company) => ({
+      label: nameOf(company),
+      value: company.filings.map((filing) => filingText(filing, welsh)).join("; "),
+    })),
+    actions: companies.map((company) => ({
+      href: siteUrl(baseUrl, `${welsh ? "cy/" : ""}companies-house/company/${encodeURIComponent(company.companyNumber)}/filing-history`),
+      text: welsh ? `Hanes ffeilio ${company.companyNumber}` : `Filing history of ${company.companyNumber}`,
+    })),
+    notes: [
+      welsh
+        ? "Rydych yn cael yr e-bost hwn oherwydd eich bod wedi troi rhybuddion gwylio ymlaen. Gallwch eu diffodd yn y Gosodiadau."
+        : "You get this email because you turned watch alerts on. You can turn them off in Settings.",
+    ],
+    reason: welsh ? WELSH_REASON : "You get this email because of an action on your DIY Accounting Submit account.",
+    language: welsh ? "cy" : "en",
+  });
+}
+
 function siteUrl(baseUrl, path = "") {
   const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   return `${base}${path}`;
@@ -564,6 +740,10 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
         passQr: null,
       };
     }
+    case "due-reminder":
+      return { ...dueReminderEmail(data, baseUrl), passQr: null };
+    case "watched-company-filed":
+      return { ...watchedCompanyFiledEmail(data, baseUrl), passQr: null };
     default:
       throw new Error("UnknownEmailKind");
   }
@@ -602,6 +782,8 @@ export async function buildPassAttachments({ code, url, physical }) {
   return attachments;
 }
 
+const OPERATOR_REASON = "You get this notice as an operator of DIY Accounting Submit.";
+
 /**
  * Build the short notice that goes to the operator after a subscription or a redemption.
  *
@@ -626,6 +808,99 @@ export function buildOperatorCopy({ kind, data = {}, address, environmentName, c
       { label: "Environment", value: environmentName },
       { label: "Customer", value: maskEmail(address) },
     ],
-    reason: "You get this notice as an operator of DIY Accounting Submit.",
+    reason: OPERATOR_REASON,
+  });
+}
+
+/** Kinds that go to the operator only: no customer address is looked up for them. */
+export const OPERATOR_ONLY_KINDS = new Set(["filing-fee-paid", "filing-fee-cap", "fee-dispute", "early-fraud-warning"]);
+
+function poundsFromPence(pence) {
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(Number(pence ?? 0) / 100);
+}
+
+/** The account a dispute or warning names when Stripe's payment resolves to no account. */
+export const UNRESOLVED_ACCOUNT = "unresolved";
+
+function accountReference(hashedSub) {
+  if (!hashedSub) return "not known";
+  return hashedSub === UNRESOLVED_ACCOUNT ? "not resolved" : hashedSub.slice(0, 8);
+}
+
+function filingFeeCapSubject({ cap, threshold }) {
+  if (cap === "unchecked") return "Filing fee caps not checked after a payment";
+  if (cap === "subscriber") return "Filing fee cap reached by a subscriber";
+  return threshold < 1 ? `Filing fees at ${Math.round(threshold * 100)}% of the environment cap` : "Filing fee environment cap reached";
+}
+
+/**
+ * Build a notice for the operator about a filing fee: a payment, a cap reached, a dispute or an
+ * early fraud warning. The subject names no customer address, card or name.
+ *
+ * @param {Object} params
+ * @param {"filing-fee-paid"|"filing-fee-cap"|"fee-dispute"|"early-fraud-warning"} params.kind
+ * @param {Object} [params.data]
+ * @param {string} [params.hashedSub]
+ * @param {string} params.environmentName
+ * @returns {{subject: string, text: string, html: string}}
+ */
+export function buildOperatorNotice({ kind, data = {}, hashedSub, environmentName }) {
+  const common = [
+    { label: "Environment", value: environmentName },
+    { label: "Account", value: accountReference(hashedSub) },
+  ];
+  let subject;
+  let rows;
+  switch (kind) {
+    case "filing-fee-paid":
+      subject = `Filing fee paid: ${poundsFromPence(data.amountPence)}`;
+      rows = [
+        { label: "Filing", value: data.activityId },
+        { label: "Amount", value: poundsFromPence(data.amountPence) },
+        { label: "Subscriber", value: data.unseasoned ? "unseasoned" : "seasoned" },
+      ];
+      break;
+    case "filing-fee-cap":
+      subject = filingFeeCapSubject(data);
+      rows =
+        data.cap === "unchecked"
+          ? [
+              { label: "Payment", value: poundsFromPence(data.amountPence) },
+              { label: "Check", value: "The cap totals could not be read; see the filing fees panel on the operator dashboard." },
+            ]
+          : [
+              { label: "Cap", value: data.cap === "subscriber" ? "per subscriber" : "unseasoned subscribers together" },
+              { label: "Paid", value: poundsFromPence(data.totalPence) },
+              { label: "Cap amount", value: poundsFromPence(data.capPence) },
+              { label: "Window", value: `${data.windowDays} days` },
+            ];
+      break;
+    case "fee-dispute":
+      subject = `Payment disputed: ${data.disputeId}`;
+      rows = [
+        { label: "Dispute", value: data.disputeId },
+        { label: "Payment", value: data.paymentKind },
+        { label: "Answer", value: data.outcome },
+        { label: "Filing", value: data.activityId },
+        { label: "Amount", value: poundsFromPence(data.amountPence) },
+      ];
+      break;
+    case "early-fraud-warning":
+      subject = `Early fraud warning: ${data.chargeId}`;
+      rows = [
+        { label: "Charge", value: data.chargeId },
+        { label: "Fraud type", value: data.fraudType },
+        { label: "Payment", value: data.paymentKind },
+      ];
+      break;
+    default:
+      throw new Error(`Unknown operator notice kind: ${kind}`);
+  }
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: subject,
+    rows: [...common, ...rows.filter((row) => row.value !== undefined && row.value !== null)],
+    reason: OPERATOR_REASON,
   });
 }

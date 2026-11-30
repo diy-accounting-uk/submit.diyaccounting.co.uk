@@ -12,6 +12,7 @@ import static co.uk.diyaccounting.submit.utils.Kind.warnf;
 import co.uk.diyaccounting.submit.stacks.ActivityStack;
 import co.uk.diyaccounting.submit.stacks.AnalyticsStack;
 import co.uk.diyaccounting.submit.stacks.BackupStack;
+import co.uk.diyaccounting.submit.stacks.BillingStack;
 import co.uk.diyaccounting.submit.stacks.BillingWebhookStack;
 import co.uk.diyaccounting.submit.stacks.CollabRelayStack;
 import co.uk.diyaccounting.submit.stacks.DataStack;
@@ -436,6 +437,7 @@ public class SubmitEnvironment {
                         .sharedNames(sharedNames)
                         .baseImageTag(baseImageTag)
                         .securityServicesEnabled(securityServicesEnabled)
+                        .filingFeeSettings(BillingStack.filingFeeSettingsFromEnvironment())
                         .build());
         this.analyticsStack.addStackDependency(this.activityStack);
         this.analyticsStack.addStackDependency(this.dataStack);
@@ -691,6 +693,7 @@ public class SubmitEnvironment {
                             .stripeWebhookSecretArn(stripeWebhookSecretArn != null ? stripeWebhookSecretArn : "")
                             .stripeTestWebhookSecretArn(
                                     stripeTestWebhookSecretArn != null ? stripeTestWebhookSecretArn : "")
+                            .filingFeeSettings(BillingStack.filingFeeSettingsFromEnvironment())
                             .build());
         } else {
             warnf(

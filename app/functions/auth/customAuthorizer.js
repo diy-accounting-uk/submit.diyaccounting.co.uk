@@ -267,6 +267,13 @@ async function authorizeOperatorToken(token, routeArn) {
   };
 }
 
+function cognitoScopeWithoutOperatorScope(scope) {
+  return String(scope || "")
+    .split(/\s+/)
+    .filter((name) => name && name !== OPERATOR_SCOPE)
+    .join(" ");
+}
+
 // Generate IAM policy to allow access
 function generateAllowPolicy(routeArn, jwtPayload, mfaContext = {}) {
   // Extract API Gateway ARN components and create a wildcard policy
@@ -306,6 +313,9 @@ function generateAllowPolicy(routeArn, jwtPayload, mfaContext = {}) {
         }
     }
   }
+  // Only an operator token names an operator: a Cognito token's own operatorHandle claim or
+  // operator:read scope never reaches the routes, which read both to skip the bundle check.
+  delete flatContext.operatorHandle;
   // Ensure common time claims are strings (overwrite if necessary)
   if (jwtPayload) {
     flatContext.auth_time = String(jwtPayload.auth_time || flatContext.auth_time || "");
@@ -332,7 +342,7 @@ function generateAllowPolicy(routeArn, jwtPayload, mfaContext = {}) {
       sub: jwtPayload.sub,
       username: jwtPayload["cognito:username"] || jwtPayload.username || jwtPayload.sub,
       email: jwtPayload.email || mfaContext.email || "",
-      scope: jwtPayload.scope || "",
+      scope: cognitoScopeWithoutOperatorScope(jwtPayload.scope),
       token_use: jwtPayload.token_use || "access",
       // Prefer the ID token's auth_time (the O28 MFA build's source of truth) over the access
       // token's own copy of the same claim, falling back to it when there was no ID token.

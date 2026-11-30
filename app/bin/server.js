@@ -31,6 +31,7 @@ import { apiEndpoint as mcpCodesEntryApiEndpoint } from "../functions/mcp/mcpCod
 import { apiEndpoint as mcpHarnessCallPostApiEndpoint } from "../functions/mcp/mcpHarnessCallPost.js";
 import { apiEndpoint as mcpHmrcGrantApiEndpoint } from "../functions/mcp/mcpHmrcGrant.js";
 import { apiEndpoint as operatorTokenPostApiEndpoint } from "../functions/auth/operatorTokenPost.js";
+import { apiEndpoint as operatorRecordGetApiEndpoint } from "../functions/analytics/operatorRecordGet.js";
 import { apiEndpoint as bundleGetApiEndpoint } from "../functions/account/bundleGet.js";
 import { apiEndpoint as bundlePostApiEndpoint } from "../functions/account/bundlePost.js";
 import { apiEndpoint as bundleDeleteApiEndpoint } from "../functions/account/bundleDelete.js";
@@ -38,6 +39,9 @@ import { apiEndpoint as accountSettingsPutApiEndpoint } from "../functions/accou
 import { apiEndpoint as dueListGetApiEndpoint } from "../functions/account/dueListGet.js";
 import { apiEndpoint as dueListBusinessPutApiEndpoint } from "../functions/account/dueListBusinessPut.js";
 import { apiEndpoint as dueListRowsPostApiEndpoint } from "../functions/account/dueListRowsPost.js";
+import { apiEndpoint as dueListUserRowPutApiEndpoint } from "../functions/account/dueListUserRowPut.js";
+import { apiEndpoint as dueListCalendarFeedPostApiEndpoint } from "../functions/account/dueListCalendarFeedPost.js";
+import { apiEndpoint as dueListCalendarGetApiEndpoint } from "../functions/account/dueListCalendarGet.js";
 import { apiEndpoint as practiceClientsListGetApiEndpoint } from "../functions/practice/practiceClientsListGet.js";
 import { apiEndpoint as practiceClientsPostApiEndpoint } from "../functions/practice/practiceClientsPost.js";
 import { apiEndpoint as practiceClientGetApiEndpoint } from "../functions/practice/practiceClientGet.js";
@@ -51,6 +55,8 @@ import { apiEndpoint as hmrcVatReturnPostApiEndpoint } from "../functions/hmrc/h
 import { apiEndpoint as hmrcVatObligationGetApiEndpoint } from "../functions/hmrc/hmrcVatObligationGet.js";
 import { apiEndpoint as hmrcVatLiabilitiesGetApiEndpoint } from "../functions/hmrc/hmrcVatLiabilitiesGet.js";
 import { apiEndpoint as hmrcVatPaymentsGetApiEndpoint } from "../functions/hmrc/hmrcVatPaymentsGet.js";
+import { apiEndpoint as hmrcVatPaymentStartPostApiEndpoint } from "../functions/hmrc/hmrcVatPaymentStartPost.js";
+import { apiEndpoint as hmrcVatPaymentStatusGetApiEndpoint } from "../functions/hmrc/hmrcVatPaymentStatusGet.js";
 import { apiEndpoint as hmrcVatPenaltiesGetApiEndpoint } from "../functions/hmrc/hmrcVatPenaltiesGet.js";
 import { apiEndpoint as hmrcVatReturnGetApiEndpoint } from "../functions/hmrc/hmrcVatReturnGet.js";
 import { apiEndpoint as hmrcItsaBusinessDetailsGetApiEndpoint } from "../functions/hmrc/hmrcItsaBusinessDetailsGet.js";
@@ -389,6 +395,7 @@ if (!process.env.OPERATOR_PUBLIC_KEYS) {
   );
 }
 operatorTokenPostApiEndpoint(app);
+operatorRecordGetApiEndpoint(app);
 
 // Every view of the company lookup's drill-down is one page, as the edge's page router serves it.
 app.get(/^\/(cy\/)?companies-house\/company\/./, (req, res) => {
@@ -419,6 +426,9 @@ accountSettingsPutApiEndpoint(app);
 dueListGetApiEndpoint(app);
 dueListBusinessPutApiEndpoint(app);
 dueListRowsPostApiEndpoint(app);
+dueListUserRowPutApiEndpoint(app);
+dueListCalendarFeedPostApiEndpoint(app);
+dueListCalendarGetApiEndpoint(app);
 practiceClientsListGetApiEndpoint(app);
 practiceClientsPostApiEndpoint(app);
 practiceClientGetApiEndpoint(app);
@@ -432,6 +442,8 @@ hmrcVatReturnPostApiEndpoint(app);
 hmrcVatObligationGetApiEndpoint(app);
 hmrcVatLiabilitiesGetApiEndpoint(app);
 hmrcVatPaymentsGetApiEndpoint(app);
+hmrcVatPaymentStartPostApiEndpoint(app);
+hmrcVatPaymentStatusGetApiEndpoint(app);
 hmrcVatPenaltiesGetApiEndpoint(app);
 hmrcVatReturnGetApiEndpoint(app);
 hmrcItsaBusinessDetailsGetApiEndpoint(app);

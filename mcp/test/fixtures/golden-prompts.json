@@ -304,12 +304,102 @@
     {
       "kind": "direct",
       "prompt": "Record a sale of £1,200 to Acme Ltd on 15 June 2025",
-      "expected": "edit_lines"
+      "expected": "add_sale_line"
     },
     {
       "kind": "indirect",
       "prompt": "I forgot to put in last week's invoice to Smith & Co for £450",
-      "expected": "edit_lines"
+      "expected": "add_sale_line"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Add a purchase of £85 from Screwfix on 3 March for tools",
+      "expected": "add_purchase_line"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "I bought printer ink for £32 yesterday, can you put that in",
+      "expected": "add_purchase_line"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Add a bank payment of £600 rent from the current account on 1 May",
+      "expected": "add_bank_line"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "£250 came into the business account from a customer today",
+      "expected": "add_bank_line"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Add a payslip for Jane: gross £2,000, tax £150, employee NI £90, employer NI £120 for May",
+      "expected": "add_payroll_line"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Put this month's wages for our employee into the company records",
+      "expected": "add_payroll_line"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Change the amount of entry 42 to £1,250",
+      "expected": "change_line"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "That invoice should have been dated the 14th, not the 12th",
+      "expected": "change_line"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Remove entry 17 from my DIYA-GL book",
+      "expected": "remove_line"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "That purchase was entered twice, delete the second one",
+      "expected": "remove_line"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Change the gross pay on payslip entry 9 to £2,100",
+      "expected": "change_payroll_line"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Jane's income tax on last month's payslip was wrong, it should be £160",
+      "expected": "change_payroll_line"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Set the dividend the board declared on 30 June at £5,000",
+      "expected": "set_dividend"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "We paid ourselves a dividend of £3,000 after the board meeting in March",
+      "expected": "set_dividend"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Set the company's members: Ann holds 60 shares and Bob holds 40",
+      "expected": "set_members"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Bob has joined as a shareholder with 50 shares",
+      "expected": "set_members"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Record a charge over the company's assets held by the bank for £20,000",
+      "expected": "set_charges"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "The bank took a debenture over the company when it lent us money",
+      "expected": "set_charges"
     },
     {
       "kind": "direct",
@@ -344,22 +434,22 @@
     {
       "kind": "direct",
       "prompt": "How do I upload my spreadsheet as a DIYA-GL book?",
-      "expected": "extract_book"
+      "expected": "upload_book_link"
     },
     {
       "kind": "indirect",
       "prompt": "I keep my records in a DIY Accounting spreadsheet and want to bring them in",
-      "expected": "extract_book"
+      "expected": "upload_book_link"
     },
     {
       "kind": "direct",
       "prompt": "Download my DIYA-GL book as a spreadsheet",
-      "expected": "save_workbook"
+      "expected": "download_book_link"
     },
     {
       "kind": "indirect",
       "prompt": "Can I have my records as a package zip?",
-      "expected": "save_workbook"
+      "expected": "download_book_link"
     },
     {
       "kind": "direct",

@@ -11,9 +11,30 @@ import {
 
 describe("account settings", () => {
   test("pass generation is on, the watch list empty and preview features off by default", () => {
-    expect(ACCOUNT_SETTING_DEFAULTS).toEqual({ passGeneration: true, watchedCompanies: [], previewFeatures: false });
-    expect(resolveAccountSettings(undefined)).toEqual({ passGeneration: true, watchedCompanies: [], previewFeatures: false });
-    expect(resolveAccountSettings({})).toEqual({ passGeneration: true, watchedCompanies: [], previewFeatures: false });
+    expect(ACCOUNT_SETTING_DEFAULTS).toEqual({
+      passGeneration: true,
+      watchedCompanies: [],
+      previewFeatures: false,
+      dueReminders: false,
+      watchAlerts: false,
+      language: "en",
+    });
+    expect(resolveAccountSettings(undefined)).toEqual({
+      passGeneration: true,
+      watchedCompanies: [],
+      previewFeatures: false,
+      dueReminders: false,
+      watchAlerts: false,
+      language: "en",
+    });
+    expect(resolveAccountSettings({})).toEqual({
+      passGeneration: true,
+      watchedCompanies: [],
+      previewFeatures: false,
+      dueReminders: false,
+      watchAlerts: false,
+      language: "en",
+    });
   });
 
   test("a stored valid value replaces the default and anything else is ignored", () => {
@@ -21,14 +42,25 @@ describe("account settings", () => {
       passGeneration: false,
       watchedCompanies: [],
       previewFeatures: false,
+      dueReminders: false,
+      watchAlerts: false,
+      language: "en",
     });
     expect(resolveAccountSettings({ passGeneration: "no", other: true })).toEqual({
       passGeneration: true,
       watchedCompanies: [],
       previewFeatures: false,
+      dueReminders: false,
+      watchAlerts: false,
+      language: "en",
     });
     expect(resolveAccountSettings({ previewFeatures: true }).previewFeatures).toBe(true);
     expect(resolveAccountSettings({ previewFeatures: "on" }).previewFeatures).toBe(false);
+    expect(resolveAccountSettings({ dueReminders: true }).dueReminders).toBe(true);
+    expect(resolveAccountSettings({ dueReminders: "on" }).dueReminders).toBe(false);
+    expect(resolveAccountSettings({ watchAlerts: true }).watchAlerts).toBe(true);
+    expect(resolveAccountSettings({ language: "cy" }).language).toBe("cy");
+    expect(resolveAccountSettings({ language: "fr" }).language).toBe("en");
     expect(resolveAccountSettings({ watchedCompanies: ["00000001", "SC000000"] }).watchedCompanies).toEqual(["00000001", "SC000000"]);
     expect(resolveAccountSettings({ watchedCompanies: "00000001" }).watchedCompanies).toEqual([]);
   });
@@ -65,9 +97,20 @@ describe("account settings", () => {
     });
   });
 
+  test("an update names due reminders with a boolean value", () => {
+    expect(validateAccountSettingsUpdate({ dueReminders: true })).toEqual({
+      update: { dueReminders: true },
+      watchListOperation: null,
+      errors: [],
+    });
+  });
+
   test.each([
     [{ passGeneration: "off" }, "Setting passGeneration must be true or false"],
     [{ previewFeatures: "on" }, "Setting previewFeatures must be true or false"],
+    [{ dueReminders: "yes" }, "Setting dueReminders must be true or false"],
+    [{ watchAlerts: 1 }, "Setting watchAlerts must be true or false"],
+    [{ language: "fr" }, "Setting language must be en or cy"],
     [{ colour: true }, "Unknown setting: colour"],
     [{}, "Request body names no setting"],
     [null, "Request body must be a JSON object of settings"],

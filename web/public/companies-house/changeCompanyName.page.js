@@ -336,6 +336,7 @@ async function handleFile() {
       result: document.getElementById("filingResult"),
       headers,
       onPaymentRequired: (due) => startCheckout(due, form),
+      onRefusal: showFeeCameBack,
       onSettled: async (outcome) => {
         if (outcome.statusCode === "ACCEPT") await showRegisterNow();
       },
@@ -345,9 +346,43 @@ async function handleFile() {
   }
 }
 
-// Opens the Stripe checkout for the fee of the service the filing asks for. The checkout is a full
-// page navigation, so the filing's non-secret parts go into session storage for the return.
+// A message in the filing's result in place of the payment: the fee is not offered.
+function showFeeMessage(...nodes) {
+  const message = document.createElement("p");
+  message.className = "error-message";
+  message.dataset.fee = "refused";
+  message.replaceChildren(...nodes);
+  document.getElementById("filingResult").replaceChildren(message);
+  window.endStage?.();
+}
+
+// A payment that came back: a 402 naming why the payment was refunded, or the filing's 403 for a
+// held account. The answer is decided here and now; its words follow once the fee module has loaded.
+// Returns true when the answer is one.
+function showFeeCameBack(answer) {
+  const body = answer?.body;
+  const code = typeof body?.code === "string" ? body.code : "";
+  const cameBack = (answer?.status === 402 || answer?.status === 403) && code.startsWith("fee-") && code !== "fee-due";
+  if (!cameBack) return false;
+  showRefundedMessage(body);
+  return true;
+}
+
+async function showRefundedMessage(body) {
+  const { refundedText } = await import("/lib/filing-fee-gate.js");
+  showFeeMessage(refundedText(body));
+}
+
+// Opens the Stripe checkout for the fee of the service the filing asks for, only when the gate
+// allows it now. The checkout is a full page navigation, so the filing's non-secret parts go into
+// session storage for the return.
 async function startCheckout(due, form) {
+  const { checkFeeAllowed, feeNotOfferedNodes } = await import("/lib/filing-fee-gate.js");
+  const allowed = await checkFeeAllowed({ activityId: due.activityId, subjectKey: due.subjectKey, priceKey: due.priceKey });
+  if (!allowed.allowed) {
+    showFeeMessage(...feeNotOfferedNodes(allowed, () => startCheckout(due, form)));
+    return;
+  }
   const { startActivityCheckout } = await import("/lib/stripe-checkout.js");
   await startActivityCheckout({
     activityId: due.activityId,

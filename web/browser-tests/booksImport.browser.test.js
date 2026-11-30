@@ -64,6 +64,26 @@ async function zippedBook(directory) {
   return zip.generateAsync({ type: "nodebuffer" });
 }
 
+// The BrickWork Pro Ltd example as a v3 DIYA-GL book: its format stated, the member's nominal value,
+// and the fields v3 adds, an account's class, summary concept and Welsh label and the register of filings.
+async function zippedV3Book() {
+  const directory = path.join(BOOKS_DIR, "brickwork-pro-ltd-vat");
+  const toml =
+    fs
+      .readFileSync(path.join(directory, "book.toml"), "utf8")
+      .replace('defaultCurrency = "GBP"', 'defaultCurrency = "GBP"\n"diya-gl:formatVersion" = "diya-gl/3"')
+      .replace("shares = 100\nacquiredDate", "shares = 100\nnominalValue = 1\nacquiredDate")
+      .replace(
+        '[accounts.sales."4000"]\n',
+        '[accounts.sales."4000"]\n"diya-gl:accountClass" = "income"\n"diya-gl:summaryConcept" = "TurnoverRevenue"\n"diya-gl:labels" = { cy = "Gwerthiant" }\n',
+      ) + '\n[["diya-gl:filings"]]\nkind = "vat"\nperiodStart = 2025-04-01\nperiodEnd = 2025-06-30\nfiledDate = 2025-08-01\n';
+  expect(toml).toContain('"diya-gl:formatVersion" = "diya-gl/3"');
+  const zip = new JSZip();
+  zip.file("book.toml", toml);
+  zip.file("lines.jsonl", fs.readFileSync(path.join(directory, "lines.jsonl")));
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+
 async function serveRealSite(page) {
   await page.addInitScript((email) => {
     try {
@@ -136,6 +156,31 @@ test.describe("books import on the VAT return page", () => {
     await expect(page.locator("#totalValueGoodsSuppliedExVAT")).toHaveValue("0");
     await expect(page.locator("#totalAcquisitionsExVAT")).toHaveValue("0");
     await expect(page.locator("#periodStart")).toHaveValue("2026-01-01");
+  });
+
+  test("fills the nine boxes from a dropped v3 DIYA-GL book as from the same book in v2", async ({ page }) => {
+    await openPage(page, VAT_URL);
+    await page.locator("#periodEnd").fill("2026-03-31");
+    const bytes = [...(await zippedV3Book())];
+
+    await page.evaluate(async (zipBytes) => {
+      const file = new File([new Uint8Array(zipBytes)], "brickwork-v3.diya-gl.zip", { type: "application/zip" });
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      document
+        .getElementById("booksImportDrop")
+        .dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    }, bytes);
+
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "Filled the nine boxes from brickwork-v3.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
+      { timeout: 60_000 },
+    );
+    await expect(page.locator("#vatDueSales")).toHaveValue("5760");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679");
+    await expect(page.locator("#netVatDue")).toHaveValue("3081.00");
+    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28800");
+    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13395");
   });
 
   test("a period end the book does not carry names the periods the book covers and fills nothing", async ({ page }) => {
@@ -1318,6 +1363,27 @@ test.describe("books import of an iXBRL accounts document", () => {
     }
   });
 
+  test("a small company document's prepayments and accrued income fill debtors and the prepayments line under them", async ({ page }) => {
+    await openAccountsPage(page, SMALL_URL, PRECISION.number);
+    const document = builtAccountsDocument("small-company-accounts-full")
+      .toString("utf8")
+      .replace(
+        /(<ix:nonFraction name="core:Debtors" contextRef="e2026"[^>]*>800<\/ix:nonFraction>)/,
+        '$1<ix:nonFraction name="core:PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal" contextRef="e2026" unitRef="GBP" decimals="0" format="ixt2:numdotdecimal">200</ix:nonFraction>',
+      )
+      // The 200 moves out of cash, so net current assets and the totals after it stay as filed.
+      .replace(/(name="core:CashBankOnHand" contextRef="e2026"[^>]*>)5,200</, "$15,000<")
+      .replace(/(name="core:CurrentAssets" contextRef="e2026"[^>]*>)6,000</, "$15,800<");
+    expect(document).toContain("PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal");
+    await chooseFile(page, "prepayments.xhtml", Buffer.from(document, "utf8"), "application/xhtml+xml");
+
+    await expect(page.locator("#booksImportStatus")).toContainText("from prepayments.xhtml", { timeout: 60_000 });
+    await expect(page.locator("#currentDebtors")).toHaveValue("1000");
+    await expect(page.locator("#currentPrepayments")).toHaveValue("200");
+    await expect(page.locator("#currentCashAtBank")).toHaveValue("5000");
+    await expect(page.locator("#priorPrepayments")).toHaveValue("");
+  });
+
   test("a filleted small company document selects the filleted copy and leaves the profit and loss account at 0", async ({ page }) => {
     await openAccountsPage(page, SMALL_URL, PRECISION.number);
     await chooseFile(page, "filleted.xhtml", builtAccountsDocument("small-company-accounts-filleted"), "application/xhtml+xml");
@@ -1698,6 +1764,40 @@ test.describe("books import on an accounts form that revises filed accounts", ()
         ),
       ),
     ).toEqual(filedFigures);
+  });
+
+  test("a summary book read from a filed small company document fills the filed balance sheet", async ({ page }) => {
+    const filed = smallFiled();
+    const summary = await readBookSource(Buffer.from(filed, "utf8"), "accounts.xhtml");
+    const summaryZip = await writeDiyaGlZip({ book: summary.book, lines: summary.lines });
+    await openAmendPage(page, SMALL_URL, filed, PRECISION.number);
+    // The summary book holds the creditors within one year other than Corporation Tax as one trade
+    // creditor, so the lines that make up that total are compared as the total.
+    const balanceSheet = () =>
+      page.evaluate(() => {
+        const value = (id) => Number(document.getElementById(id).value || 0);
+        const within = ["BankLoansOverdrafts", "TradeCreditors", "CorporationTax", "TaxationSocialSecurity", "Accruals", "OtherCreditors"];
+        return {
+          fixedAssets: value("currentFixedAssets"),
+          stocks: value("currentStocks"),
+          debtors: value("currentDebtors"),
+          cashAtBank: value("currentCashAtBank"),
+          corporationTax: value("currentCorporationTax"),
+          creditorsWithinOneYear: within.reduce((total, line) => total + value("current" + line), 0),
+          creditorsAfterOneYear: value("currentCreditorsAfterOneYear"),
+          calledUpShareCapital: value("currentCalledUpShareCapital"),
+          profitAndLossAccount: value("currentProfitAndLossAccount"),
+        };
+      });
+    const filedFigures = await balanceSheet();
+    expect(filedFigures.creditorsWithinOneYear).toBe(1968);
+    await page.evaluate(() => {
+      for (const input of document.querySelectorAll("input[id^='current']")) if (input.type !== "checkbox") input.value = "";
+    });
+    await chooseFile(page, "summary.diya-gl.zip", Buffer.from(summaryZip));
+
+    await expect(page.locator("#booksImportStatus")).toContainText("from summary.diya-gl.zip", { timeout: 60_000 });
+    expect(await balanceSheet()).toEqual(filedFigures);
   });
 
   for (const width of [1280, 390]) {

@@ -34,11 +34,26 @@ import { resolveAccountSettings, validateAccountSettingsUpdate, WATCH_LIST_CAP }
 import { updateAccountSettings, addToWatchedCompanies, removeFromWatchedCompanies } from "../../data/dynamoDbBundleRepository.js";
 import { enforceBundles, BundleAuthorizationError, BundleEntitlementError } from "../../services/bundleManagement.js";
 import { initializeSalt } from "../../services/subHasher.js";
+import { loadCatalogFromRoot, isActivityListedInEnvironment } from "../../services/productCatalog.js";
+import { watchedBusinessChanges, watchedBusinessId } from "../../services/dueListWatched.js";
+import { deleteBusiness, deleteSeen, listBusinessesAndRows, putBusiness } from "../../data/dynamoDbDueListRepository.js";
 import { corsOriginHeaders } from "../../lib/corsOrigins.js";
 
 const logger = createLogger({ source: "app/functions/account/accountSettingsPut.js" });
 
 const WATCH_LIST_ACTIVITY_ID = "company-watch-list";
+const DUE_LIST_ACTIVITY_ID = "due-list";
+// The settings that act through the due list, which only an environment that lists the due list
+// activity takes, as the settings page shows their switches only there.
+const DUE_LIST_SETTINGS = ["dueReminders", "watchAlerts"];
+
+// The due list settings an update names where the due list activity is not listed.
+function unlistedDueListSettings(update) {
+  const named = DUE_LIST_SETTINGS.filter((name) => name in update);
+  if (named.length === 0) return [];
+  const activity = (loadCatalogFromRoot().activities || []).find(({ id }) => id === DUE_LIST_ACTIVITY_ID);
+  return isActivityListedInEnvironment(activity, process.env.ENVIRONMENT_NAME) ? [] : named;
+}
 
 // Maps enforceBundles() failures to HTTP responses, as the other activity-gated routes do. Kept here
 // rather than imported from another API module, so this module pulls in none of its client code.
@@ -89,6 +104,7 @@ export async function ingestHandler(event) {
   }
 
   const { update, watchListOperation, errors } = validateAccountSettingsUpdate(parseRequestBody(event));
+  errors.push(...unlistedDueListSettings(update).map((name) => `Setting ${name} needs the due list, which is not offered here`));
   if (errors.length > 0) {
     return buildValidationError(request, errors, responseHeaders);
   }
@@ -121,5 +137,47 @@ export async function ingestHandler(event) {
     logger.info({ message: "Watch list changed", op, status: outcome.status });
   }
   logger.info({ message: "Account settings updated", settings: update });
-  return http200OkResponse({ request, headers: responseHeaders, data: { settings: resolveAccountSettings(stored) } });
+  const settings = resolveAccountSettings(stored);
+  // An account with watch alerts on, or one turning them off, has its watch list mirrored on the
+  // due list, so the daily refresh reads the companies it watches.
+  // A mirror that fails leaves the settings saved and says so in the answer, which the settings page shows.
+  let watchListMirror = null;
+  if (settings.watchAlerts || update.watchAlerts === false) {
+    try {
+      await mirrorWatchList(user.sub, settings);
+    } catch (error) {
+      watchListMirror = "failed";
+      logger.warn({
+        message: "The watch list was not mirrored on the due list; the next settings write tries again",
+        error: error.message,
+      });
+    }
+  }
+  return http200OkResponse({ request, headers: responseHeaders, data: { settings, ...(watchListMirror ? { watchListMirror } : {}) } });
+}
+
+/**
+ * Makes the due list's watched businesses match the watch list: one for each company it watches,
+ * due its first read today, and none for a company taken off it or while watch alerts are off.
+ * @param {string} userSub
+ * @param {{watchedCompanies: string[], watchAlerts: boolean}} settings
+ */
+export async function mirrorWatchList(userSub, settings) {
+  const { businesses } = await listBusinessesAndRows(userSub);
+  const { add, remove } = watchedBusinessChanges({ ...settings, businesses });
+  const today = new Date().toISOString().slice(0, 10);
+  for (const companyNumber of add) {
+    await putBusiness(
+      userSub,
+      { id: watchedBusinessId(companyNumber), kind: "watched", label: companyNumber, companyNumber, job: "refresh", jobOn: today },
+      WATCH_LIST_CAP,
+    );
+  }
+  for (const businessId of remove) {
+    const companyNumber = businesses.find((business) => business.businessId === businessId)?.companyNumber;
+    await deleteBusiness(userSub, businessId);
+    if (companyNumber) await deleteSeen(userSub, companyNumber);
+  }
+  if (add.length || remove.length)
+    logger.info({ message: "Watch list mirrored on the due list", added: add.length, removed: remove.length });
 }

@@ -8,6 +8,7 @@ import {
   renderEmail,
   buildCustomerEmail,
   buildOperatorCopy,
+  buildOperatorNotice,
   buildPassAttachments,
   passRecipientSection,
   softMutation,
@@ -69,6 +70,10 @@ describe("lib/customerEmailTemplates", () => {
       },
       { kind: "pass-generated", data: { code: hostile, bundleId: hostile, validUntil: hostile, maxUses: hostile } },
       { kind: "pass-redeemed", data: { bundleId: hostile, expiry: hostile } },
+      {
+        kind: "due-reminder",
+        data: { rows: [{ business: hostile, type: hostile, dueDate: hostile, source: "hmrc", readAt: hostile, stale: true }] },
+      },
     ];
     for (const input of cases) {
       const message = buildCustomerEmail({ ...input, baseUrl, catalog });
@@ -609,5 +614,222 @@ describe("lib/customerEmailTemplates", () => {
     expect(buildOperatorCopy({ kind: "pass-redeemed", data: {}, address: "a@b.c", environmentName: "ci", catalog }).subject).toBe(
       "Pass redeemed: your bundle",
     );
+  });
+
+  describe("due-reminder lists each row that is due soon or overdue", () => {
+    const rows = [
+      {
+        business: "Acme Ltd",
+        type: "accounts",
+        dueDate: "2026-12-02",
+        overdue: false,
+        source: "companies-house",
+        readAt: "2026-11-29T05:00:00.000Z",
+        stale: false,
+      },
+      {
+        business: "Acme Ltd",
+        type: "vat-return",
+        dueDate: "2026-11-28",
+        overdue: true,
+        source: "hmrc",
+        readAt: "2026-10-12T09:30:00.000Z",
+        stale: true,
+      },
+    ];
+
+    test("one business: the subject counts the dates and names it, and each row says when, where from and when read", () => {
+      const message = buildCustomerEmail({ kind: "due-reminder", data: { rows }, baseUrl, catalog });
+
+      expect(message.subject).toBe("2 dates on your due list for Acme Ltd");
+      expect(message.text).toContain("Accounts, Acme Ltd: Due 2 December 2026. Read from Companies House on 29 November 2026.");
+      expect(message.text).toContain("VAT return, Acme Ltd: Overdue since 28 November 2026. Read from HMRC on 12 October 2026.");
+      expect(message.text).toContain("See the due list: https://submit.example.test/due.html");
+      expect(message.passQr).toBeNull();
+    });
+
+    test("an HMRC row read long ago says when it was read and to check it with HMRC", () => {
+      const message = buildCustomerEmail({ kind: "due-reminder", data: { rows }, baseUrl, catalog });
+
+      expect(message.text).toContain("VAT return, Acme Ltd: we last read this from HMRC on 12 October 2026. Sign in to HMRC to check it.");
+      expect(message.text).not.toContain("Accounts, Acme Ltd: we last read");
+    });
+
+    test("rows of several businesses name none in the subject, and one row is one date", () => {
+      const several = buildCustomerEmail({
+        kind: "due-reminder",
+        data: { rows: [rows[0], { ...rows[0], business: "Sam Patel" }] },
+        baseUrl,
+        catalog,
+      });
+      const single = buildCustomerEmail({ kind: "due-reminder", data: { rows: [rows[0]] }, baseUrl, catalog });
+
+      expect(several.subject).toBe("2 dates on your due list");
+      expect(single.subject).toBe("1 date on your due list for Acme Ltd");
+    });
+
+    test("a subject over a payment and an overdue row says dates, not filings", () => {
+      const message = buildCustomerEmail({
+        kind: "due-reminder",
+        data: { rows: [{ ...rows[0], type: "vat-payment" }, rows[1]] },
+        baseUrl,
+        catalog,
+      });
+
+      expect(message.subject).toBe("2 dates on your due list for Acme Ltd");
+      expect(message.subject).not.toMatch(/filing|due soon/i);
+    });
+
+    test("a row worked out from the rules or entered by the person says so with no read date", () => {
+      const message = buildCustomerEmail({
+        kind: "due-reminder",
+        data: {
+          rows: [
+            { ...rows[0], source: "computed" },
+            { ...rows[0], type: "ico-fee", source: "user" },
+          ],
+        },
+        baseUrl,
+        catalog,
+      });
+
+      expect(message.text).toContain("Accounts, Acme Ltd: Due 2 December 2026. Worked out from the filing rules.");
+      expect(message.text).toContain("ICO fee, Acme Ltd: Due 2 December 2026. Entered by you.");
+    });
+
+    test("in Welsh, with the Welsh due list page and footer", () => {
+      const message = buildCustomerEmail({ kind: "due-reminder", data: { rows, language: "cy" }, baseUrl, catalog });
+
+      expect(message.subject).toBe("Dyddiadau ar eich rhestr dyddiadau dyledus ar gyfer Acme Ltd (2)");
+      expect(message.text).toContain("Ffurflen TAW, Acme Ltd: Yn hwyr ers 28 Tachwedd 2026. Darllenwyd gan CThEF ar 12 Hydref 2026.");
+      expect(message.text).toContain("https://submit.example.test/cy/due.html");
+      expect(message.html).toContain('<html lang="cy">');
+    });
+  });
+
+  describe("watched-company-filed lists what each watched company filed", () => {
+    const companies = [
+      {
+        companyNumber: "00000001",
+        label: "00000001",
+        filings: [
+          {
+            date: "2026-11-20",
+            category: "accounts",
+            type: "AA",
+            description: "accounts-with-accounts-type-total-exemption-full",
+            descriptionValues: { made_up_date: "2026-03-31" },
+          },
+        ],
+      },
+      { companyNumber: "SC000000", label: "Acme Ltd", filings: [{ date: "2026-11-24", category: "unknown-category", type: "XX01" }] },
+    ];
+
+    test("names each filing by its description in the register's words, with its dates in the email's form", () => {
+      const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies }, baseUrl, catalog });
+
+      expect(message.text).toContain("00000001: Total exemption full accounts made up to 31 March 2026, filed 20 November 2026");
+    });
+
+    test("a filing whose description the register's enumeration does not hold is named by its category and form", () => {
+      const message = buildCustomerEmail({
+        kind: "watched-company-filed",
+        data: {
+          companies: [{ ...companies[0], filings: [{ date: "2026-11-20", category: "accounts", type: "AA", description: "no-such-key" }] }],
+        },
+        baseUrl,
+        catalog,
+      });
+
+      expect(message.text).toContain("00000001: Accounts (AA), filed 20 November 2026");
+    });
+
+    test("one row per company with its filings, and a link to each company's filing history", () => {
+      const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies }, baseUrl, catalog });
+
+      expect(message.subject).toBe("2 companies you watch filed at Companies House");
+      expect(message.text).toContain("Acme Ltd (SC000000): Other filing (XX01), filed 24 November 2026");
+      expect(message.text).toContain(
+        "Filing history of SC000000: https://submit.example.test/companies-house/company/SC000000/filing-history",
+      );
+    });
+
+    test("one company names itself in the subject", () => {
+      const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies: [companies[0]] }, baseUrl, catalog });
+
+      expect(message.subject).toBe("00000001 filed at Companies House");
+    });
+
+    test("in Welsh, with the Welsh filing history page", () => {
+      const message = buildCustomerEmail({ kind: "watched-company-filed", data: { companies, language: "cy" }, baseUrl, catalog });
+
+      expect(message.subject).toBe("Mae 2 cwmni rydych yn eu gwylio wedi ffeilio");
+      expect(message.text).toContain("00000001: Total exemption full accounts made up to 31 Mawrth 2026, ffeiliwyd 20 Tachwedd 2026");
+      expect(message.text).toContain("https://submit.example.test/cy/companies-house/company/SC000000/filing-history");
+    });
+
+    test("escapes hostile data", () => {
+      const message = buildCustomerEmail({
+        kind: "watched-company-filed",
+        data: { companies: [{ companyNumber: hostile, label: hostile, filings: [{ date: hostile, category: hostile, type: hostile }] }] },
+        baseUrl,
+        catalog,
+      });
+
+      expect(message.html).not.toContain("<script>");
+      expect(message.subject).not.toMatch(/[\r\n]/);
+    });
+  });
+  describe("the operator notices about filing fees", () => {
+    const hashedSub = "a".repeat(64);
+    const notice = (kind, data) => buildOperatorNotice({ kind, data, hashedSub, environmentName: "prod" });
+
+    test("a fee payment names the filing, the amount and whether the subscriber is seasoned", () => {
+      const message = notice("filing-fee-paid", { activityId: "file-confirmation-statement", amountPence: 6135, unseasoned: true });
+      expect(message.subject).toBe("Filing fee paid: £61.35");
+      expect(message.text).toContain("Environment: prod");
+      expect(message.text).toContain("Account: aaaaaaaa");
+      expect(message.text).toContain("Filing: file-confirmation-statement");
+      expect(message.text).toContain("Subscriber: unseasoned");
+      expect(message.text).not.toContain(hashedSub);
+    });
+
+    test("a notice with no account names none, and an unchecked cap says to look at the dashboard", () => {
+      const message = buildOperatorNotice({ kind: "filing-fee-cap", data: { cap: "unchecked", amountPence: 6135 }, environmentName: "ci" });
+      expect(message.subject).toBe("Filing fee caps not checked after a payment");
+      expect(message.text).toContain("Account: not known");
+      expect(message.text).toContain("Payment: £61.35");
+      expect(message.text).toContain("filing fees panel on the operator dashboard");
+    });
+
+    test("a cap notice says which cap and how far, with the totals", () => {
+      expect(
+        notice("filing-fee-cap", { cap: "subscriber", threshold: 1, totalPence: 15000, capPence: 15000, windowDays: 30 }).subject,
+      ).toBe("Filing fee cap reached by a subscriber");
+      expect(
+        notice("filing-fee-cap", { cap: "environment", threshold: 0.8, totalPence: 12270, capPence: 15000, windowDays: 30 }).subject,
+      ).toBe("Filing fees at 80% of the environment cap");
+      const reached = notice("filing-fee-cap", { cap: "environment", threshold: 1, totalPence: 15000, capPence: 15000, windowDays: 30 });
+      expect(reached.subject).toBe("Filing fee environment cap reached");
+      expect(reached.text).toContain("Paid: £150.00");
+      expect(reached.text).toContain("Window: 30 days");
+    });
+
+    test("a dispute and an early fraud warning name their Stripe ids, and no subject carries an address, card or name", () => {
+      const dispute = notice("fee-dispute", {
+        disputeId: "dp_1",
+        paymentKind: "fee",
+        outcome: "contested",
+        activityId: "change-company-name",
+        amountPence: 2100,
+      });
+      expect(dispute.subject).toBe("Payment disputed: dp_1");
+      expect(dispute.text).toContain("Answer: contested");
+      const warning = notice("early-fraud-warning", { chargeId: "ch_1", fraudType: "stolen_card", paymentKind: "fee" });
+      expect(warning.subject).toBe("Early fraud warning: ch_1");
+      expect(warning.text).toContain("Fraud type: stolen_card");
+      for (const message of [dispute, warning]) expect(message.subject).not.toMatch(/@|\d{4}\b/);
+      expect(() => notice("subscription-started", {})).toThrow("Unknown operator notice kind");
+    });
   });
 });

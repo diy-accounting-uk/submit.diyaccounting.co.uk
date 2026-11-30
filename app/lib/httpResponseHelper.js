@@ -173,14 +173,14 @@ export function http413PayloadTooLargeResponse({ request, headers, message, erro
   });
 }
 
-export function http429TooManyRequestsResponse({ request, headers, message, retryAfterSeconds }) {
+export function http429TooManyRequestsResponse({ request, headers, message, error, retryAfterSeconds }) {
   const merged = { ...(headers || {}) };
   if (retryAfterSeconds !== undefined && retryAfterSeconds !== null) merged["Retry-After"] = String(retryAfterSeconds);
   return httpResponse({
     statusCode: 429,
     request,
     headers: merged,
-    data: { message },
+    data: { message, ...error },
     levelledLogger: logger.warn.bind(logger),
   });
 }

@@ -174,6 +174,7 @@ export default [
       "web/public/companies-house/fileCompanyTaxReturn.page.js",
       "web/public/hmrc/itsa/taxCalculation.page.js",
       "web/public/hmrc/itsa/finalDeclaration.page.js",
+      "web/public/due.page.js",
     ],
     languageOptions: { sourceType: "module" },
   },

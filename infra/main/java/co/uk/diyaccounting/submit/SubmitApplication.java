@@ -292,6 +292,7 @@ public class SubmitApplication {
                 "COMPANIES_HOUSE_CS_FEE_WAIVED_COMPANY_NUMBERS",
                 appProps.companiesHouseCsFeeWaivedCompanyNumbers,
                 "(from companiesHouseCsFeeWaivedCompanyNumbers in cdk.json)");
+        var filingFeeSettings = BillingStack.filingFeeSettingsFromEnvironment();
         var baseImageTag = envOr("BASE_IMAGE_TAG", appProps.baseImageTag, "(from baseImageTag in cdk.json)");
         var selfDestructDelayHoursString = envOr(
                 "SELF_DESTRUCT_DELAY_HOURS",
@@ -593,6 +594,8 @@ public class SubmitApplication {
                         .cloudTrailEnabled(cloudTrailEnabled)
                         .stripeSecretKeyArn(stripeSecretKeyArn != null ? stripeSecretKeyArn : "")
                         .stripeTestSecretKeyArn(stripeTestSecretKeyArn != null ? stripeTestSecretKeyArn : "")
+                        .companiesHouseBaseUri(companiesHouseBaseUri != null ? companiesHouseBaseUri : "")
+                        .companiesHouseApiKeyArn(companiesHouseApiKeyArn != null ? companiesHouseApiKeyArn : "")
                         .baseUrl(sharedNames.publicBaseUrl)
                         .sharedNames(sharedNames)
                         .baseImageTag(baseImageTag)
@@ -631,6 +634,7 @@ public class SubmitApplication {
                         .baseImageTag(baseImageTag)
                         .stripeSecretKeyArn(stripeSecretKeyArn != null ? stripeSecretKeyArn : "")
                         .stripeTestSecretKeyArn(stripeTestSecretKeyArn != null ? stripeTestSecretKeyArn : "")
+                        .filingFeeSettings(filingFeeSettings)
                         .stripePriceIdResidentVatMonth(
                                 stripePriceIdResidentVatMonth != null ? stripePriceIdResidentVatMonth : "")
                         .stripeTestPriceIdResidentVatMonth(

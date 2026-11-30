@@ -4,7 +4,8 @@
 // web/browser-tests/settings.browser.test.js
 //
 // The settings page behind the header cog: the preview features switch (this account and this
-// browser), the operator features switch (this session), and the pass generation switch (this account).
+// browser), the operator features switch (this session), the pass generation switch (this account), and
+// the due date reminders switch (this account, where the due list is offered).
 
 import { test, expect } from "@playwright/test";
 import fs from "fs";
@@ -365,6 +366,105 @@ test.describe("Settings page", () => {
       await expect.poll(() => account.passGeneration).toBe(true);
       await page.goto("http://localhost:3000/passes/generate-physical.html", { waitUntil: "networkidle" });
       await expect(page.locator("#activityUnavailablePanel")).toHaveCount(0);
+    });
+  });
+
+  test.describe("due date reminders", () => {
+    test("where the due list is offered, the switch is off by default and saves to the account", async ({ page }) => {
+      const { account, settingsWrites } = await serveSite(page, { environmentName: "ci" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      const row = page.locator("#dueRemindersRow");
+      await expect(row).toBeVisible();
+      await expect(row).toContainText("Due date reminders");
+      await expect(page.locator("#dueRemindersSwitch")).not.toBeChecked();
+      await page.locator("#dueRemindersSwitch").check();
+      await expect.poll(() => account.dueReminders).toBe(true);
+      expect(settingsWrites).toEqual([{ dueReminders: true }]);
+      await expect(page.locator("#dueRemindersSwitch")).toBeChecked();
+
+      await page.reload({ waitUntil: "networkidle" });
+      await expect(page.locator("#dueRemindersSwitch")).toBeChecked();
+      await shoot(page, "due-reminders-on");
+    });
+
+    test("where the due list is not offered, the switch is not shown", async ({ page }) => {
+      await serveSite(page, { environmentName: "unlisted" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await expect(page.locator("#passGenerationSwitch")).toBeEnabled();
+      await expect(page.locator("#dueRemindersRow")).toBeHidden();
+      await expect(page.locator("#watchAlertsRow")).toBeHidden();
+    });
+
+    test("where the due list is offered, the watch alerts switch is off by default and saves to the account", async ({ page }) => {
+      const { account, settingsWrites } = await serveSite(page, { environmentName: "ci" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await expect(page.locator("#watchAlertsRow")).toBeVisible();
+      await expect(page.locator("#watchAlertsSwitch")).not.toBeChecked();
+      await page.locator("#watchAlertsSwitch").check();
+      await expect.poll(() => account.watchAlerts).toBe(true);
+      expect(settingsWrites).toEqual([{ watchAlerts: true }]);
+      await expect(page.locator("#watchAlertsSwitch")).toBeChecked();
+      await shoot(page, "watch-alerts-on");
+    });
+
+    test("a save that fails turns the switch back and says the setting was not saved", async ({ page }) => {
+      await serveSite(page, { environmentName: "ci" });
+      await page.route("**/api/v1/account/settings", (route) =>
+        route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "Unavailable" }) }),
+      );
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await page.locator("#dueRemindersSwitch").check();
+      await expect(page.locator("#dueRemindersSwitch")).not.toBeChecked();
+      await expect(page.locator("#statusMessagesContainer")).toContainText("The setting was not saved. Try again.");
+    });
+
+    test("watch alerts saved while the watch list did not reach the due list stay on and say no alert comes yet", async ({ page }) => {
+      const { account } = await serveSite(page, { environmentName: "ci" });
+      await page.route("**/api/v1/account/settings", async (route) => {
+        Object.assign(account, route.request().postDataJSON());
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ settings: account, watchListMirror: "failed" }),
+        });
+      });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await page.locator("#watchAlertsSwitch").check();
+      await expect(page.locator("#watchAlertsSwitch")).toBeChecked();
+      await expect(page.locator("#statusMessagesContainer")).toContainText("your watch list was not added to your due list");
+      await shoot(page, "watch-alerts-not-mirrored");
+    });
+  });
+
+  test.describe("the language the account keeps for its emails", () => {
+    test("the settings page keeps the language the person chose on the account when it differs", async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
+      const { account, settingsWrites } = await serveSite(page, { environmentName: "ci" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await expect.poll(() => account.language).toBe("cy");
+      expect(settingsWrites).toEqual([{ language: "cy" }]);
+    });
+
+    test("the settings page writes nothing when the account already keeps the chosen language", async ({ page }) => {
+      const { settingsWrites } = await serveSite(page, { environmentName: "ci", stored: { language: "en" } });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      await expect(page.locator("#passGenerationSwitch")).toBeEnabled();
+      expect(settingsWrites).toEqual([]);
+    });
+
+    test("the site's language switch on any page keeps the new language on a signed-in account", async ({ page }) => {
+      const { settingsWrites } = await serveSite(page, { environmentName: "ci", stored: { language: "en" } });
+      await page.goto("http://localhost:3000/index.html", { waitUntil: "networkidle" });
+
+      await page.locator(".language-switch a").first().click();
+      await expect.poll(() => settingsWrites).toContainEqual({ language: "cy" });
     });
   });
 });

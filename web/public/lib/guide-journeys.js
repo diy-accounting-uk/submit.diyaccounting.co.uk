@@ -56,6 +56,17 @@ export const GROUPS = [
       { video: "file-small-company-accounts" },
       { video: "amend-company-accounts" },
       { video: "file-psc-verification-statement" },
+      {
+        id: "company-reports",
+        catalogueActivity: "company-reports",
+        title: "Read reports on a company",
+        steps: [
+          ["Look up the company", "Search by name or company number, then open the company."],
+          ["Open Reports", "Choose Reports. The list names six reports, each with a line on what it shows."],
+          ["Read a report", "Each report states figures, dates and changes, and names the filing each one comes from."],
+          ["Check the words", "Under each report, What these words mean defines each figure in one sentence."],
+        ],
+      },
     ],
   },
   {
@@ -66,6 +77,23 @@ export const GROUPS = [
       { video: "file-company-tax-return-typed" },
       { video: "file-company-tax-return-with-accounts" },
       { video: "file-company-tax-return-long-period" },
+    ],
+  },
+  {
+    title: "What is due",
+    intro: "Everything a company and you have to file next, in one list.",
+    journeys: [
+      {
+        id: "due-list",
+        catalogueActivity: "due-list",
+        title: "See everything that is due",
+        steps: [
+          ["Open the due list", "Choose See everything that is due on the home page, or under a company's filing deadlines."],
+          ["Add a company", "Enter the company number. The list reads its accounts and confirmation statement dates from Companies House."],
+          ["Add HMRC", "Sign in to HMRC once. The list adds your VAT and Income Tax obligations with their due dates."],
+          ["Act on a row", "Each row says how many days are left and opens the form that files it."],
+        ],
+      },
     ],
   },
   {

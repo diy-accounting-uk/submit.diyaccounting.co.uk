@@ -97,14 +97,33 @@ async function submitCompanySearch(event) {
   }
 }
 
+// A refused lookup's words: our own limit on the account's or every account's lookups, or Companies
+// House's limit on the shared key.
+function lookupLimitMessage(error) {
+  if (error.reason === "account_share" || error.reason === "all_accounts") {
+    return error.retryAfterSeconds
+      ? window.siteText(
+          "ch.search.lookup-limit-seconds",
+          "You have looked up a lot of company records in the last few minutes. Try again in {seconds} seconds.",
+          {
+            seconds: error.retryAfterSeconds,
+          },
+        )
+      : window.siteText(
+          "ch.search.lookup-limit",
+          "You have looked up a lot of company records in the last few minutes. Try again in a few minutes.",
+        );
+  }
+  return error.retryAfterSeconds
+    ? window.siteText("ch.search.rate-limited-seconds", "Companies House is rate limiting our lookups. Try again in {seconds} seconds.", {
+        seconds: error.retryAfterSeconds,
+      })
+    : window.siteText("ch.search.rate-limited", "Companies House is rate limiting our lookups. Try again in a few minutes.");
+}
+
 function showSearchError(error) {
   if (error && error.status === 429) {
-    const message = error.retryAfterSeconds
-      ? window.siteText("ch.search.rate-limited-seconds", "Companies House is rate limiting our lookups. Try again in {seconds} seconds.", {
-          seconds: error.retryAfterSeconds,
-        })
-      : window.siteText("ch.search.rate-limited", "Companies House is rate limiting our lookups. Try again in a few minutes.");
-    window.showStatus(message, "error");
+    window.showStatus(lookupLimitMessage(error), "error");
   } else {
     window.showStatus((error && error.message) || window.siteText("ch.search.failed", "Failed to search Companies House."), "error");
   }
@@ -1009,11 +1028,65 @@ function officeFields(profile) {
   };
 }
 
-async function renderAccountsSection(profile) {
-  const section = document.getElementById("accountsSection");
-  section.innerHTML = "";
-  sectionHeading(section, window.siteText("ch.drill.accounts", "Accounts"));
+// The due date with the days left, or how many days late it is, in the reader's language.
+async function dueWords(dueIso) {
+  const [{ daysLeft }, { todayInLondon }] = await Promise.all([
+    import("/lib/company/deadline-rules.js"),
+    import("/lib/approval-date-check.js"),
+  ]);
+  const days = daysLeft(dueIso, todayInLondon(new Date()));
+  const date = labels().formatCompanyDate(dueIso);
+  if (days < -1)
+    return { overdue: true, text: window.siteText("ch.drill.due-overdue-days", "{date} (overdue by {days} days)", { date, days: -days }) };
+  if (days === -1) return { overdue: true, text: window.siteText("ch.drill.due-overdue-day", "{date} (overdue by 1 day)", { date }) };
+  if (days === 0) return { overdue: false, text: window.siteText("ch.drill.due-today", "{date} (due today)", { date }) };
+  if (days === 1) return { overdue: false, text: window.siteText("ch.drill.due-day-left", "{date} (1 day left)", { date }) };
+  return { overdue: false, text: window.siteText("ch.drill.due-days-left", "{date} ({days} days left)", { date, days }) };
+}
+
+// A filing that is due, as a row above the filed ones: what it covers, when it is due and the days
+// left, a line when it is overdue, and the holder its file buttons go in. Null when the register
+// holds no due date.
+async function dueFilingRow(
+  container,
+  { id, kind, terms, dueIso, overdueText, readOverdue = () => Promise.resolve(false), showTerms = true },
+) {
+  if (!dueIso) return null;
+  const row = document.createElement("div");
+  row.id = id;
+  row.className = "due-filing";
+  row.dataset.filing = kind;
+  container.appendChild(row);
+  const heading = document.createElement("h5");
+  heading.className = "drill-subheading";
+  heading.textContent = window.siteText("ch.drill.due-heading", "Next to file");
+  row.appendChild(heading);
+  if (!showTerms) return row;
+  const due = await dueWords(dueIso);
   const dl = document.createElement("dl");
+  appendTerms(dl, [...terms, [window.siteText("ch.drill.due", "Due"), due.text]]);
+  row.appendChild(dl);
+  const overdueNote = document.createElement("p");
+  overdueNote.className = "hint due-filing-overdue";
+  const markOverdue = () => {
+    row.dataset.overdue = "true";
+    overdueNote.textContent = overdueText;
+    if (!overdueNote.isConnected) dl.after(overdueNote);
+  };
+  if (due.overdue) markOverdue();
+  readOverdue()
+    .then((overdue) => overdue && markOverdue())
+    .catch((error) => console.warn("Could not read the company's deadlines:", error));
+  return row;
+}
+
+// The register says the accounts are overdue, as well as the due date having passed.
+const accountsOverdueOnRegister = (profile) => readDeadlines(profile.companyNumber).then((deadlines) => deadlines.accountsOverdue === true);
+
+// The next accounts as a due row: their period, the due date and days left, the forms that file
+// them and, where the account holds it, the next year's DIYA-GL book for that period.
+
+async function appendAccountsDue(container, profile, { showTerms = true } = {}) {
   const nextPeriod =
     profile.accountsNextPeriodStart && profile.accountsNextPeriodEnd
       ? window.siteText("ch.drill.period", "{start} to {end}", {
@@ -1021,6 +1094,59 @@ async function renderAccountsSection(profile) {
           end: labels().formatCompanyDate(profile.accountsNextPeriodEnd),
         })
       : labels().formatCompanyDate(profile.accountsNextPeriodEnd);
+  const row = await dueFilingRow(container, {
+    id: "accountsDue",
+    kind: "accounts",
+    terms: [[window.siteText("ch.drill.next-period", "Next accounting period"), nextPeriod]],
+    dueIso: profile.accountsNextDue,
+    overdueText: window.siteText("ch.drill.accounts-overdue", "The accounts are overdue."),
+    readOverdue: () => accountsOverdueOnRegister(profile),
+    showTerms,
+  });
+  if (!row) return;
+  await appendFileThis(row, {
+    activityId: "file-micro-entity-accounts",
+    page: "fileMicroEntityAccounts.html",
+    label: window.siteText("ch.drill.file-micro-entity", "File micro-entity accounts"),
+    companyNumber: profile.companyNumber,
+    prefill: nextPeriodFields(profile),
+  });
+  await appendFileThis(row, {
+    activityId: "file-small-company-accounts",
+    page: "fileSmallCompanyAccounts.html",
+    label: window.siteText("ch.drill.file-small-company", "File small company accounts"),
+    companyNumber: profile.companyNumber,
+    prefill: nextPeriodFields(profile),
+  });
+  await appendFileThis(row, {
+    activityId: "file-company-tax-return",
+    page: "fileCompanyTaxReturn.html",
+    label: window.siteText("ch.edit.file-company-tax-return", "File a Company Tax Return"),
+    companyNumber: profile.companyNumber,
+  });
+  const entitlement = await loadEntitlement().catch((error) => {
+    console.warn("Could not read the bundles for the company books:", error);
+    return null;
+  });
+  if (entitlement && activityAccess(entitlement, "start-company-books").held) {
+    document.getElementById("companyBooks")?.remove();
+    const holder = document.createElement("div");
+    holder.id = "companyBooks";
+    row.appendChild(holder);
+    appendCompanyBooks(holder, profile);
+  }
+}
+
+async function renderAccountsSection(profile) {
+  const section = document.getElementById("accountsSection");
+  section.innerHTML = "";
+  sectionHeading(section, window.siteText("ch.drill.accounts", "Accounts"));
+  await appendAccountsDue(section, profile);
+  const filedHeading = document.createElement("h5");
+  filedHeading.className = "drill-subheading";
+  filedHeading.textContent = window.siteText("ch.drill.filed-heading", "On the register");
+  section.appendChild(filedHeading);
+  const dl = document.createElement("dl");
   appendTerms(dl, [
     [
       window.siteText("ch.drill.last-accounts", "Last accounts made up to"),
@@ -1032,19 +1158,8 @@ async function renderAccountsSection(profile) {
       window.siteText("ch.drill.last-accounts-type", "Type of the last accounts"),
       profile.accountsLastPeriodEnd ? accountsTypeLabel(profile.accountsLastType) : "",
     ],
-    [window.siteText("ch.drill.next-period", "Next accounting period"), nextPeriod],
-    [window.siteText("ch.drill.next-accounts-due", "Next accounts due"), labels().formatCompanyDate(profile.accountsNextDue)],
   ]);
   section.appendChild(dl);
-  const overdueNote = document.createElement("p");
-  overdueNote.className = "hint";
-  section.appendChild(overdueNote);
-  readDeadlines(profile.companyNumber)
-    .then((deadlines) => {
-      if (deadlines.accountsOverdue === true)
-        overdueNote.textContent = window.siteText("ch.drill.accounts-overdue", "The accounts are overdue.");
-    })
-    .catch((error) => console.warn("Could not read the company's deadlines:", error));
   const links = document.createElement("p");
   links.appendChild(
     viewLink(
@@ -1054,42 +1169,12 @@ async function renderAccountsSection(profile) {
   );
   section.appendChild(links);
   await appendFileThis(section, {
-    activityId: "file-micro-entity-accounts",
-    page: "fileMicroEntityAccounts.html",
-    label: window.siteText("ch.drill.file-micro-entity", "File micro-entity accounts"),
-    companyNumber: profile.companyNumber,
-    prefill: nextPeriodFields(profile),
-  });
-  await appendFileThis(section, {
-    activityId: "file-small-company-accounts",
-    page: "fileSmallCompanyAccounts.html",
-    label: window.siteText("ch.drill.file-small-company", "File small company accounts"),
-    companyNumber: profile.companyNumber,
-    prefill: nextPeriodFields(profile),
-  });
-  await appendFileThis(section, {
-    activityId: "file-company-tax-return",
-    page: "fileCompanyTaxReturn.html",
-    label: window.siteText("ch.edit.file-company-tax-return", "File a Company Tax Return"),
-    companyNumber: profile.companyNumber,
-  });
-  await appendFileThis(section, {
     activityId: "change-accounting-reference-date",
     page: "changeAccountingRefDate.html",
     label: window.siteText("ch.drill.change-ard", "Change the accounting reference date"),
     companyNumber: profile.companyNumber,
     prefill: { currentPeriodEnd: profile.accountsNextPeriodEnd },
   });
-  const entitlement = await loadEntitlement().catch((error) => {
-    console.warn("Could not read the bundles for the company books:", error);
-    return null;
-  });
-  if (entitlement && activityAccess(entitlement, "start-company-books").held) {
-    const holder = document.createElement("div");
-    holder.id = "companyBooks";
-    section.appendChild(holder);
-    appendCompanyBooks(holder, profile);
-  }
 }
 
 // The company's books in the DIYA-GL app, made in this browser from the register; the section shows
@@ -1127,13 +1212,25 @@ async function renderConfirmationSection(profile) {
   const section = document.getElementById("confirmationSection");
   section.innerHTML = "";
   sectionHeading(section, window.siteText("ch.drill.confirmation-statement", "Confirmation statement"));
+  const row = await dueFilingRow(section, {
+    id: "confirmationDue",
+    kind: "confirmation-statement",
+    terms: [
+      [
+        window.siteText("ch.drill.next-made-up-to", "Next made up to"),
+        labels().formatCompanyDate(profile.confirmationStatementNextMadeUpTo),
+      ],
+    ],
+    dueIso: profile.confirmationStatementNextDue,
+    overdueText: window.siteText("ch.drill.statement-overdue", "The confirmation statement is overdue."),
+  });
+  const filedHeading = document.createElement("h5");
+  filedHeading.className = "drill-subheading";
+  filedHeading.textContent = window.siteText("ch.drill.filed-heading", "On the register");
+  section.appendChild(filedHeading);
   const dl = document.createElement("dl");
   const last = document.createElement("span");
-  appendTerms(dl, [
-    [window.siteText("ch.drill.last-made-up-to", "Last made up to"), last],
-    [window.siteText("ch.drill.next-made-up-to", "Next made up to"), labels().formatCompanyDate(profile.confirmationStatementNextMadeUpTo)],
-    [window.siteText("ch.drill.next-due", "Next due"), labels().formatCompanyDate(profile.confirmationStatementNextDue)],
-  ]);
+  appendTerms(dl, [[window.siteText("ch.drill.last-made-up-to", "Last made up to"), last]]);
   section.appendChild(dl);
   readFilingHistory(profile.companyNumber)
     .then((filings) => {
@@ -1151,7 +1248,7 @@ async function renderConfirmationSection(profile) {
       );
     })
     .catch((error) => console.warn("Could not read the filing history:", error));
-  await appendFileThis(section, {
+  await appendFileThis(row ?? section, {
     activityId: "file-confirmation-statement",
     page: "fileConfirmationStatement.html",
     label: window.siteText("ch.drill.file-confirmation-statement", "File a confirmation statement"),
@@ -1703,12 +1800,37 @@ const setHeadings = () => [
   window.siteText("ch.drill.column-note", "Note"),
 ];
 
-async function renderAccountsList(container, companyNumber) {
+// The accounts that are due as the first row of the accounts table: the period they are made up to,
+// the type the last accounts took (the type the file buttons offer first), "Not yet filed" with the
+// due date and days left, and "Overdue" in the note when they are.
+async function accountsDueCells(profile) {
+  const due = await dueWords(profile.accountsNextDue);
+  const note = document.createElement("span");
+  const markOverdue = () => {
+    note.textContent = window.siteText("ch.drill.overdue", "Overdue");
+  };
+  if (due.overdue) markOverdue();
+  accountsOverdueOnRegister(profile)
+    .then((overdue) => overdue && markOverdue())
+    .catch((error) => console.warn("Could not read the company's deadlines:", error));
+  return [
+    labels().formatCompanyDate(profile.accountsNextPeriodEnd),
+    accountsTypeLabel(profile.accountsLastType),
+    window.siteText("ch.drill.not-yet-filed-due", "Not yet filed, due {when}", { when: due.text }),
+    note,
+  ];
+}
+
+async function renderAccountsList(container, companyNumber, profile) {
   sectionHeading(container, window.siteText("ch.drill.accounts-on-register", "Accounts on the register"));
   const answer = await readAccountSetsAnswer(companyNumber);
   const sets = answer.sets.filter((set) => set.madeUpDate);
-  if (sets.length === 0)
+  const dueInTable = Boolean(profile.accountsNextDue && profile.accountsNextPeriodEnd && sets.length > 0);
+  if (sets.length === 0) {
+    await appendAccountsDue(container, profile);
     return emptyNote(container, window.siteText("ch.drill.no-accounts", "The register lists no accounts for this company."));
+  }
+  if (!dueInTable) await appendAccountsDue(container, profile);
   if (answer.truncated) {
     truncatedNote(
       container,
@@ -1719,14 +1841,13 @@ async function renderAccountsList(container, companyNumber) {
       companyNumber,
     );
   }
-  container.appendChild(
-    table(
-      setHeadings(),
-      setRows(companyNumber, sets, (set) =>
-        viewLink({ companyNumber, view: "accounts-period", periodEnd: set.madeUpDate }, labels().formatCompanyDate(set.madeUpDate)),
-      ),
-    ),
+  const filedRows = setRows(companyNumber, sets, (set) =>
+    viewLink({ companyNumber, view: "accounts-period", periodEnd: set.madeUpDate }, labels().formatCompanyDate(set.madeUpDate)),
   );
+  const accountsTable = table(setHeadings(), dueInTable ? [await accountsDueCells(profile), ...filedRows] : filedRows);
+  if (dueInTable) accountsTable.tBodies[0].rows[0].classList.add("due-filing-row");
+  container.appendChild(accountsTable);
+  if (dueInTable) await appendAccountsDue(container, profile, { showTerms: false });
 }
 
 async function renderAccountsPeriod(container, companyNumber, periodEnd) {
@@ -1842,7 +1963,7 @@ const VIEW_RENDERERS = {
   "officers": (container, state) => renderOfficers(container, state.companyNumber).then(() => true),
   "psc": (container, state) => renderPscs(container, state.companyNumber).then(() => true),
   "filing-history": (container, state) => renderFilingHistory(container, state.companyNumber).then(() => true),
-  "accounts": (container, state) => renderAccountsList(container, state.companyNumber).then(() => true),
+  "accounts": (container, state, profile) => renderAccountsList(container, state.companyNumber, profile).then(() => true),
   "accounts-period": (container, state) => renderAccountsPeriod(container, state.companyNumber, state.periodEnd),
   "accounts-set": (container, state) => renderAccountsSet(container, state.companyNumber, state.periodEnd, state.filingId),
   "confirmation-statement": (container, state) => renderConfirmationStatementView(container, state.companyNumber, state.madeUpDate),
@@ -1869,6 +1990,44 @@ const reportsAccess = () =>
       console.warn("Could not read the account's bundles for the reports:", error);
       return { checkFailed: true };
     });
+
+// The page's status line follows the activity a view belongs to. The reports are an activity of their
+// own in the catalogue, with a status of their own; every other view states the lookup's.
+let lookupStatusLine = null;
+
+async function showActivityStatus(activityId) {
+  const line = document.querySelector("#mainContent > [data-feature-status]");
+  if (!line) return;
+  if (!lookupStatusLine)
+    lookupStatusLine = { status: line.dataset.featureStatus, content: [...line.childNodes].map((node) => node.cloneNode(true)) };
+  if (activityId !== "company-reports") {
+    line.dataset.featureStatus = lookupStatusLine.status;
+    line.replaceChildren(...lookupStatusLine.content.map((node) => node.cloneNode(true)));
+    return;
+  }
+  try {
+    const service = await import("/lib/services/catalog-service.js");
+    const catalog = window.TOML.parse(await service.fetchCatalogText());
+    const status = service.activityStatus((catalog.activities || []).find((activity) => activity.id === activityId));
+    const words = {
+      production: [
+        window.siteText("ch.reports.status-production", "Status: production."),
+        window.siteText("ch.reports.status-production-meaning", "The reports read the live Companies House register."),
+      ],
+      preview: [
+        window.siteText("ch.reports.status-preview", "Status: preview."),
+        window.siteText("ch.reports.status-preview-meaning", "The reports are a preview: you can try them here, and they may change."),
+      ],
+    }[status];
+    if (!words) return;
+    const strong = document.createElement("strong");
+    strong.textContent = words[0];
+    line.dataset.featureStatus = status;
+    line.replaceChildren(strong, ` ${words[1]}`);
+  } catch (error) {
+    console.warn("Could not read the catalogue for the reports' status:", error);
+  }
+}
 
 // Each showView call counts itself here, so a call that a later one overtook drops what it read.
 let latestViewCall = 0;
@@ -1901,6 +2060,7 @@ async function showView(state) {
     if (overtaken()) return;
     document.getElementById("drillHeading").textContent = `${profile.companyName} (${profile.companyNumber})`;
     renderNav(state);
+    showActivityStatus(state.view === "reports" || state.view === "report" ? "company-reports" : "company-lookup");
     const overview = document.getElementById("drillOverview");
     const view = document.getElementById("drillView");
     if (state.view === "overview") {
@@ -1926,7 +2086,7 @@ async function showView(state) {
     view.innerHTML = "";
     const holder = document.createElement("div");
     view.appendChild(holder);
-    const found = await VIEW_RENDERERS[state.view](holder, state);
+    const found = await VIEW_RENDERERS[state.view](holder, state, profile);
     if (overtaken()) return;
     if (!found) {
       showNotFound(

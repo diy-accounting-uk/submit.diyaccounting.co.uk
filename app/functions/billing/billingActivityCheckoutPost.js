@@ -17,6 +17,7 @@ import {
   http200OkResponse,
   http400BadRequestResponse,
   http401UnauthorizedResponse,
+  http403ForbiddenResponse,
   http409ConflictResponse,
   http500ServerErrorResponse,
 } from "../../lib/httpResponseHelper.js";
@@ -28,7 +29,8 @@ import { getStripeClient } from "../../lib/stripeClient.js";
 import { getUserBundles } from "../../data/dynamoDbBundleRepository.js";
 import { hasPaidCharge } from "../../services/activityCharges.js";
 import { publishActivityEvent, classifyActor, maskEmail } from "../../lib/activityAlert.js";
-import { warmOperators } from "../../lib/operators.js";
+import { warmOperators, isOperatorEmail } from "../../lib/operators.js";
+import { feeGate, isFeeGatedActivity } from "../../services/filingFeeGate.js";
 import { resolveAllowedReturnTo } from "./billingReturnUrl.js";
 import { loadCatalogFromRoot, getActivityPrices, isActivityListedInEnvironment } from "../../services/productCatalog.js";
 import { corsOriginHeaders } from "../../lib/corsOrigins.js";
@@ -168,6 +170,34 @@ export async function ingestHandler(event) {
       });
     }
 
+    // A filing fee is offered only to an account the gate allows now; check: true asks the gate alone.
+    const feeGated = isFeeGatedActivity(activityId);
+    if (feeGated) {
+      const gate = await feeGate({
+        hashedSub,
+        bundles: userBundles,
+        amountPence: price.amount,
+        operator: await isOperatorEmail(userEmail),
+      });
+      if (!gate.allowed) {
+        logger.info({ message: "Filing fee checkout refused", activityId, code: gate.code, until: gate.until });
+        return http403ForbiddenResponse({
+          request,
+          headers: responseHeaders,
+          message: gate.code,
+          error: {
+            code: gate.code,
+            ...(gate.until ? { until: gate.until } : {}),
+            // The subscriber cap's refusal says what was paid in the window and the cap, in pence.
+            ...(typeof gate.paidPence === "number" ? { paidPence: gate.paidPence, capPence: gate.capPence } : {}),
+          },
+        });
+      }
+    }
+    if (body.check === true) {
+      return http200OkResponse({ request, headers: responseHeaders, data: { allowed: true } });
+    }
+
     const priceId = resolveActivityStripePriceId(activity, price, isSynthetic);
     const returnTo = resolveAllowedReturnTo(body.returnTo);
     const baseUrl = process.env.DIY_SUBMIT_BASE_URL || "https://submit.diyaccounting.co.uk/";
@@ -191,6 +221,8 @@ export async function ingestHandler(event) {
       client_reference_id: hashedSub,
       metadata: { hashedSub, activityId, subjectKey, ...(price.key ? { priceKey: price.key } : {}) },
       line_items: [{ price: priceId, quantity: 1 }],
+      // Every fee charge carries a card fingerprint, and asks the card issuer to authenticate it.
+      ...(feeGated ? { payment_method_types: ["card"], payment_method_options: { card: { request_three_d_secure: "any" } } } : {}),
       success_url: returnTo
         ? `${returnTo}?checkout=success&session_id={CHECKOUT_SESSION_ID}`
         : `${baseUrl}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,

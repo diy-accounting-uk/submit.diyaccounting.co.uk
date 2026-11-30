@@ -252,9 +252,10 @@ export function keepsFullFrame(script) {
  * The ffmpeg crop filter that keeps the content column, centred, of a frame laid out at
  * viewportWidthCssPx; empty for a script that records a full-width page.
  */
-export function columnCropFilter(script) {
+export function columnCropFilter(script, scene = null) {
   if (keepsFullFrame(script)) return "";
-  const keep = `trunc(iw*${CONTENT_COLUMN_CSS_PX}/${script.viewport.width}/2)*2`;
+  const viewportWidth = (scene?.viewport ?? script.viewport).width;
+  const keep = `trunc(iw*${CONTENT_COLUMN_CSS_PX}/${viewportWidth}/2)*2`;
   return `crop=${keep}:ih:(iw-${keep})/2:0,`;
 }
 
@@ -406,7 +407,6 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
   const timeline = JSON.parse(fs.readFileSync(path.join(dir, `${entry.id}.timeline.json`), "utf8"));
   const script = JSON.parse(fs.readFileSync(path.resolve("videos", `${entry.id}.json`), "utf8"));
   const plan = planWalkthrough({ script, timeline, videoDurationMs: ffmpegProbeDurationMs(ffmpeg, mp4Path) });
-  const cropFilter = columnCropFilter(script);
   const trimsFrames = !script.fullWidthFrames || Boolean(script.localApp);
   const fullWidth = keepsFullFrame(script) ? FULL_WIDTH : COLUMN_FULL_WIDTH;
   const outDir = path.join(outRoot, entry.id);
@@ -422,8 +422,11 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
     const timing = timeline.steps.filter(
       (step) => step.sceneId === item.scene && (frameStep === undefined || step.stepIndex === frameStep),
     );
-    const sceneSteps = script.scenes.find((scene) => scene.id === item.scene).steps.length;
+    const scene = script.scenes.find((candidate) => candidate.id === item.scene);
+    const sceneSteps = scene.steps.length;
     const still = findStepStill(path.join(dir, "stills"), { ...item, step: frameStep }, sceneSteps);
+    const stillStep = still ? Number(path.basename(still, ".png").slice(`step-${item.scene}-`.length)) : null;
+    const croppedStill = still && scene.steps[stillStep]?.crop ? still : null;
     let source = still;
     let frameMs = null;
     if (!still) {
@@ -436,12 +439,15 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
       source = mp4Path;
       frameMs = picked.ms;
     }
-    const itemCrop = trimsFrames ? `${cropFilter}${regionCropFilter(ffmpeg, source, frameMs, cropFilter)}` : cropFilter;
+    // A step that crops its still already holds just its target: no column, no trim, its own width.
+    const sceneCrop = columnCropFilter(script, scene);
+    const itemCrop = croppedStill ? "" : trimsFrames ? `${sceneCrop}${regionCropFilter(ffmpeg, source, frameMs, sceneCrop)}` : sceneCrop;
+    const itemFullWidth = croppedStill ? Math.min(FULL_WIDTH, imageSize(croppedStill).width) : fullWidth;
     writeWebp(ffmpeg, source, frameMs, THUMB_WIDTH, 70, path.join(outDir, `${frameKey(item)}-thumb.webp`), itemCrop);
     const fullPath = path.join(outDir, `${frameKey(item)}.webp`);
     let size = Infinity;
     for (const quality of WEBP_QUALITIES) {
-      size = writeWebp(ffmpeg, source, frameMs, fullWidth, quality, fullPath, itemCrop);
+      size = writeWebp(ffmpeg, source, frameMs, itemFullWidth, quality, fullPath, itemCrop);
       if (size <= FULL_MAX_BYTES) break;
     }
     bytes += size + fs.statSync(path.join(outDir, `${frameKey(item)}-thumb.webp`)).size;

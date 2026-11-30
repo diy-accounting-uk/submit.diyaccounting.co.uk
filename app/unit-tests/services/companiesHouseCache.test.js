@@ -395,9 +395,10 @@ describe("services/companiesHouseCache", () => {
     test("stop at the view's limit, and the list cut short answers the items it read", async () => {
       answers = Array.from({ length: 40 }, () => fullPage);
 
-      const report = await withCompaniesHouseCallLimit(20, twoLongLists);
+      const { result: report, calls: made } = await withCompaniesHouseCallLimit(20, twoLongLists);
 
       expect(calls).toHaveLength(20);
+      expect(made).toBe(20);
       expect(report.filings).toMatchObject({ ok: true, data: { truncated: true } });
       expect(report.filings.data.items).toHaveLength(1500);
       expect(report.charges).toMatchObject({ ok: false, status: 429, callLimitReached: true });
@@ -409,9 +410,10 @@ describe("services/companiesHouseCache", () => {
       answers = Array.from({ length: 40 }, () => fullPage);
       await withCompaniesHouseCallLimit(20, twoLongLists);
 
-      const second = await withCompaniesHouseCallLimit(20, twoLongLists);
+      const { result: second, calls: made } = await withCompaniesHouseCallLimit(20, twoLongLists);
 
       expect(calls).toHaveLength(30);
+      expect(made).toBe(10);
       expect(second.charges).toMatchObject({ ok: true, data: { truncated: true } });
       expect(second.charges.data.items).toHaveLength(1500);
     });
@@ -422,7 +424,7 @@ describe("services/companiesHouseCache", () => {
         withCompaniesHouseCallLimit(1, async () => [
           await cachedCompaniesHouseGet(companyNumber, `/company/${companyNumber}/officers`, {}, { kind: "officers" }),
           await cachedCompaniesHouseGet(companyNumber, `/company/${companyNumber}/charges`, {}, { kind: "charges" }),
-        ]);
+        ]).then(({ result }) => result);
 
       const first = await view("00000001");
       const second = await view("00000002");

@@ -3,7 +3,7 @@
 
 // behaviour-tests/mcpPrepareVatReturn.behaviour.test.js
 //
-// The hand-off from an assistant to the browser: derive_vat_return and prepare_vat_return run
+// The hand-off from an assistant to the browser: derive_vat_return, prepare_vat_return and prepare_vat_payment run
 // through a real MCP client over an in-memory transport on a book opened in the session, the link
 // the second tool answers opens the VAT form with the seven figures and the two computed boxes
 // filled, the user declares and files, and the receipt shows. Run on the simulator lane, where the
@@ -182,4 +182,26 @@ test("the assistant derives a VAT return, hands the figures to the browser, and 
 
   await completeVat(page, baseUrl, null, screenshotPath);
   await verifyVatSubmission(page, null, screenshotPath);
+
+  const payment = await test.step("The assistant says what the return leaves to pay and where to pay it", async () => {
+    const answer = await callTool(session, "prepare_vat_payment", { periodEnd: PERIOD_END, vrn: testVatNumber });
+    expect(answer.amount).toBe(derived.hmrc.netVatDue);
+    expect(answer.direction).toBe(derived.hmrc.vatReclaimedCurrPeriod > derived.hmrc.totalVatDue ? "repayment" : "pay");
+    expect(new URL(answer.link).origin).toBe(new URL(baseUrl).origin);
+    expect(new URL(answer.link).pathname).toBe("/hmrc/vat/vatLiabilities.html");
+    expect(answer.bankDetails).toMatchObject({
+      accountName: "HMRC VAT",
+      sortCode: "08 32 00",
+      accountNumber: "11963155",
+      reference: testVatNumber,
+    });
+    expect(answer.instruction).toMatch(/Nothing has been paid\.$/);
+    return answer;
+  });
+
+  await test.step("The user opens the payment link and the liabilities page asks for the VAT number", async () => {
+    await page.goto(payment.link);
+    await expect(page.locator("#vrn")).toBeVisible({ timeout: 30_000 });
+    await page.screenshot({ path: `${screenshotPath}/handoff-payment-liabilities.png` });
+  });
 });

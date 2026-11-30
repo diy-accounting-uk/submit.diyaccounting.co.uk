@@ -213,11 +213,11 @@ describe("consoleCapturePublish", () => {
     const result = await runConsoleCapture(dependencies);
 
     const index = indexFrom(puts);
-    expect(result).toEqual({ items: 22, failed: 0 });
-    expect(Object.keys(index.items)).toHaveLength(22);
+    expect(result).toEqual({ items: 23, failed: 0 });
+    expect(Object.keys(index.items)).toHaveLength(23);
     expect(index.environment).toBe("ci");
     expect(index.items["ci-lambda-errors"]).toMatchObject({ kind: "image", imageKey: "snapshots/ci/console/ci/ci-lambda-errors.png" });
-    expect(puts.filter((input) => input.Key.endsWith(".png"))).toHaveLength(19);
+    expect(puts.filter((input) => input.Key.endsWith(".png"))).toHaveLength(20);
     expect(puts.find((input) => input.Key.endsWith("ci-lambda-errors.png")).ContentType).toBe("image/png");
   });
 
@@ -228,6 +228,18 @@ describe("consoleCapturePublish", () => {
     const widget = JSON.parse(widgetCall.input.MetricWidget);
     expect(widget.region).toBe("eu-west-2");
     expect(widget.metrics[0][0].expression).toMatch(/^SORT\(SEARCH\(/);
+  });
+
+  test("an item that names its own region draws its widget in that region, and the others in the target's", async () => {
+    await runConsoleCapture(makeDependencies().dependencies);
+
+    const widgets = cloudWatchHandler.mock.calls
+      .map((call) => call[0])
+      .filter((command) => command.name === "GetMetricWidgetImage")
+      .map((command) => JSON.parse(command.input.MetricWidget));
+    const waf = widgets.find((widget) => widget.metrics[0][0].expression.includes("AWS/WAFV2"));
+    expect(waf.region).toBe("us-east-1");
+    expect(widgets.filter((widget) => widget !== waf).every((widget) => widget.region === "eu-west-2")).toBe(true);
   });
 
   test("an image entry records whether its graph holds data in the range", async () => {
@@ -351,7 +363,7 @@ describe("consoleCapturePublish", () => {
     const result = await runConsoleCapture(dependencies);
 
     const index = indexFrom(puts);
-    expect(result).toEqual({ items: 22, failed: 1 });
+    expect(result).toEqual({ items: 23, failed: 1 });
     expect(index.items["ci-lambda-throttles"].error).toBe("AccessDenied: not authorised");
     expect(index.items["ci-lambda-throttles"].imageKey).toBeUndefined();
     expect(index.items["ci-lambda-errors"].imageKey).toBeDefined();
@@ -391,7 +403,7 @@ describe("consoleCapturePublish", () => {
       "arn:aws:iam::283165661847:role/gateway-console-capture-read",
     ]);
     expect(assumed.every((input) => input.ExternalId === "submit-console-capture" && input.DurationSeconds === 900)).toBe(true);
-    expect(result).toEqual({ items: 48, failed: 0 });
+    expect(result).toEqual({ items: 50, failed: 0 });
     const index = indexFrom(puts);
     expect(index.items["spreadsheets-rum-vitals"].imageKey).toBe("snapshots/prod/console/spreadsheets/spreadsheets-rum-vitals.png");
     const siblingClient = constructed.filter((entry) => entry.config.region === "us-east-1");

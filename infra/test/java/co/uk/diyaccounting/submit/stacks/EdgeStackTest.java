@@ -558,7 +558,7 @@ class EdgeStackTest {
                                         "HeadersConfig",
                                         Map.of("HeaderBehavior", "none"))))))));
         assertEquals(3600, EdgeStack.PUBLIC_REGISTER_CACHE_MAX_TTL_SECONDS);
-        template.resourceCountIs("AWS::CloudFront::CachePolicy", 3);
+        template.resourceCountIs("AWS::CloudFront::CachePolicy", 4);
         template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 6);
 
         String deadlinesPolicyId = template.findResources("AWS::CloudFront::ResponseHeadersPolicy").entrySet().stream()
@@ -596,6 +596,51 @@ class EdgeStackTest {
         assertEquals(List.of("GET", "HEAD"), behaviour.get("AllowedMethods"));
         assertEquals(deadlinesPolicyId, ((Map<String, Object>) behaviour.get("ResponseHeadersPolicyId")).get("Ref"));
         assertEquals(registerCachePolicyId, ((Map<String, Object>) behaviour.get("CachePolicyId")).get("Ref"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void dueCalendarPathIsCachedAnHourByItsPathWithTheApiHeadersPolicyBeforeTheGeneralApiBehaviour() {
+        Template template = Template.fromStack(synthEdgeStack());
+
+        template.hasResourceProperties(
+                "AWS::CloudFront::CachePolicy",
+                Match.objectLike(Map.of(
+                        "CachePolicyConfig",
+                        Match.objectLike(Map.of(
+                                "Name",
+                                Match.stringLikeRegexp("-due-calendar-cp$"),
+                                "DefaultTTL",
+                                0,
+                                "MaxTTL",
+                                EdgeStack.DUE_CALENDAR_CACHE_MAX_TTL_SECONDS,
+                                "ParametersInCacheKeyAndForwardedToOrigin",
+                                Match.objectLike(Map.of(
+                                        "QueryStringsConfig",
+                                        Map.of("QueryStringBehavior", "none"),
+                                        "CookiesConfig",
+                                        Map.of("CookieBehavior", "none"),
+                                        "HeadersConfig",
+                                        Map.of("HeaderBehavior", "none"))))))));
+        assertEquals(3600, EdgeStack.DUE_CALENDAR_CACHE_MAX_TTL_SECONDS);
+
+        var distribution = (Map<String, Object>) template.findResources("AWS::CloudFront::Distribution")
+                .values()
+                .iterator()
+                .next();
+        var behaviours = (List<Map<String, Object>>)
+                ((Map<String, Object>) ((Map<String, Object>) distribution.get("Properties")).get("DistributionConfig"))
+                        .get("CacheBehaviors");
+        var patterns =
+                behaviours.stream().map(b -> (String) b.get("PathPattern")).toList();
+        int calendar = patterns.indexOf("/api/v1/public/due-calendar/*");
+        int generalApi = patterns.indexOf("/api/v1/*");
+        assertTrue(calendar >= 0, "due calendar behaviour present");
+        assertTrue(calendar < generalApi, "it must come before /api/v1/*");
+        var behaviour = behaviours.get(calendar);
+        assertEquals(List.of("GET", "HEAD"), behaviour.get("AllowedMethods"));
+        assertEquals(
+                behaviours.get(generalApi).get("ResponseHeadersPolicyId"), behaviour.get("ResponseHeadersPolicyId"));
     }
 
     @Test
@@ -947,8 +992,8 @@ class EdgeStackTest {
         String reference =
                 "{{resolve:secretsmanager:prod/submit/origin/verify:SecretString:current::11111111-2222-3333-4444-555555555555}}";
 
-        assertEquals(8, templateJson.split(java.util.regex.Pattern.quote(reference), -1).length - 1);
-        assertEquals(8, templateJson.split("HeaderName=x-diya-origin-verify", -1).length - 1);
+        assertEquals(9, templateJson.split(java.util.regex.Pattern.quote(reference), -1).length - 1);
+        assertEquals(9, templateJson.split("HeaderName=x-diya-origin-verify", -1).length - 1);
     }
 
     @Test

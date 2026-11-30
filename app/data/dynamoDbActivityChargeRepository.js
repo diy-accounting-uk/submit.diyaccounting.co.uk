@@ -17,10 +17,24 @@ export function buildChargeKey(activityId, subjectKey) {
 
 // Idempotent: Stripe retries a webhook delivery, and a second checkout.session.completed for
 // the same activity/subject must not overwrite the first paid charge (or a later "used" one).
-// Returns false, not an error, when the item already exists.
+// A refunded charge is replaced, so a customer who pays again after a refund has the new
+// payment recorded. Returns false, not an error, when a charge that is not refunded is there.
 export async function putActivityChargeIfAbsent(hashedSub, chargeKey, charge) {
+  return putChargeItem(hashedSub, chargeKey, charge, {
+    write: "putActivityChargeIfAbsent",
+    what: "Activity charge",
+    condition: {
+      ConditionExpression: "attribute_not_exists(hashedSub) OR #status = :refunded",
+      ExpressionAttributeNames: { "#status": "status" },
+      ExpressionAttributeValues: { ":refunded": "refunded" },
+    },
+  });
+}
+
+// The write's name and what it records go in its log lines, so a hold is never logged as a charge.
+async function putChargeItem(hashedSub, chargeKey, charge, { write, what, condition }) {
   const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
-  logger.info({ message: `putActivityChargeIfAbsent [table: ${tableName}]`, hashedSub, chargeKey });
+  logger.info({ message: `${write} [table: ${tableName}]`, hashedSub, chargeKey });
 
   try {
     await executeDynamoDbCommand(
@@ -33,17 +47,17 @@ export async function putActivityChargeIfAbsent(hashedSub, chargeKey, charge) {
             chargeKey,
             createdAt: new Date().toISOString(),
           },
-          ConditionExpression: "attribute_not_exists(hashedSub)",
+          ...condition,
         }),
     );
-    logger.info({ message: "Activity charge recorded", hashedSub, chargeKey });
+    logger.info({ message: `${what} recorded`, hashedSub, chargeKey });
     return true;
   } catch (error) {
     if (error.name === "ConditionalCheckFailedException") {
-      logger.info({ message: "Activity charge already recorded", hashedSub, chargeKey });
+      logger.info({ message: `${what} already recorded`, hashedSub, chargeKey });
       return false;
     }
-    logger.error({ message: "Error recording activity charge", error: error.message, hashedSub, chargeKey });
+    logger.error({ message: `Error recording ${what.toLowerCase()}`, error: error.message, hashedSub, chargeKey });
     throw error;
   }
 }
@@ -141,4 +155,142 @@ export async function markActivityChargeUsed(hashedSub, chargeKey) {
     logger.error({ message: "Error marking activity charge used", error: error.message, hashedSub, chargeKey });
     throw error;
   }
+}
+
+// Conditional: Companies House's acceptance is recorded on the fee charge once, so a repeated poll
+// of the same accepted filing leaves the first record. The charge must already exist.
+export async function markActivityChargeAccepted(hashedSub, chargeKey, { submissionNumber, acceptedAt }) {
+  const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
+
+  try {
+    await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: tableName,
+          Key: { hashedSub, chargeKey },
+          UpdateExpression: "SET acceptedAt = :acceptedAt, submissionNumber = :submissionNumber",
+          ConditionExpression: "attribute_exists(chargeKey) AND attribute_not_exists(acceptedAt)",
+          ExpressionAttributeValues: { ":acceptedAt": acceptedAt, ":submissionNumber": submissionNumber },
+        }),
+    );
+    logger.info({ message: "Activity charge marked accepted", hashedSub, chargeKey });
+    return true;
+  } catch (error) {
+    if (error.name === "ConditionalCheckFailedException") {
+      logger.info({ message: "Activity charge absent or already accepted, not marked accepted", hashedSub, chargeKey });
+      return false;
+    }
+    logger.error({ message: "Error marking activity charge accepted", error: error.message, hashedSub, chargeKey });
+    throw error;
+  }
+}
+
+// Conditional: a charge that is paid or used moves to "disputed" once, with the dispute's id. A
+// disputed charge cannot be spent, and is not refunded, because Stripe refuses a refund of a
+// disputed charge.
+export async function markActivityChargeDisputed(hashedSub, chargeKey, disputeId) {
+  const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
+
+  try {
+    await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: tableName,
+          Key: { hashedSub, chargeKey },
+          UpdateExpression: "SET #status = :disputed, disputedAt = :disputedAt, stripeDisputeId = :disputeId",
+          ConditionExpression: "#status IN (:paid, :used)",
+          ExpressionAttributeNames: { "#status": "status" },
+          ExpressionAttributeValues: {
+            ":disputed": "disputed",
+            ":paid": "paid",
+            ":used": "used",
+            ":disputedAt": new Date().toISOString(),
+            ":disputeId": disputeId,
+          },
+        }),
+    );
+    logger.info({ message: "Activity charge marked disputed", hashedSub, chargeKey });
+    return true;
+  } catch (error) {
+    if (error.name === "ConditionalCheckFailedException") {
+      logger.info({ message: "Activity charge not paid or used, not marked disputed", hashedSub, chargeKey });
+      return false;
+    }
+    logger.error({ message: "Error marking activity charge disputed", error: error.message, hashedSub, chargeKey });
+    throw error;
+  }
+}
+
+// A hold on an account sits in the account's own partition, keyed by the id of what caused it (a
+// dispute, an early fraud warning or a charge), so it moves with the account's other charges.
+export function buildHoldKey(holdId) {
+  return `hold#${holdId}`;
+}
+
+// Idempotent: a retried webhook delivery of the same dispute or warning keeps the first hold.
+// Returns false, not an error, when the hold already exists.
+export async function putAccountHoldIfAbsent(hashedSub, holdId, hold) {
+  return putChargeItem(
+    hashedSub,
+    buildHoldKey(holdId),
+    { ...hold, holdId },
+    { write: "putAccountHoldIfAbsent", what: "Account hold", condition: { ConditionExpression: "attribute_not_exists(hashedSub)" } },
+  );
+}
+
+// Returns whether a hold was there to delete, so a clear of a hold never written publishes nothing.
+export async function deleteAccountHold(hashedSub, holdId) {
+  const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
+  const result = await executeDynamoDbCommand(
+    (module) =>
+      new module.DeleteCommand({
+        TableName: tableName,
+        Key: { hashedSub, chargeKey: buildHoldKey(holdId) },
+        ReturnValues: "ALL_OLD",
+      }),
+  );
+  return Boolean(result?.Attributes);
+}
+
+// The account's holds, read by a Query on its own partition, never a Scan.
+export async function queryAccountHolds(hashedSub) {
+  const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
+  const holds = [];
+  let exclusiveStartKey;
+  do {
+    const result = await executeDynamoDbCommand(
+      (module) =>
+        new module.QueryCommand({
+          TableName: tableName,
+          KeyConditionExpression: "hashedSub = :hashedSub AND begins_with(chargeKey, :prefix)",
+          ExpressionAttributeValues: { ":hashedSub": hashedSub, ":prefix": "hold#" },
+          ...(exclusiveStartKey ? { ExclusiveStartKey: exclusiveStartKey } : {}),
+        }),
+    );
+    holds.push(...(result.Items ?? []));
+    exclusiveStartKey = result.LastEvaluatedKey;
+  } while (exclusiveStartKey);
+  return holds;
+}
+
+// The account's charges created since a time, read by a Query on its own partition, never a Scan.
+export async function queryChargesCreatedSince(hashedSub, sinceIso) {
+  const tableName = getResourceName("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME");
+  const charges = [];
+  let exclusiveStartKey;
+  do {
+    const result = await executeDynamoDbCommand(
+      (module) =>
+        new module.QueryCommand({
+          TableName: tableName,
+          KeyConditionExpression: "hashedSub = :hashedSub AND begins_with(chargeKey, :prefix)",
+          FilterExpression: "createdAt >= :since",
+          ExpressionAttributeValues: { ":hashedSub": hashedSub, ":prefix": "charge#", ":since": sinceIso },
+          ...(exclusiveStartKey ? { ExclusiveStartKey: exclusiveStartKey } : {}),
+        }),
+    );
+    charges.push(...(result.Items ?? []));
+    exclusiveStartKey = result.LastEvaluatedKey;
+  } while (exclusiveStartKey);
+  return charges;
 }

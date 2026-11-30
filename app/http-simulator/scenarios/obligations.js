@@ -4,6 +4,8 @@
 // app/http-simulator/scenarios/obligations.js
 // Gov-Test-Scenario handlers for VAT obligations endpoint
 
+import { periodKeyFor } from "../state/store.js";
+
 /**
  * Generate a random period key in HMRC format.
  * HMRC states that period keys cannot be calculated, only validated.
@@ -53,12 +55,11 @@ export function isValidPeriodKeyFormat(periodKey) {
  * Do NOT hardcode specific dates or period keys in tests.
  * See OBLIGATION_FLEXIBILITY_FIX.md for guidance.
  *
- * Period keys are randomized to simulate HMRC's unpredictable behavior.
+ * withPeriodKeys gives each a random period key, kept for the VAT registration number.
  */
-function generateDefaultObligations() {
+function defaultObligations() {
   return [
     {
-      periodKey: generateRandomPeriodKey(),
       start: "2017-01-01",
       end: "2017-03-31",
       due: "2017-05-07",
@@ -66,7 +67,6 @@ function generateDefaultObligations() {
       received: "2017-05-06",
     },
     {
-      periodKey: generateRandomPeriodKey(),
       start: "2017-04-01",
       end: "2017-06-30",
       due: "2017-08-07",
@@ -293,28 +293,32 @@ const slowScenarios = {
 };
 
 /**
- * Randomize period keys in an obligations array while preserving the structure.
- * This simulates HMRC's unpredictable period key generation.
+ * Give each obligation a random period key in HMRC's format. A key cannot be worked out from the
+ * dates, but HMRC keeps it for the VAT registration number: the same period lists, files and
+ * reads under one key. So the key is made at random the first time a VRN's period is listed and
+ * kept for that VRN.
  * @param {Array} obligations - Array of obligation objects
- * @returns {Array} Obligations with randomized period keys
+ * @param {string} vrn - VAT registration number
+ * @param {string} scenario - the scenario the obligations come from, "DEFAULT" for none
+ * @returns {Array} Obligations with their period keys
  */
-function randomizePeriodKeys(obligations) {
+function withPeriodKeys(obligations, vrn, scenario) {
   return obligations.map((ob) => ({
     ...ob,
-    periodKey: generateRandomPeriodKey(),
+    periodKey: periodKeyFor(`${vrn}:${scenario}:${ob.start}:${ob.end}`, generateRandomPeriodKey),
   }));
 }
 
 /**
  * Get obligations based on Gov-Test-Scenario header
  * @param {string|undefined} scenario - Gov-Test-Scenario header value
+ * @param {string} vrn - VAT registration number the obligations belong to
  * @returns {Object} - {obligations: [...]} or {status: number, body: {...}} for errors or {delayMs: number, obligations: [...]} for slow
  */
-export function getObligationsForScenario(scenario) {
+export function getObligationsForScenario(scenario, vrn) {
   if (!scenario) {
-    // Default: generate obligations with random period keys
-    const obligations = generateDefaultObligations();
-    console.log(`[http-simulator:scenarios] Using default obligations with random periodKey: ${obligations[0]?.periodKey}`);
+    const obligations = withPeriodKeys(defaultObligations(), vrn, "DEFAULT");
+    console.log(`[http-simulator:scenarios] Using default obligations with periodKey: ${obligations[0]?.periodKey}`);
     return { obligations };
   }
 
@@ -329,24 +333,19 @@ export function getObligationsForScenario(scenario) {
   // Check for slow scenarios
   if (slowScenarios[scenarioUpper]) {
     console.log(`[http-simulator:scenarios] Applying slow scenario: ${scenario}`);
-    // Randomize period keys for slow scenarios too
     return {
       ...slowScenarios[scenarioUpper],
-      obligations: randomizePeriodKeys(slowScenarios[scenarioUpper].obligations),
+      obligations: withPeriodKeys(slowScenarios[scenarioUpper].obligations, vrn, scenarioUpper),
     };
   }
 
   // Check for obligation-specific scenarios
   if (scenarioObligations[scenarioUpper]) {
     console.log(`[http-simulator:scenarios] Applying obligation scenario: ${scenario}`);
-    // Randomize period keys to simulate HMRC's unpredictable behavior
-    return { obligations: randomizePeriodKeys(scenarioObligations[scenarioUpper]) };
+    return { obligations: withPeriodKeys(scenarioObligations[scenarioUpper], vrn, scenarioUpper) };
   }
 
-  // Default: generate obligations with random period keys
-  const obligations = generateDefaultObligations();
-  console.log(
-    `[http-simulator:scenarios] Using default obligations (unknown scenario) with random periodKey: ${obligations[0]?.periodKey}`,
-  );
+  const obligations = withPeriodKeys(defaultObligations(), vrn, "DEFAULT");
+  console.log(`[http-simulator:scenarios] Using default obligations (unknown scenario) with periodKey: ${obligations[0]?.periodKey}`);
   return { obligations };
 }

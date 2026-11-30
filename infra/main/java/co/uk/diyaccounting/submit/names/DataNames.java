@@ -70,8 +70,10 @@ public class DataNames {
     public String bundleCapacityTableName;
     public String subscriptionsTableName;
     public String activityChargesTableName;
+    public String filingFeesTableName;
     public String practiceClientsTableName;
     public String dueListTableName;
+    public String vatPaymentJourneysTableName;
     public String companiesHouseCacheTableName;
     public String commissionsTableName;
     public String securityStateTableName;
@@ -195,8 +197,10 @@ public class DataNames {
         this.bundleCapacityTableName = "%s-bundle-capacity".formatted(root.envResourceNamePrefix);
         this.subscriptionsTableName = "%s-subscriptions".formatted(root.envResourceNamePrefix);
         this.activityChargesTableName = "%s-activity-charges".formatted(root.envResourceNamePrefix);
+        this.filingFeesTableName = "%s-filing-fees".formatted(root.envResourceNamePrefix);
         this.practiceClientsTableName = "%s-practice-clients".formatted(root.envResourceNamePrefix);
         this.dueListTableName = "%s-due-list".formatted(root.envResourceNamePrefix);
+        this.vatPaymentJourneysTableName = "%s-vat-payment-journeys".formatted(root.envResourceNamePrefix);
         this.companiesHouseCacheTableName = "%s-companies-house-cache".formatted(root.envResourceNamePrefix);
         this.commissionsTableName = "%s-commissions".formatted(root.envResourceNamePrefix);
         this.securityStateTableName = "%s-security-state".formatted(root.envResourceNamePrefix);

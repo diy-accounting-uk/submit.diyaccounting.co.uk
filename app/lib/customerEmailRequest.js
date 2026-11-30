@@ -31,7 +31,7 @@ const ebClient = new EventBridgeClient({ region: resolveActivityBusRegion() });
  * A request holds references and short fields only. A receipt travels as its receiptId.
  *
  * @param {Object} params
- * @param {"subscription-started"|"submission-receipt"|"pass-generated"|"pass-redeemed"} params.kind
+ * @param {"subscription-started"|"submission-receipt"|"pass-generated"|"pass-redeemed"|"due-reminder"|"watched-company-filed"} params.kind
  * @param {string} [params.userSub] - Raw sub of the account; the worker finds the address from it
  * @param {string} [params.to] - Address, only for a caller that has no raw sub (the billing webhook)
  * @param {string} [params.hashedSub] - Hashed sub, for a caller that has no raw sub

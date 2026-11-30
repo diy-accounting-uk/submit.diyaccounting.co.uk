@@ -56,10 +56,10 @@ vi.mock("@aws-sdk/client-eventbridge", () => ({
   },
 }));
 
-const mockLookupRefusalSeconds = vi.fn().mockResolvedValue(0);
+const mockLookupRefusal = vi.fn().mockResolvedValue(null);
 vi.mock("@app/services/companiesHouseLookupLimit.js", async (importOriginal) => {
   const actual = await importOriginal();
-  return { ...actual, lookupRefusalSeconds: (...args) => mockLookupRefusalSeconds(...args) };
+  return { ...actual, lookupRefusal: (...args) => mockLookupRefusal(...args) };
 });
 
 import { ingestHandler as filingHistoryHandler } from "@app/functions/companies-house/companiesHouseFilingHistoryGet.js";
@@ -224,13 +224,13 @@ describe("companiesHouseFilingHistoryGet ingestHandler", () => {
   });
 
   test("answers a JSON 429, calling no Companies House route, when the account has used its share of the API key", async () => {
-    mockLookupRefusalSeconds.mockResolvedValueOnce(120);
+    mockLookupRefusal.mockResolvedValueOnce({ seconds: 120, reason: "account_share" });
     const response = await filingHistoryHandler(event({ companyNumber: "00000001" }));
     expect(response.statusCode).toBe(429);
     expect(response.headers["Retry-After"]).toBe("120");
     expect(JSON.parse(response.body).message).toBe("Too many Companies House lookups just now. Try again in a few minutes.");
     expect(mockFetch).not.toHaveBeenCalled();
-    expect(mockLookupRefusalSeconds).toHaveBeenLastCalledWith(expect.any(String), 5);
+    expect(mockLookupRefusal).toHaveBeenLastCalledWith(expect.any(String), 5);
   });
 
   test("answers Companies House's 404 for an unknown company as JSON", async () => {

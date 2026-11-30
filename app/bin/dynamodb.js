@@ -571,6 +571,47 @@ export async function ensureCommissionsTableExists(tableName, endpoint) {
   }
 }
 
+// Create the filing fees table if it doesn't exist - pk + sk, matching dynamoDbFilingFeeRepository.js.
+export async function ensureFilingFeesTableExists(tableName, endpoint) {
+  logger.info(`[dynamodb]: Ensuring filing fees table: '${tableName}' exists on endpoint '${endpoint}'`);
+
+  const clientConfig = {
+    endpoint,
+    region: "us-east-1",
+    credentials: {
+      accessKeyId: "dummy",
+      secretAccessKey: "dummy",
+    },
+  };
+  const dynamodb = new DynamoDBClient(clientConfig);
+
+  try {
+    await dynamodb.send(new DescribeTableCommand({ TableName: tableName }));
+    logger.info(`[dynamodb]: ✅ Table '${tableName}' already exists on endpoint '${endpoint}'`);
+  } catch (err) {
+    if (err.name === "ResourceNotFoundException") {
+      logger.info(`[dynamodb]: ℹ️ Table '${tableName}' not found on endpoint '${endpoint}', creating...`);
+      await dynamodb.send(
+        new CreateTableCommand({
+          TableName: tableName,
+          KeySchema: [
+            { AttributeName: "pk", KeyType: "HASH" },
+            { AttributeName: "sk", KeyType: "RANGE" },
+          ],
+          AttributeDefinitions: [
+            { AttributeName: "pk", AttributeType: "S" },
+            { AttributeName: "sk", AttributeType: "S" },
+          ],
+          BillingMode: "PAY_PER_REQUEST",
+        }),
+      );
+      logger.info(`[dynamodb]: ✅ Created table '${tableName}' on endpoint '${endpoint}'`);
+    } else {
+      throw new Error(`[dynamodb]: Failed to check/create table: ${err.message} on endpoint '${endpoint}'`, { cause: err });
+    }
+  }
+}
+
 // Create bundle capacity counter table if it doesn't exist
 export async function ensureCapacityTableExists(tableName, endpoint) {
   logger.info(`[dynamodb]: Ensuring capacity table: '${tableName}' exists on endpoint '${endpoint}'`);
@@ -674,6 +715,36 @@ export async function ensureIntegrationCallsTableExists(tableName, endpoint) {
   }
 }
 
+// Create the VAT payment journeys table if it doesn't exist. Key schema matches
+// dynamoDbVatPaymentJourneyRepository.js.
+export async function ensureVatPaymentJourneysTableExists(tableName, endpoint) {
+  logger.info(`[dynamodb]: Ensuring VAT payment journeys table: '${tableName}' exists on endpoint '${endpoint}'`);
+  const dynamodb = new DynamoDBClient({ endpoint, region: "us-east-1", credentials: { accessKeyId: "dummy", secretAccessKey: "dummy" } });
+  try {
+    await dynamodb.send(new DescribeTableCommand({ TableName: tableName }));
+    logger.info(`[dynamodb]: ✅ Table '${tableName}' already exists on endpoint '${endpoint}'`);
+  } catch (err) {
+    if (err.name !== "ResourceNotFoundException") {
+      throw new Error(`[dynamodb]: Failed to check/create table: ${err.message} on endpoint '${endpoint}'`, { cause: err });
+    }
+    await dynamodb.send(
+      new CreateTableCommand({
+        TableName: tableName,
+        KeySchema: [
+          { AttributeName: "hashedSub", KeyType: "HASH" },
+          { AttributeName: "clientJourneyId", KeyType: "RANGE" },
+        ],
+        AttributeDefinitions: [
+          { AttributeName: "hashedSub", AttributeType: "S" },
+          { AttributeName: "clientJourneyId", AttributeType: "S" },
+        ],
+        BillingMode: "PAY_PER_REQUEST",
+      }),
+    );
+    logger.info(`[dynamodb]: ✅ Created table '${tableName}' on endpoint '${endpoint}'`);
+  }
+}
+
 // Every table the local server needs, keyed by the environment variable that names it. The
 // behaviour-test helper and the simulator start script both create these through
 // ensureConfiguredTablesExist, so the two cannot drift apart.
@@ -688,6 +759,7 @@ const CONFIGURED_TABLES = [
   ["BUNDLE_CAPACITY_DYNAMODB_TABLE_NAME", ensureCapacityTableExists],
   ["PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", ensurePracticeClientsTableExists],
   ["DUE_LIST_DYNAMODB_TABLE_NAME", ensureDueListTableExists],
+  ["VAT_PAYMENT_JOURNEYS_DYNAMODB_TABLE_NAME", ensureVatPaymentJourneysTableExists],
   ["COMPANIES_HOUSE_CACHE_DYNAMODB_TABLE_NAME", ensureCompaniesHouseCacheTableExists],
   ["MCP_SESSIONS_DYNAMODB_TABLE_NAME", ensureMcpSessionsTableExists],
   ["ASYNC_REQUESTS_DYNAMODB_TABLE_NAME", ensureAsyncRequestsTableExists],
@@ -745,6 +817,7 @@ const CONFIGURED_TABLES = [
   ["HMRC_ITSA_TAX_LIABILITY_ADJUSTMENTS_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
   ["COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
   ["ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME", ensureActivityChargesTableExists],
+  ["FILING_FEES_DYNAMODB_TABLE_NAME", ensureFilingFeesTableExists],
   ["SECURITY_STATE_DYNAMODB_TABLE_NAME", ensureSecurityStateTableExists],
 ];
 

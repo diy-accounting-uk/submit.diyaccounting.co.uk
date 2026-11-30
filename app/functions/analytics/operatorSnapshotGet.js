@@ -59,7 +59,7 @@ export function http403ForbiddenFromBundleEnforcement(error, request) {
     return http500ServerErrorResponse({
       request,
       message: "Authorization failure while checking entitlements",
-      error: { detail: error.message || String(error) },
+      error: { code: "entitlement-check-failed" },
     });
   }
   logger.warn({ message: "Forbidden - bundle entitlement missing or insufficient", error: error.message, details: error.details });
@@ -131,7 +131,7 @@ export async function ingestHandler(event) {
       request,
       headers: responseHeaders,
       message: "Internal server error",
-      error: error.message,
+      error: { code: "snapshot-read-failed" },
     });
   }
 

@@ -27,7 +27,13 @@ import { createSession, listBooks, openBook, saveBook, SAVE_FORMATS } from "./bo
 import { signIn, signOut } from "./auth.js";
 import { writeFinancePackage } from "./finance/package-writer.js";
 import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAccounts } from "./accounts-tools.js";
-import { prepareCompanyTaxReturn, prepareMicroEntityAccounts, prepareSmallCompanyAccounts, prepareVatReturn } from "./handoff-tools.js";
+import {
+  prepareCompanyTaxReturn,
+  prepareMicroEntityAccounts,
+  prepareSmallCompanyAccounts,
+  prepareVatPayment,
+  prepareVatReturn,
+} from "./handoff-tools.js";
 import { bookFormat, findHelp, HELP_SOURCES, MAX_MATCHES } from "./help-tools.js";
 import { deriveVatReturn } from "./vat-tools.js";
 import { registerVatReviewCard, VAT_REVIEW_CARD_TOOLS, VAT_REVIEW_CARD_TOOL_META } from "./vat-review-card.js";
@@ -553,6 +559,31 @@ export const TOOLS = {
       periodKey: z.string().optional().describe("The obligation's period key"),
     },
     handler: prepareVatReturn,
+  },
+  prepare_vat_payment: {
+    title: "Prepare a VAT payment to make in the browser",
+    annotations: READS,
+    description:
+      "Works out what a VAT return leaves to pay: for the quarter ending on periodEnd it derives the return from the open " +
+      "DIYA-GL book, as prepare_vat_return does, and takes box 5, or it takes an amount. It answers the amount and " +
+      "whether the person owes HMRC or HMRC owes them, a link to the VAT liabilities page on DIY Accounting Submit, " +
+      "where the person reads what HMRC says is due and presses Pay now, HMRC's bank details with the VAT registration " +
+      "number as the reference, and GOV.UK's Direct Debit and guidance pages. Use this when the person asks how to pay " +
+      "their VAT, what they owe HMRC for a quarter, or HMRC's bank details for VAT. It never pays anything and contacts " +
+      "no outside service: the payment starts in the person's own browser or bank.",
+    inputSchema: {
+      periodEnd: z
+        .string()
+        .optional()
+        .describe("The return's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries"),
+      periodStart: z
+        .string()
+        .optional()
+        .describe("The return's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd"),
+      amount: z.number().nonnegative().optional().describe("The amount to pay in pounds, when no periodEnd is given"),
+      vrn: z.string().optional().describe("The 9-digit VAT registration number, the payment reference; the book's own by default"),
+    },
+    handler: prepareVatPayment,
   },
   derive_micro_entity_accounts: {
     title: "Derive micro-entity accounts",

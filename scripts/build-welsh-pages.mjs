@@ -124,6 +124,14 @@ export const WELSH_PAGES = [
     markAttributes: CH_MARK_ATTRIBUTES,
   },
   {
+    id: "due-list",
+    en: "due.html",
+    cy: "cy/due.html",
+    enUrl: `${SITE_ORIGIN}/due.html`,
+    marks: "build",
+    markAttributes: CH_MARK_ATTRIBUTES,
+  },
+  {
     id: "ch-watch-list",
     en: "companies-house/watchList.html",
     cy: "cy/companies-house/watchList.html",

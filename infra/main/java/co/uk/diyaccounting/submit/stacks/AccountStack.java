@@ -81,6 +81,9 @@ public class AccountStack extends Stack {
     public AbstractApiLambdaProps operatorConsoleImageGetLambdaProps;
     public Function operatorConsoleImageGetLambda;
     public ILogGroup operatorConsoleImageGetLambdaLogGroup;
+    public AbstractApiLambdaProps operatorRecordGetLambdaProps;
+    public Function operatorRecordGetLambda;
+    public ILogGroup operatorRecordGetLambdaLogGroup;
 
     public AbstractApiLambdaProps practiceClientsListGetLambdaProps;
     public Function practiceClientsListGetLambda;
@@ -199,6 +202,21 @@ public class AccountStack extends Stack {
     public AbstractApiLambdaProps dueListBusinessPutLambdaProps;
     public Function dueListBusinessPutLambda;
     public ILogGroup dueListBusinessPutLambdaLogGroup;
+    public AbstractApiLambdaProps dueListUserRowPutLambdaProps;
+    public Function dueListUserRowPutLambda;
+    public ILogGroup dueListUserRowPutLambdaLogGroup;
+    public AbstractApiLambdaProps dueListCalendarFeedPostLambdaProps;
+    public Function dueListCalendarFeedPostLambda;
+    public ILogGroup dueListCalendarFeedPostLambdaLogGroup;
+    public AbstractApiLambdaProps dueListCalendarGetLambdaProps;
+    public Function dueListCalendarGetLambda;
+    public ILogGroup dueListCalendarGetLambdaLogGroup;
+    public Function dueListRefreshLambda;
+    public ILogGroup dueListRefreshLambdaLogGroup;
+    public Rule dueListRefreshSchedule;
+    public Function dueListRemindersLambda;
+    public ILogGroup dueListRemindersLambdaLogGroup;
+    public Rule dueListRemindersSchedule;
     public AbstractApiLambdaProps dueListRowsPostLambdaProps;
     public Function dueListRowsPostLambda;
     public ILogGroup dueListRowsPostLambdaLogGroup;
@@ -320,6 +338,18 @@ public class AccountStack extends Stack {
             return "";
         }
 
+        // The Companies House key the due list reads company profiles with, on the business route
+        // when a company is added and on the hourly refresh.
+        @Value.Default
+        default String companiesHouseApiKeyArn() {
+            return "";
+        }
+
+        @Value.Default
+        default String companiesHouseBaseUri() {
+            return "";
+        }
+
         @Value.Default
         default String baseUrl() {
             return "";
@@ -372,6 +402,12 @@ public class AccountStack extends Stack {
                 this,
                 "ImportedBundlesTable-%s".formatted(props.deploymentName()),
                 props.sharedNames().data.bundlesTableName);
+
+        // Lookup existing DynamoDB Receipts Table
+        ITable receiptsTable = Table.fromTableName(
+                this,
+                "ImportedReceiptsTable-%s".formatted(props.deploymentName()),
+                props.sharedNames().data.receiptsTableName);
 
         // Lookup existing DynamoDB Commissions Table
         ITable commissionsTable = Table.fromTableName(
@@ -802,6 +838,53 @@ public class AccountStack extends Stack {
                 "Created API Lambda %s for the operator console image with ingestHandler %s",
                 this.operatorConsoleImageGetLambda.getNode().getId(),
                 props.sharedNames().account.operatorConsoleImageGetIngestLambdaHandler);
+
+        // Operator Record GET Lambda: the same authoriser and entitlement check as the snapshot
+        // route. One GetItem on the receipts or the bundles table by full key; the bundles Query is
+        // the entitlement check's read of a Cognito caller's own bundles.
+        var operatorRecordGetLambdaEnv = new PopulatedMap<String, String>()
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("RECEIPTS_DYNAMODB_TABLE_NAME", receiptsTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        var operatorRecordGetApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.operatorRecordGetIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.operatorRecordGetIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.operatorRecordGetIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.operatorRecordGetIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().account.operatorRecordGetIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().account.operatorRecordGetLambdaHttpMethod)
+                        .urlPath(props.sharedNames().account.operatorRecordGetLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().account.operatorRecordGetLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().account.operatorRecordGetLambdaCustomAuthorizer)
+                        .environment(operatorRecordGetLambdaEnv)
+                        .build());
+
+        healthCheckedFunctions.add(operatorRecordGetApiLambda);
+        this.operatorRecordGetLambdaProps = operatorRecordGetApiLambda.apiProps;
+        this.operatorRecordGetLambda = operatorRecordGetApiLambda.ingestLambda;
+        this.operatorRecordGetLambdaLogGroup = operatorRecordGetApiLambda.logGroup;
+        this.lambdaFunctionProps.add(this.operatorRecordGetLambdaProps);
+
+        this.operatorRecordGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("dynamodb:GetItem"))
+                .resources(List.of(receiptsTable.getTableArn(), bundlesTable.getTableArn()))
+                .build());
+        bundlesTable.grant(this.operatorRecordGetLambda, "dynamodb:Query");
+        SubHashSaltHelper.grantSaltAccess(this.operatorRecordGetLambda, region, account, props.envName());
+        OperatorEmailsHelper.grantOperatorEmailsAccess(this.operatorRecordGetLambda, region, account, props.envName());
+        infof(
+                "Created API Lambda %s for the operator record with ingestHandler %s",
+                this.operatorRecordGetLambda.getNode().getId(),
+                props.sharedNames().account.operatorRecordGetIngestLambdaHandler);
 
         // Practice clients: four single-Lambda routes, same JWT authoriser and shape as
         // bundleGet above. Each reads or writes only the caller's own hashedSub partition.
@@ -2412,6 +2495,18 @@ public class AccountStack extends Stack {
                 this,
                 "ImportedDueListTable-%s".formatted(props.deploymentName()),
                 props.sharedNames().data.dueListTableName);
+        // A settings write mirrors the watch list as watched businesses on the due list: it reads the
+        // account's items, adds and removes businesses on the account's count, and removes what the
+        // account saw of a company it no longer watches.
+        this.accountSettingsPutLambda.addEnvironment("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName());
+        dueListTable.grant(
+                this.accountSettingsPutLambda,
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:BatchWriteItem");
         var dueListGetLambdaEnv = new PopulatedMap<String, String>()
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
                 .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
@@ -2450,7 +2545,9 @@ public class AccountStack extends Stack {
         var dueListBusinessPutLambdaEnv = new PopulatedMap<String, String>()
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
                 .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
                 .with("ENVIRONMENT_NAME", props.envName());
+        withCompaniesHouseKey(dueListBusinessPutLambdaEnv, props);
         // The business check reads the company number through companiesHouseApi.js, which records the
         // calls it sends, so this Lambda carries the integration calls table as every such Lambda does.
         IntegrationCallAccess.addEnv(
@@ -2503,6 +2600,9 @@ public class AccountStack extends Stack {
                 "dynamodb:UpdateItem",
                 "dynamodb:DeleteItem",
                 "dynamodb:BatchWriteItem");
+        // A company added is read from Companies House at once, under the shared stop of a 429.
+        grantCompaniesHouseKey(this.dueListBusinessPutLambda, props);
+        securityStateTable.grant(this.dueListBusinessPutLambda, "dynamodb:GetItem", "dynamodb:PutItem");
 
         var dueListRowsPostLambdaEnv = new PopulatedMap<String, String>()
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
@@ -2547,6 +2647,239 @@ public class AccountStack extends Stack {
                 "dynamodb:UpdateItem",
                 "dynamodb:DeleteItem",
                 "dynamodb:BatchWriteItem");
+        var dueListUserRowPutLambdaEnv = new PopulatedMap<String, String>()
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        var dueListUserRowPutApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.dueListUserRowPutIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.dueListUserRowPutIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.dueListUserRowPutIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.dueListUserRowPutIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().account.dueListUserRowPutIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().account.dueListUserRowPutLambdaHttpMethod)
+                        .urlPath(props.sharedNames().account.dueListUserRowPutLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().account.dueListUserRowPutLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().account.dueListUserRowPutLambdaCustomAuthorizer)
+                        .environment(dueListUserRowPutLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(dueListUserRowPutApiLambda);
+        this.dueListUserRowPutLambdaProps = dueListUserRowPutApiLambda.apiProps;
+        this.dueListUserRowPutLambda = dueListUserRowPutApiLambda.ingestLambda;
+        this.dueListUserRowPutLambdaLogGroup = dueListUserRowPutApiLambda.logGroup;
+        this.lambdaFunctionProps.add(this.dueListUserRowPutLambdaProps);
+        // Removing an entered row is a further route on the same Lambda.
+        this.lambdaFunctionProps.add(ApiLambdaProps.builder()
+                .from(this.dueListUserRowPutLambdaProps)
+                .httpMethod(HttpMethod.DELETE)
+                .urlPath(props.sharedNames().account.dueListUserRowDeleteUrlPath)
+                .build());
+        bundlesTable.grant(this.dueListUserRowPutLambda, "dynamodb:Query", "dynamodb:GetItem");
+        SubHashSaltHelper.grantSaltAccess(this.dueListUserRowPutLambda, region, account, props.envName());
+        OperatorEmailsHelper.grantOperatorEmailsAccess(this.dueListUserRowPutLambda, region, account, props.envName());
+        // An entered row is written as the rows route writes; marking a row as done updates it.
+        dueListTable.grant(
+                this.dueListUserRowPutLambda,
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:BatchWriteItem");
+
+        // ============================================================================
+        // Due list calendar feed: POST and DELETE make and end the secret address (JWT auth);
+        // GET answers the feed at that address with no sign-in
+        // ============================================================================
+        var dueListCalendarFeedPostLambdaEnv = new PopulatedMap<String, String>()
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        var dueListCalendarFeedPostApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.dueListCalendarFeedPostIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.dueListCalendarFeedPostIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.dueListCalendarFeedPostIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.dueListCalendarFeedPostIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(props.sharedNames()
+                                .account
+                                .dueListCalendarFeedPostIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().account.dueListCalendarFeedPostLambdaHttpMethod)
+                        .urlPath(props.sharedNames().account.dueListCalendarFeedPostLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().account.dueListCalendarFeedPostLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().account.dueListCalendarFeedPostLambdaCustomAuthorizer)
+                        .environment(dueListCalendarFeedPostLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(dueListCalendarFeedPostApiLambda);
+        this.dueListCalendarFeedPostLambdaProps = dueListCalendarFeedPostApiLambda.apiProps;
+        this.dueListCalendarFeedPostLambda = dueListCalendarFeedPostApiLambda.ingestLambda;
+        this.dueListCalendarFeedPostLambdaLogGroup = dueListCalendarFeedPostApiLambda.logGroup;
+        this.lambdaFunctionProps.add(this.dueListCalendarFeedPostLambdaProps);
+        // Ending the feed is a further route on the same Lambda.
+        this.lambdaFunctionProps.add(ApiLambdaProps.builder()
+                .from(this.dueListCalendarFeedPostLambdaProps)
+                .httpMethod(HttpMethod.DELETE)
+                .urlPath(props.sharedNames().account.dueListCalendarFeedDeleteUrlPath)
+                .build());
+        bundlesTable.grant(this.dueListCalendarFeedPostLambda, "dynamodb:Query", "dynamodb:GetItem");
+        SubHashSaltHelper.grantSaltAccess(this.dueListCalendarFeedPostLambda, region, account, props.envName());
+        OperatorEmailsHelper.grantOperatorEmailsAccess(
+                this.dueListCalendarFeedPostLambda, region, account, props.envName());
+        dueListTable.grant(this.dueListCalendarFeedPostLambda, "dynamodb:Query", "dynamodb:BatchWriteItem");
+
+        var dueListCalendarGetLambdaEnv = new PopulatedMap<String, String>()
+                .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        if (props.baseUrl() != null && !props.baseUrl().isBlank()) {
+            dueListCalendarGetLambdaEnv.with("DIY_SUBMIT_BASE_URL", props.baseUrl());
+        }
+        var dueListCalendarGetApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.dueListCalendarGetIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.dueListCalendarGetIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.dueListCalendarGetIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.dueListCalendarGetIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(props.sharedNames()
+                                .account
+                                .dueListCalendarGetIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().account.dueListCalendarGetLambdaHttpMethod)
+                        .urlPath(props.sharedNames().account.dueListCalendarGetLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().account.dueListCalendarGetLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().account.dueListCalendarGetLambdaCustomAuthorizer)
+                        .environment(dueListCalendarGetLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(dueListCalendarGetApiLambda);
+        this.dueListCalendarGetLambdaProps = dueListCalendarGetApiLambda.apiProps;
+        this.dueListCalendarGetLambda = dueListCalendarGetApiLambda.ingestLambda;
+        this.dueListCalendarGetLambdaLogGroup = dueListCalendarGetApiLambda.logGroup;
+        this.lambdaFunctionProps.add(this.dueListCalendarGetLambdaProps);
+        SubHashSaltHelper.grantSaltAccess(this.dueListCalendarGetLambda, region, account, props.envName());
+        // The feed reads the token's lookup and the account's rows, and writes nothing.
+        dueListTable.grant(this.dueListCalendarGetLambda, "dynamodb:Query", "dynamodb:GetItem");
+
+        // ============================================================================
+        // Due list refresh Lambda (EventBridge scheduled, every hour)
+        // ============================================================================
+        var dueListRefreshLambdaEnv = new PopulatedMap<String, String>()
+                .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        withCompaniesHouseKey(dueListRefreshLambdaEnv, props);
+        IntegrationCallAccess.addEnv(
+                dueListRefreshLambdaEnv, props.sharedNames().data.integrationCallsTableName, props.deploymentName());
+        var dueListRefreshLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.dueListRefreshLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.dueListRefreshLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.dueListRefreshLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.dueListRefreshLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().account.dueListRefreshProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.minutes(15))
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(dueListRefreshLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(dueListRefreshLambda);
+        this.dueListRefreshLambda = dueListRefreshLambda.ingestLambda;
+        this.dueListRefreshLambdaLogGroup = dueListRefreshLambda.logGroup;
+        // The job finds its businesses through the job index, which a table grant alone does not
+        // reach, and writes each account's rows as the rows route does.
+        dueListTable.grant(
+                this.dueListRefreshLambda,
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:BatchWriteItem");
+        grantTableIndexActions(dueListTable, this.dueListRefreshLambda, "job-jobOn-index", "dynamodb:Query");
+        SubHashSaltHelper.grantSaltAccess(this.dueListRefreshLambda, region, account, props.envName());
+        grantCompaniesHouseKey(this.dueListRefreshLambda, props);
+        securityStateTable.grant(this.dueListRefreshLambda, "dynamodb:GetItem", "dynamodb:PutItem");
+        this.dueListRefreshSchedule = Rule.Builder.create(
+                        this, props.sharedNames().account.dueListRefreshLambdaFunctionName + "-Schedule")
+                .ruleName(props.sharedNames().account.dueListRefreshLambdaFunctionName + "-schedule")
+                .description("Read the due list's companies from Companies House every hour")
+                .schedule(Schedule.rate(Duration.hours(1)))
+                .targets(List.of(
+                        LambdaFunction.Builder.create(this.dueListRefreshLambda).build()))
+                .build();
+
+        // ============================================================================
+        // Due list reminders Lambda (EventBridge scheduled, daily at 06:00 UTC)
+        // ============================================================================
+        var dueListRemindersLambdaEnv = new PopulatedMap<String, String>()
+                .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
+                .with("ENVIRONMENT_NAME", props.envName());
+        var dueListRemindersLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.dueListRemindersLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.dueListRemindersLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.dueListRemindersLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.dueListRemindersLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().account.dueListRemindersProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.minutes(15))
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(dueListRemindersLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(dueListRemindersLambda);
+        this.dueListRemindersLambda = dueListRemindersLambda.ingestLambda;
+        this.dueListRemindersLambdaLogGroup = dueListRemindersLambda.logGroup;
+        // The job finds its rows and the watch alerts the refresh kept through the job index, reads
+        // each account's businesses for their labels, moves each row's reminder on, removes each
+        // alert it sent, reads each account's settings and asks for its emails.
+        dueListTable.grant(this.dueListRemindersLambda, "dynamodb:Query", "dynamodb:UpdateItem", "dynamodb:DeleteItem");
+        grantTableIndexActions(dueListTable, this.dueListRemindersLambda, "job-jobOn-index", "dynamodb:Query");
+        bundlesTable.grant(this.dueListRemindersLambda, "dynamodb:GetItem");
+        SubHashSaltHelper.grantSaltAccess(this.dueListRemindersLambda, region, account, props.envName());
+        this.dueListRemindersLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(activityBusArn))
+                .build());
+        this.dueListRemindersSchedule = Rule.Builder.create(
+                        this, props.sharedNames().account.dueListRemindersLambdaFunctionName + "-Schedule")
+                .ruleName(props.sharedNames().account.dueListRemindersLambdaFunctionName + "-schedule")
+                .description("Send the due list's reminder and watch alert emails once a day")
+                .schedule(Schedule.cron(
+                        CronOptions.builder().minute("0").hour("6").build()))
+                .targets(List.of(LambdaFunction.Builder.create(this.dueListRemindersLambda)
+                        .build()))
+                .build();
+
         infof(
                 "Created the due list Lambdas %s, %s and %s",
                 this.dueListGetLambda.getNode().getId(),
@@ -2583,6 +2916,28 @@ public class AccountStack extends Stack {
         infof(
                 "AccountStack %s created successfully for %s",
                 this.getNode().getId(), props.sharedNames().dashedDeploymentDomainName);
+    }
+
+    private static void withCompaniesHouseKey(PopulatedMap<String, String> environment, AccountStackProps props) {
+        if (props.companiesHouseBaseUri() != null
+                && !props.companiesHouseBaseUri().isBlank()) {
+            environment.with("COMPANIES_HOUSE_BASE_URI", props.companiesHouseBaseUri());
+        }
+        if (props.companiesHouseApiKeyArn() != null
+                && !props.companiesHouseApiKeyArn().isBlank()) {
+            environment.with("COMPANIES_HOUSE_API_KEY_ARN", props.companiesHouseApiKeyArn());
+        }
+    }
+
+    private static void grantCompaniesHouseKey(Function function, AccountStackProps props) {
+        var secretArn = props.companiesHouseApiKeyArn();
+        if (secretArn == null || secretArn.isBlank()) return;
+        var withWildcard = secretArn.endsWith("-*") ? secretArn : secretArn + "-*";
+        function.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("secretsmanager:GetSecretValue"))
+                .resources(List.of(withWildcard))
+                .build());
     }
 
     private static void withStripeSecretArns(PopulatedMap<String, String> environment, AccountStackProps props) {

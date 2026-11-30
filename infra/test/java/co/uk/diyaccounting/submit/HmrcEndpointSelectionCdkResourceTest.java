@@ -52,6 +52,7 @@ import software.amazon.awscdk.assertions.Template;
     @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "eu-west-2"),
 })
+@WithFilingFeeSettings
 class HmrcEndpointSelectionCdkResourceTest {
 
     private static final String SANDBOX_CLIENT_ID = "uqMHA6RsDGGa7h8EG2VqfqAmv4tV";

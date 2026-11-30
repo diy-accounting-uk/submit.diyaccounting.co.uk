@@ -23,6 +23,19 @@ function cancelRequest() {
   console.log("Request cancelled, session data cleared");
 }
 
+// How the payment the customer last started from this page stands, at the top of the page.
+async function showPaymentReadback() {
+  const holder = document.createElement("div");
+  holder.id = "vatPaymentReadback";
+  document.getElementById("mainContent")?.prepend(holder);
+  try {
+    const { readBackPayment } = await import("../../widgets/vat-ways-to-pay.js");
+    await readBackPayment(holder);
+  } catch (error) {
+    console.error("The payment's status could not be shown", error);
+  }
+}
+
 // Check if we're in synthetic/test mode to show developer options
 async function initializePage() {
   const hmrcAccount = await window.readHmrcAccount();
@@ -318,8 +331,30 @@ function resultsTable(headerCells, rows) {
   );
 }
 
+// One ways-to-pay panel below the table after a read, with no amount: the customer types it on
+// HMRC's page. This page is the payment's back page.
+async function showPaymentsWaysToPay() {
+  const tableContainer = document.getElementById("paymentsTable");
+  let holder = document.getElementById("paymentsWaysToPay");
+  if (!holder) {
+    holder = document.createElement("div");
+    holder.id = "paymentsWaysToPay";
+    tableContainer.after(holder);
+  }
+  holder.replaceChildren();
+  const reference = document.getElementById("vrn")?.value.trim();
+  if (!reference) return;
+  try {
+    const { renderWaysToPay } = await import("../../widgets/vat-ways-to-pay.js");
+    await renderWaysToPay(holder, { taxRegime: "Vat", reference, amountInPence: 0, backPath: "hmrc/vat/vatPayments.html" });
+  } catch (error) {
+    console.error("The ways to pay could not be shown", error);
+  }
+}
+
 function displayPayments(payments) {
   const tableContainer = document.getElementById("paymentsTable");
+  showPaymentsWaysToPay();
 
   if (!payments || payments.length === 0) {
     tableContainer.replaceChildren(noDataMessage(siteText("vat-payments.none-found", "No payments found for the specified criteria.")));
@@ -384,6 +419,7 @@ document.getElementById("vatPaymentsForm").addEventListener("submit", handleForm
 document.addEventListener("DOMContentLoaded", function () {
   console.log("JS block started loading: DOMContentLoaded event handler");
   initializePage();
+  showPaymentReadback();
   // Check if we're returning from OAuth
   handleOAuthCallback();
   console.log("JS block finished loading: DOMContentLoaded event handler");

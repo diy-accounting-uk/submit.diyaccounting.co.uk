@@ -4,9 +4,12 @@
 // app/services/companiesHouseLookupLimit.js
 // Limits on the Companies House calls signed-in lookups drive on the shared API key, which allows
 // 600 calls in five minutes for everyone: each account's share, and a budget for all signed-in
-// lookups together. Each lookup route charges the most calls it can make; a lookup past either
-// limit in a five-minute window gets a JSON 429 until the window ends. After Companies House itself
-// answers 429, every lookup, signed in or public, stops for the time its Retry-After names.
+// lookups together. A route that calls Companies House directly charges the most calls it can make
+// before it calls; a route that reads through the shared cache checks the limits before it reads
+// and charges the calls it made afterwards, so an answer from the cache charges nothing. A lookup
+// past either limit in a five-minute window gets a JSON 429 until the window ends, saying whose
+// limit refused it. After Companies House itself answers 429, every lookup, signed in or public,
+// stops for the time its Retry-After names.
 
 import { createLogger } from "../lib/logger.js";
 import { http429TooManyRequestsResponse, http502BadGatewayResponse } from "../lib/httpResponseHelper.js";
@@ -51,7 +54,8 @@ export const LOOKUP_CALLS = {
   filedAccounts: 15,
   filedDocument: 3,
   lastAccounts: 3,
-  // A report reads the register through the shared cache; a cold report makes at most 20 calls.
+  // A report reads the register through the shared cache and is charged the calls it makes; a cold
+  // report makes at most 20.
   report: 20,
   companyData: 1,
 };
@@ -112,39 +116,85 @@ export async function stopCompaniesHouseLookups(retryAfter) {
   }
 }
 
+// Whose limit refused a signed-in lookup: Companies House's own stop, the account's share of the key,
+// or the budget of all signed-in lookups.
+export const REFUSED_BY_COMPANIES_HOUSE = "companies_house";
+export const REFUSED_BY_ACCOUNT_SHARE = "account_share";
+export const REFUSED_BY_ALL_ACCOUNTS = "all_accounts";
+
+const currentWindow = () => Math.floor(Date.now() / 1000 / WINDOW_SECONDS);
+
+function accountShareRefusal(used) {
+  logger.warn({ message: "Companies House lookups refused, the account has used its share of the API key", used });
+  return { seconds: secondsLeftInWindow(), reason: REFUSED_BY_ACCOUNT_SHARE };
+}
+
+function allAccountsRefusal(window, used) {
+  logger.warn({
+    message: "Companies House lookups refused, signed-in lookups have used their budget of the API key",
+    event: LOOKUP_BUDGET_REFUSED_EVENT,
+    window,
+    used,
+  });
+  return { seconds: secondsLeftInWindow(), reason: REFUSED_BY_ALL_ACCOUNTS };
+}
+
 /**
- * Whether a signed-in lookup is refused, as the seconds the caller should wait, or 0 when it may go
- * ahead. During a Companies House stop it is refused for the seconds left, and charged nothing.
- * Otherwise it charges the lookup's calls to the account's share and then to the budget of all
- * signed-in lookups; past either it is refused until the five-minute window ends. Each charge is one
- * atomic update of a counter with a five-minute time to live; a lookup refused for the account's
+ * Why and for how long a signed-in lookup that calls Companies House directly is refused, or null
+ * when it may go ahead. During a Companies House stop it is refused for the seconds left, and charged
+ * nothing. Otherwise it charges the lookup's calls to the account's share and then to the budget of
+ * all signed-in lookups; past either it is refused until the five-minute window ends. Each charge is
+ * one atomic update of a counter with a five-minute time to live; a lookup refused for the account's
  * share is not charged to the budget of all. Where the security state table is not configured (the
  * simulator and local servers), or a counter cannot be written, that limit does not apply.
  * @param {string} userSub
  * @param {number} calls - the most Companies House calls the lookup makes
- * @returns {Promise<number>} the seconds to wait, or 0
+ * @returns {Promise<{seconds: number, reason: string}|null>}
  */
-export async function lookupRefusalSeconds(userSub, calls) {
-  if (!process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME) return 0;
+export async function lookupRefusal(userSub, calls) {
+  if (!process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME) return null;
   const stopped = await companiesHouseStopSecondsLeft();
-  if (stopped) return stopped;
-  const window = Math.floor(Date.now() / 1000 / WINDOW_SECONDS);
+  if (stopped) return { seconds: stopped, reason: REFUSED_BY_COMPANIES_HOUSE };
+  const window = currentWindow();
   const accountUsed = await charge(hashSub(userSub), window, calls);
-  if (accountUsed !== null && accountUsed > LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW) {
-    logger.warn({ message: "Companies House lookups refused, the account has used its share of the API key", used: accountUsed });
-    return secondsLeftInWindow();
-  }
+  if (accountUsed !== null && accountUsed > LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW) return accountShareRefusal(accountUsed);
   const allUsed = await charge(ALL_ACCOUNTS, window, calls);
-  if (allUsed !== null && allUsed > LOOKUP_CALLS_FOR_ALL_ACCOUNTS_PER_WINDOW) {
-    logger.warn({
-      message: "Companies House lookups refused, signed-in lookups have used their budget of the API key",
-      event: LOOKUP_BUDGET_REFUSED_EVENT,
-      window,
-      used: allUsed,
-    });
-    return secondsLeftInWindow();
-  }
-  return 0;
+  if (allUsed !== null && allUsed > LOOKUP_CALLS_FOR_ALL_ACCOUNTS_PER_WINDOW) return allAccountsRefusal(window, allUsed);
+  return null;
+}
+
+/**
+ * Why and for how long a signed-in lookup that reads through the shared cache is refused before it
+ * reads, or null when it may go ahead: during a Companies House stop, or when the account's share or
+ * the budget of all signed-in lookups is already spent in this window. It charges nothing;
+ * chargeLookupCalls charges the calls the lookup made once it has made them.
+ * @param {string} userSub
+ * @returns {Promise<{seconds: number, reason: string}|null>}
+ */
+export async function cachedLookupRefusal(userSub) {
+  if (!process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME) return null;
+  const stopped = await companiesHouseStopSecondsLeft();
+  if (stopped) return { seconds: stopped, reason: REFUSED_BY_COMPANIES_HOUSE };
+  const window = currentWindow();
+  const accountUsed = await charge(hashSub(userSub), window, 0);
+  if (accountUsed !== null && accountUsed >= LOOKUP_CALLS_PER_ACCOUNT_PER_WINDOW) return accountShareRefusal(accountUsed);
+  const allUsed = await charge(ALL_ACCOUNTS, window, 0);
+  if (allUsed !== null && allUsed >= LOOKUP_CALLS_FOR_ALL_ACCOUNTS_PER_WINDOW) return allAccountsRefusal(window, allUsed);
+  return null;
+}
+
+/**
+ * Charges the Companies House calls a lookup made to the account's share and to the budget of all
+ * signed-in lookups. A lookup that made no call charges nothing. Where the security state table is
+ * not configured, nothing is counted.
+ * @param {string} userSub
+ * @param {number} calls - the calls the lookup made
+ */
+export async function chargeLookupCalls(userSub, calls) {
+  if (!process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME || calls <= 0) return;
+  const window = currentWindow();
+  await charge(hashSub(userSub), window, calls);
+  await charge(ALL_ACCOUNTS, window, calls);
 }
 
 /**
@@ -171,18 +221,19 @@ export async function publicLookupRefusal(calls) {
 }
 
 /**
- * The JSON 429 a refused lookup answers, with Retry-After the seconds lookupRefusalSeconds or
- * publicLookupRefusal answered.
+ * The JSON 429 a refused lookup answers: Retry-After the refusal's seconds, and the refusal's reason,
+ * which says whose limit refused it.
  * @param {object} request
  * @param {object} headers
- * @param {number} retryAfterSeconds
+ * @param {{seconds: number, reason: string}} refusal - as lookupRefusal, cachedLookupRefusal or publicLookupRefusal answer it
  */
-export function lookupLimitResponse(request, headers, retryAfterSeconds) {
+export function lookupLimitResponse(request, headers, refusal) {
   return http429TooManyRequestsResponse({
     request,
     headers: { ...headers },
     message: "Too many Companies House lookups just now. Try again in a few minutes.",
-    retryAfterSeconds,
+    error: { reason: refusal.reason },
+    retryAfterSeconds: refusal.seconds,
   });
 }
 
@@ -211,8 +262,8 @@ export async function lookupFailureResponse(request, chResponse, headers) {
  * @template T
  */
 export async function limitedLookup({ request, headers, userSub, calls, read, notRead }) {
-  const refusalSeconds = await lookupRefusalSeconds(userSub, calls);
-  if (refusalSeconds) return { failure: lookupLimitResponse(request, headers, refusalSeconds) };
+  const refusal = await lookupRefusal(userSub, calls);
+  if (refusal) return { failure: lookupLimitResponse(request, headers, refusal) };
   try {
     return { answer: await read() };
   } catch (error) {

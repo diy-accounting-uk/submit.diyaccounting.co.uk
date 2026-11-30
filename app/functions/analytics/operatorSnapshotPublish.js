@@ -27,8 +27,12 @@ import { S3Client, PutObjectCommand, GetObjectCommand, ListBucketsCommand, ListO
 import { DynamoDBClient, DescribeTableCommand, DescribeTimeToLiveCommand } from "@aws-sdk/client-dynamodb";
 import { CloudWatchClient, GetMetricDataCommand } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient, DescribeLogGroupsCommand } from "@aws-sdk/client-cloudwatch-logs";
+import { CloudFormationClient, ListStacksCommand, DescribeStacksCommand, DescribeStackEventsCommand } from "@aws-sdk/client-cloudformation";
+import { SSMClient, GetParameterCommand, GetParametersByPathCommand } from "@aws-sdk/client-ssm";
+import { STSClient, AssumeRoleCommand } from "@aws-sdk/client-sts";
 import { createLogger } from "../../lib/logger.js";
 import { loadCatalogFromRoot } from "../../services/productCatalog.js";
+import { feeGateSettings } from "../../services/filingFeeSettings.js";
 import { AWS_ACCOUNT_NAMES_BY_ID } from "../../lib/operatorSnapshot/awsAccounts.js";
 import { STRIPE_DONATION_PRODUCT_FILTER, PAYPAL_DONATION_PRODUCT_FILTER } from "../../lib/operatorSnapshot/donationFilters.js";
 import { buildActivityObservations } from "../../lib/operatorSnapshot/activityObservations.js";
@@ -55,6 +59,14 @@ import {
   bedrockModelObservationId,
 } from "../../lib/bedrockModels.js";
 import { actorClassSql, buildDataSection } from "../../lib/operatorSnapshot/dataSection.js";
+import {
+  LIVE_STACK_STATUSES,
+  SELF_DESTRUCT_STACK,
+  appStackParts,
+  buildDeploymentsSection,
+  claimOf,
+  isFailedStatus,
+} from "../../lib/operatorSnapshot/deploymentsSection.js";
 import { loadFixedRunningCosts } from "../../lib/runningCosts.js";
 import { loadOperators } from "../../lib/operators.js";
 import { loadFamilyAffiliateEmails } from "../../lib/familyAffiliates.js";
@@ -200,6 +212,8 @@ const BETTER_DOWN_IDS = [
   "security-hub-critical-findings",
   "guardduty-open-findings",
   "github-open-alerts",
+  "secrets-overdue",
+  "secrets-due-30-days",
   "subscription-cancellations",
   "operator-interventions-total",
   "operator-manual-dispatches",
@@ -2041,6 +2055,22 @@ export function buildDailyChartDefinitions() {
           }),
         },
         {
+          id: "service",
+          label: "By service",
+          total: "All services",
+          totalDescription: "Every service in every account added together, in dollars.",
+          maxComponents: 12,
+          labelOf: (id) => id,
+          descriptionOf: (id) => `Dollars billed for the AWS service ${id} across all accounts.`,
+          sql: longFormSql({
+            dayExpression: "day",
+            componentExpression: "service_name",
+            valueExpression: "billed_cost_usd",
+            view: "v_cost_daily",
+            dayColumn: "day",
+          }),
+        },
+        {
           id: "deployment",
           label: "By deployment",
           total: "All deployments",
@@ -3025,6 +3055,144 @@ export async function buildData({ workGroup, database, envName, lakeBucket }) {
 
 const splitList = (value) => (value ? value.split(",").filter(Boolean) : []);
 
+// The pages of stack events read for a failed stack: its first failure is in the latest deploy's events.
+const STACK_EVENT_PAGE_LIMIT = 5;
+
+/** The CloudFormation and SSM reads of one environment's account, with the given credentials or the Lambda's own. */
+export function deploymentsIo({ region, credentials }) {
+  const cloudFormation = new CloudFormationClient({ region, ...(credentials ? { credentials } : {}) });
+  const ssm = new SSMClient({ region, ...(credentials ? { credentials } : {}) });
+  return {
+    listStacks: async () => {
+      const stacks = [];
+      let NextToken;
+      do {
+        const response = await cloudFormation.send(new ListStacksCommand({ StackStatusFilter: LIVE_STACK_STATUSES, NextToken }));
+        (response.StackSummaries || []).forEach((summary) =>
+          stacks.push({ name: summary.StackName, status: summary.StackStatus, createdAt: new Date(summary.CreationTime).toISOString() }),
+        );
+        NextToken = response.NextToken;
+      } while (NextToken);
+      return stacks;
+    },
+    stackOutputs: async (StackName) => {
+      const { Stacks } = await cloudFormation.send(new DescribeStacksCommand({ StackName }));
+      return Object.fromEntries((Stacks?.[0]?.Outputs || []).map((output) => [output.OutputKey, output.OutputValue]));
+    },
+    stackEvents: async (StackName) => {
+      const events = [];
+      let NextToken;
+      for (let page = 0; page < STACK_EVENT_PAGE_LIMIT; page += 1) {
+        const response = await cloudFormation.send(new DescribeStackEventsCommand({ StackName, NextToken }));
+        (response.StackEvents || []).forEach((event) =>
+          events.push({
+            logicalResourceId: event.LogicalResourceId,
+            resourceType: event.ResourceType,
+            status: event.ResourceStatus,
+            reason: event.ResourceStatusReason,
+            time: new Date(event.Timestamp).toISOString(),
+          }),
+        );
+        NextToken = response.NextToken;
+        if (!NextToken) break;
+      }
+      return events;
+    },
+    parameter: async (Name) => {
+      try {
+        const { Parameter } = await ssm.send(new GetParameterCommand({ Name }));
+        return Parameter?.Value ?? null;
+      } catch (error) {
+        if (error.name === "ParameterNotFound") return null;
+        throw error;
+      }
+    },
+    parametersByPath: async (Path) => {
+      const parameters = [];
+      let NextToken;
+      do {
+        const response = await ssm.send(new GetParametersByPathCommand({ Path, NextToken }));
+        (response.Parameters || []).forEach((parameter) => parameters.push({ name: parameter.Name, value: parameter.Value }));
+        NextToken = response.NextToken;
+      } while (NextToken);
+      return parameters;
+    },
+  };
+}
+
+/**
+ * One environment's deployments: its live stacks, the last-known-good pointer, its ci slot
+ * claims, the self-destruct schedule of each deployment and the events of each failed stack.
+ */
+export async function buildEnvironmentDeployments({ envName, io, now }) {
+  const stacks = (await io.listStacks()).filter((stack) => appStackParts(stack.name));
+  const pointer = await io.parameter(`/submit/${envName}/last-known-good-deployment`);
+  const slotPath = `/submit/${envName}/slots`;
+  const claims = (await io.parametersByPath(slotPath)).map(({ name, value }) => claimOf(name.slice(slotPath.length + 1), value));
+  const selfDestruct = {};
+  for (const stack of stacks.filter((candidate) => appStackParts(candidate.name).stack === SELF_DESTRUCT_STACK)) {
+    const outputs = await io.stackOutputs(stack.name);
+    if (outputs.SelfDestructStartAt) {
+      selfDestruct[appStackParts(stack.name).deployment] = {
+        startAt: outputs.SelfDestructStartAt,
+        delayHours: Number(outputs.SelfDestructDelayHours),
+      };
+    }
+  }
+  const stackEvents = {};
+  for (const stack of stacks.filter((candidate) => isFailedStatus(candidate.status))) {
+    stackEvents[stack.name] = await io.stackEvents(stack.name);
+  }
+  return buildDeploymentsSection({
+    envName,
+    stacks,
+    lastKnownGood: pointer && pointer !== "None" ? pointer : null,
+    claims,
+    selfDestruct,
+    stackEvents,
+    now,
+  });
+}
+
+/**
+ * The deployments section: this environment's account, and in prod also ci's, read through the
+ * ci read role. An environment that cannot be read is an entry with its error on the panel; it
+ * does not fail the run, because the board reads CloudFormation itself when the section is missing.
+ */
+export async function buildDeployments({ envName, region, ciReadRoleArn, ciReadExternalId, now = new Date() }) {
+  const targets = [{ envName, credentials: async () => null }];
+  if (ciReadRoleArn) {
+    targets.push({
+      envName: "ci",
+      credentials: async () => {
+        const { Credentials } = await new STSClient({ region }).send(
+          new AssumeRoleCommand({ RoleArn: ciReadRoleArn, RoleSessionName: "operator-snapshot-deployments", ExternalId: ciReadExternalId }),
+        );
+        return {
+          accessKeyId: Credentials.AccessKeyId,
+          secretAccessKey: Credentials.SecretAccessKey,
+          sessionToken: Credentials.SessionToken,
+        };
+      },
+    });
+  }
+  const environments = [];
+  for (const target of targets) {
+    try {
+      const io = deploymentsIo({ region, credentials: await target.credentials() });
+      environments.push(await buildEnvironmentDeployments({ envName: target.envName, io, now }));
+    } catch (error) {
+      logger.warn({
+        message: "Deployments not read, publishing the environment's error",
+        environment: target.envName,
+        error: error.message,
+      });
+      environments.push({ envName: target.envName, readAt: now.toISOString(), error: error.message });
+    }
+  }
+  return { environments };
+}
+
 // A book is a metadata.json under users/<owner>/books/<id>/; each version is a zip beside it. The
 // owner is the hash of the subject (`resolveOwnerPrefix`), the key's second segment. The listing
 // stops after DIYA_GL_LIST_PAGE_LIMIT pages of 1,000 keys and says so. `owners` counts each
@@ -3087,6 +3255,98 @@ export async function buildPaidSubscribers({ workGroup, database }) {
     month: rows[0]?.month ?? null,
     rows: entries,
     totals: { subscribers: total("subscribers"), mrrGbp: total("mrrGbp"), arrGbp: total("arrGbp") },
+  };
+}
+
+const FEE_AMOUNT = "cast(json_extract_scalar(detail_json, '$.amountPence') AS bigint)";
+const FEE_UNSEASONED = "json_extract_scalar(detail_json, '$.unseasoned') = 'true'";
+const PAYMENT_INTENT_ID = "json_extract_scalar(detail_json, '$.paymentIntentId')";
+const HOLD_ID = "json_extract_scalar(detail_json, '$.holdId')";
+const DISPUTE_ID = "json_extract_scalar(detail_json, '$.disputeId')";
+const NEAREST_CAP_COUNT = 5;
+
+/**
+ * The filing fees panel: the fee payments in the cap window, unseasoned and all, against the
+ * environment cap; the five subscribers nearest their own cap, by hash; the accounts held now, with
+ * their hold ids; and the disputes still open. It reads activity_events_all only.
+ * @param {{workGroup: string, database: string, settings: {subscriberCapPence: number, environmentCapPence: number, windowDays: number}}} params
+ */
+export async function buildFilingFees({ workGroup, database, settings }) {
+  const inWindow = `event_ts >= current_timestamp - INTERVAL '${settings.windowDays}' DAY`;
+  const paid = `event = 'activity-charge-paid' AND ${FEE_AMOUNT} IS NOT NULL AND ${inWindow}`;
+  // The payments the gate counts: a fee refunded in full since it was paid counts no more.
+  const counted =
+    `WITH paid AS (SELECT hashed_sub, ${FEE_AMOUNT} AS pence, ${FEE_UNSEASONED} AS unseasoned, ${PAYMENT_INTENT_ID} AS payment_intent_id\n` +
+    `              FROM   activity_events_all WHERE ${paid}),\n` +
+    `     refunded AS (SELECT DISTINCT ${PAYMENT_INTENT_ID} AS payment_intent_id\n` +
+    `                  FROM   activity_events_all\n` +
+    `                  WHERE  event = 'charge-refunded' AND json_extract_scalar(detail_json, '$.fullyRefunded') = 'true'),\n` +
+    `     counted AS (SELECT paid.* FROM paid LEFT JOIN refunded ON refunded.payment_intent_id = paid.payment_intent_id\n` +
+    `                 WHERE  refunded.payment_intent_id IS NULL)\n`;
+  const [totals, nearest, held, disputes] = await Promise.all([
+    runAthenaQuery({
+      workGroup,
+      database,
+      sql:
+        `${counted}SELECT cast(coalesce(sum(pence), 0) AS bigint) AS total_pence,\n` +
+        `       cast(coalesce(sum(CASE WHEN unseasoned THEN pence ELSE 0 END), 0) AS bigint) AS unseasoned_pence\n` +
+        `FROM   counted`,
+    }),
+    runAthenaQuery({
+      workGroup,
+      database,
+      sql:
+        `${counted}SELECT hashed_sub, cast(sum(pence) AS bigint) AS pence\n` +
+        `FROM   counted\nWHERE  hashed_sub IS NOT NULL\n` +
+        `GROUP  BY hashed_sub\nORDER  BY pence DESC, hashed_sub\nLIMIT  ${NEAREST_CAP_COUNT}`,
+    }),
+    runAthenaQuery({
+      workGroup,
+      database,
+      sql:
+        `WITH held AS (SELECT hashed_sub, ${HOLD_ID} AS hold_id, json_extract_scalar(detail_json, '$.reason') AS reason,\n` +
+        `                     max(event_ts) AS held_at\n` +
+        `              FROM   activity_events_all WHERE event = 'account-held' AND hashed_sub IS NOT NULL GROUP BY 1, 2, 3),\n` +
+        `     cleared AS (SELECT hashed_sub, ${HOLD_ID} AS hold_id, max(event_ts) AS cleared_at\n` +
+        `                 FROM   activity_events_all WHERE event = 'account-hold-cleared' GROUP BY 1, 2)\n` +
+        `SELECT held.hashed_sub, held.hold_id, held.reason, to_iso8601(held.held_at) AS held_at\n` +
+        `FROM   held LEFT JOIN cleared ON cleared.hashed_sub = held.hashed_sub AND cleared.hold_id = held.hold_id\n` +
+        `WHERE  cleared.cleared_at IS NULL OR cleared.cleared_at < held.held_at\nORDER  BY held.held_at DESC`,
+    }),
+    runAthenaQuery({
+      workGroup,
+      database,
+      sql:
+        `WITH created AS (SELECT ${DISPUTE_ID} AS dispute_id, max(hashed_sub) AS hashed_sub,\n` +
+        `                        max(json_extract_scalar(detail_json, '$.kind')) AS kind,\n` +
+        `                        max(json_extract_scalar(detail_json, '$.outcome')) AS outcome, min(event_ts) AS created_at\n` +
+        `                 FROM   activity_events_all WHERE event = 'dispute-created' GROUP BY 1),\n` +
+        `     closed AS (SELECT DISTINCT ${DISPUTE_ID} AS dispute_id FROM activity_events_all WHERE event = 'dispute-closed')\n` +
+        `SELECT created.dispute_id, created.hashed_sub, created.kind, created.outcome, to_iso8601(created.created_at) AS created_at\n` +
+        `FROM   created LEFT JOIN closed ON closed.dispute_id = created.dispute_id\n` +
+        `WHERE  closed.dispute_id IS NULL\nORDER  BY created.created_at DESC`,
+    }),
+  ]);
+  const unseasonedPence = Number(totals[0]?.unseasoned_pence ?? 0);
+  return {
+    windowDays: settings.windowDays,
+    caps: { perSubscriberPence: settings.subscriberCapPence, perEnvironmentPence: settings.environmentCapPence },
+    totalPence: Number(totals[0]?.total_pence ?? 0),
+    unseasonedPence,
+    environmentCapShare: unseasonedPence / settings.environmentCapPence,
+    nearestCap: nearest.map((row) => ({
+      hashedSub: row.hashed_sub,
+      pence: Number(row.pence),
+      share: Number(row.pence) / settings.subscriberCapPence,
+    })),
+    heldAccounts: held.map((row) => ({ hashedSub: row.hashed_sub, holdId: row.hold_id, reason: row.reason, heldAt: row.held_at })),
+    openDisputes: disputes.map((row) => ({
+      disputeId: row.dispute_id,
+      hashedSub: row.hashed_sub ?? null,
+      kind: row.kind ?? null,
+      outcome: row.outcome ?? null,
+      createdAt: row.created_at,
+    })),
   };
 }
 
@@ -3330,6 +3590,12 @@ export async function handler() {
     failedData = 1;
     logger.warn({ message: "Data section failed, publishing none", error: error.message });
   }
+  const deploymentsRead = await buildDeployments({
+    envName,
+    region: context.region,
+    ciReadRoleArn: process.env.CI_DEPLOYMENTS_READ_ROLE_ARN || null,
+    ciReadExternalId: process.env.CI_DEPLOYMENTS_READ_EXTERNAL_ID || null,
+  });
   let operators = null;
   let failedOperators = 0;
   try {
@@ -3356,6 +3622,14 @@ export async function handler() {
     failedAffiliateGroups = 1;
     logger.warn({ message: "Affiliate groups query failed, publishing none", error: error.message });
   }
+  let filingFees = null;
+  let failedFilingFees = 0;
+  try {
+    filingFees = await buildFilingFees({ workGroup, database, settings: feeGateSettings() });
+  } catch (error) {
+    failedFilingFees = 1;
+    logger.warn({ message: "Filing fees panel failed, publishing none", error: error.message });
+  }
   const monthlyMarketingBudget = buildMonthlyMarketingBudget(await buildMarketingBudgetInputs({ workGroup, database }), {
     cashAtBankGbp: cashAtBankOf(built.objectives),
     activePaidBase: paidSubscribers ? paidSubscribers.totals.subscribers : null,
@@ -3371,9 +3645,11 @@ export async function handler() {
     ...(pageVisitors ? { pageVisitors } : {}),
     ...(integrations ? { integrations } : {}),
     ...(data ? { data } : {}),
+    deployments: { environments: deploymentsRead.environments },
     ...(operators ? { operators } : {}),
     ...(familyAffiliates ? { familyAffiliates } : {}),
     ...(affiliateGroups ? { affiliateGroups } : {}),
+    ...(filingFees ? { filingFees } : {}),
     failedObservationCount:
       built.failedObservationCount +
       failedChartIds.length +
@@ -3384,7 +3660,8 @@ export async function handler() {
       failedData +
       failedOperators +
       failedFamilyAffiliates +
-      failedAffiliateGroups,
+      failedAffiliateGroups +
+      failedFilingFees,
   };
   await writeSnapshot({ bucket: lakeBucket, envName, snapshot });
 

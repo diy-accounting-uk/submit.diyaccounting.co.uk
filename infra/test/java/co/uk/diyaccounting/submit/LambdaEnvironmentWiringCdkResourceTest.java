@@ -51,6 +51,7 @@ import software.amazon.awscdk.assertions.Template;
  * as optional. Names that are genuinely unwired, or that the Lambda runtime sets itself, live in
  * {@code infra/test/resources/lambda-env-allowlist.txt}.
  */
+@WithFilingFeeSettings
 class LambdaEnvironmentWiringCdkResourceTest {
 
     private static final AllowList ALLOW_LIST = loadAllowList();
@@ -201,6 +202,64 @@ class LambdaEnvironmentWiringCdkResourceTest {
         Map<String, Object> environment = (Map<String, Object>) properties.get("Environment");
         Map<String, Object> variables = (Map<String, Object>) environment.get("Variables");
         assertFalse(variables.containsKey("COMPANIES_HOUSE_CS_FEE_WAIVED_COMPANY_NUMBERS"));
+    }
+
+    // A held account's paid fee is refunded by the filing Lambda itself, in the mode it was paid in,
+    // so both fee-bearing filing Lambdas carry both Stripe keys.
+    @Test
+    @SuppressWarnings("unchecked")
+    void feeBearingFilingLambdasCarryBothStripeKeys() {
+        App app = new App();
+        SubmitSharedNames sharedNames = SubmitSharedNames.forDocs();
+        String liveKeyArn = "arn:aws:secretsmanager:eu-west-2:111111111111:secret:ci/submit/stripe/secret_key";
+        String testKeyArn = "arn:aws:secretsmanager:eu-west-2:111111111111:secret:ci/submit/stripe/test_secret_key";
+
+        CompaniesHouseStack stack = new CompaniesHouseStack(
+                app,
+                "TestCompaniesHouseStackStripeKeys",
+                CompaniesHouseStack.CompaniesHouseStackProps.builder()
+                        .env(Environment.builder()
+                                .account("111111111111")
+                                .region("eu-west-2")
+                                .build())
+                        .crossRegionReferences(false)
+                        .envName("ci")
+                        .deploymentName("ci")
+                        .resourceNamePrefix(sharedNames.appResourceNamePrefix)
+                        .cloudTrailEnabled("false")
+                        .sharedNames(sharedNames)
+                        .baseImageTag("latest")
+                        .companiesHouseBaseUri("https://api.company-information.service.gov.uk")
+                        .companiesHouseDocumentBaseUri("https://document-api.company-information.service.gov.uk")
+                        .companiesHouseApiKeyArn("")
+                        .companiesHouseFilingBaseUri("https://api-sandbox.company-information.service.gov.uk")
+                        .companiesHouseFilingApiKeyArn("")
+                        .companiesHouseIdentityBaseUri("https://identity-sandbox.company-information.service.gov.uk")
+                        .companiesHouseClientId("test-companies-house-client-id")
+                        .companiesHouseClientSecretArn("")
+                        .companiesHouseXmlGatewayUri("https://xmlgw.companieshouse.gov.uk/v1-0/xmlgw/Gateway")
+                        .companiesHousePresenterIdArn("")
+                        .companiesHousePresenterCodeArn("")
+                        .companiesHouseCsFeeWaivedCompanyNumbers("")
+                        .stripeSecretKeyArn(liveKeyArn)
+                        .stripeTestSecretKeyArn(testKeyArn)
+                        .build());
+
+        Template template = Template.fromStack(stack);
+        for (AbstractApiLambdaProps lambdaProps : List.of(
+                stack.companiesHouseConfirmationStatementPostLambdaProps,
+                stack.companiesHouseChangeOfNamePostLambdaProps)) {
+            Map<String, Map<String, Object>> functions = template.findResources(
+                    "AWS::Lambda::Function",
+                    Map.of("Properties", Map.of("FunctionName", lambdaProps.ingestFunctionName())));
+            assertEquals(1, functions.size(), lambdaProps.ingestFunctionName());
+            Map<String, Object> properties =
+                    (Map<String, Object>) functions.values().iterator().next().get("Properties");
+            Map<String, Object> variables =
+                    (Map<String, Object>) ((Map<String, Object>) properties.get("Environment")).get("Variables");
+            assertEquals(liveKeyArn, variables.get("STRIPE_SECRET_KEY_ARN"), lambdaProps.ingestFunctionName());
+            assertEquals(testKeyArn, variables.get("STRIPE_TEST_SECRET_KEY_ARN"), lambdaProps.ingestFunctionName());
+        }
     }
 
     @SuppressWarnings("unchecked")

@@ -1653,13 +1653,15 @@ public class CompaniesHouseStack extends Stack {
                 this.companiesHouseFilingHistoryGetLambda, bundlesTable, region, account, props, activityBusArn, true);
 
         // The company reports: one Lambda for every report, reading the register through the shared
-        // Companies House cache and the stop a Companies House 429 sets.
+        // Companies House cache and the stop a Companies House 429 sets, and a filed set's iXBRL
+        // document through the Document API for the accounts report.
         ITable companiesHouseCacheTable = Table.fromTableName(
                 this,
                 "ImportedCompaniesHouseCacheTable-%s".formatted(props.deploymentName()),
                 props.sharedNames().data.companiesHouseCacheTableName);
         var companiesHouseCompanyReportGetLambdaEnv = new PopulatedMap<String, String>()
                 .with("COMPANIES_HOUSE_BASE_URI", props.companiesHouseBaseUri())
+                .with("COMPANIES_HOUSE_DOCUMENT_BASE_URI", props.companiesHouseDocumentBaseUri())
                 .with("COMPANIES_HOUSE_CACHE_DYNAMODB_TABLE_NAME", companiesHouseCacheTable.getTableName())
                 .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
@@ -3338,9 +3340,13 @@ public class CompaniesHouseStack extends Stack {
 
         // A poll that records Companies House's rejection of a filing whose fee the filer paid through
         // Stripe (a change of company name) refunds that payment: it reads the charge, asks Stripe for
-        // the refund with the key of the mode it was paid in, and marks the charge refunded.
-        for (Function refundsRejectedFee :
-                List.of(this.companiesHouseFormStatusGetLambda, this.companiesHouseSubmissionStatusPollLambda)) {
+        // the refund with the key of the mode it was paid in, and marks the charge refunded. The two
+        // fee-bearing filing Lambdas refund a held account's paid fee the same way.
+        for (Function refundsRejectedFee : List.of(
+                this.companiesHouseFormStatusGetLambda,
+                this.companiesHouseSubmissionStatusPollLambda,
+                this.companiesHouseConfirmationStatementPostLambda,
+                this.companiesHouseChangeOfNamePostLambda)) {
             refundsRejectedFee.addEnvironment(
                     "ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME", activityChargesTable.getTableName());
             activityChargesTable.grant(refundsRejectedFee, "dynamodb:GetItem", "dynamodb:UpdateItem");
@@ -3352,6 +3358,12 @@ public class CompaniesHouseStack extends Stack {
                 refundsRejectedFee.addEnvironment("STRIPE_TEST_SECRET_KEY_ARN", props.stripeTestSecretKeyArn());
                 grantSecretRead(refundsRejectedFee, props.stripeTestSecretKeyArn());
             }
+        }
+
+        // The fee-bearing filing Lambdas read the account's holds before they spend a paid fee.
+        for (Function readsHolds : List.of(
+                this.companiesHouseConfirmationStatementPostLambda, this.companiesHouseChangeOfNamePostLambda)) {
+            activityChargesTable.grant(readsHolds, "dynamodb:Query");
         }
 
         // Each signed-in lookup on the shared Companies House API key charges the account's counter in

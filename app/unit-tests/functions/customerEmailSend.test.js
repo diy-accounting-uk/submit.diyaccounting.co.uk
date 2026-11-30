@@ -203,4 +203,42 @@ describe("functions/email/customerEmailSend", () => {
     expect(mocks.sendCustomerEmail).not.toHaveBeenCalled();
     expect(mocks.publishActivityFailureEvent.mock.calls[0][0].failure).toBe("ReceiptNotFound");
   });
+  describe("an operator-only notice", () => {
+    test("goes to the operator's address with no address lookup, and records sent", async () => {
+      await handler(
+        sqsEvent(
+          { kind: "filing-fee-paid", hashedSub: "h".repeat(64), data: { activityId: "file-confirmation-statement", amountPence: 6135 } },
+          "h1",
+        ),
+      );
+      expect(mocks.cognitoSend).not.toHaveBeenCalled();
+      expect(mocks.sendCustomerEmail).toHaveBeenCalledTimes(1);
+      expect(mocks.sendCustomerEmail.mock.calls[0][0]).toMatchObject({
+        to: "ops@example.com",
+        kind: "filing-fee-paid",
+        actor: "operator",
+        subject: "Filing fee paid: £61.35",
+      });
+      expect(mocks.sendCustomerEmail.mock.calls[0][0].text).toContain("hhhhhhhh");
+      expect(mocks.publishActivityEvent.mock.calls[0][0]).toMatchObject({ event: "customer-email-sent", actor: "operator" });
+    });
+
+    test("from a synthetic flow goes to the test sink, or is suppressed when there is none", async () => {
+      await handler(sqsEvent({ kind: "fee-dispute", hashedSub: "h1", synthetic: true, data: { disputeId: "dp_1" } }, "h1"));
+      expect(mocks.sendCustomerEmail).not.toHaveBeenCalled();
+      expect(mocks.publishActivityEvent.mock.calls[0][0]).toMatchObject({ event: "customer-email-suppressed", actor: "test-user" });
+      expect(mocks.publishActivityEvent.mock.calls[0][0].detail.sendOutcome).toBe("suppressed-test");
+
+      process.env.CUSTOMER_EMAIL_TEST_SINK = "sink@example.com";
+      await handler(sqsEvent({ kind: "fee-dispute", hashedSub: "h1", synthetic: true, data: { disputeId: "dp_1" } }, "h1"));
+      expect(mocks.sendCustomerEmail.mock.calls[0][0]).toMatchObject({ to: "sink@example.com", actor: "test-user" });
+    });
+
+    test("is suppressed with no operator address set", async () => {
+      delete process.env.CUSTOMER_EMAIL_OPERATOR_COPY_TO;
+      await handler(sqsEvent({ kind: "early-fraud-warning", hashedSub: "h1", data: { chargeId: "ch_1" } }, "h1"));
+      expect(mocks.sendCustomerEmail).not.toHaveBeenCalled();
+      expect(mocks.publishActivityEvent.mock.calls[0][0].detail.sendOutcome).toBe("no-address");
+    });
+  });
 });

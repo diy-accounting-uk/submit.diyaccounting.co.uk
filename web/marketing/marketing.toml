@@ -1245,22 +1245,16 @@ videos = ["accounting-spreadsheet-profit", "short-spreadsheets"]
   alt = "The DIY Accounting Spreadsheets home page with the product cards"
 
   [[listingProduct.screenshots]]
-  id = "product-grid"
-  source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-product-grid.png"
-  alt = "Which spreadsheets each package holds"
-
-  [[listingProduct.screenshots]]
   id = "profit-and-loss"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-p-nd-l.png"
-  alt = "A profit and loss account in a DIY Accounting workbook"
+  image = "images/spreadsheets/rendered/se-profit-and-loss-account-1200.png"
+  alt = "The profit and loss account of the Self Employed workbook"
 
   [[listingProduct.screenshots]]
   id = "vat-return"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-vat.jpg"
-  alt = "A VAT return in a DIY Accounting workbook"
+  image = "images/spreadsheets/rendered/ltd-vat-return-quarter-1.png"
+  alt = "The VAT return for the first quarter in the Company Accounts workbook"
 
 [[listingProduct]]
 id = "spreadsheets-basic-sole-trader"
@@ -1299,32 +1293,22 @@ videos = ["accounting-spreadsheet-profit", "short-spreadsheets"]
   [[listingProduct.screenshots]]
   id = "workbook"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-workbook-bst.png"
-  alt = "The profit and loss account of the Basic Sole Trader workbook, through to the income tax due"
+  image = "images/spreadsheets/rendered/bst-profit-and-loss-account-1200.png"
+  alt = "The profit and loss account of the Basic Sole Trader workbook"
 
   [[listingProduct.screenshots]]
-  id = "sales"
+  id = "product-page"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-Basic Sole Tader - Sales.png"
-  alt = "The sales spreadsheet of the Basic Sole Trader workbook"
+  page = "products/basic-sole-trader.html"
+  signedIn = false
+  alt = "The Basic Sole Trader product page: what the workbook holds"
 
   [[listingProduct.screenshots]]
-  id = "purchases"
+  id = "download"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-Basic Sole Tader - Purchases.png"
-  alt = "The purchases spreadsheet of the Basic Sole Trader workbook"
-
-  [[listingProduct.screenshots]]
-  id = "income-tax"
-  source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-Basic Sole Tader - Income Tax.png"
-  alt = "The income tax calculation of the Basic Sole Trader workbook"
-
-  [[listingProduct.screenshots]]
-  id = "fixed-assets"
-  source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-Basic Sole Tader - Fixed Assets.png"
-  alt = "The fixed assets sheet of the Basic Sole Trader workbook"
+  page = "download.html?product=BasicSoleTrader"
+  signedIn = false
+  alt = "The download page of the Basic Sole Trader workbook"
 
 [[listingProduct]]
 id = "spreadsheets-self-employed"
@@ -1364,32 +1348,20 @@ videos = ["accounting-spreadsheet-profit"]
   [[listingProduct.screenshots]]
   id = "workbook"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-workbook-se.png"
-  alt = "The monthly profit and loss of the Self Employed workbook, with the financial health check"
-
-  [[listingProduct.screenshots]]
-  id = "self-assessment"
-  source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-se1.png"
-  alt = "The self-assessment allowable expenses and capital allowances page of the Self Employed workbook"
-
-  [[listingProduct.screenshots]]
-  id = "purchases"
-  source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-SEpurchasespreadsheet.jpg"
-  alt = "The purchases spreadsheet of the Self Employed workbook"
+  image = "images/spreadsheets/rendered/se-profit-and-loss-account-1200.png"
+  alt = "The profit and loss account of the Self Employed workbook"
 
   [[listingProduct.screenshots]]
   id = "cash-and-bank"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-cashandbank1.jpg"
-  alt = "The cash and bank reconciliation"
+  image = "images/spreadsheets/rendered/se-bank-account-april-1200.png"
+  alt = "The bank account sheet for April in the Self Employed workbook"
 
   [[listingProduct.screenshots]]
   id = "vat-return"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-vat.jpg"
-  alt = "The VAT return sheet"
+  image = "images/spreadsheets/rendered/se-vat-return-quarter-1.png"
+  alt = "The VAT return for the first quarter in the Self Employed workbook"
 
 [[listingProduct]]
 id = "spreadsheets-taxi-driver"
@@ -1429,8 +1401,8 @@ videos = ["accounting-spreadsheet-profit"]
   [[listingProduct.screenshots]]
   id = "workbook"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-workbook-taxi.png"
-  alt = "The Taxi Driver profit and loss, with CabSmart picking vehicle costs or the mileage allowance"
+  image = "images/spreadsheets/rendered/taxi-profit-and-loss-account-1200.png"
+  alt = "The profit and loss account of the Taxi Driver workbook"
 
   [[listingProduct.screenshots]]
   id = "product-page"
@@ -1501,26 +1473,20 @@ videos = ["accounting-spreadsheet-profit"]
   [[listingProduct.screenshots]]
   id = "workbook"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-workbook-ltd.png"
-  alt = "The monthly profit and loss account of the Company Accounts workbook, from sales to profit before tax"
+  image = "images/spreadsheets/rendered/ltd-monthly-profit-and-loss-1200.png"
+  alt = "The monthly profit and loss account of the Company Accounts workbook"
 
   [[listingProduct.screenshots]]
   id = "balance-sheet"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-balance-sheet.jpg"
-  alt = "The balance sheet of the Company Accounts workbook"
+  image = "images/spreadsheets/rendered/ltd-published-balance-sheet.png"
+  alt = "The published balance sheet of the Company Accounts workbook"
 
   [[listingProduct.screenshots]]
-  id = "corporation-tax"
+  id = "trial-balance"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-corporationtax1.jpg"
-  alt = "The Corporation Tax calculation"
-
-  [[listingProduct.screenshots]]
-  id = "cash-and-bank"
-  source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-cashandbank2.jpg"
-  alt = "The bank payments sheet of the Company Accounts workbook"
+  image = "images/spreadsheets/rendered/ltd-trial-balance.png"
+  alt = "The trial balance of the Company Accounts workbook"
 
 [[listingProduct]]
 id = "spreadsheets-payslips"
@@ -1558,20 +1524,15 @@ videos = []
   [[listingProduct.screenshots]]
   id = "workbook"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-workbook-payslips.png"
-  alt = "A monthly payslip from the Payslips workbook: pay, tax, National Insurance and the totals for the year to date"
+  image = "images/spreadsheets/rendered/se-payslip.png"
+  alt = "The payslips sheet: a monthly and a weekly payslip with pay, tax, National Insurance and the totals for the year to date"
 
   [[listingProduct.screenshots]]
-  id = "payslips"
+  id = "download"
   source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-payslips.png"
-  alt = "The National Insurance contributions sheet of the Payslips workbook"
-
-  [[listingProduct.screenshots]]
-  id = "payroll-payslips"
-  source = "spreadsheets"
-  image = "images/spreadsheets/diyaccounting-spreadsheets-Payroll-Payslips.png"
-  alt = "Two monthly payslips printed from the Payslips workbook"
+  page = "download.html?product=Payslip05"
+  signedIn = false
+  alt = "The download page of the Payslips workbook"
 
   [[listingProduct.screenshots]]
   id = "product-page"

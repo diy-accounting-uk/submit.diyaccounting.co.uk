@@ -959,6 +959,114 @@ function renderData(snapshot) {
   renderDataBuckets(data);
 }
 
+function filingFeesTable(caption, headings, rows) {
+  const table = document.createElement("table");
+  table.className = "observations data-table filing-fees-table";
+  const captionElement = document.createElement("caption");
+  captionElement.textContent = caption;
+  table.appendChild(captionElement);
+  const head = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  headings.forEach((heading) => {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = heading;
+    headRow.appendChild(cell);
+  });
+  head.appendChild(headRow);
+  table.appendChild(head);
+  const body = document.createElement("tbody");
+  if (rows.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = headings.length;
+    cell.textContent = NONE;
+    row.appendChild(cell);
+    body.appendChild(row);
+  }
+  rows.forEach((cells) => {
+    const row = document.createElement("tr");
+    row.className = "filing-fees-row";
+    cells.forEach((value) => {
+      const cell = document.createElement("td");
+      if (typeof value === "object") {
+        cell.textContent = value.text;
+        cell.title = value.title;
+      } else {
+        cell.textContent = value;
+      }
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+  table.appendChild(body);
+  return table;
+}
+
+function shortHash(hashedSub) {
+  return hashedSub ? { text: hashedSub.slice(0, 8), title: hashedSub } : NOT_APPLICABLE;
+}
+
+// Filing fees paid over the cap window against the caps, the subscribers nearest their cap, the
+// accounts on hold and the open disputes. Built only when the snapshot carries the block.
+function renderFilingFees(snapshot) {
+  document.getElementById("filingFeesPanel")?.remove();
+  const fees = snapshot.filingFees;
+  if (!fees) return;
+  const panel = document.createElement("section");
+  panel.id = "filingFeesPanel";
+  panel.className = "objective";
+  panel.dataset.tab = "main";
+  const heading = document.createElement("h2");
+  heading.textContent = "Filing fees";
+  const subtitle = document.createElement("p");
+  subtitle.className = "subtitle";
+  subtitle.textContent = "Fees paid in the last " + fees.windowDays + " days, against the caps";
+  panel.append(
+    heading,
+    subtitle,
+    filingFeesTable(
+      "Totals",
+      ["Measure", "Paid", "Cap", "Share of the cap"],
+      [
+        ["All filing fees", poundsFromPence(fees.totalPence), NOT_APPLICABLE, NOT_APPLICABLE],
+        [
+          "Fees paid by unseasoned subscribers",
+          poundsFromPence(fees.unseasonedPence),
+          poundsFromPence(fees.caps.perEnvironmentPence),
+          formatValue("ratio", fees.environmentCapShare),
+        ],
+      ],
+    ),
+    filingFeesTable(
+      "Nearest the subscriber cap of " + poundsFromPence(fees.caps.perSubscriberPence),
+      ["Subscriber", "Paid", "Share of the cap"],
+      fees.nearestCap.map((subscriber) => [
+        shortHash(subscriber.hashedSub),
+        poundsFromPence(subscriber.pence),
+        formatValue("ratio", subscriber.share),
+      ]),
+    ),
+    filingFeesTable(
+      "Accounts on hold",
+      ["Account", "Reason", "Held"],
+      fees.heldAccounts.map((hold) => [shortHash(hold.hashedSub), hold.reason, formatTimestamp(hold.heldAt)]),
+    ),
+    filingFeesTable(
+      "Open disputes",
+      ["Dispute", "Account", "Kind", "Outcome", "Opened"],
+      fees.openDisputes.map((dispute) => [
+        dispute.disputeId,
+        shortHash(dispute.hashedSub),
+        dispute.kind,
+        dispute.outcome || NOT_APPLICABLE,
+        formatTimestamp(dispute.createdAt),
+      ]),
+    ),
+  );
+  document.getElementById("operatorsPanel").before(panel);
+}
+
 // The operator list. The emails come from the authenticated snapshot only.
 function renderOperators(snapshot) {
   const panel = document.getElementById("operatorsPanel");
@@ -977,6 +1085,101 @@ function renderOperators(snapshot) {
     cell.textContent = email;
     row.appendChild(cell);
     body.appendChild(row);
+  });
+}
+
+// How long ago a time was, in whole hours or days.
+function formatAge(hours) {
+  return hours < 48 ? hours + " h" : Math.floor(hours / 24) + " d";
+}
+
+function deploymentStatusText(deployment) {
+  if (!deployment.firstFailure) return deployment.status;
+  const failure = deployment.firstFailure;
+  return (
+    deployment.status +
+    ". First failure: " +
+    failure.resource +
+    " in " +
+    failure.stack +
+    ", " +
+    failure.status +
+    (failure.reason ? ": " + failure.reason : "")
+  );
+}
+
+function deploymentRow(deployment) {
+  const row = document.createElement("tr");
+  row.className = "deployment-row" + (deployment.failed ? " deployment-row--failed" : "");
+  row.dataset.deployment = deployment.name;
+  const claim = deployment.claim;
+  [
+    deployment.name,
+    formatAge(deployment.ageHours),
+    deploymentStatusText(deployment),
+    deployment.lastKnownGood ? "Last-known-good" : "",
+    deployment.selfDestructAt ? formatTimestamp(deployment.selfDestructAt) : "",
+    claim ? "Run " + (claim.runId ?? "?") + (claim.ref ? " for " + claim.ref : "") : "",
+  ].forEach((text) => {
+    const cell = document.createElement("td");
+    cell.textContent = text;
+    row.appendChild(cell);
+  });
+  return row;
+}
+
+const DEPLOYMENT_COLUMNS = ["Deployment", "Age", "Status", "Pointer", "Self-destruct", "Slot claim"];
+
+// One table per environment the snapshot read: a row per deployment, newest first. An
+// environment that could not be read shows its error.
+function renderDeployments(snapshot) {
+  const panel = document.getElementById("deploymentsPanel");
+  const body = document.getElementById("deploymentsBody");
+  body.replaceChildren();
+  const environments = snapshot.deployments?.environments;
+  if (!environments || environments.length === 0) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  environments.forEach((environment) => {
+    const heading = document.createElement("h3");
+    heading.textContent = environment.envName;
+    body.appendChild(heading);
+    if (environment.error) {
+      const error = document.createElement("p");
+      error.className = "status-message deployments-error";
+      error.textContent = "Not read at " + formatTimestamp(environment.readAt) + ": " + environment.error;
+      body.appendChild(error);
+      return;
+    }
+    const note = document.createElement("p");
+    note.className = "subtitle";
+    note.textContent =
+      "Read " +
+      formatTimestamp(environment.readAt) +
+      ". Last-known-good: " +
+      (environment.lastKnownGood || "none") +
+      ". " +
+      environment.deployments.length +
+      (environment.deployments.length === 1 ? " deployment." : " deployments.");
+    body.appendChild(note);
+    if (environment.deployments.length === 0) return;
+    const table = document.createElement("table");
+    table.className = "observations data-table deployments-table";
+    table.dataset.environment = environment.envName;
+    const head = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    DEPLOYMENT_COLUMNS.forEach((label) => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      headRow.appendChild(th);
+    });
+    head.appendChild(headRow);
+    const rows = document.createElement("tbody");
+    environment.deployments.forEach((deployment) => rows.appendChild(deploymentRow(deployment)));
+    table.append(head, rows);
+    body.appendChild(table);
   });
 }
 
@@ -1276,6 +1479,7 @@ const STATIC_TABLE_PANELS = [
   "companyAccountsPanel",
   "reservePanel",
   "monthlyMarketingBudgetPanel",
+  "deploymentsPanel",
   "operatorsPanel",
   "familyAffiliatesPanel",
   "affiliateGroupsPanel",
@@ -1464,7 +1668,9 @@ async function initPage() {
     renderData(snapshot);
     window.renderDailyCharts(snapshot);
     renderVisitors(snapshot);
+    renderFilingFees(snapshot);
     renderOperators(snapshot);
+    renderDeployments(snapshot);
     renderFamilyAffiliates(snapshot);
     renderAffiliateGroups(snapshot);
     window.renderAwsLinks(snapshot.console);

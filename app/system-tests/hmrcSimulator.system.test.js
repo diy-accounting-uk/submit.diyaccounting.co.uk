@@ -1412,6 +1412,25 @@ describe("HTTP Simulator", () => {
       expect(data).toHaveProperty("chargeRefNumber");
     });
 
+    it("answers 404 NOT_FOUND for a period key it holds no return for, as HMRC does", async () => {
+      const response = await fetch(`${baseUrl}/organisations/vat/443941738/returns/17Q9`);
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({
+        code: "NOT_FOUND",
+        message: "The remote endpoint has indicated that no data can be found",
+      });
+    });
+
+    it("keeps a VAT registration number's period keys from one obligations listing to the next", async () => {
+      const keysOf = async () =>
+        (await (await fetch(`${baseUrl}/organisations/vat/443941739/obligations?from=2017-01-01&to=2017-12-31`)).json()).obligations.map(
+          (ob) => ob.periodKey,
+        );
+      const first = await keysOf();
+      expect(first.length).toBeGreaterThan(0);
+      expect(await keysOf()).toEqual(first);
+    });
+
     it("should retrieve submitted VAT return", async () => {
       // Submit a return first
       const returnData = {

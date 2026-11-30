@@ -26,7 +26,7 @@ import { markReceiptStepDone, clearReceiptStep } from "../data/dynamoDbReceiptRe
 import { publishActivityEvent, resolveActorClass } from "../lib/activityAlert.js";
 import { jointFilingFields, amendedFields, revisesReceiptFields, formRequestFields } from "./jointFiling.js";
 import { chargeTokenOnSuccess } from "./tokenEnforcement.js";
-import { markChargeUsed, refundCharge } from "./activityCharges.js";
+import { markChargeUsed, recordChargeAcceptance, refundCharge } from "./activityCharges.js";
 import { COMPANIES_HOUSE_FORMS } from "../../web/public/lib/companies-house-forms.js";
 import { dropCompanyCacheAfterAcceptedFiling } from "./companiesHouseCacheDrop.js";
 import { statusWithoutEchoedValues } from "./companiesHouseEchoedValues.js";
@@ -336,7 +336,14 @@ async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, s
   });
   const { receiptId } = storedReceipt;
   const feeCharge = requestData.feeCharge;
-  if (feeCharge) await markChargeUsed(userSub, feeCharge.activityId, feeCharge.subjectKey);
+  if (feeCharge) {
+    await markChargeUsed(userSub, feeCharge.activityId, feeCharge.subjectKey);
+    // The acceptance on the fee's charge is the evidence a dispute of the fee payment is contested with.
+    await recordChargeAcceptance(userSub, feeCharge.activityId, feeCharge.subjectKey, {
+      submissionNumber,
+      acceptedAt: new Date().toISOString(),
+    });
+  }
   // Each accepted filing costs its own token, alone or as half of a pair; the pair costs two.
   // The charge is recorded before it runs, so a stop or a failed write can miss a token but never
   // charge a second one. A charge that could not run is unrecorded again and the record fails, so

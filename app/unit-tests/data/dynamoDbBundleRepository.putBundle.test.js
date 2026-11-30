@@ -10,10 +10,17 @@ dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const mockSend = vi.fn();
 const mockPutCommand = vi.fn();
+const mockUpdateCommand = vi.fn();
 const dynamoDbModule = {
   PutCommand: class PutCommand {
     constructor(params) {
       mockPutCommand(params);
+      this.params = params;
+    }
+  },
+  UpdateCommand: class UpdateCommand {
+    constructor(params) {
+      mockUpdateCommand(params);
       this.params = params;
     }
   },
@@ -41,6 +48,7 @@ describe("data/dynamoDbBundleRepository - putBundle", () => {
   beforeEach(() => {
     mockSend.mockReset();
     mockPutCommand.mockClear();
+    mockUpdateCommand.mockClear();
     mockSend.mockResolvedValue({});
     process.env.BUNDLE_DYNAMODB_TABLE_NAME = "test-bundle-table";
   });
@@ -92,5 +100,39 @@ describe("data/dynamoDbBundleRepository - putBundle", () => {
 
     const item = mockPutCommand.mock.calls[0][0].Item;
     expect("expiry" in item).toBe(false);
+  });
+
+  test.each([
+    ["putBundle", () => putBundle("user-1", { bundleId: "resident-ltd", expiry: "2099-01-01" })],
+    ["putBundleByHashedSub", () => putBundleByHashedSub("hashed-sub", { bundleId: "resident-ltd", expiry: "2099-01-01" })],
+  ])("%s rewriting a bundle keeps the createdAt it was first written with", async (_name, rewrite) => {
+    mockSend.mockResolvedValueOnce({ Attributes: { bundleId: "resident-ltd", createdAt: "2026-01-02T03:04:05.000Z" } });
+
+    await rewrite();
+
+    expect(mockPutCommand.mock.calls[0][0].ReturnValues).toBe("ALL_OLD");
+    const rewrittenAt = mockPutCommand.mock.calls[0][0].Item.createdAt;
+    expect(mockUpdateCommand).toHaveBeenCalledTimes(1);
+    expect(mockUpdateCommand.mock.calls[0][0]).toMatchObject({
+      Key: expect.objectContaining({ bundleId: "resident-ltd" }),
+      UpdateExpression: "SET createdAt = :firstCreatedAt",
+      ConditionExpression: "createdAt = :rewrittenAt",
+      ExpressionAttributeValues: { ":firstCreatedAt": "2026-01-02T03:04:05.000Z", ":rewrittenAt": rewrittenAt },
+    });
+  });
+
+  test("a first write of a bundle keeps its own createdAt and sends nothing more", async () => {
+    await putBundleByHashedSub("hashed-sub", { bundleId: "resident-ltd", expiry: "2099-01-01" });
+
+    expect(mockPutCommand.mock.calls[0][0].Item.createdAt).toEqual(expect.any(String));
+    expect(mockUpdateCommand).not.toHaveBeenCalled();
+  });
+
+  test("a rewrite overtaken by a later write leaves that write's createdAt", async () => {
+    const overtaken = new Error("The conditional request failed");
+    overtaken.name = "ConditionalCheckFailedException";
+    mockSend.mockResolvedValueOnce({ Attributes: { createdAt: "2026-01-02T03:04:05.000Z" } }).mockRejectedValueOnce(overtaken);
+
+    await expect(putBundleByHashedSub("hashed-sub", { bundleId: "resident-ltd", expiry: "2099-01-01" })).resolves.toBeUndefined();
   });
 });

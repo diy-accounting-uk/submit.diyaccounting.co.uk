@@ -116,3 +116,59 @@ describe("books-bundle.js", () => {
     expect(derived.allowances).toEqual({ annualInvestmentAllowance: 1800, costOfReplacingDomesticItems: 640 });
   });
 });
+
+const BRICKWORK_DIRECTORY = path.join(process.cwd(), "mcp/test/fixtures/brickwork-pro-ltd-vat");
+
+// The BrickWork Pro Ltd book with its format stated, each member's nominal value, and the fields v3
+// adds: an account's class, summary concept and Welsh label, and the register of filings.
+function bookWithVersion(formatVersion) {
+  return (
+    fs
+      .readFileSync(path.join(BRICKWORK_DIRECTORY, "book.toml"), "utf8")
+      .replace('defaultCurrency = "GBP"', `defaultCurrency = "GBP"\n"diya-gl:formatVersion" = "${formatVersion}"`)
+      .replace("shares = 100\nacquiredDate", "shares = 100\nnominalValue = 1\nacquiredDate")
+      .replace(
+        '[accounts.sales."4000"]\n',
+        '[accounts.sales."4000"]\n"diya-gl:accountClass" = "income"\n"diya-gl:summaryConcept" = "TurnoverRevenue"\n"diya-gl:labels" = { cy = "Gwerthiant" }\n',
+      ) +
+    '\n[["diya-gl:filings"]]\nkind = "vat"\nperiodStart = 2025-04-01\nperiodEnd = 2025-06-30\nfiledDate = 2025-08-01\nreference = "123456789012"\nfigures = { box1 = 5610, box5 = 1821 }\n'
+  );
+}
+
+async function zippedBook(bookToml) {
+  const { readBookSource } = await import(bundleUrl);
+  const zip = new JSZip();
+  zip.file("book.toml", bookToml);
+  zip.file("lines.jsonl", fs.readFileSync(path.join(BRICKWORK_DIRECTORY, "lines.jsonl")));
+  return readBookSource(new Uint8Array(await zip.generateAsync({ type: "nodebuffer" })), "brickwork.diya-gl.zip");
+}
+
+describe("books-bundle.js with a v3 book", () => {
+  it("reads a v3 book's account class, summary concept, Welsh label and register of filings", async () => {
+    const source = await zippedBook(bookWithVersion("diya-gl/3"));
+    expect(source.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/3");
+    expect({ ...source.book.accounts.sales["4000"] }).toEqual(
+      expect.objectContaining({ "diya-gl:accountClass": "income", "diya-gl:summaryConcept": "TurnoverRevenue" }),
+    );
+    expect({ ...source.book.accounts.sales["4000"]["diya-gl:labels"] }).toEqual({ cy: "Gwerthiant" });
+    const [filing] = source.book["diya-gl:filings"];
+    expect(filing.kind).toBe("vat");
+    expect(filing.reference).toBe("123456789012");
+    expect({ ...filing.figures }).toEqual({ box1: 5610, box5: 1821 });
+    expect(source.lines).toHaveLength(171);
+  });
+
+  it("derives the same VAT return from the v3 book as from the book without the v3 fields", async () => {
+    const { deriveVatReturn } = await import(bundleUrl);
+    const period = { periodStart: "2025-04-01", periodEnd: "2025-06-30" };
+    const v3 = await zippedBook(bookWithVersion("diya-gl/3"));
+    const v2 = await zippedBook(fs.readFileSync(path.join(BRICKWORK_DIRECTORY, "book.toml"), "utf8"));
+    const derived = await deriveVatReturn(v3.book, v3.lines, period);
+    expect(derived.boxes).toEqual(expect.objectContaining({ box1: 5610, box4: 3789, box5: 1821 }));
+    expect(derived).toEqual(await deriveVatReturn(v2.book, v2.lines, period));
+  });
+
+  it("refuses the v3 fields in a book that states v2", async () => {
+    await expect(zippedBook(bookWithVersion("diya-gl/2"))).rejects.toThrow(/does not conform to the published v2 schemas/);
+  });
+});

@@ -34,6 +34,7 @@ import { validateBook, validateLines } from "@diy-accounting-uk/diya-gl/dist/app
 import { loadTaxDataForBook, productOf, savePackageZip, saveWorkbook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";
+import { PROVENANCE_DATA } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance-data.js";
 
 import { storedCredentials } from "./auth.js";
 import { desktopClientHeaders } from "./client-headers.js";
@@ -413,6 +414,19 @@ async function saveCloudBook(session, { bookId, clientId, change, newBook = fals
   };
 }
 
+const formatNumber = (formatVersion) => Number(/\/(\d+)$/.exec(String(formatVersion ?? ""))?.[1] ?? 0);
+
+// The engine writes every book in its own format version, so a book that states a later one would
+// lose the fields that version adds. Such a book is refused before anything is written.
+function refuseFormatTheEngineCannotWrite(book) {
+  const stated = book?.documentInfo?.["diya-gl:formatVersion"];
+  if (formatNumber(stated) <= formatNumber(PROVENANCE_DATA.formatVersion)) return;
+  throw new Error(
+    `This DIYA-GL book states the format ${stated}, and the diya-gl engine this server uses writes ${PROVENANCE_DATA.formatVersion} books only. ` +
+      "Saving it would drop the fields its format adds, so nothing was saved.",
+  );
+}
+
 /**
  * save_book: the session's loaded book to a path, in one of five shapes.
  * diya-gl-dir writes book.toml and lines.jsonl into the directory (the
@@ -426,6 +440,7 @@ async function saveCloudBook(session, { bookId, clientId, change, newBook = fals
  * @param {{path: string, format?: string} | {cloud: true, bookId: string, clientId?: string}} params
  */
 export async function saveBook(session, { path, format, cloud, bookId, clientId, change, newBook } = {}) {
+  refuseFormatTheEngineCannotWrite(session.book);
   if (cloud) return saveCloudBook(session, { bookId, clientId, change, newBook });
   if (!path) throw new Error("save_book requires a path, or cloud: true and bookId");
   requireLoaded(session);

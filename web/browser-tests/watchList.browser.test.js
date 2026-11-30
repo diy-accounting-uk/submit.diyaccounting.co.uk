@@ -73,7 +73,8 @@ function json(route, status, body, headers = {}) {
 // The site from web/public with the API answered from fixtures. account.watchedCompanies is the
 // stored watch list, which each watch list operation changes as the server does, and
 // account.operations the operations sent; account.rateLimitAfter makes every profile read after
-// that many answer 429. account.companies holds the profiles the API answers, the fixture
+// that many answer 429, refused by account.rateLimitReason (Companies House's stop when unset).
+// account.companies holds the profiles the API answers, the fixture
 // companies and any a test adds, so a profile one test adds never reaches another.
 async function serveSite(page, account) {
   account.companies = { ...COMPANIES };
@@ -139,7 +140,12 @@ async function serveSite(page, account) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       account.inFlight -= 1;
       if (account.rateLimitAfter !== undefined && account.profileReads.length > account.rateLimitAfter) {
-        return json(route, 429, { message: "Companies House is rate limiting our lookups" }, { "Retry-After": "300" });
+        return json(
+          route,
+          429,
+          { message: "Too many Companies House lookups just now.", reason: account.rateLimitReason ?? "companies_house" },
+          { "Retry-After": "300" },
+        );
       }
       if (!account.companies[company[1]]) return json(route, 404, { message: "Not found for the specified query" });
       return json(route, 200, profileOf(account.companies, company[1]));
@@ -248,6 +254,17 @@ test.describe("Company watch list", () => {
       await expect(page.locator("#watchListTable tbody tr").nth(2)).toContainText("Not read from Companies House");
       expect(account.profileReads).toEqual([JOINERY.number, BAKERY.number]);
       await shoot(page, "rate-limited");
+    });
+
+    test(`a refusal by the account's own limit says the person has looked up a lot of records at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const account = { watchedCompanies: [JOINERY.number, BAKERY.number], rateLimitAfter: 0, rateLimitReason: "account_share" };
+      await serveSite(page, account);
+      await page.goto(`${BASE}/companies-house/watchList.html`, { waitUntil: "networkidle" });
+      await expect(page.locator("#statusMessagesContainer")).toContainText(
+        "You have looked up a lot of company records in the last few minutes. Try again in 300 seconds.",
+        { timeout: 15000 },
+      );
     });
 
     test(`the add action on the lookup's search results and profile at ${width}px`, async ({ page }) => {

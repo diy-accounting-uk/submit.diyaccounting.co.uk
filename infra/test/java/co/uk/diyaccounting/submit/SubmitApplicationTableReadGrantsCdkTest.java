@@ -27,6 +27,7 @@ import software.amazon.awscdk.assertions.Template;
  * deployment skips that read, so only a multi-version deployment shows a missing
  * dynamodb:GetItem. This test finds the missing grant in the synthesised template instead.
  */
+@WithFilingFeeSettings
 class SubmitApplicationTableReadGrantsCdkTest extends SubmitApplicationCdkTestEnvironment {
 
     private static final Set<String> ROW_WRITE_ACTIONS = Set.of("dynamodb:UpdateItem", "dynamodb:DeleteItem");

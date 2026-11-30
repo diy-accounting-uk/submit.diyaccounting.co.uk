@@ -29,7 +29,10 @@ const OFFICE_QUERY = `addressLine1=${asQueryValue(OFFICE_LINE1)}&locality=${asQu
 // The company's accounting periods end on 30 April. The current period is the one running today,
 // the last accounts filed are for the period before it, and the next confirmation statement is
 // made up to the coming 16 April.
-const TODAY = new Date().toISOString().slice(0, 10);
+// Today in the UK, as the page counts the days to a filing's due date.
+const londonDate = (now) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+const TODAY = londonDate(new Date());
 const YEAR = TODAY > `${TODAY.slice(0, 4)}-04-30` ? Number(TODAY.slice(0, 4)) + 1 : Number(TODAY.slice(0, 4));
 const PREVIOUS_YEAR = YEAR - 1;
 const EARLIER_YEAR = YEAR - 2;
@@ -196,6 +199,9 @@ async function serveSite(
     filedDocument = null,
     filingData = null,
     filingDataRefusal = null,
+    profile = PROFILE,
+    accountsOverdue = false,
+    deadlinesStatus = 200,
   } = {},
 ) {
   await page.addInitScript((withSignIn) => {
@@ -216,9 +222,12 @@ async function serveSite(
         if (bundleStatus !== 200) return json(route, bundleStatus, { message: "The bundles could not be read" });
         return json(route, 200, { bundles: bundles.map((bundleId) => ({ bundleId, allocated: true })), tokensRemaining: 10 });
       }
-      if (pathname === "/api/v1/public/company-deadlines") return json(route, 200, { companyNumber: "00000001", accountsOverdue: false });
+      if (pathname === "/api/v1/public/company-deadlines")
+        return deadlinesStatus === 200
+          ? json(route, 200, { companyNumber: "00000001", accountsOverdue })
+          : json(route, deadlinesStatus, { message: "Companies House did not answer" });
       if (company && company[1] !== "00000001") return json(route, 404, { message: "Not found for the specified query" });
-      if (company && !company[2]) return json(route, 200, PROFILE);
+      if (company && !company[2]) return json(route, 200, profile);
       if (company && company[2] === "/officers") return json(route, 200, officers);
       if (company && company[2] === "/persons-with-significant-control") return json(route, 200, pscs);
       if (company && company[2] === "/filing-history") return json(route, 200, filings);
@@ -1672,4 +1681,185 @@ test.describe("Company lookup drill-down PSC change of details authority", () =>
       ]),
     );
   });
+});
+
+// The whole days from today to a date, as the page counts them.
+const daysFromToday = (iso) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${TODAY}T00:00:00Z`)) / 86400000);
+const longDate = (iso) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const daysLeftText = (iso) => {
+  const days = daysFromToday(iso);
+  if (days > 1) return `${longDate(iso)} (${days} days left)`;
+  if (days === 1) return `${longDate(iso)} (1 day left)`;
+  if (days === 0) return `${longDate(iso)} (due today)`;
+  return days === -1 ? `${longDate(iso)} (overdue by 1 day)` : `${longDate(iso)} (overdue by ${-days} days)`;
+};
+const isoDaysFromToday = (days) => new Date(Date.parse(`${TODAY}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+
+test.describe("Company lookup filings that are due", () => {
+  for (const width of [1280, 390]) {
+    test(`the accounts and the confirmation statement that are due show above the filed ones with the days left at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page, { bundles: ["resident-ltd"], submitEnv: "DIYA_GL_BASE_URL=https://ci.diya-gl.co.uk/\n" });
+      await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+
+      const accountsDue = page.locator("#accountsSection #accountsDue");
+      await expect(accountsDue).toContainText(`1 May ${PREVIOUS_YEAR} to 30 April ${YEAR}`, { timeout: 15000 });
+      await expect(accountsDue).toContainText(daysLeftText(PROFILE.accountsNextDue));
+      await expect(accountsDue).not.toHaveAttribute("data-overdue");
+      await expect(accountsDue.locator(".file-this a.btn")).toHaveCount(3);
+      await expect(accountsDue.locator('.file-this[data-activity="file-micro-entity-accounts"] a.btn')).toHaveAttribute(
+        "href",
+        `/companies-house/fileMicroEntityAccounts.html?companyNumber=00000001&periodStart=${PREVIOUS_YEAR}-05-01&periodEnd=${YEAR}-04-30`,
+      );
+      await expect(accountsDue.locator("#companyBooks #companyBooksStartNextYear")).toBeVisible({ timeout: 30000 });
+      await expect(accountsDue.locator("#companyBooks #companyBooksDownloadPackage")).toBeVisible();
+      const dueBox = await accountsDue.boundingBox();
+      const filedBox = await page.locator("#accountsSection").getByText("Last accounts made up to").boundingBox();
+      expect(dueBox.y + dueBox.height).toBeLessThanOrEqual(filedBox.y);
+
+      const statementDue = page.locator("#confirmationSection #confirmationDue");
+      await expect(statementDue).toContainText(`16 April ${YEAR}`);
+      await expect(statementDue).toContainText(daysLeftText(PROFILE.confirmationStatementNextDue));
+      await expect(statementDue.locator('.file-this[data-activity="file-confirmation-statement"] a.btn')).toBeVisible();
+      const statementBox = await statementDue.boundingBox();
+      const lastStatementBox = await page.locator("#confirmationSection").getByText("Last made up to").boundingBox();
+      expect(statementBox.y + statementBox.height).toBeLessThanOrEqual(lastStatementBox.y);
+      await shoot(page, "overview-due");
+    });
+  }
+
+  test("accounts whose due date has passed say they are overdue, and lead the accounts list as an overdue row", async ({ page }) => {
+    const accountsNextDue = isoDaysFromToday(-12);
+    await serveSite(page, { bundles: ["resident-ltd"], profile: { ...PROFILE, accountsNextDue }, accountsOverdue: true });
+    await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+    const accountsDue = page.locator("#accountsDue");
+    await expect(accountsDue).toHaveAttribute("data-overdue", "true", { timeout: 15000 });
+    await expect(accountsDue).toContainText(`${longDate(accountsNextDue)} (overdue by 12 days)`);
+    await expect(accountsDue.locator(".due-filing-overdue")).toHaveText("The accounts are overdue.");
+
+    await page.goto(`${BASE}/companies-house/company/00000001/accounts`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView table.data-table tbody tr");
+    await expect(rows.first()).toHaveClass(/due-filing-row/, { timeout: 15000 });
+    await expect(rows.first()).toContainText(`30 April ${YEAR}`);
+    const dueCells = rows.first().locator("td");
+    await expect(dueCells.nth(1)).toHaveText("Micro entity");
+    await expect(dueCells.nth(2)).toHaveText(`Not yet filed, due ${longDate(accountsNextDue)} (overdue by 12 days)`);
+    await expect(rows.first()).toContainText("Overdue");
+    await expect(rows.nth(1)).toContainText(`30 April ${PREVIOUS_YEAR}`);
+    await expect(page.locator("#drillView .due-filing .file-this a.btn")).toHaveCount(3);
+    const tableBox = await page.locator("#drillView table.data-table").boundingBox();
+    const actionsBox = await page.locator("#drillView .due-filing").boundingBox();
+    expect(actionsBox.y).toBeGreaterThanOrEqual(tableBox.y + tableBox.height);
+    await shootAtWidths(page, "accounts-overdue");
+  });
+
+  test("the register's overdue mark makes the row say so when the due date itself has not passed", async ({ page }) => {
+    await serveSite(page, { bundles: ["resident-ltd"], accountsOverdue: true });
+    await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+    await expect(page.locator("#accountsDue")).toHaveAttribute("data-overdue", "true", { timeout: 15000 });
+    await expect(page.locator("#accountsDue .due-filing-overdue")).toHaveText("The accounts are overdue.");
+  });
+
+  test("a company with no due date has no due row", async ({ page }) => {
+    const profile = { ...PROFILE, accountsNextDue: undefined, confirmationStatementNextDue: undefined };
+    await serveSite(page, { bundles: ["resident-ltd"], profile });
+    await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+    await expect(page.locator("#accountsSection")).toContainText("Last accounts made up to", { timeout: 15000 });
+    await expect(page.locator(".due-filing")).toHaveCount(0);
+    await expect(page.locator('#confirmationSection .file-this[data-activity="file-confirmation-statement"]')).toHaveCount(1);
+  });
+
+  test("the Welsh page says when the filings are due in Welsh", async ({ page }) => {
+    await serveSite(page, { bundles: ["resident-ltd"] });
+    await page.goto(`${BASE}/cy/companies-house/company/00000001`, { waitUntil: "networkidle" });
+    const accountsDue = page.locator("#accountsDue");
+    await expect(accountsDue.locator("h5")).toHaveText("Nesaf i’w ffeilio", { timeout: 15000 });
+    await expect(accountsDue).toContainText(`(${daysFromToday(PROFILE.accountsNextDue)} diwrnod ar ôl)`);
+    await expect(page.locator("#accountsSection h5").nth(1)).toHaveText("Ar y gofrestr");
+    await shootAtWidths(page, "cy-overview-due");
+  });
+
+  test("the days left count from today in the UK, so just after midnight in summer the count has moved on", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-07-15T23:30:00Z"));
+    await serveSite(page, { bundles: ["resident-ltd"], profile: { ...PROFILE, accountsNextDue: "2026-07-31" } });
+    await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+    await expect(page.locator("#accountsDue")).toContainText("31 July 2026 (15 days left)", { timeout: 15000 });
+  });
+
+  test("a failed read of the register's overdue mark leaves no unhandled error, with or without a due date", async ({ page }) => {
+    const pageErrors = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await serveSite(page, { bundles: ["resident-ltd"], deadlinesStatus: 500, profile: { ...PROFILE, accountsNextDue: undefined } });
+    await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+    await expect(page.locator("#accountsSection")).toContainText("Last accounts made up to", { timeout: 15000 });
+    await page.goto(`${BASE}/companies-house/company/00000001/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator("#drillView table.data-table")).toBeVisible({ timeout: 15000 });
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("a due date with no period end puts the due accounts above the filed ones in the accounts list", async ({ page }) => {
+    await serveSite(page, { bundles: ["resident-ltd"], profile: { ...PROFILE, accountsNextPeriodEnd: undefined } });
+    await page.goto(`${BASE}/companies-house/company/00000001/accounts`, { waitUntil: "networkidle" });
+    const due = page.locator("#drillView #accountsDue");
+    await expect(due).toContainText(daysLeftText(PROFILE.accountsNextDue), { timeout: 15000 });
+    const dueBox = await due.boundingBox();
+    const tableBox = await page.locator("#drillView table.data-table").boundingBox();
+    expect(dueBox.y + dueBox.height).toBeLessThanOrEqual(tableBox.y);
+  });
+
+  test("a company with no accounts filed shows its due accounts above the note that none are on the register", async ({ page }) => {
+    await serveSite(page, { bundles: ["resident-ltd"], filings: { filings: [] }, filedAccounts: { filedAccounts: [] } });
+    await page.goto(`${BASE}/companies-house/company/00000001/accounts`, { waitUntil: "networkidle" });
+    const due = page.locator("#drillView #accountsDue");
+    await expect(due).toContainText(`1 May ${PREVIOUS_YEAR} to 30 April ${YEAR}`, { timeout: 15000 });
+    await expect(due).toContainText(daysLeftText(PROFILE.accountsNextDue));
+    await expect(due.locator(".file-this a.btn")).toHaveCount(3);
+    const note = page.locator("#drillView").getByText("The register lists no accounts for this company.");
+    const dueBox = await due.boundingBox();
+    expect(dueBox.y + dueBox.height).toBeLessThanOrEqual((await note.boundingBox()).y);
+  });
+
+  test("a confirmation statement past its due date says it is overdue", async ({ page }) => {
+    const confirmationStatementNextDue = isoDaysFromToday(-3);
+    await serveSite(page, { bundles: ["resident-ltd"], profile: { ...PROFILE, confirmationStatementNextDue } });
+    await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+    const due = page.locator("#confirmationDue");
+    await expect(due).toHaveAttribute("data-overdue", "true", { timeout: 15000 });
+    await expect(due).toContainText(`${longDate(confirmationStatementNextDue)} (overdue by 3 days)`);
+    await expect(due.locator(".due-filing-overdue")).toHaveText("The confirmation statement is overdue.");
+  });
+
+  test("the accounts list offers the next year's DIYA-GL book with the due accounts", async ({ page }) => {
+    await serveSite(page, { bundles: ["resident-ltd"], submitEnv: "DIYA_GL_BASE_URL=https://ci.diya-gl.co.uk/\n" });
+    await page.goto(`${BASE}/companies-house/company/00000001/accounts`, { waitUntil: "networkidle" });
+    const books = page.locator("#drillView #accountsDue #companyBooks");
+    await expect(books.locator("#companyBooksStartNextYear")).toBeVisible({ timeout: 30000 });
+    await expect(books.locator("#companyBooksDownloadPackage")).toBeVisible();
+    await expect(page.locator("#companyBooks")).toHaveCount(1);
+  });
+
+  for (const width of [1280, 390]) {
+    test(`the headings over the due and the filed facts read at body size with space above them at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page, { bundles: ["resident-ltd"] });
+      await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+      const headings = page.locator("#accountsSection h5");
+      await expect(headings).toHaveCount(2, { timeout: 15000 });
+      const bodySize = await page
+        .locator("#accountsSection dd")
+        .first()
+        .evaluate((dd) => parseFloat(getComputedStyle(dd).fontSize));
+      for (const heading of await headings.all()) {
+        const style = await heading.evaluate((h5) => ({
+          size: parseFloat(getComputedStyle(h5).fontSize),
+          top: parseFloat(getComputedStyle(h5).marginTop),
+        }));
+        expect(style.size).toBeGreaterThanOrEqual(bodySize);
+        expect(style.top).toBeGreaterThanOrEqual(16);
+      }
+    });
+  }
 });

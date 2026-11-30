@@ -126,7 +126,7 @@ describe("the fee of a change of company name, when Companies House decides it",
     expect(mockGetStripeClient).toHaveBeenCalledWith({ test });
     expect(mockRefundsCreate).toHaveBeenCalledWith(
       { payment_intent: "pi_name_1", metadata: { activityId: "change-company-name", subjectKey: SUBJECT } },
-      { idempotencyKey: expect.stringContaining(CHARGE_KEY) },
+      { idempotencyKey: "refund-pi_name_1" },
     );
     const [refunded] = await chargeUpdates();
     expect(refunded.input.ExpressionAttributeValues).toMatchObject({ ":refunded": "refunded", ":refundId": "re_1" });
@@ -154,6 +154,73 @@ describe("the fee of a change of company name, when Companies House decides it",
     const result = await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "change-of-name" });
 
     expect(result.data.statusCode).toBe("ACCEPT");
+    expect(mockRefundsCreate).not.toHaveBeenCalled();
+  });
+
+  test("an ACCEPT records the submission number and the acceptance time on the fee's charge, once", async () => {
+    tablesHold({
+      filing: { status: "pending", data: { kind: "change-of-name", feeCharge: FEE_CHARGE } },
+      charge: { status: "used", stripePaymentIntentId: "pi_name_1", stripeLivemode: true },
+    });
+    companiesHouseAnswers("ACCEPT");
+
+    await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "change-of-name" });
+
+    const accepted = (await chargeUpdates()).filter((cmd) => cmd.input.UpdateExpression.includes("acceptedAt"));
+    expect(accepted).toHaveLength(1);
+    expect(accepted[0].input.ExpressionAttributeValues).toMatchObject({
+      ":submissionNumber": "00001A",
+      ":acceptedAt": expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+    });
+    expect(accepted[0].input.ConditionExpression).toBe("attribute_exists(chargeKey) AND attribute_not_exists(acceptedAt)");
+  });
+
+  test("a second poll of the same accepted filing keeps the first acceptance on the fee's charge", async () => {
+    // The charge as the table holds it: the acceptance condition refuses a write once acceptedAt is set.
+    const charge = { status: "used", stripePaymentIntentId: "pi_name_1", stripeLivemode: true };
+    const filing = { status: "pending", data: { kind: "change-of-name", feeCharge: FEE_CHARGE } };
+    mockSend.mockImplementation(async (cmd) => {
+      const lib = await import("@aws-sdk/lib-dynamodb");
+      if (cmd instanceof lib.GetCommand && cmd.input.Key?.chargeKey) return { Item: { ...charge } };
+      if (cmd instanceof lib.GetCommand) return { Item: { requestId: cmd.input.Key.requestId, ...filing } };
+      if (
+        cmd instanceof lib.UpdateCommand &&
+        cmd.input.Key?.chargeKey === CHARGE_KEY &&
+        cmd.input.UpdateExpression.includes("acceptedAt")
+      ) {
+        if (charge.acceptedAt) {
+          const error = new Error("The conditional request failed");
+          error.name = "ConditionalCheckFailedException";
+          throw error;
+        }
+        charge.acceptedAt = cmd.input.ExpressionAttributeValues[":acceptedAt"];
+        charge.submissionNumber = cmd.input.ExpressionAttributeValues[":submissionNumber"];
+      }
+      return {};
+    });
+    companiesHouseAnswers("ACCEPT");
+
+    await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "change-of-name" });
+    const first = { acceptedAt: charge.acceptedAt, submissionNumber: charge.submissionNumber };
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const second = await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "change-of-name" });
+
+    expect(second.data.statusCode).toBe("ACCEPT");
+    expect(first.acceptedAt).toEqual(expect.any(String));
+    expect({ acceptedAt: charge.acceptedAt, submissionNumber: charge.submissionNumber }).toEqual(first);
+    const attempts = (await chargeUpdates()).filter((cmd) => cmd.input.UpdateExpression.includes("acceptedAt"));
+    expect(attempts).toHaveLength(2);
+  });
+
+  test("a REJECT leaves a disputed payment unrefunded, because the dispute returns the money", async () => {
+    tablesHold({
+      filing: { status: "pending", data: { kind: "change-of-name", feeCharge: FEE_CHARGE } },
+      charge: { status: "disputed", stripePaymentIntentId: "pi_name_1", stripeLivemode: true },
+    });
+    companiesHouseAnswers("REJECT", [{ rejectCode: "9995", description: "Same as.", instanceNumber: "1" }]);
+
+    await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "change-of-name" });
+
     expect(mockRefundsCreate).not.toHaveBeenCalled();
   });
 

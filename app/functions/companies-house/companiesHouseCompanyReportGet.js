@@ -18,10 +18,16 @@ import {
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
-import { LOOKUP_CALLS, lookupLimitResponse, lookupRefusalSeconds } from "../../services/companiesHouseLookupLimit.js";
+import { LOOKUP_CALLS, cachedLookupRefusal, chargeLookupCalls, lookupLimitResponse } from "../../services/companiesHouseLookupLimit.js";
 import { isValidCompanyNumber, http403ForbiddenFromBundleEnforcement } from "../../services/companiesHouseApi.js";
 import { withCompaniesHouseCallLimit } from "../../services/companiesHouseCache.js";
 import { initializeSalt } from "../../services/subHasher.js";
+import { filingsReport } from "../../lib/companyReports/filings.js";
+import { chargesReport } from "../../lib/companyReports/charges.js";
+import { buildPeopleReport } from "../../lib/companyReports/people.js";
+import { accountsReport } from "../../lib/companyReports/accounts.js";
+import { capitalReport } from "../../lib/companyReports/capital.js";
+import { historyReport } from "../../lib/companyReports/history.js";
 
 const logger = createLogger({ source: "app/functions/companies-house/companiesHouseCompanyReportGet.js" });
 
@@ -29,9 +35,17 @@ const logger = createLogger({ source: "app/functions/companies-house/companiesHo
 export const REPORT_NAMES = ["filings", "people", "capital", "charges", "history", "accounts"];
 
 // Each report's module: (companyNumber) => Promise<object>. A report named here with no module yet
-// answers 404 as an unknown report does. The route runs a module under a limit of the calls it
-// charges the account for, so a module that reads more lists than that gets a partial answer.
-export const REPORT_MODULES = {};
+// answers 404 as an unknown report does. The route runs a module under a limit of LOOKUP_CALLS.report
+// calls, so a module that reads more lists than that gets a partial answer, and charges the account
+// the calls the module made: a report served from the cache charges nothing.
+export const REPORT_MODULES = {
+  filings: filingsReport,
+  charges: chargesReport,
+  people: buildPeopleReport,
+  accounts: accountsReport,
+  capital: capitalReport,
+  history: historyReport,
+};
 
 /* v8 ignore start */
 export function apiEndpoint(app) {
@@ -74,11 +88,12 @@ export async function ingestHandler(event) {
     });
   }
 
-  const refusalSeconds = await lookupRefusalSeconds(userSub, LOOKUP_CALLS.report);
-  if (refusalSeconds) return lookupLimitResponse(request, responseHeaders, refusalSeconds);
+  const refusal = await cachedLookupRefusal(userSub);
+  if (refusal) return lookupLimitResponse(request, responseHeaders, refusal);
 
   try {
-    const data = await withCompaniesHouseCallLimit(LOOKUP_CALLS.report, () => buildReport(companyNumber));
+    const { result: data, calls } = await withCompaniesHouseCallLimit(LOOKUP_CALLS.report, () => buildReport(companyNumber));
+    await chargeLookupCalls(userSub, calls);
     return http200OkResponse({ request, headers: { ...responseHeaders }, data: { companyNumber, report, ...data } });
   } catch (error) {
     logger.error({ message: "Company report failed", report, error: error.message });

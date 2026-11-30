@@ -16,7 +16,7 @@ export const OPERATOR_TOKEN_LIFETIME_SECONDS = 60 * 60;
 export const OPERATOR_SIGNATURE_NAMESPACE = "submit-operator";
 // The operator routes a token reads. API Gateway caches the authorizer's answer by the token, so
 // the allow policy for an operator token names every one of them.
-export const OPERATOR_READ_ROUTES = ["/api/v1/operator/snapshot", "/api/v1/operator/console-image"];
+export const OPERATOR_READ_ROUTES = ["/api/v1/operator/snapshot", "/api/v1/operator/console-image", "/api/v1/operator/record"];
 const SUBJECT_PREFIX = "operator:";
 const HEADER = { alg: "HS256", typ: "JWT" };
 

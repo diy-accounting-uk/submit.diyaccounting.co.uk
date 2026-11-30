@@ -12,7 +12,13 @@ import { emitMetric } from "../../lib/emfMetrics.js";
 import { hashSub } from "../../services/subHasher.js";
 import { getReceipt } from "../../data/dynamoDbReceiptRepository.js";
 import { loadCatalogFromRoot } from "../../services/productCatalog.js";
-import { buildCustomerEmail, buildOperatorCopy, buildPassAttachments } from "../../lib/customerEmailTemplates.js";
+import {
+  OPERATOR_ONLY_KINDS,
+  buildCustomerEmail,
+  buildOperatorCopy,
+  buildOperatorNotice,
+  buildPassAttachments,
+} from "../../lib/customerEmailTemplates.js";
 import { classifyAwsError, isRecipientAllowed, sendCustomerEmail } from "../../services/customerEmailSender.js";
 
 const logger = createLogger({ source: "app/functions/email/customerEmailSend.js" });
@@ -68,6 +74,37 @@ function recordOutcome({ outcome, kind, actor, hashedSub, receiptKind, failure }
   }
   emitMetric({ namespace: "Submit/Business", metricName: "CustomerEmailSuppressed", dimensions });
   return publishActivityEvent({ event: "customer-email-suppressed", summary: `Customer email suppressed: ${kind}`, actor, detail });
+}
+
+// An operator-only notice goes to the operator's address with no address lookup; one a test or
+// synthetic flow caused goes to the test sink, or nowhere when there is none.
+async function processOperatorNotice(payload, state) {
+  const { kind, hashedSub, synthetic } = payload;
+  const actor = synthetic === true ? "test-user" : "operator";
+  const outcomeBase = { kind, hashedSub };
+  Object.assign(state, outcomeBase, { actor });
+  const recipient = synthetic === true ? process.env.CUSTOMER_EMAIL_TEST_SINK : process.env.CUSTOMER_EMAIL_OPERATOR_COPY_TO;
+  if (!recipient) {
+    await recordOutcome({ ...outcomeBase, outcome: synthetic === true ? "suppressed-test" : "no-address", actor });
+    return;
+  }
+  if (!(await isRecipientAllowed(recipient))) {
+    await recordOutcome({ ...outcomeBase, outcome: "suppressed-sandbox", actor });
+    return;
+  }
+  const message = buildOperatorNotice({ kind, data: payload.data, hashedSub, environmentName: process.env.ENVIRONMENT_NAME });
+  await sendCustomerEmail({
+    from: process.env.CUSTOMER_EMAIL_FROM,
+    configurationSet: process.env.CUSTOMER_EMAIL_CONFIGURATION_SET,
+    to: recipient,
+    kind,
+    actor,
+    hashedSub,
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
+  });
+  await recordOutcome({ ...outcomeBase, outcome: "sent", actor });
 }
 
 async function processEmailRequest(payload, state) {
@@ -174,7 +211,8 @@ export async function handler(event) {
     processRecord: async (payload) => {
       const state = {};
       try {
-        await processEmailRequest(payload, state);
+        if (OPERATOR_ONLY_KINDS.has(payload.kind)) await processOperatorNotice(payload, state);
+        else await processEmailRequest(payload, state);
       } catch (err) {
         const safe = err.retryable === undefined ? classifyAwsError(err) : err;
         safe.emailContext = state;

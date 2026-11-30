@@ -3,8 +3,9 @@
 
 // web/public/settings.page.js
 // The settings page: preview features, kept on the account when the person is signed in and in this
-// browser always; operator features, for an operator, kept in this browser session; and pass
-// generation, kept on the account.
+// browser always; operator features, for an operator, kept in this browser session; pass
+// generation, kept on the account; and due date reminders and watch alerts, kept on the account and
+// shown where the due list is offered.
 
 import {
   isPreviewOn,
@@ -16,12 +17,59 @@ import {
   fetchBundleResponse,
   updateAccountSetting,
   ACCOUNT_SETTING_DEFAULTS,
+  fetchViewer,
 } from "./lib/services/viewer-settings.js";
+import { fetchCatalogText, parseCatalogueText, fetchCurrentEnvironmentName, isActivityShown } from "./lib/services/catalog-service.js";
 
 const siteText = (id, english, values) => (window.siteText ? window.siteText(id, english, values) : english);
 
 function byId(id) {
   return document.getElementById(id);
+}
+
+// Whether the due list is offered to this person here: the catalogue lists it in this environment,
+// or their preview features are on.
+async function isDueListShown() {
+  const [catalogText, environmentName, viewer] = await Promise.all([fetchCatalogText(), fetchCurrentEnvironmentName(), fetchViewer()]);
+  const activity = parseCatalogueText(catalogText).activities?.find((candidate) => candidate.id === "due-list");
+  return Boolean(activity) && isActivityShown(activity, environmentName, viewer);
+}
+
+// A switch that saves one boolean account setting, and turns back when the save fails.
+function saveOnChange(input, name) {
+  input.addEventListener("change", async () => {
+    const wanted = input.checked;
+    input.disabled = true;
+    try {
+      const stored = await updateAccountSetting(name, wanted);
+      input.checked = stored[name];
+      if (stored.watchListMirror === "failed") showWatchListNotMirrored();
+    } catch (error) {
+      input.checked = !wanted;
+      showSaveFailure(error);
+    } finally {
+      input.disabled = false;
+    }
+  });
+}
+
+// The account keeps the site language the person chose, for the emails no page request starts.
+function keepLanguageOnAccount(stored) {
+  const chosen = window.siteLanguage?.current?.();
+  if (chosen !== "en" && chosen !== "cy") return;
+  if (chosen === stored) return;
+  updateAccountSetting("language", chosen).catch((error) => console.error("settings: could not keep the language on the account", error));
+}
+
+function showWatchListNotMirrored() {
+  if (!window.showStatus) return;
+  window.showStatus(
+    siteText(
+      "settings.watch-list-not-mirrored",
+      "Watch alerts are saved, but your watch list was not added to your due list, so no alert comes yet. Turn the switch off and on again to try again.",
+    ),
+    "error",
+  );
 }
 
 function showSaveFailure(error) {
@@ -33,6 +81,8 @@ async function init() {
   const previewSwitch = byId("previewFeaturesSwitch");
   const operatorSwitch = byId("operatorFeaturesSwitch");
   const passSwitch = byId("passGenerationSwitch");
+  const remindersSwitch = byId("dueRemindersSwitch");
+  const watchAlertsSwitch = byId("watchAlertsSwitch");
 
   previewSwitch.checked = isPreviewOn();
   byId("previewFeaturesTwoSettings").textContent = siteText(
@@ -90,7 +140,18 @@ async function init() {
     passSwitch.checked = response.settings?.passGeneration ?? ACCOUNT_SETTING_DEFAULTS.passGeneration;
     passSwitch.disabled = false;
     byId("operatorFeaturesRow").hidden = !(response.bundles ?? []).some((bundle) => bundle.bundleId === "operator" && bundle.allocated);
+    remindersSwitch.checked = response.settings?.dueReminders ?? ACCOUNT_SETTING_DEFAULTS.dueReminders;
+    watchAlertsSwitch.checked = response.settings?.watchAlerts ?? ACCOUNT_SETTING_DEFAULTS.watchAlerts;
+    const dueListShown = await isDueListShown().catch((error) => {
+      console.error("settings: could not read whether the due list is offered", error);
+      return false;
+    });
+    byId("dueRemindersRow").hidden = !dueListShown;
+    keepLanguageOnAccount(response.settings?.language ?? ACCOUNT_SETTING_DEFAULTS.language);
+    byId("watchAlertsRow").hidden = !dueListShown;
   }
+  saveOnChange(remindersSwitch, "dueReminders");
+  saveOnChange(watchAlertsSwitch, "watchAlerts");
   passSwitch.addEventListener("change", async () => {
     const wanted = passSwitch.checked;
     passSwitch.disabled = true;

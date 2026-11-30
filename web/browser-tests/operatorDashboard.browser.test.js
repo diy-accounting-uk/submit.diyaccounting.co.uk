@@ -393,7 +393,7 @@ test.describe("Operator Dashboard", () => {
         "integrationsCompaniesHousePanel",
         "integrationsStripePanel",
       ],
-      "ops": ["table-uptime", "table-operator-effort"],
+      "ops": ["table-uptime", "table-operator-effort", "deploymentsPanel"],
       "affiliates": ["heldPassesPanel", "familyAffiliatesPanel", "affiliateGroupsPanel"],
       "aws-prod": ["awsLinksPanel"],
       "aws-ci": ["awsLinksPanel"],
@@ -540,7 +540,7 @@ test.describe("Operator Dashboard", () => {
     await loadDashboard(page);
 
     await expect(page.locator("#objectivesContainer > .objective, #objectivesContainer > [data-objective-slot] > .objective")).toHaveCount(
-      26,
+      27,
     );
     const ids = await page.evaluate(() => [...document.querySelectorAll("#objectivesContainer .objective")].map((section) => section.id));
     expect(ids).toEqual([
@@ -567,6 +567,7 @@ test.describe("Operator Dashboard", () => {
       "companyAccountsPanel",
       "reservePanel",
       "monthlyMarketingBudgetPanel",
+      "deploymentsPanel",
       "operatorsPanel",
       "familyAffiliatesPanel",
       "affiliateGroupsPanel",
@@ -592,7 +593,7 @@ test.describe("Operator Dashboard", () => {
         refresh: section.querySelector(".refresh-link")?.getAttribute("href"),
       })),
     );
-    expect(sections).toHaveLength(26);
+    expect(sections).toHaveLength(27);
     for (const section of sections) {
       expect(section.anchor).toBe("#" + section.id);
       expect(section.refresh).toBe("?refresh=15#" + section.id);
@@ -824,6 +825,50 @@ test.describe("Operator Dashboard", () => {
     await expect(page.locator('.objective[data-objective-id="low-running-cost"] .cost-drivers')).toContainText(
       "No CloudWatch charges published yet.",
     );
+  });
+
+  test("lists each account's deployments on Ops: age, status with the first failure, pointer, self-destruct and slot claim", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await setupRoutes(page);
+    await loadDashboard(page);
+    await openTab(page, "ops");
+
+    const panel = page.locator("#deploymentsPanel");
+    await expect(panel).toBeVisible();
+    await expect(panel.locator("h3")).toHaveText(["prod", "ci"]);
+    await expect(panel.locator(".subtitle").nth(2)).toHaveText("Read 8 Sept 2026, 03:15 UTC. Last-known-good: ci-set1. 2 deployments.");
+    const ci = panel.locator('table[data-environment="ci"]');
+    await expect(ci.locator("th")).toHaveText(["Deployment", "Age", "Status", "Pointer", "Self-destruct", "Slot claim"]);
+    await expect(ci.locator("tbody tr").nth(0).locator("td")).toHaveText([
+      "ci-set2",
+      "0 h",
+      "UPDATE_ROLLBACK_COMPLETE. First failure: HttpApiIntegration in ci-set2-app-ApiStack, UPDATE_FAILED: Invalid Lambda function ARN",
+      "",
+      "8 Sept 2026, 08:45 UTC",
+      "Run 46236570194 for refs/heads/claude/harbour-fixes",
+    ]);
+    await expect(ci.locator("tbody tr").nth(0)).toHaveClass(/deployment-row--failed/);
+    await expect(ci.locator('tr[data-deployment="ci-set1"] td').nth(3)).toHaveText("Last-known-good");
+    await expect(panel.locator('table[data-environment="prod"] tbody tr td').nth(1)).toHaveText("2 d");
+    await panel.screenshot({ path: "target/screenshots/operator-dashboard-deployments.png" });
+  });
+
+  test("shows an account whose deployments could not be read with its error", async ({ page }) => {
+    await setupRoutes(page, {
+      snapshotBody: {
+        ...FIXTURE_SNAPSHOT,
+        deployments: { environments: [{ envName: "ci", readAt: "2026-09-08T03:15:00.000Z", error: "AccessDenied: sts:AssumeRole" }] },
+      },
+    });
+    await loadDashboard(page);
+    await openTab(page, "ops");
+
+    await expect(page.locator("#deploymentsPanel .deployments-error")).toHaveText(
+      "Not read at 8 Sept 2026, 03:15 UTC: AccessDenied: sts:AssumeRole",
+    );
+    await expect(page.locator("#deploymentsPanel table")).toHaveCount(0);
   });
 
   test("ends the page with the Operators, Family affiliates, Affiliates by group and AWS links sections", async ({ page }) => {
@@ -1357,6 +1402,54 @@ test.describe("Operator Dashboard", () => {
     await expect(page.locator("#activitiesPanel")).toBeHidden();
   });
 
+  test("shows the filing fees against the caps, the subscribers nearest their cap, the holds and the open disputes", async ({ page }) => {
+    const filingFees = {
+      windowDays: 30,
+      caps: { perSubscriberPence: 15000, perEnvironmentPence: 15000 },
+      totalPence: 12270,
+      unseasonedPence: 6135,
+      environmentCapShare: 0.409,
+      nearestCap: [
+        { hashedSub: "a".repeat(64), pence: 6135, share: 0.409 },
+        { hashedSub: "b".repeat(64), pence: 6135, share: 0.409 },
+      ],
+      heldAccounts: [{ hashedSub: "c".repeat(64), holdId: "dp_1", reason: "dispute", heldAt: "2026-11-20T10:00:00.000Z" }],
+      openDisputes: [],
+    };
+    await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT, filingFees } });
+    await loadDashboard(page);
+
+    const panel = page.locator("#filingFeesPanel");
+    await expect(panel).toBeVisible();
+    await expect(panel.locator("h2")).toHaveText("Filing fees");
+    await expect(panel.locator(".subtitle")).toHaveText("Fees paid in the last 30 days, against the caps");
+    const [totals, nearest, held, disputes] = await panel.locator("table").all();
+    await expect(totals.locator("tbody tr").nth(0).locator("td")).toHaveText(["All filing fees", "£122.70", "n/a", "n/a"]);
+    await expect(totals.locator("tbody tr").nth(1).locator("td")).toHaveText([
+      "Fees paid by unseasoned subscribers",
+      "£61.35",
+      "£150.00",
+      "40.9%",
+    ]);
+    await expect(nearest.locator("caption")).toHaveText("Nearest the subscriber cap of £150.00");
+    await expect(nearest.locator("tbody tr")).toHaveCount(2);
+    await expect(nearest.locator("tbody tr").nth(0).locator("td").nth(0)).toHaveText("aaaaaaaa");
+    await expect(nearest.locator("tbody tr").nth(0).locator("td").nth(0)).toHaveAttribute("title", "a".repeat(64));
+    await expect(held.locator("tbody tr td").nth(1)).toHaveText("dispute");
+    await expect(held.locator("tbody tr td").nth(2)).toContainText("UTC");
+    await expect(disputes.locator("tbody tr td")).toHaveText("none");
+
+    const panelIds = await page.locator("main section.objective[id$='Panel']").evaluateAll((nodes) => nodes.map((node) => node.id));
+    expect(panelIds.indexOf("filingFeesPanel")).toBe(panelIds.indexOf("operatorsPanel") - 1);
+  });
+
+  test("has no filing fees panel when the snapshot carries no filing fees block", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await expect(page.locator("#filingFeesPanel")).toHaveCount(0);
+  });
+
   test("leaves a 403 to the shared status message and draws no second notice", async ({ page }) => {
     await page.addInitScript(() => {
       window.shownFailures = [];
@@ -1838,6 +1931,13 @@ test.describe("Operator Dashboard", () => {
       await expect(costs.locator('.chart-legend-item[data-series-id="Tax"]')).toHaveAttribute("aria-pressed", "false");
       await costs.scrollIntoViewIfNeeded();
       await costs.screenshot({ path: "target/screenshots/operator-dashboard-reviewed-costs.png" });
+      await costs.locator('.chart-mode[data-mode-id="service"]').click();
+      await expect(pressed(costs)).toHaveText(["All services", "Amazon Bedrock", "Amazon Simple Storage Service", "AWS Lambda"]);
+      await expect(costs.locator(".chart-legend-item", { hasText: "AWS Lambda" })).toHaveAttribute(
+        "title",
+        "Dollars billed for the AWS service AWS Lambda across all accounts.",
+      );
+      await costs.screenshot({ path: "target/screenshots/operator-dashboard-reviewed-costs-service.png" });
       await costs.locator('.chart-mode[data-mode-id="deployment"]').click();
       await expect(pressed(costs)).toHaveText(["prod", "ci-set1"]);
       await costs.screenshot({ path: "target/screenshots/operator-dashboard-reviewed-costs-deployment.png" });

@@ -100,9 +100,18 @@ vi.mock("@app/services/companiesHouseXmlGateway.js", async (importOriginal) => (
 // paid charge), markChargeUsed spends it once the gateway accepts the envelope.
 const mockHasPaidCharge = vi.fn();
 const mockMarkChargeUsed = vi.fn();
+const mockIsAccountHeld = vi.fn(async () => false);
+const mockRefuseHeldAccountFee = vi.fn(async () => ({
+  message: "This account is held, so the fee has been refunded and nothing was sent to Companies House",
+  error: { code: "fee-account-held", refunded: true },
+}));
+const mockRefusedChargeCode = vi.fn(async () => null);
 vi.mock("@app/services/activityCharges.js", () => ({
   hasPaidCharge: (...args) => mockHasPaidCharge(...args),
   markChargeUsed: (...args) => mockMarkChargeUsed(...args),
+  isAccountHeld: (...args) => mockIsAccountHeld(...args),
+  refuseHeldAccountFee: (...args) => mockRefuseHeldAccountFee(...args),
+  refusedChargeCode: (...args) => mockRefusedChargeCode(...args),
 }));
 
 import {
@@ -516,6 +525,52 @@ describe("companiesHouseConfirmationStatementPost ingestHandler", () => {
     const response = await companiesHouseConfirmationStatementPostHandler(buildEvent());
     expect(response.statusCode).toBe(201);
     expect(mockMarkChargeUsed).toHaveBeenCalledWith(expect.any(String), "file-confirmation-statement", "00000004:2025-09-21");
+  });
+
+  test("a held account's paid fee is refunded, nothing is sent and the answer is 403 fee-account-held", async () => {
+    mockParsePaymentPeriodsResponse.mockReturnValue({ periods: [{ periodPaid: false }] });
+    mockHasPaidCharge.mockResolvedValue(true);
+    mockIsAccountHeld.mockResolvedValueOnce(true);
+
+    const response = await companiesHouseConfirmationStatementPostHandler(buildEvent());
+
+    expect(response.statusCode).toBe(403);
+    expect(parseResponseBody(response)).toMatchObject({ code: "fee-account-held", refunded: true });
+    expect(mockRefuseHeldAccountFee).toHaveBeenCalledWith(
+      expect.any(String),
+      "file-confirmation-statement",
+      "00000004:2025-09-21",
+      "the fee",
+    );
+    expect(mockBuildConfirmationStatementSubmission).not.toHaveBeenCalled();
+    expect(mockMarkChargeUsed).not.toHaveBeenCalled();
+  });
+
+  test("a held account whose paid fee could not be refunded gets the refusal as the refund answered it", async () => {
+    mockParsePaymentPeriodsResponse.mockReturnValue({ periods: [{ periodPaid: false }] });
+    mockHasPaidCharge.mockResolvedValue(true);
+    mockIsAccountHeld.mockResolvedValueOnce(true);
+    mockRefuseHeldAccountFee.mockResolvedValueOnce({
+      message: "This account is held, so nothing was sent to Companies House; the fee was not refunded (no-payment)",
+      error: { code: "fee-account-held", refunded: false, refundReason: "no-payment" },
+    });
+
+    const response = await companiesHouseConfirmationStatementPostHandler(buildEvent());
+
+    expect(response.statusCode).toBe(403);
+    expect(parseResponseBody(response)).toMatchObject({ code: "fee-account-held", refunded: false, refundReason: "no-payment" });
+    expect(mockBuildConfirmationStatementSubmission).not.toHaveBeenCalled();
+  });
+
+  test("the 402 carries the code a refused payment was recorded with", async () => {
+    mockParsePaymentPeriodsResponse.mockReturnValue({ periods: [{ periodPaid: false }] });
+    mockHasPaidCharge.mockResolvedValue(false);
+    mockRefusedChargeCode.mockResolvedValueOnce("fee-card-not-subscription");
+
+    const response = await companiesHouseConfirmationStatementPostHandler(buildEvent());
+
+    expect(response.statusCode).toBe(402);
+    expect(parseResponseBody(response).code).toBe("fee-card-not-subscription");
   });
 
   test("does not mark a charge used when the payment period was already paid through Companies House", async () => {

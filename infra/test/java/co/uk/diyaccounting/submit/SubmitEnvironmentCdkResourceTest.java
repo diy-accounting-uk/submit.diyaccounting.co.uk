@@ -44,6 +44,7 @@ import software.amazon.awscdk.assertions.Template;
     @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "us-east-1"),
 })
+@WithFilingFeeSettings
 class SubmitEnvironmentCdkResourceTest {
 
     @Test
@@ -142,8 +143,8 @@ class SubmitEnvironmentCdkResourceTest {
         //      (one UpdateTable to enable, one DescribeTable to read the stream ARN)
         // TTL: passes, subscriptions, the due list and the Companies House cache join the tables that
         //      already had it; the cache has no PITR
-        Template.fromStack(env.dataStack).resourceCountIs("Custom::AWS", 157);
-        Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsurePitr", 68);
+        Template.fromStack(env.dataStack).resourceCountIs("Custom::AWS", 160);
+        Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsurePitr", 70);
         // The Companies House cache has no PITR, so a wait holds its TTL until the table is ACTIVE.
         Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsureTableActive", 1);
 
@@ -930,7 +931,7 @@ class SubmitEnvironmentCdkResourceTest {
      * permissions at all, so a wildcard there is the narrowest grant that exists. The CloudWatch
      * Logs delivery actions below are the same story for a state machine with {@code logs()}
      * execution logging enabled: CDK grants them itself, and none of them accepts a resource ARN.
-     * {@code s3:ListAllMyBuckets} also accepts no resource ARN.
+     * {@code s3:ListAllMyBuckets} and {@code cloudformation:ListStacks} also accept no resource ARN.
      */
     private static void assertNoUnscopedIamResources(Template template) {
         var offenders = new ArrayList<String>();
@@ -973,6 +974,7 @@ class SubmitEnvironmentCdkResourceTest {
                                 || "cloudwatch:GetMetricWidgetImage".equals(String.valueOf(a))
                                 || "cloudwatch:GetMetricData".equals(String.valueOf(a))
                                 || "s3:ListAllMyBuckets".equals(String.valueOf(a))
+                                || "cloudformation:ListStacks".equals(String.valueOf(a))
                                 || "logs:GetQueryResults".equals(String.valueOf(a))
                                 || "logs:StopQuery".equals(String.valueOf(a))
                                 || LOG_DELIVERY_ACTIONS.contains(String.valueOf(a)));

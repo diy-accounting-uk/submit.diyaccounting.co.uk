@@ -176,6 +176,31 @@ test.describe("The company reports index", () => {
     }
   }
 
+  for (const language of ["en", "cy"]) {
+    for (const width of [1280, 390]) {
+      test(`the reports state their own status, not the lookup's, at ${width}px (${language})`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page);
+        const prefix = language === "cy" ? "/cy" : "";
+        await page.goto(`${BASE}${prefix}${COMPANY}/reports`, { waitUntil: "networkidle" });
+        await expect(page.locator("#drillView")).toBeVisible({ timeout: 15000 });
+        const line = page.locator("#mainContent > [data-feature-status]");
+        const reportsMeaning =
+          language === "cy"
+            ? "Mae’r adroddiadau yn darllen cofrestr fyw Tŷ’r Cwmnïau."
+            : "The reports read the live Companies House register.";
+        await expect(line).toHaveAttribute("data-feature-status", "production");
+        await expect(line).toContainText(language === "cy" ? "Statws: cynhyrchu" : "Status: production.");
+        await expect(line).toContainText(reportsMeaning);
+
+        await page.locator("#drillNav a").first().click();
+        await expect(page.locator("#drillOverview")).toBeVisible({ timeout: 15000 });
+        await expect(line).toHaveAttribute("data-feature-status", "production");
+        await expect(line).not.toContainText(reportsMeaning);
+      });
+    }
+  }
+
   test("moves to a report's view without reloading the page", async ({ page }) => {
     const reportRequests = [];
     await serveSite(page, { reportRequests });
@@ -310,15 +335,43 @@ test.describe("A company report's view", () => {
     await expect(page.locator(".company-report-source")).toHaveCount(0);
   });
 
-  test("gives the lookup's rate-limit message when the route answers 429", async ({ page }) => {
+  test("says Companies House is rate limiting when the route answers 429 for Companies House's stop", async ({ page }) => {
     await serveSite(page, {
-      reportAnswer: { status: 429, body: { message: "Too many Companies House lookups just now." }, headers: { "Retry-After": "120" } },
+      reportAnswer: {
+        status: 429,
+        body: { message: "Too many Companies House lookups just now.", reason: "companies_house" },
+        headers: { "Retry-After": "120" },
+      },
     });
     await page.goto(`${BASE}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
     await expect(page.locator(".company-report-state")).toHaveText(
       "Companies House is rate limiting our lookups. Try again in 120 seconds.",
     );
     await expect(page.locator(".company-report-state")).toHaveAttribute("role", "status");
+  });
+
+  test("says the person has looked up a lot of records when the route answers 429 for the account's own limit", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 429,
+        body: { message: "Too many Companies House lookups just now.", reason: "account_share" },
+        headers: { "Retry-After": "48" },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-state")).toHaveText(
+      "You have looked up a lot of company records in the last few minutes. Try again in 48 seconds.",
+    );
+  });
+
+  test("says the person has looked up a lot of records, with no wait time, when the budget of all refuses with none", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: { status: 429, body: { message: "Too many Companies House lookups just now.", reason: "all_accounts" } },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-state")).toHaveText(
+      "You have looked up a lot of company records in the last few minutes. Try again in a few minutes.",
+    );
   });
 
   test("says a partial report shows only what was already read, with the time to try again", async ({ page }) => {
@@ -441,6 +494,89 @@ test.describe("A company report's view", () => {
   });
 });
 
+test.describe("The share capital report's view", () => {
+  const CAPITAL_ANSWER = {
+    readAt: READ_AT,
+    filings: [
+      {
+        transactionId: "TX1",
+        category: "capital",
+        type: "SH01",
+        date: "2022-02-03",
+        description: "capital-allotment-shares",
+        capital: [{ currency: "GBP", figure: "100" }],
+      },
+      { transactionId: "TX2", category: "capital", type: "SH01", date: "2023-04-05", description: "capital-allotment-shares", capital: [] },
+      {
+        transactionId: "TX3",
+        category: "confirmation-statement",
+        type: "CS01",
+        date: "2024-03-10",
+        description: "confirmation-statement-with-no-updates",
+        capital: [],
+        madeUpDate: "2024-03-06",
+        documentUrl:
+          "https://find-and-update.company-information.service.gov.uk/company/04512345/filing-history/TX3/document?format=pdf&download=0",
+      },
+    ],
+    soleControllingPsc: true,
+    shares: { shares: 1000, nominalValue: 1000, shareClass: "OrdinaryShareClass1Member", periodEnd: "2025-03-31", transactionId: "AA1" },
+  };
+
+  test("shows each allotment and confirmation statement, the 75% line, the shares and the definitions", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: CAPITAL_ANSWER } });
+    await page.goto(`${BASE}${COMPANY}/reports/capital`, { waitUntil: "networkidle" });
+    const view = page.locator("#drillView");
+    const rows = view.locator(".company-report-filing");
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toHaveText("Allotment of shares (SH01), processed 3 February 2022. Statement of capital: £100.");
+    await expect(rows.nth(1)).toHaveText("Allotment of shares (SH01), processed 5 April 2023.");
+    await expect(rows.nth(2)).toContainText("Confirmation statement (CS01), processed 10 March 2024, made up to 6 March 2024.");
+    await expect(rows.nth(2)).toContainText("The shareholder list is in this document.");
+    await expect(rows.nth(2).locator("a")).toHaveAttribute("href", /\/company\/04512345\/filing-history\/TX3\/document/);
+    await expect(rows.nth(0).locator("a")).toHaveCount(0);
+    await expect(view.locator(".company-report-sole-psc")).toHaveText(
+      "One person with significant control holds 75% or more of the shares",
+    );
+    await expect(view.locator(".company-report-shares")).toHaveText(
+      "Last filed accounts, year ended 31 March 2025: 1,000 shares. Nominal value: 1,000. Class: ordinary share class 1.",
+    );
+    await expect(view.locator(".company-report-terms dt")).toHaveText(["Allotment", "Statement of capital", "Nominal value"]);
+    await expect(view.locator(".company-report-terms dd").nth(1)).toHaveText(
+      "The number, class and value of the company's shares on a date.",
+    );
+    expect(await scrollsSideways(page)).toBe(false);
+  });
+
+  test("says when the register shows no capital filings and no shares were read", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: { readAt: READ_AT, filings: [], soleControllingPsc: false, shares: null, sharesReason: "not-read" },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/capital`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-empty")).toHaveText(
+      "The register shows no capital filings or confirmation statements for this company.",
+    );
+    await expect(page.locator(".company-report-sole-psc")).toHaveCount(0);
+    await expect(page.locator(".company-report-shares")).toHaveText("Submit has not read the shares from the last filed accounts.");
+  });
+
+  test("gives the rows in Welsh", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: CAPITAL_ANSWER } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/capital`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-filing").first()).toHaveText(
+      "Dyraniad cyfranddaliadau (SH01), proseswyd ar 3 Chwefror 2022. Datganiad cyfalaf: £100.",
+    );
+    await expect(page.locator(".company-report-horizon")).toContainText("Mae’r rhestr cyfranddalwyr yn y ddogfen hon.");
+    const shares = page.locator(".company-report-shares");
+    await expect(shares).toContainText("dosbarth cyfranddaliadau cyffredin 1");
+    await expect(shares).not.toContainText("ordinary");
+    await expect(shares).not.toContainText("£");
+  });
+});
+
 test.describe("The words a reader of the reports sees", () => {
   const reports = ["filings", "people", "capital", "charges", "history", "accounts"];
   const answers = [
@@ -472,4 +608,1039 @@ test.describe("The words a reader of the reports sees", () => {
       }
     });
   }
+});
+
+// The filing record of a private company: its first accounts processed 30 days after the usual
+// time limit, its later accounts and its confirmation statement within theirs, and a change of
+// accounting reference date.
+const FILINGS = {
+  companyNumber: "04512345",
+  readAt: READ_AT,
+  companyType: "ltd",
+  limitsApply: true,
+  next: {
+    accounts: { madeUpTo: "2026-03-31", dueOn: "2026-12-31", overdue: false },
+    confirmationStatement: { madeUpTo: "2027-08-14", dueOn: "2027-08-28", overdue: true },
+  },
+  referenceDateChanges: [{ transactionId: "MzR1", processedOn: "2024-02-01", newDate: "2024-03-31" }],
+  rows: [
+    {
+      kind: "confirmation-statement",
+      type: "CS01",
+      transactionId: "MzC1",
+      madeUpTo: "2026-08-14",
+      processedOn: "2026-08-20",
+      daysAfterPeriodEnd: 6,
+      rule: "confirmation-statement",
+      limitDate: "2026-08-28",
+      limitDays: 14,
+    },
+    {
+      kind: "accounts",
+      type: "AA",
+      transactionId: "MzA2",
+      madeUpTo: "2024-03-31",
+      processedOn: "2024-12-18",
+      daysAfterPeriodEnd: 262,
+      rule: "accounts",
+      limitDate: "2024-12-31",
+      limitDays: 275,
+    },
+    {
+      kind: "accounts",
+      type: "AA",
+      transactionId: "MzA1",
+      madeUpTo: "2003-08-31",
+      processedOn: "2004-06-13",
+      daysAfterPeriodEnd: 287,
+      rule: "first-accounts",
+      limitDate: "2004-05-14",
+      limitDays: 257,
+      daysAfterLimit: 30,
+    },
+  ],
+  counts: { accounts: 2, accountsAfterLimit: 1, confirmationStatements: 1, confirmationStatementsAfterLimit: 0, annualReturns: 0 },
+};
+
+test.describe("The filing record view", () => {
+  for (const width of [1280, 390]) {
+    test(`states each filing's processed date, its days and its usual time limit, with no word that judges, at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page, { reportAnswer: { status: 200, body: FILINGS } });
+      await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+      const view = page.locator("#drillView");
+      await expect(view.locator(".company-report-filing")).toHaveCount(3);
+
+      await expect(view.locator(".company-report-next")).toHaveText([
+        "Next accounts: made up to 31 March 2026, due by 31 December 2026.",
+        "Next confirmation statement: made up to 14 August 2027, due by 28 August 2027.",
+      ]);
+      await expect(view.locator(".company-report-overdue")).toHaveText("The register marks this confirmation statement as overdue.");
+      await expect(view.locator(".company-report-reference-date")).toHaveText(
+        "Change of accounting reference date processed on 1 February 2024. A change of accounting reference date can move the time limit.",
+      );
+      await expect(view.locator(".company-report-count")).toHaveText(
+        "2 accounts filings; 1 processed after the usual time limit. 1 confirmation statement; 0 processed after the usual time limit.",
+      );
+
+      const later = view.locator(".company-report-filing").nth(1);
+      await expect(later).toContainText("Accounts made up to 31 March 2024");
+      await expect(later).toContainText("Processed by Companies House on 18 December 2024, 262 days after the period end.");
+      await expect(later).toContainText("The usual time limit is 9 months (275 days).");
+      await expect(later.locator("a")).toHaveAttribute("href", "/companies-house/company/04512345/accounts/2024-03-31/MzA2");
+
+      const first = view.locator(".company-report-filing--after-limit");
+      await expect(first).toHaveCount(1);
+      await expect(first).toContainText(
+        "The usual time limit for a company's first accounts is 21 months after incorporation, 14 May 2004 (257 days after the period end).",
+      );
+      await expect(first.locator(".company-report-after-limit")).toHaveText("Processed 30 days after the usual time limit.");
+
+      const statement = view.locator(".company-report-filing").first();
+      await expect(statement).toContainText("Processed by Companies House on 20 August 2026, 6 days after the made-up date.");
+      await expect(statement).toContainText("The usual time limit is 14 days after the made-up date.");
+      await expect(statement.locator("a")).toHaveAttribute("href", "/companies-house/company/04512345/confirmation-statement/2026-08-14");
+
+      expect(bannedWordsIn([await view.innerText()], "filings")).toEqual([]);
+      expect(await scrollsSideways(page)).toBe(false);
+      fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `report-filings-${width}.png`), fullPage: true });
+    });
+  }
+
+  test("shows a public company's days only, and says why", async ({ page }) => {
+    const rows = [{ ...FILINGS.rows[1], rule: null, limitDate: undefined, limitDays: undefined }];
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: {
+          ...FILINGS,
+          companyType: "plc",
+          limitsApply: false,
+          rows,
+          counts: { ...FILINGS.counts, accounts: 1, accountsAfterLimit: 0 },
+        },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-days-only")).toHaveText(
+      "GOV.UK's usual time limits are for a private company, so this report shows the days for each filing only.",
+    );
+    await expect(page.locator(".company-report-filing")).not.toContainText("usual time limit is");
+    await expect(page.locator(".company-report-count")).toContainText("1 accounts filing; 0 processed after the usual time limit.");
+  });
+
+  test("says when the register holds no accounts or confirmation statements", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { ...FILINGS, rows: [], referenceDateChanges: [], counts: {} } } });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-empty")).toHaveText(
+      "The register holds no accounts or confirmation statements for this company.",
+    );
+  });
+
+  test("states the filing record in Welsh, with Welsh dates and a link to the Welsh drill-down", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: FILINGS } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    const view = page.locator("#drillView");
+    const later = view.locator(".company-report-filing").nth(1);
+    await expect(later).toContainText("Cyfrifon wedi’u gwneud hyd at 31 Mawrth 2024");
+    await expect(later).toContainText("Proseswyd gan Dŷ’r Cwmnïau ar 18 Rhagfyr 2024, 262 diwrnod ar ôl diwedd y cyfnod.");
+    await expect(later.locator("a")).toHaveAttribute("href", "/cy/companies-house/company/04512345/accounts/2024-03-31/MzA2");
+    expect(bannedWordsIn([await view.innerText()], "filings", "cy")).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "report-filings-welsh.png"), fullPage: true });
+  });
+
+  test("lists amended accounts as an amendment of their period, with no time limit and outside the count", async ({ page }) => {
+    const amended = {
+      kind: "amended-accounts",
+      type: "AAMD",
+      transactionId: "MzM1",
+      madeUpTo: "2024-03-31",
+      processedOn: "2025-06-02",
+      daysAfterPeriodEnd: 428,
+      rule: null,
+    };
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: { ...FILINGS, rows: [amended, ...FILINGS.rows], counts: { ...FILINGS.counts, amendedAccounts: 1 } },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    const row = page.locator(".company-report-filing").first();
+    await expect(row.locator("a")).toHaveText("Amended accounts made up to 31 March 2024");
+    await expect(row.locator("a")).toHaveAttribute("href", "/companies-house/company/04512345/accounts/2024-03-31/MzM1");
+    await expect(row).toContainText("Processed by Companies House on 2 June 2025, 428 days after the period end.");
+    await expect(row).not.toContainText("usual time limit");
+    await expect(page.locator(".company-report-count")).toContainText("2 accounts filings; 1 processed after the usual time limit.");
+  });
+
+  test("says Companies House has no company with the number", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { notFound: true, readAt: READ_AT } } });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-empty")).toHaveText("Companies House has no company with this number.");
+    await expect(page.locator(".company-report-count")).toHaveCount(0);
+  });
+
+  test("says the record could not be read, and states nothing about the register, when no read answered", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { partial: true, retryAfterSeconds: 60, rows: [], counts: {} } } });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-empty")).toHaveText(
+      "Submit could not read this company's record from Companies House. Try again later.",
+    );
+    await expect(page.locator(".company-report-read")).toHaveCount(0);
+    await expect(page.locator(".company-report-count")).toHaveCount(0);
+  });
+
+  test("claims no empty register when the filing history was cut short before any row", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { ...FILINGS, rows: [], partial: true, retryAfterSeconds: 60 } } });
+    await page.goto(`${BASE}${COMPANY}/reports/filings`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-state")).toContainText("This report shows only the parts Submit had already read.");
+    await expect(page.locator(".company-report-empty")).toHaveCount(0);
+  });
+});
+
+test.describe("The charges and insolvency report", () => {
+  const CHARGES_ANSWER = {
+    status: 200,
+    body: {
+      readAt: READ_AT,
+      hasCharges: true,
+      hasInsolvencyHistory: true,
+      charges: {
+        counts: { outstanding: 1, partSatisfied: 0, satisfied: 1 },
+        truncated: false,
+        items: [
+          {
+            chargeCode: "000000020002",
+            createdOn: "2018-03-12",
+            deliveredOn: "2018-03-20",
+            status: "outstanding",
+            personsEntitled: ["Example Bank PLC"],
+            classification: "A registered charge",
+            containsFixedCharge: true,
+            containsFloatingCharge: true,
+          },
+          {
+            chargeCode: "000000020001",
+            createdOn: "2009-06-01",
+            deliveredOn: "2009-06-10",
+            status: "satisfied",
+            satisfiedOn: "2017-11-30",
+            personsEntitled: ["Example Finance Limited"],
+            classification: "Debenture",
+            containsFixedCharge: false,
+            containsFloatingCharge: true,
+          },
+        ],
+      },
+      insolvency: {
+        cases: [
+          {
+            type: "creditors-voluntary-liquidation",
+            number: "1",
+            dates: [
+              { type: "wound-up-on", date: "2024-02-05" },
+              { type: "dissolved-on", date: "2025-09-12" },
+            ],
+            practitioners: [{ name: "Jane Example", role: "final-liquidator", appointedOn: "2024-02-05" }],
+          },
+        ],
+      },
+    },
+  };
+
+  const EXPECTED = {
+    English: {
+      counts: "Outstanding: 1. Part satisfied: 0. Satisfied: 1.",
+      charge:
+        "Charge created 12 March 2018, delivered 20 March 2018. Persons entitled: Example Bank PLC. Status: outstanding. It contains a fixed charge and a floating charge.",
+      satisfied: "Status: satisfied on 30 November 2017. It contains a floating charge.",
+      caseTitle: "Case 1: Creditors’ voluntary liquidation",
+      woundUp: "Wound up on 5 February 2024.",
+      practitioner: "Jane Example, liquidator, appointed 5 February 2024.",
+    },
+    Welsh: {
+      counts: "Heb eu bodloni: 1. Wedi’u bodloni’n rhannol: 0. Wedi’u bodloni: 1.",
+      charge: "Personau â hawl: Example Bank PLC. Statws: heb ei fodloni. Mae’n cynnwys arwystl sefydlog ac arwystl arnawf.",
+      satisfied: "Statws: wedi’i fodloni ar 30 Tachwedd 2017. Mae’n cynnwys arwystl arnawf.",
+      caseTitle: "Achos 1: Datodiad gwirfoddol gan gredydwyr",
+      woundUp: "Dirwynwyd i ben ar 5 Chwefror 2024.",
+      practitioner: "Jane Example, datodwr, a benodwyd 5 Chwefror 2024.",
+    },
+  };
+
+  for (const language of LANGUAGES) {
+    for (const width of [1280, 390]) {
+      test(`shows each charge, the counts and the insolvency case in ${language.name} at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: CHARGES_ANSWER });
+        await page.goto(`${BASE}${language.prefix}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
+        const rows = page.locator("#drillView .company-report-rows");
+        const expected = EXPECTED[language.name];
+        await expect(rows.locator(".company-report-counts")).toHaveText(expected.counts);
+        await expect(rows).toContainText("000000020002: A registered charge");
+        await expect(rows).toContainText(expected.charge);
+        await expect(rows).toContainText(expected.satisfied);
+        await expect(rows).toContainText(expected.caseTitle);
+        await expect(rows).toContainText(expected.woundUp);
+        await expect(rows).toContainText(expected.practitioner);
+        await expect(page.locator("#drillView .company-report-source")).toContainText(language.source);
+        expect(await scrollsSideways(page)).toBe(false);
+        fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+        await page.screenshot({ path: path.join(SCREENSHOT_DIR, `charges-${language.name.toLowerCase()}-${width}.png`), fullPage: true });
+      });
+    }
+  }
+
+  test("says the register shows no charges and no insolvency case for a company with neither", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: { readAt: READ_AT, hasCharges: false, hasInsolvencyHistory: false, charges: null, insolvency: null },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/charges`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView .company-report-rows");
+    await expect(rows).toContainText("The register shows no charges for this company.");
+    await expect(rows).toContainText("The register shows no insolvency case for this company.");
+  });
+});
+
+const PEOPLE_ANSWER = {
+  readAt: READ_AT,
+  counts: {
+    currentDirectors: 2,
+    currentPersonsWithSignificantControl: 1,
+    directorsByYear: [
+      { year: 2026, appointed: 0, resigned: 0 },
+      { year: 2025, appointed: 1, resigned: 0 },
+      { year: 2024, appointed: 0, resigned: 0 },
+      { year: 2023, appointed: 0, resigned: 1 },
+      { year: 2022, appointed: 0, resigned: 0 },
+    ],
+  },
+  personsWithSignificantControl: [
+    {
+      name: "Mrs Eleanor Bramwell",
+      kind: "individual-person-with-significant-control",
+      notifiedOn: "2019-05-04",
+      naturesOfControl: ["ownership-of-shares-75-to-100-percent", "voting-rights-75-to-100-percent-as-trust"],
+    },
+    {
+      name: "Mr Marcus Tennant",
+      kind: "individual-person-with-significant-control",
+      notifiedOn: "2019-05-04",
+      ceasedOn: "2023-06-30",
+      naturesOfControl: ["ownership-of-shares-25-to-50-percent"],
+    },
+  ],
+  statements: [{ statement: "psc-details-not-confirmed", notifiedOn: "2023-07-14", ceasedOn: "2023-09-01" }],
+  events: [
+    { date: "2025-03-10", event: "appointed", name: "HALDANE, Priya", role: "director" },
+    { date: "2023-09-01", event: "statement-ceased", statement: "psc-details-not-confirmed" },
+    { date: "2023-07-14", event: "statement-notified", statement: "psc-details-not-confirmed" },
+    { date: "2023-06-30", event: "resigned", name: "TENNANT, Marcus", role: "director" },
+    { date: "2023-06-30", event: "psc-ceased", name: "Mr Marcus Tennant" },
+    { date: "2021-02-01", event: "appointed", name: "PRYS, Owen", role: "secretary" },
+    { date: "2019-05-04", event: "appointed", name: "BRAMWELL, Eleanor", role: "director" },
+    { date: "2019-05-04", event: "psc-notified", name: "Mrs Eleanor Bramwell" },
+  ],
+};
+
+const PEOPLE_LANGUAGES = [
+  {
+    name: "English",
+    language: "en",
+    prefix: "",
+    counts: ["Current directors: 2", "Current persons with significant control: 1"],
+    firstEvent: "HALDANE, Priya appointed director on 10 March 2025.",
+    resigned: "TENNANT, Marcus resigned as director on 30 June 2023.",
+    ceased: "Mr Marcus Tennant ceased to be a person with significant control on 30 June 2023.",
+    nature: "75% or more of the shares",
+    trust: "75% or more of the voting rights, with control over the trustees of a trust",
+    statement:
+      "The company has identified a person with significant control but has not confirmed all their details. Notified on 14 July 2023. Ceased on 1 September 2023.",
+    none: "The register lists no officers or persons with significant control.",
+  },
+  {
+    name: "Welsh",
+    language: "cy",
+    prefix: "/cy",
+    counts: ["Cyfarwyddwyr presennol: 2", "Personau presennol â rheolaeth arwyddocaol: 1"],
+    firstEvent: "Penodwyd HALDANE, Priya yn gyfarwyddwr ar 10 Mawrth 2025.",
+    resigned: "Ymddiswyddodd TENNANT, Marcus o fod yn gyfarwyddwr ar 30 Mehefin 2023.",
+    ceased: "Peidiodd Mr Marcus Tennant â bod yn berson â rheolaeth arwyddocaol ar 30 Mehefin 2023.",
+    nature: "75% neu fwy o’r cyfranddaliadau",
+    trust: "75% neu fwy o’r hawliau pleidleisio, gyda rheolaeth dros ymddiriedolwyr ymddiriedolaeth",
+    statement:
+      "Mae’r cwmni wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion. Hysbyswyd ar 14 Gorffennaf 2023. Daeth i ben ar 1 Medi 2023.",
+    none: "Nid yw’r gofrestr yn rhestru unrhyw swyddogion na phersonau â rheolaeth arwyddocaol.",
+  },
+];
+
+test.describe("The people report's view", () => {
+  for (const language of PEOPLE_LANGUAGES) {
+    for (const width of [1280, 390]) {
+      test(`shows the counts, the years, the timeline, the persons with significant control and the statements in ${language.name} at ${width}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: { status: 200, body: PEOPLE_ANSWER } });
+        await page.goto(`${BASE}${language.prefix}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
+        const rows = page.locator("#drillView .company-report-rows");
+        await expect(rows.locator(".company-report-counts li")).toHaveText(language.counts);
+        await expect(rows.locator(".company-report-people-years tbody tr")).toHaveCount(5);
+        await expect(rows.locator(".company-report-people-years tbody tr").nth(1)).toHaveText(/2025\s*1\s*0/);
+        const timeline = rows.locator(".company-report-timeline li");
+        await expect(timeline).toHaveCount(8);
+        await expect(timeline.first()).toHaveText(language.firstEvent);
+        await expect(timeline.nth(3)).toHaveText(language.resigned);
+        await expect(timeline.nth(4)).toHaveText(language.ceased);
+        await expect(rows.locator(".company-report-pscs > li")).toHaveCount(2);
+        await expect(rows.locator(".company-report-natures li").first()).toHaveText(language.nature);
+        await expect(rows.locator(".company-report-natures li").nth(1)).toHaveText(language.trust);
+        await expect(rows.locator(".company-report-statements li")).toHaveText([language.statement]);
+        expect(bannedWordsIn([await rows.innerText()], "people", language.language)).toEqual([]);
+        expect(await scrollsSideways(page)).toBe(false);
+        fs.mkdirSync(path.join(process.cwd(), "target/cr5"), { recursive: true });
+        await page.screenshot({ path: path.join(process.cwd(), `target/cr5/people-${language.language}-${width}.png`), fullPage: true });
+      });
+    }
+  }
+
+  test("says the register lists no one for a company with no officers or persons with significant control", async ({ page }) => {
+    const empty = {
+      readAt: READ_AT,
+      counts: { currentDirectors: 0, currentPersonsWithSignificantControl: 0, directorsByYear: [] },
+      events: [],
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: empty } });
+    await page.goto(`${BASE}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView .company-report-rows");
+    await expect(rows).toContainText(PEOPLE_LANGUAGES[0].none);
+    await expect(rows.locator(".company-report-pscs")).toHaveCount(0);
+    await expect(rows.locator(".company-report-statements")).toHaveCount(0);
+  });
+
+  test("gives a role and a nature of control the page has no words for as the register's own words", async ({ page }) => {
+    const answer = {
+      ...PEOPLE_ANSWER,
+      events: [{ date: "2024-01-02", event: "appointed", name: "QUAY STREET LLP", role: "judicial-factor" }],
+      personsWithSignificantControl: [
+        {
+          name: "Quay Holdings Limited",
+          notifiedOn: "2024-01-02",
+          naturesOfControl: ["right-to-name-the-ship"],
+        },
+      ],
+      statements: [],
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView .company-report-rows");
+    await expect(rows.locator(".company-report-timeline li")).toHaveText(["QUAY STREET LLP appointed judicial factor on 2 January 2024."]);
+    await expect(rows.locator(".company-report-natures li")).toHaveText(["right to name the ship"]);
+  });
+});
+
+// Every nature of control and every PSC statement code in Companies House's published enumeration
+// (psc_descriptions.yml in companieshouse/api-enumerations).
+const PSC_NATURE_CODES = [
+  "ownership-of-shares-25-to-50-percent",
+  "ownership-of-shares-50-to-75-percent",
+  "ownership-of-shares-75-to-100-percent",
+  "ownership-of-shares-25-to-50-percent-as-trust",
+  "ownership-of-shares-50-to-75-percent-as-trust",
+  "ownership-of-shares-75-to-100-percent-as-trust",
+  "ownership-of-shares-25-to-50-percent-as-firm",
+  "ownership-of-shares-50-to-75-percent-as-firm",
+  "ownership-of-shares-75-to-100-percent-as-firm",
+  "ownership-of-shares-more-than-25-percent-registered-overseas-entity",
+  "ownership-of-shares-more-than-25-percent-as-trust-registered-overseas-entity",
+  "ownership-of-shares-more-than-25-percent-as-firm-registered-overseas-entity",
+  "ownership-of-shares-more-than-25-percent-as-control-over-trust-registered-overseas-entity",
+  "ownership-of-shares-more-than-25-percent-as-control-over-firm-registered-overseas-entity",
+  "voting-rights-25-to-50-percent",
+  "voting-rights-50-to-75-percent",
+  "voting-rights-75-to-100-percent",
+  "voting-rights-25-to-50-percent-as-trust",
+  "voting-rights-50-to-75-percent-as-trust",
+  "voting-rights-75-to-100-percent-as-trust",
+  "voting-rights-25-to-50-percent-as-firm",
+  "voting-rights-50-to-75-percent-as-firm",
+  "voting-rights-75-to-100-percent-as-firm",
+  "voting-rights-more-than-25-percent-registered-overseas-entity",
+  "voting-rights-more-than-25-percent-as-trust-registered-overseas-entity",
+  "voting-rights-more-than-25-percent-as-firm-registered-overseas-entity",
+  "voting-rights-more-than-25-percent-as-control-over-trust-registered-overseas-entity",
+  "voting-rights-more-than-25-percent-as-control-over-firm-registered-overseas-entity",
+  "right-to-appoint-and-remove-directors",
+  "right-to-appoint-and-remove-directors-as-trust",
+  "right-to-appoint-and-remove-directors-as-firm",
+  "right-to-appoint-and-remove-directors-as-control-over-trust-registered-overseas-entity",
+  "right-to-appoint-and-remove-directors-as-control-over-firm-registered-overseas-entity",
+  "significant-influence-or-control",
+  "significant-influence-or-control-as-trust",
+  "significant-influence-or-control-as-firm",
+  "significant-influence-or-control-as-control-over-trust-registered-overseas-entity",
+  "significant-influence-or-control-as-control-over-firm-registered-overseas-entity",
+  "right-to-share-surplus-assets-25-to-50-percent-limited-liability-partnership",
+  "right-to-share-surplus-assets-50-to-75-percent-limited-liability-partnership",
+  "right-to-share-surplus-assets-75-to-100-percent-limited-liability-partnership",
+  "right-to-share-surplus-assets-25-to-50-percent-as-trust-limited-liability-partnership",
+  "right-to-share-surplus-assets-50-to-75-percent-as-trust-limited-liability-partnership",
+  "right-to-share-surplus-assets-75-to-100-percent-as-trust-limited-liability-partnership",
+  "right-to-share-surplus-assets-25-to-50-percent-as-firm-limited-liability-partnership",
+  "right-to-share-surplus-assets-50-to-75-percent-as-firm-limited-liability-partnership",
+  "right-to-share-surplus-assets-75-to-100-percent-as-firm-limited-liability-partnership",
+  "voting-rights-25-to-50-percent-limited-liability-partnership",
+  "voting-rights-50-to-75-percent-limited-liability-partnership",
+  "voting-rights-75-to-100-percent-limited-liability-partnership",
+  "voting-rights-25-to-50-percent-as-trust-limited-liability-partnership",
+  "voting-rights-50-to-75-percent-as-trust-limited-liability-partnership",
+  "voting-rights-75-to-100-percent-as-trust-limited-liability-partnership",
+  "voting-rights-25-to-50-percent-as-firm-limited-liability-partnership",
+  "voting-rights-50-to-75-percent-as-firm-limited-liability-partnership",
+  "voting-rights-75-to-100-percent-as-firm-limited-liability-partnership",
+  "right-to-appoint-and-remove-members-limited-liability-partnership",
+  "right-to-appoint-and-remove-members-as-trust-limited-liability-partnership",
+  "right-to-appoint-and-remove-members-as-firm-limited-liability-partnership",
+  "significant-influence-or-control-limited-liability-partnership",
+  "significant-influence-or-control-as-trust-limited-liability-partnership",
+  "significant-influence-or-control-as-firm-limited-liability-partnership",
+  "significant-influence-or-control-registered-overseas-entity",
+  "significant-influence-or-control-as-trust-registered-overseas-entity",
+  "significant-influence-or-control-as-firm-registered-overseas-entity",
+  "part-right-to-share-surplus-assets-25-to-50-percent",
+  "part-right-to-share-surplus-assets-50-to-75-percent",
+  "part-right-to-share-surplus-assets-75-to-100-percent",
+  "part-right-to-share-surplus-assets-25-to-50-percent-as-trust",
+  "part-right-to-share-surplus-assets-50-to-75-percent-as-trust",
+  "part-right-to-share-surplus-assets-75-to-100-percent-as-trust",
+  "part-right-to-share-surplus-assets-25-to-50-percent-as-firm",
+  "part-right-to-share-surplus-assets-50-to-75-percent-as-firm",
+  "part-right-to-share-surplus-assets-75-to-100-percent-as-firm",
+  "right-to-appoint-and-remove-person",
+  "right-to-appoint-and-remove-person-as-firm",
+  "right-to-appoint-and-remove-person-as-trust",
+  "right-to-appoint-and-remove-directors-registered-overseas-entity",
+  "right-to-appoint-and-remove-directors-as-trust-registered-overseas-entity",
+  "right-to-appoint-and-remove-directors-as-firm-registered-overseas-entity",
+  "registered-owner-as-nominee-person-england-wales-registered-overseas-entity",
+  "registered-owner-as-nominee-person-scotland-registered-overseas-entity",
+  "registered-owner-as-nominee-person-northern-ireland-registered-overseas-entity",
+  "registered-owner-as-nominee-another-entity-england-wales-registered-overseas-entity",
+  "registered-owner-as-nominee-another-entity-scotland-registered-overseas-entity",
+  "registered-owner-as-nominee-another-entity-northern-ireland-registered-overseas-entity",
+];
+const PSC_STATEMENT_CODES = [
+  "no-individual-or-entity-with-signficant-control",
+  "psc-exists-but-not-identified",
+  "psc-details-not-confirmed",
+  "steps-to-find-psc-not-yet-completed",
+  "psc-contacted-but-no-response",
+  "psc-has-failed-to-confirm-changed-details",
+  "restrictions-notice-issued-to-psc",
+  "no-individual-or-entity-with-signficant-control-partnership",
+  "psc-exists-but-not-identified-partnership",
+  "psc-details-not-confirmed-partnership",
+  "steps-to-find-psc-not-yet-completed-partnership",
+  "psc-contacted-but-no-response-partnership",
+  "psc-has-failed-to-confirm-changed-details-partnership",
+  "restrictions-notice-issued-to-psc-partnership",
+  "all-beneficial-owners-identified",
+  "no-beneficial-owner-identified",
+  "at-least-one-beneficial-owner-unidentified",
+  "information-not-provided-for-at-least-one-beneficial-owner",
+  "at-least-one-beneficial-owner-unidentified-and-information-not-provided-for-at-least-one-beneficial-owner",
+  "nobody-has-become-or-ceased-to-be-a-beneficial-owner",
+  "somebody-has-become-or-ceased-to-be-a-beneficial-owner",
+  "no-change-beneficial-owner-relevant-period",
+  "change-beneficial-owner-relevant-period",
+  "no-trust-involved-relevant-period",
+  "trust-involved-relevant-period",
+  "no-change-beneficiary-relevant-period",
+  "change-beneficiary-relevant-period",
+  "awaiting-confirmation-from-psc",
+];
+
+test.describe("The people report's words for the register's codes", () => {
+  const answer = {
+    readAt: READ_AT,
+    counts: { currentDirectors: 0, currentPersonsWithSignificantControl: 1, directorsByYear: [] },
+    events: [],
+    personsWithSignificantControl: [{ name: "Quay Holdings LLP", notifiedOn: "2024-01-02", naturesOfControl: PSC_NATURE_CODES }],
+    statements: PSC_STATEMENT_CODES.map((statement) => ({ statement, linkedPscName: "Mr Marcus Tennant", notifiedOn: "2024-01-02" })),
+  };
+
+  async function wordsFor(page, prefix) {
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${prefix}${COMPANY}/reports/people`, { waitUntil: "networkidle" });
+    const rows = page.locator("#drillView .company-report-rows");
+    await expect(rows.locator(".company-report-natures li")).toHaveCount(PSC_NATURE_CODES.length);
+    return {
+      natures: await rows.locator(".company-report-natures li").allInnerTexts(),
+      statements: await rows.locator(".company-report-statements li").allInnerTexts(),
+    };
+  }
+
+  test("gives every nature of control and every statement its words, in English and in Welsh", async ({ page }) => {
+    const english = await wordsFor(page, "");
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    const welsh = await wordsFor(page, "/cy");
+
+    const codeLike = /[a-z0-9]+(-[a-z0-9]+){2,}/;
+    PSC_NATURE_CODES.forEach((code, index) => {
+      expect(english.natures[index], code).not.toMatch(codeLike);
+      expect(english.natures[index], code).not.toBe(code.replace(/-/g, " "));
+      expect(welsh.natures[index], code).not.toMatch(codeLike);
+      expect(welsh.natures[index], code).not.toBe(english.natures[index]);
+    });
+    expect(welsh.statements).toHaveLength(PSC_STATEMENT_CODES.length);
+    PSC_STATEMENT_CODES.forEach((code, index) => {
+      expect(english.statements[index], code).not.toMatch(codeLike);
+      expect(english.statements[index], code).not.toContain(code.replace(/-/g, " "));
+      expect(welsh.statements[index], code).not.toMatch(codeLike);
+      expect(welsh.statements[index], code).not.toBe(english.statements[index]);
+    });
+    const failed = PSC_STATEMENT_CODES.indexOf("psc-has-failed-to-confirm-changed-details");
+    expect(english.statements[failed]).toContain("Mr Marcus Tennant has not complied with a notice");
+    expect(welsh.statements[failed]).toContain("Nid yw Mr Marcus Tennant wedi cydymffurfio");
+    expect(bannedWordsIn([...english.natures, ...english.statements], "people", "en")).toEqual([]);
+    expect(bannedWordsIn([...welsh.natures, ...welsh.statements], "people", "cy")).toEqual([]);
+  });
+});
+
+// Two years read from filed accounts and the earlier year of the older filing, and a set filed on
+// paper, as the route answers them.
+const ACCOUNTS_ANSWER = {
+  readAt: READ_AT,
+  columns: [
+    {
+      transactionId: "TX2025",
+      periodStart: "2024-04-01",
+      periodEnd: "2025-03-31",
+      accountsType: "micro-entity",
+      fromPriorYear: false,
+      state: "figures",
+      regime: "micro",
+      dormant: false,
+      profitAndLossNotStated: "micro-entity",
+      figures: {
+        netAssets: 12400,
+        cashAtBank: null,
+        debtors: null,
+        creditorsWithinOneYear: 3000,
+        creditorsAfterOneYear: 2000,
+        turnover: null,
+        profit: null,
+        averageEmployees: 2,
+      },
+    },
+    {
+      transactionId: "TX2024",
+      periodStart: "2023-04-01",
+      periodEnd: "2024-03-31",
+      accountsType: "total-exemption-full",
+      fromPriorYear: false,
+      state: "figures",
+      regime: "small",
+      dormant: false,
+      profitAndLossNotStated: null,
+      figures: {
+        netAssets: 9100,
+        cashAtBank: 4000,
+        debtors: 1000,
+        creditorsWithinOneYear: 2500,
+        creditorsAfterOneYear: 1500,
+        turnover: 52000,
+        profit: -2400,
+        averageEmployees: 2,
+      },
+    },
+    {
+      transactionId: "TX2024",
+      periodStart: "2022-04-01",
+      periodEnd: "2023-03-31",
+      accountsType: "total-exemption-full",
+      fromPriorYear: true,
+      state: "figures",
+      regime: "small",
+      dormant: false,
+      profitAndLossNotStated: null,
+      figures: {
+        netAssets: 11500,
+        cashAtBank: 3000,
+        debtors: 900,
+        creditorsWithinOneYear: 2000,
+        creditorsAfterOneYear: 1000,
+        turnover: 48000,
+        profit: 1200,
+        averageEmployees: null,
+      },
+    },
+    { transactionId: "TX2022", periodEnd: "2022-03-31", accountsType: "total-exemption-full", fromPriorYear: false, state: "paper" },
+  ],
+  changes: {
+    netAssets: { amount: 3300, percent: 36 },
+    creditorsWithinOneYear: { amount: 500, percent: 20 },
+    creditorsAfterOneYear: { amount: 500, percent: 33 },
+    averageEmployees: { amount: 0, percent: 0 },
+  },
+};
+
+test.describe("The accounts figures report", () => {
+  for (const width of [1280, 390]) {
+    test(`shows each year's figures with the filing they come from, and the change between the two latest, at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
+      await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+      const table = page.locator("table.company-report-accounts");
+      await expect(table).toBeVisible({ timeout: 15000 });
+
+      await expect(page.locator(".company-report-accounts-types li")).toHaveText([
+        "Year ended 31 March 2025: Micro-entity accounts.",
+        "Year ended 31 March 2024: Small company accounts.",
+        "Year ended 31 March 2022: Small company accounts.",
+      ]);
+      await expect(table.locator("thead th")).toHaveText([
+        "Figure",
+        "31 March 2025",
+        "31 March 2024",
+        "31 March 2023 (the earlier year in the next filing)",
+        "31 March 2022",
+        "Change",
+      ]);
+      const netAssets = table.locator('tr[data-figure="netAssets"]');
+      await expect(netAssets.locator("td")).toHaveText([
+        "£12,400",
+        "£9,100",
+        "£11,500",
+        "Filed on paper; the figures are in the document.",
+        "+£3,300 (+36%)",
+      ]);
+      await expect(netAssets.locator("td a").first()).toHaveAttribute(
+        "href",
+        "https://find-and-update.company-information.service.gov.uk/company/04512345/filing-history/TX2025/document?format=pdf&download=0",
+      );
+      await expect(table.locator('tr[data-figure="profit"] td').nth(1)).toHaveText("−£2,400");
+      await expect(table.locator('tr[data-figure="turnover"] td').first()).toHaveText("See the note");
+      await expect(page.locator(".company-report-accounts-note")).toHaveText(
+        "Not stated: this company filed micro-entity accounts, which do not include a profit and loss account.",
+      );
+      await expect(table.locator('tr[data-figure="cashAtBank"] td').first()).toHaveText("Not stated");
+      const paper = table.locator(".company-report-accounts-state");
+      await expect(paper).toHaveText("Filed on paper; the figures are in the document.");
+      await expect(paper.locator("a")).toHaveAttribute("href", /\/filing-history\/TX2022\/document/);
+      await expect(table.locator('tr[data-figure="averageEmployees"] td').last()).toHaveText("+0 (+0%)");
+
+      expect(bannedWordsIn([await table.innerText()], "accounts")).toEqual([]);
+      expect(await scrollsSideways(page)).toBe(false);
+      const region = page.getByRole("region", { name: "Figures from each filed set of accounts, by year end" });
+      await expect(region).toHaveAttribute("tabindex", "0");
+      await region.focus();
+      await expect(region).toBeFocused();
+      fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `accounts-report-${width}.png`), fullPage: true });
+    });
+  }
+
+  for (const language of ["en", "cy"]) {
+    for (const width of [1280, 390]) {
+      test(`a year with no profit and loss account shows a short mark and one note under the table at ${width}px (${language})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
+        await page.goto(`${BASE}${language === "cy" ? "/cy" : ""}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+        const table = page.locator("table.company-report-accounts");
+        await expect(table).toBeVisible({ timeout: 15000 });
+        const marks = table.locator(".company-report-accounts-not-stated");
+        await expect(marks).toHaveCount(2);
+        for (const text of await marks.allInnerTexts()) expect(text.trim().length).toBeLessThanOrEqual(20);
+        const notes = page.locator(".company-report-accounts-note");
+        await expect(notes).toHaveCount(1);
+        await expect(notes).toContainText(
+          language === "cy" ? "micro-endid" : "micro-entity accounts, which do not include a profit and loss account",
+        );
+        const noteId = await notes.getAttribute("id");
+        await expect(marks.first()).toHaveAttribute("aria-describedby", noteId);
+      });
+
+      test(`the table's caption stays above its scrolling region, outside it, at ${width}px (${language})`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
+        await page.goto(`${BASE}${language === "cy" ? "/cy" : ""}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+        await expect(page.locator("table.company-report-accounts")).toBeVisible({ timeout: 15000 });
+        const placement = await page.evaluate(() => {
+          const caption = document.getElementById("accountsReportCaption");
+          const region = document.querySelector(".company-report-table-wrap");
+          return {
+            inside: region.contains(caption),
+            above: caption.getBoundingClientRect().bottom <= region.getBoundingClientRect().top + 1,
+            labels: region.getAttribute("aria-labelledby") === caption.id,
+          };
+        });
+        expect(placement).toEqual({ inside: false, above: true, labels: true });
+      });
+    }
+  }
+
+  test("shows the figures, the change and a paper filing in Welsh", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: ACCOUNTS_ANSWER } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    const table = page.locator("table.company-report-accounts");
+    await expect(table).toBeVisible({ timeout: 15000 });
+    await expect(table.locator("thead th").last()).toHaveText("Newid");
+    await expect(table.locator(".company-report-accounts-state")).toHaveText("Ffeiliwyd ar bapur; mae’r ffigurau yn y ddogfen.");
+    await expect(table.locator('tr[data-figure="turnover"] td').first()).toHaveText("Gweler y nodyn");
+    await expect(page.locator(".company-report-accounts-note")).toContainText("micro-endid");
+    await expect(page.locator(".company-report-accounts-types li").first()).toHaveText(
+      "Blwyddyn a ddaeth i ben ar 31 Mawrth 2025: Cyfrifon micro-endid.",
+    );
+    expect(bannedWordsIn([await table.innerText()], "accounts", "cy")).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "accounts-report-cy-1280.png"), fullPage: true });
+  });
+
+  test("says a company with no accounts on the register has none", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: { readAt: READ_AT, columns: [], changes: {} } } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-rows")).toHaveText("No accounts are on the register for this company.");
+  });
+
+  test("names the reader's reason for a filing whose figures were not read", async ({ page }) => {
+    const answer = {
+      readAt: READ_AT,
+      columns: [
+        {
+          transactionId: "TX2025",
+          periodEnd: "2025-03-31",
+          accountsType: "micro-entity",
+          fromPriorYear: false,
+          state: "unreadable",
+          reason: "Current year: the balance sheet does not balance.",
+        },
+      ],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-accounts-state")).toHaveText(
+      "Figures not read from this filing. The reader's reason, in English: Current year: the balance sheet does not balance.",
+    );
+    await expect(page.locator("table.company-report-accounts thead th")).toHaveText(["Figure", "31 March 2025"]);
+  });
+
+  test("gives the reader's reason a Welsh sentence on the Welsh page, with the reason itself marked as English", async ({ page }) => {
+    const answer = {
+      readAt: READ_AT,
+      columns: [
+        {
+          transactionId: "TX2025",
+          periodEnd: "2025-03-31",
+          accountsType: "total-exemption-small",
+          fromPriorYear: false,
+          state: "unreadable",
+          reason: "Current year: the balance sheet does not balance.",
+        },
+      ],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    const state = page.locator(".company-report-accounts-state");
+    await expect(state).toContainText("Ni ddarllenwyd ffigurau o’r ffeilio hwn. Rheswm y darllenydd, yn Saesneg:");
+    await expect(state.locator(".company-report-accounts-reason")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".company-report-accounts-types li")).toHaveText(
+      "Blwyddyn a ddaeth i ben ar 31 Mawrth 2025: Cyfrifon cwmni bach wedi’u talfyrru.",
+    );
+  });
+
+  test("names abbreviated accounts as abbreviated", async ({ page }) => {
+    const answer = {
+      readAt: READ_AT,
+      columns: [
+        { transactionId: "TX2015", periodEnd: "2015-03-31", accountsType: "total-exemption-small", fromPriorYear: false, state: "paper" },
+      ],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-accounts-types li")).toHaveText(
+      "Year ended 31 March 2015: Small company abbreviated accounts.",
+    );
+  });
+
+  test("says why each set was not read: Companies House's failure, its rate limit, or Submit's call limit", async ({ page }) => {
+    const column = (transactionId, periodEnd, state) => ({
+      transactionId,
+      periodEnd,
+      accountsType: "micro-entity",
+      fromPriorYear: false,
+      state,
+    });
+    const answer = {
+      readAt: READ_AT,
+      partial: true,
+      retryAfterSeconds: 90,
+      columns: [
+        column("TX2025", "2025-03-31", "not-read-failed"),
+        column("TX2024", "2024-03-31", "not-read-rate-limited"),
+        column("TX2023", "2023-03-31", "not-read-call-limit"),
+      ],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-accounts-state")).toHaveText([
+      "Not read: Companies House did not give this filing's document.",
+      "Not read: Companies House is rate limiting our lookups.",
+      "Not read: Submit stopped at its limit of calls to Companies House for one report.",
+    ]);
+  });
+
+  test("a history Companies House did not give says so, and not that Companies House is rate limiting", async ({ page }) => {
+    const answer = {
+      readAt: READ_AT,
+      historyReadFailed: true,
+      columns: [{ transactionId: "TX2025", periodEnd: "2025-03-31", accountsType: "micro-entity", fromPriorYear: false, state: "paper" }],
+      changes: {},
+    };
+    await serveSite(page, { reportAnswer: { status: 200, body: answer } });
+    await page.goto(`${BASE}${COMPANY}/reports/accounts`, { waitUntil: "networkidle" });
+    const states = page.locator(".company-report-state");
+    await expect(states).toHaveText([
+      "Companies House did not give this company's whole filing history; the report shows the filings Submit read.",
+    ]);
+    await expect(page.locator("#drillView")).not.toContainText("rate limiting");
+  });
+});
+
+// A previous name, two changes of registered office (one whose filing states no old address), and
+// both flags Companies House sets on a registered office.
+const HISTORY_ANSWER = {
+  readAt: READ_AT,
+  names: [{ name: "ACME WIDGETS LTD", from: "2015-03-01", to: "2021-06-05", transactionId: "NM1" }],
+  officeChanges: [
+    {
+      transactionId: "AD2",
+      changedOn: "2023-01-09",
+      processedOn: "2023-01-12",
+      oldAddress: "1 Old Road, Swansea, SA1 1AB",
+      newAddress: "12 Harbour Lane, Swansea, SA1 1AA",
+    },
+    { transactionId: "AD1", changedOn: "2016-04-01", processedOn: "2016-04-04", oldAddress: null, newAddress: null },
+  ],
+  inDispute: true,
+  undeliverable: true,
+};
+
+test.describe("The registered office and name history report", () => {
+  for (const width of [1280, 390]) {
+    test(`lists previous names and changes of registered office with their filings, and the flags, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page, { reportAnswer: { status: 200, body: HISTORY_ANSWER } });
+      await page.goto(`${BASE}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+      const rows = page.locator(".company-report-rows");
+      await expect(rows.locator(".company-report-history-flags li")).toHaveText([
+        "Companies House marks the registered office as in dispute.",
+        "Companies House records that post cannot be delivered to the registered office.",
+      ]);
+      await expect(rows.locator(".company-report-history-names li")).toHaveText(
+        "Name changed from ACME WIDGETS LTD on 5 June 2021. In use from 1 March 2015. See the filing",
+      );
+      const offices = rows.locator(".company-report-history-office li");
+      await expect(offices).toHaveText([
+        "Registered office changed on 9 January 2023. From 1 Old Road, Swansea, SA1 1AB to 12 Harbour Lane, Swansea, SA1 1AA. See the filing",
+        "Registered office changed on 1 April 2016. The filing states the address",
+      ]);
+      await expect(offices.nth(1).locator("a")).toHaveAttribute("href", /\/filing-history\/AD1\/document/);
+      expect(bannedWordsIn([await rows.innerText()], "history")).toEqual([]);
+      expect(await scrollsSideways(page)).toBe(false);
+      fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `history-report-${width}.png`), fullPage: true });
+    });
+  }
+
+  for (const language of ["en", "cy"]) {
+    for (const width of [1280, 390]) {
+      test(`each part of the history starts under a subheading with clear space above it at ${width}px (${language})`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveSite(page, { reportAnswer: { status: 200, body: HISTORY_ANSWER } });
+        await page.goto(`${BASE}${language === "cy" ? "/cy" : ""}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+        const subheadings = page.locator("#drillView h5.drill-subheading");
+        await expect(subheadings).toHaveCount(3, { timeout: 15000 });
+        await expect(subheadings.last()).toHaveClass(/company-report-terms-heading/);
+        const gaps = await subheadings.evaluateAll((headings) =>
+          headings.map((heading) => heading.getBoundingClientRect().top - heading.previousElementSibling.getBoundingClientRect().bottom),
+        );
+        for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(20);
+      });
+    }
+  }
+
+  test("says so in Welsh", async ({ page }) => {
+    await serveSite(page, { reportAnswer: { status: 200, body: HISTORY_ANSWER } });
+    await page.goto(`${BASE}/cy${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+    const rows = page.locator(".company-report-rows");
+    await expect(rows.locator(".company-report-history-names li")).toContainText("Newidiwyd yr enw o ACME WIDGETS LTD ar 5 Mehefin 2021.");
+    await expect(rows.locator(".company-report-history-office li").first()).toContainText(
+      "Newidiwyd y swyddfa gofrestredig ar 9 Ionawr 2023.",
+    );
+    expect(bannedWordsIn([await rows.innerText()], "history", "cy")).toEqual([]);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "history-report-cy-1280.png"), fullPage: true });
+  });
+
+  test("says Submit did not read the names and the history when those reads failed, and not that there are none", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: {
+          readAt: READ_AT,
+          names: [],
+          officeChanges: [],
+          namesRead: false,
+          officeChangesRead: false,
+          inDispute: false,
+          undeliverable: false,
+        },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+    const rows = page.locator(".company-report-rows");
+    await expect(rows.locator("p")).toHaveText([
+      "Submit did not read this company's previous names.",
+      "Submit did not read this company's filing history.",
+    ]);
+    await expect(rows).not.toContainText("No previous names");
+    await expect(rows).not.toContainText("No changes of registered office");
+  });
+
+  test("a history cut at the read limit with no change found says the oldest filings are not listed", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: {
+        status: 200,
+        body: { readAt: READ_AT, names: [], officeChanges: [], truncated: true, inDispute: false, undeliverable: false },
+      },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+    await expect(page.locator(".company-report-rows p.hint")).toHaveText(
+      "This company has more filings than Submit reads for one report; the oldest are not listed.",
+    );
+  });
+
+  test("says a company with no previous names and no changes of registered office has none", async ({ page }) => {
+    await serveSite(page, {
+      reportAnswer: { status: 200, body: { readAt: READ_AT, names: [], officeChanges: [], inDispute: false, undeliverable: false } },
+    });
+    await page.goto(`${BASE}${COMPANY}/reports/history`, { waitUntil: "networkidle" });
+    const rows = page.locator(".company-report-rows");
+    await expect(rows.locator("p")).toHaveText(["No previous names on the register.", "No changes of registered office on the register."]);
+    await expect(rows.locator(".company-report-history-flags")).toHaveCount(0);
+  });
 });

@@ -3330,6 +3330,143 @@ cy = '''Mewngofnodwch i weld eich rhwymedigaethau TAW'''
 hash = "9a159fcb24d7"
 cy = '''Mewngofnodwch i gael eich rhwymedigaethau TAW gan CThEF. Maen nhw’n dangos pa Ffurflenni TAW y mae CThEF yn aros amdanynt.'''
 
+# The VAT ways-to-pay panel (web/public/widgets/vat-ways-to-pay.js).
+[strings."vat-pay.now-heading"]
+hash = "42a072330040"
+cy = '''Talu nawr drwy CThEF'''
+
+[strings."vat-pay.collected-by-direct-debit"]
+hash = "f374620d2cbd"
+cy = '''Mae CThEF yn casglu’r TAW hon drwy Ddebyd Uniongyrchol, felly nid oes angen i chi ei thalu eto yma.'''
+
+[strings."vat-pay.now-amount"]
+hash = "e34cfaa19ae6"
+cy = '''Talwch {amount} ar dudalennau CThEF ei hun, drwy gyfrif banc neu gerdyn debyd.'''
+
+[strings."vat-pay.now-no-amount"]
+hash = "4d5ce189b8b8"
+cy = '''Talwch ar dudalennau CThEF ei hun, drwy gyfrif banc neu gerdyn debyd. Rydych yn teipio’r swm yno.'''
+
+[strings."vat-pay.test-scenario"]
+hash = "5b75112c0074"
+cy = '''Senario prawf'''
+
+[strings."vat-pay.test-scenario-none"]
+hash = "dc937b598926"
+cy = '''Dim'''
+
+[strings."vat-pay.now-button"]
+hash = "42a072330040"
+cy = '''Talu nawr drwy CThEF'''
+
+[strings."vat-pay.start-failed"]
+hash = "b9dd9821b98b"
+cy = '''Nid oedd CThEF yn gallu dechrau’r taliad. Rhowch gynnig arall arni, neu talwch drwy drosglwyddiad banc gyda’r manylion isod.'''
+
+[strings."vat-pay.copy"]
+hash = "e21f935f11d7"
+cy = '''Copïo'''
+
+[strings."vat-pay.copy-label"]
+hash = "63ba394601c5"
+cy = '''Copïo {label}'''
+
+[strings."vat-pay.copied"]
+hash = "8d525e5f158b"
+cy = '''Wedi’i gopïo'''
+
+[strings."vat-pay.copy-failed"]
+hash = "24f612ab3b01"
+cy = '''Dewiswch a’i gopïo'''
+
+[strings."vat-pay.bank-heading"]
+hash = "1c7c52852a62"
+cy = '''Talu drwy drosglwyddiad banc'''
+
+[strings."vat-pay.bank-intro"]
+hash = "14bb6b4a6647"
+cy = '''Talwch CThEF o gyfrif banc yn y DU drwy Daliadau Cyflymach, CHAPS neu Bacs. Defnyddiwch eich rhif cofrestru TAW fel y cyfeirnod.'''
+
+[strings."vat-pay.account-name"]
+hash = "a704d8d4a818"
+cy = '''Enw’r cyfrif'''
+
+[strings."vat-pay.sort-code"]
+hash = "a9002dd70f73"
+cy = '''Cod didoli'''
+
+[strings."vat-pay.account-number"]
+hash = "f7573b7f5db0"
+cy = '''Rhif y cyfrif'''
+
+[strings."vat-pay.reference"]
+hash = "cca7c457de7c"
+cy = '''Cyfeirnod talu'''
+
+[strings."vat-pay.bank-source"]
+hash = "090f767161bd"
+cy = '''Manylion banc CThEF ar GOV.UK'''
+
+[strings."vat-pay.direct-debit-heading"]
+hash = "aecff72fd4fd"
+cy = '''Talu drwy Ddebyd Uniongyrchol'''
+
+[strings."vat-pay.direct-debit-lead"]
+hash = "319a29db1e4d"
+cy = '''Trefnwch y Debyd Uniongyrchol yn eich cyfrif TAW ar-lein o leiaf {days} diwrnod gwaith cyn i chi anfon eich Ffurflen TAW, neu ni fydd CThEF yn cymryd taliad y Ffurflen honno drwy Ddebyd Uniongyrchol.'''
+
+[strings."vat-pay.direct-debit-link"]
+hash = "1ba0b5c0299e"
+cy = '''Trefnu Debyd Uniongyrchol ar gyfer TAW ar GOV.UK'''
+
+[strings."vat-pay.help-heading"]
+hash = "999b9ccff859"
+cy = '''Dyddiad dyledus a help'''
+
+[strings."vat-pay.due-date"]
+hash = "f7f73c254fba"
+cy = '''Rhaid i CThEF gael y taliad hwn erbyn {date}.'''
+
+[strings."vat-pay.link-pay-vat"]
+hash = "dd47f55c3f82"
+cy = '''Talu’ch bil TAW'''
+
+[strings."vat-pay.link-deadlines"]
+hash = "e919d8c551fb"
+cy = '''Cyfrifiannell dyddiad cau ar gyfer talu TAW'''
+
+[strings."vat-pay.link-penalties"]
+hash = "2fba538a336b"
+cy = '''Sut mae cosbau am dalu’n hwyr yn gweithio'''
+
+[strings."vat-pay.link-interest"]
+hash = "14eed2b20948"
+cy = '''Llog taliadau hwyr'''
+
+[strings."vat-pay.heading"]
+hash = "f30bc5929aa0"
+cy = '''Ffyrdd o dalu'''
+
+[strings."vat-pay.status-unknown"]
+hash = "c4537eef3440"
+cy = '''Nid oedd Submit yn gallu darllen sut mae’ch taliad yn sefyll gan CThEF. Rhowch gynnig arall arni yn nes ymlaen.'''
+
+[strings."vat-pay.status-paid"]
+hash = "478d3c34bcc9"
+cy = '''Wedi talu {amount}.'''
+
+[strings."vat-pay.status-paid-no-amount"]
+hash = "9d5a902af6ab"
+cy = '''Wedi talu.'''
+
+[strings."vat-pay.status-failed"]
+hash = "6da3c87be291"
+cy = '''Methodd y taliad. Gallwch dalu eto.'''
+
+[strings."vat-pay.status-in-progress"]
+hash = "e67c4dacbcb3"
+cy = '''Taliad ar y gweill. Nid yw CThEF wedi gorffen ei gymryd eto.'''
+
 [strings."vat-liabilities.title"]
 hash = "20f34fbf5383"
 cy = '''Rhwymedigaethau talu TAW - DIY Accounting Submit'''
@@ -4242,6 +4379,10 @@ cy = '''Blwch 8: Nwyddau a anfonwyd i’r UE'''
 [strings."vat-submit.receipt-box-9"]
 hash = "06efff5b1057"
 cy = '''Blwch 9: Caffaeliadau o’r UE'''
+
+[strings."vat-submit.hmrc-owes-you"]
+hash = "266474354c11"
+cy = '''Mae {amount} yn ddyledus i chi gan CThEF.'''
 
 [strings."vat-submit.connect-for-periods"]
 hash = "94a3d70bb6df"
@@ -13078,6 +13219,14 @@ cy = '''Mae Tŷ’r Cwmnïau yn cyfyngu ar nifer ein chwiliadau. Rhowch gynnig a
 hash = "b5a0becc6cd9"
 cy = '''Mae Tŷ’r Cwmnïau yn cyfyngu ar nifer ein chwiliadau. Rhowch gynnig arall arni ymhen ychydig funudau.'''
 
+[strings."ch.search.lookup-limit-seconds"]
+hash = "dbea8547fc30"
+cy = '''Rydych wedi chwilio am lawer o gofnodion cwmnïau yn ystod yr ychydig funudau diwethaf. Rhowch gynnig arall arni ymhen {seconds} eiliad.'''
+
+[strings."ch.search.lookup-limit"]
+hash = "160ff314ac38"
+cy = '''Rydych wedi chwilio am lawer o gofnodion cwmnïau yn ystod yr ychydig funudau diwethaf. Rhowch gynnig arall arni ymhen ychydig funudau.'''
+
 [strings."ch.search.failed"]
 hash = "cc7fabfdd4b0"
 cy = '''Methwyd â chwilio Tŷ’r Cwmnïau.'''
@@ -16753,10 +16902,6 @@ cy = '''Math y cyfrifon diwethaf'''
 hash = "aa241b146e40"
 cy = '''Cyfnod cyfrifyddu nesaf'''
 
-[strings."ch.drill.next-accounts-due"]
-hash = "b038409b1bdb"
-cy = '''Cyfrifon nesaf yn ddyledus'''
-
 [strings."ch.drill.accounts-overdue"]
 hash = "424c35083cd3"
 cy = '''Mae’r cyfrifon yn hwyr.'''
@@ -16784,10 +16929,6 @@ cy = '''Wedi’i wneud hyd at ddiwethaf'''
 [strings."ch.drill.next-made-up-to"]
 hash = "95b5cd885910"
 cy = '''Nesaf wedi’i wneud hyd at'''
-
-[strings."ch.drill.next-due"]
-hash = "98440480a76c"
-cy = '''Nesaf yn ddyledus'''
 
 [strings."ch.drill.file-confirmation-statement"]
 hash = "5ed424f12539"
@@ -19263,9 +19404,9 @@ cy = '''<strong>Dilysu</strong>: I wirio pwy ydych chi ac i reoli eich sesiwn.''
 hash = "6d527edd62d0"
 cy = '''<strong>Hawliau</strong>: I gadw golwg ar eich bwndeli tanysgrifio a’ch mynediad at y gwasanaeth.'''
 
-[strings."privacy.service-emails-to-send-you-the-0cbf57"]
-hash = "0cbf571efe0a"
-cy = '''<strong>E-byst gwasanaeth</strong>: I anfon atoch fanylion tanysgrifiad, copi o dderbynneb ffeilio, a dolen a chod QR tocyn rydych yn ei gynhyrchu neu’n ei ddefnyddio. Mae’r e-byst hyn yn rhan o’r gwasanaeth, ac nid oes marchnata ynddynt. Rydym yn eu hanfon o support@diyaccounting.co.uk, ac mae eich ateb yn cyrraedd ein tîm cymorth.'''
+[strings."privacy.service-emails-to-send-you-the-300538"]
+hash = "3005388fa211"
+cy = '''<strong>E-byst gwasanaeth</strong>: I anfon atoch fanylion tanysgrifiad, copi o dderbynneb ffeilio, a dolen a chod QR tocyn rydych yn ei gynhyrchu neu’n ei ddefnyddio. Mae’r e-byst hyn yn rhan o’r gwasanaeth, ac nid oes marchnata ynddynt. Rydym yn eu hanfon o support@diyaccounting.co.uk, ac mae eich ateb yn cyrraedd ein tîm cymorth. Os byddwch yn troi nodiadau atgoffa ymlaen, rydym yn anfon e-bost atoch cyn i ffeilio neu daliad ar eich rhestr dyddiadau dyledus fod yn ddyledus. Os byddwch yn troi rhybuddion gwylio ymlaen, rydym yn anfon e-bost atoch pan fydd cwmni rydych yn ei wylio yn ffeilio rhywbeth yn Nhŷ’r Cwmnïau. Gallwch ddiffodd pob un yn y Gosodiadau.'''
 
 [strings."privacy.support-requests-to-answer-a-request-a8aaba"]
 hash = "a8aaba3f4cd5"
@@ -19763,6 +19904,14 @@ cy = '''Stripe (prosesydd data)'''
 hash = "0b7e4c2115ab"
 cy = '''Rydym yn defnyddio Stripe i brosesu biliau tanysgrifio. Mae Stripe yn gweithredu fel prosesydd data ar ein rhan. Mae’r dudalen dalu yn anfon eich cyfeiriad e-bost a dynodydd wedi’i hashio ar gyfer eich cyfrif at Stripe; mae manylion y cerdyn yn cael eu rhoi’n uniongyrchol yn Stripe Checkout ac nid ydynt byth yn cyrraedd ein systemau.'''
 
+[strings."privacy.for-a-filing-fee-we-compare-d3c5f2"]
+hash = "d3c5f2e6ddaf"
+cy = '''Ar gyfer ffi ffeilio, rydym yn cymharu’r ôl bys y mae Stripe yn ei roi i’r cerdyn a’i talodd ag olion bysedd y cardiau sy’n talu eich tanysgrifiad a’r rhai sydd wedi talu Submit ar gyfer cyfrifon eraill. Mae ôl bys yn adnabod rhif cerdyn heb ei ddatgelu. Rydym yn cadw olion bysedd taliadau byw gyda’r tanysgrifiadau y gwnaethant dalu amdanynt, a dim rhif cerdyn.'''
+
+[strings."privacy.if-you-dispute-a-filing-fee-1d113c"]
+hash = "1d113ce3093e"
+cy = '''Os byddwch yn herio taliad ffi ffeilio am ffeilio a dderbyniodd Tŷ’r Cwmnïau, rydym yn anfon y dystiolaeth ar gyfer cyhoeddwr eich cerdyn at Stripe: rhif y cwmni, y ffeilio, ei rif cyflwyno a phryd y derbyniodd Tŷ’r Cwmnïau ef, a’ch cyfeiriad e-bost.'''
+
 [strings."privacy.stripe-is-gdpr-compliant-see-stripe-676d5f"]
 hash = "676d5f994cdd"
 cy = '''Mae Stripe yn cydymffurfio â’r GDPR. Gweler <a href="https://stripe.com/gb/privacy" target="_blank" rel="noopener">Stripe Privacy Policy</a> (yn Saesneg) am fanylion.'''
@@ -19935,9 +20084,9 @@ cy = '''Cyflawni contract'''
 hash = "c0d85bc9f55f"
 cy = '''Rheoli tanysgrifiadau'''
 
-[strings."privacy.service-emails-subscription-receipt-copy-pass-be1efb"]
-hash = "be1efb343210"
-cy = '''E-byst gwasanaeth (tanysgrifiad, copi o dderbynneb, tocyn)'''
+[strings."privacy.service-emails-subscription-receipt-copy-pass-4c2317"]
+hash = "4c2317c8abf1"
+cy = '''E-byst gwasanaeth (tanysgrifiad, copi o dderbynneb, tocyn, nodiadau atgoffa a rhybuddion gwylio)'''
 
 [strings."privacy.support-requests-reply-by-email-b9180c"]
 hash = "b9180c58fc93"
@@ -20744,6 +20893,42 @@ cy = '''Ffi ffeilio'''
 [strings."terms.filing-a-confirmation-statement-through-submit-e34b58"]
 hash = "e34b5807e54c"
 cy = '''Mae ffeilio datganiad cadarnhau drwy gyflwynydd Tŷ’r Cwmnïau Submit yn costio £61.35 am bob ffeilio, yn ychwanegol at y bundle; mae’r £61.35 yn cynnwys ffi £50 Tŷ’r Cwmnïau. Os byddwch yn ffeilio o dan eich cyflwynydd Tŷ’r Cwmnïau eich hun, mae Tŷ’r Cwmnïau yn codi ei ffi £50 ar eich cyfrif credyd, ac nid yw Submit yn codi dim am y ffeilio.'''
+
+[strings."terms.changing-a-company-s-name-through-765a39"]
+hash = "765a39097f79"
+cy = '''Mae newid enw cwmni drwy gyflwynydd Tŷ’r Cwmnïau Submit yn costio £24.69 am y gwasanaeth safonol neu £104.12 am y gwasanaeth yr un diwrnod, am bob ffeilio, yn ychwanegol at y bundle; mae’r £24.69 yn cynnwys ffi £20 Tŷ’r Cwmnïau a’r £104.12 ei ffi £85. Os byddwch yn ffeilio o dan eich cyflwynydd Tŷ’r Cwmnïau eich hun, mae Tŷ’r Cwmnïau yn codi ei ffi ar eich cyfrif credyd, ac nid yw Submit yn codi dim am y ffeilio.'''
+
+[strings."terms.who-can-pay-a-filing-fee-f9ad63"]
+hash = "f9ad63bc4b44"
+cy = '''Pwy all dalu ffi ffeilio'''
+
+[strings."terms.filing-fees-are-for-paid-subscribers-c7dcb7"]
+hash = "c7dcb7b90619"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr sy’n talu: cyfrif sydd â thanysgrifiad byw i Resident VAT, Resident Ltd, Resident Pro neu Resident Tax Agent wedi’i dalu drwy Stripe. Nid yw bundle o docyn yn gymwys'''
+
+[strings."terms.a-subscription-is-new-until-it-a634dd"]
+hash = "a634dd5331a4"
+cy = '''Mae tanysgrifiad yn newydd nes ei fod yn 90 diwrnod oed neu wedi’i adnewyddu unwaith. Gall tanysgrifiwr newydd dalu ffi ffeilio gyntaf 72 awr ar ôl taliad cyntaf y tanysgrifiad'''
+
+[strings."terms.one-account-can-pay-up-to-9f11ac"]
+hash = "9f11acfaf9ea"
+cy = '''Gall un cyfrif dalu hyd at £150 mewn ffioedd ffeilio mewn unrhyw 30 diwrnod. Mae ffioedd ffeilio a delir gan danysgrifwyr newydd gyda’i gilydd wedi’u cyfyngu i £150 mewn unrhyw 30 diwrnod. Gwrthodir ffi ffeilio tra byddai’r naill derfyn neu’r llall yn cael ei basio, ac mae’r gwrthodiad yn dweud pryd y gallwch dalu eto'''
+
+[strings."terms.every-filing-fee-payment-asks-your-13d1a2"]
+hash = "13d1a249217a"
+cy = '''Mae pob taliad ffi ffeilio yn gofyn i gyhoeddwr eich cerdyn ei ddilysu'''
+
+[strings."terms.while-a-subscription-is-new-its-b6dca8"]
+hash = "b6dca831cda1"
+cy = '''Tra bo tanysgrifiad yn newydd, rhaid talu ei ffioedd ffeilio gyda’r cerdyn sy’n talu’r tanysgrifiad. Ni all cerdyn sydd wedi talu Submit ar gyfer cyfrif arall dalu ffi ffeilio. Caiff taliad sy’n methu’r gwiriadau hyn, neu y mae Stripe yn ei sgorio’n risg uchel, ei ad-dalu ar unwaith ac ni wneir y ffeilio'''
+
+[strings."terms.if-you-dispute-a-filing-fee-fd7284"]
+hash = "fd72849a8586"
+cy = '''Os byddwch yn herio taliad ffi ffeilio am ffeilio a dderbyniodd Tŷ’r Cwmnïau, rydym yn ymladd yr her ac yn anfon tystiolaeth y ffeilio at gyhoeddwr eich cerdyn: rhif y cwmni, y ffeilio, ei rif cyflwyno a phryd y derbyniodd Tŷ’r Cwmnïau ef, a’ch cyfeiriad e-bost'''
+
+[strings."terms.an-account-with-a-disputed-payment-c68da3"]
+hash = "c68da3009416"
+cy = '''Ni all cyfrif sydd â thaliad wedi’i herio neu rybudd twyll gan gyhoeddwr cerdyn dalu ffioedd ffeilio. Caiff ffi ffeilio a dalodd cyn hynny, am ffeilio nas anfonwyd eto, ei had-dalu ac ni wneir y ffeilio'''
 
 [strings."terms.subscriptions-a151f2"]
 hash = "a151f2e912fe"
@@ -21745,6 +21930,26 @@ cy = '''Mae angen y Bundle <strong>Resident Ltd</strong>, <strong>Resident Pro</
 hash = "2d8a7b2a4142"
 cy = '''Mae’r datganiad dilysu PSC yn yr <strong>amgylchedd prawf (sandbox)</strong>: mae’n mynd at wasanaeth prawf Tŷ’r Cwmnïau ac nid yw’n ffeilio dim byd go iawn.'''
 
+[strings."help.why-can-i-not-pay-a-103857"]
+hash = "1038578eba24"
+cy = '''Pam na allaf dalu ffi ffeilio, neu pam yr ad-dalwyd fy nhaliad?'''
+
+[strings."help.filing-fees-are-for-paid-subscribers-01041d"]
+hash = "01041d37e375"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr sy’n talu. Gall tanysgrifiad newydd, un sy’n llai na 90 diwrnod oed nad yw wedi’i adnewyddu eto, dalu ei ffi ffeilio gyntaf 72 awr ar ôl ei daliad cyntaf, a rhaid iddo dalu gyda’r cerdyn sy’n talu’r tanysgrifiad.'''
+
+[strings."help.one-account-can-pay-up-to-8b66f5"]
+hash = "8b66f5977279"
+cy = '''Gall un cyfrif dalu hyd at £150 mewn ffioedd ffeilio mewn unrhyw 30 diwrnod, ac mae gan ffioedd ffeilio ar gyfer tanysgrifwyr newydd gyda’i gilydd eu terfyn eu hunain o £150 mewn unrhyw 30 diwrnod. Mae’r dudalen yn dweud pryd y gallwch dalu eto.'''
+
+[strings."help.a-payment-that-fails-these-checks-11757f"]
+hash = "11757f39dddf"
+cy = '''Caiff taliad sy’n methu’r gwiriadau hyn, neu y mae Stripe yn ei sgorio’n risg uchel, ei ad-dalu ar unwaith ac ni ffeilir dim. Ni all cyfrif sydd â thaliad wedi’i herio neu rybudd twyll gan gyhoeddwr cerdyn dalu ffioedd ffeilio nes ein bod wedi’i wirio.'''
+
+[strings."help.see-the-terms-for-the-rules-d0c493"]
+hash = "d0c4938e2fdb"
+cy = '''Gweler y <a href="terms.html#fees-and-bundles" target="_blank" rel="noopener">telerau</a> am y rheolau’n llawn.'''
+
 [strings."help.vat-basics-0d9958"]
 hash = "0d9958dd6900"
 cy = '''Hanfodion TAW'''
@@ -22742,6 +22947,318 @@ cy = '''Rhoddodd Submit y gorau i ddarllen cofnod y cwmni hwn ar ôl cyrraedd ei
 [strings."ch.reports.too-large"]
 hash = "b7f68c64cabe"
 cy = '''Mae cofnod y cwmni hwn yn rhy fawr i Submit ei ddangos yn yr adroddiad hwn.'''
+
+[strings."ch.reports.people.role-director"]
+hash = "ef7d74898c22"
+cy = '''gyfarwyddwr'''
+
+[strings."ch.reports.people.role-secretary"]
+hash = "a8148532caf6"
+cy = '''ysgrifennydd'''
+
+[strings."ch.reports.people.role-corporate-director"]
+hash = "b79636ec9be1"
+cy = '''gyfarwyddwr corfforaethol'''
+
+[strings."ch.reports.people.role-corporate-secretary"]
+hash = "a8a8b462baf7"
+cy = '''ysgrifennydd corfforaethol'''
+
+[strings."ch.reports.people.role-nominee-director"]
+hash = "772074a4be93"
+cy = '''gyfarwyddwr enwebai'''
+
+[strings."ch.reports.people.role-corporate-nominee-director"]
+hash = "63ebe06563ed"
+cy = '''gyfarwyddwr enwebai corfforaethol'''
+
+[strings."ch.reports.people.role-llp-member"]
+hash = "746b0dafce4e"
+cy = '''aelod PAC'''
+
+[strings."ch.reports.people.role-llp-designated-member"]
+hash = "e8866b01584e"
+cy = '''aelod dynodedig PAC'''
+
+[strings."ch.reports.people.nature-directors"]
+hash = "aa8580da0d9d"
+cy = '''Yr hawl i benodi neu ddiswyddo cyfarwyddwyr'''
+
+[strings."ch.reports.people.nature-influence"]
+hash = "f726f4b44bc2"
+cy = '''Dylanwad neu reolaeth arwyddocaol'''
+
+[strings."ch.reports.people.nature-as-trust"]
+hash = "15a627b9c2f6"
+cy = '''{nature}, gyda rheolaeth dros ymddiriedolwyr ymddiriedolaeth'''
+
+[strings."ch.reports.people.nature-as-firm"]
+hash = "b977321d5fbc"
+cy = '''{nature}, fel aelod o ffyrm'''
+
+[strings."ch.reports.people.statement-none"]
+hash = "2f2aa0efbe0b"
+cy = '''Nid oes gan unrhyw unigolyn nac endid cyfreithiol reolaeth arwyddocaol dros y cwmni.'''
+
+[strings."ch.reports.people.statement-steps"]
+hash = "6d1e2ca06bb0"
+cy = '''Nid yw’r cwmni wedi gorffen ei gamau i ganfod a oes gan unrhyw un reolaeth arwyddocaol.'''
+
+[strings."ch.reports.people.statement-not-identified"]
+hash = "ac5d0523bd4f"
+cy = '''Mae’r cwmni’n credu bod gan rywun reolaeth arwyddocaol ond nid yw wedi’u nodi.'''
+
+[strings."ch.reports.people.statement-not-confirmed"]
+hash = "065df14f36ab"
+cy = '''Mae’r cwmni wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion.'''
+
+[strings."ch.reports.people.place-england-wales"]
+hash = "f145ec04ee97"
+cy = '''yng Nghymru a Lloegr'''
+
+[strings."ch.reports.people.place-scotland"]
+hash = "7d425cb4d84e"
+cy = '''yn yr Alban'''
+
+[strings."ch.reports.people.place-northern-ireland"]
+hash = "06211647d8b8"
+cy = '''yng Ngogledd Iwerddon'''
+
+[strings."ch.reports.people.nature-nominee-person"]
+hash = "bba0eec364cb"
+cy = '''Mae endid tramor yn dal tir neu eiddo {place} fel enwebai ar ran y person hwn'''
+
+[strings."ch.reports.people.nature-nominee-entity"]
+hash = "011c04ec2341"
+cy = '''Mae endid tramor yn dal tir neu eiddo {place} fel enwebai ar ran endid arall y mae’r person hwn yn berchennog llesiannol cofrestredig arno'''
+
+[strings."ch.reports.people.band-25"]
+hash = "d87c01e45fd3"
+cy = '''Mwy na 25% ond dim mwy na 50%'''
+
+[strings."ch.reports.people.band-50"]
+hash = "6c764aaf15e8"
+cy = '''Mwy na 50% ond llai na 75%'''
+
+[strings."ch.reports.people.band-75"]
+hash = "c9f7df5050c7"
+cy = '''75% neu fwy'''
+
+[strings."ch.reports.people.band-more-than-25"]
+hash = "68a82da404ec"
+cy = '''Mwy na 25%'''
+
+[strings."ch.reports.people.nature-shares"]
+hash = "f15460d03ad3"
+cy = '''{band} o’r cyfranddaliadau'''
+
+[strings."ch.reports.people.nature-votes"]
+hash = "d393a01dec66"
+cy = '''{band} o’r hawliau pleidleisio'''
+
+[strings."ch.reports.people.nature-surplus-assets"]
+hash = "b6daffd2b08a"
+cy = '''Hawl i’r asedau dros ben: {band}'''
+
+[strings."ch.reports.people.nature-members"]
+hash = "f1efb1bcc4d2"
+cy = '''Yr hawl i benodi neu ddiswyddo aelodau'''
+
+[strings."ch.reports.people.nature-persons"]
+hash = "06bc0977a5ba"
+cy = '''Yr hawl i benodi neu ddiswyddo personau'''
+
+[strings."ch.reports.people.nature-as-trustee"]
+hash = "f258c8e0326e"
+cy = '''{nature}, fel ymddiriedolwr ymddiriedolaeth'''
+
+[strings."ch.reports.people.nature-control-over-trust"]
+hash = "430e66e39656"
+cy = '''{nature}, a ddelir gan ymddiriedolaeth y mae gan y person hwn ddylanwad arwyddocaol drosti'''
+
+[strings."ch.reports.people.nature-control-over-firm"]
+hash = "1ab0514b6854"
+cy = '''{nature}, a ddelir gan ffyrm y mae gan y person hwn ddylanwad arwyddocaol drosti'''
+
+[strings."ch.reports.people.statement-unnamed-psc"]
+hash = "959a497390f7"
+cy = '''Person â rheolaeth arwyddocaol'''
+
+[strings."ch.reports.people.statement-no-response"]
+hash = "3626c58134f1"
+cy = '''Rhoddodd y cwmni hysbysiad o dan adran 790D neu 790DA o Ddeddf Cwmnïau 2006 na chydymffurfiwyd ag ef.'''
+
+[strings."ch.reports.people.statement-failed-to-confirm"]
+hash = "38a08384182b"
+cy = '''Nid yw {name} wedi cydymffurfio â hysbysiad a roddodd y cwmni o dan adran 790E neu 790EA o Ddeddf Cwmnïau 2006.'''
+
+[strings."ch.reports.people.statement-restrictions"]
+hash = "f24abe7c1481"
+cy = '''Mae’r cwmni wedi cyhoeddi hysbysiad cyfyngu o dan baragraff 1 o Atodlen 1B i Ddeddf Cwmnïau 2006.'''
+
+[strings."ch.reports.people.statement-awaiting-confirmation"]
+hash = "30bcdb54f415"
+cy = '''Mae’r cwmni’n credu bod ganddo berson â rheolaeth arwyddocaol ond nid yw wedi cael cadarnhad ganddo eto.'''
+
+[strings."ch.reports.people.statement-partnership-none"]
+hash = "8970b88990cc"
+cy = '''Nid oes gan unrhyw unigolyn nac endid cyfreithiol reolaeth arwyddocaol dros y bartneriaeth.'''
+
+[strings."ch.reports.people.statement-partnership-not-identified"]
+hash = "537a853db9ae"
+cy = '''Mae’r bartneriaeth yn credu bod gan rywun reolaeth arwyddocaol ond nid yw wedi’u nodi.'''
+
+[strings."ch.reports.people.statement-partnership-not-confirmed"]
+hash = "fdb5adebd628"
+cy = '''Mae’r bartneriaeth wedi nodi person â rheolaeth arwyddocaol ond nid yw wedi cadarnhau eu holl fanylion.'''
+
+[strings."ch.reports.people.statement-partnership-steps"]
+hash = "8f157e258647"
+cy = '''Nid yw’r bartneriaeth wedi gorffen ei chamau i ganfod a oes gan unrhyw un reolaeth arwyddocaol.'''
+
+[strings."ch.reports.people.statement-partnership-no-response"]
+hash = "949fa240010e"
+cy = '''Rhoddodd y bartneriaeth hysbysiad o dan reoliad 10 o’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017 na chydymffurfiwyd ag ef.'''
+
+[strings."ch.reports.people.statement-partnership-failed-to-confirm"]
+hash = "14c41ae0b835"
+cy = '''Rhoddodd y bartneriaeth hysbysiad o dan reoliad 11 o’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017 na chydymffurfiwyd ag ef.'''
+
+[strings."ch.reports.people.statement-partnership-restrictions"]
+hash = "bf38329427c9"
+cy = '''Mae’r bartneriaeth wedi cyhoeddi hysbysiad cyfyngu o dan baragraff 1 o Atodlen 2 i’r Scottish Partnerships (Register of People with Significant Control) Regulations 2017.'''
+
+[strings."ch.reports.people.statement-owners-all-identified"]
+hash = "21078760853f"
+cy = '''Mae’r holl berchnogion llesiannol wedi’u nodi a gellir rhoi’r holl wybodaeth ofynnol.'''
+
+[strings."ch.reports.people.statement-owners-none-identified"]
+hash = "e43aa50f6164"
+cy = '''Nid oes unrhyw berchnogion llesiannol wedi’u nodi.'''
+
+[strings."ch.reports.people.statement-owners-some-identified"]
+hash = "eb627dd20696"
+cy = '''Mae rhai perchnogion llesiannol wedi’u nodi a gellir rhoi’r holl wybodaeth ofynnol.'''
+
+[strings."ch.reports.people.statement-owners-some-information"]
+hash = "499dd8c0a613"
+cy = '''Mae’r holl berchnogion llesiannol wedi’u nodi ond dim ond rhywfaint o’r wybodaeth ofynnol y gellir ei rhoi.'''
+
+[strings."ch.reports.people.statement-owners-some-identified-some-information"]
+hash = "0e417a565798"
+cy = '''Mae rhai perchnogion llesiannol wedi’u nodi a dim ond rhywfaint o’r wybodaeth ofynnol y gellir ei rhoi.'''
+
+[strings."ch.reports.people.statement-owners-no-change-update"]
+hash = "ff3e01d80d91"
+cy = '''Ni ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un yn ystod y cyfnod diweddaru.'''
+
+[strings."ch.reports.people.statement-owners-change-update"]
+hash = "26f10a0c6cfc"
+cy = '''Daeth rhywun yn berchennog llesiannol neu peidiodd â bod yn un yn ystod y cyfnod diweddaru.'''
+
+[strings."ch.reports.people.statement-owners-no-change-relevant"]
+hash = "7f89a4138173"
+cy = '''Mae’r endid yn credu na ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-owners-change-relevant"]
+hash = "7d27b9aa3516"
+cy = '''Mae’r endid yn credu bod rhywun wedi dod yn berchennog llesiannol neu wedi peidio â bod yn un yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-trustees-no-change-relevant"]
+hash = "fbde1a6a70c8"
+cy = '''Mae’r endid yn credu na ddaeth neb yn berchennog llesiannol nac yn peidio â bod yn un fel ymddiriedolwr yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-trustees-change-relevant"]
+hash = "e4e471283dcb"
+cy = '''Mae’r endid yn credu bod rhywun wedi dod yn berchennog llesiannol neu wedi peidio â bod yn un fel ymddiriedolwr yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-beneficiaries-no-change-relevant"]
+hash = "79e973ac66c6"
+cy = '''Mae’r endid yn credu na ddaeth neb yn fuddiolwr nac yn peidio â bod yn un yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.statement-beneficiaries-change-relevant"]
+hash = "5009bcaac79d"
+cy = '''Mae’r endid yn credu bod rhywun wedi dod yn fuddiolwr neu wedi peidio â bod yn un yn ystod y cyfnod perthnasol.'''
+
+[strings."ch.reports.people.event-appointed"]
+hash = "601ee168af3b"
+cy = '''Penodwyd {name} yn {role} ar {date}.'''
+
+[strings."ch.reports.people.event-resigned"]
+hash = "479f4429ecfe"
+cy = '''Ymddiswyddodd {name} o fod yn {role} ar {date}.'''
+
+[strings."ch.reports.people.event-psc-notified"]
+hash = "508179bbab94"
+cy = '''Hysbyswyd {name} fel person â rheolaeth arwyddocaol ar {date}.'''
+
+[strings."ch.reports.people.event-psc-ceased"]
+hash = "ed274002c316"
+cy = '''Peidiodd {name} â bod yn berson â rheolaeth arwyddocaol ar {date}.'''
+
+[strings."ch.reports.people.event-statement-notified"]
+hash = "653c6ececc0c"
+cy = '''Hysbyswyd datganiad ar {date}: {statement}'''
+
+[strings."ch.reports.people.event-statement-ceased"]
+hash = "b4a1e41544ba"
+cy = '''Daeth datganiad i ben ar {date}: {statement}'''
+
+[strings."ch.reports.people.dates-ceased"]
+hash = "3e771b0060bb"
+cy = '''Hysbyswyd ar {notified}. Daeth i ben ar {ceased}.'''
+
+[strings."ch.reports.people.dates"]
+hash = "bb57504c83f8"
+cy = '''Hysbyswyd ar {notified}.'''
+
+[strings."ch.reports.people.current-directors"]
+hash = "31708e14c165"
+cy = '''Cyfarwyddwyr presennol: {count}'''
+
+[strings."ch.reports.people.current-pscs"]
+hash = "1e2306cbb84c"
+cy = '''Personau presennol â rheolaeth arwyddocaol: {count}'''
+
+[strings."ch.reports.people.years-caption"]
+hash = "972222729321"
+cy = '''Cyfarwyddwyr a benodwyd ac a ymddiswyddodd ym mhob un o’r pum mlynedd diwethaf'''
+
+[strings."ch.reports.people.years-year"]
+hash = "89f6832560de"
+cy = '''Blwyddyn'''
+
+[strings."ch.reports.people.years-appointed"]
+hash = "fb1899d48486"
+cy = '''Penodwyd'''
+
+[strings."ch.reports.people.years-resigned"]
+hash = "a7f4e29501b7"
+cy = '''Ymddiswyddodd'''
+
+[strings."ch.reports.people.timeline-heading"]
+hash = "7f515f4f2ad3"
+cy = '''Penodiadau, ymddiswyddiadau a hysbysiadau'''
+
+[strings."ch.reports.people.none"]
+hash = "57cfc04bb6b3"
+cy = '''Nid yw’r gofrestr yn rhestru unrhyw swyddogion na phersonau â rheolaeth arwyddocaol.'''
+
+[strings."ch.reports.people.officers-truncated"]
+hash = "ce378102004f"
+cy = '''Mae’r gofrestr yn rhestru mwy o swyddogion nag y mae’r adroddiad hwn yn eu darllen.'''
+
+[strings."ch.reports.people.pscs-heading"]
+hash = "a9d753d49b58"
+cy = '''Personau â rheolaeth arwyddocaol'''
+
+[strings."ch.reports.people.psc-protected"]
+hash = "111007c3873a"
+cy = '''Person y mae ei fanylion wedi’u diogelu'''
+
+[strings."ch.reports.people.statements-heading"]
+hash = "ce820154fc9c"
+cy = '''Datganiadau am reolaeth arwyddocaol'''
 
 [strings."ch.drill.nav-reports"]
 hash = "dacca3cba3f3"
@@ -26805,6 +27322,10 @@ cy = '''Nid oedd modd darllen eich bwndeli, felly efallai fod y dudalen hon yn c
 hash = "8d89bda94de9"
 cy = '''Nid oedd modd darllen gosodiadau eich cyfrif, felly ni ellir eu newid nawr. Ail-lwythwch y dudalen i roi cynnig arall arni.'''
 
+[strings."settings.watch-list-not-mirrored"]
+hash = "6b594d289ff6"
+cy = '''Mae rhybuddion gwylio wedi’u cadw, ond ni chafodd eich rhestr wylio ei hychwanegu at eich rhestr dyddiadau dyledus, felly ni fydd unrhyw rybudd yn dod eto. Trowch y switsh i ffwrdd ac ymlaen eto i roi cynnig arall arni.'''
+
 [strings."usage.read-failed"]
 hash = "805a68ba8dd4"
 cy = '''Nid oedd modd darllen eich bwndeli a’ch credydau (tokens). Ail-lwythwch y dudalen i roi cynnig arall arni.'''
@@ -29065,6 +29586,75 @@ cy = '''Ni agorodd Stripe eich tudalen danysgrifio.'''
 [strings."stripe.failure-after-portal"]
 hash = "0125bad5cdea"
 cy = '''Nid yw eich tanysgrifiad na’ch Bundles wedi newid.'''
+# == The filing fee: why a fee is not offered and why a payment came back (lib/filing-fee-gate.js), ids fee.* ==
+
+[strings."fee.subscriber-cap-paid"]
+hash = "486d26b0e014"
+cy = '''Rydych wedi talu {paid} mewn ffioedd ffeilio yn y 30 diwrnod diwethaf. Y terfyn yw {cap}.'''
+
+[strings."fee.subscriber-cap-reached"]
+hash = "700735419c73"
+cy = '''Rydych wedi cyrraedd y terfyn ar ffioedd ffeilio ar gyfer y 30 diwrnod diwethaf.'''
+
+[strings."fee.subscriber-cap-until"]
+hash = "a07ecffe36a4"
+cy = '''Gallwch dalu eto o {date}.'''
+
+[strings."fee.needs-paid-subscription"]
+hash = "0693a2907fd8"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr sy’n talu.'''
+
+[strings."fee.cooling-off"]
+hash = "f36b6e046c1a"
+cy = '''Gellir talu eich ffi ffeilio gyntaf o {time}.'''
+
+[strings."fee.cooling-off-soon"]
+hash = "534ff1a867c4"
+cy = '''Gellir talu eich ffi ffeilio gyntaf yn fuan ar ôl i’ch tanysgrifiad ddechrau.'''
+
+[strings."fee.environment-cap"]
+hash = "863887776912"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr newydd wedi’u hoedi tan {date}.'''
+
+[strings."fee.environment-cap-paused"]
+hash = "570963eba5c6"
+cy = '''Mae ffioedd ffeilio ar gyfer tanysgrifwyr newydd wedi’u hoedi.'''
+
+[strings."fee.account-held"]
+hash = "a5edd99db6cc"
+cy = '''Ni all eich cyfrif dalu ffioedd ffeilio tra byddwn yn gwirio taliad.'''
+
+[strings."fee.card-not-subscription"]
+hash = "438ec9966c95"
+cy = '''Talwch gyda’r cerdyn sy’n talu eich tanysgrifiad.'''
+
+[strings."fee.card-other-account"]
+hash = "ea48778309d0"
+cy = '''Ni ellir defnyddio’r cerdyn hwn ar gyfer ffioedd ffeilio.'''
+
+[strings."fee.already-paid"]
+hash = "495df99ae060"
+cy = '''Mae ffi’r ffeilio hwn eisoes wedi’i thalu.'''
+
+[strings."fee.refused"]
+hash = "caadf6d50c56"
+cy = '''Ni ellir talu’r ffi ffeilio nawr.'''
+
+[strings."fee.sign-in"]
+hash = "db2d5bb199a8"
+cy = '''Mae eich mewngofnodi wedi dod i ben, felly ni ellid gwirio’r ffi ffeilio.'''
+
+[strings."fee.try-again"]
+hash = "d8b8392e2c54"
+cy = '''Rhowch gynnig arall arni'''
+
+[strings."fee.check-failed"]
+hash = "ae3092fda6da"
+cy = '''Ni allai Submit wirio a ellir talu’r ffi ffeilio hon. Ni chodwyd tâl.'''
+
+[strings."fee.refunded"]
+hash = "0a42adc0b61c"
+cy = '''Rydym wedi ad-dalu eich taliad.'''
 # == The accounts pages' technical detail of a failure and their share class note (lib/accounts-filing-failure.js, lib/accounts-page-fields.js) ==
 
 [strings."ch.accounts.failure-technical"]
@@ -29472,6 +30062,10 @@ cy = '''Caiff eich llyfrau DIYA-GL eu cadw gyda’ch cyfrif. Mewngofnodwch i’w
 hash = "b4a458ae826c"
 cy = '''{count} newid i linellau gan gynorthwyydd'''
 
+[strings."records.change-company"]
+hash = "4b8f0be1f109"
+cy = '''Difidend neu gofrestrau’r cwmni wedi’u newid gan gynorthwyydd'''
+
 [strings."records.change-undo"]
 hash = "259a991dcc14"
 cy = '''Dadwneud, yn ôl i fersiwn {version}'''
@@ -29707,7 +30301,7 @@ cy = '''Nid oes dim wedi’i anfon at Dŷ’r Cwmnïau. Nid oes gan eich cyfrif 
 hash = "588425249452"
 cy = '''Cael tocyn diwrnod'''
 
-# == The hosted MCP connector on prod: Your records on the tools page, and the privacy policy's part for thirty tools ==
+# == The hosted MCP connector on prod: Your records on the tools page, and the privacy policy's part for thirty-nine tools ==
 
 [strings."tools.your-records-dbfeba"]
 hash = "dbfeba7e4e0e"
@@ -29717,9 +30311,9 @@ cy = '''Eich cofnodion'''
 hash = "dbc56620a9e5"
 cy = '''Y llyfrau DIYA-GL sydd wedi’u cadw yn eich cyfrif: uwchlwytho taenlen fel un, lawrlwytho un, a gweld pob fersiwn.'''
 
-[strings."privacy.you-can-connect-an-ai-client-a47872"]
-hash = "a47872cc84e1"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw deg ar hugain o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
+[strings."privacy.you-can-connect-an-ai-client-1e3b68"]
+hash = "1e3b68e6f613"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw pedwar ar bymtheg ar hugain o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
 
 [strings."privacy.the-figures-and-lines-of-an-c96b42"]
 hash = "c96b4218a116"
@@ -29922,3 +30516,1272 @@ cy = '''cynhyrchu (production) <span class="calendar-date">micro-endid a chwmni 
 [strings."mtd-calendar.web-form-guide-video-e8059b"]
 hash = "e8059b27da61"
 cy = '''<a href="companies-house/fileConfirmationStatement.html" data-activity="file-confirmation-statement">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=OExNkU6FYOE" rel="noopener">Fideo</a> (yn Saesneg)'''
+
+[strings."ch.reports.filings.next-accounts"]
+hash = "0243e684a566"
+cy = '''Cyfrifon nesaf: wedi’u gwneud hyd at {madeup}, yn ddyledus erbyn {due}.'''
+
+[strings."ch.reports.filings.accounts-overdue"]
+hash = "ca3a1bdb23b4"
+cy = '''Mae’r gofrestr yn nodi bod y cyfrifon hyn yn orddyledus.'''
+
+[strings."ch.reports.filings.reference-date-change"]
+hash = "14fc96fe56a1"
+cy = '''Newid i’r dyddiad cyfeirnod cyfrifyddu wedi’i brosesu ar {date}. Gall newid i’r dyddiad cyfeirnod cyfrifyddu symud y terfyn amser.'''
+
+[strings."ch.reports.filings.next-statement"]
+hash = "7c5c3a4c36f5"
+cy = '''Datganiad cadarnhau nesaf: wedi’i wneud hyd at {madeup}, yn ddyledus erbyn {due}.'''
+
+[strings."ch.reports.filings.statement-overdue"]
+hash = "69fc9930f6be"
+cy = '''Mae’r gofrestr yn nodi bod y datganiad cadarnhau hwn yn orddyledus.'''
+
+[strings."ch.reports.filings.count-accounts-one"]
+hash = "2e1f457a63ba"
+cy = '''1 ffeilio cyfrifon; {after} wedi’u prosesu ar ôl y terfyn amser arferol.'''
+
+[strings."ch.reports.filings.count-accounts"]
+hash = "f4ded51ef74c"
+cy = '''{count} ffeilio cyfrifon; {after} wedi’u prosesu ar ôl y terfyn amser arferol.'''
+
+[strings."ch.reports.filings.count-statements-one"]
+hash = "87c28b0ba4a0"
+cy = '''1 datganiad cadarnhau; {after} wedi’u prosesu ar ôl y terfyn amser arferol.'''
+
+[strings."ch.reports.filings.count-statements"]
+hash = "879eeda35ef7"
+cy = '''{count} datganiad cadarnhau; {after} wedi’u prosesu ar ôl y terfyn amser arferol.'''
+
+[strings."ch.reports.filings.days-only"]
+hash = "0242d0e5dce3"
+cy = '''Mae terfynau amser arferol GOV.UK ar gyfer cwmni preifat, felly mae’r adroddiad hwn yn dangos y dyddiau ar gyfer pob ffeilio yn unig.'''
+
+[strings."ch.reports.filings.none"]
+hash = "2099b56ca0bb"
+cy = '''Nid oes gan y gofrestr gyfrifon na datganiadau cadarnhau ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.filings.accounts-title"]
+hash = "f15573e52ae4"
+cy = '''Cyfrifon wedi’u gwneud hyd at {date}'''
+
+[strings."ch.reports.filings.statement-title"]
+hash = "668c5f0b5371"
+cy = '''Datganiad cadarnhau wedi’i wneud hyd at {date}'''
+
+[strings."ch.reports.filings.annual-return-title"]
+hash = "8657317dddaa"
+cy = '''Ffurflen flynyddol wedi’i gwneud hyd at {date}'''
+
+[strings."ch.reports.filings.processed-after-period"]
+hash = "8d02bd3acd90"
+cy = '''Proseswyd gan Dŷ’r Cwmnïau ar {date}, {days} diwrnod ar ôl diwedd y cyfnod.'''
+
+[strings."ch.reports.filings.processed-after-made-up"]
+hash = "34b60ff135e1"
+cy = '''Proseswyd gan Dŷ’r Cwmnïau ar {date}, {days} diwrnod ar ôl y dyddiad llunio.'''
+
+[strings."ch.reports.filings.limit-accounts"]
+hash = "736ec2d3d0d0"
+cy = '''Y terfyn amser arferol yw 9 mis ({days} diwrnod).'''
+
+[strings."ch.reports.filings.limit-first-accounts"]
+hash = "71f1d87432fd"
+cy = '''Y terfyn amser arferol ar gyfer cyfrifon cyntaf cwmni yw 21 mis ar ôl ei gorffori, {date} ({days} diwrnod ar ôl diwedd y cyfnod).'''
+
+[strings."ch.reports.filings.limit-statement"]
+hash = "58e10396a59e"
+cy = '''Y terfyn amser arferol yw 14 diwrnod ar ôl y dyddiad llunio.'''
+
+[strings."ch.reports.filings.after-limit"]
+hash = "4a70e88813d4"
+cy = '''Proseswyd {days} diwrnod ar ôl y terfyn amser arferol.'''
+
+# == The charges and insolvency report: its counts, each charge, each insolvency case and its practitioners ==
+
+[strings."ch.reports.charges.status-satisfied-on"]
+hash = "a40696887ddb"
+cy = '''Statws: wedi’i fodloni ar {date}.'''
+
+[strings."ch.reports.charges.status-satisfied"]
+hash = "3c63cebf14d3"
+cy = '''Statws: wedi’i fodloni.'''
+
+[strings."ch.reports.charges.status-part-satisfied"]
+hash = "7ae5ee9816eb"
+cy = '''Statws: wedi’i fodloni’n rhannol.'''
+
+[strings."ch.reports.charges.status-outstanding"]
+hash = "b6c04595b0b7"
+cy = '''Statws: heb ei fodloni.'''
+
+[strings."ch.reports.charges.fixed-and-floating"]
+hash = "9bdf31bb81f9"
+cy = '''Mae’n cynnwys arwystl sefydlog ac arwystl arnawf.'''
+
+[strings."ch.reports.charges.fixed"]
+hash = "884c7e340bd0"
+cy = '''Mae’n cynnwys arwystl sefydlog.'''
+
+[strings."ch.reports.charges.floating"]
+hash = "43565f257941"
+cy = '''Mae’n cynnwys arwystl arnawf.'''
+
+[strings."ch.reports.charges.created-delivered"]
+hash = "6c06bc25a670"
+cy = '''Arwystl a grëwyd {created}, a gyflwynwyd {delivered}.'''
+
+[strings."ch.reports.charges.created"]
+hash = "d13565ddb73b"
+cy = '''Arwystl a grëwyd {created}.'''
+
+[strings."ch.reports.charges.persons-entitled"]
+hash = "e3cb65c259cf"
+cy = '''Personau â hawl: {names}.'''
+
+[strings."ch.reports.charges.case-compulsory-liquidation"]
+hash = "d72495b12918"
+cy = '''Datodiad gorfodol'''
+
+[strings."ch.reports.charges.case-creditors-voluntary-liquidation"]
+hash = "ada3e2a02352"
+cy = '''Datodiad gwirfoddol gan gredydwyr'''
+
+[strings."ch.reports.charges.case-members-voluntary-liquidation"]
+hash = "82455e8dbb36"
+cy = '''Datodiad gwirfoddol gan aelodau'''
+
+[strings."ch.reports.charges.case-in-administration"]
+hash = "4b42c6690ebe"
+cy = '''Gweinyddiaeth'''
+
+[strings."ch.reports.charges.case-corporate-voluntary-arrangement"]
+hash = "6171961169ca"
+cy = '''Trefniant gwirfoddol cwmni'''
+
+[strings."ch.reports.charges.case-administrative-receiver"]
+hash = "21b1c97df4c1"
+cy = '''Derbynyddiaeth weinyddol'''
+
+[strings."ch.reports.charges.case-receiver-manager"]
+hash = "0d1771725599"
+cy = '''Derbynnydd a rheolwr'''
+
+[strings."ch.reports.charges.case-receivership"]
+hash = "dce42a87a0e0"
+cy = '''Derbynyddiaeth'''
+
+[strings."ch.reports.charges.case-moratorium"]
+hash = "6434f3cf4089"
+cy = '''Moratoriwm'''
+
+[strings."ch.reports.charges.case-foreign-insolvency"]
+hash = "a87a62c232bb"
+cy = '''Ansolfedd tramor'''
+
+[strings."ch.reports.charges.date-wound-up-on"]
+hash = "086b74eb976b"
+cy = '''Dirwynwyd i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-petitioned-on"]
+hash = "012b72f6cb76"
+cy = '''Cyflwynwyd deiseb ar {date}.'''
+
+[strings."ch.reports.charges.date-concluded-winding-up-on"]
+hash = "3d3ce613991b"
+cy = '''Cwblhawyd y dirwyn i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-due-to-be-dissolved-on"]
+hash = "2823de2bc765"
+cy = '''I’w ddiddymu ar {date}.'''
+
+[strings."ch.reports.charges.date-dissolved-on"]
+hash = "52807ecb3806"
+cy = '''Diddymwyd ar {date}.'''
+
+[strings."ch.reports.charges.date-administration-started-on"]
+hash = "8399a6ea27d7"
+cy = '''Dechreuodd y weinyddiaeth ar {date}.'''
+
+[strings."ch.reports.charges.date-administration-ended-on"]
+hash = "d0f6aa33dc42"
+cy = '''Daeth y weinyddiaeth i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-voluntary-arrangement-started-on"]
+hash = "7b6d08eacc84"
+cy = '''Dechreuodd y trefniant gwirfoddol ar {date}.'''
+
+[strings."ch.reports.charges.date-voluntary-arrangement-ended-on"]
+hash = "0fd392ff4ad9"
+cy = '''Daeth y trefniant gwirfoddol i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-case-end-on"]
+hash = "3edc8b9c95c0"
+cy = '''Daeth yr achos i ben ar {date}.'''
+
+[strings."ch.reports.charges.date-other"]
+hash = "929c6cbc90df"
+cy = '''{event}: {date}.'''
+
+[strings."ch.reports.charges.role-final-liquidator"]
+hash = "cf14beab45bf"
+cy = '''datodwr'''
+
+[strings."ch.reports.charges.role-proposed-liquidator"]
+hash = "9185d43b04a5"
+cy = '''datodwr arfaethedig'''
+
+[strings."ch.reports.charges.role-provisional-liquidator"]
+hash = "8d46c1a45007"
+cy = '''datodwr dros dro'''
+
+[strings."ch.reports.charges.role-interim-liquidator"]
+hash = "29dd67293367"
+cy = '''datodwr interim'''
+
+[strings."ch.reports.charges.role-receiver"]
+hash = "81bae876b705"
+cy = '''derbynnydd'''
+
+[strings."ch.reports.charges.role-receiver-manager"]
+hash = "f5de45faf71c"
+cy = '''derbynnydd a rheolwr'''
+
+[strings."ch.reports.charges.role-administrative-receiver"]
+hash = "e23ae4770c09"
+cy = '''derbynnydd gweinyddol'''
+
+[strings."ch.reports.charges.role-practitioner"]
+hash = "8111196297d6"
+cy = '''ymarferydd'''
+
+[strings."ch.reports.charges.practitioner-appointed"]
+hash = "c42c85f469d4"
+cy = '''{name}, {role}, a benodwyd {date}.'''
+
+[strings."ch.reports.charges.practitioner"]
+hash = "48729674d966"
+cy = '''{name}, {role}.'''
+
+[strings."ch.reports.charges.practitioner-ceased"]
+hash = "acadd40d3dc9"
+cy = '''Rhoddodd y gorau i weithredu {date}.'''
+
+[strings."ch.reports.charges.not-found"]
+hash = "61a132bc2f3b"
+cy = '''Nid oes gan Dŷ’r Cwmnïau gwmni â’r rhif hwn.'''
+
+[strings."ch.reports.charges.charges-heading"]
+hash = "d3f9533d4d14"
+cy = '''Arwystlon'''
+
+[strings."ch.reports.charges.none"]
+hash = "96870067ef22"
+cy = '''Nid yw’r gofrestr yn dangos unrhyw arwystlon ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.charges.counts"]
+hash = "bb005d7ec639"
+cy = '''Heb eu bodloni: {outstanding}. Wedi’u bodloni’n rhannol: {part}. Wedi’u bodloni: {satisfied}.'''
+
+[strings."ch.reports.charges.first-charges"]
+hash = "9a16c1804a76"
+cy = '''Mae hwn yn dangos y {count} arwystl cyntaf ar y gofrestr.'''
+
+[strings."ch.reports.charges.insolvency-heading"]
+hash = "fbe9be19788d"
+cy = '''Ansolfedd'''
+
+[strings."ch.reports.charges.no-insolvency"]
+hash = "c6638a23ff16"
+cy = '''Nid yw’r gofrestr yn dangos unrhyw achos ansolfedd ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.charges.case"]
+hash = "a499d39f639b"
+cy = '''Achos {number}: {type}'''
+
+# == The company accounts figures report, ids ch.reports.accounts.* ==
+[strings."ch.reports.accounts.type-micro-entity"]
+hash = "b8156d93e1d2"
+cy = '''Cyfrifon micro-endid'''
+
+[strings."ch.reports.accounts.type-total-exemption-full"]
+hash = "77ba8c1168e2"
+cy = '''Cyfrifon cwmni bach'''
+
+[strings."ch.reports.accounts.type-total-exemption-small"]
+hash = "01e279412e01"
+cy = '''Cyfrifon cwmni bach wedi’u talfyrru'''
+
+[strings."ch.reports.accounts.type-small"]
+hash = "77ba8c1168e2"
+cy = '''Cyfrifon cwmni bach'''
+
+[strings."ch.reports.accounts.type-unaudited-abridged"]
+hash = "26bc4f453a76"
+cy = '''Cyfrifon cryno'''
+
+[strings."ch.reports.accounts.type-dormant"]
+hash = "216dd85cf112"
+cy = '''Cyfrifon cwmni segur'''
+
+[strings."ch.reports.accounts.type-full"]
+hash = "ba3c03029b79"
+cy = '''Cyfrifon llawn'''
+
+[strings."ch.reports.accounts.change"]
+hash = "be724db05844"
+cy = '''{amount} ({percent})'''
+
+[strings."ch.reports.accounts.year-end-prior"]
+hash = "4d61fcf27ada"
+cy = '''{date} (y flwyddyn gynharach yn y ffeilio nesaf)'''
+
+[strings."ch.reports.accounts.state-paper"]
+hash = "4c967b48c1bd"
+cy = '''Ffeiliwyd ar bapur; mae’r ffigurau yn y ddogfen.'''
+
+[strings."ch.reports.accounts.state-no-ixbrl"]
+hash = "faebfbdcc91e"
+cy = '''Ffeiliwyd heb ffigurau y gall peiriant eu darllen; mae’r ffigurau yn y ddogfen.'''
+
+[strings."ch.reports.accounts.state-too-large"]
+hash = "8b0d822ee586"
+cy = '''Mae’r ddogfen yn rhy fawr i Submit ei darllen; mae’r ffigurau yn y ddogfen.'''
+
+[strings."ch.reports.accounts.state-unreadable"]
+hash = "d7490e46e2ff"
+cy = '''Ni ddarllenwyd ffigurau o’r ffeilio hwn. Rheswm y darllenydd, yn Saesneg:'''
+
+[strings."ch.reports.accounts.state-call-limit"]
+hash = "91c49d737d02"
+cy = '''Heb ei ddarllen: stopiodd Submit ar ei derfyn galwadau i Dŷ’r Cwmnïau ar gyfer un adroddiad.'''
+
+[strings."ch.reports.accounts.state-rate-limited"]
+hash = "254ad6bacc1a"
+cy = '''Heb ei ddarllen: mae Tŷ’r Cwmnïau yn cyfyngu ar ein chwiliadau.'''
+
+[strings."ch.reports.accounts.state-failed"]
+hash = "c855b9afe77a"
+cy = '''Heb ei ddarllen: ni roddodd Tŷ’r Cwmnïau ddogfen y ffeilio hwn.'''
+
+[strings."ch.reports.accounts.history-failed"]
+hash = "0dbd6ca40708"
+cy = '''Ni roddodd Tŷ’r Cwmnïau hanes ffeilio cyfan y cwmni hwn; mae’r adroddiad yn dangos y ffeiliadau a ddarllenodd Submit.'''
+
+[strings."ch.reports.accounts.not-stated-micro"]
+hash = "0f5c9aecb5c3"
+cy = '''Heb ei nodi: ffeiliodd y cwmni hwn gyfrifon micro-endid, nad ydynt yn cynnwys cyfrif elw a cholled.'''
+
+[strings."ch.reports.accounts.not-stated-dormant"]
+hash = "2d296af94cb0"
+cy = '''Heb ei nodi: mae cyfrifon cwmni segur yn nodi’r fantolen yn unig.'''
+
+[strings."ch.reports.accounts.not-stated-filleted"]
+hash = "62adbea3a316"
+cy = '''Heb ei nodi: ffeiliodd y cwmni hwn ei gyfrifon heb y cyfrif elw a cholled.'''
+
+[strings."ch.reports.accounts.none"]
+hash = "f03b61a54409"
+cy = '''Nid oes cyfrifon ar y gofrestr ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.accounts.type-unknown"]
+hash = "32ba29e1bb28"
+cy = '''Math heb ei nodi'''
+
+[strings."ch.reports.accounts.year-type"]
+hash = "e648da5d9083"
+cy = '''Blwyddyn a ddaeth i ben ar {date}: {type}.'''
+
+[strings."ch.reports.accounts.caption"]
+hash = "33fb08cb4e1a"
+cy = '''Ffigurau o bob set o gyfrifon a ffeiliwyd, yn ôl diwedd y flwyddyn'''
+
+[strings."ch.reports.accounts.figure"]
+hash = "1f5be66894e5"
+cy = '''Ffigur'''
+
+[strings."ch.reports.accounts.change-heading"]
+hash = "c0bf75bd78bf"
+cy = '''Newid'''
+
+[strings."ch.reports.accounts.not-in-filing"]
+hash = "068109fd3f73"
+cy = '''Heb ei nodi'''
+
+[strings."ch.reports.capital.class-ordinary"]
+hash = "0cfba11fc7c5"
+cy = '''dosbarth cyfranddaliadau cyffredin {n}'''
+
+[strings."ch.reports.capital.class-preference"]
+hash = "fb0e7d0b110e"
+cy = '''dosbarth cyfranddaliadau ffafriaeth {n}'''
+
+[strings."ch.reports.capital.class-deferred"]
+hash = "9de56788d413"
+cy = '''dosbarth cyfranddaliadau gohiriedig {n}'''
+
+[strings."ch.reports.capital.class-other"]
+hash = "4e9274ee3abb"
+cy = '''dosbarth cyfranddaliadau arall {n}'''
+
+# the company lookup: the filings that are due, above the filed ones
+[strings."ch.drill.due-overdue-days"]
+hash = "f552fb689866"
+cy = '''{date} ({days} diwrnod yn hwyr)'''
+
+[strings."ch.drill.due-overdue-day"]
+hash = "b9baf5addabe"
+cy = '''{date} (1 diwrnod yn hwyr)'''
+
+[strings."ch.drill.due-today"]
+hash = "e29efbb028fc"
+cy = '''{date} (yn ddyledus heddiw)'''
+
+[strings."ch.drill.due-day-left"]
+hash = "3416cbae6573"
+cy = '''{date} (1 diwrnod ar ôl)'''
+
+[strings."ch.drill.due-days-left"]
+hash = "04f213a25a35"
+cy = '''{date} ({days} diwrnod ar ôl)'''
+
+[strings."ch.drill.due-heading"]
+hash = "eebb791e426d"
+cy = '''Nesaf i’w ffeilio'''
+
+[strings."ch.drill.due"]
+hash = "9071738f1459"
+cy = '''Yn ddyledus'''
+
+[strings."ch.drill.filed-heading"]
+hash = "2f7eb106b3f9"
+cy = '''Ar y gofrestr'''
+
+[strings."ch.drill.statement-overdue"]
+hash = "79bf0aa6d2b3"
+cy = '''Mae’r datganiad cadarnhau yn hwyr.'''
+
+[strings."ch.drill.overdue"]
+hash = "d660945bc299"
+cy = '''Yn hwyr'''
+
+[strings."ch.drill.not-yet-filed-due"]
+hash = "df25de0dc99a"
+cy = '''Heb ei ffeilio eto, yn ddyledus {when}'''
+
+[strings."ch.reports.capital.confirmation-made-up"]
+hash = "53f7f1f6d74a"
+cy = '''Datganiad cadarnhau ({type}), proseswyd ar {date}, wedi’i lunio hyd at {madeup}.'''
+
+[strings."ch.reports.capital.confirmation"]
+hash = "cc0738801354"
+cy = '''Datganiad cadarnhau ({type}), proseswyd ar {date}.'''
+
+[strings."ch.reports.capital.annual-return"]
+hash = "8bbfe9d83c5f"
+cy = '''Ffurflen flynyddol ({type}), proseswyd ar {date}.'''
+
+[strings."ch.reports.capital.allotment"]
+hash = "19720f71535d"
+cy = '''Dyraniad cyfranddaliadau ({type}), proseswyd ar {date}.'''
+
+[strings."ch.reports.capital.other"]
+hash = "955424d6bfba"
+cy = '''Ffeilio cyfalaf ({type}), proseswyd ar {date}.'''
+
+[strings."ch.reports.capital.statement"]
+hash = "fca9a610d2d9"
+cy = '''Datganiad cyfalaf: {figure}.'''
+
+[strings."ch.reports.capital.not-stated"]
+hash = "109df22c5a75"
+cy = '''heb ei nodi'''
+
+[strings."ch.reports.capital.shares"]
+hash = "d43e7f712ac6"
+cy = '''Y cyfrifon diwethaf a ffeiliwyd, blwyddyn yn diweddu {date}: {shares} cyfranddaliad. Gwerth enwol: {nominal}.'''
+
+[strings."ch.reports.capital.share-class"]
+hash = "f973e68e888a"
+cy = '''Dosbarth: {class}.'''
+
+[strings."ch.reports.capital.none"]
+hash = "9d50681ed337"
+cy = '''Nid yw’r gofrestr yn dangos unrhyw ffeilio cyfalaf na datganiadau cadarnhau ar gyfer y cwmni hwn.'''
+
+[strings."ch.reports.capital.open-document"]
+hash = "50f2564b7eaa"
+cy = '''Agor y ddogfen'''
+
+[strings."ch.reports.capital.shareholder-list"]
+hash = "4a551dc431b8"
+cy = '''Mae’r rhestr cyfranddalwyr yn y ddogfen hon.'''
+
+[strings."ch.reports.capital.sole-psc"]
+hash = "282f76fbe978"
+cy = '''Mae un person â rheolaeth arwyddocaol yn dal 75% neu fwy o’r cyfranddaliadau'''
+
+[strings."ch.reports.capital.no-accounts"]
+hash = "028f8de373c0"
+cy = '''Nid yw’r gofrestr yn dangos unrhyw gyfrifon a ffeiliwyd, felly ni ddangosir unrhyw gyfranddaliadau.'''
+
+[strings."ch.reports.capital.no-share-note"]
+hash = "530465148016"
+cy = '''Nid yw’r cyfrifon diwethaf a ffeiliwyd yn nodi unrhyw gyfranddaliadau.'''
+
+[strings."ch.reports.capital.not-read"]
+hash = "f74c6ebb7bd5"
+cy = '''Nid yw Submit wedi darllen y cyfranddaliadau o’r cyfrifon diwethaf a ffeiliwyd.'''
+
+# == The company registered office and name history report, ids ch.reports.history.* ==
+[strings."ch.reports.history.in-dispute"]
+hash = "1114d5109e18"
+cy = '''Mae Tŷ’r Cwmnïau yn nodi bod anghydfod ynghylch y swyddfa gofrestredig.'''
+
+[strings."ch.reports.history.undeliverable"]
+hash = "48500e34b5e3"
+cy = '''Mae Tŷ’r Cwmnïau yn cofnodi na ellir danfon post i’r swyddfa gofrestredig.'''
+
+[strings."ch.reports.history.names-heading"]
+hash = "3c8a21eb4979"
+cy = '''Enwau blaenorol'''
+
+[strings."ch.reports.history.no-names"]
+hash = "6c45fc684529"
+cy = '''Dim enwau blaenorol ar y gofrestr.'''
+
+[strings."ch.reports.history.name-changed"]
+hash = "b58b742569b3"
+cy = '''Newidiwyd yr enw o {name} ar {date}.'''
+
+[strings."ch.reports.history.name-used"]
+hash = "46b62e5c62d0"
+cy = '''Cofrestrwyd fel {name}.'''
+
+[strings."ch.reports.history.name-from"]
+hash = "1ca0c24e4fa6"
+cy = ''' Yn cael ei ddefnyddio o {date}.'''
+
+[strings."ch.reports.history.see-filing"]
+hash = "015cbdc2be97"
+cy = '''Gweld y ffeilio'''
+
+[strings."ch.reports.history.office-heading"]
+hash = "f5f670f4ba1c"
+cy = '''Newidiadau i’r swyddfa gofrestredig'''
+
+[strings."ch.reports.history.no-office-changes"]
+hash = "1f27ba2a6929"
+cy = '''Dim newidiadau i’r swyddfa gofrestredig ar y gofrestr.'''
+
+[strings."ch.reports.history.office-changed"]
+hash = "de4114ca5fa6"
+cy = '''Newidiwyd y swyddfa gofrestredig ar {date}.'''
+
+[strings."ch.reports.history.office-changed-undated"]
+hash = "83ab80dc89f3"
+cy = '''Newidiwyd y swyddfa gofrestredig.'''
+
+[strings."ch.reports.history.office-from-to"]
+hash = "0d1bbd2904ee"
+cy = ''' O {old} i {new}.'''
+
+[strings."ch.reports.history.office-to"]
+hash = "a94c3a2ed581"
+cy = ''' I {new}.'''
+
+[strings."ch.reports.history.see-filing-address"]
+hash = "7fda38e25e50"
+cy = '''Mae’r ffeilio yn nodi’r cyfeiriad'''
+
+[strings."ch.reports.history.truncated"]
+hash = "de3bb932c139"
+cy = '''Mae gan y cwmni hwn fwy o ffeiliadau nag y mae Submit yn eu darllen ar gyfer un adroddiad; nid yw’r rhai hynaf wedi’u rhestru.'''
+
+[strings."ch.reports.filings.not-found"]
+hash = "61a132bc2f3b"
+cy = '''Nid oes gan Dŷ’r Cwmnïau gwmni â’r rhif hwn.'''
+
+[strings."ch.reports.filings.not-read"]
+hash = "d0b592882a99"
+cy = '''Ni allai Submit ddarllen cofnod y cwmni hwn gan Dŷ’r Cwmnïau. Rhowch gynnig arall arni nes ymlaen.'''
+
+[strings."ch.reports.filings.amended-accounts-title"]
+hash = "62f514992d43"
+cy = '''Cyfrifon diwygiedig wedi’u gwneud hyd at {date}'''
+
+# == The due list page, ids due-list.* ==
+[strings."due-list.title"]
+hash = "33fb4c3749e8"
+cy = '''Rhestr dyddiadau dyledus - DIY Accounting Submit'''
+
+[strings."due-list.due-list-cebc91"]
+hash = "cebc917a95e3"
+cy = '''Rhestr dyddiadau dyledus'''
+
+[strings."due-list.every-filing-and-payment-due-for-3fd065"]
+hash = "3fd065f8f36b"
+cy = '''Pob ffeilio a thaliad sy’n ddyledus ar gyfer eich busnesau, y cynharaf yn gyntaf'''
+
+[strings."due-list.see-what-a-company-has-due-7db8e1"]
+hash = "7db8e1ac918d"
+cy = '''Gweld beth sy’n ddyledus gan gwmni'''
+
+[strings."due-list.company-number-8b121b"]
+hash = "8b121bb59819"
+cy = '''Rhif y cwmni'''
+
+[strings."due-list.the-8-character-company-number-for-139b75"]
+hash = "139b7592a42a"
+cy = '''Rhif y cwmni sydd ag 8 nod, er enghraifft 00000001.'''
+
+[strings."due-list.show-what-is-due-7f6a84"]
+hash = "7f6a84e8111d"
+cy = '''Dangos beth sy’n ddyledus'''
+
+[strings."due-list.sign-in-to-keep-this-list-9d39a4"]
+hash = "9d39a4a71cd5"
+cy = '''<a href="/cy/auth/login.html">Mewngofnodwch</a> i gadw’r rhestr hon, ychwanegu TAW a Threth Incwm, a chael nodiadau atgoffa.'''
+
+[strings."due-list.what-is-due-40906e"]
+hash = "40906eb773f4"
+cy = '''Beth sy’n ddyledus'''
+
+[strings."due-list.business-76f68a"]
+hash = "76f68a75f01e"
+cy = '''Busnes'''
+
+[strings."due-list.source-0e570c"]
+hash = "0e570ca6fabe"
+cy = '''Ffynhonnell'''
+
+[strings."due-list.type-baaddf"]
+hash = "baaddf70fb5d"
+cy = '''Math'''
+
+[strings."due-list.nothing-is-due-for-these-businesses-ba4737"]
+hash = "ba4737ed83fa"
+cy = '''Nid oes dim yn ddyledus ar gyfer y busnesau hyn.'''
+
+[strings."due-list.your-businesses-e035b3"]
+hash = "e035b3f7f1d7"
+cy = '''Eich busnesau'''
+
+[strings."due-list.add-a-company-c99831"]
+hash = "c99831a21066"
+cy = '''Ychwanegu cwmni'''
+
+[strings."due-list.company-name-or-number-cd75c6"]
+hash = "cd75c6d8f181"
+cy = '''Enw neu rif y cwmni'''
+
+[strings."due-list.a-company-name-or-the-8-8782ed"]
+hash = "8782ed4aa91d"
+cy = '''Enw cwmni, neu rif y cwmni sydd ag 8 nod, er enghraifft 00000001.'''
+
+[strings."due-list.search-49c266"]
+hash = "49c266baaaa7"
+cy = '''Chwilio'''
+
+[strings."due-list.add-a-vat-business-or-a-b25cb2"]
+hash = "b25cb233c21e"
+cy = '''Ychwanegu busnes TAW neu unig fasnachwr'''
+
+[strings."due-list.name-for-this-business-0c3fdb"]
+hash = "0c3fdbfd3139"
+cy = '''Enw ar gyfer y busnes hwn'''
+
+[strings."due-list.a-name-you-will-know-it-17b156"]
+hash = "17b156dcf366"
+cy = '''Enw y byddwch yn ei adnabod wrtho, er enghraifft “TAW y Siop”. Mae eich rhif TAW a’ch rhif Yswiriant Gwladol yn aros yn y porwr hwn.'''
+
+[strings."due-list.kind-f5387f"]
+hash = "f5387f9bb6ed"
+cy = '''Math'''
+
+[strings."due-list.vat-business-d8e10b"]
+hash = "d8e10bf2e320"
+cy = '''Busnes TAW'''
+
+[strings."due-list.sole-trader-603775"]
+hash = "60377506a8b2"
+cy = '''Unig fasnachwr'''
+
+[strings."due-list.in-making-tax-digital-for-income-dd1343"]
+hash = "dd1343287b5b"
+cy = '''Yn y cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm'''
+
+[strings."due-list.add-the-business-38297f"]
+hash = "38297f1f973b"
+cy = '''Ychwanegu’r busnes'''
+
+# == The history report's notes for a read that failed, ids ch.reports.history.*-read ==
+[strings."ch.reports.history.names-not-read"]
+hash = "2f44c6eceff6"
+cy = '''Ni ddarllenodd Submit enwau blaenorol y cwmni hwn.'''
+
+[strings."ch.reports.history.office-not-read"]
+hash = "d0fce4607219"
+cy = '''Ni ddarllenodd Submit hanes ffeilio’r cwmni hwn.'''
+
+[strings."ch.reports.history.office-part-read"]
+hash = "3587e45f89e0"
+cy = '''Dim ond rhan o hanes ffeilio’r cwmni hwn a ddarllenodd Submit.'''
+
+[strings."due-list.type-accounts"]
+hash = "8a7c8b67fe8b"
+cy = '''Cyfrifon'''
+
+[strings."due-list.type-confirmation-statement"]
+hash = "9e84a7fe6e03"
+cy = '''Datganiad cadarnhau'''
+
+[strings."due-list.type-ct600"]
+hash = "e84474d2d95e"
+cy = '''Ffurflen Dreth Cwmni'''
+
+[strings."due-list.type-ct-payment"]
+hash = "064d94cb51a6"
+cy = '''Taliad Treth Gorfforaeth'''
+
+[strings."due-list.type-vat-return"]
+hash = "aa015a068e3f"
+cy = '''Ffurflen TAW'''
+
+[strings."due-list.type-vat-payment"]
+hash = "6be3bb34d1f8"
+cy = '''Taliad TAW'''
+
+[strings."due-list.type-itsa-quarterly-update"]
+hash = "a10842859c13"
+cy = '''Diweddariad chwarterol Treth Incwm'''
+
+[strings."due-list.type-itsa-final-declaration"]
+hash = "31abe1a46f74"
+cy = '''Datganiad terfynol Treth Incwm'''
+
+[strings."due-list.type-sa-payment-on-account"]
+hash = "1608328f863d"
+cy = '''Taliad ar gyfrif Hunanasesiad'''
+
+[strings."due-list.type-sa-balancing-payment"]
+hash = "03d5e991ed0e"
+cy = '''Taliad mantoli Hunanasesiad'''
+
+[strings."due-list.type-officer-change"]
+hash = "55ce077a6fba"
+cy = '''Newid cyfarwyddwr neu ysgrifennydd'''
+
+[strings."due-list.type-psc-change"]
+hash = "0e16427cedb5"
+cy = '''Newid PSC'''
+
+[strings."due-list.type-ico-fee"]
+hash = "5b7056d0adee"
+cy = '''Ffi diogelu data yr ICO'''
+
+[strings."due-list.source-companies-house"]
+hash = "dbfbe8c46331"
+cy = '''Tŷ’r Cwmnïau'''
+
+[strings."due-list.source-hmrc"]
+hash = "e23afedb2045"
+cy = '''CThEF'''
+
+[strings."due-list.source-computed"]
+hash = "e94a959ac102"
+cy = '''Wedi’i gyfrifo'''
+
+[strings."due-list.source-user"]
+hash = "c9dbe7487003"
+cy = '''Wedi’i nodi gennych chi'''
+
+[strings."due-list.source-ico"]
+hash = "abe5fa001cd6"
+cy = '''ICO'''
+
+[strings."due-list.filter-taxes"]
+hash = "73f8938074f7"
+cy = '''Trethi'''
+
+[strings."due-list.filter-accounts"]
+hash = "8a7c8b67fe8b"
+cy = '''Cyfrifon'''
+
+[strings."due-list.filter-people"]
+hash = "7db20897053b"
+cy = '''Pobl'''
+
+[strings."due-list.filter-shareholders"]
+hash = "da31087015c2"
+cy = '''Cyfranddalwyr'''
+
+[strings."due-list.filter-other"]
+hash = "f97e9da0e3b8"
+cy = '''Arall'''
+
+[strings."due-list.pay-ico"]
+hash = "a5074ae50fd8"
+cy = '''Talu’r ICO'''
+
+[strings."due-list.read-companies-house"]
+hash = "178c49e9e7f0"
+cy = '''Wedi’i ddarllen o Dŷ’r Cwmnïau ar {date}'''
+
+[strings."due-list.read-hmrc"]
+hash = "2c898436d267"
+cy = '''Wedi’i ddarllen o CThEF ar {date}'''
+
+[strings."due-list.entered"]
+hash = "0b8d6618bc56"
+cy = '''Wedi’i nodi gennych chi ar {date}'''
+
+[strings."due-list.worked-companies-house"]
+hash = "e7a786981a52"
+cy = '''Wedi’i gyfrifo o’r cyfnod cyfrifyddu sydd gan Dŷ’r Cwmnïau, wedi’i ddarllen ar {date}'''
+
+[strings."due-list.worked-rules"]
+hash = "b66763014c8e"
+cy = '''Wedi’i gyfrifo o’r rheolau treth'''
+
+[strings."due-list.ico-expired"]
+hash = "2d4d9b781446"
+cy = '''Mae’r cofrestriad hwn wedi dod i ben. Ychwanegwch y dyddiad dod i ben nesaf.'''
+
+[strings."due-list.stale-hmrc"]
+hash = "bf803d9964d4"
+cy = '''Heb ei ddarllen o CThEF ers {days} diwrnod. Mewngofnodwch i CThEF i’w ddarllen eto.'''
+
+[strings."due-list.stale-companies-house"]
+hash = "3ac46e31d908"
+cy = '''Heb ei ddarllen o Dŷ’r Cwmnïau ers {days} diwrnod.'''
+
+[strings."due-list.period"]
+hash = "c72e51fdcb01"
+cy = '''{start} i {end}'''
+
+[strings."due-list.period-to"]
+hash = "2df5e9c4a5fb"
+cy = '''Hyd at {end}'''
+
+[strings."due-list.tax-year"]
+hash = "d19ed3b2a34e"
+cy = '''Blwyddyn dreth {year}'''
+
+[strings."due-list.file-this"]
+hash = "c291e6af2c61"
+cy = '''Ffeilio hwn'''
+
+[strings."due-list.needs-bundle"]
+hash = "b088ed6ed8a0"
+cy = '''Angen {bundle}'''
+
+[strings."due-list.a-bundle"]
+hash = "cd98c950d629"
+cy = '''bwndel'''
+
+[strings."due-list.pay-on-gov"]
+hash = "286c0a4736dd"
+cy = '''Talu ar GOV.UK'''
+
+[strings."due-list.file-on-gov"]
+hash = "1b812d28bdc4"
+cy = '''Ffeilio ar GOV.UK'''
+
+[strings."due-list.filter-all"]
+hash = "a52ace420f21"
+cy = '''Y cyfan'''
+
+[strings."due-list.column-business"]
+hash = "76f68a75f01e"
+cy = '''Busnes'''
+
+[strings."due-list.column-filing"]
+hash = "8e17d2e4afcf"
+cy = '''Ffeilio neu daliad'''
+
+[strings."due-list.column-period"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
+
+[strings."due-list.column-due"]
+hash = "9071738f1459"
+cy = '''Dyddiad dyledus'''
+
+[strings."due-list.column-source"]
+hash = "0e570ca6fabe"
+cy = '''Ffynhonnell'''
+
+[strings."due-list.column-next"]
+hash = "298a9207a732"
+cy = '''Cam nesaf'''
+
+[strings."due-list.marker"]
+hash = "5afa11dd2b48"
+cy = '''Yn ddyledus o heddiw'''
+
+[strings."due-list.not-changed"]
+hash = "7b7b5d3e5a4b"
+cy = '''Nid oedd modd darllen na newid y rhestr dyddiadau dyledus. Rhowch gynnig arall arni.'''
+
+[strings."due-list.no-businesses"]
+hash = "e68ef7c6dd11"
+cy = '''Ychwanegwch gwmni, busnes TAW neu unig fasnachwr i ddechrau eich rhestr.'''
+
+[strings."due-list.kind-company"]
+hash = "99c423d58864"
+cy = '''Cwmni {number}'''
+
+[strings."due-list.kind-watched"]
+hash = "c2c3846936cf"
+cy = '''Cwmni sy’n cael ei wylio {number}'''
+
+[strings."due-list.kind-vat"]
+hash = "d8e10bf2e320"
+cy = '''Busnes TAW'''
+
+[strings."due-list.kind-sole-trader-itsa"]
+hash = "7476b038a1c0"
+cy = '''Unig fasnachwr, yn Troi Treth yn Ddigidol ar gyfer Treth Incwm'''
+
+[strings."due-list.kind-sole-trader"]
+hash = "60377506a8b2"
+cy = '''Unig fasnachwr'''
+
+[strings."due-list.stop-watching"]
+hash = "35357db414b5"
+cy = '''I roi’r gorau i’w wylio, tynnwch ef o’ch'''
+
+[strings."due-list.watch-list"]
+hash = "8dadd8416c28"
+cy = '''rhestr wylio'''
+
+[strings."due-list.rename"]
+hash = "3064d79a295c"
+cy = '''Ailenwi'''
+
+[strings."due-list.remove"]
+hash = "c3812fc4acb8"
+cy = '''Tynnu'''
+
+[strings."due-list.business-not-stored"]
+hash = "a67cb2f698e9"
+cy = '''Ni chafodd y busnes ei gadw: {reason}'''
+
+[strings."due-list.new-name"]
+hash = "04eea2a4ae80"
+cy = '''Enw newydd'''
+
+[strings."due-list.save"]
+hash = "1509f561f241"
+cy = '''Cadw'''
+
+[strings."due-list.no-match"]
+hash = "cef84a5aa312"
+cy = '''Nid oedd unrhyw gwmnïau’n cyfateb i’r chwiliad hwnnw.'''
+
+[strings."due-list.add"]
+hash = "9fd728c66c9a"
+cy = '''Ychwanegu'''
+
+[strings."due-list.name-needed"]
+hash = "84d7329232c2"
+cy = '''Rhowch enw ar gyfer y busnes.'''
+
+[strings."due-list.mark-done"]
+hash = "62aa4b87cc52"
+cy = '''Marcio fel wedi’i wneud'''
+
+[strings."due-list.date-needed"]
+hash = "942de2a9bbf0"
+cy = '''Rhowch y dyddiad.'''
+
+[strings."due-list.record-change"]
+hash = "6f387905f4d6"
+cy = '''Cofnodi newid, gyda’i ddyddiad'''
+
+[strings."due-list.change-officer"]
+hash = "55ce077a6fba"
+cy = '''Newid swyddog y cwmni'''
+
+[strings."due-list.change-psc"]
+hash = "7cf11031e4e9"
+cy = '''Newidiodd PSC'''
+
+[strings."due-list.record"]
+hash = "bfdd510698ef"
+cy = '''Cofnodi'''
+
+[strings."due-list.ico-expiry"]
+hash = "63c84db4dfe8"
+cy = '''Ychwanegu ffi’r ICO: dyddiad dod i ben y cofrestriad'''
+
+[strings."due-list.add-ico"]
+hash = "0a492ce9a9f3"
+cy = '''Ychwanegu ffi’r ICO'''
+
+[strings."due-list.vrn-held"]
+hash = "69f114f317f9"
+cy = '''Rhif TAW wedi’i gadw yn y porwr hwn'''
+
+[strings."due-list.vrn-label"]
+hash = "2f419a32b774"
+cy = '''Rhif TAW ar gyfer {name}'''
+
+[strings."due-list.vrn-read"]
+hash = "03390701b43a"
+cy = '''Darllen o CThEF'''
+
+[strings."due-list.vrn-invalid"]
+hash = "b28449d6fa3f"
+cy = '''Rhaid i’r rhif cofrestru TAW fod yn 9 rhif'''
+
+[strings."due-list.vrn-visible-label"]
+hash = "059b86b5341a"
+cy = '''Rhif TAW'''
+
+[strings."due-list.hmrc-not-read"]
+hash = "49abca0cdc2e"
+cy = '''Nid oedd modd darllen dyddiadau TAW CThEF.'''
+
+[strings."due-list.hmrc-failed"]
+hash = "f953f0ac6f80"
+cy = '''Nid oedd modd darllen dyddiadau TAW CThEF ar gyfer {name}: {reason}'''
+
+[strings."due-list.hmrc-sign-in"]
+hash = "2b0abadb4b8e"
+cy = '''Mewngofnodi i CThEF'''
+
+[strings."due-list.hmrc-sign-in-why"]
+hash = "d4b5024551a7"
+cy = '''Mae eich dyddiadau TAW yn dangos fel y’u darllenwyd ddiwethaf. Mewngofnodwch i CThEF i’w darllen eto.'''
+
+[strings."due-list.hmrc-sign-in-failed"]
+hash = "33ad2e32bb61"
+cy = '''Nid oedd modd dechrau mewngofnodi i CThEF: {reason}'''
+
+[strings."due-list.nino-held"]
+hash = "c427155c03cc"
+cy = '''Rhif Yswiriant Gwladol wedi’i gadw yn y porwr hwn'''
+
+[strings."due-list.nino-invalid"]
+hash = "5989ea33f163"
+cy = '''Rhowch rif Yswiriant Gwladol fel QQ123456C'''
+
+[strings."due-list.nino-label"]
+hash = "21829e7b7b1b"
+cy = '''Rhif Yswiriant Gwladol'''
+
+[strings."due-list.hmrc-itsa-failed"]
+hash = "de7b54dbc936"
+cy = '''Nid oedd modd darllen dyddiadau Treth Incwm CThEF ar gyfer {name}: {reason}'''
+
+[strings."due-list.calendar-stopped"]
+hash = "67892c5416d4"
+cy = '''Mae’r cyfeiriad calendr wedi’i atal. Ni fydd calendrau sy’n ei ddefnyddio yn dangos dim byd newydd.'''
+
+[strings."due-list.calendar-copy"]
+hash = "da4a085a8e49"
+cy = '''Copïo’r cyfeiriad'''
+
+[strings."due-list.calendar-copied"]
+hash = "34b976642a67"
+cy = '''Mae’r cyfeiriad calendr wedi’i gopïo.'''
+
+[strings."due-list.calendar-address"]
+hash = "a3ffdc83f857"
+cy = '''Eich cyfeiriad calendr'''
+
+[strings."due-list.calendar-address-once"]
+hash = "a5e49fef9a44"
+cy = '''Dim ond nawr y mae’r dudalen hon yn dangos y cyfeiriad. Copïwch ef cyn gadael, neu ailosodwch ef yn nes ymlaen i gael un newydd.'''
+
+[strings."due-list.calendar-google"]
+hash = "53058d4697e3"
+cy = '''Ychwanegu at Google Calendar'''
+
+[strings."due-list.calendar-webcal"]
+hash = "79e754fd5bc6"
+cy = '''Ychwanegu at Apple Calendar neu Outlook'''
+
+[strings."due-list.calendar-reset"]
+hash = "212447a3c497"
+cy = '''Ailosod y cyfeiriad'''
+
+[strings."due-list.calendar-stop"]
+hash = "c0a173d72b1e"
+cy = '''Atal y ffrwd calendr'''
+
+[strings."due-list.calendar-reset-warning"]
+hash = "b7748a0c4837"
+cy = '''Bydd yr hen gyfeiriad yn stopio o fewn awr. Mae angen y cyfeiriad newydd ar bob calendr sy’n ei ddefnyddio.'''
+
+[strings."due-list.calendar-reset-confirm"]
+hash = "212447a3c497"
+cy = '''Ailosod y cyfeiriad'''
+
+[strings."due-list.calendar-reset-cancel"]
+hash = "de9652f9853b"
+cy = '''Cadw’r cyfeiriad'''
+
+[strings."due-list.calendar-heading"]
+hash = "ce7d16242780"
+cy = '''Tanysgrifio mewn calendr'''
+
+[strings."due-list.calendar-hint"]
+hash = "25f21ae52666"
+cy = '''Cyfeiriad cyfrinachol sy’n dangos y rhestr dyddiadau dyledus hon yn Google Calendar, Apple Calendar neu Outlook. Gall unrhyw un sydd ag ef weld enwau a dyddiadau eich busnesau, felly cadwch ef i chi’ch hun. Mae calendrau’n ei ddarllen bob ychydig oriau.'''
+
+[strings."due-list.calendar-make-hint"]
+hash = "a4c0aac494e6"
+cy = '''Os gwnaethoch gyfeiriad o’r blaen, bydd un newydd yn stopio’r hen un.'''
+
+[strings."due-list.calendar-make"]
+hash = "0448cc67e001"
+cy = '''Gwneud cyfeiriad calendr'''
+
+[strings."due-list.number-needed"]
+hash = "4de594734825"
+cy = '''Teipiwch rif cwmni o 8 nod, er enghraifft 00000001.'''
+
+[strings."due-list.lookup-heading"]
+hash = "f9fe8c29b4b3"
+cy = '''Beth sy’n ddyledus gan {name}'''
+
+[strings."due-list.lookup-failed"]
+hash = "00a2fde1b4aa"
+cy = '''Ni atebodd Tŷ’r Cwmnïau. Rhowch gynnig arall arni ymhen ychydig funudau.'''
+
+[strings."due-list.not-offered"]
+hash = "ef13c93390aa"
+cy = '''Nid yw’r rhestr dyddiadau dyledus ar gael yma eto.'''
+
+[strings."due-list.overdue-days"]
+hash = "9c6aa9bdc2b8"
+cy = '''{days} diwrnod yn hwyr'''
+
+[strings."due-list.overdue-day"]
+hash = "4b37e106cd0c"
+cy = '''1 diwrnod yn hwyr'''
+
+[strings."due-list.due-today"]
+hash = "c3f9637c4ba5"
+cy = '''yn ddyledus heddiw'''
+
+[strings."due-list.day-left"]
+hash = "94138aa699e8"
+cy = '''1 diwrnod ar ôl'''
+
+[strings."due-list.days-left"]
+hash = "8652c561e4f6"
+cy = '''{days} diwrnod ar ôl'''
+
+# the get-started page's entry to the due list
+[strings."get-started.due-heading"]
+hash = "144d13a6aa63"
+cy = '''Gweld beth sy’n ddyledus'''
+
+[strings."get-started.due-1"]
+hash = "51407b7b1afc"
+cy = '''Rhowch rif cwmni neu mewngofnodwch i CThEF i weld beth sy’n ddyledus: cyfrifon a datganiad cadarnhau eich cwmni, a’ch rhwymedigaethau TAW a Threth Incwm, mewn un <a href="due.html">rhestr dyddiadau dyledus</a>.'''
+
+# the home page's entry to the due list
+[strings."index.due-list"]
+hash = "bf8c76c9f7ef"
+cy = '''<a href="due.html">Gweld popeth sy’n ddyledus</a>: ffeilio eich cwmnïau a’ch rhwymedigaethau CThEF, mewn un rhestr.'''
+
+[strings."ch.reports.accounts.not-stated-mark"]
+hash = "421d4dc1c303"
+cy = '''Gweler y nodyn'''
+
+[strings."ch.reports.status-production"]
+hash = "b234a63f0120"
+cy = '''Statws: cynhyrchu (production).'''
+
+[strings."ch.reports.status-production-meaning"]
+hash = "8e4187efed8f"
+cy = '''Mae’r adroddiadau yn darllen cofrestr fyw Tŷ’r Cwmnïau.'''
+
+[strings."ch.reports.status-preview"]
+hash = "d0e4c4e65b88"
+cy = '''Statws: rhagolwg (preview).'''
+
+[strings."ch.reports.status-preview-meaning"]
+hash = "1815cc4a193c"
+cy = '''Rhagolwg yw’r adroddiadau: gallwch roi cynnig arnynt yma, a gallant newid.'''
+
+[strings."privacy.due-list-data-9ca223"]
+hash = "9ca223275591"
+cy = '''Data’r rhestr dyddiadau dyledus'''
+
+[strings."privacy.due-list-the-businesses-you-add-081627"]
+hash = "0816274dfd91"
+cy = '''<strong>Rhestr dyddiadau dyledus</strong>: y busnesau rydych yn eu hychwanegu ati (enw, a rhif cwmni ar gyfer cwmni), ac ar gyfer pob ffeilio ei fath, ei gyfnod, ei ddyddiad dyledus a phryd y gwnaethom ei ddarllen ddiwethaf. Nid ydym yn cadw rhif TAW, rhif Yswiriant Gwladol na swm. Mae rhes yn mynd 90 diwrnod ar ôl ei dyddiad dyledus.'''
+
+[strings."privacy.calendar-feed-if-you-make-one-3a2cf8"]
+hash = "3a2cf8a5b3d1"
+cy = '''<strong>Ffrwd calendr</strong>: os byddwch yn gwneud un, cyfeiriad cyfrinachol sy’n dangos eich rhestr dyddiadau dyledus i unrhyw un sydd ag ef. Ailosodwch ef yn y rhestr dyddiadau dyledus i atal yr hen gyfeiriad.'''
+
+[strings."help.what-does-the-due-list-read-272e35"]
+hash = "272e35efc587"
+cy = '''Beth mae’r rhestr dyddiadau dyledus yn ei ddarllen, a phryd?'''
+
+[strings."help.the-due-list-puts-everything-you-1714fc"]
+hash = "1714fc07591c"
+cy = '''Mae’r rhestr dyddiadau dyledus yn rhoi popeth sydd gennych i’w ffeilio nesaf mewn un rhestr, gyda’r dyddiau sydd ar ôl ar gyfer pob un.'''
+
+[strings."help.a-company-enter-its-company-number-0cce35"]
+hash = "0cce35ddd15a"
+cy = '''<strong>Cwmni</strong>: rhowch ei rif cwmni. Mae Submit yn darllen dyddiadau nesaf cyfrifon a datganiad cadarnhau’r cwmni o gofrestr Tŷ’r Cwmnïau tua unwaith y dydd, ac mae’r rhestr yn dangos y dyddiadau o’r darlleniad diweddaraf gyda’r diwrnod y cafodd ei ddarllen.'''
+
+[strings."help.hmrc-sign-in-to-hmrc-once-358df1"]
+hash = "358df17419f1"
+cy = '''<strong>CThEF</strong>: mewngofnodwch i CThEF unwaith. Mae’r rhestr yn darllen eich rhwymedigaethau TAW a Threth Incwm o CThEF pan fyddwch yn ei hagor, ar gyfer y flwyddyn i ddod.'''
+
+[strings."help.each-row-opens-the-form-that-8ff437"]
+hash = "8ff43722cf34"
+cy = '''Mae pob rhes yn agor y ffurflen sy’n ei ffeilio. Mae’r rhestr yn cadw’r rhifau cwmni rydych yn eu hychwanegu, felly nid oes rhaid i chi eu teipio eto.'''
+
+[strings."privacy.companies-house-records-you-look-up-f8a484"]
+hash = "f8a484d33d26"
+cy = '''Cofnodion Tŷ’r Cwmnïau rydych yn chwilio amdanynt'''
+
+[strings."privacy.submit-keeps-a-copy-of-public-86ded6"]
+hash = "86ded6f5dd4b"
+cy = '''Mae Submit yn cadw copi o gofnodion cyhoeddus Tŷ’r Cwmnïau y mae darllenydd yn chwilio amdanynt am hyd at awr, a’r ffigurau a ddarllenwyd o gyfrifon a ffeiliwyd am hyd at 400 diwrnod.'''
+
+[strings."help.what-do-the-company-reports-show-1e8d7e"]
+hash = "1e8d7e84e460"
+cy = '''Beth mae’r adroddiadau cwmni yn ei ddangos?'''
+
+[strings."help.look-up-a-company-and-open-3e9531"]
+hash = "3e9531c46ca1"
+cy = '''Chwiliwch am gwmni ac agorwch ei adroddiadau. Mae chwe adroddiad yn darllen ffeilio cyhoeddus y cwmni ei hun ar gofrestr Tŷ’r Cwmnïau:'''
+
+[strings."help.filing-record-and-timeliness-each-accounts-c373c1"]
+hash = "c373c1a7f081"
+cy = '''<strong>Cofnod ffeilio ac amseroldeb</strong>: pob ffeilio cyfrifon a datganiad cadarnhau, y dyddiad y gwnaeth Tŷ’r Cwmnïau ei brosesu, a’r terfyn amser arferol ar ei gyfer.'''
+
+[strings."help.people-over-time-the-directors-secretaries-9df137"]
+hash = "9df1375767b2"
+cy = '''<strong>Pobl dros amser</strong>: y cyfarwyddwyr, yr ysgrifenyddion a’r personau â rheolaeth arwyddocaol a benodwyd ac a beidiodd.'''
+
+[strings."help.share-capital-the-allotments-and-statements-04e205"]
+hash = "04e205958396"
+cy = '''<strong>Cyfalaf cyfranddaliadau</strong>: y dyraniadau a’r datganiadau cyfalaf, a’r cyfranddaliadau a nodir yn y cyfrifon diwethaf a ffeiliwyd.'''
+
+[strings."help.charges-and-insolvency-the-charges-registered-4a6db4"]
+hash = "4a6db411c8b9"
+cy = '''<strong>Arwystlon ac ansolfedd</strong>: yr arwystlon a gofrestrwyd ac a fodlonwyd, ac unrhyw achos ansolfedd.'''
+
+[strings."help.registered-office-and-name-history-each-01531d"]
+hash = "01531d7ef91a"
+cy = '''<strong>Hanes y swyddfa gofrestredig a’r enw</strong>: pob newid cyfeiriad a phob enw blaenorol.'''
+
+[strings."help.accounts-figures-year-on-year-the-5d25e9"]
+hash = "5d25e9364180"
+cy = '''<strong>Ffigurau’r cyfrifon o flwyddyn i flwyddyn</strong>: y prif ffigurau o bob set o gyfrifon a ffeiliwyd.'''
+
+[strings."help.each-report-states-figures-dates-and-a20f91"]
+hash = "a20f9103c826"
+cy = '''Mae pob adroddiad yn nodi ffigurau, dyddiadau a newidiadau, yn enwi’r ffeilio y daw pob un ohono, ac nid yw’n rhoi barn. Mae pob un yn dweud pryd y darllenodd Submit y gofrestr. Mae Submit yn cadw copi o’r hyn y mae’n ei ddarllen am hyd at awr, a’r ffigurau a ddarllenwyd o gyfrifon a ffeiliwyd am hyd at 400 diwrnod.'''

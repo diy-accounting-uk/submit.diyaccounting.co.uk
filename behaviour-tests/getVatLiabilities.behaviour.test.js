@@ -17,6 +17,7 @@ import {
   runLocalHttpServer,
   runLocalOAuth2Server,
   saveHmrcTestUserToFiles,
+  timestamp,
 } from "./helpers/behaviour-helpers.js";
 import { consentToDataCollection, goToHomePage, goToHomePageExpectNotLoggedIn, goToHomePageUsingMainNav } from "./steps/behaviour-steps.js";
 import {
@@ -157,6 +158,90 @@ async function requestAndVerifyLiabilities(page, liabilitiesQuery) {
   await submitVatLiabilitiesForm(page, screenshotPath);
   await verifyVatLiabilitiesResults(page, liabilitiesQuery, screenshotPath);
   await goToHomePageUsingMainNav(page, screenshotPath);
+}
+
+// Pay an outstanding liability from the liabilities page: pay now opens the simulator's payment
+// page, its return link brings the browser back, and the page reads the payment back as paid.
+async function payFromLiabilitiesPage(page, liabilitiesQuery) {
+  await initVatLiabilities(page, screenshotPath);
+  await fillInVatLiabilities(page, { ...liabilitiesQuery, runFraudPreventionHeaderValidation }, screenshotPath);
+  await submitVatLiabilitiesForm(page, screenshotPath);
+  await verifyVatLiabilitiesResults(page, liabilitiesQuery, screenshotPath);
+  const payNow = page.locator("#liabilitiesWaysToPay .vat-ways-to-pay-button").first();
+  await expect(payNow).toBeVisible({ timeout: 15_000 });
+  await page.screenshot({ path: `${screenshotPath}/${timestamp()}-pay-01-ways-to-pay.png` });
+  await Promise.all([page.waitForURL(/\/payments\/make-payment\/journey\//), payNow.click()]);
+  await page.screenshot({ path: `${screenshotPath}/${timestamp()}-pay-02-payment-page.png` });
+  await Promise.all([page.waitForURL(/hmrc\/vat\/vatLiabilities\.html/), page.locator("#returnLink").click()]);
+  await expect(page.locator("#vatPaymentReadback")).toHaveText(/^Paid £[\d,]+\.\d{2}\.$/, { timeout: 15_000 });
+  await page.screenshot({ path: `${screenshotPath}/${timestamp()}-pay-03-paid.png` });
+  await goToHomePageUsingMainNav(page, screenshotPath);
+}
+
+// Start payment journeys at HMRC's sandbox from the liabilities page. A start answers an https
+// redirectURL and HMRC's journey id; a journey started with a test scenario reads back its status
+// when the page opens again. HMRC's sandbox pages cannot finish a journey, so the browser is held
+// on a stand-in page in place of following the redirect.
+const SANDBOX_PAYMENT_READBACK = {
+  COMPLETED: /^Paid £[\d,]+\.\d{2}\.$/,
+  FAILED: /^Payment failed\. You can pay again\.$/,
+  IN_PROGRESS: /^Payment in progress\. HMRC has not finished taking it yet\.$/,
+};
+
+async function startSandboxPaymentsFromLiabilitiesPage(page, liabilitiesQuery) {
+  const ourHost = new URL(baseUrl).hostname;
+  const holdOffSite = async (route) => {
+    const request = route.request();
+    if (request.isNavigationRequest() && new URL(request.url()).hostname !== ourHost) {
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>HMRC sandbox journey</title>" });
+      return;
+    }
+    await route.continue();
+  };
+  // The page leaves for HMRC's redirectURL as soon as the start answers, so the test reads the answer
+  // as it passes through, before the browser drops it.
+  let lastStart = null;
+  const readStart = async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    const response = await route.fetch();
+    lastStart = { status: response.status(), body: await response.json() };
+    return route.fulfill({ response });
+  };
+  await page.route("**/*", holdOffSite);
+  await page.route("**/api/v1/hmrc/vat/payment", readStart);
+  const starts = [];
+  try {
+    for (const scenario of ["", "COMPLETED", "FAILED", "IN_PROGRESS"]) {
+      await page.evaluate(() => sessionStorage.setItem("showDeveloperOptions", "true"));
+      await initVatLiabilities(page, screenshotPath);
+      await fillInVatLiabilities(page, { ...liabilitiesQuery, runFraudPreventionHeaderValidation }, screenshotPath);
+      await submitVatLiabilitiesForm(page, screenshotPath);
+      await verifyVatLiabilitiesResults(page, liabilitiesQuery, screenshotPath);
+      const panel = page.locator("#liabilitiesWaysToPay").first();
+      await expect(panel.locator(".vat-ways-to-pay-button").first()).toBeVisible({ timeout: 15_000 });
+      if (scenario) await panel.locator("select.vat-ways-to-pay-scenario").first().selectOption(scenario);
+      lastStart = null;
+      await panel.locator(".vat-ways-to-pay-button").first().click();
+      await expect.poll(() => lastStart, { timeout: 30_000 }).not.toBeNull();
+      const { status, body } = lastStart;
+      starts.push({ scenario: scenario || "none", status, clientJourneyId: body.clientJourneyId });
+      console.log(`[sandbox payment] scenario=${scenario || "none"} status=${status} clientJourneyId=${body.clientJourneyId}`);
+      expect(status).toBe(201);
+      expect(body.redirectURL).toMatch(/^https:\/\//);
+      expect(body.clientJourneyId).toMatch(/\S/);
+      await page.waitForURL((url) => url.hostname !== ourHost, { timeout: 15_000 });
+      await page.goto(new URL("hmrc/vat/vatLiabilities.html", baseUrl).toString());
+      await page.screenshot({ path: `${screenshotPath}/${timestamp()}-sandbox-pay-${scenario || "none"}.png` });
+      if (scenario) {
+        await expect(page.locator("#vatPaymentReadback")).toHaveText(SANDBOX_PAYMENT_READBACK[scenario], { timeout: 15_000 });
+      }
+      await goToHomePageUsingMainNav(page, screenshotPath);
+    }
+  } finally {
+    await page.unroute("**/api/v1/hmrc/vat/payment", readStart);
+    await page.unroute("**/*", holdOffSite);
+  }
+  return starts;
 }
 
 test("Click through: View VAT liabilities from HMRC", async ({ page }, testInfo) => {
@@ -352,10 +437,26 @@ test("Click through: View VAT liabilities from HMRC", async ({ page }, testInfo)
       testScenario: "INSOLVENT_TRADER",
     });
 
+    // HMRC's sandbox has the Initiate payment API; the simulator's own journey is proved below.
+    if (!usingHttpSimulator) {
+      await startSandboxPaymentsFromLiabilitiesPage(page, {
+        hmrcVatNumber: testVatNumber,
+        hmrcVatPeriodFromDate,
+        hmrcVatPeriodToDate,
+        testScenario: "MULTIPLE_LIABILITIES_2018_19",
+      });
+    }
+
     // Custom forced error scenarios and the slow scenario (mirrors obligations tests) are
     // simulator-only (see the usingHttpSimulator comment above) - the real HMRC sandbox rejects
     // these Gov-Test-Scenario values with a 400, so only run them against our own simulator.
     if (usingHttpSimulator) {
+      await payFromLiabilitiesPage(page, {
+        hmrcVatNumber: testVatNumber,
+        hmrcVatPeriodFromDate,
+        hmrcVatPeriodToDate,
+        testScenario: "SINGLE_LIABILITY",
+      });
       await requestAndVerifyLiabilities(page, {
         hmrcVatNumber: testVatNumber,
         hmrcVatPeriodFromDate,

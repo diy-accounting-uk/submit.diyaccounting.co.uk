@@ -219,9 +219,15 @@ family, deployment-scoped and environment-scoped kept apart:
 - `NEXT.md item`: the label of the item that carries the action, or `new` when this render
   creates one.
 
-**Part 4 — deployments.** Read it from the operator API first (`scripts/operator-api.mjs`), then the session profile (`scripts/aws-session.sh`); an SSO session (`aws sso login --sso-session
-diyaccounting`) comes only after the operator says yes. With none, render the part as "unverified: no AWS credentials" and move on. For
-each of `submit-ci` and `submit-prod`:
+**Part 4 — deployments.** Read it from the prod snapshot first:
+`node scripts/operator-api.mjs /api/v1/operator/snapshot`, then its `deployments.environments`
+(one entry each for prod and ci: every deployment with its stack count, created time, worst
+status, first failed resource and reason, last-known-good mark, next self-destruct time and slot
+claim; an entry with `error` was not read). Use it when its `readAt` is under six hours old. When
+the snapshot is older, or an environment carries an error, read that environment from
+CloudFormation: the session profile (`scripts/aws-session.sh`) first; an SSO session (`aws sso
+login --sso-session diyaccounting`) comes only after the operator says yes. With none, render the
+part as "unverified: no AWS credentials" and move on. For each of `submit-ci` and `submit-prod`:
 `aws --profile <p> cloudformation list-stacks --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE UPDATE_ROLLBACK_COMPLETE --query "StackSummaries[?contains(StackName,'-app-')].[StackName,CreationTime]" --output text`
 grouped by deployment name (the part before `-app-`), and
 `aws --profile <p> ssm get-parameter --name /submit/<env>/last-known-good-deployment --query Parameter.Value --output text`

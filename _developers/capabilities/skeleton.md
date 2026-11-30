@@ -41,6 +41,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability SITE-37 -->
 <!-- capability SITE-05 -->
 <!-- capability SITE-24 -->
+<!-- capability SITE-41 -->
+<!-- capability SITE-42 -->
 <!-- capability SITE-27 -->
 <!-- capability SITE-28 -->
 <!-- capability SITE-29 -->
@@ -48,6 +50,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability SITE-35 -->
 <!-- capability SITE-31 -->
 <!-- capability SITE-32 -->
+<!-- capability SITE-38 -->
+<!-- capability SITE-39 -->
+<!-- capability SITE-40 -->
 ### Server and API plumbing (SITE)
 
 <!-- generated:group server-and-api-plumbing-site -->
@@ -195,6 +200,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability CH-20 -->
 <!-- capability CH-22 -->
 <!-- capability CH-23 -->
+<!-- capability CH-29 -->
 ### Registered office and email (CH)
 
 <!-- generated:group registered-office-and-email-ch -->
@@ -628,6 +634,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability DATA-19 -->
 <!-- capability DATA-65 -->
 <!-- capability DATA-66 -->
+<!-- capability DATA-78 -->
 <!-- capability DATA-20 -->
 <!-- capability DATA-21 -->
 <!-- capability DATA-22 -->

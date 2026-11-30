@@ -3,10 +3,12 @@
 
 import fs from "fs";
 
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
 /** The pixel size of a WebP or PNG file, read from its header. */
 export function imageSize(filePath) {
   const bytes = fs.readFileSync(filePath);
-  if (bytes.toString("ascii", 0, 8) === "\x89PNG\r\n\x1a\n") {
+  if (bytes.subarray(0, 8).equals(PNG_SIGNATURE)) {
     return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
   }
   if (bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") {

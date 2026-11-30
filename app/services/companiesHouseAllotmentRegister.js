@@ -15,7 +15,7 @@ import {
   postToGateway,
   resolvePresenterCredentials,
 } from "./companiesHouseXmlGateway.js";
-import { LOOKUP_CALLS, lookupLimitResponse, lookupRefusalSeconds } from "./companiesHouseLookupLimit.js";
+import { LOOKUP_CALLS, lookupLimitResponse, lookupRefusal } from "./companiesHouseLookupLimit.js";
 import {
   hasInvalidCompanyAuthenticationCodeError,
   INVALID_COMPANY_AUTHENTICATION_CODE_MESSAGE,
@@ -156,8 +156,8 @@ export function mismatchSentence(mismatch) {
  * @returns {Promise<object|undefined>} an HTTP response
  */
 export async function refuseCapitalUnlikeRegister({ form, request, headers, userSub, ownPresenter, gatewayHeaders }) {
-  const refusalSeconds = await lookupRefusalSeconds(userSub, LOOKUP_CALLS.companyData);
-  if (refusalSeconds) return lookupLimitResponse(request, headers, refusalSeconds);
+  const refusal = await lookupRefusal(userSub, LOOKUP_CALLS.companyData);
+  if (refusal) return lookupLimitResponse(request, headers, refusal);
   let parsed;
   let companyData;
   try {

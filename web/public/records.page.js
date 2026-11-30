@@ -50,7 +50,18 @@ function base64Of(bytes) {
 export function changeText(change) {
   switch (change?.tool) {
     case "edit_lines":
+    case "add_sale_line":
+    case "add_purchase_line":
+    case "add_bank_line":
+    case "add_payroll_line":
+    case "change_line":
+    case "remove_line":
+    case "change_payroll_line":
       return siteText("records.change-edit", "{count} line changes by an assistant", { count: change.editCount ?? 1 });
+    case "set_dividend":
+    case "set_members":
+    case "set_charges":
+      return siteText("records.change-company", "The company's dividend or registers changed by an assistant");
     case "undo_book_change":
       return siteText("records.change-undo", "Undo, back to version {version}", { version: change.restoredVersion });
     case "new_book":

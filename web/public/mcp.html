@@ -169,7 +169,7 @@
             <li>Google asks you to link your Google Account and the Diyaccounting account. Choose Continue.</li>
             <li>Sign in to your account on the DIY Accounting Submit page.</li>
             <li>
-              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the thirty tools under
+              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the thirty-nine tools under
               Available actions. Choose Connect.
             </li>
           </ol>
@@ -178,7 +178,7 @@
             2025.&rdquo; Gemini asks which DIYA-GL book to use, then shows the nine boxes.
           </p>
           <h3>Tools</h3>
-          <p>The connector has thirty tools. It does not reach HMRC and it files nothing.</p>
+          <p>The connector has thirty-nine tools. It does not reach HMRC and it files nothing.</p>
           <dl>
             <dt><code>list_books</code></dt>
             <dd>List the DIYA-GL books saved in your account, most recently updated first.</dd>
@@ -215,17 +215,24 @@
             </dd>
             <dt><code>lines</code>, <code>chart</code>, <code>book</code></dt>
             <dd>The book's lines, filtered and grouped; its chart of accounts; and its period, business, tax settings and registers.</dd>
-            <dt><code>edit_lines</code>, <code>undo_book_change</code></dt>
+            <dt>
+              <code>add_sale_line</code>, <code>add_purchase_line</code>, <code>add_bank_line</code>, <code>add_payroll_line</code>,
+              <code>change_line</code>, <code>change_payroll_line</code>, <code>remove_line</code>
+            </dt>
             <dd>
-              Record or correct sales, purchases and bank lines in the open DIYA-GL book. Each change is saved in your account as a new
-              version of the book, and an undo puts back the version before it.
+              Record a sale, a purchase, a bank line or a payslip in the open DIYA-GL book, correct a line or a payslip, or remove a line.
+              Each change is saved in your account as a new version of the book.
             </dd>
+            <dt><code>set_dividend</code>, <code>set_members</code>, <code>set_charges</code></dt>
+            <dd>Set a company's dividend, its register of members or its register of charges, each saved as a new version of the book.</dd>
+            <dt><code>undo_book_change</code></dt>
+            <dd>Puts back the version before a change, saved as a new version too.</dd>
             <dt><code>new_book</code>, <code>roll_forward</code>, <code>new_book_from_register</code></dt>
             <dd>
               Start a new DIYA-GL book: an empty one for a new business, next year's from the open one, or a company's next year from the
               Companies House register and its last filed accounts. Each is saved in your account as a new book.
             </dd>
-            <dt><code>extract_book</code>, <code>save_workbook</code></dt>
+            <dt><code>upload_book_link</code>, <code>download_book_link</code></dt>
             <dd>
               A link to <a href="records.html">Your records</a>, where you upload a spreadsheet or package zip as a DIYA-GL book, or
               download the open book as a spreadsheet or a file.

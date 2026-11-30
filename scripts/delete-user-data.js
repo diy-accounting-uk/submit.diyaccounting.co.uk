@@ -211,7 +211,19 @@ export const TABLE_DEFS = [
   { suffix: "activity-charges", sortKey: "chargeKey", action: "delete" },
   { suffix: "practice-clients", sortKey: "clientId", action: "delete" },
   { suffix: "due-list", sortKey: "sk", action: "delete" },
+  { suffix: "vat-payment-journeys", sortKey: "clientJourneyId", action: "delete" },
 ];
+
+/**
+ * The calendar feed lookups the account's due list items point to. A lookup sits in its own
+ * partition, feed#<token hash>, so a query by hashed sub does not find it; the account's feed
+ * pointer holds the token hash.
+ * @param {object[]} items - The account's due list items
+ * @returns {{hashedSub: string, sk: string}[]}
+ */
+export function feedLookupsOf(items) {
+  return items.filter((item) => item.sk === "feed" && item.tokenHash).map((item) => ({ hashedSub: `feed#${item.tokenHash}`, sk: "feed" }));
+}
 
 /**
  * Main deletion function.
@@ -250,6 +262,7 @@ export async function deleteUserData({
       const items = await queryByHashedSub(docClient, tableName, hashedSub);
       allItems.push(...items);
     }
+    if (tableDef.suffix === "due-list") allItems.push(...feedLookupsOf(allItems));
 
     summary.tables[tableDef.suffix] = { found: allItems.length, action: tableDef.action };
 
