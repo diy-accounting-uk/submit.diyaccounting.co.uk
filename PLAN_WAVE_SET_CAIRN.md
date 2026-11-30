@@ -1,0 +1,219 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# PLAN_WAVE_SET_CAIRN: the ready board rows and the chains they unlock
+
+## Operator assertions (verbatim)
+
+> Build build a /wave-set out of the ready board tasks and the chains of tasks they unlock
+
+> Scope: "Largest: one submit PR" — submit builds its waves while spreadsheets builds; spreadsheets pushes, merges and releases first; submit then adds PII5, PII21, PII10 as its last waves and pushes once.
+
+> Gates: "Proxy before push" — simulator suites on every wave; on the set branch also the proxy suites against HMRC sandbox.
+
+(operator, 2026-11-30)
+
+## Status
+
+defined 2026-11-30
+
+## The goal
+
+Do all the work that can be done locally, in as many waves as it needs, then pay for one ci deployment (destroyed after its proofs) and one prod deployment (the outgoing prod set destroyed) for each repository. More local waves are cheap; a second push is expensive.
+
+## The set
+
+| Repository | Rows | Count |
+|---|---|---|
+| spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15 | 13 |
+| submit | SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, ISA3, ISA4, IAX3, ISA6, ISA5, IAX4, ISA7, IAX5, IAX6, PII12, PII5, PII21, PII10 | 21 |
+
+**Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception):
+
+| Row | Writes | Before |
+|---|---|---|
+| PII1 | the journal and accruals design, Part II plan section 5 | spreadsheets W2 (PII2), W3 (PII3) |
+| PII13 | the payroll ledger design, Part II plan | spreadsheets W3 (PII14) |
+| PII9 | the GAAP evidence register, Part II plan section 6 | submit W8 (PII10) |
+| PII11 | the yardstick gap list, private | submit W6 (PII12) |
+| IAX1 | the add-ons design, `PLAN_ITSA_APPROVAL.md` | submit W2 (IAX2) |
+
+**Left out:**
+
+| Row | Test | Why |
+|---|---|---|
+| DSF1 | operator | held on the board until the operator says go |
+| CT37 | 1 | the release record runs on the release commit, after CT34 to CT36 are on `main` |
+| ISA8, IAX7 | 1 | the application evidence cites the ISA7 and IAX ci runs; they run after the deploy, beside |
+| OCT7, CT25, CT26 | 4 | wait on CT37 and on SDST |
+| OOS17, OPAY1, CHL1, PAY7, ODSC2, CHL2 | 4 | wait on a third party or the operator |
+
+## Waves: spreadsheets
+
+All spreadsheets rows go to a spreadsheets-pool cloud worker (the `collab-loop` skill); each batch's gate is `npm test` there (the router) with a `PASS` verdict. The wave branches live in `../spreadsheets.diyaccounting.co.uk` as `claude/cairn-w01` and on.
+
+**W1** (from `origin/main`)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| currency | PII6, then PII8 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json`, `app/lib/diya-gl-schema.js`, `app/lib/book-checks.js`, the PAYE report module PII8 adds |
+| losses | PII18 | Sonnet | `app/lib/calculators/se.js`, `app/lib/diya-gl-roll-forward.js` |
+| filings | PII19 | Sonnet | `app/lib/diya-gl-filings.js`, `web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-book-v3.schema.json` |
+
+PII19 touches the roll forward only through `diya-gl-filings.js`; if it needs `diya-gl-roll-forward.js`, it rides in the losses batch as its own commit.
+
+State: pending
+
+**W2** (from W1's gated tip; needs PII1's design on `main`)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| journals | PII2 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-queries.js` |
+
+State: pending
+
+**W3** (from W2's gated tip; PII14 needs PII13's design on `main`)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| payroll | PII14, then PII16 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, both v3 schemas, the payroll results in `app/lib/calculators/ltd.js` and `se.js` |
+| workbook | PII3 | Sonnet | `app/templates/ltd/Financialaccounts.xlsx`, the ltd package outputs and their reconciliation tests |
+| reversal | PII4 | Sonnet | `app/lib/diya-gl-edits.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks.js` |
+
+PII14 and PII16 each bump a schema version; they land in that order inside the batch.
+
+State: pending
+
+**W4** (from W3's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| retranslation | PII7 | Opus | the year-end retranslation module and its posting into `app/lib/posting-rules.js` |
+| revisions | PII20 | Opus | `app/lib/diya-gl-filings.js`, the revised-period corrections in `app/lib/diya-gl-edits.js` |
+| site | PII17 | Sonnet | `web/diya-gl.co.uk/public/products/ltd-forms.js`, the spec page and the example pay run |
+
+PII7 and PII20 are one tier (Opus) but separate batches: they share no source file once PII7 keeps its posting to a new function in `posting-rules.js` that PII20 does not touch.
+
+State: pending
+
+**W5** (from W4's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| payroll-checks | PII15 | Sonnet | `app/lib/book-checks.js` and the payroll check tests |
+
+State: pending
+
+## Waves: submit
+
+The wave branches live in this checkout as `claude/cairn-w01` and on. Code rows go to submit-pool cloud workers, the coordinator lands them, and the docker gate runs on the laptop.
+
+**W1** (from `origin/main`)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| session | SES1 | Sonnet | `web/public/lib/services/api-client.js`, `web/public/lib/services/auth-service.js`, `web/unit-tests/api-client-403.test.js` |
+| ct-scope | CT36 | Sonnet | `web/public/companies-house/fileCompanyTaxReturn.html`, `web/public/guide.html`, `scripts/build-filing-pages.mjs`, the scope list beside `app/services/ct600Figures.js` |
+| ets | CT34 | Sonnet | `.github/workflows/hmrc-ets-ct600.yml`, `.github/workflows/hmrc-ets-ct600-page.yml`, `scripts/hmrc-tpvs-ct600.js`, `scripts/lib/etsCt600.js` |
+| account-sim | ISA1 | Sonnet | `app/http-simulator/routes/itsa-accounts.js`, `app/http-simulator/scenarios/itsa-accounts.js` |
+| passes | IP1, then IP2 | Sonnet | `web/public/submit.catalogue.toml`, the bundles page, `web/public/privacy.html`, the terms page, the catalogue tests |
+
+`i18n/cy.toml` and `app/http-simulator/server.js` are registries: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`.
+
+State: pending
+
+**W2** (from W1's gated tip; IAX2 needs IAX1's design on `main`)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| account-reads | ISA2 | Sonnet | the six `app/functions/hmrc/hmrcItsaAccount*` and `hmrcItsaCodingOut*`, `hmrcItsaPenaltiesGet.js` handlers, their Express routes |
+| cis | IAX2 | Sonnet | the CIS client, its simulator routes, its page section, its behaviour suite, `playwright.config.js`, `package.json` scripts |
+
+State: pending
+
+**W3** (from W2's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| account-stack | ISA3 | Sonnet | `infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaAccountsStack.java`, `names/HmrcItsaAccountsNames.java`, `DataStack.java`, `DataNames.java`, the stack tests |
+| account-page | ISA4 | Sonnet | `web/public/hmrc/itsa/account.html`, `account.page.js`, `web/public/hmrc/itsa/dashboard.html` |
+| income | IAX3 | Sonnet | the dividends, savings, employments and pensions clients, simulator routes, page sections, behaviour suite, `playwright.config.js`, `package.json` scripts |
+
+State: pending
+
+**W4** (from W3's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| sa-pay | ISA6 | Sonnet | PAY1's client and PAY3's widget, the two payment routes in ISA3's stack, `web/public/lib/carried-identifiers.js` |
+| practice-view | ISA5 | Sonnet | `web/public/practice.js` and its browser test |
+| reliefs | IAX4 | Sonnet | the reliefs and other-income clients, simulator routes, page sections, behaviour suite, `playwright.config.js`, `package.json` scripts |
+
+State: pending
+
+**W5** (from W4's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| account-proof | ISA7 | Sonnet | `behaviour-tests/itsaAccount.behaviour.test.js`, `playwright.config.js`, `package.json` scripts |
+| biss | IAX5 | Sonnet | the Business Income Source Summary client, route and page section |
+
+IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`.
+
+State: pending
+
+**W6** (from W5's gated tip; PII12 needs PII11 written)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| final-declaration | IAX6 | Sonnet | `scripts/itsa-sandbox-year.js` and the calculation reads |
+| security | PII12 | Opus | `web/public/security.html` and the fixes PII11 ranks first |
+
+State: pending
+
+**W7** (from W6's gated tip; starts when the spreadsheets set is on `main` and its diya-gl release is on npm)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| journals-filed | PII5, then PII21 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, the iXBRL concepts, `mcp/lib/book-tools.js`, the filings record |
+
+State: pending
+
+**W8** (from W7's gated tip; needs PII9's register)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-claim | PII10 | Sonnet | the accounts pages, `web/public/guide.html`, the MCP descriptions |
+
+State: pending
+
+**W9, the look wave** (from W8's gated tip)
+
+The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (CT36's scope text, IP1's bundles page, ISA4's account page, the IAX page sections, ISA6's panel, PII10's claim, PII12's security page), and `ui-ux-pro-max` on the guide's screenshots of those journeys. The pages behind UH3 are reviewed on the simulator lane.
+
+State: pending
+
+## Gates
+
+- **Each wave branch:** `scripts/batch-check.sh claude/cairn-w<nn>` in the background (submit), or `npm test` with a `PASS` verdict (spreadsheets); then, in submit, the simulator behaviour suites the wave's rows reach, in series under `lockf -k /tmp/submit-simulator.lock`. A long gate reports every 15 minutes.
+- **Spreadsheets set branch:** `npm test` (the router) with `PASS`, the package regeneration and reconciliation for the ltd workbook (PII3).
+- **Submit set branch:** `scripts/batch-check.sh claude/cairn-set`; every simulator behaviour suite; `./mvnw clean verify`; the docker build; and the proxy suites against HMRC's sandbox for ISA7 and the IAX suites (`scripts/proxy-secrets.sh`, inside one session profile hour; operator, 2026-11-30).
+
+## The push
+
+1. **Spreadsheets first.** Push `claude/cairn-set`, open one pull request listing the rows by wave, `/watch`, `/auto-merge` with `--merge`. The release workflow publishes the new diya-gl to npm.
+2. **Submit W7 to W9** then build on the published release, and the submit set branch passes its gates.
+3. **Submit push.** Read the ci slots, push `claude/cairn-set`, one pull request listing the rows by wave, `/watch`.
+4. **ci proofs** on the one ci set, inside its self-destruct delay: SES1 (a page opened on an expired session loads with no "You cannot use this yet"), CT36 (the three pages show the scope), IP1 and IP2 (the bundle and the day pass on ci, not on prod), ISA7 (`test:itsaAccountBehaviour-ci`), the IAX suites' `-ci` variants, IAX6 (a sandbox year), PII5 and PII10 (an accounts filing with an accrual on the simulator and the claim on ci), PII12 (the security page).
+5. **`/auto-merge`** with `--merge`. `main`'s deploy is the one prod deploy; `deploy-finish.yml` destroys the outgoing set.
+6. **prod proofs:** SES1 on prod; CT36's pages on prod; IP1 and IP2 not listed on prod (UH3 holds them); the ISA and IAX pages not listed on prod; PII10's claim on prod.
+
+## After the deploy
+
+- CT34's External Test Service matrix runs from `main` on three separate days (operator approval, 2026-11-23), then CT37 records the release commit.
+- ISA8 and IAX7 write the application evidence from the ISA7 and IAX ci runs (beside, private).
+- DSF1 waits for the operator's go.
+
+## When the set branch fails
+
+Push a prefix: the tip of the last wave whose gates passed and whose rows need nothing from the waves after it. For submit, W6's tip carries everything except PII5, PII21 and PII10; for spreadsheets, W1's tip carries PII6, PII8, PII18 and PII19. The waves after the prefix start the next set, rebased on the new `main`.
