@@ -14,6 +14,8 @@ public class McpNames {
     public String mcpOauthBlobKeySecretName;
     public String mcpReviewerPasswordSecretName;
     public String mcpReviewerTotpSeedSecretName;
+    public String mcpMicrosoftClientId;
+    public String mcpMicrosoftClientSecretName;
     public String mcpOauthBlobKeySecretArnParameterName;
 
     public String mcpHttpIngestLambdaHandler;
@@ -69,6 +71,8 @@ public class McpNames {
         this.mcpOauthBlobKeySecretName = "%s/submit/mcp/oauth-blob-key".formatted(props.envName);
         this.mcpReviewerPasswordSecretName = "%s/submit/mcp/reviewer-password".formatted(props.envName);
         this.mcpReviewerTotpSeedSecretName = "%s/submit/mcp/reviewer-totp-seed".formatted(props.envName);
+        this.mcpMicrosoftClientId = "diya-submit-microsoft";
+        this.mcpMicrosoftClientSecretName = "%s/submit/mcp/microsoft-client-secret".formatted(props.envName);
         this.mcpOauthBlobKeySecretArnParameterName = "/submit/%s/mcp-oauth-blob-key-arn".formatted(props.envName);
 
         // Hosted MCP endpoint: verifies the bearer itself, so no API Gateway authoriser

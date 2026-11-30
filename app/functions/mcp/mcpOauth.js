@@ -4,6 +4,8 @@
 // app/functions/mcp/mcpOauth.js
 // The MCP OAuth facade: protected resource and authorization server metadata, DCR, a consent
 // step, and a code and refresh relay to Cognito. State travels in signed blobs; nothing is stored.
+// One registered confidential client (Microsoft 365 Copilot) authenticates at the token step with
+// its secret; every other client is public.
 
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createLogger, context } from "../../lib/logger.js";
@@ -11,6 +13,7 @@ import {
   http200OkResponse,
   http201CreatedResponse,
   http400BadRequestResponse,
+  http401UnauthorizedResponse,
   http404NotFoundResponse,
   http500ServerErrorResponse,
   getHeader,
@@ -30,6 +33,7 @@ import {
   acceptClient,
   buildRegistrationResponse,
   isCimdClientId,
+  isMicrosoftClientId,
   isLoopbackRedirectUri,
   isGeminiRedirectUri,
   redirectHostsOf,
@@ -303,7 +307,7 @@ export function authorizationServerMetadata(host) {
     response_types_supported: ["code"],
     grant_types_supported: ["authorization_code", "refresh_token"],
     code_challenge_methods_supported: ["S256"],
-    token_endpoint_auth_methods_supported: ["none"],
+    token_endpoint_auth_methods_supported: ["none", "client_secret_basic", "client_secret_post"],
     revocation_endpoint_auth_methods_supported: ["none"],
     client_id_metadata_document_supported: true,
     scopes_supported: SCOPES,
@@ -354,7 +358,10 @@ async function handleAuthorizeGet({ event, host }) {
   if (p.response_type !== "code") return refuse("unsupported_response_type", "response_type must be code");
   if (!p.code_challenge || !PKCE_VALUE.test(p.code_challenge)) return refuse("invalid_request", "code_challenge is required");
   if (p.code_challenge_method !== "S256") return refuse("invalid_request", "code_challenge_method must be S256");
-  if (!resourceMatches(p.resource, host)) return refuse("invalid_target", "resource must name this server's /mcp URL");
+  // The registered client's token store sends no resource, so for it an absent resource means /mcp.
+  const resourceDefaulted = accepted.kind === "microsoft" && p.resource === undefined;
+  if (!resourceDefaulted && !resourceMatches(p.resource, host))
+    return refuse("invalid_target", "resource must name this server's /mcp URL");
 
   const keys = await loadBlobKeys();
   const cookieNonce = randomBytes(24).toString("base64url");
@@ -601,10 +608,79 @@ async function redeemReviewerCode({ request, p, reviewerCodeId, codeChallenge, s
   return tokenSuccess(request, tokens, scope);
 }
 
+function formDecode(value) {
+  return decodeURIComponent(value.replaceAll("+", " "));
+}
+
+/**
+ * HTTP Basic client credentials (RFC 6749 section 2.3.1: the id and the secret each form-encoded,
+ * joined by a colon, then base64), or null when the header is absent or not Basic credentials.
+ */
+export function basicCredentialsOf(authorizationHeader) {
+  if (typeof authorizationHeader !== "string" || !/^basic\s+/i.test(authorizationHeader)) return null;
+  const decoded = Buffer.from(authorizationHeader.replace(/^basic\s+/i, "").trim(), "base64").toString("utf8");
+  const colon = decoded.indexOf(":");
+  if (colon <= 0) return null;
+  try {
+    return { clientId: formDecode(decoded.slice(0, colon)), secret: formDecode(decoded.slice(colon + 1)) };
+  } catch {
+    return null;
+  }
+}
+
+// Digests of equal length, so the comparison takes the same time whatever the presented length.
+function secretsEqual(presented, expected) {
+  const left = createHash("sha256").update(presented, "utf8").digest();
+  const right = createHash("sha256").update(expected, "utf8").digest();
+  return timingSafeEqual(left, right);
+}
+
+function invalidClient(request, clientId, outcome) {
+  logOutcome({ endpoint: "token", clientId, outcome });
+  return http401UnauthorizedResponse({
+    request,
+    headers: { ...NO_STORE, "WWW-Authenticate": 'Basic realm="DIY Accounting Submit"' },
+    message: "Client authentication failed",
+    error: { error: "invalid_client", error_description: "Client authentication failed" },
+  });
+}
+
+/**
+ * The registered client's authentication at the token step: one method, client_secret_basic or
+ * client_secret_post, carrying the secret held under MCP_MICROSOFT_CLIENT_SECRET_NAME.
+ * @returns {Promise<{ok: true, clientId: string} | {ok: false, response: object}>}
+ */
+async function authenticateMicrosoftClient({ event, request, p }) {
+  const basic = basicCredentialsOf(getHeader(event.headers, "authorization"));
+  if (basic && p.client_secret !== undefined) {
+    logOutcome({ endpoint: "token", clientId: basic.clientId, outcome: "two_client_auth_methods" });
+    return { ok: false, response: oauthError(request, "invalid_request", "Use one client authentication method") };
+  }
+  if (basic && p.client_id !== undefined && p.client_id !== basic.clientId) {
+    return { ok: false, response: invalidClient(request, p.client_id, "client_id_mismatch") };
+  }
+  const clientId = basic ? basic.clientId : p.client_id;
+  if (!isMicrosoftClientId(clientId)) return { ok: false, response: invalidClient(request, clientId, "client_id_unknown") };
+  const presented = basic ? basic.secret : p.client_secret;
+  if (typeof presented !== "string" || !presented)
+    return { ok: false, response: invalidClient(request, clientId, "client_secret_missing") };
+  validateEnv(["MCP_MICROSOFT_CLIENT_SECRET_NAME"]);
+  const expected = await readSecret(process.env.MCP_MICROSOFT_CLIENT_SECRET_NAME);
+  if (!secretsEqual(presented, expected)) return { ok: false, response: invalidClient(request, clientId, "client_secret_wrong") };
+  return { ok: true, clientId };
+}
+
 async function handleToken({ event, request, host }) {
   const parsed = formParams(event);
   if (!parsed.ok) return oauthError(request, "invalid_request", parsed.description);
-  const p = parsed.params;
+  const p = { ...parsed.params };
+  const basicClientId = basicCredentialsOf(getHeader(event.headers, "authorization"))?.clientId;
+  const registeredClient = isMicrosoftClientId(basicClientId) || isMicrosoftClientId(p.client_id);
+  if (registeredClient) {
+    const authenticated = await authenticateMicrosoftClient({ event, request, p });
+    if (!authenticated.ok) return authenticated.response;
+    p.client_id = authenticated.clientId;
+  }
   if (p.resource !== undefined && !resourceMatches(p.resource, host)) {
     logOutcome({ endpoint: "token", clientId: p.client_id, outcome: "invalid_target" });
     return oauthError(request, "invalid_target", "resource must name this server's /mcp URL");
@@ -641,7 +717,7 @@ async function handleToken({ event, request, host }) {
 
   if (p.grant_type === "refresh_token") {
     if (!p.refresh_token) return oauthError(request, "invalid_request", "refresh_token is required");
-    if (!p.client_id || (p.client_id !== DCR_CLIENT_ID && !isCimdClientId(p.client_id))) {
+    if (!p.client_id || (p.client_id !== DCR_CLIENT_ID && !isCimdClientId(p.client_id) && !registeredClient)) {
       logOutcome({ endpoint: "token", outcome: "invalid_client" });
       return oauthError(request, "invalid_client", "client_id is not recognised");
     }

@@ -221,6 +221,36 @@ class McpStackTest {
     }
 
     @Test
+    void theOauthFunctionReadsTheMicrosoftClientSecretByNameAndIsToldItsIdAndName() {
+        McpStack stack = synthMcpStack();
+        Template template = Template.fromStack(stack);
+
+        var microsoftStatements =
+                iamStatementsForFunction(template, stack.mcpOauthLambdaProps.ingestFunctionName()).stream()
+                        .filter(statement ->
+                                String.valueOf(statement.get("Resource")).contains("/mcp/microsoft-client-secret"))
+                        .toList();
+        assertEquals(1, microsoftStatements.size());
+        assertEquals(List.of("secretsmanager:GetSecretValue"), actionsOf(microsoftStatements.get(0)));
+        assertEquals(
+                "arn:aws:secretsmanager:eu-west-2:111111111111:secret:docs/submit/mcp/microsoft-client-secret-??????",
+                microsoftStatements.get(0).get("Resource"));
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        stack.mcpOauthLambdaProps.ingestFunctionName(),
+                        "Environment",
+                        Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "MCP_MICROSOFT_CLIENT_ID",
+                                        "diya-submit-microsoft",
+                                        "MCP_MICROSOFT_CLIENT_SECRET_NAME",
+                                        "docs/submit/mcp/microsoft-client-secret"))))));
+    }
+
+    @Test
     void theOauthFunctionMayOnlyPutAndDeleteItemsInTheSessionsTable() {
         McpStack stack = synthMcpStack();
         Template template = Template.fromStack(stack);
@@ -267,6 +297,8 @@ class McpStackTest {
                                 !String.valueOf(statement.get("Resource")).contains("/submit/origin/verify"))
                         .filter(statement ->
                                 !String.valueOf(statement.get("Resource")).contains("/mcp/reviewer-"))
+                        .filter(statement ->
+                                !String.valueOf(statement.get("Resource")).contains("/mcp/microsoft-client-secret"))
                         .toList();
         assertEquals(1, oauthSecretStatements.size());
         assertFalse(

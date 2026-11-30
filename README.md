@@ -221,7 +221,7 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 | `OPS_APP_PRIVATE_KEY` | secret | Private key of the GitHub App that raises alarm issues. | `alarm-customer-lookup.yml` `deploy-env-secrets.yml` `infra-apply.yml` |
 | `PLUGIN_REPO_DEPLOY_KEY` | secret | SSH deploy key that pushes the plugin repository. | `sync-plugin-repo.yml` |
 
-**Environment ci and prod** (27)
+**Environment ci and prod** (28)
 
 | Name | Kind | Purpose | Read by |
 |------|------|---------|---------|
@@ -233,6 +233,7 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 | `GOOGLE_CLIENT_SECRET` | secret | Google sign-in OAuth client secret. | `deploy-env-secrets.yml` |
 | `HMRC_CLIENT_SECRET` | secret | HMRC OAuth client secret for this environment. | `deploy-env-secrets.yml` |
 | `HMRC_SANDBOX_CLIENT_SECRET` | secret | HMRC sandbox OAuth client secret. | 8 workflows |
+| `MCP_MICROSOFT_CLIENT_SECRET` | secret | Secret of the MCP's registered Microsoft 365 Copilot OAuth client. | `deploy-env-secrets.yml` |
 | `MCP_REVIEWER_PASSWORD` | secret | Password of the MCP reviewer account. | `deploy-env-secrets.yml` |
 | `MICROSOFT_CLIENT_SECRET` | secret | Microsoft sign-in OAuth client secret. | `deploy-env-secrets.yml` |
 | `ORIGIN_VERIFY_SECRET` | secret | Shared value that CloudFront sends to the API origin. | `deploy-env-secrets.yml` |

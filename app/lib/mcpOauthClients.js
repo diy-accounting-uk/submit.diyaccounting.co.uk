@@ -3,7 +3,8 @@
 
 // app/lib/mcpOauthClients.js
 // Client acceptance for the MCP OAuth facade: the redirect URI allowlist, the one DCR client id,
-// and Client ID Metadata Documents (CIMD) fetched only from claude.ai, claude.com and chatgpt.com.
+// Client ID Metadata Documents (CIMD) fetched only from claude.ai, claude.com and chatgpt.com, and
+// the one registered confidential client for Microsoft 365 Copilot.
 
 export const DCR_CLIENT_ID = "diya-submit-dcr";
 
@@ -20,6 +21,10 @@ const GEMINI_CALLBACK_HOSTS = new Set([
 ]);
 export const GEMINI_CLIENT_NAME = "Gemini";
 const GEMINI_CALLBACK_PATH = /^\/[ra]\/[^/].*$/;
+// Microsoft's return address applies to the registered Microsoft client only, never through the
+// allowlist that dynamic registration and CIMD clients use.
+export const MICROSOFT_REDIRECT_URIS = new Set(["https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect"]);
+export const MICROSOFT_CLIENT_NAME = "Microsoft 365 Copilot";
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1"]);
 const MAX_URI_LENGTH = 2048;
 const MAX_REDIRECT_URIS = 10;
@@ -123,6 +128,22 @@ export function isCimdClientId(clientId) {
     url.pathname !== "/" &&
     url.href === clientId
   );
+}
+
+/**
+ * The registered Microsoft client id from MCP_MICROSOFT_CLIENT_ID, or null when none is set. An
+ * id that another kind of client already uses (the DCR id, or a URL that could be a CIMD id) is
+ * refused, so configuration cannot give a public client a confidential client's rules.
+ */
+export function microsoftClientId(configured = process.env.MCP_MICROSOFT_CLIENT_ID) {
+  if (typeof configured !== "string" || !/^[A-Za-z0-9._-]{8,128}$/.test(configured)) return null;
+  if (configured === DCR_CLIENT_ID) return null;
+  return configured;
+}
+
+export function isMicrosoftClientId(clientId) {
+  const configured = microsoftClientId();
+  return configured !== null && clientId === configured;
 }
 
 const ALLOWED_GRANT_TYPES = new Set(["authorization_code", "refresh_token"]);
@@ -254,14 +275,19 @@ export function clearClientMetadataCache() {
 }
 
 /**
- * Accept a client id and redirect URI pair: the redirect must pass the allowlist, and the client
- * is either the DCR id or a CIMD URL whose document lists the redirect.
+ * Accept a client id and redirect URI pair. The registered Microsoft client takes only Microsoft's
+ * return address. Any other client needs a redirect on the allowlist and is either the DCR id or a
+ * CIMD URL whose document lists the redirect.
  *
- * @returns {Promise<{ok: true, kind: "dcr"|"cimd", clientName?: string} | {ok: false, reason: string}>}
+ * @returns {Promise<{ok: true, kind: "dcr"|"cimd"|"microsoft", clientName?: string} | {ok: false, reason: string}>}
  */
 export async function acceptClient({ clientId, redirectUri, now }) {
   if (typeof clientId !== "string" || !clientId) return { ok: false, reason: "client_id_missing" };
   if (typeof redirectUri !== "string" || !redirectUri) return { ok: false, reason: "redirect_uri_missing" };
+  if (isMicrosoftClientId(clientId)) {
+    if (!MICROSOFT_REDIRECT_URIS.has(redirectUri)) return { ok: false, reason: "redirect_uri_not_allowed" };
+    return { ok: true, kind: "microsoft", clientName: MICROSOFT_CLIENT_NAME };
+  }
   if (!isAllowedRedirectUri(redirectUri)) return { ok: false, reason: "redirect_uri_not_allowed" };
   if (clientId === DCR_CLIENT_ID) return { ok: true, kind: "dcr" };
   if (!isCimdClientId(clientId)) return { ok: false, reason: "client_id_unknown" };
