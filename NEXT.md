@@ -18,7 +18,7 @@ name, then the wave and the batch that build the row, or `beside` for a row with
 with no such field is in no set. Anything touching code goes through a `claude/*` branch and PR;
 the operator merges.
 
-**Prod runs deployment prod-dc5bd36** (`deploy.yml` run 46410471048 of `main` at dc5bd36b6, PR #900, 2026-11-30).
+**Prod runs deployment prod-91bb426** (`deploy.yml` run 46433969803 of `main` at 91bb4268e, PR #901, 2026-11-30).
 **ci**: `ci-set2` is the last known good set (PR #900's head, 13 stacks, created 10:37 UTC; self-destruct about 14:37 UTC 2026-11-30).
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
