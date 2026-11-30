@@ -139,7 +139,8 @@ describe("billingActivityCheckoutPost", () => {
     await ingestHandler(buildEventWithToken(validToken, buildBody()));
 
     const params = mockCheckoutSessionsCreate.mock.calls[0][0];
-    expect(params.payment_method_types).toEqual(["card"]);
+    expect(params.allowed_payment_method_types).toEqual(["card"]);
+    expect(params).not.toHaveProperty("payment_method_types");
     expect(params.payment_method_options).toEqual({ card: { request_three_d_secure: "any" } });
     expect(mockFeeGate).toHaveBeenCalledWith(expect.objectContaining({ amountPence: 6135, bundles: [] }));
     expect(mockFeeGate.mock.calls[0][0].hashedSub).toHaveLength(64);

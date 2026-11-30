@@ -44,6 +44,19 @@ function createStripeSimulator({ state = { accounts: {}, transfers: [] } } = {})
   // POST /v1/checkout/sessions
   let sessionCount = 0;
   app.post("/v1/checkout/sessions", (req, res) => {
+    // Stripe refuses payment_method_types on a Checkout Session create; allowed_payment_method_types
+    // limits the session to the methods it names.
+    if (req.body.payment_method_types !== undefined) {
+      res.status(400).json({
+        error: {
+          type: "invalid_request_error",
+          param: "payment_method_types",
+          message:
+            "The `payment_method_types` parameter is no longer supported when creating a Checkout Session. To limit this session to specific payment methods (for example, card only), use `allowed_payment_method_types`.",
+        },
+      });
+      return;
+    }
     sessionCount += 1;
     const sessionId = `cs_test_${Date.now()}_${sessionCount}`;
     const session = {
@@ -54,6 +67,7 @@ function createStripeSimulator({ state = { accounts: {}, transfers: [] } } = {})
       mode: req.body.mode || "subscription",
       customer_email: req.body.customer_email || null,
       metadata: req.body.metadata || {},
+      allowed_payment_method_types: req.body.allowed_payment_method_types ?? null,
       payment_intent: null,
     };
     state.checkoutSessions ??= [];

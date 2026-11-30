@@ -54,6 +54,16 @@ describe("test-support/stripeSimulator", () => {
     expect([paymentIntent.status, charge.status, invoice.status]).toEqual([404, 404, 404]);
   });
 
+  test("a Checkout Session create refuses payment_method_types and keeps allowed_payment_method_types", async () => {
+    const refused = await call("POST", "/v1/checkout/sessions", { "mode": "payment", "payment_method_types[0]": "card" });
+    const created = await call("POST", "/v1/checkout/sessions", { "mode": "payment", "allowed_payment_method_types[0]": "card" });
+
+    expect(refused.status).toBe(400);
+    expect(refused.body.error).toMatchObject({ type: "invalid_request_error", param: "payment_method_types" });
+    expect(created.status).toBe(200);
+    expect(created.body).toMatchObject({ object: "checkout.session", mode: "payment", allowed_payment_method_types: ["card"] });
+  });
+
   test("a store a caller replaces after the start is kept without a prototype too", async () => {
     state.subscriptions = {};
 
