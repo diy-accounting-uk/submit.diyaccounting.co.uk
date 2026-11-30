@@ -37,6 +37,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | PII9 | the GAAP evidence register, Part II plan section 6 | submit W8 (PII10) |
 | PII11 | the yardstick gap list, private | submit W6 (PII12) |
 | IAX1 | the add-ons design, `PLAN_ITSA_APPROVAL.md` | submit W2 (IAX2) |
+| CT35 | the specification and obligations record, private (HMRC's CT600 2027 feedback is due 2026-12-04) | CT37, after the deploy |
 
 **Left out:**
 
