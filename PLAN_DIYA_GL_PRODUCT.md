@@ -1,9 +1,11 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN: diya-gl as a product for a small business owner
+# PLAN: DIY Accounting Annual Ledger
 
-Draft after design round 1. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. Round 1's pages, pictures, brief and review are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/round1/` (open `index.html` there); today's screenshots are on the branch `claude/dynamo-glx1` of `diy-accounting-uk/spreadsheets-cloud-dynamo`, under `docs-out/glx1/today/`.
+**Status**: the design is settled (2026-11-30); held off the board by the operator; none of its tasks goes on `NEXT.md` or into a wave set until the operator says so. The design rounds ended on the operator's word (2026-11-30): "These rounds seem eternal, just proceed to the plan and a detailed web artefact from what you have and make your own assumptions about what to retain or change." Round 4 is the design of record, with the decisions in section "Decisions after round 4" applied in the build.
+
+Written first after design round 1. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. Round 1's pages, pictures, brief and review are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/round1/` (open `index.html` there); today's screenshots are on the branch `claude/dynamo-glx1` of `diy-accounting-uk/spreadsheets-cloud-dynamo`, under `docs-out/glx1/today/`.
 
 ## Operator's requirements (verbatim)
 
@@ -130,6 +132,69 @@ The first build (operator, 2026-11-29): S1, S4, S3 and S5, each with the balance
 
 The VAT return comes from `deriveVatReturn` (`app/lib/derivations/vat-return.js:283`). The page gives Submit the figures in the URL fragment `#books=<base64url of UTF-8 JSON>` (`web/diya-gl.co.uk/public/submit-handoff.js:7`, built by `submitUrl` at `:151`). No server and no log sees the fragment. The person checks the figures on Submit, ticks the declaration and files there. Nothing is filed from diya-gl. Every concept keeps this wording: "Submit opens with these figures filled in. You check them, tick the declaration and file there. Nothing is filed from here." The accounts and the CT600 use the same kind of link when that journey is drawn.
 
+## Decisions after round 4
+
+The session decided these on the operator's instruction of 2026-11-30. Round 4's pages (`../private.diyaccounting.co.uk/engineering/diya-gl-product/round4/`) are the design of record; where a page and a decision differ, the decision wins.
+
+| # | Decision | Why |
+| --- | --- | --- |
+| LD1 | A sole trader's 31 January balance takes off both payments on account for the year. Priya Shah Photography, 2025 to 2026: tax £4,344.60, less £1,140.00 (31 January 2026) and £1,140.00 (31 July 2026), leaves a balancing payment of £2,064.60. With the first payment on account for 2026 to 2027 (£2,172.30), 31 January 2027 is £4,236.90. The unpaid 31 July 2026 payment on account (£1,140.00) is its own debt, payable now, with interest from 1 August 2026. | HMRC credits both payments on account against the year's tax whether or not they are paid; an unpaid one stays a debt on its own. Round 4's £5,376.90 counted the overdue amount twice. |
+| LD2 | A return filed after its deadline shows "Filed late", with "A late filing penalty point is added. Late payment interest and penalties may follow." The October to December 2025 VAT return (due 7 February 2026, filed 22 April 2026) is the example. | A green "Filed" on a late return hides the penalty. |
+| LD3 | One hand-off button per filing. It names its need in words and price ("Needs Resident VAT, £9.99 a year"), and one press saves the DIYA-GL book to the account, signs in when needed and opens Submit with the figures. "Resident Pro has both" goes; the save page says what Resident Pro adds (both filings, Income Tax, DIY Accounting AI). | Round 4 stacked two buttons with no order. |
+| LD4 | Bank statement check: when the two balances agree it says "They agree: £6,589.01. 3 lines still need your answer." | Round 4 showed the same figure twice under "Waiting". |
+| LD5 | The band's reading order puts each deadline straight after its own period. The band never blocks page zoom: no `preventDefault` on a two-finger touch. The buttons are the way to change view. A closed button uses `aria-disabled`, stays in the tab order and says why it is closed. | WCAG 1.3.2, 1.4.4 and 2.1.1. |
+| LD6 | Below 360 px wide, a month picker takes the band's place, so the month's task is on the first screen at 320 x 640. | WCAG 1.4.10; round 4 measured the task below the first screen at 320. |
+| LD7 | One list of cost kinds everywhere: Stock and materials, Tools and equipment, Travel and fuel, Phone and internet, Premises, Professional fees, Something else. Rules and matches use the same words. | Round 4 used three lists. |
+| LD8 | Settings speaks the owner's words: "On this device", "In your browser", "A larger model on this device", "DIY Accounting AI", "Your own assistant". Model names, sizes and "site pool" go under a "Details" disclosure. Credits show only when signed in. | The review found the page too technical. |
+| LD9 | Register fields (name, number, registered office, accounting reference date, confirmation date) are read-only, each with "Change it at Companies House" naming its field. "Check with Companies House" lists each difference with "Use the register's"; there is no "Keep mine" for a register field. | Ledger cannot change the register. |
+| LD10 | Ask for more time lists filings by date, overdue first, and adds HMRC's Time to Pay for an overdue payment. | Round 4 left the one overdue item with no route. |
+| LD11 | Alerts appear once: the header count and one list that bubbles in on opening. The header card shows deadlines, not alerts. | Round 4 showed the same two items three times. |
+| LD12 | A GB business's VAT page folds boxes 2, 8 and 9 under "Boxes for Northern Ireland trade (none for you)". | They read as noise for a GB joiner. |
+| LD13 | Corporation Tax "Pay now" is a secondary button until 30 days before the payment deadline. | A primary button eight months early reads as urgent. |
+| LD14 | Ledger is a static site on S3 and CloudFront in the spreadsheets AWS account (064390746177), beside diya-gl.co.uk, at `ledger.diyaccounting.co.uk` (DNS in the root account's zone). A person not signed in costs only CDN downloads. | The operator's rule for the anonymous tier; the account already serves diya-gl.co.uk. The operator may choose a new account instead (task OLDG1). |
+| LD15 | The bundles that save the book to the account: resident-pro, resident-tax-agent and resident-pro-comp as today, and resident-vat, resident-ltd (and their -comp passes) and resident-guest added (`../private.diyaccounting.co.uk/engineering/diya-gl-product/research/ai-and-tiers.md` section 1). | A filing journey ends in a saved book; the phone route needs one. The reasons to move up to Resident Pro become both filings, Income Tax and DIY Accounting AI. |
+| LD16 | `years.html` and `options.html` are design records, not product pages. The product has the live band only. | The review read them as a team's pages. |
+
+## The design
+
+The design page (pages, decisions, tasks): https://claude.ai/artifact/9pY5kZVUHTMtmoBTnirZsr. Round 4's pages are its prototype.
+
+- **The shell.** A header bar (the business switch, the next deadlines, the alert count, the save status), the band (the business year), and the month panel with the month's jobs. Each page's h1 names its task.
+- **The band.** At rest, two strands: this business year as a thick line, solid to today and hollow ahead, and last year's filings as a thinner strand at their deadlines. "Show each filing" opens one row per filing with its official dates (period start and end, filing deadline, payment deadline, confirmation date). "Earlier year" and "Later year" move a year. "Show 3 years" shows each filing's period across the year boundaries.
+- **The words.** A mark is a date; a date with an action is a deadline; "due" is a status word only. One status set: Overdue, Due soon, Not due yet, Filed, Filed late, Paid, Waiting for you.
+- **Tiers.** Not signed in: the book in the browser, a downloaded file, Google Drive; nothing calls a server. Signed in: the default is "Save to your account", which needs a bundle that keeps records (LD15), with the upsell where the account has none.
+- **AI.** Off; On this device (the default, Tesseract.js for receipts); In your browser (the browser's built-in model); A larger model on this device; DIY Accounting AI for Resident Pro (Bedrock Nova Lite under bedrock-meter's daily site pool, then AI credits the person buys); Your own assistant through Submit's MCP in ChatGPT or Claude, which also covers the phone receipt route (photo, assistant, MCP, the saved book).
+
 ## Tasks
 
-The tasks follow round 3, when the direction is chosen.
+The tasks wait for the operator to bring the plan onto the board. Repositories: `ledger` is the new repository `diy-accounting-uk/ledger.diyaccounting.co.uk`; `spreadsheets` holds the diya-gl package; `submit` is this repository.
+
+| # | Task | Repository | Follows | Model |
+| --- | --- | --- | --- | --- |
+| OLDG1 | The operator creates the repository and confirms the hosting account (LD14) | — | — | none |
+| GLP1 | A stored match between a bank line and what it settles, with suggestions, reasons and saved rules (engine items 1 and 2) | spreadsheets | — | Opus |
+| GLP2 | A receipt line's read fields with per-field confidence and an unconfirmed state; the last-change record for Undo; the cost-kind table (LD7) (engine item 3) | spreadsheets | — | Sonnet |
+| GLP3 | Who owes you and what you owe, with due dates (engine item 4) | spreadsheets | — | Sonnet |
+| GLP4 | The dated deadline list for a book and its year before and after, with filed, filed late and paid kept apart (engine item 5, LD1, LD2) | spreadsheets | — | Opus |
+| GLP5 | Year-end checks with an answered state | spreadsheets | — | Sonnet |
+| GLP6 | Statement import: S1 (CSV, OFX, QIF, CAMT.053, MT940 with bank presets) and S4 (pdf.js, Tesseract.js), each with the balance check and the overlap check | spreadsheets | GLP1 | Opus |
+| LDG1 | The site: repository scaffold, the static build, S3 and CloudFront, DNS, the deploy workflow; the Submit scheme tokens | ledger | OLDG1 | Sonnet |
+| LDG2 | The shell: header bar, band (two strands, rows, other years, three years, LD5, LD6), month panel, status set, save status line, from `components.html` | ledger | LDG1, GLP4 | Opus |
+| LDG3 | Record: money in, money out, receipt photo on the device | ledger | LDG2, GLP2 | Sonnet |
+| LDG4 | Bank: statement import, matches, rules, the statement check (LD4) | ledger | LDG2, GLP1, GLP6 | Sonnet |
+| LDG5 | VAT: what is due, the nine boxes (LD12), the one hand-off button (LD3) | ledger | LDG2 | Sonnet |
+| LDG6 | Year end: checks in place, micro-entity or small company accounts, the CT600, Self Assessment figures (LD1), the hand-offs | ledger | LDG2, GLP5 | Opus |
+| LDG7 | What is due: every deadline of both businesses, late marking (LD2), pay and "I have paid it" | ledger | LDG2 | Sonnet |
+| LDG8 | Business details and "Check with Companies House" (LD9) | ledger | LDG2, SUB1 | Sonnet |
+| LDG9 | Save and tiers: browser, file, Google Drive (S3's folder pick), account save with the upsell (LD3, LD15) | ledger | LDG2, SUB2 | Sonnet |
+| LDG10 | Ask for more time (LD10) | ledger | LDG7 | Sonnet |
+| LDG11 | Alerts in the product (LD11) | ledger | LDG7 | Sonnet |
+| LDG12 | Settings and AI choices (LD8) | ledger | LDG3, SUB4 | Sonnet |
+| SUB1 | The company lookup route for Ledger's check, with its sign-in rule | submit | — | Sonnet |
+| SUB2 | The bundles that keep records (LD15) and the books response carrying bundles, activities and the AI credit balance | submit | — | Sonnet |
+| SUB3 | An MCP tool that adds bank lines from plain fields and returns the balance check (S5) | submit | — | Sonnet |
+| SUB4 | AI credits: an `ai-credits` activity, credit packs in the Stripe catalogue, the bedrock-meter pool and Resident Pro's Bedrock reads | submit | SUB2 | Opus |
+| SUB5 | Email alerts: the setting, a scheduler over saved books, the sender, and a link that opens the filled form after sign-in | submit | SUB2, GLP4 | Opus |
+| LDG13 | S3's optional Apps Script for statement emails, and S2's share target for Android | ledger | LDG4 | Sonnet |
+
+Each ledger task meets WCAG 2.2 AA at 1440, 390 and 320 and passes axe-core with no violation; its visual definition of done is this repository's (`visual-review`, `ui-ux-pro-max`).
