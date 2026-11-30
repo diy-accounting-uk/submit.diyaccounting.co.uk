@@ -1471,7 +1471,7 @@
           "hint company-report-source",
           siteText(
             "ch.reports.source",
-            "Source: the Companies House register, read at {time} on {date}. Companies House does not check the information companies send it.",
+            "Source: the Companies House register, read at {time} on {date}. Companies House does not check the information companies send it. Contains public sector information licensed under the Open Government Licence v3.0.",
             read,
           ),
         ),

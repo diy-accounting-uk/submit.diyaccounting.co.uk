@@ -22937,8 +22937,8 @@ hash = "aeeec562edb2"
 cy = '''Mae’r adroddiad hwn yn dangos dim ond y rhannau yr oedd Submit eisoes wedi’u darllen.'''
 
 [strings."ch.reports.source"]
-hash = "d6666b93962e"
-cy = '''Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato.'''
+hash = "7244aa2c99bf"
+cy = '''Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato. Yn cynnwys gwybodaeth y sector cyhoeddus a drwyddedir o dan y Drwydded Llywodraeth Agored v3.0.'''
 
 [strings."ch.reports.call-limit"]
 hash = "85944c8b7fd5"
