@@ -170,7 +170,8 @@ describe("mcpOauth metadata", () => {
       `{"issuer":"${b}","authorization_endpoint":"${b}/mcp/oauth/authorize","token_endpoint":"${b}/mcp/oauth/token",` +
         `"registration_endpoint":"${b}/mcp/oauth/register","revocation_endpoint":"${b}/mcp/oauth/revoke",` +
         `"response_types_supported":["code"],"grant_types_supported":["authorization_code","refresh_token"],` +
-        `"code_challenge_methods_supported":["S256"],"token_endpoint_auth_methods_supported":["none"],` +
+        `"code_challenge_methods_supported":["S256"],` +
+        `"token_endpoint_auth_methods_supported":["none","client_secret_basic","client_secret_post"],` +
         `"revocation_endpoint_auth_methods_supported":["none"],"client_id_metadata_document_supported":true,` +
         `"scopes_supported":["openid","email","profile"]}`,
     );

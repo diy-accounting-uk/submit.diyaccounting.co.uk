@@ -45,6 +45,7 @@
     "build:static-content": "node scripts/build-static-content.mjs",
     "build:mtd-calendar": "node scripts/build-mtd-calendar.mjs && node scripts/build-welsh-pages.mjs",
     "build:chatgpt-plugin": "node scripts/build-chatgpt-plugin.mjs",
+    "build:copilot-plugin": "node scripts/build-copilot-plugin.mjs",
     "build:review-links": "node scripts/build-review-links.mjs",
     "build:rates-page": "node scripts/build-rates-page.mjs && node scripts/build-welsh-pages.mjs",
     "build:mcp-help-index": "node scripts/build-mcp-help-index.mjs",

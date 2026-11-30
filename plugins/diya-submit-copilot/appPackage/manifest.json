@@ -1,0 +1,29 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.30/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.30",
+  "version": "0.1.0",
+  "id": "ac5529a3-80ac-48b4-b087-87d7ea796efc",
+  "developer": {
+    "name": "DIY Accounting Limited",
+    "websiteUrl": "https://submit.diyaccounting.co.uk/mcp.html",
+    "privacyUrl": "https://submit.diyaccounting.co.uk/privacy.html",
+    "termsOfUseUrl": "https://submit.diyaccounting.co.uk/terms.html"
+  },
+  "name": {
+    "short": "DIY Accounting Submit",
+    "full": "DIY Accounting Submit: bookkeeping, MTD VAT and company accounts"
+  },
+  "description": {
+    "short": "Work out your MTD VAT return, company accounts and tax return from your records",
+    "full": "DIY Accounting Submit keeps a UK business's bookkeeping and works out what it files from its records. This agent works with Microsoft 365 Copilot and connects to your DIY Accounting Submit account.\n\nWhat it does:\n- Lists the DIYA-GL books saved in your account and opens one. A DIYA-GL book is one business's sales, purchases and bank lines for a year.\n- Records or corrects sales, purchases and bank lines, saving each change as a new version of the book, with an undo.\n- Works out the nine boxes of a Making Tax Digital (MTD) VAT return for a quarter, with the lines behind them, and a company's micro-entity or small company accounts and Company Tax Return.\n- Gives you a link to the VAT return, accounts or Company Tax Return form on the Submit site with the figures filled in. You open it, check the figures and file it yourself in the browser.\n- Reads the receipts stored for the VAT returns and accounts you filed, and a company's filing deadlines from the Companies House register.\n\nWho it is for: a UK limited company or sole trader that keeps its records in DIY Accounting Submit.\n\nWhat you need: an existing DIY Accounting Submit account. You sign in to it the first time the agent uses a tool.\n\nLimits: the agent does not file a return or accounts, and does not pay HMRC. It gives no tax advice.\n\nSample prompt: \"Work out my MTD VAT return for the quarter ended 30 June 2025.\""
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1F4E79",
+  "copilotAgents": {
+    "declarativeAgents": [{ "id": "diyaSubmitAgent", "file": "declarativeAgent.json" }]
+  },
+  "validDomains": ["submit.diyaccounting.co.uk"]
+}

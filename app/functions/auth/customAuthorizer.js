@@ -17,6 +17,7 @@
 
 import { createLogger } from "../../lib/logger.js";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
+import { JwtExpiredError, JwtNotBeforeError } from "aws-jwt-verify/error";
 import { CognitoIdentityProviderClient, AdminUserGlobalSignOutCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { getHeader } from "../../lib/httpResponseHelper.js";
 import { initializeSalt, hashSub } from "../../services/subHasher.js";
@@ -237,12 +238,18 @@ export async function ingestHandler(event) {
     // Generate allow policy with JWT claims in context
     return generateAllowPolicy(routeArn, payload, mfaContext);
   } catch (error) {
-    logger.error({
-      message: "Authorization failed",
-      error: error.message,
-      errorType: error.name,
-      stack: error.stack,
-    });
+    // A token used outside its validity times (a tab left open past expiry) is a client event, not
+    // a fault, so it logs at warn; a bad signature, issuer or audience, or any other failure, at error.
+    if (error instanceof JwtExpiredError || error instanceof JwtNotBeforeError) {
+      logger.warn({ message: "Authorization failed", error: error.message, errorType: error.name });
+    } else {
+      logger.error({
+        message: "Authorization failed",
+        error: error.message,
+        errorType: error.name,
+        stack: error.stack,
+      });
+    }
     return generateDenyPolicy(routeArn);
   }
 }

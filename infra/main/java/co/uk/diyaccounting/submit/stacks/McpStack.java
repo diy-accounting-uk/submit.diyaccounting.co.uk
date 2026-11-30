@@ -221,6 +221,8 @@ public class McpStack extends Stack {
                 .with("MCP_REVIEWER_USERNAME", "mcp-reviewer@test.diyaccounting.co.uk")
                 .with("MCP_REVIEWER_PASSWORD_SECRET_NAME", sharedNames.mcp.mcpReviewerPasswordSecretName)
                 .with("MCP_REVIEWER_TOTP_SECRET_NAME", sharedNames.mcp.mcpReviewerTotpSeedSecretName)
+                .with("MCP_MICROSOFT_CLIENT_ID", sharedNames.mcp.mcpMicrosoftClientId)
+                .with("MCP_MICROSOFT_CLIENT_SECRET_NAME", sharedNames.mcp.mcpMicrosoftClientSecretName)
                 .with("MCP_SESSIONS_DYNAMODB_TABLE_NAME", mcpSessionsTable.getTableName());
         var mcpOauthApiLambda = new ApiLambda(
                 this,
@@ -258,6 +260,7 @@ public class McpStack extends Stack {
         this.oauthBlobKeySecret.grantRead(this.mcpOauthLambda);
         // The reviewer sign-in signs one demo user in, reads its password and code seed by name (a
         // secret ARN ends in a random suffix), and parks the sealed tokens in the sessions table.
+        // The token step reads the registered Microsoft client's secret by name the same way.
         this.mcpOauthLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
                 .actions(List.of("cognito-idp:AdminInitiateAuth", "cognito-idp:AdminRespondToAuthChallenge"))
@@ -272,6 +275,12 @@ public class McpStack extends Stack {
                                 .formatted(region, account, sharedNames.mcp.mcpReviewerPasswordSecretName),
                         "arn:aws:secretsmanager:%s:%s:secret:%s-??????"
                                 .formatted(region, account, sharedNames.mcp.mcpReviewerTotpSeedSecretName)))
+                .build());
+        this.mcpOauthLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("secretsmanager:GetSecretValue"))
+                .resources(List.of("arn:aws:secretsmanager:%s:%s:secret:%s-??????"
+                        .formatted(region, account, sharedNames.mcp.mcpMicrosoftClientSecretName)))
                 .build());
         mcpSessionsTable.grant(this.mcpOauthLambda, "dynamodb:PutItem", "dynamodb:DeleteItem");
         infof("Created MCP OAuth Lambda %s", this.mcpOauthLambda.getNode().getId());
