@@ -3,7 +3,7 @@
 
 # PLAN: diya-gl against accounting standards, part II
 
-**Status**: every task (PII1 to PII12) is a row on `NEXT.md` (operator, 2026-11-30: board all of part II); section 4 holds the briefs the rows cite. Not in a wave set. The operator answered both decisions on 2026-11-30: journals reach the Ltd workbook too, and the ledger may carry other currencies while the spreadsheets and diya-gl.co.uk use pounds only. It follows `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS.md`, which carries GLS2 to GLS20. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
+**Status**: every task (PII1 to PII21, and the decision OPII3) is a row on `NEXT.md` (operator, 2026-11-30: board all of part II; PII13 to PII21 and OPII3 plan the ledger work that `PLAN_MICRO_PAYROLL.md`, `PLAN_SELF_ASSESSMENT.md` and `PLAN_AMENDED_ACCOUNTS.md` need); section 4 holds the briefs the rows cite. Not in a wave set. The operator answered both decisions on 2026-11-30: journals reach the Ltd workbook too, and the ledger may carry other currencies while the spreadsheets and diya-gl.co.uk use pounds only. It follows `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS.md`, which carries GLS2 to GLS20. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
 
 ## Operator assertions (verbatim)
 
@@ -15,6 +15,8 @@
 > For "UK government standards for accounting software" - I mean standards for allowing a system to be purchased by a government procurement department, their standards on vendors. Can we say we are GAAP? If not part II will consider making use gap.
 
 > For the part II stuff, I only want to bring the software up to a standard matching the what the government may procure as a quality yardstick, I am not trying to position diy accounting to sell to government. (operator, 2026-11-30)
+
+> We need to plan the diya-gl schema, library, and website changes needed to support PLAN_MICRO_PAYROLL.md and also if any PLAN_SELF_ASSESSMENT.md now and add them to PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md and the board (operator, 2026-11-30; amended accounts added to the same scope the same day)
 
 ## Goals
 
@@ -41,6 +43,9 @@ Part II makes the claim whole: the tasks in section 2, then a review of each FRS
 | P1 | Accruals and prepayments | An in-year journal reaches no report; GLS5 warns | Journal entries that reach the trial balance and the statements; accrual and prepayment entries with automatic reversal on the first day of the next period; the accruals and deferred income and prepayments and accrued income lines on the balance sheet |
 | P2 | Foreign-currency translation | A diya-gl/2 book warns on a line not in pounds (`book-currency-not-gbp`, `app/lib/book-checks.js` line 573); a diya-gl/3 book refuses one (`app/lib/diya-gl-schema.js` line 292). No line carries a rate | The transaction-date rate on each foreign line (FRS 102 section 30 and the matching FRS 105 section), the source of the rate, monetary items retranslated at the closing rate, exchange gains and losses to the profit and loss account |
 | P3 | Payroll RTI | Payroll lines post gross, deductions and net (GLS3); no RTI | Full Payment Submission and Employer Payment Summary figures from the payroll lines, checked against the PAYE control account; whether Submit files RTI to HMRC is a decision for `PLAN_MICRO_PAYROLL.md` |
+| P4 | The payroll ledger for micro payroll | A payroll line carries gross pay, income tax, employee NI, employer NI and net pay; `payrollPostings` credits PAYE 2400 and net wages 2150; the Payslips workbook's student loan column is written as 0 because the book has no field | Pay-run fields for student and postgraduate loans, pensions, statutory payments and their recovery, payrolled benefits, salary sacrifice and the pay period; the accounts and postings for them; checks that a pay run balances, that year-to-date figures agree and that an EPS matches the book; the employee register fields RTI needs; the diya-gl.co.uk forms, spec and example |
+| P5 | Self Assessment from the book | The SE workbook computes SA103S and SA103F, and the book holds the business details, the basis period and the transition profit; losses brought forward are fixed at 0 (`app/lib/calculators/se.js` line 1310) | A loss brought forward and the loss to carry forward in the self-employment section, rolled into the next year's book |
+| P6 | Revised filings in the book | The filings register (`app/lib/diya-gl-filings.js`) refuses a second filing of the same kind and period (line 182), so revised accounts or an amended Company Tax Return cannot be recorded; an accounts filing locks every line of its period | A filing that revises an earlier one, the filed figures kept with each accounts filing, and corrections inside a revised period, or a prior period adjustment in the next year |
 
 Each task follows part I's rules: report before reject, Company books carry double entry, the engine matches the workbook, every check is breakable, and a schema change states its version and its migration.
 
@@ -68,6 +73,10 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 - **The Company chart has no accruals or prepayments account.** `COMPANY_PLACEMENTS` (`app/lib/account-classes.js` line 116) has debtors 1300, long-term debtors 1400, trade creditors 2100, net wages 2150, dividends 2160, VAT 2200, PAYE 2400 and 2410, corporation tax 2300, directors' loan 2500, long-term creditors 2600. FRS 105 lets prepayments and accrued income sit in debtors and accruals and deferred income in creditors, so new accounts need not add published lines.
 - **Currency today.** The lines schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json` line 79) has `amountCurrency` and no rate field. XBRL GL's multi-currency module names the fields a translation needs: `amountOriginalAmount`, `amountOriginalCurrency`, `amountOriginalExchangeRate`, `amountOriginalExchangeRateDate`, `amountOriginalExchangeSource`.
 - **Payroll today.** A payroll line carries `diya-gl:employeeID`, `grossPay`, `incomeTax`, `employeeNI`, `employerNI` and `netPay`. `payrollPostings` (`app/lib/posting-rules.js` line 244) debits wages and employer's NI and credits PAYE (account 2400, line 85) and net wages (2150). The book holds no National Insurance number, tax code, NI category letter, pay frequency, year-to-date figures, student loan or pension, which a Full Payment Submission needs. `PLAN_MICRO_PAYROLL.md` builds RTI filing in Submit; part II gives it the book's figures.
+- **The employee register today.** `employees` in the book schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-book-v3.schema.json` line 223) holds `employeeID`, `name`, `role`, `grossPay`, `payFrequency` (weekly, fortnightly, four-weekly, monthly), `taxCode`, `niCategory`, `startDate` and `isDirector`; `entityInformation` holds `diya-gl:nino` for a sole trader (line 108 onward); the book holds `payeDue` (line 380) and `employmentAllowance` (line 848). The Payslips workbook has a student loan column that the engine writes as 0 (`app/lib/calculators/ltd.js` line 859, `app/lib/calculators/se.js` line 1693; `PAYE_SCHEDULE_MONTH_TAB_CELLS`, `app/lib/payslips-layout.js` line 203). The diya-gl.co.uk payroll form is in `web/diya-gl.co.uk/public/products/ltd-forms.js` (line 686); the spec page is built by `app/bin/build-diya-gl-spec.js`.
+- **Where employee identity lives.** A Full Payment Submission needs each employee's National Insurance number, date of birth, address and gender. By default Submit's payroll store holds them and the book holds the pay-run figures and the register fields it has (`PLAN_MICRO_PAYROLL.md` PR2 decides storage); OPII3 asks the operator to confirm that or to choose the book.
+- **What Self Assessment reads from the book.** `PLAN_SELF_ASSESSMENT.md` SA5b takes SA103S and SA103F from the book; the box map is `app/data/hmrc/sa103-mtd-mapping.json`, and every computed box reads the SE workbook's SE Short and SE Full sheets. The book holds the business details (`entityInformation`), the basis of accounting, the allowances, the adjustments and the basis period with the transition profit (`tax.selfEmployment`, schema line 929). The only figure the return needs that the book cannot hold is a loss: `lossesBroughtForward` and `lossToCarryForward` are constants of 0 (`app/lib/calculators/se.js` lines 1310 and 1311), which feed SE Full O199 (box 74) and box 80. SA105 property figures come from `app/lib/derivations/uk-property.js`, whose elections stay on the page (line 15). The SA103F balance sheet (boxes 83 to 99) is optional and needs nothing here.
+- **Revised filings today.** `recordFiling` (`app/lib/diya-gl-filings.js` line 167) refuses a filing of the same kind whose period overlaps an earlier one (line 182); `FILING_KINDS` is vat, accounts and ct600 (line 18); only a VAT filing keeps its figures (line 175). An accounts filing locks every line dated in its period (line 10), and `reverseEntry` dates a locked line's reversal in a period still open. `PLAN_AMENDED_ACCOUNTS.md` AA20 and AA35 are copy on the spreadsheets site and the DIYA-GL app; they change no schema or library code, and part II needs nothing beyond them for copy.
 - **Gates in spreadsheets.** `npm test` (the router) with its `VERDICT` line; a workbook change also regenerates the packages and passes the reconciliation (the `orient-spreadsheets` and `excel` skills). Gates in submit: `npm test`, `cd mcp && npm test`, `npx eslint` and `npx prettier --check` on each changed file.
 
 ### 4.2 The task table
@@ -86,6 +95,16 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 | PII10 | The product states its UK GAAP claim | PII9, PII2, PII5 | machine-only | Sonnet | ~4 files | submit |
 | PII11 | Yardstick gap list: Submit and the spreadsheets against each standard in section 3 | nothing | machine-only | Sonnet | 1 file | private |
 | PII12 | Close the gaps PII11 finds, and publish the security and data protection record | PII11 | machine-only | Opus | ~3 files | private, submit |
+| PII13 | Design: the payroll ledger fields, accounts, postings and checks | nothing | machine-only | Opus | 1 file | submit (this plan) |
+| PII14 | The pay-run fields, payroll accounts and postings, and the register fields | PII13 | machine-only | Sonnet | ~10 files | spreadsheets |
+| PII15 | Payroll checks: a pay run balances, year-to-date agrees, an EPS matches the book | PII14, PII8 | machine-only | Sonnet | ~5 files | spreadsheets |
+| OPII3 | Decide where employee identity lives: Submit's payroll store, or the book | nothing | human-driven (decision) | operator | 0 files | none |
+| PII16 | The employee identity fields in the book | OPII3 choosing the book, PII14 | machine-only | Sonnet | ~4 files | spreadsheets |
+| PII17 | diya-gl.co.uk: the payroll forms, the spec page and an example pay run | PII14 | machine-only | Sonnet | ~5 files | spreadsheets |
+| PII18 | Losses brought forward and carried forward in the self-employment section | nothing | machine-only | Sonnet | ~5 files | spreadsheets |
+| PII19 | A filing that revises an earlier one, and the filed figures of an accounts filing | nothing | machine-only | Sonnet | ~5 files | spreadsheets |
+| PII20 | Corrections inside a revised period, or a prior period adjustment | PII19, PII2 | machine-only | Opus | ~6 files | spreadsheets |
+| PII21 | Submit records a revised filing in the book | PII19 released to npm | machine-only | Sonnet | ~4 files | submit |
 
 ### 4.3 Briefs
 
@@ -169,3 +188,71 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 - **Repository**: private, and `submit:web/public/security.html` for the public parts.
 - **Do**: one fix or board row per gap from PII11, highest risk first; a self-assessment against the NCSC's 14 principles with the evidence for each; controller and processor terms and a DPIA for Submit; the public parts on the security page.
 - **Achieves**: the software meets the yardstick, and the evidence is written down.
+
+#### PII13. Design: the payroll ledger fields, accounts, postings and checks
+
+- **Repository**: submit (this plan's section 7); reads spreadsheets and HMRC's current RTI guidance.
+- **Do**: decide and write: (1) the pay-run line fields: student loan and postgraduate loan deductions, employee and employer pension contributions (relief at source or net pay), statutory sick, maternity, paternity, shared parental and adoption pay, the statutory pay recovered, payrolled benefits in kind (mandatory from 6 April 2027), salary sacrifice, the tax month or pay period, and the tax code basis (cumulative, or week 1 or month 1), with their XBRL GL or `diya-gl:` names; (2) the accounts and postings: a pension liability and an employer pension expense, the student loans inside PAYE 2400, the statutory pay recovery and the employment allowance reducing PAYE due, and the change to `payrollPostings` (`app/lib/posting-rules.js` line 244); (3) the register fields RTI needs that are not identity: leaving date, student loan plan, postgraduate loan, pension scheme and membership, director's NI method; (4) the checks of PII15; (5) the schema version (a v3 minor change; no existing book changes) and the Payslips workbook's student loan column, which the book then fills. `PLAN_MICRO_PAYROLL.md` PR2 builds on this design.
+- **Achieves**: one ledger design that the pay calculation, the RTI writers and the book postings (PR3, PR4, PR6) share.
+
+#### PII14. The pay-run fields, payroll accounts and postings, and the register fields
+
+- **Repository**: spreadsheets. **Saved book**: a v3 minor change; existing books validate unchanged.
+- **Do**: per PII13: the new fields in `diya-gl-lines-v3.schema.json` and the register fields in `diya-gl-book-v3.schema.json` (line 223); the new accounts in the Company and self-employed charts (`app/lib/account-classes.js`); `payrollPostings` posts them; the engine writes the student loan column of the Payslips workbook from the book in place of 0 (`app/lib/calculators/ltd.js` line 859, `app/lib/calculators/se.js` line 1693); the payroll edits (`app/lib/diya-gl-edits-ltd.js`) take the new fields.
+- **Tests**: a pay run with a student loan, a pension and statutory sick pay posts and balances; the Payslips reconciliation passes with the student loan column filled; every existing example's figures are unchanged.
+- **Achieves**: the book holds every figure a micro payroll pay run produces, so PR6 posts a pay run in full.
+
+#### PII15. Payroll checks
+
+- **Repository**: spreadsheets.
+- **Do**: checks that each pay run balances (gross pay equals net pay plus every deduction), that each employee's year-to-date figures agree with the pay runs of the tax year, and that the EPS figures (statutory pay recovered, the employment allowance, CIS deductions suffered by a company) match the book; built on PII8's PAYE reconciliation.
+- **Tests**: each check flips when one input is corrupted.
+- **Achieves**: a pay run filed by RTI and the book cannot disagree unnoticed.
+
+#### OPII3. Decide where employee identity lives
+
+- **Choose one.** (a) Submit's payroll store holds each employee's National Insurance number, date of birth, address and gender; the book holds the pay-run figures and the register fields (the default). (b) The book holds them too.
+- **What each gives.** (a) keeps personal data out of a file the customer downloads, shares or sends to an accountant, and Submit's store keeps it under Submit's own retention and access rules. (b) makes the book complete on its own, so another tool can file RTI from it, and puts personal data in every copy of the book.
+- **Where it lands.** The answer goes into PII13's design and `PLAN_MICRO_PAYROLL.md` PR2. PII16 runs only when the answer is (b).
+
+#### PII16. The employee identity fields in the book
+
+- **Repository**: spreadsheets. Runs only when OPII3 chooses the book.
+- **Do**: National Insurance number, date of birth, address and gender in the employee register, with their patterns; the book check that an employee paid through RTI has them.
+- **Tests**: a register with the fields validates; a malformed NI number is refused.
+- **Achieves**: a book that carries everything an FPS needs.
+
+#### PII17. diya-gl.co.uk: the payroll forms, the spec page and an example pay run
+
+- **Repository**: spreadsheets (`web/diya-gl.co.uk`).
+- **Do**: the payroll form (`web/diya-gl.co.uk/public/products/ltd-forms.js` line 686, and the self-employed form) takes the PII14 fields; the spec page built by `app/bin/build-diya-gl-spec.js` lists them and the new checks; an example book with a pay run that uses them (`web/diya-gl.co.uk/public/examples.js`).
+- **Tests**: a browser test of the form; the spec build's test.
+- **Achieves**: a person or a developer sees and enters the new payroll figures on the site.
+
+#### PII18. Losses brought forward and carried forward in the self-employment section
+
+- **Repository**: spreadsheets. **Saved book**: a v3 minor change.
+- **Do**: `lossesBroughtForward` in `tax.selfEmployment` (schema line 929) feeds the constant at `app/lib/calculators/se.js` line 1310 (SE Full O199, SA103F box 74, and SA103S); the loss to carry forward (line 1311, box 80) is computed; the roll forward (`app/lib/diya-gl-roll-forward.js` line 409) writes it as the next year's `lossesBroughtForward`, as it carries `transitionProfitBroughtForward` (line 422).
+- **Tests**: a loss year rolls forward and the next year's profit is reduced by it in box 74; the reconciliation against the SE workbook with the loss entered.
+- **Achieves**: `PLAN_SELF_ASSESSMENT.md` SA5b takes every SA103 figure from the book, losses included.
+
+#### PII19. A filing that revises an earlier one, and the filed figures of an accounts filing
+
+- **Repository**: spreadsheets. **Saved book**: a v3 minor change.
+- **Do**: `recordFiling` (`app/lib/diya-gl-filings.js` line 167) accepts a filing of the same kind and period when it names the filing it revises (`revises`, the earlier filing's reference and filed date), for accounts and ct600; `filingsOf` (line 50) and the lock read the latest filing of a period; an accounts filing keeps the filed figures (`accountsFacts`) as `figures`, as a VAT filing keeps its boxes; `describeFiling` names a revision.
+- **Tests**: revised accounts record against the original; a revision that names no earlier filing is refused; the lock follows the revision.
+- **Achieves**: the book records revised accounts and an amended Company Tax Return, with what was filed each time.
+
+#### PII20. Corrections inside a revised period, or a prior period adjustment
+
+- **Repository**: spreadsheets.
+- **Do**: decide and build the two routes the standards allow: (1) revised accounts: the customer opens a filed period for revision, correcting journal lines dated in it carry `diya-gl:revisesFiling`, and recording the revised filing (PII19) locks the period again; (2) a prior period adjustment: an entry type that corrects a material error in the next year's accounts and restates the comparatives (FRS 102 section 10; the FRS 105 paragraphs checked from the text). The checks warn on a revision period left open.
+- **Tests**: a correction in a revised period reaches the revised accounts; a prior period adjustment restates the comparatives and leaves the filed period locked.
+- **Achieves**: the figures behind `PLAN_AMENDED_ACCOUNTS.md`'s revised accounts come from the book, not from typed corrections.
+
+#### PII21. Submit records a revised filing in the book
+
+- **Repository**: submit.
+- **Do**: pin the diya-gl release carrying PII19; when Submit files revised accounts (`PLAN_AMENDED_ACCOUNTS.md`, the amend journeys) or an amended Company Tax Return, the filing it records in the book (the books page's filing link, GLS14) names the filing it revises; the MCP book tools show the revision.
+- **Tests**: the amend journey on the simulator lane records a revision in the book.
+- **Achieves**: the book's register matches what Companies House and HMRC hold after an amendment.

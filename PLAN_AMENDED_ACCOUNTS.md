@@ -788,6 +788,7 @@ Source of each task: the operator, 2026-11-12 and 2026-11-21. Owner is Claude Co
 | AA35 | machine-only | blocked | AA34 | nothing | spreadsheets |
 
 - AA18 and AA34: the session runs each launch when its preconditions hold.
+- The book's side of a revision (a filing that revises an earlier one, the filed figures, corrections inside a revised period or a prior period adjustment, and Submit recording the revision) is `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII19 to PII21; AA20 and AA35 stay copy only.
 
 ## 6. Dependency graph
 
