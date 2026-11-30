@@ -15,6 +15,8 @@
 
 > DRV1: "Prod SSO for W1" — the batch renders the prod snapshot locally under `diya-submit-prod` and reads Bedrock's message before its fix.
 
+> OSYN1: "Approve list and delete" — in the same W1 prod window. IP1: "Approve test and live" — the Stripe prices.
+
 (operator, 2026-11-30)
 
 ## Status
@@ -33,7 +35,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | diy-accounting-archive | ARC1 | 1 |
 | submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, ISA3, ISA4, IAX3, ISA6, ISA5, IAX4, ISA7, IAX5, IAX6, PII12, PII5, PII21, PII10 | 24 |
 
-**Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception):
+**Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception, or runs reads and approved writes):
 
 | Row | Writes | Before |
 |---|---|---|
@@ -43,6 +45,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | PII11 | the yardstick gap list, private | submit W6 (PII12) |
 | IAX1 | the add-ons design, `PLAN_ITSA_APPROVAL.md` | submit W2 (IAX2) |
 | CT35 | the specification and obligations record, private (HMRC's CT600 2027 feedback is due 2026-12-04) | CT37, after the deploy |
+| OSYN1 | the prod read and deletes of orphaned `cwsyn-*` functions and layers (approved 2026-11-30), a private record | W1's `diya-submit-prod` window |
 
 **Left out:**
 
@@ -51,7 +54,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | CT37 | 1 | the release record runs on the release commit, after CT34 to CT36 are on `main` |
 | ISA8, IAX7 | 1 | the application evidence cites the ISA7 and IAX ci runs; they run after the deploy, beside |
 | OCT7, CT25, CT26 | 4 | wait on CT37 and on SDST |
-| OOS17, OPAY1, CHL1, PAY7, ODSC2, CHL2, OSYN1 | 4 | wait on a third party or the operator (OSYN1: a prod read and deletes the operator approves) |
+| OOS17, OPAY1, CHL1, PAY7, ODSC2, CHL2 | 4 | wait on a third party or the operator |
 
 ## Waves: spreadsheets
 
@@ -234,7 +237,6 @@ State: pending
 
 - CT34's External Test Service matrix runs from `main` on three separate days (operator approval, 2026-11-23), then CT37 records the release commit.
 - ISA8 and IAX7 write the application evidence from the ISA7 and IAX ci runs (beside, private).
-- OSYN1 lists and, after the operator approves, deletes the canary Lambdas older sets left in prod.
 
 ## When the set branch fails
 
