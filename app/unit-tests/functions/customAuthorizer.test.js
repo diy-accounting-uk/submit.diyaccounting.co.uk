@@ -4,6 +4,7 @@
 // app/unit-tests/functions/customAuthorizer.test.js
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { JwtExpiredError, JwtInvalidSignatureError, JwtNotBeforeError } from "aws-jwt-verify/error";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -40,6 +41,10 @@ vi.mock("@aws-sdk/client-cognito-identity-provider", () => {
   }
   return { CognitoIdentityProviderClient, AdminUserGlobalSignOutCommand };
 });
+
+// The authorizer's own log lines, to read the level each failure logs at.
+const mockLogger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
+vi.mock("@app/lib/logger.js", async (importOriginal) => ({ ...(await importOriginal()), createLogger: () => mockLogger }));
 
 // Spy on publishActivityEvent directly -- it's what customAuthorizer.js calls both for the
 // generic "auth-denied" event and the country-change-specific one.
@@ -95,6 +100,33 @@ describe("functions/auth/customAuthorizer", () => {
     mockVerify.mockRejectedValueOnce(new Error("invalid"));
     const res = await ingestHandler(makeEvent({ "x-authorization": "Bearer bad" }));
     expect(res.policyDocument.Statement[0].Effect).toBe("Deny");
+  });
+
+  const authorizationFailures = (level) => mockLogger[level].mock.calls.filter(([entry]) => entry?.message === "Authorization failed");
+
+  it.each([
+    ["an expired token", () => new JwtExpiredError("Token expired at 2026-01-01T00:00:00.000Z", 1767225600, 1767229200)],
+    ["a token not valid yet", () => new JwtNotBeforeError("Token can't be used before 2030-01-01T00:00:00.000Z", 1893456000, 1767229200)],
+  ])("denies %s and logs it at warn, not error", async (_, failure) => {
+    const { ingestHandler } = await import("@app/functions/auth/customAuthorizer.js");
+    mockVerify.mockRejectedValueOnce(failure());
+
+    const res = await ingestHandler(makeEvent({ "x-authorization": "Bearer stale" }));
+
+    expect(res.policyDocument.Statement[0].Effect).toBe("Deny");
+    expect(authorizationFailures("warn")).toHaveLength(1);
+    expect(authorizationFailures("error")).toHaveLength(0);
+  });
+
+  it("denies a token with a bad signature and logs it at error", async () => {
+    const { ingestHandler } = await import("@app/functions/auth/customAuthorizer.js");
+    mockVerify.mockRejectedValueOnce(new JwtInvalidSignatureError("Invalid signature"));
+
+    const res = await ingestHandler(makeEvent({ "x-authorization": "Bearer forged" }));
+
+    expect(res.policyDocument.Statement[0].Effect).toBe("Deny");
+    expect(authorizationFailures("error")).toHaveLength(1);
+    expect(authorizationFailures("warn")).toHaveLength(0);
   });
 
   // ==========================================================================
