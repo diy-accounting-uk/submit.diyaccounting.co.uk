@@ -8,6 +8,27 @@
 // them directly.
 
 import { residualAfterWait } from "./pacing.js";
+import { effectiveScaleFactor } from "./scriptSchema.js";
+import { largestViewport } from "./sceneFrame.js";
+
+// --- resolution: the frame the recorder writes ---
+
+/**
+ * The frame size the recording should have: the widest and tallest viewport any scene uses (the
+ * recorder sizes its frame to that, and a narrower scene sits inside it), times the scale factor.
+ */
+export function expectedFrameSize(script) {
+  const viewport = largestViewport(script);
+  const scaleFactor = effectiveScaleFactor(script);
+  return { width: viewport.width * scaleFactor, height: viewport.height * scaleFactor };
+}
+
+/** A failure when the probed frame differs from expectedFrameSize, else nothing. */
+export function checkResolution(probe, script) {
+  const expected = expectedFrameSize(script);
+  if (probe.width === expected.width && probe.height === expected.height) return [];
+  return [{ check: "resolution", expected: `${expected.width}x${expected.height}`, actual: `${probe.width}x${probe.height}` }];
+}
 
 // --- 10.1: timings match the config ---
 
