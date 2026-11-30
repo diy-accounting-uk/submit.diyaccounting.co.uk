@@ -576,7 +576,7 @@ The built Income Tax (MTD) work files the self-employment and property updates a
 |---|---|---|
 | The ITSA clients and journeys | the eight ITSA behaviour suites (`behaviour-tests/itsa*.behaviour.test.js`) and their simulator routes (`app/http-simulator/routes/itsa-*.js`) | the pattern each add-on follows: a client, simulator routes, a page section, a behaviour suite |
 | The final declaration | `itsaFinalDeclaration.behaviour.test.js`, Individual Calculations (MTD) 9.0 | the calculation the add-ons feed |
-| The sandbox subscriptions | the operator's list, 2026-11-28 | none of the add-on APIs is subscribed yet (OIAX1) |
+| The sandbox subscriptions | the operator's list, 2026-11-30 | every add-on API is subscribed except Business Income Source Summary (MTD) 3.0 and Other Deductions (MTD) 2.0 (OIAX1); Individual Calculations 9.0 is subscribed beside 8.0 |
 | The Self Assessment build | `PLAN_SELF_ASSESSMENT.md` | the same kinds of income on the SA100 pages; the field rules can be shared |
 
 ### Facts the tasks rely on
