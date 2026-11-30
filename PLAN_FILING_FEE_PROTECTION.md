@@ -19,9 +19,7 @@ On a hold that lands after a fee is paid and before its filing is sent, the oper
 
 ## Status
 
-The operator chose on 2026-11-29 to merge bramble with FFP1, FFP3 and FFP4 proved by unit tests: the ci proof of FFP2 passed, and no suite or script yet makes the other ci cases. NEXT.md FFP5 builds the ci proof script and runs it on the next ci set.
-
-FFP1 to FFP4 are on prod (wave set bramble, PR #895; the checkout fix, PR #896). The open task is FFP5, on `NEXT.md`.
+FFP1 to FFP4 are on prod (wave set bramble, PR #895; the checkout fix, PR #896). The plan has no open task: the operator dropped FFP5 on 2026-11-30.
 
 ## Why
 
