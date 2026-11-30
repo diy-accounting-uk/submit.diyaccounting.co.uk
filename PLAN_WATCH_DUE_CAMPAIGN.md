@@ -40,7 +40,7 @@ From board row WDM1, operator, 2026-11-22:
 | Public deadline lookup, no sign-in | on prod | none | `web/public/company-filing-deadlines.html`, `scripts/filing-pages.toml:256-283` |
 | Drill-down addresses `/companies-house/company/<CRN>` | open row CL1, wave set zeppelin W2 | `default` | `NEXT.md` CL1 |
 | Watch list | open row WL1, zeppelin W3; up to 50 companies an account | `default` | `NEXT.md` WL1 |
-| Due list | plan `PLAN_DUE_LIST.md`; launch is DUE14 | the `default` bundle (decision D2 of that plan) | `PLAN_DUE_LIST.md` sections 8, 9 |
+| Due list | plan `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`; launch is DUE14 | the `default` bundle (decision D2 of that plan) | `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md` sections 8, 9 |
 | Company reports | plan `PLAN_COMPANY_REPORTS.md`; launch is CR14 | the `default` bundle (decision D1 of that plan) | `PLAN_COMPANY_REPORTS.md` sections 5, 8 |
 | Campaign passes | open row CP1, zeppelin W4 | operator page | `NEXT.md` CP1 |
 | Marketing assets (videos, screenshots, listing packs) | open task MA1, blocked on the due list | none | MA1 (section 8.3) |
@@ -186,7 +186,7 @@ Operator, 2026-11-22.
 | D1 | Paid search for company deadline queries | None until the free channels show a sign-up rate from the landing pages. WDM18 then prepares a Google Search campaign (£2 a day, about £61 a month, about 55 clicks a month at £1.11 a click, not confirmed for these queries), judged by the stop rule. |
 | D2 | What a partner pass gives | A CP1 pass per partner that grants Resident Ltd for a year (`P1Y`), up to 500 redemptions, for partner bodies only, as the FSB pass does. It costs at most £9.99 a year of revenue per redeemer who would have paid, and needs a hidden `resident-ltd-comp` bundle (WDM14). |
 
-Both the due list and the reports are in the `default` bundle (decision D2 of `PLAN_DUE_LIST.md`, D1 of `PLAN_COMPANY_REPORTS.md`), so this plan's messages state them as free with a sign-in.
+Both the due list and the reports are in the `default` bundle (decision D2 of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`, D1 of `PLAN_COMPANY_REPORTS.md`), so this plan's messages state them as free with a sign-in.
 
 ## 8. Tasks
 
@@ -195,10 +195,10 @@ Both the due list and the reports are in the `default` bundle (decision D2 of `P
 | Label | Task | Waits on | Class | Model | Size |
 | --- | --- | --- | --- | --- | --- |
 | WDM2 | Record the source of an account at its first sign-in | nothing | machine-only | Sonnet | ~7 files |
-| WDM3 | Count a watch list add and a due list view | DUE6 (`PLAN_DUE_LIST.md`) | machine-only | Sonnet | ~7 files |
+| WDM3 | Count a watch list add and a due list view | DUE6 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`) | machine-only | Sonnet | ~7 files |
 | WDM4 | The campaign funnel view and dashboard table | WDM3 | machine-only | Sonnet | ~12 files |
 | WDM5 | The watch list landing page and its links | nothing | machine-only | Sonnet | ~14 files |
-| WDM6 | The due list landing page and its links | DUE14 (`PLAN_DUE_LIST.md`), WDM5 | machine-only | Sonnet | ~12 files |
+| WDM6 | The due list landing page and its links | DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`), WDM5 | machine-only | Sonnet | ~12 files |
 | WDM7 | The company check landing page | CR14, WDM6 | machine-only | Sonnet | ~7 files |
 | WDM8 | The `campaign` skill learns the company deadline questions | WDM5, WDM4 | machine-only | Sonnet | 1 file |
 | WDM9 | Campaign sessions and posting | WDM8, WDM4 | human-driven | | 0 files |
@@ -233,7 +233,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text. Ever
 - **Due list.** On `web/public/due.html`, mark the page with `data-activity-view="due-list"` and the completion that `web/public/submit.js` reads (anchor: "carrying data-activity-view"). Add `"due-list"` to `VIEW_ACTIVITY_IDS` in `app/functions/account/activityStartedPost.js`. Fire `due_list_view` when `gtag` exists.
 - **Not key events.** `infra/google/ga4/analytics.toml` keeps its four key events.
 - **Tests.** The unit test of `activityStartedPost.js` accepts `due-list` completed; browser tests assert the beacon request on an add and on the due list load.
-- **Waits on**: DUE6 (`PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: submit. **Model**: Sonnet. **Size**: ~7 files.
+- **Waits on**: DUE6 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: submit. **Model**: Sonnet. **Size**: ~7 files.
 
 #### WDM4. The campaign funnel view and dashboard table
 
@@ -261,7 +261,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text. Ever
 - **Links.** A line linking the new page from `dormant-company-accounts.html` and `confirmation-statement.html` through WDM5's `related` list, and a link in the text of a section of `watch-a-company.html`.
 - **New public page.** The five things of section 8.4.
 - **Tests.** As WDM5. `visual-review` on the new page.
-- **Waits on**: DUE14 (`PLAN_DUE_LIST.md`; the due list on prod), WDM5 (shared files). **Class**: machine-only. **Repository**: submit. **Model**: Sonnet. **Size**: ~12 files.
+- **Waits on**: DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`; the due list on prod), WDM5 (shared files). **Class**: machine-only. **Repository**: submit. **Model**: Sonnet. **Size**: ~12 files.
 
 #### WDM7. The company check landing page
 
@@ -293,7 +293,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text. Ever
 
 - **Goal.** One file that the operator works through to add the watch list and the due list to each live listing.
 - **Output.** `../private.diyaccounting.co.uk/strategy/marketing/WATCH_DUE_LISTINGS_SITTING.md`: for each `[[listing]]` of `web/marketing/marketing.toml` with `state = "live"`, the profile URL, the field to change (features, description) and the exact text from MA1's packs. Every link carries `utm_source=<the listing's utmSource>&utm_medium=listing&utm_campaign=watch-due`, so WDM4 counts its landings. Read each profile in Chrome, read-only, to name its fields.
-- **Waits on**: MA1 (section 8.3), DUE14 (`PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: private. **Model**: Sonnet. **Size**: 1 file.
+- **Waits on**: MA1 (section 8.3), DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: private. **Model**: Sonnet. **Size**: 1 file.
 
 #### WDM12. Update the live listings
 
@@ -305,7 +305,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text. Ever
 
 - **Goal.** The `[UPDATE]` text of the donor thank-you reply names the watch list and the due list, in the operator's voice.
 - **Output.** Through the `email-draft` skill, one paragraph of three or four sentences in `../private.diyaccounting.co.uk/strategy/marketing/DONOR_THANK_YOU_TEMPLATE.md`, beside the `[UPDATE]` slot: what each list shows, that both are free with a sign-in, and the link `https://submit.diyaccounting.co.uk/company-filing-and-payment-dates.html?utm_source=donors&utm_medium=email&utm_campaign=watch-due`. The operator pastes it into the next donor emails.
-- **Waits on**: DUE14 (`PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: private. **Model**: Opus. **Size**: 1 file.
+- **Waits on**: DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: private. **Model**: Opus. **Size**: 1 file.
 
 #### WDM14. The `resident-ltd-comp` bundle
 
@@ -318,7 +318,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text. Ever
 - **Goal.** One short proposal for each body of section 3, through the `email-draft` skill.
 - **Content.** What the watch list and the due list show for that body's members (section 2.4 for the bookkeeping bodies, 2.3 for IPSE, 2.1 for Enterprise Nation); the prices; the offer of a year of Resident Ltd through a link that members can use for six months; "There is no cost to <body>." Each link in a proposal carries `utm_source=<body>&utm_medium=partner&utm_campaign=watch-due`. Find each body's partnerships contact route and write it with its source URL.
 - **Output.** `../private.diyaccounting.co.uk/strategy/marketing/WATCH_DUE_PARTNER_PROPOSALS.md`.
-- **Waits on**: DUE14 (`PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: private. **Model**: Opus. **Size**: 1 file.
+- **Waits on**: DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`). **Class**: machine-only. **Repository**: private. **Model**: Opus. **Size**: 1 file.
 
 #### WDM16. Send the partner proposals
 
@@ -345,19 +345,19 @@ Source of each task: the operator, 2026-11-22. Owner is Claude Code, except WDM9
 
 | Label | Class | State | Waits on | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
-| WDM3 | machine-only | blocked | DUE6 (`PLAN_DUE_LIST.md`) | WDM4 | submit |
+| WDM3 | machine-only | blocked | DUE6 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`) | WDM4 | submit |
 | WDM4 | machine-only | blocked | WDM3 | WDM8, WDM9, WDM18 | submit |
 | WDM5 | machine-only | ready | nothing | WDM6, WDM8, WDM10, WDM18 | submit |
-| WDM6 | machine-only | blocked | DUE14 (`PLAN_DUE_LIST.md`), WDM5 | WDM7 | submit |
+| WDM6 | machine-only | blocked | DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`), WDM5 | WDM7 | submit |
 | WDM7 | machine-only | blocked | CR14 (`PLAN_COMPANY_REPORTS.md`), WDM6 | nothing | submit |
 | WDM8 | machine-only | blocked | WDM5, WDM4 | WDM9 | submit |
 | WDM9 | human-driven | blocked | WDM8, WDM4 | nothing | none |
 | WDM10 | machine-only | blocked | WDM5 | nothing | spreadsheets |
-| MA1 | machine-only | blocked | DUE14 (`PLAN_DUE_LIST.md`) | WDM11 | submit |
-| WDM11 | machine-only | blocked | MA1, DUE14 (`PLAN_DUE_LIST.md`) | WDM12 | private |
+| MA1 | machine-only | blocked | DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`) | WDM11 | submit |
+| WDM11 | machine-only | blocked | MA1, DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`) | WDM12 | private |
 | WDM12 | human-driven | blocked | WDM11 | nothing | none |
-| WDM13 | machine-only | blocked | DUE14 (`PLAN_DUE_LIST.md`) | nothing | private |
-| WDM15 | machine-only | blocked | DUE14 (`PLAN_DUE_LIST.md`) | WDM16 | private |
+| WDM13 | machine-only | blocked | DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`) | nothing | private |
+| WDM15 | machine-only | blocked | DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`) | WDM16 | private |
 | WDM16 | human-driven | blocked | WDM15 | WDM17 (through a body's yes) | none |
 | WDM17 | human-driven | blocked | a body's yes | nothing | none |
 
@@ -367,7 +367,7 @@ Source of each task: the operator, 2026-11-22. Owner is Claude Code, except WDM9
 
 #### MA1. Marketing assets for the company drill-down, the watch list and the due list (moved from `NEXT.md`)
 
-When the due list's launch (DUE14, `PLAN_DUE_LIST.md`) is on prod: write a scene script for each (`videos/<name>.json`, the `site-video-capture` skill) and record it on the simulator lane; upload each unlisted with the `video-publish` skill, which stops there until the operator has watched it; take the guide screenshots (`npm run video:walkthrough`) and the site screenshots of the new pages; add a `[[listingProduct]]` pack for each feature to `web/marketing/marketing.toml` (name, tagline, the short and long descriptions within `[[packFields]]`, keywords, features, screenshots and videos) and run `npm run marketing:build` (the three lists in `web/unit-tests/marketing-site.test.js` change only when an entry goes live); and link each pack and video from `PLAN_WATCH_DUE_CAMPAIGN.md`. Run `visual-review` on the screenshots and the `ui-ux-pro-max` skill on the guide's pages. Blocked on DUE14. **Source**: operator, 2026-11-22. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: submit. **Class**: machine-only. **State**: blocked. **Blocked by**: DUE14 (`PLAN_DUE_LIST.md`). **Unblocks**: WDM11.
+When the due list's launch (DUE14, `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`) is on prod: write a scene script for each (`videos/<name>.json`, the `site-video-capture` skill) and record it on the simulator lane; upload each unlisted with the `video-publish` skill, which stops there until the operator has watched it; take the guide screenshots (`npm run video:walkthrough`) and the site screenshots of the new pages; add a `[[listingProduct]]` pack for each feature to `web/marketing/marketing.toml` (name, tagline, the short and long descriptions within `[[packFields]]`, keywords, features, screenshots and videos) and run `npm run marketing:build` (the three lists in `web/unit-tests/marketing-site.test.js` change only when an entry goes live); and link each pack and video from `PLAN_WATCH_DUE_CAMPAIGN.md`. Run `visual-review` on the screenshots and the `ui-ux-pro-max` skill on the guide's pages. Blocked on DUE14. **Source**: operator, 2026-11-22. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: submit. **Class**: machine-only. **State**: blocked. **Blocked by**: DUE14 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`). **Unblocks**: WDM11.
 
 #### Facts for the spreadsheets task WDM10 (moved from `NEXT.md`'s shared facts)
 

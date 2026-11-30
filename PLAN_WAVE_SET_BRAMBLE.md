@@ -39,13 +39,13 @@ Use what is paid for (the laptop, the subscriptions, the cloud workers) and spen
 
 ## The set
 
-- **submit, 16 rows**: CR4, CR5, CR6, CR7, CR8, CR9 (`PLAN_COMPANY_REPORTS.md`); CL4, DUE5 to DUE13 (`PLAN_DUE_LIST.md`).
+- **submit, 16 rows**: CR4, CR5, CR6, CR7, CR8, CR9 (`PLAN_COMPANY_REPORTS.md`); CL4, DUE5 to DUE13 (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`).
 - **submit, VAT payments, 6 rows**: PAY1, PAY2, PAY3, PAY4, PAY5, PAY6 (`PLAN_VAT_PAYMENTS.md`).
 - **submit, filing fee protection, 4 rows**: FFP1, FFP2, FFP3, FFP4 (`PLAN_FILING_FEE_PROTECTION.md`).
 - **submit, diya-gl standards, 2 rows**: GLS10, GLV1 (`PLAN_DIYA_GL_STANDARDS.md`).
 - **spreadsheets, diya-gl standards, 9 rows, one pull request in `../spreadsheets.diyaccounting.co.uk`**: GLS7, GLS19, GLS11, GLS12, GLS18, GLS20, GLS13, GLS17, GLS14 (`PLAN_DIYA_GL_STANDARDS.md`), built by the spreadsheets pool (`/collab-loop`, "Spreadsheets rows").
 - **Beside**: OPAY1 (the operator adds Initiate payment to the sandbox application before W5, and to the production application; `PLAN_VAT_PAYMENTS.md`): the sandbox subscription is done and the production change is requested from HMRC (2026-11-28).
-- **Beside, the operator's**: OCR1 (the operator posts the licence question, `PLAN_COMPANY_REPORTS.md`); ODUE2 (the operator tries the due list on this set's ci deploy, `PLAN_DUE_LIST.md`).
+- **Beside, the operator's**: OCR1 (the operator posts the licence question, `PLAN_COMPANY_REPORTS.md`); ODUE2 (the operator tries the due list on this set's ci deploy, `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md`).
 - **L1, the launch wave** (submit, after the ci proofs and ODUE2, on the set branch before the merge, so the set still costs one prod deploy): CR14 (the reports launch, after the operator's look at the reports on ci), DUE14 (the due list launch, with DUE10's privacy text), PAY7 (the payments launch, after PAY6 on ci and OPAY1 step 3). Each lists its activity on prod; each needs the operator's approval of its launch, asked when its other preconditions hold.
 - **A1, after the diya-gl release** (a second submit pull request, after the spreadsheets pull request merges and publishes diya-gl): GLS8 (Submit reads `accountsFacts`, from the GLS7 release) and GLS15 (the receipt pages link a filing to the DIYA-GL book, from the GLS14 release).
 
@@ -124,7 +124,7 @@ S1 state: building (2026-11-29): gl-ties cedar, gl-labels dynamo.
    - DUE5: one invoke of the refresh Lambda writes the Companies House rows of a watched test company.
    - DUE6 to DUE9, DUE12: the due page lists rows, a user row saves, the feed URL answers an iCalendar file.
    - DUE10, DUE11: the reminder job runs with the setting off and sends nothing; with it on, one email reaches the synthetic test user.
-   - ODUE2: the operator tries the due list on the ci set (`PLAN_DUE_LIST.md` ODUE2).
+   - ODUE2: the operator tries the due list on the ci set (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DUE_LIST.md` ODUE2).
    - PAY6: a sandbox payment journey started from the ci liabilities page reaches HMRC's sandbox journey, its status reads back on the liabilities page, the journey record reads by key, and the `hmrc-vat-payment-*` events are in the ci lake.
    - FFP1 to FFP4: the Proof in `PLAN_FILING_FEE_PROTECTION.md`. A subscriber within ci's 1-hour cooling-off is refused (`fee-cooling-off`); a pass-only account is refused (`fee-needs-paid-subscription`); a fee paid with another card is refunded (`fee-card-not-subscription`); a second fee is refused (`fee-subscriber-cap`); a test-card dispute and an early fraud warning on the subscription hold the account; the dashboard panel and the operator emails show them. The contest path and the refund at filing are proved by unit tests.
 4. `/auto-merge` with `--merge`; `/watch` over `main`; `deploy-finish.yml` destroys the outgoing prod set.
