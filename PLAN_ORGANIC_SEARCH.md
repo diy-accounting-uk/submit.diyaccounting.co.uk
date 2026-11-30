@@ -5,7 +5,7 @@
 
 Every path that brings a customer to the DIY Accounting sites with no payment for placement: search engines, public registers, directories, app stores, AI assistants and the standards they read. 93 paths, each scored on build effort, gatekeeping and relevance, and 13 uplift tasks. Facts checked 2026-11-12.
 
-**Status**: every open task (OOS17, OS24, OOS30 and LIM1) is a row on `NEXT.md`, which holds its brief (operator, 2026-11-29). The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
+**Status**: every open task (OOS17, OS24 and LIM1) is a row on `NEXT.md`, which holds its brief (operator, 2026-11-29). The operator dropped OOS30 on 2026-11-30. The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
 
 ## Operator assertions (verbatim, 2026-11-12)
 
@@ -309,9 +309,9 @@ Each path has one score per criterion and one sentence of reasoning per score. A
 
 | Path | State today | Effort | Gate | Relevance | Uplift |
 | --- | --- | ---: | ---: | ---: | --- |
-| E1 Product Hunt and Show HN | not launched | 2 | 2 | 2 | OS30, OOS30 |
-| E2 Small launch boards | not listed | 2 | 2 | 1 | OS21, OS30, OOS30 |
-| E3 AI tool directories | not listed | 1 | 2 | 2 | OS30, OOS30 |
+| E1 Product Hunt and Show HN | not launched | 2 | 2 | 2 | OS30 |
+| E2 Small launch boards | not listed | 2 | 2 | 1 | OS21, OS30 |
+| E3 AI tool directories | not listed | 1 | 2 | 2 | OS30 |
 | E4 Company profiles | not created | 1 | 2 | 2 | OS24 |
 
 - **E1.** One launch each, timed to the MCP launch: "file a UK VAT return from an AI assistant".
@@ -340,7 +340,7 @@ Each path has one score per criterion and one sentence of reasoning per score. A
 | V3 Curated lists that take a pull request | not listed; not pursued (operator, 2026-11-12) | 1 | 3 | 2 | none |
 | V4 Open-source catalogues | not listed; not pursued (operator, 2026-11-12) | 1 | 3 | 1 | none |
 | V5 Homebrew core | tap only | 1 | 4 | 1 | none |
-| V6 Developer writing | absent | 2 | 2 | 2 | OS30, OOS30 |
+| V6 Developer writing | absent | 2 | 2 | 2 | OS30 |
 
 - **V1.** `@diy-accounting-uk/diya-submit` has no keywords. `@diy-accounting-uk/diya-gl` has six, with no `mcp`, `vat`, `hmrc` or `excel`.
 - **V2.** Five active public repositories have no topics and no homepage URL.
@@ -838,7 +838,6 @@ Each path has one score per criterion and one sentence of reasoning per score. A
 | OS24 | Create and claim the profiles | D1, D2, D3, D4, D5, D6, C2, E4, L3 | About 30 listings from one sitting with the copy pack. | Rows marked live in the listing register. | machine-ask; `NEXT.md` |
 | OS24c | The Yell and FreeIndex listings go live | D1, D2, D3, D4, D5, D6, C2, E4, L3 | Two listings submitted on 2026-11-15. | Both rows marked live in the listing register. | blocked; on the board |
 | OS30 | A launch pack for the assistant connector | E1, E2, E3, V6 | Text, images and a recording for Product Hunt, Show HN, the AI tool directories and a developer post, ready for the day the connector launches. | Referrer sessions from each place in launch week. | machine-only; on the board |
-| OOS30 | A person posts the launch | E1, E2, E3, V6 | The launch itself. | Referrer sessions from each place in launch week. | human-driven; `NEXT.md` |
 
 **Wave 5: Free tools**
 
@@ -880,8 +879,6 @@ Waves 1 and 2 need nothing from outside. Within a wave, rows that share a file r
 ```mermaid
 flowchart LR
   OS30 --> OOS18
-  OS30 --> OOS30
-  OOS17 --> OOS30
 ```
 
 ### 8.4 Facts several rows share
