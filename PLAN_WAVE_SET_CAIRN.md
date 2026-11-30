@@ -28,6 +28,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | Repository | Rows | Count |
 |---|---|---|
 | spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15 | 13 |
+| diy-accounting-archive | ARC1 | 1 |
 | submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, ISA3, ISA4, IAX3, ISA6, ISA5, IAX4, ISA7, IAX5, IAX6, PII12, PII5, PII21, PII10 | 24 |
 
 **Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception):
@@ -105,6 +106,18 @@ State: pending
 | payroll-checks | PII15 | Sonnet | `app/lib/book-checks.js` and the payroll check tests |
 
 State: pending
+
+## Waves: diy-accounting-archive
+
+**W1** (from `origin/main`; the branch `claude/deps-basic-ftp` and its worktree `.claude/worktrees/deps-basic-ftp` already hold the lockfile refresh, 8607dec)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| archive-deps | ARC1 | Haiku | `package.json`, `package-lock.json` |
+
+Its pull request is independent of the other two and can merge any time its checks pass.
+
+State: building (lockfile refresh committed; `retire` 6.x to do)
 
 ## Waves: submit
 
