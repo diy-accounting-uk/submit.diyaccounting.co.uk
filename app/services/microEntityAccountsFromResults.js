@@ -4,9 +4,12 @@
 // app/services/microEntityAccountsFromResults.js
 //
 // The seven FRS 105 balance-sheet lines the accounts filing takes, for the current year from the
-// Ltd engine's published balance sheet (PubBalSht) and for the prior year from the book's opening
-// balance, rounded to whole pounds so the filing endpoint's own check (capital and reserves equals
-// net assets) holds. The module has no fs, so the browser's books bundle runs it too.
+// engine's accountsFacts (its published balance sheet, PubBalSht, with the filing's presentation
+// rules) and for the prior year from the book's opening balance, rounded to whole pounds so the
+// filing endpoint's own check (capital and reserves equals net assets) holds. The module has no
+// fs, so the browser's books bundle runs it too.
+
+import { accountsFacts } from "@diy-accounting-uk/diya-gl/dist/app/lib/accounts-facts.js";
 
 export const BALANCE_SHEET_LINES = [
   "fixedAssets",
@@ -34,9 +37,20 @@ function pence(value) {
 }
 
 /**
- * The seven lines, unrounded, from the engine's published balance sheet.
- * Refuses a sheet whose own net assets (F33) do not equal shareholders'
- * funds (F39).
+ * The values of the named accountsFacts lines.
+ * @param {Object<string, {value: number}>} facts - accountsFacts(results).frs105 or .frs102
+ * @param {string[]} lines
+ */
+export function factValues(facts, lines) {
+  return Object.fromEntries(lines.map((line) => [line, facts[line].value]));
+}
+
+const PUBLISHED_BALANCE_SHEET_LINES = [...BALANCE_SHEET_LINES.slice(0, 4), "amountsOwedByDirectors", ...BALANCE_SHEET_LINES.slice(4)];
+
+/**
+ * The seven lines and the amount owed by directors, unrounded, from the engine's accountsFacts
+ * for its published balance sheet. Refuses a sheet whose own net assets (F33) do not equal
+ * shareholders' funds (F39).
  * @param {Object} sheet - results.PubBalSht
  */
 export function linesFromPublishedBalanceSheet(sheet) {
@@ -50,18 +64,8 @@ export function linesFromPublishedBalanceSheet(sheet) {
         `(a difference of ${pence(netAssets - shareholdersFunds)}); a long-term debtor sits on no published line and is the usual cause`,
     );
   }
-  // An overdrawn director's loan account (E29 below 0) is a current asset, not a negative creditor.
-  const owedByDirectors = Math.max(0, -(sheet.E29 ?? 0));
-  return {
-    fixedAssets: sheet.F6 ?? 0,
-    currentAssets: (sheet.E13 ?? 0) + owedByDirectors,
-    creditorsWithinOneYear: sheet.E20 ?? 0,
-    creditorsAfterOneYear: (sheet.F31 ?? 0) + owedByDirectors,
-    amountsOwedByDirectors: owedByDirectors,
-    calledUpShareCapital: sheet.F36 ?? 0,
-    profitAndLossAccount: shareholdersFunds - (sheet.F36 ?? 0),
-    capitalAndReserves: shareholdersFunds,
-  };
+  // The balance sheet lines of accountsFacts read the balance sheet alone.
+  return factValues(accountsFacts({ "PubBalSht": sheet, "PubP&L": {} }).frs105, PUBLISHED_BALANCE_SHEET_LINES);
 }
 
 // The trial balance's closing cells for the bank nominal accounts 1200 current, 1210 savings,
@@ -84,8 +88,8 @@ function sumValues(object) {
 }
 
 /**
- * The three headline P&L figures for the financial year, from the engine's published profit
- * and loss account. Turnover and profit are rounded to whole pounds first and costs is their
+ * The three headline P&L figures for the financial year, from the engine's accountsFacts for its
+ * published profit and loss account. Turnover and profit are rounded to whole pounds first and costs is their
  * difference, so turnover minus costs equals profit exactly rather than drifting from separate
  * roundings of cost of sales, administrative expenses and tax.
  * @param {Object} sheet - results["PubP&L"]
@@ -95,8 +99,10 @@ export function profitAndLossFromPublishedAccount(sheet) {
     throw new Error(
       "The book's product carries no published profit and loss account; only a Company (ltd) book answers micro-entity accounts",
     );
-  const turnover = Math.round(sheet.F9 ?? 0);
-  const profit = Math.round(sheet.F51 ?? 0);
+  // The turnover and profit lines of accountsFacts read the profit and loss account alone.
+  const facts = accountsFacts({ "PubBalSht": {}, "PubP&L": sheet }).frs105;
+  const turnover = Math.round(facts.turnover.value);
+  const profit = Math.round(facts.profit.value);
   return { turnover, costs: turnover - profit, profit };
 }
 
