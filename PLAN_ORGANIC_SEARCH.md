@@ -5,7 +5,7 @@
 
 Every path that brings a customer to the DIY Accounting sites with no payment for placement: search engines, public registers, directories, app stores, AI assistants and the standards they read. 93 paths, each scored on build effort, gatekeeping and relevance, and 13 uplift tasks. Facts checked 2026-11-12.
 
-**Status**: every open task (OOS17, OS24 and LIM1) is a row on `NEXT.md`, which holds its brief (operator, 2026-11-29). The operator dropped OOS30 on 2026-11-30. The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
+**Status**: the open task, OOS17, is a row on `NEXT.md`, which holds its brief (operator, 2026-11-29). The operator dropped OOS30, OS24 and LIM1 on 2026-11-30. The presentation is https://claude.ai/artifact/SVx54fas133F623xLWem9L (private to the operator).
 
 ## Operator assertions (verbatim, 2026-11-12)
 
@@ -835,7 +835,7 @@ Each path has one score per criterion and one sentence of reasoning per score. A
 
 | Id | Uplift | Paths it moves | What it brings | How we will know | Class |
 | --- | --- | --- | --- | --- | --- |
-| OS24 | Create and claim the profiles | D1, D2, D3, D4, D5, D6, C2, E4, L3 | About 30 listings from one sitting with the copy pack. | Rows marked live in the listing register. | machine-ask; `NEXT.md` |
+| OS24 | Create and claim the profiles | D1, D2, D3, D4, D5, D6, C2, E4, L3 | About 30 listings from one sitting with the copy pack. | Rows marked live in the listing register. | dropped by the operator, 2026-11-30 |
 | OS24c | The Yell and FreeIndex listings go live | D1, D2, D3, D4, D5, D6, C2, E4, L3 | Two listings submitted on 2026-11-15. | Both rows marked live in the listing register. | blocked; on the board |
 | OS30 | A launch pack for the assistant connector | E1, E2, E3, V6 | Text, images and a recording for Product Hunt, Show HN, the AI tool directories and a developer post, ready for the day the connector launches. | Referrer sessions from each place in launch week. | machine-only; on the board |
 
