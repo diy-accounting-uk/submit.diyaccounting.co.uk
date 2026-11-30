@@ -62,10 +62,9 @@ All spreadsheets rows go to a spreadsheets-pool cloud worker (the `collab-loop` 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | currency | PII6, then PII8 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json`, `app/lib/diya-gl-schema.js`, `app/lib/book-checks.js`, the PAYE report module PII8 adds |
-| losses | PII18 | Sonnet | `app/lib/calculators/se.js`, `app/lib/diya-gl-roll-forward.js` |
-| filings | PII19 | Sonnet | `app/lib/diya-gl-filings.js`, `web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-book-v3.schema.json` |
+| filings | PII19, then PII18 | Sonnet | `app/lib/diya-gl-filings.js`, `web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-book-v3.schema.json`, `app/lib/calculators/se.js`, `app/lib/diya-gl-roll-forward.js` |
 
-PII19 touches the roll forward only through `diya-gl-filings.js`; if it needs `diya-gl-roll-forward.js`, it rides in the losses batch as its own commit.
+PII19 and PII18 both change the book schema (PII18 adds `lossesBroughtForward` to `tax.selfEmployment`), so they run in one batch and bump the schema version in that order.
 
 State: pending
 
@@ -81,11 +80,10 @@ State: pending
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| payroll | PII14, then PII16 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, both v3 schemas, the payroll results in `app/lib/calculators/ltd.js` and `se.js` |
+| payroll | PII14, then PII16 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, both v3 schemas, the payroll results in `app/lib/calculators/ltd.js` and `se.js`, `app/lib/diya-gl-edits-ltd.js`, `app/lib/book-checks.js` (PII16's RTI check) |
 | workbook | PII3 | Sonnet | `app/templates/ltd/Financialaccounts.xlsx`, the ltd package outputs and their reconciliation tests |
-| reversal | PII4 | Sonnet | `app/lib/diya-gl-edits.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks.js` |
 
-PII14 and PII16 each bump a schema version; they land in that order inside the batch.
+PII14 and PII16 each bump a schema version; they land in that order inside the batch. PII4 moved to W5: its check is in `book-checks.js` and its reversal mark may change the lines schema, both owned by the payroll batch here.
 
 State: pending
 
@@ -105,7 +103,9 @@ State: pending
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| payroll-checks | PII15 | Sonnet | `app/lib/book-checks.js` and the payroll check tests |
+| payroll-checks | PII15, then PII4 | Sonnet | `app/lib/book-checks.js` and the payroll check tests; `app/lib/diya-gl-edits.js`, `app/lib/diya-gl-roll-forward.js` and the lines schema (PII4) |
+
+PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), which also edits `diya-gl-edits.js`.
 
 State: pending
 
