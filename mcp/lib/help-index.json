@@ -1442,7 +1442,7 @@
     }
   ],
   "bookFormat": {
-    "diyaGlVersion": "1.2.99",
+    "diyaGlVersion": "1.2.107",
     "files": [
       { "name": "book.toml", "holds": "the business, the period, the chart of accounts, the tax settings and the registers, in TOML" },
       { "name": "lines.jsonl", "holds": "the transaction lines, one JSON object a line" }
@@ -1452,13 +1452,13 @@
         "name": "documentInfo",
         "type": "object",
         "required": true,
-        "description": "gl-cor:documentInfo — Metadata about this set of books"
+        "description": "gl-cor:documentInfo — Metadata about this DIYA-GL book"
       },
       {
         "name": "entityInformation",
         "type": "object",
         "required": true,
-        "description": "gl-cor:entityInformation + gl-bus:organizationInformation — Who this book belongs to"
+        "description": "gl-cor:entityInformation + gl-bus:organizationIdentifiers — Who this book belongs to"
       },
       {
         "name": "directors",
@@ -1588,11 +1588,11 @@
       {
         "name": "taxCode",
         "type": "string",
-        "description": "gl-taf — UK VAT code: S=Standard, R=Reduced, Z=Zero, E=Exempt, OS=Outside Scope, RC=Reverse Charge, NA=Not Applicable"
+        "description": "gl-cor:taxCode — UK VAT code: S=Standard, R=Reduced, Z=Zero, E=Exempt, OS=Outside Scope, RC=Reverse Charge, NA=Not Applicable"
       },
       { "name": "taxAmount", "type": "number", "description": "gl-cor:taxAmount — VAT amount, always positive" },
-      { "name": "taxRate", "type": "number", "description": "gl-taf:taxRate — VAT rate as decimal (0.20 = 20%)" },
-      { "name": "taxPointDate", "type": "string", "description": "gl-taf:taxPointDate — VAT tax point if different from postingDate" },
+      { "name": "taxRate", "type": "number", "description": "gl-cor:taxPercentageRate — VAT rate as decimal (0.20 = 20%)" },
+      { "name": "taxPointDate", "type": "string", "description": "diya-gl: extension — VAT tax point if different from postingDate" },
       { "name": "taxDescription", "type": "string", "description": "gl-cor:taxDescription — Human-readable tax description" },
       { "name": "paymentMethod", "type": "string", "description": "gl-bus:paymentMethod — How payment was made/received" },
       {
@@ -1654,7 +1654,7 @@
       {
         "name": "diya-gl:hpAgreement",
         "type": "string",
-        "description": "diya-gl: extension — Reference of the hire purchase agreement that finances this purchase, matching an id on book.toml hpAgreements[]. A purchase carrying one reaches the books as an ordinary trade creditor; the year-end journal then moves the amount financed onto creditors falling due after more than one year."
+        "description": "diya-gl: extension — Reference of the hire purchase agreement that finances this purchase, matching an id on book.toml hpAgreements[]. A purchase carrying one reaches the book as an ordinary trade creditor; the year-end journal then moves the amount financed onto creditors falling due after more than one year."
       },
       {
         "name": "diya-gl:cisRate",
@@ -2534,6 +2534,12 @@
         "format": "money-composite"
       },
       {
+        "number": 696,
+        "label": "40% first-year allowance",
+        "section": "Capital allowances and balancing charges: in the calculation of trading profits and losses",
+        "format": "whole"
+      },
+      {
         "number": 700,
         "label": "Machinery and plant - special rate pool: balancing charges",
         "section": "Capital allowances and balancing charges: in the calculation of trading profits and losses",
@@ -2664,6 +2670,12 @@
         "label": "Electric vehicle charge-points: disposal value",
         "section": "Capital allowances: not in the trading calculation, with disposal value",
         "format": "money-composite"
+      },
+      {
+        "number": 739,
+        "label": "40% first-year allowance",
+        "section": "Capital allowances and balancing charges: not in the calculation of trading profits and losses",
+        "format": "whole"
       },
       {
         "number": 740,

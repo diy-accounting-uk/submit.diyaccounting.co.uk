@@ -5,13 +5,15 @@
 //
 // The figures a small company's FRS 102 section 1A filing takes from a loaded Company book's
 // calculated results: the full profit and loss account (PubP&L), the balance sheet sub-lines
-// (PubBalSht), the tangible fixed asset note (PubNotes) and the directors. The prior-year balance
+// (the engine's accountsFacts for PubBalSht), the tangible fixed asset note (PubNotes) and the
+// directors. The prior-year balance
 // sheet comes from the book's opening balance. The engine publishes no prior-year profit and loss
 // account (its comparative cells are 0), so none is derived here. The module has no fs, so the
 // browser's books bundle runs it too.
 
 import { smallCompanyProfitAndLossFromPublishedAccount } from "./ct600Figures.js";
-import { directorsAdvancesFrom } from "./microEntityAccountsFromResults.js";
+import { accountsFacts } from "@diy-accounting-uk/diya-gl/dist/app/lib/accounts-facts.js";
+import { directorsAdvancesFrom, factValues } from "./microEntityAccountsFromResults.js";
 
 const BALANCE_TOLERANCE = 0.005;
 
@@ -50,9 +52,29 @@ function sumValues(object) {
   return Object.values(object || {}).reduce((total, value) => total + (value || 0), 0);
 }
 
+const SUB_LINES = [
+  "fixedAssets",
+  "stocks",
+  "debtors",
+  "tradeDebtors",
+  "otherDebtors",
+  "amountsOwedByDirectors",
+  "cashAtBank",
+  "bankLoansOverdrafts",
+  "tradeCreditors",
+  "corporationTax",
+  "taxationSocialSecurity",
+  "otherCreditors",
+  "creditorsAfterOneYear",
+  "amountsOwedToDirectors",
+  "calledUpShareCapital",
+  "profitAndLossAccount",
+  "capitalAndReserves",
+];
+
 /**
- * The balance sheet sub-lines, unrounded, from the engine's published balance sheet. Refuses a
- * sheet whose net assets (F33) do not equal shareholders' funds (F39).
+ * The balance sheet sub-lines, unrounded, from the engine's accountsFacts for its published
+ * balance sheet. Refuses a sheet whose net assets (F33) do not equal shareholders' funds (F39).
  * @param {Object} sheet - results.PubBalSht
  */
 export function smallCompanyLinesFromPublishedBalanceSheet(sheet) {
@@ -66,27 +88,8 @@ export function smallCompanyLinesFromPublishedBalanceSheet(sheet) {
         `(a difference of ${pence(netAssets - shareholdersFunds)}); a long-term debtor sits on no published line and is the usual cause`,
     );
   }
-  // An overdrawn director's loan account (E29 below 0) is a debtor, not a negative creditor.
-  const owedByDirectors = Math.max(0, -(sheet.E29 ?? 0));
-  return {
-    fixedAssets: sheet.F6 ?? 0,
-    stocks: sheet.E10 ?? 0,
-    debtors: (sheet.E11 ?? 0) + owedByDirectors,
-    tradeDebtors: sheet.E11 ?? 0,
-    otherDebtors: 0,
-    amountsOwedByDirectors: owedByDirectors,
-    cashAtBank: sheet.E12 ?? 0,
-    bankLoansOverdrafts: sheet.E19 ?? 0,
-    tradeCreditors: sheet.E16 ?? 0,
-    corporationTax: sheet.E17 ?? 0,
-    taxationSocialSecurity: sheet.E18 ?? 0,
-    otherCreditors: 0,
-    creditorsAfterOneYear: (sheet.F31 ?? 0) + owedByDirectors,
-    amountsOwedToDirectors: Math.max(0, sheet.E29 ?? 0),
-    calledUpShareCapital: sheet.F36 ?? 0,
-    profitAndLossAccount: shareholdersFunds - (sheet.F36 ?? 0),
-    capitalAndReserves: shareholdersFunds,
-  };
+  // The balance sheet lines of accountsFacts read the balance sheet alone.
+  return factValues(accountsFacts({ "PubBalSht": sheet, "PubP&L": {} }).frs102, SUB_LINES);
 }
 
 /**
