@@ -13,7 +13,7 @@
 
 ## Status
 
-defined 2026-11-26; PAY1 to PAY6 are in wave set bramble (`PLAN_WAVE_SET_BRAMBLE.md`, waves 1 to 5) and PAY7 is in the set after it; bramble is off `NEXT.md` until the operator boards it. Run `/plan-review-loop` on this plan before the rows are boarded.
+PAY1 to PAY6 are on prod (wave set bramble, PR #895). The open task is PAY7, the launch, which waits on HMRC's review of Initiate payment on the production application (OPAY1 step 3).
 
 ## The goal
 

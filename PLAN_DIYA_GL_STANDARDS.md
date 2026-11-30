@@ -5,7 +5,7 @@
 
 A reviewer with an accounting and audit background reads a diya-gl book and finds each construct that keeps a set of accounts whole stated in code they can review: double entry, a typed chart of accounts mapped to the FRS 102 and FRS 105 taxonomy, a trial balance built from the lines, the year-end close and roll forward, control accounts, journals with a reason and an author, corrections by reversal, period locks after a filing, VAT boxes from the lines, and the ties from trial balance to each filed fact. Facts checked 2026-11-22 against `spreadsheets.diyaccounting.co.uk` main at `24547a929` and `submit.diyaccounting.co.uk` main at `60ab98a8f`.
 
-**Status**: reviewed in three rounds; decisions answered by the operator on 2026-11-22. The open tasks (GLS7, GLS8, GLS10 to GLS15, GLS17 to GLS20) are tracked in section 6.3, and GLV1 in section 6.4, not on `NEXT.md`. GLS7, GLS10 to GLS14, GLS17 to GLS20 and GLV1 are in `PLAN_WAVE_SET_BRAMBLE.md`; GLS8 and GLS15 follow its diya-gl release (operator, 2026-11-28). Briefs are section 6.2.
+**Status**: reviewed in three rounds; decisions answered by the operator on 2026-11-22. GLS7, GLS10 to GLS14, GLS17 to GLS20 and GLV1 are on `main` (wave set bramble: submit PR #895, spreadsheets PR #231). The open tasks are GLS8 and GLS15, tracked in section 6.3, not on `NEXT.md`; they follow the diya-gl release (operator, 2026-11-28), which is out as 1.2.107 (spreadsheets 9eeda72de). Briefs are section 6.2.
 
 ## Operator assertions (verbatim)
 
