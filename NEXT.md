@@ -43,8 +43,6 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 ## In flight
 
-- [ ] **GEN1. The four spreadsheets generate workflows fail on `main` since PR #231.** generate-bst, generate-taxi, generate-ltd and generate-se (runs 46401731593, 46401731648, 46401731668, 46401731836 on 7d569efad) fail their reconcile job on one test: `app/test/diya-gl-schema-gl-names.test.js` line 54 reads `web/diya-gl.co.uk/public/schema/diya-gl-book-v2.schema.json`, which is gitignored and written by `node scripts/build-diya-gl-bundle.mjs`. The router runs that build before the unit tier (`scripts/test-scope.mjs` lines 1220 to 1225); the generate workflows do not. **In flight**: spreadsheets PR #232 merged (3b93575f9): each generate workflow runs `node scripts/build-diya-gl-bundle.mjs` before its unit tests. On 3b93575f9 generate-bst, generate-taxi and generate-se passed; generate-ltd runs. The row closes when it passes. **Source**: spreadsheets `main` after PR #231, 2026-11-30. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~2 files. **Repository**: spreadsheets.
-
 ## Machine-only
 
 ## Machine-ask
