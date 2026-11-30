@@ -5,7 +5,7 @@
 
 A signed-in user sees one list of every filing and payment that their businesses owe, from every source, sorted by due date. Each row says where it came from and when that source was last read. The user can get an email before each due date and when a watched company files, and can subscribe to the list in a calendar. A new user enters a company number, or signs in to HMRC, and sees at once what is due and what Submit can file. Facts checked 2026-11-22.
 
-**Status**: reviewed in three rounds; decisions answered by the operator on 2026-11-22. The open tasks (DUE5 to DUE14, ODUE2 and CL4) are tracked in section 9.3, not on `NEXT.md`. Briefs are section 9.2.
+**Status**: no open task. DUE5 to DUE14 and CL4 are on prod (wave set bramble, PR #895, 2026-11-30); the operator tried the due list on ci-set1 and approved the launch (ODUE2, 2026-11-29). Candidate for `../private.diyaccounting.co.uk/engineering/submit/archive/`.
 
 ## Operator assertions (verbatim)
 

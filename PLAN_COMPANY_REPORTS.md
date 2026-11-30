@@ -5,7 +5,7 @@
 
 A signed-in reader opens a company on the lookup and reads six plain reports built from the company's own public filings. Each report states figures, dates and changes, names the filing each one comes from, and defines each figure in one sentence. No report gives an opinion. Submit reads Companies House as a good citizen: inside the published rate limit, with a cache for each kind of answer, one request at a time for a company, and a stop on a 429. Facts checked 2026-11-22.
 
-**Status**: reviewed in three rounds; decisions answered by the operator on 2026-11-22. The open tasks (CR4 to CR9, CR14 and OCR1) are tracked in section 6.3, not on `NEXT.md`; CR13's draft is written (`../private.diyaccounting.co.uk/companies-house/correspondence/DRAFT_DATA_LICENCE_QUESTION.md`, 2026-11-22); CR10 to CR12 are not built until a report needs them (section 8). Briefs are section 6.2.
+**Status**: CR4 to CR9 and CR14 are on prod (wave set bramble, PR #895, 2026-11-30). The open task is OCR1, the operator's post of the data licence question (CR13's draft, `../private.diyaccounting.co.uk/companies-house/correspondence/DRAFT_DATA_LICENCE_QUESTION.md`), on `NEXT.md`. CR10 to CR12 are not built until a report needs them (section 8). Briefs are section 6.2.
 
 ## Operator assertions (verbatim)
 
