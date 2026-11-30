@@ -2429,7 +2429,7 @@ window.WELSH_TEXT = {
   "ch.reports.people.years-year": "Blwyddyn",
   "ch.reports.read-at": "Darllenwyd o Dŷ’r Cwmnïau am {time} ar {date}.",
   "ch.reports.source":
-    "Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato.",
+    "Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato. Yn cynnwys gwybodaeth y sector cyhoeddus a drwyddedir o dan y Drwydded Llywodraeth Agored v3.0.",
   "ch.reports.status-preview": "Statws: rhagolwg (preview).",
   "ch.reports.status-preview-meaning": "Rhagolwg yw’r adroddiadau: gallwch roi cynnig arnynt yma, a gallant newid.",
   "ch.reports.status-production": "Statws: cynhyrchu (production).",

@@ -126,7 +126,7 @@ const LANGUAGES = [
     terms: "What these words mean",
     term: "Made-up date",
     source:
-      "Source: the Companies House register, read at 14:05 on 22 November 2026. Companies House does not check the information companies send it.",
+      "Source: the Companies House register, read at 14:05 on 22 November 2026. Companies House does not check the information companies send it. Contains public sector information licensed under the Open Government Licence v3.0.",
   },
   {
     name: "Welsh",
