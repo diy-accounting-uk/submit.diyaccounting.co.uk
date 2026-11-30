@@ -222,7 +222,7 @@ export async function ingestHandler(event) {
       metadata: { hashedSub, activityId, subjectKey, ...(price.key ? { priceKey: price.key } : {}) },
       line_items: [{ price: priceId, quantity: 1 }],
       // Every fee charge carries a card fingerprint, and asks the card issuer to authenticate it.
-      ...(feeGated ? { payment_method_types: ["card"], payment_method_options: { card: { request_three_d_secure: "any" } } } : {}),
+      ...(feeGated ? { allowed_payment_method_types: ["card"], payment_method_options: { card: { request_three_d_secure: "any" } } } : {}),
       success_url: returnTo
         ? `${returnTo}?checkout=success&session_id={CHECKOUT_SESSION_ID}`
         : `${baseUrl}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,

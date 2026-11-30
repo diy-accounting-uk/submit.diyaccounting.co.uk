@@ -54,6 +54,15 @@ export async function getDynamoDbDocClient(options = {}) {
 }
 
 /**
+ * Drops the cached client, so the next command makes a new one that resolves its credentials again:
+ * for a long-running script whose AWS credentials were renewed while it ran.
+ */
+export function resetDynamoDbDocClient() {
+  __dynamoDbDocClient = null;
+  __dynamoEndpointUsed = null;
+}
+
+/**
  * Execute a DynamoDB command using the shared client
  *
  * @param {Function} commandBuilder - Function that receives the module and returns a command

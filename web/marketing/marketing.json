@@ -3121,10 +3121,12 @@
       "id": "crozdesk",
       "place": "Crozdesk",
       "group": "review",
-      "products": [],
-      "url": "",
-      "state": "submitted",
-      "date": "2026-11-15",
+      "products": [
+        "submit"
+      ],
+      "url": "https://crozdesk.com/software/diy-accounting-submit",
+      "state": "live",
+      "date": "2026-11-29",
       "terms": "Vendor claim forms. Some sell placement; the free tier is enough for the page.",
       "priceText": "",
       "utmSource": "crozdesk"
