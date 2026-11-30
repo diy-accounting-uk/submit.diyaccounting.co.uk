@@ -157,7 +157,7 @@ The session decided these on the operator's instruction of 2026-11-30. Round 4's
 
 ## The design
 
-The design page (pages, decisions, tasks): https://claude.ai/artifact/9pY5kZVUHTMtmoBTnirZsr. Round 4's pages are its prototype.
+The design canvas, every screen at 1440 and 390 wide with the decisions applied: https://claude.ai/artifact/Q44nrtJ14db8yR5DBvu1Mt. The summary page (decisions, tiers, tasks): https://claude.ai/artifact/9pY5kZVUHTMtmoBTnirZsr.
 
 - **The shell.** A header bar (the business switch, the next deadlines, the alert count, the save status), the band (the business year), and the month panel with the month's jobs. Each page's h1 names its task.
 - **The band.** At rest, two strands: this business year as a thick line, solid to today and hollow ahead, and last year's filings as a thinner strand at their deadlines. "Show each filing" opens one row per filing with its official dates (period start and end, filing deadline, payment deadline, confirmation date). "Earlier year" and "Later year" move a year. "Show 3 years" shows each filing's period across the year boundaries.
