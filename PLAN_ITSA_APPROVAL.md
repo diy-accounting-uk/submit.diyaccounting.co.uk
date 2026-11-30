@@ -13,8 +13,8 @@ API (ISA1 to ISA8).
 Status (2026-11-26): IA5 to IA10 and UH1 to UH3 are open, and each waits on HMRC's early-2027
 update on 2027-28 production access. ISA1 to ISA5 and ISA7 can start now (the sandbox application
 holds Self Assessment Accounts (MTD) 4.0 since 2026-11-30); ISA6 follows
-`PLAN_VAT_PAYMENTS.md` PAY4 and ISA8 follows ISA7. The ISA pages reach prod with UH3. `NEXT.md`
-carries none of these rows.
+`PLAN_VAT_PAYMENTS.md` PAY4 and ISA8 follows ISA7. The ISA pages reach prod with UH3. The ISA, IAX and IP rows are
+on `NEXT.md` (operator, 2026-11-30); IA5 to IA10 and UH1 to UH3 stay here until HMRC's update.
 
 ## Operator assertions (verbatim)
 
@@ -564,7 +564,7 @@ ISA4                                                     (on prod with UH3)
 
 > Create this plan now and the ITSA extensions: ``` Payroll: RTI follows. Its plan is written when this build starts.```  (still don't board or wave set but create the plans)
 
-(operator, 2026-11-28, bundle B10 of `../private.diyaccounting.co.uk/strategy/REPORT_API_BUNDLES_2026-11-28.md`.) Planning only: no row is on `NEXT.md` and no task is in a wave set until the operator says so.
+(operator, 2026-11-28, bundle B10 of `../private.diyaccounting.co.uk/strategy/REPORT_API_BUNDLES_2026-11-28.md`.) Boarded on `NEXT.md` (operator, 2026-11-30); not in a wave set.
 
 ### The goal
 
@@ -613,11 +613,12 @@ OIAX1, IAX1 ──► IAX2, IAX3, IAX4, IAX5 ──► IAX6 ──► IAX7 ─�
 
 The operator, 2026-11-28: spreadsheets customers do not need to pay. Each year the operator sends a pass link (`../private.diyaccounting.co.uk/strategy/marketing/DONOR_THANK_YOU_TEMPLATE.md`) that grants a filing year with room to redeem it twice. When MTD Income Tax opens on prod, that pass adds an Income Tax year, and the day pass covers the quarterly updates as it covers VAT. Today the Income Tax activities are in `resident-pro` only and are not listed on prod (`web/public/submit.catalogue.toml`, `self-employed` and `self-employed-year-end`).
 
+Resident SE is priced as Resident Ltd: £9.99 a year and £0.99 a month. Its complimentary bundle `resident-se-comp` works as `resident-ltd-comp` does, and the yearly pass link to spreadsheets customers carries 6 uses (operator, 2026-11-30).
+
 | # | Task | Owner | Model | Size | Follows |
 |---|---|---|---|---|---|
-| OIP1 | The price of Resident SE for a year and a month, in pounds | Operator | none | 0 files | none |
-| IP1 | A `resident-se` bundle sold by subscription that unlocks the Income Tax activities (the reads, the quarterly updates, the calculation, the year end, the property details), and its hidden `resident-se-comp` for passes; Stripe prices by `stripe-catalogue-sync`; the bundles page, privacy and terms text; `resident-pro` includes it | Claude Code | Sonnet | ~8 files | UH3, OIP1 |
-| IP2 | The day pass unlocks the quarterly updates: `day-guest` joins the bundles of the quarterly update activity, and the year end stays with `resident-se`; the `day-guest` cap of 100 active passes is set from the VAT and Income Tax deadline peaks on the 7th of the month | Claude Code | Sonnet | ~4 files | UH3 |
+| IP1 | A `resident-se` bundle sold by subscription that unlocks the Income Tax activities (the reads, the quarterly updates, the calculation, the year end, the property details), and its hidden `resident-se-comp` for passes; Stripe prices by `stripe-catalogue-sync`; the bundles page, privacy and terms text; `resident-pro` includes it | Claude Code | Sonnet | ~8 files | none; listed on prod with UH3 |
+| IP2 | The day pass unlocks the quarterly updates: `day-guest` joins the bundles of the quarterly update activity, and the year end stays with `resident-se`; the `day-guest` cap of 100 active passes is set from the VAT and Income Tax deadline peaks on the 7th of the month | Claude Code | Sonnet | ~4 files | none; nothing shows on prod before UH3 |
 
 ## The application, as the phase-2 plan designed it
 
