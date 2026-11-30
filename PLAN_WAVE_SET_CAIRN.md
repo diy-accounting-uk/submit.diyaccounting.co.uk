@@ -9,6 +9,8 @@
 
 > Scope: "Largest: one submit PR" — submit builds its waves while spreadsheets builds; spreadsheets pushes, merges and releases first; submit then adds PII5, PII21, PII10 as its last waves and pushes once.
 
+> "Add it and anything else open the board, all the open tasks and their chains" (2026-11-30, after /clean): DRV1, SYN1 and DSF1 join submit W1.
+
 > Gates: "Proxy before push" — simulator suites on every wave; on the set branch also the proxy suites against HMRC sandbox.
 
 (operator, 2026-11-30)
@@ -26,7 +28,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | Repository | Rows | Count |
 |---|---|---|
 | spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15 | 13 |
-| submit | SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, ISA3, ISA4, IAX3, ISA6, ISA5, IAX4, ISA7, IAX5, IAX6, PII12, PII5, PII21, PII10 | 21 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, ISA3, ISA4, IAX3, ISA6, ISA5, IAX4, ISA7, IAX5, IAX6, PII12, PII5, PII21, PII10 | 24 |
 
 **Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception):
 
@@ -43,11 +45,10 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 
 | Row | Test | Why |
 |---|---|---|
-| DSF1 | operator | held on the board until the operator says go |
 | CT37 | 1 | the release record runs on the release commit, after CT34 to CT36 are on `main` |
 | ISA8, IAX7 | 1 | the application evidence cites the ISA7 and IAX ci runs; they run after the deploy, beside |
 | OCT7, CT25, CT26 | 4 | wait on CT37 and on SDST |
-| OOS17, OPAY1, CHL1, PAY7, ODSC2, CHL2 | 4 | wait on a third party or the operator |
+| OOS17, OPAY1, CHL1, PAY7, ODSC2, CHL2, OSYN1 | 4 | wait on a third party or the operator (OSYN1: a prod read and deletes the operator approves) |
 
 ## Waves: spreadsheets
 
@@ -118,6 +119,9 @@ The wave branches live in this checkout as `claude/cairn-w01` and on. Code rows 
 | ets | CT34 | Sonnet | `.github/workflows/hmrc-ets-ct600.yml`, `.github/workflows/hmrc-ets-ct600-page.yml`, `scripts/hmrc-tpvs-ct600.js`, `scripts/lib/etsCt600.js` |
 | account-sim | ISA1 | Sonnet | `app/http-simulator/routes/itsa-accounts.js`, `app/http-simulator/scenarios/itsa-accounts.js` |
 | passes | IP1, then IP2 | Sonnet | `web/public/submit.catalogue.toml`, the bundles page, `web/public/privacy.html`, the terms page, the catalogue tests |
+| canary | SYN1 | Sonnet | `infra/main/java/co/uk/diyaccounting/submit/stacks/OpsStack.java`, `infra/test/java/co/uk/diyaccounting/submit/stacks/OpsStackTest.java` |
+| dash-review | DRV1 | Sonnet | `scripts/dashboard-review-nightly.mjs`, `scripts/dashboard-review-request.mjs`, their tests |
+| destroy | DSF1 | Sonnet | `scripts/delete-deployment-stacks.sh`, `app/functions/infra/selfDestruct.js`, their tests |
 
 `i18n/cy.toml` and `app/http-simulator/server.js` are registries: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`.
 
@@ -205,15 +209,15 @@ State: pending
 1. **Spreadsheets first.** Push `claude/cairn-set`, open one pull request listing the rows by wave, `/watch`, `/auto-merge` with `--merge`. The release workflow publishes the new diya-gl to npm.
 2. **Submit W7 to W9** then build on the published release, and the submit set branch passes its gates.
 3. **Submit push.** Read the ci slots, push `claude/cairn-set`, one pull request listing the rows by wave, `/watch`.
-4. **ci proofs** on the one ci set, inside its self-destruct delay: SES1 (a page opened on an expired session loads with no "You cannot use this yet"), CT36 (the three pages show the scope), IP1 and IP2 (the bundle and the day pass on ci, not on prod), ISA7 (`test:itsaAccountBehaviour-ci`), the IAX suites' `-ci` variants, IAX6 (a sandbox year), PII5 and PII10 (an accounts filing with an accrual on the simulator and the claim on ci), PII12 (the security page).
+4. **ci proofs** on the one ci set, inside its self-destruct delay: SYN1 (the ci set's canaries on the new runtime), DSF1 (the ci set's destroy logs no ApiStack DELETE_FAILED), SES1 (a page opened on an expired session loads with no "You cannot use this yet"), CT36 (the three pages show the scope), IP1 and IP2 (the bundle and the day pass on ci, not on prod), ISA7 (`test:itsaAccountBehaviour-ci`), the IAX suites' `-ci` variants, IAX6 (a sandbox year), PII5 and PII10 (an accounts filing with an accrual on the simulator and the claim on ci), PII12 (the security page).
 5. **`/auto-merge`** with `--merge`. `main`'s deploy is the one prod deploy; `deploy-finish.yml` destroys the outgoing set.
-6. **prod proofs:** SES1 on prod; CT36's pages on prod; IP1 and IP2 not listed on prod (UH3 holds them); the ISA and IAX pages not listed on prod; PII10's claim on prod.
+6. **prod proofs:** SYN1's canaries pass on prod; DRV1's next nightly review passes on `main`; DSF1's destroy of the outgoing prod set sends no DELETE_FAILED alert; SES1 on prod; CT36's pages on prod; IP1 and IP2 not listed on prod (UH3 holds them); the ISA and IAX pages not listed on prod; PII10's claim on prod.
 
 ## After the deploy
 
 - CT34's External Test Service matrix runs from `main` on three separate days (operator approval, 2026-11-23), then CT37 records the release commit.
 - ISA8 and IAX7 write the application evidence from the ISA7 and IAX ci runs (beside, private).
-- DSF1 waits for the operator's go.
+- OSYN1 lists and, after the operator approves, deletes the canary Lambdas older sets left in prod.
 
 ## When the set branch fails
 
