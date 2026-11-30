@@ -43,8 +43,6 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 ## In flight
 
-- [ ] **GLS8. Submit reads `accountsFacts` from diya-gl.** diya-gl 1.2.107 (spreadsheets 9eeda72de, after PR #231) exports `accountsFacts(results)`: the FRS 105 and FRS 102 Section 1A lines by concept name, with Submit's presentation rules (GLS7, a271e9af7). Submit pins `@diy-accounting-uk/diya-gl` 1.2.99 (`package.json` line 420) and reads none of it. Raise the pin to 1.2.107, run `npm run bundle:books`, and change `app/services/microEntityAccountsFromResults.js` and `app/services/smallCompanyAccountsFromResults.js` to read the accounts lines from `accountsFacts`; keep the refusal of an unbalanced sheet. Tests: the existing unit tests of both modules pass with their expected values unchanged; the accounts behaviour journey on the simulator lane (`npm run test:fileMicroEntityAccountsBehaviour-simulator`). Brief: `PLAN_DIYA_GL_STANDARDS.md` GLS8. **In flight**: on `claude/gls-accounts-facts`, PR #902; `/auto-merge` when its checks pass. Size ~10 files: the MCP pin, its book tools tests and three generated files came with the engine bump. **Source**: `PLAN_DIYA_GL_STANDARDS.md` GLS8; operator, 2026-11-30 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 files. **Repository**: submit.
-
 ## Machine-only
 
 ## Machine-ask
