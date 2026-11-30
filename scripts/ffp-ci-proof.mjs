@@ -37,9 +37,14 @@
 
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { register } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+
+// The behaviour helpers this script reuses import through the "@app/*" alias, which plain node
+// does not know; the hook maps it onto the app directory, as it does for the video capture.
+register("./lib/video/appAliasHook.js", import.meta.url);
 
 const ACTIVITY_ID = "file-confirmation-statement";
 // The subscription a company filer pays for, and the same service granted by a pass.
@@ -84,6 +89,22 @@ async function poll(read, accept, { timeoutMs, intervalMs = 2000 }) {
 
 function subjectKey(label) {
   return `00000001:ffp-${label}-${Date.now()}`;
+}
+
+// Expires every open Checkout Session of a test user, found by the email the session was opened
+// with and by each Stripe customer of that email. Answers the sessions expired.
+async function expireOpenCheckoutSessions(stripe, email) {
+  const sessions = new Map();
+  for await (const session of stripe.checkout.sessions.list({ customer_details: { email }, status: "open", limit: 100 })) {
+    sessions.set(session.id, session);
+  }
+  for await (const customer of stripe.customers.list({ email, limit: 100 })) {
+    for await (const session of stripe.checkout.sessions.list({ customer: customer.id, status: "open", limit: 100 })) {
+      sessions.set(session.id, session);
+    }
+  }
+  for (const id of sessions.keys()) await stripe.checkout.sessions.expire(id);
+  return sessions.size;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -167,10 +188,14 @@ async function simulatorDriver() {
     if (response.statusCode !== 200) throw new Error(`The webhook answered ${response.statusCode} to ${type}: ${response.body}`);
   }
 
+  // Every user is kept for the cleanup as soon as it is made, before any checkout it starts.
+  const users = [];
   function newUser(role) {
     const sub = crypto.randomUUID();
     const email = `synthetic-ffp-proof-${role}@test.diyaccounting.co.uk`;
-    return { role, sub, email, hashedSub: hashSub(sub), token: makeIdToken(sub, { email }) };
+    const user = { role, sub, email, hashedSub: hashSub(sub), token: makeIdToken(sub, { email }) };
+    users.push(user);
+    return user;
   }
 
   function chargeObject({ card, paymentIntent }) {
@@ -222,7 +247,7 @@ async function simulatorDriver() {
         metadata: { hashedSub: user.hashedSub, bundleId: SUBSCRIPTION_BUNDLE_ID },
         livemode: false,
       });
-      return { ...user, subscriptionId, subscriptionCharge: charge };
+      return Object.assign(user, { subscriptionId, subscriptionCharge: charge });
     },
 
     async passOnly(role) {
@@ -288,9 +313,14 @@ async function simulatorDriver() {
 
     holdTimeoutMs: 0,
 
-    async cleanup(users) {
+    users,
+
+    async cleanup() {
       const stripe = new Stripe("sk_test_ffp_proof", { host: "127.0.0.1", port: stripeServer.address().port, protocol: "http" });
-      for (const user of users) if (user.subscriptionId) await stripe.subscriptions.cancel(user.subscriptionId);
+      for (const user of users) {
+        if (user.subscriptionId) await stripe.subscriptions.cancel(user.subscriptionId);
+        await expireOpenCheckoutSessions(stripe, user.email);
+      }
       await new Promise((resolve) => stripeServer.close(resolve));
       await dynamo.stop();
     },
@@ -313,6 +343,7 @@ async function ciDriver({ baseUrl, environment }) {
   const { chromium } = await import("playwright");
   const Stripe = (await import("stripe")).default;
   const { resolveStripeTestKey, cancelLaneTestSubscriptions } = await import("../behaviour-tests/helpers/stripeTestTeardown.js");
+  const { fillAndSubmitStripeTestCard } = await import("./lib/video/behaviourSteps.js");
   const { initializeSalt, hashSub } = await import("../app/services/subHasher.js");
   const { chargeByHashedSub } = await import("../app/services/activityCharges.js");
   await initializeSalt();
@@ -327,6 +358,22 @@ async function ciDriver({ baseUrl, environment }) {
   const clientId = stacks.Stacks[0].Outputs.find((output) => output.OutputKey === "UserPoolClientId").OutputValue;
   const cognito = new CognitoIdentityProviderClient({});
   const browser = await chromium.launch();
+  const screenshotPath = "target/ffp-proof/screenshots";
+
+  // Every user is kept for the cleanup as soon as it is made, before any checkout it starts.
+  const users = [];
+
+  // A Cognito ID token lives an hour, and a run waits out ci's hour of cooling-off, so each
+  // request takes a token refreshed from the sign-in's refresh token when it has five minutes left.
+  const expiresAt = (idToken) => JSON.parse(Buffer.from(idToken.split(".")[1], "base64url").toString("utf8")).exp * 1000;
+  async function tokenFor(user) {
+    if (expiresAt(user.token) - Date.now() > 5 * 60 * 1000) return user.token;
+    const refreshed = await cognito.send(
+      new InitiateAuthCommand({ ClientId: clientId, AuthFlow: "REFRESH_TOKEN_AUTH", AuthParameters: { REFRESH_TOKEN: user.refreshToken } }),
+    );
+    user.token = refreshed.AuthenticationResult.IdToken;
+    return user.token;
+  }
 
   async function laneUser(role) {
     const lane = CI_LANES[role];
@@ -366,56 +413,42 @@ async function ciDriver({ baseUrl, environment }) {
       ).AuthenticationResult;
     }
     const sub = JSON.parse(Buffer.from(result.IdToken.split(".")[1], "base64url").toString("utf8")).sub;
-    return { role, lane, email, sub, hashedSub: hashSub(sub), token: result.IdToken };
+    const user = { role, lane, email, sub, hashedSub: hashSub(sub), token: result.IdToken, refreshToken: result.RefreshToken };
+    users.push(user);
+    return user;
   }
 
   async function api(user, route, body) {
     const response = await fetch(site(route), {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${user.token}` },
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${await tokenFor(user)}` },
       body: JSON.stringify(body),
     });
     return { status: response.status, body: await response.json().catch(() => ({})) };
   }
 
-  // Pays a Stripe hosted Checkout page with a test card, answering the test authentication when
-  // Stripe asks for it, and waits for the return to the site.
+  // Pays a Stripe hosted Checkout page with a test card through the behaviour tests' own card
+  // filler, answers the test authentication when Stripe asks for it, and waits for the return to
+  // the site.
   async function payOnCheckout(checkoutUrl, card) {
     const page = await browser.newPage();
     try {
       await page.goto(checkoutUrl, { waitUntil: "domcontentloaded" });
-      const inAnyFrame = async (selector, timeoutMs) => {
-        const deadline = Date.now() + timeoutMs;
-        for (;;) {
+      await fillAndSubmitStripeTestCard(page, screenshotPath, { cardNumber: CARDS[card].number });
+      const returned = page.waitForURL((url) => url.href.startsWith(baseUrl), { timeout: 90_000 });
+      const authentication = (async () => {
+        const deadline = Date.now() + 30_000;
+        while (Date.now() < deadline) {
           for (const frame of page.frames()) {
-            const locator = frame.locator(selector);
-            if ((await locator.count().catch(() => 0)) > 0) return locator.first();
+            const button = frame.locator("#test-source-authorize-3ds, button:has-text('Complete')");
+            if ((await button.count().catch(() => 0)) > 0) {
+              await button.first().click();
+              return;
+            }
           }
-          if (Date.now() >= deadline) throw new Error(`Stripe Checkout shows no ${selector}`);
           await page.waitForTimeout(500);
         }
-      };
-      const cardAccordion = page.locator("#payment-method-accordion-item-title-card");
-      if (await cardAccordion.isVisible({ timeout: 10_000 }).catch(() => false)) await cardAccordion.click({ force: true });
-      const fill = async (selector, value) => {
-        const input = await inAnyFrame(selector, 15_000);
-        await input.click({ force: true });
-        await input.fill("");
-        await input.pressSequentially(value, { delay: 40 });
-      };
-      await fill('#cardNumber, input[name="cardNumber"], input[autocomplete="cc-number"]', CARDS[card].number);
-      await fill('#cardExpiry, input[name="cardExpiry"], input[autocomplete="cc-exp"]', "1230");
-      await fill('#cardCvc, input[name="cardCvc"], input[autocomplete="cc-csc"]', "123");
-      await fill('#billingName, input[name="billingName"], input[autocomplete="cc-name"]', "Filing Fee Proof");
-      const country = await inAnyFrame('#billingCountry, select[name="billingCountry"]', 5_000).catch(() => null);
-      if (country) await country.selectOption("GB");
-      const postal = await inAnyFrame('#billingPostalCode, input[name="billingPostalCode"]', 3_000).catch(() => null);
-      if (postal) await postal.pressSequentially("SW1A 1AA", { delay: 30 });
-      await (await inAnyFrame('[data-testid="hosted-payment-submit-button"], button[type="submit"]', 10_000)).click();
-      const returned = page.waitForURL((url) => url.href.startsWith(baseUrl), { timeout: 90_000 });
-      const authentication = inAnyFrame("#test-source-authorize-3ds, button:has-text('Complete')", 30_000)
-        .then((button) => button.click())
-        .catch(() => null);
+      })();
       await Promise.race([returned, authentication.then(() => returned)]);
     } finally {
       await page.close();
@@ -441,7 +474,7 @@ async function ciDriver({ baseUrl, environment }) {
       await payOnCheckout(opened.body.checkoutUrl, card);
       const bundle = await holdingBundle(user);
       if (!bundle) throw new Error(`No subscription bundle reached ${role}'s account after the checkout`);
-      return { ...user, subscriptionId: bundle.stripeSubscriptionId };
+      return Object.assign(user, { subscriptionId: bundle.stripeSubscriptionId });
     },
 
     async passOnly(role) {
@@ -473,8 +506,13 @@ async function ciDriver({ baseUrl, environment }) {
 
     holdTimeoutMs: 15 * 60 * 1000,
 
-    async cleanup(users) {
-      for (const user of users) await cancelLaneTestSubscriptions({ email: user.email, secretKey: stripeKey, stripe });
+    users,
+
+    async cleanup() {
+      for (const user of users) {
+        await cancelLaneTestSubscriptions({ email: user.email, secretKey: stripeKey, stripe });
+        await expireOpenCheckoutSessions(stripe, user.email);
+      }
       await browser.close();
       for (const user of users) {
         execFileSync("node", ["scripts/delete-user-data.js", environmentName, "--user-sub", user.sub, "--confirm", "--test-user-purge"], {
@@ -491,7 +529,6 @@ async function ciDriver({ baseUrl, environment }) {
 
 async function runCases(driver) {
   const results = [];
-  const users = [];
 
   async function step(name, run) {
     try {
@@ -513,9 +550,7 @@ async function runCases(driver) {
 
   try {
     const subscriber = await driver.subscribe("subscriber", { card: "subscription" });
-    users.push(subscriber);
     const passOnly = await driver.passOnly("pass");
-    users.push(passOnly);
 
     let coolingOffUntil = null;
     await step("a subscriber within the cooling-off is refused a fee checkout, with the time from which they can file", async () => {
@@ -561,7 +596,6 @@ async function runCases(driver) {
 
     await step("a dispute on a subscription payment holds the account", async () => {
       const disputer = await driver.subscribe("dispute", { card: "dispute" });
-      users.push(disputer);
       await driver.dispute(disputer);
       const answer = await holdOf(disputer);
       return { pass: answer.status === 403 && answer.code === "fee-account-held", got: `${answer.status} ${answer.code}` };
@@ -569,7 +603,6 @@ async function runCases(driver) {
 
     await step("an early fraud warning on a subscription payment holds the account", async () => {
       const warned = await driver.subscribe("fraud", { card: "fraud" });
-      users.push(warned);
       await driver.earlyFraudWarning(warned);
       const answer = await holdOf(warned);
       return { pass: answer.status === 403 && answer.code === "fee-account-held", got: `${answer.status} ${answer.code}` };
@@ -579,8 +612,8 @@ async function runCases(driver) {
     console.log(`FAIL setting up the proof (error: ${error.message})`);
   } finally {
     try {
-      await driver.cleanup(users);
-      console.log(`Cleaned up ${users.length} test users and their Stripe test objects`);
+      await driver.cleanup();
+      console.log(`Cleaned up ${driver.users.length} test users and their Stripe test objects`);
     } catch (error) {
       results.push(false);
       console.log(`FAIL cleaning up (error: ${error.message})`);

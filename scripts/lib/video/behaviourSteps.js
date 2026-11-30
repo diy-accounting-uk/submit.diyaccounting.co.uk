@@ -3,9 +3,10 @@
 
 // scripts/lib/video/behaviourSteps.js
 //
-// The one bridge between the video capture and the behaviour tests' step functions. A logged-in
-// scene script drives the same login, consent, bundle and HMRC authorise code the behaviour
-// tests drive, so a markup change is fixed once and both follow.
+// The one bridge between plain node scripts (the video capture, the filing fee proof) and the
+// behaviour tests' step functions. A logged-in scene script drives the same login, consent,
+// bundle and HMRC authorise code the behaviour tests drive, so a markup change is fixed once and
+// both follow.
 //
 // Two things stand between plain `node` and those modules, and both are handled here before they
 // load:
@@ -40,7 +41,7 @@ const helpers = await import("../../../behaviour-tests/helpers/behaviour-helpers
 export const { loginWithCognitoOrMockAuth, verifyLoggedInStatus, fillInHostedUINativeAuth, submitHostedUINativeAuth, handleTotpChallenge } =
   loginSteps;
 export const { consentToDataCollection, goToHomePageUsingMainNav } = siteSteps;
-export const { ensureBundlePresent, createPassCode, resolveBundleId } = bundleSteps;
+export const { ensureBundlePresent, createPassCode, resolveBundleId, fillAndSubmitStripeTestCard } = bundleSteps;
 export const { acceptCookiesHmrc, goToHmrcAuth, initHmrcAuth, fillInHmrcAuth, submitHmrcAuth, grantPermissionHmrcAuth } = hmrcSteps;
 export const { initSubmitVat, fillInVat, fillInVat9Box, submitFormVat, completeVat, verifyVatSubmission } = vatSteps;
 export const {
