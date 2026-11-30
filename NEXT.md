@@ -5,7 +5,7 @@
 
 Living handover for this repository. Rules and shape: `../NEXT.md` (DONE or OPEN only, nothing
 deferred; a bug found fixing item A is A's remainder, not a new item; this file holds ONLY what
-to do next — completed work lives in `git log`). Plans of record: `PLAN_*.md` at this root. The ITSA production approval rows (IA5 to IA10), the Income Tax account view (ISA1 to ISA8, OISA1) and the Income Tax, bundle and practice unhide rows (UH1 to UH3) are boarded in `PLAN_ITSA_APPROVAL.md`, not here. The agent credentials rows (AC8 to AC10) are boarded here with `PLAN_AGENT_CREDENTIALS.md` as their brief (operator, 2026-11-28). Every other open task is tracked in its plan.
+to do next — completed work lives in `git log`). Plans of record: `PLAN_*.md` at this root. The ITSA production approval rows (IA5 to IA10), the Income Tax account view (ISA1 to ISA8, OISA1) and the Income Tax, bundle and practice unhide rows (UH1 to UH3) are boarded in `PLAN_ITSA_APPROVAL.md`, not here. Every other open task is tracked in its plan.
 
 ## Open items
 
@@ -43,7 +43,7 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 ## In flight
 
-- [ ] **AL41. One expired token at the custom authorizer fires the prod auth stack alarm.** Issue #897. The fix (an expired or not-yet-valid token logs at warn in `app/functions/auth/customAuthorizer.js`) is merged in PR #898 (9fd6aedc9). **In flight**: `main`'s deploy to prod runs (`deploy.yml` run 46378233653, prod-9fd6aed; in its test jobs at 08:57 UTC on 2026-11-30). When it is live, close #897: `gh issue close 897 -c "Fixed by PR #898, live as prod-9fd6aed."`. **Source**: issue #897, 2026-11-30. **Owner**: Claude Code. **Model**: Haiku. **Size**: 0 files. **Repository**: submit.
+- [ ] **AL41. One expired token at the custom authorizer fires the prod auth stack alarm.** Issue #897 (closed 2026-11-30 08:58 UTC). The fix (an expired or not-yet-valid token logs at warn in `app/functions/auth/customAuthorizer.js`) is merged in PR #898 (9fd6aedc9). **In flight**: `main`'s deploy to prod runs (`deploy.yml` run 46378233653, prod-9fd6aed; in its test jobs at 09:00 UTC on 2026-11-30). The row closes when prod-9fd6aed is live. **Source**: issue #897, 2026-11-30. **Owner**: Claude Code. **Model**: Haiku. **Size**: 0 files. **Repository**: submit.
 
 - [ ] **SSI4. The 19 old spreadsheet screenshots leave the spreadsheets site.** The marketing listings point at the sheet renders on prod (PR #895). **In flight**: spreadsheets PR #231 (`claude/bramble-set`, 4bf2619ad, with BRM) removes the 19 old files from `images/spreadsheets/`; this row closes when that PR merges. **Source**: the coordinator's check of SSI2, 2026-11-28. **Owner**: Claude Code. **Model**: none (BRM's merge). **Size**: 0 files. **Repository**: spreadsheets.
 
