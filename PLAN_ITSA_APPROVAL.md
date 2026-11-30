@@ -576,7 +576,7 @@ The built Income Tax (MTD) work files the self-employment and property updates a
 |---|---|---|
 | The ITSA clients and journeys | the eight ITSA behaviour suites (`behaviour-tests/itsa*.behaviour.test.js`) and their simulator routes (`app/http-simulator/routes/itsa-*.js`) | the pattern each add-on follows: a client, simulator routes, a page section, a behaviour suite |
 | The final declaration | `itsaFinalDeclaration.behaviour.test.js`, Individual Calculations (MTD) 9.0 | the calculation the add-ons feed |
-| The sandbox subscriptions | the operator's list, 2026-11-30 | every add-on API is subscribed except Business Income Source Summary (MTD) 3.0 and Other Deductions (MTD) 2.0 (OIAX1); Individual Calculations 9.0 is subscribed beside 8.0 |
+| The sandbox subscriptions | the operator's list, 2026-11-30 | every add-on API above is subscribed, and Individual Calculations 9.0 beside 8.0 |
 | The Self Assessment build | `PLAN_SELF_ASSESSMENT.md` | the same kinds of income on the SA100 pages; the field rules can be shared |
 
 ### Facts the tasks rely on
@@ -590,17 +590,16 @@ The built Income Tax (MTD) work files the self-employment and property updates a
 
 | # | Task | Owner | Model | Size | Follows |
 |---|---|---|---|---|---|
-| OIAX1 | The operator subscribes the sandbox application to the add-on APIs above at https://developer.service.hmrc.gov.uk/developer/applications (DIY Accounting Submit, Sandbox, Manage API subscriptions) | Operator | none | 0 files | none |
 | IAX1 | Design: for each API, the endpoints the product uses, the fields, the page section, the DIYA-GL book lines that feed it (CIS deductions on a self-employed book), the simulator routes and the order of the build; which of the "fewer customers" APIs to include | Claude Code | Opus | 1 file | none |
-| IAX2 | CIS deductions: the client, simulator routes, the page section, the book field, unit tests and a behaviour suite | Claude Code | Sonnet | ~12 files | IAX1, OIAX1 |
-| IAX3 | Dividends, savings, employments and pensions income: the clients, simulator routes, page sections, tests and a behaviour suite | Claude Code | Sonnet | ~20 files | IAX1, OIAX1 |
-| IAX4 | Reliefs, other income and the other APIs IAX1 includes | Claude Code | Sonnet | ~15 files | IAX1, OIAX1 |
-| IAX5 | Business Income Source Summary: the year-to-date read on the Income Tax page | Claude Code | Sonnet | ~5 files | IAX1, OIAX1 |
+| IAX2 | CIS deductions: the client, simulator routes, the page section, the book field, unit tests and a behaviour suite | Claude Code | Sonnet | ~12 files | IAX1 |
+| IAX3 | Dividends, savings, employments and pensions income: the clients, simulator routes, page sections, tests and a behaviour suite | Claude Code | Sonnet | ~20 files | IAX1 |
+| IAX4 | Reliefs, other income and the other APIs IAX1 includes | Claude Code | Sonnet | ~15 files | IAX1 |
+| IAX5 | Business Income Source Summary: the year-to-date read on the Income Tax page | Claude Code | Sonnet | ~5 files | IAX1 |
 | IAX6 | The final declaration takes the add-ons: a sandbox year through `scripts/itsa-sandbox-year.js` with each kind of income, and the calculation reads them | Claude Code | Sonnet | ~4 files | IAX2 to IAX5 |
 | IAX7 | The application names the add-on APIs: IA6's email and the evidence README list them with their sandbox run ids; IA5's sandbox re-run includes their suites | Claude Code | Haiku | 2 files (private) | IAX6; before IA5 and IA6 |
 
 ```
-OIAX1, IAX1 ──► IAX2, IAX3, IAX4, IAX5 ──► IAX6 ──► IAX7 ──► IA5, IA6
+IAX1 ──► IAX2, IAX3, IAX4, IAX5 ──► IAX6 ──► IAX7 ──► IA5, IA6
 ```
 
 ### Proof
