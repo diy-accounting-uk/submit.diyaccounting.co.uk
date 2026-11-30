@@ -64,10 +64,6 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 - [ ] **SSI3b. The two profit video sets read at phone width and show filled months.** accounting-spreadsheet-profit (13 stills) and accounting-diya-gl-profit (20 stills) read at about 2 px at 360 px and show mostly 0. Change the scenes to frame the statement and fill the months, record again. 28 of the 33 stills read at 360 px and are on prod (PR #895, prod-1d4a912). The five diya-gl year-table stills stay as they are: the site shows that table only from 900 px, and the operator keeps the site as it is (2026-11-29). What remains: the published YouTube videos still carry the earlier recordings; publish the new ones by the `video-publish` skill, unlisted, and public only after the operator watches. **Source**: SSI3's review, 2026-11-29. **Owner**: Claude Code. **Model**: Opus. **Size**: 2 scenes plus the stills. **Repository**: submit.
 
-
-- [ ] **AC9. The session adds the ask rule for the SSO profiles to `.claude/settings.json`.** The brief is section AC9 of `PLAN_AGENT_CREDENTIALS.md`: an `ask` rule for commands that name the SSO profiles (`aws --profile diya-*`, `AWS_PROFILE=diya-*`, `aws sso login`); the session profile `diya-submit-*-session` stays outside it. The operator approved on 2026-11-28, ahead: AC8 is on `main` (PR #895) and the session profile and the operator token are proved, so the session commits the rule and pushes it to `main` (the Claude configuration exception). **Source**: `PLAN_AGENT_CREDENTIALS.md` AC9; operator, 2026-11-28. **Owner**: Claude Code. **Model**: Haiku. **Size**: 1 file. **Repository**: submit.
-
-
 ## Machine-ask
 
 ## Human-driven
