@@ -5,7 +5,7 @@
 
 A reviewer with an accounting and audit background reads a diya-gl book and finds each construct that keeps a set of accounts whole stated in code they can review: double entry, a typed chart of accounts mapped to the FRS 102 and FRS 105 taxonomy, a trial balance built from the lines, the year-end close and roll forward, control accounts, journals with a reason and an author, corrections by reversal, period locks after a filing, VAT boxes from the lines, and the ties from trial balance to each filed fact. Facts checked 2026-11-22 against `spreadsheets.diyaccounting.co.uk` main at `24547a929` and `submit.diyaccounting.co.uk` main at `60ab98a8f`.
 
-**Status**: reviewed in three rounds; decisions answered by the operator on 2026-11-22. GLS7, GLS10 to GLS14, GLS17 to GLS20 and GLV1 are on `main` (wave set bramble: submit PR #895, spreadsheets PR #231). The open tasks are GLS8 and GLS15, tracked in section 6.3, not on `NEXT.md`; they follow the diya-gl release (operator, 2026-11-28), which is out as 1.2.107 (spreadsheets 9eeda72de). Briefs are section 6.2.
+**Status**: reviewed in three rounds; decisions answered by the operator on 2026-11-22. GLS7, GLS10 to GLS14, GLS17 to GLS20 and GLV1 are on `main` (wave set bramble: submit PR #895, spreadsheets PR #231). The open task is GLS8, on `NEXT.md`: the diya-gl release it follows is out as 1.2.107 (spreadsheets 9eeda72de). The operator dropped GLS15 on 2026-11-30. Briefs are section 6.2.
 
 ## Operator assertions (verbatim)
 
@@ -364,26 +364,11 @@ Every task below is Owner Claude Code, source the operator (2026-11-22). Model, 
 
 | Label | Class | State | Waits on | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
-| GLS7 | machine-only | ready | nothing | GLS8 | spreadsheets |
-| GLS8 | machine-only | blocked | GLS7 released to npm | nothing | submit |
-| GLS10 | machine-only | ready | nothing | GLS11 | submit |
-| GLS11 | machine-only | blocked | GLS10 | GLS12, GLS17, GLS18, GLS20 | spreadsheets |
-| GLS12 | machine-only | blocked | GLS11 | GLS13, GLS17 | spreadsheets |
-| GLS13 | machine-only | blocked | GLS12 | GLS14 | spreadsheets |
-| GLS14 | machine-only | blocked | GLS13 | GLS15 | spreadsheets |
-| GLS15 | machine-only | blocked | GLS14 released | nothing | submit |
-| GLS17 | machine-only | blocked | GLS11, GLS12 | nothing | spreadsheets |
-| GLS18 | machine-only | blocked | GLS11 | nothing | spreadsheets |
-| GLS19 | machine-only | ready | nothing | nothing | spreadsheets |
-| GLS20 | machine-only | blocked | GLS11 | nothing | spreadsheets |
+| GLS8 | machine-only | ready | nothing | nothing | submit |
 
 ### 6.4 GLV1, moved from `NEXT.md`
 
-GLV1 is tracked here, not on `NEXT.md`. It follows AA30 of `PLAN_AMENDED_ACCOUNTS.md`.
-
-| Label | Class | State | Blocked by | Unblocks | Repository |
-| --- | --- | --- | --- | --- | --- |
-| GLV1 | machine-only | ready | nothing | nothing | submit |
+GLV1 is on `main` (cb30cbea3, wave set bramble).
 
 #### GLV1. The books card's browser tests prove the summary book's figures from filed documents
 
