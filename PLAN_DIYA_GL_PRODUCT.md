@@ -17,7 +17,7 @@ Operator, 2026-11-29, after round 3:
 
 > Ledger is not replacing it. We shall have diya-gl.co.uk alongside check what I said for the product DIYA GL is the data orientated and file format orientated view and both use the diya-gl library (from the spreadsheets repo), ledger shall be in it's own repo.
 
-The name (operator, 2026-11-29): **DIY Accounting Annual Ledger**, at `ledger.diyaccounting.co.uk`; short forms "DIY Ledger" and "Ledger".
+The name (operator, 2026-11-29): **DIY Accounting Annual Ledger**, at `ledger.diyaccounting.co.uk`; short forms "DIYA Ledger" and "Ledger" (operator, 2026-11-30: "DIYA Ledger", not "DIYA Ledger").
 
 > " a phone app for receipt photos." - this MCP covers this. "MTD for Income Tax and Self Assessment, not yet in the brief;" - will come when we have that for submit. " live Open Banking bank feeds, which Xero and FreeAgent have;" - designs paths for how we can get back statements in and give me a give me a few options that don't cost any money (or very much money) e.g. user puts on google drive or uses some client side connector, options for ai processing of unstructred formats.
 
@@ -26,6 +26,10 @@ The name (operator, 2026-11-29): **DIY Accounting Annual Ledger**, at `ledger.di
 Round 4's review changes taken (operator, 2026-11-29): all five. Before "Check and file on Submit", say what Submit needs and offer "Save to your account and continue"; "1 more due soon" on the phone header; the pages agree on state; the bank page's opening balance agrees with year-end cash; Priya's overdue payment on account is not deducted from her 31 January total.
 
 Round 3's changes taken: 1a (the next deadline card covers both businesses, overdue first), 1b (the save status line on every journey page), 1c (the two bank page fixes), and 2A for the sole trader's statement balance: recorded only, as the engine does today.
+
+Operator, 2026-11-30:
+
+> Im the ledger product, it should be "DIYA Ledger" not "DIY Ledger". Also add support for payroll with similar workaround integrations so we don't have to support payroll tax calcs or payroll filing. Also include a tutorial feature that includes overviews and walk throughs of all the common bookkeeping activities to exercise the whole ledger product including sample accounts that can be automated populated to a point in time and manually populated for tutorial exercises and checked. the tutorial should also instruct with sample prompts how this can be done using chatgpt or claude. also add a board item to publish for copilot.  also capture useful tool changes to the submit mcp and/or diya-gl library and/or schema that will make it easier to build diya ledger or that will make diya ledger operations easier via a chat assistant.  also the mcps should be able to guide uses through the tutorials to see the bookkeeping operations from a chat assistant as they would from the web based editing system.
 
 ## Goal
 
@@ -128,6 +132,62 @@ AI for statements that are not tidy files, from free to metered, chosen in Setti
 
 The first build (operator, 2026-11-29): S1, S4, S3 and S5, each with the balance check and the overlap check. S2 for Android follows. S5 needs a new MCP tool in Submit that adds bank lines from plain fields (date, description, amount in or out, balance) and returns the balance check.
 
+## Payroll, without payroll tax or filing
+
+DIYA Ledger records payroll; it does not work out tax or National Insurance and does not file to HMRC. The figures come from the software that does: HMRC's free Basic PAYE Tools (up to 9 employees) or a payroll provider. The engine already holds payroll lines: `sourceJournalID` `payroll`, the employee from `employees[]` in book.toml, gross pay, PAYE tax, employee and employer National Insurance (`diya-gl-lines-v3.schema.json` lines 170 onward), and Submit's MCP adds and corrects them (`add_payroll_line`, `change_payroll_line`).
+
+| # | Route | What the owner does | What Ledger does |
+| --- | --- | --- | --- |
+| PY1 | Type it from the payslip or the payroll summary | Copies gross pay, tax, employee NI, employer NI, pension, student loan and net pay for each employee and period | Posts the payroll lines (wages, employer NI, pension costs; PAYE and pension liabilities; net pay owed) and checks that gross less deductions equals net |
+| PY2 | Import the payroll journal | Downloads the period's journal or summary CSV from the payroll provider (BrightPay, Moneysoft, Sage, Xero, QuickBooks and other common exports), or saves Basic PAYE Tools' figures as a CSV | Maps the columns by a preset per provider (a data file anyone can add to), shows the lines unconfirmed until the owner confirms, then posts them |
+| PY3 | The owner's assistant | Gives ChatGPT or Claude the payslip or summary | Adds the lines through Submit's MCP and returns the check |
+| PY4 | Match the payments | Nothing extra | Matches the net pay bank lines to each employee and the HMRC payment (the PAYE bill, due the 22nd after each tax month for an electronic payment) to the PAYE liability, as other bank lines |
+| PY5 | File and pay where it is filed | Files the FPS and EPS in Basic PAYE Tools or the provider | Shows the RTI dates on the band as dates the owner files elsewhere, with a link to Basic PAYE Tools and "How to pay HMRC" for the PAYE bill; nothing is filed from Ledger or Submit |
+
+A director paid a salary uses the same routes. Ledger never suggests a salary level or a threshold, because that is a tax calculation. Submit's own payroll (`PLAN_MICRO_PAYROLL.md`) is a separate plan; if it lands, PY5 links to it in place of Basic PAYE Tools.
+
+## Tutorials
+
+A tutorial teaches the owner each common bookkeeping job on sample records, step by step, and checks the result. Every journey of DIYA Ledger has one.
+
+| Tutorial | What it exercises |
+| --- | --- |
+| T1 Your first week | Record a sale, a purchase, a receipt photo; Undo |
+| T2 Your bank statement | Import a statement, match lines, confirm a suggestion, save a rule, the balance check |
+| T3 Your VAT return | Read the nine boxes, find the lines behind boxes 1 and 4, the hand-off to Submit (in the tutorial, Submit's sandbox) |
+| T4 Paying people | Payroll from a payslip and from a provider's journal (PY1, PY2), matching net pay and the PAYE bill |
+| T5 Your year end | The checks, accruals left for an accountant, micro-entity or small company accounts, the CT600 figures |
+| T6 A sole trader's year | Priya's records to the Self Assessment figures and the payments on account |
+| T7 What is due and asking for more time | The band in its four states, the due list, an extension and an appeal text |
+
+- **Sample businesses.** Marlow Joinery Ltd and Priya Shah Photography as DIYA-GL books that the engine generates to any date in their year ("as on 22 April 2026"), so a tutorial starts from a known state. A sample book carries a marker in book.toml (`diya-gl:sample`, with the scenario and the date), Ledger shows a "Sample records" band on every page, and Submit refuses to file from a sample book outside its sandbox.
+- **Automatic and by hand.** Each tutorial can fill its sample records up to its starting point automatically, then gives the owner the next entries to make by hand (a sale, a receipt, a statement line), with the figures to use.
+- **Checked.** Each step has a check, a pure function over the book that says what is right and what to fix ("The sale is recorded, but the VAT is £720.00, not £72.00"). The tutorial moves on when the check passes.
+- **Overviews.** Each tutorial opens with what the job is, when it is done and what it leads to (a filing, a payment), in two or three short paragraphs.
+- **With an assistant.** Each step shows the prompt to type in ChatGPT or Claude with Submit's MCP connected, for example "Add a sale to my DIYA-GL book: Hargreaves Builders, 14 April 2026, £3,600.00 plus VAT at 20%." and "Check my tutorial step.", and what the assistant should answer.
+
+## Chat assistants: the MCP, the library and the schema
+
+Changes that make DIYA Ledger easier to build, and its work easier through ChatGPT, Claude or Copilot with Submit's MCP. The MCP guides a tutorial the way the web pages do: the same sample book, steps, checks and words.
+
+| # | Where | Change | Why |
+| --- | --- | --- | --- |
+| CA1 | diya-gl library | A sample-book generator: `sampleBook(scenario, asOf)` for Marlow Joinery Ltd and Priya Shah Photography, with the `diya-gl:sample` marker | Tutorials, tests and demos start from one known book |
+| CA2 | diya-gl library | Tutorial definitions as data (steps, the entries each expects, the words) and checks as pure functions `checkStep(book, tutorial, step)` | One source for the web tutorial and the MCP |
+| CA3 | diya-gl library | The dated deadline list for a book and its neighbours, with filed, filed late and paid apart (GLP4) | The band, the due list, alerts and the MCP's answers agree |
+| CA4 | diya-gl library | Bank matching: suggestions with reasons, a stored match, rules (GLP1) | The web page and the assistant match the same way |
+| CA5 | diya-gl library | A payroll journal import with provider presets (PY2) and a check that gross less deductions equals net | PY2 and PY3 |
+| CA6 | schema | `diya-gl:sample` in book.toml; `diya-gl:settlesEntry` with a suggested or confirmed state on a line; a rules table; read receipt fields with per-field confidence and an unconfirmed `postingStatus`; a due date on a sale or purchase; the payroll journal's source reference on payroll lines | The stored states the pages and the assistant need |
+| CA7 | Submit MCP | `start_tutorial(tutorial, scenario, asOf)` makes the sample book in the account (or returns it to download when not signed in); `tutorial_step` returns the overview, the next step, its sample prompt and the expected entries; `check_tutorial_step` runs CA2's check and says what to fix | The MCP guides a tutorial |
+| CA8 | Submit MCP | `add_bank_lines` from plain fields with the balance and overlap checks (SUB3); `suggest_matches` and `confirm_match` | Statements and matching from a chat |
+| CA9 | Submit MCP | `due_dates` (CA3) and `year_end_checks` with `answer_year_end_check` | "What is due?" and the year end from a chat |
+| CA10 | Submit MCP | `add_receipt` with fields read by the assistant and left unconfirmed until the owner confirms in the chat | The phone receipt route with the same confirm step as the page |
+| CA11 | Submit MCP | `import_payroll_journal` (CA5) and the payroll lines check | Payroll from a chat |
+| CA12 | Submit MCP | `ledger_link(page, month)` returns a link that opens DIYA Ledger on the same book, page and month | Move from the chat to the page and back |
+| CA13 | Submit MCP | Tool titles and descriptions in the customer words ("your records", "DIYA-GL book") and the refusal to file from a sample book | The assistant uses the same words as the pages |
+
+A tool that changes prod's hosted set changes `PROD_HOSTED_TOOL_NAMES`, its instructions, `web/public/mcp.html` and the ChatGPT and Claude listings, and passes OpenAI's daily scan before ChatGPT users see it (NEXT.md shared facts).
+
 ## The link to Submit's filing
 
 The VAT return comes from `deriveVatReturn` (`app/lib/derivations/vat-return.js:283`). The page gives Submit the figures in the URL fragment `#books=<base64url of UTF-8 JSON>` (`web/diya-gl.co.uk/public/submit-handoff.js:7`, built by `submitUrl` at `:151`). No server and no log sees the fragment. The person checks the figures on Submit, ticks the declaration and files there. Nothing is filed from diya-gl. Every concept keeps this wording: "Submit opens with these figures filled in. You check them, tick the declaration and file there. Nothing is filed from here." The accounts and the CT600 use the same kind of link when that journey is drawn.
@@ -196,5 +256,12 @@ The tasks wait for the operator to bring the plan onto the board. Repositories: 
 | SUB4 | AI credits: an `ai-credits` activity, credit packs in the Stripe catalogue, the bedrock-meter pool and Resident Pro's Bedrock reads | submit | SUB2 | Opus |
 | SUB5 | Email alerts: the setting, a scheduler over saved books, the sender, and a link that opens the filled form after sign-in | submit | SUB2, GLP4 | Opus |
 | LDG13 | S3's optional Apps Script for statement emails, and S2's share target for Android | ledger | LDG4 | Sonnet |
+| GLP7 | The sample-book generator and the `diya-gl:sample` marker (CA1, CA6) | spreadsheets | — | Sonnet |
+| GLP8 | Tutorial definitions and step checks (CA2) | spreadsheets | GLP7 | Opus |
+| GLP9 | The payroll journal import with provider presets and the net pay check (CA5, PY2) | spreadsheets | — | Sonnet |
+| LDG14 | Payroll pages: from a payslip, from a provider's journal, the RTI dates and links (PY1 to PY5) | ledger | LDG2, GLP9 | Sonnet |
+| LDG15 | Tutorials T1 to T7 with sample records, checks, overviews and assistant prompts | ledger | LDG3 to LDG9, GLP8 | Opus |
+| SUB6 | Tutorial tools on the MCP (CA7) and the refusal to file from a sample book | submit | GLP8 | Sonnet |
+| SUB7 | The MCP tools of CA8 to CA12 | submit | GLP1, GLP4, GLP9, SUB3 | Opus |
 
 Each ledger task meets WCAG 2.2 AA at 1440, 390 and 320 and passes axe-core with no violation; its visual definition of done is this repository's (`visual-review`, `ui-ux-pro-max`).
