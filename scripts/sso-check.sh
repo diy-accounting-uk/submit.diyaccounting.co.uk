@@ -14,7 +14,7 @@
 
 # Says, for each AWS profile, whether both the AWS CLI and a Node script on the AWS SDK can call AWS.
 # The default profile is the session profile of scripts/aws-session.sh. An SSO profile is the last step
-# of the credential order (PLAN_AGENT_CREDENTIALS.md section 1): ask the operator before using one.
+# of the credential order: ask the operator before using one.
 #
 #   scripts/sso-check.sh [profile ...]            (default: diya-submit-ci-session)
 #   scripts/sso-check.sh --expires-at <profile>   (prints the profile's SSO token expiresAt, or nothing)
