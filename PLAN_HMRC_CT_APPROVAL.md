@@ -9,7 +9,7 @@ that follows them, including the joint accounts and CT600 filing on prod (CT38 f
 for the public). Companies House
 filing and the Companies House forms' unhide on prod (UH4) are live; their plan is `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANIES_HOUSE_APPROVAL.md`.
 
-Status (2026-11-27): the CT600 and the joint filing are open to the public on prod (UH7, wave set cobalt, PR #877). HMRC accepted DIY Accounting Limited's Company Tax Return for the period to 31 March 2026 on 2026-11-25 through Submit on prod (record `../private.diyaccounting.co.uk/hmrc/ct/own-filing-2026-03-31/README.md`); its amendment is `NEXT.md` OCT10. Companies House accepted the accounts the same night (submission 000001; record `../private.diyaccounting.co.uk/companies-house/own-filing-2026-03-31/README.md`). The open work is the recognition track (CT34 to CT37, OCT7, CT25, CT26), tracked in this plan, not on `NEXT.md`. The CT600 (2027) changes are built against the final RIM V1.995 once HMRC publishes it, from `../private.diyaccounting.co.uk/hmrc/ct/forms-2027-draft/COMPARISON_CT600_2027.md`; until then the product builds against V1.994 and no row waits on V1.995 (operator, 2026-11-28).
+Status (2026-11-27): the CT600 and the joint filing are open to the public on prod (UH7, wave set cobalt, PR #877). HMRC accepted DIY Accounting Limited's Company Tax Return for the period to 31 March 2026 on 2026-11-25 through Submit on prod (record `../private.diyaccounting.co.uk/hmrc/ct/own-filing-2026-03-31/README.md`); its amendment is `NEXT.md` OCT10. Companies House accepted the accounts the same night (submission 000001; record `../private.diyaccounting.co.uk/companies-house/own-filing-2026-03-31/README.md`). The open work is the recognition track (CT34 to CT37, OCT7, CT25, CT26); every task is a row on `NEXT.md` (operator, 2026-11-30), and this plan keeps the briefs. The CT600 (2027) changes are built against the final RIM V1.995 once HMRC publishes it, from `../private.diyaccounting.co.uk/hmrc/ct/forms-2027-draft/COMPARISON_CT600_2027.md`; until then the product builds against V1.994 and no row waits on V1.995 (operator, 2026-11-28).
 
 ## User assertions
 
@@ -17,7 +17,7 @@ Status (2026-11-27): the CT600 and the joint filing are open to the public on pr
 
 ## Board
 
-The rows below are this plan's open work, the recognition track. It is tracked in the section "Open tasks of the recognition track".
+The rows below are this plan's open work, the recognition track, boarded on `NEXT.md` (operator, 2026-11-30). The briefs are in the section "Open tasks of the recognition track".
 
 | Id | What | Files | Model | Blocked by |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ The briefs of CT34 to CT36 are in the section "Open tasks of the recognition tra
 
 ## Open tasks of the recognition track
 
-CT34 to CT37, OCT7, CT25 and CT26 are tracked here, not on `NEXT.md`. Model, size and repository are in each entry. "Blocked by" lists the tasks not yet on `main`.
+CT34 to CT37, OCT7, CT25 and CT26 are rows on `NEXT.md` (operator, 2026-11-30); the briefs below are their source. Model, size and repository are in each entry. "Blocked by" lists the tasks not yet on `main`.
 
 **Facts the recognition tasks share (CT34 to CT37 and OCT7).** SDST answered the request for the new applicant's pack on 2026-11-23: recognition is optional, and an application waits until three conditions hold. (1) The technical specifications and the obligations on customers are fully researched, and the product meets them. (2) Testing is comprehensive: extensive use of HMRC's test services, which must include the External Test Service (ETS), and our own thorough product testing. (3) The commercial product is fully matured and ready for release to the market. SDST sends the pack when the operator confirms that the product is ready. SDST's words, the reply's draft, the evidence for each sentence and the review of both are in `../private.diyaccounting.co.uk/hmrc/ct/DRAFT_SDST_CT_RECOGNITION_READINESS_2026-11-23.md`. The ETS user ID, its password and the test UTR stay in the `ci` environment secrets (`HMRC_CT_ETS_SENDER_ID`, `HMRC_CT_ETS_PASSWORD`, `HMRC_CT_ETS_UTR`); no row writes them to a file, a log or a transcript. The release commit is the commit of `main` on which CT34, CT35 and CT36 are merged and no row that changes the Corporation Tax code is open. The CT600 files through HMRC's Transaction Engine XML channel (live `https://transaction-engine.tax.service.gov.uk/submission`, `app/services/hmrcTransactionEngine.js` line 25), authenticated per filing by the company's own Government Gateway user ID and password with Vendor ID 9873 in the URI; the MTD VAT production application's OAuth credentials (CMQAA-531) take no part in it.
 
