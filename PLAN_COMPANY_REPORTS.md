@@ -5,7 +5,7 @@
 
 A signed-in reader opens a company on the lookup and reads six plain reports built from the company's own public filings. Each report states figures, dates and changes, names the filing each one comes from, and defines each figure in one sentence. No report gives an opinion. Submit reads Companies House as a good citizen: inside the published rate limit, with a cache for each kind of answer, one request at a time for a company, and a stop on a 429. Facts checked 2026-11-22.
 
-**Status**: CR4 to CR9 and CR14 are on prod (wave set bramble, PR #895, 2026-11-30). The open task is CR15, the OGL attribution in the reports' source line (D5), on `NEXT.md`. CR10 to CR12 are not built until a report needs them (section 8). Briefs are section 6.2.
+**Status**: CR4 to CR9 and CR14 are on prod (wave set bramble, PR #895, 2026-11-30). The open task is CR15, the OGL attribution in the reports' source line (D5), on `NEXT.md`. The operator dropped CR10 to CR12 on 2026-11-30. Briefs are section 6.2.
 
 ## Operator assertions (verbatim)
 
@@ -314,28 +314,6 @@ CR4, CR5, CR7 and CR9 run in parallel (wave set bramble, wave 1); CR6 and CR8 fo
 - **Files.** `app/lib/companyReports/accounts.js` and `cachedAccountsFigures`; unit tests on Submit's own fixtures (`app/test-helpers/accountsDocumentCases.js`) and on the real register documents in `app/unit-tests/fixtures/filed-accounts/` (`register-micro-entity-*.xhtml`, `register-small-company-filleted-*.xhtml`, with `expected.json`); cases: a paper filing, a micro-entity with no profit and loss, a filleted small company, a dormant company, an `IxbrlError`, first accounts, a zero earlier figure (no percentage), the figure cache holds no `directors` or `signer`, a 429 from the Document API writes the stop; the simulator serves two iXBRL filings and one PDF-only filing (`getDocumentMetadata` and `getDocumentContent` in `app/http-simulator/scenarios/filing-history.js`, lines 407 and 428); the view; Welsh strings; the browser test.
 - **Waits on**: nothing. **Class**: machine-only. **Model**: Sonnet. **Size**: ~9 files.
 
-#### CR10. Figures from the Accounts Data Product
-
-- **Goal.** A daily job fills the figure cache from the Accounts Data Product, so a report over many companies reads no Document API call (section 3.4).
-- **First step.** Settle N7.
-- **Design.** An EventBridge schedule at 08:00 UK time Tuesday to Saturday starts a Lambda that streams the day's zip from `https://download.companieshouse.gov.uk/`, maps each iXBRL file with `mapIxbrlAccounts`, and writes the figures under `figures-bulk#<period end>` in the company's partition (section 3.2), trimmed by the figure kind's trim (no `directors` or `signer`; a unit test asserts it). Files the mapping refuses are counted, never guessed. The zip is not kept.
-- **Cost.** About £1 a month (a daily Lambda run of up to 15 minutes at 3 GB, and DynamoDB writes for each new filing on the register); not measured. The run time against Lambda's 15-minute limit is measured on ci first; if a day's file does not fit, the task stops and reports.
-- **Waits on**: a report that reads many companies (D4), CR9. **Class**: machine-ask. **Model**: Sonnet. **Size**: ~10 files.
-
-#### CR11. A streaming API key
-
-- **Goal.** A streaming key for ci and one for prod, in Secrets Manager through the GitHub secret path.
-- **Steps (the operator's).** 1. Open https://developer.company-information.service.gov.uk/manage-applications and sign in. 2. Create an application of type Streaming API for each environment. 3. Set each key as a GitHub environment secret from a terminal, with the name CR12 gives (`gh secret set COMPANIES_HOUSE_STREAM_KEY --env ci`, then `--env prod`).
-- **Waits on**: a watching report that needs the stream (D3). **Class**: human-driven. **Size**: 0 files.
-
-#### CR12. The filing history stream clears the cache
-
-- **Goal.** When a company that Submit holds in the cache files something, its cache entries go (section 3.4), so the next report reads fresh data.
-- **Design.** A Lambda on an EventBridge schedule every 15 minutes opens `https://stream.companieshouse.gov.uk/filings` with the streaming key and the last stored `timepoint`, reads for up to 14 minutes, calls `invalidateCompany` for each event's company (a company with no entries costs one Query and no delete), stores the last `timepoint`, and closes. One connection at a time (the limit is two for each account). On a 429 it waits one minute before the next connection, as the guide says; on a 416 it starts from now and logs it. The secret path: `deploy-environment.yml` writes the GitHub secret to Secrets Manager, as for `COMPANIES_HOUSE_API_KEY_ARN`.
-- **Cost.** About £5 a month for the Lambda (128 MB, held open 14 minutes, 96 runs a day), before the free tier; not measured.
-- **Tests.** Unit tests of the event reader (a filing event calls `invalidateCompany` with its company number, a 429, a 416, the timepoint stored).
-- **Waits on**: CR11, CR2. **Class**: machine-only. **Model**: Sonnet. **Size**: ~10 files.
-
 #### CR15. The OGL attribution in the source line
 
 - **Goal.** The source line keyed `ch.reports.source` (`web/public/companies-house/companyReports.page.js` line 1474) gains the OGL attribution after its two sentences: English "Contains public sector information licensed under the Open Government Licence v3.0."; Welsh, in `i18n/cy.toml` (`[strings."ch.reports.source"]`), "Yn cynnwys gwybodaeth y sector cyhoeddus a drwyddedir o dan y Drwydded Llywodraeth Agored v3.0." Then `npm run build:welsh`, and the expected text in `web/browser-tests/companyReports.browser.test.js` line 129.
@@ -370,7 +348,6 @@ Source of each task: the operator, 2026-11-22. Owner is Claude Code, except OCR1
 
 - Companies House: the public data API, the Document API, the streaming API and the bulk products are free (sections 1.2 and 3.4).
 - The cache table: on demand, about £1 a month or less at 10,000 report views a month; not measured.
-- CR10 would cost about £1 a month and CR12 about £5 a month, when a report needs them.
 
 ## 8. Decisions
 
@@ -380,6 +357,6 @@ Operator, 2026-11-22.
 | --- | --- | --- |
 | D1 | Who sees the reports | The `default` bundle, every signed-in account, as the lookup. The cache bounds the calls. |
 | D2 | Where answers are cached | The DynamoDB cache of trimmed answers (section 3.2). One cache serves every reader and keeps Submit inside the limit. |
-| D3 | The streaming API | CR11 and CR12 wait until a report watches a company on demand; the six reports read one company, and the lifetimes in 3.2 bound their staleness. |
-| D4 | The Accounts Data Product | CR10 waits until a report reads figures for many companies; no report in this plan does. |
+| D3 | The streaming API | Not used: the six reports read one company, and the lifetimes in 3.2 bound their staleness; CR11 and CR12 dropped (operator, 2026-11-30). |
+| D4 | The Accounts Data Product | Not used: no report reads figures for many companies; CR10 dropped (operator, 2026-11-30). |
 | D5 | The source and licence line | The source sentence of section 3.5, then the OGL attribution: "Contains public sector information licensed under the Open Government Licence v3.0." (operator, 2026-11-30; CR15). |
