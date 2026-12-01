@@ -546,14 +546,14 @@ display = "always-with-upsell"
 bundles = ["day-guest", "resident-se", "resident-pro"]
 tokenCost = 1
 metered = true
-# tokenCost covers the writes that spend a token: a quarterly update, its amendment, and the
-# final declaration. The read-only pages (business details, obligations, calculations, and the
+# tokenCost covers the writes that spend a token: a quarterly update and its amendment. The final
+# declaration is "self-employed-final-declaration", which also spends a token. The read-only pages (business details, obligations, calculations, and the
 # period lists/views) are the free "self-employed-read" activity below. The annual submission,
 # its adjustments, losses and claims, and tax liability adjustments are "self-employed-year-end",
 # which also spends a token. A page's own activity tells the truth about what it costs.
 # The catch-all API regex stays on this activity so every ITSA API call is gated to
 # Resident SE and the bundles that include it, whichever page-level activity governs the calling page.
-paths = ["hmrc/itsa/dashboard.html", "hmrc/itsa/selfEmploymentPeriod.html", "hmrc/itsa/selfEmploymentPeriodAmend.html", "hmrc/itsa/ukPropertyPeriod.html", "hmrc/itsa/ukPropertyPeriodAmend.html", "hmrc/itsa/foreignPropertyPeriod.html", "hmrc/itsa/foreignPropertyPeriodAmend.html", "hmrc/itsa/finalDeclaration.html", "^/api/v1/hmrc/itsa.*"]
+paths = ["hmrc/itsa/dashboard.html", "hmrc/itsa/selfEmploymentPeriod.html", "hmrc/itsa/selfEmploymentPeriodAmend.html", "hmrc/itsa/ukPropertyPeriod.html", "hmrc/itsa/ukPropertyPeriodAmend.html", "hmrc/itsa/foreignPropertyPeriod.html", "hmrc/itsa/foreignPropertyPeriodAmend.html", "^/api/v1/hmrc/itsa.*"]
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment", "read:self-assessment-assist", "write:self-assessment-assist"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
@@ -605,6 +605,17 @@ environments = ["local", "test", "simulator", "proxy", "ci"]
 # Unlocked by: the same bundles as self-employed
 # Payment: 1 token, like a VAT return — the annual submission, its adjustments, losses and
 # claims, and tax liability adjustments all submit to HMRC.
+[[activities]]
+id = "self-employed-final-declaration"
+name = "Self Assessment final declaration (HMRC, sandbox)"
+display = "never"
+bundles = ["resident-se", "resident-pro"]
+tokenCost = 1
+metered = true
+paths = ["hmrc/itsa/finalDeclaration.html", "^/api/v1/hmrc/itsa/final-declaration$"]
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment", "read:self-assessment-assist", "write:self-assessment-assist"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
 [[activities]]
 id = "self-employed-year-end"
 name = "Self Assessment year-end submissions (HMRC, sandbox)"

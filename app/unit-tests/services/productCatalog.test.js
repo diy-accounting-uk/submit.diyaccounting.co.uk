@@ -90,6 +90,7 @@ describe("productCatalogHelper", () => {
       "self-employed-calculation",
       "self-employed-year-end",
       "self-employed-year-end-delete",
+      "self-employed-final-declaration",
     ]) {
       expect(bundlesForActivity(catalog, id), id).toEqual(RESIDENT_SE_BUNDLES);
       expect(isActivityAvailable(catalog, id, "day-guest"), id).toBe(false);
@@ -190,10 +191,13 @@ describe("productCatalogHelper", () => {
     ]);
   });
 
-  it("self-employed, which carries the final declaration page, requests the Self Assessment Assist scopes", () => {
+  it("the final declaration has its own activity, not granted by the day pass, which requests the Self Assessment Assist scopes and costs a token", () => {
     const catalog = parseCatalog(tomlText);
-    const activity = catalog.activities.find((a) => a.id === "self-employed");
-    expect(activity.paths).toContain("hmrc/itsa/finalDeclaration.html");
+    const activity = catalog.activities.find((a) => a.id === "self-employed-final-declaration");
+    expect(activity.paths).toEqual(["hmrc/itsa/finalDeclaration.html", "^/api/v1/hmrc/itsa/final-declaration$"]);
+    expect(activity.tokenCost).toBe(1);
+    expect(bundlesForActivity(catalog, "self-employed-final-declaration")).toEqual(RESIDENT_SE_BUNDLES);
+    expect(catalog.activities.find((a) => a.id === "self-employed").paths).not.toContain("hmrc/itsa/finalDeclaration.html");
     expect(activity.hmrcScopesRequired).toEqual([
       "write:self-assessment",
       "read:self-assessment",
