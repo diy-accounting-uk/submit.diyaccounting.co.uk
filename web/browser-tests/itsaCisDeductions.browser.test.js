@@ -150,6 +150,11 @@ test.describe("ITSA CIS deductions", () => {
 
     await expect(page.locator(".error-summary")).toContainText("three numbers, a slash and the rest");
     expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "create"))).toHaveLength(0);
+
+    await page.locator("#employerRef").fill("123/ABCDEFGHIJ");
+    await page.locator("#saveBtn").click();
+    await expect(page.locator(".error-summary")).toContainText("three numbers, a slash and the rest");
+    expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "create"))).toHaveLength(0);
   });
 
   test("sends a new contractor's months for the whole tax year", async ({ page }) => {
@@ -169,8 +174,6 @@ test.describe("ITSA CIS deductions", () => {
     expect(create).toEqual({
       nino: "AA123456A",
       taxYear: "2025-26",
-      fromDate: "2025-04-06",
-      toDate: "2026-04-05",
       contractorName: "Pennine Roofing",
       employerRef: "321/PR4471",
       periodData: [{ deductionFromDate: "2025-06-06", deductionToDate: "2025-07-05", deductionAmount: 60, grossAmountPaid: 300 }],

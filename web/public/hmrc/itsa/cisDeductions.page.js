@@ -281,7 +281,6 @@ async function sendForm(hmrcGrantId, form) {
     );
     return;
   }
-  const start = parseInt(loaded.taxYear.slice(0, 4), 10);
   const response = await sendToHmrc(
     siteText("itsa-cis.narrate-create", "Sending the deductions to HMRC..."),
     siteText("itsa-cis.failure-not-sent", "HMRC has not got the deductions."),
@@ -290,8 +289,6 @@ async function sendForm(hmrcGrantId, form) {
         {
           nino: loaded.nino,
           taxYear: loaded.taxYear,
-          fromDate: `${start}-04-06`,
-          toDate: `${start + 1}-04-05`,
           contractorName: form.contractorName,
           employerRef: form.employerRef,
           periodData: form.periodData,
@@ -383,7 +380,7 @@ function handleSave() {
       message: siteText("itsa-cis.error-name", "Enter the contractor's name"),
     });
   }
-  if (!amendingSubmissionId && !/^\d{3}\/[^ ].{0,9}$/.test(employerRef)) {
+  if (!amendingSubmissionId && !/^\d{3}\/[^ ]{1,9}$/.test(employerRef)) {
     errors.push({
       input: document.getElementById("employerRef"),
       message: siteText(
