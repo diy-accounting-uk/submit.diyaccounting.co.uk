@@ -183,11 +183,11 @@ function renderPensions(pensions) {
         list: foreign.map((pension) => `${pension.countryCode} ${money(pension.taxableAmount)}`).join(", "),
       })
     : siteText("itsa-income.pensions-none", "HMRC holds no foreign pensions for this tax year yet.");
-  const first = foreign[0];
-  field("pensionCountry").value = first?.countryCode ?? "";
-  field("pensionBeforeTax").value = first?.amountBeforeTax ?? "";
-  field("pensionTaxTakenOff").value = first?.taxTakenOff ?? "";
-  field("pensionTaxable").value = first?.taxableAmount ?? "";
+  fillPicker(
+    "pension",
+    foreign.map((pension) => `${pension.countryCode} ${money(pension.taxableAmount)}`),
+    fillPension,
+  );
   renderContributions(pensions?.overseasPensionContributions ?? []);
 }
 
@@ -197,15 +197,69 @@ function renderContributions(contributions) {
         list: contributions.map((contribution) => money(contribution.exemptEmployersPensionContribs)).join(", "),
       })
     : siteText("itsa-income.contributions-none", "HMRC holds no overseas pension contributions for this tax year yet.");
-  const first = contributions[0];
-  field("contribReference").value = first?.customerReference ?? "";
-  field("contribExempt").value = first?.exemptEmployersPensionContribs ?? "";
-  field("contribQops").value = first?.migrantMemReliefQopsRefNo ?? "";
-  field("contribDtrAmount").value = first?.dblTaxationRelief ?? "";
-  field("contribDtrCountry").value = first?.dblTaxationCountryCode ?? "";
-  field("contribDtrArticle").value = first?.dblTaxationArticle ?? "";
-  field("contribDtrTreaty").value = first?.dblTaxationTreaty ?? "";
-  field("contribSf74").value = first?.sf74reference ?? "";
+  fillPicker(
+    "contrib",
+    contributions.map((contribution) => money(contribution.exemptEmployersPensionContribs)),
+    fillContribution,
+  );
+}
+
+const NEW_ENTRY = "new";
+
+// The picker of the entries HMRC holds, with "add a new one" last; it shows only while HMRC holds one.
+// It starts on the first held entry, which fills the fields; with none held the fields start empty.
+function fillPicker(prefix, labels, fill) {
+  const picker = field(`${prefix}Pick`);
+  picker.replaceChildren(
+    ...labels.map((label, index) => element("option", { value: String(index) }, label)),
+    element(
+      "option",
+      { value: NEW_ENTRY },
+      prefix === "pension"
+        ? siteText("itsa-income.pick-new-pension", "Add a new foreign pension")
+        : siteText("itsa-income.pick-new-contribution", "Add a new contribution"),
+    ),
+  );
+  field(`${prefix}PickGroup`).hidden = labels.length === 0;
+  picker.value = labels.length ? "0" : NEW_ENTRY;
+  fill();
+  picker.onchange = fill;
+}
+
+function pickedEntry(prefix, held) {
+  const value = field(`${prefix}Pick`).value;
+  return value === NEW_ENTRY ? null : (held?.[Number(value)] ?? null);
+}
+
+function fillPension() {
+  const held = pickedEntry("pension", heldPensions?.foreignPensions);
+  field("pensionCountry").value = held?.countryCode ?? "";
+  field("pensionBeforeTax").value = held?.amountBeforeTax ?? "";
+  field("pensionTaxTakenOff").value = held?.taxTakenOff ?? "";
+  field("pensionTaxable").value = held?.taxableAmount ?? "";
+}
+
+function fillContribution() {
+  const held = pickedEntry("contrib", heldPensions?.overseasPensionContributions);
+  field("contribReference").value = held?.customerReference ?? "";
+  field("contribExempt").value = held?.exemptEmployersPensionContribs ?? "";
+  field("contribQops").value = held?.migrantMemReliefQopsRefNo ?? "";
+  field("contribDtrAmount").value = held?.dblTaxationRelief ?? "";
+  field("contribDtrCountry").value = held?.dblTaxationCountryCode ?? "";
+  field("contribDtrArticle").value = held?.dblTaxationArticle ?? "";
+  field("contribDtrTreaty").value = held?.dblTaxationTreaty ?? "";
+  field("contribSf74").value = held?.sf74reference ?? "";
+}
+
+// The held list with the edited entry in place of the picked one (or added last). A held entry keeps
+// every field the form does not show, so a PUT never drops an entry or a field HMRC holds.
+function withEditedEntry(prefix, heldList, shownKeys, edited) {
+  const list = [...(heldList ?? [])];
+  const picked = field(`${prefix}Pick`).value;
+  const index = picked === NEW_ENTRY ? list.length : Number(picked);
+  const kept = Object.fromEntries(Object.entries(list[index] ?? {}).filter(([key]) => !shownKeys.includes(key)));
+  list[index] = { ...kept, ...edited };
+  return list;
 }
 
 async function loadYear(hmrcGrantId, savedText = "") {
@@ -548,6 +602,18 @@ function showDeleteConfirm(opener, { label, text, onYes }) {
   yes.focus();
 }
 
+const PENSION_SHOWN_KEYS = ["countryCode", "amountBeforeTax", "taxTakenOff", "taxableAmount"];
+const CONTRIBUTION_SHOWN_KEYS = [
+  "customerReference",
+  "exemptEmployersPensionContribs",
+  "migrantMemReliefQopsRefNo",
+  "dblTaxationRelief",
+  "dblTaxationCountryCode",
+  "dblTaxationArticle",
+  "dblTaxationTreaty",
+  "sf74reference",
+];
+
 function handleSavePensions() {
   const countryCode = field("pensionCountry").value.trim().toUpperCase();
   const errors = [];
@@ -572,7 +638,7 @@ function handleSavePensions() {
   if (taxTakenOff !== null) pension.taxTakenOff = taxTakenOff;
   const contributions = heldPensions?.overseasPensionContributions;
   ensureAuthorizedThen("savePensions", {
-    foreignPensions: [pension],
+    foreignPensions: withEditedEntry("pension", heldPensions?.foreignPensions, PENSION_SHOWN_KEYS, pension),
     ...(contributions?.length ? { overseasPensionContributions: contributions } : {}),
   });
 }
@@ -647,7 +713,12 @@ function handleSaveContributions() {
   const foreignPensions = heldPensions?.foreignPensions;
   ensureAuthorizedThen("saveContributions", {
     ...(foreignPensions?.length ? { foreignPensions } : {}),
-    overseasPensionContributions: [contribution],
+    overseasPensionContributions: withEditedEntry(
+      "contrib",
+      heldPensions?.overseasPensionContributions,
+      CONTRIBUTION_SHOWN_KEYS,
+      contribution,
+    ),
   });
 }
 

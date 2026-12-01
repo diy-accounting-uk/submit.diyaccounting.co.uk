@@ -184,6 +184,11 @@
             A UK pension reaches HMRC as an employment, and the State Pension as a state benefit. Enter pensions paid from abroad here.
           </p>
           <p id="pensionsHeld" class="hint"></p>
+          <div id="pensionPickGroup" class="form-group" hidden>
+            <label for="pensionPick">Pension to change</label>
+            <p id="pensionPick-hint" class="hint">Pick one HMRC holds to change it, or add a new one. The others stay as they are.</p>
+            <select id="pensionPick" name="pensionPick" aria-describedby="pensionPick-hint"></select>
+          </div>
           <div class="form-group">
             <label for="pensionCountry">Country the pension is paid from</label>
             <p id="pensionCountry-hint" class="hint">The three-letter country code, for example ESP for Spain or FRA for France.</p>
@@ -249,6 +254,11 @@
             Contributions your employer paid into an overseas pension scheme that are exempt from UK tax, and any relief you claim on them.
           </p>
           <p id="contributionsHeld" class="hint"></p>
+          <div id="contribPickGroup" class="form-group" hidden>
+            <label for="contribPick">Contribution to change</label>
+            <p id="contribPick-hint" class="hint">Pick one HMRC holds to change it, or add a new one. The others stay as they are.</p>
+            <select id="contribPick" name="contribPick" aria-describedby="contribPick-hint"></select>
+          </div>
           <div class="form-group">
             <label for="contribReference">Your reference for the scheme</label>
             <p id="contribReference-hint" class="hint">Up to 90 characters, if you have one.</p>

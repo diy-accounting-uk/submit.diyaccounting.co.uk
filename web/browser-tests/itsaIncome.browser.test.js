@@ -316,4 +316,50 @@ test.describe("ITSA other income", () => {
       },
     ]);
   });
+
+  test("edits the second held foreign pension and contribution and sends every held entry with its unshown fields", async ({ page }) => {
+    const pensions = {
+      foreignPensions: [
+        { countryCode: "ESP", taxableAmount: 5000, specialWithholdingTax: 120.5, foreignTaxCreditRelief: true },
+        { countryCode: "FRA", taxableAmount: 3000, amountBeforeTax: 3500 },
+      ],
+      overseasPensionContributions: [
+        { exemptEmployersPensionContribs: 800, customerReference: "FIRST" },
+        { exemptEmployersPensionContribs: 400, customerReference: "SECOND" },
+      ],
+    };
+    await loadPage(page, { pensions });
+    await expect(page.locator("#pensionPick option")).toHaveText(["ESP £5,000.00", "FRA £3,000.00", "Add a new foreign pension"]);
+    await page.locator("#pensionPick").selectOption("1");
+    await expect(page.locator("#pensionCountry")).toHaveValue("FRA");
+    await page.locator("#pensionTaxable").fill("3100");
+    await page.locator("#savePensionsBtn").click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your foreign pension.");
+
+    await page.locator("#contribPick").selectOption("1");
+    await expect(page.locator("#contribReference")).toHaveValue("SECOND");
+    await page.locator("#contribExempt").fill("450");
+    await page.locator("#saveContributionsBtn").click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your overseas pension contribution.");
+
+    await page.locator("#pensionPick").selectOption("new");
+    await expect(page.locator("#pensionCountry")).toHaveValue("");
+    await page.locator("#pensionCountry").fill("ITA");
+    await page.locator("#pensionTaxable").fill("700");
+    await page.locator("#savePensionsBtn").click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your foreign pension.");
+
+    const calls = await callsOf(page, "savePensionsIncome");
+    expect(calls[0].foreignPensions).toEqual([
+      pensions.foreignPensions[0],
+      { countryCode: "FRA", taxableAmount: 3100, amountBeforeTax: 3500 },
+    ]);
+    expect(calls[0].overseasPensionContributions).toEqual(pensions.overseasPensionContributions);
+    expect(calls[1].foreignPensions).toEqual(pensions.foreignPensions);
+    expect(calls[1].overseasPensionContributions).toEqual([
+      pensions.overseasPensionContributions[0],
+      { exemptEmployersPensionContribs: 450, customerReference: "SECOND" },
+    ]);
+    expect(calls[2].foreignPensions).toEqual([...pensions.foreignPensions, { countryCode: "ITA", taxableAmount: 700 }]);
+  });
 });
