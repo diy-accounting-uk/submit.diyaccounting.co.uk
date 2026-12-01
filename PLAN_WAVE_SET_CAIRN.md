@@ -21,7 +21,7 @@
 
 ## Status
 
-defined 2026-11-30
+defined 2026-11-30; approved 2026-12-01 (`/collab-loop cairn`); building wave 1
 
 ## The goal
 
@@ -69,7 +69,7 @@ All spreadsheets rows go to a spreadsheets-pool cloud worker (the `collab-loop` 
 
 PII19 and PII18 both change the book schema (PII18 adds `lossesBroughtForward` to `tax.selfEmployment`), so they run in one batch and bump the schema version in that order.
 
-State: pending
+State: building. Wave branch `claude/cairn-w01` (a0be4c32a) in `../spreadsheets.diyaccounting.co.uk`. Dispatched 2026-12-01 00:55 UTC: currency to blizzard, filings to apex (after its setup); cedar is the integrator; dynamo is spare. Landed: none.
 
 **W2** (from W1's gated tip; needs PII1's design on `main`)
 
@@ -122,7 +122,7 @@ State: pending
 
 Its pull request is independent of the other two and can merge any time its checks pass.
 
-State: building (lockfile refresh committed; `retire` 6.x to do)
+State: building. The ARC1 agent (laptop, Haiku) is on `retire` 6.x and `npm audit fix` in the worktree, 2026-12-01.
 
 ## Waves: submit
 
@@ -143,7 +143,7 @@ The wave branches live in this checkout as `claude/cairn-w01` and on. Code rows 
 
 `i18n/cy.toml`, `app/http-simulator/server.js`, `app/bin/server.js` (the Express routes) and `web/public/submit.catalogue.toml` are registries in every wave: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`. When W1 starts, the coordinator asks the operator for the `diya-submit-prod` yes that DRV1's batch needs.
 
-State: pending
+State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 to indigo, PII13 to jasper, PII9 to lantern, IAX1 to maple (kestrel's sync was refused); CT35, PII11 and OSYN1 run as laptop agents. IP1's Stripe prices run on the laptop when epoch's branch lands. Landed: none.
 
 **W2** (from W1's gated tip; IAX2 needs IAX1's design on `main`)
 
