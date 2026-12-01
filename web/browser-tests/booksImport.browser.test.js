@@ -1050,7 +1050,8 @@ test.describe("books import on the small company accounts page", () => {
       "from precision-code.diya-gl.zip for the period 2025-04-01 to 2026-03-31.",
       { timeout: 60_000 },
     );
-    await expect(page.locator("#currentTurnover")).toHaveValue("341283");
+    await expect(page.locator("#currentTurnover")).toHaveValue("339200");
+    await expect(page.locator("#currentOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#currentCostOfSales")).toHaveValue("18787");
     await expect(page.locator("#currentAdministrativeExpenses")).toHaveValue("151548");
     await expect(page.locator("#currentInterestReceivable")).toHaveValue("340");
@@ -1519,7 +1520,8 @@ test.describe("books import of a Company book's package on the accounts forms", 
     await chooseFile(page, filename, buffer);
 
     await expect(page.locator("#booksImportStatus")).toContainText("for the period 2025-04-01 to 2026-03-31.", { timeout: 120_000 });
-    await expect(page.locator("#currentTurnover")).toHaveValue("341283");
+    await expect(page.locator("#currentTurnover")).toHaveValue("339200");
+    await expect(page.locator("#currentOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
   });
 
