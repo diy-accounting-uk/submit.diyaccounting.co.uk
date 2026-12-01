@@ -112,6 +112,24 @@ describe("the simulator's income add-ons", () => {
     expect((await request(app).get(path)).status).toBe(404);
   });
 
+  test("keeps a contribution's SF74 reference and refuses one out of HMRC's pattern with FORMAT_SF74_REF", async () => {
+    const path = `/individuals/pensions-income/${NINO}/${taxYear}`;
+    const contribution = { exemptEmployersPensionContribs: 1200, sf74reference: "SF74-123456" };
+    expect(
+      (
+        await request(app)
+          .put(path)
+          .send({ overseasPensionContributions: [contribution] })
+      ).status,
+    ).toBe(204);
+    expect((await request(app).get(path)).body.overseasPensionContributions).toEqual([contribution]);
+    const refused = await request(app)
+      .put(path)
+      .send({ overseasPensionContributions: [{ exemptEmployersPensionContribs: 1, sf74reference: "SF74/123456" }] });
+    expect(refused.status).toBe(400);
+    expect(refused.body.code).toBe("FORMAT_SF74_REF");
+  });
+
   test("answers 404 to a read under the NOT_FOUND scenario", async () => {
     await request(app).put(`/individuals/dividends-income/uk/${NINO}/${taxYear}`).send({ ukDividends: 1 });
     const read = await request(app).get(`/individuals/dividends-income/uk/${NINO}/${taxYear}`).set("Gov-Test-Scenario", "NOT_FOUND");

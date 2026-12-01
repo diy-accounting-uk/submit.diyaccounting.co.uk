@@ -237,11 +237,12 @@ test.describe("ITSA other income", () => {
     await expect(page.locator("#contributionsHeld")).toHaveText("HMRC holds no overseas pension contributions for this tax year yet.");
     await page.locator("#contribReference").fill("PENSIONINCOME245");
     await page.locator("#contribExempt").fill("1999.99");
-    await page.locator("#contribQops").fill("q100000");
+    await page.locator("#contribQops").fill("QOPS000000");
     await page.locator("#contribDtrAmount").fill("250");
     await page.locator("#contribDtrCountry").fill("fra");
     await page.locator("#contribDtrArticle").fill("AB3211-1");
     await page.locator("#contribDtrTreaty").fill("Munich");
+    await page.locator("#contribSf74").fill("SF74-123456");
     await page.locator("#saveContributionsBtn").click();
 
     await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your overseas pension contribution.");
@@ -253,29 +254,31 @@ test.describe("ITSA other income", () => {
           {
             exemptEmployersPensionContribs: 1999.99,
             customerReference: "PENSIONINCOME245",
-            migrantMemReliefQopsRefNo: "Q100000",
+            migrantMemReliefQopsRefNo: "QOPS000000",
             dblTaxationRelief: 250,
             dblTaxationCountryCode: "FRA",
             dblTaxationArticle: "AB3211-1",
             dblTaxationTreaty: "Munich",
+            sf74reference: "SF74-123456",
           },
         ],
       },
     ]);
   });
 
-  test("refuses a contribution with no exempt amount, a QOPS reference out of pattern or treaty fields with no relief", async ({
+  test("refuses a contribution with no exempt amount, a reference out of HMRC's pattern or treaty fields with no relief", async ({
     page,
   }) => {
     await loadPage(page);
-    await page.locator("#contribQops").fill("Q12345");
+    await page.locator("#contribQops").fill("QOPS#1");
+    await page.locator("#contribSf74").fill("SF74/123456");
     await page.locator("#contribDtrCountry").fill("FR");
     await page.locator("#contribDtrTreaty").fill("Munich");
     await page.locator("#saveContributionsBtn").click();
 
     const summary = page.locator(".error-summary");
     await expect(summary).toContainText("Enter the employer's contributions exempt from UK tax");
-    await expect(summary).toContainText("Enter the QOPS reference as Q and six numbers");
+    await expect(summary.getByText("Use letters, numbers, spaces and - _ & ` ( ) : . ' ^ only, up to 90 characters")).toHaveCount(2);
     await expect(summary).toContainText("Enter the three-letter country code");
     await expect(summary).toContainText("Enter the double taxation relief, or leave the treaty fields blank");
     expect(await callsOf(page, "savePensionsIncome")).toEqual([]);

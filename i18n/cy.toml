@@ -32670,9 +32670,6 @@ cy = '''Cyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU'''
 hash = "a997f6c45bfe"
 cy = '''Cyfeirnod rhyddhad aelod mudol'''
 
-[strings."itsa-income.the-scheme-s-qops-reference-q-cd468f"]
-hash = "cd468fe75c7a"
-cy = '''Cyfeirnod QOPS y cynllun: Q a chwe rhif, er enghraifft Q123456. Gadewch ef yn wag os nad ydych yn hawlio’r rhyddhad.'''
 
 [strings."itsa-income.double-taxation-relief-b2a222"]
 hash = "b2a2221870a7"
@@ -32730,10 +32727,23 @@ cy = '''Mae gan CThEF eich cyfraniad pensiwn tramor.'''
 hash = "413aaa411bc4"
 cy = '''Rhowch gyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU'''
 
-[strings."itsa-income.error-contrib-qops"]
-hash = "78e481558bd5"
-cy = '''Rhowch y cyfeirnod QOPS fel Q a chwe rhif, er enghraifft Q123456'''
 
 [strings."itsa-income.error-contrib-dtr"]
 hash = "1bfe68239061"
 cy = '''Rhowch y rhyddhad trethiant dwbl, neu gadewch feysydd y cytuniad yn wag'''
+
+[strings."itsa-income.the-scheme-s-qops-reference-for-991508"]
+hash = "991508c92854"
+cy = '''Cyfeirnod QOPS y cynllun, er enghraifft QOPS000000. Gadewch ef yn wag os nad ydych yn hawlio’r rhyddhad.'''
+
+[strings."itsa-income.sf74-reference-3790b3"]
+hash = "3790b3e1e2db"
+cy = '''Cyfeirnod SF74'''
+
+[strings."itsa-income.the-reference-of-your-sf74-claim-ec39e8"]
+hash = "ec39e879e197"
+cy = '''Cyfeirnod eich hawliad SF74 am ryddhad cyfatebol trosiannol, er enghraifft SF74-123456. Gadewch ef yn wag os nad ydych wedi gwneud un.'''
+
+[strings."itsa-income.error-contrib-text"]
+hash = "fe6845f85d16"
+cy = '''Defnyddiwch lythrennau, rhifau, bylchau a - _ & ` ( ) : . ' ^ yn unig, hyd at 90 nod'''

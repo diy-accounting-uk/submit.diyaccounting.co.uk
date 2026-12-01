@@ -320,6 +320,24 @@ describe("the income add-on routes", () => {
     });
   });
 
+  test("the pensions save passes a contribution's SF74 reference and refuses one out of HMRC's pattern", async () => {
+    mockHmrcSuccess(mockFetch, {});
+    await pensionsIncomePut.ingestHandler(
+      writeEvent("PUT", { overseasPensionContributions: [{ exemptEmployersPensionContribs: 1200, sf74reference: "SF74-123456" }] }),
+    );
+    expect(onlyHmrcCall().body).toEqual({
+      overseasPensionContributions: [{ exemptEmployersPensionContribs: 1200, sf74reference: "SF74-123456" }],
+    });
+    mockFetch.mockClear();
+    for (const sf74reference of ["SF74/123456", "x".repeat(91), "   "]) {
+      const result = await pensionsIncomePut.ingestHandler(
+        writeEvent("PUT", { overseasPensionContributions: [{ exemptEmployersPensionContribs: 1, sf74reference }] }),
+      );
+      expect(result.statusCode, sf74reference).toBe(400);
+    }
+    expect(hmrcCalls()).toEqual([]);
+  });
+
   test("the pensions save refuses a country code HMRC would refuse, or nothing at all", async () => {
     expect(
       (await pensionsIncomePut.ingestHandler(writeEvent("PUT", { foreignPensions: [{ countryCode: "Spain", taxableAmount: 1 }] })))

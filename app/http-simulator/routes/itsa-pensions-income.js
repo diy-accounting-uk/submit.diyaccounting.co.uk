@@ -22,6 +22,8 @@ import {
 const PATH = "/individuals/pensions-income/:nino/:taxYear";
 const key = ({ nino, taxYear }) => `${normalisedNino(nino)}:${taxYear}`;
 const VALUE = error("FORMAT_VALUE", "The value must be between 0 and 99999999999.99");
+const CONTRIBUTION_TEXT = /^[0-9a-zA-Z{\u00C0-\u02FF\u2019}\- _&`():.'^]{1,90}$/;
+const SF74_REF = error("FORMAT_SF74_REF", "The provided SF74 reference is invalid");
 
 function pensionErrors({ foreignPensions = [], overseasPensionContributions = [] }) {
   const errors = [];
@@ -36,6 +38,8 @@ function pensionErrors({ foreignPensions = [], overseasPensionContributions = []
   for (const contribution of overseasPensionContributions) {
     if (!isAmount(contribution?.exemptEmployersPensionContribs)) errors.push(VALUE);
     if (contribution?.dblTaxationRelief !== undefined && !isAmount(contribution.dblTaxationRelief)) errors.push(VALUE);
+    const sf74 = contribution?.sf74reference;
+    if (sf74 !== undefined && (typeof sf74 !== "string" || !CONTRIBUTION_TEXT.test(sf74) || !sf74.trim())) errors.push(SF74_REF);
   }
   return errors;
 }

@@ -205,6 +205,7 @@ function renderContributions(contributions) {
   field("contribDtrCountry").value = first?.dblTaxationCountryCode ?? "";
   field("contribDtrArticle").value = first?.dblTaxationArticle ?? "";
   field("contribDtrTreaty").value = first?.dblTaxationTreaty ?? "";
+  field("contribSf74").value = first?.sf74reference ?? "";
 }
 
 async function loadYear(hmrcGrantId, savedText = "") {
@@ -573,8 +574,16 @@ function handleSavePensions() {
   });
 }
 
-const QOPS_REFERENCE = /^Q\d{6}$/;
+// HMRC's pattern for each text field of an overseas pension contribution.
+const CONTRIBUTION_TEXT = /^[0-9a-zA-Z{\u00C0-\u02FF\u2019}\- _&`():.'^]{1,90}$/;
 const COUNTRY_CODE = /^[A-Z]{3}$/;
+const CONTRIBUTION_TEXT_FIELDS = [
+  ["reference", "customerReference", "contribReference"],
+  ["qops", "migrantMemReliefQopsRefNo", "contribQops"],
+  ["dtrArticle", "dblTaxationArticle", "contribDtrArticle"],
+  ["dtrTreaty", "dblTaxationTreaty", "contribDtrTreaty"],
+  ["sf74", "sf74reference", "contribSf74"],
+];
 
 /** The overseas pension contribution the fields hold, or the problems that stop it being sent. */
 function readContribution(values) {
@@ -588,13 +597,16 @@ function readContribution(values) {
   } else {
     contribution.exemptEmployersPensionContribs = values.exempt;
   }
-  if (values.reference) contribution.customerReference = values.reference;
-  if (values.qops) {
-    if (QOPS_REFERENCE.test(values.qops)) contribution.migrantMemReliefQopsRefNo = values.qops;
+  for (const [value, key, id] of CONTRIBUTION_TEXT_FIELDS) {
+    if (!values[value]) continue;
+    if (CONTRIBUTION_TEXT.test(values[value])) contribution[key] = values[value];
     else
       errors.push({
-        id: "contribQops",
-        message: siteText("itsa-income.error-contrib-qops", "Enter the QOPS reference as Q and six numbers, for example Q123456"),
+        id,
+        message: siteText(
+          "itsa-income.error-contrib-text",
+          "Use letters, numbers, spaces and - _ & ` ( ) : . ' ^ only, up to 90 characters",
+        ),
       });
   }
   if (values.dtrAmount !== null) contribution.dblTaxationRelief = values.dtrAmount;
@@ -606,8 +618,6 @@ function readContribution(values) {
         message: siteText("itsa-income.error-country", "Enter the three-letter country code, for example ESP"),
       });
   }
-  if (values.dtrArticle) contribution.dblTaxationArticle = values.dtrArticle;
-  if (values.dtrTreaty) contribution.dblTaxationTreaty = values.dtrTreaty;
   const treatyParts = [values.dtrAmount !== null, Boolean(values.dtrCountry), Boolean(values.dtrArticle), Boolean(values.dtrTreaty)];
   if (treatyParts.some(Boolean) && values.dtrAmount === null) {
     errors.push({
@@ -623,11 +633,12 @@ function handleSaveContributions() {
   const { contribution, errors } = readContribution({
     reference: field("contribReference").value.trim(),
     exempt: moneyValue("contribExempt"),
-    qops: field("contribQops").value.trim().toUpperCase(),
+    qops: field("contribQops").value.trim(),
     dtrAmount: moneyValue("contribDtrAmount"),
     dtrCountry: field("contribDtrCountry").value.trim().toUpperCase(),
     dtrArticle: field("contribDtrArticle").value.trim(),
     dtrTreaty: field("contribDtrTreaty").value.trim(),
+    sf74: field("contribSf74").value.trim(),
   });
   if (!noProblems(errors.map(({ id, message }) => ({ input: field(id), message })))) return;
   const foreignPensions = heldPensions?.foreignPensions;

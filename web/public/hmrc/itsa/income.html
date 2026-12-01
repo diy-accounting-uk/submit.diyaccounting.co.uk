@@ -276,9 +276,9 @@
           <div class="form-group">
             <label for="contribQops">Migrant member relief reference</label>
             <p id="contribQops-hint" class="hint">
-              The scheme's QOPS reference: Q and six numbers, for example Q123456. Leave it blank if you do not claim the relief.
+              The scheme's QOPS reference, for example QOPS000000. Leave it blank if you do not claim the relief.
             </p>
-            <input type="text" id="contribQops" name="contribQops" spellcheck="false" aria-describedby="contribQops-hint" maxlength="7" />
+            <input type="text" id="contribQops" name="contribQops" spellcheck="false" aria-describedby="contribQops-hint" maxlength="90" />
           </div>
           <div class="form-group">
             <label for="contribDtrAmount">Double taxation relief</label>
@@ -329,6 +329,14 @@
               aria-describedby="contribDtrTreaty-hint"
               maxlength="90"
             />
+          </div>
+          <div class="form-group">
+            <label for="contribSf74">SF74 reference</label>
+            <p id="contribSf74-hint" class="hint">
+              The reference of your SF74 claim for transitional corresponding relief, for example SF74-123456. Leave it blank if you have
+              not made one.
+            </p>
+            <input type="text" id="contribSf74" name="contribSf74" spellcheck="false" aria-describedby="contribSf74-hint" maxlength="90" />
           </div>
           <div class="button-group">
             <button type="button" id="saveContributionsBtn" class="btn">Send the overseas pension contribution to HMRC</button>

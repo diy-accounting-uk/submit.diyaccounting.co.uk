@@ -3111,7 +3111,7 @@ window.WELSH_TEXT = {
   "itsa-income.error-account-name": "Rhowch enw o hyd at 32 o lythrennau, rhifau, bylchau ac & ' ( ) * , - . / @ £",
   "itsa-income.error-contrib-dtr": "Rhowch y rhyddhad trethiant dwbl, neu gadewch feysydd y cytuniad yn wag",
   "itsa-income.error-contrib-exempt": "Rhowch gyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU",
-  "itsa-income.error-contrib-qops": "Rhowch y cyfeirnod QOPS fel Q a chwe rhif, er enghraifft Q123456",
+  "itsa-income.error-contrib-text": "Defnyddiwch lythrennau, rhifau, bylchau a - _ & ` ( ) : . ' ^ yn unig, hyd at 90 nod",
   "itsa-income.error-country": "Rhowch y cod gwlad tair llythyren, er enghraifft ESP",
   "itsa-income.error-dividends": "Rhowch eich difidendau gan gwmnïau yn y DU neu gronfeydd yn y DU",
   "itsa-income.error-employer-name": "Rhowch enw’r cyflogwr",

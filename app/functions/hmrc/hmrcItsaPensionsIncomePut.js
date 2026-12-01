@@ -9,6 +9,15 @@ import { addOnParameters, defineAddOnRoute, moneyField, presentFields } from "..
 import { PENSIONS_API_VERSION } from "./hmrcItsaPensionsIncomeGet.js";
 
 const COUNTRY_CODE = /^[A-Z]{3}$/;
+// HMRC's pattern for each text field of an overseas pension contribution.
+const CONTRIBUTION_TEXT = /^[0-9a-zA-Z{\u00C0-\u02FF\u2019}\- _&`():.'^]{1,90}$/;
+const CONTRIBUTION_TEXT_FIELDS = [
+  "customerReference",
+  "migrantMemReliefQopsRefNo",
+  "dblTaxationArticle",
+  "dblTaxationTreaty",
+  "sf74reference",
+];
 
 /* v8 ignore start */
 export function apiEndpoint(app) {
@@ -36,6 +45,10 @@ export function extractAndValidateParameters(event, errorMessages) {
     const name = `overseasPensionContributions[${index}]`;
     const exempt = moneyField(contribution?.exemptEmployersPensionContribs, `${name}.exemptEmployersPensionContribs`, errorMessages);
     if (exempt === null) errorMessages.push(`Enter ${name}.exemptEmployersPensionContribs`);
+    for (const field of CONTRIBUTION_TEXT_FIELDS) {
+      const value = contribution?.[field];
+      if (value && (!CONTRIBUTION_TEXT.test(value) || !value.trim())) errorMessages.push(`${name}.${field} is not in HMRC's format`);
+    }
     return presentFields({
       customerReference: contribution?.customerReference || null,
       exemptEmployersPensionContribs: exempt,
@@ -44,6 +57,7 @@ export function extractAndValidateParameters(event, errorMessages) {
       dblTaxationCountryCode: contribution?.dblTaxationCountryCode || null,
       dblTaxationArticle: contribution?.dblTaxationArticle || null,
       dblTaxationTreaty: contribution?.dblTaxationTreaty || null,
+      sf74reference: contribution?.sf74reference || null,
     });
   });
   if (foreignPensions.length === 0 && overseasPensionContributions.length === 0) {
