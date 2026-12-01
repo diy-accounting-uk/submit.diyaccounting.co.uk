@@ -32189,6 +32189,8 @@ cy = '''PayPal yw rheolydd y taliad ei hun; mae ei <a href="https://www.paypal.c
 
 # == The privacy notice: a restore deletes again the data of anyone erased since the backup ==
 
-[strings."privacy.deletion-removes-your-data-from-the-9f4a4d"]
-hash = "9f4a4d50346c"
-cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Dim ond i adfer y gwasanaeth ar ôl methiant y byddwn yn adfer o gopi wrth gefn, a chyn i’r data a adferwyd gael ei ddefnyddio rydym yn dileu eto ddata unrhyw un a gafodd ei ddileu ers gwneud y copi wrth gefn hwnnw. I wneud hyn rydym yn cadw cofnod o bob dileu: cod unffordd ar gyfer eich cyfrif a’r dyddiad, dim byd arall, a gedwir am 2,600 diwrnod, y tu hwnt i’r amser y daw’r copi wrth gefn hynaf i ben.'''
+# == The privacy notice: the erasure record's copy in the backup account ==
+
+[strings."privacy.deletion-removes-your-data-from-the-c67281"]
+hash = "c67281405e60"
+cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Dim ond i adfer y gwasanaeth ar ôl methiant y byddwn yn adfer o gopi wrth gefn, a chyn i’r data a adferwyd gael ei ddefnyddio rydym yn dileu eto ddata unrhyw un a gafodd ei ddileu ers gwneud y copi wrth gefn hwnnw. I wneud hyn rydym yn cadw cofnod o bob dileu: cod unffordd ar gyfer eich cyfrif a’r dyddiad, dim byd arall, a gedwir am 2,600 diwrnod, y tu hwnt i’r amser y daw’r copi wrth gefn hynaf i ben. Mae copi o’r cofnod yn mynd i’n cyfrif wrth gefn ar wahân pan fyddwch yn cael eich dileu, fel ei fod yn para y tu hwnt i golli’r prif gyfrif.'''
