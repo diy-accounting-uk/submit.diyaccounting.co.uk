@@ -80,6 +80,7 @@ export const WELSH_PAGES = [
     ["vat-penalties", "hmrc/vat/vatPenalties.html"],
     ["vat-view-return", "hmrc/vat/viewVatReturn.html"],
     ["receipts", "hmrc/receipt/receipts.html"],
+    ["account-activity", "account-activity.html"],
   ].map(([id, en]) => ({ id, en, cy: `cy/${en}`, enUrl: `${SITE_ORIGIN}/${en}`, marks: "build" })),
 
   // LANG10b: the Income Tax pages, ids itsa-*.

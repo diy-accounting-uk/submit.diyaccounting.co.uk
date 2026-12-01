@@ -14,6 +14,7 @@ import co.uk.diyaccounting.submit.constructs.LambdaProps;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
 import java.util.List;
+import java.util.Map;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
@@ -33,10 +34,41 @@ import software.constructs.Construct;
 
 public class ActivityStack extends Stack {
 
+    // The activity events the customer's account activity history records; the same list, by
+    // kind, is ACCOUNT_ACTIVITY_EVENTS in app/services/accountActivity.js.
+    public static final List<String> ACCOUNT_ACTIVITY_EVENTS = List.of(
+            "login",
+            "bundle-granted",
+            "subscription-activated",
+            "pass-redeemed",
+            "activity-charge-paid",
+            "vat-return-submitted",
+            "hmrc-ct-return-submitted",
+            "companies-house-accounts-submitted",
+            "companies-house-confirmation-statement-submitted",
+            "companies-house-filing-submitted",
+            "companies-house-registered-email-address-filed",
+            "companies-house-registered-office-address-filed",
+            "itsa-self-employment-period-created",
+            "itsa-self-employment-period-amended",
+            "itsa-uk-property-period-created",
+            "itsa-uk-property-period-amended",
+            "itsa-foreign-property-period-created",
+            "itsa-foreign-property-period-amended",
+            "itsa-annual-submission-filed",
+            "itsa-uk-property-annual-submission-filed",
+            "itsa-foreign-property-annual-submission-filed",
+            "itsa-losses-and-claims-filed",
+            "itsa-tax-liability-adjustments-filed",
+            "itsa-final-declaration-submitted",
+            "book-saved",
+            "hmrc-token-exchanged");
+
     public final EventBus activityBus;
     public final Topic feedbackEngagementTopic;
     public final Lambda telegramForwarderLambda;
     public final Lambda signInActivityPublishLambda;
+    public final Lambda accountActivityRecordLambda;
 
     @Value.Immutable
     public interface ActivityStackProps extends StackProps, SubmitStackProps {
@@ -258,11 +290,61 @@ public class ActivityStack extends Stack {
         cfnOutput(
                 this, "SignInActivityPublishLambdaArn", this.signInActivityPublishLambda.ingestLambda.getFunctionArn());
 
+        // ============================================================================
+        // Account Activity Record Lambda + EventBridge Rule
+        // ============================================================================
+        // The customer's own history of sign-ins and account actions. Every event it records is
+        // already published to this bus where it starts, so one rule here, filtered to the
+        // events app/services/accountActivity.js lists, feeds one writer.
+        var accountActivityRecordEnv = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("ACCOUNT_ACTIVITY_DYNAMODB_TABLE_NAME", props.sharedNames().data.accountActivityTableName);
+        this.accountActivityRecordLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(props.sharedNames().activity.accountActivityRecordLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().activity.accountActivityRecordLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().activity.accountActivityRecordLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().activity.accountActivityRecordLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().activity.accountActivityRecordProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.seconds(10))
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(accountActivityRecordEnv)
+                        .errorsAlarmEvaluationPeriods(3)
+                        .errorsAlarmDatapointsToAlarm(2)
+                        .build());
+
+        Rule.Builder.create(this, "AccountActivityRule")
+                .ruleName(props.resourceNamePrefix() + "-account-activity")
+                .eventBus(this.activityBus)
+                .eventPattern(EventPattern.builder()
+                        .detailType(List.of("ActivityEvent"))
+                        .detail(Map.of("event", ACCOUNT_ACTIVITY_EVENTS))
+                        .build())
+                .targets(List.of(LambdaFunction.Builder.create(this.accountActivityRecordLambda.ingestLambda)
+                        .build()))
+                .build();
+
+        ITable accountActivityTable = Table.fromTableName(
+                this, "ImportedAccountActivityTable", props.sharedNames().data.accountActivityTableName);
+        accountActivityTable.grant(this.accountActivityRecordLambda.ingestLambda, "dynamodb:PutItem");
+
+        cfnOutput(
+                this, "AccountActivityRecordLambdaArn", this.accountActivityRecordLambda.ingestLambda.getFunctionArn());
+
         Lambda.stackHealthAlarm(
                 this,
                 props.resourceNamePrefix(),
                 "activity",
-                List.of(this.telegramForwarderLambda, this.signInActivityPublishLambda));
+                List.of(
+                        this.telegramForwarderLambda,
+                        this.signInActivityPublishLambda,
+                        this.accountActivityRecordLambda));
 
         infof("ActivityStack %s created successfully for %s", this.getNode().getId(), props.resourceNamePrefix());
     }

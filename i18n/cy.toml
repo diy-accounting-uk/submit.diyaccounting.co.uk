@@ -32014,3 +32014,163 @@ cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
 [strings."accessibility.last-updated-1-december-2026-7bdcc9"]
 hash = "7bdcc9075575"
 cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
+
+[strings."account-activity.title"]
+hash = "9a13982f9ddc"
+cy = '''Gweithgarwch eich cyfrif - DIY Accounting Submit'''
+
+[strings."account-activity.your-account-activity-81f9f6"]
+hash = "81f9f6f33559"
+cy = '''Gweithgarwch eich cyfrif'''
+
+[strings."account-activity.when-you-signed-in-and-what-c78128"]
+hash = "c78128ec1050"
+cy = '''Pryd y gwnaethoch fewngofnodi a beth wnaethoch gyda’ch cyfrif'''
+
+[strings."account-activity.we-keep-each-entry-for-13-f64315"]
+hash = "f643159926e1"
+cy = '''Rydym yn cadw pob cofnod am 13 mis. Os gwelwch fewngofnodi neu weithred nad ydych yn ei hadnabod, ysgrifennwch at <a href="mailto:support@diyaccounting.co.uk">support@diyaccounting.co.uk</a>.'''
+
+[strings."account-activity.when-cf9c7a"]
+hash = "cf9c7aa24a26"
+cy = '''Pryd'''
+
+[strings."account-activity.what-f8cf83"]
+hash = "f8cf83a76a98"
+cy = '''Beth'''
+
+[strings."account-activity.where-1daaa3"]
+hash = "1daaa38f33cd"
+cy = '''Ble'''
+
+[strings."account-activity.no-account-activity-yet-81271a"]
+hash = "81271a202df4"
+cy = '''Dim gweithgarwch ar y cyfrif eto.'''
+
+[strings."account-activity.show-older-activity-c2a079"]
+hash = "c2a079f513bf"
+cy = '''Dangos gweithgarwch hŷn'''
+
+[strings."account-activity.sign-in-to-see-your-account-b08f28"]
+hash = "b08f28fed4d8"
+cy = '''Mewngofnodwch i weld gweithgarwch eich cyfrif'''
+
+[strings."account-activity.sign-in-to-see-when-you-aeeb5e"]
+hash = "aeeb5ef592c1"
+cy = '''Mewngofnodwch i weld pryd y gwnaethoch fewngofnodi a’r gweithredoedd a wnaethoch ar eich cyfrif.'''
+
+[strings."account-activity.signed-in"]
+hash = "ca566c8968e7"
+cy = '''Wedi mewngofnodi'''
+
+[strings."account-activity.bundle-added"]
+hash = "628100f04fc5"
+cy = '''Bwndel wedi’i ychwanegu'''
+
+[strings."account-activity.subscription-started"]
+hash = "e75b913b27ed"
+cy = '''Tanysgrifiad wedi dechrau'''
+
+[strings."account-activity.pass-used"]
+hash = "9fdf16ab2289"
+cy = '''Tocyn wedi’i ddefnyddio'''
+
+[strings."account-activity.filing-fee-paid"]
+hash = "65c656c2adab"
+cy = '''Ffi ffeilio wedi’i thalu'''
+
+[strings."account-activity.vat-return-sent"]
+hash = "27b5d0a56ed8"
+cy = '''Ffurflen TAW wedi’i hanfon at CThEF'''
+
+[strings."account-activity.ct-return-sent"]
+hash = "fdacaabb24d5"
+cy = '''Ffurflen Dreth Gorfforaeth wedi’i hanfon at CThEF'''
+
+[strings."account-activity.accounts-sent"]
+hash = "7368cf3dcc25"
+cy = '''Cyfrifon wedi’u hanfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.confirmation-statement-sent"]
+hash = "dc1a12265f52"
+cy = '''Datganiad cadarnhau wedi’i anfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.ch-filing-sent"]
+hash = "3959630d3e87"
+cy = '''Ffeilio wedi’i anfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.registered-email-sent"]
+hash = "e0a20f04bbf0"
+cy = '''Cyfeiriad e-bost cofrestredig wedi’i anfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.registered-office-sent"]
+hash = "7308ed6de822"
+cy = '''Cyfeiriad swyddfa gofrestredig wedi’i anfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.final-declaration-sent"]
+hash = "2b61ed142644"
+cy = '''Datganiad terfynol Treth Incwm wedi’i anfon at CThEF'''
+
+[strings."account-activity.book-saved"]
+hash = "9a4066a17718"
+cy = '''Llyfr DIYA-GL wedi’i gadw'''
+
+[strings."account-activity.hmrc-access-granted"]
+hash = "f148ff8d5b86"
+cy = '''Mynediad CThEF wedi’i roi'''
+
+[strings."account-activity.where-website"]
+hash = "60b896e5173a"
+cy = '''Y wefan hon'''
+
+[strings."account-activity.where-diya-gl"]
+hash = "83363423e6ba"
+cy = '''DIYA-GL'''
+
+[strings."account-activity.where-assistant"]
+hash = "c59fb741b17e"
+cy = '''Cynorthwyydd AI'''
+
+[strings."account-activity.signed-in-with"]
+hash = "c05b558f4f50"
+cy = '''Wedi mewngofnodi gyda {provider}'''
+
+[strings."account-activity.itsa-update-sent"]
+hash = "ea3dcd5bc66a"
+cy = '''Diweddariad Treth Incwm wedi’i anfon at CThEF'''
+
+[strings."account-activity.load-failed"]
+hash = "3a955fc9322c"
+cy = '''Nid oedd modd llwytho gweithgarwch eich cyfrif. Rhowch gynnig arall arni nes ymlaen.'''
+
+[strings."account-activity.none"]
+hash = "81271a202df4"
+cy = '''Dim gweithgarwch ar y cyfrif eto.'''
+
+[strings."bundles.your-account-activity-when-you-signed-d49f32"]
+hash = "d49f323b53c8"
+cy = '''<a href="account-activity.html">Gweithgarwch eich cyfrif</a>: pryd y gwnaethoch fewngofnodi a beth wnaethoch gyda’ch cyfrif.'''
+
+[strings."privacy.your-account-activity-each-sign-in-f99c73"]
+hash = "f99c736fcd8b"
+cy = '''Gweithgarwch eich cyfrif (pob mewngofnodi gyda’i ddarparwr, a phob bwndel, ffeilio, cadw llyfr DIYA-GL a rhoi mynediad CThEF), a ddangosir i chi ar dudalen gweithgarwch y cyfrif. Ni chedwir cyfeiriad IP.'''
+
+[strings."privacy.13-months-efae70"]
+hash = "efae70095fc4"
+cy = '''13 mis'''
+
+[strings."privacy.letting-you-check-your-own-sign-cde3ae"]
+hash = "cde3aea11761"
+cy = '''Gadael i chi wirio’ch mewngofnodi a’ch gweithredoedd eich hun ar y cyfrif'''
+
+[strings."account-activity.column-when"]
+hash = "cf9c7aa24a26"
+cy = '''Pryd'''
+
+[strings."account-activity.column-what"]
+hash = "f8cf83a76a98"
+cy = '''Beth'''
+
+[strings."account-activity.column-where"]
+hash = "1daaa38f33cd"
+cy = '''Ble'''

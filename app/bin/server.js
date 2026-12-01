@@ -162,6 +162,7 @@ import { apiEndpoint as passHeldGetApiEndpoint } from "../functions/account/pass
 import { apiEndpoint as passCampaignGetApiEndpoint } from "../functions/account/passCampaignGet.js";
 import { apiEndpoint as passGeneratePostApiEndpoint } from "../functions/account/passGeneratePost.js";
 import { apiEndpoint as passMyPassesGetApiEndpoint } from "../functions/account/passMyPassesGet.js";
+import { apiEndpoint as accountActivityGetApiEndpoint } from "../functions/account/accountActivityGet.js";
 import { apiEndpoint as commissionMineGetApiEndpoint } from "../functions/account/commissionMineGet.js";
 import { apiEndpoint as passDeletePostApiEndpoint } from "../functions/account/passDeletePost.js";
 import { apiEndpoint as interestPostApiEndpoint } from "../functions/account/interestPost.js";
@@ -548,6 +549,7 @@ passHeldGetApiEndpoint(app);
 passCampaignGetApiEndpoint(app);
 passGeneratePostApiEndpoint(app);
 passMyPassesGetApiEndpoint(app);
+accountActivityGetApiEndpoint(app);
 commissionMineGetApiEndpoint(app);
 passDeletePostApiEndpoint(app);
 interestPostApiEndpoint(app);
