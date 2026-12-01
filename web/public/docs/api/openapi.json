@@ -1223,6 +1223,362 @@
         }
       }
     },
+    "/hmrc/itsa/account/balance" : {
+      "get" : {
+        "summary" : "Retrieve an ITSA account's balance and transactions",
+        "description" : "Retrieves the balance, the amounts due and the charges of a Self Assessment account",
+        "operationId" : "getItsaAccountBalance",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "query",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "fromDate",
+          "in" : "query",
+          "required" : false,
+          "description" : "Start date in the format YYYY-MM-DD, with toDate, at most 732 days apart",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "toDate",
+          "in" : "query",
+          "required" : false,
+          "description" : "End date in the format YYYY-MM-DD, with fromDate",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "docNumber",
+          "in" : "query",
+          "required" : false,
+          "description" : "A charge's document number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "onlyOpenItems",
+          "in" : "query",
+          "required" : false,
+          "description" : "True to list open items only",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox test scenario",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        }, {
+          "name" : "runFraudPreventionHeaderValidation",
+          "in" : "query",
+          "required" : false,
+          "description" : "When true, validates HMRC Fraud Prevention Headers",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
+    "/hmrc/itsa/account/charge-history" : {
+      "get" : {
+        "summary" : "Retrieve an ITSA charge's history",
+        "description" : "Retrieves the history of one Self Assessment charge by its transaction id or charge reference",
+        "operationId" : "getItsaAccountChargeHistory",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "query",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "transactionId",
+          "in" : "query",
+          "required" : false,
+          "description" : "The charge's transaction id, or give chargeReference",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "chargeReference",
+          "in" : "query",
+          "required" : false,
+          "description" : "The charge reference, or give transactionId",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox test scenario",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        }, {
+          "name" : "runFraudPreventionHeaderValidation",
+          "in" : "query",
+          "required" : false,
+          "description" : "When true, validates HMRC Fraud Prevention Headers",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
+    "/hmrc/itsa/account/coding-out" : {
+      "get" : {
+        "summary" : "Retrieve ITSA coding-out amounts",
+        "description" : "Retrieves the Self Assessment amounts collected through the tax code for a tax year",
+        "operationId" : "getItsaCodingOutAmounts",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "query",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "taxYear",
+          "in" : "query",
+          "required" : true,
+          "description" : "Tax year in the format YYYY-YY",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "source",
+          "in" : "query",
+          "required" : false,
+          "description" : "latest, hmrcHeld or user",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox test scenario",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        }, {
+          "name" : "runFraudPreventionHeaderValidation",
+          "in" : "query",
+          "required" : false,
+          "description" : "When true, validates HMRC Fraud Prevention Headers",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
+    "/hmrc/itsa/account/coding-out-status" : {
+      "get" : {
+        "summary" : "Retrieve ITSA coding-out status",
+        "description" : "Retrieves whether the customer opted out of coding out for a tax year",
+        "operationId" : "getItsaCodingOutStatus",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "query",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "taxYear",
+          "in" : "query",
+          "required" : true,
+          "description" : "Tax year in the format YYYY-YY",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox test scenario",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        }, {
+          "name" : "runFraudPreventionHeaderValidation",
+          "in" : "query",
+          "required" : false,
+          "description" : "When true, validates HMRC Fraud Prevention Headers",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
+    "/hmrc/itsa/account/payments" : {
+      "get" : {
+        "summary" : "Retrieve an ITSA account's payments and allocations",
+        "description" : "Retrieves the payments made to a Self Assessment account and how HMRC allocated them",
+        "operationId" : "getItsaAccountPayments",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "query",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "fromDate",
+          "in" : "query",
+          "required" : false,
+          "description" : "Start date in the format YYYY-MM-DD, with toDate",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "toDate",
+          "in" : "query",
+          "required" : false,
+          "description" : "End date in the format YYYY-MM-DD, with fromDate",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "paymentLot",
+          "in" : "query",
+          "required" : false,
+          "description" : "A payment lot, with paymentLotItem",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "paymentLotItem",
+          "in" : "query",
+          "required" : false,
+          "description" : "A payment lot item, with paymentLot",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox test scenario",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        }, {
+          "name" : "runFraudPreventionHeaderValidation",
+          "in" : "query",
+          "required" : false,
+          "description" : "When true, validates HMRC Fraud Prevention Headers",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
+    "/hmrc/itsa/account/penalties" : {
+      "get" : {
+        "summary" : "Retrieve ITSA penalties",
+        "description" : "Retrieves the late submission and late payment penalties of a Self Assessment account",
+        "operationId" : "getItsaPenalties",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "query",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox test scenario",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        }, {
+          "name" : "runFraudPreventionHeaderValidation",
+          "in" : "query",
+          "required" : false,
+          "description" : "When true, validates HMRC Fraud Prevention Headers",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
     "/hmrc/itsa/bsas/foreign-property" : {
       "get" : {
         "summary" : "Retrieve an ITSA foreign property business source adjustable summary",
