@@ -1627,3 +1627,54 @@ describe("the Schedule 1 notes of a small company", () => {
     expect(xhtml).toContain("Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd");
   });
 });
+
+describe("the Format 1 lines for distribution costs, other operating income and interest payable", () => {
+  const year = {
+    turnover: 100000,
+    costOfSales: 40000,
+    grossProfit: 60000,
+    distributionCosts: 5000,
+    administrativeExpenses: 20000,
+    otherOperatingIncome: 3000,
+    operatingProfit: 38000,
+    interestReceivable: 100,
+    interestPayable: 1100,
+    profitBeforeTax: 37000,
+    tax: 7000,
+    profit: 30000,
+  };
+
+  test("a Format 1 year with the three lines adds up and carries their facts", () => {
+    expect(profitAndLossProblems(year)).toEqual([]);
+    const xhtml = buildSmallCompanyAccounts({ ...WITH_COMPARATIVES, profitAndLoss: { current: year, prior: year } });
+    for (const concept of ["core:DistributionCosts", "core:OtherOperatingIncomeFormat1", "core:InterestPayableSimilarChargesFinanceCosts"]) {
+      expect(xhtml.match(new RegExp(`name="${concept}"`, "g"))).toHaveLength(2);
+    }
+    expect(xhtml).toContain("Distribution costs");
+    expect(xhtml).toContain("Other operating income");
+    expect(xhtml).toContain("Interest payable and similar expenses");
+  });
+
+  test("a year that does not add up through the three lines is refused", () => {
+    expect(profitAndLossProblems({ ...year, distributionCosts: 4000 })).toContain(
+      "operatingProfit must equal grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome",
+    );
+    expect(profitAndLossProblems({ ...year, interestPayable: 0 })).toContain(
+      "profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable",
+    );
+  });
+
+  test("a company with none of the three lines prints none of them", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    expect(xhtml).not.toContain('name="core:DistributionCosts"');
+    expect(xhtml).not.toContain('name="core:OtherOperatingIncomeFormat1"');
+    expect(xhtml).not.toContain('name="core:InterestPayableSimilarChargesFinanceCosts"');
+  });
+
+  test("the three concepts are in the FRC taxonomy", () => {
+    const known = new Set(loadFrcTaxonomyConcepts());
+    for (const key of ["distributionCosts", "otherOperatingIncomeFormat1", "interestPayable"]) {
+      expect(known).toContain(`${CONCEPTS[key].prefix}:${CONCEPTS[key].name}`);
+    }
+  });
+});

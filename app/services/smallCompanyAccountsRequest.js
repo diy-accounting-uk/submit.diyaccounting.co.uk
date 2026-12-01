@@ -9,6 +9,7 @@
 import {
   SMALL_COMPANY_BALANCE_SHEET_LINES,
   SMALL_COMPANY_OPTIONAL_BALANCE_SHEET_LINES,
+  withOptionalProfitAndLossLines,
   SMALL_COMPANY_POLICY_FIELDS,
   balanceSheetBreakdownProblems,
   PROFIT_AND_LOSS_FORMATS,
@@ -94,7 +95,8 @@ function readBalanceSheetYear(values, label, errorMessages) {
 }
 
 function readProfitAndLossYear(values, format, label, errorMessages) {
-  const figures = readFigures(values, profitAndLossLinesOf(format), label, errorMessages);
+  const stated = withOptionalProfitAndLossLines(values && typeof values === "object" ? values : undefined, format);
+  const figures = readFigures(stated, profitAndLossLinesOf(format), label, errorMessages);
   if (allFinite(figures)) {
     for (const problem of profitAndLossProblemsOf(figures, format)) errorMessages.push(`${label}: ${problem}`);
   }

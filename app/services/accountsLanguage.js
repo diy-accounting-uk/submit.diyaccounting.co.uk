@@ -203,6 +203,7 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Cost of sales": "Cost gwerthiannau",
   "Gross profit": "Elw gros",
   "Administrative expenses": "Treuliau gweinyddol",
+  "Distribution costs": "Costau dosbarthu",
   "Operating profit": "Elw gweithredol",
   "Interest receivable and similar income": "Llog derbyniadwy ac incwm tebyg",
   "Interest payable and similar expenses": "Llog taladwy a threuliau tebyg",

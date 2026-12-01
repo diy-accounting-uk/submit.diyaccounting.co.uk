@@ -154,13 +154,33 @@ const SMALL_COMPANY_PROFIT_AND_LOSS_LINES = [
   "turnover",
   "costOfSales",
   "grossProfit",
+  "distributionCosts",
   "administrativeExpenses",
+  "otherOperatingIncome",
   "operatingProfit",
   "interestReceivable",
+  "interestPayable",
   "profitBeforeTax",
   "tax",
   "profit",
 ];
+
+// The Format 1 lines a company without them leaves out: absent is 0, and the account prints a line
+// only when a year holds an amount on it.
+export const SMALL_COMPANY_OPTIONAL_PROFIT_AND_LOSS_LINES = ["distributionCosts", "otherOperatingIncome", "interestPayable"];
+
+/**
+ * Format 1 figures with each optional line absent taken as 0; Format 2 figures as given.
+ * @param {object|undefined} figures
+ * @param {1|2} format
+ * @returns {object|undefined}
+ */
+export function withOptionalProfitAndLossLines(figures, format) {
+  if (!figures || format === 2) return figures;
+  const filled = { ...figures };
+  for (const line of SMALL_COMPANY_OPTIONAL_PROFIT_AND_LOSS_LINES) filled[line] ??= 0;
+  return filled;
+}
 
 export const SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LINES = [
   "turnover",
@@ -246,9 +266,12 @@ const PROFIT_AND_LOSS_CONCEPT_KEY = {
   turnover: "turnoverRevenue",
   costOfSales: "costSales",
   grossProfit: "grossProfitLoss",
+  distributionCosts: "distributionCosts",
   administrativeExpenses: "administrativeExpenses",
+  otherOperatingIncome: "otherOperatingIncomeFormat1",
   operatingProfit: "operatingProfitLoss",
   interestReceivable: "otherInterestReceivable",
+  interestPayable: "interestPayable",
   profitBeforeTax: "profitLossBeforeTax",
   tax: "taxOnProfitLoss",
   profit: "profitLoss",
@@ -305,9 +328,12 @@ const PROFIT_AND_LOSS_LABEL = {
   turnover: "Turnover",
   costOfSales: "Cost of sales",
   grossProfit: "Gross profit",
+  distributionCosts: "Distribution costs",
   administrativeExpenses: "Administrative expenses",
+  otherOperatingIncome: "Other operating income",
   operatingProfit: "Operating profit",
   interestReceivable: "Interest receivable and similar income",
+  interestPayable: "Interest payable and similar expenses",
   profitBeforeTax: "Profit on ordinary activities before taxation",
   tax: "Tax on profit on ordinary activities",
   profit: "Profit for the financial year",
@@ -337,13 +363,14 @@ export function withBalanceSheetTotals(figures) {
  * @param {object} figures - the lines of SMALL_COMPANY_PROFIT_AND_LOSS_LINES
  * @returns {string[]}
  */
-export function profitAndLossProblems(figures) {
+export function profitAndLossProblems(stated) {
+  const figures = withOptionalProfitAndLossLines(stated, 1);
   const problems = [];
   if (figures.grossProfit !== figures.turnover - figures.costOfSales) problems.push("grossProfit must equal turnover less costOfSales");
-  if (figures.operatingProfit !== figures.grossProfit - figures.administrativeExpenses)
-    problems.push("operatingProfit must equal grossProfit less administrativeExpenses");
-  if (figures.profitBeforeTax !== figures.operatingProfit + figures.interestReceivable)
-    problems.push("profitBeforeTax must equal operatingProfit plus interestReceivable");
+  if (figures.operatingProfit !== figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome)
+    problems.push("operatingProfit must equal grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome");
+  if (figures.profitBeforeTax !== figures.operatingProfit + figures.interestReceivable - figures.interestPayable)
+    problems.push("profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable");
   if (figures.profit !== figures.profitBeforeTax - figures.tax) problems.push("profit must equal profitBeforeTax less tax");
   return problems;
 }
@@ -417,9 +444,12 @@ const PROFIT_AND_LOSS_ROW = {
   turnover: {},
   costOfSales: { deduction: true },
   grossProfit: { style: "subtotal" },
+  distributionCosts: { deduction: true },
   administrativeExpenses: { deduction: true },
+  otherOperatingIncome: {},
   operatingProfit: { style: "subtotal" },
   interestReceivable: {},
+  interestPayable: { deduction: true },
   profitBeforeTax: { style: "subtotal" },
   tax: { deduction: true },
   profit: { style: "total" },
@@ -460,7 +490,10 @@ const FORMAT_DETAILS = {
 
 function profitAndLossPage({ heading, refs, current, prior, columns, format }) {
   const details = FORMAT_DETAILS[format];
-  const rows = details.lines.map((line) => {
+  const printed = details.lines.filter(
+    (line) => format === 2 || !SMALL_COMPANY_OPTIONAL_PROFIT_AND_LOSS_LINES.includes(line) || current[line] !== 0 || (prior?.[line] ?? 0) !== 0,
+  );
+  const rows = printed.map((line) => {
     const { deduction, style } = details.rows[line];
     const conceptKey = details.concepts[line];
     const cells = [recordFigure(money(conceptKey, refs.current, current[line]), current[line], { deduction })];
@@ -898,9 +931,16 @@ ${principalActivitySentence(input.principalActivity, refs)}
  * @param {{shareClass: string, nominalValue: number}} [input.shareCapital] - adds a share capital note; the shares issued are the called up share capital over the nominal value
  * @returns {string} the XHTML document
  */
-export function buildSmallCompanyAccounts(input) {
-  const profitAndLossFormat = input.profitAndLossFormat ?? 1;
+export function buildSmallCompanyAccounts(request) {
+  const profitAndLossFormat = request.profitAndLossFormat ?? 1;
   if (!PROFIT_AND_LOSS_FORMATS.includes(profitAndLossFormat)) throw new Error("profitAndLossFormat must be 1 or 2");
+  const input = {
+    ...request,
+    profitAndLoss: {
+      current: withOptionalProfitAndLossLines(request.profitAndLoss.current, profitAndLossFormat),
+      ...(request.profitAndLoss.prior ? { prior: withOptionalProfitAndLossLines(request.profitAndLoss.prior, profitAndLossFormat) } : {}),
+    },
+  };
   const priorBalanceSheet = input.balanceSheet.prior;
   for (const [label, figures] of [
     ["current", input.balanceSheet.current],

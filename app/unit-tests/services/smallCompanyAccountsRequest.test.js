@@ -42,7 +42,36 @@ describe("services/smallCompanyAccountsRequest profit and loss format", () => {
     const { result, errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT));
     expect(errors).toEqual([]);
     expect(result.profitAndLossFormat).toBe(1);
-    expect(Object.keys(result.profitAndLoss.current)).toEqual(Object.keys(SMALL_COMPANY_CASE_INPUT.profitAndLoss.current));
+    expect(result.profitAndLoss.current).toEqual({
+      ...SMALL_COMPANY_CASE_INPUT.profitAndLoss.current,
+      distributionCosts: 0,
+      otherOperatingIncome: 0,
+      interestPayable: 0,
+    });
+  });
+
+  test("a Format 1 year with distribution costs, other operating income and interest payable adds up through them", () => {
+    const current = {
+      turnover: 100000,
+      costOfSales: 40000,
+      grossProfit: 60000,
+      distributionCosts: 5000,
+      administrativeExpenses: 20000,
+      otherOperatingIncome: 3000,
+      operatingProfit: 38000,
+      interestReceivable: 100,
+      interestPayable: 1100,
+      profitBeforeTax: 37000,
+      tax: 7000,
+      profit: 30000,
+    };
+    const body = sectionFrom(SMALL_COMPANY_CASE_INPUT);
+    body.profitAndLoss = { currentYear: current, priorYear: current };
+    const { result, errors } = validate(body);
+    expect(errors).toEqual([]);
+    expect(result.profitAndLoss.current).toEqual(current);
+    const { errors: wrong } = validate({ ...body, profitAndLoss: { currentYear: { ...current, interestPayable: 1000 }, priorYear: current } });
+    expect(wrong.join(" ")).toContain("profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable");
   });
 
   test("a Format 2 body validates and keeps the Format 2 lines for both years", () => {

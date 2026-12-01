@@ -154,6 +154,8 @@ export const CONCEPTS = {
   costSales: { prefix: "core", name: "CostSales" },
   grossProfitLoss: { prefix: "core", name: "GrossProfitLoss" },
   administrativeExpenses: { prefix: "core", name: "AdministrativeExpenses" },
+  distributionCosts: { prefix: "core", name: "DistributionCosts" },
+  otherOperatingIncomeFormat1: { prefix: "core", name: "OtherOperatingIncomeFormat1" },
   operatingProfitLoss: { prefix: "core", name: "OperatingProfitLoss" },
   otherInterestReceivable: { prefix: "core", name: "OtherInterestReceivableSimilarIncomeFinanceIncome" },
   profitLossBeforeTax: { prefix: "core", name: "ProfitLossOnOrdinaryActivitiesBeforeTax" },
