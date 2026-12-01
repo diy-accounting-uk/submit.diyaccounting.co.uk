@@ -32298,3 +32298,19 @@ cy = '''Talu eich bil treth Hunanasesiad'''
 [strings."sa-pay.link-tax-code"]
 hash = "a3360fb78e4f"
 cy = '''Drwy eich cod treth'''
+
+[strings."itsa-account.main-agent-only"]
+hash = "773dd7de7c98"
+cy = '''Dim ond prif asiant eich cleient sy’n gallu gweld ei gyfrif CThEF'''
+
+[strings."itsa-account.connect-on-practice-page"]
+hash = "cccea7f3c41c"
+cy = '''Cysylltwch â CThEF ar dudalen y practis, yna agorwch y cyfrif eto.'''
+
+[strings."itsa-account.agent-client"]
+hash = "cdd557fa7739"
+cy = '''Rydych yn gweld cyfrif {client} fel ei asiant, gyda chysylltiad CThEF eich practis.'''
+
+[strings."itsa-account.agent-client-unnamed"]
+hash = "f4b9fda93c36"
+cy = '''Rydych yn gweld cyfrif eich cleient fel ei asiant, gyda chysylltiad CThEF eich practis.'''
