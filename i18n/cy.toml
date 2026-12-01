@@ -34689,10 +34689,6 @@ hash = "61537b08076b"
 cy = '''Ei swyddfa gofrestredig, neu ei brif fan busnes os yw’n anghorfforedig'''
 
 # == The small company accounts form's secured debts by creditor line, ids ch-small-company.* and ch.accounts.remove-row ==
-[strings."ch-small-company.debts-secured-on-the-company-s-034234"]
-hash = "034234983730"
-cy = '''Dyledion wedi’u sicrhau ar asedau’r cwmni: un rhes ar gyfer pob llinell credydwyr sy’n dal rhai.'''
-
 [strings."ch-small-company.creditor-line-f546d0"]
 hash = "f546d0f90ca7"
 cy = '''Llinell credydwyr'''
@@ -34742,10 +34738,6 @@ hash = "a334dfdbdf1c"
 cy = '''Dileu hwn'''
 
 # == The small company accounts form's exceptional items by profit and loss line, ids ch-small-company.* ==
-[strings."ch-small-company.exceptional-items-one-row-for-each-1f9e3c"]
-hash = "1f9e3c548254"
-cy = '''Eitemau eithriadol: un rhes ar gyfer pob llinell elw a cholled sy’n dal eitem o faint neu achlysur eithriadol.'''
-
 [strings."ch-small-company.profit-and-loss-line-53259c"]
 hash = "53259c45c859"
 cy = '''Llinell elw a cholled'''
@@ -34807,10 +34799,6 @@ hash = "640474dc14c6"
 cy = '''Ychwanegu eitem eithriadol arall'''
 
 # == The small company accounts form's related party transactions, ids ch-small-company.* ==
-[strings."ch-small-company.related-party-transactions-one-row-for-044ae8"]
-hash = "044ae800745b"
-cy = '''Trafodion â phartïon cysylltiedig: un rhes ar gyfer pob trafodiad i’w ddatgelu.'''
-
 [strings."ch-small-company.the-related-party-and-the-relationship-80b37f"]
 hash = "80b37f771b42"
 cy = '''Y parti cysylltiedig a’r berthynas'''
@@ -34826,3 +34814,24 @@ cy = '''Swm y trafodiad'''
 [strings."ch-small-company.add-another-related-party-transaction-95f301"]
 hash = "95f301cbf835"
 cy = '''Ychwanegu trafodiad arall â pharti cysylltiedig'''
+
+# == The small company accounts form's Schedule 1 note hints, ids ch.accounts.field-*-hint ==
+[strings."ch.accounts.field-secured-debts-hint"]
+hash = "7eca8cff5095"
+cy = '''Un rhes ar gyfer pob llinell credydwyr sy’n dal dyled a sicrhaodd y cwmni, gyda natur a ffurf y sicrwydd.'''
+
+[strings."ch.accounts.field-exceptional-items-hint"]
+hash = "974587d42731"
+cy = '''Swm a natur pob eitem o incwm neu wariant o faint neu achlysur eithriadol.'''
+
+[strings."ch.accounts.field-events-after-period-hint"]
+hash = "8735038abf1c"
+cy = '''Natur ac effaith ariannol digwyddiadau perthnasol ar ôl dyddiad y fantolen nad yw’r cyfrifon yn eu hadlewyrchu.'''
+
+[strings."ch.accounts.field-parent-undertaking-hint"]
+hash = "d71c7149412d"
+cy = '''Llenwch hwn pan fo’r cwmni’n ymgymeriad is-gwmni.'''
+
+[strings."ch.accounts.field-related-parties-hint"]
+hash = "977a8fe2dd39"
+cy = '''Trafodion perthnasol â pherchnogion, â chwmnïau y mae gan y cwmni fuddiant cyfranogol ynddynt, neu â chyfarwyddwyr, na chawsant eu cwblhau o dan amodau arferol y farchnad.'''
