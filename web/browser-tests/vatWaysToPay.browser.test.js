@@ -15,6 +15,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "../public/lib/vat-payment-links.js";
+import { HMRC_SELF_ASSESSMENT_BANK_DETAILS } from "../public/lib/self-assessment-payment-links.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const BASE = "http://localhost:3000";
@@ -61,7 +62,7 @@ async function serveSite(page, { language = "en", environment = "ci", startAnswe
     const pathname = decodeURIComponent(url.pathname);
     if (pathname === "/host.html") return route.fulfill({ status: 200, contentType: "text/html", body: hostPage(language) });
     if (pathname === "/submit.environment-name.txt") return route.fulfill({ status: 200, contentType: "text/plain", body: environment });
-    if (pathname.startsWith("/api/v1/hmrc/vat/payment")) {
+    if (/^\/api\/v1\/hmrc\/(vat|itsa)\/payment/.test(pathname)) {
       requests.push({ method: request.method(), pathname, headers: request.headers(), body: request.postDataJSON?.() ?? null });
       const answer = request.method() === "POST" ? startAnswer : statusAnswer;
       return route.fulfill({ status: answer.status, contentType: "application/json", body: JSON.stringify(answer.body) });
@@ -87,11 +88,11 @@ async function renderPanel(page, options) {
   }, options);
 }
 
-async function readBack(page) {
-  return page.evaluate(async () => {
+async function readBack(page, taxRegime = "Vat") {
+  return page.evaluate(async (regime) => {
     const widget = await import("/widgets/vat-ways-to-pay.js");
-    return widget.readBackPayment(document.getElementById("status"));
-  });
+    return widget.readBackPayment(document.getElementById("status"), { taxRegime: regime });
+  }, taxRegime);
 }
 
 const DUE = { taxRegime: "Vat", reference: VRN, amountInPence: 123456, dueDate: "2027-02-07", backPath: "hmrc/vat/vatLiabilities.html" };
@@ -353,5 +354,104 @@ test.describe("The readback on the payment's back page", () => {
     await page.evaluate((id) => sessionStorage.setItem("vatPaymentJourney", JSON.stringify({ clientJourneyId: id })), JOURNEY);
     await readBack(page);
     await expect(page.locator("#status")).toHaveText(/^Wedi talu £50\.00\.$/);
+  });
+});
+
+const UTR = "1234567890";
+const SA_DUE = {
+  taxRegime: "SelfAssessment",
+  reference: UTR,
+  amountInPence: 250000,
+  dueDate: "2027-01-31",
+  backPath: "hmrc/itsa/account.html",
+};
+
+test.describe("The Self Assessment ways-to-pay panel", () => {
+  test("shows the four ways with HMRC's Self Assessment bank details, the UTR and K as the reference, and GOV.UK's pages", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    expect(await renderPanel(page, SA_DUE)).toBe(true);
+    const panel = page.locator("#panel .vat-ways-to-pay");
+    await expect(panel.locator("h3")).toHaveText([
+      "Pay now through HMRC",
+      "Pay by bank transfer",
+      "Pay by Direct Debit",
+      "Due date and help",
+    ]);
+    await expect(panel.locator(".vat-ways-to-pay-now")).toContainText("Pay £2,500.00 on HMRC's own pages");
+    await expect(panel.locator(".vat-ways-to-pay-bank")).toContainText("Unique Taxpayer Reference followed by the letter K");
+    await expect(panel.locator(".vat-ways-to-pay-value")).toHaveText([
+      HMRC_SELF_ASSESSMENT_BANK_DETAILS.accountName,
+      HMRC_SELF_ASSESSMENT_BANK_DETAILS.sortCode,
+      HMRC_SELF_ASSESSMENT_BANK_DETAILS.accountNumber,
+      `${UTR}K`,
+    ]);
+    await expect(panel.locator(".vat-ways-to-pay-bank a")).toHaveAttribute(
+      "href",
+      "https://www.gov.uk/pay-self-assessment-tax-bill/bank-details",
+    );
+    await expect(panel.locator(".vat-ways-to-pay-direct-debit")).toContainText("Allow 5 working days the first time");
+    await expect(panel.locator(".vat-ways-to-pay-direct-debit a")).toHaveText([
+      "Set up a Direct Debit for Self Assessment on GOV.UK",
+      "Pay weekly or monthly",
+    ]);
+    await expect(panel.locator(".vat-ways-to-pay-help .vat-ways-to-pay-links a")).toHaveText([
+      "Pay your Self Assessment tax bill",
+      "Through your tax code",
+    ]);
+    await expect(panel.locator(".vat-ways-to-pay-due")).toHaveText("HMRC must receive this payment by 31 January 2027.");
+  });
+
+  test("pay now starts HMRC's journey with the UTR on the Self Assessment route and keeps the journey under its own key", async ({
+    page,
+  }) => {
+    const requests = [];
+    await serveSite(page, { requests, startAnswer: { status: 201, body: { redirectURL: HMRC_PAGE, clientJourneyId: JOURNEY } } });
+    await renderPanel(page, SA_DUE);
+    await Promise.all([page.waitForURL(HMRC_PAGE), page.locator(".vat-ways-to-pay-button").click()]);
+
+    expect(requests.map((request) => `${request.method} ${request.pathname}`)).toEqual(["POST /api/v1/hmrc/itsa/payment"]);
+    expect(requests[0].body).toEqual({ utr: UTR, amountInPence: 250000, backPath: "hmrc/itsa/account.html" });
+    await page.goto(`${BASE}/host.html`);
+    expect(await page.evaluate(() => sessionStorage.getItem("itsaPaymentJourney"))).toBe(JSON.stringify({ clientJourneyId: JOURNEY }));
+    expect(await page.evaluate(() => sessionStorage.getItem("vatPaymentJourney"))).toBeNull();
+  });
+
+  test("renders nothing where the catalogue does not list the itsa-payment activity", async ({ page }) => {
+    await serveSite(page, { environment: "prod" });
+    expect(await renderPanel(page, SA_DUE)).toBe(false);
+    await expect(page.locator("#panel")).toBeEmpty();
+  });
+
+  const saCases = [
+    ["Completed", { paymentStatus: "Completed", amountInPence: 250000 }, "Paid £2,500.00.", null],
+    ["Failed", { paymentStatus: "Failed", amountInPence: 0 }, "Payment failed. You can pay again.", null],
+    ["InProgress", { paymentStatus: "InProgress", amountInPence: 0 }, "Payment in progress. HMRC has not finished taking it yet.", JOURNEY],
+  ];
+  for (const [name, body, text, kept] of saCases) {
+    test(`reads back the ${name} status from the Self Assessment status route`, async ({ page }) => {
+      const requests = [];
+      await serveSite(page, {
+        requests,
+        statusAnswer: { status: 200, body: { clientJourneyId: JOURNEY, taxRegime: "SelfAssessment", ...body } },
+      });
+      await page.evaluate((id) => sessionStorage.setItem("itsaPaymentJourney", JSON.stringify({ clientJourneyId: id })), JOURNEY);
+
+      expect(await readBack(page, "SelfAssessment")).toBe(name);
+      await expect(page.locator("#status .vat-ways-to-pay-status")).toHaveText(text);
+      expect(requests.map((request) => request.pathname)).toEqual([`/api/v1/hmrc/itsa/payment/${JOURNEY}`]);
+      const journey = await page.evaluate(() => sessionStorage.getItem("itsaPaymentJourney"));
+      expect(journey && JSON.parse(journey).clientJourneyId).toBe(kept ?? null);
+    });
+  }
+
+  test("a VAT back page does not read a Self Assessment journey", async ({ page }) => {
+    const requests = [];
+    await serveSite(page, { requests });
+    await page.evaluate((id) => sessionStorage.setItem("itsaPaymentJourney", JSON.stringify({ clientJourneyId: id })), JOURNEY);
+
+    expect(await readBack(page, "Vat")).toBeNull();
+    expect(requests).toEqual([]);
   });
 });

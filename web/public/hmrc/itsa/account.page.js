@@ -19,6 +19,7 @@ const formatText = HmrcDisplayFormat.formatText;
 const codingOutTaxYearSelect = document.getElementById("codingOutTaxYear");
 window.CarriedIdentifiers.buildTaxYearSelect(codingOutTaxYearSelect);
 window.CarriedIdentifiers.bind("nino", document.getElementById("nino"));
+window.CarriedIdentifiers.bind("utr", document.getElementById("utr"));
 
 /** The start of the last tax year and today, as YYYY-MM-DD: the date range the page reads unless changed. */
 function defaultDateRange(today = new Date()) {
@@ -460,6 +461,57 @@ function renderPenalties(penalties) {
   container.replaceChildren(...parts);
 }
 
+// The ways to pay: one panel for the overdue amount and one for the amount payable now, each with
+// its due date, when the customer gave a UTR. This page is the payment's back page.
+async function renderWaysToPay(balanceDetails, utr) {
+  const holder = document.getElementById("accountWaysToPay");
+  holder.replaceChildren();
+  const dues = [
+    { amount: balanceDetails?.overdueAmount, dueDate: balanceDetails?.earliestPaymentDateOverdue },
+    { amount: balanceDetails?.payableAmount, dueDate: balanceDetails?.payableDueDate },
+  ].filter(({ amount }) => Number(amount) > 0);
+  if (dues.length === 0) return;
+  if (!/^\d{10}$/.test(utr || "")) {
+    holder.appendChild(
+      element(
+        "p",
+        { id: "utrNeededToPay", class: "hint" },
+        siteText("itsa-account.utr-to-pay", "Give your Unique Taxpayer Reference above and read the account again to pay from here."),
+      ),
+    );
+    return;
+  }
+  try {
+    const { renderWaysToPay: renderPanel } = await import("../../widgets/vat-ways-to-pay.js");
+    for (const { amount, dueDate } of dues) {
+      const panel = element("div", { class: "account-ways-to-pay" });
+      holder.appendChild(panel);
+      const shown = await renderPanel(panel, {
+        taxRegime: "SelfAssessment",
+        reference: utr,
+        amountInPence: Math.round(Number(amount) * 100),
+        dueDate,
+        backPath: "hmrc/itsa/account.html",
+      });
+      if (!shown) panel.remove();
+    }
+  } catch (error) {
+    console.error("The ways to pay could not be shown", error);
+  }
+}
+
+// How the payment the customer last started from this page stands, at the top of the page.
+async function showPaymentReadback() {
+  const holder = element("div", { id: "itsaPaymentReadback" });
+  document.getElementById("mainContent")?.prepend(holder);
+  try {
+    const { readBackPayment } = await import("../../widgets/vat-ways-to-pay.js");
+    await readBackPayment(holder, { taxRegime: "SelfAssessment" });
+  } catch (error) {
+    console.error("The payment's status could not be shown", error);
+  }
+}
+
 function failedReads(results) {
   return results.filter((result) => result.status === "rejected").map((result) => result.reason);
 }
@@ -479,6 +531,7 @@ async function readWholeAccount(pending, hmrcGrantId) {
 
   const balanceAndTransactions = settledValue(balance);
   renderBalance(balanceAndTransactions?.balanceDetails);
+  await renderWaysToPay(balanceAndTransactions?.balanceDetails, pending.utr);
   renderCharges(balanceAndTransactions?.documentDetails, request);
   renderPayments(settledValue(payments)?.payments);
   renderCodingOut(balanceAndTransactions?.balanceDetails?.amountCodedOut, pending.codingOutTaxYear, hmrcHeld, user, codingOutStatus);
@@ -498,6 +551,7 @@ async function readWholeAccount(pending, hmrcGrantId) {
 function readForm() {
   return {
     nino: document.getElementById("nino").value.replace(/\s+/g, "").toUpperCase(),
+    utr: document.getElementById("utr").value.replace(/\s+/g, ""),
     fromDate: document.getElementById("fromDate").value,
     toDate: document.getElementById("toDate").value,
     codingOutTaxYear: codingOutTaxYearSelect.value || previousTaxYear(),
@@ -509,6 +563,7 @@ function readForm() {
 
 function restoreForm(pending) {
   document.getElementById("nino").value = pending.nino || "";
+  document.getElementById("utr").value = pending.utr || "";
   document.getElementById("fromDate").value = pending.fromDate || "";
   document.getElementById("toDate").value = pending.toDate || "";
   if (pending.codingOutTaxYear) codingOutTaxYearSelect.value = pending.codingOutTaxYear;
@@ -605,5 +660,6 @@ setDefaults();
 
 document.addEventListener("DOMContentLoaded", () => {
   initializePage();
+  showPaymentReadback();
   continueAfterOAuth();
 });

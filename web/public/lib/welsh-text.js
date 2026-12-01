@@ -2989,6 +2989,7 @@ window.WELSH_TEXT = {
   "itsa-account.show-history": "Dangos yr hanes",
   "itsa-account.tax-year": "Blwyddyn dreth {year}",
   "itsa-account.total": "Cyfanswm",
+  "itsa-account.utr-to-pay": "Rhowch eich Cyfeirnod Unigryw y Trethdalwr uchod a darllenwch y cyfrif eto i dalu o’r fan hon.",
   "itsa-annual.esba-intro":
     "Un hawliad ar gyfer pob adeilad mewn porthladd rhydd neu barth buddsoddi. Ni ellir ei ddefnyddio gyda’r lwfans incwm masnachu.",
   "itsa-annual.sba-intro": "Un hawliad ar gyfer pob adeilad. Ni ellir ei ddefnyddio gyda’r lwfans incwm masnachu.",
@@ -3850,6 +3851,16 @@ window.WELSH_TEXT = {
   "records.upload-no-product": "Nid oes llyfr DIYA-GL yn y ffeil hon y mae’r wefan hon yn ei ddarllen.",
   "records.upload-reading": "Yn darllen {name}...",
   "records.upload-saved": "Wedi cadw {title} fel llyfr DIYA-GL newydd gyda {count} o linellau.",
+  "sa-pay.bank-intro":
+    "Talwch CThEF o gyfrif banc yn y DU drwy Daliadau Cyflymach, CHAPS neu Bacs. Defnyddiwch eich Cyfeirnod Unigryw y Trethdalwr a’r llythyren K ar ei ôl fel y cyfeirnod.",
+  "sa-pay.budget-link": "Talu bob wythnos neu bob mis",
+  "sa-pay.collected-by-direct-debit":
+    "Mae CThEF yn casglu’r Hunanasesiad hwn drwy Ddebyd Uniongyrchol, felly nid oes angen i chi ei dalu eto yma.",
+  "sa-pay.direct-debit-lead":
+    "Trefnwch y Debyd Uniongyrchol yn eich cyfrif CThEF ar-lein. Gadewch {days} diwrnod gwaith y tro cyntaf y byddwch yn trefnu un. Gallwch hefyd dalu bob wythnos neu bob mis tuag at eich bil nesaf.",
+  "sa-pay.direct-debit-link": "Trefnu Debyd Uniongyrchol ar gyfer Hunanasesiad ar GOV.UK",
+  "sa-pay.link-pay-bill": "Talu eich bil treth Hunanasesiad",
+  "sa-pay.link-tax-code": "Drwy eich cod treth",
   "settings.preview-two-settings":
     "Mae’r switsh hwn yn gosod dau beth: yn y porwr hwn, mae’n rhestru’r gweithgareddau nad yw’r wefan hon yn eu cynnig eto; gyda’ch cyfrif, mae’n agor Ffurflen Dreth y Cwmni i weithredwr.",
   "settings.read-failed":

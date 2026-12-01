@@ -104,6 +104,24 @@ public class HmrcItsaAccountsNames {
     public boolean hmrcItsaPenaltiesGetLambdaJwtAuthorizer;
     public boolean hmrcItsaPenaltiesGetLambdaCustomAuthorizer;
 
+    public String hmrcItsaPaymentStartPostIngestLambdaHandler;
+    public String hmrcItsaPaymentStartPostIngestLambdaFunctionName;
+    public String hmrcItsaPaymentStartPostIngestLambdaArn;
+    public String hmrcItsaPaymentStartPostIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod hmrcItsaPaymentStartPostLambdaHttpMethod;
+    public String hmrcItsaPaymentStartPostLambdaUrlPath;
+    public boolean hmrcItsaPaymentStartPostLambdaJwtAuthorizer;
+    public boolean hmrcItsaPaymentStartPostLambdaCustomAuthorizer;
+
+    public String hmrcItsaPaymentStatusGetIngestLambdaHandler;
+    public String hmrcItsaPaymentStatusGetIngestLambdaFunctionName;
+    public String hmrcItsaPaymentStatusGetIngestLambdaArn;
+    public String hmrcItsaPaymentStatusGetIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod hmrcItsaPaymentStatusGetLambdaHttpMethod;
+    public String hmrcItsaPaymentStatusGetLambdaUrlPath;
+    public boolean hmrcItsaPaymentStatusGetLambdaJwtAuthorizer;
+    public boolean hmrcItsaPaymentStatusGetLambdaCustomAuthorizer;
+
     public HmrcItsaAccountsNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
 
         this.hmrcItsaAccountBalanceGetLambdaHttpMethod = HttpMethod.GET;
@@ -385,5 +403,54 @@ public class HmrcItsaAccountsNames {
                                 "query",
                                 false,
                                 "When true, validates HMRC Fraud Prevention Headers"))));
+        this.hmrcItsaPaymentStartPostLambdaHttpMethod = HttpMethod.POST;
+        this.hmrcItsaPaymentStartPostLambdaUrlPath = "/api/v1/hmrc/itsa/payment";
+        this.hmrcItsaPaymentStartPostLambdaJwtAuthorizer = true;
+        this.hmrcItsaPaymentStartPostLambdaCustomAuthorizer = false;
+        var hmrcItsaPaymentStartPostLambdaHandlerName = "hmrcItsaPaymentStartPost.ingestHandler";
+        var hmrcItsaPaymentStartPostLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(hmrcItsaPaymentStartPostLambdaHandlerName);
+        this.hmrcItsaPaymentStartPostIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, hmrcItsaPaymentStartPostLambdaHandlerDashed);
+        this.hmrcItsaPaymentStartPostIngestLambdaHandler =
+                "%s/hmrc/%s".formatted(root.appLambdaHandlerPrefix, hmrcItsaPaymentStartPostLambdaHandlerName);
+        this.hmrcItsaPaymentStartPostIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, hmrcItsaPaymentStartPostLambdaHandlerDashed);
+        this.hmrcItsaPaymentStartPostIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.hmrcItsaPaymentStartPostIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.hmrcItsaPaymentStartPostLambdaHttpMethod,
+                this.hmrcItsaPaymentStartPostLambdaUrlPath,
+                "Start a Self Assessment payment on HMRC's pages",
+                "Starts HMRC's payment journey for a Unique Taxpayer Reference and an amount, and keeps the journey for the customer",
+                "startItsaPayment",
+                List.of(new ApiParameter(
+                        "Gov-Test-Scenario",
+                        "query",
+                        false,
+                        "HMRC sandbox payment outcome, for a synthetic account"))));
+
+        this.hmrcItsaPaymentStatusGetLambdaHttpMethod = HttpMethod.GET;
+        this.hmrcItsaPaymentStatusGetLambdaUrlPath = "/api/v1/hmrc/itsa/payment/{clientJourneyId}";
+        this.hmrcItsaPaymentStatusGetLambdaJwtAuthorizer = true;
+        this.hmrcItsaPaymentStatusGetLambdaCustomAuthorizer = false;
+        var hmrcItsaPaymentStatusGetLambdaHandlerName = "hmrcItsaPaymentStatusGet.ingestHandler";
+        var hmrcItsaPaymentStatusGetLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(hmrcItsaPaymentStatusGetLambdaHandlerName);
+        this.hmrcItsaPaymentStatusGetIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, hmrcItsaPaymentStatusGetLambdaHandlerDashed);
+        this.hmrcItsaPaymentStatusGetIngestLambdaHandler =
+                "%s/hmrc/%s".formatted(root.appLambdaHandlerPrefix, hmrcItsaPaymentStatusGetLambdaHandlerName);
+        this.hmrcItsaPaymentStatusGetIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, hmrcItsaPaymentStatusGetLambdaHandlerDashed);
+        this.hmrcItsaPaymentStatusGetIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.hmrcItsaPaymentStatusGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.hmrcItsaPaymentStatusGetLambdaHttpMethod,
+                this.hmrcItsaPaymentStatusGetLambdaUrlPath,
+                "Get how a Self Assessment payment stands",
+                "Reads from HMRC how a Self Assessment payment journey the customer started stands",
+                "getItsaPaymentStatus",
+                List.of(new ApiParameter("clientJourneyId", "path", true, "HMRC's id of the payment journey"))));
     }
 }

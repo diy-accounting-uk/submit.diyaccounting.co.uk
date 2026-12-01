@@ -96,6 +96,20 @@ describe("productCatalogHelper", () => {
     }
   });
 
+  it("itsa-payment starts a Self Assessment payment for the account page's bundles, unmetered, with no HMRC scope and off prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const payment = catalog.activities.find((a) => a.id === "itsa-payment");
+    const account = catalog.activities.find((a) => a.id === "self-employed-account");
+    expect(payment.bundles).toEqual(account.bundles);
+    expect(payment.tokenCost).toBe(0);
+    expect(payment.metered).toBe(false);
+    expect(payment.hmrcScopesRequired).toBeUndefined();
+    expect(payment.paths).toEqual(["^/api/v1/hmrc/itsa/payment.*"]);
+    expect(payment.nameCy).toBe("Talu Treth Incwm ar dudalennau CThEF (amgylchedd prawf)");
+    expect(payment.environments).toContain("ci");
+    expect(payment.environments).not.toContain("prod");
+  });
+
   it("self-employed-account reads the Income Tax account for Resident Pro at no token cost with the read scope only", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "self-employed-account");

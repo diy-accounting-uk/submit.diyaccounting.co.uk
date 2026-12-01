@@ -75,6 +75,10 @@ async function loadAccountPage(page, { overrides = {}, developer = false } = {})
       body: fs.readFileSync(path.join(PUBLIC_DIR, "lib/hmrc-display-format.js"), "utf-8"),
     });
   });
+  // The ways-to-pay widget has its own tests; here it records what the page asks of it.
+  await page.route("**/widgets/vat-ways-to-pay.js", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/javascript", body: WAYS_TO_PAY_STAND_IN });
+  });
   await page.route("**/api/v1/hmrc/itsa/account/**", async (route) => {
     const url = new URL(route.request().url());
     const name = url.pathname.split("/").pop();
@@ -110,6 +114,20 @@ window.authorizedFetch = function (url, options) { return fetch(url, { method: o
   await expect(page.locator("#fromDate")).not.toHaveValue("");
   return requests;
 }
+
+const WAYS_TO_PAY_STAND_IN = `
+window.__panels = [];
+window.__readBacks = [];
+export async function renderWaysToPay(container, options) {
+  window.__panels.push(options);
+  container.textContent = "Ways to pay " + options.amountInPence + " by " + options.dueDate;
+  return true;
+}
+export async function readBackPayment(container, options) {
+  window.__readBacks.push(options);
+  return null;
+}
+`;
 
 async function readAccount(page) {
   await page.locator("#nino").fill(NINO);
@@ -261,5 +279,78 @@ test.describe("Income Tax account page", () => {
     expect(requests.find((request) => request.name === "penalties").query.get("Gov-Test-Scenario")).toBe("LATE_SUBMISSION");
     await expect(page.locator("#penaltiesContent")).toContainText("No late payment penalties.");
     await page.locator("#developerSection").screenshot({ path: screenshotPath("itsaAccount-developer") });
+  });
+
+  test("shows a Self Assessment ways-to-pay panel for the overdue and the payable amounts when a UTR is given", async ({ page }) => {
+    const balance = getBalanceAndTransactionsForScenario().body;
+    await loadAccountPage(page, {
+      overrides: {
+        balance: () => ({
+          status: 200,
+          body: {
+            ...balance,
+            balanceDetails: {
+              ...balance.balanceDetails,
+              overdueAmount: 120.5,
+              earliestPaymentDateOverdue: "2026-07-31",
+              payableAmount: 2500,
+              payableDueDate: "2027-01-31",
+            },
+          },
+        }),
+      },
+    });
+    await page.locator("#utr").fill("12345 67890");
+    await readAccount(page);
+
+    await expect(page.locator("#accountWaysToPay .account-ways-to-pay")).toHaveText([
+      "Ways to pay 12050 by 2026-07-31",
+      "Ways to pay 250000 by 2027-01-31",
+    ]);
+    const panels = await page.evaluate(() => window.__panels);
+    expect(panels).toEqual([
+      {
+        taxRegime: "SelfAssessment",
+        reference: "1234567890",
+        amountInPence: 12050,
+        dueDate: "2026-07-31",
+        backPath: "hmrc/itsa/account.html",
+      },
+      {
+        taxRegime: "SelfAssessment",
+        reference: "1234567890",
+        amountInPence: 250000,
+        dueDate: "2027-01-31",
+        backPath: "hmrc/itsa/account.html",
+      },
+    ]);
+  });
+
+  test("asks for the UTR in place of a panel when an amount is owed and no UTR is given", async ({ page }) => {
+    const balance = getBalanceAndTransactionsForScenario().body;
+    await loadAccountPage(page, {
+      overrides: {
+        balance: () => ({ status: 200, body: { ...balance, balanceDetails: { ...balance.balanceDetails, payableAmount: 2500 } } }),
+      },
+    });
+    await readAccount(page);
+
+    await expect(page.locator("#utrNeededToPay")).toBeVisible();
+    expect(await page.evaluate(() => window.__panels)).toEqual([]);
+  });
+
+  test("shows no panel when nothing is owed", async ({ page }) => {
+    await loadAccountPage(page);
+    await page.locator("#utr").fill("1234567890");
+    await readAccount(page);
+
+    await expect(page.locator("#accountWaysToPay")).toBeEmpty();
+  });
+
+  test("reads back the Self Assessment payment the customer last started when the page opens", async ({ page }) => {
+    await loadAccountPage(page);
+
+    await expect.poll(() => page.evaluate(() => window.__readBacks)).toEqual([{ taxRegime: "SelfAssessment" }]);
+    await expect(page.locator("#itsaPaymentReadback")).toHaveCount(1);
   });
 });

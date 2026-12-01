@@ -9,6 +9,8 @@ import static co.uk.diyaccounting.submit.utils.Kind.infof;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.AbstractApiLambdaProps;
+import co.uk.diyaccounting.submit.constructs.ApiLambda;
+import co.uk.diyaccounting.submit.constructs.ApiLambdaProps;
 import co.uk.diyaccounting.submit.constructs.AsyncApiLambda;
 import co.uk.diyaccounting.submit.constructs.AsyncApiLambdaProps;
 import co.uk.diyaccounting.submit.constructs.Lambda;
@@ -31,12 +33,13 @@ import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.lambda.Function;
 import software.amazon.awscdk.services.logs.ILogGroup;
+import software.amazon.awssdk.utils.StringUtils;
 import software.constructs.Construct;
 
 /**
  * Holds the six Income Tax account reads of HMRC's Self Assessment Accounts API: balance and
  * transactions, payments and allocations, charge history, coding-out amounts, coding-out status
- * and penalties. They sit in their own stack because HmrcItsaStack is at CloudFormation's
+ * and penalties; and the start and status of a Self Assessment payment on HMRC's pages. They sit in their own stack because HmrcItsaStack is at CloudFormation's
  * 500-resource-per-stack limit and each async Lambda pair costs about nineteen resources.
  */
 public class HmrcItsaAccountsStack extends Stack {
@@ -64,6 +67,11 @@ public class HmrcItsaAccountsStack extends Stack {
     public AbstractApiLambdaProps hmrcItsaPenaltiesGetLambdaProps;
     public Function hmrcItsaPenaltiesGetLambda;
     public ILogGroup hmrcItsaPenaltiesGetLambdaLogGroup;
+
+    public AbstractApiLambdaProps hmrcItsaPaymentStartPostLambdaProps;
+    public Function hmrcItsaPaymentStartPostLambda;
+    public AbstractApiLambdaProps hmrcItsaPaymentStatusGetLambdaProps;
+    public Function hmrcItsaPaymentStatusGetLambda;
 
     public List<AbstractApiLambdaProps> lambdaFunctionProps;
 
@@ -816,6 +824,114 @@ public class HmrcItsaAccountsStack extends Stack {
         infof(
                 "Granted DynamoDB and Secrets Manager salt permissions to %s and its worker",
                 this.hmrcItsaPenaltiesGetLambda.getFunctionName());
+
+        // Self Assessment payments on HMRC's pages: the start and the status. HMRC's Initiate payment
+        // API is application-restricted, so both call it under a client credentials token of the
+        // sandbox or the production application, and neither reads a customer's HMRC token. The
+        // journeys go in the VAT payment journeys table, each record with its tax regime.
+        ITable paymentJourneysTable = Table.fromTableName(
+                this,
+                "ImportedPaymentJourneysTable-%s".formatted(props.deploymentName()),
+                props.sharedNames().data.vatPaymentJourneysTableName);
+        var itsaPaymentLambdaEnv = new PopulatedMap<String, String>()
+                .with("DIY_SUBMIT_BASE_URL", props.sharedNames().publicBaseUrl)
+                .with("HMRC_BASE_URI", props.hmrcBaseUri())
+                .with("HMRC_CLIENT_ID", props.hmrcClientId())
+                .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
+                .with("HMRC_SANDBOX_CLIENT_ID", props.hmrcSandboxClientId())
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                .with("VAT_PAYMENT_JOURNEYS_DYNAMODB_TABLE_NAME", paymentJourneysTable.getTableName())
+                .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
+                .with("ENVIRONMENT_NAME", props.envName());
+        IntegrationCallAccess.addEnv(
+                itsaPaymentLambdaEnv, props.sharedNames().data.integrationCallsTableName, props.deploymentName());
+        if (StringUtils.isNotBlank(props.hmrcClientSecretArn())) {
+            itsaPaymentLambdaEnv.with("HMRC_CLIENT_SECRET_ARN", props.hmrcClientSecretArn());
+        }
+        if (StringUtils.isNotBlank(props.hmrcSandboxClientSecretArn())) {
+            itsaPaymentLambdaEnv.with("HMRC_SANDBOX_CLIENT_SECRET_ARN", props.hmrcSandboxClientSecretArn());
+        }
+        var hmrcItsaPaymentStartPostLambdaUrlOrigin = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStartPostIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(
+                                props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStartPostIngestLambdaFunctionName)
+                        .callsExternalApi(true)
+                        .ingestHandler(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStartPostIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStartPostIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(props.sharedNames()
+                                .hmrcItsaAccounts
+                                .hmrcItsaPaymentStartPostIngestProvisionedConcurrencyLambdaAliasArn)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStartPostLambdaHttpMethod)
+                        .urlPath(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStartPostLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStartPostLambdaJwtAuthorizer)
+                        .customAuthorizer(
+                                props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStartPostLambdaCustomAuthorizer)
+                        .environment(itsaPaymentLambdaEnv)
+                        .build());
+        this.hmrcItsaPaymentStartPostLambdaProps = hmrcItsaPaymentStartPostLambdaUrlOrigin.apiProps;
+        this.hmrcItsaPaymentStartPostLambda = hmrcItsaPaymentStartPostLambdaUrlOrigin.ingestLambda;
+        this.lambdaFunctionProps.add(this.hmrcItsaPaymentStartPostLambdaProps);
+        var hmrcItsaPaymentStatusGetLambdaUrlOrigin = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStatusGetIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(
+                                props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStatusGetIngestLambdaFunctionName)
+                        .callsExternalApi(true)
+                        .ingestHandler(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStatusGetIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStatusGetIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(props.sharedNames()
+                                .hmrcItsaAccounts
+                                .hmrcItsaPaymentStatusGetIngestProvisionedConcurrencyLambdaAliasArn)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStatusGetLambdaHttpMethod)
+                        .urlPath(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStatusGetLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStatusGetLambdaJwtAuthorizer)
+                        .customAuthorizer(
+                                props.sharedNames().hmrcItsaAccounts.hmrcItsaPaymentStatusGetLambdaCustomAuthorizer)
+                        .environment(itsaPaymentLambdaEnv)
+                        .build());
+        this.hmrcItsaPaymentStatusGetLambdaProps = hmrcItsaPaymentStatusGetLambdaUrlOrigin.apiProps;
+        this.hmrcItsaPaymentStatusGetLambda = hmrcItsaPaymentStatusGetLambdaUrlOrigin.ingestLambda;
+        this.lambdaFunctionProps.add(this.hmrcItsaPaymentStatusGetLambdaProps);
+        // The start writes a journey; the status reads it by key and writes its last status.
+        paymentJourneysTable.grant(this.hmrcItsaPaymentStartPostLambda, "dynamodb:PutItem");
+        paymentJourneysTable.grant(this.hmrcItsaPaymentStatusGetLambda, "dynamodb:GetItem", "dynamodb:UpdateItem");
+        List.of(this.hmrcItsaPaymentStartPostLambda, this.hmrcItsaPaymentStatusGetLambda)
+                .forEach(fn -> {
+                    bundlesTable.grant(fn, "dynamodb:Query");
+                    SubHashSaltHelper.grantSaltAccess(fn, region, account, props.envName());
+                    OperatorEmailsHelper.grantOperatorEmailsAccess(fn, region, account, props.envName());
+                    fn.addToRolePolicy(PolicyStatement.Builder.create()
+                            .effect(Effect.ALLOW)
+                            .actions(List.of("events:PutEvents"))
+                            .resources(List.of(activityBusArn))
+                            .build());
+                    List<String> clientSecretArns = new java.util.ArrayList<>();
+                    for (String arn : new String[] {props.hmrcClientSecretArn(), props.hmrcSandboxClientSecretArn()}) {
+                        if (StringUtils.isNotBlank(arn)) clientSecretArns.add(arn.endsWith("-*") ? arn : arn + "-*");
+                    }
+                    if (!clientSecretArns.isEmpty()) {
+                        fn.addToRolePolicy(PolicyStatement.Builder.create()
+                                .effect(Effect.ALLOW)
+                                .actions(List.of("secretsmanager:GetSecretValue"))
+                                .resources(clientSecretArns)
+                                .build());
+                    }
+                });
+        infof(
+                "Created Lambdas %s and %s for Self Assessment payments",
+                this.hmrcItsaPaymentStartPostLambda.getNode().getId(),
+                this.hmrcItsaPaymentStatusGetLambda.getNode().getId());
 
         FphCheckAccess.wireSenders(this, props.sharedNames().hmrc.hmrcFphCheckQueueName, Set.of());
 
