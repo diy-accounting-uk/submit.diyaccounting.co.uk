@@ -11,6 +11,7 @@
     "periodStart": "2025-04-01",
     "periodEnd": "2026-03-31",
     "averageEmployees": 2,
+    "goingConcernBasis": "going-concern",
     "declarationAccepted": true,
     "companyNumber": "09999992",
     "companyName": "Micro Loss Example Ltd",
