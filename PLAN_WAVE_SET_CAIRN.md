@@ -34,7 +34,7 @@
 
 ## Status
 
-defined 2026-11-30; approved 2026-12-01 (`/collab-loop cairn`); building wave 1
+defined 2026-11-30; approved 2026-12-01 (`/collab-loop cairn`); building wave 4 in each repository
 
 ## The goal
 
@@ -84,7 +84,7 @@ State: gated d6582ba94. PII6 and PII8 (f9c79f9b2) and PII19 and PII18 (d6582ba94
 |---|---|---|---|
 | journals | PII2 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-queries.js` |
 
-State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed and signed on spreadsheets `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02` there); the full router on its tree gave VERDICT GREEN (unit 13340, browser 595; 2026-12-01). W3 gated a9ee44764 (wave branch `claude/cairn-w03`, worktree `.claude/worktrees/cairn-w03` there): PII14's engine part f70358351, PII16 463659bc7, PII3 8e6bf0c0b, reversal-penny 7d4bfba19, PII14's workbook part a9ee44764; cedar's full router on that tree GREEN (unit 13403, browser 595, calc, infra; 2026-12-01). W4 (wave branch `claude/cairn-w04`, worktree `.claude/worktrees/cairn-w04` there, from a9ee44764): cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip and now merges W3 into that chain (integrate-wave-3), then pii17-rest and pii3-rest; the router on the last head is W4's gate. Built ahead: PII15, PII4, pii4-rest, GAP2, GAP3, GAP4, gap16-reader, rolled-book-export (W5 and W6); building: GAP5 then GAP6 to GAP8 on blizzard, pii14-rest on apex, cis-docs then pii17-rest2 on dynamo.
+State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed and signed on spreadsheets `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02` there); the full router on its tree gave VERDICT GREEN (unit 13340, browser 595; 2026-12-01).
 
 **W3** (from W2's gated tip; PII13's design is on `main`)
 
@@ -95,7 +95,7 @@ State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed 
 
 PII14 and PII16 each bump a schema version; they land in that order inside the batch. PII4 moved to W5: its check is in `book-checks.js` and its reversal mark may change the lines schema, both owned by the payroll batch here.
 
-State: gated ee0d39ac0. One signed landing on `claude/cairn-w03` (worktree `.claude/worktrees/cairn-w03`) from harbour's integrate-w3 (314462297): ISA4, IAX3 with iax3-rest, iax3-rest2 and iax3-fix, GAP13 and GAP14 with gap13b, gap14b and gap13c, merged by garnet (dc39446e7) and then onto the gated W2 by harbour. Gates on that tree: content scan, bundle, `mvnw verify`, npm test 17724, mcp 652, `npm run test:browser` 3167 passed, Prettier, Spotless, the ESLint ratchets, the Welsh proof, six simulator suites; the docker build on the laptop (ee0d39ac0) (2026-12-01). W4's wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04`) is made from it. The simulator sweep on W3's tree: all 45 suites passed: bugle's first 22 (2f31c1c52) and anvil's 23 (5e8b3761e); the skips are environment-gated (diyaGl storage and subscription, three mcpHosted cases that need Cognito native auth, the CT ETS journeys).
+State: gated a9ee44764. On spreadsheets `claude/cairn-w03` (worktree `.claude/worktrees/cairn-w03` there): PII14's engine part f70358351, PII16 463659bc7, PII3 8e6bf0c0b, reversal-penny 7d4bfba19, PII14's workbook part a9ee44764; cedar's full router on that tree GREEN (unit 13403, browser 595, calc, infra; 2026-12-01).
 
 **W4** (from W3's gated tip)
 
@@ -107,7 +107,7 @@ State: gated ee0d39ac0. One signed landing on `claude/cairn-w03` (worktree `.cla
 
 PII7 and PII20 are one tier (Opus) but separate batches: they share no source file once PII7 keeps its posting to a new function in `posting-rules.js` that PII20 does not touch.
 
-State: building ahead. Garnet integrates on its W3 head (dc39446e7): integrate-iax4 (IAX4, IAX5, iax4-rest, iax4-fix), integrate-gap15 (GAP15, GAP16, gap16b, gap15-fix, cherry-picked from the signed W2 base), then W4's rolling gate; ISA6 with ISA5, ISA7 and isa5-fix follow when bugle's isa5-fix is done. IAX5, GAP16 and ISA7 are W5 rows that ride in W4 because their chains carry them, so W5 holds only what is left.
+State: building. Wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04` there, from a9ee44764). Cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip, then W3 into that chain (ed4f6d8d7), then pii17-rest (f53702649, router GREEN: unit 199, browser 53); now pii3-rest (3de4453df), then pii17-rest2 (879b127ab, which brings cis-docs). The router on the last head is W4's gate; the laptop then signs W4 as one landing. Built ahead: PII15, PII4, pii4-rest, GAP2 to GAP5, gap16-reader, rolled-book-export (W5 to W7); building: pii14-rest on apex, GAP6 to GAP8 on blizzard, GAP9 to GAP11 on dynamo.
 
 **W5** (from W4's gated tip)
 
@@ -206,7 +206,7 @@ State: gated 27244ddea. Thirteen rows landed and signed on `claude/cairn-w02` (w
 | income | IAX3 | Sonnet | the dividends, savings, employments and pensions clients, simulator routes, page sections, behaviour suite, `playwright.config.js`, `package.json` scripts |
 | gaap-director-notes | GAP13, then GAP14 | Sonnet | the W2 list, with `app/services/microEntityAccountsFromResults.js` |
 
-State: pending
+State: gated ee0d39ac0. One signed landing on `claude/cairn-w03` (worktree `.claude/worktrees/cairn-w03`) from harbour's integrate-w3 (314462297): ISA4, IAX3 with iax3-rest, iax3-rest2 and iax3-fix, GAP13 and GAP14 with gap13b, gap14b and gap13c, merged by garnet (dc39446e7) and then onto the gated W2 by harbour. Gates on that tree: content scan, bundle, `mvnw verify`, npm test 17724, mcp 652, `npm run test:browser` 3167 passed, Prettier, Spotless, the ESLint ratchets, the Welsh proof, six simulator suites; the docker build on the laptop (ee0d39ac0) (2026-12-01). W4's wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04`) is made from it. The simulator sweep on W3's tree: all 45 suites passed: bugle's first 22 (2f31c1c52) and anvil's 23 (5e8b3761e); the skips are environment-gated (diyaGl storage and subscription, three mcpHosted cases that need Cognito native auth, the CT ETS journeys).
 
 **W4** (from W3's gated tip)
 
@@ -218,7 +218,7 @@ State: pending
 
 ISA5 rides after ISA6 in sa-pay: both change `account.page.js`. IAX4 is the only W4 batch that adds tables to `DataStack.java` and `DataNames.java`; the resource counts in `infra/test/java` are a registry (IAX4 and ISA6).
 
-State: pending
+State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0d1): IAX4, IAX5, iax4-rest, iax4-fix, GAP15, GAP16, gap16b, gap15-fix, ISA6, ISA5, ISA7, isa5-fix, IAX6, iax2-fix, ct36-fix and iax6-fix; its rolling gate passed on c04efa773, and on the head npm test 18036 passed and `mvnw verify` passed. Harbour merges it onto its gated W3 head (integrate-w4), then gap12-fix and w1-fix2 (integrate-w2-fixes), then isa4-fix, each with gates. The laptop then signs W4 as one landing onto `claude/cairn-w04` (ee0d39ac0), and runs the docker build. IAX5, GAP16 and ISA7 (W5) and IAX6 (W6) ride in W4 because their chains carry them.
 
 **W5** (from W4's gated tip)
 
