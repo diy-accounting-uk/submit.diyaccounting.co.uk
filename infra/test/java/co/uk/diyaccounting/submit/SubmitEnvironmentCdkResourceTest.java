@@ -196,16 +196,17 @@ class SubmitEnvironmentCdkResourceTest {
         securityLake.resourceCountIs("AWS::CloudWatch::Alarm", 3);
         securityLake.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 1);
 
-        // One alarm per environment for the GitHub Actions probe test, not one per deployment:
-        // it lives here instead of in the per-deployment OpsStack so a new deployment doesn't
-        // create a fresh alarm (and a fresh GitHub issue) against this environment-wide metric.
+        // Two alarms per environment for the GitHub Actions probe test (failed and stale), not one
+        // pair per deployment: they live here instead of in the per-deployment OpsStack so a new
+        // deployment doesn't create fresh alarms (and fresh GitHub issues) against this
+        // environment-wide metric.
         // Alongside RumLcpP75Alarm, RumClsP75Alarm, RumJsErrorAlarm, BundleCapReachedAlarm,
         // HmrcSubmissionFailureAlarm, ItsaSubmissionFailureAlarm, TokenChargeUnpaidAlarm,
         // CompaniesHouseLookupBudgetRefusedAlarm, PublicCompaniesHouseBudgetSpentAlarm and
         // HmrcFraudHeaderViolationAlarm, HmrcFraudHeaderRuleFailureAlarm, IntegrationCallRecordFailedAlarm,
-        // CustomerEmailFailureAlarm and HmrcFphCheckFailedAlarm, that's 15 alarms, and the trusted
-        // event function's two checks make 17 (its composite is the one composite).
-        observability.resourceCountIs("AWS::CloudWatch::Alarm", 17);
+        // CustomerEmailFailureAlarm and HmrcFphCheckFailedAlarm, that's 16 alarms, and the trusted
+        // event function's two checks make 18 (its composite is the one composite).
+        observability.resourceCountIs("AWS::CloudWatch::Alarm", 18);
         observability.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 1);
         observability.resourceCountIs("AWS::Lambda::Function", 3);
         observability.resourceCountIs("AWS::IAM::Role", 8);
@@ -262,6 +263,16 @@ class SubmitEnvironmentCdkResourceTest {
                         "Period", 18000,
                         "EvaluationPeriods", 1,
                         "ComparisonOperator", "GreaterThanOrEqualToThreshold",
+                        "TreatMissingData", "notBreaching")));
+        observability.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName", "test-env-github-probe-stale",
+                        "Namespace", "test-submit.diyaccounting.co.uk",
+                        "MetricName", "behaviour-test",
+                        "Period", 86400,
+                        "EvaluationPeriods", 1,
+                        "ComparisonOperator", "LessThanThreshold",
                         "TreatMissingData", "breaching")));
 
         // Any request to the HMRC production API without a required fraud prevention header in a

@@ -11,6 +11,17 @@
     "why": "The alarm reads the probe's own metric, so one more scheduled-suite run that passes returns it to OK."
   },
   {
+    "family": "prod-env-github-probe-stale",
+    "remedy": "dispatch",
+    "workflow": "probe-test.yml",
+    "inputs": {
+      "environment-name": "prod",
+      "behaviour-test-suite": "submitVatBehaviour"
+    },
+    "budgetPerDay": 1,
+    "why": "The alarm counts the probe's results over a day, so one run that publishes a result returns it to OK; a schedule GitHub keeps dropping needs a person."
+  },
+  {
     "family": "ci-app-activity-telegram-forwarder-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,

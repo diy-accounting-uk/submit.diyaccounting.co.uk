@@ -162,6 +162,57 @@ class ObservabilityStackTest {
     }
 
     @Test
+    void probeFailureAlarmReadsOnlyPublishedResultsOverFiveHours() {
+        Template template = Template.fromStack(synthObservabilityStack());
+
+        assertProbeAlarm(
+                template,
+                "docs-env-github-probe-failed",
+                "Maximum",
+                18000,
+                "GreaterThanOrEqualToThreshold",
+                "notBreaching");
+    }
+
+    @Test
+    void probeStalenessAlarmBreachesOnADayWithNoResult() {
+        Template template = Template.fromStack(synthObservabilityStack());
+
+        assertProbeAlarm(
+                template, "docs-env-github-probe-stale", "SampleCount", 86400, "LessThanThreshold", "breaching");
+    }
+
+    private static void assertProbeAlarm(
+            Template template,
+            String alarmName,
+            String statistic,
+            int periodSeconds,
+            String comparisonOperator,
+            String treatMissingData) {
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        alarmName,
+                        "MetricName",
+                        "behaviour-test",
+                        "Dimensions",
+                        List.of(Map.of("Name", "test", "Value", "submitVatBehaviour")),
+                        "Statistic",
+                        statistic,
+                        "Period",
+                        periodSeconds,
+                        "Threshold",
+                        1,
+                        "EvaluationPeriods",
+                        1,
+                        "ComparisonOperator",
+                        comparisonOperator,
+                        "TreatMissingData",
+                        treatMissingData)));
+    }
+
+    @Test
     void createsNoCloudWatchDashboard() {
         Template template = Template.fromStack(synthObservabilityStack());
 
