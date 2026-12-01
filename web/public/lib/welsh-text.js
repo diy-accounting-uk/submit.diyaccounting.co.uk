@@ -2494,6 +2494,7 @@ window.WELSH_TEXT = {
   "ch.revision.not-micro": "Cyfrifon cwmni bach yw’r rheini, felly maent yn cael eu diwygio ar dudalen cyfrifon cwmni bach.",
   "ch.revision.not-offered": "Ni ellir ffeilio cyfrifon diwygiedig yma eto, felly ni ellir diwygio’r cyfrifon hyn.",
   "ch.revision.not-small": "Cyfrifon micro-endid yw’r rheini, felly maent yn cael eu diwygio ar dudalen cyfrifon micro-endid.",
+  "ch.revision.note-commitments": "ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol",
   "ch.revision.note-controlling-party": "parti sy’n rheoli",
   "ch.revision.note-debtors": "dyledwyr",
   "ch.revision.note-directors-advances": "blaensymiau a chredydau i gyfarwyddwyr",
