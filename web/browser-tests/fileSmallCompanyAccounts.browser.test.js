@@ -630,6 +630,44 @@ test.describe("File small company accounts page", () => {
     });
   });
 
+  test("the other notes reach the request only when filled in", async ({ page }) => {
+    await openFormView(page);
+    const notesOf = () =>
+      page.evaluate(() => {
+        const section = buildAccountsPayload().smallCompany;
+        const fields = [
+          "creditorsAfterFiveYears",
+          "securedDebts",
+          "exceptionalItems",
+          "eventsAfterPeriod",
+          "parentUndertaking",
+          "relatedPartyTransactions",
+          "dividends",
+        ];
+        return Object.fromEntries(fields.filter((field) => field in section).map((field) => [field, section[field]]));
+      });
+    expect(await notesOf()).toEqual({});
+    await page.fill("#creditorsAfterFiveYears", "1,000");
+    await page.fill("#securedDebtsAmount", "5000");
+    await page.fill("#securedDebtsSecurity", "A charge over the freehold.");
+    await page.fill("#exceptionalItems", "A one-off insurance receipt.");
+    await page.fill("#eventsAfterPeriod", "The company bought a van.");
+    await page.fill("#parentUndertakingName", "Holdings Ltd");
+    await page.fill("#parentUndertakingOffice", "1 High Street, Cardiff");
+    await page.fill("#relatedPartyTransactions", "Rent paid to a director: £6,000.");
+    await page.fill("#dividendsDeclared", "4000");
+    await page.fill("#dividendsUnpaid", "1000");
+    expect(await notesOf()).toEqual({
+      creditorsAfterFiveYears: 1000,
+      securedDebts: { amount: 5000, security: "A charge over the freehold." },
+      exceptionalItems: "A one-off insurance receipt.",
+      eventsAfterPeriod: "The company bought a van.",
+      parentUndertaking: { name: "Holdings Ltd", registeredOffice: "1 High Street, Cardiff" },
+      relatedPartyTransactions: "Rent paid to a director: £6,000.",
+      dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+    });
+  });
+
   test("the directors' report consistency flag says not applicable, read only, explained and sent nowhere", async ({ page }) => {
     await openFormView(page);
     await expect(page.locator("#directorsReportConsistent")).toHaveValue("Not applicable");

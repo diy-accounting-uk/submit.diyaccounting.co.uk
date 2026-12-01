@@ -2883,17 +2883,87 @@ In accordance with your instructions, we have compiled these unaudited financial
           <section class="form-section" id="scheduleOneNotesSection">
             <h3>Other notes</h3>
             <p class="hint">Each note prints in the accounts when you fill it in. Leave a note empty when it does not apply.</p>
+            <p id="otherNotesHint" class="hint">Whole pounds. For example, £600 or £1,200.</p>
+            <table class="ledger ledger--one-year">
+              <thead>
+                <tr>
+                  <th scope="col">Note</th>
+                  <th scope="col" class="ledger__figure">Amount (£)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Creditors falling due after more than five years</th>
+                  <td class="ledger__figure">
+                    <label for="creditorsAfterFiveYears" class="visually-hidden">Creditors falling due after more than five years</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="creditorsAfterFiveYears"
+                        name="creditorsAfterFiveYears"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Debts secured on the company's assets</th>
+                  <td class="ledger__figure">
+                    <label for="securedDebtsAmount" class="visually-hidden">Debts secured on the company's assets</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="securedDebtsAmount"
+                        name="securedDebtsAmount"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Dividends declared in the period</th>
+                  <td class="ledger__figure">
+                    <label for="dividendsDeclared" class="visually-hidden">Dividends declared in the period</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="dividendsDeclared"
+                        name="dividendsDeclared"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Of those dividends, not yet paid at the balance sheet date</th>
+                  <td class="ledger__figure">
+                    <label for="dividendsUnpaid" class="visually-hidden">Of those dividends, not yet paid at the balance sheet date</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="dividendsUnpaid"
+                        name="dividendsUnpaid"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
             <div class="form-group">
-              <label for="creditorsAfterFiveYears">Creditors falling due after more than five years (£)</label>
-              <input type="text" id="creditorsAfterFiveYears" name="creditorsAfterFiveYears" inputmode="decimal" data-money="whole-pounds" aria-describedby="creditorsAfterFiveYears-hint" />
-              <p id="creditorsAfterFiveYears-hint" class="hint">The part of the creditors due after more than one year that is due after more than five years.</p>
-            </div>
-            <div class="form-group">
-              <label for="securedDebtsAmount">Debts secured on the company's assets (£)</label>
-              <input type="text" id="securedDebtsAmount" name="securedDebtsAmount" inputmode="decimal" data-money="whole-pounds" />
-            </div>
-            <div class="form-group">
-              <label for="securedDebtsSecurity">The security given for those debts</label>
+              <label for="securedDebtsSecurity">The security given for the secured debts</label>
               <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="3"></textarea>
             </div>
             <div class="form-group">
@@ -2915,14 +2985,6 @@ In accordance with your instructions, we have compiled these unaudited financial
             <div class="form-group">
               <label for="relatedPartyTransactions">Related party transactions</label>
               <textarea id="relatedPartyTransactions" name="relatedPartyTransactions" rows="3"></textarea>
-            </div>
-            <div class="form-group">
-              <label for="dividendsDeclared">Dividends declared in the period (£)</label>
-              <input type="text" id="dividendsDeclared" name="dividendsDeclared" inputmode="decimal" data-money="whole-pounds" />
-            </div>
-            <div class="form-group">
-              <label for="dividendsUnpaid">Of those, not yet paid at the balance sheet date (£)</label>
-              <input type="text" id="dividendsUnpaid" name="dividendsUnpaid" inputmode="decimal" data-money="whole-pounds" />
             </div>
           </section>
           <section class="form-section">

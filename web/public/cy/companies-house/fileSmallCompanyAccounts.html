@@ -3661,31 +3661,115 @@ In accordance with your instructions, we have compiled these unaudited financial
             <p data-i18n="ch-small-company.each-note-prints-in-the-accounts-fc415b" class="hint">
               Mae pob nodyn yn cael ei argraffu yn y cyfrifon pan fyddwch yn ei lenwi. Gadewch nodyn yn wag pan nad yw’n berthnasol.
             </p>
+            <p data-i18n="ch-small-company.whole-pounds-for-example-600-or-94af4a" id="otherNotesHint" class="hint">
+              Punnoedd cyfan. Er enghraifft, £600 neu £1,200.
+            </p>
+            <table class="ledger ledger--one-year">
+              <thead>
+                <tr>
+                  <th data-i18n="ch-small-company.note-d8da2c" scope="col">Nodyn</th>
+                  <th data-i18n="ch-small-company.amount-2d7841" scope="col" class="ledger__figure">Swm (£)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th data-i18n="ch-small-company.creditors-falling-due-after-more-than-28490b" scope="row">
+                    Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd
+                  </th>
+                  <td class="ledger__figure">
+                    <label
+                      data-i18n="ch-small-company.creditors-falling-due-after-more-than-28490b"
+                      for="creditorsAfterFiveYears"
+                      class="visually-hidden"
+                      >Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="creditorsAfterFiveYears"
+                        name="creditorsAfterFiveYears"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th data-i18n="ch-small-company.debts-secured-on-the-company-s-2d4abe" scope="row">
+                    Dyledion wedi’u sicrhau ar asedau’r cwmni
+                  </th>
+                  <td class="ledger__figure">
+                    <label
+                      data-i18n="ch-small-company.debts-secured-on-the-company-s-2d4abe"
+                      for="securedDebtsAmount"
+                      class="visually-hidden"
+                      >Dyledion wedi’u sicrhau ar asedau’r cwmni</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="securedDebtsAmount"
+                        name="securedDebtsAmount"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th data-i18n="ch-small-company.dividends-declared-in-the-period-0ca849" scope="row">
+                    Difidendau a ddatganwyd yn y cyfnod
+                  </th>
+                  <td class="ledger__figure">
+                    <label
+                      data-i18n="ch-small-company.dividends-declared-in-the-period-0ca849"
+                      for="dividendsDeclared"
+                      class="visually-hidden"
+                      >Difidendau a ddatganwyd yn y cyfnod</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="dividendsDeclared"
+                        name="dividendsDeclared"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th data-i18n="ch-small-company.of-those-dividends-not-yet-paid-0cce91" scope="row">
+                    O’r difidendau hynny, heb eu talu eto ar ddyddiad y fantolen
+                  </th>
+                  <td class="ledger__figure">
+                    <label data-i18n="ch-small-company.of-those-dividends-not-yet-paid-0cce91" for="dividendsUnpaid" class="visually-hidden"
+                      >O’r difidendau hynny, heb eu talu eto ar ddyddiad y fantolen</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="dividendsUnpaid"
+                        name="dividendsUnpaid"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
             <div class="form-group">
-              <label data-i18n="ch-small-company.creditors-falling-due-after-more-than-1d51b4" for="creditorsAfterFiveYears"
-                >Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd (£)</label
-              >
-              <input
-                type="text"
-                id="creditorsAfterFiveYears"
-                name="creditorsAfterFiveYears"
-                inputmode="decimal"
-                data-money="whole-pounds"
-                aria-describedby="creditorsAfterFiveYears-hint"
-              />
-              <p data-i18n="ch-small-company.the-part-of-the-creditors-due-a2d862" id="creditorsAfterFiveYears-hint" class="hint">
-                Y rhan o’r credydwyr sy’n ddyledus ar ôl mwy na blwyddyn sy’n ddyledus ar ôl mwy na phum mlynedd.
-              </p>
-            </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.debts-secured-on-the-company-s-7d2272" for="securedDebtsAmount"
-                >Dyledion wedi’u sicrhau ar asedau’r cwmni (£)</label
-              >
-              <input type="text" id="securedDebtsAmount" name="securedDebtsAmount" inputmode="decimal" data-money="whole-pounds" />
-            </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.the-security-given-for-those-debts-34deb5" for="securedDebtsSecurity"
-                >Y sicrwydd a roddwyd am y dyledion hynny</label
+              <label data-i18n="ch-small-company.the-security-given-for-the-secured-6fa014" for="securedDebtsSecurity"
+                >Y sicrwydd a roddwyd am y dyledion wedi’u sicrhau</label
               >
               <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="3"></textarea>
             </div>
@@ -3716,18 +3800,6 @@ In accordance with your instructions, we have compiled these unaudited financial
                 >Trafodion â phartïon cysylltiedig</label
               >
               <textarea id="relatedPartyTransactions" name="relatedPartyTransactions" rows="3"></textarea>
-            </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.dividends-declared-in-the-period-eb3283" for="dividendsDeclared"
-                >Difidendau a ddatganwyd yn y cyfnod (£)</label
-              >
-              <input type="text" id="dividendsDeclared" name="dividendsDeclared" inputmode="decimal" data-money="whole-pounds" />
-            </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.of-those-not-yet-paid-at-a3382e" for="dividendsUnpaid"
-                >O’r rheini, heb eu talu eto ar ddyddiad y fantolen (£)</label
-              >
-              <input type="text" id="dividendsUnpaid" name="dividendsUnpaid" inputmode="decimal" data-money="whole-pounds" />
             </div>
           </section>
           <section class="form-section">
