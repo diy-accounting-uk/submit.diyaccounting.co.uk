@@ -38,7 +38,8 @@ async function send({ method, url, body, hmrcGrantId, govClientHeaders, testScen
   if (body !== undefined) options.body = JSON.stringify(body);
   if (method !== "GET") Object.assign(options, hmrcWritePollOptions());
   const response = await authorizedFetch(url, options);
-  const responseJson = await response.json();
+  // A delete is answered with 204 and no body.
+  const responseJson = response.status === 204 ? {} : await response.json();
   if (!response.ok) {
     if (responseJson?.reason === "hmrc_scope_insufficient") {
       const message =

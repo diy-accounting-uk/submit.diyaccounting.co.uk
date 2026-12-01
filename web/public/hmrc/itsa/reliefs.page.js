@@ -319,11 +319,17 @@ async function govClientHeaders() {
   return await getGovClientHeaders();
 }
 
+// The sandbox options chosen on the load form, kept once the parts are showing: HMRC's sign-in reloads the page and
+// clears the form's checkbox, but the load it resumes still carries them.
+let chosenSandboxOptions = null;
+
 function sandboxOptions() {
-  return {
-    testScenario: byId("testScenario")?.value || null,
-    runFraudPreventionHeaderValidation: byId("runFraudPreventionHeaderValidation")?.checked || false,
-  };
+  return (
+    chosenSandboxOptions || {
+      testScenario: byId("testScenario")?.value || null,
+      runFraudPreventionHeaderValidation: byId("runFraudPreventionHeaderValidation")?.checked || false,
+    }
+  );
 }
 
 function isNothingSaved(error) {
@@ -387,9 +393,10 @@ async function readAllSections(hmrcGrantId) {
   await Promise.all(Object.keys(SECTIONS).map((name) => readSection(name, hmrcGrantId)));
 }
 
-function showSections(nino, taxYear) {
+function showSections({ nino, taxYear, testScenario, runFraudPreventionHeaderValidation }) {
   loadedNino = nino;
   loadedTaxYear = taxYear;
+  chosenSandboxOptions = { testScenario: testScenario || null, runFraudPreventionHeaderValidation: !!runFraudPreventionHeaderValidation };
   byId("reliefsContext").textContent = siteText("itsa-reliefs.context", "Tax year {year}, National Insurance number {nino}.", {
     year: taxYear,
     nino,
@@ -486,7 +493,7 @@ async function performWrite(action, hmrcGrantId, answers) {
 }
 
 async function perform(action, hmrcGrantId, answers) {
-  showSections(action.nino, action.taxYear);
+  showSections(action);
   if (action.type === "load") {
     await readAllSections(hmrcGrantId);
     return;
@@ -689,6 +696,7 @@ byId("saveChildBenefitBtn").addEventListener("click", handleSaveChildBenefit);
 byId("deleteChildBenefitBtn").addEventListener("click", () => runAction(actionFor("delete-child-benefit")));
 
 byId("newSearchBtn")?.addEventListener("click", () => {
+  chosenSandboxOptions = null;
   byId("reliefsSections").style.display = "none";
   byId("loadCriteriaForm").style.display = "block";
   byId("itsaReliefsLoadForm").reset();
