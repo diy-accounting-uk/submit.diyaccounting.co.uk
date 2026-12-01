@@ -90,7 +90,7 @@ class AccountReadError extends Error {
     const hmrcBody = body?.responseBody || {};
     super(hmrcBody.message || body?.userMessage || body?.message || `HTTP ${status}`);
     this.status = status;
-    this.code = hmrcBody.code || body?.code;
+    this.code = hmrcBody.code || body?.error?.code || body?.code;
     this.reason = body?.reason;
     this.body = body;
   }
@@ -117,9 +117,36 @@ function readAgentClient() {
 
 const agentClient = readAgentClient();
 
+// What Submit says when it refuses a practice's read of a client's account before asking HMRC.
+function clientRefusalText(code) {
+  switch (code) {
+    case "client-not-authorised":
+      return siteText(
+        "itsa-account.client-not-authorised",
+        "Your practice is not authorised to act for this client for Income Tax. Check the client's authorisation on the practice page.",
+      );
+    case "client-without-nino":
+      return siteText(
+        "itsa-account.client-without-nino",
+        "This client has no National Insurance number on record. Add it to the client on the practice page, then open the account again.",
+      );
+    case "client-nino-mismatch":
+      return siteText(
+        "itsa-account.client-nino-mismatch",
+        "That National Insurance number is not this client's. Open the account again from the practice page.",
+      );
+    default:
+      return null;
+  }
+}
+
 function errorText(error) {
   if (error instanceof AccountReadError && error.notFound) {
     return siteText("itsa-account.no-account-data", "HMRC holds no account data for this period");
+  }
+  if (agentClient && error instanceof AccountReadError) {
+    const refusal = clientRefusalText(error.code);
+    if (refusal) return refusal;
   }
   // A supporting agent has no access to this API.
   if (agentClient && error instanceof AccountReadError && error.code === "CLIENT_OR_AGENT_NOT_AUTHORISED") {
@@ -138,6 +165,7 @@ async function requestHeaders(hmrcGrantId) {
 
 async function readAccount(route, query, request) {
   const params = new URLSearchParams({ nino: request.nino, ...query });
+  if (request.clientId) params.append("clientId", request.clientId);
   if (request.runFraudPreventionHeaderValidation) params.append("runFraudPreventionHeaderValidation", "true");
   const response = await window.authorizedFetch(`/api/v1/hmrc/itsa/account/${route}?${params}`, {
     method: "GET",
@@ -538,7 +566,7 @@ function failedReads(results) {
 }
 
 async function readWholeAccount(pending, hmrcGrantId) {
-  const request = { ...pending, headers: await requestHeaders(hmrcGrantId) };
+  const request = { ...pending, clientId: agentClient?.clientId, headers: await requestHeaders(hmrcGrantId) };
   const range = { fromDate: pending.fromDate, toDate: pending.toDate };
   const yearQuery = { taxYear: pending.codingOutTaxYear };
   const [balance, payments, penalties, hmrcHeld, user, codingOutStatus] = await Promise.allSettled([

@@ -375,6 +375,7 @@ test.describe("Income Tax account page for a practice's client", () => {
     for (const request of requests) {
       expect(request.grant, request.name).toBe(PRACTICE_GRANT);
       expect(request.query.get("nino"), request.name).toBe("AB123456D");
+      expect(request.query.get("clientId"), request.name).toBe("01AUTHORISEDITSA000000000");
     }
     await expect(errorLines(page)).toHaveCount(0);
   });
@@ -390,6 +391,21 @@ test.describe("Income Tax account page for a practice's client", () => {
 
     await expect(errorLines(page)).toHaveText(["Only your client's main agent can see their HMRC account"]);
   });
+
+  for (const [code, sentence] of [
+    ["client-not-authorised", "Your practice is not authorised to act for this client for Income Tax."],
+    ["client-without-nino", "This client has no National Insurance number on record."],
+    ["client-nino-mismatch", "That National Insurance number is not this client's."],
+  ]) {
+    test(`says in a sentence that Submit refused the client's account read with ${code}`, async ({ page }) => {
+      const refused = () => ({ status: 403, body: { message: "refused", error: { code } } });
+      await loadAccountPage(page, { agentClient: CLIENT, practiceGrantId: PRACTICE_GRANT, overrides: { balance: refused } });
+      await page.locator("#readAccountBtn").click();
+
+      await expect(errorLines(page)).toHaveCount(1);
+      await expect(errorLines(page)).toContainText(sentence);
+    });
+  }
 
   test("asks the practice to connect to HMRC when it holds no grant, and reads nothing", async ({ page }) => {
     const requests = await loadAccountPage(page, { agentClient: CLIENT });
