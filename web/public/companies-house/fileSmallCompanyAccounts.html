@@ -3031,9 +3031,61 @@ In accordance with your instructions, we have compiled these unaudited financial
               </div>
               <button type="button" class="secondary-button" data-add-row-to="securedDebtRows">Add another secured debt</button>
             </div>
-            <div class="form-group">
-              <label for="exceptionalItems">Exceptional items</label>
-              <textarea id="exceptionalItems" name="exceptionalItems" rows="3"></textarea>
+            <div class="form-group" id="exceptionalItemsGroup">
+              <p class="hint" id="exceptionalItemsHint">
+                Exceptional items: one row for each profit and loss line that holds an item of exceptional size or incidence.
+              </p>
+              <div class="repeated-rows" id="exceptionalItemRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label for="exceptionalItemLine">Profit and loss line</label>
+                    <select id="exceptionalItemLine" name="exceptionalItemLine" data-row-field="line">
+                      <option value="">Choose the profit and loss line</option>
+                      <option value="turnover">Turnover</option>
+                      <option value="costOfSales">Cost of sales (format 1)</option>
+                      <option value="distributionCosts">Distribution costs (format 1)</option>
+                      <option value="administrativeExpenses">Administrative expenses (format 1)</option>
+                      <option value="otherOperatingIncome">Other operating income</option>
+                      <option value="changeInStocks">Change in stocks (format 2)</option>
+                      <option value="ownWorkCapitalised">Own work capitalised (format 2)</option>
+                      <option value="rawMaterialsConsumables">Raw materials and consumables (format 2)</option>
+                      <option value="otherExternalCharges">Other external charges (format 2)</option>
+                      <option value="staffCosts">Staff costs (format 2)</option>
+                      <option value="depreciation">Depreciation (format 2)</option>
+                      <option value="otherOperatingExpenses">Other operating expenses (format 2)</option>
+                      <option value="interestReceivable">Interest receivable and similar income</option>
+                      <option value="interestPayable">Interest payable and similar expenses</option>
+                    </select>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Amount of the exceptional item</th>
+                        <td class="ledger__figure">
+                          <label for="exceptionalItemAmount" class="visually-hidden">Amount of the exceptional item</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="exceptionalItemAmount"
+                              name="exceptionalItemAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="form-group">
+                    <label for="exceptionalItems">What it is</label>
+                    <textarea id="exceptionalItems" name="exceptionalItems" rows="2" data-row-field="description"></textarea>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="secondary-button" data-add-row-to="exceptionalItemRows">Add another exceptional item</button>
             </div>
             <div class="form-group">
               <label for="eventsAfterPeriod">Events after the reporting period</label>

@@ -1219,7 +1219,7 @@ describe("submit-tools", () => {
         const notes = {
           creditorsAfterFiveYears: 200,
           securedDebts: [{ line: "creditorsAfterOneYear", amount: 300, security: "A fixed charge over the van" }],
-          exceptionalItems: "A one-off cost of moving premises",
+          exceptionalItems: [{ line: "administrativeExpenses", description: "A one-off cost of moving premises", amount: 300 }],
           eventsAfterPeriod: "The company signed a lease on new premises",
           parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
           relatedPartyTransactions: "Rent paid to a director at market rate",

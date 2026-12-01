@@ -1551,7 +1551,7 @@ describe("the Schedule 1 notes of a small company", () => {
       { line: "bankLoansOverdrafts", amount: 400, security: "The overdraft is secured by a debenture over all the company's assets." },
       { line: "creditorsAfterOneYear", amount: 1100, security: "The bank loan is secured by a fixed charge over the company's van." },
     ],
-    exceptionalItems: "A one-off £3,000 cost of moving premises is in administrative expenses.",
+    exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
     eventsAfterPeriod: "After the year end the company signed a three-year lease on new premises.",
     parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
     relatedPartyTransactions: "The company paid rent of £6,000 to Jo Smith, a director, at market rate.",
@@ -1582,7 +1582,11 @@ describe("the Schedule 1 notes of a small company", () => {
         "Creditors, falling due after more than one year: £1,100. The bank loan is secured by a fixed charge over the company's van.",
     );
     expect(xhtml).toContain('<li class="secured-debt secured-bankLoansOverdrafts">');
-    expect(visibleFacts(xhtml, "core:ExceptionalItemsFree-textComment")[0].textContent).toBe(ALL_NOTES.exceptionalItems);
+    expect(visibleFacts(xhtml, "core:ExceptionalItemsFree-textComment")[0].textContent).toBe(
+      "Administrative expenses: £3,000. The one-off cost of moving premises.",
+    );
+    expect(xhtml).toContain('<xbrldi:explicitMember dimension="core:ExceptionalsDimension">core:Exceptional</xbrldi:explicitMember>');
+    expect(nonFractionValue(xhtml, "core:AdministrativeExpenses", "y2026-exceptional")).toBe(3000);
     expect(visibleFacts(xhtml, "core:NameParentSmallestGroupInWhichResultsAreConsolidated")[0].textContent).toBe("Holdco Limited");
     expect(visibleFacts(xhtml, "core:AddressParentSmallestGroup")[0].textContent).toBe("2 High Street, Leeds LS1 1AA");
     expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].textContent).toBe(ALL_NOTES.eventsAfterPeriod);

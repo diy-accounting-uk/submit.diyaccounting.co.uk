@@ -673,6 +673,8 @@ test.describe("File small company accounts page", () => {
     await secondSecured.locator('[data-row-field="line"]').selectOption("bankLoansOverdrafts");
     await secondSecured.locator('[data-row-field="amount"]').fill("800");
     await secondSecured.locator('[data-row-field="security"]').fill("A debenture.");
+    await page.selectOption("#exceptionalItemLine", "otherOperatingIncome");
+    await page.fill("#exceptionalItemAmount", "2,500");
     await page.fill("#exceptionalItems", "A one-off insurance receipt.");
     await page.fill("#eventsAfterPeriod", "The company bought a van.");
     await page.fill("#parentUndertakingName", "Holdings Ltd");
@@ -686,7 +688,7 @@ test.describe("File small company accounts page", () => {
         { line: "creditorsAfterOneYear", amount: 5000, security: "A charge over the freehold." },
         { line: "bankLoansOverdrafts", amount: 800, security: "A debenture." },
       ],
-      exceptionalItems: "A one-off insurance receipt.",
+      exceptionalItems: [{ line: "otherOperatingIncome", description: "A one-off insurance receipt.", amount: 2500 }],
       eventsAfterPeriod: "The company bought a van.",
       parentUndertaking: { name: "Holdings Ltd", registeredOffice: "1 High Street, Cardiff" },
       relatedPartyTransactions: "Rent paid to a director: £6,000.",

@@ -670,7 +670,13 @@ function readScheduleOneNotes() {
     security: row.security,
   }));
   if (securedDebts.length) notes.securedDebts = securedDebts;
-  for (const field of ["exceptionalItems", "eventsAfterPeriod", "relatedPartyTransactions"]) {
+  const exceptionalItems = window.accountsFormSections.readRepeatedRows("exceptionalItemRows").map((row) => ({
+    line: row.line,
+    description: row.description,
+    amount: window.parseMoneyInput(row.amount, { wholePounds: true }) ?? undefined,
+  }));
+  if (exceptionalItems.length) notes.exceptionalItems = exceptionalItems;
+  for (const field of ["eventsAfterPeriod", "relatedPartyTransactions"]) {
     if (text(field)) notes[field] = text(field);
   }
   const parentName = text("parentUndertakingName");

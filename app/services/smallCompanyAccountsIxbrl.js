@@ -763,6 +763,17 @@ function debtorsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
   });
 }
 
+/**
+ * The profit and loss lines of a format an exceptional item may sit on: every line but the
+ * subtotals, the total and the tax.
+ * @param {1|2} format
+ * @returns {string[]}
+ */
+export function exceptionalItemLinesOf(format) {
+  const details = FORMAT_DETAILS[format];
+  return details.lines.filter((line) => !details.rows[line].style && line !== "tax");
+}
+
 // The creditor items a debt the company secured may sit under, by the balance sheet line that holds
 // it, with the label the note prints and whether it falls due after more than one year.
 export const SECURED_CREDITOR_LINES = {
@@ -818,10 +829,29 @@ export function scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, 
     );
   }
   if (creditorsParagraphs.length) notes.push({ title: accountsText("Creditors"), html: creditorsParagraphs.join("\n") });
-  if (input.exceptionalItems) {
+  if (input.exceptionalItems?.length) {
+    // Schedule 1 paragraph 61(2): the amount and nature of each exceptional item. Each amount is
+    // tagged on its profit and loss line's concept with the exceptional member, and the items are the
+    // exceptional items free-text comment, as a list whose classes name the lines.
+    const details = FORMAT_DETAILS[input.profitAndLossFormat ?? 1];
+    const contextRef = buildDimensionedContext({
+      additionalContexts,
+      entityIdentifierXml,
+      periodXml: periodXml[refs.current],
+      dimensionXml: dimensionMemberXml(DIMENSIONS.exceptionals, MEMBERS.exceptional),
+      id: `${refs.current}-exceptional`,
+    });
+    const items = input.exceptionalItems.map(
+      (item) =>
+        `<li class="exceptional exceptional-${item.line}">${accountsText("{line}: £{amount}. {description}", {
+          line: escapeXmlText(accountsText(details.labels[item.line])),
+          amount: money(details.concepts[item.line], contextRef, item.amount),
+          description: escapeXmlText(item.description),
+        })}</li>`,
+    );
     notes.push({
       title: accountsText("Exceptional items"),
-      html: `<p>${renderTextFact("exceptionalItemsComment", refs.current, input.exceptionalItems)}</p>`,
+      html: `<ix:nonNumeric name="${qname(CONCEPTS.exceptionalItemsComment)}" contextRef="${refs.current}"><ul class="exceptional-items">${items.join("")}</ul></ix:nonNumeric>`,
     });
   }
   if (input.eventsAfterPeriod) {

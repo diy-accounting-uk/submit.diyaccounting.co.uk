@@ -471,7 +471,7 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
     const { result, errors } = notes({
       creditorsAfterFiveYears: 1200,
       securedDebts: [{ line: "creditorsAfterOneYear", amount: 1500, security: " A fixed charge over the van. " }],
-      exceptionalItems: " Moving costs. ",
+      exceptionalItems: [{ line: "administrativeExpenses", description: " Moving costs. ", amount: 3000 }],
       eventsAfterPeriod: "A new lease.",
       parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
       relatedPartyTransactions: "Rent paid to a director.",
@@ -481,7 +481,7 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
     expect(result).toMatchObject({
       creditorsAfterFiveYears: 1200,
       securedDebts: [{ line: "creditorsAfterOneYear", amount: 1500, security: "A fixed charge over the van." }],
-      exceptionalItems: "Moving costs.",
+      exceptionalItems: [{ line: "administrativeExpenses", description: "Moving costs.", amount: 3000 }],
       eventsAfterPeriod: "A new lease.",
       parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
       relatedPartyTransactions: "Rent paid to a director.",
@@ -517,6 +517,23 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
     expect(errors).toContain("smallCompany.securedDebts[1].line names creditorsAfterOneYear again: give each creditor line one row");
   });
 
+  test("refuses an exceptional item larger than its line, and a second item on one line", () => {
+    const { errors } = notes({
+      exceptionalItems: [
+        { line: "administrativeExpenses", description: "Moving", amount: 999999 },
+        { line: "administrativeExpenses", description: "Moving again", amount: 1 },
+      ],
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(
+          /^smallCompany\.exceptionalItems\[0\]\.amount \(999999\) must not be more than the profit and loss account's administrativeExpenses/,
+        ),
+        "smallCompany.exceptionalItems[1].line names administrativeExpenses again: give each profit and loss line one exceptional item",
+      ]),
+    );
+  });
+
   test("refuses a parent undertaking without its registered office or place of business", () => {
     const { errors } = notes({ parentUndertaking: { name: "Holdco Limited" } });
     expect(errors).toContain("Missing smallCompany.parentUndertaking.registeredOffice");
@@ -531,7 +548,7 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
       ],
       parentUndertaking: { registeredOffice: "Leeds" },
       dividends: { declared: 100, unpaidAtPeriodEnd: 200 },
-      exceptionalItems: 7,
+      exceptionalItems: [{ line: "profit", description: "", amount: 1 }],
     });
     expect(errors).toEqual(
       expect.arrayContaining([
@@ -541,7 +558,8 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
         expect.stringMatching(/^Invalid smallCompany\.securedDebts\[1\]\.line - must be one of bankLoansOverdrafts/),
         "Missing smallCompany.parentUndertaking.name",
         "smallCompany.dividends.unpaidAtPeriodEnd (200) must not be more than declared (100)",
-        "Invalid smallCompany.exceptionalItems - must be text",
+        expect.stringMatching(/^Invalid smallCompany\.exceptionalItems\[0\]\.line - must be one of turnover, costOfSales/),
+        "Missing smallCompany.exceptionalItems[0].description",
       ]),
     );
   });

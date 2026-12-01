@@ -11,6 +11,7 @@ import {
   SMALL_COMPANY_OPTIONAL_BALANCE_SHEET_LINES,
   withOptionalProfitAndLossLines,
   SECURED_CREDITOR_LINES,
+  exceptionalItemLinesOf,
   SMALL_COMPANY_POLICY_FIELDS,
   balanceSheetBreakdownProblems,
   PROFIT_AND_LOSS_FORMATS,
@@ -195,6 +196,34 @@ function readObject(values, label, errorMessages) {
   return values;
 }
 
+// The exceptional items (Schedule 1 paragraph 61(2)), each on a profit and loss line of the format,
+// at most one a line, with an amount the line's own figure bounds and a description of its nature.
+function readExceptionalItems(values, currentProfitAndLoss, format, errorMessages) {
+  if (values === undefined || values === null) return undefined;
+  if (!Array.isArray(values) || values.length === 0) {
+    errorMessages.push("Invalid smallCompany.exceptionalItems - must be a list of {line, description, amount}");
+    return undefined;
+  }
+  const allowed = PROFIT_AND_LOSS_FORMATS.includes(format) ? exceptionalItemLinesOf(format) : [];
+  const lines = new Set();
+  return values.map((row, index) => {
+    const label = `smallCompany.exceptionalItems[${index}]`;
+    const line = row?.line;
+    if (!allowed.includes(line)) errorMessages.push(`Invalid ${label}.line - must be one of ${allowed.join(", ")}`);
+    else if (lines.has(line)) errorMessages.push(`${label}.line names ${line} again: give each profit and loss line one exceptional item`);
+    lines.add(line);
+    const amount = readOptionalPounds(row?.amount, `${label}.amount`, errorMessages);
+    if (amount === undefined) errorMessages.push(`Missing ${label}.amount`);
+    else if (allowed.includes(line) && Number.isFinite(currentProfitAndLoss?.[line]) && amount > currentProfitAndLoss[line]) {
+      errorMessages.push(
+        `${label}.amount (${amount}) must not be more than the profit and loss account's ${line} (${currentProfitAndLoss[line]})`,
+      );
+    }
+    const description = requiredText(row?.description, `${label}.description`, errorMessages);
+    return { line, description, amount };
+  });
+}
+
 // The debts secured on the company's assets, one row for each creditor line that holds any
 // (Schedule 1 paragraph 55(2)): the line, the amount, which the line's own figure bounds, and the
 // security given.
@@ -232,7 +261,7 @@ function readSecuredDebts(values, currentBalanceSheet, errorMessages) {
  * exceptional items, events after the period, the parent undertaking, related party transactions
  * and dividends. Each is left out when the request leaves it out.
  */
-function readScheduleOneNotes(section, currentBalanceSheet, errorMessages) {
+function readScheduleOneNotes(section, { currentBalanceSheet, currentProfitAndLoss, profitAndLossFormat }, errorMessages) {
   const notes = {};
   const creditorsAfterFiveYears = readOptionalPounds(
     section.creditorsAfterFiveYears,
@@ -249,7 +278,9 @@ function readScheduleOneNotes(section, currentBalanceSheet, errorMessages) {
   }
   const securedDebts = readSecuredDebts(section.securedDebts, currentBalanceSheet, errorMessages);
   if (securedDebts) notes.securedDebts = securedDebts;
-  for (const field of ["exceptionalItems", "eventsAfterPeriod", "relatedPartyTransactions"]) {
+  const exceptionalItems = readExceptionalItems(section.exceptionalItems, currentProfitAndLoss, profitAndLossFormat, errorMessages);
+  if (exceptionalItems) notes.exceptionalItems = exceptionalItems;
+  for (const field of ["eventsAfterPeriod", "relatedPartyTransactions"]) {
     const text = readOptionalText(section[field], `smallCompany.${field}`, errorMessages);
     if (text) notes[field] = text;
   }
@@ -379,7 +410,7 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
     if (text) policies[field] = text;
   }
   const controllingParty = readControllingParty(section.controllingParty, errorMessages);
-  const scheduleOneNotes = readScheduleOneNotes(section, currentBalanceSheet, errorMessages);
+  const scheduleOneNotes = readScheduleOneNotes(section, { currentBalanceSheet, currentProfitAndLoss, profitAndLossFormat }, errorMessages);
   const directorsAdvances = readDirectorsAdvances(section.directorsAdvances, "smallCompany.directorsAdvances", errorMessages, {
     directorNames: directors,
     amountsOwedByDirectors: currentBalanceSheet.amountsOwedByDirectors ?? 0,

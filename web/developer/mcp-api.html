@@ -2472,8 +2472,30 @@
           }
         },
         &quot;exceptionalItems&quot;: {
-          &quot;description&quot;: &quot;The nature and amount of each exceptional item&quot;,
-          &quot;type&quot;: &quot;string&quot;
+          &quot;description&quot;: &quot;Schedule 1 paragraph 61(2): each item of income or expenditure of exceptional size or incidence&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;line&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The profit and loss line of the chosen format the item sits on, such as administrativeExpenses; one item a line&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;Its nature&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds, not more than the line&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;line&quot;,
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;eventsAfterPeriod&quot;: {
           &quot;description&quot;: &quot;Events after the reporting period: their nature and financial effect&quot;,
@@ -4673,8 +4695,30 @@
           }
         },
         &quot;exceptionalItems&quot;: {
-          &quot;description&quot;: &quot;The nature and amount of each exceptional item&quot;,
-          &quot;type&quot;: &quot;string&quot;
+          &quot;description&quot;: &quot;Schedule 1 paragraph 61(2): each item of income or expenditure of exceptional size or incidence&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;line&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The profit and loss line of the chosen format the item sits on, such as administrativeExpenses; one item a line&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;Its nature&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds, not more than the line&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;line&quot;,
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;eventsAfterPeriod&quot;: {
           &quot;description&quot;: &quot;Events after the reporting period: their nature and financial effect&quot;,

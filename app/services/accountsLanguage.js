@@ -291,6 +291,7 @@ export const WELSH_ACCOUNTS_TEXT = {
   "{line}, falling due after more than one year: £{amount}. {security}":
     "{line}, sy’n ddyledus ar ôl mwy na blwyddyn: £{amount}. {security}",
   "Exceptional items": "Eitemau eithriadol",
+  "{line}: £{amount}. {description}": "{line}: £{amount}. {description}",
   "Events after the reporting period": "Digwyddiadau ar ôl y cyfnod adrodd",
   "Parent undertaking": "Ymgymeriad rhiant",
   "The parent undertaking of the smallest group that draws up group accounts including the company is {name}. Its registered office, or its principal place of business if it is unincorporated, is {office}.":

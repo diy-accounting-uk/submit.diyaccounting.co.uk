@@ -354,7 +354,18 @@ const smallCompanyScheduleOneNotesSchema = {
     )
     .optional()
     .describe("Schedule 1 paragraph 55(2): one row for each creditor line holding debts the company secured"),
-  exceptionalItems: z.string().optional().describe("The nature and amount of each exceptional item"),
+  exceptionalItems: z
+    .array(
+      z.object({
+        line: z
+          .string()
+          .describe("The profit and loss line of the chosen format the item sits on, such as administrativeExpenses; one item a line"),
+        description: z.string().describe("Its nature"),
+        amount: z.number().describe("Whole pounds, not more than the line"),
+      }),
+    )
+    .optional()
+    .describe("Schedule 1 paragraph 61(2): each item of income or expenditure of exceptional size or incidence"),
   eventsAfterPeriod: z.string().optional().describe("Events after the reporting period: their nature and financial effect"),
   parentUndertaking: z
     .object({
