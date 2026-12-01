@@ -207,7 +207,7 @@ State: gated ee0d39ac0. One signed landing on `claude/cairn-w03` (worktree `.cla
 
 ISA5 rides after ISA6 in sa-pay: both change `account.page.js`. IAX4 is the only W4 batch that adds tables to `DataStack.java` and `DataNames.java`; the resource counts in `infra/test/java` are a registry (IAX4 and ISA6).
 
-State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0d1): IAX4, IAX5, iax4-rest, iax4-fix, GAP15, GAP16, gap16b, gap15-fix, ISA6, ISA5, ISA7, isa5-fix, IAX6, iax2-fix, ct36-fix and iax6-fix; its rolling gate passed on c04efa773, and on the head npm test 18036 passed and `mvnw verify` passed. Harbour merges it onto its gated W3 head (integrate-w4), then gap12-fix and w1-fix2 (integrate-w2-fixes), then isa4-fix, each with gates. The laptop then signs W4 as one landing onto `claude/cairn-w04` (ee0d39ac0), and runs the docker build. IAX5, GAP16, ISA7 and IAX6 ride in W4 because their chains carry them.
+State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0d1): IAX4, IAX5, iax4-rest, iax4-fix, GAP15, GAP16, gap16b, gap15-fix, ISA6, ISA5, ISA7, isa5-fix, IAX6, iax2-fix, ct36-fix and iax6-fix; its rolling gate passed on c04efa773, and on the head npm test 18036 passed and `mvnw verify` passed. Harbour merged it onto its gated W3 head (integrate-w4, 3e4a4153c: two test conflicts settled; batch-check passed apart from docker: npm test 18036, mcp 654, browser 3254, `mvnw verify` with no count change); now gap12-fix and w1-fix2 (integrate-w2-fixes), then isa4-fix, each with gates. The laptop then signs W4 as one landing onto `claude/cairn-w04` (ee0d39ac0), and runs the docker build. IAX5, GAP16, ISA7 and IAX6 ride in W4 because their chains carry them.
 
 **W5** (from W4's gated tip)
 
