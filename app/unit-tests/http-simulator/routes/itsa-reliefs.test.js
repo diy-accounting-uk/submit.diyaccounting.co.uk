@@ -58,7 +58,7 @@ describe("http-simulator/routes/itsa-reliefs", () => {
     test.each([
       ["a bad NINO", `/individuals/reliefs/pensions/BADNINO/2025-26`, "FORMAT_NINO"],
       ["a bad tax year", pensions("2025"), "FORMAT_TAX_YEAR"],
-      ["a tax year before 2020-21", pensions("2019-20"), "RULE_TAX_YEAR_NOT_SUPPORTED"],
+      ["a tax year before 2021-22", pensions("2020-21"), "RULE_TAX_YEAR_NOT_SUPPORTED"],
       ["a tax year range of two years", pensions("2025-27"), "RULE_TAX_YEAR_RANGE_INVALID"],
     ])("%s is refused", async (_name, path, code) => {
       const response = await request(app).get(path);
@@ -124,7 +124,7 @@ describe("http-simulator/routes/itsa-reliefs", () => {
     });
 
     test("path checks match the pensions route", async () => {
-      expect((await request(app).get(giving("2019-20"))).body.code).toBe("RULE_TAX_YEAR_NOT_SUPPORTED");
+      expect((await request(app).get(giving("2020-21"))).body.code).toBe("RULE_TAX_YEAR_NOT_SUPPORTED");
       expect((await request(app).get(`/individuals/reliefs/charitable-giving/X/2025-26`)).body.code).toBe("FORMAT_NINO");
     });
   });

@@ -10,7 +10,9 @@
 import { randomUUID } from "crypto";
 import { getStateBenefits } from "../state/store.js";
 
-const MINIMUM_SUPPORTED_TAX_YEAR_START = 2020;
+// The sandbox's minimum tax year (2020-21 in production): Individuals State Benefits 2.0,
+// common/pathParameters.yaml taxYear.
+const MINIMUM_SUPPORTED_TAX_YEAR_START = 2019;
 const MONEY_MAXIMUM = 99999999999.99;
 const BENEFIT_TYPES = [
   "statePension",

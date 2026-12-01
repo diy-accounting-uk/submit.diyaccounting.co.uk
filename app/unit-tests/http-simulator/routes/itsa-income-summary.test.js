@@ -54,7 +54,8 @@ describe("http-simulator/routes/itsa-income-summary", () => {
     [path("partnership", "2025-26"), "FORMAT_TYPE_OF_BUSINESS"],
     [path("self-employment", "2025"), "FORMAT_TAX_YEAR"],
     [path("self-employment", "2025-27"), "RULE_TAX_YEAR_RANGE_INVALID"],
-    [path("self-employment", "2023-24"), "RULE_TAX_YEAR_NOT_SUPPORTED"],
+    [path("self-employment", "2016-17"), "RULE_TAX_YEAR_NOT_SUPPORTED"],
+    [path("foreign-property", "2018-19"), "RULE_TAX_YEAR_NOT_SUPPORTED"],
     [path("self-employment", "2025-26", "123"), "FORMAT_BUSINESS_ID"],
   ])("refuses %s with %s", async (url, code) => {
     const response = await request(app).get(url);

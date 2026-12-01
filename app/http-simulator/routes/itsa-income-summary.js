@@ -9,7 +9,9 @@
 import { getPeriodSummary, periodSummaryKey } from "../state/store.js";
 
 const TYPES_OF_BUSINESS = ["self-employment", "uk-property", "foreign-property"];
-const MINIMUM_SUPPORTED_TAX_YEAR_START = 2025;
+// "The minimum tax year for UK property and Self Employment is 2017-18, and for Foreign property is
+// 2019-20." (Business Income Source Summary 3.0, the taxYear parameter.)
+const MINIMUM_SUPPORTED_TAX_YEAR_START = { "self-employment": 2017, "uk-property": 2017, "foreign-property": 2019 };
 
 function isValidNino(nino) {
   const normalized = String(nino).replace(/\s+/g, "").toUpperCase();
@@ -68,7 +70,7 @@ export function apiEndpoint(app) {
         .status(400)
         .json({ code: "RULE_TAX_YEAR_RANGE_INVALID", message: "Tax year range invalid. A tax year range of one year is required" });
     }
-    if (start < MINIMUM_SUPPORTED_TAX_YEAR_START) {
+    if (start < MINIMUM_SUPPORTED_TAX_YEAR_START[typeOfBusiness]) {
       return res
         .status(400)
         .json({ code: "RULE_TAX_YEAR_NOT_SUPPORTED", message: "The tax year specified does not lie within the supported range" });

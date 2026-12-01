@@ -9,7 +9,9 @@
 import { randomUUID } from "crypto";
 import { storeReliefOrCharge, getReliefOrCharge, deleteReliefOrCharge } from "../state/store.js";
 
-const MINIMUM_SUPPORTED_TAX_YEAR_START = 2020;
+// The sandbox's minimum tax year for the pensions and charitable giving endpoints (2022-23 in
+// production): Individuals Reliefs 3.0, common/pathParameters.yaml taxYear.
+const MINIMUM_SUPPORTED_TAX_YEAR_START = 2021;
 const MONEY_MAXIMUM = 99999999999.99;
 const LAST_TAX_YEAR_WITH_NON_UK_CHARITIES_START = 2024;
 

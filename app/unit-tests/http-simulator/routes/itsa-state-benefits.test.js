@@ -79,7 +79,7 @@ describe("http-simulator/routes/itsa-state-benefits", () => {
   test.each([
     ["a bad NINO", "/individuals/state-benefits/BAD/2025-26", "FORMAT_NINO"],
     ["a bad tax year", list("2025"), "FORMAT_TAX_YEAR"],
-    ["a tax year before 2020-21", list("2019-20"), "RULE_TAX_YEAR_NOT_SUPPORTED"],
+    ["a tax year before 2019-20", list("2018-19"), "RULE_TAX_YEAR_NOT_SUPPORTED"],
     ["a bad benefit id", `${list()}/not-a-uuid/amounts`, "FORMAT_BENEFIT_ID"],
   ])("%s is refused", async (_name, url, code) => {
     const response = await (url.endsWith("/amounts") ? request(app).put(url).send({ amount: 1 }) : request(app).get(url));
