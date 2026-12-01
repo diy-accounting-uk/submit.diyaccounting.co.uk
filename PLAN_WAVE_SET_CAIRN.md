@@ -42,7 +42,6 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | Row | Writes | Before |
 |---|---|---|
 | GAP1 | the engine accounts, schedules and book design for G2, G3, G6 to G10, G13 to G15 and unpaid share capital, part II plan section 8 | spreadsheets W5 (GAP2) and W6 (GAP3) |
-| PII9 | the GAAP evidence register, Part II plan section 6 | submit W8 (PII10) |
 
 **Left out:**
 
@@ -177,7 +176,7 @@ IAX1's design names the files: IAX2 and IAX3 build `HmrcItsaAddOnsStack`, IAX4 a
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | account-reads | ISA2 | Sonnet | the six `app/functions/hmrc/hmrcItsaAccount*` and `hmrcItsaCodingOut*`, `hmrcItsaPenaltiesGet.js` handlers, their Express routes |
-| cis | IAX2 | Sonnet | the CIS client, its simulator routes, its page section, its behaviour suite, `playwright.config.js`, `package.json` scripts |
+| cis | IAX2 | Sonnet | the CIS client, its simulator routes, its page section, its behaviour suite, `HmrcItsaAddOnsStack.java` and its names and test, its routes in `ApiRoutesStack.java`, its tables in `DataStack.java` and `DataNames.java`, the resource counts in `infra/test/java`, `playwright.config.js`, `package.json` scripts |
 | ct-journey | CT35a, then CT35d, then CT35b | Sonnet | `web/public/lib/ct600-fields.js`, `web/public/companies-house/fileCompanyTaxReturn.page.js`, `web/unit-tests/ct600-fields.test.js`, `app/unit-tests/services/ct600Figures.test.js`, `app/unit-tests/services/ct600Xml.test.js`, `web/browser-tests/fileCompanyTaxReturn.browser.test.js`, the practice browser test |
 | gaap-going-concern | GAP12 | Sonnet | `web/public/companies-house/fileMicroEntityAccounts.html` and `.page.js`, `fileSmallCompanyAccounts.html` and `.page.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `web/public/lib/standard-wording.js`, `app/test-helpers/accountsDocumentCases.js`, their unit and browser tests |
 
@@ -198,10 +197,11 @@ State: pending
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| sa-pay | ISA6 | Sonnet | PAY1's client and PAY3's widget, the two payment routes in ISA3's stack, `web/public/lib/carried-identifiers.js` |
-| practice-view | ISA5 | Sonnet | `web/public/practice.js` and its browser test |
+| sa-pay | ISA6, then ISA5 | Sonnet | PAY1's client and PAY3's widget, the two payment routes in ISA3's stack, `web/public/lib/carried-identifiers.js`, `web/public/hmrc/itsa/account.html` and `account.page.js` (ISA6's panel, then ISA5's client view), `web/public/practice.js` and its browser test |
 | reliefs | IAX4 | Sonnet | the reliefs and other-income clients, simulator routes, page sections, behaviour suite, `playwright.config.js`, `package.json` scripts |
 | gaap-small-notes | GAP15 | Sonnet | `web/public/companies-house/fileSmallCompanyAccounts.html` and `.page.js`, `app/services/smallCompanyAccountsRequest.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `app/services/smallCompanyAccountsFromResults.js`, their tests |
+
+ISA5 rides after ISA6 in sa-pay: both change `account.page.js`. IAX4 is the only W4 batch that adds tables to `DataStack.java` and `DataNames.java`; the resource counts in `infra/test/java` are a registry (IAX4 and ISA6).
 
 State: pending
 
