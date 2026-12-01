@@ -116,6 +116,10 @@ const TABLE_SUFFIXES = [
   "hmrc-vat-return-post-async-requests",
   "hmrc-vat-return-get-async-requests",
   "hmrc-vat-obligation-get-async-requests",
+  "activity-charges",
+  "practice-clients",
+  "due-list",
+  "vat-payment-journeys",
   "account-activity",
 ];
 

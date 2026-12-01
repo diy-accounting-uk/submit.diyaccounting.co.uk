@@ -129,6 +129,13 @@ describe("TABLE_DEFS", () => {
     const list = source.slice(source.indexOf("const TABLE_SUFFIXES = ["), source.indexOf("];", source.indexOf("const TABLE_SUFFIXES = [")));
     expect(list).toContain('"account-activity"');
   });
+
+  test("a subject access export reads every table an erasure deletes or anonymises", () => {
+    const source = readFileSync("scripts/export-user-data.js", "utf8");
+    const start = source.indexOf("const TABLE_SUFFIXES = [");
+    const exported = [...source.slice(start, source.indexOf("];", start)).matchAll(/"([a-z0-9-]+)"/g)].map((match) => match[1]);
+    for (const { suffix } of TABLE_DEFS) expect(exported).toContain(suffix);
+  });
 });
 
 describe("deleteUserData", () => {
