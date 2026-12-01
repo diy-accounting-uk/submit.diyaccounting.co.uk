@@ -235,6 +235,29 @@ export const NOTE_ADVANCE_FACTS = {
   repaid: "direp:AdvancesCreditsRepaidInPeriodDirectors",
 };
 
+// The items of the commitments note, by the concepts of the amount and the description and the
+// contingent liabilities class member of their context, or none.
+export const NOTE_COMMITMENT_FACTS = {
+  financialCommitments: {
+    amount: "core:FinancialCommitmentsOtherThanCapitalCommitments",
+    description: "core:DescriptionFinancialCommitmentsOtherThanCapitalCommitments",
+  },
+  capitalCommitments: { amount: "core:CapitalCommitments", description: "core:DescriptionCapitalCommitments" },
+  guarantees: {
+    amount: "core:ContingentLiabilities",
+    description: "core:GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement",
+    member: "core:FinancialGuarantees",
+  },
+  contingencies: {
+    amount: "core:ContingentLiabilities",
+    description: "core:GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement",
+    member: "core:OtherProvisionsContingentLiabilities",
+  },
+};
+
+export const NOTE_OFF_BALANCE_SHEET_FACT =
+  "core:GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity";
+
 export const NOTE_GUARANTEE_FACTS = {
   terms: "direp:DescriptionSpecificGuaranteeItsTermsDirectors",
   maximumLiability: "direp:MaximumLiabilityUnderSpecificGuaranteeDirectors",
@@ -353,6 +376,37 @@ function directorsAdvancesOf(document, periodEnd) {
   });
   const complete = directorsAdvances.every((row) => Object.values(row).every((value) => value !== undefined && !Number.isNaN(value)));
   return complete && directorsAdvances.length > 0 ? { directorsAdvances, unreadable: false } : { directorsAdvances: [], unreadable: true };
+}
+
+// The contingent liabilities class member of a context, or null when it has none.
+function contingentClassOf(document, contextRef) {
+  const context = new RegExp(`<xbrli:context id="${contextRef}">([\\s\\S]*?)</xbrli:context>`).exec(document)?.[1] ?? "";
+  return /<xbrldi:explicitMember dimension="core:ContingentLiabilitiesClassesDimension">([^<]+)</.exec(context)?.[1] ?? null;
+}
+
+// The commitments note and the off-balance sheet arrangements note, item by item: the amount at the
+// balance sheet date and the description of each, told apart by the class member of their context.
+function commitmentsOf(document) {
+  const names = [...new Set(Object.values(NOTE_COMMITMENT_FACTS).flatMap(({ amount, description }) => [amount, description]))];
+  if (![...names, NOTE_OFF_BALANCE_SHEET_FACT].some((name) => carriesFact(document, name))) return { commitments: null, unreadable: false };
+  const descriptionsOf = (name) =>
+    Array.from(
+      document.matchAll(new RegExp(`<ix:nonNumeric name="${name}" contextRef="([^"]+)">([^<]*)</ix:nonNumeric>`, "g")),
+      ([, contextRef, text]) => ({ contextRef, text: unescapeXmlText(text) }),
+    );
+  const commitments = {};
+  let unreadable = false;
+  for (const [field, { amount, description, member }] of Object.entries(NOTE_COMMITMENT_FACTS)) {
+    const ofItem = ({ contextRef }) => contingentClassOf(document, contextRef) === (member ?? null);
+    const figure = figuresOf(document, amount).find(ofItem);
+    const text = descriptionsOf(description).find(ofItem);
+    if (!figure && !text) continue;
+    if (!figure || !text || Number.isNaN(figure.value)) unreadable = true;
+    else commitments[field] = { description: text.text, amount: figure.value };
+  }
+  const arrangements = textFactOf(document, NOTE_OFF_BALANCE_SHEET_FACT);
+  if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
+  return { commitments: Object.keys(commitments).length ? commitments : null, unreadable };
 }
 
 // The guarantees given for directors, each by the director the paragraph names and the three
@@ -528,6 +582,7 @@ export function notesOf(document) {
   const debtors = debtorsOf(document, periodEnd);
   const advances = directorsAdvancesOf(document, periodEnd);
   const guarantees = directorsGuaranteesOf(document);
+  const commitments = commitmentsOf(document);
   const intangible = intangibleAssetNoteOf(document, periodEnd);
   const shareCapital = shareCapitalOf(document);
   const unreadable = [
@@ -536,6 +591,7 @@ export function notesOf(document) {
     ["debtors", debtors.unreadable],
     ["directorsAdvances", advances.unreadable],
     ["directorsGuarantees", guarantees.unreadable],
+    ["commitments", commitments.unreadable],
     ["intangibleAssetNote", intangible.unreadable],
     ["shareCapital", shareCapital.unreadable],
   ]
@@ -547,6 +603,7 @@ export function notesOf(document) {
     debtors: debtors.debtors,
     directorsAdvances: advances.directorsAdvances,
     directorsGuarantees: guarantees.directorsGuarantees,
+    commitments: commitments.commitments,
     intangibleAssetNote: intangible.intangibleAssetNote,
     shareCapital: shareCapital.shareCapital,
     taxNote: taxNoteOf(document, periodEnd),
@@ -666,6 +723,7 @@ const NOTE_TITLE = {
   debtors: () => siteText("ch.revision.note-debtors", "debtors"),
   directorsAdvances: () => siteText("ch.revision.note-directors-advances", "advances and credits to directors"),
   directorsGuarantees: () => siteText("ch.revision.note-directors-guarantees", "guarantees given for directors"),
+  commitments: () => siteText("ch.revision.note-commitments", "financial commitments, guarantees and contingencies"),
   intangibleAssetNote: () => siteText("ch.revision.note-intangible-assets", "intangible assets"),
   shareCapital: () => siteText("ch.revision.note-share-capital", "called up share capital"),
 };
@@ -713,6 +771,24 @@ const oneLine = (text) =>
     .split(/\n+/)
     .map((part) => part.trim())
     .join(" ");
+
+const COMMITMENT_BOX_IDS = {
+  financialCommitments: ["commitmentsFinancialDescription", "commitmentsFinancialAmount"],
+  capitalCommitments: ["commitmentsCapitalDescription", "commitmentsCapitalAmount"],
+  guarantees: ["commitmentsGuaranteesDescription", "commitmentsGuaranteesAmount"],
+  contingencies: ["commitmentsContingenciesDescription", "commitmentsContingenciesAmount"],
+};
+
+// Fill each item of the commitments and off-balance sheet notes into its boxes, as filed.
+function fillCommitments(commitments) {
+  if (!commitments || !box("commitmentsSection")) return;
+  for (const [field, [descriptionId, amountId]] of Object.entries(COMMITMENT_BOX_IDS)) {
+    if (!commitments[field]) continue;
+    box(descriptionId).value = commitments[field].description;
+    box(amountId).value = String(commitments[field].amount);
+  }
+  if (commitments.offBalanceSheetArrangements) box("commitmentsOffBalanceSheet").value = commitments.offBalanceSheetArrangements;
+}
 
 // Fill each guarantee into the guarantee boxes of the advance row of its director: the one row of
 // the micro-entity form, or on the small company form the row that names the director, else an
@@ -792,6 +868,8 @@ function fillNotes(notes) {
     const missing = namedDirectors.filter((name) => !directors.includes(name));
     if (missing.length) box("directors").value = [...directors, ...new Set(missing)].join("\n");
   }
+
+  fillCommitments(notes.commitments);
 
   if (notes.intangibleAssetNote) {
     box("includeIntangibleAssetNote").checked = true;

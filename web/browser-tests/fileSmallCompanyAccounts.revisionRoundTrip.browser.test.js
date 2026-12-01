@@ -330,6 +330,23 @@ test.describe("Revising small company accounts without a change", () => {
     expect(closing.x + closing.width).toBeLessThanOrEqual(frame.x + frame.width);
   });
 
+  test("refiles the commitments and off-balance sheet notes as filed", async ({ page }) => {
+    const input = {
+      ...SMALL_COMPANY_NOTES_CASE_INPUT,
+      commitments: {
+        financialCommitments: { description: "A five-year lease of the workshop.", amount: 24000 },
+        capitalCommitments: { description: "A new delivery van.", amount: 32000 },
+        guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
+        contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
+        offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+      },
+    };
+    const { original, sent, revised } = await refileUnchanged(page, input);
+    expect(notesOf(original).commitments).toEqual(input.commitments);
+    expect(sent.smallCompany.commitments).toEqual(input.commitments);
+    expect(notesOf(revised).commitments).toEqual(input.commitments);
+  });
+
   test("refiles the guarantees given for a director with an advance and for one without, as filed", async ({ page }) => {
     const [advance] = SMALL_COMPANY_NOTES_CASE_INPUT.directorsAdvances;
     const otherDirector = SMALL_COMPANY_NOTES_CASE_INPUT.directors.find((name) => name !== advance.name);

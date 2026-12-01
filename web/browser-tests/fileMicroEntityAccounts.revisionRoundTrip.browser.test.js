@@ -204,6 +204,22 @@ test.describe("Revising micro-entity accounts without a change", () => {
     });
   }
 
+  test("refiles the commitments and off-balance sheet notes as filed", async ({ page }) => {
+    const input = {
+      ...microInput("micro-entity-accounts"),
+      commitments: {
+        financialCommitments: { description: "A five-year lease of the workshop.", amount: 24000 },
+        capitalCommitments: { description: "A new delivery van.", amount: 32000 },
+        guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
+        contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
+        offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+      },
+    };
+    const { original, revised } = await refileUnchanged(page, input);
+    expect(notesOf(original).commitments).toEqual(input.commitments);
+    expect(notesOf(revised).commitments).toEqual(input.commitments);
+  });
+
   test("opens accounts that hold two advance rows with the first in the form's one row, and says the second is not filled", async ({
     page,
   }) => {

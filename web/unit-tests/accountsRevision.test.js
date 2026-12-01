@@ -486,3 +486,32 @@ describe("the guarantees given for directors a filed document carries over to it
     expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_NOTES_CASE_INPUT)).directorsGuarantees).toEqual([]);
   });
 });
+
+describe("the commitments and off-balance sheet notes a filed document carries over to its revision", () => {
+  const COMMITMENTS = {
+    financialCommitments: { description: "A five-year lease of the workshop & yard.", amount: 24000 },
+    capitalCommitments: { description: "A new delivery van.", amount: 32000 },
+    guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
+    contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
+    offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+  };
+  for (const language of ["en", "cy"]) {
+    test(`come back item by item, in ${language}, the guarantee and the contingency told apart by their class`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments: COMMITMENTS }),
+      );
+      const notes = notesOf(document);
+      expect(notes.commitments).toEqual(COMMITMENTS);
+      expect(notes.unreadable).toEqual([]);
+    });
+  }
+
+  test("a micro-entity document gives back the items it carries, and one without the notes gives none", () => {
+    const micro = buildMicroEntityAccounts({
+      ...microInputFromTestServiceCase(MICRO_CASE),
+      commitments: { capitalCommitments: COMMITMENTS.capitalCommitments },
+    });
+    expect(notesOf(micro).commitments).toEqual({ capitalCommitments: COMMITMENTS.capitalCommitments });
+    expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT)).commitments).toBeNull();
+  });
+});
