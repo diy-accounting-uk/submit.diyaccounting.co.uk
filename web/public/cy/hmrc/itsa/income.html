@@ -105,6 +105,13 @@
               <option value="NOT_FOUND">Not Found</option>
             </select>
             <div class="choice">
+              <input type="checkbox" id="suspendTemporalValidations" name="suspendTemporalValidations" /><label
+                data-i18n="itsa-income.suspend-temporal-validations-sandbox-tax-year-a827ba"
+                for="suspendTemporalValidations"
+                >Atal dilysiadau amser (nid yw blwyddyn dreth yr amgylchedd prawf wedi dod i ben mewn gwirionedd)</label
+              >
+            </div>
+            <div class="choice">
               <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
                 data-i18n="itsa-income.validate-fraud-prevention-headers-ea7c94"
                 for="runFraudPreventionHeaderValidation"
@@ -192,6 +199,10 @@
           <p data-i18n="itsa-income.hmrc-holds-the-jobs-your-employers-71c731" class="hint">
             Mae gan CThEF y swyddi y mae eich cyflogwyr yn rhoi gwybod amdanynt. Ychwanegwch swydd dim ond os nad yw CThEF yn ei dangos.
           </p>
+          <p data-i18n="itsa-income.you-can-add-a-job-send-c3865f" id="employmentsYearEnd" class="hint">
+            Gallwch ychwanegu swydd, anfon tâl swydd, a gadael swydd allan neu ei chyfrif eto dim ond ar ôl i’r flwyddyn dreth ddod i ben.
+            Cyn hynny mae CThEF yn gwrthod y newid.
+          </p>
           <div id="employmentsList"></div>
           <h3 data-i18n="itsa-income.add-a-job-hmrc-does-not-16848a">Ychwanegu swydd nad yw CThEF yn ei dangos</h3>
           <div class="form-group">
@@ -233,6 +244,13 @@
             delir o dramor yma.
           </p>
           <p id="pensionsHeld" class="hint"></p>
+          <div id="pensionPickGroup" class="form-group" hidden>
+            <label data-i18n="itsa-income.pension-to-change-24cca3" for="pensionPick">Pensiwn i’w newid</label>
+            <p data-i18n="itsa-income.pick-one-hmrc-holds-to-change-2be02f" id="pensionPick-hint" class="hint">
+              Dewiswch un sydd gan CThEF i’w newid, neu ychwanegwch un newydd. Mae’r lleill yn aros fel y maent.
+            </p>
+            <select id="pensionPick" name="pensionPick" aria-describedby="pensionPick-hint"></select>
+          </div>
           <div class="form-group">
             <label data-i18n="itsa-income.country-the-pension-is-paid-from-45660a" for="pensionCountry"
               >Y wlad y telir y pensiwn ohoni</label
@@ -311,6 +329,13 @@
             hawlio arnynt.
           </p>
           <p id="contributionsHeld" class="hint"></p>
+          <div id="contribPickGroup" class="form-group" hidden>
+            <label data-i18n="itsa-income.contribution-to-change-dc6098" for="contribPick">Cyfraniad i’w newid</label>
+            <p data-i18n="itsa-income.pick-one-hmrc-holds-to-change-2be02f" id="contribPick-hint" class="hint">
+              Dewiswch un sydd gan CThEF i’w newid, neu ychwanegwch un newydd. Mae’r lleill yn aros fel y maent.
+            </p>
+            <select id="contribPick" name="contribPick" aria-describedby="contribPick-hint"></select>
+          </div>
           <div class="form-group">
             <label data-i18n="itsa-income.your-reference-for-the-scheme-025cc5" for="contribReference"
               >Eich cyfeirnod ar gyfer y cynllun</label
@@ -470,6 +495,7 @@
     <script src="../../../widgets/signed-out-panel.js"></script>
     <script src="../../../widgets/pass-redeemer.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../../lib/itsa-add-on-rejections.js"></script>
     <script src="../../../hmrc/itsa/income.page.js"></script>
   </body>
 </html>

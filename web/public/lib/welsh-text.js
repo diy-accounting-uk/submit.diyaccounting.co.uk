@@ -3118,6 +3118,7 @@ window.WELSH_TEXT = {
   "itsa-income.error-employer-name": "Rhowch enw’r cyflogwr",
   "itsa-income.error-employer-ref": "Rhowch y cyfeirnod TWE fel tri rhif, blaenslaes a’r gweddill, er enghraifft 123/AB12345",
   "itsa-income.error-interest": "Rhowch y llog a dalodd y cyfrif hwn",
+  "itsa-income.error-off-payroll": "Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon",
   "itsa-income.error-pay": "Rhowch y tâl trethadwy ar gyfer y flwyddyn",
   "itsa-income.error-start-date": "Rhowch y dyddiad y dechreuodd y swydd",
   "itsa-income.error-tax": "Rhowch y dreth a dynnwyd ar gyfer y flwyddyn",
@@ -3135,6 +3136,7 @@ window.WELSH_TEXT = {
   "itsa-income.failure-pensions": "Nid yw CThEF wedi cael y pensiwn tramor.",
   "itsa-income.failure-pensions-delete": "Mae gan CThEF y pensiynau tramor a’r cyfraniadau tramor o hyd.",
   "itsa-income.ignore": "Gadael y swydd hon allan o’r flwyddyn",
+  "itsa-income.interest-blank-clears": "Gadewch hwn yn wag i glirio’r hyn sydd gan CThEF ar ei gyfer.",
   "itsa-income.load-failed": "Methu llwytho’r incwm arall: {reason}",
   "itsa-income.loading": "Wrthi’n llwytho’r incwm arall...",
   "itsa-income.narrate-account": "Wrthi’n ychwanegu’r cyfrif cynilo yn CThEF...",
@@ -3148,10 +3150,47 @@ window.WELSH_TEXT = {
   "itsa-income.narrate-pay": "Wrthi’n anfon y tâl at CThEF...",
   "itsa-income.narrate-pensions": "Wrthi’n anfon y pensiwn tramor at CThEF...",
   "itsa-income.narrate-pensions-delete": "Wrthi’n gofyn i CThEF ddileu cofnod pensiynau’r flwyddyn...",
+  "itsa-income.off-payroll": "A oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon?",
+  "itsa-income.off-payroll-hint":
+    "Atebwch ie os oeddech yn gweithio drwy eich cwmni eich hun a bod eich cleient wedi tynnu treth ac Yswiriant Gwladol o dan y rheolau oddi ar y gyflogres.",
+  "itsa-income.off-payroll-no": "Nac oeddwn",
+  "itsa-income.off-payroll-yes": "Oeddwn",
   "itsa-income.pay": "Tâl trethadwy ar gyfer y flwyddyn",
   "itsa-income.pensions-held": "Mae gan CThEF {list}.",
   "itsa-income.pensions-none": "Nid oes gan CThEF unrhyw bensiynau tramor ar gyfer y flwyddyn dreth hon eto.",
+  "itsa-income.pick-new-contribution": "Ychwanegu cyfraniad newydd",
+  "itsa-income.pick-new-pension": "Ychwanegu pensiwn tramor newydd",
   "itsa-income.receipt": "Wedi’i gadw yn eich derbynebau fel {id}.",
+  "itsa-income.reject-account-name-format":
+    "Nid yw CThEF yn derbyn enw’r cyfrif hwn. Defnyddiwch hyd at 32 o lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £.",
+  "itsa-income.reject-country-code": "Nid yw CThEF yn adnabod y cod gwlad hwn. Defnyddiwch god tair llythyren y wlad, er enghraifft ESP.",
+  "itsa-income.reject-country-code-format": "Mae cod gwlad yn dair priflythyren, er enghraifft ESP. Cywirwch ef ac anfonwch eto.",
+  "itsa-income.reject-custom-employment":
+    "Gwnaethoch ychwanegu’r swydd hon eich hun, felly ni all CThEF ei gadael allan o’r flwyddyn na’i chyfrif eto. Dilëwch y swydd yn lle hynny.",
+  "itsa-income.reject-delete-forbidden":
+    "Nid yw CThEF yn gadael i chi ddileu’r swydd hon. Gallwch ddileu swydd yr ydych wedi’i hychwanegu eich hun yn unig.",
+  "itsa-income.reject-duplicate-account-name": "Mae gennych gyfrif cynilo gyda’r enw hwn eisoes. Defnyddiwch enw gwahanol.",
+  "itsa-income.reject-end-date-before-year-start":
+    "Daeth y swydd i ben cyn i’r flwyddyn dreth hon ddechrau. Rhowch ddyddiad gorffen o fewn y flwyddyn neu’n hwyrach, neu dewiswch y flwyddyn dreth gynharach.",
+  "itsa-income.reject-maximum-savings-accounts":
+    "Mae gan CThEF y nifer mwyaf o gyfrifon cynilo y mae’n eu caniatáu i chi. Anfonwch y llog at gyfrif yr ydych eisoes wedi’i ychwanegu.",
+  "itsa-income.reject-missing-off-payroll": "Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon, yna anfonwch eto.",
+  "itsa-income.reject-not-allowed-off-payroll":
+    "Dim ond o flwyddyn dreth 2023-24 ymlaen y mae CThEF yn gofyn am waith oddi ar y gyflogres. Anfonwch dâl y flwyddyn hon hebddo.",
+  "itsa-income.reject-outside-amendment-window":
+    "Mae’r flwyddyn dreth hon wedi mynd heibio’r amser y mae CThEF yn ei ganiatáu ar gyfer newidiadau. Ni fydd CThEF yn derbyn y newid hwn.",
+  "itsa-income.reject-pension-scheme":
+    "Nid yw CThEF yn derbyn manylion y cynllun pensiwn. Gwiriwch gyfeirnodau’r cynllun a’r meysydd cytundeb, yna anfonwch eto.",
+  "itsa-income.reject-request-cannot-be-fulfilled":
+    "Ni allai CThEF weithredu ar y cais hwn. Llwythwch y flwyddyn eto i weld beth sydd gan CThEF, yna rhowch gynnig arall arni.",
+  "itsa-income.reject-start-date-after-year-end":
+    "Mae’r swydd yn dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.",
+  "itsa-income.reject-tax-year-not-ended":
+    "Nid yw’r flwyddyn dreth hon wedi dod i ben eto. Anfonwch hwn eto ar ôl 5 Ebrill, pan fydd y flwyddyn yn dod i ben.",
+  "itsa-income.reject-tax-year-not-supported":
+    "Nid yw CThEF yn derbyn y math hwn o incwm ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.",
+  "itsa-income.reject-value-format":
+    "Nid yw CThEF yn derbyn un o’r symiau. Defnyddiwch bunnoedd a cheiniogau heb fwy na dau le degol, o fewn terfynau CThEF.",
   "itsa-income.save-interest": "Anfon llog y cyfrif hwn at CThEF",
   "itsa-income.save-pay": "Anfon tâl y swydd hon at CThEF",
   "itsa-income.savings-none": "Nid ydych wedi dweud wrth CThEF am unrhyw gyfrifon cynilo eto.",

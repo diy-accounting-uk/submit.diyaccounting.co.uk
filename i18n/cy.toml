@@ -32748,3 +32748,123 @@ cy = '''Defnyddiwch lythrennau, rhifau, bylchau a - _ & ` ( ) : . ' ^ yn unig, h
 [strings."itsa-income.delete-the-foreign-pensions-and-overseas-837d35"]
 hash = "837d355315c9"
 cy = '''Dileu’r pensiynau tramor a’r cyfraniadau tramor'''
+
+[strings."itsa-income.suspend-temporal-validations-sandbox-tax-year-a827ba"]
+hash = "a827ba00a602"
+cy = '''Atal dilysiadau amser (nid yw blwyddyn dreth yr amgylchedd prawf wedi dod i ben mewn gwirionedd)'''
+
+[strings."itsa-income.you-can-add-a-job-send-c3865f"]
+hash = "c3865f74259a"
+cy = '''Gallwch ychwanegu swydd, anfon tâl swydd, a gadael swydd allan neu ei chyfrif eto dim ond ar ôl i’r flwyddyn dreth ddod i ben. Cyn hynny mae CThEF yn gwrthod y newid.'''
+
+[strings."itsa-income.pension-to-change-24cca3"]
+hash = "24cca36d7b93"
+cy = '''Pensiwn i’w newid'''
+
+[strings."itsa-income.pick-one-hmrc-holds-to-change-2be02f"]
+hash = "2be02f231fdb"
+cy = '''Dewiswch un sydd gan CThEF i’w newid, neu ychwanegwch un newydd. Mae’r lleill yn aros fel y maent.'''
+
+[strings."itsa-income.contribution-to-change-dc6098"]
+hash = "dc609855d6df"
+cy = '''Cyfraniad i’w newid'''
+
+[strings."itsa-income.interest-blank-clears"]
+hash = "03e4348898e3"
+cy = '''Gadewch hwn yn wag i glirio’r hyn sydd gan CThEF ar ei gyfer.'''
+
+[strings."itsa-income.off-payroll"]
+hash = "a25571afaf3a"
+cy = '''A oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon?'''
+
+[strings."itsa-income.off-payroll-hint"]
+hash = "f6234c9243ff"
+cy = '''Atebwch ie os oeddech yn gweithio drwy eich cwmni eich hun a bod eich cleient wedi tynnu treth ac Yswiriant Gwladol o dan y rheolau oddi ar y gyflogres.'''
+
+[strings."itsa-income.off-payroll-yes"]
+hash = "85a39ab345d6"
+cy = '''Oeddwn'''
+
+[strings."itsa-income.off-payroll-no"]
+hash = "1ea442a134b2"
+cy = '''Nac oeddwn'''
+
+[strings."itsa-income.pick-new-pension"]
+hash = "4b183dc13324"
+cy = '''Ychwanegu pensiwn tramor newydd'''
+
+[strings."itsa-income.pick-new-contribution"]
+hash = "460f8c9bda2f"
+cy = '''Ychwanegu cyfraniad newydd'''
+
+[strings."itsa-income.error-off-payroll"]
+hash = "8757d6e1d56c"
+cy = '''Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon'''
+
+[strings."itsa-income.reject-outside-amendment-window"]
+hash = "f4da9fa8ca73"
+cy = '''Mae’r flwyddyn dreth hon wedi mynd heibio’r amser y mae CThEF yn ei ganiatáu ar gyfer newidiadau. Ni fydd CThEF yn derbyn y newid hwn.'''
+
+[strings."itsa-income.reject-tax-year-not-ended"]
+hash = "c9852341a213"
+cy = '''Nid yw’r flwyddyn dreth hon wedi dod i ben eto. Anfonwch hwn eto ar ôl 5 Ebrill, pan fydd y flwyddyn yn dod i ben.'''
+
+[strings."itsa-income.reject-duplicate-account-name"]
+hash = "f76d5bcf9458"
+cy = '''Mae gennych gyfrif cynilo gyda’r enw hwn eisoes. Defnyddiwch enw gwahanol.'''
+
+[strings."itsa-income.reject-maximum-savings-accounts"]
+hash = "c758a3ecaf8c"
+cy = '''Mae gan CThEF y nifer mwyaf o gyfrifon cynilo y mae’n eu caniatáu i chi. Anfonwch y llog at gyfrif yr ydych eisoes wedi’i ychwanegu.'''
+
+[strings."itsa-income.reject-account-name-format"]
+hash = "07c3c694220b"
+cy = '''Nid yw CThEF yn derbyn enw’r cyfrif hwn. Defnyddiwch hyd at 32 o lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £.'''
+
+[strings."itsa-income.reject-custom-employment"]
+hash = "a411a2e63205"
+cy = '''Gwnaethoch ychwanegu’r swydd hon eich hun, felly ni all CThEF ei gadael allan o’r flwyddyn na’i chyfrif eto. Dilëwch y swydd yn lle hynny.'''
+
+[strings."itsa-income.reject-delete-forbidden"]
+hash = "7cca6919e117"
+cy = '''Nid yw CThEF yn gadael i chi ddileu’r swydd hon. Gallwch ddileu swydd yr ydych wedi’i hychwanegu eich hun yn unig.'''
+
+[strings."itsa-income.reject-pension-scheme"]
+hash = "2222673f13fb"
+cy = '''Nid yw CThEF yn derbyn manylion y cynllun pensiwn. Gwiriwch gyfeirnodau’r cynllun a’r meysydd cytundeb, yna anfonwch eto.'''
+
+[strings."itsa-income.reject-request-cannot-be-fulfilled"]
+hash = "6f4ebcce8bc4"
+cy = '''Ni allai CThEF weithredu ar y cais hwn. Llwythwch y flwyddyn eto i weld beth sydd gan CThEF, yna rhowch gynnig arall arni.'''
+
+[strings."itsa-income.reject-missing-off-payroll"]
+hash = "880f76c86e5b"
+cy = '''Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon, yna anfonwch eto.'''
+
+[strings."itsa-income.reject-not-allowed-off-payroll"]
+hash = "ff42e7049cc6"
+cy = '''Dim ond o flwyddyn dreth 2023-24 ymlaen y mae CThEF yn gofyn am waith oddi ar y gyflogres. Anfonwch dâl y flwyddyn hon hebddo.'''
+
+[strings."itsa-income.reject-start-date-after-year-end"]
+hash = "504cfd4c2913"
+cy = '''Mae’r swydd yn dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.'''
+
+[strings."itsa-income.reject-end-date-before-year-start"]
+hash = "94c84c307d77"
+cy = '''Daeth y swydd i ben cyn i’r flwyddyn dreth hon ddechrau. Rhowch ddyddiad gorffen o fewn y flwyddyn neu’n hwyrach, neu dewiswch y flwyddyn dreth gynharach.'''
+
+[strings."itsa-income.reject-country-code"]
+hash = "fc0db404a19d"
+cy = '''Nid yw CThEF yn adnabod y cod gwlad hwn. Defnyddiwch god tair llythyren y wlad, er enghraifft ESP.'''
+
+[strings."itsa-income.reject-country-code-format"]
+hash = "f38d5a1326b6"
+cy = '''Mae cod gwlad yn dair priflythyren, er enghraifft ESP. Cywirwch ef ac anfonwch eto.'''
+
+[strings."itsa-income.reject-tax-year-not-supported"]
+hash = "f9779f427dc4"
+cy = '''Nid yw CThEF yn derbyn y math hwn o incwm ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.'''
+
+[strings."itsa-income.reject-value-format"]
+hash = "a908f4a774d2"
+cy = '''Nid yw CThEF yn derbyn un o’r symiau. Defnyddiwch bunnoedd a cheiniogau heb fwy na dau le degol, o fewn terfynau CThEF.'''
