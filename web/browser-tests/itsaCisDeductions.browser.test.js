@@ -271,4 +271,41 @@ test.describe("ITSA CIS deductions", () => {
       { call: "delete", submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c" },
     ]);
   });
+
+  test("shows a sentence for each code HMRC refuses CIS deductions with", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+    const refuse = (responseBody) =>
+      page.evaluate((body) => {
+        window.itsaAddOns.amendCisDeductions = () =>
+          Promise.reject(
+            Object.assign(new Error("Could not send the deductions."), {
+              status: 400,
+              body: { error: { hmrcResponseCode: 400, responseBody: body } },
+            }),
+          );
+      }, responseBody);
+    const listed = page.locator("#failureDetail [data-part='errors'] li");
+
+    await refuse({
+      code: "INVALID_REQUEST",
+      message: "Invalid request",
+      errors: [
+        { code: "RULE_DUPLICATE_PERIOD", message: "More than one deduction period" },
+        { code: "RULE_GROSS_AMOUNT_PAID", message: "The gross amount should be a positive number" },
+      ],
+    });
+    await page.getByRole("button", { name: "Change your months" }).click();
+    await page.locator("#saveBtn").click();
+    await expect(listed).toHaveText([
+      "The same tax month appears more than once. Enter each month once, then send again.",
+      "HMRC does not accept a gross amount paid. Enter pounds and pence, 0 or more, with no more than two decimal places.",
+    ]);
+
+    await refuse({ code: "MATCHING_RESOURCE_NOT_FOUND", message: "Matching resource not found" });
+    await page.locator("#saveBtn").click();
+    await expect(listed).toHaveText([
+      "HMRC holds nothing that matches this request. Load the year again to see what HMRC holds, then try again.",
+    ]);
+  });
 });

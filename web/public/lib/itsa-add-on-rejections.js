@@ -134,6 +134,82 @@
       ),
     FORMAT_BENEFIT_ID: () =>
       siteText("itsa-income.reject-benefit-id-format", "HMRC does not recognise this benefit. Load the year again, then try again."),
+    RULE_DUPLICATE_SUBMISSION: () =>
+      siteText(
+        "itsa-cis.reject-duplicate-submission",
+        "You have already sent this contractor's deductions for this tax year. Change the months you sent instead.",
+      ),
+    RULE_DUPLICATE_PERIOD: () =>
+      siteText("itsa-cis.reject-duplicate-period", "The same tax month appears more than once. Enter each month once, then send again."),
+    RULE_UNALIGNED_DEDUCTIONS_PERIOD: () =>
+      siteText(
+        "itsa-cis.reject-unaligned-period",
+        "A month is outside this tax year. Choose months from 6 April to 5 April of the year you loaded.",
+      ),
+    RULE_DEDUCTIONS_DATE_RANGE_INVALID: () =>
+      siteText(
+        "itsa-cis.reject-deductions-date-range",
+        "A month does not run from the 6th of one month to the 5th of the next. Choose the month again from the list.",
+      ),
+    RULE_DATE_RANGE_INVALID: () =>
+      siteText(
+        "itsa-cis.reject-date-range",
+        "HMRC takes deductions for a whole tax year, 6 April to 5 April. Load the year again and send.",
+      ),
+    RULE_DEDUCTIONS_AMOUNT: () =>
+      siteText(
+        "itsa-cis.reject-deductions-amount",
+        "HMRC does not accept a tax taken off amount. Enter pounds and pence, 0 or more, with no more than two decimal places.",
+      ),
+    RULE_COST_OF_MATERIALS: () =>
+      siteText(
+        "itsa-cis.reject-cost-of-materials",
+        "HMRC does not accept a cost of materials. Enter pounds and pence, 0 or more, with no more than two decimal places.",
+      ),
+    RULE_GROSS_AMOUNT_PAID: () =>
+      siteText(
+        "itsa-cis.reject-gross-amount-paid",
+        "HMRC does not accept a gross amount paid. Enter pounds and pence, 0 or more, with no more than two decimal places.",
+      ),
+    FORMAT_CONTRACTOR_NAME: () =>
+      siteText("itsa-cis.reject-contractor-name", "HMRC does not accept the contractor's name. Enter it in 1 to 105 characters."),
+    FORMAT_EMPLOYER_REFERENCE: () =>
+      siteText(
+        "itsa-cis.reject-employer-reference",
+        "HMRC does not accept the employer reference. Enter three numbers, a slash and up to nine more characters, for example 123/AB56797.",
+      ),
+    FORMAT_DEDUCTIONS_FROM_DATE: () =>
+      siteText("itsa-cis.reject-month-date", "HMRC does not accept the dates of a month. Choose the month again from the list."),
+    FORMAT_DEDUCTIONS_TO_DATE: () =>
+      siteText("itsa-cis.reject-month-date", "HMRC does not accept the dates of a month. Choose the month again from the list."),
+    FORMAT_FROM_DATE: () =>
+      siteText(
+        "itsa-cis.reject-date-range",
+        "HMRC takes deductions for a whole tax year, 6 April to 5 April. Load the year again and send.",
+      ),
+    FORMAT_TO_DATE: () =>
+      siteText(
+        "itsa-cis.reject-date-range",
+        "HMRC takes deductions for a whole tax year, 6 April to 5 April. Load the year again and send.",
+      ),
+    FORMAT_SUBMISSION_ID: () =>
+      siteText("itsa-cis.reject-submission-id", "HMRC does not recognise these deductions. Load the year again, then try again."),
+    RULE_SOURCE_INVALID: () => siteText("itsa-cis.reject-source", "HMRC did not understand which deductions to show. Load the year again."),
+    MATCHING_RESOURCE_NOT_FOUND: () =>
+      siteText(
+        "itsa-income.reject-not-found",
+        "HMRC holds nothing that matches this request. Load the year again to see what HMRC holds, then try again.",
+      ),
+    FORMAT_TAX_YEAR: () =>
+      siteText(
+        "itsa-income.reject-tax-year-format",
+        "HMRC does not accept the tax year. Choose a tax year from the list, then send again.",
+      ),
+    RULE_TAX_YEAR_RANGE_INVALID: () =>
+      siteText(
+        "itsa-income.reject-tax-year-format",
+        "HMRC does not accept the tax year. Choose a tax year from the list, then send again.",
+      ),
   };
 
   /**
