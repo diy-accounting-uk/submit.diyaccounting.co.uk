@@ -32145,3 +32145,119 @@ cy = '''Dywedwch a all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r 
 [strings."ch.accounts.going-concern-describe"]
 hash = "2923a0e3fc7b"
 cy = '''Disgrifiwch yr ansicrwydd perthnasol yn y datganiad busnes gweithredol'''
+
+[strings."itsa-cis.title"]
+hash = "59b4b5730416"
+cy = '''Didyniadau CIS - DIY Accounting Submit'''
+
+[strings."itsa-cis.cis-deductions-fb4c69"]
+hash = "fb4c69e2680c"
+cy = '''Didyniadau CIS'''
+
+[strings."itsa-cis.tell-hmrc-the-tax-contractors-took-4afc2b"]
+hash = "4afc2bb13e32"
+cy = '''Rhoi gwybod i CThEF am y dreth a dynnodd contractwyr o’ch tâl dan Gynllun y Diwydiant Adeiladu'''
+
+[strings."itsa-cis.status-production-this-uses-your-real-57175d"]
+hash = "57175db21370"
+cy = '''<strong>Statws: cynhyrchu (production).</strong> Mae hyn yn defnyddio eich cofnod CThEF go iawn.'''
+
+[strings."itsa-cis.synthetic-mode-calls-go-to-hmrc-efa44d"]
+hash = "efa44dee9611"
+cy = '''Modd synthetig: mae’r galwadau’n mynd i API amgylchedd prawf (sandbox) CThEF'''
+
+[strings."itsa-cis.load-the-year-s-cis-deductions-d53ceb"]
+hash = "d53ceb1d199b"
+cy = '''Llwytho didyniadau CIS y flwyddyn'''
+
+[strings."itsa-cis.national-insurance-number-21829e"]
+hash = "21829e7b7b1b"
+cy = '''Rhif Yswiriant Gwladol'''
+
+[strings."itsa-cis.this-is-two-letters-six-numbers-795a8f"]
+hash = "795a8f3f3fdd"
+cy = '''Mae hwn yn ddwy lythyren, chwe rhif a llythyren olaf, er enghraifft QQ 12 34 56 C. Mae i’w weld ar eich cerdyn Yswiriant Gwladol, eich slip cyflog neu’ch P60.'''
+
+[strings."itsa-cis.tax-year-09a6de"]
+hash = "09a6de3cf95f"
+cy = '''Blwyddyn dreth'''
+
+[strings."itsa-cis.the-tax-year-runs-from-6-d11b3a"]
+hash = "d11b3a76a686"
+cy = '''Mae’r flwyddyn dreth yn rhedeg o 6 Ebrill i 5 Ebrill.'''
+
+[strings."itsa-cis.test-scenario-developer-sandbox-only-966c72"]
+hash = "966c7252e138"
+cy = '''Senario prawf (Datblygwr/amgylchedd prawf yn unig)'''
+
+[strings."itsa-cis.test-different-hmrc-sandbox-scenarios-for-8bf0a5"]
+hash = "8bf0a568490d"
+cy = '''Profi gwahanol senarios amgylchedd prawf CThEF ar gyfer didyniadau CIS'''
+
+[strings."itsa-cis.validate-fraud-prevention-headers-ea7c94"]
+hash = "ea7c941445f7"
+cy = '''Dilysu’r penawdau atal twyll'''
+
+[strings."itsa-cis.load-cis-deductions-422b16"]
+hash = "422b16d2df4a"
+cy = '''Llwytho didyniadau CIS'''
+
+[strings."itsa-cis.add-a-contractor-s-deductions-50e2c3"]
+hash = "50e2c331dd7c"
+cy = '''Ychwanegu didyniadau contractwr'''
+
+[strings."itsa-cis.enter-each-month-from-your-payment-280a5e"]
+hash = "280a5e842160"
+cy = '''Rhowch bob mis o’ch datganiadau taliadau a didyniadau. Mae mis treth yn rhedeg o’r 6ed o un mis i’r 5ed o’r mis nesaf.'''
+
+[strings."itsa-cis.contractor-s-name-721413"]
+hash = "721413bbef6b"
+cy = '''Enw’r contractwr'''
+
+[strings."itsa-cis.contractor-s-employer-reference-dded20"]
+hash = "dded20e0e4c4"
+cy = '''Cyfeirnod cyflogwr y contractwr'''
+
+[strings."itsa-cis.on-the-contractor-s-payment-and-9dbcda"]
+hash = "9dbcda58fd5d"
+cy = '''Ar ddatganiad taliadau a didyniadau’r contractwr, er enghraifft 123/AB56797.'''
+
+[strings."itsa-cis.add-a-month-d626b9"]
+hash = "d626b9a9c6f6"
+cy = '''Ychwanegu mis'''
+
+[strings."itsa-cis.send-the-deductions-to-hmrc-fbbf95"]
+hash = "fbbf957358f4"
+cy = '''Anfon y didyniadau i CThEF'''
+
+[strings."itsa-cis.stop-changing-30d941"]
+hash = "30d941ba93f8"
+cy = '''Rhoi’r gorau i newid'''
+
+[strings."itsa-cis.back-to-the-year-5aa005"]
+hash = "5aa00558c8dd"
+cy = '''Yn ôl i’r flwyddyn'''
+
+[strings."itsa-cis.sign-in-to-record-cis-deductions-9d4634"]
+hash = "9d463475811f"
+cy = '''Mewngofnodwch i gofnodi didyniadau CIS'''
+
+[strings."itsa-cis.sign-in-to-tell-hmrc-the-24cab9"]
+hash = "24cab9261f46"
+cy = '''Mewngofnodwch i roi gwybod i CThEF am y dreth a dynnodd contractwyr o’ch tâl.'''
+
+[strings."itsa-cis.delete-confirm-label"]
+hash = "48e446a292af"
+cy = '''Cadarnhau dileu eich misoedd gan {name}'''
+
+[strings."itsa-cis.delete-confirm"]
+hash = "34791e17aeda"
+cy = '''Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach.'''
+
+[strings."itsa-cis.delete-yes"]
+hash = "7b05a8e35af9"
+cy = '''Ydw, dileu'''
+
+[strings."itsa-cis.delete-keep"]
+hash = "183f00f483d3"
+cy = '''Cadw'''

@@ -176,7 +176,7 @@ function renderYear(position) {
         resetForm({ contractorName: entry.contractorName, employerRef: entry.employerRef, periodData: own, submissionId }),
       );
       const remove = element("button", { type: "button", class: "secondary-button" }, siteText("itsa-cis.delete", "Delete your months"));
-      remove.addEventListener("click", () => handleDelete(submissionId, entry.contractorName));
+      remove.addEventListener("click", () => showDeleteConfirm(section, remove, submissionId, entry.contractorName));
       buttons.append(change, remove);
       section.append(buttons);
     }
@@ -368,6 +368,40 @@ function handleSave() {
 
 function handleDelete(submissionId, contractorName) {
   ensureAuthorizedThen("delete", { submissionId, contractorName });
+}
+
+// Deleting asks first, under the contractor's months: "Yes, delete" sends it, "Keep" closes the
+// question and returns to the button that opened it.
+function showDeleteConfirm(section, opener, submissionId, contractorName) {
+  document.getElementById("cisDeleteConfirm")?.remove();
+  const panel = element("div", {
+    "id": "cisDeleteConfirm",
+    "class": "cis-delete-confirm",
+    "role": "group",
+    "aria-label": siteText("itsa-cis.delete-confirm-label", "Confirm deleting your months from {name}", { name: contractorName }),
+  });
+  panel.append(
+    element(
+      "p",
+      {},
+      siteText("itsa-cis.delete-confirm", "Delete your months from {name}? HMRC will no longer hold them.", { name: contractorName }),
+    ),
+  );
+  const buttons = element("div", { class: "button-group" });
+  const yes = element("button", { type: "button", class: "secondary-button" }, siteText("itsa-cis.delete-yes", "Yes, delete"));
+  yes.addEventListener("click", () => {
+    panel.remove();
+    handleDelete(submissionId, contractorName);
+  });
+  const keep = element("button", { type: "button", class: "secondary-button" }, siteText("itsa-cis.delete-keep", "Keep"));
+  keep.addEventListener("click", () => {
+    panel.remove();
+    opener.focus();
+  });
+  buttons.append(yes, keep);
+  panel.append(buttons);
+  section.append(panel);
+  yes.focus();
 }
 
 // The contractors a DIYA-GL book holds deductions from: one button each fills the add form.

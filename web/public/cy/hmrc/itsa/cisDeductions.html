@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<!-- Built by scripts/build-welsh-pages.mjs from hmrc/itsa/cisDeductions.html and i18n/cy.toml: edit those and run npm run build:welsh. -->
+<html lang="cy">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Didyniadau CIS - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/cisDeductions.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/hmrc/itsa/cisDeductions.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/cisDeductions.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/hmrc/itsa/cisDeductions.html" />
+    <link rel="stylesheet" href="../../../submit.css" />
+    <link rel="stylesheet" href="../../../submission-record.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="../../../lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Neidio i’r prif gynnwys</a>
+    <header>
+      <p class="chrome-fallback"><a href="../../index.html">DIY Accounting Submit</a></p>
+      <h1 data-i18n="itsa-cis.cis-deductions-fb4c69">Didyniadau CIS</h1>
+      <p data-i18n="itsa-cis.tell-hmrc-the-tax-contractors-took-4afc2b" class="subtitle">
+        Rhoi gwybod i CThEF am y dreth a dynnodd contractwyr o’ch tâl dan Gynllun y Diwydiant Adeiladu
+      </p>
+    </header>
+
+    <main id="mainContent">
+      <p
+        data-i18n="itsa-cis.status-production-this-uses-your-real-57175d"
+        class="hint"
+        data-feature-status="production"
+        role="status"
+        hidden
+      >
+        <strong>Statws: cynhyrchu (production).</strong> Mae hyn yn defnyddio eich cofnod CThEF go iawn.
+      </p>
+      <div id="syntheticIndicator" class="synthetic-indicator">
+        <span data-i18n="itsa-cis.synthetic-mode-calls-go-to-hmrc-efa44d"
+          >Modd synthetig: mae’r galwadau’n mynd i API amgylchedd prawf (sandbox) CThEF</span
+        >
+      </div>
+
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div id="loadingSpinner" class="spinner" style="display: none"></div>
+
+      <div
+        id="loadCriteriaForm"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Mewngofnodwch i gofnodi didyniadau CIS"
+        data-sign-in-text="Mewngofnodwch i roi gwybod i CThEF am y dreth a dynnodd contractwyr o’ch tâl."
+        data-i18n-data-sign-in-title="itsa-cis.sign-in-to-record-cis-deductions-9d4634"
+        data-i18n-data-sign-in-text="itsa-cis.sign-in-to-tell-hmrc-the-24cab9"
+      >
+        <h2 data-i18n="itsa-cis.load-the-year-s-cis-deductions-d53ceb">Llwytho didyniadau CIS y flwyddyn</h2>
+        <form id="cisLoadForm" novalidate>
+          <div class="form-group">
+            <label data-i18n="itsa-cis.national-insurance-number-21829e" for="nino">Rhif Yswiriant Gwladol</label>
+            <p data-i18n="itsa-cis.this-is-two-letters-six-numbers-795a8f" id="nino-hint" class="hint">
+              Mae hwn yn ddwy lythyren, chwe rhif a llythyren olaf, er enghraifft QQ 12 34 56 C. Mae i’w weld ar eich cerdyn Yswiriant
+              Gwladol, eich slip cyflog neu’ch P60.
+            </p>
+            <input
+              type="text"
+              id="nino"
+              name="nino"
+              required
+              value=""
+              maxlength="13"
+              spellcheck="false"
+              autocapitalize="characters"
+              aria-describedby="nino-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="itsa-cis.tax-year-09a6de" for="taxYear">Blwyddyn dreth</label>
+            <p data-i18n="itsa-cis.the-tax-year-runs-from-6-d11b3a" id="taxYear-hint" class="hint">
+              Mae’r flwyddyn dreth yn rhedeg o 6 Ebrill i 5 Ebrill.
+            </p>
+            <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
+          </div>
+
+          <div id="developerSection" class="form-group" style="display: none">
+            <label data-i18n="itsa-cis.test-scenario-developer-sandbox-only-966c72" for="testScenario"
+              >Senario prawf (Datblygwr/amgylchedd prawf yn unig)</label
+            >
+            <p data-i18n="itsa-cis.test-different-hmrc-sandbox-scenarios-for-8bf0a5" id="testScenario-hint" class="hint">
+              Profi gwahanol senarios amgylchedd prawf CThEF ar gyfer didyniadau CIS
+            </p>
+            <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
+              <option value="">Default</option>
+              <option value="STATEFUL">Stateful (keeps what you send)</option>
+              <option value="DYNAMIC">Dynamic (adds a contractor's deductions)</option>
+              <option value="NOT_FOUND">Not Found</option>
+            </select>
+            <div class="choice">
+              <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
+                data-i18n="itsa-cis.validate-fraud-prevention-headers-ea7c94"
+                for="runFraudPreventionHeaderValidation"
+                >Dilysu’r penawdau atal twyll</label
+              >
+            </div>
+          </div>
+
+          <button data-i18n="itsa-cis.load-cis-deductions-422b16" type="submit" id="loadBtn" class="btn">Llwytho didyniadau CIS</button>
+        </form>
+      </div>
+
+      <div id="cisYear" class="form-container" style="display: none">
+        <h2 data-i18n="itsa-cis.cis-deductions-fb4c69" id="cisYearHeading">Didyniadau CIS</h2>
+        <p id="cisTotals" class="hint"></p>
+        <div id="cisContractors"></div>
+
+        <div id="booksImport"></div>
+        <div id="cisFromBook"></div>
+
+        <h2 data-i18n="itsa-cis.add-a-contractor-s-deductions-50e2c3" id="cisFormHeading">Ychwanegu didyniadau contractwr</h2>
+        <p data-i18n="itsa-cis.enter-each-month-from-your-payment-280a5e" class="hint">
+          Rhowch bob mis o’ch datganiadau taliadau a didyniadau. Mae mis treth yn rhedeg o’r 6ed o un mis i’r 5ed o’r mis nesaf.
+        </p>
+        <div class="form-group">
+          <label data-i18n="itsa-cis.contractor-s-name-721413" for="contractorName">Enw’r contractwr</label>
+          <input type="text" id="contractorName" name="contractorName" maxlength="105" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="itsa-cis.contractor-s-employer-reference-dded20" for="employerRef">Cyfeirnod cyflogwr y contractwr</label>
+          <p data-i18n="itsa-cis.on-the-contractor-s-payment-and-9dbcda" id="employerRef-hint" class="hint">
+            Ar ddatganiad taliadau a didyniadau’r contractwr, er enghraifft 123/AB56797.
+          </p>
+          <input type="text" id="employerRef" name="employerRef" maxlength="14" spellcheck="false" aria-describedby="employerRef-hint" />
+        </div>
+        <div id="cisMonths"></div>
+        <div class="button-group">
+          <button data-i18n="itsa-cis.add-a-month-d626b9" type="button" id="addMonthBtn" class="secondary-button">Ychwanegu mis</button>
+        </div>
+        <div class="button-group">
+          <button data-i18n="itsa-cis.send-the-deductions-to-hmrc-fbbf95" type="button" id="saveBtn" class="btn">
+            Anfon y didyniadau i CThEF
+          </button>
+          <button data-i18n="itsa-cis.stop-changing-30d941" type="button" id="cancelAmendBtn" class="secondary-button" hidden>
+            Rhoi’r gorau i newid
+          </button>
+        </div>
+      </div>
+
+      <div id="cisResults" class="results-container" style="display: none">
+        <div id="cisCopy"></div>
+        <div class="button-group">
+          <button data-i18n="itsa-cis.back-to-the-year-5aa005" type="button" id="backToYearBtn" class="secondary-button">
+            Yn ôl i’r flwyddyn
+          </button>
+        </div>
+      </div>
+      <aside class="welsh-services" aria-labelledby="welshServicesHeading" data-welsh-services>
+        <h2 id="welshServicesHeading">Gwasanaethau Cymraeg CThEF</h2>
+        <p>
+          Mae sgriniau a negeseuon ar-lein CThEF ar gael yn Gymraeg. Pan fydd Submit yn eich anfon i CThEF i fewngofnodi, dewiswch ‘Cymraeg’
+          ar dudalen CThEF.
+        </p>
+        <p>
+          Llinell gymorth Gymraeg CThEF ar gyfer Treth Incwm, Hunanasesiad, Yswiriant Gwladol a TWE:
+          <a href="tel:+443002001900">0300 200 1900</a>. Ar gyfer TAW, tollau ac ecséis: <a href="tel:+443002003705">0300 200 3705</a>.
+          Mae’r ddwy linell ar agor o ddydd Llun i ddydd Gwener, 8:30am i 5pm, ac ar gau ar wyliau banc.
+        </p>
+        <p>
+          <a href="https://www.gov.uk/government/organisations/hm-revenue-customs/contact/welsh-language-helplines"
+            >Llinellau cymorth Cymraeg CThEF ar GOV.UK</a
+          >
+        </p>
+        <p class="welsh-services-note">
+          Cyfieithiad o’n tudalen Saesneg yw’r dudalen hon. Mae rhannau o Submit, a’r testun y mae CThEF yn ei anfon yn ôl, yn Saesneg.
+        </p>
+      </aside>
+    </main>
+
+    <footer></footer>
+
+    <script src="../../../lib/welsh-text.js"></script>
+    <script src="../../../widgets/page-chrome.js"></script>
+    <script src="../../../lib/env-loader.js"></script>
+    <script src="../../../lib/auth-url-builder.js"></script>
+    <script type="module" src="../../../submit.js"></script>
+    <script src="../../../developer-mode.js"></script>
+    <script src="../../../lib/request-cache.js"></script>
+    <script src="../../../lib/carried-identifiers.js"></script>
+    <script src="../../../lib/toml-parser.js"></script>
+    <script src="../../../lib/money-input.js"></script>
+    <script src="../../../lib/form-errors.js"></script>
+    <script src="../../../lib/hmrc-scope-check.js"></script>
+    <script type="module" src="../../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../../lib/services/itsa-add-ons-service.js"></script>
+    <script src="../../../widgets/entitlement-status.js"></script>
+    <script src="../../../widgets/auth-status.js"></script>
+    <script src="../../../widgets/status-messages.js"></script>
+    <script src="../../../widgets/signed-out-panel.js"></script>
+    <script src="../../../widgets/pass-redeemer.js"></script>
+    <script src="../../../widgets/books-import.js"></script>
+    <script src="../../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../../hmrc/itsa/cisDeductions.page.js"></script>
+  </body>
+</html>
