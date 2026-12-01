@@ -657,7 +657,6 @@ function formProblem() {
   return null;
 }
 
-// The share capital note, when its box is ticked.
 // The Schedule 1 notes the director typed; a note left empty is left out of the request.
 function readScheduleOneNotes() {
   const pounds = (id) => window.parseMoneyInput(document.getElementById(id).value, { wholePounds: true }) ?? undefined;
@@ -682,6 +681,7 @@ function readScheduleOneNotes() {
   return notes;
 }
 
+// The share capital note, when its box is ticked.
 function readShareCapitalNote() {
   if (!document.getElementById("includeShareCapitalNote").checked) return undefined;
   return {
