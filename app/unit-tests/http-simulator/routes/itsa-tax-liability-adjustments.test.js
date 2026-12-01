@@ -43,7 +43,10 @@ describe("http-simulator/routes/itsa-tax-liability-adjustments under Gov-Test-Sc
   });
 
   test("a read with no scenario keeps the default adjustments", async () => {
-    await request(app).put(PATH).set("Gov-Test-Scenario", "STATEFUL").send({ carryBackLossesDecrease: { incomeTax: 20 } });
+    await request(app)
+      .put(PATH)
+      .set("Gov-Test-Scenario", "STATEFUL")
+      .send({ carryBackLossesDecrease: { incomeTax: 20 } });
 
     const response = await request(app).get(PATH);
 
