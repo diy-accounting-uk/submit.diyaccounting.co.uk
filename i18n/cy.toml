@@ -32258,3 +32258,43 @@ cy = '''Dim cosbau am dalu’n hwyr.'''
 [strings."itsa-account.reading"]
 hash = "563b38fe6a51"
 cy = '''Yn darllen eich cyfrif Treth Incwm gan CThEF...'''
+
+[strings."itsa-account.unique-taxpayer-reference-optional-c7a7d0"]
+hash = "c7a7d066dd97"
+cy = '''Cyfeirnod Unigryw y Trethdalwr (dewisol)'''
+
+[strings."itsa-account.the-10-digits-on-your-self-0863f5"]
+hash = "0863f58c84ad"
+cy = '''Y 10 digid ar eich llythyrau Hunanasesiad gan CThEF. Rhowch ef i dalu’r hyn sydd arnoch o’r dudalen hon: mae tudalennau talu CThEF yn ei ddangos eto i chi ei wirio.'''
+
+[strings."itsa-account.utr-to-pay"]
+hash = "9e6bd7a47eae"
+cy = '''Rhowch eich Cyfeirnod Unigryw y Trethdalwr uchod a darllenwch y cyfrif eto i dalu o’r fan hon.'''
+
+[strings."sa-pay.direct-debit-lead"]
+hash = "3a575170e3ae"
+cy = '''Trefnwch y Debyd Uniongyrchol yn eich cyfrif CThEF ar-lein. Gadewch {days} diwrnod gwaith y tro cyntaf y byddwch yn trefnu un. Gallwch hefyd dalu bob wythnos neu bob mis tuag at eich bil nesaf.'''
+
+[strings."sa-pay.direct-debit-link"]
+hash = "78021b1f025c"
+cy = '''Trefnu Debyd Uniongyrchol ar gyfer Hunanasesiad ar GOV.UK'''
+
+[strings."sa-pay.budget-link"]
+hash = "5df42cd69a48"
+cy = '''Talu bob wythnos neu bob mis'''
+
+[strings."sa-pay.collected-by-direct-debit"]
+hash = "25667eac66c2"
+cy = '''Mae CThEF yn casglu’r Hunanasesiad hwn drwy Ddebyd Uniongyrchol, felly nid oes angen i chi ei dalu eto yma.'''
+
+[strings."sa-pay.bank-intro"]
+hash = "a0bcdbbd034d"
+cy = '''Talwch CThEF o gyfrif banc yn y DU drwy Daliadau Cyflymach, CHAPS neu Bacs. Defnyddiwch eich Cyfeirnod Unigryw y Trethdalwr a’r llythyren K ar ei ôl fel y cyfeirnod.'''
+
+[strings."sa-pay.link-pay-bill"]
+hash = "e4387ff90a67"
+cy = '''Talu eich bil treth Hunanasesiad'''
+
+[strings."sa-pay.link-tax-code"]
+hash = "a3360fb78e4f"
+cy = '''Drwy eich cod treth'''
