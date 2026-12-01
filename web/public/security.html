@@ -74,7 +74,11 @@
         <h2>In brief</h2>
         <ul>
           <li>Your data is kept in London, on Amazon Web Services.</li>
-          <li>We never see your Government Gateway password. You type it on HMRC's own page.</li>
+          <li>
+            For VAT and Income Tax you sign in to HMRC on HMRC's own page, and we never see your Government Gateway password. For a Company
+            Tax Return you type your Government Gateway user ID and password on our page; we send them to HMRC once in the filing and never
+            log or store them.
+          </li>
           <li>
             To report a problem, email <a href="mailto:admin@diyaccounting.co.uk">admin@diyaccounting.co.uk</a> or use the
             <a href="#report">details at the end of this page</a>.
@@ -147,7 +151,15 @@
       <section id="hmrc-access">
         <h2>HMRC access and credentials</h2>
         <ul>
-          <li>You connect to HMRC through HMRC's own OAuth 2.0 consent page. We never see or store your Government Gateway password.</li>
+          <li>
+            For VAT and Income Tax you connect to HMRC through HMRC's own OAuth 2.0 consent page. We never see or store your Government
+            Gateway password.
+          </li>
+          <li>
+            HMRC's Company Tax Return service takes a Government Gateway user ID and password in each filing message, so for a Company Tax
+            Return you type them on our page. They travel over HTTPS, go to HMRC once in that filing message, and are never logged, stored
+            or kept in your browser.
+          </li>
           <li>
             In the browser, the HMRC access token is kept in session storage, which the browser clears when you close the tab. The browser
             sends it to the service as a bearer token for each HMRC call.
