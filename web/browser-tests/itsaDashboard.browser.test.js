@@ -67,13 +67,12 @@ test.describe("ITSA Dashboard", () => {
     await delay(200);
   }
 
-  // Twelve steps, not ten: T15 adds Losses and Claims and Tax Liability Adjustments as their
-  // own numbered steps between the property/self-employment year-end pages and the tax
-  // calculation, matching the year-end sequence the plan requires (annual submission,
-  // adjustable summary, losses and claims, tax liability adjustments, calculation, final
-  // declaration). Nothing merges into an existing step - a customer with a loss must see the
-  // claim step, not guess that it lives inside Year-End Adjustments.
-  test("links to the twelve ITSA pages in the order a user follows them", async ({ page }) => {
+  // Thirteen steps: CIS deductions, Losses and Claims and Tax Liability Adjustments are their own
+  // numbered steps between the year-end pages and the tax calculation, in the order a year end runs
+  // (annual submission, adjustable summary, CIS deductions, losses and claims, tax liability
+  // adjustments, calculation, final declaration). Nothing merges into an existing step: a customer
+  // with a loss must see the claim step, not guess that it lives inside Year-End Adjustments.
+  test("links to the thirteen ITSA pages in the order a user follows them", async ({ page }) => {
     page.on("pageerror", (err) => {
       console.log("[PAGE_ERROR]", err?.message || String(err));
     });
@@ -82,7 +81,7 @@ test.describe("ITSA Dashboard", () => {
     await loadDashboard(page);
 
     const links = page.locator(".dashboard-step a.secondary-button");
-    await expect(links).toHaveCount(12);
+    await expect(links).toHaveCount(13);
     await expect(links.nth(0)).toHaveAttribute("href", "businessDetails.html");
     await expect(links.nth(1)).toHaveAttribute("href", "obligations.html");
     await expect(links.nth(2)).toHaveAttribute("href", "selfEmploymentPeriod.html");
@@ -91,10 +90,11 @@ test.describe("ITSA Dashboard", () => {
     await expect(links.nth(5)).toHaveAttribute("href", "selfEmploymentPeriodAmend.html");
     await expect(links.nth(6)).toHaveAttribute("href", "annualSubmission.html");
     await expect(links.nth(7)).toHaveAttribute("href", "adjustments.html");
-    await expect(links.nth(8)).toHaveAttribute("href", "lossesAndClaims.html");
-    await expect(links.nth(9)).toHaveAttribute("href", "taxLiabilityAdjustments.html");
-    await expect(links.nth(10)).toHaveAttribute("href", "taxCalculation.html");
-    await expect(links.nth(11)).toHaveAttribute("href", "finalDeclaration.html");
+    await expect(links.nth(8)).toHaveAttribute("href", "cisDeductions.html");
+    await expect(links.nth(9)).toHaveAttribute("href", "lossesAndClaims.html");
+    await expect(links.nth(10)).toHaveAttribute("href", "taxLiabilityAdjustments.html");
+    await expect(links.nth(11)).toHaveAttribute("href", "taxCalculation.html");
+    await expect(links.nth(12)).toHaveAttribute("href", "finalDeclaration.html");
   });
 
   // Losses and Claims and Tax Liability Adjustments stay on the page even when they do not
