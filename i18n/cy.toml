@@ -32271,9 +32271,6 @@ cy = '''Cadwyd gyda CThEF. Cyfeirnod {reference}.'''
 hash = "a738b08a8e0d"
 cy = '''Cadwyd gyda CThEF.'''
 
-[strings."itsa-reliefs.deleted"]
-hash = "9f75fe155d32"
-cy = '''Dilëwyd o CThEF.'''
 
 [strings."itsa-reliefs.benefit-dates"]
 hash = "c72e51fdcb01"
@@ -33636,9 +33633,6 @@ cy = '''Nid yw CThEF yn derbyn enw’r cyfrif hwn. Defnyddiwch hyd at 32 o lythr
 hash = "a411a2e63205"
 cy = '''Gwnaethoch ychwanegu’r swydd hon eich hun, felly ni all CThEF ei gadael allan o’r flwyddyn na’i chyfrif eto. Dilëwch y swydd yn lle hynny.'''
 
-[strings."itsa-income.reject-delete-forbidden"]
-hash = "7cca6919e117"
-cy = '''Nid yw CThEF yn gadael i chi ddileu’r swydd hon. Gallwch ddileu swydd yr ydych wedi’i hychwanegu eich hun yn unig.'''
 
 [strings."itsa-income.reject-pension-scheme"]
 hash = "4c925304bd4d"
@@ -33656,9 +33650,6 @@ cy = '''Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon,
 hash = "ff42e7049cc6"
 cy = '''Dim ond o flwyddyn dreth 2023-24 ymlaen y mae CThEF yn gofyn am waith oddi ar y gyflogres. Anfonwch dâl y flwyddyn hon hebddo.'''
 
-[strings."itsa-income.reject-start-date-after-year-end"]
-hash = "504cfd4c2913"
-cy = '''Mae’r swydd yn dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.'''
 
 [strings."itsa-income.reject-end-date-before-year-start"]
 hash = "94c84c307d77"
@@ -33672,10 +33663,143 @@ cy = '''Nid yw CThEF yn adnabod y cod gwlad hwn. Defnyddiwch god tair llythyren 
 hash = "f38d5a1326b6"
 cy = '''Mae cod gwlad yn dair priflythyren, er enghraifft ESP. Cywirwch ef ac anfonwch eto.'''
 
-[strings."itsa-income.reject-tax-year-not-supported"]
-hash = "f9779f427dc4"
-cy = '''Nid yw CThEF yn derbyn y math hwn o incwm ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.'''
 
 [strings."itsa-income.reject-value-format"]
 hash = "a908f4a774d2"
 cy = '''Nid yw CThEF yn derbyn un o’r symiau. Defnyddiwch bunnoedd a cheiniogau heb fwy na dau le degol, o fewn terfynau CThEF.'''
+
+[strings."itsa-reliefs.not-offered-here-e86f7e"]
+hash = "e86f7ea13601"
+cy = '''Heb ei gynnig yma'''
+
+[strings."itsa-reliefs.this-page-leaves-these-out-004f17"]
+hash = "004f17ac3832"
+cy = '''Nid yw’r dudalen hon yn cynnwys y rhain:'''
+
+[strings."itsa-reliefs.changing-a-state-benefit-s-dates-ff290b"]
+hash = "ff290b78f5f8"
+cy = '''Newid dyddiadau budd-dal gwladwriaeth, dileu ei symiau, a diystyru neu gyfrif eto fudd-dal y mae CThEF yn ei ddal.'''
+
+[strings."itsa-reliefs.investment-reliefs-other-reliefs-foreign-reliefs-480463"]
+hash = "480463f5c9d4"
+cy = '''Rhyddhad buddsoddi, rhyddhadau eraill, rhyddhadau tramor a thaliadau pensiwn.'''
+
+[strings."itsa-reliefs.the-winter-fuel-payment-72d16a"]
+hash = "72d16aeaecd2"
+cy = '''Taliad Tanwydd Gaeaf.'''
+
+[strings."itsa-reliefs.delete-yes"]
+hash = "7b05a8e35af9"
+cy = '''Ydw, dileu'''
+
+[strings."itsa-reliefs.delete-keep"]
+hash = "183f00f483d3"
+cy = '''Cadw'''
+
+[strings."itsa-reliefs.error-charity-name-missing"]
+hash = "cc5fe3c6d324"
+cy = '''Rhowch o leiaf un enw elusen ar gyfer y cyfanswm a roesoch'''
+
+[strings."itsa-reliefs.error-charity-name-format"]
+hash = "6100f68775c4"
+cy = '''Gall enwau elusennau ddefnyddio hyd at 75 o lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £. Gwiriwch yr enwau'''
+
+[strings."itsa-reliefs.read-failed-blocked"]
+hash = "4b3aa1b99369"
+cy = '''Methwyd â darllen yr hyn y mae CThEF yn ei ddal, felly gallai cadw nawr ei ddisodli. Llwythwch y flwyddyn eto.'''
+
+[strings."itsa-reliefs.deleted-pension"]
+hash = "41202e148b72"
+cy = '''Dilëwyd yr holl gyfraniadau pensiwn ar gyfer {year} o CThEF.'''
+
+[strings."itsa-reliefs.deleted-gift-aid"]
+hash = "03a336da8830"
+cy = '''Dilëwyd yr holl Rodd Cymorth ar gyfer {year} o CThEF.'''
+
+[strings."itsa-reliefs.deleted-benefit"]
+hash = "7f629c58a62e"
+cy = '''Dilëwyd {benefit} a’i symiau ar gyfer {year} o CThEF.'''
+
+[strings."itsa-reliefs.deleted-child-benefit"]
+hash = "adde712e32c1"
+cy = '''Dilëwyd cofnod y Tâl Budd-dal Plant Incwm Uchel ar gyfer {year} o CThEF.'''
+
+[strings."itsa-reliefs.delete-benefit-confirm-label"]
+hash = "adc101fa22a9"
+cy = '''Cadarnhau dileu {benefit}'''
+
+[strings."itsa-reliefs.delete-benefit-confirm"]
+hash = "786036b3b94d"
+cy = '''Dileu {benefit} ar gyfer {year}? Ni fydd CThEF yn dal y budd-dal hwn na’i symiau mwyach.'''
+
+[strings."itsa-reliefs.delete-pension-confirm-label"]
+hash = "86a43f46a134"
+cy = '''Cadarnhau dileu’r cyfraniadau pensiwn'''
+
+[strings."itsa-reliefs.delete-pension-confirm"]
+hash = "e6ddd2c0c8d1"
+cy = '''Dileu eich holl gyfraniadau pensiwn ar gyfer {year}? Ni fydd CThEF yn eu dal mwyach.'''
+
+[strings."itsa-reliefs.delete-gift-aid-confirm-label"]
+hash = "ce1d41137f86"
+cy = '''Cadarnhau dileu Rhodd Cymorth'''
+
+[strings."itsa-reliefs.delete-gift-aid-confirm"]
+hash = "31692510eb04"
+cy = '''Dileu eich holl Rodd Cymorth ar gyfer {year}? Ni fydd CThEF yn ei dal mwyach.'''
+
+[strings."itsa-reliefs.delete-child-benefit-confirm-label"]
+hash = "c38bbca65e37"
+cy = '''Cadarnhau dileu’r tâl Budd-dal Plant'''
+
+[strings."itsa-reliefs.delete-child-benefit-confirm"]
+hash = "e18234eb9ca2"
+cy = '''Dileu cofnod y Tâl Budd-dal Plant Incwm Uchel ar gyfer {year}? Ni fydd CThEF yn ei ddal mwyach.'''
+
+[strings."itsa-income.reject-non-uk-without-names"]
+hash = "6fff11555def"
+cy = '''Rydych wedi rhoi swm i elusennau y tu allan i’r DU ond heb enwi’r un. Ychwanegwch o leiaf un enw elusen.'''
+
+[strings."itsa-income.reject-delete-not-allowed"]
+hash = "2f14ec9c2a17"
+cy = '''Nid yw CThEF yn gadael i chi ddileu hwn. Gallwch ddileu swydd neu fudd-dal gwladwriaeth yr ydych wedi’i ychwanegu eich hun yn unig.'''
+
+[strings."itsa-income.reject-start-after-year-end"]
+hash = "9c36c466d5cd"
+cy = '''Mae’r dyddiad dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.'''
+
+[strings."itsa-income.reject-year-not-supported"]
+hash = "a0aac4228c6c"
+cy = '''Nid yw CThEF yn derbyn hyn ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.'''
+
+[strings."itsa-income.reject-text-format"]
+hash = "a300d0b0169b"
+cy = '''Nid yw CThEF yn derbyn un o’r cofnodion testun. Defnyddiwch lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £, o fewn yr hyd y mae CThEF yn ei ganiatáu.'''
+
+[strings."itsa-income.reject-no-income-submissions"]
+hash = "12df01b72031"
+cy = '''Nid oes gan CThEF unrhyw ddiweddariadau ar gyfer y busnes hwn yn y flwyddyn dreth hon eto. Anfonwch ddiweddariad yn gyntaf.'''
+
+[strings."itsa-income.reject-end-before-year-start"]
+hash = "57cf565c6178"
+cy = '''Mae’r dyddiad gorffen cyn i’r flwyddyn dreth hon ddechrau. Rhowch ddyddiad gorffen o fewn y flwyddyn neu’n hwyrach, neu dewiswch y flwyddyn dreth gynharach.'''
+
+[strings."itsa-income.reject-end-before-start"]
+hash = "2ac3ac289bcf"
+cy = '''Mae’r dyddiad gorffen cyn y dyddiad dechrau. Rhowch ddyddiad gorffen ar neu ar ôl y dyddiad dechrau.'''
+
+[strings."itsa-income.reject-date-ceased"]
+hash = "a904a263754d"
+cy = '''Nid yw CThEF yn derbyn y dyddiad y daeth Budd-dal Plant i ben. Rhowch ddyddiad o fewn y flwyddyn dreth hon, neu gadewch ef yn wag.'''
+
+[strings."itsa-income.reject-date-ceased-format"]
+hash = "fd43c3ff7c12"
+cy = '''Rhowch y dyddiad y daeth Budd-dal Plant i ben fel blwyddyn, mis a diwrnod, er enghraifft 2025-01-31.'''
+
+[strings."itsa-income.reject-benefit-type-exists"]
+hash = "7dee03af8476"
+cy = '''Gallwch ychwanegu’r math hwn o fudd-dal unwaith yn unig mewn blwyddyn dreth. Newidiwch yr un yr ydych wedi’i ychwanegu yn lle hynny.'''
+
+[strings."itsa-income.reject-benefit-id-format"]
+hash = "eb0226fc0d9c"
+cy = '''Nid yw CThEF yn adnabod y budd-dal hwn. Llwythwch y flwyddyn eto, yna rhowch gynnig arall arni.'''

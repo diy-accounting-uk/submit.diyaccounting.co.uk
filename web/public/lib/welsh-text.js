@@ -3171,18 +3171,33 @@ window.WELSH_TEXT = {
   "itsa-income.receipt": "Wedi’i gadw yn eich derbynebau fel {id}.",
   "itsa-income.reject-account-name-format":
     "Nid yw CThEF yn derbyn enw’r cyfrif hwn. Defnyddiwch hyd at 32 o lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £.",
+  "itsa-income.reject-benefit-id-format": "Nid yw CThEF yn adnabod y budd-dal hwn. Llwythwch y flwyddyn eto, yna rhowch gynnig arall arni.",
+  "itsa-income.reject-benefit-type-exists":
+    "Gallwch ychwanegu’r math hwn o fudd-dal unwaith yn unig mewn blwyddyn dreth. Newidiwch yr un yr ydych wedi’i ychwanegu yn lle hynny.",
   "itsa-income.reject-country-code": "Nid yw CThEF yn adnabod y cod gwlad hwn. Defnyddiwch god tair llythyren y wlad, er enghraifft ESP.",
   "itsa-income.reject-country-code-format": "Mae cod gwlad yn dair priflythyren, er enghraifft ESP. Cywirwch ef ac anfonwch eto.",
   "itsa-income.reject-custom-employment":
     "Gwnaethoch ychwanegu’r swydd hon eich hun, felly ni all CThEF ei gadael allan o’r flwyddyn na’i chyfrif eto. Dilëwch y swydd yn lle hynny.",
-  "itsa-income.reject-delete-forbidden":
-    "Nid yw CThEF yn gadael i chi ddileu’r swydd hon. Gallwch ddileu swydd yr ydych wedi’i hychwanegu eich hun yn unig.",
+  "itsa-income.reject-date-ceased":
+    "Nid yw CThEF yn derbyn y dyddiad y daeth Budd-dal Plant i ben. Rhowch ddyddiad o fewn y flwyddyn dreth hon, neu gadewch ef yn wag.",
+  "itsa-income.reject-date-ceased-format":
+    "Rhowch y dyddiad y daeth Budd-dal Plant i ben fel blwyddyn, mis a diwrnod, er enghraifft 2025-01-31.",
+  "itsa-income.reject-delete-not-allowed":
+    "Nid yw CThEF yn gadael i chi ddileu hwn. Gallwch ddileu swydd neu fudd-dal gwladwriaeth yr ydych wedi’i ychwanegu eich hun yn unig.",
   "itsa-income.reject-duplicate-account-name": "Mae gennych gyfrif cynilo gyda’r enw hwn eisoes. Defnyddiwch enw gwahanol.",
+  "itsa-income.reject-end-before-start":
+    "Mae’r dyddiad gorffen cyn y dyddiad dechrau. Rhowch ddyddiad gorffen ar neu ar ôl y dyddiad dechrau.",
+  "itsa-income.reject-end-before-year-start":
+    "Mae’r dyddiad gorffen cyn i’r flwyddyn dreth hon ddechrau. Rhowch ddyddiad gorffen o fewn y flwyddyn neu’n hwyrach, neu dewiswch y flwyddyn dreth gynharach.",
   "itsa-income.reject-end-date-before-year-start":
     "Daeth y swydd i ben cyn i’r flwyddyn dreth hon ddechrau. Rhowch ddyddiad gorffen o fewn y flwyddyn neu’n hwyrach, neu dewiswch y flwyddyn dreth gynharach.",
   "itsa-income.reject-maximum-savings-accounts":
     "Mae gan CThEF y nifer mwyaf o gyfrifon cynilo y mae’n eu caniatáu i chi. Anfonwch y llog at gyfrif yr ydych eisoes wedi’i ychwanegu.",
   "itsa-income.reject-missing-off-payroll": "Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon, yna anfonwch eto.",
+  "itsa-income.reject-no-income-submissions":
+    "Nid oes gan CThEF unrhyw ddiweddariadau ar gyfer y busnes hwn yn y flwyddyn dreth hon eto. Anfonwch ddiweddariad yn gyntaf.",
+  "itsa-income.reject-non-uk-without-names":
+    "Rydych wedi rhoi swm i elusennau y tu allan i’r DU ond heb enwi’r un. Ychwanegwch o leiaf un enw elusen.",
   "itsa-income.reject-not-allowed-off-payroll":
     "Dim ond o flwyddyn dreth 2023-24 ymlaen y mae CThEF yn gofyn am waith oddi ar y gyflogres. Anfonwch dâl y flwyddyn hon hebddo.",
   "itsa-income.reject-outside-amendment-window":
@@ -3191,14 +3206,16 @@ window.WELSH_TEXT = {
     "Nid yw CThEF yn derbyn y manylion hyn ar gyfer swydd sy’n bensiwn galwedigaethol: dim ond yswiriant meddygol y gall pensiwn ei gario fel budd.",
   "itsa-income.reject-request-cannot-be-fulfilled":
     "Ni allai CThEF weithredu ar y cais hwn. Llwythwch y flwyddyn eto i weld beth sydd gan CThEF, yna rhowch gynnig arall arni.",
-  "itsa-income.reject-start-date-after-year-end":
-    "Mae’r swydd yn dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.",
+  "itsa-income.reject-start-after-year-end":
+    "Mae’r dyddiad dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.",
   "itsa-income.reject-tax-year-not-ended":
     "Nid yw’r flwyddyn dreth hon wedi dod i ben eto. Anfonwch hwn eto ar ôl 5 Ebrill, pan fydd y flwyddyn yn dod i ben.",
-  "itsa-income.reject-tax-year-not-supported":
-    "Nid yw CThEF yn derbyn y math hwn o incwm ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.",
+  "itsa-income.reject-text-format":
+    "Nid yw CThEF yn derbyn un o’r cofnodion testun. Defnyddiwch lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £, o fewn yr hyd y mae CThEF yn ei ganiatáu.",
   "itsa-income.reject-value-format":
     "Nid yw CThEF yn derbyn un o’r symiau. Defnyddiwch bunnoedd a cheiniogau heb fwy na dau le degol, o fewn terfynau CThEF.",
+  "itsa-income.reject-year-not-supported":
+    "Nid yw CThEF yn derbyn hyn ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.",
   "itsa-income.save-interest": "Anfon llog y cyfrif hwn at CThEF",
   "itsa-income.save-pay": "Anfon tâl y swydd hon at CThEF",
   "itsa-income.savings-none": "Nid ydych wedi dweud wrth CThEF am unrhyw gyfrifon cynilo eto.",
@@ -3293,11 +3310,28 @@ window.WELSH_TEXT = {
   "itsa-reliefs.child-benefit-date-ceased-note": "Dim ond os daeth i ben yn ystod y flwyddyn dreth. Defnyddiwch y fformat 2025-01-31.",
   "itsa-reliefs.children-range": "Rhaid i nifer y plant fod yn rhif cyfan o 1 i 99.",
   "itsa-reliefs.context": "Blwyddyn dreth {year}, rhif Yswiriant Gwladol {nino}.",
-  "itsa-reliefs.deleted": "Dilëwyd o CThEF.",
+  "itsa-reliefs.delete-benefit-confirm": "Dileu {benefit} ar gyfer {year}? Ni fydd CThEF yn dal y budd-dal hwn na’i symiau mwyach.",
+  "itsa-reliefs.delete-benefit-confirm-label": "Cadarnhau dileu {benefit}",
+  "itsa-reliefs.delete-child-benefit-confirm":
+    "Dileu cofnod y Tâl Budd-dal Plant Incwm Uchel ar gyfer {year}? Ni fydd CThEF yn ei ddal mwyach.",
+  "itsa-reliefs.delete-child-benefit-confirm-label": "Cadarnhau dileu’r tâl Budd-dal Plant",
+  "itsa-reliefs.delete-gift-aid-confirm": "Dileu eich holl Rodd Cymorth ar gyfer {year}? Ni fydd CThEF yn ei dal mwyach.",
+  "itsa-reliefs.delete-gift-aid-confirm-label": "Cadarnhau dileu Rhodd Cymorth",
+  "itsa-reliefs.delete-keep": "Cadw",
+  "itsa-reliefs.delete-pension-confirm": "Dileu eich holl gyfraniadau pensiwn ar gyfer {year}? Ni fydd CThEF yn eu dal mwyach.",
+  "itsa-reliefs.delete-pension-confirm-label": "Cadarnhau dileu’r cyfraniadau pensiwn",
+  "itsa-reliefs.delete-yes": "Ydw, dileu",
+  "itsa-reliefs.deleted-benefit": "Dilëwyd {benefit} a’i symiau ar gyfer {year} o CThEF.",
+  "itsa-reliefs.deleted-child-benefit": "Dilëwyd cofnod y Tâl Budd-dal Plant Incwm Uchel ar gyfer {year} o CThEF.",
+  "itsa-reliefs.deleted-gift-aid": "Dilëwyd yr holl Rodd Cymorth ar gyfer {year} o CThEF.",
+  "itsa-reliefs.deleted-pension": "Dilëwyd yr holl gyfraniadau pensiwn ar gyfer {year} o CThEF.",
   "itsa-reliefs.enter-amount": "Rhowch y swm a gafwyd.",
   "itsa-reliefs.enter-child-benefit": "Rhowch y Budd-dal Plant a gafwyd a nifer y plant.",
   "itsa-reliefs.enter-gift-aid": "Rhowch o leiaf un taliad neu rodd Rhodd Cymorth.",
   "itsa-reliefs.enter-pension": "Rhowch o leiaf un cyfraniad pensiwn.",
+  "itsa-reliefs.error-charity-name-format":
+    "Gall enwau elusennau ddefnyddio hyd at 75 o lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £. Gwiriwch yr enwau",
+  "itsa-reliefs.error-charity-name-missing": "Rhowch o leiaf un enw elusen ar gyfer y cyfanswm a roesoch",
   "itsa-reliefs.failure-answers-again": "Ni chadwyd eich ffigurau. Rhowch nhw eto.",
   "itsa-reliefs.failure-answers-form": "Mae eich ffigurau yn dal yn y ffurflen.",
   "itsa-reliefs.failure-not-deleted-benefit": "Nid yw CThEF wedi dileu budd-dal y wladwriaeth.",
@@ -3343,6 +3377,8 @@ window.WELSH_TEXT = {
   "itsa-reliefs.pension-overseas-note": "Taliadau i gynllun pensiwn tramor.",
   "itsa-reliefs.pension-regular-note": "Taliadau i gynllun pensiwn cofrestredig sy’n cael rhyddhad treth wrth y ffynhonnell.",
   "itsa-reliefs.pension-retirement-annuity-note": "Taliadau i gontract blwydd-dal ymddeol.",
+  "itsa-reliefs.read-failed-blocked":
+    "Methwyd â darllen yr hyn y mae CThEF yn ei ddal, felly gallai cadw nawr ei ddisodli. Llwythwch y flwyddyn eto.",
   "itsa-reliefs.saved": "Cadwyd gyda CThEF.",
   "itsa-reliefs.saved-with-reference": "Cadwyd gyda CThEF. Cyfeirnod {reference}.",
   "itsa-reliefs.service-add-state-benefit": "Methwyd ag ychwanegu budd-dal y wladwriaeth.",
