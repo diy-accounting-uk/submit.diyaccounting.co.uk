@@ -14799,6 +14799,10 @@ cy = '''Y diwrnod ar ôl naw mis o ddiwedd y cyfnod cyfrifyddu hwn'''
 hash = "b157462ff24d"
 cy = '''Ffurflen yn ddyledus'''
 
+[strings."ch.ct.return-due-single-rule"]
+hash = "bcba9c5dd5dd"
+cy = '''12 mis ar ôl diwedd y cyfnod cyfrifyddu'''
+
 [strings."ch.ct.return-due-rule"]
 hash = "fa311f64d830"
 cy = '''Mae’r ddwy Ffurflen yn ddyledus 12 mis ar ôl i’r cyfnod cyfrifon ddod i ben'''
