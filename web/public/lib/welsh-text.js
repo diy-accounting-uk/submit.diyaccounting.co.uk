@@ -739,7 +739,7 @@ window.WELSH_TEXT = {
   "ch.ct.advance-terms-link": "Adran 413",
   "ch.ct.advance-terms-needs": " yn gofyn am y tri.",
   "ch.ct.agent-authorised":
-    "Mae’r cwmni wedi awdurdodi’r practis hwn i weithredu ar ei ran ar gyfer Treth Gorfforaeth (ffurflen 64-8 neu ar-lein), ac mae wedi cymeradwyo’r Ffurflen hon.",
+    "Mae’r cwmni wedi awdurdodi’r practis hwn i weithredu ar ei ran ar gyfer Treth Gorfforaeth (ffurflen 64-8 neu ar-lein). Mae’r practis yn cadw copi o’r Ffurflen hon, ac mae swyddog priodol y cwmni wedi cadarnhau yn ysgrifenedig bod y Ffurflen yn gywir ac yn gyflawn.",
   "ch.ct.aia-most": " Yr uchafswm ar gyfer {range} yw £{amount}.",
   "ch.ct.amend-accounts-alone": "Agorwch y cyfrifon hyn, yna dewiswch Diwygio",
   "ch.ct.amend-load-failed": "Methwyd â llwytho’r ffeilio i’w ddiwygio.",
@@ -800,7 +800,7 @@ window.WELSH_TEXT = {
   "ch.ct.column-question": "Cwestiwn",
   "ch.ct.computations-return": "Cyfrifiannau, Ffurflen {part}",
   "ch.ct.confirm-authorised":
-    "Cadarnhewch fod y cwmni wedi awdurdodi’r practis ar gyfer Treth Gorfforaeth a’i fod wedi cymeradwyo’r Ffurflen hon.",
+    "Cadarnhewch fod y cwmni wedi awdurdodi’r practis ar gyfer Treth Gorfforaeth, bod y practis yn cadw copi o’r Ffurflen hon, a bod swyddog priodol y cwmni wedi cadarnhau yn ysgrifenedig bod y Ffurflen yn gywir ac yn gyflawn.",
   "ch.ct.cost-accounts": "Mae’r cyfrifon a {returns} yn costio {cost} credyd (tokens).",
   "ch.ct.cost-accounts-one": "Mae’r cyfrifon a {returns} yn costio {cost} credyd (token).",
   "ch.ct.cost-none": "Nid yw Ffurflen 2 o 2 yn costio credyd (token). Defnyddiodd Ffurflen 1 y credyd ar gyfer y ddwy.",
@@ -1051,6 +1051,7 @@ window.WELSH_TEXT = {
   "ch.ct.return-2-of-2": "Ffurflen 2 o 2: ",
   "ch.ct.return-due": "Ffurflen yn ddyledus",
   "ch.ct.return-due-rule": "Mae’r ddwy Ffurflen yn ddyledus 12 mis ar ôl i’r cyfnod cyfrifon ddod i ben",
+  "ch.ct.return-due-single-rule": "12 mis ar ôl diwedd y cyfnod cyfrifyddu",
   "ch.ct.return-lower": "Ffurflen",
   "ch.ct.return-not-sent": "Ni anfonwyd Ffurflen Dreth y Cwmni at CThEF",
   "ch.ct.return-not-sent-ch-accepted":
@@ -1396,6 +1397,12 @@ window.WELSH_TEXT = {
   "ch.ct600.not-given": "Heb ei roi",
   "ch.ct600.note-label": "{title}: {label}",
   "ch.ct600.other-machinery-and-plant-expenditure-hint": "Gwariant cymhwysol. Nid yw’n newid yr elw masnachu.",
+  "ch.ct600.other-pages":
+    "A oes angen tudalen atodol heblaw CT600A (CT600B i CT600P) ar y ffurflen, neu hawliad, etholiad neu ddatganiad a anfonir fel PDF?",
+  "ch.ct600.other-pages-hint":
+    "Mae CT600B i CT600P yn cwmpasu, er enghraifft, cwmnïau tramor a reolir, rhyddhad grŵp a chonsortiwm, a rhyddhad ymchwil a datblygu. Mae Submit yn ffeilio CT600A yn unig. Mae’r rhan fwyaf o gwmnïau’n ateb Na.",
+  "ch.ct600.other-pages-refusal":
+    "Nid yw Submit yn ffeilio ffurflen y mae angen tudalen atodol arni heblaw CT600A, neu hawliad, etholiad neu ddatganiad a anfonir fel PDF.",
   "ch.ct600.own-corporation-tax": "Treth Gorfforaeth sy’n daladwy",
   "ch.ct600.own-corporation-tax-hint":
     "Eich cyfrifiad eich hun o’r ffigur hwn, fel gwiriad yn unig. Os yw’n wahanol i flwch 440 o fwy na £5, mae’r adolygiad yn stopio ac yn enwi’r ddau ffigur.",

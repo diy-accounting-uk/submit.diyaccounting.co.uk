@@ -123,7 +123,9 @@ test.describe("File Company Tax Return page", () => {
     await scope.locator("summary").click();
     await expect(scope.getByRole("heading", { name: "Submit files", exact: true })).toBeVisible();
     await expect(scope.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
-    await expect(scope.getByText("A supplementary page other than CT600A.")).toBeVisible();
+    await expect(
+      scope.getByText("A supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF."),
+    ).toBeVisible();
     await expect(scope.getByRole("link", { name: "software from HMRC's list" })).toHaveAttribute(
       "href",
       "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers",
@@ -2667,6 +2669,47 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#previewView")).toBeVisible();
   }
 
+  test("a Yes to the supplementary page question shows the refusal, what Submit does not file and HMRC's software list, and offers no way on", async ({
+    page,
+  }) => {
+    const previewRequests = [];
+    await openForm(page, previewRequests);
+    await expect(page.locator("#otherPagesNeeded")).toHaveText(
+      "Does the return need a supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF?",
+    );
+    await expect(page.locator("#otherPagesNeededNo")).toBeChecked();
+    await expect(page.locator("#otherPagesRefusal")).toBeHidden();
+    await page.locator("#otherPagesNeededYes").check();
+    await expect(page.locator("#otherPagesNeeded-error")).toContainText(
+      "Submit does not file a return that needs a supplementary page other than CT600A, or a claim, election or statement sent as a PDF.",
+    );
+    const refusal = page.locator("#otherPagesRefusal");
+    await expect(refusal).toBeVisible();
+    await expect(refusal.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
+    await expect(refusal.getByText("A repayment claim (bank details, boxes 920 onward)", { exact: false })).toBeVisible();
+    await expect(refusal.getByText("A period of account longer than 18 months.")).toBeVisible();
+    await expect(refusal.getByRole("link", { name: "software from HMRC's list" })).toHaveAttribute(
+      "href",
+      "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers",
+    );
+    await expect(page.locator("#previewBtn")).toBeDisabled();
+    expect(previewRequests).toEqual([]);
+    await page.locator("#otherPagesNeededNo").check();
+    await expect(refusal).toBeHidden();
+    await expect(page.locator("#previewBtn")).toBeEnabled();
+  });
+
+  test("a No to the supplementary page question continues to the review", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.locator("#otherPagesNeededNo").check();
+    await expect(page.locator("#otherPagesRefusal")).toBeHidden();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await expect(page.locator("#review-row-otherPagesNeeded")).toContainText("No");
+  });
+
   test("the review lists every answer with a Change link whose hidden text names the row", async ({ page }) => {
     await reachReview(page);
     const row = page.locator("#review-row-annualInvestmentAllowance");
@@ -2905,11 +2948,39 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#ownCorporationTax")).toBeFocused();
   });
 
+  test("a 12 month return shows when tax and the return fall due, in the worked tax and the review", async ({ page }) => {
+    await reachReview(page);
+    await expect(page.locator("#singleReviewDue")).toHaveText("Tax is due on 1 January 2027. The return is due on 31 March 2027.");
+    const taxDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Tax due" });
+    const returnDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Return due" });
+    await expect(taxDue.locator("dd").first()).toHaveText("1 January 2027");
+    await expect(taxDue).toContainText("The day after nine months from the end of this accounting period");
+    await expect(returnDue.locator("dd").first()).toHaveText("31 March 2027");
+    await expect(returnDue).toContainText("12 months after the end of the accounting period");
+  });
+
+  test("a period ending on a day that is not a month end, and a short accounting period, show their own due dates", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    const taxDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Tax due" }).locator("dd").first();
+    const returnDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Return due" }).locator("dd").first();
+
+    await page.locator("#periodStart").fill("2024-07-01");
+    await page.locator("#periodEnd").fill("2025-06-14");
+    await expect(taxDue).toHaveText("15 March 2026");
+    await expect(returnDue).toHaveText("14 June 2026");
+
+    await page.locator("#periodStart").fill("2025-10-01");
+    await page.locator("#periodEnd").fill("2026-02-28");
+    await expect(taxDue).toHaveText("1 December 2026");
+    await expect(returnDue).toHaveText("28 February 2027");
+  });
+
   test("the worked tax shows boxes 155, 315, 440 and 600 and folds the other rows under How these are worked out", async ({ page }) => {
     await openForm(page);
     await dropBook(page);
     const boxes = await page.locator("#workedTaxRows .worked-tax__row dt").allTextContents();
-    expect(boxes.map((text) => text.match(/^Box (\d+):/)?.[1])).toEqual(["155", "315", "440", "600"]);
+    expect(boxes.map((text) => text.match(/^Box (\d+):/)?.[1]).filter(Boolean)).toEqual(["155", "315", "440", "600"]);
     const steps = page.locator("#workedTaxSteps details.worked-tax__steps");
     await expect(steps.locator("summary")).toHaveText("How these are worked out");
     await expect(steps).not.toHaveAttribute("open", "");
@@ -3563,8 +3634,13 @@ test.describe("File Company Tax Return entry form", () => {
       await page.locator(`#${id}`).check();
     }
     await page.locator("#previewBtn").click();
-    await expect(page.locator("#statusMessagesContainer")).toContainText("Confirm that the company has authorised the practice");
+    await expect(page.locator("#statusMessagesContainer")).toContainText(
+      "that the practice keeps a copy of this return, and that the company's proper officer has confirmed in writing that the return is correct and complete",
+    );
     expect(previewRequests).toHaveLength(0);
+    await expect(page.locator('label[for="agentAuthorised"]')).toContainText(
+      "The practice keeps a copy of this return, and the company's proper officer has confirmed in writing that the return is correct and complete.",
+    );
 
     await page.locator("#agentAuthorised").check();
     await page.locator("#previewBtn").click();

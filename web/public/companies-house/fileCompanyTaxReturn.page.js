@@ -24,6 +24,7 @@ import {
   CT600_FORM_FIELDS,
   DONATIONS_PAID_FIELD,
   FIRST_PERIOD_START_FIELD,
+  OTHER_PAGES_FIELD,
   FIXED_ASSET_CLASSES,
   FIXED_ASSET_FIELDS,
   LOAN_ROW_FIELDS,
@@ -366,7 +367,34 @@ function checkboxGroup(field, target = field.id) {
   );
 }
 
+// What Submit does not file, with the link to HMRC's list of commercial software: the lists the page's
+// scope text already carries, from its last heading on.
+function notFiledContent() {
+  const heading = [...(document.getElementById("ct600Scope")?.querySelectorAll("h3") ?? [])].at(-1);
+  const nodes = [];
+  for (let node = heading; node; node = node.nextElementSibling) nodes.push(node.cloneNode(true));
+  return nodes;
+}
+
+function otherPagesGroup(field) {
+  const refusal = create("div", { id: "otherPagesRefusal", class: "form-group", role: "alert", hidden: "" });
+  return create("div", {}, choiceGroup(field), refusal);
+}
+
+// A Yes to the supplementary-page question shows what Submit does not file and offers no way on.
+function showOtherPagesRefusal(values) {
+  const refused = values[OTHER_PAGES_FIELD] === "yes";
+  const panel = element("otherPagesRefusal");
+  if (panel) {
+    if (refused && panel.hidden) panel.replaceChildren(...notFiledContent());
+    panel.hidden = !refused;
+  }
+  const preview = element("previewBtn");
+  if (preview) preview.disabled = refused;
+}
+
 function fieldGroup(field) {
+  if (field.id === OTHER_PAGES_FIELD) return otherPagesGroup(field);
   if (field.type === "choice") return choiceGroup(field);
   if (field.type === "dates") return datesGroup(field);
   if (field.type === "checkbox") return checkboxGroup(field);
@@ -1992,6 +2020,23 @@ function withoutOwnWorking(figures) {
   };
 }
 
+// The dates tax and the return fall due for a return of 12 months or less.
+function singleDueRows(periodEnd) {
+  if (!isIsoDate(periodEnd)) return [];
+  return [
+    workedRow(
+      siteText("ch.ct.tax-due", "Tax due"),
+      longDateText(taxDueDate(periodEnd)),
+      siteText("ch.ct.tax-due-rule", "The day after nine months from the end of this accounting period"),
+    ),
+    workedRow(
+      siteText("ch.ct.return-due", "Return due"),
+      longDateText(returnDueDate(periodEnd)),
+      siteText("ch.ct.return-due-single-rule", "12 months after the end of the accounting period"),
+    ),
+  ];
+}
+
 function renderWorkedTax(values) {
   const rows = element("workedTaxRows");
   element("workedTaxLong").hidden = true;
@@ -2023,7 +2068,7 @@ function renderWorkedTax(values) {
     return;
   }
   const { key, details } = workedSteps(workedItems(derived), "single");
-  rows.replaceChildren(...key);
+  rows.replaceChildren(...key, ...singleDueRows(values.periodEnd));
   if (details.parentElement !== element("workedTaxSteps")) element("workedTaxSteps").replaceChildren(details);
 }
 
@@ -2259,6 +2304,7 @@ function refresh() {
   updateLongPeriod(values);
   showLoanDetail(values);
   state.problems = evaluate(values);
+  showOtherPagesRefusal(values);
   renderWorkedTax(values);
   showTouchedErrors();
   updateSummary();
@@ -2410,7 +2456,7 @@ function renderAgentAuthorisation() {
       id: "agentAuthorised",
       label: siteText(
         "ch.ct.agent-authorised",
-        "The company has authorised this practice to act for it for Corporation Tax (form 64-8 or online), and has approved this return.",
+        "The company has authorised this practice to act for it for Corporation Tax (form 64-8 or online). The practice keeps a copy of this return, and the company's proper officer has confirmed in writing that the return is correct and complete.",
       ),
     }),
   );
@@ -2429,7 +2475,7 @@ function agentProblem() {
   if (!element("agentAuthorised").checked)
     return siteText(
       "ch.ct.confirm-authorised",
-      "Confirm that the company has authorised the practice for Corporation Tax and has approved this return.",
+      "Confirm that the company has authorised the practice for Corporation Tax, that the practice keeps a copy of this return, and that the company's proper officer has confirmed in writing that the return is correct and complete.",
     );
   return null;
 }
@@ -2698,6 +2744,14 @@ function renderReview(preview) {
     element("previewIxbrl").textContent = preview.returns.map((part) => part.computationsIxbrl).join("\n");
     return;
   }
+  const due = element("singleReviewDue");
+  due.hidden = !isIsoDate(values.periodEnd);
+  due.textContent = due.hidden
+    ? ""
+    : siteText("ch.ct.long-due", "Tax is due on {tax}. The return is due on {return}.", {
+        tax: longDateText(taxDueDate(values.periodEnd)),
+        return: longDateText(returnDueDate(values.periodEnd)),
+      });
   element("ct600Record").replaceChildren(...recordNodes(ct600ReviewRecord(preview.boxes, values, 1, "", "ct600Table")));
   element("computationsTable")
     .querySelector("tbody")
