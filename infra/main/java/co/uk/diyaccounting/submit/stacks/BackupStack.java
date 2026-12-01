@@ -376,6 +376,9 @@ public class BackupStack extends Stack {
                 importTable("ImportedSubscriptionsTable", props.sharedNames().data.subscriptionsTableName);
         ITable commissionsTable =
                 importTable("ImportedCommissionsTable", props.sharedNames().data.commissionsTableName);
+        // The erasure record is backed up so a copy reaches the backup account and outlives the
+        // loss of this one; a restore of another table never replaces it.
+        ITable erasuresTable = importTable("ImportedErasuresTable", props.sharedNames().data.erasuresTableName);
         String diyaGlBucketArn = "arn:aws:s3:::" + props.sharedNames().data.diyaGlBucketName;
 
         BackupSelection.Builder.create(this, props.resourceNamePrefix() + "-CriticalTablesSelection")
@@ -388,6 +391,7 @@ public class BackupStack extends Stack {
                         BackupResource.fromDynamoDbTable(passesTable),
                         BackupResource.fromDynamoDbTable(subscriptionsTable),
                         BackupResource.fromDynamoDbTable(commissionsTable),
+                        BackupResource.fromDynamoDbTable(erasuresTable),
                         BackupResource.fromArn(diyaGlBucketArn)))
                 .backupSelectionName(props.resourceNamePrefix() + "-critical-tables")
                 .build();

@@ -1194,9 +1194,11 @@ public class DataStack extends Stack {
 
         // Erasure record: one item per hashed sub scripts/delete-user-data.js erased, with the
         // time of the erasure and nothing else, so a restore can delete again the data of anyone
-        // erased after its recovery point. Kept out of the backup plan, so no restore replaces
-        // it. Partition key the hashed sub, sort key the ISO time; ttl past the longest backup
-        // retention (7 years), after which no backup holds the data it names.
+        // erased after its recovery point. In the backup plan, so its copy reaches the backup
+        // account, and each erasure copies it there at once
+        // (scripts/copy-erasure-record-to-backup-account.sh); a restore of another table never
+        // replaces it. Partition key the hashed sub, sort key the ISO time; ttl past the longest
+        // backup retention (7 years), after which no backup holds the data it names.
         this.erasuresTable = ensureTable(
                 this,
                 props.resourceNamePrefix() + "-ErasuresTable",

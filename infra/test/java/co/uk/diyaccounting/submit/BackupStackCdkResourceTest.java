@@ -140,7 +140,7 @@ class BackupStackCdkResourceTest {
     }
 
     @Test
-    void everyCriticalTableAndTheDiyaGlBucketAreSelected() {
+    void everyCriticalTableTheErasureRecordAndTheDiyaGlBucketAreSelected() {
         Template template = synthBackupStack(Optional.of(CROSS_ACCOUNT_VAULT_ARN));
 
         var selections = template.findResources("AWS::Backup::BackupSelection");
@@ -161,6 +161,7 @@ class BackupStackCdkResourceTest {
                                         selectedTable("prod-env-passes"),
                                         selectedTable("prod-env-subscriptions"),
                                         selectedTable("prod-env-commissions"),
+                                        selectedTable("prod-env-erasures"),
                                         "arn:aws:s3:::prod-env-diya-gl-972912397388")))))));
     }
 
