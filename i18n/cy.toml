@@ -32593,10 +32593,6 @@ cy = '''Wedi’u rhoi gennych chi'''
 hash = "8d2cf2b7d775"
 cy = '''Didyniadau CIS ar gyfer {year}'''
 
-[strings."itsa-cis.totals"]
-hash = "403ee837ab6b"
-cy = '''Treth a dynnwyd {deduction} ar dâl gros o {gross}.'''
-
 [strings."itsa-cis.none-held"]
 hash = "a89a43a6ac58"
 cy = '''Nid oes gan CThEF unrhyw ddidyniadau CIS ar gyfer y flwyddyn dreth hon eto.'''
@@ -32684,10 +32680,6 @@ cy = '''Rhowch enw’r contractwr'''
 [strings."itsa-cis.error-employer-ref"]
 hash = "4e1f895ed904"
 cy = '''Rhowch gyfeirnod y cyflogwr fel tri rhif, blaenslaes a’r gweddill, er enghraifft 123/AB56797'''
-
-[strings."itsa-cis.book-pick"]
-hash = "7a8775d46d77"
-cy = '''Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.'''
 
 [strings."itsa-cis.book-use"]
 hash = "a622e464b086"
@@ -33225,10 +33217,6 @@ cy = '''Mewngofnodwch i roi gwybod i CThEF am y dreth a dynnodd contractwyr o’
 [strings."itsa-cis.delete-confirm-label"]
 hash = "48e446a292af"
 cy = '''Cadarnhau dileu eich misoedd gan {name}'''
-
-[strings."itsa-cis.delete-confirm"]
-hash = "34791e17aeda"
-cy = '''Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach.'''
 
 [strings."itsa-cis.delete-yes"]
 hash = "7b05a8e35af9"
@@ -33873,3 +33861,33 @@ cy = '''Nid yw CThEF yn dal dim sy’n cyfateb i’r cais hwn. Llwythwch y flwyd
 [strings."itsa-income.reject-tax-year-format"]
 hash = "f38eb74f4f0d"
 cy = '''Nid yw CThEF yn derbyn y flwyddyn dreth. Dewiswch flwyddyn dreth o’r rhestr, yna anfonwch eto.'''
+
+# == CIS deductions: adding after the year ends, a change, the totals and the book's months ==
+
+[strings."itsa-cis.month-range"]
+hash = "ba318cc195ce"
+cy = '''{from} i {to}'''
+
+[strings."itsa-cis.amend-hint"]
+hash = "d715ad822a31"
+cy = '''Mae CThEF yn rhoi’r misoedd isod yn lle misoedd y cyflwyniad hwn. Bydd mis y byddwch yn ei dynnu yma yn cael ei ddileu yn CThEF pan fyddwch yn anfon.'''
+
+[strings."itsa-cis.add-after-year-end"]
+hash = "2ea595fd31a4"
+cy = '''Mae CThEF yn cymryd didyniadau contractwr ar gyfer {year} pan ddaw’r flwyddyn dreth i ben ar 5 Ebrill {end}. Gallwch eu hychwanegu o 6 Ebrill.'''
+
+[strings."itsa-cis.totals-materials"]
+hash = "b6d546451b97"
+cy = '''Treth a dynnwyd {deduction} ar dâl gros o {gross}, gyda deunyddiau o {materials}.'''
+
+[strings."itsa-cis.error-deduction"]
+hash = "7bd7fcfe0f7c"
+cy = '''Rhowch y dreth a dynnwyd ar gyfer mis {n}, neu 0'''
+
+[strings."itsa-cis.delete-confirm-own"]
+hash = "45b437df0e6b"
+cy = '''Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach. Mae’r misoedd a adroddodd {name} i CThEF yn aros.'''
+
+[strings."itsa-cis.book-pick-paid"]
+hash = "a700d25124a4"
+cy = '''Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Pob mis yw’r mis y talodd y contractwr, lle mae derbynneb yn eich llyfr yn cario rhif yr anfoneb, neu ddyddiad yr anfoneb fel arall. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.'''
