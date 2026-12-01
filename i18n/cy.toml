@@ -34631,10 +34631,6 @@ cy = '''Mae pob nodyn yn cael ei argraffu yn y cyfrifon pan fyddwch yn ei lenwi.
 
 
 
-[strings."ch-small-company.exceptional-items-7a75df"]
-hash = "7a75df7e4bc8"
-cy = '''Eitemau eithriadol'''
-
 [strings."ch-small-company.events-after-the-reporting-period-094d10"]
 hash = "094d100b59be"
 cy = '''Digwyddiadau ar ôl y cyfnod adrodd'''
@@ -34748,3 +34744,68 @@ cy = '''Ychwanegu dyled arall wedi’i sicrhau'''
 [strings."ch.accounts.remove-row"]
 hash = "a334dfdbdf1c"
 cy = '''Dileu hwn'''
+
+# == The small company accounts form's exceptional items by profit and loss line, ids ch-small-company.* ==
+[strings."ch-small-company.exceptional-items-one-row-for-each-1f9e3c"]
+hash = "1f9e3c548254"
+cy = '''Eitemau eithriadol: un rhes ar gyfer pob llinell elw a cholled sy’n dal eitem o faint neu achlysur eithriadol.'''
+
+[strings."ch-small-company.profit-and-loss-line-53259c"]
+hash = "53259c45c859"
+cy = '''Llinell elw a cholled'''
+
+[strings."ch-small-company.choose-the-profit-and-loss-line-c24777"]
+hash = "c247772c50d1"
+cy = '''Dewiswch y llinell elw a cholled'''
+
+[strings."ch-small-company.cost-of-sales-format-1-3790fd"]
+hash = "3790fdea558b"
+cy = '''Cost gwerthiannau (fformat 1)'''
+
+[strings."ch-small-company.distribution-costs-format-1-8ba6c3"]
+hash = "8ba6c333efae"
+cy = '''Costau dosbarthu (fformat 1)'''
+
+[strings."ch-small-company.administrative-expenses-format-1-c6e47c"]
+hash = "c6e47ca39bd5"
+cy = '''Treuliau gweinyddol (fformat 1)'''
+
+[strings."ch-small-company.change-in-stocks-format-2-c81b74"]
+hash = "c81b74b9f022"
+cy = '''Newid mewn stociau (fformat 2)'''
+
+[strings."ch-small-company.own-work-capitalised-format-2-d33940"]
+hash = "d33940345b28"
+cy = '''Gwaith eich hun wedi’i gyfalafu (fformat 2)'''
+
+[strings."ch-small-company.raw-materials-and-consumables-format-2-f52703"]
+hash = "f52703b09df0"
+cy = '''Deunyddiau crai a nwyddau traul (fformat 2)'''
+
+[strings."ch-small-company.other-external-charges-format-2-7eedd4"]
+hash = "7eedd49c3d49"
+cy = '''Taliadau allanol eraill (fformat 2)'''
+
+[strings."ch-small-company.staff-costs-format-2-9a8c44"]
+hash = "9a8c448d4cec"
+cy = '''Costau staff (fformat 2)'''
+
+[strings."ch-small-company.depreciation-format-2-defe2f"]
+hash = "defe2f6120b3"
+cy = '''Dibrisiant (fformat 2)'''
+
+[strings."ch-small-company.other-operating-expenses-format-2-184f7a"]
+hash = "184f7a62fb66"
+cy = '''Treuliau gweithredu eraill (fformat 2)'''
+
+[strings."ch-small-company.amount-of-the-exceptional-item-bfddb2"]
+hash = "bfddb22231ae"
+cy = '''Swm yr eitem eithriadol'''
+
+[strings."ch-small-company.what-it-is-1f36be"]
+hash = "1f36becc3aa7"
+cy = '''Beth ydyw'''
+
+[strings."ch-small-company.add-another-exceptional-item-640474"]
+hash = "640474dc14c6"
+cy = '''Ychwanegu eitem eithriadol arall'''
