@@ -318,13 +318,42 @@ const smallCompanyProfitAndLossYearSchema = z.object({
   turnover: z.number(),
   costOfSales: z.number(),
   grossProfit: z.number(),
+  distributionCosts: z.number().optional().describe("Format 1 line 4; 0 when left out"),
   administrativeExpenses: z.number(),
-  operatingProfit: z.number(),
+  otherOperatingIncome: z.number().optional().describe("Format 1 line 6; 0 when left out"),
+  operatingProfit: z.number().describe("grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome"),
   interestReceivable: z.number(),
-  profitBeforeTax: z.number(),
+  interestPayable: z.number().optional().describe("Format 1 line 12; 0 when left out"),
+  profitBeforeTax: z.number().describe("operatingProfit plus interestReceivable less interestPayable"),
   tax: z.number(),
   profit: z.number(),
 });
+
+// The Schedule 1 notes of a small company; each prints in the accounts only when given.
+const smallCompanyScheduleOneNotesSchema = {
+  creditorsAfterFiveYears: z
+    .number()
+    .optional()
+    .describe("Whole pounds of creditorsAfterOneYear falling due after more than five years; not more than creditorsAfterOneYear"),
+  securedDebts: z
+    .object({ amount: z.number().describe("Whole pounds"), security: z.string().describe("The security the company gave") })
+    .optional()
+    .describe("Debts secured on the company's assets"),
+  exceptionalItems: z.string().optional().describe("The nature and amount of each exceptional item"),
+  eventsAfterPeriod: z.string().optional().describe("Events after the reporting period: their nature and financial effect"),
+  parentUndertaking: z
+    .object({ name: z.string(), registeredOffice: z.string().optional() })
+    .optional()
+    .describe("The company's parent undertaking"),
+  relatedPartyTransactions: z.string().optional().describe("Related party transactions not made under normal market conditions"),
+  dividends: z
+    .object({
+      declared: z.number().describe("Whole pounds declared in the period"),
+      unpaidAtPeriodEnd: z.number().optional().describe("Whole pounds of declared not yet paid at the balance sheet date"),
+    })
+    .optional()
+    .describe("Dividends declared in the period"),
+};
 
 const fixedAssetClassSchema = z.object({
   costAtStart: z.number(),
@@ -376,6 +405,7 @@ const smallCompanyFilingInputSchema = {
         .object({ ultimate: z.boolean(), name: z.string().optional().describe("Required when the party is ultimate") })
         .optional()
         .describe("Without a name, states that the company has no ultimate controlling party"),
+      ...smallCompanyScheduleOneNotesSchema,
       directors: z.array(z.string()).describe("Every director's name, at least one"),
       directorsAdvances: directorsAdvancesSchema.describe(
         "Inside smallCompany: one row per director who owed the company money in the period, each named as in directors; Companies House prints them in the note on advances and credits to directors (section 413)",

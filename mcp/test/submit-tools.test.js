@@ -1210,6 +1210,69 @@ describe("submit-tools", () => {
     );
 
     it.each(["render_small_company_accounts_sandbox", "submit_small_company_accounts_sandbox"])(
+      "%s takes the Schedule 1 notes and the three Format 1 lines, and sends them in a body the render route accepts",
+      async (name) => {
+        const { extractAndValidateAccountsParameters } = await import("../../app/functions/companies-house/companiesHouseAccountsPost.js");
+        const zeroBalanceSheet = Object.fromEntries(
+          Object.keys(TOOLS[name].inputSchema.smallCompany.shape.balanceSheet.shape.currentYear.shape).map((line) => [line, 0]),
+        );
+        const notes = {
+          creditorsAfterFiveYears: 200,
+          securedDebts: { amount: 300, security: "A fixed charge over the van" },
+          exceptionalItems: "A one-off cost of moving premises",
+          eventsAfterPeriod: "The company signed a lease on new premises",
+          parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
+          relatedPartyTransactions: "Rent paid to a director at market rate",
+          dividends: { declared: 400, unpaidAtPeriodEnd: 100 },
+        };
+        const currentYear = {
+          turnover: 1000,
+          costOfSales: 0,
+          grossProfit: 1000,
+          distributionCosts: 100,
+          administrativeExpenses: 300,
+          otherOperatingIncome: 50,
+          operatingProfit: 650,
+          interestReceivable: 0,
+          interestPayable: 50,
+          profitBeforeTax: 600,
+          tax: 0,
+          profit: 600,
+        };
+        const closingBalanceSheet = {
+          ...zeroBalanceSheet,
+          creditorsAfterOneYear: 500,
+          profitAndLossAccount: -500,
+          capitalAndReserves: -500,
+        };
+        const smallCompany = {
+          ...SMALL.smallCompany,
+          ...notes,
+          balanceSheet: { currentYear: closingBalanceSheet, priorYear: closingBalanceSheet },
+          profitAndLoss: { currentYear },
+        };
+        const parsed = z.object(TOOLS[name].inputSchema).parse({ ...SMALL, ...FILING, smallCompany });
+        expect(parsed.smallCompany).toMatchObject(notes);
+        expect(parsed.smallCompany.profitAndLoss.currentYear).toEqual(currentYear);
+        const handler = name.startsWith("render") ? renderSmallCompanyAccounts : submitSmallCompanyAccounts;
+        const body = await bodyOf(handler, parsed);
+        expect(body.smallCompany).toMatchObject({ ...notes, profitAndLoss: { currentYear } });
+        const { clientId, codesEntryId, ...routeBody } = body;
+        expect([clientId, codesEntryId].filter(Boolean)).toHaveLength(name.startsWith("submit") ? 2 : 0);
+        const errors = [];
+        const accounts = extractAndValidateAccountsParameters(
+          { body: JSON.stringify({ ...routeBody, companyNumber: ACCOUNTS_PARAMS.companyNumber }) },
+          errors,
+          { requireCompanyAuthCode: false },
+        );
+        expect(errors).toEqual([]);
+        expect(accounts.creditorsAfterFiveYears).toBe(200);
+        expect(accounts.dividends).toEqual({ declared: 400, unpaidAtPeriodEnd: 100 });
+        expect(accounts.profitAndLoss.current).toMatchObject({ distributionCosts: 100, otherOperatingIncome: 50, interestPayable: 50 });
+      },
+    );
+
+    it.each(["render_small_company_accounts_sandbox", "submit_small_company_accounts_sandbox"])(
       "%s takes a fixed asset note that names only the classes the company holds",
       (name) => {
         const plantMachinery = {
