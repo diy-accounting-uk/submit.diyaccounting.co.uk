@@ -3861,9 +3861,97 @@ In accordance with your instructions, we have compiled these unaudited financial
                 Ychwanegu dyled arall wedi’i sicrhau
               </button>
             </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.exceptional-items-7a75df" for="exceptionalItems">Eitemau eithriadol</label>
-              <textarea id="exceptionalItems" name="exceptionalItems" rows="3"></textarea>
+            <div class="form-group" id="exceptionalItemsGroup">
+              <p data-i18n="ch-small-company.exceptional-items-one-row-for-each-1f9e3c" class="hint" id="exceptionalItemsHint">
+                Eitemau eithriadol: un rhes ar gyfer pob llinell elw a cholled sy’n dal eitem o faint neu achlysur eithriadol.
+              </p>
+              <div class="repeated-rows" id="exceptionalItemRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.profit-and-loss-line-53259c" for="exceptionalItemLine">Llinell elw a cholled</label>
+                    <select id="exceptionalItemLine" name="exceptionalItemLine" data-row-field="line">
+                      <option data-i18n="ch-small-company.choose-the-profit-and-loss-line-c24777" value="">
+                        Dewiswch y llinell elw a cholled
+                      </option>
+                      <option data-i18n="ch-small-company.turnover-8ecaf1" value="turnover">Trosiant</option>
+                      <option data-i18n="ch-small-company.cost-of-sales-format-1-3790fd" value="costOfSales">
+                        Cost gwerthiannau (fformat 1)
+                      </option>
+                      <option data-i18n="ch-small-company.distribution-costs-format-1-8ba6c3" value="distributionCosts">
+                        Costau dosbarthu (fformat 1)
+                      </option>
+                      <option data-i18n="ch-small-company.administrative-expenses-format-1-c6e47c" value="administrativeExpenses">
+                        Treuliau gweinyddol (fformat 1)
+                      </option>
+                      <option data-i18n="ch-small-company.other-operating-income-66b1c9" value="otherOperatingIncome">
+                        Incwm gweithredol arall
+                      </option>
+                      <option data-i18n="ch-small-company.change-in-stocks-format-2-c81b74" value="changeInStocks">
+                        Newid mewn stociau (fformat 2)
+                      </option>
+                      <option data-i18n="ch-small-company.own-work-capitalised-format-2-d33940" value="ownWorkCapitalised">
+                        Gwaith eich hun wedi’i gyfalafu (fformat 2)
+                      </option>
+                      <option data-i18n="ch-small-company.raw-materials-and-consumables-format-2-f52703" value="rawMaterialsConsumables">
+                        Deunyddiau crai a nwyddau traul (fformat 2)
+                      </option>
+                      <option data-i18n="ch-small-company.other-external-charges-format-2-7eedd4" value="otherExternalCharges">
+                        Taliadau allanol eraill (fformat 2)
+                      </option>
+                      <option data-i18n="ch-small-company.staff-costs-format-2-9a8c44" value="staffCosts">Costau staff (fformat 2)</option>
+                      <option data-i18n="ch-small-company.depreciation-format-2-defe2f" value="depreciation">Dibrisiant (fformat 2)</option>
+                      <option data-i18n="ch-small-company.other-operating-expenses-format-2-184f7a" value="otherOperatingExpenses">
+                        Treuliau gweithredu eraill (fformat 2)
+                      </option>
+                      <option data-i18n="ch-small-company.interest-receivable-and-similar-income-adb8a3" value="interestReceivable">
+                        Llog derbyniadwy ac incwm tebyg
+                      </option>
+                      <option data-i18n="ch-small-company.interest-payable-and-similar-expenses-663f7c" value="interestPayable">
+                        Llog taladwy a threuliau tebyg
+                      </option>
+                    </select>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th data-i18n="ch-small-company.amount-of-the-exceptional-item-bfddb2" scope="row">Swm yr eitem eithriadol</th>
+                        <td class="ledger__figure">
+                          <label
+                            data-i18n="ch-small-company.amount-of-the-exceptional-item-bfddb2"
+                            for="exceptionalItemAmount"
+                            class="visually-hidden"
+                            >Swm yr eitem eithriadol</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="exceptionalItemAmount"
+                              name="exceptionalItemAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.what-it-is-1f36be" for="exceptionalItems">Beth ydyw</label>
+                    <textarea id="exceptionalItems" name="exceptionalItems" rows="2" data-row-field="description"></textarea>
+                  </div>
+                </div>
+              </div>
+              <button
+                data-i18n="ch-small-company.add-another-exceptional-item-640474"
+                type="button"
+                class="secondary-button"
+                data-add-row-to="exceptionalItemRows"
+              >
+                Ychwanegu eitem eithriadol arall
+              </button>
             </div>
             <div class="form-group">
               <label data-i18n="ch-small-company.events-after-the-reporting-period-094d10" for="eventsAfterPeriod"
