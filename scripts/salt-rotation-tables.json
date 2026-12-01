@@ -270,6 +270,9 @@
     },
     {
       "table": "hmrc-itsa-income-summary-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
       "table": "hmrc-itsa-cis-deductions-get-async-requests",
       "sortKey": "requestId"
     },

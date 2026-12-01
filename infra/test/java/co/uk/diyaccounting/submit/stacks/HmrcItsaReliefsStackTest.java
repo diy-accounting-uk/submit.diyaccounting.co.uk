@@ -6,7 +6,8 @@
 package co.uk.diyaccounting.submit.stacks;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
-import co.uk.diyaccounting.submit.names.HmrcItsaReliefsNames;
+import co.uk.diyaccounting.submit.utils.ResourceNameUtils;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import software.amazon.awscdk.App;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.assertions.Match;
 import software.amazon.awscdk.assertions.Template;
+import software.amazon.awscdk.services.apigatewayv2.HttpMethod;
 
 /** The Lambdas in HmrcItsaReliefsStack open an HMRC grant and name their async requests table. */
 class HmrcItsaReliefsStackTest {
@@ -51,12 +53,12 @@ class HmrcItsaReliefsStackTest {
 
     @Test
     void everyIngestLambdaCanOpenAnHmrcGrant() {
-        for (var definition : HmrcItsaReliefsNames.DEFINITIONS) {
+        for (var route : SHARED_NAMES.hmrcItsaReliefs.routes()) {
             TEMPLATE.hasResourceProperties(
                     "AWS::Lambda::Function",
                     Match.objectLike(Map.of(
                             "FunctionName",
-                            SHARED_NAMES.hmrcItsaReliefs.lambda(definition.handlerBaseName()).ingestFunctionName,
+                            route.ingestLambdaFunctionName,
                             "Environment",
                             Map.of(
                                     "Variables",
@@ -66,33 +68,50 @@ class HmrcItsaReliefsStackTest {
 
     @Test
     void everyIngestLambdaNamesItsAsyncRequestsTable() {
-        for (var definition : HmrcItsaReliefsNames.DEFINITIONS) {
+        var data = SHARED_NAMES.data;
+        var tableNames = List.of(
+                data.hmrcItsaPensionReliefsGetAsyncRequestsTableName,
+                data.hmrcItsaPensionReliefsPutAsyncRequestsTableName,
+                data.hmrcItsaPensionReliefsDeleteAsyncRequestsTableName,
+                data.hmrcItsaGiftAidGetAsyncRequestsTableName,
+                data.hmrcItsaGiftAidPutAsyncRequestsTableName,
+                data.hmrcItsaGiftAidDeleteAsyncRequestsTableName,
+                data.hmrcItsaStateBenefitsGetAsyncRequestsTableName,
+                data.hmrcItsaStateBenefitsPostAsyncRequestsTableName,
+                data.hmrcItsaStateBenefitsDeleteAsyncRequestsTableName,
+                data.hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName,
+                data.hmrcItsaChildBenefitChargeGetAsyncRequestsTableName,
+                data.hmrcItsaChildBenefitChargePutAsyncRequestsTableName,
+                data.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName,
+                data.hmrcItsaIncomeSummaryGetAsyncRequestsTableName);
+        var routes = SHARED_NAMES.hmrcItsaReliefs.routes();
+        for (int i = 0; i < routes.size(); i++) {
+            var tableEnv = ResourceNameUtils.convertCamelCaseToDashSeparated(routes.get(i).handlerFile)
+                            .replace('-', '_')
+                            .toUpperCase()
+                    + "_ASYNC_REQUESTS_TABLE_NAME";
             TEMPLATE.hasResourceProperties(
                     "AWS::Lambda::Function",
                     Match.objectLike(Map.of(
                             "FunctionName",
-                            SHARED_NAMES.hmrcItsaReliefs.lambda(definition.handlerBaseName()).ingestFunctionName,
+                            routes.get(i).ingestLambdaFunctionName,
                             "Environment",
-                            Map.of(
-                                    "Variables",
-                                    Match.objectLike(Map.of(
-                                            definition.asyncTableEnvName(),
-                                            SHARED_NAMES.data.hmrcItsaReliefsAsyncRequestsTableNames.get(
-                                                    definition.handlerBaseName())))))));
+                            Map.of("Variables", Match.objectLike(Map.of(tableEnv, tableNames.get(i)))))));
         }
     }
 
     @Test
     void onlyTheWritesCarryTheReceiptsTable() {
-        for (var definition : HmrcItsaReliefsNames.DEFINITIONS) {
-            var variables = definition.writesReceipt()
+        for (var route : SHARED_NAMES.hmrcItsaReliefs.routes()) {
+            var writes = route.httpMethod == HttpMethod.PUT || route.httpMethod == HttpMethod.POST;
+            var variables = writes
                     ? Match.objectLike(Map.of("RECEIPTS_DYNAMODB_TABLE_NAME", Match.anyValue()))
                     : Match.not(Match.objectLike(Map.of("RECEIPTS_DYNAMODB_TABLE_NAME", Match.anyValue())));
             TEMPLATE.hasResourceProperties(
                     "AWS::Lambda::Function",
                     Match.objectLike(Map.of(
                             "FunctionName",
-                            SHARED_NAMES.hmrcItsaReliefs.lambda(definition.handlerBaseName()).ingestFunctionName,
+                            route.ingestLambdaFunctionName,
                             "Environment",
                             Map.of("Variables", variables))));
         }

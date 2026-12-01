@@ -237,6 +237,20 @@ class DataStackTest {
             dataStack.hmrcItsaCisDeductionsPostAsyncRequestsTable.getTableName(),
             dataStack.hmrcItsaCisDeductionsPutAsyncRequestsTable.getTableName(),
             dataStack.hmrcItsaCisDeductionsDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaPensionReliefsGetAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaPensionReliefsPutAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaPensionReliefsDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaGiftAidGetAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaGiftAidPutAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaGiftAidDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaStateBenefitsGetAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaStateBenefitsPostAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaStateBenefitsDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaStateBenefitAmountsPutAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaChildBenefitChargeGetAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaChildBenefitChargePutAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaIncomeSummaryGetAsyncRequestsTable.getTableName(),
             dataStack.companiesHouseAccountsAsyncRequestsTable.getTableName(),
             dataStack.hmrcApiRequestsTable.getTableName(),
             dataStack.passesTable.getTableName(),
@@ -255,15 +269,9 @@ class DataStackTest {
             dataStack.integrationCallsTable.getTableName(),
         };
 
-        String[] tableNames = java.util.stream.Stream.concat(
-                        java.util.Arrays.stream(fixedTableNames),
-                        dataStack.hmrcItsaReliefsAsyncRequestsTables.values().stream()
-                                .map(table -> table.getTableName()))
-                .toArray(String[]::new);
+        template.resourceCountIs("Custom::EnsurePitr", fixedTableNames.length);
 
-        template.resourceCountIs("Custom::EnsurePitr", tableNames.length);
-
-        for (String tableName : tableNames) {
+        for (String tableName : fixedTableNames) {
             var resource =
                     template.findResources("Custom::EnsurePitr", Map.of("Properties", Map.of("TableName", tableName)));
             assertEquals(1, resource.size(), "expected exactly one EnsurePitr custom resource for " + tableName);

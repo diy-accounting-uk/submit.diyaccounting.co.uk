@@ -2010,7 +2010,7 @@
         "operationId" : "deleteItsaChildBenefitCharge",
         "parameters" : [ {
           "name" : "nino",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "National Insurance number",
           "schema" : {
@@ -2018,7 +2018,7 @@
           }
         }, {
           "name" : "taxYear",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "Tax year in the format YYYY-YY",
           "schema" : {
@@ -3100,7 +3100,7 @@
         "operationId" : "deleteItsaGiftAid",
         "parameters" : [ {
           "name" : "nino",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "National Insurance number",
           "schema" : {
@@ -3108,7 +3108,7 @@
           }
         }, {
           "name" : "taxYear",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "Tax year in the format YYYY-YY",
           "schema" : {
@@ -3674,7 +3674,7 @@
         "operationId" : "deleteItsaPensionReliefs",
         "parameters" : [ {
           "name" : "nino",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "National Insurance number",
           "schema" : {
@@ -3682,7 +3682,7 @@
           }
         }, {
           "name" : "taxYear",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "Tax year in the format YYYY-YY",
           "schema" : {
@@ -4356,7 +4356,7 @@
         "operationId" : "deleteItsaStateBenefit",
         "parameters" : [ {
           "name" : "nino",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "National Insurance number",
           "schema" : {
@@ -4364,7 +4364,7 @@
           }
         }, {
           "name" : "taxYear",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "Tax year in the format YYYY-YY",
           "schema" : {
@@ -4372,7 +4372,7 @@
           }
         }, {
           "name" : "benefitId",
-          "in" : "body",
+          "in" : "query",
           "required" : true,
           "description" : "The id HMRC gave the state benefit",
           "schema" : {

@@ -12,7 +12,7 @@ import co.uk.diyaccounting.submit.constructs.AbstractApiLambdaProps;
 import co.uk.diyaccounting.submit.constructs.AsyncApiLambda;
 import co.uk.diyaccounting.submit.constructs.AsyncApiLambdaProps;
 import co.uk.diyaccounting.submit.constructs.Lambda;
-import co.uk.diyaccounting.submit.names.HmrcItsaReliefsNames;
+import co.uk.diyaccounting.submit.names.HmrcItsaAddOnsNames.AsyncRoute;
 import co.uk.diyaccounting.submit.utils.FphCheckAccess;
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
 import co.uk.diyaccounting.submit.utils.McpHmrcGrantAccessHelper;
@@ -20,9 +20,7 @@ import co.uk.diyaccounting.submit.utils.OperatorEmailsHelper;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
@@ -34,19 +32,17 @@ import software.amazon.awscdk.services.dynamodb.Table;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.lambda.Function;
-import software.amazon.awscdk.services.logs.ILogGroup;
 import software.constructs.Construct;
 
 /**
  * Holds the Income Tax add-on Lambdas that sit outside HmrcItsaStack and HmrcItsaPropertyStack:
  * pension reliefs, Gift Aid, state benefits and the High Income Child Benefit Charge. Each async
- * Lambda pair is built from one entry of {@link HmrcItsaReliefsNames#DEFINITIONS}.
+ * Lambda pair is built from one route of HmrcItsaReliefsNames.
  */
 public class HmrcItsaReliefsStack extends Stack {
 
     public List<AbstractApiLambdaProps> lambdaFunctionProps;
-    public Map<String, Function> ingestLambdas = new LinkedHashMap<>();
-    public Map<String, ILogGroup> ingestLambdaLogGroups = new LinkedHashMap<>();
+    public List<AsyncApiLambda> asyncLambdas;
 
     @Value.Immutable
     public interface HmrcItsaReliefsStackProps extends StackProps, SubmitStackProps {
@@ -110,6 +106,9 @@ public class HmrcItsaReliefsStack extends Stack {
     public HmrcItsaReliefsStack(Construct scope, String id, StackProps stackProps, HmrcItsaReliefsStackProps props) {
         super(scope, id, stackProps);
 
+        var data = props.sharedNames().data;
+        var names = props.sharedNames().hmrcItsaReliefs;
+
         ITable bundlesTable = Table.fromTableName(
                 this,
                 "ImportedBundlesTable-%s".formatted(props.deploymentName()),
@@ -141,80 +140,138 @@ public class HmrcItsaReliefsStack extends Stack {
         var activityBusArn = String.format(
                 "arn:aws:events:%s:%s:event-bus/%s", region, account, props.sharedNames().activity.activityBusName);
 
-        List<Lambda> asyncLambdas = new ArrayList<>();
-        for (var definition : HmrcItsaReliefsNames.DEFINITIONS) {
-            var names = props.sharedNames().hmrcItsaReliefs.lambda(definition.handlerBaseName());
+        this.asyncLambdas = new ArrayList<>();
+
+        record Route(AsyncRoute names, String tableEnv, String tableName, boolean writes) {}
+        var routes = List.of(
+                new Route(
+                        names.pensionReliefsGet,
+                        "HMRC_ITSA_PENSION_RELIEFS_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaPensionReliefsGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.pensionReliefsPut,
+                        "HMRC_ITSA_PENSION_RELIEFS_PUT_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaPensionReliefsPutAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.pensionReliefsDelete,
+                        "HMRC_ITSA_PENSION_RELIEFS_DELETE_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaPensionReliefsDeleteAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.giftAidGet,
+                        "HMRC_ITSA_GIFT_AID_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaGiftAidGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.giftAidPut,
+                        "HMRC_ITSA_GIFT_AID_PUT_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaGiftAidPutAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.giftAidDelete,
+                        "HMRC_ITSA_GIFT_AID_DELETE_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaGiftAidDeleteAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.stateBenefitsGet,
+                        "HMRC_ITSA_STATE_BENEFITS_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaStateBenefitsGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.stateBenefitsPost,
+                        "HMRC_ITSA_STATE_BENEFITS_POST_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaStateBenefitsPostAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.stateBenefitsDelete,
+                        "HMRC_ITSA_STATE_BENEFITS_DELETE_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaStateBenefitsDeleteAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.stateBenefitAmountsPut,
+                        "HMRC_ITSA_STATE_BENEFIT_AMOUNTS_PUT_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.childBenefitChargeGet,
+                        "HMRC_ITSA_CHILD_BENEFIT_CHARGE_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaChildBenefitChargeGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.childBenefitChargePut,
+                        "HMRC_ITSA_CHILD_BENEFIT_CHARGE_PUT_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaChildBenefitChargePutAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.childBenefitChargeDelete,
+                        "HMRC_ITSA_CHILD_BENEFIT_CHARGE_DELETE_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.incomeSummaryGet,
+                        "HMRC_ITSA_INCOME_SUMMARY_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaIncomeSummaryGetAsyncRequestsTableName,
+                        false));
+
+        for (var route : routes) {
+            var lambdaNames = route.names();
             ITable asyncRequestsTable = Table.fromTableName(
                     this,
                     "Imported%sAsyncRequestsTable-%s"
-                            .formatted(capitalised(definition.handlerBaseName()), props.deploymentName()),
-                    props.sharedNames()
-                            .data
-                            .hmrcItsaReliefsAsyncRequestsTableNames
-                            .get(definition.handlerBaseName()));
-
-            var lambdaEnv = new PopulatedMap<String, String>()
+                            .formatted(capitalised(lambdaNames.handlerFile), props.deploymentName()),
+                    route.tableName());
+            var env = new PopulatedMap<String, String>()
                     .with("DIY_SUBMIT_BASE_URL", props.sharedNames().publicBaseUrl)
                     .with("HMRC_BASE_URI", props.hmrcBaseUri())
                     .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
-                    .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                    .with("BUNDLE_DYNAMODB_TABLE_NAME", data.bundlesTableName)
                     .with("HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", hmrcApiRequestsTable.getTableName())
-                    .with(definition.asyncTableEnvName(), asyncRequestsTable.getTableName())
+                    .with(route.tableEnv(), asyncRequestsTable.getTableName())
                     .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
                     .with("ENVIRONMENT_NAME", props.envName());
-            if (definition.writesReceipt()) {
-                lambdaEnv.with("RECEIPTS_DYNAMODB_TABLE_NAME", props.sharedNames().data.receiptsTableName);
-            }
-            IntegrationCallAccess.addEnv(
-                    lambdaEnv, props.sharedNames().data.integrationCallsTableName, props.deploymentName());
+            if (route.writes()) env.with("RECEIPTS_DYNAMODB_TABLE_NAME", receiptsTable.getTableName());
+            IntegrationCallAccess.addEnv(env, data.integrationCallsTableName, props.deploymentName());
             if (props.mcpUserPoolClientId() != null
                     && !props.mcpUserPoolClientId().isBlank()) {
-                lambdaEnv.with("COGNITO_MCP_CLIENT_ID", props.mcpUserPoolClientId());
+                env.with("COGNITO_MCP_CLIENT_ID", props.mcpUserPoolClientId());
             }
-            withGrantEnv(lambdaEnv, grantStore, props);
-
+            withGrantEnv(env, grantStore, props);
             var asyncLambda = new AsyncApiLambda(
                     this,
                     AsyncApiLambdaProps.builder()
-                            .idPrefix(names.ingestFunctionName)
+                            .idPrefix(lambdaNames.ingestLambdaFunctionName)
                             .baseImageTag(props.baseImageTag())
                             .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
                             .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
-                            .ingestFunctionName(names.ingestFunctionName)
+                            .ingestFunctionName(lambdaNames.ingestLambdaFunctionName)
                             .callsExternalApi(true)
-                            .ingestHandler(names.ingestHandler)
-                            .ingestLambdaArn(names.ingestLambdaArn)
-                            .ingestProvisionedConcurrencyAliasArn(names.ingestProvisionedConcurrencyAliasArn)
-                            .workerFunctionName(names.workerFunctionName)
-                            .workerHandler(names.workerHandler)
-                            .workerLambdaArn(names.workerLambdaArn)
-                            .workerProvisionedConcurrencyAliasArn(names.workerProvisionedConcurrencyAliasArn)
-                            .workerQueueName(names.queueName)
-                            .workerDeadLetterQueueName(names.deadLetterQueueName)
+                            .ingestHandler(lambdaNames.ingestLambdaHandler)
+                            .ingestLambdaArn(lambdaNames.ingestLambdaArn)
+                            .ingestProvisionedConcurrencyAliasArn(
+                                    lambdaNames.ingestProvisionedConcurrencyLambdaAliasArn)
+                            .workerFunctionName(lambdaNames.workerLambdaFunctionName)
+                            .workerHandler(lambdaNames.workerLambdaHandler)
+                            .workerLambdaArn(lambdaNames.workerLambdaArn)
+                            .workerProvisionedConcurrencyAliasArn(
+                                    lambdaNames.workerProvisionedConcurrencyLambdaAliasArn)
+                            .workerQueueName(lambdaNames.queueName)
+                            .workerDeadLetterQueueName(lambdaNames.deadLetterQueueName)
                             .workerProvisionedConcurrency(0)
                             .workerLambdaTimeout(Duration.seconds(120))
                             .queueVisibilityTimeout(Duration.seconds(140))
                             .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
-                            .httpMethod(definition.httpMethod())
-                            .urlPath(definition.urlPath())
-                            .jwtAuthorizer(names.jwtAuthorizer)
-                            .customAuthorizer(names.customAuthorizer)
-                            .environment(lambdaEnv)
+                            .httpMethod(lambdaNames.httpMethod)
+                            .urlPath(lambdaNames.urlPath)
+                            .jwtAuthorizer(lambdaNames.jwtAuthorizer)
+                            .customAuthorizer(lambdaNames.customAuthorizer)
+                            .environment(env)
                             .build());
-
-            lambdaEnv.put("SQS_QUEUE_URL", asyncLambda.queue.getQueueUrl());
-
+            env.put("SQS_QUEUE_URL", asyncLambda.queue.getQueueUrl());
             grantGrantAccess(asyncLambda.ingestLambda, grantStore, props);
-            this.ingestLambdas.put(definition.handlerBaseName(), asyncLambda.ingestLambda);
-            this.ingestLambdaLogGroups.put(definition.handlerBaseName(), asyncLambda.logGroup);
-            this.lambdaFunctionProps.add(asyncLambda.apiProps);
-            asyncLambdas.add(asyncLambda);
-            infof(
-                    "Created Async API Lambda %s with ingestHandler %s and worker %s",
-                    asyncLambda.ingestLambda.getNode().getId(), names.ingestHandler, names.workerHandler);
-
             List.of(asyncLambda.ingestLambda, asyncLambda.workerLambda).forEach(fn -> {
-                if (definition.writesReceipt()) {
+                if (route.writes()) {
                     bundlesTable.grant(fn, "dynamodb:Query", "dynamodb:GetItem", "dynamodb:UpdateItem");
                     receiptsTable.grant(fn, "dynamodb:PutItem");
                 } else {
@@ -222,24 +279,28 @@ public class HmrcItsaReliefsStack extends Stack {
                 }
                 hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
                 asyncRequestsTable.grant(fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
-
                 SubHashSaltHelper.grantSaltAccess(fn, region, account, props.envName());
-
                 // enforceBundles() grants the operator bundle to an email on the operator list
                 OperatorEmailsHelper.grantOperatorEmailsAccess(fn, region, account, props.envName());
-
                 fn.addToRolePolicy(PolicyStatement.Builder.create()
                         .effect(Effect.ALLOW)
                         .actions(List.of("events:PutEvents"))
                         .resources(List.of(activityBusArn))
                         .build());
             });
+            this.lambdaFunctionProps.add(asyncLambda.apiProps);
+            this.asyncLambdas.add(asyncLambda);
+            infof(
+                    "Created Async API Lambda %s with ingestHandler %s and worker %s",
+                    asyncLambda.ingestLambda.getNode().getId(),
+                    lambdaNames.ingestLambdaHandler,
+                    lambdaNames.workerLambdaHandler);
         }
 
         FphCheckAccess.wireSenders(this, props.sharedNames().hmrc.hmrcFphCheckQueueName, Set.of());
 
         Lambda.appStackHealthAlarm(
-                this, props.envName(), props.resourceNamePrefix(), "hmrc-itsa-reliefs", asyncLambdas);
+                this, props.envName(), props.resourceNamePrefix(), "hmrc-itsa-reliefs", List.copyOf(this.asyncLambdas));
 
         infof("HmrcItsaReliefsStack %s created successfully for %s", id, props.deploymentName());
     }

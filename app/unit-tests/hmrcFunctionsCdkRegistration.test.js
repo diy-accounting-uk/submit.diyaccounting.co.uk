@@ -21,7 +21,7 @@ const ROOT = resolve(__dirname, "..", "..");
 const HANDLERS_DIR = resolve(ROOT, "app/functions/hmrc");
 const STACKS_DIR = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/stacks");
 const NAMES_DIR = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/names");
-const ADD_ONS_NAMES = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/names/HmrcItsaAddOnsNames.java");
+const ADD_ONS_NAMES_FILES = ["HmrcItsaAddOnsNames.java", "HmrcItsaReliefsNames.java"].map((file) => resolve(NAMES_DIR, file));
 
 // Handlers here are invoked some way other than an API Gateway route built from
 // `<handlerBaseName>IngestLambdaFunctionName`, so they have no construct to find by that name.
@@ -54,19 +54,13 @@ function allStacksSourceText() {
     .join("\n");
 }
 
-// HmrcItsaReliefsStack builds one Lambda pair per entry of HmrcItsaReliefsNames.DEFINITIONS, so a
-// handler listed there is registered through that loop and its field name appears nowhere.
-function reliefsDefinitionsText() {
-  return readFileSync(resolve(NAMES_DIR, "HmrcItsaReliefsNames.java"), "utf8");
-}
-
-// HmrcItsaAddOnsNames names each add-on handler as one AsyncRoute field (`this.cisDeductionsGet =
-// new AsyncRoute(root, "hmrcItsaCisDeductionsGet", ...)`), and HmrcItsaAddOnsStack builds a construct
-// from `names.<field>`. Maps a handler to the reference its stack must hold.
+// HmrcItsaAddOnsNames and HmrcItsaReliefsNames name each add-on handler as one AsyncRoute field
+// (`this.cisDeductionsGet = new AsyncRoute(root, "hmrcItsaCisDeductionsGet", ...)`), and their stacks
+// build a construct from `names.<field>`. Maps a handler to the reference its stack must hold.
 function addOnRouteReferences() {
-  const namesText = readFileSync(ADD_ONS_NAMES, "utf8");
+  const namesText = ADD_ONS_NAMES_FILES.map((file) => readFileSync(file, "utf8")).join("\n");
   return Object.fromEntries(
-    [...namesText.matchAll(/this\.(\w+) =\s*new AsyncRoute\(root, "(\w+)"/g)].map(([, field, handler]) => [handler, `names.${field}`]),
+    [...namesText.matchAll(/this\.(\w+) =\s*new AsyncRoute\(\s*root,\s*"(\w+)"/g)].map(([, field, handler]) => [handler, `names.${field}`]),
   );
 }
 
@@ -86,9 +80,7 @@ describe("app/functions/hmrc handlers are registered in the CDK", () => {
       }
       const registeredName = FIELD_NAME_OVERRIDES[baseName] ?? baseName;
       const fieldName = `${registeredName}IngestLambdaFunctionName`;
-      const builtFromDefinitions =
-        stacksText.includes("HmrcItsaReliefsNames.DEFINITIONS") && reliefsDefinitionsText().includes(`"${baseName}",`);
-      if (!stacksText.includes(fieldName) && !builtFromDefinitions) {
+      if (!stacksText.includes(fieldName)) {
         offenders.push(`${baseName}: no stack references sharedNames().${fieldName} -- the Lambda has a file but no CDK construct`);
       }
     }

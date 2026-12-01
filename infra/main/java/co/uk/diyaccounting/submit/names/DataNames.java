@@ -6,8 +6,6 @@
 package co.uk.diyaccounting.submit.names;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 public class DataNames {
 
@@ -66,7 +64,20 @@ public class DataNames {
     public String hmrcItsaTaxLiabilityAdjustmentsGetAsyncRequestsTableName;
     public String hmrcItsaTaxLiabilityAdjustmentsPutAsyncRequestsTableName;
     public String hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName;
-    public final Map<String, String> hmrcItsaReliefsAsyncRequestsTableNames = new LinkedHashMap<>();
+    public String hmrcItsaPensionReliefsGetAsyncRequestsTableName;
+    public String hmrcItsaPensionReliefsPutAsyncRequestsTableName;
+    public String hmrcItsaPensionReliefsDeleteAsyncRequestsTableName;
+    public String hmrcItsaGiftAidGetAsyncRequestsTableName;
+    public String hmrcItsaGiftAidPutAsyncRequestsTableName;
+    public String hmrcItsaGiftAidDeleteAsyncRequestsTableName;
+    public String hmrcItsaStateBenefitsGetAsyncRequestsTableName;
+    public String hmrcItsaStateBenefitsPostAsyncRequestsTableName;
+    public String hmrcItsaStateBenefitsDeleteAsyncRequestsTableName;
+    public String hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName;
+    public String hmrcItsaChildBenefitChargeGetAsyncRequestsTableName;
+    public String hmrcItsaChildBenefitChargePutAsyncRequestsTableName;
+    public String hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName;
+    public String hmrcItsaIncomeSummaryGetAsyncRequestsTableName;
     public String hmrcItsaCisDeductionsGetAsyncRequestsTableName;
     public String hmrcItsaCisDeductionsPostAsyncRequestsTableName;
     public String hmrcItsaCisDeductionsPutAsyncRequestsTableName;
@@ -197,11 +208,34 @@ public class DataNames {
                 "%s-hmrc-itsa-tax-liability-adjustments-put-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName =
                 "%s-hmrc-itsa-tax-liability-adjustments-delete-async-requests".formatted(root.envResourceNamePrefix);
-        for (var definition : HmrcItsaReliefsNames.DEFINITIONS) {
-            this.hmrcItsaReliefsAsyncRequestsTableNames.put(
-                    definition.handlerBaseName(),
-                    "%s-%s-async-requests".formatted(root.envResourceNamePrefix, definition.dashedName()));
-        }
+        this.hmrcItsaPensionReliefsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-pension-reliefs-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionReliefsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-pension-reliefs-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionReliefsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-pension-reliefs-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaGiftAidGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-gift-aid-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaGiftAidPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-gift-aid-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaGiftAidDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-gift-aid-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaStateBenefitsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-state-benefits-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaStateBenefitsPostAsyncRequestsTableName =
+                "%s-hmrc-itsa-state-benefits-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaStateBenefitsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-state-benefits-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-state-benefit-amounts-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaChildBenefitChargeGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-child-benefit-charge-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaChildBenefitChargePutAsyncRequestsTableName =
+                "%s-hmrc-itsa-child-benefit-charge-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-child-benefit-charge-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaIncomeSummaryGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-income-summary-get-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcItsaCisDeductionsGetAsyncRequestsTableName =
                 "%s-hmrc-itsa-cis-deductions-get-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcItsaCisDeductionsPostAsyncRequestsTableName =
