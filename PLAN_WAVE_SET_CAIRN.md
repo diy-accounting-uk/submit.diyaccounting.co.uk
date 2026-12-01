@@ -227,6 +227,7 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 | account-proof | ISA7 | Sonnet | `behaviour-tests/itsaAccount.behaviour.test.js`, `playwright.config.js`, `package.json` scripts |
 | biss | IAX5 | Sonnet | the Business Income Source Summary client, route and page section |
 | gaap-format1 | GAP16 | Sonnet | the W4 list, with `app/services/companiesHouseLastAccounts.js` |
+| deps | DEP1 | Sonnet | `package.json` overrides, `package-lock.json` |
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`.
 
