@@ -2241,6 +2241,14 @@ export const GOING_CONCERN_ANSWERS = [
       "There is a material uncertainty about whether it can. The accounts are still prepared on the going concern basis, and describe the uncertainty.",
     ),
   },
+  {
+    value: "not-going-concern",
+    id: "goingConcernBasisNot",
+    label: siteText(
+      "ch.ct600.going-concern-not",
+      "No. The directors do not regard the company as a going concern, and the accounts are prepared on another basis. Say why in the going concern statement.",
+    ),
+  },
 ];
 
 export const GOING_CONCERN_STATEMENT_FIELD = {
@@ -2252,12 +2260,23 @@ export const GOING_CONCERN_STATEMENT_FIELD = {
   ),
 };
 
+export const GOING_CONCERN_PREPARATION_BASIS_FIELD = {
+  id: "goingConcernPreparationBasis",
+  label: siteText("ch.ct600.going-concern-preparation-basis", "Basis of preparation instead of going concern"),
+  hint: siteText(
+    "ch.ct600.going-concern-preparation-basis-hint",
+    "Only when the company is not a going concern: the basis the accounts are prepared on, for example assets at what they are expected to sell for and liabilities at what will be paid.",
+  ),
+};
+
 // The going concern answer as the accounts request carries it.
 function goingConcernOf(values) {
   const statement = String(values.goingConcernStatement ?? "").trim();
+  const preparationBasis = values.goingConcernBasis === "not-going-concern" ? String(values.goingConcernPreparationBasis ?? "").trim() : "";
   return {
     ...(values.goingConcernBasis ? { goingConcernBasis: values.goingConcernBasis } : {}),
     ...(statement ? { goingConcernStatement: statement } : {}),
+    ...(preparationBasis ? { goingConcernPreparationBasis: preparationBasis } : {}),
   };
 }
 
@@ -3195,6 +3214,22 @@ function answerProblems(values, problem) {
       "goingConcernStatement",
       siteText("ch.accounts.going-concern-describe", "Describe the material uncertainty in the going concern statement"),
     );
+  } else if (values.goingConcernBasis === "not-going-concern") {
+    if (isBlank(values.goingConcernStatement)) {
+      problem(
+        "goingConcernStatement",
+        siteText(
+          "ch.accounts.not-going-concern-reason",
+          "Say in the going concern statement why the directors do not regard the company as a going concern",
+        ),
+      );
+    }
+    if (isBlank(values.goingConcernPreparationBasis)) {
+      problem(
+        "goingConcernPreparationBasis",
+        siteText("ch.accounts.not-going-concern-basis", "Say the basis the accounts are prepared on instead of going concern"),
+      );
+    }
   }
   if (!/^\d+$/.test(String(values.averageEmployees ?? "").trim())) {
     problem("averageEmployees", siteText("ch.ct600.problem-employees", "Enter the average number of employees as a whole number"));

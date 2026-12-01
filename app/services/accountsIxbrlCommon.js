@@ -199,6 +199,7 @@ export const CONCEPTS = {
   otherTaxationSocialSecurityPayable: { prefix: "core", name: "OtherTaxationSocialSecurityPayable" },
   descriptionGoingConcernStatus: { prefix: "core", name: "DescriptionGoing-concernStatus" },
   preparedOnGoingConcernBasis: { prefix: "core", name: "FinancialStatementsArePreparedOnGoing-concernBasisTruefalse" },
+  descriptionWhyNotGoingConcern: { prefix: "core", name: "DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" },
   revenueRecognitionPolicy: { prefix: "core", name: "RevenueRecognitionPolicy" },
   propertyPlantEquipmentMeasurementBasis: { prefix: "core", name: "DescriptionMeasurementBasisForPropertyPlantEquipment" },
   impairmentPolicy: { prefix: "core", name: "ImpairmentNon-financialAssetsPolicy" },
@@ -514,7 +515,7 @@ export function renderTextFact(conceptKey, contextRef, text) {
   return `<ix:nonNumeric name="${qname(CONCEPTS[conceptKey])}" contextRef="${contextRef}">${escapeXmlText(text)}</ix:nonNumeric>`;
 }
 
-export const GOING_CONCERN_BASES = ["going-concern", "material-uncertainty"];
+export const GOING_CONCERN_BASES = ["going-concern", "material-uncertainty", "not-going-concern"];
 
 export const GOING_CONCERN_BASIS_TEXT =
   "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.";
@@ -522,19 +523,27 @@ export const GOING_CONCERN_BASIS_TEXT =
 const GOING_CONCERN_UNCERTAINTY_TEXT =
   "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: {uncertainty}";
 
+const NOT_GOING_CONCERN_TEXT =
+  "These financial statements have not been prepared on the going concern basis, because the directors do not regard the company as a going concern: {reason}";
+
+const NOT_GOING_CONCERN_PREPARATION_BASIS_TEXT = "They have been prepared on this basis: {basis}";
+
 /**
- * The going concern paragraphs of the accounting policies note, from the director's answer. The
- * basis is stated in every case, with the confirmation that the directors looked at least 12 months
- * ahead (FRS 102 3.8A, which Section 1A requires at 1AC.2C; FRS 105 3.3; Schedule 1 paragraph 11).
- * A material uncertainty follows it in the director's words (FRS 102 3.9); with no uncertainty the
- * director's words, when given, are the judgements made in the assessment. The words are tagged as
- * the going concern statement, and the basis as a hidden true fact.
- * @param {{goingConcernBasis?: string, goingConcernStatement?: string}} input
+ * The going concern paragraphs of the accounting policies note, from the director's answer. On the
+ * going concern basis the basis is stated, with the confirmation that the directors looked at least
+ * 12 months ahead (FRS 102 3.8A, which Section 1A requires at 1AC.2C; FRS 105 3.3; Schedule 1
+ * paragraph 11). A material uncertainty follows it in the director's words (FRS 102 3.9, first
+ * sentence); with no uncertainty the director's words, when given, are the judgements made in the
+ * assessment. Those words are tagged as the going concern statement, and the basis as a hidden true
+ * fact. Accounts not prepared on the going concern basis say so, with the reason the company is not
+ * a going concern, tagged, and the basis they are prepared on (FRS 102 3.9, second sentence;
+ * FRS 105 3.9), and the basis fact is false.
+ * @param {{goingConcernBasis?: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}} input
  * @param {string} contextRef - the current period's context
  * @returns {{html: string, hiddenFact: string}|null} null when the input carries no answer
  */
 export function goingConcernParagraphs(input, contextRef) {
-  const { goingConcernBasis, goingConcernStatement } = input;
+  const { goingConcernBasis, goingConcernStatement, goingConcernPreparationBasis } = input;
   if (!goingConcernBasis) {
     if (goingConcernStatement) throw new Error("goingConcernStatement needs goingConcernBasis");
     return null;
@@ -545,6 +554,20 @@ export function goingConcernParagraphs(input, contextRef) {
   if (goingConcernBasis === "material-uncertainty" && !goingConcernStatement) {
     throw new Error("A material uncertainty needs goingConcernStatement to describe it");
   }
+  if (goingConcernBasis === "not-going-concern") {
+    if (!goingConcernStatement || !goingConcernPreparationBasis) {
+      throw new Error("Accounts not prepared on the going concern basis need goingConcernStatement and goingConcernPreparationBasis");
+    }
+    const reason = renderTextFact("descriptionWhyNotGoingConcern", contextRef, goingConcernStatement);
+    return {
+      html: [
+        `<p>${escapeXmlText(accountsText(NOT_GOING_CONCERN_TEXT)).replace("{reason}", reason)}</p>`,
+        `<p>${escapeXmlText(accountsText(NOT_GOING_CONCERN_PREPARATION_BASIS_TEXT)).replace("{basis}", escapeXmlText(goingConcernPreparationBasis))}</p>`,
+      ].join("\n"),
+      hiddenFact: renderTextFact("preparedOnGoingConcernBasis", contextRef, "false"),
+    };
+  }
+  if (goingConcernPreparationBasis) throw new Error("goingConcernPreparationBasis is for accounts not prepared on the going concern basis");
   const paragraphs = [`<p>${escapeXmlText(accountsText(GOING_CONCERN_BASIS_TEXT))}</p>`];
   if (goingConcernStatement) {
     const statement = renderTextFact("descriptionGoingConcernStatus", contextRef, goingConcernStatement);
@@ -559,29 +582,40 @@ export function goingConcernParagraphs(input, contextRef) {
 
 /**
  * The director's going concern answer from an accounts filing request: the accounts are prepared on
- * the going concern basis, or on it with a material uncertainty that the statement describes.
- * @param {unknown} basis - the request's goingConcernBasis
- * @param {unknown} statement - the request's goingConcernStatement
- * @param {string} prefix - where the two fields sit in the body, "" or "smallCompany."
+ * the going concern basis, on it with a material uncertainty that the statement describes, or not
+ * on it, with the reason in the statement and the basis used in the preparation basis.
+ * @param {{basis: unknown, statement: unknown, preparationBasis: unknown}} answer - the request's goingConcernBasis, goingConcernStatement and goingConcernPreparationBasis
+ * @param {string} prefix - where the fields sit in the body, "" or "smallCompany."
  * @param {string[]} errorMessages - validation messages are appended here
- * @returns {{goingConcernBasis?: string, goingConcernStatement?: string}}
+ * @returns {{goingConcernBasis?: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}}
  */
-export function readGoingConcern(basis, statement, prefix, errorMessages) {
+export function readGoingConcern({ basis, statement, preparationBasis }, prefix, errorMessages) {
   if (!GOING_CONCERN_BASES.includes(basis)) {
     errorMessages.push(
-      `Missing or invalid ${prefix}goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis (going-concern) or describe a material uncertainty (material-uncertainty)`,
+      `Missing or invalid ${prefix}goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis (going-concern), describe a material uncertainty (material-uncertainty), or say they are not prepared on it (not-going-concern)`,
     );
   }
-  if (statement !== undefined && statement !== null && typeof statement !== "string") {
-    errorMessages.push(`Invalid ${prefix}goingConcernStatement - must be text`);
-  }
-  const text = typeof statement === "string" ? statement.trim() : "";
+  const textOf = (value, field) => {
+    if (value !== undefined && value !== null && typeof value !== "string") errorMessages.push(`Invalid ${prefix}${field} - must be text`);
+    return typeof value === "string" ? value.trim() : "";
+  };
+  const text = textOf(statement, "goingConcernStatement");
+  const preparation = textOf(preparationBasis, "goingConcernPreparationBasis");
   if (basis === "material-uncertainty" && !text) {
     errorMessages.push(`Missing ${prefix}goingConcernStatement - describe the material uncertainty`);
+  }
+  if (basis === "not-going-concern") {
+    if (!text) errorMessages.push(`Missing ${prefix}goingConcernStatement - say why the company is not regarded as a going concern`);
+    if (!preparation) errorMessages.push(`Missing ${prefix}goingConcernPreparationBasis - say the basis the accounts are prepared on`);
+  } else if (preparation) {
+    errorMessages.push(
+      `Invalid ${prefix}goingConcernPreparationBasis - only accounts not prepared on the going concern basis state another basis`,
+    );
   }
   return {
     ...(GOING_CONCERN_BASES.includes(basis) ? { goingConcernBasis: basis } : {}),
     ...(text ? { goingConcernStatement: text } : {}),
+    ...(preparation && basis === "not-going-concern" ? { goingConcernPreparationBasis: preparation } : {}),
   };
 }
 

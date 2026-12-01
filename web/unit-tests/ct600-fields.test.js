@@ -342,6 +342,22 @@ describe("the form's own checks", () => {
     );
   });
 
+  test("asks the reason and the basis used of accounts not prepared on the going concern basis, and sends both", () => {
+    const targets = (values) => formProblems(values).map(({ target }) => target);
+    const notGoingConcern = { ...complete(), goingConcernBasis: "not-going-concern" };
+    expect(targets(notGoingConcern)).toEqual(expect.arrayContaining(["goingConcernStatement", "goingConcernPreparationBasis"]));
+    const answered = { ...notGoingConcern, goingConcernStatement: "Winding up.", goingConcernPreparationBasis: "Break-up basis." };
+    expect(targets(answered)).toEqual([]);
+    expect(ct600RequestFromValues(answered, COMPANY).smallCompany).toMatchObject({
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "Winding up.",
+      goingConcernPreparationBasis: "Break-up basis.",
+    });
+    expect(ct600RequestFromValues({ ...answered, goingConcernBasis: "going-concern" }, COMPANY).smallCompany).not.toHaveProperty(
+      "goingConcernPreparationBasis",
+    );
+  });
+
   test("the request carries the going concern answer with the accounts", () => {
     const values = { ...complete(), goingConcernBasis: "material-uncertainty", goingConcernStatement: " The bank loan is due. " };
     expect(ct600RequestFromValues(values, COMPANY).smallCompany).toMatchObject({

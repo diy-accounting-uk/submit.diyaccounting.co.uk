@@ -191,6 +191,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     dateOfIncorporation,
     goingConcernBasis,
     goingConcernStatement,
+    goingConcernPreparationBasis,
   } = parsedBody;
 
   // A client-scoped request resolves its company number from the client row instead, so the
@@ -299,7 +300,11 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
       errorMessages.push(`The user must accept the ${statementKey} statement`);
     }
   }
-  const goingConcern = readGoingConcern(goingConcernBasis, goingConcernStatement, "", errorMessages);
+  const goingConcern = readGoingConcern(
+    { basis: goingConcernBasis, statement: goingConcernStatement, preparationBasis: goingConcernPreparationBasis },
+    "",
+    errorMessages,
+  );
 
   return {
     regime: "micro-entity",

@@ -264,7 +264,11 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
   const fixedAssetNote = readFixedAssetNote(section.fixedAssetNote, currentBalanceSheet.fixedAssets, errorMessages, intangibleNetBookValue);
 
   const shareCapital = readShareCapital(section.shareCapital, currentBalanceSheet.calledUpShareCapital, errorMessages);
-  const goingConcern = readGoingConcern(section.goingConcernBasis, section.goingConcernStatement, "smallCompany.", errorMessages);
+  const goingConcern = readGoingConcern(
+    { basis: section.goingConcernBasis, statement: section.goingConcernStatement, preparationBasis: section.goingConcernPreparationBasis },
+    "smallCompany.",
+    errorMessages,
+  );
   const policies = {};
   for (const { field } of SMALL_COMPANY_POLICY_FIELDS) {
     const text = readOptionalText(section[field], `smallCompany.${field}`, errorMessages);

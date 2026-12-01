@@ -3,6 +3,7 @@
 
 // app/unit-tests/services/smallCompanyAccountsIxbrl.test.js
 
+import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import { readFileSync } from "node:fs";
 import { describe, test, expect } from "vitest";
 import {
@@ -1280,6 +1281,35 @@ describe("the going concern basis of a small company's accounts", () => {
     expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionGoing-concernStatus");
     expect(loadFrcTaxonomyConcepts()).toContain("core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse");
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("states accounts not prepared on the going concern basis in Welsh too, the reason tagged and the basis fact false", () => {
+    const input = {
+      ...SAMPLE_INPUT,
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "The company sold its trade & will be wound up.",
+      goingConcernPreparationBasis: "Assets at what they will realise & liabilities at what will be paid.",
+    };
+    const xhtml = buildSmallCompanyAccounts(input);
+    const note = xhtml.slice(xhtml.indexOf("<h4>Going concern</h4>"));
+    expect(note).not.toContain(BASIS);
+    expect(note).toContain(
+      'because the directors do not regard the company as a going concern: <ix:nonNumeric name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="y2026">The company sold its trade &amp; will be wound up.</ix:nonNumeric>',
+    );
+    expect(note).toContain(
+      "<p>They have been prepared on this basis: Assets at what they will realise &amp; liabilities at what will be paid.</p>",
+    );
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("false");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+    const welsh = inAccountsLanguage("cy", () => buildSmallCompanyAccounts(input));
+    expect(welsh).toContain("oherwydd nad yw'r cyfarwyddwyr yn ystyried bod y cwmni'n fusnes gweithredol: <ix:nonNumeric");
+    expect(welsh).toContain("Maent wedi eu paratoi ar y sail hon: Assets at what they will realise");
+  });
+
+  test("refuses another basis with a going concern answer", () => {
+    expect(() =>
+      buildSmallCompanyAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "going-concern", goingConcernPreparationBasis: "Break-up." }),
+    ).toThrow("goingConcernPreparationBasis is for accounts not prepared on the going concern basis");
   });
 
   test("refuses a material uncertainty with nothing to describe it", () => {

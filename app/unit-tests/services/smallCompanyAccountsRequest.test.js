@@ -315,13 +315,42 @@ describe("services/smallCompanyAccountsRequest going concern", () => {
   test("refuses a section with no going concern answer", () => {
     const { errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { goingConcernBasis: undefined }));
     expect(errors).toContain(
-      "Missing or invalid smallCompany.goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis (going-concern) or describe a material uncertainty (material-uncertainty)",
+      "Missing or invalid smallCompany.goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis (going-concern), describe a material uncertainty (material-uncertainty), or say they are not prepared on it (not-going-concern)",
     );
   });
 
   test("refuses a material uncertainty with no description", () => {
     const { errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { goingConcernBasis: "material-uncertainty" }));
     expect(errors).toContain("Missing smallCompany.goingConcernStatement - describe the material uncertainty");
+  });
+
+  test("refuses accounts not prepared on the going concern basis without the reason and the basis used", () => {
+    const { errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { goingConcernBasis: "not-going-concern" }));
+    expect(errors).toContain("Missing smallCompany.goingConcernStatement - say why the company is not regarded as a going concern");
+    expect(errors).toContain("Missing smallCompany.goingConcernPreparationBasis - say the basis the accounts are prepared on");
+  });
+
+  test("keeps the reason and the basis used of accounts not prepared on the going concern basis, and refuses a basis used with any other answer", () => {
+    const { result, errors } = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, {
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: " Winding up. ",
+        goingConcernPreparationBasis: " Break-up basis. ",
+      }),
+    );
+    expect(errors).toEqual([]);
+    expect(result).toMatchObject({
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "Winding up.",
+      goingConcernPreparationBasis: "Break-up basis.",
+    });
+    expect(
+      validate(
+        sectionFrom(SMALL_COMPANY_CASE_INPUT, { goingConcernBasis: "going-concern", goingConcernPreparationBasis: "Break-up basis." }),
+      ).errors,
+    ).toContain(
+      "Invalid smallCompany.goingConcernPreparationBasis - only accounts not prepared on the going concern basis state another basis",
+    );
   });
 
   test("keeps the basis and the trimmed description of a material uncertainty", () => {

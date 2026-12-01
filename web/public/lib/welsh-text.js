@@ -250,6 +250,9 @@ window.WELSH_TEXT = {
   "ch.accounts.not-applicable": "Ddim yn berthnasol",
   "ch.accounts.not-confirmed": "Cyflwynwyd eich cyfrifon. Nid yw Tŷ’r Cwmnïau wedi cadarnhau’r canlyniad eto.",
   "ch.accounts.not-finished": "Mae’r cyfrifon gan Dŷ’r Cwmnïau ac nid yw wedi gorffen eu gwirio.",
+  "ch.accounts.not-going-concern-basis": "Dywedwch y sail y mae’r cyfrifon wedi eu paratoi arni yn lle busnes gweithredol",
+  "ch.accounts.not-going-concern-reason":
+    "Dywedwch yn y datganiad busnes gweithredol pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol",
   "ch.accounts.preview-failed": "Methwyd â chreu’r rhagolwg o’r cyfrifon.",
   "ch.accounts.rejected": "Gwrthododd Tŷ’r Cwmnïau y cyfrifon.",
   "ch.accounts.status-line": "Statws: {status}. Rhif cyflwyno {number}.",
@@ -1340,6 +1343,11 @@ window.WELSH_TEXT = {
   "ch.ct600.full-expensing-allowances-hint": "Lwfansau a hawliwyd yn llawn o dan wariant llawn. Cadwch nhw allan o ffigur y brif gronfa.",
   "ch.ct600.going-concern": "A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn?",
   "ch.ct600.going-concern-hint": "Mae’r cyfrifon yn nodi ateb y cyfarwyddwr.",
+  "ch.ct600.going-concern-not":
+    "Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.",
+  "ch.ct600.going-concern-preparation-basis": "Sail paratoi yn lle busnes gweithredol",
+  "ch.ct600.going-concern-preparation-basis-hint":
+    "Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.",
   "ch.ct600.going-concern-statement": "Datganiad busnes gweithredol",
   "ch.ct600.going-concern-statement-hint":
     "Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.",

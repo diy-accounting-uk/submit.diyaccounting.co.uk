@@ -28,6 +28,7 @@ import {
   FIXED_ASSET_CLASSES,
   FIXED_ASSET_FIELDS,
   GOING_CONCERN_ANSWERS,
+  GOING_CONCERN_PREPARATION_BASIS_FIELD,
   GOING_CONCERN_QUESTION,
   GOING_CONCERN_STATEMENT_FIELD,
   LOAN_ROW_FIELDS,
@@ -741,7 +742,8 @@ function regimeGroup() {
   );
 }
 
-// The going concern question the accounts forms ask, and the statement a material uncertainty needs.
+// The going concern question the accounts forms ask, the statement a material uncertainty or a
+// company that is not a going concern needs, and the basis used instead.
 function goingConcernGroup() {
   const { id } = GOING_CONCERN_QUESTION;
   return create(
@@ -768,6 +770,7 @@ function goingConcernGroup() {
       ),
     ),
     accountsTextGroup({ ...GOING_CONCERN_STATEMENT_FIELD, type: "textarea" }),
+    accountsTextGroup({ ...GOING_CONCERN_PREPARATION_BASIS_FIELD, type: "textarea" }),
   );
 }
 

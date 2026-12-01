@@ -215,6 +215,9 @@ export const WELSH_ACCOUNTS_TEXT = {
     "Mae'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol. Mae'r cyfarwyddwyr wedi ystyried gwybodaeth am ddyfodol y cwmni sy'n cwmpasu o leiaf 12 mis o'r dyddiad y gwnaethant gymeradwyo'r datganiadau ariannol hyn.",
   "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: {uncertainty}":
     "Mae'r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol a allai fwrw amheuaeth sylweddol ar allu'r cwmni i barhau fel busnes gweithredol: {uncertainty}",
+  "These financial statements have not been prepared on the going concern basis, because the directors do not regard the company as a going concern: {reason}":
+    "Nid yw'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol, oherwydd nad yw'r cyfarwyddwyr yn ystyried bod y cwmni'n fusnes gweithredol: {reason}",
+  "They have been prepared on this basis: {basis}": "Maent wedi eu paratoi ar y sail hon: {basis}",
   "Tangible fixed assets": "Asedau sefydlog diriaethol",
   "Intangible assets": "Asedau anniriaethol",
   "Impairment": "Amhariad",
