@@ -619,7 +619,6 @@
     "ReportIncludesDetailedProfitLossStatementTruefalse",
     "EntityHasTakenExemptionUnderCompaniesActInNotPublishingItsOwnProfitLossAccountTruefalse",
     "ControllingPartyUltimateControllingPartyTruefalse",
-    "FinancialStatementsArePreparedOnGoing-concernBasisTruefalse",
   ]);
 
   // The notes on the document and the profit and loss account a form does not take, as text, and the
