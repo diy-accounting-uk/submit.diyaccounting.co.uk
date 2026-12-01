@@ -32187,6 +32187,7 @@ cy = '''{where}, {country}'''
 hash = "b9f5947ec99b"
 cy = '''Gweithgarwch eich cyfrif (pob mewngofnodi gyda’i ddarparwr a’r wlad y daeth ohoni, a phob bwndel, ffeilio, cadw llyfr DIYA-GL, rhoi neu ddileu mynediad CThEF a rhoi mynediad Tŷ’r Cwmnïau), a ddangosir i chi ar dudalen gweithgarwch y cyfrif. Y wlad yw cod dwy lythyren y wlad y daeth eich cysylltiad ohoni; ni chedwir cyfeiriad IP.'''
 
-[strings."account-activity.access-that-ends-by-itself-after-1b3658"]
-hash = "1b3658d05a5b"
-cy = '''Nid yw mynediad sy’n dod i ben ohono’i hun ar ôl 24 awr wedi’i restru.'''
+
+[strings."account-activity.access-you-give-an-assistant-ends-b58552"]
+hash = "b58552787fa0"
+cy = '''Mae mynediad a roddwch i gynorthwyydd yn dod i ben ohono’i hun ar ôl 24 awr ac nid yw hynny wedi’i restru. Mae mynediad CThEF a roddwch ar y wefan hon hefyd yn dod i ben ohono’i hun ar ôl 24 awr, ac nid yw hynny wedi’i restru chwaith; mae allgofnodi’n ei derfynu ar unwaith, ac mae hynny’n dangos fel mynediad CThEF wedi’i ddileu.'''
