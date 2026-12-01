@@ -3437,6 +3437,49 @@ In accordance with your instructions, we have compiled these unaudited financial
                       </td>
                     </tr>
                     <tr>
+                      <th data-i18n="ch-small-company.written-off-in-the-year-f97287" scope="row">Wedi’u dileu yn y flwyddyn</th>
+                      <td class="ledger__figure">
+                        <label
+                          data-i18n="ch-small-company.written-off-in-the-year-f97287"
+                          for="directorsAdvanceWrittenOff"
+                          class="visually-hidden"
+                          >Wedi’u dileu yn y flwyddyn</label
+                        >
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            aria-describedby="ledgerHintAdvances"
+                            type="text"
+                            id="directorsAdvanceWrittenOff"
+                            data-advance-field="writtenOff"
+                            name="directorsAdvanceWrittenOff"
+                            inputmode="decimal"
+                            data-money="whole-pounds"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th data-i18n="ch-small-company.waived-in-the-year-3d74a9" scope="row">Wedi’u hepgor yn y flwyddyn</th>
+                      <td class="ledger__figure">
+                        <label data-i18n="ch-small-company.waived-in-the-year-3d74a9" for="directorsAdvanceWaived" class="visually-hidden"
+                          >Wedi’u hepgor yn y flwyddyn</label
+                        >
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            aria-describedby="ledgerHintAdvances"
+                            type="text"
+                            id="directorsAdvanceWaived"
+                            data-advance-field="waived"
+                            name="directorsAdvanceWaived"
+                            inputmode="decimal"
+                            data-money="whole-pounds"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
                       <th data-i18n="ch-small-company.owed-by-that-director-at-the-8b5171" scope="row">
                         Yn ddyledus gan y cyfarwyddwr hwnnw ar ddiwedd y flwyddyn
                       </th>
@@ -3463,6 +3506,84 @@ In accordance with your instructions, we have compiled these unaudited financial
                     </tr>
                   </tbody>
                 </table>
+                <p data-i18n="ch-small-company.filling-the-form-from-your-records-f79a0e" class="hint advances-from-records">
+                  Mae llenwi’r ffurflen o’ch cofnodion yn gadael y symiau a ddilëwyd neu a hepgorwyd a’r warant yn wag. Teipiwch nhw pan fo
+                  rhai.
+                </p>
+                <details class="directors-guarantee">
+                  <summary data-i18n="ch-small-company.a-guarantee-given-for-that-director-944969">
+                    Gwarant a roddwyd ar ran y cyfarwyddwr hwnnw (dewisol)
+                  </summary>
+                  <p data-i18n="ch-small-company.section-413-asks-for-the-main-998619" class="hint">
+                    Mae adran 413 yn gofyn am y prif delerau, yr uchafswm atebolrwydd ac unrhyw swm a dalodd y cwmni i’w chyflawni.
+                  </p>
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.main-terms-of-the-guarantee-3768ae" for="directorsGuaranteeTerms"
+                      >Prif delerau’r warant</label
+                    >
+                    <input type="text" id="directorsGuaranteeTerms" data-advance-field="guaranteeTerms" name="directorsGuaranteeTerms" />
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <thead>
+                      <tr>
+                        <th data-i18n="ch-small-company.line-d7852c" scope="col">Llinell</th>
+                        <th data-i18n="ch-small-company.amount-2d7841" scope="col" class="ledger__figure">Swm (£)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th data-i18n="ch-small-company.maximum-liability-under-the-guarantee-8aa8d5" scope="row">
+                          Uchafswm yr atebolrwydd o dan y warant
+                        </th>
+                        <td class="ledger__figure">
+                          <label
+                            data-i18n="ch-small-company.maximum-liability-under-the-guarantee-8aa8d5"
+                            for="directorsGuaranteeMaximum"
+                            class="visually-hidden"
+                            >Uchafswm yr atebolrwydd o dan y warant</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintAdvances"
+                              type="text"
+                              id="directorsGuaranteeMaximum"
+                              data-advance-field="guaranteeMaximumLiability"
+                              name="directorsGuaranteeMaximum"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th data-i18n="ch-small-company.paid-in-fulfilling-the-guarantee-in-58f24d" scope="row">
+                          Swm a dalwyd i gyflawni’r warant yn y flwyddyn
+                        </th>
+                        <td class="ledger__figure">
+                          <label
+                            data-i18n="ch-small-company.paid-in-fulfilling-the-guarantee-in-58f24d"
+                            for="directorsGuaranteePaid"
+                            class="visually-hidden"
+                            >Swm a dalwyd i gyflawni’r warant yn y flwyddyn</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintAdvances"
+                              type="text"
+                              id="directorsGuaranteePaid"
+                              data-advance-field="guaranteeAmountPaid"
+                              name="directorsGuaranteePaid"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </details>
               </div>
             </div>
             <p data-i18n="ch-small-company.the-amounts-owed-at-the-end-d8bbd9" class="hint">

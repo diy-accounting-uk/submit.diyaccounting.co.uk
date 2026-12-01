@@ -1888,7 +1888,12 @@ window.WELSH_TEXT = {
     "Mae’r fantolen yn dangos symiau sy’n ddyledus gan gyfarwyddwyr. Rhowch res yn y nodyn ar flaensymiau i bob cyfarwyddwr sydd mewn dyled i’r cwmni.",
   "ch.notes.arithmetic":
     "Nid yw’r blaenswm i {name} yn adio: y swm sy’n ddyledus ar y dechrau, ynghyd â’r hyn a roddwyd ymlaen llaw, llai’r hyn a ad-dalwyd, yw £{expected}, felly’r swm sy’n ddyledus ar y diwedd yw £{expected}.",
+  "ch.notes.arithmetic-written-off":
+    "Nid yw’r blaenswm i {name} yn adio: yn ddyledus ar y dechrau, ynghyd â’r hyn a roddwyd ymlaen llaw, llai’r hyn a ad-dalwyd, a ddilëwyd ac a hepgorwyd yw £{expected}, felly’r swm sy’n ddyledus ar y diwedd yw £{expected}.",
   "ch.notes.figure": "Mae symiau’r blaenswm i {name} yn bunnoedd cyfan, ac nid oes yr un yn llai na dim.",
+  "ch.notes.guarantee-figure": "Mae symiau’r warant a roddwyd ar ran {name} mewn punnoedd cyfan, ac nid oes yr un yn llai na dim.",
+  "ch.notes.guarantee-terms-missing": "Rhowch brif delerau’r warant a roddwyd ar ran {name}.",
+  "ch.notes.guarantee-terms-too-long": "Mae prif delerau’r warant a roddwyd ar ran {name} yn {limit} nod ar y mwyaf.",
   "ch.notes.name-missing": "Rhowch enw’r cyfarwyddwr ym mhob rhes blaenswm.",
   "ch.notes.name-too-long": "Mae enw cyfarwyddwr mewn rhes blaenswm yn {limit} nod ar y mwyaf.",
   "ch.notes.nominal-value": "Rhowch werth nominal pob cyfran, mewn punnoedd.",
@@ -1900,6 +1905,7 @@ window.WELSH_TEXT = {
   "ch.notes.terms-missing": "Rhowch gyfradd llog a phrif amodau’r blaenswm i {name}.",
   "ch.notes.terms-too-long": "Mae cyfradd llog a phrif amodau’r blaenswm i {name} yn {limit} nod ar y mwyaf.",
   "ch.notes.the-director": "y cyfarwyddwr",
+  "ch.notes.too-many-guarantees": "Mae’r nodyn yn rhoi {limit} gwarant ar y mwyaf ar ran {name}.",
   "ch.notes.too-many-rows": "Mae’r nodyn ar flaensymiau yn cynnwys {limit} rhes ar y mwyaf, un ar gyfer pob cyfarwyddwr.",
   "ch.notes.whole-shares": "Rhaid i werth nominal pob cyfran rannu’r cyfalaf cyfrannau wedi’i alw o £{capital} yn gyfrannau cyfan.",
   "ch.notify-psc.code-needed": "Mae cod personol Tŷ’r Cwmnïau yn 11 nod: llythrennau, yna rhifau.",
