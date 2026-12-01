@@ -31910,3 +31910,351 @@ cy = '''<strong>Derbynebau derbyn CThEF</strong>: Ateb CThEF i bob diweddariad c
 [strings."chrome.bundle-resident-se-comp"]
 hash = "a0a1eab90881"
 cy = '''Resident SE (am ddim)'''
+
+[strings."itsa-dashboard.13-your-income-tax-account-dad891"]
+hash = "dad8914d37ee"
+cy = '''13. Eich cyfrif Treth Incwm'''
+
+[strings."itsa-dashboard.see-what-you-owe-hmrc-and-469c65"]
+hash = "469c65b56745"
+cy = '''Gweld beth sydd arnoch i CThEF a phryd, eich taliadau dyledus fesul blwyddyn dreth, eich taliadau a sut y gwnaeth CThEF eu dyrannu, ac unrhyw gosbau.'''
+
+[strings."itsa-dashboard.go-to-your-income-tax-account-1e7450"]
+hash = "1e7450009c1b"
+cy = '''Ewch i’ch cyfrif Treth Incwm'''
+
+[strings."itsa-account.title"]
+hash = "161f6117cae0"
+cy = '''Eich cyfrif Treth Incwm - DIY Accounting Submit'''
+
+[strings."itsa-account.your-income-tax-account-0f631a"]
+hash = "0f631ae9792a"
+cy = '''Eich cyfrif Treth Incwm'''
+
+[strings."itsa-account.what-you-owe-hmrc-what-you-70569e"]
+hash = "70569e404172"
+cy = '''Beth sydd arnoch i CThEF, beth rydych wedi’i dalu, a sut y defnyddiodd CThEF eich taliadau'''
+
+[strings."itsa-account.status-production-this-reads-your-real-a6b91d"]
+hash = "a6b91db9ef2a"
+cy = '''<strong>Statws: cynhyrchu.</strong> Mae hyn yn darllen eich cofnod go iawn gyda CThEF.'''
+
+[strings."itsa-account.synthetic-mode-calls-go-to-hmrc-efa44d"]
+hash = "efa44dee9611"
+cy = '''Modd synthetig: mae’r galwadau’n mynd i API amgylchedd prawf (sandbox) CThEF'''
+
+[strings."itsa-account.read-your-account-from-hmrc-09acce"]
+hash = "09acced55050"
+cy = '''Darllen eich cyfrif gan CThEF'''
+
+[strings."itsa-account.this-page-covers-only-the-tax-4247bd"]
+hash = "4247bda7927c"
+cy = '''Dim ond y blynyddoedd treth ers i chi ymuno â’r cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm y mae’r dudalen hon yn eu cwmpasu. Ar gyfer blynyddoedd cynharach, mewngofnodwch i <a href="https://www.gov.uk/log-in-file-self-assessment-tax-return" target="_blank" rel="noopener">wasanaethau ar-lein CThEF</a>.'''
+
+[strings."itsa-account.national-insurance-number-21829e"]
+hash = "21829e7b7b1b"
+cy = '''Rhif Yswiriant Gwladol'''
+
+[strings."itsa-account.this-is-two-letters-six-numbers-795a8f"]
+hash = "795a8f3f3fdd"
+cy = '''Mae hwn yn ddwy lythyren, chwe rhif a llythyren olaf, er enghraifft QQ 12 34 56 C. Mae i’w weld ar eich cerdyn Yswiriant Gwladol, eich slip cyflog neu’ch P60.'''
+
+[strings."itsa-account.from-date-3813fd"]
+hash = "3813fd079009"
+cy = '''O ddyddiad'''
+
+[strings."itsa-account.the-start-of-the-current-and-1f50ce"]
+hash = "1f50ceda9293"
+cy = '''Dechrau’r flwyddyn dreth hon a’r llynedd, oni bai eich bod yn ei newid.'''
+
+[strings."itsa-account.to-date-485348"]
+hash = "485348889fed"
+cy = '''Dyddiad gorffen'''
+
+[strings."itsa-account.today-unless-you-change-it-hmrc-6332a9"]
+hash = "6332a98bbfa0"
+cy = '''Heddiw, oni bai eich bod yn ei newid. Mae CThEF yn darllen 732 diwrnod ar y mwyaf ar y tro.'''
+
+[strings."itsa-account.tax-year-for-coding-out-1b0af3"]
+hash = "1b0af310f35f"
+cy = '''Blwyddyn dreth ar gyfer casglu drwy’r cod treth'''
+
+[strings."itsa-account.the-tax-year-whose-amounts-hmrc-0369a7"]
+hash = "0369a78a75ff"
+cy = '''Y flwyddyn dreth y mae CThEF yn casglu ei symiau drwy’ch cod treth. Y flwyddyn dreth ddiwethaf, oni bai eich bod yn ei newid.'''
+
+[strings."itsa-account.test-scenario-developer-sandbox-only-966c72"]
+hash = "966c7252e138"
+cy = '''Senario prawf (Datblygwr/amgylchedd prawf yn unig)'''
+
+[strings."itsa-account.test-different-hmrc-sandbox-scenarios-for-7f1b1d"]
+hash = "7f1b1d960f19"
+cy = '''Profi gwahanol senarios amgylchedd prawf CThEF ar gyfer darllen y cyfrif'''
+
+[strings."itsa-account.penalties-test-scenario-developer-sandbox-only-2fb39e"]
+hash = "2fb39e9956fa"
+cy = '''Senario prawf cosbau (Datblygwr/Amgylchedd prawf yn unig)'''
+
+[strings."itsa-account.test-different-hmrc-sandbox-scenarios-for-76371f"]
+hash = "76371fd1ceb4"
+cy = '''Profi gwahanol senarios amgylchedd prawf CThEF ar gyfer darllen y cosbau'''
+
+[strings."itsa-account.validate-fraud-prevention-headers-ea7c94"]
+hash = "ea7c941445f7"
+cy = '''Dilysu’r penawdau atal twyll'''
+
+[strings."itsa-account.read-my-account-8af943"]
+hash = "8af943d3f690"
+cy = '''Darllen fy nghyfrif'''
+
+[strings."itsa-account.balance-d05e07"]
+hash = "d05e07b7c14e"
+cy = '''Balans'''
+
+[strings."itsa-account.charges-by-tax-year-57ff60"]
+hash = "57ff60ceb3fa"
+cy = '''Taliadau dyledus fesul blwyddyn dreth'''
+
+[strings."itsa-account.payments-and-how-hmrc-allocated-them-d16f79"]
+hash = "d16f79a8b0cd"
+cy = '''Taliadau a sut y gwnaeth CThEF eu dyrannu'''
+
+[strings."itsa-account.coding-out-86f295"]
+hash = "86f29583f5b6"
+cy = '''Casglu drwy’r cod treth'''
+
+[strings."itsa-account.penalties-in-the-last-24-months-f91975"]
+hash = "f919757d9886"
+cy = '''Cosbau yn y 24 mis diwethaf'''
+
+[strings."itsa-account.read-again-d8cb92"]
+hash = "d8cb92fa7b9e"
+cy = '''Darllen eto'''
+
+[strings."itsa-account.back-to-income-tax-5042db"]
+hash = "5042db74a211"
+cy = '''Yn ôl i Dreth Incwm'''
+
+[strings."itsa-account.sign-in-to-see-your-income-3d51c8"]
+hash = "3d51c81bf30a"
+cy = '''Mewngofnodwch i weld eich cyfrif Treth Incwm'''
+
+[strings."itsa-account.sign-in-to-read-your-income-97fe48"]
+hash = "97fe48d7a7b3"
+cy = '''Mewngofnodwch i ddarllen eich cyfrif Treth Incwm gan CThEF: y balans, y taliadau dyledus, y taliadau a’r cosbau.'''
+
+[strings."itsa-account.amount-due-on"]
+hash = "03fea7553cad"
+cy = '''{amount}, yn ddyledus ar {date}'''
+
+[strings."itsa-account.no-account-data"]
+hash = "4b0702fe2055"
+cy = '''Nid oes gan CThEF ddata cyfrif ar gyfer y cyfnod hwn'''
+
+[strings."itsa-account.no-balance"]
+hash = "e8a6a2ed85e4"
+cy = '''Ni roddodd CThEF falans ar gyfer y cyfnod hwn.'''
+
+[strings."itsa-account.refund-requested"]
+hash = "3db9cc5394ac"
+cy = '''Ad-daliad y gwnaethoch ofyn amdano: {amount}. I hawlio ad-daliad, defnyddiwch'''
+
+[strings."itsa-account.hmrc-online-services"]
+hash = "86b501f5971b"
+cy = '''wasanaethau ar-lein CThEF'''
+
+[strings."itsa-account.overdue"]
+hash = "d660945bc299"
+cy = '''Yn hwyr'''
+
+[strings."itsa-account.payable-now"]
+hash = "eb034c406e8c"
+cy = '''I’w dalu nawr'''
+
+[strings."itsa-account.not-yet-due"]
+hash = "c0ade5d93257"
+cy = '''Heb fod yn ddyledus eto'''
+
+[strings."itsa-account.total"]
+hash = "c9b3c38247f7"
+cy = '''Cyfanswm'''
+
+[strings."itsa-account.credit-available"]
+hash = "09f2a1593928"
+cy = '''Credyd ar gael'''
+
+[strings."itsa-account.history-loading"]
+hash = "299791dd5366"
+cy = '''Yn darllen hanes y tâl...'''
+
+[strings."itsa-account.col-changed"]
+hash = "2a6141e43be0"
+cy = '''Newidiwyd'''
+
+[strings."itsa-account.col-description"]
+hash = "526e0087cc3f"
+cy = '''Disgrifiad'''
+
+[strings."itsa-account.col-amount"]
+hash = "49e96d7cdf58"
+cy = '''Swm'''
+
+[strings."itsa-account.col-reason"]
+hash = "f81ab834de5f"
+cy = '''Rheswm'''
+
+[strings."itsa-account.no-history"]
+hash = "693818199eba"
+cy = '''Nid oes gan CThEF unrhyw newidiadau i’r tâl hwn.'''
+
+[strings."itsa-account.show-history"]
+hash = "7dbece317db5"
+cy = '''Dangos yr hanes'''
+
+[strings."itsa-account.collected-through-tax-code"]
+hash = "9417bef36a92"
+cy = '''yn cael ei gasglu drwy’ch cod treth'''
+
+[strings."itsa-account.no-charges"]
+hash = "69ecf642c58f"
+cy = '''Nid oes gan CThEF daliadau dyledus ar gyfer y cyfnod hwn.'''
+
+[strings."itsa-account.tax-year"]
+hash = "d19ed3b2a34e"
+cy = '''Blwyddyn dreth {year}'''
+
+[strings."itsa-account.col-charge"]
+hash = "ff9f88ce353a"
+cy = '''Tâl'''
+
+[strings."itsa-account.col-due"]
+hash = "9071738f1459"
+cy = '''Yn ddyledus'''
+
+[strings."itsa-account.col-original"]
+hash = "473ee33f7eaa"
+cy = '''Swm gwreiddiol'''
+
+[strings."itsa-account.col-outstanding"]
+hash = "e681b89952c4"
+cy = '''Yn weddill i’w dalu'''
+
+[strings."itsa-account.col-interest"]
+hash = "13ee7148ca98"
+cy = '''Llog sy’n cronni'''
+
+[strings."itsa-account.col-history"]
+hash = "0e7696009337"
+cy = '''Hanes'''
+
+[strings."itsa-account.no-payments"]
+hash = "e2ca0e81a798"
+cy = '''Nid oes gan CThEF daliadau ar gyfer y cyfnod hwn.'''
+
+[strings."itsa-account.payment-heading"]
+hash = "af6b1ca0b085"
+cy = '''{amount} wedi’i dalu ar {date}'''
+
+[strings."itsa-account.payment-method"]
+hash = "c271510c6501"
+cy = '''Dull: {method}'''
+
+[strings."itsa-account.col-period"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
+
+[strings."itsa-account.col-allocated"]
+hash = "52d26f44d33f"
+cy = '''Wedi’i ddyrannu'''
+
+[strings."itsa-account.not-allocated"]
+hash = "7c38c3348e1c"
+cy = '''Nid yw CThEF wedi dyrannu’r taliad hwn eto.'''
+
+[strings."itsa-account.coding-out-sa-underpayment"]
+hash = "a8442d22f224"
+cy = '''Tandaliad Hunanasesiad'''
+
+[strings."itsa-account.coding-out-paye-underpayment"]
+hash = "5027f51aae52"
+cy = '''Tandaliad TWE'''
+
+[strings."itsa-account.coding-out-debt"]
+hash = "026e2f9afbc7"
+cy = '''Dyled'''
+
+[strings."itsa-account.coding-out-in-year-adjustment"]
+hash = "839bc03ec84e"
+cy = '''Addasiad yn ystod y flwyddyn'''
+
+[strings."itsa-account.col-component"]
+hash = "49e96d7cdf58"
+cy = '''Swm'''
+
+[strings."itsa-account.col-hmrc-held"]
+hash = "9cc84e879749"
+cy = '''Ffigur CThEF'''
+
+[strings."itsa-account.col-yours"]
+hash = "6af674182863"
+cy = '''Eich ffigur'''
+
+[strings."itsa-account.no-coding-out-amounts"]
+hash = "0cb1720d98b0"
+cy = '''Nid oes gan CThEF symiau i’w casglu drwy’r cod treth ar gyfer y flwyddyn honno.'''
+
+[strings."itsa-account.opted-out"]
+hash = "4ecb24584d3c"
+cy = '''Rydych wedi dewis peidio â thalu drwy’ch cod treth.'''
+
+[strings."itsa-account.not-opted-out"]
+hash = "be234ea2ae3c"
+cy = '''Nid ydych wedi dewis peidio â thalu drwy’ch cod treth.'''
+
+[strings."itsa-account.opt-out-unknown"]
+hash = "e9775bc9569c"
+cy = '''Ni ddywedodd CThEF a ydych wedi dewis peidio.'''
+
+[strings."itsa-account.amount-coded-out"]
+hash = "ffd7cbe94e36"
+cy = '''Wedi’i gasglu drwy’ch cod treth'''
+
+[strings."itsa-account.coding-out-year"]
+hash = "30e1eeb33fda"
+cy = '''Casglu drwy’r cod treth ar gyfer {year}'''
+
+[strings."itsa-account.late-submission"]
+hash = "1fe3a89b5fe8"
+cy = '''Cyflwyno’n hwyr'''
+
+[strings."itsa-account.penalty-points"]
+hash = "c8e3adb941d8"
+cy = '''{points} o bwyntiau cosb gweithredol o {threshold} cyn codi cosb.'''
+
+[strings."itsa-account.col-status"]
+hash = "920e413c7d41"
+cy = '''Statws'''
+
+[strings."itsa-account.col-expires"]
+hash = "f6725f3af08a"
+cy = '''Yn dod i ben'''
+
+[strings."itsa-account.col-penalty"]
+hash = "241c75409278"
+cy = '''Cosb'''
+
+[strings."itsa-account.no-late-submission"]
+hash = "f69a69038816"
+cy = '''Dim cosbau am gyflwyno’n hwyr.'''
+
+[strings."itsa-account.late-payment"]
+hash = "3ee9246a47e9"
+cy = '''Talu’n hwyr'''
+
+[strings."itsa-account.no-late-payment"]
+hash = "771f6417ee74"
+cy = '''Dim cosbau am dalu’n hwyr.'''
+
+[strings."itsa-account.reading"]
+hash = "563b38fe6a51"
+cy = '''Yn darllen eich cyfrif Treth Incwm gan CThEF...'''
