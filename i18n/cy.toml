@@ -32155,3 +32155,20 @@ cy = '''Enwch y cyfarwyddwr y rhoddwyd pob gwarant ar ei ran.'''
 [strings."ch.revision.note-directors-guarantees"]
 hash = "d99636fba9c8"
 cy = '''gwarantau a roddwyd ar ran cyfarwyddwyr'''
+
+# == The accounts forms' capital commitments, ids ch-micro-entity.* and ch-small-company.* ==
+[strings."ch-micro-entity.capital-commitments-not-included-in-the-be740a"]
+hash = "be740a084fad"
+cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-micro-entity.capital-commitments-total-d61721"]
+hash = "d617211053eb"
+cy = '''Ymrwymiadau cyfalaf, cyfanswm'''
+
+[strings."ch-small-company.capital-commitments-not-included-in-the-be740a"]
+hash = "be740a084fad"
+cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-small-company.capital-commitments-total-d61721"]
+hash = "d617211053eb"
+cy = '''Ymrwymiadau cyfalaf, cyfanswm'''
