@@ -62,7 +62,6 @@ const SMALL_SPLIT_LINES = new Set([
 ]);
 // Policy input field -> concept, all on the current period context.
 const POLICIES = {
-  goingConcernStatement: "DescriptionGoing-concernStatus",
   revenueRecognitionPolicy: "RevenueRecognitionPolicy",
   tangibleFixedAssetsPolicy: "DescriptionMeasurementBasisForPropertyPlantEquipment",
   propertyPlantEquipmentPolicy: "PropertyPlantEquipmentPolicy",
@@ -245,6 +244,29 @@ export function reconcile(input, ours) {
 
   const small = input.smallCompany;
   const balanceSheet = small ? small.balanceSheet : input.balanceSheet;
+
+  // The director's going concern answer: the basis as a hidden true or false fact, and the
+  // statement on the concept its basis takes.
+  const goingConcern = small ?? input;
+  const prefix = small ? "smallCompany." : "";
+  if (goingConcern.goingConcernBasis) {
+    const onBasis = goingConcern.goingConcernBasis !== "not-going-concern";
+    check(
+      `${prefix}goingConcernBasis`,
+      String(onBasis),
+      "FinancialStatementsArePreparedOnGoing-concernBasisTruefalse",
+      `y${current}`,
+      false,
+      true,
+    );
+    if (goingConcern.goingConcernStatement) {
+      const concept =
+        goingConcern.goingConcernBasis === "going-concern"
+          ? "DescriptionGoing-concernStatus"
+          : "DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus";
+      check(`${prefix}goingConcernStatement`, goingConcern.goingConcernStatement, concept, `y${current}`, false);
+    }
+  }
   for (const [yearKey, y] of [
     ["currentYear", current],
     ["priorYear", prior],

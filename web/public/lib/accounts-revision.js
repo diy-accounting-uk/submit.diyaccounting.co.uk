@@ -229,17 +229,16 @@ export const NOTE_CONTROLLING_PARTY_FACTS = {
 };
 
 // The going concern answer the accounts builders write: the basis as a hidden true or false fact,
-// the director's statement, and for accounts not prepared on that basis the reason, tagged, and the
-// basis they are prepared on, in the untagged sentence after it.
+// the judgements made on the going concern basis, the material uncertainty or the reason the
+// company is not a going concern, and for accounts not prepared on that basis the basis they are
+// prepared on, in the untagged sentence after the reason.
 export const NOTE_GOING_CONCERN_FACTS = {
   basis: "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse",
   statement: "core:DescriptionGoing-concernStatus",
-  notGoingConcernReason: "core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus",
+  uncertaintyOrNotGoingConcernReason: "core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus",
 };
 
-// The opening of the material uncertainty sentence and of the preparation basis sentence, in each
-// language the builders write.
-const MATERIAL_UNCERTAINTY_OPENING = /(?:The directors are aware of material uncertainties|yn ymwybodol o ansicrwydd perthnasol)/;
+// The opening of the preparation basis sentence, in each language the builders write.
 const PREPARATION_BASIS = /<p>(?:They have been prepared on this basis: |Maent wedi eu paratoi ar y sail hon: )([^<]*)<\/p>/;
 
 /**
@@ -252,7 +251,7 @@ const PREPARATION_BASIS = /<p>(?:They have been prepared on this basis: |Maent w
 export function goingConcernOf(document) {
   const basis = textFactOf(document, NOTE_GOING_CONCERN_FACTS.basis);
   if (basis === "false") {
-    const reason = textFactOf(document, NOTE_GOING_CONCERN_FACTS.notGoingConcernReason);
+    const reason = textFactOf(document, NOTE_GOING_CONCERN_FACTS.uncertaintyOrNotGoingConcernReason);
     const preparation = PREPARATION_BASIS.exec(document)?.[1];
     return {
       goingConcernBasis: "not-going-concern",
@@ -261,12 +260,10 @@ export function goingConcernOf(document) {
     };
   }
   if (basis !== "true") return null;
+  const uncertainty = textFactOf(document, NOTE_GOING_CONCERN_FACTS.uncertaintyOrNotGoingConcernReason);
+  if (uncertainty) return { goingConcernBasis: "material-uncertainty", goingConcernStatement: uncertainty };
   const statement = textFactOf(document, NOTE_GOING_CONCERN_FACTS.statement);
-  const uncertain = Boolean(statement) && MATERIAL_UNCERTAINTY_OPENING.test(document);
-  return {
-    goingConcernBasis: uncertain ? "material-uncertainty" : "going-concern",
-    ...(statement ? { goingConcernStatement: statement } : {}),
-  };
+  return { goingConcernBasis: "going-concern", ...(statement ? { goingConcernStatement: statement } : {}) };
 }
 
 const GOING_CONCERN_BASIS_INPUT = {

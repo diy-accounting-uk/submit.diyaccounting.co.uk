@@ -127,6 +127,46 @@ describe("reconcile", () => {
     expect(reconcile(c.input, { ...c.ours, facts }).mismatches).toBe(1);
   });
 
+  it.each([
+    ["micro-entity-accounts", "material-uncertainty", "DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus", "true"],
+    ["micro-entity-accounts", "not-going-concern", "DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus", "false"],
+    [
+      "small-company-accounts-full",
+      "material-uncertainty",
+      "DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus",
+      "true",
+    ],
+    ["small-company-accounts-full", "going-concern", "DescriptionGoing-concernStatus", "true"],
+  ])(
+    "reconciles the going concern answer of %s filed %s on its own concept, and flags it when untagged",
+    (name, basis, concept, onBasis) => {
+      const base = caseNamed(name).input;
+      const { name: caseName, type, govTestScenario, expectedOutcome, fictional, ...requestBody } = base;
+      const answer = {
+        goingConcernBasis: basis,
+        goingConcernStatement: "The bank facility ends in March and is not yet renewed.",
+        ...(basis === "not-going-concern" ? { goingConcernPreparationBasis: "Assets at what they will realise." } : {}),
+      };
+      const body = base.smallCompany
+        ? { ...requestBody, smallCompany: { ...base.smallCompany, ...answer } }
+        : { ...requestBody, ...answer };
+      const input = base.smallCompany ? { ...base, smallCompany: body.smallCompany } : { ...base, ...answer };
+      const errors = [];
+      const accounts = extractAndValidateAccountsParameters({ body: JSON.stringify(body) }, errors);
+      expect(errors).toEqual([]);
+      const ours = oursFrom(buildAccountsIxbrl(accounts));
+      const result = reconcile(input, ours);
+      expect(result.mismatches).toBe(0);
+      const prefix = base.smallCompany ? "smallCompany." : "";
+      expect(result.rows.find((row) => row.field === `${prefix}goingConcernBasis`)).toMatchObject({ tagged: onBasis, result: "match" });
+      expect(result.rows.find((row) => row.field === `${prefix}goingConcernStatement`).taggedAs).toBe(
+        `${concept} @ ${result.rows[0].taggedAs.split(" @ ")[1]}`,
+      );
+      const without = ours.facts.filter((fact) => fact.concept !== concept);
+      expect(reconcile(input, { ...ours, facts: without }).mismatches).toBe(1);
+    },
+  );
+
   it("reconciles accruals, the current tax note, the current income tax policy and the dividend policy, and flags each when untagged", () => {
     const base = caseNamed("small-company-accounts-filleted").input;
     const { name, type, govTestScenario, expectedOutcome, fictional, ...requestBody } = base;

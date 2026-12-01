@@ -511,6 +511,14 @@ describe("the going concern answer of a filed document", () => {
     }
   }
 
+  test("reads a material uncertainty by its fact, whatever the sentence around it says", () => {
+    const document = builders["small company"](ANSWERS[2][1], "en").replace(
+      "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: ",
+      "",
+    );
+    expect(goingConcernOf(document)).toEqual(ANSWERS[2][1]);
+  });
+
   test("is null for a document that states no going concern basis", () => {
     const document = filedDocument().replace(
       /<ix:nonNumeric name="core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse"[^>]*>[^<]*<\/ix:nonNumeric>/,
