@@ -8,7 +8,8 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { renderDashboard } from "../../scripts/dashboard-review-render.mjs";
+import { renderDashboard, withinAspectLimit } from "../../scripts/dashboard-review-render.mjs";
+import { pngSize } from "../../scripts/dashboard-review-request.mjs";
 import { runCodeChecks } from "../../scripts/dashboard-review-checks.mjs";
 import { snapshotAnswer } from "../../scripts/dashboard-review-data.mjs";
 import { fullShapeSnapshot, FIXTURE_CONSOLE_INDEX, PIXEL_PNG } from "./operatorDashboardFixtures.js";
@@ -144,5 +145,41 @@ test.describe("Dashboard review render", () => {
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+test.describe("a screenshot outside the judge model's 20:1 limit", () => {
+  test("a 1198x53 picture comes back 1198x60, the picture at the top left on white", async ({ page }) => {
+    await page.setViewportSize({ width: 1198, height: 53 });
+    await page.setContent('<body style="margin:0;background:#ff0000"></body>');
+    const red = await page.screenshot();
+    expect(pngSize(red)).toEqual({ width: 1198, height: 53 });
+
+    const padded = await withinAspectLimit(page.context(), red);
+
+    expect(pngSize(padded)).toEqual({ width: 1198, height: 60 });
+    const pixels = await page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const drawing = canvas.getContext("2d");
+      drawing.drawImage(image, 0, 0);
+      const at = (x, y) => [...drawing.getImageData(x, y, 1, 1).data.slice(0, 3)];
+      return { topLeft: at(0, 0), lastPictureRow: at(1197, 52), firstPaddedRow: at(0, 53), bottomRight: at(1197, 59) };
+    }, padded.toString("base64"));
+    expect(pixels.topLeft).toEqual([255, 0, 0]);
+    expect(pixels.lastPictureRow).toEqual([255, 0, 0]);
+    expect(pixels.firstPaddedRow).toEqual([255, 255, 255]);
+    expect(pixels.bottomRight).toEqual([255, 255, 255]);
+  });
+
+  test("a picture within the limit comes back unchanged", async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 300 });
+    await page.setContent('<body style="margin:0"></body>');
+    const png = await page.screenshot();
+    expect(await withinAspectLimit(page.context(), png)).toBe(png);
   });
 });

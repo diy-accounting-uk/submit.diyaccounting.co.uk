@@ -741,7 +741,7 @@ public class OpsStack extends Stack {
         String healthCanaryName = truncateCanaryName(deploymentPrefix + "-hlth");
         this.healthCanary = Canary.Builder.create(this, "HealthCanary")
                 .canaryName(healthCanaryName)
-                .runtime(Runtime.SYNTHETICS_NODEJS_PUPPETEER_12_0)
+                .runtime(Runtime.SYNTHETICS_NODEJS_PUPPETEER_13_0)
                 .test(Test.custom(CustomTestOptions.builder()
                         .handler("index.handler")
                         .code(Code.fromInline(generateHealthCheckCode(props.baseUrl())))
@@ -792,7 +792,7 @@ public class OpsStack extends Stack {
         String apiCanaryName = truncateCanaryName(deploymentPrefix + "-api");
         this.apiCanary = Canary.Builder.create(this, "ApiCanary")
                 .canaryName(apiCanaryName)
-                .runtime(Runtime.SYNTHETICS_NODEJS_PUPPETEER_12_0)
+                .runtime(Runtime.SYNTHETICS_NODEJS_PUPPETEER_13_0)
                 .test(Test.custom(CustomTestOptions.builder()
                         .handler("index.handler")
                         .code(Code.fromInline(generateApiCheckCode(props.baseUrl())))
