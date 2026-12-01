@@ -84,7 +84,7 @@ State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed 
 
 PII14 and PII16 each bump a schema version; they land in that order inside the batch. PII4 moved to W5: its check is in `book-checks.js` and its reversal mark may change the lines schema, both owned by the payroll batch here.
 
-State: building ahead of W2's gate. Garnet integrates on harbour's W2 integration head (`claude/cairn-w02-int`, 55edc30c2, whose tree equals the signed W2 tip): integrate-isa4, integrate-iax3 (IAX3 with iax3-rest, iax3-rest2 and iax3-fix, 6bf9e16f0), integrate-gap13 (GAP13, GAP14, gap13b, gap14b, gap13c, b11174f56), then W3's rolling gate; MKEY1 and W2's gate fixes follow as integrate-wave-2. The W3 wave branch is made from W2's gated tip.
+State: building ahead of W2's gate. Garnet integrates on harbour's W2 integration head (`claude/cairn-w02-int`, 55edc30c2, whose tree equals the signed W2 tip): integrate-isa4 done (023d5a192: the account step renumbered after W2's CIS step), integrate-iax3 done (7f0f38a31: IAX3 with its fixes; the account step 15, IAX3's capability HMRC-46, itsa-income for resident-se and resident-pro; npm test 17664), integrate-gap13 (GAP13, GAP14, gap13b, gap14b, gap13c, b11174f56), then W3's rolling gate; MKEY1 and W2's gate fixes follow as integrate-wave-2. The W3 wave branch is made from W2's gated tip.
 
 **W4** (from W3's gated tip)
 
