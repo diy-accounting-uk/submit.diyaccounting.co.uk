@@ -19,6 +19,8 @@
 
 > 2026-12-01: AL42 "Raise to 25" (the MCP function's reserved concurrency) joins W2. PII14 "Fold both into PII14" (the Payslips recovery and a bank code for 2160); CT35's open requirements "a, b, c and d join cairn"; PII9's gaps "Board the gaps into cairn"; SDST feedback "Draft it now".
 
+> 2026-12-01: "Please split wave set cairn into two parts. 1. The first is trimmed version of cairn which contains the work done so far on cairn and any items essential to be able to land what we have in production. And 2. containing cairn waves not not yet started and tasks from started waves where that task has not been started or done tasks but can't be landed without a wave or substantial task that hasn't started." The second part is `PLAN_WAVE_SET_CASCADE.md`; its rows are off `NEXT.md`.
+
 (operator, 2026-11-30)
 
 ## Operator decisions for the rest of the set (2026-12-01)
@@ -27,14 +29,14 @@
 - A page claim the code does not bear out is reworded to what holds; a mechanism becomes a board row.
 - Approved ahead, each after every gate and proof passes, through `/auto-merge --merge`: the spreadsheets set PR and its npm release; the submit set PR to `main` (the prod deploy); a small archive or www PR a row needs.
 - Approved ahead for the proofs, each reversed in the same session: Cognito native auth on ci; the SSO login to `diya-submit-prod` with Cognito native auth on prod (the prod proofs and the Welsh proof); `npm run deploy:app-ci` of a candidate fix to the standing ci set.
-- W9 re-records each video whose page changed, and after the prod deploy publishes them public, deleting the old ones.
+- W7 (the look wave) re-records each video whose page changed, and after the prod deploy publishes them public, deleting the old ones.
 - At most two ci sets stand at once (7 response headers policies a deployment against the default 20); the raise to 50 is requested and tracked on `NEXT.md` CFQ1.
 - Machine-written Welsh ships as it is.
 - QY-11's history also records HMRC access removed, Companies House grants and the sign-in country.
 
 ## Status
 
-defined 2026-11-30; approved 2026-12-01 (`/collab-loop cairn`); building wave 4 in each repository
+defined 2026-11-30; approved 2026-12-01 (`/collab-loop cairn`); trimmed 2026-12-01 (the rest is `PLAN_WAVE_SET_CASCADE.md`); building wave 4 in each repository
 
 ## The goal
 
@@ -44,15 +46,15 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 
 | Repository | Rows | Count |
 |---|---|---|
-| spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP11 | 23 |
+| spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP5 | 17 |
 | diy-accounting-archive | ARC1 | 1 |
-| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, ERA1, DEP1, HAS1, AL43, AL44, PII5, PII21, GAP17, GAP18, PII10 | 42 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, PII5 | 37 |
 
-**Beside** (PII12c open; GAP1's section 8 is on `main` 2026-12-01; no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception, or runs reads and approved writes):
+**Beside**: none open (PII12c moved to cascade).
 
-| Row | Writes | Before |
-|---|---|---|
-| PII12c | the "to confirm" items of the private Article 30 record and security governance set | the set's PR |
+**Moved to `PLAN_WAVE_SET_CASCADE.md`** (2026-12-01): GAP6 to GAP11 (spreadsheets W7 and W8, not started), ERA1, PII21, GAP17, GAP18, PII10 and PII12c.
+
+**Kept because landing needs it:** PII5. Submit pins diya-gl 1.2.107 exactly and computes every filing with it, and cairn's spreadsheets release moves books to diya-gl/4 (PII2) and makes PubP&L F50 the total tax charge (GAP5). Until Submit pins that release and reads CorporationTax K35, a new book does not open in Submit, or its CT600 tax figure is wrong. GAP2 to GAP4 add balance sheet lines Submit does not file until GAP17 (cascade); Submit's book paths refuse such a book with a message (`app/services/microEntityAccountsFromResults.js` line 64), so nothing is filed wrong.
 
 **Left out:**
 
@@ -109,44 +111,29 @@ State: gated a9ee44764. On spreadsheets `claude/cairn-w03` (worktree `.claude/wo
 
 PII7 and PII20 are one tier (Opus) but separate batches: they share no source file once PII7 keeps its posting to a new function in `posting-rules.js` that PII20 does not touch.
 
-State: building. Wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04` there, from a9ee44764). Cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip, then W3 into that chain (ed4f6d8d7), then pii17-rest (f53702649, router GREEN: unit 199, browser 53); now pii3-rest (3de4453df), then pii17-rest2 (879b127ab, which brings cis-docs). The router on the last head is W4's gate; the laptop then signs W4 as one landing. Built ahead: PII15, PII4, pii4-rest, GAP2 to GAP5, gap16-reader, rolled-book-export (W5 to W7); building: pii14-rest on apex, GAP6 to GAP8 on blizzard, GAP9 to GAP11 on dynamo.
+State: building. Wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04` there, from a9ee44764). Cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip, then W3 into that chain (ed4f6d8d7), then pii17-rest (f53702649, router GREEN: unit 199, browser 53); now pii3-rest (3de4453df), then pii17-rest2 (879b127ab, which brings cis-docs). The router on the last head is W4's gate; the laptop then signs W4 as one landing. Built ahead: PII15, PII4, pii4-rest, GAP2 to GAP5, gap16-reader, rolled-book-export (W5, W6); building: pii14-rest on apex. GAP6 to GAP11 build ahead for cascade on blizzard and dynamo.
 
 **W5** (from W4's gated tip)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | gaap-statements | GAP2 | Sonnet | `app/lib/calculators/ltd.js` (the published balance sheet and its attribution twin), `app/lib/accounts-facts.js`, `app/lib/account-classes.js`, `app/lib/book-checks/ltd.js`, `app/templates/ltd/Financialaccounts.xlsx` (PubBalSht) and the ltd package outputs, the long-term debtor example and the reconciliation tests |
-| payroll-checks | PII15, then PII4 | Sonnet | `app/lib/book-checks.js` and the payroll check tests; `app/lib/diya-gl-edits.js`, `app/lib/diya-gl-roll-forward.js` and the lines schema (PII4) |
+| payroll-checks | PII15, then PII4, then pii4-rest | Sonnet | `app/lib/book-checks.js` and the payroll check tests; `app/lib/diya-gl-edits.js`, `app/lib/diya-gl-roll-forward.js` and the lines schema (PII4) |
+| reader | gap16-reader (GAP16's spreadsheets part) | Sonnet | `ixbrl-accounts.js` (`profitAndLossAt`, `checkProfitAndLoss`) and its tests |
 
 PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), which also edits `diya-gl-edits.js`.
 
-State: pending
+State: pending (every row built ahead: PII15 on dynamo ef65ec673, gap16-reader on dynamo 917a7e805; PII4 72142af1c and pii4-rest 77983274f, GAP2 1e4e6e6c4 on blizzard)
 
 **W6** (from W5's gated tip; GAP1's design is section 8 of the part II plan, on `main`)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| gaap-provisions | GAP3, then GAP4, then GAP5 | Sonnet | `app/lib/account-classes.js`, `app/lib/posting-rules.js`, `app/lib/scenario-extractor.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-checks/ltd.js`, the book and lines schemas, `app/lib/diya-gl-roll-forward.js`, `app/lib/diya-gl-edits.js` (the accounts a journal may not post to), `app/templates/ltd/Financialaccounts.xlsx` and the ltd package outputs, the example books and reconciliation tests |
+| gaap-provisions | GAP3, then rolled-book-export, then GAP4, then GAP5 | Sonnet | `app/lib/account-classes.js`, `app/lib/posting-rules.js`, `app/lib/scenario-extractor.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-checks/ltd.js`, the book and lines schemas, `app/lib/diya-gl-roll-forward.js`, `app/lib/diya-gl-edits.js` (the accounts a journal may not post to), `app/templates/ltd/Financialaccounts.xlsx` and the ltd package outputs, the example books and reconciliation tests |
 
-State: pending
+State of W6: pending (every row built ahead on blizzard: GAP3 acd663729, rolled-book-export, GAP4 767238d75, GAP5 d6cfb72c2).
 
-**W7** (from W6's gated tip)
-
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
-| gaap-assets | GAP6, then GAP7, then GAP8 | Sonnet | the W6 list, with the asset schedule, the stock and the published notes in `app/lib/calculators/ltd.js`, and the Stock, Schedule, TrialBalance, PubBalSht and PubNotes sheets of `Financialaccounts.xlsx` |
-
-State: pending
-
-**W8** (from W7's gated tip)
-
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
-| gaap-finance | GAP9, then GAP10, then GAP11 | Sonnet | the W6 list, with `buildHirePurchase` in `app/lib/calculators/ltd.js`, `hpAgreements` in the book schema, and the hire purchase sheet of `Financialaccounts.xlsx` |
-
-The rows of each of W6 to W8 share every engine file, so each wave is one batch in sequence. The spreadsheets set branch takes W1 to W8, then pushes, and its release carries every engine GAP row before submit W7 pins it.
-
-State: pending
+The spreadsheets set branch takes W1 to W6, then pushes; its release carries PII2 and GAP2 to GAP5, and submit W6 (PII5) pins it. GAP6 to GAP11, the former W7 and W8, are `PLAN_WAVE_SET_CASCADE.md`'s spreadsheets waves.
 
 ## Waves: diy-accounting-archive
 
@@ -194,7 +181,7 @@ IAX1's design names the files: IAX2 and IAX3 build `HmrcItsaAddOnsStack`, IAX4 a
 | mcp-capacity | AL42 | Haiku | `infra/main/java/co/uk/diyaccounting/submit/stacks/McpStack.java`, `infra/test/java/co/uk/diyaccounting/submit/stacks/McpStackTest.java` |
 | mcp-keys | MKEY1 | Sonnet | `mcp/lib/hosted-write-tools.js`, a schema test in `mcp/test/`, the golden prompts, the developer page and the plugin skill where they name the keys |
 
-Built ahead of their waves on the W1 tip, landing in their own wave: GAP13 and GAP14 (W3) queued on indigo after GAP12; IAX3 (W3) queued on maple after IAX2; IAX4 (W4) then IAX5 (W5) on bugle; PII12 with CT35c (W6) on anvil. harbour integrates W2 from W1's gated tip, starting with CT35a.
+Built ahead of their waves on the W1 tip, landing in their own wave: GAP13 and GAP14 (W3) queued on indigo after GAP12; IAX3 (W3) queued on maple after IAX2; IAX4 (W4) then IAX5 (W5) on bugle; PII12 with CT35c (W5) on anvil. harbour integrates W2 from W1's gated tip, starting with CT35a.
 
 ISA3 moved from W3 into account-reads: ISA2's handlers fail `hmrcFunctionsCdkRegistration.test.js` until ISA3's stack constructs them (flint, 2026-12-01). `DataStack.java`, `DataNames.java` and the counts in `infra/test/java` are registries in W2 (ISA3 and IAX2), merged by union.
 
@@ -220,7 +207,7 @@ State: gated ee0d39ac0. One signed landing on `claude/cairn-w03` (worktree `.cla
 
 ISA5 rides after ISA6 in sa-pay: both change `account.page.js`. IAX4 is the only W4 batch that adds tables to `DataStack.java` and `DataNames.java`; the resource counts in `infra/test/java` are a registry (IAX4 and ISA6).
 
-State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0d1): IAX4, IAX5, iax4-rest, iax4-fix, GAP15, GAP16, gap16b, gap15-fix, ISA6, ISA5, ISA7, isa5-fix, IAX6, iax2-fix, ct36-fix and iax6-fix; its rolling gate passed on c04efa773, and on the head npm test 18036 passed and `mvnw verify` passed. Harbour merges it onto its gated W3 head (integrate-w4), then gap12-fix and w1-fix2 (integrate-w2-fixes), then isa4-fix, each with gates. The laptop then signs W4 as one landing onto `claude/cairn-w04` (ee0d39ac0), and runs the docker build. IAX5, GAP16 and ISA7 (W5) and IAX6 (W6) ride in W4 because their chains carry them.
+State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0d1): IAX4, IAX5, iax4-rest, iax4-fix, GAP15, GAP16, gap16b, gap15-fix, ISA6, ISA5, ISA7, isa5-fix, IAX6, iax2-fix, ct36-fix and iax6-fix; its rolling gate passed on c04efa773, and on the head npm test 18036 passed and `mvnw verify` passed. Harbour merges it onto its gated W3 head (integrate-w4), then gap12-fix and w1-fix2 (integrate-w2-fixes), then isa4-fix, each with gates. The laptop then signs W4 as one landing onto `claude/cairn-w04` (ee0d39ac0), and runs the docker build. IAX5, GAP16, ISA7 and IAX6 ride in W4 because their chains carry them.
 
 **W5** (from W4's gated tip)
 
@@ -229,51 +216,28 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 | account-proof | ISA7 | Sonnet | `behaviour-tests/itsaAccount.behaviour.test.js`, `playwright.config.js`, `package.json` scripts |
 | biss | IAX5 | Sonnet | the Business Income Source Summary client, route and page section |
 | gaap-format1 | GAP16 | Sonnet | the W4 list, with `app/services/companiesHouseLastAccounts.js` |
+| final-declaration | IAX6 | Sonnet | `scripts/itsa-sandbox-year.js` and the calculation reads |
 | deps | DEP1 | Sonnet | `package.json` overrides, `package-lock.json` |
 | hmrc-assert | HAS1 | Sonnet | `infra/hmrc/hmrc-assert.js`, `infra/hmrc/hmrc.toml`, `app/unit-tests/scripts/hmrcAssert.test.js` |
 | al43-obligation | AL43 | Haiku | `app/functions/hmrc/hmrcVatReturnGet.js`, `hmrcVatReturnPost.js` and their unit tests |
 | al44-probe | AL44 | Sonnet | `GithubProbeAlarm` in `ObservabilityStack.java`, `ObservabilityStackTest.java` |
+| security | PII12, with CT35c as its own commit | Opus | `web/public/security.html` and the fixes PII11 ranks first: the chain `claude/cairn-qy11-extras3` with indigo's pii12-fix (609a53233) |
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`.
 
 State: pending
 
-**W6** (from W5's gated tip; PII11's list is in the private repository, 8dd7bb8)
+**W6** (from W5's gated tip; starts when cairn's spreadsheets set is on `main` and its diya-gl release is on npm)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| final-declaration | IAX6 | Sonnet | `scripts/itsa-sandbox-year.js` and the calculation reads |
-| security | PII12, with CT35c as its own commit, then ERA1 | Opus | `web/public/security.html` and the fixes PII11 ranks first; ERA1's erasure record, the two restore scripts and `web/public/privacy.html` |
+| journals-filed | PII5 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, the iXBRL concepts, `mcp/lib/book-tools.js`; its own commit moves the CT600 readers from PubP&L F50 to CorporationTax K35 (`app/services/ct600Figures.js` line 287, `web/public/lib/ct600-fields.js` lines 1584 and 1750) |
 
 State: pending
 
-**W7** (from W6's gated tip; starts when the spreadsheets set is on `main` and its diya-gl release is on npm)
+**W7, the look wave** (from W6's gated tip)
 
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
-| journals-filed | PII5, then PII21 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, the iXBRL concepts, `mcp/lib/book-tools.js`, the filings record |
-
-State: pending
-
-**W7b** (from W7's gated tip; the release that PII5 pins carries GAP2 to GAP11)
-
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
-| gaap-filed | GAP17, then GAP18 | Sonnet | `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `app/services/companiesHouseLastAccounts.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, both accounts pages, `web/public/widgets/books-import.js`, `mcp/lib/accounts-tools.js`, their tests |
-
-State: pending
-
-**W8** (from W7b's gated tip)
-
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
-| gaap-claim | PII10 | Sonnet | the accounts pages, `web/public/guide.html`, the MCP descriptions |
-
-State: pending
-
-**W9, the look wave** (from W8's gated tip)
-
-The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (CT36's scope text, IP1's bundles page, ISA4's account page, the IAX page sections, ISA6's panel, PII10's claim, PII12's security page, both accounts forms with GAP12's question and the GAP13 to GAP16 sections, and the documents GAP17 and GAP18 fill from a book), and `ui-ux-pro-max` on the guide's screenshots of those journeys. The pages behind UH3 are reviewed on the simulator lane.
+The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (CT36's scope text, IP1's bundles page, ISA4's account page, the IAX page sections, ISA6's panel, PII12's security page and the account activity page, both accounts forms with GAP12's question and the GAP13 to GAP16 sections, the CT600 page with CT35's question and dates), and `ui-ux-pro-max` on the guide's screenshots of those journeys. The pages behind UH3 are reviewed on the simulator lane.
 
 State: pending
 
@@ -286,11 +250,11 @@ State: pending
 ## The push
 
 1. **Spreadsheets first.** Push `claude/cairn-set`, open one pull request listing the rows by wave, `/watch`, `/auto-merge` with `--merge`. The release workflow publishes the new diya-gl to npm.
-2. **Submit W7 to W9** then build on the published release, and the submit set branch passes its gates.
+2. **Submit W6 and W7** then build on the published release (PII5 pins it), and the submit set branch passes its gates.
 3. **Submit push.** Read the ci slots, push `claude/cairn-set`, one pull request listing the rows by wave, `/watch`.
-4. **ci proofs** on the one ci set, inside its self-destruct delay: SYN1 (the ci set's canaries pass on Puppeteer 13.0, and after destroy-ci.yml no cwsyn-<set>-* function or layer remains), DSF1 (the ci set's destroy logs no ApiStack DELETE_FAILED), SES1 (`test:authBehaviour-ci`'s openPageOnExpiredSession: a page opened with expired tokens refreshes and loads with no "You cannot use this yet"), CT36 (the three pages show the scope), IP1 and IP2 (the bundle and the day pass on ci, not on prod), ISA7 (`test:itsaAccountBehaviour-ci`), the IAX suites' `-ci` variants, IAX6 (a sandbox year), PII5, GAP17 and PII10 (an accounts filing with an accrual, a provision and a long-term debtor on the simulator lane, and the claim on ci), PII12 (the security page; `verify-analytics-pipeline.yml` on ci, qy11-fix3's pipeline check).
+4. **ci proofs** on the one ci set, inside its self-destruct delay: SYN1 (the ci set's canaries pass on Puppeteer 13.0, and after destroy-ci.yml no cwsyn-<set>-* function or layer remains), DSF1 (the ci set's destroy logs no ApiStack DELETE_FAILED), SES1 (`test:authBehaviour-ci`'s openPageOnExpiredSession: a page opened with expired tokens refreshes and loads with no "You cannot use this yet"), CT36 (the three pages show the scope), IP1 and IP2 (the bundle and the day pass on ci, not on prod), ISA7 (`test:itsaAccountBehaviour-ci`), the IAX suites' `-ci` variants, IAX6 (a sandbox year), PII5 (an accounts filing from a book with an accrual on the simulator lane, and a CT600 from a book with deferred tax reading K35), PII12 (the security page; `verify-analytics-pipeline.yml` on ci, qy11-fix3's pipeline check).
 5. **`/auto-merge`** with `--merge`. `main`'s deploy is the one prod deploy; `deploy-finish.yml` destroys the outgoing set.
-6. **prod proofs:** SYN1's canaries pass on prod; DRV1's next nightly review passes on `main`; DSF1's destroy of the outgoing prod set sends no DELETE_FAILED alert; SES1 on prod; CT36's pages on prod; IP1 and IP2 not listed on prod (UH3 holds them); the ISA and IAX pages not listed on prod; PII10's claim on prod.
+6. **prod proofs:** SYN1's canaries pass on prod; DRV1's next nightly review passes on `main`; DSF1's destroy of the outgoing prod set sends no DELETE_FAILED alert; SES1 on prod; CT36's pages on prod; IP1 and IP2 not listed on prod (UH3 holds them); the ISA and IAX pages not listed on prod; AL44's two alarms in OK; a book saved by the new diya-gl opens on prod (PII5).
 
 ## After the deploy
 
@@ -299,4 +263,4 @@ State: pending
 
 ## When the set branch fails
 
-Push a prefix: the tip of the last wave whose gates passed and whose rows need nothing from the waves after it. For submit, W6's tip carries everything except PII5, PII21 and PII10; for spreadsheets, W1's tip carries PII6, PII8, PII18 and PII19. The waves after the prefix start the next set, rebased on the new `main`.
+Push a prefix: the tip of the last wave whose gates passed and whose rows need nothing from the waves after it. For submit, W5's tip carries everything except PII5, and it can go only before cairn's spreadsheets release is published; for spreadsheets, W1's tip carries PII6, PII8, PII18 and PII19. The waves after the prefix start the next set, rebased on the new `main`.

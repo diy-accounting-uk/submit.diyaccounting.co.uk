@@ -1,0 +1,150 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# PLAN_WAVE_SET_CASCADE: the part of cairn that had not started
+
+## Operator assertions (verbatim)
+
+> Please split wave set cairn into two parts. 1. The first is trimmed version of cairn which contains the work done so far on cairn and any items essential to be able to land what we have in production. And 2. containing cairn waves not not yet started and tasks from started waves where that task has not been started or done tasks but can't be landed without a wave or substantial task that hasn't started. name the second set as a new wave set with it's own PLAN_WAVE_SET doc.
+
+> The tasks second part should be moved off the board but they remain in their original plans where applicable and in the new wave set plan doc
+
+(operator, 2026-12-01)
+
+The operator decisions recorded in `PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
+
+## Status
+
+defined 2026-12-01 (split from cairn); starts when cairn is on `main` in both repositories. Built ahead: GAP6 and GAP9 building, GAP7, GAP8, GAP10 and GAP11 queued on the same workers, ERA1 building.
+
+## The goal
+
+Do all the work that can be done locally, in as many waves as it needs, then pay for one ci deployment and one prod deployment for each repository. Cairn lands first; this set's waves branch from `main` after cairn's merge in each repository.
+
+## The set
+
+Its rows are off `NEXT.md` (operator, 2026-12-01). Each row's brief is in "Row briefs" below, and the PII and GAP rows also keep their briefs in `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` (sections 4.3, 6 and 8).
+
+| Repository | Rows | Count |
+|---|---|---|
+| spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11 | 6 |
+| submit | ERA1, PII21, GAP17, GAP18, PII10 | 5 |
+
+**Beside:** PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only).
+
+Why each row is here and not in cairn:
+
+| Row | Why |
+|---|---|
+| GAP6 to GAP8 | cairn's spreadsheets W7 had not started; GAP6 was building, GAP7 and GAP8 not started |
+| GAP9 to GAP11 | cairn's spreadsheets W8 had not started; GAP9 was building, GAP10 and GAP11 not started |
+| ERA1 | started after the split was asked; the privacy notice already says what a restore does (pii12-fix), so cairn lands without it |
+| PII21 | not started; cairn's Submit records no revised filing today and loses nothing by waiting |
+| GAP17 | not started; needs GAP8 (here); until it lands, Submit refuses a book with a line it cannot file, with a message |
+| GAP18 | not started; needs GAP11 (here) |
+| PII10 | not started; needs every GAP row and GAP17, GAP18 |
+| PII12c | not started; no pull request |
+
+## Waves: spreadsheets
+
+The wave branches live in `../spreadsheets.diyaccounting.co.uk` as `claude/cascade-w01` and `claude/cascade-w02`, the first from `origin/main` after cairn's spreadsheets merge. Each batch's gate is `npm test` there (the router) with a `PASS` verdict. The built-ahead branches on blizzard and dynamo sit on GAP5's chain, which is in cairn; each lands after a merge of the new `main`.
+
+**W1** (from `origin/main` after cairn)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-assets | GAP6, then GAP7, then GAP8 | Sonnet | `app/lib/account-classes.js`, `app/lib/posting-rules.js`, `app/lib/calculators/ltd.js` (the asset schedule, the stock, the published notes), `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-checks/ltd.js`, the book and lines schemas, `app/lib/diya-gl-roll-forward.js`, the Stock, Schedule, TrialBalance, PubBalSht and PubNotes sheets of `app/templates/ltd/Financialaccounts.xlsx` and the ltd package outputs, the example books and reconciliation tests |
+
+State: pending (GAP6 building ahead on blizzard; GAP7 and GAP8 queued there)
+
+**W2** (from W1's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-finance | GAP9, then GAP10, then GAP11 | Sonnet | the W1 list, with `buildHirePurchase` in `app/lib/calculators/ltd.js`, `hpAgreements` in the book schema, and the hire purchase sheet of `Financialaccounts.xlsx` |
+
+The rows of W1 and W2 share every engine file, so each wave is one batch in sequence.
+
+State: pending (GAP9 building ahead on dynamo; GAP10 and GAP11 queued there)
+
+## Waves: submit
+
+The wave branches live in this checkout as `claude/cascade-w01` and on, the first from `origin/main` after cairn's submit merge.
+
+**W1** (from `origin/main` after cairn; PII21 pins the diya-gl release that cairn's PII5 pinned or a newer one)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| erasure | ERA1 | Sonnet | the erasure record in `scripts/delete-user-data.js`, `scripts/dr-restore-from-backup-account.sh`, `scripts/restore-dynamodb-pitr.sh`, `web/public/privacy.html`, a table in `DataStack.java` and `DataNames.java` if it needs one |
+| revisions-filed | PII21 | Sonnet | the filing record Submit writes to the book, the amend journeys' recording, `mcp/lib/book-tools.js` |
+
+State: pending (ERA1 building ahead on indigo)
+
+**W2** (from W1's gated tip; starts when this set's spreadsheets release is on npm)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-filed | GAP17, then GAP18 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `app/services/companiesHouseLastAccounts.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, both accounts pages, `web/public/widgets/books-import.js`, `mcp/lib/accounts-tools.js`, their tests |
+
+State: pending
+
+**W3** (from W2's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-claim | PII10 | Sonnet | the accounts pages, `web/public/guide.html`, the MCP descriptions |
+
+State: pending
+
+**W4, the look wave** (from W3's gated tip)
+
+The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (PII10's claim, both accounts forms and the documents GAP17 and GAP18 fill from a book, the privacy page's restore sentence), `ui-ux-pro-max` on the guide's screenshots of those journeys, and each video whose page changed re-recorded, then published after the prod deploy.
+
+State: pending
+
+## Gates
+
+- **Each wave branch:** `scripts/batch-check.sh claude/cascade-w<nn>` (submit) in the background, or `npm test` with a `PASS` verdict (spreadsheets); in submit, the simulator behaviour suites the wave's rows reach, in series under `lockf -k /tmp/submit-simulator.lock`.
+- **Spreadsheets set branch:** `npm test` (the router) with `PASS`; the ltd package regeneration and reconciliation.
+- **Submit set branch:** `scripts/batch-check.sh claude/cascade-set`; every simulator behaviour suite; `./mvnw clean verify`; the docker build.
+
+## The push
+
+1. **Spreadsheets first.** Push `claude/cascade-set`, one pull request listing the rows by wave, `/watch`, `/auto-merge` with `--merge`; the release workflow publishes diya-gl to npm.
+2. **Submit W2 to W4** build on that release; the submit set branch passes its gates.
+3. **Submit push.** Read the ci slots, push `claude/cascade-set`, one pull request, `/watch`.
+4. **ci proofs** on the one ci set: GAP17 and PII10 (an accounts filing from a book with a provision, a long-term debtor, deferred tax and an intangible asset on the simulator lane, and the claim on ci); GAP18 (a rolled book fills both prior-year columns); PII21 (the amend journey records a revision); ERA1 (`restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent).
+5. **`/auto-merge`** with `--merge`; `main`'s deploy is the prod deploy.
+6. **prod proofs:** PII10's claim on prod; the accounts pages fill the new lines from a book.
+
+## When the set branch fails
+
+Push a prefix: the tip of the last wave whose gates passed. For submit, W1's tip carries ERA1 and PII21; for spreadsheets, W1's tip carries GAP6 to GAP8.
+
+## Row briefs
+
+Moved from `NEXT.md` on 2026-12-01, as they stood.
+
+- **GAP6. Closing stock is valued at the lower of cost and estimated selling price.** `buildStock` (`app/lib/calculators/ltd.js` line 1505) takes the counted cost; the book's `stock` holds `openingValue`, `closingValue`, `openingCount`, `closingCount` and `materialsPercent` and no selling price; the roll forward copies `book.stock` into the next year (`app/lib/diya-gl-roll-forward.js` lines 517 to 522). Per GAP1: the stock field for the estimated selling price; `buildStock` and the Stock sheet of `app/templates/ltd/Financialaccounts.xlsx` take the lower of cost and that price (the workbook part a commit in this batch by the `excel` skill's methods, with the ltd packages regenerated); the roll forward clears the field for the new year; the check GAP1 names. Meets M23 (Sch 1 paras 23 and 24; FRS 105 10.3), S25 (FRS 102 13.4) and M23's part of M4 (Sch 1 para 13). Tests: stock whose selling price is below its cost closes at the selling price and the write-down reaches cost of sales; the engine equals the workbook; every existing example's figures are unchanged. Code paths in the brief are in `../spreadsheets.diyaccounting.co.uk`; the row goes to a spreadsheets-pool worker, and its gate is `npm test` there (the router) with a `PASS` verdict. Unblocks PII10. GAP1's design is the plan's section 8 (on `main` 2026-12-01): read its allocation table (8.2) and this row's part of 8.3 first; they fix the account numbers, workbook rows and schema fields. Building ahead on blizzard (`claude/blizzard-gap6`). **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G8, M23, S25, M4; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~7 files. **Repository**: spreadsheets. **Wave set**: cascade W1 gaap-assets (spreadsheets).
+
+- **GAP7. Fixed assets carry an impairment, and trade debtors a doubtful debt provision.** The only write-down is a specific bad debt on 4005 (`BAD_DEBTS_WRITTEN_OFF`, `app/lib/account-classes.js` line 231); the asset schedule (`buildSchedule`, `app/lib/calculators/ltd.js` line 501, the charge at line 576, posted by `yearEndPostings`, `app/lib/posting-rules.js` line 325) has no impairment. Per GAP1: an impairment per asset in the book's `fixedAssets` and in the schedule, posted at the year end and shown in the fixed asset note (`buildPublishedNotes`, ltd.js line 1911); a doubtful debt provision against trade debtors with its account, posting and placement inside debtors; `accountsFacts` net of both; the roll forward carries both; the checks; the workbook part a commit in this batch by the `excel` skill's methods. Meets M21 (Sch 1 paras 19 and 20; FRS 105 section 22) and M21's part of M4 (Sch 1 para 13). Tests: an impaired asset's net book value and charge; a doubtful debt provision reduces debtors and reaches the profit and loss account; the engine equals the workbook; every existing example's figures are unchanged; each new check flips when one input is corrupted. Code paths in the brief are in `../spreadsheets.diyaccounting.co.uk`; the row goes to a spreadsheets-pool worker, and its gate is `npm test` there (the router) with a `PASS` verdict. Unblocks PII10. GAP1's design is the plan's section 8 (on `main` 2026-12-01): read its allocation table (8.2) and this row's part of 8.3 first; they fix the account numbers, workbook rows and schema fields. Queued ahead on blizzard after GAP6. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G6, M21, M4; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: spreadsheets. **Wave set**: cascade W1 gaap-assets (spreadsheets).
+
+- **GAP8. Intangible assets have a schedule with a useful life, ten years by default, and amortisation.** Goodwill written off is an expense column only (TrialBalance row 85 from purchases column AH, `app/lib/calculators/ltd.js` line 1704); no register or schedule holds an intangible asset, its cost or its life. Per GAP1: the intangible register in the book, the schedule that amortises each asset over its useful life (ten years when the life cannot be estimated), the year-end posting, the trial balance rows and the published fixed assets and notes cells, `accountsFacts` lines that fill Submit's intangible assets note (`INTANGIBLE_ASSET_FIELDS`, `submit:app/services/smallCompanyAccountsIxbrl.js` line 180), the roll forward and the checks; the workbook part a commit in this batch by the `excel` skill's methods. Meets M22 (Sch 1 paras 21 and 22; FRS 105 13.10 and 13.11) and S26 (FRS 102 18.20). Tests: goodwill bought with no stated life amortises over ten years; the note's movements hold; the engine equals the workbook; every existing example's figures are unchanged. Code paths in the brief are in `../spreadsheets.diyaccounting.co.uk`; the row goes to a spreadsheets-pool worker, and its gate is `npm test` there (the router) with a `PASS` verdict. Unblocks GAP17 and PII10. GAP1's design is the plan's section 8 (on `main` 2026-12-01): read its allocation table (8.2) and this row's part of 8.3 first; they fix the account numbers, workbook rows and schema fields. Queued ahead on blizzard after GAP6. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G7, M22, S26; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: spreadsheets. **Wave set**: cascade W1 gaap-assets (spreadsheets).
+
+- **GAP9. A finance lease is an asset and a liability.** Hire purchase moves the amount financed to 2600 (`buildHirePurchase`, `app/lib/calculators/ltd.js` line 1183; two agreement rows, `HP_AGREEMENT_ROWS` line 249), and the book's `hpAgreements` holds no lease. Per GAP1, which reads FRS 102 section 20 and states the lessee model: the lease in the book (its own table or a kind of `hpAgreements`), the asset on the fixed asset schedule and its depreciation, the liability split within and after one year, the finance charge, the postings, `accountsFacts`, the roll forward and the checks; the workbook part a commit in this batch by the `excel` skill's methods. Meets M27 (FRS 105 15.6) and S23 (FRS 102 section 20, the paragraph GAP1 reads). Tests: a lease's asset, liability and finance charge over two years; the engine equals the workbook; every existing example's figures are unchanged except the E19/E30 split of a Ltd example with a hire purchase agreement, whose current portion moves (net assets unchanged; section 8.5). Code paths in the brief are in `../spreadsheets.diyaccounting.co.uk`; the row goes to a spreadsheets-pool worker, and its gate is `npm test` there (the router) with a `PASS` verdict. Unblocks PII10. GAP1's design is the plan's section 8 (on `main` 2026-12-01): read its allocation table (8.2) and this row's part of 8.3 first; they fix the account numbers, workbook rows and schema fields. Building ahead on dynamo (`claude/dynamo-gap9`). **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G9, M27, S23; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~9 files. **Repository**: spreadsheets. **Wave set**: cascade W2 gaap-finance (spreadsheets).
+
+- **GAP10. An interest-bearing loan is held at amortised cost.** Loans are held at their balance, with no effective interest for an interest-bearing loan (the register, S24). Per GAP1: the loan's terms in the book, the effective interest charge and the carrying amount, the posting (a pounds journal reaches the workbook through PII3's Journals sheet with no other workbook change; any other workbook part is a commit in this batch), the check and the roll forward. Meets S24 (FRS 102 11.14). Tests: a loan with an arrangement fee: the carrying amount and the interest charge of each year; every existing example's figures are unchanged; the check flips when one input is corrupted. Code paths in the brief are in `../spreadsheets.diyaccounting.co.uk`; the row goes to a spreadsheets-pool worker, and its gate is `npm test` there (the router) with a `PASS` verdict. Unblocks PII10. It follows GAP9 on dynamo (2610 and TrialBalance row 41 are GAP9's). GAP1's design is the plan's section 8 (on `main` 2026-12-01): read its allocation table (8.2) and this row's part of 8.3 first; they fix the account numbers, workbook rows and schema fields. Queued ahead on dynamo after GAP9. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G14, S24; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~6 files. **Repository**: spreadsheets. **Wave set**: cascade W2 gaap-finance (spreadsheets).
+
+- **GAP11. The book carries the prior year's profit and loss lines and average number of employees.** No prior-year profit and loss is derived and the employees note has no prior figure (`submit:app/services/microEntityAccountsIxbrl.js` line 339, `submit:app/services/smallCompanyAccountsFromResults.js` line 302); `rollForward` (`app/lib/diya-gl-roll-forward.js` line 484) carries balances only. Per GAP1: the roll forward writes the old book's published profit and loss lines (both `accountsFacts` sets) and its employee count into the field GAP1 names; the book schema takes it; `rollForwardChecks` (line 692) checks that the carried figures equal the old book's; the engine returns them for Submit. Meets the book's part of M11 (Sch 1 para 7; FRS 105 3.7) and S4 (FRS 102 1A.10). Tests: a rolled book's prior-year lines equal the old book's `accountsFacts`; a book with no prior year has none; existing books validate unchanged. Code paths in the brief are in `../spreadsheets.diyaccounting.co.uk`; the row goes to a spreadsheets-pool worker, and its gate is `npm test` there (the router) with a `PASS` verdict. Unblocks GAP18. GAP1's design is the plan's section 8 (on `main` 2026-12-01): read its allocation table (8.2) and this row's part of 8.3 first; they fix the account numbers, workbook rows and schema fields. It has no workbook part: OpenAccounts rows 41 to 85 already hold a prior-year profit and loss that PubP&L column B reads. Queued ahead on dynamo after GAP9. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G3, M11, S4; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 files. **Repository**: spreadsheets. **Wave set**: cascade W2 gaap-finance (spreadsheets).
+
+- **ERA1. A restore deletes again the data of customers erased since the recovery point.** The privacy notice now says a restore brings back what the backup holds and a person asks for it to be deleted again (cairn pii12-fix). Do: keep an erasure record outside the restored tables (each hashed sub `delete-user-data.yml` erased, with its date), and add a step to `scripts/dr-restore-from-backup-account.sh` and `scripts/restore-dynamodb-pitr.sh` that runs `scripts/delete-user-data.js` for each entry dated after the recovery point before traffic returns; then the privacy notice says so. The drill is `.github/workflows/restore-drill.yml` (restores the newest recovery point of one table into ci as `ci-restore-<table>`); the erasure record is written by `scripts/delete-user-data.js` (run by `.github/workflows/delete-user-data.yml`), holds a hashed sub and a date only, and is itself covered by the subject access export's table list (qy11-fix2). Tests: a unit test of the replay step's selection (entries after the recovery point, none before); a run of `restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent from the restored table. Building ahead on indigo (`claude/indigo-era1`, from its pii12-fix); it lands on cairn's `main`. **Source**: indigo's review of PII12 (finding 2); operator, 2026-12-01 (reword now, the mechanism a board row). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 files. **Repository**: submit. **Wave set**: cascade W1 erasure (submit).
+
+- **PII21. Submit records a revised filing in the book.** Pin the diya-gl release carrying PII19; when Submit files revised accounts (`PLAN_AMENDED_ACCOUNTS.md`'s amend journeys) or an amended Company Tax Return, the filing it records in the book (the books page's filing link) names the filing it revises; the MCP book tools show the revision. The amend journey on the simulator lane records a revision. Brief: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 4.3 PII21. **Blocked on**: PII19 released to npm. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII21; operator, 2026-11-30 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: submit. **Wave set**: cascade W1 revisions-filed (submit).
+
+- **GAP17. Submit files the engine's new balance sheet lines and notes: provisions, called up share capital not paid, long-term debtors, deferred tax and intangible assets.** Submit's micro-entity headings for provisions and called up share capital not paid are typed on the form only (`OPTIONAL_BALANCE_SHEET_HEADINGS`, `app/services/accountsIxbrlCommon.js` line 1194); the small company debtors split has no after-one-year line (`SMALL_COMPANY_DEBTORS_SPLIT_LINES`, `app/services/smallCompanyAccountsIxbrl.js` line 93); the tax note carries no deferred tax (line 825); the intangible assets note is typed (`INTANGIBLE_ASSET_FIELDS`, line 180); and both book paths refuse a book with a long-term debtor (`app/services/microEntityAccountsFromResults.js` line 64, `app/services/smallCompanyAccountsFromResults.js` line 88). Do, on the diya-gl release PII5 pins: read the `accountsFacts` lines that GAP2, GAP3, GAP5 and GAP8 add into both book paths and both opening-balance readers (`linesFromOpeningBalance`, microEntityAccountsFromResults.js line 115; `smallCompanyLinesFromOpeningBalance`, smallCompanyAccountsFromResults.js line 100); the debtors after one year line on the small company balance sheet and debtors note; deferred tax in the small company provisions line and tax note; the intangible assets note from the book; the long-term debtor refusal text goes; the MCP accounts tools (`mcp/lib/accounts-tools.js`) follow; Welsh in `i18n/cy.toml`. Meets the filing part of M8 (provisions, called up share capital not paid), M28 and S29 (G2), S5 (G10), S21 (G13), and M22 and S26 (G7). Tests: `app/unit-tests/services/smallCompanyAccountsFromResults.test.js` and the micro-entity book-path tests for a book with each line; `cd mcp && npm test`; the GAP accounts gates with a provision in the micro-entity behaviour suite. Unblocks PII10. **Blocked on**: GAP2, GAP3, GAP5 and GAP8 released to npm, and PII5. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G2, G7, G10, G13, M8, M22, M28, S5, S21, S26, S29; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~12 files. **Repository**: submit. **Wave set**: cascade W2 gaap-filed (submit).
+
+- **GAP18. The accounts carry the prior year's profit and loss and average number of employees.** No prior-year profit and loss is derived from the book (`app/services/smallCompanyAccountsFromResults.js` line 302, and the micro-entity book path the same), and the employees note has no prior figure (`app/services/microEntityAccountsIxbrl.js` line 339, `app/services/smallCompanyAccountsIxbrl.js` line 964). Do: both book paths take the prior year's profit and loss and employee count from the book (GAP11's field) and, when the book holds none, from the last filed accounts on the register (`app/services/companiesHouseLastAccounts.js`, which maps the newest filed iXBRL's profit and loss and gains the employee count), with a page note that names the source; the request readers take a prior employee count; both employees notes print it on the prior context; Welsh in `i18n/cy.toml`. Meets M11 (Sch 1 para 7; FRS 105 3.7) and S4 (FRS 102 1A.10). Tests: a rolled book fills both prior-year columns; a book with no prior year fills from the last filed accounts; `web/browser-tests/accountsPriorYearFill.browser.test.js` and `app/unit-tests/services/companiesHouseLastAccounts.test.js`; the GAP accounts gates. Unblocks PII10. **Blocked on**: GAP11 released to npm. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G3, M11, S4; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: submit. **Wave set**: cascade W2 gaap-filed (submit).
+
+- **PII10. The product states its UK GAAP claim.** When the GAAP evidence register (the plan's section 6, on `main` 2026-12-01: micro-entity 16 of 34 met, small company 5 of 30 met) shows every requirement met, put the claim on the accounts pages, the guide and the MCP descriptions, in the wording of the plan's section 1, with a link to the evidence; Welsh text in `i18n/cy.toml` and `npm run build:welsh`. Tests: the page tests and the Welsh proof. Brief: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 4.3 PII10. **Blocked on**: the rows that close the register's not-met and met-in-part rows (section 6): PII2, PII3, PII4, PII5, PII6, PII7, PII14, PII19, PII20 and GAP2 to GAP18; S1 is met when every S row is. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII10; operator, 2026-11-30 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: submit. **Wave set**: cascade W3 gaap-claim (submit).
+
+- **PII12c. Confirm the items the private records mark "to confirm".** The Article 30 record (`../private.diyaccounting.co.uk/ico/RECORDS_OF_PROCESSING.md`, rows R1 to R12) and the security governance set (`engineering/security-governance/`, private fc84a35) mark what the code and the privacy notice do not show: the transfer mechanisms of Google, Microsoft, Stripe, GA4 and Microsoft UET; PayPal's role for donations; the lawful basis of the filing-fee card check and of backups; the whole Income Tax (MTD) row; the storage region of saved books and of the submit-backup account; the support mailbox provider, its region and retention; ipify.org and ipapi.co; the domain registrar and renewals; the IAM Identity Center users. Read each from the vendor's published terms, the AWS account (read-only) or the mail mirror, and write it in; a fact only the operator holds goes to OPII12. **Source**: PII12 (QY-02c, QY-04), 2026-12-01. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files here, 2 in private. **Repository**: private. **Wave set**: cascade beside.
