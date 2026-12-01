@@ -18,6 +18,8 @@ import {
   pathError,
   send,
   sendErrors,
+  MINIMUM_TAX_YEAR_START,
+  valueError,
 } from "./itsa-income-checks.js";
 
 const ACCOUNTS = "/individuals/savings-income/uk-accounts/:nino";
@@ -64,7 +66,7 @@ export function apiEndpoint(app) {
   });
 
   app.get(`${ACCOUNTS}/:taxYear/:savingsId`, (req, res) => {
-    const problem = pathError(req.params);
+    const problem = pathError(req.params, MINIMUM_TAX_YEAR_START.savingsRead);
     if (problem) return send(res, 400, problem);
     if (!SAVINGS_ID.test(req.params.savingsId))
       return send(res, 400, error("FORMAT_SAVINGS_ACCOUNT_ID", "The format of the supplied savings account ID is not valid"));
@@ -74,7 +76,7 @@ export function apiEndpoint(app) {
   });
 
   app.put(`${ACCOUNTS}/:taxYear/:savingsId`, (req, res) => {
-    const problem = pathError(req.params);
+    const problem = pathError(req.params, MINIMUM_TAX_YEAR_START.savingsSave);
     if (problem) return send(res, 400, problem);
     if (!SAVINGS_ID.test(req.params.savingsId))
       return send(res, 400, error("FORMAT_SAVINGS_ACCOUNT_ID", "The format of the supplied savings account ID is not valid"));
@@ -82,9 +84,9 @@ export function apiEndpoint(app) {
     if (!getIncomeRecord("savings-account", `${nino}:${req.params.savingsId}`)) return send(res, 404, NOT_FOUND);
     const { taxedUkInterest, untaxedUkInterest } = req.body ?? {};
     if (taxedUkInterest === undefined && untaxedUkInterest === undefined) return send(res, 400, EMPTY_BODY);
-    const errors = [taxedUkInterest, untaxedUkInterest]
-      .filter((value) => value !== undefined && !isAmount(value))
-      .map(() => error("FORMAT_VALUE", "The value must be between 0 and 99999999999.99"));
+    const errors = Object.entries({ taxedUkInterest, untaxedUkInterest })
+      .filter(([, value]) => value !== undefined && !isAmount(value))
+      .map(([name]) => valueError(`/${name}`));
     if (errors.length) return sendErrors(res, errors);
     storeIncomeRecord("savings", `${nino}:${req.params.taxYear}:${req.params.savingsId}`, { taxedUkInterest, untaxedUkInterest });
     return send(res, 200);

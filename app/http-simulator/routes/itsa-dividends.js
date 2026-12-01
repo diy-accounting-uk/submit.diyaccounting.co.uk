@@ -9,13 +9,14 @@ import { deleteIncomeRecord, getIncomeRecord, storeIncomeRecord } from "../state
 import {
   EMPTY_BODY,
   NOT_FOUND,
-  error,
   isAmount,
   isNotFoundScenario,
   normalisedNino,
   pathError,
   send,
   sendErrors,
+  MINIMUM_TAX_YEAR_START,
+  valueError,
 } from "./itsa-income-checks.js";
 
 const PATH = "/individuals/dividends-income/uk/:nino/:taxYear";
@@ -23,30 +24,27 @@ const key = ({ nino, taxYear }) => `${normalisedNino(nino)}:${taxYear}`;
 
 export function apiEndpoint(app) {
   app.get(PATH, (req, res) => {
-    const problem = pathError(req.params);
+    const problem = pathError(req.params, MINIMUM_TAX_YEAR_START.dividends);
     if (problem) return send(res, 400, problem);
     const held = isNotFoundScenario(req) ? undefined : getIncomeRecord("dividends", key(req.params));
     return held ? send(res, 200, held) : send(res, 404, NOT_FOUND);
   });
 
   app.put(PATH, (req, res) => {
-    const problem = pathError(req.params);
+    const problem = pathError(req.params, MINIMUM_TAX_YEAR_START.dividends);
     if (problem) return send(res, 400, problem);
     const { ukDividends, otherUkDividends } = req.body ?? {};
     if (ukDividends === undefined && otherUkDividends === undefined) return send(res, 400, EMPTY_BODY);
     const errors = [];
-    if (ukDividends !== undefined && !isAmount(ukDividends))
-      errors.push(error("FORMAT_VALUE", "The value must be between 0 and 99999999999.99"));
-    if (otherUkDividends !== undefined && !isAmount(otherUkDividends)) {
-      errors.push(error("FORMAT_VALUE", "The value must be between 0 and 99999999999.99"));
-    }
+    if (ukDividends !== undefined && !isAmount(ukDividends)) errors.push(valueError("/ukDividends"));
+    if (otherUkDividends !== undefined && !isAmount(otherUkDividends)) errors.push(valueError("/otherUkDividends"));
     if (errors.length) return sendErrors(res, errors);
     storeIncomeRecord("dividends", key(req.params), { ukDividends, otherUkDividends });
     return send(res, 200);
   });
 
   app.delete(PATH, (req, res) => {
-    const problem = pathError(req.params);
+    const problem = pathError(req.params, MINIMUM_TAX_YEAR_START.dividends);
     if (problem) return send(res, 400, problem);
     return deleteIncomeRecord("dividends", key(req.params)) ? send(res, 204) : send(res, 404, NOT_FOUND);
   });

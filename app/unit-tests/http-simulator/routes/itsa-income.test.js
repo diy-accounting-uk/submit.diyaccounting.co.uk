@@ -14,15 +14,23 @@ import { reset } from "@app/http-simulator/state/store.js";
 
 const NINO = "AA123456A";
 
-function currentTaxYear() {
+function currentTaxYearStart() {
   const now = new Date();
-  const start = now.getTime() >= Date.UTC(now.getUTCFullYear(), 3, 6) ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
-  return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
+  return now.getTime() >= Date.UTC(now.getUTCFullYear(), 3, 6) ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+}
+
+const taxYearOf = (start) => `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
+
+function currentTaxYear() {
+  return taxYearOf(currentTaxYearStart());
 }
 
 describe("the simulator's income add-ons", () => {
   let app;
   const taxYear = currentTaxYear();
+  // Employment writes need a tax year that has ended.
+  const endedStart = currentTaxYearStart() - 1;
+  const endedYear = taxYearOf(endedStart);
   beforeEach(() => {
     reset();
     app = express();
@@ -66,7 +74,7 @@ describe("the simulator's income add-ons", () => {
   });
 
   test("holds one employment from HMRC's records with its pay, which can be ignored and counted again", async () => {
-    const base = `/individuals/employments-income/${NINO}/${taxYear}`;
+    const base = `/individuals/employments-income/${NINO}/${endedYear}`;
     const list = await request(app).get(base);
     expect(list.body.employments).toHaveLength(1);
     const [{ employmentId }] = list.body.employments;
@@ -75,20 +83,30 @@ describe("the simulator's income add-ons", () => {
     expect((await request(app).get(base)).body.employments[0].dateIgnored).toBeDefined();
     expect((await request(app).post(`${base}/${employmentId}/unignore`)).status).toBe(200);
     expect((await request(app).get(base)).body.employments[0].dateIgnored).toBeUndefined();
-    expect((await request(app).delete(`${base}/${employmentId}`)).body.code).toBe("RULE_CUSTOM_EMPLOYMENT");
+    expect((await request(app).delete(`${base}/${employmentId}`)).body.code).toBe("RULE_DELETE_FORBIDDEN");
+    expect((await request(app).get(`${base}/${employmentId}/financial-details`)).body.source).toBe("hmrc-held");
   });
 
   test("adds a custom employment, gives it pay, and deletes it", async () => {
-    const base = `/individuals/employments-income/${NINO}/${taxYear}`;
+    const base = `/individuals/employments-income/${NINO}/${endedYear}`;
     const added = await request(app)
       .post(base)
-      .send({ employerName: "Calder Joinery", startDate: "2025-06-01", occupationalPension: false });
+      .send({ employerName: "Calder Joinery", startDate: `${endedStart}-06-01`, occupationalPension: false });
     const { employmentId } = added.body;
     expect((await request(app).get(base)).body.customEmployments).toEqual([{ employmentId, employerName: "Calder Joinery" }]);
     expect((await request(app).get(`${base}/${employmentId}/financial-details`)).status).toBe(404);
     const pay = { taxablePayToDate: 4000, totalTaxToDate: -20 };
-    expect((await request(app).put(`${base}/${employmentId}/financial-details`).send({ employment: { pay } })).status).toBe(200);
-    expect((await request(app).get(`${base}/${employmentId}/financial-details`)).body.employment.pay).toEqual(pay);
+    expect(
+      (
+        await request(app)
+          .put(`${base}/${employmentId}/financial-details`)
+          .send({ employment: { pay, offPayrollWorker: false } })
+      ).status,
+    ).toBe(200);
+    const read = (await request(app).get(`${base}/${employmentId}/financial-details`)).body;
+    expect(read.employment.pay).toEqual(pay);
+    expect(read.employment.offPayrollWorker).toBe(false);
+    expect(read.source).toBe("user");
     expect((await request(app).post(`${base}/${employmentId}/ignore`)).body.code).toBe("RULE_CUSTOM_EMPLOYMENT");
     expect((await request(app).delete(`${base}/${employmentId}`)).status).toBe(204);
   });
@@ -99,7 +117,7 @@ describe("the simulator's income add-ons", () => {
       foreignPensions: [{ countryCode: "ESP", amountBeforeTax: 5000, taxableAmount: 5000 }],
       overseasPensionContributions: [{ customerReference: "PENSION-1", exemptEmployersPensionContribs: 1200 }],
     };
-    expect((await request(app).put(path).send(body)).status).toBe(204);
+    expect((await request(app).put(path).send(body)).status).toBe(200);
     expect((await request(app).get(path)).body).toMatchObject(body);
     expect(
       (
@@ -121,13 +139,127 @@ describe("the simulator's income add-ons", () => {
           .put(path)
           .send({ overseasPensionContributions: [contribution] })
       ).status,
-    ).toBe(204);
+    ).toBe(200);
     expect((await request(app).get(path)).body.overseasPensionContributions).toEqual([contribution]);
     const refused = await request(app)
       .put(path)
       .send({ overseasPensionContributions: [{ exemptEmployersPensionContribs: 1, sf74reference: "SF74/123456" }] });
     expect(refused.status).toBe(400);
     expect(refused.body.code).toBe("FORMAT_SF74_REF");
+  });
+
+  test.each([
+    ["dividends", (year) => `/individuals/dividends-income/uk/${NINO}/${year}`, 2016],
+    ["employments", (year) => `/individuals/employments-income/${NINO}/${year}`, 2018],
+    ["pensions income", (year) => `/individuals/pensions-income/${NINO}/${year}`, 2018],
+  ])("the %s routes refuse a year before HMRC's minimum and take any later year", async (_name, path, tooEarly) => {
+    expect((await request(app).get(path(taxYearOf(tooEarly)))).body.code).toBe("RULE_TAX_YEAR_NOT_SUPPORTED");
+    expect((await request(app).get(path(taxYearOf(tooEarly + 1)))).body.code).not.toBe("RULE_TAX_YEAR_NOT_SUPPORTED");
+    expect((await request(app).get(path(taxYearOf(currentTaxYearStart() + 3)))).body.code).not.toBe("RULE_TAX_YEAR_NOT_SUPPORTED");
+  });
+
+  test("the savings read starts at 2019-20 and the savings save at 2017-18", async () => {
+    const account = await request(app).post(`/individuals/savings-income/uk-accounts/${NINO}`).send({ accountName: "Easy Saver" });
+    const at = (year) => `/individuals/savings-income/uk-accounts/${NINO}/${year}/${account.body.savingsAccountId}`;
+    expect((await request(app).get(at("2018-19"))).body.code).toBe("RULE_TAX_YEAR_NOT_SUPPORTED");
+    expect((await request(app).put(at("2017-18")).send({ taxedUkInterest: 1 })).status).toBe(200);
+    expect((await request(app).put(at("2016-17")).send({ taxedUkInterest: 1 })).body.code).toBe("RULE_TAX_YEAR_NOT_SUPPORTED");
+  });
+
+  test("employment writes wait for the tax year to end, unless the sandbox is asked not to", async () => {
+    const base = `/individuals/employments-income/${NINO}/${taxYear}`;
+    const job = { employerName: "Calder Joinery", startDate: `${currentTaxYearStart()}-06-01`, occupationalPension: false };
+    expect((await request(app).post(base).send(job)).body.code).toBe("RULE_TAX_YEAR_NOT_ENDED");
+    const added = await request(app).post(base).set("suspend-temporal-validations", "true").send(job);
+    expect(added.status).toBe(200);
+    const pay = { employment: { pay: { taxablePayToDate: 1, totalTaxToDate: 0 }, offPayrollWorker: false } };
+    const payPath = `${base}/${added.body.employmentId}/financial-details`;
+    expect((await request(app).put(payPath).send(pay)).body.code).toBe("RULE_TAX_YEAR_NOT_ENDED");
+    expect((await request(app).put(payPath).set("suspend-temporal-validations", "true").send(pay)).status).toBe(200);
+    const [{ employmentId }] = (await request(app).get(base)).body.employments;
+    expect((await request(app).post(`${base}/${employmentId}/ignore`)).body.code).toBe("RULE_TAX_YEAR_NOT_ENDED");
+  });
+
+  test.each([
+    [{ startDate: "LATE" }, "RULE_START_DATE_AFTER_TAX_YEAR_END"],
+    [{ cessationDate: "EARLY" }, "RULE_CESSATION_DATE_BEFORE_TAX_YEAR_START"],
+    [{ employerRef: "123/ AB1" }, "FORMAT_EMPLOYER_REF"],
+    [{ payrollId: "PAY_001" }, "FORMAT_PAYROLL_ID"],
+    [{ employerName: " Calder" }, "FORMAT_EMPLOYER_NAME"],
+  ])("a custom employment with %j is refused with %s", async (fields, code) => {
+    const dated = {
+      ...fields,
+      ...(fields.startDate === "LATE" ? { startDate: `${endedStart + 1}-04-06` } : {}),
+      ...(fields.cessationDate === "EARLY" ? { startDate: `${endedStart - 1}-05-01`, cessationDate: `${endedStart}-04-05` } : {}),
+    };
+    const response = await request(app)
+      .post(`/individuals/employments-income/${NINO}/${endedYear}`)
+      .send({ employerName: "Calder Joinery", startDate: `${endedStart}-06-01`, occupationalPension: false, ...dated });
+    expect(response.body.code).toBe(code);
+  });
+
+  test("a custom employment takes HMRC's employer reference and payroll id characters", async () => {
+    const response = await request(app)
+      .post(`/individuals/employments-income/${NINO}/${endedYear}`)
+      .send({
+        employerName: "Calder Joinery",
+        employerRef: "123/AB-12/X",
+        payrollId: "PAY-001/A#",
+        startDate: `${endedStart}-06-01`,
+        occupationalPension: false,
+      });
+    expect(response.status).toBe(200);
+  });
+
+  test("financial details need offPayrollWorker from 2023-24 and refuse it before", async () => {
+    const base = `/individuals/employments-income/${NINO}`;
+    const add = async (year, start) =>
+      (
+        await request(app)
+          .post(`${base}/${year}`)
+          .send({ employerName: "Calder", startDate: `${start}-06-01`, occupationalPension: false })
+      ).body.employmentId;
+    const recent = await add(endedYear, endedStart);
+    const pay = { taxablePayToDate: 1, totalTaxToDate: 0 };
+    const missing = await request(app).put(`${base}/${endedYear}/${recent}/financial-details`).send({ employment: { pay } });
+    expect(missing.body.code).toBe("MISSING_OFF_PAYROLL_WORKER");
+    const early = await add("2022-23", 2022);
+    const refused = await request(app)
+      .put(`${base}/2022-23/${early}/financial-details`)
+      .send({ employment: { pay, offPayrollWorker: true } });
+    expect(refused.body.code).toBe("NOT_ALLOWED_OFF_PAYROLL_WORKER");
+    expect((await request(app).put(`${base}/2022-23/${early}/financial-details`).send({ employment: { pay } })).status).toBe(200);
+  });
+
+  test("an employment id outside HMRC's UUID pattern is FORMAT_EMPLOYMENT_ID", async () => {
+    const response = await request(app).delete(`/individuals/employments-income/${NINO}/${endedYear}/4557ecb5-fd32-08cc-01f5-e6acd1099f3c`);
+    expect(response.body.code).toBe("FORMAT_EMPLOYMENT_ID");
+  });
+
+  test("a FORMAT_VALUE error names the field it is about", async () => {
+    const response = await request(app).put(`/individuals/dividends-income/uk/${NINO}/${taxYear}`).send({ ukDividends: -1 });
+    expect(response.body).toMatchObject({ code: "FORMAT_VALUE", paths: ["/ukDividends"] });
+  });
+
+  test.each([
+    [{ customerReference: "REF/1" }, "FORMAT_CUSTOMER_REF"],
+    [{ migrantMemReliefQopsRefNo: "QOPS/1" }, "FORMAT_QOPS_REF"],
+    [{ dblTaxationArticle: "ART/1" }, "FORMAT_DOUBLE_TAXATION_ARTICLE"],
+    [{ dblTaxationTreaty: "TREATY/1" }, "FORMAT_DOUBLE_TAXATION_TREATY"],
+    [{ dblTaxationCountryCode: "France" }, "FORMAT_COUNTRY_CODE"],
+    [{ dblTaxationCountryCode: "XYZ" }, "RULE_COUNTRY_CODE"],
+  ])("a contribution with %j is refused with %s", async (fields, code) => {
+    const response = await request(app)
+      .put(`/individuals/pensions-income/${NINO}/${taxYear}`)
+      .send({ overseasPensionContributions: [{ exemptEmployersPensionContribs: 1, ...fields }] });
+    expect(response.body.code).toBe(code);
+  });
+
+  test("a foreign pension in a country ISO does not list is RULE_COUNTRY_CODE", async () => {
+    const response = await request(app)
+      .put(`/individuals/pensions-income/${NINO}/${taxYear}`)
+      .send({ foreignPensions: [{ countryCode: "XYZ", taxableAmount: 1 }] });
+    expect(response.body).toMatchObject({ code: "RULE_COUNTRY_CODE", paths: ["/foreignPensions/0/countryCode"] });
   });
 
   test("answers 404 to a read under the NOT_FOUND scenario", async () => {
