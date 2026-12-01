@@ -109,8 +109,9 @@
             that has visited once keeps using HTTPS.
           </li>
           <li>
-            Responses also carry a Content Security Policy, <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options</code>,
-            <code>Referrer-Policy</code> and <code>Permissions-Policy</code> headers.
+            Responses also carry a Content Security Policy, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code> and
+            <code>Permissions-Policy</code> headers, and every page except the widgets other websites can embed carries
+            <code>X-Frame-Options: DENY</code>.
           </li>
         </ul>
       </section>
@@ -119,10 +120,10 @@
         <h2>Encryption and recovery at rest</h2>
         <ul>
           <li>Customer records are in Amazon DynamoDB tables. DynamoDB encrypts its tables at rest.</li>
-          <li>Point-in-time recovery is on for the DynamoDB tables.</li>
+          <li>Point-in-time recovery is on for every DynamoDB table that holds customer records.</li>
           <li>
             Scheduled backups keep daily copies for 35 days, weekly copies for 90 days and monthly copies for 7 years. A second AWS account
-            holds a copy of the backups in a vault with its own encryption key.
+            holds a copy of the daily and monthly backups in a vault with its own encryption key.
           </li>
           <li>
             Receipts for submissions to HMRC are kept for seven years. HMRC requires you to keep tax records for that time. Other retention
@@ -175,7 +176,10 @@
       <section id="operations">
         <h2>Monitoring and administration</h2>
         <ul>
-          <li>The production service has its own AWS account, apart from the test environment. Backups are copied to a third account.</li>
+          <li>
+            The production service has its own AWS account, apart from the test environment. The daily and monthly backups are copied to a
+            third account.
+          </li>
           <li>
             AWS CloudTrail records every change to the production account. Amazon GuardDuty watches for threats, and AWS Security Hub checks
             the account against the CIS AWS Foundations Benchmark.
@@ -255,7 +259,7 @@
             </tr>
             <tr>
               <td>Dependabot</td>
-              <td>Update proposals for GitHub Actions, npm and Maven dependencies</td>
+              <td>Update proposals for GitHub Actions, npm, Maven and Docker dependencies</td>
               <td>On a schedule</td>
             </tr>
             <tr>
