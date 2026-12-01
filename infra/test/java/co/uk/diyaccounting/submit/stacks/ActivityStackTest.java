@@ -90,7 +90,7 @@ class ActivityStackTest {
     void stackCreatesTheTelegramForwarderAndTheSignInActivityPublishFunctions() {
         Template template = Template.fromStack(synthActivityStack());
 
-        template.resourceCountIs("AWS::Lambda::Function", 2);
+        template.resourceCountIs("AWS::Lambda::Function", 3);
         template.hasResourceProperties(
                 "AWS::Lambda::Function", Match.objectLike(Map.of("FunctionName", "ci-env-sign-in-activity-publish")));
     }

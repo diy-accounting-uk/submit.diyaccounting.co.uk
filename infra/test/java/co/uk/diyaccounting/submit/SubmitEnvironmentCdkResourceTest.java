@@ -143,8 +143,8 @@ class SubmitEnvironmentCdkResourceTest {
         //      (one UpdateTable to enable, one DescribeTable to read the stream ARN)
         // TTL: passes, subscriptions, the due list and the Companies House cache join the tables that
         //      already had it; the cache has no PITR
-        Template.fromStack(env.dataStack).resourceCountIs("Custom::AWS", 160);
-        Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsurePitr", 70);
+        Template.fromStack(env.dataStack).resourceCountIs("Custom::AWS", 162);
+        Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsurePitr", 71);
         // The Companies House cache has no PITR, so a wait holds its TTL until the table is ACTIVE.
         Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsureTableActive", 1);
 
@@ -347,10 +347,11 @@ class SubmitEnvironmentCdkResourceTest {
         // deployment (each deployment's own alarm-state-change and stack-status rules still
         // target this same imported Lambda; that stays covered by OpsStackTest since OpsStack
         // isn't synthesized here), plus the sign-in activity publish Lambda the Pre Token
-        // Generation trigger invokes directly (no EventBridge rule of its own).
+        // Generation trigger invokes directly (no EventBridge rule of its own), plus the account
+        // activity record Lambda and its rule filtered to the history events.
         Template activity = Template.fromStack(env.activityStack);
-        activity.resourceCountIs("AWS::Lambda::Function", 2);
-        activity.resourceCountIs("AWS::Events::Rule", 1);
+        activity.resourceCountIs("AWS::Lambda::Function", 3);
+        activity.resourceCountIs("AWS::Events::Rule", 2);
         activity.hasResourceProperties(
                 "AWS::Events::Rule",
                 Match.objectLike(Map.of(
@@ -358,7 +359,7 @@ class SubmitEnvironmentCdkResourceTest {
                         "test-env-activity-telegram",
                         "EventPattern",
                         Match.objectLike(Map.of("detail-type", List.of("ActivityEvent"))))));
-        SubmitApplicationCdkSupport.assertStackHealthAlarm(activity, 2, 0, envRoutedPrefixes);
+        SubmitApplicationCdkSupport.assertStackHealthAlarm(activity, 3, 0, envRoutedPrefixes);
 
         // 8d) Email stack: the SES sender, the request queue, the worker and the event handler.
         Template email = Template.fromStack(env.emailStack);
