@@ -33,14 +33,15 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 
 | Repository | Rows | Count |
 |---|---|---|
-| spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15 | 13 |
+| spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP11 | 23 |
 | diy-accounting-archive | ARC1 | 1 |
-| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, CT35a, CT35d, CT35b, ISA3, ISA4, IAX3, ISA6, ISA5, IAX4, ISA7, IAX5, IAX6, PII12, CT35c, PII5, PII21, PII10 | 28 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, PII5, PII21, GAP17, GAP18, PII10 | 35 |
 
 **Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception, or runs reads and approved writes):
 
 | Row | Writes | Before |
 |---|---|---|
+| GAP1 | the engine accounts, schedules and book design for G2, G3, G6 to G10, G13 to G15 and unpaid share capital, part II plan section 8 | spreadsheets W5 (GAP2) and W6 (GAP3) |
 | PII9 | the GAAP evidence register, Part II plan section 6 | submit W8 (PII10) |
 
 **Left out:**
@@ -103,9 +104,36 @@ State: pending
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
+| gaap-statements | GAP2 | Sonnet | `app/lib/calculators/ltd.js` (the published balance sheet and its attribution twin), `app/lib/accounts-facts.js`, `app/lib/account-classes.js`, `app/lib/book-checks/ltd.js`, `app/templates/ltd/Financialaccounts.xlsx` (PubBalSht) and the ltd package outputs, the long-term debtor example and the reconciliation tests |
 | payroll-checks | PII15, then PII4 | Sonnet | `app/lib/book-checks.js` and the payroll check tests; `app/lib/diya-gl-edits.js`, `app/lib/diya-gl-roll-forward.js` and the lines schema (PII4) |
 
 PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), which also edits `diya-gl-edits.js`.
+
+State: pending
+
+**W6** (from W5's gated tip; GAP1's design on `main`)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-provisions | GAP3, then GAP4, then GAP5 | Sonnet | `app/lib/account-classes.js`, `app/lib/posting-rules.js`, `app/lib/scenario-extractor.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-checks/ltd.js`, the book and lines schemas, `app/lib/diya-gl-roll-forward.js`, `app/lib/diya-gl-edits.js` (the accounts a journal may not post to), `app/templates/ltd/Financialaccounts.xlsx` and the ltd package outputs, the example books and reconciliation tests |
+
+State: pending
+
+**W7** (from W6's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-assets | GAP6, then GAP7, then GAP8 | Sonnet | the W6 list, with the asset schedule, the stock and the published notes in `app/lib/calculators/ltd.js`, and the Stock, Schedule, TrialBalance, PubBalSht and PubNotes sheets of `Financialaccounts.xlsx` |
+
+State: pending
+
+**W8** (from W7's gated tip)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-finance | GAP9, then GAP10, then GAP11 | Sonnet | the W6 list, with `buildHirePurchase` in `app/lib/calculators/ltd.js`, `hpAgreements` in the book schema, and the hire purchase sheet of `Financialaccounts.xlsx` |
+
+The rows of each of W6 to W8 share every engine file, so each wave is one batch in sequence. The spreadsheets set branch takes W1 to W8, then pushes, and its release carries every engine GAP row before submit W7 pins it.
 
 State: pending
 
@@ -151,6 +179,7 @@ IAX1's design names the files: IAX2 and IAX3 build `HmrcItsaAddOnsStack`, IAX4 a
 | account-reads | ISA2 | Sonnet | the six `app/functions/hmrc/hmrcItsaAccount*` and `hmrcItsaCodingOut*`, `hmrcItsaPenaltiesGet.js` handlers, their Express routes |
 | cis | IAX2 | Sonnet | the CIS client, its simulator routes, its page section, its behaviour suite, `playwright.config.js`, `package.json` scripts |
 | ct-journey | CT35a, then CT35d, then CT35b | Sonnet | `web/public/lib/ct600-fields.js`, `web/public/companies-house/fileCompanyTaxReturn.page.js`, `web/unit-tests/ct600-fields.test.js`, `app/unit-tests/services/ct600Figures.test.js`, `app/unit-tests/services/ct600Xml.test.js`, `web/browser-tests/fileCompanyTaxReturn.browser.test.js`, the practice browser test |
+| gaap-going-concern | GAP12 | Sonnet | `web/public/companies-house/fileMicroEntityAccounts.html` and `.page.js`, `fileSmallCompanyAccounts.html` and `.page.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `web/public/lib/standard-wording.js`, `app/test-helpers/accountsDocumentCases.js`, their unit and browser tests |
 
 State: pending
 
@@ -161,6 +190,7 @@ State: pending
 | account-stack | ISA3 | Sonnet | `infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaAccountsStack.java`, `names/HmrcItsaAccountsNames.java`, `DataStack.java`, `DataNames.java`, the stack tests |
 | account-page | ISA4 | Sonnet | `web/public/hmrc/itsa/account.html`, `account.page.js`, `web/public/hmrc/itsa/dashboard.html` |
 | income | IAX3 | Sonnet | the dividends, savings, employments and pensions clients, simulator routes, page sections, behaviour suite, `playwright.config.js`, `package.json` scripts |
+| gaap-director-notes | GAP13, then GAP14 | Sonnet | the W2 list, with `app/services/microEntityAccountsFromResults.js` |
 
 State: pending
 
@@ -171,6 +201,7 @@ State: pending
 | sa-pay | ISA6 | Sonnet | PAY1's client and PAY3's widget, the two payment routes in ISA3's stack, `web/public/lib/carried-identifiers.js` |
 | practice-view | ISA5 | Sonnet | `web/public/practice.js` and its browser test |
 | reliefs | IAX4 | Sonnet | the reliefs and other-income clients, simulator routes, page sections, behaviour suite, `playwright.config.js`, `package.json` scripts |
+| gaap-small-notes | GAP15 | Sonnet | `web/public/companies-house/fileSmallCompanyAccounts.html` and `.page.js`, `app/services/smallCompanyAccountsRequest.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `app/services/smallCompanyAccountsFromResults.js`, their tests |
 
 State: pending
 
@@ -180,6 +211,7 @@ State: pending
 |---|---|---|---|
 | account-proof | ISA7 | Sonnet | `behaviour-tests/itsaAccount.behaviour.test.js`, `playwright.config.js`, `package.json` scripts |
 | biss | IAX5 | Sonnet | the Business Income Source Summary client, route and page section |
+| gaap-format1 | GAP16 | Sonnet | the W4 list, with `app/services/companiesHouseLastAccounts.js` |
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`.
 
@@ -202,7 +234,15 @@ State: pending
 
 State: pending
 
-**W8** (from W7's gated tip; needs PII9's register)
+**W7b** (from W7's gated tip; the release that PII5 pins carries GAP2 to GAP11)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| gaap-filed | GAP17, then GAP18 | Sonnet | `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `app/services/companiesHouseLastAccounts.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, both accounts pages, `web/public/widgets/books-import.js`, `mcp/lib/accounts-tools.js`, their tests |
+
+State: pending
+
+**W8** (from W7b's gated tip)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
@@ -212,7 +252,7 @@ State: pending
 
 **W9, the look wave** (from W8's gated tip)
 
-The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (CT36's scope text, IP1's bundles page, ISA4's account page, the IAX page sections, ISA6's panel, PII10's claim, PII12's security page), and `ui-ux-pro-max` on the guide's screenshots of those journeys. The pages behind UH3 are reviewed on the simulator lane.
+The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (CT36's scope text, IP1's bundles page, ISA4's account page, the IAX page sections, ISA6's panel, PII10's claim, PII12's security page, both accounts forms with GAP12's question and the GAP13 to GAP16 sections, and the documents GAP17 and GAP18 fill from a book), and `ui-ux-pro-max` on the guide's screenshots of those journeys. The pages behind UH3 are reviewed on the simulator lane.
 
 State: pending
 
@@ -227,7 +267,7 @@ State: pending
 1. **Spreadsheets first.** Push `claude/cairn-set`, open one pull request listing the rows by wave, `/watch`, `/auto-merge` with `--merge`. The release workflow publishes the new diya-gl to npm.
 2. **Submit W7 to W9** then build on the published release, and the submit set branch passes its gates.
 3. **Submit push.** Read the ci slots, push `claude/cairn-set`, one pull request listing the rows by wave, `/watch`.
-4. **ci proofs** on the one ci set, inside its self-destruct delay: SYN1 (the ci set's canaries on the new runtime), DSF1 (the ci set's destroy logs no ApiStack DELETE_FAILED), SES1 (a page opened on an expired session loads with no "You cannot use this yet"), CT36 (the three pages show the scope), IP1 and IP2 (the bundle and the day pass on ci, not on prod), ISA7 (`test:itsaAccountBehaviour-ci`), the IAX suites' `-ci` variants, IAX6 (a sandbox year), PII5 and PII10 (an accounts filing with an accrual on the simulator and the claim on ci), PII12 (the security page).
+4. **ci proofs** on the one ci set, inside its self-destruct delay: SYN1 (the ci set's canaries on the new runtime), DSF1 (the ci set's destroy logs no ApiStack DELETE_FAILED), SES1 (a page opened on an expired session loads with no "You cannot use this yet"), CT36 (the three pages show the scope), IP1 and IP2 (the bundle and the day pass on ci, not on prod), ISA7 (`test:itsaAccountBehaviour-ci`), the IAX suites' `-ci` variants, IAX6 (a sandbox year), PII5, GAP17 and PII10 (an accounts filing with an accrual, a provision and a long-term debtor on the simulator lane, and the claim on ci), PII12 (the security page).
 5. **`/auto-merge`** with `--merge`. `main`'s deploy is the one prod deploy; `deploy-finish.yml` destroys the outgoing set.
 6. **prod proofs:** SYN1's canaries pass on prod; DRV1's next nightly review passes on `main`; DSF1's destroy of the outgoing prod set sends no DELETE_FAILED alert; SES1 on prod; CT36's pages on prod; IP1 and IP2 not listed on prod (UH3 holds them); the ISA and IAX pages not listed on prod; PII10's claim on prod.
 
