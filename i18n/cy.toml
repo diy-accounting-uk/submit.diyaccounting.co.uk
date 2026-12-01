@@ -19860,14 +19860,6 @@ cy = '''Stripe'''
 hash = "cd1a9a0eefba"
 cy = '''Eich e-bost a’ch manylion talu, ar gyfer tanysgrifiadau a ffioedd ffeilio'''
 
-[strings."privacy.ireland-the-united-states-and-stripe-b6dd99"]
-hash = "b6dd990c54ee"
-cy = '''Iwerddon, yr Unol Daleithiau a lleoliadau eraill Stripe'''
-
-[strings."privacy.the-uk-extension-to-the-eu-7ce72a"]
-hash = "7ce72a390b89"
-cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau contract safonol gydag Atodiad y DU'''
-
 [strings."privacy.google-ce7706"]
 hash = "ce770667e5f9"
 cy = '''Google'''
@@ -19907,14 +19899,6 @@ cy = '''PayPal'''
 [strings."privacy.your-name-email-and-the-amount-375776"]
 hash = "37577654efab"
 cy = '''Eich enw, eich e-bost a’r swm pan fyddwch yn rhoi drwy PayPal'''
-
-[strings."privacy.luxembourg-and-paypal-s-other-locations-71d362"]
-hash = "71d3624fe820"
-cy = '''Lwcsembwrg a lleoliadau eraill PayPal'''
-
-[strings."privacy.paypal-s-binding-corporate-rules-13275f"]
-hash = "13275f492184"
-cy = '''Rheolau corfforaethol rhwymol PayPal'''
 
 [strings."privacy.companies-house-dbfbe8"]
 hash = "dbfbe8c46331"
@@ -32180,3 +32164,29 @@ cy = '''Eich mewngofnodi gyda Google; gyda’ch caniatâd, data ffugenwol Google
 [strings."privacy.your-sign-in-with-microsoft-and-d66b8f"]
 hash = "d66b8ff77dd6"
 cy = '''Eich mewngofnodi gyda Microsoft a, gyda’ch caniatâd, y tudalennau a welwch a’r digwyddiadau y mae tag UET Microsoft Advertising yn eu hanfon'''
+
+# == The privacy notice: each vendor's transfer safeguard and its terms ==
+
+[strings."privacy.the-united-states-india-and-stripe-c1495d"]
+hash = "c1495d08335a"
+cy = '''Yr Unol Daleithiau, India a lleoliadau eraill Stripe'''
+
+[strings."privacy.the-uk-extension-to-the-eu-de97a8"]
+hash = "de97a89c84cf"
+cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau contract safonol yr UE gydag Atodiad Trosglwyddo Data Rhyngwladol y DU, fel y mae <a href="https://stripe.com/gb/privacy" target="_blank" rel="noopener">polisi preifatrwydd</a> (yn Saesneg) a <a href="https://stripe.com/legal/dpa" target="_blank" rel="noopener">cytundeb prosesu data</a> (yn Saesneg) Stripe yn ei nodi'''
+
+[strings."privacy.the-uk-extension-to-the-eu-f2e560"]
+hash = "f2e560bfa0bf"
+cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau contract safonol Google, fel y mae <a href="https://policies.google.com/privacy/frameworks" target="_blank" rel="noopener">fframweithiau preifatrwydd</a> (yn Saesneg) a <a href="https://business.safety.google/adsprocessorterms/" target="_blank" rel="noopener">Telerau Prosesu Data Ads</a> (yn Saesneg) Google yn ei nodi'''
+
+[strings."privacy.the-uk-extension-to-the-eu-d79bbe"]
+hash = "d79bbe807570"
+cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau contract safonol, fel y mae <a href="https://privacy.microsoft.com/en-gb/privacystatement" target="_blank" rel="noopener">datganiad preifatrwydd</a> (yn Saesneg) Microsoft yn ei nodi'''
+
+[strings."privacy.where-paypal-s-privacy-statement-says-81e8b0"]
+hash = "81e8b0baa11e"
+cy = '''Lle mae datganiad preifatrwydd PayPal yn ei ddweud'''
+
+[strings."privacy.paypal-is-its-own-controller-for-af081b"]
+hash = "af081bc2498f"
+cy = '''PayPal yw rheolydd y taliad ei hun; mae ei <a href="https://www.paypal.com/uk/legalhub/paypal/privacy-full" target="_blank" rel="noopener">ddatganiad preifatrwydd</a> (yn Saesneg) yn dweud sut mae’n diogelu trosglwyddiad'''
