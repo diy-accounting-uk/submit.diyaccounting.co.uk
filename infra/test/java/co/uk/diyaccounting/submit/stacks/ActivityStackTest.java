@@ -89,6 +89,45 @@ class ActivityStackTest {
     }
 
     @Test
+    void anAccountActivityEventTheWriterCannotTakeEndsInADeadLetterQueueThatAlarms() {
+        Template template = Template.fromStack(synthActivityStack());
+
+        template.hasResourceProperties(
+                "AWS::SQS::Queue",
+                Match.objectLike(Map.of("QueueName", Match.stringLikeRegexp("-account-activity-dlq$"))));
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(Map.of(
+                        "Name",
+                        Match.stringLikeRegexp("-account-activity$"),
+                        "Targets",
+                        Match.arrayWith(List.of(Match.objectLike(Map.of(
+                                "DeadLetterConfig",
+                                Match.objectLike(Map.of("Arn", Match.anyValue())),
+                                "RetryPolicy",
+                                Match.objectLike(Map.of(
+                                        "MaximumRetryAttempts",
+                                        ActivityStack.ACCOUNT_ACTIVITY_DELIVERY_RETRIES)))))))));
+        template.hasResourceProperties(
+                "AWS::Lambda::EventInvokeConfig",
+                Match.objectLike(Map.of(
+                        "MaximumRetryAttempts",
+                        2,
+                        "DestinationConfig",
+                        Match.objectLike(
+                                Map.of("OnFailure", Match.objectLike(Map.of("Destination", Match.anyValue())))))));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        Match.stringLikeRegexp("^check-.*-account-activity-dlq-not-empty$"),
+                        "MetricName",
+                        "ApproximateNumberOfMessagesVisible",
+                        "Threshold",
+                        1)));
+    }
+
+    @Test
     void stackCreatesTheTelegramForwarderAndTheSignInActivityPublishFunctions() {
         Template template = Template.fromStack(synthActivityStack());
 

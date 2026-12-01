@@ -20,6 +20,10 @@ import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
+import software.amazon.awscdk.services.cloudwatch.Alarm;
+import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
+import software.amazon.awscdk.services.cloudwatch.MetricOptions;
+import software.amazon.awscdk.services.cloudwatch.TreatMissingData;
 import software.amazon.awscdk.services.dynamodb.ITable;
 import software.amazon.awscdk.services.dynamodb.Table;
 import software.amazon.awscdk.services.events.EventBus;
@@ -28,8 +32,12 @@ import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.events.targets.LambdaFunction;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
+import software.amazon.awscdk.services.lambda.EventInvokeConfigOptions;
+import software.amazon.awscdk.services.lambda.destinations.SqsDestination;
 import software.amazon.awscdk.services.sns.Topic;
 import software.amazon.awscdk.services.sns.subscriptions.EmailSubscription;
+import software.amazon.awscdk.services.sqs.Queue;
+import software.amazon.awscdk.services.sqs.QueueEncryption;
 import software.constructs.Construct;
 
 public class ActivityStack extends Stack {
@@ -37,6 +45,9 @@ public class ActivityStack extends Stack {
     // The sources the history's events are published from: publishActivityEvent sets
     // "diy.<site>" (app/lib/activityAlert.js), and every history event is the submit site's.
     public static final List<String> ACCOUNT_ACTIVITY_SOURCES = List.of("diy.submit");
+
+    // EventBridge's retries of an event it could not deliver to the writer, before the dead letter queue.
+    public static final int ACCOUNT_ACTIVITY_DELIVERY_RETRIES = 8;
 
     // The activity events the customer's account activity history records; the same list, by
     // kind, is ACCOUNT_ACTIVITY_EVENTS in app/services/accountActivity.js.
@@ -73,6 +84,7 @@ public class ActivityStack extends Stack {
     public final Lambda telegramForwarderLambda;
     public final Lambda signInActivityPublishLambda;
     public final Lambda accountActivityRecordLambda;
+    public final Queue accountActivityDeadLetterQueue;
 
     @Value.Immutable
     public interface ActivityStackProps extends StackProps, SubmitStackProps {
@@ -323,6 +335,23 @@ public class ActivityStack extends Stack {
                         .errorsAlarmDatapointsToAlarm(2)
                         .build());
 
+        // An event the writer cannot take ends in this queue: EventBridge puts an event there when
+        // its delivery fails after its retries, and the function's async invoke config puts one
+        // there when the write itself throws after Lambda's retries. A message in it is a history
+        // row lost, so it raises the stack's health alarm.
+        this.accountActivityDeadLetterQueue = Queue.Builder.create(
+                        this, props.resourceNamePrefix() + "-AccountActivityDeadLetterQueue")
+                .queueName(props.sharedNames().activity.accountActivityRecordDeadLetterQueueName)
+                .encryption(QueueEncryption.SQS_MANAGED)
+                .enforceSsl(true)
+                .retentionPeriod(Duration.days(14))
+                .build();
+        this.accountActivityRecordLambda.ingestLambda.configureAsyncInvoke(EventInvokeConfigOptions.builder()
+                .retryAttempts(2)
+                .maxEventAge(Duration.hours(6))
+                .onFailure(new SqsDestination(this.accountActivityDeadLetterQueue))
+                .build());
+
         Rule.Builder.create(this, "AccountActivityRule")
                 .ruleName(props.resourceNamePrefix() + "-account-activity")
                 .eventBus(this.activityBus)
@@ -332,8 +361,27 @@ public class ActivityStack extends Stack {
                         .detail(Map.of("event", ACCOUNT_ACTIVITY_EVENTS))
                         .build())
                 .targets(List.of(LambdaFunction.Builder.create(this.accountActivityRecordLambda.ingestLambda)
+                        .deadLetterQueue(this.accountActivityDeadLetterQueue)
+                        .retryAttempts(ACCOUNT_ACTIVITY_DELIVERY_RETRIES)
+                        .maxEventAge(Duration.hours(6))
                         .build()))
                 .build();
+
+        Alarm accountActivityDeadLetterAlarm = Alarm.Builder.create(
+                        this, props.resourceNamePrefix() + "-AccountActivityDeadLetterAlarm")
+                .alarmName("check-" + props.resourceNamePrefix() + "-account-activity-dlq-not-empty")
+                .alarmDescription("An account activity event was not written and sits in the dead letter queue")
+                .metric(this.accountActivityDeadLetterQueue.metricApproximateNumberOfMessagesVisible(
+                        MetricOptions.builder()
+                                .period(Duration.minutes(5))
+                                .statistic("Maximum")
+                                .build()))
+                .threshold(1)
+                .evaluationPeriods(1)
+                .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
+        this.accountActivityRecordLambda.healthChecks.add(accountActivityDeadLetterAlarm);
 
         ITable accountActivityTable = Table.fromTableName(
                 this, "ImportedAccountActivityTable", props.sharedNames().data.accountActivityTableName);

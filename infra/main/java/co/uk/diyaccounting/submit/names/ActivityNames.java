@@ -34,6 +34,7 @@ public class ActivityNames {
     public String accountActivityRecordLambdaFunctionName;
     public String accountActivityRecordLambdaArn;
     public String accountActivityRecordProvisionedConcurrencyLambdaAliasArn;
+    public String accountActivityRecordDeadLetterQueueName;
 
     public ActivityNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
 
@@ -65,6 +66,7 @@ public class ActivityNames {
                 .formatted(props.regionName, props.awsAccount, this.accountActivityRecordLambdaFunctionName);
         this.accountActivityRecordProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.accountActivityRecordLambdaArn, root.provisionedConcurrencyAliasName);
+        this.accountActivityRecordDeadLetterQueueName = "%s-account-activity-dlq".formatted(root.envResourceNamePrefix);
         this.activityBusName = "%s-activity-bus".formatted(root.envResourceNamePrefix);
         this.feedbackEngagementTopicName = "%s-feedback-engagement".formatted(root.envResourceNamePrefix);
         this.feedbackEngagementTopicArn =
