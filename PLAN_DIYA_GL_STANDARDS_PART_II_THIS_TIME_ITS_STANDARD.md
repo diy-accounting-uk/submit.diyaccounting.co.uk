@@ -249,3 +249,170 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 - **Do**: pin the diya-gl release carrying PII19; when Submit files revised accounts (`PLAN_AMENDED_ACCOUNTS.md`, the amend journeys) or an amended Company Tax Return, the filing it records in the book (the books page's filing link, GLS14) names the filing it revises; the MCP book tools show the revision.
 - **Tests**: the amend journey on the simulator lane records a revision in the book.
 - **Achieves**: the book's register matches what Companies House and HMRC hold after an amendment.
+
+## 7. The payroll ledger design (PII13)
+
+PII14 to PII17 build from this section, and `PLAN_MICRO_PAYROLL.md` PR2, PR3, PR4 and PR6 read it. Code paths are in `../spreadsheets.diyaccounting.co.uk` at `a0be4c3`. HMRC's rules are from GOV.UK, read on 2026-12-01:
+
+- FPS and EPS fields: https://www.gov.uk/guidance/what-payroll-information-to-report-to-hmrc
+- 2026 to 2027 rates: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027
+- Statutory pay recovery: https://www.gov.uk/recover-statutory-payments
+- Employment Allowance: https://www.gov.uk/claim-employment-allowance
+- Student loans: https://www.gov.uk/guidance/special-rules-for-student-loans
+- Payrolled benefits: https://www.gov.uk/guidance/prepare-for-mandatory-payrolling-of-benefits-in-kind
+- Salary sacrifice: https://www.gov.uk/guidance/salary-sacrifice-and-the-effects-on-paye
+- Leavers: https://www.gov.uk/employee-leaving
+- Directors' NI: https://www.gov.uk/government/publications/ca44-national-insurance-for-company-directors
+- RTI technical specifications: https://www.gov.uk/government/collections/real-time-information-online-internet-submissions-support-for-software-developers
+
+### 7.1 The rules the design follows
+
+- One payroll line is one payment to one employee, as today (`buildPayroll`, `app/lib/scenario-extractor.js` line 801). Its `postingDate` is the FPS "Payment date": the day the employee was paid, not the day the payroll ran.
+- `diya-gl:grossPay` is the cash pay for the period after any salary sacrifice. It includes statutory pay and excludes payrolled benefits, as the Payslips "GROSS WAGES" column does (`Payslips.xlsx` month tab, M51 is H51 + K51 + L51). `amount` stays equal to `diya-gl:grossPay` (`derivePayrollNetAndAmount`, `app/lib/diya-gl-edits.js` line 130).
+- The line stores what was paid and deducted. It does not store taxable pay, NI-able pay or the earnings bands: PR3 derives them from these fields and the register. It does not store year-to-date figures either, except as filed (7.2, `diya-gl:yearToDate`).
+- An EPS is not a payment to an employee, so it is not a line. The book holds each EPS in a register (7.4), and the set-offs it makes against PAYE post from that register, as `yearEndPostings` (`app/lib/posting-rules.js` line 325) posts from the book's other registers.
+- XBRL GL has no payroll module. Every new field is a `diya-gl:` extension, as the five payroll fields are now (`diya-gl-lines-v3.schema.json` lines 168 to 196).
+
+### 7.2 The pay-run line fields
+
+Each field is optional and allowed on a payroll line only (`sourceJournalID` "payroll"). Amounts are pounds, at least 0, to the penny.
+
+| Field | Type | Meaning | FPS item it feeds |
+| --- | --- | --- | --- |
+| `diya-gl:taxMonth` | integer 1 to 12 | The tax month the payment date falls in, for an employee paid monthly, quarterly, twice a year or yearly | Tax month number |
+| `diya-gl:taxWeek` | integer 1 to 56 | The tax week the payment date falls in, for an employee paid weekly, fortnightly or four-weekly (weeks 53, 54 and 56 are HMRC's) | Tax week number |
+| `diya-gl:earningsPeriods` | integer, at least 1, default 1 | Earnings periods the payment covers (3 for a week's pay plus two weeks' holiday pay in advance) | Number of earnings periods covered |
+| `diya-gl:taxCode` | string | The tax code operated on this payment; the register's `taxCode` is the current code | Employee tax code |
+| `diya-gl:taxCodeBasis` | `cumulative` or `week1-month1` | How the code was operated | Week 1/Month 1 indicator |
+| `diya-gl:niCategory` | one letter | The NI category letter operated | National Insurance category letter |
+| `diya-gl:studentLoan` | amount | Student loan deduction, any plan | Student Loan repayment recovered |
+| `diya-gl:postgraduateLoan` | amount | Postgraduate loan deduction | Postgraduate Loan repayment recovered |
+| `diya-gl:pensionEmployee` | amount | The employee's contribution deducted from pay; the register's pension basis says whether it came off before tax (net pay) or after (relief at source) | Employee pension contributions, net pay or not net pay |
+| `diya-gl:pensionEmployer` | amount | The employer's contribution, including any salary sacrificed into the pension | none (the pension scheme's file, PR6) |
+| `diya-gl:salarySacrifice` | amount | Cash pay given up under the contract this period. `grossPay` is already after it; it posts nothing | none (payslip, and the minimum wage check in PR3) |
+| `diya-gl:statutorySickPay` | amount | SSP inside `grossPay` | none (SSP is not recoverable) |
+| `diya-gl:statutoryMaternityPay` | amount | SMP inside `grossPay` | SMP year to date |
+| `diya-gl:statutoryPaternityPay` | amount | SPP inside `grossPay` | SPP year to date |
+| `diya-gl:statutorySharedParentalPay` | amount | ShPP inside `grossPay` | ShPP year to date |
+| `diya-gl:statutoryAdoptionPay` | amount | SAP inside `grossPay` | SAP year to date |
+| `diya-gl:statutoryParentalBereavementPay` | amount | SPBP inside `grossPay` | SPBP year to date |
+| `diya-gl:statutoryNeonatalCarePay` | amount | SNCP inside `grossPay` | SNCP year to date |
+| `diya-gl:payrolledBenefits` | amount | Cash equivalent of benefits in kind taxed through payroll this period. It is taxable pay, not cash, and posts nothing | Benefits this period taxed through payroll |
+| `diya-gl:class1ANI` | amount | Employer's Class 1A NI on payrolled benefits this period | Class 1A as the 2027-28 RTI specification states it |
+| `diya-gl:otherDeductions` | amount | Deductions from net pay paid to a third party, such as an attachment of earnings | Deductions from net pay |
+| `diya-gl:yearToDate` | object | The year-to-date figures as filed on this payment's FPS: `taxablePay`, `incomeTax`, `employeeNI`, `employerNI`, `studentLoan`, `postgraduateLoan`, `pensionNetPay`, `pensionNotNetPay`, `payrolledBenefits`, and each statutory pay | the FPS's year-to-date items |
+
+`diya-gl:netPay` becomes `grossPay` less `incomeTax`, `employeeNI`, `studentLoan`, `postgraduateLoan`, `pensionEmployee` and `otherDeductions`. Its definition in the lines schema (line 192) changes, and so does its derivation (`app/lib/diya-gl-edits.js` line 134). A line without the new fields keeps today's net pay.
+
+The FPS is due on or before payday, and payrolling benefits is mandatory from 6 April 2027 for company cars and fuel, vans and fuel, and medical insurance (all other benefits except loans and accommodation from 6 April 2028). PR3 computes the figures and PR6 writes them as these fields. `diya-gl:yearToDate` is written only when Submit filed the FPS, so the book keeps what HMRC holds.
+
+### 7.3 The employee register fields RTI needs (no identity)
+
+These are added to `employees` items (`diya-gl-book-v3.schema.json` line 223); all are optional. `employeeID` is already the unique payroll ID the FPS asks for. National Insurance number, date of birth, address and gender are PII16's.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `leavingDate` | date | The last day of employment; the FPS carries it with the final payment, or in the first FPS of the next tax year when the employee leaves on or after 6 April |
+| `studentLoanPlan` | `1`, `2`, `4` or `5` | The plan on HMRC's SL1 start notice; absent when no loan is repaid |
+| `postgraduateLoan` | boolean | A PGL1 start notice was received |
+| `pension` | object | `scheme` (the scheme's name), `reference` (the employer's scheme reference), `basis` (`net-pay` or `relief-at-source`), `joined` and `left` (dates) |
+| `directorNIMethod` | `AN` or `AL` | The director's NI method: the annual earnings period, or the alternative arrangement. Required when `isDirector` is true and the director is paid through RTI |
+| `directorAppointed` | date | The day of appointment, from which PR3 counts the director's pro rata earnings period and the FPS gets "week of appointment" |
+| `hoursBand` | `A` to `E` | HMRC's band for hours normally worked |
+| `irregularPayment` | boolean | The FPS's irregular payment pattern indicator |
+| `starterDeclaration` | `A`, `B` or `C` | The starter checklist statement, for the first FPS |
+| `taxYearToDate` | object | The employee's figures for the tax year the book opens in, up to the day before the book's period starts, with the same keys as `diya-gl:yearToDate` and a `taxYear` such as `2027-28` |
+
+A book's year can end in any month, so a tax year can span two books. `taxYearToDate` carries the part of the tax year that sits in the earlier book. `rollForward` (`app/lib/diya-gl-roll-forward.js` line 484) writes it from the old book's register and lines. It keeps an employee whose `leavingDate` falls in the tax year the new book opens in, because the FPS that reports a leaving date on or after 6 April goes in that tax year.
+
+### 7.4 The EPS register
+
+`employerPaymentSummaries` is a new top-level array in the book schema. It holds one item per EPS sent, in tax-month order:
+
+- `taxYear` and `taxMonth`: which tax month the EPS is for.
+- `statutoryPayRecovered`: the amounts reclaimed so far in the tax year, keyed `smp`, `spp`, `shpp`, `sap`, `spbp` and `sncp`. Each key holds `reclaimed` and `compensation`, the National Insurance compensation under Small Employers' Relief, as the EPS reports them.
+- `smallEmployersRelief`: true when Class 1 NI for the last complete tax year was £45,000 or less. That gives 109% recovery; otherwise it is 92%.
+- `employmentAllowance`: true on the EPS that claims the allowance for the tax year.
+- `employmentAllowanceUsedBroughtForward`: the allowance already set against employer NI in the tax year before the book opens. It sits on the book's first item of a tax year.
+- `cisDeductionsSuffered`: the year-to-date total, for a company.
+- `noPaymentFrom` and `noPaymentTo`: the months with no employee paid.
+
+EPS amounts are year-to-date, as HMRC's fields are. A posting takes the increase over the previous item of the same tax year.
+
+### 7.5 The accounts
+
+| Account | Chart | Class and side | FRS 105 line | FRS 102 concept | Workbook home |
+| --- | --- | --- | --- | --- | --- |
+| `2170` Pension contributions due | Company, `accounts.liabilities` | liability, C | creditors within one year | `TradeCreditorsTradePayables` with the 2150 and 2160 note (`app/lib/account-classes.js` line 136) | TrialBalance row 30, with 2160 |
+| `employers-pension` Employer's pension contributions | posting account (`POSTING_ACCOUNTS`, `app/lib/posting-rules.js` line 59) | expense, D | staff costs | `AdministrativeExpenses` | TrialBalance rows 64 and 66, inside wages |
+| `statutory-pay-recovered` Statutory pay recovered | posting account | expense, C | staff costs | `AdministrativeExpenses` | TrialBalance rows 64 and 66, less WagesInterface I, as now |
+| 2400 PAYE | unchanged | | | | row 34; now also takes student and postgraduate loans and Class 1A |
+| 2160 Deductions from wages due | unchanged | | | | row 30; now takes `otherDeductions` only |
+
+The workbook keeps its TrialBalance rows. Every row is a fixed reference for PubBalSht, PubP&L and the engine (for example `TRIAL_BALANCE_ENTERTAINMENT_ROW`, `app/lib/calculators/ltd.js` line 128). So 2170 shares row 30 and the employer's pension shares the wages rows. Both reach the same published lines a new row would: creditors within one year, and staff costs. The book keeps them as separate accounts. `OPENING_BALANCE_LINES` (`app/lib/scenario-extractor.js` line 250) gains 2170 as `pension_contributions_due`, and the book schema's opening balances gain `pensionContributionsDue` beside `wageDeductionsDue` (line 392). The roll forward carries 2170 as it carries 2160 (`app/lib/diya-gl-roll-forward.js` lines 259 and 332). Paying the pension scheme is a bank line, and no bank code clears 2160 or 2170 today (`BANK_CODE_ACCOUNTS`, `app/lib/posting-rules.js` line 99; TrialBalance row 30 has no code in column C). PII14 makes three changes so a bank line can pay 2170:
+
+- adds bank code `PN` (pension) to the enum (`diya-gl-lines-v3.schema.json` line 161);
+- adds `PN` to `BANK_CODE_ACCOUNTS`, posting to 2170;
+- gives `PN` a column in the bank workbooks, which TrialBalance H30:K30 read.
+
+A Self Employed book has no balance sheet postings (`assertCompany`, `app/lib/posting-rules.js` line 170). Its wages figure (WagesInterface C and H, `app/lib/calculators/se.js` lines 1071 to 1076) takes the employer's pension as well. The deductions reach only the Payslips workbook.
+
+### 7.6 The postings
+
+`payrollPostings` (`app/lib/posting-rules.js` line 244) posts each payroll line as follows. Missing fields count as 0, so a line written today posts as it does now.
+
+| Account | Debit | Credit |
+| --- | --- | --- |
+| `paye-wages` or `directors-paye-wages` | `grossPay` | |
+| `employers-ni` | `employerNI` + `class1ANI` | |
+| `employers-pension` | `pensionEmployer` | |
+| 2400 PAYE | | `incomeTax` + `employeeNI` + `employerNI` + `class1ANI` + `studentLoan` + `postgraduateLoan` |
+| 2170 pension contributions due | | `pensionEmployee` + `pensionEmployer` |
+| 2160 deductions from wages due | | `otherDeductions` |
+| 2150 net wages | | `netPay` |
+
+The entry balances: the credits sum to `grossPay` + `employerNI` + `class1ANI` + `pensionEmployer`, because `netPay` is `grossPay` less every deduction. Student and postgraduate loans credit PAYE because HMRC collects them with PAYE in the one monthly payment (`https://www.gov.uk/pay-paye-tax`), coded `RP`. `POSTING_RULES` (line 147) states the new legs.
+
+The EPS register posts, per tax month, the increase over the previous EPS of the tax year:
+
+| Set-off | Debit | Credit |
+| --- | --- | --- |
+| Statutory pay recovered: `reclaimed` plus `compensation`, over the six kinds | 2400 PAYE | `statutory-pay-recovered` |
+| Employment Allowance: the employer NI of the tax month's lines, up to what remains of the year's allowance (`taxRates.nationalInsurance.employmentAllowance`, book schema line 848, £10,500 for 2026 to 2027), once the register claims it | 2400 PAYE | `employers-ni` |
+| CIS deductions suffered | 2400 PAYE | 2410 CIS |
+
+`buildTrialBalance` (`app/lib/calculators/ltd.js` line 1602) and the workbook get the same figures through these Financialaccounts.xlsx changes, which PII14 makes with the package regeneration and the reconciliation:
+
+- WagesInterface F becomes month Q1 only, today P1 plus Q1 less the directors' F. TrialBalance L30 keeps reading F.
+- WagesInterface gains columns: student and postgraduate loans (month P1), the employer's pension, Class 1A, the Employment Allowance used and the CIS set-off. The engine writes the last four from the book, as it writes C, D, E and H (`buildWagesInterface`, line 1208).
+- TrialBalance L34 also credits the loans and Class 1A, and debits the Employment Allowance and CIS set-offs. L32 credits the CIS set-off. L64 and L66 add the employer's pension, and L67 adds Class 1A less the Employment Allowance.
+
+### 7.7 The Payslips workbook
+
+The engine fills the month tab from the book, in place of today's zeros:
+
+- **Student loan column (P)**: `studentLoan` + `postgraduateLoan` per employee row and in P1. Today P1 is 0 (`app/lib/calculators/ltd.js` line 859 and `app/lib/calculators/se.js` line 1693, through `PAYE_SCHEDULE_MONTH_TAB_CELLS`, `app/lib/payslips-layout.js` line 203).
+- **Other deductions (Q)**: `pensionEmployee` + `otherDeductions`.
+- **Statutory pay (H, with its kind in G)**: the line's statutory pay. G1 and Q1 are 0 today (`app/lib/calculators/se.js` lines 1695 to 1697).
+- **PAYE schedule (`buildPayslipsPayment`, line 1230)**: the student loan and statutory pay columns are filled.
+
+`PAYSLIPS_ENTRY_COLUMNS` (`app/lib/payslips-layout.js` line 80) gains G, H, P and Q. The template keeps one column for both loans and one statutory pay kind per row, so the payslip shows their totals. The FPS reads the line, which keeps them apart.
+
+### 7.8 The checks (PII15)
+
+Each check reports before it rejects, and each flips when one input is corrupted:
+
+| Check id | What it checks |
+| --- | --- |
+| `book-payroll-line-balances` | `grossPay` equals `netPay` plus every deduction field, to the penny |
+| `book-payroll-statutory-within-gross` | The statutory pay fields sum to no more than `grossPay` |
+| `book-payroll-tax-period` | `taxMonth` or `taxWeek` is the one the payment date falls in, the one the register's pay frequency asks for, and is given when the line carries any other new field |
+| `book-payroll-year-to-date-agrees` | For a line with `diya-gl:yearToDate`, the register's `taxYearToDate` plus the employee's lines of that tax year up to and including this one equal the filed figures |
+| `book-payroll-register-complete` | A line with a loan has a `studentLoanPlan` or `postgraduateLoan` on its employee; a line with a pension has `pension`; a director paid through RTI has `directorNIMethod`; no line is dated after its employee's `leavingDate` |
+| `book-payroll-eps-matches` | Each EPS item: `reclaimed` equals the year-to-date statutory pay of its kind times 92%, or 100% with `compensation` at 9% when `smallEmployersRelief` (109% in all; PR3 confirms the split against the RTI specification); the Employment Allowance used is no more than the year's employer NI or the allowance, and not claimed when the only employee paid with employer NI is a sole director; `cisDeductionsSuffered` is no more than the CIS withheld on the tax year's sales lines |
+
+They sit beside PII8's PAYE reconciliation. The reconciliation now takes PAYE due as the 2400 credits less the EPS set-offs, so a pay run with a student loan or an EPS reclaim does not show as a difference.
+
+### 7.9 The schema version
+
+This is a minor change within diya-gl/3. Every new field and register is optional, and `diya-gl:formatVersion` stays `diya-gl/3` (`FORMAT_VERSION_V3`, `app/lib/diya-gl-v3.js` line 19). Every existing book validates unchanged and posts the same figures, and no migration runs. Both schemas set `additionalProperties: false` (lines schema line 9), so a diya-gl release before PII14 refuses a book that uses a new field. Submit pins the release that carries PII14 before PR6 writes one. Both schema files, the spec page (`app/bin/build-diya-gl-spec.js`, PII17) and `book_format` in the MCP describe the fields.

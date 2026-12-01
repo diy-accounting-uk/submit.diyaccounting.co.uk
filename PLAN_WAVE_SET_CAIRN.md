@@ -40,7 +40,6 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | Row | Writes | Before |
 |---|---|---|
 | PII1 | the journal and accruals design, Part II plan section 5 | spreadsheets W2 (PII2), W3 (PII3) |
-| PII13 | the payroll ledger design, Part II plan | spreadsheets W3 (PII14) |
 | PII9 | the GAAP evidence register, Part II plan section 6 | submit W8 (PII10) |
 | IAX1 | the add-ons design, `PLAN_ITSA_APPROVAL.md` | submit W2 (IAX2) |
 | CT35 | the specification and obligations record, private (HMRC's CT600 2027 feedback is due 2026-12-04) | CT37, after the deploy |
@@ -77,12 +76,12 @@ State: building. Wave branch `claude/cairn-w01` (a0be4c32a) in `../spreadsheets.
 
 State: pending
 
-**W3** (from W2's gated tip; PII14 needs PII13's design on `main`)
+**W3** (from W2's gated tip; PII13's design is on `main`)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | payroll | PII14, then PII16 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, both v3 schemas, the payroll results in `app/lib/calculators/ltd.js` and `se.js`, `app/lib/diya-gl-edits-ltd.js`, `app/lib/book-checks.js` (PII16's RTI check) |
-| workbook | PII3 | Sonnet | `app/templates/ltd/Financialaccounts.xlsx`, the ltd package outputs and their reconciliation tests |
+| workbook | PII3, then PII14's workbook commit | Sonnet | `app/templates/ltd/Financialaccounts.xlsx`, the bank and Payslips workbooks, the ltd package outputs and their reconciliation tests |
 
 PII14 and PII16 each bump a schema version; they land in that order inside the batch. PII4 moved to W5: its check is in `book-checks.js` and its reversal mark may change the lines schema, both owned by the payroll batch here.
 
@@ -141,7 +140,7 @@ The wave branches live in this checkout as `claude/cairn-w01` and on. Code rows 
 
 `i18n/cy.toml`, `app/http-simulator/server.js`, `app/bin/server.js` (the Express routes) and `web/public/submit.catalogue.toml` are registries in every wave: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`. When W1 starts, the coordinator asks the operator for the `diya-submit-prod` yes that DRV1's batch needs.
 
-State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 to indigo, PII13 to jasper, PII9 to lantern, IAX1 to maple (kestrel's sync was refused); CT35 runs as a laptop agent; PII11 is done (8dd7bb8). IP1's Stripe prices run on the laptop when epoch's branch lands. Landed: none.
+State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 to indigo, PII13 to jasper (on `main` 2026-12-01), PII9 to lantern, IAX1 to maple (kestrel's sync was refused); CT35 runs as a laptop agent; PII11 is done (8dd7bb8). IP1's Stripe prices run on the laptop when epoch's branch lands. Landed: none.
 
 **W2** (from W1's gated tip; IAX2 needs IAX1's design on `main`)
 
