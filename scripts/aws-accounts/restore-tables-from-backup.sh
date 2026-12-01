@@ -23,6 +23,8 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
 # --- Colors ---
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -46,6 +48,7 @@ CRITICAL_TABLES=(
   "${ENV}-env-hmrc-api-requests"
   "${ENV}-env-passes"
   "${ENV}-env-subscriptions"
+  "${ENV}-env-erasures"
 )
 
 # --- Parse arguments ---
@@ -68,6 +71,7 @@ while [[ $# -gt 0 ]]; do
         "${ENV}-env-hmrc-api-requests"
         "${ENV}-env-passes"
         "${ENV}-env-subscriptions"
+        "${ENV}-env-erasures"
       )
       shift 2
       ;;
@@ -95,6 +99,7 @@ while [[ $# -gt 0 ]]; do
       echo "  {env}-env-hmrc-api-requests   HMRC API audit log (~48 MB, TTL-managed)"
       echo "  {env}-env-passes              Invitation pass codes"
       echo "  {env}-env-subscriptions       Stripe subscription data"
+      echo "  {env}-env-erasures            The erasure record (hashed sub and date of each erasure)"
       echo ""
       echo "Tables NOT copied (ephemeral/rebuilt):"
       echo "  {env}-env-bundle-capacity               Rebuilt by Lambda"
@@ -314,7 +319,8 @@ copy_table() {
 # --- Main ---
 TOTAL_SUCCESS=0
 TOTAL_FAILED=0
-TOTAL_SKIPPED=0
+# The copy reads each source table as it stands from here on, so this is its recovery point.
+COPY_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 for TABLE in "${CRITICAL_TABLES[@]}"; do
   echo ""
@@ -326,6 +332,33 @@ for TABLE in "${CRITICAL_TABLES[@]}"; do
     TOTAL_FAILED=$((TOTAL_FAILED + 1))
   fi
 done
+
+# --- Erasures since the copy began ---
+# Before the target takes traffic, delete again the data of anyone erased in the source after the
+# copy began: the source's erasure record holds them, and its own copy moved with the tables.
+echo ""
+echo -e "${CYAN}--- Erasures since ${COPY_STARTED_AT} ---${NC}"
+ERASED_FILE="$(mktemp)"
+AWS_PROFILE="${SOURCE_PROFILE}" AWS_REGION="${REGION}" \
+  node "${SCRIPT_DIR}/../erasures-since.js" "${ENV}" "${COPY_STARTED_AT}" > "${ERASED_FILE}"
+ERASED_COUNT=$(grep -c . "${ERASED_FILE}" || true)
+echo "  Erased since the copy began: ${ERASED_COUNT}"
+if [[ "${DRY_RUN}" == "true" ]]; then
+  echo -e "  ${YELLOW}Would delete their data again from each copied table${NC}"
+else
+  while IFS= read -r HASHED_SUB; do
+    [[ -n "${HASHED_SUB}" ]] || continue
+    for TABLE in "${CRITICAL_TABLES[@]}"; do
+      [[ "${TABLE}" == "${ENV}-env-erasures" ]] && continue
+      AWS_PROFILE="${TARGET_PROFILE}" AWS_REGION="${REGION}" \
+        node "${SCRIPT_DIR}/../delete-user-data.js" "${ENV}" \
+          --hashed-sub "${HASHED_SUB}" \
+          --restored-table "${TABLE}=${TABLE}" \
+          --confirm
+    done
+  done < "${ERASED_FILE}"
+fi
+rm -f "${ERASED_FILE}"
 
 # --- Summary ---
 echo ""
