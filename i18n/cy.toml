@@ -34635,10 +34635,6 @@ cy = '''Mae pob nodyn yn cael ei argraffu yn y cyfrifon pan fyddwch yn ei lenwi.
 hash = "094d100b59be"
 cy = '''Digwyddiadau ar ôl y cyfnod adrodd'''
 
-[strings."ch-small-company.related-party-transactions-7325c5"]
-hash = "7325c5f186cc"
-cy = '''Trafodion â phartïon cysylltiedig'''
-
 [strings."ch-small-company.note-d8da2c"]
 hash = "d8da2c49df39"
 cy = '''Nodyn'''
@@ -34809,3 +34805,24 @@ cy = '''Beth ydyw'''
 [strings."ch-small-company.add-another-exceptional-item-640474"]
 hash = "640474dc14c6"
 cy = '''Ychwanegu eitem eithriadol arall'''
+
+# == The small company accounts form's related party transactions, ids ch-small-company.* ==
+[strings."ch-small-company.related-party-transactions-one-row-for-044ae8"]
+hash = "044ae800745b"
+cy = '''Trafodion â phartïon cysylltiedig: un rhes ar gyfer pob trafodiad i’w ddatgelu.'''
+
+[strings."ch-small-company.the-related-party-and-the-relationship-80b37f"]
+hash = "80b37f771b42"
+cy = '''Y parti cysylltiedig a’r berthynas'''
+
+[strings."ch-small-company.the-transaction-f5ea41"]
+hash = "f5ea41841fbf"
+cy = '''Y trafodiad'''
+
+[strings."ch-small-company.amount-of-the-transaction-0c602f"]
+hash = "0c602f3574bb"
+cy = '''Swm y trafodiad'''
+
+[strings."ch-small-company.add-another-related-party-transaction-95f301"]
+hash = "95f301cbf835"
+cy = '''Ychwanegu trafodiad arall â pharti cysylltiedig'''
