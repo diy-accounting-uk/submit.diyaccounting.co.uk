@@ -111,6 +111,40 @@ function renderSavings(accounts) {
   });
 }
 
+// HMRC asks whether the person was an off-payroll worker from the 2023-24 tax year, and refuses the
+// answer before it.
+const OFF_PAYROLL_FROM_YEAR = 2023;
+
+function asksOffPayroll() {
+  return Number.parseInt(loaded.taxYear, 10) >= OFF_PAYROLL_FROM_YEAR;
+}
+
+function offPayrollQuestion(index, held) {
+  const group = element("fieldset", { class: "form-group off-payroll", id: `offpayroll-${index}` });
+  group.append(
+    element("legend", {}, siteText("itsa-income.off-payroll", "Were you an off-payroll worker for this job?")),
+    element(
+      "p",
+      { class: "hint" },
+      siteText(
+        "itsa-income.off-payroll-hint",
+        "Answer yes if you worked through your own company and your client deducted tax and National Insurance under the off-payroll rules.",
+      ),
+    ),
+  );
+  [
+    ["yes", true, siteText("itsa-income.off-payroll-yes", "Yes")],
+    ["no", false, siteText("itsa-income.off-payroll-no", "No")],
+  ].forEach(([key, value, label]) => {
+    const choice = element("div", { class: "choice" });
+    const radio = element("input", { type: "radio", id: `offpayroll-${key}-${index}`, name: `offpayroll-${index}`, value: key });
+    if (held === value) radio.checked = true;
+    choice.append(radio, element("label", { for: `offpayroll-${key}-${index}` }, label));
+    group.append(choice);
+  });
+  return group;
+}
+
 function renderEmployments(list, payById) {
   const holder = field("employmentsList");
   holder.replaceChildren();
@@ -141,10 +175,11 @@ function renderEmployments(list, payById) {
     fieldset.append(
       moneyInput(`tax-${index}`, siteText("itsa-income.tax", "Tax taken off for the year"), pay?.totalTaxToDate, { negative: true }),
     );
+    if (asksOffPayroll()) fieldset.append(offPayrollQuestion(index, payById[employmentId]?.employment?.offPayrollWorker));
     const buttons = element("div", { class: "button-group" });
     buttons.append(
       button(siteText("itsa-income.save-pay", "Send this job's pay to HMRC"), () =>
-        handleSavePay(employmentId, employerName, `pay-${index}`, `tax-${index}`),
+        handleSavePay(employmentId, employerName, `pay-${index}`, `tax-${index}`, index),
       ),
     );
     if (custom) {
@@ -560,7 +595,7 @@ function handleAddEmployment() {
   });
 }
 
-function handleSavePay(employmentId, employerName, payId, taxId) {
+function handleSavePay(employmentId, employerName, payId, taxId, index) {
   if (!noProblems([])) return;
   const taxablePayToDate = moneyValue(payId);
   const totalTaxToDate = moneyValue(taxId);
@@ -569,8 +604,21 @@ function handleSavePay(employmentId, employerName, payId, taxId) {
     errors.push({ input: field(payId), message: siteText("itsa-income.error-pay", "Enter the taxable pay for the year") });
   if (totalTaxToDate === null)
     errors.push({ input: field(taxId), message: siteText("itsa-income.error-tax", "Enter the tax taken off for the year") });
+  const answer = asksOffPayroll() ? document.querySelector(`input[name="offpayroll-${index}"]:checked`)?.value : null;
+  if (asksOffPayroll() && !answer) {
+    errors.push({
+      input: field(`offpayroll-yes-${index}`),
+      message: siteText("itsa-income.error-off-payroll", "Say whether you were an off-payroll worker for this job"),
+    });
+  }
   if (!noProblems(errors)) return;
-  ensureAuthorizedThen("savePay", { employmentId, employerName, taxablePayToDate, totalTaxToDate });
+  ensureAuthorizedThen("savePay", {
+    employmentId,
+    employerName,
+    taxablePayToDate,
+    totalTaxToDate,
+    ...(answer ? { offPayrollWorker: answer === "yes" } : {}),
+  });
 }
 
 function handleIgnore(employmentId, employerName, ignore) {

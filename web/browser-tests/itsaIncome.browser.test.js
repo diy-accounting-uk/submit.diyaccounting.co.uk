@@ -29,7 +29,7 @@ const HELD = {
   pay: { employment: { pay: { taxablePayToDate: 18250, totalTaxToDate: 1136 } } },
 };
 
-async function loadPage(page, { pensions } = {}) {
+async function loadPage(page, { pensions, taxYear = "2025-26", pay = HELD.pay } = {}) {
   await page.route("**/*.js", async (route) => {
     if (route.request().resourceType() === "script") await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     else await route.continue();
@@ -49,7 +49,7 @@ window.showLoading = function(){};
 window.hideLoading = function(){};
 window.generateRandomState = function(){ return "test-state"; };
 window.getGovClientHeaders = function(){ return Promise.resolve({}); };
-const HELD = ${JSON.stringify(HELD)};
+const HELD = ${JSON.stringify({ ...HELD, pay })};
 const notFound = () => Promise.reject(Object.assign(new Error("Not found"), { status: 404 }));
 window.calls = [];
 const record = (call, detail, answer) => { window.calls.push({ call, detail }); return Promise.resolve(answer ?? {}); };
@@ -78,7 +78,7 @@ window.itsaAddOns = {
   await delay(200);
   await page.evaluate(() => sessionStorage.setItem("hmrcGrantId", "grant-1"));
   await page.locator("#nino").fill("AA123456A");
-  await page.locator("#taxYear").selectOption("2025-26");
+  await page.locator("#taxYear").selectOption(taxYear);
   await page.locator("#loadBtn").click();
   await expect(page.locator("#incomeYear")).toBeVisible();
 }
@@ -193,8 +193,39 @@ test.describe("ITSA other income", () => {
     await page.locator("#pay-1").fill("4000");
     await page.locator("#tax-1").fill("-20");
     await page.getByRole("button", { name: "Send this job's pay to HMRC" }).nth(1).click();
+    await expect(page.locator(".error-summary")).toContainText("Say whether you were an off-payroll worker for this job");
+    expect(await callsOf(page, "saveEmploymentPay")).toEqual([]);
+    await page.locator("#offpayroll-yes-1").check();
+    await page.getByRole("button", { name: "Send this job's pay to HMRC" }).nth(1).click();
     expect(await callsOf(page, "saveEmploymentPay")).toEqual([
-      { nino: "AA123456A", taxYear: "2025-26", employmentId: OWN_JOB, taxablePayToDate: 4000, totalTaxToDate: -20 },
+      { nino: "AA123456A", taxYear: "2025-26", employmentId: OWN_JOB, taxablePayToDate: 4000, totalTaxToDate: -20, offPayrollWorker: true },
+    ]);
+  });
+
+  test("asks the off-payroll question from 2023-24, prefilled from HMRC's answer, and not before", async ({ page }) => {
+    const pay = { employment: { pay: { taxablePayToDate: 18250, totalTaxToDate: 1136 }, offPayrollWorker: false } };
+    await loadPage(page, { pay });
+    await expect(page.locator("#offpayroll-no-0")).toBeChecked();
+    await expect(page.locator("#offpayroll-yes-1")).not.toBeChecked();
+    await page.getByRole("button", { name: "Send this job's pay to HMRC" }).first().click();
+    expect(await callsOf(page, "saveEmploymentPay")).toEqual([
+      {
+        nino: "AA123456A",
+        taxYear: "2025-26",
+        employmentId: HMRC_JOB,
+        taxablePayToDate: 18250,
+        totalTaxToDate: 1136,
+        offPayrollWorker: false,
+      },
+    ]);
+  });
+
+  test("leaves the off-payroll question out before 2023-24", async ({ page }) => {
+    await loadPage(page, { taxYear: "2022-23" });
+    await expect(page.locator(".off-payroll")).toHaveCount(0);
+    await page.getByRole("button", { name: "Send this job's pay to HMRC" }).first().click();
+    expect(await callsOf(page, "saveEmploymentPay")).toEqual([
+      { nino: "AA123456A", taxYear: "2022-23", employmentId: HMRC_JOB, taxablePayToDate: 18250, totalTaxToDate: 1136 },
     ]);
   });
 

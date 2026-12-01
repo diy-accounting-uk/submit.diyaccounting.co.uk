@@ -303,6 +303,7 @@ test("Click through: Send ITSA other income to HMRC", async ({ page }, testInfo)
     const job = page.locator(".employment", { hasText: employerName });
     await job.locator("input").nth(0).fill("4000");
     await job.locator("input").nth(1).fill("320");
+    await job.getByLabel("No", { exact: true }).check();
     await job.getByRole("button", { name: "Send this job's pay to HMRC" }).click();
     await expectSaved(page, `HMRC has your pay from ${employerName}.`);
     await page.locator(".employment", { hasText: employerName }).getByRole("button", { name: "Delete this job" }).click();
