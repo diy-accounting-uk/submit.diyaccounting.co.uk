@@ -2953,6 +2953,7 @@ window.WELSH_TEXT = {
     "Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.",
   "itsa-cis.book-use": "Defnyddio {name}",
   "itsa-cis.change": "Newid eich misoedd",
+  "itsa-cis.change-sent": "Newid eich misoedd a anfonwyd {date}",
   "itsa-cis.column-deduction": "Treth a dynnwyd",
   "itsa-cis.column-gross": "Gros a dalwyd",
   "itsa-cis.column-materials": "Deunyddiau",
@@ -2962,6 +2963,7 @@ window.WELSH_TEXT = {
   "itsa-cis.delete-confirm": "Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach.",
   "itsa-cis.delete-confirm-label": "Cadarnhau dileu eich misoedd gan {name}",
   "itsa-cis.delete-keep": "Cadw",
+  "itsa-cis.delete-sent": "Dileu eich misoedd a anfonwyd {date}",
   "itsa-cis.delete-yes": "Ydw, dileu",
   "itsa-cis.error-employer-ref": "Rhowch gyfeirnod y cyflogwr fel tri rhif, blaenslaes a’r gweddill, er enghraifft 123/AB56797",
   "itsa-cis.error-name": "Rhowch enw’r contractwr",
@@ -2982,6 +2984,26 @@ window.WELSH_TEXT = {
   "itsa-cis.narrate-delete": "Wrthi’n gofyn i CThEF ddileu’r didyniadau...",
   "itsa-cis.none-held": "Nid oes gan CThEF unrhyw ddidyniadau CIS ar gyfer y flwyddyn dreth hon eto.",
   "itsa-cis.receipt": "Wedi’i gadw yn eich derbynebau fel {id}.",
+  "itsa-cis.reject-contractor-name": "Nid yw CThEF yn derbyn enw’r contractwr. Rhowch ef mewn 1 i 105 o nodau.",
+  "itsa-cis.reject-cost-of-materials":
+    "Nid yw CThEF yn derbyn cost deunyddiau. Rhowch bunnoedd a cheiniogau, 0 neu fwy, gyda dim mwy na dau le degol.",
+  "itsa-cis.reject-date-range":
+    "Mae CThEF yn cymryd didyniadau ar gyfer blwyddyn dreth gyfan, 6 Ebrill i 5 Ebrill. Llwythwch y flwyddyn eto ac anfonwch.",
+  "itsa-cis.reject-deductions-amount":
+    "Nid yw CThEF yn derbyn swm treth a dynnwyd. Rhowch bunnoedd a cheiniogau, 0 neu fwy, gyda dim mwy na dau le degol.",
+  "itsa-cis.reject-deductions-date-range": "Nid yw mis yn rhedeg o’r 6ed o un mis i’r 5ed o’r nesaf. Dewiswch y mis eto o’r rhestr.",
+  "itsa-cis.reject-duplicate-period": "Mae’r un mis treth yn ymddangos fwy nag unwaith. Rhowch bob mis unwaith, yna anfonwch eto.",
+  "itsa-cis.reject-duplicate-submission":
+    "Rydych eisoes wedi anfon didyniadau’r contractwr hwn ar gyfer y flwyddyn dreth hon. Newidiwch y misoedd a anfonwyd gennych yn lle hynny.",
+  "itsa-cis.reject-employer-reference":
+    "Nid yw CThEF yn derbyn cyfeirnod y cyflogwr. Rhowch dri rhif, slaes a hyd at naw nod arall, er enghraifft 123/AB56797.",
+  "itsa-cis.reject-gross-amount-paid":
+    "Nid yw CThEF yn derbyn swm gros a dalwyd. Rhowch bunnoedd a cheiniogau, 0 neu fwy, gyda dim mwy na dau le degol.",
+  "itsa-cis.reject-month-date": "Nid yw CThEF yn derbyn dyddiadau mis. Dewiswch y mis eto o’r rhestr.",
+  "itsa-cis.reject-source": "Ni ddeallodd CThEF pa ddidyniadau i’w dangos. Llwythwch y flwyddyn eto.",
+  "itsa-cis.reject-submission-id": "Nid yw CThEF yn adnabod y didyniadau hyn. Llwythwch y flwyddyn eto, yna rhowch gynnig arall arni.",
+  "itsa-cis.reject-unaligned-period":
+    "Mae mis y tu allan i’r flwyddyn dreth hon. Dewiswch fisoedd rhwng 6 Ebrill a 5 Ebrill y flwyddyn a lwythwyd gennych.",
   "itsa-cis.remove-month": "Tynnu’r mis hwn",
   "itsa-cis.sent-amend": "Mae gan CThEF eich didyniadau wedi’u newid gan {name}.",
   "itsa-cis.sent-create": "Mae gan CThEF eich didyniadau gan {name}.",
@@ -3200,6 +3222,8 @@ window.WELSH_TEXT = {
     "Rydych wedi rhoi swm i elusennau y tu allan i’r DU ond heb enwi’r un. Ychwanegwch o leiaf un enw elusen.",
   "itsa-income.reject-not-allowed-off-payroll":
     "Dim ond o flwyddyn dreth 2023-24 ymlaen y mae CThEF yn gofyn am waith oddi ar y gyflogres. Anfonwch dâl y flwyddyn hon hebddo.",
+  "itsa-income.reject-not-found":
+    "Nid yw CThEF yn dal dim sy’n cyfateb i’r cais hwn. Llwythwch y flwyddyn eto i weld beth mae CThEF yn ei ddal, yna rhowch gynnig arall arni.",
   "itsa-income.reject-outside-amendment-window":
     "Mae’r flwyddyn dreth hon wedi mynd heibio’r amser y mae CThEF yn ei ganiatáu ar gyfer newidiadau. Ni fydd CThEF yn derbyn y newid hwn.",
   "itsa-income.reject-pension-scheme":
@@ -3208,6 +3232,7 @@ window.WELSH_TEXT = {
     "Ni allai CThEF weithredu ar y cais hwn. Llwythwch y flwyddyn eto i weld beth sydd gan CThEF, yna rhowch gynnig arall arni.",
   "itsa-income.reject-start-after-year-end":
     "Mae’r dyddiad dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.",
+  "itsa-income.reject-tax-year-format": "Nid yw CThEF yn derbyn y flwyddyn dreth. Dewiswch flwyddyn dreth o’r rhestr, yna anfonwch eto.",
   "itsa-income.reject-tax-year-not-ended":
     "Nid yw’r flwyddyn dreth hon wedi dod i ben eto. Anfonwch hwn eto ar ôl 5 Ebrill, pan fydd y flwyddyn yn dod i ben.",
   "itsa-income.reject-text-format":
