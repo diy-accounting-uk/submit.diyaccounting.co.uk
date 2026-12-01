@@ -182,8 +182,9 @@
           </li>
           <li>Alarms on errors and on security events open an issue for the operator.</li>
           <li>
-            Changes reach production only through tested pull requests. The deploys run in GitHub Actions with short-lived credentials, not
-            stored AWS keys.
+            Code changes reach the main branch through pull requests whose tests pass, and the main branch deploys to production in GitHub
+            Actions with short-lived credentials, not stored AWS keys. The operator can also put a fix live directly, with short-lived
+            single sign-on credentials.
           </li>
           <li>The keys and secrets the service uses are rotated on a schedule, and a weekly check reports any that are due.</li>
         </ul>
@@ -194,8 +195,8 @@
           We assess the service against the National Cyber Security Centre's
           <a href="https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles" target="_blank" rel="noopener"
             >Cloud Security Principles</a
-          >, the five Cyber Essentials controls and the UK GDPR. This page and the <a href="privacy.html">privacy notice</a> state the
-          controls in place.
+          >
+          and the UK GDPR. This page and the <a href="privacy.html">privacy notice</a> state the controls in place.
         </p>
       </section>
       <section id="data-protection">
