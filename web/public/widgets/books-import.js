@@ -583,6 +583,20 @@
     return filled;
   }
 
+  // The director's going concern answer, read from the document as a revision reads it and put
+  // into the form's question. Answers how many fields it filled and the facts it placed.
+  async function fillGoingConcernFromIxbrl(input) {
+    const { goingConcernOf, fillGoingConcern, NOTE_GOING_CONCERN_FACTS } = await import("/lib/accounts-revision.js");
+    const decoder = new TextDecoder();
+    const text = Array.isArray(input) ? input.map((part) => decoder.decode(part.bytes)).join("\n") : decoder.decode(input);
+    const answer = goingConcernOf(text);
+    if (!answer) return { filled: 0, placed: [] };
+    return {
+      filled: fillGoingConcern(answer),
+      placed: Object.values(NOTE_GOING_CONCERN_FACTS).map((name) => name.slice(name.indexOf(":") + 1)),
+    };
+  }
+
   // A set that cannot be read shows one failure message (title, cause, next step) and the card's status line.
   function refusedSet(error) {
     const cause = `${withoutFinalStop(error.message)}.`;
@@ -609,8 +623,10 @@
 
   // The notes on the document and the profit and loss account a form does not take, as text, and the
   // names of the other facts the form has no field for.
-  function ixbrlLeftOut(mapped, formTakesProfitAndLoss) {
-    const unplaced = [...new Set(mapped.unmapped.map((fact) => fact.concept))].filter((name) => !FORM_STATEMENT_CONCEPTS.has(name));
+  function ixbrlLeftOut(mapped, formTakesProfitAndLoss, placed) {
+    const unplaced = [...new Set(mapped.unmapped.map((fact) => fact.concept))].filter(
+      (name) => !FORM_STATEMENT_CONCEPTS.has(name) && !placed.includes(name),
+    );
     const notes = mapped.notes.map((note) => ` ${withoutFinalStop(note)}.`).join("");
     const profitAndLoss =
       mapped.profitAndLoss && !formTakesProfitAndLoss
@@ -625,8 +641,9 @@
     return { text: notes + profitAndLoss + count, unplaced };
   }
 
-  function ixbrlStatus(filled, fileName, mapped, advice, formTakesProfitAndLoss) {
-    const leftOut = ixbrlLeftOut(mapped, formTakesProfitAndLoss);
+  // placed names the facts the form took from the document itself, outside the books mapping.
+  function ixbrlStatus(filled, fileName, mapped, advice, formTakesProfitAndLoss, placed = []) {
+    const leftOut = ixbrlLeftOut(mapped, formTakesProfitAndLoss, placed);
     return {
       text:
         siteText("widget.books-filled-ixbrl", "Filled {fields} from {file} ({taxonomy}) for the period {start} to {end}.", {
@@ -675,12 +692,13 @@
   async function fillMicroEntityAccountsFromIxbrl({ bundle, source, fileName }) {
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "micro");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
-    const filled = fillMicroEntityFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl));
+    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl);
+    const filled = fillMicroEntityFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl)) + goingConcern.filled;
     let advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
     if (mapped.dormant) {
       advice = `${siteText("ch.books-advice-dormant", "The document is for a dormant company, so the dormant box is ticked: confirm the trading history, share class and nominal value.")} ${advice}`;
     }
-    return ixbrlStatus(filled, fileName, mapped, advice, false);
+    return ixbrlStatus(filled, fileName, mapped, advice, false, goingConcern.placed);
   }
 
   // Fills the micro-entity form from mapped iXBRL accounts: the period, both years' balance sheets,
@@ -807,7 +825,8 @@
   async function fillSmallCompanyAccountsFromIxbrl({ bundle, source, fileName }) {
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "small");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
-    const filled = fillSmallCompanyFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl));
+    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl);
+    const filled = fillSmallCompanyFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl)) + goingConcern.filled;
     return ixbrlStatus(
       filled,
       fileName,
@@ -817,6 +836,7 @@
         "Check the figures, add the accounting policies, the date approved and the statements, then preview.",
       ),
       true,
+      goingConcern.placed,
     );
   }
 
