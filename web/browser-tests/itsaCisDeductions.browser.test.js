@@ -164,6 +164,37 @@ test.describe("ITSA CIS deductions", () => {
     ]);
   });
 
+  test("asks before deleting the person's own months, and keeps them on Keep", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+
+    const own = page.locator(".cis-contractor").nth(1);
+    await own.getByRole("button", { name: "Delete your months" }).click();
+    const confirm = page.getByRole("group", { name: "Confirm deleting your months from Hartley Groundworks" });
+    await expect(confirm).toContainText("Delete your months from Hartley Groundworks? HMRC will no longer hold them.");
+    await expect(confirm.getByRole("button", { name: "Yes, delete" })).toBeFocused();
+    expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "delete"))).toHaveLength(0);
+
+    await confirm.getByRole("button", { name: "Keep" }).click();
+    await expect(confirm).toHaveCount(0);
+    await expect(own.getByRole("button", { name: "Delete your months" })).toBeFocused();
+    expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "delete"))).toHaveLength(0);
+  });
+
+  test("deletes the person's own months by their submission once they confirm", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+
+    await page.locator(".cis-contractor").nth(1).getByRole("button", { name: "Delete your months" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+
+    await expect(page.locator("#cisCopy")).toContainText("HMRC no longer holds your deductions from Hartley Groundworks.");
+    expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "delete"))).toEqual([
+      { call: "delete", submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c" },
+    ]);
+    await expect(page.locator("#cisDeleteConfirm")).toHaveCount(0);
+  });
+
   test("fills the form from a contractor a DIYA-GL book holds", async ({ page }) => {
     await loadPage(page);
     await loadYear(page);

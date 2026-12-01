@@ -167,6 +167,12 @@
     "ciOnly": true
   },
   {
+    "id": "web-test-itsa-cis-deductions-synthetic",
+    "suite": "itsaCisDeductionsBehaviour",
+    "scenarios": true,
+    "ciOnly": true
+  },
+  {
     "id": "web-test-generate-pass-activity",
     "suite": "generatePassActivityBehaviour"
   }

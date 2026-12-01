@@ -303,6 +303,10 @@ test("Click through: Add, change and delete ITSA CIS deductions with HMRC", asyn
 
   await test.step("The user deletes the months they added", async () => {
     await ownContractor.getByRole("button", { name: "Delete your months" }).click();
+    await page
+      .getByRole("group", { name: `Confirm deleting your months from ${contractorName}` })
+      .getByRole("button", { name: "Yes, delete" })
+      .click();
     await waitForCisSection(page, "#cisResults", "CIS deductions deleted");
     await expect(page.locator("#cisCopy")).toContainText(`HMRC no longer holds your deductions from ${contractorName}.`);
   });
