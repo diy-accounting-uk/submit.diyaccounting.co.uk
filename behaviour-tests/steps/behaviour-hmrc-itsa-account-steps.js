@@ -193,5 +193,8 @@ export async function verifyItsaAccountWaysToPay(page, { utr }, screenshotPath =
     } finally {
       await page.unroute("**/*", holdOffSite);
     }
+    // HMRC's payment page is not ours: come back to the account page, as HMRC's back link does.
+    await page.goBack({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("#itsaAccountForm")).toBeVisible({ timeout: 15000 });
   });
 }
