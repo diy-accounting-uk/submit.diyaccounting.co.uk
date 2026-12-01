@@ -59,7 +59,7 @@
     <header>
       <p class="chrome-fallback"><a href="./">DIY Accounting Submit</a></p>
       <h1>Security statement</h1>
-      <p class="legal-meta">Last updated: 17 November 2026</p>
+      <p class="legal-meta">Last updated: 1 December 2026</p>
     </header>
 
     <main id="mainContent" class="legal">
@@ -160,6 +160,49 @@
         </ul>
       </section>
 
+      <section id="operations">
+        <h2>Monitoring and administration</h2>
+        <ul>
+          <li>The production service has its own AWS account, apart from the test environment. Backups are copied to a third account.</li>
+          <li>
+            AWS CloudTrail records every change to the production account. Amazon GuardDuty watches for threats, and AWS Security Hub checks
+            the account against the CIS AWS Foundations Benchmark.
+          </li>
+          <li>Alarms on errors and on security events open an issue for the operator.</li>
+          <li>
+            Changes reach production only through tested pull requests. The deploys run in GitHub Actions with short-lived credentials, not
+            stored AWS keys.
+          </li>
+          <li>The keys and secrets the service uses are rotated on a schedule, and a weekly check reports any that are due.</li>
+        </ul>
+      </section>
+      <section id="standards">
+        <h2>Standards we assess against</h2>
+        <p>
+          We assess the service against the National Cyber Security Centre's
+          <a href="https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles" target="_blank" rel="noopener"
+            >Cloud Security Principles</a
+          >, the five Cyber Essentials controls and the UK GDPR. This page and the <a href="privacy.html">privacy notice</a> state the
+          controls in place.
+        </p>
+      </section>
+      <section id="data-protection">
+        <h2>Data protection</h2>
+        <ul>
+          <li>
+            DIY Accounting Limited is the controller of your account and filing data, and is registered with the Information Commissioner's
+            Office.
+          </li>
+          <li>
+            When an accountancy practice uses Submit for its clients, the practice is the controller of its clients' data and we process it
+            for the practice. We give practices our processing terms on request.
+          </li>
+          <li>
+            We have carried out a data protection impact assessment for the service. The processors we use, and what each receives, are
+            listed in the <a href="privacy.html#data-recipients">privacy notice</a>.
+          </li>
+        </ul>
+      </section>
       <section id="testing">
         <h2>Security testing</h2>
         <p>Automated checks run on a schedule and on code changes.</p>

@@ -50,7 +50,7 @@ const legalPages = [
   ["privacy.html", "26 November 2026"],
   ["terms.html", "22 November 2026"],
   ["accessibility.html", "17 November 2026"],
-  ["security.html", "17 November 2026"],
+  ["security.html", "1 December 2026"],
 ];
 
 test.describe("Legal pages", () => {
