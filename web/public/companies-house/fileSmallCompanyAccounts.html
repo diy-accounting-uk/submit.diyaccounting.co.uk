@@ -3005,6 +3005,126 @@ In accordance with your instructions, we have compiled these unaudited financial
               </div>
               <button type="button" class="secondary-button commitment-add">Add another capital commitment</button>
             </div>
+            <div class="commitment-kind" data-commitment-kind="pensionCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsPensionDescription">Pension commitments not included in the balance sheet</label>
+                    <textarea
+                      id="commitmentsPensionDescription"
+                      name="commitmentsPensionDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Pension commitment, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsPensionAmount" class="visually-hidden">Pension commitment, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsPensionAmount"
+                              name="commitmentsPensionAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another pension commitment</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="groupUndertakingCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsGroupDescription">Commitments to group undertakings</label>
+                    <textarea
+                      id="commitmentsGroupDescription"
+                      name="commitmentsGroupDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Commitment to a group undertaking, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsGroupAmount" class="visually-hidden">Commitment to a group undertaking, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsGroupAmount"
+                              name="commitmentsGroupAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another commitment to a group undertaking</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="participatingInterestCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsParticipatingDescription"
+                      >Commitments to undertakings in which the company has a participating interest</label
+                    >
+                    <textarea
+                      id="commitmentsParticipatingDescription"
+                      name="commitmentsParticipatingDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Commitment to an undertaking with a participating interest, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsParticipatingAmount" class="visually-hidden"
+                            >Commitment to an undertaking with a participating interest, amount</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsParticipatingAmount"
+                              name="commitmentsParticipatingAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">
+                Add another commitment to an undertaking with a participating interest
+              </button>
+            </div>
             <div class="commitment-kind" data-commitment-kind="guarantees">
               <div class="commitment-items">
                 <div class="commitment-item">
@@ -3082,6 +3202,18 @@ In accordance with your instructions, we have compiled these unaudited financial
                 </div>
               </div>
               <button type="button" class="secondary-button commitment-add">Add another contingent liability</button>
+            </div>
+            <div class="form-group">
+              <label for="commitmentsSecurityGiven">Security the company gave for them</label>
+              <textarea
+                id="commitmentsSecurityGiven"
+                name="commitmentsSecurityGiven"
+                rows="2"
+                aria-describedby="commitmentsSecurityGiven-hint"
+              ></textarea>
+              <p id="commitmentsSecurityGiven-hint" class="hint">
+                The nature and form of any security, such as a charge over the company's property.
+              </p>
             </div>
             <div class="form-group">
               <label for="commitmentsOffBalanceSheet">Off-balance sheet arrangements</label>

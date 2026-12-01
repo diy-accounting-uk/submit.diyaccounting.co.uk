@@ -386,6 +386,18 @@ describe("services/smallCompanyAccountsRequest commitments", () => {
     );
   });
 
+  test("keeps the commitments shown apart and the security given", () => {
+    const commitments = {
+      pensionCommitments: [{ description: "Contributions due", amount: 6000 }],
+      groupUndertakingCommitments: [{ description: "A facility", amount: 50000 }],
+      participatingInterestCommitments: [{ description: "Capital due", amount: 8000 }],
+      securityGiven: "A fixed charge",
+    };
+    const { result, errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments }));
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual(commitments);
+  });
+
   test("gives no commitments for a section without them", () => {
     expect(validate(sectionFrom(SMALL_COMPANY_CASE_INPUT)).result).not.toHaveProperty("commitments");
   });

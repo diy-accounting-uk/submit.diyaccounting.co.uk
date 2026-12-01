@@ -1460,6 +1460,38 @@ describe("the commitments and off-balance sheet notes of a small company", () =>
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
+  test("show pension, group and participating interest commitments apart, a total of them all, and the security given", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: {
+        financialCommitments: [{ description: "A lease.", amount: 24000 }],
+        pensionCommitments: [{ description: "Past service contributions due.", amount: 6000 }],
+        groupUndertakingCommitments: [{ description: "A loan facility for the subsidiary.", amount: 50000 }],
+        participatingInterestCommitments: [{ description: "Capital due to a joint venture.", amount: 8000 }],
+        securityGiven: "A fixed charge over the company's freehold.",
+      },
+    });
+    expect(xhtml).toContain(
+      '<p>Pension commitments not included in the balance sheet: £6,000.</p>\n<ul class="commitment-items commitment-pensionCommitments">\n<li>Past service contributions due.: £6,000</li>\n</ul>',
+    );
+    expect(xhtml).toContain("Commitments to group undertakings: £50,000.");
+    expect(xhtml).toContain("Commitments to undertakings in which the company has a participating interest: £8,000.");
+    expect(xhtml).toContain(
+      '<p class="commitments-total">Total of the financial commitments, guarantees and contingencies not included in the balance sheet: £88,000.</p>',
+    );
+    expect(xhtml).toContain('<p class="commitments-security">Security given for them: A fixed charge over the company\'s freehold.</p>');
+    expect(nonFractionValue(xhtml, "core:FinancialCommitmentsOtherThanCapitalCommitments", "e2026")).toBe(24000);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("give no total of them all for a single kind", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: { capitalCommitments: [{ description: "A van.", amount: 32000 }] },
+    });
+    expect(xhtml).not.toContain("commitments-total");
+  });
+
   test("print a contingent liability with no amount as its description alone", () => {
     const xhtml = buildSmallCompanyAccounts({
       ...SAMPLE_INPUT,

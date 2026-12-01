@@ -194,6 +194,13 @@ const commitmentsSchema = z
   .object({
     financialCommitments: z.array(commitmentItemSchema).optional().describe("Each financial commitment"),
     capitalCommitments: z.array(commitmentItemSchema).optional().describe("Each commitment to buy fixed assets"),
+    pensionCommitments: z.array(commitmentItemSchema).optional().describe("Each pension commitment, shown apart"),
+    groupUndertakingCommitments: z.array(commitmentItemSchema).optional().describe("Each commitment to a group undertaking, shown apart"),
+    participatingInterestCommitments: z
+      .array(commitmentItemSchema)
+      .optional()
+      .describe("Each commitment to an undertaking in which the company has a participating interest, shown apart"),
+    securityGiven: z.string().optional().describe("The nature and form of any security the company gave for these"),
     guarantees: z.array(commitmentItemSchema).optional().describe("Each guarantee the company gave"),
     contingencies: z.array(contingencyItemSchema).optional().describe("Each other contingent liability"),
     offBalanceSheetArrangements: z

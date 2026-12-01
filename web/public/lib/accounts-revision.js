@@ -255,6 +255,9 @@ export const NOTE_COMMITMENT_FACTS = {
   },
 };
 
+// The kinds the note shows apart and the taxonomy has no concept for, which it always lists item by item.
+const LISTED_COMMITMENT_KINDS = ["pensionCommitments", "groupUndertakingCommitments", "participatingInterestCommitments"];
+
 export const NOTE_OFF_BALANCE_SHEET_FACT =
   "core:GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity";
 
@@ -401,7 +404,10 @@ function listedCommitmentsOf(document, field) {
 // balance sheet date and the description of each, told apart by the class member of their context.
 function commitmentsOf(document) {
   const names = [...new Set(Object.values(NOTE_COMMITMENT_FACTS).flatMap(({ amount, description }) => [amount, description]))];
-  if (![...names, NOTE_OFF_BALANCE_SHEET_FACT].some((name) => carriesFact(document, name))) return { commitments: null, unreadable: false };
+  const untaggedParts = document.includes('<ul class="commitment-items') || document.includes('<p class="commitments-security">');
+  if (!untaggedParts && ![...names, NOTE_OFF_BALANCE_SHEET_FACT].some((name) => carriesFact(document, name))) {
+    return { commitments: null, unreadable: false };
+  }
   const descriptionsOf = (name) =>
     Array.from(
       document.matchAll(new RegExp(`<ix:nonNumeric name="${name}" contextRef="([^"]+)">([^<]*)</ix:nonNumeric>`, "g")),
@@ -423,6 +429,12 @@ function commitmentsOf(document) {
     else if (!figure || !text || Number.isNaN(figure.value)) unreadable = true;
     else commitments[field] = [{ description: text.text, amount: figure.value }];
   }
+  for (const field of LISTED_COMMITMENT_KINDS) {
+    const listed = listedCommitmentsOf(document, field);
+    if (listed) commitments[field] = listed;
+  }
+  const security = /<p class="commitments-security">[^<]*?: ([^<]*)<\/p>/.exec(document)?.[1];
+  if (security) commitments.securityGiven = unescapeXmlText(security);
   const arrangements = textFactOf(document, NOTE_OFF_BALANCE_SHEET_FACT);
   if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
   return { commitments: Object.keys(commitments).length ? commitments : null, unreadable };
@@ -791,7 +803,15 @@ const oneLine = (text) =>
     .map((part) => part.trim())
     .join(" ");
 
-const COMMITMENT_KINDS = ["financialCommitments", "capitalCommitments", "guarantees", "contingencies"];
+const COMMITMENT_KINDS = [
+  "financialCommitments",
+  "capitalCommitments",
+  "pensionCommitments",
+  "groupUndertakingCommitments",
+  "participatingInterestCommitments",
+  "guarantees",
+  "contingencies",
+];
 
 // Fill each item of the commitments and off-balance sheet notes into its boxes, as filed: a kind
 // takes another item on the form for each item past its first.
@@ -805,6 +825,7 @@ function fillCommitments(commitments) {
       target.querySelector('[data-commitment-field="amount"]').value = item.amount === undefined ? "" : String(item.amount);
     });
   }
+  if (commitments.securityGiven) box("commitmentsSecurityGiven").value = commitments.securityGiven;
   if (commitments.offBalanceSheetArrangements) box("commitmentsOffBalanceSheet").value = commitments.offBalanceSheetArrangements;
 }
 

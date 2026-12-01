@@ -215,6 +215,12 @@ test.describe("Revising micro-entity accounts without a change", () => {
         capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
         guarantees: [{ description: "The bank loan of a company the director owns.", amount: 10000 }],
         contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
+        pensionCommitments: [{ description: "Contributions due.", amount: 6000 }],
+        participatingInterestCommitments: [
+          { description: "Capital due.", amount: 8000 },
+          { description: "A loan to a joint venture.", amount: 2000 },
+        ],
+        securityGiven: "A fixed charge over the freehold.",
         offBalanceSheetArrangements: "Stock held for the company by its distributor.",
       },
     };

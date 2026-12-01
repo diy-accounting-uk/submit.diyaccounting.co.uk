@@ -616,9 +616,9 @@ export function readGoingConcern(basis, statement, prefix, errorMessages, { requ
 }
 
 // The items of the note on financial commitments, guarantees and contingencies not in the balance
-// sheet (Schedule 1 paragraph 57; FRS 105 6.2): each a description and the total amount, tagged with
-// the concepts of the FRC taxonomy; guarantees and other contingencies are members of the contingent
-// liabilities classes.
+// sheet (Schedule 1 paragraph 57; FRS 105 6.2): each kind a list of descriptions and amounts, its
+// total tagged with the concepts of the FRC taxonomy where it has one; guarantees and other
+// contingencies are members of the contingent liabilities classes.
 const COMMITMENT_ITEMS = [
   {
     field: "financialCommitments",
@@ -631,6 +631,14 @@ const COMMITMENT_ITEMS = [
     label: "Capital commitments not included in the balance sheet",
     amountConcept: "capitalCommitments",
     descriptionConcept: "descriptionCapitalCommitments",
+  },
+  // Shown apart (Schedule 1 paragraph 57(3) and (4)); the FRC 2026 taxonomy has no concept for
+  // them, so they print untagged, always as a list, which a revision reads them back by.
+  { field: "pensionCommitments", label: "Pension commitments not included in the balance sheet" },
+  { field: "groupUndertakingCommitments", label: "Commitments to group undertakings" },
+  {
+    field: "participatingInterestCommitments",
+    label: "Commitments to undertakings in which the company has a participating interest",
   },
   {
     field: "guarantees",
@@ -653,9 +661,10 @@ export const COMMITMENT_FIELDS = COMMITMENT_ITEMS.map(({ field }) => field);
 
 /**
  * The commitments, guarantees, contingencies and off-balance sheet arrangements of an accounts
- * request: each of financialCommitments, capitalCommitments, guarantees and contingencies a list of
- * {description, amount} in whole pounds, the amount of a contingency optional, and
- * offBalanceSheetArrangements a description. Undefined when the request gives none.
+ * request: each of financialCommitments, capitalCommitments, pensionCommitments,
+ * groupUndertakingCommitments, participatingInterestCommitments, guarantees and contingencies a list
+ * of {description, amount} in whole pounds, the amount of a contingency optional; securityGiven, the
+ * nature and form of any security the company gave for them; and offBalanceSheetArrangements. Undefined when the request gives none.
  * @param {unknown} value
  * @param {string} label - the request path, "commitments" or "smallCompany.commitments"
  * @param {string[]} errorMessages - validation messages are appended here
@@ -676,6 +685,14 @@ export function readCommitments(value, label, errorMessages) {
       continue;
     }
     commitments[field] = list.map((item, index) => readCommitmentItem(item, `${label}.${field}[${index}]`, amountOptional, errorMessages));
+  }
+  for (const field of ["securityGiven"]) {
+    if (value[field] === undefined || value[field] === null) continue;
+    const text = typeof value[field] === "string" ? value[field].trim() : "";
+    if (!text) errorMessages.push(`${label}.${field} must be text`);
+    else if (text.length > MAX_ADVANCE_TERMS_LENGTH)
+      errorMessages.push(`${label}.${field} must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
+    commitments[field] = text;
   }
   if (value.offBalanceSheetArrangements !== undefined && value.offBalanceSheetArrangements !== null) {
     const arrangements = typeof value.offBalanceSheetArrangements === "string" ? value.offBalanceSheetArrangements.trim() : "";
@@ -729,7 +746,7 @@ export function commitmentsNotes({ commitments, refs, entityIdentifierXml, perio
   if (!commitments) return [];
   const notes = [];
   const items = COMMITMENT_ITEMS.filter(({ field }) => commitments[field]);
-  if (items.length) {
+  if (items.length || commitments.securityGiven) {
     const contextFor = (periodKey, member) =>
       member
         ? buildDimensionedContext({
@@ -740,26 +757,44 @@ export function commitmentsNotes({ commitments, refs, entityIdentifierXml, perio
             id: `${periodKey}-${member}`,
           })
         : periodKey;
+    const totalOf = (list) => list.reduce((sum, item) => sum + (item.amount ?? 0), 0);
     const paragraphs = items.map(({ field, label, amountConcept, descriptionConcept, member }) => {
       const list = commitments[field];
-      const amounts = list.filter((item) => item.amount !== undefined).map((item) => item.amount);
-      const description = list.map((item) => item.description).join(" ");
-      const descriptionFact = renderTextFact(descriptionConcept, contextFor(refs.current, member), description);
+      const amountGiven = list.some((item) => item.amount !== undefined);
       const labelText = escapeXmlText(accountsText(label));
-      const summary = amounts.length
+      if (!amountConcept) {
+        const total = amountGiven
+          ? accountsText("{label}: £{amount}.", { label: labelText, amount: formatMonetary(totalOf(list)) })
+          : `${labelText}:`;
+        return `<p>${total}</p>${commitmentItemsList(field, list)}`;
+      }
+      const descriptionFact = renderTextFact(
+        descriptionConcept,
+        contextFor(refs.current, member),
+        list.map((item) => item.description).join(" "),
+      );
+      const summary = amountGiven
         ? accountsText("{label}: £{amount}. {description}", {
             label: labelText,
-            amount: renderMonetaryFact(
-              amountConcept,
-              contextFor(refs.currentInstant, member),
-              "GBP",
-              amounts.reduce((sum, value) => sum + value, 0),
-            ),
+            amount: renderMonetaryFact(amountConcept, contextFor(refs.currentInstant, member), "GBP", totalOf(list)),
             description: descriptionFact,
           })
         : accountsText("{label}: {description}", { label: labelText, description: descriptionFact });
       return `<p>${summary}</p>${list.length > 1 ? commitmentItemsList(field, list) : ""}`;
     });
+    // The total of them all (Schedule 1 paragraph 57(1)) when two or more kinds are given; no concept of the taxonomy holds it.
+    const kindsWithAmounts = items.filter(({ field }) => commitments[field].some((item) => item.amount !== undefined));
+    if (kindsWithAmounts.length >= 2) {
+      const total = kindsWithAmounts.reduce((sum, { field }) => sum + totalOf(commitments[field]), 0);
+      paragraphs.push(
+        `<p class="commitments-total">${accountsText("Total of the financial commitments, guarantees and contingencies not included in the balance sheet: £{amount}.", { amount: formatMonetary(total) })}</p>`,
+      );
+    }
+    if (commitments.securityGiven) {
+      paragraphs.push(
+        `<p class="commitments-security">${accountsText("Security given for them: {security}", { security: escapeXmlText(commitments.securityGiven) })}</p>`,
+      );
+    }
     notes.push({ title: accountsText("Financial commitments, guarantees and contingencies"), html: paragraphs.join("\n") });
   }
   if (commitments.offBalanceSheetArrangements) {

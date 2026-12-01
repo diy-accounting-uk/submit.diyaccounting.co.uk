@@ -165,6 +165,14 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Financial commitments not included in the balance sheet": "Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen",
   "Capital commitments not included in the balance sheet": "Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen",
   "Guarantees given by the company": "Gwarantau a roddwyd gan y cwmni",
+  "Pension commitments not included in the balance sheet": "Ymrwymiadau pensiwn nad ydynt wedi’u cynnwys yn y fantolen",
+  "Commitments to group undertakings": "Ymrwymiadau i ymgymeriadau grŵp",
+  "Commitments to undertakings in which the company has a participating interest":
+    "Ymrwymiadau i ymgymeriadau y mae gan y cwmni fuddiant cyfranogol ynddynt",
+  "{label}: £{amount}.": "{label}: £{amount}.",
+  "Total of the financial commitments, guarantees and contingencies not included in the balance sheet: £{amount}.":
+    "Cyfanswm yr ymrwymiadau ariannol, y gwarantau a’r atebolrwyddau amodol nad ydynt wedi’u cynnwys yn y fantolen: £{amount}.",
+  "Security given for them: {security}": "Sicrwydd a roddwyd ar eu cyfer: {security}",
   "Contingent liabilities": "Atebolrwyddau amodol",
   "{label}: £{amount}. {description}": "{label}: £{amount}. {description}",
   "{label}: {description}": "{label}: {description}",

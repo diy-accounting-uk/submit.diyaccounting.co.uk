@@ -698,6 +698,21 @@ test.describe("File small company accounts page", () => {
     expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments.financialCommitments).toHaveLength(1);
   });
 
+  test("sends the commitments shown apart and the security given", async ({ page }) => {
+    await openFormView(page);
+    await page.fill("#commitmentsPensionDescription", "Past service contributions due.");
+    await page.fill("#commitmentsPensionAmount", "6,000");
+    await page.fill("#commitmentsGroupDescription", "A loan facility for the subsidiary.");
+    await page.fill("#commitmentsGroupAmount", "50,000");
+    await page.fill("#commitmentsSecurityGiven", "A fixed charge over the company's freehold.");
+    expect(await page.evaluate(() => window.accountsFormSections.requireCommitments())).toBe(true);
+    expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments).toEqual({
+      pensionCommitments: [{ description: "Past service contributions due.", amount: 6000 }],
+      groupUndertakingCommitments: [{ description: "A loan facility for the subsidiary.", amount: 50000 }],
+      securityGiven: "A fixed charge over the company's freehold.",
+    });
+  });
+
   test("sends a contingent liability described without a total", async ({ page }) => {
     await openFormView(page);
     await page.fill("#commitmentsContingenciesDescription", "A claim whose outcome cannot be estimated.");

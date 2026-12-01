@@ -194,7 +194,15 @@
     if (remove) remove.closest(".directors-guarantee-item").remove();
   });
 
-  const COMMITMENT_KINDS = ["financialCommitments", "capitalCommitments", "guarantees", "contingencies"];
+  const COMMITMENT_KINDS = [
+    "financialCommitments",
+    "capitalCommitments",
+    "pensionCommitments",
+    "groupUndertakingCommitments",
+    "participatingInterestCommitments",
+    "guarantees",
+    "contingencies",
+  ];
 
   function commitmentItems(field) {
     return Array.from(document.querySelectorAll(`[data-commitment-kind="${field}"] .commitment-item`));
@@ -223,6 +231,8 @@
         });
       if (list.length) commitments[field] = list;
     }
+    const security = boxValue("commitmentsSecurityGiven");
+    if (security) commitments.securityGiven = security;
     const arrangements = boxValue("commitmentsOffBalanceSheet");
     if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
     return Object.keys(commitments).length ? commitments : undefined;

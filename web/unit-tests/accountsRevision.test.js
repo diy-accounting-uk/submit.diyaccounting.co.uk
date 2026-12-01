@@ -519,6 +519,22 @@ describe("the commitments and off-balance sheet notes a filed document carries o
     expect(notes.unreadable).toEqual([]);
   });
 
+  for (const language of ["en", "cy"]) {
+    test(`the commitments shown apart and the security given come back as filed, in ${language}`, () => {
+      const commitments = {
+        pensionCommitments: [{ description: "Contributions due & unpaid.", amount: 6000 }],
+        groupUndertakingCommitments: [
+          { description: "A facility.", amount: 50000 },
+          { description: "A guarantee fee.", amount: 1000 },
+        ],
+        participatingInterestCommitments: [{ description: "Capital due.", amount: 8000 }],
+        securityGiven: "A fixed charge over the freehold: first ranking.",
+      };
+      const document = inAccountsLanguage(language, () => buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments }));
+      expect(notesOf(document).commitments).toEqual(commitments);
+    });
+  }
+
   test("a contingency filed without an amount comes back as its description alone", () => {
     const document = buildSmallCompanyAccounts({
       ...SMALL_COMPANY_CASE_INPUT,

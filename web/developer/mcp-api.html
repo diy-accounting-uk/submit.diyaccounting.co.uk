@@ -1759,6 +1759,73 @@
             ]
           }
         },
+        &quot;pensionCommitments&quot;: {
+          &quot;description&quot;: &quot;Each pension commitment, shown apart&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;groupUndertakingCommitments&quot;: {
+          &quot;description&quot;: &quot;Each commitment to a group undertaking, shown apart&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;participatingInterestCommitments&quot;: {
+          &quot;description&quot;: &quot;Each commitment to an undertaking in which the company has a participating interest, shown apart&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;securityGiven&quot;: {
+          &quot;description&quot;: &quot;The nature and form of any security the company gave for these&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
         &quot;guarantees&quot;: {
           &quot;description&quot;: &quot;Each guarantee the company gave&quot;,
           &quot;type&quot;: &quot;array&quot;,
@@ -2212,6 +2279,73 @@
                   &quot;amount&quot;
                 ]
               }
+            },
+            &quot;pensionCommitments&quot;: {
+              &quot;description&quot;: &quot;Each pension commitment, shown apart&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
+                },
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
+            },
+            &quot;groupUndertakingCommitments&quot;: {
+              &quot;description&quot;: &quot;Each commitment to a group undertaking, shown apart&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
+                },
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
+            },
+            &quot;participatingInterestCommitments&quot;: {
+              &quot;description&quot;: &quot;Each commitment to an undertaking in which the company has a participating interest, shown apart&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
+                },
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
+            },
+            &quot;securityGiven&quot;: {
+              &quot;description&quot;: &quot;The nature and form of any security the company gave for these&quot;,
+              &quot;type&quot;: &quot;string&quot;
             },
             &quot;guarantees&quot;: {
               &quot;description&quot;: &quot;Each guarantee the company gave&quot;,
@@ -3692,6 +3826,73 @@
             ]
           }
         },
+        &quot;pensionCommitments&quot;: {
+          &quot;description&quot;: &quot;Each pension commitment, shown apart&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;groupUndertakingCommitments&quot;: {
+          &quot;description&quot;: &quot;Each commitment to a group undertaking, shown apart&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;participatingInterestCommitments&quot;: {
+          &quot;description&quot;: &quot;Each commitment to an undertaking in which the company has a participating interest, shown apart&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;securityGiven&quot;: {
+          &quot;description&quot;: &quot;The nature and form of any security the company gave for these&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
         &quot;guarantees&quot;: {
           &quot;description&quot;: &quot;Each guarantee the company gave&quot;,
           &quot;type&quot;: &quot;array&quot;,
@@ -4155,6 +4356,73 @@
                   &quot;amount&quot;
                 ]
               }
+            },
+            &quot;pensionCommitments&quot;: {
+              &quot;description&quot;: &quot;Each pension commitment, shown apart&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
+                },
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
+            },
+            &quot;groupUndertakingCommitments&quot;: {
+              &quot;description&quot;: &quot;Each commitment to a group undertaking, shown apart&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
+                },
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
+            },
+            &quot;participatingInterestCommitments&quot;: {
+              &quot;description&quot;: &quot;Each commitment to an undertaking in which the company has a participating interest, shown apart&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
+                },
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
+            },
+            &quot;securityGiven&quot;: {
+              &quot;description&quot;: &quot;The nature and form of any security the company gave for these&quot;,
+              &quot;type&quot;: &quot;string&quot;
             },
             &quot;guarantees&quot;: {
               &quot;description&quot;: &quot;Each guarantee the company gave&quot;,
