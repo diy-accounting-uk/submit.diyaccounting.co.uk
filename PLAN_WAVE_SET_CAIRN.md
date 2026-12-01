@@ -73,7 +73,7 @@ State: gated d6582ba94. PII6 and PII8 (f9c79f9b2) and PII19 and PII18 (d6582ba94
 |---|---|---|---|
 | journals | PII2 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-queries.js` |
 
-State: building. PII2 on dynamo from cedar's W1 merge 84a6584cc (the tree of W1's gated tip d6582ba94); W3's PII14 (engine part) and PII16 are queued on dynamo after it.
+State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed and signed on spreadsheets `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02` there); the full router on its tree gave VERDICT GREEN (unit 13340, browser 595; 2026-12-01). W3: PII14's engine part (dynamo) with cedar as integrate-pii14; PII16 on dynamo; PII3 then PII14's workbook part on apex.
 
 **W3** (from W2's gated tip; PII13's design is on `main`)
 
