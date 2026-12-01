@@ -261,6 +261,7 @@ window.WELSH_TEXT = {
   "ch.accounts.rejected": "Gwrthododd Tŷ’r Cwmnïau y cyfrifon.",
   "ch.accounts.remove-commitment": "Dileu hwn",
   "ch.accounts.remove-guarantee": "Dileu’r warant hon",
+  "ch.accounts.remove-row": "Dileu hwn",
   "ch.accounts.status-line": "Statws: {status}. Rhif cyflwyno {number}.",
   "ch.accounts.unknown-error": "gwall anhysbys",
   "ch.address.country": "Gwlad",

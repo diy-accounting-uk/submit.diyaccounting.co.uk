@@ -3743,30 +3743,6 @@ In accordance with your instructions, we have compiled these unaudited financial
                   </td>
                 </tr>
                 <tr>
-                  <th data-i18n="ch-small-company.debts-secured-on-the-company-s-2d4abe" scope="row">
-                    Dyledion wedi’u sicrhau ar asedau’r cwmni
-                  </th>
-                  <td class="ledger__figure">
-                    <label
-                      data-i18n="ch-small-company.debts-secured-on-the-company-s-2d4abe"
-                      for="securedDebtsAmount"
-                      class="visually-hidden"
-                      >Dyledion wedi’u sicrhau ar asedau’r cwmni</label
-                    >
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="otherNotesHint"
-                        type="text"
-                        id="securedDebtsAmount"
-                        name="securedDebtsAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
                   <th data-i18n="ch-small-company.dividends-declared-in-the-period-0ca849" scope="row">
                     Difidendau a ddatganwyd yn y cyfnod
                   </th>
@@ -3813,11 +3789,77 @@ In accordance with your instructions, we have compiled these unaudited financial
                 </tr>
               </tbody>
             </table>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.the-security-given-for-the-secured-6fa014" for="securedDebtsSecurity"
-                >Y sicrwydd a roddwyd am y dyledion wedi’u sicrhau</label
+            <div class="form-group" id="securedDebtsGroup">
+              <p data-i18n="ch-small-company.debts-secured-on-the-company-s-034234" class="hint" id="securedDebtsHint">
+                Dyledion wedi’u sicrhau ar asedau’r cwmni: un rhes ar gyfer pob llinell credydwyr sy’n dal rhai.
+              </p>
+              <div class="repeated-rows" id="securedDebtRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.creditor-line-f546d0" for="securedDebtsLine">Llinell credydwyr</label>
+                    <select id="securedDebtsLine" name="securedDebtsLine" data-row-field="line">
+                      <option data-i18n="ch-small-company.choose-the-creditor-line-3baa89" value="">Dewiswch y llinell credydwyr</option>
+                      <option data-i18n="ch-small-company.bank-loans-and-overdrafts-due-within-07c051" value="bankLoansOverdrafts">
+                        Benthyciadau banc a gorddrafftiau, yn ddyledus o fewn blwyddyn
+                      </option>
+                      <option data-i18n="ch-small-company.trade-creditors-due-within-one-year-b79587" value="tradeCreditors">
+                        Credydwyr masnach, yn ddyledus o fewn blwyddyn
+                      </option>
+                      <option data-i18n="ch-small-company.other-creditors-due-within-one-year-09431a" value="otherCreditors">
+                        Credydwyr eraill, yn ddyledus o fewn blwyddyn
+                      </option>
+                      <option data-i18n="ch-small-company.bank-loans-due-after-more-than-4aed11" value="bankLoansAfterOneYear">
+                        Benthyciadau banc, yn ddyledus ar ôl mwy na blwyddyn
+                      </option>
+                      <option
+                        data-i18n="ch-small-company.amounts-owed-to-group-undertakings-due-f73279"
+                        value="amountsOwedToGroupUndertakings"
+                      >
+                        Symiau sy’n ddyledus i ymgymeriadau grŵp, yn ddyledus ar ôl mwy na blwyddyn
+                      </option>
+                      <option data-i18n="ch-small-company.creditors-due-after-more-than-one-57f156" value="creditorsAfterOneYear">
+                        Credydwyr sy’n ddyledus ar ôl mwy na blwyddyn, lle nad yw’r fantolen yn dangos rhaniad
+                      </option>
+                    </select>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th data-i18n="ch-small-company.amount-secured-52b5b8" scope="row">Swm wedi’i sicrhau</th>
+                        <td class="ledger__figure">
+                          <label data-i18n="ch-small-company.amount-secured-52b5b8" for="securedDebtsAmount" class="visually-hidden"
+                            >Swm wedi’i sicrhau</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="securedDebtsAmount"
+                              name="securedDebtsAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.the-security-given-1c0a91" for="securedDebtsSecurity">Y sicrwydd a roddwyd</label>
+                    <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="2" data-row-field="security"></textarea>
+                  </div>
+                </div>
+              </div>
+              <button
+                data-i18n="ch-small-company.add-another-secured-debt-c78427"
+                type="button"
+                class="secondary-button"
+                data-add-row-to="securedDebtRows"
               >
-              <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="3"></textarea>
+                Ychwanegu dyled arall wedi’i sicrhau
+              </button>
             </div>
             <div class="form-group">
               <label data-i18n="ch-small-company.exceptional-items-7a75df" for="exceptionalItems">Eitemau eithriadol</label>
