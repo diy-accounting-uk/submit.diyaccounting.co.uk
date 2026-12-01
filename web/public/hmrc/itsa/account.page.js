@@ -54,6 +54,11 @@ function noData(text) {
   return element("p", { class: "no-data" }, text);
 }
 
+// A section whose read failed says so; its empty sentence would tell the person HMRC holds nothing.
+function readFailed(text) {
+  return element("p", { class: "no-data read-failed" }, text);
+}
+
 function table(headings, rows) {
   const headerRow = element("tr", {}, ...headings.map(([text, className]) => element("th", className ? { class: className } : {}, text)));
   return HmrcDisplayFormat.scrollable(
@@ -185,8 +190,12 @@ function withScenario(query, scenario) {
   return scenario ? { ...query, "Gov-Test-Scenario": scenario } : query;
 }
 
-function renderBalance(balanceDetails) {
+function renderBalance(balanceDetails, failed) {
   const container = document.getElementById("balanceContent");
+  if (failed) {
+    container.replaceChildren(readFailed(siteText("itsa-account.balance-read-failed", "Could not read your balance from HMRC.")));
+    return;
+  }
   if (!balanceDetails) {
     container.replaceChildren(noData(siteText("itsa-account.no-balance", "HMRC returned no balance for this period.")));
     return;
@@ -302,8 +311,12 @@ function chargeRow(charge, request) {
   ];
 }
 
-function renderCharges(documentDetails, request) {
+function renderCharges(documentDetails, request, failed) {
   const container = document.getElementById("chargesContent");
+  if (failed) {
+    container.replaceChildren(readFailed(siteText("itsa-account.charges-read-failed", "Could not read your charges from HMRC.")));
+    return;
+  }
   const charges = documentDetails || [];
   if (charges.length === 0) {
     container.replaceChildren(noData(siteText("itsa-account.no-charges", "HMRC holds no charges for this period.")));
@@ -334,8 +347,12 @@ function renderCharges(documentDetails, request) {
   );
 }
 
-function renderPayments(payments) {
+function renderPayments(payments, failed) {
   const container = document.getElementById("paymentsContent");
+  if (failed) {
+    container.replaceChildren(readFailed(siteText("itsa-account.payments-read-failed", "Could not read your payments from HMRC.")));
+    return;
+  }
   const list = payments || [];
   if (list.length === 0) {
     container.replaceChildren(noData(siteText("itsa-account.no-payments", "HMRC holds no payments for this period.")));
@@ -401,6 +418,12 @@ function componentTotal(components, key) {
   return entries.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 }
 
+// A coding-out source HMRC holds nothing for answers 404, which is the empty state; any other
+// refusal is a read that failed.
+function codingOutReadFailed(result) {
+  return result.status === "rejected" && !(result.reason instanceof AccountReadError && result.reason.notFound);
+}
+
 function codingOutAmountsTable(hmrcHeld, user) {
   const rows = codingOutComponents()
     .filter(([key]) => componentTotal(hmrcHeld?.taxCodeComponents, key) !== null || componentTotal(user?.taxCodeComponents, key) !== null)
@@ -432,22 +455,33 @@ function settledValue(result) {
 function renderCodingOut(amountCodedOut, taxYear, hmrcHeldResult, userResult, statusResult) {
   const container = document.getElementById("codingOutContent");
   const status = settledValue(statusResult);
-  const optOut =
-    status && typeof status.optOutIndicator === "boolean"
-      ? status.optOutIndicator
-        ? siteText("itsa-account.opted-out", "You have opted out of paying through your tax code.")
-        : siteText("itsa-account.not-opted-out", "You have not opted out of paying through your tax code.")
-      : siteText("itsa-account.opt-out-unknown", "HMRC did not say whether you have opted out.");
+  let optOut;
+  if (statusResult.status === "rejected") {
+    optOut = siteText("itsa-account.opt-out-read-failed", "Could not read from HMRC whether you have opted out.");
+  } else if (status && typeof status.optOutIndicator === "boolean") {
+    optOut = status.optOutIndicator
+      ? siteText("itsa-account.opted-out", "You have opted out of paying through your tax code.")
+      : siteText("itsa-account.not-opted-out", "You have not opted out of paying through your tax code.");
+  } else {
+    optOut = siteText("itsa-account.opt-out-unknown", "HMRC did not say whether you have opted out.");
+  }
+  const amountsFailed = codingOutReadFailed(hmrcHeldResult) || codingOutReadFailed(userResult);
   container.replaceChildren(
     definitionList([[siteText("itsa-account.amount-coded-out", "Collected through your tax code"), optionalAmount(amountCodedOut)]]),
     element("h3", {}, siteText("itsa-account.coding-out-year", "Coding out for {year}", { year: taxYear })),
-    codingOutAmountsTable(settledValue(hmrcHeldResult), settledValue(userResult)),
+    amountsFailed
+      ? readFailed(siteText("itsa-account.coding-out-read-failed", "Could not read the coding-out amounts from HMRC."))
+      : codingOutAmountsTable(settledValue(hmrcHeldResult), settledValue(userResult)),
     element("p", { id: "codingOutOptOut" }, optOut),
   );
 }
 
-function renderPenalties(penalties) {
+function renderPenalties(penalties, failed) {
   const container = document.getElementById("penaltiesContent");
+  if (failed) {
+    container.replaceChildren(readFailed(siteText("itsa-account.penalties-read-failed", "Could not read your penalties from HMRC.")));
+    return;
+  }
   const lateSubmissions = penalties?.lateSubmissionPenalty?.details || [];
   const latePayments = penalties?.latePaymentPenalty?.details || [];
   const summary = penalties?.lateSubmissionPenalty?.summary;
@@ -617,17 +651,19 @@ async function readWholeAccount(pending, hmrcGrantId) {
   ]);
 
   const balanceAndTransactions = settledValue(balance);
-  renderBalance(balanceAndTransactions?.balanceDetails);
+  const balanceFailed = balance.status === "rejected";
+  renderBalance(balanceAndTransactions?.balanceDetails, balanceFailed);
   await renderWaysToPay(balanceAndTransactions?.balanceDetails, pending.utr);
-  renderCharges(balanceAndTransactions?.documentDetails, request);
-  renderPayments(settledValue(payments)?.payments);
+  renderCharges(balanceAndTransactions?.documentDetails, request, balanceFailed);
+  renderPayments(settledValue(payments)?.payments, payments.status === "rejected");
   renderCodingOut(balanceAndTransactions?.balanceDetails?.amountCodedOut, pending.codingOutTaxYear, hmrcHeld, user, codingOutStatus);
-  renderPenalties(settledValue(penalties));
+  renderPenalties(settledValue(penalties), penalties.status === "rejected");
 
   document.getElementById("accountResults").style.display = "block";
   hideStatus();
-  // The coding-out amounts each source does not hold are a section's empty state, not an error.
-  const errors = failedReads([balance, payments, penalties, codingOutStatus]);
+  // The coding-out amounts a source does not hold (404) are the section's empty state, not an error.
+  const codingOutFailures = [hmrcHeld, user].filter(codingOutReadFailed);
+  const errors = failedReads([balance, payments, penalties, codingOutStatus, ...codingOutFailures]);
   const isBundleRefusal = (error) => Boolean(window.EntitlementStatus?.isBundleRefusal?.(error));
   const messages = [...new Set(errors.filter((error) => !isBundleRefusal(error)).map(errorText))];
   messages.forEach((message) => showStatus(message, "error"));

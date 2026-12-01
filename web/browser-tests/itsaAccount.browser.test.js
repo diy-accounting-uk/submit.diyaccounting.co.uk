@@ -265,6 +265,31 @@ test.describe("Income Tax account page", () => {
     await expect(errorLines(page)).toHaveCount(0);
   });
 
+  test("says a section could not be read when its read failed, and never shows its empty sentence", async ({ page }) => {
+    const failure = () => submitApiAnswer({ status: 500, body: { code: "SERVER_ERROR", message: "Service unavailable" } });
+    await loadAccountPage(page, {
+      overrides: {
+        "balance": failure,
+        "payments": failure,
+        "penalties": failure,
+        "coding-out": (query) =>
+          query.get("source") === "hmrcHeld" ? failure() : submitApiAnswer(getCodingOutAmountsForScenario("NOT_FOUND")),
+        "coding-out-status": failure,
+      },
+    });
+    await readAccount(page);
+
+    await expect(page.locator("#balanceContent")).toHaveText("Could not read your balance from HMRC.");
+    await expect(page.locator("#chargesContent")).toHaveText("Could not read your charges from HMRC.");
+    await expect(page.locator("#paymentsContent")).toHaveText("Could not read your payments from HMRC.");
+    await expect(page.locator("#penaltiesContent")).toHaveText("Could not read your penalties from HMRC.");
+    await expect(page.locator("#codingOutContent")).toContainText("Could not read the coding-out amounts from HMRC.");
+    await expect(page.locator("#codingOutContent")).not.toContainText("HMRC holds no coding-out amounts");
+    await expect(page.locator("#codingOutOptOut")).toHaveText("Could not read from HMRC whether you have opted out.");
+    await expect(page.locator("#accountResults")).not.toContainText("No late submission penalties.");
+    await expect(errorLines(page)).toHaveCount(1);
+  });
+
   test("shows HMRC's message for a 403 in the error area", async ({ page }) => {
     await loadAccountPage(page, { developer: true });
     await page.locator("#testScenario").selectOption("CLIENT_OR_AGENT_NOT_AUTHORISED");
