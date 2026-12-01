@@ -174,7 +174,7 @@ class DataStackTest {
         // Provider-backed custom resource KindCdk.ensurePitrProvider builds - not the plain
         // AwsCustomResource used elsewhere in this file - so its onEvent/isComplete handlers can
         // retry past ContinuousBackupsUnavailableException instead of failing the deployment.
-        String[] tableNames = {
+        String[] fixedTableNames = {
             dataStack.receiptsTable.getTableName(),
             dataStack.bundlesTable.getTableName(),
             dataStack.bundlePostAsyncRequestsTable.getTableName(),
@@ -246,6 +246,12 @@ class DataStackTest {
             dataStack.mcpSessionsTable.getTableName(),
             dataStack.integrationCallsTable.getTableName(),
         };
+
+        String[] tableNames = java.util.stream.Stream.concat(
+                        java.util.Arrays.stream(fixedTableNames),
+                        dataStack.hmrcItsaReliefsAsyncRequestsTables.values().stream()
+                                .map(table -> table.getTableName()))
+                .toArray(String[]::new);
 
         template.resourceCountIs("Custom::EnsurePitr", tableNames.length);
 
