@@ -4481,6 +4481,7 @@ window.WELSH_COPIES = [
   "hmrc/itsa/lossesAndClaims.html",
   "hmrc/itsa/finalDeclaration.html",
   "hmrc/itsa/cisDeductions.html",
+  "hmrc/itsa/income.html",
   "companies-house/companySearch.html",
   "due.html",
   "companies-house/watchList.html",
