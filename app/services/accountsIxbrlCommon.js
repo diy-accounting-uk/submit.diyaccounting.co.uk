@@ -274,9 +274,10 @@ export const CONCEPTS = {
   liabilitiesSecuredByAssets: { prefix: "core", name: "LiabilitiesSecuredByAssets" },
   creditorsComment: { prefix: "core", name: "CreditorsFree-textComment" },
   exceptionalItemsComment: { prefix: "core", name: "ExceptionalItemsFree-textComment" },
-  nameParentEntity: { prefix: "core", name: "NameParentEntity" },
+  nameParentSmallestGroup: { prefix: "core", name: "NameParentSmallestGroupInWhichResultsAreConsolidated" },
+  addressParentSmallestGroup: { prefix: "core", name: "AddressParentSmallestGroup" },
+  descriptionEventAfterReportingDate: { prefix: "core", name: "DescriptionEventAfterReportingDate" },
   dividendsPaidOnShares: { prefix: "core", name: "DividendsPaidOnShares" },
-  dividendsComment: { prefix: "core", name: "DividendsFree-textComment" },
 };
 
 export const DIMENSIONS = {

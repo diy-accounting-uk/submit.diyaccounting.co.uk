@@ -504,6 +504,11 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
     }
   });
 
+  test("refuses a parent undertaking without its registered office or place of business", () => {
+    const { errors } = notes({ parentUndertaking: { name: "Holdco Limited" } });
+    expect(errors).toContain("Missing smallCompany.parentUndertaking.registeredOffice");
+  });
+
   test("refuses figures and notes that cannot stand", () => {
     const { errors } = notes({
       creditorsAfterFiveYears: 999999,

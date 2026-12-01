@@ -2464,18 +2464,21 @@
           &quot;type&quot;: &quot;string&quot;
         },
         &quot;parentUndertaking&quot;: {
-          &quot;description&quot;: &quot;The company's parent undertaking&quot;,
+          &quot;description&quot;: &quot;Schedule 1 paragraph 65, for a company that is a subsidiary undertaking&quot;,
           &quot;type&quot;: &quot;object&quot;,
           &quot;properties&quot;: {
             &quot;name&quot;: {
-              &quot;type&quot;: &quot;string&quot;
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;The parent of the smallest group that draws up group accounts including the company&quot;
             },
             &quot;registeredOffice&quot;: {
-              &quot;type&quot;: &quot;string&quot;
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;Its registered office, or its principal place of business if it is unincorporated&quot;
             }
           },
           &quot;required&quot;: [
-            &quot;name&quot;
+            &quot;name&quot;,
+            &quot;registeredOffice&quot;
           ]
         },
         &quot;relatedPartyTransactions&quot;: {
@@ -4646,18 +4649,21 @@
           &quot;type&quot;: &quot;string&quot;
         },
         &quot;parentUndertaking&quot;: {
-          &quot;description&quot;: &quot;The company's parent undertaking&quot;,
+          &quot;description&quot;: &quot;Schedule 1 paragraph 65, for a company that is a subsidiary undertaking&quot;,
           &quot;type&quot;: &quot;object&quot;,
           &quot;properties&quot;: {
             &quot;name&quot;: {
-              &quot;type&quot;: &quot;string&quot;
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;The parent of the smallest group that draws up group accounts including the company&quot;
             },
             &quot;registeredOffice&quot;: {
-              &quot;type&quot;: &quot;string&quot;
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;Its registered office, or its principal place of business if it is unincorporated&quot;
             }
           },
           &quot;required&quot;: [
-            &quot;name&quot;
+            &quot;name&quot;,
+            &quot;registeredOffice&quot;
           ]
         },
         &quot;relatedPartyTransactions&quot;: {

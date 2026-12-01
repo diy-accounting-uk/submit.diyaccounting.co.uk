@@ -802,20 +802,21 @@ export function scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, 
     });
   }
   if (input.eventsAfterPeriod) {
-    notes.push({ title: accountsText("Events after the reporting period"), html: `<p>${escapeXmlText(input.eventsAfterPeriod)}</p>` });
+    notes.push({
+      title: accountsText("Events after the reporting period"),
+      html: `<p>${renderTextFact("descriptionEventAfterReportingDate", refs.current, input.eventsAfterPeriod)}</p>`,
+    });
   }
   if (input.parentUndertaking) {
-    const name = renderTextFact("nameParentEntity", refs.current, input.parentUndertaking.name);
     notes.push({
       title: accountsText("Parent undertaking"),
-      html: `<p>${
-        input.parentUndertaking.registeredOffice
-          ? accountsText("The company's parent undertaking is {name}, whose registered office is {office}.", {
-              name,
-              office: escapeXmlText(input.parentUndertaking.registeredOffice),
-            })
-          : accountsText("The company's parent undertaking is {name}.", { name })
-      }</p>`,
+      html: `<p>${accountsText(
+        "The parent undertaking of the smallest group that draws up group accounts including the company is {name}. Its registered office, or its principal place of business if it is unincorporated, is {office}.",
+        {
+          name: renderTextFact("nameParentSmallestGroup", refs.current, input.parentUndertaking.name),
+          office: renderTextFact("addressParentSmallestGroup", refs.current, input.parentUndertaking.registeredOffice),
+        },
+      )}</p>`,
     });
   }
   if (input.relatedPartyTransactions) {
@@ -828,11 +829,11 @@ export function scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, 
         amount: money("dividendsPaidOnShares", refs.current, input.dividends.declared),
       })}</p>`,
     ];
+    // The FRC taxonomy has no concept for dividends declared and unpaid at the balance sheet date
+    // (DividendsProposedButNotPaid is a dividend not yet recognised), so the sentence prints untagged.
     if (input.dividends.unpaidAtPeriodEnd) {
       paragraphs.push(
-        `<p>${renderTextFact(
-          "dividendsComment",
-          refs.current,
+        `<p class="dividends-unpaid">${escapeXmlText(
           accountsText("Of these, £{amount} was not yet paid at the balance sheet date and is included in other creditors.", {
             amount: formatMonetary(input.dividends.unpaidAtPeriodEnd),
           }),

@@ -342,9 +342,12 @@ const smallCompanyScheduleOneNotesSchema = {
   exceptionalItems: z.string().optional().describe("The nature and amount of each exceptional item"),
   eventsAfterPeriod: z.string().optional().describe("Events after the reporting period: their nature and financial effect"),
   parentUndertaking: z
-    .object({ name: z.string(), registeredOffice: z.string().optional() })
+    .object({
+      name: z.string().describe("The parent of the smallest group that draws up group accounts including the company"),
+      registeredOffice: z.string().describe("Its registered office, or its principal place of business if it is unincorporated"),
+    })
     .optional()
-    .describe("The company's parent undertaking"),
+    .describe("Schedule 1 paragraph 65, for a company that is a subsidiary undertaking"),
   relatedPartyTransactions: z.string().optional().describe("Related party transactions not made under normal market conditions"),
   dividends: z
     .object({

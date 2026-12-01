@@ -228,8 +228,8 @@ function readScheduleOneNotes(section, currentBalanceSheet, errorMessages) {
   const parent = readObject(section.parentUndertaking, "smallCompany.parentUndertaking", errorMessages);
   if (parent) {
     const name = requiredText(parent.name, "smallCompany.parentUndertaking.name", errorMessages);
-    const registeredOffice = readOptionalText(parent.registeredOffice, "smallCompany.parentUndertaking.registeredOffice", errorMessages);
-    if (name) notes.parentUndertaking = { name, ...(registeredOffice ? { registeredOffice } : {}) };
+    const registeredOffice = requiredText(parent.registeredOffice, "smallCompany.parentUndertaking.registeredOffice", errorMessages);
+    if (name && registeredOffice) notes.parentUndertaking = { name, registeredOffice };
   }
   const dividends = readObject(section.dividends, "smallCompany.dividends", errorMessages);
   if (dividends) {

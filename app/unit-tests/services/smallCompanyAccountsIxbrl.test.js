@@ -1575,14 +1575,16 @@ describe("the Schedule 1 notes of a small company", () => {
     expect(visibleFacts(xhtml, "core:CreditorsFree-textComment")[0].textContent).toBe(ALL_NOTES.securedDebts.security);
     expect(visibleFacts(xhtml, "core:CreditorsFree-textComment")[0].getAttribute("contextRef")).toBe("y2026");
     expect(visibleFacts(xhtml, "core:ExceptionalItemsFree-textComment")[0].textContent).toBe(ALL_NOTES.exceptionalItems);
-    expect(visibleFacts(xhtml, "core:NameParentEntity")[0].textContent).toBe("Holdco Limited");
-    expect(xhtml).toContain("whose registered office is 2 High Street, Leeds LS1 1AA.");
-    expect(xhtml).toContain(ALL_NOTES.eventsAfterPeriod);
+    expect(visibleFacts(xhtml, "core:NameParentSmallestGroupInWhichResultsAreConsolidated")[0].textContent).toBe("Holdco Limited");
+    expect(visibleFacts(xhtml, "core:AddressParentSmallestGroup")[0].textContent).toBe("2 High Street, Leeds LS1 1AA");
+    expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].textContent).toBe(ALL_NOTES.eventsAfterPeriod);
+    expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].getAttribute("contextRef")).toBe("y2026");
     expect(xhtml).toContain(ALL_NOTES.relatedPartyTransactions);
     expect(nonFractionValue(xhtml, "core:DividendsPaidOnShares", "y2026")).toBe(4000);
-    expect(visibleFacts(xhtml, "core:DividendsFree-textComment")[0].textContent).toBe(
-      "Of these, £1,000 was not yet paid at the balance sheet date and is included in other creditors.",
+    expect(xhtml).toContain(
+      '<p class="dividends-unpaid">Of these, £1,000 was not yet paid at the balance sheet date and is included in other creditors.</p>',
     );
+    expect(factNames(xhtml)).not.toContain("core:DividendsFree-textComment");
     const known = new Set(loadFrcTaxonomyConcepts());
     expect(factNames(xhtml).filter((name) => !known.has(name))).toEqual([]);
     expect(
@@ -1602,24 +1604,19 @@ describe("the Schedule 1 notes of a small company", () => {
       "core:LiabilitiesSecuredByAssets",
       "core:CreditorsFree-textComment",
       "core:ExceptionalItemsFree-textComment",
-      "core:NameParentEntity",
+      "core:NameParentSmallestGroupInWhichResultsAreConsolidated",
+      "core:AddressParentSmallestGroup",
+      "core:DescriptionEventAfterReportingDate",
       "core:DividendsPaidOnShares",
-      "core:DividendsFree-textComment",
     ]) {
       expect(factNames(xhtml), name).not.toContain(name);
     }
     expect(xhtml).not.toContain("core:MoreThanFiveYears");
   });
 
-  test("prints a parent undertaking with no registered office, and dividends all paid, in the shorter forms", () => {
-    const xhtml = buildSmallCompanyAccounts({
-      ...SAMPLE_INPUT,
-      parentUndertaking: { name: "Holdco Limited" },
-      dividends: { declared: 4000 },
-    });
-    expect(xhtml).toContain("The company's parent undertaking is ");
-    expect(xhtml).not.toContain("whose registered office is");
-    expect(factNames(xhtml)).not.toContain("core:DividendsFree-textComment");
+  test("prints dividends all paid without the unpaid sentence", () => {
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, dividends: { declared: 4000 } });
+    expect(xhtml).not.toContain("dividends-unpaid");
   });
 
   test("writes every note in a Welsh document", () => {
