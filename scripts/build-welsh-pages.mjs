@@ -111,6 +111,7 @@ export const WELSH_PAGES = [
     ["itsa-losses", "hmrc/itsa/lossesAndClaims.html"],
     ["itsa-final", "hmrc/itsa/finalDeclaration.html"],
     ["itsa-cis", "hmrc/itsa/cisDeductions.html"],
+    ["itsa-account", "hmrc/itsa/account.html"],
   ].map(([id, en]) => ({ id, en, cy: `cy/${en}`, enUrl: `${SITE_ORIGIN}/${en}`, marks: "build" })),
 
   // LANG11a, LANG11b: the Companies House pages, ids ch-*.

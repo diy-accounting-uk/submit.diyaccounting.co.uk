@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/browser-tests/itsaAccount.browser.test.js
+// Browser tests for the Income Tax account page. The account routes answer from the HTTP
+// simulator's Self Assessment Accounts scenarios, wrapped as the Submit API wraps HMRC's answers.
+
+import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+import {
+  getBalanceAndTransactionsForScenario,
+  getPaymentsAndAllocationsForScenario,
+  getChargeHistoryForScenario,
+  getCodingOutAmountsForScenario,
+  getCodingOutStatusForScenario,
+  getPenaltiesForScenario,
+} from "@app/http-simulator/scenarios/itsa-accounts.js";
+import {
+  serveCarriedIdentifiers,
+  serveFormErrors,
+  serveHmrcFieldTableAssets,
+  serveItsaPageScripts,
+  serveSiteStyles,
+  screenshotPath,
+  expectCleanFigures,
+} from "./hmrcFieldTableAssets.js";
+
+const PAGE_URL = "http://localhost:3000/hmrc/itsa/account.html";
+const PUBLIC_DIR = path.join(process.cwd(), "web/public");
+const NINO = "AA123456A";
+
+const SIMULATED_ROUTES = {
+  "balance": (scenario) => getBalanceAndTransactionsForScenario(scenario),
+  "payments": (scenario) => getPaymentsAndAllocationsForScenario(scenario),
+  "charge-history": (scenario) => getChargeHistoryForScenario(scenario),
+  "coding-out": (scenario, query) => getCodingOutAmountsForScenario(scenario, query.get("source")),
+  "coding-out-status": (scenario) => getCodingOutStatusForScenario(scenario),
+  "penalties": (scenario) => getPenaltiesForScenario(scenario),
+};
+
+// What the Submit API sends the browser: HMRC's body on a 200, and on a refusal HMRC's body
+// under responseBody, as the hmrcApi.js responders build it.
+function submitApiAnswer({ status, body }) {
+  if (status === 200) return { status, body };
+  return { status, body: { message: "Refused by HMRC", hmrcResponseCode: status, responseBody: body } };
+}
+
+async function loadAccountPage(page, { overrides = {}, developer = false } = {}) {
+  const requests = [];
+  await page.addInitScript(
+    ({ developerOptions }) => {
+      sessionStorage.setItem("hmrcGrantId", "test-grant");
+      sessionStorage.setItem("hmrcAccount", "synthetic");
+      if (developerOptions) sessionStorage.setItem("showDeveloperOptions", "true");
+    },
+    { developerOptions: developer },
+  );
+  await page.route("**/*.js", async (route) => {
+    if (route.request().resourceType() === "script") {
+      await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+    } else {
+      await route.continue();
+    }
+  });
+  await serveItsaPageScripts(page);
+  await serveHmrcFieldTableAssets(page);
+  await serveCarriedIdentifiers(page);
+  await serveFormErrors(page);
+  await serveSiteStyles(page);
+  await page.route("**/lib/hmrc-display-format.js", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: fs.readFileSync(path.join(PUBLIC_DIR, "lib/hmrc-display-format.js"), "utf-8"),
+    });
+  });
+  await page.route("**/api/v1/hmrc/itsa/account/**", async (route) => {
+    const url = new URL(route.request().url());
+    const name = url.pathname.split("/").pop();
+    const scenario = url.searchParams.get("Gov-Test-Scenario") || undefined;
+    requests.push({ name, query: url.searchParams });
+    const answer = overrides[name]
+      ? overrides[name](url.searchParams)
+      : submitApiAnswer(SIMULATED_ROUTES[name](scenario, url.searchParams));
+    await route.fulfill({ status: answer.status, contentType: "application/json", body: JSON.stringify(answer.body) });
+  });
+
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, "hmrc/itsa/account.html"), "utf-8").replace(
+    "<body>",
+    `<body><script>
+window.showStatus = function (message, type) {
+  const line = document.createElement("p");
+  line.className = "status-line status-" + type;
+  line.textContent = message;
+  document.getElementById("statusMessagesContainer").appendChild(line);
+};
+window.hideStatus = function () { document.getElementById("statusMessagesContainer").replaceChildren(); };
+window.showLoading = function () {};
+window.hideLoading = function () {};
+window.generateRandomState = function () { return "test-state"; };
+window.getGovClientHeaders = function () { return Promise.resolve({}); };
+window.authorizedFetch = function (url, options) { return fetch(url, { method: options.method, headers: options.headers }); };
+</script>`,
+  );
+  await page.route(PAGE_URL, async (route) => {
+    await route.fulfill({ status: 200, contentType: "text/html", body: html });
+  });
+  await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#fromDate")).not.toHaveValue("");
+  return requests;
+}
+
+async function readAccount(page) {
+  await page.locator("#nino").fill(NINO);
+  await page.locator("#readAccountBtn").click();
+  await expect(page.locator("#accountResults")).toBeVisible();
+}
+
+function errorLines(page) {
+  return page.locator("#statusMessagesContainer .status-error");
+}
+
+test.describe("Income Tax account page", () => {
+  test("defaults the date range to the current and last tax year and the coding-out year to last tax year", async ({ page }) => {
+    await loadAccountPage(page);
+
+    const { fromDate, toDate, codingOutTaxYear } = await page.evaluate(() => {
+      const startYear = Number(window.CarriedIdentifiers.currentTaxYear().slice(0, 4));
+      const today = new Date();
+      const pad = (number) => String(number).padStart(2, "0");
+      return {
+        fromDate: `${startYear - 1}-04-06`,
+        toDate: `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`,
+        codingOutTaxYear: `${startYear - 1}-${String(startYear % 100).padStart(2, "0")}`,
+      };
+    });
+    await expect(page.locator("#fromDate")).toHaveValue(fromDate);
+    await expect(page.locator("#toDate")).toHaveValue(toDate);
+    await expect(page.locator("#codingOutTaxYear")).toHaveValue(codingOutTaxYear);
+    await expect(page.locator("#mtdYearsOnly a")).toHaveAttribute("href", "https://www.gov.uk/log-in-file-self-assessment-tax-return");
+  });
+
+  test("shows the balance, charges, payments, coding out and penalties in that order", async ({ page }) => {
+    const requests = await loadAccountPage(page);
+    await readAccount(page);
+
+    const headings = await page.locator("#accountResults section > h2").allTextContents();
+    expect(headings).toEqual([
+      "Balance",
+      "Charges by tax year",
+      "Payments and how HMRC allocated them",
+      "Coding out",
+      "Penalties in the last 24 months",
+    ]);
+
+    const balance = page.locator("#balanceContent");
+    await expect(balance).toContainText("Overdue");
+    await expect(balance).toContainText("Payable now");
+    await expect(balance).toContainText("Not yet due");
+    await expect(balance).toContainText("Total");
+    await expect(balance).toContainText("Credit available");
+    await expect(balance).toContainText("£1,212.67");
+    await expect(page.locator("#refundRequested")).toContainText("£1,234.67");
+    await expect(page.locator("#refundRequested a")).toHaveAttribute("href", "https://www.gov.uk/log-in-file-self-assessment-tax-return");
+
+    const charges = page.locator("#chargesContent");
+    await expect(charges.locator("h3")).toHaveText(["Tax year 2020-21"]);
+    await expect(charges).toContainText("ITSA- POA 1");
+    await expect(charges).toContainText("collected through your tax code");
+    await expect(charges).toContainText("£5,009.99");
+
+    const payments = page.locator("#paymentsContent");
+    await expect(payments.locator("h3")).toHaveCount(1);
+    await expect(payments).toContainText("XM002610011594");
+    await expect(payments).toContainText("XM002610011560");
+    await expect(payments.locator("tbody tr")).toHaveCount(2);
+
+    const codingOut = page.locator("#codingOutContent");
+    await expect(codingOut).toContainText("Collected through your tax code");
+    await expect(codingOut).toContainText("£3,456.67");
+    await expect(codingOut).toContainText("Self Assessment underpayment");
+    await expect(codingOut).toContainText("£89.78");
+    await expect(page.locator("#codingOutOptOut")).toHaveText("You have opted out of paying through your tax code.");
+
+    const penalties = page.locator("#penaltiesContent");
+    await expect(page.locator("#penaltyPoints")).toContainText("1 active penalty points of 4");
+    await expect(penalties).toContainText("XV123451234512");
+
+    expect(requests.map((request) => request.name).sort()).toEqual(
+      ["balance", "coding-out", "coding-out", "coding-out-status", "payments", "penalties"].sort(),
+    );
+    const codingOutSources = requests.filter((request) => request.name === "coding-out").map((request) => request.query.get("source"));
+    expect(codingOutSources.sort()).toEqual(["hmrcHeld", "user"]);
+    const balanceQuery = requests.find((request) => request.name === "balance").query;
+    expect(balanceQuery.get("nino")).toBe(NINO);
+    expect(balanceQuery.get("fromDate")).toBeTruthy();
+    expect(balanceQuery.get("toDate")).toBeTruthy();
+    await expect(errorLines(page)).toHaveCount(0);
+
+    expectCleanFigures(expect, (await page.locator("#accountResults td").allInnerTexts()).join(" "));
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.locator("#accountResults").screenshot({ path: screenshotPath("itsaAccount-sections") });
+  });
+
+  test("opens a charge's history from the charge-history route", async ({ page }) => {
+    const requests = await loadAccountPage(page);
+    await readAccount(page);
+
+    await page.locator(".charge-history-button").first().click();
+    const history = page.locator(".charge-history").first();
+    await expect(history).toContainText("Amended return, Customer Request");
+    await expect(history).toContainText("£600.00");
+    const historyRequest = requests.find((request) => request.name === "charge-history");
+    expect(historyRequest.query.get("transactionId")).toBe("1455");
+  });
+
+  test("shows each section's empty state when HMRC holds nothing", async ({ page }) => {
+    await loadAccountPage(page, {
+      overrides: {
+        "balance": () => ({ status: 200, body: { documentDetails: [] } }),
+        "payments": () => ({ status: 200, body: { payments: [] } }),
+        "coding-out": () => submitApiAnswer(getCodingOutAmountsForScenario("NOT_FOUND")),
+        "coding-out-status": () => ({ status: 200, body: {} }),
+        "penalties": () => submitApiAnswer(getPenaltiesForScenario("NO_PENALTIES")),
+      },
+    });
+    await readAccount(page);
+
+    await expect(page.locator("#balanceContent")).toHaveText("HMRC returned no balance for this period.");
+    await expect(page.locator("#chargesContent")).toHaveText("HMRC holds no charges for this period.");
+    await expect(page.locator("#paymentsContent")).toHaveText("HMRC holds no payments for this period.");
+    await expect(page.locator("#codingOutContent")).toContainText("HMRC holds no coding-out amounts for that year.");
+    await expect(page.locator("#codingOutOptOut")).toHaveText("HMRC did not say whether you have opted out.");
+    await expect(page.locator("#penaltiesContent")).toContainText("No late submission penalties.");
+    await expect(page.locator("#penaltiesContent")).toContainText("No late payment penalties.");
+    await expect(errorLines(page)).toHaveCount(0);
+  });
+
+  test("shows HMRC's message for a 403 in the error area", async ({ page }) => {
+    await loadAccountPage(page, { developer: true });
+    await page.locator("#testScenario").selectOption("CLIENT_OR_AGENT_NOT_AUTHORISED");
+    await readAccount(page);
+
+    await expect(errorLines(page)).toHaveCount(1);
+    await expect(errorLines(page)).toContainText("The client or agent is not authorised");
+  });
+
+  test("sends the developer scenario picker's Gov-Test-Scenario and shows NOT_FOUND as no account data", async ({ page }) => {
+    const requests = await loadAccountPage(page, { developer: true });
+    await expect(page.locator("#developerSection")).toBeVisible();
+    await page.locator("#testScenario").selectOption("NOT_FOUND");
+    await page.locator("#penaltiesTestScenario").selectOption("LATE_SUBMISSION");
+    await readAccount(page);
+
+    // The status read knows no NOT_FOUND scenario, so HMRC's refusal of the scenario shows beside it.
+    await expect(errorLines(page).filter({ hasText: "HMRC holds no account data for this period" })).toHaveCount(1);
+    for (const request of requests.filter((entry) => entry.name !== "penalties")) {
+      expect(request.query.get("Gov-Test-Scenario"), request.name).toBe("NOT_FOUND");
+    }
+    expect(requests.find((request) => request.name === "penalties").query.get("Gov-Test-Scenario")).toBe("LATE_SUBMISSION");
+    await expect(page.locator("#penaltiesContent")).toContainText("No late payment penalties.");
+    await page.locator("#developerSection").screenshot({ path: screenshotPath("itsaAccount-developer") });
+  });
+});
