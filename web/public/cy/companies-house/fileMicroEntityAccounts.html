@@ -1184,6 +1184,12 @@ In accordance with your instructions, we have compiled these unaudited financial
               <textarea id="commitmentsFinancialDescription" name="commitmentsFinancialDescription" rows="2"></textarea>
             </div>
             <div class="form-group">
+              <label data-i18n="ch-micro-entity.capital-commitments-not-included-in-the-be740a" for="commitmentsCapitalDescription"
+                >Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen</label
+              >
+              <textarea id="commitmentsCapitalDescription" name="commitmentsCapitalDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group">
               <label data-i18n="ch-micro-entity.guarantees-given-by-the-company-cf8464" for="commitmentsGuaranteesDescription"
                 >Gwarantau a roddwyd gan y cwmni</label
               >
@@ -1222,6 +1228,28 @@ In accordance with your instructions, we have compiled these unaudited financial
                         type="text"
                         id="commitmentsFinancialAmount"
                         name="commitmentsFinancialAmount"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th data-i18n="ch-micro-entity.capital-commitments-total-d61721" scope="row">Ymrwymiadau cyfalaf, cyfanswm</th>
+                  <td class="ledger__figure">
+                    <label
+                      data-i18n="ch-micro-entity.capital-commitments-total-d61721"
+                      for="commitmentsCapitalAmount"
+                      class="visually-hidden"
+                      >Ymrwymiadau cyfalaf, cyfanswm</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHintCommitments"
+                        type="text"
+                        id="commitmentsCapitalAmount"
+                        name="commitmentsCapitalAmount"
                         inputmode="decimal"
                         data-money="whole-pounds"
                       />
