@@ -19800,6 +19800,10 @@ cy = '''Unrhyw fanylion ychwanegol i’n helpu i brosesu eich cais'''
 hash = "47d99892e255"
 cy = '''Byddwn yn ymateb i’ch cais o fewn <strong>30 diwrnod</strong>. Ar gyfer dileu data, byddwn yn dileu eich Bundles, eich data dilysu a’ch logiau archwilio o fewn 30 diwrnod. Bydd derbynebau cyflwyno CThEF yn cael eu cadw am 7 mlynedd yn unol â gofynion cadw cofnodion treth y DU, ond byddant yn cael eu gwneud yn ddienw lle bo modd.'''
 
+[strings."privacy.deletion-removes-your-data-from-the-5bb86e"]
+hash = "5bb86ee3fad5"
+cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Os byddwn byth yn adfer o gopi wrth gefn, byddwn yn dileu eich data eto cyn i’r data a adferwyd gael ei ddefnyddio.'''
+
 [strings."privacy.data-recipients-2e82a4"]
 hash = "2e82a4f61804"
 cy = '''Derbynwyr data'''
