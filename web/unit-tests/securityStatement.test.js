@@ -7,6 +7,7 @@
 
 import { describe, test, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { NEVER_SAVED_FIELDS } from "../public/lib/form-draft.js";
 
 function read(file) {
   return readFileSync(file, "utf8");
@@ -32,5 +33,17 @@ describe("the security statement", () => {
   test("names only the standards the service is assessed against", () => {
     expect(statement).not.toContain("Cyber Essentials");
     expect(statement).toContain("Cloud Security Principles and the UK GDPR");
+  });
+
+  test("says the Company Tax Return credentials go to HMRC again only to ask after a lost reply, and are kept nowhere", () => {
+    const filing = read("app/functions/hmrc/hmrcCtReturnPost.js");
+    expect(filing).toMatch(/findHeldCtSubmission\(\{[^}]*password: returnRequest\.gatewayPassword/);
+    expect(filing).toContain("redactGatewayCredentials(");
+    expect(NEVER_SAVED_FIELDS).toEqual(expect.arrayContaining(["gatewayUserId", "gatewayPassword"]));
+    expect(statement).not.toContain("once in the filing");
+    expect(statement).not.toContain("once in that filing message");
+    expect(statement).toContain(
+      "If HMRC's reply to the filing is lost, they go to HMRC once more, to ask whether it received the filing. They are never logged, stored or kept in your browser.",
+    );
   });
 });
