@@ -193,6 +193,16 @@ describe("productCatalogHelper", () => {
     expect(activity.environments).not.toContain("prod");
   });
 
+  it("itsa-income carries the other income page at no token cost with write scope, outside prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const activity = catalog.activities.find((a) => a.id === "itsa-income");
+    expect(activity.tokenCost).toBe(0);
+    expect(activity.paths).toEqual(["hmrc/itsa/income.html"]);
+    expect(bundlesForActivity(catalog, "itsa-income")).toEqual(bundlesForActivity(catalog, "self-employed"));
+    expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
+    expect(activity.environments).not.toContain("prod");
+  });
+
   it("self-employed-year-end-delete removes a loss claim or a tax liability adjustment at no token cost", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "self-employed-year-end-delete");

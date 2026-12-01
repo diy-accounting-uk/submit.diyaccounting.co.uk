@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/browser-tests/itsaIncome.browser.test.js
+// Browser tests for the ITSA other income page
+
+import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+import { setTimeout as delay } from "timers/promises";
+import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { serveMoneyInput, serveFormErrors, serveCarriedIdentifiers, serveItsaPageScripts, serveHmrcWrite } from "./hmrcFieldTableAssets.js";
+
+dotenvConfigIfNotBlank({ path: ".env.test" });
+
+const PAGE_URL = "http://localhost:3000/hmrc/itsa/income.html";
+const HMRC_JOB = "4557ecb5-fd32-48cc-81f5-e6acd1099f3c";
+const OWN_JOB = "7d1c8a51-2f0e-4c39-9a7b-0f5f3a1e2b44";
+
+// The add-on client stands in: each call is recorded, and each read answers what HMRC holds here.
+const HELD = {
+  dividends: { ukDividends: 1200, otherUkDividends: 85.5 },
+  accounts: { savingsAccounts: [{ savingsAccountId: "SAVKB2UVwUTBQGJ", accountName: "Halifax savings" }] },
+  savings: { untaxedUkInterest: 88.4 },
+  employments: {
+    employments: [{ employmentId: HMRC_JOB, employerName: "Pennine Builders Merchants Ltd" }],
+    customEmployments: [{ employmentId: OWN_JOB, employerName: "Calder Joinery" }],
+  },
+  pay: { employment: { pay: { taxablePayToDate: 18250, totalTaxToDate: 1136 } } },
+};
+
+async function loadPage(page) {
+  await page.route("**/*.js", async (route) => {
+    if (route.request().resourceType() === "script") await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+    else await route.continue();
+  });
+  await serveItsaPageScripts(page);
+  await serveMoneyInput(page);
+  await serveFormErrors(page);
+  await serveCarriedIdentifiers(page);
+  await serveHmrcWrite(page);
+
+  const html = fs.readFileSync(path.join(process.cwd(), "web/public/hmrc/itsa/income.html"), "utf-8").replace(
+    "<body>",
+    `<body><script>
+window.showStatus = function(){};
+window.hideStatus = function(){};
+window.showLoading = function(){};
+window.hideLoading = function(){};
+window.generateRandomState = function(){ return "test-state"; };
+window.getGovClientHeaders = function(){ return Promise.resolve({}); };
+const HELD = ${JSON.stringify(HELD)};
+const notFound = () => Promise.reject(Object.assign(new Error("Not found"), { status: 404 }));
+window.calls = [];
+const record = (call, detail, answer) => { window.calls.push({ call, detail }); return Promise.resolve(answer ?? {}); };
+window.itsaAddOns = {
+  getDividends: () => record("getDividends", null, HELD.dividends),
+  saveDividends: (detail) => record("saveDividends", detail, { receiptId: "R-1" }),
+  deleteDividends: () => record("deleteDividends"),
+  getSavingsAccounts: () => record("getSavingsAccounts", null, HELD.accounts),
+  addSavingsAccount: (nino, accountName) => record("addSavingsAccount", { accountName }),
+  getSavings: () => record("getSavings", null, HELD.savings),
+  saveSavings: (detail) => record("saveSavings", detail),
+  getEmployments: () => record("getEmployments", null, HELD.employments),
+  addEmployment: (detail) => record("addEmployment", detail),
+  deleteEmployment: (nino, taxYear, employmentId) => record("deleteEmployment", { employmentId }),
+  getEmploymentPay: (nino, taxYear, employmentId) => (employmentId === "${HMRC_JOB}" ? record("getEmploymentPay", null, HELD.pay) : notFound()),
+  saveEmploymentPay: (detail) => record("saveEmploymentPay", detail),
+  setEmploymentIgnored: (detail) => record("setEmploymentIgnored", detail),
+  getPensionsIncome: () => notFound(),
+  savePensionsIncome: (detail) => record("savePensionsIncome", detail),
+  deletePensionsIncome: () => record("deletePensionsIncome"),
+};
+</script>`,
+  );
+  await page.route(PAGE_URL, (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
+  await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+  await delay(200);
+  await page.evaluate(() => sessionStorage.setItem("hmrcGrantId", "grant-1"));
+  await page.locator("#nino").fill("AA123456A");
+  await page.locator("#taxYear").selectOption("2025-26");
+  await page.locator("#loadBtn").click();
+  await expect(page.locator("#incomeYear")).toBeVisible();
+}
+
+const callsOf = (page, name) => page.evaluate((call) => window.calls.filter((c) => c.call === call).map((c) => c.detail), name);
+
+test.describe("ITSA other income", () => {
+  test("shows what HMRC holds in each of the four sections", async ({ page }) => {
+    await loadPage(page);
+
+    await expect(page.locator("#incomeYearHeading")).toHaveText("Other income for 2025-26");
+    await expect(page.locator("#ukDividends")).toHaveValue("1200");
+    await expect(page.locator("#dividendsHeld")).toHaveText("HMRC holds £1,200.00 from UK companies and £85.50 from UK funds.");
+    await expect(page.locator(".savings-account legend")).toHaveText("Halifax savings");
+    await expect(page.locator("#untaxed-0")).toHaveValue("88.4");
+    await expect(page.locator(".employment")).toHaveCount(2);
+    await expect(page.locator("#pay-0")).toHaveValue("18250");
+    await expect(page.locator(".employment").nth(1)).toContainText("A job you added.");
+    await expect(page.locator("#pensionsHeld")).toHaveText("HMRC holds no foreign pensions for this tax year yet.");
+    await expect(page.locator("#deletePensionsBtn")).toBeHidden();
+  });
+
+  test("sends the dividends rounded as typed and says HMRC has them", async ({ page }) => {
+    await loadPage(page);
+    await page.locator("#ukDividends").fill("1,500.25");
+    await page.locator("#otherUkDividends").fill("");
+    await page.locator("#saveDividendsBtn").click();
+
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your dividends. Kept in your receipts as R-1.");
+    expect(await callsOf(page, "saveDividends")).toEqual([
+      { nino: "AA123456A", taxYear: "2025-26", ukDividends: 1500.25, otherUkDividends: null },
+    ]);
+  });
+
+  test("sends one account's interest, and refuses an account name HMRC would refuse", async ({ page }) => {
+    await loadPage(page);
+    await page.locator("#taxed-0").fill("12");
+    await page.getByRole("button", { name: "Send this account's interest to HMRC" }).click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has the interest on Halifax savings.");
+    expect(await callsOf(page, "saveSavings")).toEqual([
+      { nino: "AA123456A", taxYear: "2025-26", savingsId: "SAVKB2UVwUTBQGJ", untaxedUkInterest: 88.4, taxedUkInterest: 12 },
+    ]);
+
+    await page.locator("#accountName").fill("Savings #1");
+    await page.locator("#addAccountBtn").click();
+    await expect(page.locator(".error-summary")).toContainText("up to 32 letters");
+    expect(await callsOf(page, "addSavingsAccount")).toEqual([]);
+  });
+
+  test("leaves HMRC's job out of the year, and deletes the person's own", async ({ page }) => {
+    await loadPage(page);
+    await page.getByRole("button", { name: "Leave this job out of the year" }).click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC will leave your job at Pennine Builders Merchants Ltd out of this year.");
+    expect(await callsOf(page, "setEmploymentIgnored")).toEqual([
+      { nino: "AA123456A", taxYear: "2025-26", employmentId: HMRC_JOB, ignore: true },
+    ]);
+
+    await page.getByRole("button", { name: "Delete this job" }).click();
+    expect(await callsOf(page, "deleteEmployment")).toEqual([{ employmentId: OWN_JOB }]);
+  });
+
+  test("sends a job's pay with a tax refund below nothing", async ({ page }) => {
+    await loadPage(page);
+    await page.locator("#pay-1").fill("4000");
+    await page.locator("#tax-1").fill("-20");
+    await page.getByRole("button", { name: "Send this job's pay to HMRC" }).nth(1).click();
+    expect(await callsOf(page, "saveEmploymentPay")).toEqual([
+      { nino: "AA123456A", taxYear: "2025-26", employmentId: OWN_JOB, taxablePayToDate: 4000, totalTaxToDate: -20 },
+    ]);
+  });
+
+  test("adds a job HMRC does not show", async ({ page }) => {
+    await loadPage(page);
+    await page.locator("#employerName").fill("Ryburn Kitchens");
+    await page.locator("#employerPayeRef").fill("321/ rk 889");
+    await page.locator("#employmentStartDate").fill("2025-09-01");
+    await page.locator("#addEmploymentBtn").click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your job at Ryburn Kitchens.");
+    expect(await callsOf(page, "addEmployment")).toEqual([
+      {
+        nino: "AA123456A",
+        taxYear: "2025-26",
+        employerName: "Ryburn Kitchens",
+        employerRef: "321/RK889",
+        startDate: "2025-09-01",
+        occupationalPension: false,
+      },
+    ]);
+  });
+
+  test("sends a foreign pension and refuses a country that is not a three-letter code", async ({ page }) => {
+    await loadPage(page);
+    await page.locator("#pensionCountry").fill("ES");
+    await page.locator("#pensionTaxable").fill("5000");
+    await page.locator("#savePensionsBtn").click();
+    await expect(page.locator(".error-summary")).toContainText("three-letter country code");
+
+    await page.locator("#pensionCountry").fill("esp");
+    await page.locator("#pensionBeforeTax").fill("5200");
+    await page.locator("#savePensionsBtn").click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your foreign pension.");
+    expect(await callsOf(page, "savePensionsIncome")).toEqual([
+      { nino: "AA123456A", taxYear: "2025-26", foreignPensions: [{ countryCode: "ESP", taxableAmount: 5000, amountBeforeTax: 5200 }] },
+    ]);
+  });
+});

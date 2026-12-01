@@ -39,6 +39,10 @@ const RECEIPT_KIND_TITLES = {
   "itsa-tax-liability-adjustments": "Tax liability adjustments",
   "itsa-final-declaration": "Final declaration",
   "itsa-cis-deductions": "CIS deductions",
+  "itsa-dividends": "Dividends",
+  "itsa-savings": "Savings interest",
+  "itsa-employments": "Employments",
+  "itsa-pensions-income": "Foreign pensions",
   "ct-return": "Corporation Tax return",
   ...companiesHouseReceiptTitles("en"),
 };
@@ -57,6 +61,10 @@ const WELSH_RECEIPT_KIND_TITLES = {
   "itsa-tax-liability-adjustments": "Addasiadau i’r rhwymedigaeth dreth",
   "itsa-final-declaration": "Datganiad terfynol",
   "itsa-cis-deductions": "Didyniadau CIS",
+  "itsa-dividends": "Difidendau",
+  "itsa-savings": "Llog ar gynilion",
+  "itsa-employments": "Cyflogaethau",
+  "itsa-pensions-income": "Pensiynau tramor",
   "ct-return": "Ffurflen Dreth Gorfforaeth",
   ...companiesHouseReceiptTitles("cy"),
 };

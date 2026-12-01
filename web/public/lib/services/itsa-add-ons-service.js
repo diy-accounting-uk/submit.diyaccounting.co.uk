@@ -97,6 +97,170 @@ export function deleteCisDeductions(nino, taxYear, submissionId, context) {
   );
 }
 
+/** The UK dividends summary for a tax year. */
+export const getDividends = (nino, taxYear, context) =>
+  addOnRequest(
+    "GET",
+    "/api/v1/hmrc/itsa/dividends",
+    { nino, taxYear },
+    context,
+    siteText("itsa-income.service-dividends-read", "Could not read the dividends."),
+  );
+/** Save { nino, taxYear, ukDividends, otherUkDividends }. */
+export const saveDividends = (dividends, context) =>
+  addOnRequest(
+    "PUT",
+    "/api/v1/hmrc/itsa/dividends",
+    dividends,
+    context,
+    siteText("itsa-income.service-dividends-save", "Could not save the dividends."),
+  );
+export const deleteDividends = (nino, taxYear, context) =>
+  addOnRequest(
+    "DELETE",
+    "/api/v1/hmrc/itsa/dividends",
+    { nino, taxYear },
+    context,
+    siteText("itsa-income.service-dividends-delete", "Could not delete the dividends."),
+  );
+
+/** The UK savings accounts the person has told HMRC about. */
+export const getSavingsAccounts = (nino, context) =>
+  addOnRequest(
+    "GET",
+    "/api/v1/hmrc/itsa/savings-accounts",
+    { nino },
+    context,
+    siteText("itsa-income.service-accounts-read", "Could not read the savings accounts."),
+  );
+export const addSavingsAccount = (nino, accountName, context) =>
+  addOnRequest(
+    "POST",
+    "/api/v1/hmrc/itsa/savings-accounts",
+    { nino, accountName },
+    context,
+    siteText("itsa-income.service-account-add", "Could not add the savings account."),
+  );
+/** One account's interest for a tax year. */
+export const getSavings = (nino, taxYear, savingsId, context) =>
+  addOnRequest(
+    "GET",
+    "/api/v1/hmrc/itsa/savings",
+    { nino, taxYear, savingsId },
+    context,
+    siteText("itsa-income.service-savings-read", "Could not read the interest."),
+  );
+/** Save { nino, taxYear, savingsId, taxedUkInterest, untaxedUkInterest }. */
+export const saveSavings = (interest, context) =>
+  addOnRequest(
+    "PUT",
+    "/api/v1/hmrc/itsa/savings",
+    interest,
+    context,
+    siteText("itsa-income.service-savings-save", "Could not save the interest."),
+  );
+
+/** The employments HMRC holds for a tax year, and the person's custom ones. */
+export const getEmployments = (nino, taxYear, context) =>
+  addOnRequest(
+    "GET",
+    "/api/v1/hmrc/itsa/employments",
+    { nino, taxYear },
+    context,
+    siteText("itsa-income.service-employments-read", "Could not read the employments."),
+  );
+/** Add { nino, taxYear, employerName, employerRef, startDate, cessationDate, occupationalPension }. */
+export const addEmployment = (employment, context) =>
+  addOnRequest(
+    "POST",
+    "/api/v1/hmrc/itsa/employments",
+    employment,
+    context,
+    siteText("itsa-income.service-employment-add", "Could not add the job."),
+  );
+export const deleteEmployment = (nino, taxYear, employmentId, context) =>
+  addOnRequest(
+    "DELETE",
+    "/api/v1/hmrc/itsa/employments",
+    { nino, taxYear, employmentId },
+    context,
+    siteText("itsa-income.service-employment-delete", "Could not delete the job."),
+  );
+export const getEmploymentPay = (nino, taxYear, employmentId, context) =>
+  addOnRequest(
+    "GET",
+    "/api/v1/hmrc/itsa/employment-pay",
+    { nino, taxYear, employmentId },
+    context,
+    siteText("itsa-income.service-pay-read", "Could not read the pay."),
+  );
+/** Save { nino, taxYear, employmentId, taxablePayToDate, totalTaxToDate }. */
+export const saveEmploymentPay = (pay, context) =>
+  addOnRequest(
+    "PUT",
+    "/api/v1/hmrc/itsa/employment-pay",
+    pay,
+    context,
+    siteText("itsa-income.service-pay-save", "Could not save the pay."),
+  );
+/** Leave an HMRC employment out of the year ({ ignore: true }) or count it again. */
+export const setEmploymentIgnored = (choice, context) =>
+  addOnRequest(
+    "POST",
+    "/api/v1/hmrc/itsa/employment-ignore",
+    choice,
+    context,
+    siteText("itsa-income.service-ignore", "Could not change the job."),
+  );
+
+/** The foreign pensions and overseas pension contributions for a tax year. */
+export const getPensionsIncome = (nino, taxYear, context) =>
+  addOnRequest(
+    "GET",
+    "/api/v1/hmrc/itsa/pensions-income",
+    { nino, taxYear },
+    context,
+    siteText("itsa-income.service-pensions-read", "Could not read the pensions."),
+  );
+/** Save { nino, taxYear, foreignPensions, overseasPensionContributions }. */
+export const savePensionsIncome = (pensions, context) =>
+  addOnRequest(
+    "PUT",
+    "/api/v1/hmrc/itsa/pensions-income",
+    pensions,
+    context,
+    siteText("itsa-income.service-pensions-save", "Could not save the pensions."),
+  );
+export const deletePensionsIncome = (nino, taxYear, context) =>
+  addOnRequest(
+    "DELETE",
+    "/api/v1/hmrc/itsa/pensions-income",
+    { nino, taxYear },
+    context,
+    siteText("itsa-income.service-pensions-delete", "Could not delete the pensions."),
+  );
+
 if (typeof window !== "undefined") {
-  window.itsaAddOns = { getCisDeductions, createCisDeductions, amendCisDeductions, deleteCisDeductions };
+  window.itsaAddOns = {
+    getCisDeductions,
+    createCisDeductions,
+    amendCisDeductions,
+    deleteCisDeductions,
+    getDividends,
+    saveDividends,
+    deleteDividends,
+    getSavingsAccounts,
+    addSavingsAccount,
+    getSavings,
+    saveSavings,
+    getEmployments,
+    addEmployment,
+    deleteEmployment,
+    getEmploymentPay,
+    saveEmploymentPay,
+    setEmploymentIgnored,
+    getPensionsIncome,
+    savePensionsIncome,
+    deletePensionsIncome,
+  };
 }
