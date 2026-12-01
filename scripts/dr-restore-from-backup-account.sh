@@ -16,6 +16,7 @@
 # Disaster Recovery: Restore from backup account to new PROD account
 #
 # Prerequisites:
+# - jq installed
 # - New AWS account created
 # - AWS credentials configured for new account
 # - Access to backup account
@@ -26,8 +27,12 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # The AWS profile of the account that holds the erasure record (<env>-env-erasures), when it is
-# not the account this script restores into. Unset, the current credentials read it.
+# not the account this script restores into. Unset, the current credentials read it. When it
+# names the backup account, the script restores the newest copy of the record from the backup
+# vault (BACKUP_VAULT_NAME) into a table there, reads it and deletes that table: the record's
+# copy survives the loss of the prod account.
 ERASURE_RECORD_PROFILE="${ERASURE_RECORD_PROFILE:-}"
+BACKUP_VAULT_NAME="${BACKUP_VAULT_NAME:-submit-cross-account-vault}"
 NEW_ACCOUNT_ID="${1:-}"
 BACKUP_ACCOUNT_ID="${2:-}"
 RESTORE_POINT="${3:-latest}"
@@ -210,7 +215,60 @@ RECOVERY_POINT_TIME=$(aws backup describe-recovery-point \
     --output text)
 ENVIRONMENT_NAME="${TABLE_NAME%%-env-*}"
 ERASED_FILE="$(mktemp)"
+RECORD_ACCOUNT_ID=""
 if [ -n "$ERASURE_RECORD_PROFILE" ]; then
+    RECORD_ACCOUNT_ID=$(aws sts get-caller-identity --profile "$ERASURE_RECORD_PROFILE" --query Account --output text)
+fi
+if [ -n "$ERASURE_RECORD_PROFILE" ] && [ "$RECORD_ACCOUNT_ID" = "$BACKUP_ACCOUNT_ID" ]; then
+    RECORD_TABLE="${ENVIRONMENT_NAME}-env-erasures"
+    echo "Reading the erasure record's newest copy from $BACKUP_VAULT_NAME in the backup account..."
+    RECORD_POINT=$(aws backup list-recovery-points-by-backup-vault \
+        --profile "$ERASURE_RECORD_PROFILE" \
+        --backup-vault-name "$BACKUP_VAULT_NAME" \
+        --region "$REGION" \
+        --query "sort_by(RecoveryPoints[?Status=='COMPLETED' && ends_with(ResourceArn, 'table/${RECORD_TABLE}')], &CreationDate)[-1].RecoveryPointArn" \
+        --output text)
+    if [ -z "$RECORD_POINT" ] || [ "$RECORD_POINT" = "None" ]; then
+        echo "ERROR: the backup account holds no copy of $RECORD_TABLE."
+        exit 1
+    fi
+    RECORD_COPY_TABLE="${RECORD_TABLE}-dr-$(date -u +%Y%m%d%H%M%S)"
+    RECORD_METADATA=$(aws backup get-recovery-point-restore-metadata \
+        --profile "$ERASURE_RECORD_PROFILE" \
+        --backup-vault-name "$BACKUP_VAULT_NAME" \
+        --recovery-point-arn "$RECORD_POINT" \
+        --region "$REGION" \
+        --query RestoreMetadata \
+        --output json | jq --arg t "$RECORD_COPY_TABLE" '.targetTableName = $t')
+    RECORD_JOB_ID=$(aws backup start-restore-job \
+        --profile "$ERASURE_RECORD_PROFILE" \
+        --recovery-point-arn "$RECORD_POINT" \
+        --iam-role-arn "arn:aws:iam::${BACKUP_ACCOUNT_ID}:role/backup-restore-role" \
+        --resource-type DynamoDB \
+        --metadata "$RECORD_METADATA" \
+        --region "$REGION" \
+        --query RestoreJobId \
+        --output text)
+    while true; do
+        RECORD_STATUS=$(aws backup describe-restore-job \
+            --profile "$ERASURE_RECORD_PROFILE" \
+            --restore-job-id "$RECORD_JOB_ID" \
+            --region "$REGION" \
+            --query Status \
+            --output text)
+        echo "  Erasure record copy: $RECORD_STATUS"
+        if [ "$RECORD_STATUS" = "COMPLETED" ]; then
+            break
+        elif [ "$RECORD_STATUS" = "FAILED" ] || [ "$RECORD_STATUS" = "ABORTED" ]; then
+            echo "ERROR: restoring the erasure record's copy ended $RECORD_STATUS!"
+            exit 1
+        fi
+        sleep 30
+    done
+    AWS_PROFILE="$ERASURE_RECORD_PROFILE" AWS_REGION="$REGION" \
+        node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RECOVERY_POINT_TIME" --table "$RECORD_COPY_TABLE" > "$ERASED_FILE"
+    aws dynamodb delete-table --profile "$ERASURE_RECORD_PROFILE" --table-name "$RECORD_COPY_TABLE" --region "$REGION" > /dev/null
+elif [ -n "$ERASURE_RECORD_PROFILE" ]; then
     AWS_PROFILE="$ERASURE_RECORD_PROFILE" AWS_REGION="$REGION" \
         node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RECOVERY_POINT_TIME" > "$ERASED_FILE"
 else

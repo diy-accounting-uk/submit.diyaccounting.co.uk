@@ -5,7 +5,7 @@
 
 import { describe, test, expect, vi } from "vitest";
 import { ScanCommand } from "@aws-sdk/lib-dynamodb";
-import { erasuresAfter, readErasureRecord } from "../../../scripts/erasures-since.js";
+import { erasuresAfter, parseArgs, readErasureRecord } from "../../../scripts/erasures-since.js";
 
 const RECOVERY_POINT = "2026-11-01T03:00:00.000Z";
 
@@ -49,5 +49,17 @@ describe("the erasures after a recovery point", () => {
     expect(first).toBeInstanceOf(ScanCommand);
     expect(first.input).toMatchObject({ TableName: "ci-env-erasures", ProjectionExpression: "hashedSub, erasedAt" });
     expect(second.input.ExclusiveStartKey).toEqual({ hashedSub: "a" });
+  });
+
+  test("reads the environment's record unless --table names a copy of it", () => {
+    expect(parseArgs(["prod", RECOVERY_POINT])).toEqual({
+      environmentName: "prod",
+      recoveryPoint: RECOVERY_POINT,
+      tableName: "prod-env-erasures",
+    });
+    expect(parseArgs(["prod", RECOVERY_POINT, "--table", "prod-env-erasures-dr-1"]).tableName).toBe("prod-env-erasures-dr-1");
+    expect(parseArgs(["--table", "copy", "prod", RECOVERY_POINT])).toMatchObject({ environmentName: "prod", tableName: "copy" });
+    expect(() => parseArgs(["prod"])).toThrow("Usage");
+    expect(() => parseArgs(["prod", RECOVERY_POINT, "--table"])).toThrow("--table takes a table name");
   });
 });

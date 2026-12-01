@@ -9,7 +9,10 @@
  * --restored-table for each, so a restore does not bring back the data of anyone erased since.
  *
  * Usage:
- *   node scripts/erasures-since.js <environment-name> <recovery-point ISO time>
+ *   node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>]
+ *
+ * --table reads a copy of the record under another name, such as the one the disaster recovery
+ * script restores from the backup account's vault.
  *
  * Environment variables:
  *   AWS_REGION   AWS region (default: eu-west-2)
@@ -54,14 +57,27 @@ export async function readErasureRecord(docClient, tableName) {
   return records;
 }
 
-async function main() {
-  const [environmentName, recoveryPoint] = process.argv.slice(2);
+/**
+ * The command line: the environment, the recovery point and the record's table name.
+ * @param {string[]} args
+ * @returns {{environmentName: string, recoveryPoint: string, tableName: string}}
+ */
+export function parseArgs(args) {
+  const tableAt = args.indexOf("--table");
+  const tableName = tableAt === -1 ? null : args[tableAt + 1];
+  if (tableAt !== -1 && !tableName) throw new Error("--table takes a table name");
+  const positional = tableAt === -1 ? args : args.filter((unused, index) => index !== tableAt && index !== tableAt + 1);
+  const [environmentName, recoveryPoint] = positional;
   if (!environmentName || !recoveryPoint) {
-    console.error("Usage: node scripts/erasures-since.js <environment-name> <recovery-point ISO time>");
-    process.exit(1);
+    throw new Error("Usage: node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>]");
   }
+  return { environmentName, recoveryPoint, tableName: tableName || `${environmentName}-env-erasures` };
+}
+
+async function main() {
+  const { recoveryPoint, tableName } = parseArgs(process.argv.slice(2));
   const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({ region: process.env.AWS_REGION || "eu-west-2" }));
-  const records = await readErasureRecord(docClient, `${environmentName}-env-erasures`);
+  const records = await readErasureRecord(docClient, tableName);
   for (const hashedSub of erasuresAfter(records, recoveryPoint)) console.log(hashedSub);
 }
 
