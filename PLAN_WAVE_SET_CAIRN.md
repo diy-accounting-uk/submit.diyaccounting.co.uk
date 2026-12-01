@@ -66,7 +66,7 @@ All spreadsheets rows go to a spreadsheets-pool cloud worker (the `collab-loop` 
 
 PII19 and PII18 both change the book schema (PII18 adds `lossesBroughtForward` to `tax.selfEmployment`), so they run in one batch and bump the schema version in that order.
 
-State: building. Wave branch `claude/cairn-w01` (a0be4c32a) in `../spreadsheets.diyaccounting.co.uk`. Dispatched 2026-12-01 00:55 UTC: currency to blizzard, filings to apex (after its setup); cedar is the integrator; dynamo is spare. Landed: none.
+State: building. Wave branch `claude/cairn-w01` (a0be4c32a) in `../spreadsheets.diyaccounting.co.uk`. Dispatched 2026-12-01 00:55 UTC: currency to blizzard, filings to apex (after its setup); cedar is the integrator; dynamo is spare. Both batches done with GREEN router verdicts; with cedar: integrate-pii6, then integrate-pii19 with the full router as W1's gate.
 
 **W2** (from W1's gated tip; PII1's design is on `main`)
 
@@ -140,7 +140,7 @@ The wave branches live in this checkout as `claude/cairn-w01` and on. Code rows 
 
 `i18n/cy.toml`, `app/http-simulator/server.js`, `app/bin/server.js` (the Express routes) and `web/public/submit.catalogue.toml` are registries in every wave: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`. When W1 starts, the coordinator asks the operator for the `diya-submit-prod` yes that DRV1's batch needs.
 
-State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 (indigo), PII13 (jasper) and IAX1 (maple) are on `main` 2026-12-01; PII9 to lantern; CT35 runs as a laptop agent; PII11 is done (8dd7bb8). IP1's Stripe prices run on the laptop when epoch's branch lands. Landed: none.
+State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 (indigo), PII13 (jasper) and IAX1 (maple) are on `main` 2026-12-01; PII9 to lantern; CT35 runs as a laptop agent; PII11 is done (8dd7bb8). IP1's Stripe test prices are on `claude/cairn-ip1` (12287c98d); the live prices wait for a `diya-submit-prod` login. All eight batches are done (2026-12-01 07:40 UTC). Landed on `claude/cairn-w01` (signed): DRV1 0f6617988, DSF1 df0b319c7, CT34 012a9c77f, SYN1 006ba38bd, SES1 95aeac54b. With harbour: integrate-ct36, integrate-isa1, integrate-ip1, then the rolling gate (npm test, mvnw verify, prettier). Ahead of the gate, IAX2 (W2) is building on maple from `claude/harbour-integrate-ses1`.
 
 **W2** (from W1's gated tip; IAX1's design is on `main`)
 
