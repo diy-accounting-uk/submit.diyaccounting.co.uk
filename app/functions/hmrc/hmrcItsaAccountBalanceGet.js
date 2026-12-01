@@ -18,6 +18,7 @@ import {
   extractRequest,
   buildValidationError,
   http401UnauthorizedResponse,
+  http403ForbiddenResponse,
   http500ServerErrorResponse,
   getHeader,
   serializeResponseHeaders,
@@ -40,7 +41,7 @@ import {
 } from "../../services/hmrcApi.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidNino } from "../../lib/hmrcValidation.js";
-import { BALANCE_FLAG_NAMES, validateDateRange, validateFlags } from "../../lib/hmrcItsaAccountValidation.js";
+import { BALANCE_FLAG_NAMES, validateDateRange, validateFlags, clientScopedNino } from "../../lib/hmrcItsaAccountValidation.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
@@ -80,6 +81,10 @@ export function extractAndValidateParameters(event, errorMessages) {
   validateFlags(params, BALANCE_FLAG_NAMES, errorMessages);
   if (params.docNumber && !/^[a-zA-Z0-9]{12}$/.test(params.docNumber))
     errorMessages.push("Invalid docNumber format - must be 12 letters or digits");
+  // HMRC answers RULE_INCONSISTENT_QUERY_PARAMS unless open items alone, a date range or a document is asked for.
+  if (params.onlyOpenItems !== "true" && !params.fromDate && !params.toDate && !params.docNumber) {
+    errorMessages.push("Give fromDate and toDate, or docNumber, unless onlyOpenItems is true");
+  }
 
   // Extract HMRC account (synthetic/live) from header hmrcAccount
   const hmrcAccountHeader = getHeader(event.headers, "hmrcAccount") || "";
@@ -120,11 +125,16 @@ export async function ingestHandler(event) {
 
   let errorMessages = [];
 
+  // A practice acting for a client names the client; read early so bundle enforcement runs its
+  // practice check.
+  const clientId = event.queryStringParameters?.clientId || undefined;
+
   // Bundle enforcement
   let userSub;
   let bundleIds;
+  let client;
   try {
-    ({ userSub, bundleIds } = await enforceBundles(event));
+    ({ userSub, bundleIds, client } = await enforceBundles(event, { clientId }));
   } catch (error) {
     return http403ForbiddenFromBundleEnforcement(error, request);
   }
@@ -133,10 +143,13 @@ export async function ingestHandler(event) {
   errorMessages = errorMessages.concat(govClientErrorMessages || []);
 
   // Extract and validate parameters
-  const { nino, params, testScenario, hmrcAccount, runFraudPreventionHeaderValidation } = extractAndValidateParameters(
-    event,
-    errorMessages,
-  );
+  const {
+    nino: requestedNino,
+    params,
+    testScenario,
+    hmrcAccount,
+    runFraudPreventionHeaderValidation,
+  } = extractAndValidateParameters(event, errorMessages);
 
   const responseHeaders = { ...govClientHeaders };
 
@@ -145,6 +158,13 @@ export async function ingestHandler(event) {
     const hmrcAccessTokenMaybe = await extractHmrcAccessTokenFromLambdaEvent(event);
     if (!hmrcAccessTokenMaybe) errorMessages.push("Missing Authorization Bearer token");
     return buildValidationError(request, errorMessages, responseHeaders);
+  }
+
+  // A client-scoped request sends the NINO on the client's row, never one the request names alone.
+  const { nino, refusal } = clientScopedNino({ clientId, client, nino: requestedNino });
+  if (refusal) {
+    logger.warn({ message: "Client-scoped account read refused", clientId, code: refusal.code });
+    return http403ForbiddenResponse({ request, headers: responseHeaders, message: refusal.message, error: { code: refusal.code } });
   }
 
   const hmrcAccessToken = await extractHmrcAccessTokenFromLambdaEvent(event);

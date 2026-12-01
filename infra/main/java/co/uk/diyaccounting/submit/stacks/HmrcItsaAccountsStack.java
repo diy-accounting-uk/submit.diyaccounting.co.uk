@@ -143,6 +143,12 @@ public class HmrcItsaAccountsStack extends Stack {
                 "ImportedBundlesTable-%s".formatted(props.deploymentName()),
                 props.sharedNames().data.bundlesTableName);
 
+        // A practice's read names its client: enforceBundles reads the client's row.
+        ITable practiceClientsTable = Table.fromTableName(
+                this,
+                "ImportedPracticeClientsTable-%s".formatted(props.deploymentName()),
+                props.sharedNames().data.practiceClientsTableName);
+
         // Lookup existing DynamoDB HMRC API requests Table
         ITable hmrcApiRequestsTable = Table.fromTableName(
                 this,
@@ -209,6 +215,7 @@ public class HmrcItsaAccountsStack extends Stack {
                 .with("HMRC_BASE_URI", props.hmrcBaseUri())
                 .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
                 .with("HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", hmrcApiRequestsTable.getTableName())
                 .with(
                         "HMRC_ITSA_ACCOUNT_BALANCE_GET_ASYNC_REQUESTS_TABLE_NAME",
@@ -285,6 +292,7 @@ public class HmrcItsaAccountsStack extends Stack {
         List.of(this.hmrcItsaAccountBalanceGetLambda, hmrcItsaAccountBalanceGetLambdaUrlOrigin.workerLambda)
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
+                    practiceClientsTable.grant(fn, "dynamodb:GetItem");
                     hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
                     hmrcItsaAccountBalanceGetAsyncRequestsTable.grant(fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
 
@@ -311,6 +319,7 @@ public class HmrcItsaAccountsStack extends Stack {
                 .with("HMRC_BASE_URI", props.hmrcBaseUri())
                 .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
                 .with("HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", hmrcApiRequestsTable.getTableName())
                 .with(
                         "HMRC_ITSA_ACCOUNT_PAYMENTS_GET_ASYNC_REQUESTS_TABLE_NAME",
@@ -388,6 +397,7 @@ public class HmrcItsaAccountsStack extends Stack {
         List.of(this.hmrcItsaAccountPaymentsGetLambda, hmrcItsaAccountPaymentsGetLambdaUrlOrigin.workerLambda)
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
+                    practiceClientsTable.grant(fn, "dynamodb:GetItem");
                     hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
                     hmrcItsaAccountPaymentsGetAsyncRequestsTable.grant(fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
 
@@ -414,6 +424,7 @@ public class HmrcItsaAccountsStack extends Stack {
                 .with("HMRC_BASE_URI", props.hmrcBaseUri())
                 .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
                 .with("HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", hmrcApiRequestsTable.getTableName())
                 .with(
                         "HMRC_ITSA_ACCOUNT_CHARGE_HISTORY_GET_ASYNC_REQUESTS_TABLE_NAME",
@@ -498,6 +509,7 @@ public class HmrcItsaAccountsStack extends Stack {
         List.of(this.hmrcItsaAccountChargeHistoryGetLambda, hmrcItsaAccountChargeHistoryGetLambdaUrlOrigin.workerLambda)
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
+                    practiceClientsTable.grant(fn, "dynamodb:GetItem");
                     hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
                     hmrcItsaAccountChargeHistoryGetAsyncRequestsTable.grant(
                             fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
@@ -525,6 +537,7 @@ public class HmrcItsaAccountsStack extends Stack {
                 .with("HMRC_BASE_URI", props.hmrcBaseUri())
                 .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
                 .with("HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", hmrcApiRequestsTable.getTableName())
                 .with(
                         "HMRC_ITSA_CODING_OUT_AMOUNTS_GET_ASYNC_REQUESTS_TABLE_NAME",
@@ -608,6 +621,7 @@ public class HmrcItsaAccountsStack extends Stack {
         List.of(this.hmrcItsaCodingOutAmountsGetLambda, hmrcItsaCodingOutAmountsGetLambdaUrlOrigin.workerLambda)
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
+                    practiceClientsTable.grant(fn, "dynamodb:GetItem");
                     hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
                     hmrcItsaCodingOutAmountsGetAsyncRequestsTable.grant(fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
 
@@ -634,6 +648,7 @@ public class HmrcItsaAccountsStack extends Stack {
                 .with("HMRC_BASE_URI", props.hmrcBaseUri())
                 .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
                 .with("HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", hmrcApiRequestsTable.getTableName())
                 .with(
                         "HMRC_ITSA_CODING_OUT_STATUS_GET_ASYNC_REQUESTS_TABLE_NAME",
@@ -711,6 +726,7 @@ public class HmrcItsaAccountsStack extends Stack {
         List.of(this.hmrcItsaCodingOutStatusGetLambda, hmrcItsaCodingOutStatusGetLambdaUrlOrigin.workerLambda)
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
+                    practiceClientsTable.grant(fn, "dynamodb:GetItem");
                     hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
                     hmrcItsaCodingOutStatusGetAsyncRequestsTable.grant(fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
 
@@ -737,6 +753,7 @@ public class HmrcItsaAccountsStack extends Stack {
                 .with("HMRC_BASE_URI", props.hmrcBaseUri())
                 .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
                 .with("HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", hmrcApiRequestsTable.getTableName())
                 .with(
                         "HMRC_ITSA_PENALTIES_GET_ASYNC_REQUESTS_TABLE_NAME",
@@ -805,6 +822,7 @@ public class HmrcItsaAccountsStack extends Stack {
         List.of(this.hmrcItsaPenaltiesGetLambda, hmrcItsaPenaltiesGetLambdaUrlOrigin.workerLambda)
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
+                    practiceClientsTable.grant(fn, "dynamodb:GetItem");
                     hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
                     hmrcItsaPenaltiesGetAsyncRequestsTable.grant(fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
 
@@ -840,6 +858,7 @@ public class HmrcItsaAccountsStack extends Stack {
                 .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
                 .with("HMRC_SANDBOX_CLIENT_ID", props.hmrcSandboxClientId())
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
+                .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
                 .with("VAT_PAYMENT_JOURNEYS_DYNAMODB_TABLE_NAME", paymentJourneysTable.getTableName())
                 .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
                 .with("ENVIRONMENT_NAME", props.envName());
@@ -909,6 +928,7 @@ public class HmrcItsaAccountsStack extends Stack {
         List.of(this.hmrcItsaPaymentStartPostLambda, this.hmrcItsaPaymentStatusGetLambda)
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
+                    practiceClientsTable.grant(fn, "dynamodb:GetItem");
                     SubHashSaltHelper.grantSaltAccess(fn, region, account, props.envName());
                     OperatorEmailsHelper.grantOperatorEmailsAccess(fn, region, account, props.envName());
                     fn.addToRolePolicy(PolicyStatement.Builder.create()
