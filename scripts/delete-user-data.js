@@ -175,6 +175,22 @@ UNION SELECT subscription_id FROM aliased_dynamo_subscriptions WHERE subscriptio
 }
 
 /**
+ * Whether the environment's analytics lake is in the account the credentials reach. A new
+ * account restored from a backup may have no lake yet.
+ */
+export async function lakeExistsInAccount({ environmentName }) {
+  const { AthenaClient, GetWorkGroupCommand } = await import("@aws-sdk/client-athena");
+  const athena = new AthenaClient({ region: process.env.AWS_REGION || "eu-west-2" });
+  try {
+    await athena.send(new GetWorkGroupCommand({ WorkGroup: `${environmentName}-env-analytics` }));
+    return true;
+  } catch (error) {
+    if (error?.name === "InvalidRequestException" || /not found/i.test(String(error?.message))) return false;
+    throw error;
+  }
+}
+
+/**
  * Delete subscription rows by key. The key is `stripe#<subscription id>`.
  */
 export async function deleteSubscriptions(docClient, tableName, subscriptionIds) {
@@ -278,6 +294,7 @@ export async function deleteUserData({
   jsonOutput = false,
   docClient = makeDocClient(process.env.AWS_REGION || "eu-west-2"),
   lookupSubscriptionIds = lookupSubscriptionIdsInLake,
+  lakeExists = lakeExistsInAccount,
   testUserPurge = false,
   restoredTable,
 }) {
@@ -335,7 +352,15 @@ export async function deleteUserData({
     : restoredTable.source === subscriptionsTable
       ? restoredTable.target
       : null;
-  if (subscriptionsTarget) {
+  // A restore's second deletion can run in a new account with no lake yet: the subscriptions
+  // lookup is skipped there with a line saying so, and every other table's rows are still deleted.
+  const lakeMissing = subscriptionsTarget && restoredTable && !testUserPurge && !(await lakeExists({ environmentName }));
+  if (lakeMissing) {
+    summary.tables.subscriptions = { found: 0, action: "delete", skipped: "no lake in this account" };
+    const line = `  subscriptions: skipped, no ${environmentName}-env-analytics lake in this account to find the rows by`;
+    if (jsonOutput) console.error(line);
+    else console.log(line);
+  } else if (subscriptionsTarget) {
     const subscriptionIds = testUserPurge ? [] : await lookupSubscriptionIds({ environmentName, hashedSubs });
     summary.tables.subscriptions = { found: subscriptionIds.length, action: "delete" };
     if (!jsonOutput) {
