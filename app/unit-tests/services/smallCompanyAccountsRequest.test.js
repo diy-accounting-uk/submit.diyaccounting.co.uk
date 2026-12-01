@@ -361,3 +361,73 @@ describe("services/smallCompanyAccountsRequest going concern", () => {
     expect(result).toMatchObject({ goingConcernBasis: "material-uncertainty", goingConcernStatement: "The lease ends." });
   });
 });
+
+describe("services/smallCompanyAccountsRequest commitments", () => {
+  test("keeps the items given, trimmed, and refuses one without its total", () => {
+    const { result, errors } = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, {
+        commitments: {
+          guarantees: [{ description: " A lease guarantee. ", amount: 5000 }],
+          offBalanceSheetArrangements: " Stock on consignment. ",
+        },
+      }),
+    );
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual({
+      guarantees: [{ description: "A lease guarantee.", amount: 5000 }],
+      offBalanceSheetArrangements: "Stock on consignment.",
+    });
+    const refused = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { guarantees: [{ description: "A lease", amount: null }] } }),
+    );
+    expect(refused.errors).toContain("smallCompany.commitments.guarantees[0].amount must be a whole number of pounds, not negative");
+  });
+
+  test("takes a contingency without its amount, and refuses a commitment without one", () => {
+    const { result, errors } = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { contingencies: [{ description: "A disputed claim" }] } }),
+    );
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual({ contingencies: [{ description: "A disputed claim" }] });
+    const refused = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { guarantees: [{ description: "A guarantee" }] } }));
+    expect(refused.errors).toContain("smallCompany.commitments.guarantees[0].amount must be a whole number of pounds, not negative");
+  });
+
+  test("keeps a capital commitment", () => {
+    const { result, errors } = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { capitalCommitments: [{ description: "A van", amount: 32000 }] } }),
+    );
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual({ capitalCommitments: [{ description: "A van", amount: 32000 }] });
+  });
+
+  test("keeps several items of one kind, and refuses a kind that is not a list", () => {
+    const list = [
+      { description: "A lease", amount: 24000 },
+      { description: "A licence", amount: 3600 },
+    ];
+    const { result, errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { financialCommitments: list } }));
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual({ financialCommitments: list });
+    const refused = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { financialCommitments: list[0] } }));
+    expect(refused.errors).toContain(
+      "Invalid smallCompany.commitments.financialCommitments - must be a list of at least one {description, amount}",
+    );
+  });
+
+  test("keeps the commitments shown apart and the security given", () => {
+    const commitments = {
+      pensionCommitments: [{ description: "Contributions due", amount: 6000 }],
+      groupUndertakingCommitments: [{ description: "A facility", amount: 50000 }],
+      participatingInterestCommitments: [{ description: "Capital due", amount: 8000 }],
+      securityGiven: "A fixed charge",
+    };
+    const { result, errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments }));
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual(commitments);
+  });
+
+  test("gives no commitments for a section without them", () => {
+    expect(validate(sectionFrom(SMALL_COMPANY_CASE_INPUT)).result).not.toHaveProperty("commitments");
+  });
+});

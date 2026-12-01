@@ -46,12 +46,14 @@ import {
   renderSigningDirectorFact,
   directorsAdvancesNotes,
   directorsAdvancesProblems,
+  directorsGuaranteesProblems,
   renderCompanyDescriptionFacts,
   revisionPage,
   companyInformationNote,
   principalActivitySentence,
   shareNoun,
   goingConcernParagraphs,
+  commitmentsNotes,
 } from "./accountsIxbrlCommon.js";
 import { recordAmount, recordFigure, recordTable } from "../lib/submissionRecord.js";
 import { SHARE_CLASS_LABEL } from "./microEntityAccountsIxbrl.js";
@@ -651,7 +653,10 @@ function creditorAfterOneYearLines(yearFigures, contextRefs) {
 // A director who owes the company money at either balance sheet date needs the section 413 note.
 function refuseDirectorsAdvancesProblems(input, priorBalanceSheet) {
   const advances = input.directorsAdvances ?? [];
-  const problems = directorsAdvancesProblems(advances);
+  const problems = [
+    ...directorsAdvancesProblems(advances),
+    ...directorsGuaranteesProblems(input.directorsGuarantees ?? [], { directorNames: input.directors }),
+  ];
   const owedByDirectors = [input.balanceSheet.current, priorBalanceSheet].some((figures) => (figures?.amountsOwedByDirectors ?? 0) > 0);
   if (owedByDirectors && advances.length === 0) {
     problems.push("directorsAdvances is required when a balance sheet shows amountsOwedByDirectors");
@@ -803,6 +808,8 @@ ${principalActivitySentence(input.principalActivity, refs)}
  * @param {"going-concern"|"material-uncertainty"|"not-going-concern"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty, or not on it; the note states it
  * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, the reason the company is not a going concern, or the judgements made in the assessment
  * @param {string} [input.goingConcernPreparationBasis] - the basis accounts not prepared on the going concern basis are prepared on
+ * @param {Array<{name: string, terms: string, maximumLiability: number, amountPaid?: number}>} [input.directorsGuarantees] - each guarantee the company gave for one of the directors, printed with the section 413 note
+ * @param {object} [input.commitments] - financialCommitments, capitalCommitments, guarantees and contingencies, each {description, amount}, and offBalanceSheetArrangements: the notes print the items given
  * @param {string} [input.revenueRecognitionPolicy] - SMALL_COMPANY_POLICY_FIELDS texts (turnover, tangible fixed assets and depreciation, impairment, stocks, cash, financial instruments, employee benefits, foreign currency, leases, tax, current and deferred tax, dividends), each tagged in the accounting policies note under its subheading
  * @param {{accountantsName: string, statement: string}} [input.accountantsReport] - adds the accountants' report page and the audit exempt with accountants' report status
  * @param {Array<{name: string, terms: string, balanceAtStart: number, advanced: number, repaid: number, balanceAtEnd: number}>} [input.directorsAdvances] - the section 413 note on advances and credits to directors; required when a balance sheet shows amountsOwedByDirectors
@@ -1044,6 +1051,7 @@ export function buildSmallCompanyAccounts(input) {
     ...directorsAdvancesNotes({
       directorNames: input.directors,
       directorsAdvances: input.directorsAdvances,
+      directorsGuarantees: input.directorsGuarantees,
       input,
       refs,
       entityIdentifierXml,
@@ -1051,6 +1059,7 @@ export function buildSmallCompanyAccounts(input) {
       additionalContexts,
     }),
   );
+  notes.push(...commitmentsNotes({ commitments: input.commitments, refs, entityIdentifierXml, periodXml, additionalContexts }));
 
   if (showsTaxNote) {
     const taxYears = [

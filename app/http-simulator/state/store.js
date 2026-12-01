@@ -24,6 +24,7 @@ const state = {
   foreignAnnualCountries: new Map(),
   // CIS deductions a subcontractor submitted, keyed by submissionId
   cisDeductions: new Map(),
+  incomeRecords: new Map(),
 };
 
 /**
@@ -39,6 +40,7 @@ export function reset() {
   state.foreignProperties.clear();
   state.foreignAnnualCountries.clear();
   state.cisDeductions.clear();
+  state.incomeRecords.clear();
 }
 
 /**
@@ -269,4 +271,31 @@ export function listCisDeductions(nino, taxYear) {
   return [...state.cisDeductions.entries()]
     .filter(([, submission]) => submission.nino === nino && submission.taxYear === taxYear)
     .map(([submissionId, submission]) => ({ submissionId, ...submission }));
+}
+
+/**
+ * Keep one record of an income add-on (dividends, a savings account or its interest, an employment,
+ * pensions income) under its kind and key
+ * @param {string} kind - e.g. "dividends", "savings-account", "employment"
+ * @param {string} key - the NINO first, then the parts that make the record its own
+ * @param {Object} record
+ */
+export function storeIncomeRecord(kind, key, record) {
+  state.incomeRecords.set(`${kind}|${key}`, record);
+}
+
+/** The income record kept under a kind and key, or undefined */
+export function getIncomeRecord(kind, key) {
+  return state.incomeRecords.get(`${kind}|${key}`);
+}
+
+/** Forget an income record; answers whether one was kept */
+export function deleteIncomeRecord(kind, key) {
+  return state.incomeRecords.delete(`${kind}|${key}`);
+}
+
+/** Every income record of a kind whose key starts with the prefix, in the order they were kept */
+export function listIncomeRecords(kind, keyPrefix) {
+  const start = `${kind}|${keyPrefix}`;
+  return [...state.incomeRecords.entries()].filter(([key]) => key.startsWith(start)).map(([, record]) => record);
 }

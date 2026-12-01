@@ -100,6 +100,7 @@ describe("productCatalogHelper", () => {
   it("self-employed-account reads the Income Tax account for Resident Pro at no token cost with the read scope only", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "self-employed-account");
+    expect(activity.paths).toEqual(["hmrc/itsa/account.html"]);
     expect(activity.tokenCost).toBe(0);
     expect(activity.metered).toBe(true);
     expect(activity.hmrcScopesRequired).toEqual(["read:self-assessment"]);
@@ -229,6 +230,16 @@ describe("productCatalogHelper", () => {
     expect(activity.metered).toBe(true);
     expect(activity.paths).toEqual(["hmrc/itsa/cisDeductions.html"]);
     expect(bundlesForActivity(catalog, "itsa-cis")).toEqual(bundlesForActivity(catalog, "self-employed-year-end"));
+    expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
+    expect(activity.environments).not.toContain("prod");
+  });
+
+  it("itsa-income carries the other income page at no token cost with write scope, outside prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const activity = catalog.activities.find((a) => a.id === "itsa-income");
+    expect(activity.tokenCost).toBe(0);
+    expect(activity.paths).toEqual(["hmrc/itsa/income.html"]);
+    expect(bundlesForActivity(catalog, "itsa-income")).toEqual(bundlesForActivity(catalog, "itsa-cis"));
     expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
     expect(activity.environments).not.toContain("prod");
   });

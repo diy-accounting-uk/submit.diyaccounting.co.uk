@@ -174,5 +174,10 @@
     "id": "behaviour-test-simulator-itsa-cis-deductions",
     "suite": "itsaCisDeductionsBehaviour",
     "script": "test:itsaCisDeductionsBehaviour-simulator"
+  },
+  {
+    "id": "behaviour-test-simulator-itsa-income",
+    "suite": "itsaIncomeBehaviour",
+    "script": "test:itsaIncomeBehaviour-simulator"
   }
 ]

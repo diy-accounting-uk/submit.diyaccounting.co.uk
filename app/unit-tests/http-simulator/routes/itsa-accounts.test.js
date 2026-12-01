@@ -287,7 +287,7 @@ describe("http-simulator/routes/itsa-accounts", () => {
       expect(response.status).toBe(200);
       expect(response.body).toEqual({
         processingDate: "2020-12-17T09:30:47Z",
-        nino: "AB123456A",
+        nino: "ZZ123456A",
         taxYear: "2020-21",
         optOutIndicator: true,
       });

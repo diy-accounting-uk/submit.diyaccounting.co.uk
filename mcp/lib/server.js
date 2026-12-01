@@ -143,13 +143,27 @@ const directorsAdvancesSchema = z
       balanceAtStart: z.number().describe("Whole pounds the director owed at the start of the period"),
       advanced: z.number().describe("Whole pounds advanced to the director in the period"),
       repaid: z.number().describe("Whole pounds the director repaid in the period"),
-      balanceAtEnd: z.number().describe("Whole pounds owed at the end: balanceAtStart plus advanced less repaid"),
+      writtenOff: z.number().optional().describe("Whole pounds the company wrote off in the period, when it wrote any off"),
+      waived: z.number().optional().describe("Whole pounds the company waived in the period, when it waived any"),
+      balanceAtEnd: z.number().describe("Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived"),
     }),
   )
   .optional()
   .describe(
     "One row per director who owed the company money in the period; Companies House prints them in the note on advances and credits to directors (section 413)",
   );
+
+const directorsGuaranteesSchema = z
+  .array(
+    z.object({
+      name: z.string().describe("The director the guarantee was given for, one of the directors the accounts name"),
+      terms: z.string().describe("The main terms of the guarantee"),
+      maximumLiability: z.number().describe("Whole pounds: the company's maximum liability under the guarantee"),
+      amountPaid: z.number().optional().describe("Whole pounds the company paid in fulfilling the guarantee in the period"),
+    }),
+  )
+  .optional()
+  .describe("Each guarantee the company gave for a director, with or without an advance (section 413); at most ten for a director");
 
 const documentLanguageSchema = z
   .enum(["en", "cy"])
@@ -174,11 +188,45 @@ const goingConcernPreparationBasisSchema = z
   .optional()
   .describe("Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words");
 
+const commitmentItemSchema = z.object({
+  description: z.string().describe("What it is, in the director's words"),
+  amount: z.number().describe("Whole pounds: its amount, not in the balance sheet, at the end of the period"),
+});
+const contingencyItemSchema = z.object({
+  description: z.string().describe("What it is, in the director's words"),
+  amount: z.number().optional().describe("Whole pounds, when the amount can be estimated"),
+});
+const commitmentsSchema = z
+  .object({
+    financialCommitments: z.array(commitmentItemSchema).optional().describe("Each financial commitment"),
+    capitalCommitments: z.array(commitmentItemSchema).optional().describe("Each commitment to buy fixed assets"),
+    pensionCommitments: z.array(commitmentItemSchema).optional().describe("Each pension commitment, shown apart"),
+    groupUndertakingCommitments: z.array(commitmentItemSchema).optional().describe("Each commitment to a group undertaking, shown apart"),
+    participatingInterestCommitments: z
+      .array(commitmentItemSchema)
+      .optional()
+      .describe("Each commitment to an undertaking in which the company has a participating interest, shown apart"),
+    securityGiven: z.string().optional().describe("The nature and form of any security the company gave for these"),
+    guarantees: z.array(commitmentItemSchema).optional().describe("Each guarantee the company gave"),
+    contingencies: z.array(contingencyItemSchema).optional().describe("Each other contingent liability"),
+    offBalanceSheetArrangements: z
+      .string()
+      .optional()
+      .describe("Arrangements the balance sheet does not show: their nature, purpose and effect on the company"),
+  })
+  .optional()
+  .describe(
+    "Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given",
+  );
+
 const accountsFilingInputSchema = {
   registeredOffice: registeredOfficeSchema,
   accountantsReport: accountantsReportSchema,
   revision: revisionSchema,
   directorsAdvances: directorsAdvancesSchema,
+  directorsGuarantees: directorsGuaranteesSchema.describe(
+    "Each guarantee the company gave for the director who signs, with or without an advance (section 413); at most ten",
+  ),
   documentLanguage: documentLanguageSchema,
   dormant: z
     .boolean()
@@ -205,6 +253,7 @@ const accountsFilingInputSchema = {
   goingConcernBasis: goingConcernBasisSchema,
   goingConcernStatement: goingConcernStatementSchema,
   goingConcernPreparationBasis: goingConcernPreparationBasisSchema,
+  commitments: commitmentsSchema,
   companyNumber: z.string().describe("The 8-character Companies House company number"),
   companyName: z.string().describe("The registered company name"),
   periodStart: z.string().describe("The accounting period's start date, YYYY-MM-DD"),
@@ -318,6 +367,7 @@ const smallCompanyFilingInputSchema = {
       goingConcernBasis: goingConcernBasisSchema,
       goingConcernStatement: goingConcernStatementSchema,
       goingConcernPreparationBasis: goingConcernPreparationBasisSchema,
+      commitments: commitmentsSchema,
       revenueRecognitionPolicy: z.string().optional(),
       tangibleFixedAssetsPolicy: z.string().optional(),
       impairmentPolicy: z.string().optional(),
@@ -329,6 +379,9 @@ const smallCompanyFilingInputSchema = {
       directors: z.array(z.string()).describe("Every director's name, at least one"),
       directorsAdvances: directorsAdvancesSchema.describe(
         "Inside smallCompany: one row per director who owed the company money in the period, each named as in directors; Companies House prints them in the note on advances and credits to directors (section 413)",
+      ),
+      directorsGuarantees: directorsGuaranteesSchema.describe(
+        "Inside smallCompany: each guarantee the company gave for a director named in directors, with or without an advance (section 413)",
       ),
       balanceSheet: z.object({
         currentYear: smallCompanyBalanceSheetYearSchema,

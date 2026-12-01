@@ -75,6 +75,9 @@ function hmrcApiErrorsOf(error) {
 
 // GovTalk answers carry an error's words in text, Companies House's filing API in error.
 function errorText(entry) {
+  // A page that loads itsa-add-on-rejections.js gives the sentence for an HMRC code in the reader's language.
+  const sentence = globalThis.itsaAddOnRejections?.sentenceFor(entry?.code);
+  if (sentence) return sentence;
   const text = String(entry?.text ?? entry?.message ?? entry?.error ?? "").trim();
   const location = String(entry?.location ?? "").trim();
   return location ? siteText("ct.failure-error-at", "{text} ({location})", { text, location }) : text;

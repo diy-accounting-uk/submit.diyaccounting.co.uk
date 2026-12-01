@@ -10,10 +10,11 @@ import {
   MAX_ADVANCE_TERMS_LENGTH,
   directorsAdvancesFindings,
   directorsAdvancesMissing,
+  directorsGuaranteesFindings,
   shareCapitalFindings,
   noteFindingSentence,
 } from "../public/lib/accounts-notes-check.js";
-import { readDirectorsAdvances } from "../../app/services/accountsIxbrlCommon.js";
+import { readDirectorsAdvances, readDirectorsGuarantees } from "../../app/services/accountsIxbrlCommon.js";
 
 const ROW = { name: "Alex Jones", terms: "Interest free", balanceAtStart: 300, advanced: 400, repaid: 200, balanceAtEnd: 500 };
 const rules = (findings) => findings.map(({ rule }) => rule);
@@ -100,5 +101,52 @@ describe("the note on advances when the balance sheet shows amounts owed by dire
   test("is not missing when nothing is owed or a row is given", () => {
     expect(directorsAdvancesMissing(undefined, [0, undefined])).toBe(false);
     expect(directorsAdvancesMissing([{ name: "Alex Jones" }], [100])).toBe(false);
+  });
+});
+
+describe("the amounts written off or waived of an advance, and the guarantees given for directors", () => {
+  test("take the amounts written off and waived off the closing balance, and name them when it does not add up", () => {
+    expect(directorsAdvancesFindings([{ ...ROW, writtenOff: 100, waived: 50, balanceAtEnd: 350 }])).toEqual([]);
+    expect(directorsAdvancesFindings([{ ...ROW, waived: 50 }])).toEqual([
+      { rule: "arithmetic", index: 0, name: "Alex Jones", expected: 450, writtenOffOrWaived: true },
+    ]);
+    expect(noteFindingSentence({ rule: "arithmetic", name: "Alex Jones", expected: 450, writtenOffOrWaived: true })).toBe(
+      "The advance to Alex Jones does not add up: owed at the start, plus advanced, less repaid, written off and waived is £450, so owed at the end is £450.",
+    );
+    expect(rules(directorsAdvancesFindings([{ ...ROW, writtenOff: -1, balanceAtEnd: 501 }]))).toEqual(["figure"]);
+  });
+
+  test("need each guarantee's director, terms and whole pounds, the amount paid only when there is one", () => {
+    const GUARANTEE = { name: "Alex Jones", terms: "A lease", maximumLiability: 1000 };
+    expect(directorsGuaranteesFindings([GUARANTEE])).toEqual([]);
+    expect(rules(directorsGuaranteesFindings([{ ...GUARANTEE, name: "", terms: "" }]))).toEqual([
+      "guarantee-name-missing",
+      "guarantee-terms-missing",
+    ]);
+    expect(rules(directorsGuaranteesFindings([{ ...GUARANTEE, maximumLiability: 10.5, amountPaid: -1 }]))).toEqual([
+      "guarantee-figure",
+      "guarantee-figure",
+    ]);
+    expect(rules(directorsGuaranteesFindings(Array.from({ length: 11 }, () => GUARANTEE)))).toEqual(["too-many-guarantees"]);
+    expect(rules(directorsGuaranteesFindings([GUARANTEE], { directorNames: ["Alan James Morgan"] }))).toEqual(["guarantee-not-a-director"]);
+    expect(rules(directorsGuaranteesFindings([GUARANTEE], { signerName: "Jo Director" }))).toEqual(["guarantee-not-the-signer"]);
+    expect(noteFindingSentence({ rule: "guarantee-terms-missing", name: "Alex Jones" })).toBe(
+      "Give the main terms of the guarantee given for Alex Jones.",
+    );
+  });
+
+  test("the accounts route reads advances and guarantees trimmed, and leaves a row without write-offs as it was", () => {
+    const errors = [];
+    const [row] = readDirectorsAdvances([{ ...ROW, waived: "50", balanceAtEnd: 450 }], "directorsAdvances", errors, {});
+    expect(errors).toEqual([]);
+    expect(row).toEqual({ ...ROW, waived: 50, balanceAtEnd: 450 });
+    expect(readDirectorsAdvances([ROW], "directorsAdvances", [], {})).toEqual([ROW]);
+    expect(
+      readDirectorsGuarantees([{ name: " Alex Jones ", terms: " A lease ", maximumLiability: "1000" }], "directorsGuarantees", errors, {}),
+    ).toEqual([{ name: "Alex Jones", terms: "A lease", maximumLiability: 1000 }]);
+    expect(errors).toEqual([]);
+    const refused = [];
+    readDirectorsGuarantees([{ name: "Alex Jones", terms: "", maximumLiability: 1 }], "directorsGuarantees", refused, {});
+    expect(refused).toEqual(["directorsGuarantees[0].terms is required: state the main terms of the guarantee"]);
   });
 });

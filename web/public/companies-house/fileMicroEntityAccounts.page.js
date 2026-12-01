@@ -247,30 +247,58 @@ function documentLanguagePayload() {
   return welsh ? { documentLanguage: "cy" } : {};
 }
 
-// The advance to the director approving the accounts, when any of its boxes holds something.
+// The advance to the director approving the accounts, when the row holds one.
 function readDirectorsAdvances() {
-  const terms = document.getElementById("directorsAdvanceTerms").value.trim();
+  const row = document.querySelector(".directors-advance-row");
+  if (!window.accountsFormSections.advanceRowHoldsAdvance(row)) return undefined;
   const boxes = ["directorsAdvanceAtStart", "directorsAdvanceMade", "directorsAdvanceRepaid", "directorsAdvanceAtEnd"];
-  if (!terms && boxes.every((id) => document.getElementById(id).value.trim() === "")) return undefined;
   const [balanceAtStart, advanced, repaid, balanceAtEnd] = boxes.map(
     (id) => window.parseMoneyInput(document.getElementById(id).value, { wholePounds: true }) ?? 0,
   );
-  return [{ name: document.getElementById("directorName").value.trim(), terms, balanceAtStart, advanced, repaid, balanceAtEnd }];
+  return [
+    {
+      name: document.getElementById("directorName").value.trim(),
+      terms: document.getElementById("directorsAdvanceTerms").value.trim(),
+      balanceAtStart,
+      advanced,
+      repaid,
+      balanceAtEnd,
+      ...window.accountsFormSections.readAdvanceWriteOffs(row),
+    },
+  ];
+}
+
+// The guarantees given for the director approving the accounts, with or without an advance.
+function readDirectorsGuarantees() {
+  const row = document.querySelector(".directors-advance-row");
+  const guarantees = window.accountsFormSections.readRowGuarantees(row, document.getElementById("directorName").value.trim());
+  return guarantees.length ? guarantees : undefined;
 }
 
 // The first thing wrong with the advance to the director, by the rules the accounts route applies,
 // as the sentence the page shows; null when nothing is.
 async function notesProblem() {
   const advances = readDirectorsAdvances();
-  if (!advances) return null;
+  const guarantees = readDirectorsGuarantees();
+  if (!advances && !guarantees) return null;
   const check = await import("../lib/accounts-notes-check.js");
-  const findings = check.directorsAdvancesFindings(advances, { signerName: document.getElementById("directorName").value.trim() });
+  const signer = { signerName: document.getElementById("directorName").value.trim() };
+  const findings = [
+    ...check.directorsAdvancesFindings(advances || [], signer),
+    ...check.directorsGuaranteesFindings(guarantees || [], signer),
+  ];
   return findings.length ? check.noteFindingSentence(findings[0]) : null;
+}
+
+function commitmentsPayload() {
+  const commitments = window.accountsFormSections.readCommitments();
+  return commitments ? { commitments } : {};
 }
 
 function buildAccountsPayload() {
   const registeredOffice = window.accountsFormSections.readRegisteredOffice();
   const directorsAdvances = readDirectorsAdvances();
+  const directorsGuarantees = readDirectorsGuarantees();
   const accountantsReport = window.accountsFormSections.readAccountantsReport();
   return {
     ...dormantPayload(),
@@ -298,7 +326,9 @@ function buildAccountsPayload() {
       microEntityProvisions: document.getElementById("statementMicroEntityProvisions").checked,
     },
     ...window.accountsFormSections.readGoingConcern(),
+    ...commitmentsPayload(),
     ...(directorsAdvances ? { directorsAdvances } : {}),
+    ...(directorsGuarantees ? { directorsGuarantees } : {}),
     ...(revision ? { revision: revision.module.revisionRequest(revisionElements(), revision.source) } : {}),
   };
 }
@@ -370,6 +400,7 @@ async function handleAccountsFormSubmit(event) {
     showStatus(capitalProblem, "error");
     return;
   }
+  if (!window.accountsFormSections.requireCommitments()) return;
   if (!window.accountsFormSections.requireGoingConcern()) return;
   if (!window.formErrors.requireChecked(STATEMENT_MESSAGES)) return;
 
