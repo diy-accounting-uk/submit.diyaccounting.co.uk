@@ -90,8 +90,8 @@ class HmrcItsaAddOnsStackTest {
     }
 
     @Test
-    void holdsTheFourCisDeductionsRoutes() {
-        TEMPLATE.resourceCountIs("AWS::Lambda::Function", 8);
-        TEMPLATE.resourceCountIs("AWS::SQS::Queue", 8);
+    void holdsTheCisDeductionsAndOtherIncomeRoutes() {
+        TEMPLATE.resourceCountIs("AWS::Lambda::Function", 40);
+        TEMPLATE.resourceCountIs("AWS::SQS::Queue", 40);
     }
 }
