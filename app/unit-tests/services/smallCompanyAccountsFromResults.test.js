@@ -306,7 +306,10 @@ describe("the registers of a Company book fill the Schedule 1 notes", () => {
   test("a book with a charge and a dividend fills both notes", async () => {
     const session = await withRegisters();
     const accounts = await deriveSmallCompanyAccounts({ book: session.book, lines: session.lines });
-    expect(accounts.securedDebts).toEqual({ amount: 45000, security: "A charge over the freehold at 1 Test Street held by the lending bank." });
+    expect(accounts.securedDebts).toEqual({
+      amount: 45000,
+      security: "A charge over the freehold at 1 Test Street held by the lending bank.",
+    });
     expect(accounts.dividends).toEqual({ declared: 4000 });
     expect(accounts.notes.join(" ")).toContain("register of charges");
     expect(accounts.notes.join(" ")).toContain("dividends register");
