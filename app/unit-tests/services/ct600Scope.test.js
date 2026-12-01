@@ -106,3 +106,45 @@ describe("the amended return", () => {
     expect(readFileSync(join(APP_DIRECTORY, "services", "ct600Xml.js"), "utf8")).toContain('ReturnType="${amended ? "amended" : "new"}"');
   });
 });
+
+// The box numbers a "does not file" line names: single boxes and "A to B" ranges after "box"/"boxes".
+function boxesNamed(text) {
+  const match = text.match(/\(boxes? ([^)]*)\)/);
+  if (!match) return [];
+  const boxes = [];
+  for (const part of match[1]
+    .split(/,| and /)
+    .map((piece) => piece.trim())
+    .filter(Boolean)) {
+    const range = part.match(/^(\d+) to (\d+)$/);
+    if (range) for (let box = Number(range[1]); box <= Number(range[2]); box += 1) boxes.push(box);
+    else if (/^\d+$/.test(part)) boxes.push(Number(part));
+  }
+  return boxes;
+}
+
+describe("the income and claims the form has no boxes for", () => {
+  const written = new Set(
+    [...readFileSync(join(APP_DIRECTORY, "services", "ct600Xml.js"), "utf8").matchAll(/b\[(\d+)\]/g)].map((match) => Number(match[1])),
+  );
+
+  test("each line names boxes the return's XML never writes", () => {
+    const lines = CT600_NOT_FILED.filter((line) => /\(boxes? \d/.test(line.text) && !/onward/.test(line.text));
+    expect(lines.length).toBeGreaterThanOrEqual(8);
+    for (const line of lines) {
+      const boxes = boxesNamed(line.text);
+      expect(boxes.length, line.text).toBeGreaterThan(0);
+      expect(
+        boxes.filter((box) => written.has(box)),
+        line.text,
+      ).toEqual([]);
+    }
+  });
+
+  test("property income, chargeable gains, group relief and R&D relief are each named", () => {
+    const text = CT600_NOT_FILED.map((line) => line.text).join(" ");
+    for (const kind of ["property business income", "chargeable gains", "group relief", "research and development"]) {
+      expect(text).toContain(kind);
+    }
+  });
+});
