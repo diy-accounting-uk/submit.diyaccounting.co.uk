@@ -121,26 +121,41 @@
     return undefined;
   }
 
-  // The amounts written off and waived in the year, and the guarantee given for the director, from
-  // the boxes of one advance row; each only when the row holds it.
-  function readAdvanceWriteOffsAndGuarantee(row) {
-    const box = (field) => row.querySelector(`[data-advance-field="${field}"]`);
-    const pounds = (field) => window.parseMoneyInput(box(field).value, { wholePounds: true }) ?? 0;
+  const GUARANTEE_FIELDS = ["guaranteeTerms", "guaranteeMaximumLiability", "guaranteeAmountPaid"];
+
+  // Whether one advance row holds an advance: any of its advance boxes filled, or a director named
+  // with no guarantee, so that a row naming a director for a guarantee alone sends no advance.
+  function advanceRowHoldsAdvance(row) {
+    const boxes = Array.from(row.querySelectorAll("[data-advance-field]"));
+    const filled = (box) => box.value.trim() !== "";
+    const advanceBoxes = boxes.filter((box) => box.dataset.advanceField !== "name" && !GUARANTEE_FIELDS.includes(box.dataset.advanceField));
+    if (advanceBoxes.some(filled)) return true;
+    const guaranteeGiven = boxes.some((box) => GUARANTEE_FIELDS.includes(box.dataset.advanceField) && filled(box));
+    return !guaranteeGiven && boxes.some((box) => box.dataset.advanceField === "name" && filled(box));
+  }
+
+  // The amounts written off and waived in the year from the boxes of one advance row, each only when there is one.
+  function readAdvanceWriteOffs(row) {
     const extras = {};
     for (const field of ["writtenOff", "waived"]) {
-      if (pounds(field)) extras[field] = pounds(field);
-    }
-    const guaranteeFields = ["guaranteeTerms", "guaranteeMaximumLiability", "guaranteeAmountPaid"];
-    if (guaranteeFields.some((field) => box(field).value.trim() !== "")) {
-      extras.guarantees = [
-        {
-          terms: box("guaranteeTerms").value.trim(),
-          maximumLiability: pounds("guaranteeMaximumLiability"),
-          ...(box("guaranteeAmountPaid").value.trim() === "" ? {} : { amountPaid: pounds("guaranteeAmountPaid") }),
-        },
-      ];
+      const amount = window.parseMoneyInput(row.querySelector(`[data-advance-field="${field}"]`).value, { wholePounds: true }) ?? 0;
+      if (amount) extras[field] = amount;
     }
     return extras;
+  }
+
+  // The guarantee given for the director an advance row names, as one item of the request's
+  // directorsGuarantees; undefined when the row holds none.
+  function readRowGuarantee(row, name) {
+    const box = (field) => row.querySelector(`[data-advance-field="${field}"]`);
+    if (GUARANTEE_FIELDS.every((field) => box(field).value.trim() === "")) return undefined;
+    const pounds = (field) => window.parseMoneyInput(box(field).value, { wholePounds: true }) ?? 0;
+    return {
+      name,
+      terms: box("guaranteeTerms").value.trim(),
+      maximumLiability: pounds("guaranteeMaximumLiability"),
+      ...(box("guaranteeAmountPaid").value.trim() === "" ? {} : { amountPaid: pounds("guaranteeAmountPaid") }),
+    };
   }
 
   const COMMITMENT_BOXES = {
@@ -269,7 +284,9 @@ table.statement td.positive { padding-right: 1.5mm; }
     showControllingPartyFields,
     readControllingParty,
     readGoingConcern,
-    readAdvanceWriteOffsAndGuarantee,
+    advanceRowHoldsAdvance,
+    readAdvanceWriteOffs,
+    readRowGuarantee,
     readCommitments,
     requireCommitments,
     requireGoingConcern,

@@ -155,6 +155,7 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Written off": "Wedi’u dileu",
   "Waived": "Wedi’u hepgor",
   "Guarantees given for directors:": "Gwarantau a roddwyd ar ran cyfarwyddwyr:",
+  "Guarantees given for directors": "Gwarantau a roddwyd ar ran cyfarwyddwyr",
   "{name}: {terms} Maximum liability £{maximum}.": "{name}: {terms} Uchafswm yr atebolrwydd £{maximum}.",
   "Paid in fulfilling the guarantee in the year: £{paid}.": "Swm a dalwyd i gyflawni’r warant yn y flwyddyn: £{paid}.",
   "Financial commitments, guarantees and contingencies": "Ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol",

@@ -38,6 +38,7 @@ import {
   renderSigningDirectorFact,
   directorsAdvancesNotes,
   directorsAdvancesProblems,
+  directorsGuaranteesProblems,
   accountsStatusMember,
   accountantsReportPage,
   renderCompanyDescriptionFacts,
@@ -188,6 +189,7 @@ function withOptionalHeadings(balanceSheetYears) {
  * @param {number} input.averageNumberOfEmployees
  * @param {"going-concern"|"material-uncertainty"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty; the accounting policies note states it
  * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, or the judgements made in the assessment
+ * @param {Array<{name: string, terms: string, maximumLiability: number, amountPaid?: number}>} [input.directorsGuarantees] - each guarantee the company gave for the director who signs, printed with the section 413 note
  * @param {object} [input.commitments] - financialCommitments, guarantees and contingencies, each {description, amount}, and offBalanceSheetArrangements: the notes print the items given
  * @param {string} input.directorName
  * @param {string} input.dateOfApproval - ISO date
@@ -217,7 +219,10 @@ export function buildMicroEntityAccounts(input) {
   const additionalContexts = [];
   const hiddenFacts = [];
 
-  const advancesProblems = directorsAdvancesProblems(input.directorsAdvances ?? []);
+  const advancesProblems = [
+    ...directorsAdvancesProblems(input.directorsAdvances ?? []),
+    ...directorsGuaranteesProblems(input.directorsGuarantees ?? [], { signerName: input.directorName }),
+  ];
   if (advancesProblems.length > 0) throw new Error(advancesProblems.join("; "));
 
   if (profitAndLoss) {
@@ -356,6 +361,7 @@ export function buildMicroEntityAccounts(input) {
     ...directorsAdvancesNotes({
       directorNames: [input.directorName],
       directorsAdvances: input.directorsAdvances,
+      directorsGuarantees: input.directorsGuarantees,
       input,
       refs,
       entityIdentifierXml,

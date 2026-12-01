@@ -247,36 +247,46 @@ function documentLanguagePayload() {
   return welsh ? { documentLanguage: "cy" } : {};
 }
 
-// The advance to the director approving the accounts, when any of its boxes holds something.
+// The advance to the director approving the accounts, when the row holds one.
 function readDirectorsAdvances() {
   const row = document.querySelector(".directors-advance-row");
-  const terms = document.getElementById("directorsAdvanceTerms").value.trim();
+  if (!window.accountsFormSections.advanceRowHoldsAdvance(row)) return undefined;
   const boxes = ["directorsAdvanceAtStart", "directorsAdvanceMade", "directorsAdvanceRepaid", "directorsAdvanceAtEnd"];
-  const otherBoxes = row.querySelectorAll("[data-advance-field]:not([data-advance-field=terms])");
-  if (!terms && Array.from(otherBoxes).every((box) => box.value.trim() === "")) return undefined;
   const [balanceAtStart, advanced, repaid, balanceAtEnd] = boxes.map(
     (id) => window.parseMoneyInput(document.getElementById(id).value, { wholePounds: true }) ?? 0,
   );
   return [
     {
       name: document.getElementById("directorName").value.trim(),
-      terms,
+      terms: document.getElementById("directorsAdvanceTerms").value.trim(),
       balanceAtStart,
       advanced,
       repaid,
       balanceAtEnd,
-      ...window.accountsFormSections.readAdvanceWriteOffsAndGuarantee(row),
+      ...window.accountsFormSections.readAdvanceWriteOffs(row),
     },
   ];
+}
+
+// The guarantee given for the director approving the accounts, with or without an advance.
+function readDirectorsGuarantees() {
+  const row = document.querySelector(".directors-advance-row");
+  const guarantee = window.accountsFormSections.readRowGuarantee(row, document.getElementById("directorName").value.trim());
+  return guarantee ? [guarantee] : undefined;
 }
 
 // The first thing wrong with the advance to the director, by the rules the accounts route applies,
 // as the sentence the page shows; null when nothing is.
 async function notesProblem() {
   const advances = readDirectorsAdvances();
-  if (!advances) return null;
+  const guarantees = readDirectorsGuarantees();
+  if (!advances && !guarantees) return null;
   const check = await import("../lib/accounts-notes-check.js");
-  const findings = check.directorsAdvancesFindings(advances, { signerName: document.getElementById("directorName").value.trim() });
+  const signer = { signerName: document.getElementById("directorName").value.trim() };
+  const findings = [
+    ...check.directorsAdvancesFindings(advances || [], signer),
+    ...check.directorsGuaranteesFindings(guarantees || [], signer),
+  ];
   return findings.length ? check.noteFindingSentence(findings[0]) : null;
 }
 
@@ -288,6 +298,7 @@ function commitmentsPayload() {
 function buildAccountsPayload() {
   const registeredOffice = window.accountsFormSections.readRegisteredOffice();
   const directorsAdvances = readDirectorsAdvances();
+  const directorsGuarantees = readDirectorsGuarantees();
   const accountantsReport = window.accountsFormSections.readAccountantsReport();
   return {
     ...dormantPayload(),
@@ -317,6 +328,7 @@ function buildAccountsPayload() {
     ...window.accountsFormSections.readGoingConcern(),
     ...commitmentsPayload(),
     ...(directorsAdvances ? { directorsAdvances } : {}),
+    ...(directorsGuarantees ? { directorsGuarantees } : {}),
     ...(revision ? { revision: revision.module.revisionRequest(revisionElements(), revision.source) } : {}),
   };
 }

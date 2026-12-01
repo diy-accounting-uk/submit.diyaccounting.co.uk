@@ -782,9 +782,8 @@ describe("the accountants' report of a micro-entity", () => {
     test("shows an amount written off and a guarantee, the guarantee's terms and maximum liability tagged on the director's context", () => {
       const xhtml = buildMicroEntityAccounts({
         ...SAMPLE_INPUT,
-        directorsAdvances: [
-          { ...ADVANCE, repaid: 100, writtenOff: 50, guarantees: [{ terms: "A lease the director signed.", maximumLiability: 12000 }] },
-        ],
+        directorsAdvances: [{ ...ADVANCE, repaid: 100, writtenOff: 50 }],
+        directorsGuarantees: [{ name: SAMPLE_INPUT.directorName, terms: "A lease the director signed.", maximumLiability: 12000 }],
       });
       expect(xhtml).toContain('<th class="figure">Written off</th>');
       expect(xhtml).toContain('<td class="figure positive">50</td>');

@@ -166,12 +166,12 @@ function applyProfitAndLossFormat() {
   });
 }
 
-// One advance for each row that holds something: a director owing the company money in the year.
+// One advance for each row that holds one: a director owing the company money in the year.
 function readDirectorsAdvances() {
   const advances = Array.from(document.querySelectorAll(".directors-advance-row"))
+    .filter((row) => window.accountsFormSections.advanceRowHoldsAdvance(row))
     .map((row) => {
       const boxes = Object.fromEntries(Array.from(row.querySelectorAll("[data-advance-field]"), (box) => [box.dataset.advanceField, box]));
-      if (Object.values(boxes).every((box) => box.value.trim() === "")) return null;
       const pounds = (field) => window.parseMoneyInput(boxes[field].value, { wholePounds: true }) ?? 0;
       return {
         name: boxes.name.value.trim(),
@@ -180,11 +180,18 @@ function readDirectorsAdvances() {
         advanced: pounds("advanced"),
         repaid: pounds("repaid"),
         balanceAtEnd: pounds("balanceAtEnd"),
-        ...window.accountsFormSections.readAdvanceWriteOffsAndGuarantee(row),
+        ...window.accountsFormSections.readAdvanceWriteOffs(row),
       };
-    })
-    .filter(Boolean);
+    });
   return advances.length ? advances : undefined;
+}
+
+// One guarantee for each advance row that gives one, for the director the row names, with or without an advance.
+function readDirectorsGuarantees() {
+  const guarantees = Array.from(document.querySelectorAll(".directors-advance-row"))
+    .map((row) => window.accountsFormSections.readRowGuarantee(row, row.querySelector('[data-advance-field="name"]').value.trim()))
+    .filter(Boolean);
+  return guarantees.length ? guarantees : undefined;
 }
 
 let directorsAdvanceRowsAdded = 0;
@@ -522,6 +529,7 @@ function buildAccountsPayload() {
   const accountantsReport = window.accountsFormSections.readAccountantsReport();
   const controllingParty = window.accountsFormSections.readControllingParty();
   const directorsAdvances = readDirectorsAdvances();
+  const directorsGuarantees = readDirectorsGuarantees();
   const shareCapital = readShareCapitalNote();
   return {
     ...documentLanguagePayload(),
@@ -568,6 +576,7 @@ function buildAccountsPayload() {
       ...readPolicies(),
       ...(controllingParty ? { controllingParty } : {}),
       ...(directorsAdvances ? { directorsAdvances } : {}),
+      ...(directorsGuarantees ? { directorsGuarantees } : {}),
       ...(shareCapital ? { shareCapital } : {}),
     },
     ...(revision ? { revision: revision.module.revisionRequest(revisionElements(), revision.source) } : {}),
@@ -652,6 +661,7 @@ async function notesProblem() {
       directorNames,
       amountsOwedByDirectors: readBalanceSheet("current").amountsOwedByDirectors,
     }),
+    ...check.directorsGuaranteesFindings(readDirectorsGuarantees() || [], { directorNames }),
     ...(shareCapital ? check.shareCapitalFindings(shareCapital, calledUpShareCapital) : []),
   ];
   return findings.length ? check.noteFindingSentence(findings[0], { calledUpShareCapital }) : null;

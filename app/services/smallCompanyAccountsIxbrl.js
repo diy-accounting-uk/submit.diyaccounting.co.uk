@@ -46,6 +46,7 @@ import {
   renderSigningDirectorFact,
   directorsAdvancesNotes,
   directorsAdvancesProblems,
+  directorsGuaranteesProblems,
   renderCompanyDescriptionFacts,
   revisionPage,
   companyInformationNote,
@@ -652,7 +653,10 @@ function creditorAfterOneYearLines(yearFigures, contextRefs) {
 // A director who owes the company money at either balance sheet date needs the section 413 note.
 function refuseDirectorsAdvancesProblems(input, priorBalanceSheet) {
   const advances = input.directorsAdvances ?? [];
-  const problems = directorsAdvancesProblems(advances);
+  const problems = [
+    ...directorsAdvancesProblems(advances),
+    ...directorsGuaranteesProblems(input.directorsGuarantees ?? [], { directorNames: input.directors }),
+  ];
   const owedByDirectors = [input.balanceSheet.current, priorBalanceSheet].some((figures) => (figures?.amountsOwedByDirectors ?? 0) > 0);
   if (owedByDirectors && advances.length === 0) {
     problems.push("directorsAdvances is required when a balance sheet shows amountsOwedByDirectors");
@@ -803,6 +807,7 @@ ${principalActivitySentence(input.principalActivity, refs)}
  * @param {object} [input.intangibleAssetNote] - INTANGIBLE_ASSET_FIELDS of the one intangible assets note; its net book value is part of fixed assets
  * @param {"going-concern"|"material-uncertainty"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty; the note states it
  * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, or the judgements made in the assessment
+ * @param {Array<{name: string, terms: string, maximumLiability: number, amountPaid?: number}>} [input.directorsGuarantees] - each guarantee the company gave for one of the directors, printed with the section 413 note
  * @param {object} [input.commitments] - financialCommitments, guarantees and contingencies, each {description, amount}, and offBalanceSheetArrangements: the notes print the items given
  * @param {string} [input.revenueRecognitionPolicy] - SMALL_COMPANY_POLICY_FIELDS texts (turnover, tangible fixed assets and depreciation, impairment, stocks, cash, financial instruments, employee benefits, foreign currency, leases, tax, current and deferred tax, dividends), each tagged in the accounting policies note under its subheading
  * @param {{accountantsName: string, statement: string}} [input.accountantsReport] - adds the accountants' report page and the audit exempt with accountants' report status
@@ -1045,6 +1050,7 @@ export function buildSmallCompanyAccounts(input) {
     ...directorsAdvancesNotes({
       directorNames: input.directors,
       directorsAdvances: input.directorsAdvances,
+      directorsGuarantees: input.directorsGuarantees,
       input,
       refs,
       entityIdentifierXml,

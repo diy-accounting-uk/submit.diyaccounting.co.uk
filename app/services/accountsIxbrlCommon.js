@@ -22,6 +22,7 @@ import {
   MAX_ADVANCE_TERMS_LENGTH,
   MAX_DIRECTORS_ADVANCES,
   directorsAdvancesFindings,
+  directorsGuaranteesFindings,
 } from "../../web/public/lib/accounts-notes-check.js";
 
 const FRS_102_ENTRY_POINT = "https://xbrl.frc.org.uk/FRS-102/2026-01-01/FRS-102-2026-01-01.xsd";
@@ -873,14 +874,7 @@ function advanceFindingMessage(finding, label) {
       return finding.writtenOffOrWaived
         ? `${row}.balanceAtEnd must equal balanceAtStart plus advanced less repaid, writtenOff and waived`
         : `${row}.balanceAtEnd must equal balanceAtStart plus advanced less repaid`;
-    case "too-many-guarantees":
-      return `${row}.guarantees lists more than ${MAX_DIRECTORS_GUARANTEES} guarantees`;
-    case "guarantee-terms-missing":
-      return `${row}.guarantees: each guarantee needs its terms`;
-    case "guarantee-terms-too-long":
-      return `${row}.guarantees: the terms of a guarantee must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`;
-    case "guarantee-figure":
-      return `${row}.guarantees: ${finding.field} must be a whole number of pounds, not negative`;
+
     case "same-director":
       return `${row}.name names ${finding.name} again: give each director one row, with the amounts of all their advances added together`;
     case "not-a-director":
@@ -890,6 +884,64 @@ function advanceFindingMessage(finding, label) {
     default:
       return `${label} balanceAtEnd (${finding.total}) must equal balanceSheet.currentYear.amountsOwedByDirectors`;
   }
+}
+
+// The message the accounts route gives for each finding of the shared guarantees rules, under the
+// request path of the list.
+function guaranteeFindingMessage(finding, label) {
+  const row = `${label}[${finding.index}]`;
+  switch (finding.rule) {
+    case "guarantee-name-missing":
+      return `${row}.name is required`;
+    case "guarantee-terms-missing":
+      return `${row}.terms is required: state the main terms of the guarantee`;
+    case "guarantee-terms-too-long":
+      return `${row}.terms must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`;
+    case "guarantee-figure":
+      return `${row}.${finding.field} must be a whole number of pounds, not negative`;
+    case "too-many-guarantees":
+      return `${label} lists more than ${MAX_DIRECTORS_GUARANTEES} guarantees for ${finding.name}`;
+    case "guarantee-not-a-director":
+      return `${row} names ${finding.name}, who is not among the directors of these accounts: add them to the directors`;
+    default:
+      return `${row} names ${finding.name}: on micro-entity accounts a guarantee names the director who signs the accounts, ${finding.signer}`;
+  }
+}
+
+/**
+ * The problems in the guarantees given for directors, by the rules the accounts forms share.
+ * @param {Array<{name: string, terms: string, maximumLiability: number, amountPaid?: number}>} directorsGuarantees
+ * @param {{directorNames?: string[], signerName?: string}} [accounts]
+ * @returns {string[]}
+ */
+export function directorsGuaranteesProblems(directorsGuarantees, accounts) {
+  return directorsGuaranteesFindings(directorsGuarantees, accounts).map((finding) =>
+    guaranteeFindingMessage(finding, "directorsGuarantees"),
+  );
+}
+
+/**
+ * The guarantees given for directors of a request body, trimmed, or undefined when the body carries
+ * none. Pushes what is wrong with them to errorMessages.
+ * @param {unknown} values
+ * @param {string} label - the request path, e.g. "smallCompany.directorsGuarantees"
+ * @param {string[]} errorMessages
+ * @param {{directorNames?: string[], signerName?: string}} accounts - the directors each guarantee is for one of, or the director who signs micro-entity accounts
+ */
+export function readDirectorsGuarantees(values, label, errorMessages, accounts) {
+  if (values === undefined || values === null) return undefined;
+  if (!Array.isArray(values)) {
+    errorMessages.push(`${label} must be a list`);
+    return undefined;
+  }
+  const rows = values.map((row) => ({
+    name: typeof row?.name === "string" ? row.name.trim() : "",
+    terms: typeof row?.terms === "string" ? row.terms.trim() : "",
+    maximumLiability: Number(row?.maximumLiability),
+    ...(row?.amountPaid === undefined || row.amountPaid === null ? {} : { amountPaid: Number(row.amountPaid) }),
+  }));
+  for (const finding of directorsGuaranteesFindings(rows, accounts)) errorMessages.push(guaranteeFindingMessage(finding, label));
+  return rows;
 }
 
 /**
@@ -903,17 +955,6 @@ function advanceFindingMessage(finding, label) {
  */
 export function directorsAdvancesProblems(directorsAdvances, accounts) {
   return directorsAdvancesFindings(directorsAdvances, accounts).map((finding) => advanceFindingMessage(finding, "directorsAdvances"));
-}
-
-// The guarantees a request row gives for its director, trimmed; a value that is not a list stays as
-// it is for the shared rules to refuse.
-function readGuarantees(guarantees) {
-  if (!Array.isArray(guarantees)) return guarantees;
-  return guarantees.map((guarantee) => ({
-    terms: typeof guarantee?.terms === "string" ? guarantee.terms.trim() : "",
-    maximumLiability: Number(guarantee?.maximumLiability),
-    ...(guarantee?.amountPaid === undefined || guarantee.amountPaid === null ? {} : { amountPaid: Number(guarantee.amountPaid) }),
-  }));
 }
 
 /**
@@ -942,7 +983,6 @@ export function readDirectorsAdvances(values, label, errorMessages, accounts) {
         Number(row[field]),
       ]),
     ),
-    ...(row?.guarantees === undefined || row.guarantees === null ? {} : { guarantees: readGuarantees(row.guarantees) }),
   }));
   for (const finding of directorsAdvancesFindings(rows, accounts)) {
     errorMessages.push(advanceFindingMessage(finding, label));
@@ -953,20 +993,23 @@ export function readDirectorsAdvances(values, label, errorMessages, accounts) {
 const OPTIONAL_ADVANCE_COLUMNS = { writtenOff: "Written off", waived: "Waived" };
 
 /**
- * The note on advances and credits to directors (Companies Act 2006 section 413): per director the
- * balance owed at the start and the end of the year, the amounts advanced and repaid in it, and,
- * when there are any, the amounts written off and waived; then each guarantee given for a director,
- * with its terms, its maximum liability and any amount paid in fulfilling it. Each amount is a
- * tagged fact on the context of the director's officer position, but for the amounts written off
- * and waived, which the FRC 2026 taxonomy has no concept for and the note prints untagged.
+ * The note on advances, credits and guarantees to directors (Companies Act 2006 section 413): per
+ * director the balance owed at the start and the end of the year, the amounts advanced and repaid
+ * in it, and, when there are any, the amounts written off and waived; then each guarantee given for
+ * a director, with its terms, its maximum liability and any amount paid in fulfilling it. A
+ * director with a guarantee and no advance has the guarantee alone. Each amount is a tagged fact on
+ * the context of the director's officer position, but for the amounts written off and waived,
+ * which the FRC 2026 taxonomy has no concept for and the note prints untagged.
  * @param {object} note
- * @param {Array<{name: string, balanceAtStart: number, advanced: number, repaid: number, writtenOff?: number, waived?: number, balanceAtEnd: number, guarantees?: Array<{terms: string, maximumLiability: number, amountPaid?: number}>}>} note.directorsAdvances
+ * @param {Array<{name: string, balanceAtStart: number, advanced: number, repaid: number, writtenOff?: number, waived?: number, balanceAtEnd: number}>} [note.directorsAdvances]
+ * @param {Array<{name: string, terms: string, maximumLiability: number, amountPaid?: number}>} [note.directorsGuarantees]
  * @param {string[]} note.directorNames - the directors in position order: a director's position names the officer context
  * @param {{periodStart: string, priorBalanceSheetDate?: string}} note.input
- * @returns {Array<{title: string, html: string}>} the one note, or none when no director owes the company money
+ * @returns {Array<{title: string, html: string}>} the one note, or none when no director owes the company money or has a guarantee
  */
 export function directorsAdvancesNotes({
   directorsAdvances = [],
+  directorsGuarantees = [],
   directorNames,
   input,
   refs,
@@ -974,14 +1017,10 @@ export function directorsAdvancesNotes({
   periodXml,
   additionalContexts,
 }) {
-  if (directorsAdvances.length === 0) return [];
-  const startInstantXml = `<xbrli:period><xbrli:instant>${input.priorBalanceSheetDate || previousDay(input.periodStart)}</xbrli:instant></xbrli:period>`;
-  const shownOptional = DIRECTORS_ADVANCE_OPTIONAL_FIGURES.filter((field) => directorsAdvances.some((advance) => advance[field] > 0));
-  const termsHtml = [];
-  const guaranteesHtml = [];
-  const rows = directorsAdvances.map((advance) => {
-    const position = directorNames.indexOf(advance.name) + 1;
-    if (position === 0) throw new Error(`directorsAdvances names ${advance.name}, who is not one of the directors`);
+  if (directorsAdvances.length === 0 && directorsGuarantees.length === 0) return [];
+  const officer = (name, label) => {
+    const position = directorNames.indexOf(name) + 1;
+    if (position === 0) throw new Error(`${label} names ${name}, who is not one of the directors`);
     const dimensionXml = dimensionMemberXml(DIMENSIONS.entityOfficers, { prefix: "bus", name: `Director${position}` });
     const contextIn = (period, id, extraDimensionXml = "") =>
       buildDimensionedContext({
@@ -991,6 +1030,17 @@ export function directorsAdvancesNotes({
         dimensionXml: dimensionXml + extraDimensionXml,
         id,
       });
+    return { position, contextIn };
+  };
+  const guaranteesHtml = directorsGuaranteesHtml({ directorsGuarantees, officer, refs, periodXml });
+  if (directorsAdvances.length === 0) {
+    return [{ title: accountsText("Guarantees given for directors"), html: guaranteesHtml.join("\n") }];
+  }
+  const startInstantXml = `<xbrli:period><xbrli:instant>${input.priorBalanceSheetDate || previousDay(input.periodStart)}</xbrli:instant></xbrli:period>`;
+  const shownOptional = DIRECTORS_ADVANCE_OPTIONAL_FIGURES.filter((field) => directorsAdvances.some((advance) => advance[field] > 0));
+  const termsHtml = [];
+  const rows = directorsAdvances.map((advance) => {
+    const { position, contextIn } = officer(advance.name, "directorsAdvances");
     const cell = (conceptKey, contextRef, value) => recordFigure(renderMonetaryFact(conceptKey, contextRef, "GBP", value), value);
     const duringYear = buildOfficerContext({ additionalContexts, entityIdentifierXml, periodXml, refs, position });
     // The terms describe one specific advance, so their context adds the typed advance dimension to the officer's.
@@ -1002,26 +1052,6 @@ export function directorsAdvancesNotes({
     termsHtml.push(
       `<p>${escapeXmlText(advance.name)}: ${renderTextFact("descriptionAdvanceConditionsDirectors", termsContext, advance.terms)}</p>`,
     );
-    (advance.guarantees ?? []).forEach((guarantee, index) => {
-      const guaranteeMember = typedMemberXml(DIMENSIONS.specificGuaranteeDirectors, SPECIFIC_GUARANTEE_DOMAIN, index + 1);
-      const guaranteeId = `director-${position}-guarantee-${index + 1}`;
-      const during = contextIn(periodXml[refs.current], `${refs.current}-${guaranteeId}`, guaranteeMember);
-      const atEnd = contextIn(periodXml[refs.currentInstant], `${refs.currentInstant}-${guaranteeId}`, guaranteeMember);
-      const amount = (conceptKey, contextRef, value) => renderMonetaryFact(conceptKey, contextRef, "GBP", value);
-      const paid =
-        guarantee.amountPaid === undefined
-          ? ""
-          : ` ${accountsText("Paid in fulfilling the guarantee in the year: £{paid}.", {
-              paid: amount("amountPaidGuaranteeDirectors", during, guarantee.amountPaid),
-            })}`;
-      guaranteesHtml.push(
-        `<p>${accountsText("{name}: {terms} Maximum liability £{maximum}.", {
-          name: escapeXmlText(advance.name),
-          terms: renderTextFact("descriptionGuaranteeTermsDirectors", during, guarantee.terms),
-          maximum: amount("maximumLiabilityGuaranteeDirectors", atEnd, guarantee.maximumLiability),
-        })}${paid}</p>`,
-      );
-    });
     return {
       label: advance.name,
       cells: [
@@ -1060,6 +1090,34 @@ ${recordTable({
 ${termsHtml.join("\n")}${guaranteesSection}`,
     },
   ];
+}
+
+// One paragraph for each guarantee given for a director: its terms, maximum liability and any amount
+// paid, on the director's officer context with the guarantee's number among that director's as the
+// typed specific guarantee member.
+function directorsGuaranteesHtml({ directorsGuarantees, officer, refs, periodXml }) {
+  const numberOfDirector = new Map();
+  return directorsGuarantees.map((guarantee) => {
+    const { position, contextIn } = officer(guarantee.name, "directorsGuarantees");
+    const number = (numberOfDirector.get(position) ?? 0) + 1;
+    numberOfDirector.set(position, number);
+    const guaranteeMember = typedMemberXml(DIMENSIONS.specificGuaranteeDirectors, SPECIFIC_GUARANTEE_DOMAIN, number);
+    const guaranteeId = `director-${position}-guarantee-${number}`;
+    const during = contextIn(periodXml[refs.current], `${refs.current}-${guaranteeId}`, guaranteeMember);
+    const atEnd = contextIn(periodXml[refs.currentInstant], `${refs.currentInstant}-${guaranteeId}`, guaranteeMember);
+    const amount = (conceptKey, contextRef, value) => renderMonetaryFact(conceptKey, contextRef, "GBP", value);
+    const paid =
+      guarantee.amountPaid === undefined
+        ? ""
+        : ` ${accountsText("Paid in fulfilling the guarantee in the year: £{paid}.", {
+            paid: amount("amountPaidGuaranteeDirectors", during, guarantee.amountPaid),
+          })}`;
+    return `<p>${accountsText("{name}: {terms} Maximum liability £{maximum}.", {
+      name: escapeXmlText(guarantee.name),
+      terms: renderTextFact("descriptionGuaranteeTermsDirectors", during, guarantee.terms),
+      maximum: amount("maximumLiabilityGuaranteeDirectors", atEnd, guarantee.maximumLiability),
+    })}${paid}</p>`;
+  });
 }
 
 /**

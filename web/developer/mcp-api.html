@@ -1489,6 +1489,7 @@
             <tr><td><code>accountantsReport</code></td><td>object</td><td>no</td><td>Adds the accountants' report page and files the accounts as exempt from audit with an accountants' report</td></tr>
             <tr><td><code>revision</code></td><td>object</td><td>no</td><td>Makes these revised accounts that replace the accounts already filed for the same period; director.dateApproved is then the date the directors approved the revision</td></tr>
             <tr><td><code>directorsAdvances</code></td><td>object[]</td><td>no</td><td>One row per director who owed the company money in the period; Companies House prints them in the note on advances and credits to directors (section 413)</td></tr>
+            <tr><td><code>directorsGuarantees</code></td><td>object[]</td><td>no</td><td>Each guarantee the company gave for the director who signs, with or without an advance (section 413); at most ten</td></tr>
             <tr><td><code>documentLanguage</code></td><td>&quot;en&quot; | &quot;cy&quot;</td><td>no</td><td>cy files the accounts in Welsh, which only a company registered in Wales may do: Companies House prints every statement, heading and label in Welsh. en, the default, files them in English</td></tr>
             <tr><td><code>dormant</code></td><td>boolean</td><td>no</td><td>True for a company dormant throughout the period: Companies House prints the section 480 statement in place of the section 477 one, and the trading status and share note below</td></tr>
             <tr><td><code>dormantTradingStatus</code></td><td>&quot;neverTraded&quot; | &quot;noLongerTrading&quot;</td><td>no</td><td>Required when dormant. neverTraded prints that the company has not traded during the year or the preceding period and presents no profit and loss account</td></tr>
@@ -1624,31 +1625,6 @@
           &quot;balanceAtEnd&quot;: {
             &quot;type&quot;: &quot;number&quot;,
             &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived&quot;
-          },
-          &quot;guarantees&quot;: {
-            &quot;description&quot;: &quot;Each guarantee the company gave for the director, at most ten&quot;,
-            &quot;type&quot;: &quot;array&quot;,
-            &quot;items&quot;: {
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;terms&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;The main terms of a guarantee the company gave for the director&quot;
-                },
-                &quot;maximumLiability&quot;: {
-                  &quot;type&quot;: &quot;number&quot;,
-                  &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
-                },
-                &quot;amountPaid&quot;: {
-                  &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
-                  &quot;type&quot;: &quot;number&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;terms&quot;,
-                &quot;maximumLiability&quot;
-              ]
-            }
           }
         },
         &quot;required&quot;: [
@@ -1658,6 +1634,36 @@
           &quot;advanced&quot;,
           &quot;repaid&quot;,
           &quot;balanceAtEnd&quot;
+        ]
+      }
+    },
+    &quot;directorsGuarantees&quot;: {
+      &quot;description&quot;: &quot;Each guarantee the company gave for the director who signs, with or without an advance (section 413); at most ten&quot;,
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;description&quot;: &quot;The director the guarantee was given for, one of the directors the accounts name&quot;
+          },
+          &quot;terms&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;description&quot;: &quot;The main terms of the guarantee&quot;
+          },
+          &quot;maximumLiability&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
+          },
+          &quot;amountPaid&quot;: {
+            &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
+            &quot;type&quot;: &quot;number&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;name&quot;,
+          &quot;terms&quot;,
+          &quot;maximumLiability&quot;
         ]
       }
     },
@@ -2266,31 +2272,6 @@
               &quot;balanceAtEnd&quot;: {
                 &quot;type&quot;: &quot;number&quot;,
                 &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived&quot;
-              },
-              &quot;guarantees&quot;: {
-                &quot;description&quot;: &quot;Each guarantee the company gave for the director, at most ten&quot;,
-                &quot;type&quot;: &quot;array&quot;,
-                &quot;items&quot;: {
-                  &quot;type&quot;: &quot;object&quot;,
-                  &quot;properties&quot;: {
-                    &quot;terms&quot;: {
-                      &quot;type&quot;: &quot;string&quot;,
-                      &quot;description&quot;: &quot;The main terms of a guarantee the company gave for the director&quot;
-                    },
-                    &quot;maximumLiability&quot;: {
-                      &quot;type&quot;: &quot;number&quot;,
-                      &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
-                    },
-                    &quot;amountPaid&quot;: {
-                      &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
-                      &quot;type&quot;: &quot;number&quot;
-                    }
-                  },
-                  &quot;required&quot;: [
-                    &quot;terms&quot;,
-                    &quot;maximumLiability&quot;
-                  ]
-                }
               }
             },
             &quot;required&quot;: [
@@ -2300,6 +2281,36 @@
               &quot;advanced&quot;,
               &quot;repaid&quot;,
               &quot;balanceAtEnd&quot;
+            ]
+          }
+        },
+        &quot;directorsGuarantees&quot;: {
+          &quot;description&quot;: &quot;Inside smallCompany: each guarantee the company gave for a director named in directors, with or without an advance (section 413)&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;name&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The director the guarantee was given for, one of the directors the accounts name&quot;
+              },
+              &quot;terms&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The main terms of the guarantee&quot;
+              },
+              &quot;maximumLiability&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
+              },
+              &quot;amountPaid&quot;: {
+                &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
+                &quot;type&quot;: &quot;number&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;name&quot;,
+              &quot;terms&quot;,
+              &quot;maximumLiability&quot;
             ]
           }
         },
@@ -3349,6 +3360,7 @@
             <tr><td><code>accountantsReport</code></td><td>object</td><td>no</td><td>Adds the accountants' report page and files the accounts as exempt from audit with an accountants' report</td></tr>
             <tr><td><code>revision</code></td><td>object</td><td>no</td><td>Makes these revised accounts that replace the accounts already filed for the same period; director.dateApproved is then the date the directors approved the revision</td></tr>
             <tr><td><code>directorsAdvances</code></td><td>object[]</td><td>no</td><td>One row per director who owed the company money in the period; Companies House prints them in the note on advances and credits to directors (section 413)</td></tr>
+            <tr><td><code>directorsGuarantees</code></td><td>object[]</td><td>no</td><td>Each guarantee the company gave for the director who signs, with or without an advance (section 413); at most ten</td></tr>
             <tr><td><code>documentLanguage</code></td><td>&quot;en&quot; | &quot;cy&quot;</td><td>no</td><td>cy files the accounts in Welsh, which only a company registered in Wales may do: Companies House prints every statement, heading and label in Welsh. en, the default, files them in English</td></tr>
             <tr><td><code>dormant</code></td><td>boolean</td><td>no</td><td>True for a company dormant throughout the period: Companies House prints the section 480 statement in place of the section 477 one, and the trading status and share note below</td></tr>
             <tr><td><code>dormantTradingStatus</code></td><td>&quot;neverTraded&quot; | &quot;noLongerTrading&quot;</td><td>no</td><td>Required when dormant. neverTraded prints that the company has not traded during the year or the preceding period and presents no profit and loss account</td></tr>
@@ -3486,31 +3498,6 @@
           &quot;balanceAtEnd&quot;: {
             &quot;type&quot;: &quot;number&quot;,
             &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived&quot;
-          },
-          &quot;guarantees&quot;: {
-            &quot;description&quot;: &quot;Each guarantee the company gave for the director, at most ten&quot;,
-            &quot;type&quot;: &quot;array&quot;,
-            &quot;items&quot;: {
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;terms&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;The main terms of a guarantee the company gave for the director&quot;
-                },
-                &quot;maximumLiability&quot;: {
-                  &quot;type&quot;: &quot;number&quot;,
-                  &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
-                },
-                &quot;amountPaid&quot;: {
-                  &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
-                  &quot;type&quot;: &quot;number&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;terms&quot;,
-                &quot;maximumLiability&quot;
-              ]
-            }
           }
         },
         &quot;required&quot;: [
@@ -3520,6 +3507,36 @@
           &quot;advanced&quot;,
           &quot;repaid&quot;,
           &quot;balanceAtEnd&quot;
+        ]
+      }
+    },
+    &quot;directorsGuarantees&quot;: {
+      &quot;description&quot;: &quot;Each guarantee the company gave for the director who signs, with or without an advance (section 413); at most ten&quot;,
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;description&quot;: &quot;The director the guarantee was given for, one of the directors the accounts name&quot;
+          },
+          &quot;terms&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;description&quot;: &quot;The main terms of the guarantee&quot;
+          },
+          &quot;maximumLiability&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
+          },
+          &quot;amountPaid&quot;: {
+            &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
+            &quot;type&quot;: &quot;number&quot;
+          }
+        },
+        &quot;required&quot;: [
+          &quot;name&quot;,
+          &quot;terms&quot;,
+          &quot;maximumLiability&quot;
         ]
       }
     },
@@ -4138,31 +4155,6 @@
               &quot;balanceAtEnd&quot;: {
                 &quot;type&quot;: &quot;number&quot;,
                 &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived&quot;
-              },
-              &quot;guarantees&quot;: {
-                &quot;description&quot;: &quot;Each guarantee the company gave for the director, at most ten&quot;,
-                &quot;type&quot;: &quot;array&quot;,
-                &quot;items&quot;: {
-                  &quot;type&quot;: &quot;object&quot;,
-                  &quot;properties&quot;: {
-                    &quot;terms&quot;: {
-                      &quot;type&quot;: &quot;string&quot;,
-                      &quot;description&quot;: &quot;The main terms of a guarantee the company gave for the director&quot;
-                    },
-                    &quot;maximumLiability&quot;: {
-                      &quot;type&quot;: &quot;number&quot;,
-                      &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
-                    },
-                    &quot;amountPaid&quot;: {
-                      &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
-                      &quot;type&quot;: &quot;number&quot;
-                    }
-                  },
-                  &quot;required&quot;: [
-                    &quot;terms&quot;,
-                    &quot;maximumLiability&quot;
-                  ]
-                }
               }
             },
             &quot;required&quot;: [
@@ -4172,6 +4164,36 @@
               &quot;advanced&quot;,
               &quot;repaid&quot;,
               &quot;balanceAtEnd&quot;
+            ]
+          }
+        },
+        &quot;directorsGuarantees&quot;: {
+          &quot;description&quot;: &quot;Inside smallCompany: each guarantee the company gave for a director named in directors, with or without an advance (section 413)&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;name&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The director the guarantee was given for, one of the directors the accounts name&quot;
+              },
+              &quot;terms&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The main terms of the guarantee&quot;
+              },
+              &quot;maximumLiability&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
+              },
+              &quot;amountPaid&quot;: {
+                &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
+                &quot;type&quot;: &quot;number&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;name&quot;,
+              &quot;terms&quot;,
+              &quot;maximumLiability&quot;
             ]
           }
         },

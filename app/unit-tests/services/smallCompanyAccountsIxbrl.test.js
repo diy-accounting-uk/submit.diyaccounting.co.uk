@@ -1232,13 +1232,9 @@ describe("the advances to directors note of a small company", () => {
   test("shows an amount waived in its own column, and a guarantee with its terms, maximum liability and amount paid as tagged facts", () => {
     const xhtml = buildSmallCompanyAccounts(
       owingInput({
-        directorsAdvances: [
-          {
-            ...ADVANCE,
-            advanced: 1000,
-            waived: 200,
-            guarantees: [{ terms: "The director's bank overdraft, to 31 March 2027.", maximumLiability: 5000, amountPaid: 250 }],
-          },
+        directorsAdvances: [{ ...ADVANCE, advanced: 1000, waived: 200 }],
+        directorsGuarantees: [
+          { name: "Jo Smith", terms: "The director's bank overdraft, to 31 March 2027.", maximumLiability: 5000, amountPaid: 250 },
         ],
       }),
     );
@@ -1261,11 +1257,30 @@ describe("the advances to directors note of a small company", () => {
 
   test("a note with nothing written off, waived or guaranteed is the note it was", () => {
     const plain = buildSmallCompanyAccounts(owingInput());
-    expect(buildSmallCompanyAccounts(owingInput({ directorsAdvances: [{ ...ADVANCE, writtenOff: 0, waived: 0, guarantees: [] }] }))).toBe(
-      plain,
-    );
+    expect(
+      buildSmallCompanyAccounts(owingInput({ directorsAdvances: [{ ...ADVANCE, writtenOff: 0, waived: 0 }], directorsGuarantees: [] })),
+    ).toBe(plain);
     expect(plain).not.toContain("Guarantee");
     expect(plain).not.toContain("Waived");
+  });
+
+  test("a guarantee for a director with no advance stands on its own note, on that director's context", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      directors: ["Jo Smith", "Alex Jones"],
+      directorsGuarantees: [{ name: "Alex Jones", terms: "The director's car finance, to 2028.", maximumLiability: 9000 }],
+    });
+    expect(xhtml).toMatch(/<h3>\d+\. Guarantees given for directors<\/h3>/);
+    expect(xhtml).not.toContain("Advances and credits to directors");
+    expect(xhtml).not.toContain("AdvancesCreditsDirectors");
+    expect(nonFractionValue(xhtml, "direp:MaximumLiabilityUnderSpecificGuaranteeDirectors", "e2026-director-2-guarantee-1")).toBe(9000);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("refuses a guarantee for someone who is not a director", () => {
+    expect(() =>
+      buildSmallCompanyAccounts({ ...SAMPLE_INPUT, directorsGuarantees: [{ name: "Sam Lender", terms: "A loan", maximumLiability: 1 }] }),
+    ).toThrow(/directorsGuarantees\[0\] names Sam Lender, who is not among the directors/);
   });
 
   test("refuses an advance whose amount written off does not take it to the closing balance", () => {

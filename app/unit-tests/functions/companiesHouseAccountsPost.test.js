@@ -1261,6 +1261,20 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
       expect(parseResponseBody(response).message).toContain("Missing commitments.financialCommitments.description");
     });
 
+    test("passes a guarantee for the signing director with no advance, and refuses one for anyone else", async () => {
+      const directorsGuarantees = [{ name: "Jo Director", terms: "A lease the director signed.", maximumLiability: 12000 }];
+      await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ directorsGuarantees }) }));
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ directorsGuarantees });
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).not.toHaveProperty("directorsAdvances");
+      const response = await companiesHouseAccountsPostHandler(
+        buildEvent({ body: buildAccountsBody({ directorsGuarantees: [{ ...directorsGuarantees[0], name: "Sam Lender" }] }) }),
+      );
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain(
+        "directorsGuarantees[0] names Sam Lender: on micro-entity accounts a guarantee names the director who signs the accounts, Jo Director",
+      );
+    });
+
     test("passes the basis to the micro-entity builder", async () => {
       await companiesHouseAccountsPostHandler(buildEvent());
       expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ goingConcernBasis: "going-concern" });

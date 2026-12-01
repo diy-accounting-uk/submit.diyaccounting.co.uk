@@ -22,7 +22,7 @@ import {
   intangibleAssetClosingFigures,
 } from "./smallCompanyAccountsIxbrl.js";
 import { SHARE_CLASSES, shareCapitalFindings, directorsAdvancesMissing } from "../../web/public/lib/accounts-notes-check.js";
-import { readCommitments, readDirectorsAdvances, readGoingConcern } from "./accountsIxbrlCommon.js";
+import { readCommitments, readDirectorsAdvances, readDirectorsGuarantees, readGoingConcern } from "./accountsIxbrlCommon.js";
 import { comparativesFinding } from "../../web/public/lib/first-accounts.js";
 import { capitalAndReservesMismatch, capitalAndReservesMessage, YEAR_NAMES } from "../../web/public/lib/balance-sheet-check.js";
 
@@ -275,6 +275,9 @@ export function extractAndValidateSmallCompany(
     required: requireGoingConcern,
   });
   const commitments = readCommitments(section.commitments, "smallCompany.commitments", errorMessages);
+  const directorsGuarantees = readDirectorsGuarantees(section.directorsGuarantees, "smallCompany.directorsGuarantees", errorMessages, {
+    directorNames: directors,
+  });
   const policies = {};
   for (const { field } of SMALL_COMPANY_POLICY_FIELDS) {
     const text = readOptionalText(section[field], `smallCompany.${field}`, errorMessages);
@@ -317,6 +320,7 @@ export function extractAndValidateSmallCompany(
     ...policies,
     ...(controllingParty ? { controllingParty } : {}),
     ...(directorsAdvances?.length ? { directorsAdvances } : {}),
+    ...(directorsGuarantees?.length ? { directorsGuarantees } : {}),
     statementsAccepted: statements,
   };
 }

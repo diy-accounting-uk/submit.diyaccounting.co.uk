@@ -243,8 +243,10 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
         repaid: 300,
         writtenOff: 200,
         balanceAtEnd: 500,
-        guarantees: [{ terms: "The director's bank loan, to 31 March 2028.", maximumLiability: 15000, amountPaid: 0 }],
       },
+    ]);
+    expect(accounts.directorsGuarantees).toEqual([
+      { name: "Jo Director", terms: "The director's bank loan, to 31 March 2028.", maximumLiability: 15000, amountPaid: 0 },
     ]);
     const errors = [];
     const validated = extractAndValidateAccountsParameters(
@@ -262,6 +264,19 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     const xhtml = buildAccountsIxbrl(validated);
     expect(xhtml).toContain('<th class="figure">Written off</th>');
     expect(xhtml).toMatch(/name="direp:MaximumLiabilityUnderSpecificGuaranteeDirectors" contextRef="[^"]+"[^>]*>15,000</);
+  });
+
+  test("a guarantee for the director with the advance boxes left empty sends the guarantee and no advance", async ({ page }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.locator(".directors-guarantee summary").click();
+    await page.fill("#directorsGuaranteeTerms", "A lease the director signed.");
+    await page.fill("#directorsGuaranteeMaximum", "12,000");
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    const [accounts] = await page.evaluate(() => window.rendered);
+    expect(accounts).not.toHaveProperty("directorsAdvances");
+    expect(accounts.directorsGuarantees).toEqual([{ name: "Jo Director", terms: "A lease the director signed.", maximumLiability: 12000 }]);
   });
 
   test("a commitment needs its total before the preview, and the commitment and the arrangement reach the request", async ({ page }) => {

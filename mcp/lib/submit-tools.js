@@ -531,6 +531,7 @@ function languageAndAdvancesFields(params) {
   return {
     ...(params.documentLanguage ? { documentLanguage: params.documentLanguage } : {}),
     ...(params.directorsAdvances ? { directorsAdvances: params.directorsAdvances } : {}),
+    ...(params.directorsGuarantees ? { directorsGuarantees: params.directorsGuarantees } : {}),
   };
 }
 

@@ -1077,6 +1077,7 @@ describe("submit-tools", () => {
       ...DORMANT,
       goingConcernStatement: "The judgements the directors made.",
       commitments: { financialCommitments: { description: "A three-year software licence.", amount: 3600 } },
+      directorsGuarantees: [{ name: "A Director", terms: "A lease the director signed.", maximumLiability: 12000 }],
     };
     const SMALL_OPTIONAL = { ...OPTIONAL_FIELDS, documentLanguage: LANGUAGE_AND_ADVANCES.documentLanguage };
     const SMALL = {

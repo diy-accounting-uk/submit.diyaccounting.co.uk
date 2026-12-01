@@ -146,22 +146,24 @@ const directorsAdvancesSchema = z
       writtenOff: z.number().optional().describe("Whole pounds the company wrote off in the period, when it wrote any off"),
       waived: z.number().optional().describe("Whole pounds the company waived in the period, when it waived any"),
       balanceAtEnd: z.number().describe("Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived"),
-      guarantees: z
-        .array(
-          z.object({
-            terms: z.string().describe("The main terms of a guarantee the company gave for the director"),
-            maximumLiability: z.number().describe("Whole pounds: the company's maximum liability under the guarantee"),
-            amountPaid: z.number().optional().describe("Whole pounds the company paid in fulfilling the guarantee in the period"),
-          }),
-        )
-        .optional()
-        .describe("Each guarantee the company gave for the director, at most ten"),
     }),
   )
   .optional()
   .describe(
     "One row per director who owed the company money in the period; Companies House prints them in the note on advances and credits to directors (section 413)",
   );
+
+const directorsGuaranteesSchema = z
+  .array(
+    z.object({
+      name: z.string().describe("The director the guarantee was given for, one of the directors the accounts name"),
+      terms: z.string().describe("The main terms of the guarantee"),
+      maximumLiability: z.number().describe("Whole pounds: the company's maximum liability under the guarantee"),
+      amountPaid: z.number().optional().describe("Whole pounds the company paid in fulfilling the guarantee in the period"),
+    }),
+  )
+  .optional()
+  .describe("Each guarantee the company gave for a director, with or without an advance (section 413); at most ten for a director");
 
 const documentLanguageSchema = z
   .enum(["en", "cy"])
@@ -204,6 +206,9 @@ const accountsFilingInputSchema = {
   accountantsReport: accountantsReportSchema,
   revision: revisionSchema,
   directorsAdvances: directorsAdvancesSchema,
+  directorsGuarantees: directorsGuaranteesSchema.describe(
+    "Each guarantee the company gave for the director who signs, with or without an advance (section 413); at most ten",
+  ),
   documentLanguage: documentLanguageSchema,
   dormant: z
     .boolean()
@@ -354,6 +359,9 @@ const smallCompanyFilingInputSchema = {
       directors: z.array(z.string()).describe("Every director's name, at least one"),
       directorsAdvances: directorsAdvancesSchema.describe(
         "Inside smallCompany: one row per director who owed the company money in the period, each named as in directors; Companies House prints them in the note on advances and credits to directors (section 413)",
+      ),
+      directorsGuarantees: directorsGuaranteesSchema.describe(
+        "Inside smallCompany: each guarantee the company gave for a director named in directors, with or without an advance (section 413)",
       ),
       balanceSheet: z.object({
         currentYear: smallCompanyBalanceSheetYearSchema,
