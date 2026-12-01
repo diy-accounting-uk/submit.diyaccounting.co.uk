@@ -1883,6 +1883,238 @@
         }
       }
     },
+    "/hmrc/itsa/cis-deductions" : {
+      "get" : {
+        "summary" : "Retrieve the ITSA CIS deductions for a tax year",
+        "description" : "Retrieves the deductions contractors reported and the ones the person entered",
+        "operationId" : "getItsaCisDeductions",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "query",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "taxYear",
+          "in" : "query",
+          "required" : true,
+          "description" : "Tax year in the format YYYY-YY",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "source",
+          "in" : "query",
+          "required" : false,
+          "description" : "all, contractor or customer; all by default",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox test scenario",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        }, {
+          "name" : "runFraudPreventionHeaderValidation",
+          "in" : "query",
+          "required" : false,
+          "description" : "When true, validates HMRC Fraud Prevention Headers",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Create ITSA CIS deductions",
+        "description" : "Submits the deductions one contractor took off, by tax month",
+        "operationId" : "createItsaCisDeductions",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "body",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "taxYear",
+          "in" : "body",
+          "required" : true,
+          "description" : "Tax year in the format YYYY-YY",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "fromDate",
+          "in" : "body",
+          "required" : true,
+          "description" : "The start of the tax year, YYYY-MM-DD",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "toDate",
+          "in" : "body",
+          "required" : true,
+          "description" : "The end of the tax year, YYYY-MM-DD",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "contractorName",
+          "in" : "body",
+          "required" : true,
+          "description" : "The contractor's name",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "employerRef",
+          "in" : "body",
+          "required" : true,
+          "description" : "The contractor's employer reference",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "periodData",
+          "in" : "body",
+          "required" : true,
+          "description" : "The deductions by tax month",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      },
+      "put" : {
+        "summary" : "Amend ITSA CIS deductions",
+        "description" : "Replaces the months of a submission the person made",
+        "operationId" : "amendItsaCisDeductions",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "body",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "taxYear",
+          "in" : "body",
+          "required" : true,
+          "description" : "Tax year in the format YYYY-YY",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "submissionId",
+          "in" : "body",
+          "required" : true,
+          "description" : "The submission's id from HMRC",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "periodData",
+          "in" : "body",
+          "required" : true,
+          "description" : "The deductions by tax month",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      },
+      "delete" : {
+        "summary" : "Delete ITSA CIS deductions",
+        "description" : "Deletes a submission the person made",
+        "operationId" : "deleteItsaCisDeductions",
+        "parameters" : [ {
+          "name" : "nino",
+          "in" : "query",
+          "required" : true,
+          "description" : "National Insurance number",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "taxYear",
+          "in" : "query",
+          "required" : true,
+          "description" : "Tax year in the format YYYY-YY",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "submissionId",
+          "in" : "query",
+          "required" : true,
+          "description" : "The submission's id from HMRC",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox test scenario",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        }, {
+          "name" : "runFraudPreventionHeaderValidation",
+          "in" : "query",
+          "required" : false,
+          "description" : "When true, validates HMRC Fraud Prevention Headers",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
     "/hmrc/itsa/final-declaration" : {
       "post" : {
         "summary" : "Submit an ITSA final declaration",

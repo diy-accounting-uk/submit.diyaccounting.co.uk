@@ -94,6 +94,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [HMRC-19](#hmrc-19-calculate-itsa-tax-liability) Calculate ITSA tax liability: use when HMRC's tax calculation for a tax year must be triggered or its result retrieved.
     - [HMRC-20](#hmrc-20-retrieve-itsa-crystallisation-obligations) Retrieve ITSA crystallisation obligations: use when the final-declaration obligation for a tax year must be checked before submission.
     - [HMRC-21](#hmrc-21-submit-the-itsa-final-declaration) Submit the ITSA final declaration: use when a taxpayer is ready to crystallise their ITSA liability for a tax year.
+    - [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax) Manage a subcontractor's CIS deductions for Income Tax: use when the deductions contractors took off a self-employed subcontractor's pay must be read, added, amended or deleted at HMRC for a tax year.
   - [Receipts and HMRC authentication](#receipts-and-hmrc-authentication-hmrc)
     - [HMRC-22](#hmrc-22-store-and-retrieve-hmrc-submission-receipts) Store and retrieve HMRC submission receipts: use when a customer's stored VAT or ITSA receipt must be listed or fetched.
     - [HMRC-23](#hmrc-23-exchange-an-hmrc-oauth-code-for-a-token) Exchange an HMRC OAuth code for a token: use when an OAuth authorisation code from HMRC must become an access token.
@@ -1171,7 +1172,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [VAT filing](#vat-filing-hmrc): [HMRC-01](#hmrc-01-submit-a-vat-return) Submit a VAT return · [HMRC-02](#hmrc-02-retrieve-a-submitted-vat-return) Retrieve a submitted VAT return · [HMRC-03](#hmrc-03-retrieve-vat-obligations) Retrieve VAT obligations · [HMRC-04](#hmrc-04-retrieve-vat-liabilities) Retrieve VAT liabilities · [HMRC-05](#hmrc-05-retrieve-vat-payments) Retrieve VAT payments · [HMRC-06](#hmrc-06-retrieve-vat-penalties) Retrieve VAT penalties · [HMRC-07](#hmrc-07-build-and-validate-9-box-vat-return-data) Build and validate 9-box VAT return data · [HMRC-08](#hmrc-08-parse-vat-returns-from-a-bulk-csv-file) Parse VAT returns from a bulk CSV file
 - [ITSA business and obligations](#itsa-business-and-obligations-hmrc): [HMRC-09](#hmrc-09-retrieve-itsa-business-details) Retrieve ITSA business details · [HMRC-10](#hmrc-10-retrieve-itsa-obligations) Retrieve ITSA obligations · [HMRC-11](#hmrc-11-retrieve-itsa-status) Retrieve ITSA status
 - [ITSA periodic and annual submissions](#itsa-periodic-and-annual-submissions-hmrc): [HMRC-12](#hmrc-12-submit-and-manage-self-employment-periodic-updates) Submit and manage self-employment periodic updates · [HMRC-13](#hmrc-13-submit-and-manage-the-self-employment-annual-summary) Submit and manage the self-employment annual summary · [HMRC-14](#hmrc-14-submit-and-manage-uk-property-periodic-updates) Submit and manage UK property periodic updates · [HMRC-15](#hmrc-15-submit-and-manage-the-uk-property-annual-summary) Submit and manage the UK property annual summary · [HMRC-39](#hmrc-39-submit-and-manage-foreign-property-periodic-updates-and-property-details) Submit and manage foreign property periodic updates and property details · [HMRC-40](#hmrc-40-submit-and-manage-the-foreign-property-annual-summary-and-its-adjustments) Submit and manage the foreign property annual summary and its adjustments
-- [ITSA year-end processing](#itsa-year-end-processing-hmrc): [HMRC-16](#hmrc-16-trigger-and-adjust-the-business-source-adjustable-summary) Trigger and adjust the Business Source Adjustable Summary · [HMRC-17](#hmrc-17-manage-itsa-losses-and-claims) Manage ITSA losses and claims · [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments) Manage ITSA tax liability adjustments · [HMRC-19](#hmrc-19-calculate-itsa-tax-liability) Calculate ITSA tax liability · [HMRC-20](#hmrc-20-retrieve-itsa-crystallisation-obligations) Retrieve ITSA crystallisation obligations · [HMRC-21](#hmrc-21-submit-the-itsa-final-declaration) Submit the ITSA final declaration
+- [ITSA year-end processing](#itsa-year-end-processing-hmrc): [HMRC-16](#hmrc-16-trigger-and-adjust-the-business-source-adjustable-summary) Trigger and adjust the Business Source Adjustable Summary · [HMRC-17](#hmrc-17-manage-itsa-losses-and-claims) Manage ITSA losses and claims · [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments) Manage ITSA tax liability adjustments · [HMRC-19](#hmrc-19-calculate-itsa-tax-liability) Calculate ITSA tax liability · [HMRC-20](#hmrc-20-retrieve-itsa-crystallisation-obligations) Retrieve ITSA crystallisation obligations · [HMRC-21](#hmrc-21-submit-the-itsa-final-declaration) Submit the ITSA final declaration · [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax) Manage a subcontractor's CIS deductions for Income Tax
 - [Receipts and HMRC authentication](#receipts-and-hmrc-authentication-hmrc): [HMRC-22](#hmrc-22-store-and-retrieve-hmrc-submission-receipts) Store and retrieve HMRC submission receipts · [HMRC-23](#hmrc-23-exchange-an-hmrc-oauth-code-for-a-token) Exchange an HMRC OAuth code for a token · [HMRC-24](#hmrc-24-verify-hmrc-agent-authorisation-for-a-client) Verify HMRC agent authorisation for a client
 - [HMRC API plumbing](#hmrc-api-plumbing-hmrc): [HMRC-25](#hmrc-25-build-hmrc-fraud-prevention-headers) Build HMRC fraud-prevention headers · [HMRC-26](#hmrc-26-monitor-hmrc-fraud-prevention-header-compliance) Monitor HMRC fraud-prevention header compliance · [HMRC-27](#hmrc-27-validate-hmrc-identifiers-dates-and-amounts) Validate HMRC identifiers, dates and amounts · [HMRC-28](#hmrc-28-format-and-match-hmrc-obligations) Format and match HMRC obligations · [HMRC-29](#hmrc-29-call-the-hmrc-api) Call the HMRC API · [HMRC-30](#hmrc-30-persist-async-hmrc-api-request-state) Persist async HMRC API request state
 - [HMRC infrastructure and test tooling](#hmrc-infrastructure-and-test-tooling-hmrc): [HMRC-31](#hmrc-31-wire-hmrc-lambda-handlers-into-cdk-stacks) Wire HMRC Lambda handlers into CDK stacks · [HMRC-32](#hmrc-32-register-and-verify-hmrc-developer-hub-application-config) Register and verify HMRC Developer Hub application config · [HMRC-33](#hmrc-33-drive-hmrcs-sandbox-authorisation-flow-for-test-scripts) Drive HMRC's sandbox authorisation flow for test scripts · [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox) File a full ITSA tax year in sandbox · [HMRC-36](#hmrc-36-provide-itsa-behaviour-test-step-helpers) Provide ITSA behaviour-test step helpers · [HMRC-37](#hmrc-37-plan-the-hmrc-mtd-vat-and-itsa-rollout) Plan the HMRC MTD VAT and ITSA rollout · [HMRC-38](#hmrc-38-check-readiness-for-the-itsa-recognition-email) Check readiness for the ITSA recognition email · [HMRC-41](#hmrc-41-describe-fraud-prevention-headers-as-a-shape-and-build-a-synthetic-request-from-it) Describe fraud prevention headers as a shape and build a synthetic request from it · [HMRC-42](#hmrc-42-queue-a-new-fraud-prevention-header-shape-for-hmrcs-validator) Queue a new fraud prevention header shape for HMRC's validator · [HMRC-43](#hmrc-43-check-a-header-shape-with-hmrcs-validator-using-synthetic-values) Check a header shape with HMRC's validator using synthetic values
@@ -1388,6 +1389,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [HMRC-19](#hmrc-19-calculate-itsa-tax-liability) Calculate ITSA tax liability
 - [HMRC-20](#hmrc-20-retrieve-itsa-crystallisation-obligations) Retrieve ITSA crystallisation obligations
 - [HMRC-21](#hmrc-21-submit-the-itsa-final-declaration) Submit the ITSA final declaration
+- [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax) Manage a subcontractor's CIS deductions for Income Tax
 <!-- /generated:group itsa-year-end-processing-hmrc -->
 
 #### HMRC-16 Trigger and adjust the Business Source Adjustable Summary
@@ -1449,6 +1451,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** app/functions/hmrc/hmrcItsaFinalDeclarationPost.js, app/unit-tests/functions/hmrcItsaFinalDeclarationPost.test.js, app/unit-tests/functions/hmrcItsaFinalDeclarationPost.activity.test.js, web/public/hmrc/itsa/finalDeclaration.html, web/browser-tests/finalDeclaration.browser.test.js, behaviour-tests/itsaFinalDeclaration.behaviour.test.js
 - **Keywords:** final declaration, crystallisation, itsa liability, tax year, legal declaration
 - **Related:** HMRC-19, HMRC-20
+
+#### HMRC-44 Manage a subcontractor's CIS deductions for Income Tax
+
+- **Use when:** the deductions contractors took off a self-employed subcontractor's pay must be read, added, amended or deleted at HMRC for a tax year.
+- **Does:** hmrcItsaCisDeductionsGet/Post/Put/Delete.js call HMRC's CIS Deductions (MTD) 3.0 through the shared add-on request path (app/services/itsaAddOnRequest.js). The read lists the contractor's lines HMRC holds beside the person's own; each write keeps a submission record. cisDeductions.html shows the year's deductions and fills them from a DIYA-GL book's CIS lines.
+- **Run:** `GET`, `POST`, `PUT`, `DELETE /api/v1/hmrc/itsa/cis-deductions`
+- **Entry:** `app/functions/hmrc/hmrcItsaCisDeductionsGet.js:ingestHandler`; `app/functions/hmrc/hmrcItsaCisDeductionsPost.js:ingestHandler`; `app/functions/hmrc/hmrcItsaCisDeductionsPut.js:ingestHandler`; `app/functions/hmrc/hmrcItsaCisDeductionsDelete.js:ingestHandler`
+- **Files:** app/functions/hmrc/hmrcItsaCisDeductionsGet.js, app/functions/hmrc/hmrcItsaCisDeductionsPost.js, app/functions/hmrc/hmrcItsaCisDeductionsPut.js, app/functions/hmrc/hmrcItsaCisDeductionsDelete.js, app/services/itsaAddOnRequest.js, app/http-simulator/routes/itsa-cis-deductions.js, web/public/hmrc/itsa/cisDeductions.html, web/public/lib/cis-from-book.js, behaviour-tests/itsaCisDeductions.behaviour.test.js
+- **Keywords:** cis deductions, construction industry scheme, subcontractor, contractor deductions, income tax add-on
+- **Related:** HMRC-17
 
 ### Receipts and HMRC authentication (HMRC)
 
@@ -3124,7 +3136,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-146 Delete a deployment's app stacks in parallel waves
 
 - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-- **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with Api's HTTP API deleted first so its routes and authorizers are gone before the stack delete, and the nine Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+- **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with Api's HTTP API deleted first so its routes and authorizers are gone before the stack delete, and the ten Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
 - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 - **Entry:** `scripts/delete-deployment-stacks.sh`
 - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -7804,6 +7816,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - ci-state.json: [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server)
 - cis: [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
 - cis benchmark: [OPS-121](#ops-121-provision-the-security-baseline-stack)
+- cis deductions: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
 - citation references: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
 - claim check: [OPS-14a](#ops-14a-wait-for-a-ci-slot-then-sweep-stale-stacks)
 - claim slot: [OPS-10](#ops-10-claim-release-and-track-a-ci-deployment-slot)
@@ -7970,11 +7983,13 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - console image review: [DEV-55](#dev-55-review-the-operator-dashboard)
 - console links: [OPS-76](#ops-76-gather-alarm-evidence-for-investigation), [OPS-80](#ops-80-build-aws-console-deep-links-for-operators)
 - consolidate: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
+- construction industry scheme: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
 - consume token: [BILL-33](#bill-33-enforce-and-consume-activity-tokens)
 - contact sheet: [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday), [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page)
 - context: [CH-16](#ch-16-check-an-accounts-ixbrl-document-as-a-reader-sees-it)
 - continue: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - continuous backups: [OPS-132](#ops-132-enable-dynamodb-pitr-on-deploy)
+- contractor deductions: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
 - contrast: [OPS-95](#ops-95-generate-wcag-accessibility-compliance-rows)
 - converse: [OPS-194](#ops-194-run-a-read-only-nova-agent)
 - conversion actions: [DATA-33](#data-33-read-the-google-ads-account-inventory)
@@ -8767,6 +8782,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - incident response: [OPS-64](#ops-64-runbook-information-security-operations)
 - income and relief: [HMRC-19](#hmrc-19-calculate-itsa-tax-liability)
 - income tax: [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
+- income tax add-on: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
 - independent recalculation: [SS-01](#ss-01-run-the-diya-gl-calculation-engine)
 - index: [DEV-43](#dev-43-find-existing-tooling-before-building-any)
 - index-only: [SS-17](#ss-17-build-reconciliation-pages-and-record-releases)
@@ -10005,6 +10021,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - style guide: [DEV-38](#dev-38-write-plain-human-prose)
 - sub: [SITE-02](#site-02-verify-jwts-at-the-api-gateway)
 - sub-agent persona: [OPS-54](#ops-54-define-specialized-claude-code-sub-agent-personas)
+- subcontractor: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
 - subhasher: [OPS-44](#ops-44-hash-and-rotate-the-subject-id-salt)
 - subject id salt: [OPS-44](#ops-44-hash-and-rotate-the-subject-id-salt)
 - submission failure: [OPS-141](#ops-141-look-up-the-customer-behind-a-submission-failure-alarm), [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer)

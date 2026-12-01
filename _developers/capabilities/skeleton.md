@@ -144,6 +144,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability HMRC-19 -->
 <!-- capability HMRC-20 -->
 <!-- capability HMRC-21 -->
+<!-- capability HMRC-44 -->
 ### Receipts and HMRC authentication (HMRC)
 
 <!-- generated:group receipts-and-hmrc-authentication-hmrc -->

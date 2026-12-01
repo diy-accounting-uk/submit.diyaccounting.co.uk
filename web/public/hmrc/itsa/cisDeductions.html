@@ -1,0 +1,162 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CIS deductions - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/hmrc/itsa/cisDeductions.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/hmrc/itsa/cisDeductions.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/cisDeductions.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/hmrc/itsa/cisDeductions.html" />
+    <link rel="stylesheet" href="../../submit.css" />
+    <link rel="stylesheet" href="../../submission-record.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="../../lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="../../">DIY Accounting Submit</a></p>
+      <h1>CIS deductions</h1>
+      <p class="subtitle">Tell HMRC the tax contractors took off your pay under the Construction Industry Scheme</p>
+    </header>
+
+    <main id="mainContent">
+      <p class="hint" data-feature-status="production" role="status" hidden>
+        <strong>Status: production.</strong> This uses your real HMRC record.
+      </p>
+      <div id="syntheticIndicator" class="synthetic-indicator"><span>Synthetic mode - calls go to HMRC's sandbox API</span></div>
+
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div id="loadingSpinner" class="spinner" style="display: none"></div>
+
+      <div
+        id="loadCriteriaForm"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Sign in to record CIS deductions"
+        data-sign-in-text="Sign in to tell HMRC the tax contractors took off your pay."
+      >
+        <h2>Load the year's CIS deductions</h2>
+        <form id="cisLoadForm" novalidate>
+          <div class="form-group">
+            <label for="nino">National Insurance number</label>
+            <p id="nino-hint" class="hint">
+              This is two letters, six numbers and a final letter, for example QQ 12 34 56 C. You can find it on your National Insurance
+              card, payslip or P60.
+            </p>
+            <input
+              type="text"
+              id="nino"
+              name="nino"
+              required
+              value=""
+              maxlength="13"
+              spellcheck="false"
+              autocapitalize="characters"
+              aria-describedby="nino-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="taxYear">Tax year</label>
+            <p id="taxYear-hint" class="hint">The tax year runs from 6 April to 5 April.</p>
+            <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
+          </div>
+
+          <div id="developerSection" class="form-group" style="display: none">
+            <label for="testScenario">Test scenario (Developer/Sandbox only)</label>
+            <p id="testScenario-hint" class="hint">Test different HMRC sandbox scenarios for CIS deductions</p>
+            <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
+              <option value="">Default</option>
+              <option value="STATEFUL">Stateful (keeps what you send)</option>
+              <option value="DYNAMIC">Dynamic (adds a contractor's deductions)</option>
+              <option value="NOT_FOUND">Not Found</option>
+            </select>
+            <div class="choice">
+              <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
+                for="runFraudPreventionHeaderValidation"
+                >Validate fraud prevention headers</label
+              >
+            </div>
+          </div>
+
+          <button type="submit" id="loadBtn" class="btn">Load CIS deductions</button>
+        </form>
+      </div>
+
+      <div id="cisYear" class="form-container" style="display: none">
+        <h2 id="cisYearHeading">CIS deductions</h2>
+        <p id="cisTotals" class="hint"></p>
+        <div id="cisContractors"></div>
+
+        <div id="booksImport"></div>
+        <div id="cisFromBook"></div>
+
+        <h2 id="cisFormHeading">Add a contractor's deductions</h2>
+        <p class="hint">
+          Enter each month from your payment and deduction statements. A tax month runs from the 6th of one month to the 5th of the next.
+        </p>
+        <div class="form-group">
+          <label for="contractorName">Contractor's name</label>
+          <input type="text" id="contractorName" name="contractorName" maxlength="105" />
+        </div>
+        <div class="form-group">
+          <label for="employerRef">Contractor's employer reference</label>
+          <p id="employerRef-hint" class="hint">On the contractor's payment and deduction statement, for example 123/AB56797.</p>
+          <input type="text" id="employerRef" name="employerRef" maxlength="14" spellcheck="false" aria-describedby="employerRef-hint" />
+        </div>
+        <div id="cisMonths"></div>
+        <div class="button-group">
+          <button type="button" id="addMonthBtn" class="secondary-button">Add a month</button>
+        </div>
+        <div class="button-group">
+          <button type="button" id="saveBtn" class="btn">Send the deductions to HMRC</button>
+          <button type="button" id="cancelAmendBtn" class="secondary-button" hidden>Stop changing</button>
+        </div>
+      </div>
+
+      <div id="cisResults" class="results-container" style="display: none">
+        <div id="cisCopy"></div>
+        <div class="button-group">
+          <button type="button" id="backToYearBtn" class="secondary-button">Back to the year</button>
+        </div>
+      </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="../../widgets/page-chrome.js"></script>
+    <script src="../../lib/env-loader.js"></script>
+    <script src="../../lib/auth-url-builder.js"></script>
+    <script type="module" src="../../submit.js"></script>
+    <script src="../../developer-mode.js"></script>
+    <script src="../../lib/request-cache.js"></script>
+    <script src="../../lib/carried-identifiers.js"></script>
+    <script src="../../lib/toml-parser.js"></script>
+    <script src="../../lib/money-input.js"></script>
+    <script src="../../lib/form-errors.js"></script>
+    <script src="../../lib/hmrc-scope-check.js"></script>
+    <script type="module" src="../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../lib/services/itsa-add-ons-service.js"></script>
+    <script src="../../widgets/entitlement-status.js"></script>
+    <script src="../../widgets/auth-status.js"></script>
+    <script src="../../widgets/status-messages.js"></script>
+    <script src="../../widgets/signed-out-panel.js"></script>
+    <script src="../../widgets/pass-redeemer.js"></script>
+    <script src="../../widgets/books-import.js"></script>
+    <script src="../../lib/hmrc-sandbox-status.js"></script>
+    <script src="cisDeductions.page.js"></script>
+  </body>
+</html>

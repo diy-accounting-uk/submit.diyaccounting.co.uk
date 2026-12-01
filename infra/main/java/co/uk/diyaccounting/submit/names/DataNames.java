@@ -64,6 +64,10 @@ public class DataNames {
     public String hmrcItsaTaxLiabilityAdjustmentsGetAsyncRequestsTableName;
     public String hmrcItsaTaxLiabilityAdjustmentsPutAsyncRequestsTableName;
     public String hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName;
+    public String hmrcItsaCisDeductionsGetAsyncRequestsTableName;
+    public String hmrcItsaCisDeductionsPostAsyncRequestsTableName;
+    public String hmrcItsaCisDeductionsPutAsyncRequestsTableName;
+    public String hmrcItsaCisDeductionsDeleteAsyncRequestsTableName;
     public String companiesHouseAccountsAsyncRequestsTableName;
     public String hmrcApiRequestsTableName;
     public String passesTableName;
@@ -190,6 +194,14 @@ public class DataNames {
                 "%s-hmrc-itsa-tax-liability-adjustments-put-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName =
                 "%s-hmrc-itsa-tax-liability-adjustments-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCisDeductionsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-cis-deductions-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCisDeductionsPostAsyncRequestsTableName =
+                "%s-hmrc-itsa-cis-deductions-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCisDeductionsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-cis-deductions-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCisDeductionsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-cis-deductions-delete-async-requests".formatted(root.envResourceNamePrefix);
         this.companiesHouseAccountsAsyncRequestsTableName =
                 "%s-companies-house-accounts-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcApiRequestsTableName = "%s-hmrc-api-requests".formatted(root.envResourceNamePrefix);

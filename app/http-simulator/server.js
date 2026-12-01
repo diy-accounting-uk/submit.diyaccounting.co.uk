@@ -41,6 +41,7 @@ import { apiEndpoint as itsaCalculationsEndpoint } from "./routes/itsa-calculati
 import { apiEndpoint as itsaLossesAndClaimsEndpoint } from "./routes/itsa-losses-and-claims.js";
 import { apiEndpoint as itsaTaxLiabilityAdjustmentsEndpoint } from "./routes/itsa-tax-liability-adjustments.js";
 import { apiEndpoint as itsaAccountsEndpoint } from "./routes/itsa-accounts.js";
+import { apiEndpoint as itsaCisDeductionsEndpoint } from "./routes/itsa-cis-deductions.js";
 import { apiEndpoint as fraudHeadersEndpoint } from "./routes/fraud-headers.js";
 import { apiEndpoint as testUserEndpoint } from "./routes/test-user.js";
 import { apiEndpoint as companiesHouseEndpoint } from "./routes/companies-house.js";
@@ -122,6 +123,7 @@ export function createApp() {
   itsaLossesAndClaimsEndpoint(app);
   itsaTaxLiabilityAdjustmentsEndpoint(app);
   itsaAccountsEndpoint(app);
+  itsaCisDeductionsEndpoint(app);
   fraudHeadersEndpoint(app);
   testUserEndpoint(app);
   companiesHouseEndpoint(app);

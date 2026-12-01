@@ -13,6 +13,9 @@
 //   kind "itsa-annual"    fills allowances and adjustments through the page's own hooks:
 //                         { taxYear: () => string, fill: (figures) => { imported, unmapped } }
 //   kind "uk-property-period"  fills the rental income and expense fields for the period dates on the form
+//   kind "itsa-cis"       gives the page's fill each contractor's CIS deductions for the page's tax year,
+//                         by tax month, from the book's sales lines (lib/cis-from-book.js):
+//                         { taxYear: () => string, fill: (contractors) => void }
 //   kind "uk-property-annual"  fills the adjustments and the itemised allowances through the page's own
 //                         hooks: { taxYear: () => string, fill: (figures) => { imported, unmapped } }.
 //                         The elections and the landlord facts stay with the customer.
@@ -421,6 +424,16 @@
     const { imported, unmapped } = hooks.fill(figures);
     const left = unmapped.length ? " Some fields were not on this form." : "";
     return `Imported ${plural(imported, "figure")} from ${fileName} for ${figures.taxYear}.${left}`;
+  }
+
+  async function fillItsaCis({ source, fileName, hooks }) {
+    const taxYear = hooks.taxYear();
+    if (!taxYear) throw new Refusal(`Load a tax year's CIS deductions and the form fills from ${fileName}.`);
+    const { cisDeductionsFromLines } = await import("../lib/cis-from-book.js");
+    const contractors = cisDeductionsFromLines(source.lines, taxYear);
+    if (contractors.length === 0) throw new Refusal(`${fileName} holds no CIS deductions for ${taxYear}. Nothing filled.`);
+    hooks.fill(contractors);
+    return `Filled the CIS deductions of ${plural(contractors.length, "contractor")} from ${fileName} for ${taxYear}.`;
   }
 
   async function fillItsaAnnual({ bundle, source, fileName, hooks }) {
@@ -1192,6 +1205,7 @@
     "itsa-annual": { fill: fillItsaAnnual, applyHandoff: applyAnnualHandoff, watched: [] },
     "uk-property-period": { fill: fillUkPropertyPeriod, watched: ["fromDate", "toDate"] },
     "uk-property-annual": { fill: fillUkPropertyAnnual, watched: [] },
+    "itsa-cis": { fill: fillItsaCis, watched: [] },
     "ct600": {
       fill: fillCt600,
       applyHandoff: (handoff, hooks) => applyCt600Figures({ figures: handoff.figures }, handoff.sourceFileName, hooks),

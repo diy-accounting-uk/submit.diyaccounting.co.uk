@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/browser-tests/itsaCisDeductions.browser.test.js
+// Browser tests for the ITSA CIS deductions page
+
+import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+import { setTimeout as delay } from "timers/promises";
+import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { serveMoneyInput, serveFormErrors, serveCarriedIdentifiers, serveItsaPageScripts, serveHmrcWrite } from "./hmrcFieldTableAssets.js";
+
+dotenvConfigIfNotBlank({ path: ".env.test" });
+
+const PAGE_URL = "http://localhost:3000/hmrc/itsa/cisDeductions.html";
+
+const POSITION = {
+  totalDeductionAmount: 300,
+  totalGrossAmountPaid: 1500,
+  cisDeductions: [
+    {
+      contractorName: "Ashworth Building Services",
+      employerRef: "475/BS20391",
+      periodData: [
+        {
+          deductionFromDate: "2025-04-06",
+          deductionToDate: "2025-05-05",
+          deductionAmount: 200,
+          grossAmountPaid: 1000,
+          source: "contractor",
+        },
+      ],
+    },
+    {
+      contractorName: "Hartley Groundworks",
+      employerRef: "123/AB56797",
+      periodData: [
+        {
+          deductionFromDate: "2025-05-06",
+          deductionToDate: "2025-06-05",
+          deductionAmount: 100,
+          grossAmountPaid: 500,
+          source: "customer",
+          submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c",
+        },
+      ],
+    },
+  ],
+};
+
+// The add-on client and the books import card stand in: the client records each call and answers
+// with the position above; the card hands back the fill the page gave it.
+async function loadPage(page) {
+  await page.route("**/*.js", async (route) => {
+    if (route.request().resourceType() === "script") await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+    else await route.continue();
+  });
+  await serveItsaPageScripts(page);
+  await serveMoneyInput(page);
+  await serveFormErrors(page);
+  await serveCarriedIdentifiers(page);
+  await serveHmrcWrite(page);
+
+  const html = fs.readFileSync(path.join(process.cwd(), "web/public/hmrc/itsa/cisDeductions.html"), "utf-8").replace(
+    "<body>",
+    `<body><script>
+window.showStatus = function(){};
+window.hideStatus = function(){};
+window.showLoading = function(){};
+window.hideLoading = function(){};
+window.generateRandomState = function(){ return "test-state"; };
+window.getGovClientHeaders = function(){ return Promise.resolve({}); };
+window.cisCalls = [];
+window.itsaAddOns = {
+  getCisDeductions: (nino, taxYear) => { window.cisCalls.push({ call: "get", nino, taxYear }); return Promise.resolve(${JSON.stringify(POSITION)}); },
+  createCisDeductions: (deductions) => { window.cisCalls.push({ call: "create", deductions }); return Promise.resolve({ submissionId: "new", receiptId: "R-1" }); },
+  amendCisDeductions: (amendment) => { window.cisCalls.push({ call: "amend", amendment }); return Promise.resolve({ receiptId: "R-2" }); },
+  deleteCisDeductions: (nino, taxYear, submissionId) => { window.cisCalls.push({ call: "delete", submissionId }); return Promise.resolve({ receiptId: "R-3" }); },
+};
+window.booksImport = { mount: (container, options) => { window.booksImportOptions = options; } };
+</script>`,
+  );
+  await page.route(PAGE_URL, (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
+  await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+  await delay(200);
+  await page.evaluate(() => sessionStorage.setItem("hmrcGrantId", "grant-1"));
+}
+
+async function loadYear(page) {
+  await page.locator("#nino").fill("AA123456A");
+  await page.locator("#taxYear").selectOption("2025-26");
+  await page.locator("#loadBtn").click();
+  await expect(page.locator("#cisYear")).toBeVisible();
+}
+
+test.describe("ITSA CIS deductions", () => {
+  test("lists each contractor's months, with change and delete on the person's own", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+
+    await expect(page.locator("#cisYearHeading")).toHaveText("CIS deductions for 2025-26");
+    await expect(page.locator("#cisTotals")).toHaveText("Tax taken off £300.00 on gross pay of £1,500.00.");
+    const contractors = page.locator(".cis-contractor");
+    await expect(contractors).toHaveCount(2);
+    await expect(contractors.nth(0)).toContainText("From the contractor");
+    await expect(contractors.nth(0).locator("button")).toHaveCount(0);
+    await expect(contractors.nth(1)).toContainText("Entered by you");
+    await expect(contractors.nth(1).getByRole("button", { name: "Change your months" })).toBeVisible();
+  });
+
+  test("refuses an employer reference out of HMRC's pattern", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+
+    await page.locator("#contractorName").fill("Pennine Roofing");
+    await page.locator("#employerRef").fill("12/AB");
+    await page.locator("#saveBtn").click();
+
+    await expect(page.locator(".error-summary")).toContainText("three numbers, a slash and the rest");
+    expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "create"))).toHaveLength(0);
+  });
+
+  test("sends a new contractor's months for the whole tax year", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+
+    await page.locator("#contractorName").fill("Pennine Roofing");
+    await page.locator("#employerRef").fill("321/pr 4471");
+    await page.locator("#month-1").selectOption("2025-06-06");
+    await page.locator("#deduction-1").fill("60");
+    await page.locator("#gross-1").fill("300");
+    await page.locator("#saveBtn").click();
+
+    await expect(page.locator("#cisResults")).toBeVisible();
+    await expect(page.locator("#cisCopy")).toContainText("HMRC has your deductions from Pennine Roofing.");
+    const create = await page.evaluate(() => window.cisCalls.find((c) => c.call === "create").deductions);
+    expect(create).toEqual({
+      nino: "AA123456A",
+      taxYear: "2025-26",
+      fromDate: "2025-04-06",
+      toDate: "2026-04-05",
+      contractorName: "Pennine Roofing",
+      employerRef: "321/PR4471",
+      periodData: [{ deductionFromDate: "2025-06-06", deductionToDate: "2025-07-05", deductionAmount: 60, grossAmountPaid: 300 }],
+    });
+  });
+
+  test("changes the person's own months by their submission", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+
+    await page.getByRole("button", { name: "Change your months" }).click();
+    await expect(page.locator("#cisFormHeading")).toHaveText("Change your deductions from Hartley Groundworks");
+    await expect(page.locator("#employerRef")).toBeDisabled();
+    await page.locator("#deduction-1").fill("120");
+    await page.locator("#saveBtn").click();
+
+    await expect(page.locator("#cisCopy")).toContainText("HMRC has your changed deductions from Hartley Groundworks.");
+    const amend = await page.evaluate(() => window.cisCalls.find((c) => c.call === "amend").amendment);
+    expect(amend.submissionId).toBe("4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
+    expect(amend.periodData).toEqual([
+      { deductionFromDate: "2025-05-06", deductionToDate: "2025-06-05", deductionAmount: 120, grossAmountPaid: 500 },
+    ]);
+  });
+
+  test("fills the form from a contractor a DIYA-GL book holds", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+
+    expect(await page.evaluate(() => window.booksImportOptions.kind)).toBe("itsa-cis");
+    expect(await page.evaluate(() => window.booksImportOptions.taxYear())).toBe("2025-26");
+    await page.evaluate(() =>
+      window.booksImportOptions.fill([
+        {
+          contractorName: "Pennine Roofing",
+          fromDate: "2025-04-06",
+          toDate: "2026-04-05",
+          periodData: [{ deductionFromDate: "2025-05-06", deductionToDate: "2025-06-05", deductionAmount: 60, grossAmountPaid: 300 }],
+        },
+      ]),
+    );
+    await page.getByRole("button", { name: "Use Pennine Roofing" }).click();
+
+    await expect(page.locator("#contractorName")).toHaveValue("Pennine Roofing");
+    await expect(page.locator("#month-1")).toHaveValue("2025-05-06");
+    await expect(page.locator("#deduction-1")).toHaveValue("60");
+  });
+});
