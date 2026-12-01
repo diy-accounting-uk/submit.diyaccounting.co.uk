@@ -32195,16 +32195,16 @@ hash = "751fb25125c8"
 cy = '''Mae gan CThEF eich pensiwn tramor.'''
 
 [strings."itsa-income.narrate-pensions-delete"]
-hash = "6492f8211daf"
-cy = '''Wrthi’n gofyn i CThEF ddileu’r pensiynau tramor...'''
+hash = "06c276cbd7d7"
+cy = '''Wrthi’n gofyn i CThEF ddileu cofnod pensiynau’r flwyddyn...'''
 
 [strings."itsa-income.failure-pensions-delete"]
-hash = "c418c31dc553"
-cy = '''Mae gan CThEF y pensiynau tramor o hyd.'''
+hash = "2f4c9a35e466"
+cy = '''Mae gan CThEF y pensiynau tramor a’r cyfraniadau tramor o hyd.'''
 
 [strings."itsa-income.sent-pensions-delete"]
-hash = "abbc383d2d38"
-cy = '''Nid oes gan CThEF bensiynau tramor ar gyfer y flwyddyn hon mwyach.'''
+hash = "69386a7233bf"
+cy = '''Nid oes gan CThEF bensiynau tramor na chyfraniadau pensiwn tramor ar gyfer y flwyddyn hon mwyach.'''
 
 [strings."itsa-income.load-failed"]
 hash = "66670f44e508"
@@ -32602,9 +32602,6 @@ cy = '''Swm trethadwy'''
 hash = "62ac0896efe7"
 cy = '''Anfon y pensiwn tramor at CThEF'''
 
-[strings."itsa-income.delete-the-foreign-pensions-46a5c1"]
-hash = "46a5c123c308"
-cy = '''Dileu’r pensiynau tramor'''
 
 [strings."itsa-income.sign-in-to-record-your-other-6d90d8"]
 hash = "6d90d80fb5a7"
@@ -32639,12 +32636,12 @@ hash = "913bc043f75d"
 cy = '''Dileu’r difidendau ar gyfer y flwyddyn hon? Ni fydd CThEF yn eu dal mwyach.'''
 
 [strings."itsa-income.delete-pensions-confirm-label"]
-hash = "1a22d3198d5d"
-cy = '''Cadarnhau dileu’r pensiynau tramor'''
+hash = "b8b67bd7e5d1"
+cy = '''Cadarnhau dileu’r pensiynau tramor a’r cyfraniadau tramor'''
 
 [strings."itsa-income.delete-pensions-confirm"]
-hash = "7a0da62f5cb6"
-cy = '''Dileu’r pensiynau tramor ar gyfer y flwyddyn hon? Ni fydd CThEF yn eu dal mwyach.'''
+hash = "5f35e7233f6a"
+cy = '''Dileu cofnod pensiynau cyfan y flwyddyn hon? Ni fydd CThEF yn dal eich pensiynau tramor na’ch cyfraniadau pensiwn tramor mwyach.'''
 
 [strings."itsa-income.overseas-pension-contributions-15d6be"]
 hash = "15d6be37a71a"
@@ -32747,3 +32744,7 @@ cy = '''Cyfeirnod eich hawliad SF74 am ryddhad cyfatebol trosiannol, er enghraif
 [strings."itsa-income.error-contrib-text"]
 hash = "fe6845f85d16"
 cy = '''Defnyddiwch lythrennau, rhifau, bylchau a - _ & ` ( ) : . ' ^ yn unig, hyd at 90 nod'''
+
+[strings."itsa-income.delete-the-foreign-pensions-and-overseas-837d35"]
+hash = "837d355315c9"
+cy = '''Dileu’r pensiynau tramor a’r cyfraniadau tramor'''

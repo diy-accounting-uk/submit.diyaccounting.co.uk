@@ -160,7 +160,7 @@ test.describe("ITSA other income", () => {
     expect(await callsOf(page, "deleteDividends")).toHaveLength(1);
   });
 
-  test("asks before deleting a job or the foreign pensions, one question at a time", async ({ page }) => {
+  test("asks before deleting a job or the whole pensions record, one question at a time", async ({ page }) => {
     await loadPage(page);
     await page.getByRole("button", { name: "Delete this job" }).click();
     await expect(page.getByRole("group", { name: "Confirm deleting your job at Calder Joinery" })).toContainText(
@@ -179,8 +179,9 @@ test.describe("ITSA other income", () => {
     await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your foreign pension.");
     await page.evaluate(() => (document.getElementById("deletePensionsBtn").hidden = false));
     await page.locator("#deletePensionsBtn").click();
-    await expect(page.getByRole("group", { name: "Confirm deleting the foreign pensions" })).toContainText(
-      "Delete the foreign pensions for this year? HMRC will no longer hold them.",
+    await expect(page.locator("#deletePensionsBtn")).toHaveText("Delete the foreign pensions and overseas contributions");
+    await expect(page.getByRole("group", { name: "Confirm deleting the foreign pensions and overseas contributions" })).toContainText(
+      "Delete the whole pensions record for this year? HMRC will no longer hold your foreign pensions or your overseas pension contributions.",
     );
     expect(await callsOf(page, "deletePensionsIncome")).toEqual([]);
     await page.getByRole("button", { name: "Yes, delete" }).click();

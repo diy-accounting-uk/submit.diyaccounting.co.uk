@@ -360,9 +360,12 @@ const ACTIONS = {
     write(
       grant,
       {
-        sending: siteText("itsa-income.narrate-pensions-delete", "Asking HMRC to delete the foreign pensions..."),
-        notSent: siteText("itsa-income.failure-pensions-delete", "HMRC still holds the foreign pensions."),
-        sent: siteText("itsa-income.sent-pensions-delete", "HMRC no longer holds foreign pensions for this year."),
+        sending: siteText("itsa-income.narrate-pensions-delete", "Asking HMRC to delete the year's pensions record..."),
+        notSent: siteText("itsa-income.failure-pensions-delete", "HMRC still holds the foreign pensions and overseas contributions."),
+        sent: siteText(
+          "itsa-income.sent-pensions-delete",
+          "HMRC no longer holds foreign pensions or overseas pension contributions for this year.",
+        ),
       },
       (context) => window.itsaAddOns.deletePensionsIncome(loaded.nino, loaded.taxYear, context),
     ),
@@ -679,8 +682,11 @@ field("savePensionsBtn").addEventListener("click", handleSavePensions);
 field("saveContributionsBtn").addEventListener("click", handleSaveContributions);
 field("deletePensionsBtn").addEventListener("click", (event) =>
   showDeleteConfirm(event.currentTarget, {
-    label: siteText("itsa-income.delete-pensions-confirm-label", "Confirm deleting the foreign pensions"),
-    text: siteText("itsa-income.delete-pensions-confirm", "Delete the foreign pensions for this year? HMRC will no longer hold them."),
+    label: siteText("itsa-income.delete-pensions-confirm-label", "Confirm deleting the foreign pensions and overseas contributions"),
+    text: siteText(
+      "itsa-income.delete-pensions-confirm",
+      "Delete the whole pensions record for this year? HMRC will no longer hold your foreign pensions or your overseas pension contributions.",
+    ),
     onYes: () => ensureAuthorizedThen("deletePensions", null),
   }),
 );

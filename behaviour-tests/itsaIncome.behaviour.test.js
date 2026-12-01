@@ -318,9 +318,12 @@ test("Click through: Send ITSA other income to HMRC", async ({ page }, testInfo)
     await loggedFill(page, "#pensionTaxable", "5000", "Entering the taxable amount", { screenshotPath });
     await loggedClick(page, "#savePensionsBtn", "Sending the foreign pension to HMRC", { screenshotPath });
     await expectSaved(page, "HMRC has your foreign pension.");
-    await loggedClick(page, "#deletePensionsBtn", "Deleting the foreign pensions", { screenshotPath });
-    await page.getByRole("group", { name: "Confirm deleting the foreign pensions" }).getByRole("button", { name: "Yes, delete" }).click();
-    await expectSaved(page, "HMRC no longer holds foreign pensions for this year.");
+    await loggedClick(page, "#deletePensionsBtn", "Deleting the pensions record", { screenshotPath });
+    await page
+      .getByRole("group", { name: "Confirm deleting the foreign pensions and overseas contributions" })
+      .getByRole("button", { name: "Yes, delete" })
+      .click();
+    await expectSaved(page, "HMRC no longer holds foreign pensions or overseas pension contributions for this year.");
   });
 
   await goToHomePageUsingMainNav(page, screenshotPath);
