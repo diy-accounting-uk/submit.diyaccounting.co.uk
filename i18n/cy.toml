@@ -19836,9 +19836,129 @@ cy = '''<strong>Hysbysiad Preifatrwydd CThEF</strong>: <a href="https://www.gov.
 hash = "669411cb1783"
 cy = '''Amazon Web Services (prosesydd data)'''
 
-[strings."privacy.we-use-amazon-web-services-aws-cf6ace"]
-hash = "cf6ace4a77d0"
-cy = '''Rydym yn defnyddio Amazon Web Services (AWS) i letya a rhedeg y wefan, yr API a’r gwasanaethau monitro. Mae AWS yn gweithredu fel prosesydd data ar ein rhan o dan Gytundeb Prosesu Data. Mae’r holl ddata yn cael ei brosesu yn <strong>rhanbarth EU West (Llundain)</strong> oni nodir yn wahanol.'''
+[strings."privacy.we-use-amazon-web-services-aws-dc63f9"]
+hash = "dc63f98b9853"
+cy = '''Rydym yn defnyddio Amazon Web Services (AWS) i letya a rhedeg y wefan, yr API a’r gwasanaethau monitro. Mae AWS yn gweithredu fel prosesydd data ar ein rhan o dan Gytundeb Prosesu Data. Mae’r holl ddata yn cael ei brosesu yn <strong>rhanbarth EU West (Llundain)</strong> oni nodir yn wahanol. Mae’r copïau wrth gefn yn cael eu cadw mewn ail gyfrif AWS sy’n eiddo i ni, yn yr un rhanbarth yn Llundain (eu-west-2).'''
+
+[strings."privacy.these-organisations-also-receive-personal-data-bcc892"]
+hash = "bcc8926bac60"
+cy = '''Mae’r sefydliadau hyn hefyd yn cael data personol gan y gwasanaeth. Mae pob un yn dweud ble mae’n ei brosesu a sut mae’n diogelu trosglwyddiad:'''
+
+[strings."privacy.organisation-350be3"]
+hash = "350be3643ce7"
+cy = '''Sefydliad'''
+
+[strings."privacy.what-it-receives-c264fe"]
+hash = "c264fe6ded3c"
+cy = '''Beth mae’n ei gael'''
+
+[strings."privacy.where-1daaa3"]
+hash = "1daaa38f33cd"
+cy = '''Ble'''
+
+[strings."privacy.transfer-safeguard-165f43"]
+hash = "165f43cbac51"
+cy = '''Mesur diogelu trosglwyddo'''
+
+[strings."privacy.stripe-961a60"]
+hash = "961a6062ba1b"
+cy = '''Stripe'''
+
+[strings."privacy.your-email-and-payment-details-for-cd1a9a"]
+hash = "cd1a9a0eefba"
+cy = '''Eich e-bost a’ch manylion talu, ar gyfer tanysgrifiadau a ffioedd ffeilio'''
+
+[strings."privacy.ireland-the-united-states-and-stripe-b6dd99"]
+hash = "b6dd990c54ee"
+cy = '''Iwerddon, yr Unol Daleithiau a lleoliadau eraill Stripe'''
+
+[strings."privacy.the-uk-extension-to-the-eu-7ce72a"]
+hash = "7ce72a390b89"
+cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau contract safonol gydag Atodiad y DU'''
+
+[strings."privacy.google-ce7706"]
+hash = "ce770667e5f9"
+cy = '''Google'''
+
+[strings."privacy.your-sign-in-with-google-and-cf9eb0"]
+hash = "cf9eb0843332"
+cy = '''Eich mewngofnodi gyda Google, a data Google Analytics dienw'''
+
+[strings."privacy.the-european-union-and-the-united-0105b9"]
+hash = "0105b90cc9e5"
+cy = '''Yr Undeb Ewropeaidd a’r Unol Daleithiau'''
+
+[strings."privacy.the-uk-extension-to-the-eu-da9d17"]
+hash = "da9d17954e7a"
+cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau contract safonol'''
+
+[strings."privacy.microsoft-c7bac4"]
+hash = "c7bac46904be"
+cy = '''Microsoft'''
+
+[strings."privacy.your-sign-in-with-microsoft-6643b7"]
+hash = "6643b7d8ea7c"
+cy = '''Eich mewngofnodi gyda Microsoft'''
+
+[strings."privacy.telegram-acdd1e"]
+hash = "acdd1e734125"
+cy = '''Telegram'''
+
+[strings."privacy.operational-alerts-with-masked-email-addresses-1226b7"]
+hash = "1226b7b48b6a"
+cy = '''Rhybuddion gweithredol gyda chyfeiriadau e-bost wedi’u cuddio a chyfeirnodau cyfrif wedi’u stwnsio'''
+
+[strings."privacy.the-netherlands-for-users-in-the-6f52d4"]
+hash = "6f52d488795b"
+cy = '''Yr Iseldiroedd, ar gyfer defnyddwyr yn y DU a’r AEE'''
+
+[strings."privacy.uk-adequacy-regulations-for-the-eea-c7ab30"]
+hash = "c7ab30dd3098"
+cy = '''Rheoliadau digonolrwydd y DU ar gyfer yr AEE'''
+
+[strings."privacy.paypal-ab8a4f"]
+hash = "ab8a4f6bb84d"
+cy = '''PayPal'''
+
+[strings."privacy.your-name-email-and-the-amount-375776"]
+hash = "37577654efab"
+cy = '''Eich enw, eich e-bost a’r swm pan fyddwch yn rhoi drwy PayPal'''
+
+[strings."privacy.luxembourg-and-paypal-s-other-locations-71d362"]
+hash = "71d3624fe820"
+cy = '''Lwcsembwrg a lleoliadau eraill PayPal'''
+
+[strings."privacy.paypal-s-binding-corporate-rules-13275f"]
+hash = "13275f492184"
+cy = '''Rheolau corfforaethol rhwymol PayPal'''
+
+[strings."privacy.companies-house-dbfbe8"]
+hash = "dbfbe8c46331"
+cy = '''Tŷ’r Cwmnïau'''
+
+[strings."privacy.the-company-filings-you-make-with-b6c6f5"]
+hash = "b6c6f5c36c29"
+cy = '''Y ffeiliadau cwmni rydych yn eu gwneud, gyda’r manylion sydd ynddynt'''
+
+[strings."privacy.the-united-kingdom-36580b"]
+hash = "36580b1faff6"
+cy = '''Y Deyrnas Unedig'''
+
+[strings."privacy.no-transfer-companies-house-is-a-4ad0b7"]
+hash = "4ad0b795a851"
+cy = '''Dim trosglwyddiad: mae Tŷ’r Cwmnïau yn gorff llywodraeth yn y DU'''
+
+[strings."privacy.github-f911e4"]
+hash = "f911e414cf6b"
+cy = '''GitHub'''
+
+[strings."privacy.what-you-write-in-a-support-81f970"]
+hash = "81f970688e8e"
+cy = '''Yr hyn rydych yn ei ysgrifennu mewn cais am gymorth, a rhybuddion gyda chyfeirnodau cyfrif wedi’u cuddio'''
+
+[strings."privacy.the-united-states-e72937"]
+hash = "e72937d547d7"
+cy = '''Yr Unol Daleithiau'''
 
 [strings."privacy.aws-services-we-use-include-cf0a6d"]
 hash = "cf0a6d0a15a3"
