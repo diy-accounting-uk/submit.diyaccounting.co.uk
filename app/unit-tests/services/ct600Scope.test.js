@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, test, expect } from "vitest";
+import * as espree from "espree";
+import { CT600_FORM_CORRECTIONS, CT600_NOT_FILED } from "@app/services/ct600Scope.js";
+
+const APP_DIRECTORY = join(process.cwd(), "app");
+
+function sourceFiles(directory) {
+  return readdirSync(directory, { recursive: true })
+    .filter((file) => file.endsWith(".js") && !file.split("/").includes("unit-tests") && !file.split("/").includes("system-tests"))
+    .map((file) => join(directory, file));
+}
+
+function walk(node, visit) {
+  if (!node || typeof node.type !== "string") return;
+  visit(node);
+  for (const value of Object.values(node)) {
+    if (Array.isArray(value)) value.forEach((child) => walk(child, visit));
+    else if (value && typeof value.type === "string") walk(value, visit);
+  }
+}
+
+// A template literal reads as its text with ${} in place of each expression.
+function messageTexts(node) {
+  if (!node) return [];
+  if (node.type === "Literal" && typeof node.value === "string") return [node.value];
+  if (node.type === "TemplateLiteral") return [node.quasis.map((quasi) => quasi.value.cooked).join("${}")];
+  if (node.type === "ConditionalExpression") return [...messageTexts(node.consequent), ...messageTexts(node.alternate)];
+  return [];
+}
+
+// The message argument of each call that refuses a return: new Ct600RefusedError(message), a
+// local function that passes one of its parameters on as that message, and problem(field, message, true).
+function refusalMessages(source) {
+  const ast = espree.parse(source, { ecmaVersion: "latest", sourceType: "module" });
+  const helpers = new Map();
+  walk(ast, (node) => {
+    if (node.type !== "FunctionDeclaration") return;
+    const parameters = node.params.map((parameter) => parameter.name);
+    walk(node.body, (inner) => {
+      if (inner.type === "NewExpression" && inner.callee.name === "Ct600RefusedError" && inner.arguments[0]?.type === "Identifier") {
+        const index = parameters.indexOf(inner.arguments[0].name);
+        if (index !== -1) helpers.set(node.id.name, index);
+      }
+    });
+  });
+  const messages = [];
+  walk(ast, (node) => {
+    if (node.type === "NewExpression" && node.callee.name === "Ct600RefusedError") messages.push(...messageTexts(node.arguments[0]));
+    if (node.type !== "CallExpression" || node.callee.type !== "Identifier") return;
+    if (helpers.has(node.callee.name)) messages.push(...messageTexts(node.arguments[helpers.get(node.callee.name)]));
+    if (node.callee.name === "problem" && node.arguments[2]?.type === "Literal" && node.arguments[2].value === true) {
+      messages.push(...messageTexts(node.arguments[1]));
+    }
+  });
+  return messages;
+}
+
+const refusals = sourceFiles(APP_DIRECTORY)
+  .map((file) => ({ file, source: readFileSync(file, "utf8") }))
+  .filter(({ source }) => source.includes("Ct600RefusedError"))
+  .flatMap(({ file, source }) => refusalMessages(source).map((message) => ({ file, message })));
+
+const scopePatterns = CT600_NOT_FILED.flatMap((line) => line.refusals);
+
+describe("CT600 scope list", () => {
+  test("finds the refusals of the CT600 code", () => {
+    expect(refusals.length).toBeGreaterThan(30);
+  });
+
+  test.each(refusals.map((refusal) => [refusal.message, refusal.file]))(
+    "the refusal %j has a line in the list of returns Submit does not file, or is a correction the form asks for",
+    (message) => {
+      const matches = [...scopePatterns, ...CT600_FORM_CORRECTIONS].filter((pattern) => pattern.test(message));
+      expect(matches.length).toBeGreaterThan(0);
+    },
+  );
+
+  test.each([...scopePatterns, ...CT600_FORM_CORRECTIONS].map((pattern) => [String(pattern)]))(
+    "the pattern %s matches a refusal of the CT600 code",
+    (patternText) => {
+      const pattern = [...scopePatterns, ...CT600_FORM_CORRECTIONS].find((candidate) => String(candidate) === patternText);
+      expect(refusals.some(({ message }) => pattern.test(message))).toBe(true);
+    },
+  );
+});

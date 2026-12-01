@@ -143,6 +143,7 @@ status = [
   { activity = "file-micro-entity-accounts", label = "annual accounts at Companies House" },
   { activity = "file-company-tax-return", label = "Company Tax Return (CT600)" },
 ]
+scope = "ct600"
 text = ["Every filing and the ways to file it are in the [availability table](mtd-calendar.html#availability)."]
 
 [[article]]

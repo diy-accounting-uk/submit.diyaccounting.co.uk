@@ -31785,3 +31785,91 @@ cy = '''<strong>Ffigurau’r cyfrifon o flwyddyn i flwyddyn</strong>: y prif ffi
 [strings."help.each-report-states-figures-dates-and-a20f91"]
 hash = "a20f9103c826"
 cy = '''Mae pob adroddiad yn nodi ffigurau, dyddiadau a newidiadau, yn enwi’r ffeilio y daw pob un ohono, ac nid yw’n rhoi barn. Mae pob un yn dweud pryd y darllenodd Submit y gofrestr. Mae Submit yn cadw copi o’r hyn y mae’n ei ddarllen am hyd at awr, a’r ffigurau a ddarllenwyd o gyfrifon a ffeiliwyd am hyd at 400 diwrnod.'''
+
+[strings."ch-tax-return.which-company-tax-returns-submit-files-c378d3"]
+hash = "c378d370e088"
+cy = '''Pa Ffurflenni Treth y Cwmni y mae Submit yn eu ffeilio'''
+
+[strings."ch-tax-return.submit-files-290e8a"]
+hash = "290e8a05a126"
+cy = '''Mae Submit yn ffeilio'''
+
+[strings."ch-tax-return.the-company-tax-return-ct600-2026-6f50f5"]
+hash = "6f50f569b8b9"
+cy = '''Ffurflen Dreth y Cwmni CT600 (2026) Fersiwn 3 cwmni cyfyngedig yn y DU.'''
+
+[strings."ch-tax-return.with-micro-entity-accounts-frs-105-d6e683"]
+hash = "d6e6833257b3"
+cy = '''Gyda chyfrifon micro-endid (FRS 105) neu gyfrifon cwmni bach (FRS 102 adran 1A), a’r cyfrifiad treth, yn iXBRL.'''
+
+[strings."ch-tax-return.the-supplementary-page-ct600a-for-loans-bc8a54"]
+hash = "bc8a548bf659"
+cy = '''Y dudalen atodol CT600A, ar gyfer benthyciadau i gyfranogwyr.'''
+
+[strings."ch-tax-return.a-short-accounting-period-of-less-a84e15"]
+hash = "a84e152ccfd3"
+cy = '''Cyfnod cyfrifyddu byr, o lai na 12 mis.'''
+
+[strings."ch-tax-return.a-period-of-account-of-up-f14b1a"]
+hash = "f14b1a66c357"
+cy = '''Cyfnod cyfrifon o hyd at 18 mis, fel dwy Ffurflen Dreth: y 12 mis cyntaf, yna’r gweddill.'''
+
+[strings."ch-tax-return.submit-does-not-file-86cf02"]
+hash = "86cf025c2fc1"
+cy = '''Nid yw Submit yn ffeilio'''
+
+[strings."ch-tax-return.a-company-of-one-of-the-87a648"]
+hash = "87a64874ae85"
+cy = '''Cwmni o un o’r mathau y mae CThEF yn eu rhestru ar y Ffurflen Dreth (math o gwmni heblaw 0).'''
+
+[strings."ch-tax-return.a-business-that-is-not-a-9319f1"]
+hash = "9319f1e6367f"
+cy = '''Busnes nad yw’n gwmni cyfyngedig: dim ond llyfr DIYA-GL Cwmni (ltd) sy’n ffeilio Ffurflen Dreth y Cwmni.'''
+
+[strings."ch-tax-return.a-supplementary-page-other-than-ct600a-78a294"]
+hash = "78a294b0adb2"
+cy = '''Tudalen atodol heblaw CT600A.'''
+
+[strings."ch-tax-return.a-repayment-claim-bank-details-boxes-2898a3"]
+hash = "2898a3bc4af9"
+cy = '''Hawliad am ad-daliad (manylion banc, blychau 920 ymlaen): mwy o dreth wedi’i thalu, neu fwy o Dreth Incwm wedi’i didynnu, nag y mae’r Ffurflen Dreth yn ei chodi.'''
+
+[strings."ch-tax-return.net-non-trading-loan-relationship-debits-8270c1"]
+hash = "8270c1558e92"
+cy = '''Debydau net perthnasoedd benthyciadau nad ydynt yn masnachu.'''
+
+[strings."ch-tax-return.a-period-of-account-longer-than-85ab13"]
+hash = "85ab134b5b55"
+cy = '''Cyfnod cyfrifon sy’n hwy na 18 mis.'''
+
+[strings."ch-tax-return.a-period-that-starts-before-1-1edc61"]
+hash = "1edc615791ac"
+cy = '''Cyfnod sy’n dechrau cyn 1 Ebrill 2015.'''
+
+[strings."ch-tax-return.a-negative-turnover-d98d71"]
+hash = "d98d71664631"
+cy = '''Trosiant negyddol.'''
+
+[strings."ch-tax-return.a-loss-claim-larger-than-the-c49ef8"]
+hash = "c49ef8369c39"
+cy = '''Hawliad colled sy’n fwy na’r golled neu’r elw y caiff ei osod yn ei erbyn, neu golled a gludir yn ôl i gyfnod na ellir cyfrifo ei dreth.'''
+
+[strings."ch-tax-return.relief-on-a-loan-to-a-0d2b19"]
+hash = "0d2b192ef845"
+cy = '''Rhyddhad ar fenthyciad i gyfranogwr a ad-dalwyd ar neu cyn diwedd y cyfnod, a ad-dalwyd ar ôl heddiw, neu a hawliwyd cyn bod y rhyddhad yn ddyledus.'''
+
+[strings."ch-tax-return.a-period-whose-corporation-tax-rates-f45988"]
+hash = "f45988f9dd05"
+cy = '''Cyfnod nad yw Submit yn dal ei gyfraddau Treth Gorfforaeth, na’i gyfradd adran 455, eto.'''
+
+[strings."ch-tax-return.figures-more-than-5-away-from-db8953"]
+hash = "db8953c69364"
+cy = '''Ffigurau sy’n wahanol o fwy na £5 i daflen waith Treth Gorfforaeth y llyfr DIYA-GL, neu i’ch cyfrifiad eich hun.'''
+
+[strings."ch-tax-return.an-annual-investment-allowance-above-the-e1453a"]
+hash = "e1453a12480a"
+cy = '''Lwfans Buddsoddi Blynyddol uwchlaw’r uchafswm ar gyfer hyd y cyfnod.'''
+
+[strings."ch-tax-return.for-a-return-submit-does-not-8d1952"]
+hash = "8d195292cf98"
+cy = '''Ar gyfer Ffurflen Dreth nad yw Submit yn ei ffeilio, defnyddiwch <a href="https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers">feddalwedd o restr CThEF</a>.'''

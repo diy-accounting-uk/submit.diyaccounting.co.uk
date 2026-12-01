@@ -113,6 +113,23 @@ test.describe("File Company Tax Return page", () => {
     expect(widths.password).toBe(widths.text);
   });
 
+  test("states which Company Tax Returns Submit files and does not file, outside the sign-in view, and links HMRC's software list", async ({
+    page,
+  }) => {
+    await loadReviewView(page);
+    const scope = page.locator("#ct600Scope");
+    await expect(scope).toBeVisible();
+    expect(await scope.evaluate((element) => element.closest("[data-requires-sign-in]"))).toBeNull();
+    await scope.locator("summary").click();
+    await expect(scope.getByRole("heading", { name: "Submit files", exact: true })).toBeVisible();
+    await expect(scope.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
+    await expect(scope.getByText("A supplementary page other than CT600A.")).toBeVisible();
+    await expect(scope.getByRole("link", { name: "software from HMRC's list" })).toHaveAttribute(
+      "href",
+      "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers",
+    );
+  });
+
   test("links the Company Tax Return guide and the CT600 form in a new tab", async ({ page }) => {
     await loadReviewView(page);
     for (const id of ["companyTaxReturnGuideLink", "ct600FormLink"]) {

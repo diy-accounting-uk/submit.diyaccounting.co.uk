@@ -23,7 +23,9 @@ import {
   comparisonTools,
   yearPence,
   renderFilingPages,
+  renderCt600ScopePages,
 } from "../../scripts/build-filing-pages.mjs";
+import { CT600_FILES, CT600_NOT_FILED, HMRC_CT_SOFTWARE_LIST } from "../../app/services/ct600Scope.js";
 import { formatIsoDate, loadSources } from "../../scripts/tax-sources.mjs";
 
 const catalog = loadCatalog();
@@ -298,5 +300,27 @@ describe("tools page", () => {
   test("the sitemap lists the tools page and the navigation links to it", () => {
     expect(read("web/public/sitemap.xml")).toContain("https://submit.diyaccounting.co.uk/tools.html");
     expect(read("web/public/widgets/page-chrome.js")).toContain('{ label: siteText("chrome.nav-tools", "Tools"), target: "tools.html" }');
+  });
+});
+
+describe("Company Tax Return scope", () => {
+  const scopeFiles = ["guide.html", "companies-house/fileCompanyTaxReturn.html", "hmrc-company-tax-return-service-closed.html"];
+  const lineText = (line) => line.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  const decoded = (html) =>
+    html
+      .replace(/\s+/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"');
+
+  test("the guide and the CT600 page equal what the build script renders between their ct600-scope markers", async () => {
+    const rendered = await renderCt600ScopePages();
+    expect([...rendered.keys()]).toEqual(["guide.html", "companies-house/fileCompanyTaxReturn.html"]);
+    for (const [file, html] of rendered) expect(read(join("web/public", file))).toBe(html);
+  });
+
+  test.each(scopeFiles)("%s states every line of what Submit files and does not file, and links HMRC's software list", (file) => {
+    const html = decoded(read(join("web/public", file)));
+    for (const line of [...CT600_FILES, ...CT600_NOT_FILED.map((entry) => entry.text)]) expect(html).toContain(lineText(line));
+    expect(html).toContain(`href="${HMRC_CT_SOFTWARE_LIST}"`);
   });
 });

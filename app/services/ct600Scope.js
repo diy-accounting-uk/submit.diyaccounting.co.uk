@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// Which Company Tax Returns Submit files and which it does not, as the pages state it. Each
+// refusal in the CT600 code matches a line of CT600_NOT_FILED, or a pattern of
+// CT600_FORM_CORRECTIONS when the form names a figure to correct and the return then files.
+// Text may carry [label](href) links.
+
+export const HMRC_CT_SOFTWARE_LIST =
+  "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers";
+
+export const CT600_FILES = [
+  "The Company Tax Return CT600 (2026) Version 3 of a UK limited company.",
+  "With micro-entity accounts (FRS 105) or small company accounts (FRS 102 section 1A), and the tax computation, in iXBRL.",
+  "The supplementary page CT600A, for loans to participators.",
+  "A short accounting period, of less than 12 months.",
+  "A period of account of up to 18 months, as two returns: the first 12 months, then the rest.",
+];
+
+export const CT600_NOT_FILED = [
+  {
+    text: "A company of one of the types HMRC lists on the return (a company type other than 0).",
+    refusals: [/^Company type \$\{\} is not filed here/],
+  },
+  {
+    text: "A business that is not a limited company: only a Company (ltd) DIYA-GL book files a Company Tax Return.",
+    refusals: [/^The book carries no CT600 sheet/],
+  },
+  {
+    text: "A supplementary page other than CT600A.",
+    refusals: [],
+  },
+  {
+    text: "A repayment claim (bank details, boxes 920 onward): more tax paid, or more Income Tax deducted, than the return charges.",
+    refusals: [/the repayment boxes \(bank details, 920 onward\)/],
+  },
+  {
+    text: "Net non-trading loan relationship debits.",
+    refusals: [/^The book has net non-trading loan relationship debits/],
+  },
+  {
+    text: "A period of account longer than 18 months.",
+    refusals: [/^A period of account can be 18 months at most/],
+  },
+  {
+    text: "A period that starts before 1 April 2015.",
+    refusals: [/CT600 Version 3 covers periods starting on or after/],
+  },
+  {
+    text: "A negative turnover.",
+    refusals: [/^The turnover is negative$/],
+  },
+  {
+    text: "A loss claim larger than the loss or the profits it is set against, or a loss carried back to a period whose tax cannot be worked out.",
+    refusals: [
+      /^The loss set against this period's total profits/,
+      /^Losses brought forward claimed against total profits/,
+      /^Losses claimed against total profits/,
+      /^The loss carried back \$\{\} is more than/,
+      /^The loss carried back from the next accounting period \$\{\} is more than/,
+      /^The previous period's tax cannot be worked for the claim/,
+    ],
+  },
+  {
+    text: "Relief on a loan to a participator repaid on or before the end of the period, repaid after today, or claimed before the relief is due.",
+    refusals: [
+      /^The repayment on \$\{\} is on or before the end of the period/,
+      /^The repayment on \$\{\} is after today$/,
+      /^Relief on the repayment of \$\{\} is due on/,
+    ],
+  },
+  {
+    text: "A period whose Corporation Tax rates, or section 455 rate, Submit does not hold yet.",
+    refusals: [/^No tax data is held for the financial year/, /^No section 455 rate is held/],
+  },
+  {
+    text: "Figures more than £5 away from the Corporation Tax working sheet of the DIYA-GL book, or from your own working.",
+    refusals: [/^The computation's adjusted trading profit/, /^The computation's trading loss/, /^The return's Corporation Tax/],
+  },
+  {
+    text: "An annual investment allowance above the maximum for the length of the period.",
+    refusals: [/^The annual investment allowance of a \$\{\}-day period can be/],
+  },
+];
+
+export const CT600_FORM_CORRECTIONS = [
+  /^The period start and end must be dates/,
+  /^The period cannot end before it starts$/,
+  /is longer than 12 months; a long period of account files two returns/,
+  /^A period of account of 12 months or less files as one return$/,
+  /^accountingPeriods are for a period of account longer than 12 months$/,
+  /^A period of account longer than 12 months needs the figures of its two accounting periods$/,
+  /^The figures of accounting period \$\{\} must be an object$/,
+  /is a figure of the whole period of account; accounting period \$\{\} takes only the figures of its own period$/,
+  /is typed for each accounting period of a long period of account, not for the whole period$/,
+  /^The working sheet check is for a book of 12 months or less$/,
+  /^The profit and loss account needs turnover and profit before tax$/,
+];
+
+export const CT600_NOT_FILED_ELSEWHERE = `For a return Submit does not file, use [software from HMRC's list](${HMRC_CT_SOFTWARE_LIST}).`;
