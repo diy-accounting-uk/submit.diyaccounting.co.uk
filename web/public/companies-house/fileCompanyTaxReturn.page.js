@@ -2020,6 +2020,23 @@ function withoutOwnWorking(figures) {
   };
 }
 
+// The dates tax and the return fall due for a return of 12 months or less.
+function singleDueRows(periodEnd) {
+  if (!isIsoDate(periodEnd)) return [];
+  return [
+    workedRow(
+      siteText("ch.ct.tax-due", "Tax due"),
+      longDateText(taxDueDate(periodEnd)),
+      siteText("ch.ct.tax-due-rule", "The day after nine months from the end of this accounting period"),
+    ),
+    workedRow(
+      siteText("ch.ct.return-due", "Return due"),
+      longDateText(returnDueDate(periodEnd)),
+      siteText("ch.ct.return-due-single-rule", "12 months after the end of the accounting period"),
+    ),
+  ];
+}
+
 function renderWorkedTax(values) {
   const rows = element("workedTaxRows");
   element("workedTaxLong").hidden = true;
@@ -2051,7 +2068,7 @@ function renderWorkedTax(values) {
     return;
   }
   const { key, details } = workedSteps(workedItems(derived), "single");
-  rows.replaceChildren(...key);
+  rows.replaceChildren(...key, ...singleDueRows(values.periodEnd));
   if (details.parentElement !== element("workedTaxSteps")) element("workedTaxSteps").replaceChildren(details);
 }
 
@@ -2727,6 +2744,14 @@ function renderReview(preview) {
     element("previewIxbrl").textContent = preview.returns.map((part) => part.computationsIxbrl).join("\n");
     return;
   }
+  const due = element("singleReviewDue");
+  due.hidden = !isIsoDate(values.periodEnd);
+  due.textContent = due.hidden
+    ? ""
+    : siteText("ch.ct.long-due", "Tax is due on {tax}. The return is due on {return}.", {
+        tax: longDateText(taxDueDate(values.periodEnd)),
+        return: longDateText(returnDueDate(values.periodEnd)),
+      });
   element("ct600Record").replaceChildren(...recordNodes(ct600ReviewRecord(preview.boxes, values, 1, "", "ct600Table")));
   element("computationsTable")
     .querySelector("tbody")
