@@ -34,6 +34,7 @@ import {
   initItsaAccount,
   submitItsaAccountForm,
   verifyItsaAccountError,
+  verifyItsaAccountWaysToPay,
   verifyItsaAccountPenalties,
   verifyItsaAccountSections,
   verifyItsaChargeHistory,
@@ -151,6 +152,8 @@ async function readAccount(page, accountQuery) {
   await submitItsaAccountForm(page, screenshotPath);
 }
 
+const WAYS_TO_PAY_UTR = "1234567890";
+
 test("Click through: Read the Income Tax account from HMRC", async ({ page }, testInfo) => {
   const testUrl = baseUrl;
 
@@ -262,7 +265,11 @@ test("Click through: Read the Income Tax account from HMRC", async ({ page }, te
     await goToHomePageUsingMainNav(page, screenshotPath);
 
     await readAccount(page, { hmrcNino: testNino, testScenario: "CLIENT_OR_AGENT_NOT_AUTHORISED" });
-    await verifyItsaAccountError(page, null, screenshotPath);
+    await verifyItsaAccountError(page, "Sign in to HMRC as the person it belongs to, or as their main agent.", screenshotPath);
+    await goToHomePageUsingMainNav(page, screenshotPath);
+
+    await readAccount(page, { hmrcNino: testNino, utr: WAYS_TO_PAY_UTR });
+    await verifyItsaAccountWaysToPay(page, { utr: WAYS_TO_PAY_UTR }, screenshotPath);
     await goToHomePageUsingMainNav(page, screenshotPath);
 
     await readAccount(page, { hmrcNino: testNino, penaltiesTestScenario: "NO_PENALTIES" });

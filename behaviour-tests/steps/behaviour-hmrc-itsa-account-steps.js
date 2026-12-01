@@ -29,8 +29,9 @@ export async function initItsaAccount(page, screenshotPath = defaultScreenshotPa
 
 export async function fillInItsaAccount(page, accountQuery = {}, screenshotPath = defaultScreenshotPath) {
   await test.step("The user enters a National Insurance number, and any developer scenario", async () => {
-    const { hmrcNino, testScenario, penaltiesTestScenario, runFraudPreventionHeaderValidation } = accountQuery;
+    const { hmrcNino, utr, testScenario, penaltiesTestScenario, runFraudPreventionHeaderValidation } = accountQuery;
     await loggedFill(page, "#nino", hmrcNino, "Entering National Insurance number", { screenshotPath });
+    if (utr) await loggedFill(page, "#utr", utr, "Entering Unique Taxpayer Reference", { screenshotPath });
     if (testScenario || penaltiesTestScenario || runFraudPreventionHeaderValidation) {
       if (isSyntheticMode()) {
         await page.waitForFunction(() => sessionStorage.getItem("hmrcAccount") === "synthetic", { timeout: 10000 });
@@ -139,5 +140,58 @@ export async function verifyItsaAccountPenalties(page, { expectNone } = {}, scre
       expect(text.includes("No late submission penalties.") && text.includes("No late payment penalties.")).toBe(false);
     }
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-07-account-penalties.png`, readerView: true });
+  });
+}
+
+/**
+ * The ways to pay for the amount owed now. HMRC's figures differ between test users, so a read with
+ * nothing owed shows no panel and passes; when a panel shows, it names the amount, its parts and the
+ * UTR, offers both of HMRC's bank accounts, and starts a payment that leaves for HMRC's page or the
+ * simulator's stand-in for it.
+ */
+export async function verifyItsaAccountWaysToPay(page, { utr }, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user sees how to pay what is owed, and starts a payment", async () => {
+    await waitForSuccessOrError(page, {
+      successSelector: "#accountResults",
+      description: "Income Tax account ways to pay",
+      timeout: 450_000,
+      screenshotPath,
+    });
+    const holder = page.locator("#accountWaysToPay");
+    const payNow = holder.locator(".vat-ways-to-pay-button");
+    await page.waitForTimeout(2000);
+    if ((await payNow.count()) === 0) {
+      await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-08-account-nothing-to-pay.png`, readerView: true });
+      return;
+    }
+    await expect(holder.locator(".account-ways-to-pay")).toHaveCount(1);
+    await expect(holder.locator("#amountToPayParts")).toHaveText(/^To pay now: £[\d,]+\.\d{2}\. That is .*(overdue|due)/);
+    await expect(holder.locator(".vat-ways-to-pay-payee")).toContainText(utr);
+    await expect(holder.locator(".vat-ways-to-pay-bank")).toContainText("HMRC Cumbernauld");
+    await expect(holder.locator(".vat-ways-to-pay-bank")).toContainText("HMRC Shipley");
+    await expect(holder.locator(".vat-ways-to-pay-bank")).toContainText(`${utr}K`);
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-09-account-ways-to-pay.png`, readerView: true });
+
+    // The start answers a redirect to HMRC's own page, or to the simulator's page standing for it. An
+    // off-site page is held on a stand-in so the browser does not need HMRC's sandbox to load.
+    const ourHost = new URL(page.url()).hostname;
+    const holdOffSite = async (route) => {
+      const request = route.request();
+      if (request.isNavigationRequest() && new URL(request.url()).hostname !== ourHost) {
+        await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>HMRC payment journey</title>" });
+        return;
+      }
+      await route.continue();
+    };
+    await page.route("**/*", holdOffSite);
+    try {
+      await Promise.all([
+        page.waitForURL((url) => url.hostname !== ourHost || /\/payments\/make-payment\/journey\//.test(url.pathname), { timeout: 30_000 }),
+        payNow.first().click(),
+      ]);
+      await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-10-account-payment-started.png`, readerView: true });
+    } finally {
+      await page.unroute("**/*", holdOffSite);
+    }
   });
 }
