@@ -1048,6 +1048,7 @@ window.WELSH_TEXT = {
   "ch.ct.return-2-of-2": "Ffurflen 2 o 2: ",
   "ch.ct.return-due": "Ffurflen yn ddyledus",
   "ch.ct.return-due-rule": "Mae’r ddwy Ffurflen yn ddyledus 12 mis ar ôl i’r cyfnod cyfrifon ddod i ben",
+  "ch.ct.return-due-single-rule": "12 mis ar ôl diwedd y cyfnod cyfrifyddu",
   "ch.ct.return-lower": "Ffurflen",
   "ch.ct.return-not-sent": "Ni anfonwyd Ffurflen Dreth y Cwmni at CThEF",
   "ch.ct.return-not-sent-ch-accepted":
