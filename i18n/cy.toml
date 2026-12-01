@@ -34651,10 +34651,6 @@ cy = '''Nodyn'''
 hash = "28490b302057"
 cy = '''Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd'''
 
-[strings."ch-small-company.debts-secured-on-the-company-s-2d4abe"]
-hash = "2d4abe4f998e"
-cy = '''Dyledion wedi’u sicrhau ar asedau’r cwmni'''
-
 [strings."ch-small-company.dividends-declared-in-the-period-0ca849"]
 hash = "0ca849c1cff6"
 cy = '''Difidendau a ddatganwyd yn y cyfnod'''
@@ -34662,10 +34658,6 @@ cy = '''Difidendau a ddatganwyd yn y cyfnod'''
 [strings."ch-small-company.of-those-dividends-not-yet-paid-0cce91"]
 hash = "0cce919152e5"
 cy = '''O’r difidendau hynny, heb eu talu eto ar ddyddiad y fantolen'''
-
-[strings."ch-small-company.the-security-given-for-the-secured-6fa014"]
-hash = "6fa014c619ba"
-cy = '''Y sicrwydd a roddwyd am y dyledion wedi’u sicrhau'''
 
 [strings."ch-small-company.distribution-costs-81daa3"]
 hash = "81daa3b81b4e"
@@ -34703,3 +34695,56 @@ cy = '''Rhiant y grŵp lleiaf sy’n llunio cyfrifon grŵp sy’n cynnwys y cwmn
 [strings."ch-small-company.its-registered-office-or-its-principal-61537b"]
 hash = "61537b08076b"
 cy = '''Ei swyddfa gofrestredig, neu ei brif fan busnes os yw’n anghorfforedig'''
+
+# == The small company accounts form's secured debts by creditor line, ids ch-small-company.* and ch.accounts.remove-row ==
+[strings."ch-small-company.debts-secured-on-the-company-s-034234"]
+hash = "034234983730"
+cy = '''Dyledion wedi’u sicrhau ar asedau’r cwmni: un rhes ar gyfer pob llinell credydwyr sy’n dal rhai.'''
+
+[strings."ch-small-company.creditor-line-f546d0"]
+hash = "f546d0f90ca7"
+cy = '''Llinell credydwyr'''
+
+[strings."ch-small-company.choose-the-creditor-line-3baa89"]
+hash = "3baa89b61415"
+cy = '''Dewiswch y llinell credydwyr'''
+
+[strings."ch-small-company.bank-loans-and-overdrafts-due-within-07c051"]
+hash = "07c0516bb4d7"
+cy = '''Benthyciadau banc a gorddrafftiau, yn ddyledus o fewn blwyddyn'''
+
+[strings."ch-small-company.trade-creditors-due-within-one-year-b79587"]
+hash = "b795878070df"
+cy = '''Credydwyr masnach, yn ddyledus o fewn blwyddyn'''
+
+[strings."ch-small-company.other-creditors-due-within-one-year-09431a"]
+hash = "09431a448bcb"
+cy = '''Credydwyr eraill, yn ddyledus o fewn blwyddyn'''
+
+[strings."ch-small-company.bank-loans-due-after-more-than-4aed11"]
+hash = "4aed11ed6cfc"
+cy = '''Benthyciadau banc, yn ddyledus ar ôl mwy na blwyddyn'''
+
+[strings."ch-small-company.amounts-owed-to-group-undertakings-due-f73279"]
+hash = "f732798625d1"
+cy = '''Symiau sy’n ddyledus i ymgymeriadau grŵp, yn ddyledus ar ôl mwy na blwyddyn'''
+
+[strings."ch-small-company.creditors-due-after-more-than-one-57f156"]
+hash = "57f156574005"
+cy = '''Credydwyr sy’n ddyledus ar ôl mwy na blwyddyn, lle nad yw’r fantolen yn dangos rhaniad'''
+
+[strings."ch-small-company.amount-secured-52b5b8"]
+hash = "52b5b864a1b0"
+cy = '''Swm wedi’i sicrhau'''
+
+[strings."ch-small-company.the-security-given-1c0a91"]
+hash = "1c0a91e559fa"
+cy = '''Y sicrwydd a roddwyd'''
+
+[strings."ch-small-company.add-another-secured-debt-c78427"]
+hash = "c7842781a356"
+cy = '''Ychwanegu dyled arall wedi’i sicrhau'''
+
+[strings."ch.accounts.remove-row"]
+hash = "a334dfdbdf1c"
+cy = '''Dileu hwn'''
