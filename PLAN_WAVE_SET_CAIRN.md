@@ -73,7 +73,7 @@ State: gated d6582ba94. PII6 and PII8 (f9c79f9b2) and PII19 and PII18 (d6582ba94
 |---|---|---|---|
 | journals | PII2 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-queries.js` |
 
-State: building. PII2 on dynamo from cedar's W1 merge 84a6584cc (the tree of W1's gated tip d6582ba94).
+State: building. PII2 on dynamo from cedar's W1 merge 84a6584cc (the tree of W1's gated tip d6582ba94); W3's PII14 (engine part) and PII16 are queued on dynamo after it.
 
 **W3** (from W2's gated tip; PII13's design is on `main`)
 
@@ -145,7 +145,7 @@ State: pending
 
 Its pull request is independent of the other two and can merge any time its checks pass.
 
-State: building. PR #45 (lockfile, `retire` 6.1.2, `pa11y-ci` 5.0.0) is green and clean; next `/auto-merge` in the archive repository.
+State: on main. PR #45 merged 2026-12-01 (8bc002fd6); Dependabot alert #161 closes on GitHub's next scan.
 
 ## Waves: submit
 
@@ -179,6 +179,8 @@ IAX1's design names the files: IAX2 and IAX3 build `HmrcItsaAddOnsStack`, IAX4 a
 | ct-journey | CT35a, then CT35d, then CT35b | Sonnet | `web/public/lib/ct600-fields.js`, `web/public/companies-house/fileCompanyTaxReturn.page.js`, `web/unit-tests/ct600-fields.test.js`, `app/unit-tests/services/ct600Figures.test.js`, `app/unit-tests/services/ct600Xml.test.js`, `web/browser-tests/fileCompanyTaxReturn.browser.test.js`, the practice browser test |
 | gaap-going-concern | GAP12 | Sonnet | `web/public/companies-house/fileMicroEntityAccounts.html` and `.page.js`, `fileSmallCompanyAccounts.html` and `.page.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `web/public/lib/standard-wording.js`, `app/test-helpers/accountsDocumentCases.js`, their unit and browser tests |
 | mcp-capacity | AL42 | Haiku | `infra/main/java/co/uk/diyaccounting/submit/stacks/McpStack.java`, `infra/test/java/co/uk/diyaccounting/submit/stacks/McpStackTest.java` |
+
+Built ahead of their waves on the W1 tip, landing in their own wave: GAP13 and GAP14 (W3) queued on indigo after GAP12; IAX3 (W3) queued on maple after IAX2; IAX4 (W4) then IAX5 (W5) on bugle; PII12 with CT35c (W6) on anvil. harbour integrates W2 from W1's gated tip, starting with CT35a.
 
 ISA3 moved from W3 into account-reads: ISA2's handlers fail `hmrcFunctionsCdkRegistration.test.js` until ISA3's stack constructs them (flint, 2026-12-01). `DataStack.java`, `DataNames.java` and the counts in `infra/test/java` are registries in W2 (ISA3 and IAX2), merged by union.
 
