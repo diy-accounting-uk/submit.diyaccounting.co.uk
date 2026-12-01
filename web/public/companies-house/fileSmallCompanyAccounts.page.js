@@ -664,9 +664,12 @@ function readScheduleOneNotes() {
   const notes = {};
   const creditorsAfterFiveYears = pounds("creditorsAfterFiveYears");
   if (creditorsAfterFiveYears !== undefined) notes.creditorsAfterFiveYears = creditorsAfterFiveYears;
-  const securedAmount = pounds("securedDebtsAmount");
-  const security = text("securedDebtsSecurity");
-  if (securedAmount !== undefined || security) notes.securedDebts = { amount: securedAmount, security };
+  const securedDebts = window.accountsFormSections.readRepeatedRows("securedDebtRows").map((row) => ({
+    line: row.line,
+    amount: window.parseMoneyInput(row.amount, { wholePounds: true }) ?? undefined,
+    security: row.security,
+  }));
+  if (securedDebts.length) notes.securedDebts = securedDebts;
   for (const field of ["exceptionalItems", "eventsAfterPeriod", "relatedPartyTransactions"]) {
     if (text(field)) notes[field] = text(field);
   }

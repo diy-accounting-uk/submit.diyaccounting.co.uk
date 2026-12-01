@@ -286,7 +286,10 @@ export const WELSH_ACCOUNTS_TEXT = {
   "The company's controlling party is {name}.": "Parti sy’n rheoli’r cwmni yw {name}.",
   "Creditors": "Credydwyr",
   "Creditors falling due after more than five years: £{amount}.": "Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd: £{amount}.",
-  "Debts secured on the company's assets: £{amount}. {security}": "Dyledion wedi’u sicrhau ar asedau’r cwmni: £{amount}. {security}",
+  "Debts secured on the company's assets: £{amount}.": "Dyledion wedi’u sicrhau ar asedau’r cwmni: £{amount}.",
+  "{line}, falling due within one year: £{amount}. {security}": "{line}, sy’n ddyledus o fewn blwyddyn: £{amount}. {security}",
+  "{line}, falling due after more than one year: £{amount}. {security}":
+    "{line}, sy’n ddyledus ar ôl mwy na blwyddyn: £{amount}. {security}",
   "Exceptional items": "Eitemau eithriadol",
   "Events after the reporting period": "Digwyddiadau ar ôl y cyfnod adrodd",
   "Parent undertaking": "Ymgymeriad rhiant",

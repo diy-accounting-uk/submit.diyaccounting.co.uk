@@ -912,10 +912,21 @@
         filled += setFigures("note" + upperFirst(className), figures, FIXED_ASSET_NOTE_LINES);
       });
     }
-    if (accounts.securedDebts) {
-      setField("securedDebtsAmount", String(accounts.securedDebts.amount));
-      setField("securedDebtsSecurity", accounts.securedDebts.security);
-      filled += 2;
+    if (accounts.securedDebts?.length) {
+      const list = document.getElementById("securedDebtRows");
+      accounts.securedDebts.forEach((debt, index) => {
+        const row = list.querySelectorAll(".repeated-row")[index] ?? window.accountsFormSections.addRepeatedRow(list);
+        for (const [field, value] of [
+          ["line", debt.line],
+          ["amount", String(debt.amount)],
+          ["security", debt.security],
+        ]) {
+          const box = row.querySelector(`[data-row-field="${field}"]`);
+          box.value = value;
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        filled += 3;
+      });
     }
     if (accounts.dividends) {
       setField("dividendsDeclared", String(accounts.dividends.declared));

@@ -1547,7 +1547,10 @@ describe("the Schedule 1 notes of a small company", () => {
   const ALL_NOTES = {
     ...SAMPLE_INPUT,
     creditorsAfterFiveYears: 1200,
-    securedDebts: { amount: 1500, security: "The bank loan is secured by a fixed charge over the company's van." },
+    securedDebts: [
+      { line: "bankLoansOverdrafts", amount: 400, security: "The overdraft is secured by a debenture over all the company's assets." },
+      { line: "creditorsAfterOneYear", amount: 1100, security: "The bank loan is secured by a fixed charge over the company's van." },
+    ],
     exceptionalItems: "A one-off £3,000 cost of moving premises is in administrative expenses.",
     eventsAfterPeriod: "After the year end the company signed a three-year lease on new premises.",
     parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
@@ -1572,8 +1575,13 @@ describe("the Schedule 1 notes of a small company", () => {
     );
     expect(nonFractionValue(xhtml, "core:Creditors", "e2026-more-than-five-years")).toBe(1200);
     expect(nonFractionValue(xhtml, "core:LiabilitiesSecuredByAssets", "e2026")).toBe(1500);
-    expect(visibleFacts(xhtml, "core:CreditorsFree-textComment")[0].textContent).toBe(ALL_NOTES.securedDebts.security);
-    expect(visibleFacts(xhtml, "core:CreditorsFree-textComment")[0].getAttribute("contextRef")).toBe("y2026");
+    const securityFact = visibleFacts(xhtml, "core:CreditorsFree-textComment")[0];
+    expect(securityFact.getAttribute("contextRef")).toBe("y2026");
+    expect(securityFact.textContent).toBe(
+      "Bank loans and overdrafts, falling due within one year: £400. The overdraft is secured by a debenture over all the company's assets." +
+        "Creditors, falling due after more than one year: £1,100. The bank loan is secured by a fixed charge over the company's van.",
+    );
+    expect(xhtml).toContain('<li class="secured-debt secured-bankLoansOverdrafts">');
     expect(visibleFacts(xhtml, "core:ExceptionalItemsFree-textComment")[0].textContent).toBe(ALL_NOTES.exceptionalItems);
     expect(visibleFacts(xhtml, "core:NameParentSmallestGroupInWhichResultsAreConsolidated")[0].textContent).toBe("Holdco Limited");
     expect(visibleFacts(xhtml, "core:AddressParentSmallestGroup")[0].textContent).toBe("2 High Street, Leeds LS1 1AA");

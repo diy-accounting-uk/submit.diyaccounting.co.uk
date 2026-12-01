@@ -4,9 +4,9 @@
 // web/public/lib/accounts-form-sections.js
 // The sections the micro-entity and small company accounts pages share: the registered office
 // parts, the accountants' report, the controlling party, the going concern answer, the amounts
-// written off, waived and guaranteed in an advance row, and the commitments, guarantees,
-// contingencies and off-balance sheet arrangements. Each reads its boxes into the part of the
-// request body it owns, and sends nothing when the customer left the section empty.
+// written off, waived and guaranteed in an advance row, the commitments, guarantees, contingencies
+// and off-balance sheet arrangements, and the rows of a repeated list. Each reads its boxes into the
+// part of the request body it owns, and sends nothing when the customer left the section empty.
 
 (function () {
   "use strict";
@@ -390,7 +390,52 @@ table.statement td.positive { padding-right: 1.5mm; }
     frame.srcdoc = documentForFrame(xhtml);
   }
 
+  let repeatedRowsAdded = 0;
+
+  // Another row of a repeated list: a copy of its first with its own ids, empty, and a button that
+  // takes it away. Answers the new row.
+  function addRepeatedRow(list) {
+    const row = list.querySelector(".repeated-row").cloneNode(true);
+    row.querySelectorAll(".repeated-row-remove").forEach((button) => button.remove());
+    repeatedRowsAdded += 1;
+    const suffix = `-r${repeatedRowsAdded + 1}`;
+    row.querySelectorAll("[id]").forEach((element) => {
+      element.id += suffix;
+    });
+    row.querySelectorAll("[for]").forEach((label) => label.setAttribute("for", label.getAttribute("for") + suffix));
+    row.querySelectorAll("input, textarea, select").forEach((box) => {
+      box.value = box.tagName === "SELECT" ? box.options[0].value : "";
+      box.name += suffix;
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary-button repeated-row-remove";
+    remove.textContent = siteText("ch.accounts.remove-row", "Remove this one");
+    row.append(remove);
+    list.append(row);
+    return row;
+  }
+
+  // The rows of a repeated list that hold anything, each as its fields' trimmed values by name.
+  function readRepeatedRows(listId) {
+    return Array.from(document.querySelectorAll(`#${listId} .repeated-row`))
+      .map((row) =>
+        Object.fromEntries(Array.from(row.querySelectorAll("[data-row-field]"), (box) => [box.dataset.rowField, box.value.trim()])),
+      )
+      .filter((fields) => Object.values(fields).some((value) => value !== ""));
+  }
+
+  // The add and remove buttons of every repeated list.
+  document.addEventListener("click", (event) => {
+    const add = event.target.closest?.("[data-add-row-to]");
+    if (add) addRepeatedRow(document.getElementById(add.dataset.addRowTo));
+    const remove = event.target.closest?.(".repeated-row-remove");
+    if (remove) remove.closest(".repeated-row").remove();
+  });
+
   window.accountsFormSections = {
+    addRepeatedRow,
+    readRepeatedRows,
     documentForFrame,
     showInFrame,
     fillRegisteredOffice,

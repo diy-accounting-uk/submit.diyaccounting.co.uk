@@ -10,6 +10,7 @@ import {
   SMALL_COMPANY_BALANCE_SHEET_LINES,
   SMALL_COMPANY_OPTIONAL_BALANCE_SHEET_LINES,
   withOptionalProfitAndLossLines,
+  SECURED_CREDITOR_LINES,
   SMALL_COMPANY_POLICY_FIELDS,
   balanceSheetBreakdownProblems,
   PROFIT_AND_LOSS_FORMATS,
@@ -194,6 +195,38 @@ function readObject(values, label, errorMessages) {
   return values;
 }
 
+// The debts secured on the company's assets, one row for each creditor line that holds any
+// (Schedule 1 paragraph 55(2)): the line, the amount, which the line's own figure bounds, and the
+// security given.
+function readSecuredDebts(values, currentBalanceSheet, errorMessages) {
+  if (values === undefined || values === null) return undefined;
+  if (!Array.isArray(values) || values.length === 0) {
+    errorMessages.push("Invalid smallCompany.securedDebts - must be a list of {line, amount, security}");
+    return undefined;
+  }
+  const lines = new Set();
+  const rows = values.map((row, index) => {
+    const label = `smallCompany.securedDebts[${index}]`;
+    const line = row?.line;
+    if (!Object.hasOwn(SECURED_CREDITOR_LINES, line)) {
+      errorMessages.push(`Invalid ${label}.line - must be one of ${Object.keys(SECURED_CREDITOR_LINES).join(", ")}`);
+    } else if (lines.has(line)) {
+      errorMessages.push(`${label}.line names ${line} again: give each creditor line one row`);
+    }
+    lines.add(line);
+    const amount = readOptionalPounds(row?.amount, `${label}.amount`, errorMessages);
+    if (amount === undefined) errorMessages.push(`Missing ${label}.amount`);
+    else if (Object.hasOwn(SECURED_CREDITOR_LINES, line) && amount > (currentBalanceSheet[line] ?? 0)) {
+      errorMessages.push(
+        `${label}.amount (${amount}) must not be more than the balance sheet's ${line} (${currentBalanceSheet[line] ?? 0})`,
+      );
+    }
+    const security = requiredText(row?.security, `${label}.security`, errorMessages);
+    return { line, amount, security };
+  });
+  return rows;
+}
+
 /**
  * The Schedule 1 notes of a small company: creditors due after more than five years, secured debts,
  * exceptional items, events after the period, the parent undertaking, related party transactions
@@ -214,13 +247,8 @@ function readScheduleOneNotes(section, currentBalanceSheet, errorMessages) {
     }
     notes.creditorsAfterFiveYears = creditorsAfterFiveYears;
   }
-  const secured = readObject(section.securedDebts, "smallCompany.securedDebts", errorMessages);
-  if (secured) {
-    const amount = readOptionalPounds(secured.amount, "smallCompany.securedDebts.amount", errorMessages);
-    const security = requiredText(secured.security, "smallCompany.securedDebts.security", errorMessages);
-    if (amount === undefined) errorMessages.push("Missing smallCompany.securedDebts.amount");
-    if (amount !== undefined && security) notes.securedDebts = { amount, security };
-  }
+  const securedDebts = readSecuredDebts(section.securedDebts, currentBalanceSheet, errorMessages);
+  if (securedDebts) notes.securedDebts = securedDebts;
   for (const field of ["exceptionalItems", "eventsAfterPeriod", "relatedPartyTransactions"]) {
     const text = readOptionalText(section[field], `smallCompany.${field}`, errorMessages);
     if (text) notes[field] = text;

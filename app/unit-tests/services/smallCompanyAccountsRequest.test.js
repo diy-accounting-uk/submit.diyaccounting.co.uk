@@ -470,7 +470,7 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
   test("keeps each note as given, trimmed", () => {
     const { result, errors } = notes({
       creditorsAfterFiveYears: 1200,
-      securedDebts: { amount: 1500, security: " A fixed charge over the van. " },
+      securedDebts: [{ line: "creditorsAfterOneYear", amount: 1500, security: " A fixed charge over the van. " }],
       exceptionalItems: " Moving costs. ",
       eventsAfterPeriod: "A new lease.",
       parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
@@ -480,7 +480,7 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
     expect(errors).toEqual([]);
     expect(result).toMatchObject({
       creditorsAfterFiveYears: 1200,
-      securedDebts: { amount: 1500, security: "A fixed charge over the van." },
+      securedDebts: [{ line: "creditorsAfterOneYear", amount: 1500, security: "A fixed charge over the van." }],
       exceptionalItems: "Moving costs.",
       eventsAfterPeriod: "A new lease.",
       parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
@@ -504,6 +504,19 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
     }
   });
 
+  test("refuses a secured amount larger than its creditor line, and a line given twice", () => {
+    const { errors } = notes({
+      securedDebts: [
+        { line: "creditorsAfterOneYear", amount: 9999, security: "A charge" },
+        { line: "creditorsAfterOneYear", amount: 1, security: "A charge" },
+      ],
+    });
+    expect(errors).toContain(
+      "smallCompany.securedDebts[0].amount (9999) must not be more than the balance sheet's creditorsAfterOneYear (2000)",
+    );
+    expect(errors).toContain("smallCompany.securedDebts[1].line names creditorsAfterOneYear again: give each creditor line one row");
+  });
+
   test("refuses a parent undertaking without its registered office or place of business", () => {
     const { errors } = notes({ parentUndertaking: { name: "Holdco Limited" } });
     expect(errors).toContain("Missing smallCompany.parentUndertaking.registeredOffice");
@@ -512,7 +525,10 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
   test("refuses figures and notes that cannot stand", () => {
     const { errors } = notes({
       creditorsAfterFiveYears: 999999,
-      securedDebts: { amount: -1 },
+      securedDebts: [
+        { line: "tradeCreditors", amount: -1 },
+        { line: "loans", amount: 1, security: "A charge" },
+      ],
       parentUndertaking: { registeredOffice: "Leeds" },
       dividends: { declared: 100, unpaidAtPeriodEnd: 200 },
       exceptionalItems: 7,
@@ -520,8 +536,9 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
     expect(errors).toEqual(
       expect.arrayContaining([
         expect.stringMatching(/^smallCompany\.creditorsAfterFiveYears \(999999\) must not be more than creditorsAfterOneYear/),
-        "Invalid smallCompany.securedDebts.amount - must be a whole number of pounds, not negative",
-        "Missing smallCompany.securedDebts.security",
+        "Invalid smallCompany.securedDebts[0].amount - must be a whole number of pounds, not negative",
+        "Missing smallCompany.securedDebts[0].security",
+        expect.stringMatching(/^Invalid smallCompany\.securedDebts\[1\]\.line - must be one of bankLoansOverdrafts/),
         "Missing smallCompany.parentUndertaking.name",
         "smallCompany.dividends.unpaidAtPeriodEnd (200) must not be more than declared (100)",
         "Invalid smallCompany.exceptionalItems - must be text",

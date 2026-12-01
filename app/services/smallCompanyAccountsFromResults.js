@@ -272,9 +272,9 @@ export function smallCompanyFormat2ProfitAndLossFromResults(results) {
 
 /**
  * The Schedule 1 notes the book's registers answer: the debts secured by the charges register,
- * and the dividends the board declared in the period from the dividends register. The secured
- * amount is the creditors due after more than one year less the directors' loans, because each
- * registered charge secures a long-term creditor and a director's loan carries no charge.
+ * against the bank overdraft and the creditors due after more than one year less the directors'
+ * loans, because a registered charge secures the company's bank borrowing and a director's loan
+ * carries none; and the dividends the board declared in the period from the dividends register.
  * @param {Object} book
  * @param {Object} currentYear - the rounded current balance sheet
  * @param {string} periodStart
@@ -285,20 +285,31 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
   const pageNotes = [];
   const charges = (book.charges ?? []).filter((charge) => charge?.description);
   if (charges.length > 0) {
-    const amount = Math.max(0, (currentYear.creditorsAfterOneYear ?? 0) - (currentYear.amountsOwedToDirectors ?? 0));
     const security = charges
       .map((charge) =>
         charge.holder ? `A charge over ${charge.description} held by ${charge.holder}.` : `A charge over ${charge.description}.`,
       )
       .join(" ");
-    if (amount > 0) {
-      notes.securedDebts = { amount, security };
+    // A registered charge, often a debenture, secures the company's bank borrowing: the overdraft
+    // within one year, and the loans after one year, which are the creditors after one year less
+    // the directors' loans when the book shows no bank loan apart.
+    const afterOneYear = currentYear.bankLoansAfterOneYear
+      ? { line: "bankLoansAfterOneYear", amount: currentYear.bankLoansAfterOneYear }
+      : {
+          line: "creditorsAfterOneYear",
+          amount: Math.max(0, (currentYear.creditorsAfterOneYear ?? 0) - (currentYear.amountsOwedToDirectors ?? 0)),
+        };
+    const securedDebts = [{ line: "bankLoansOverdrafts", amount: currentYear.bankLoansOverdrafts ?? 0 }, afterOneYear]
+      .filter((debt) => debt.amount > 0)
+      .map((debt) => ({ ...debt, security }));
+    if (securedDebts.length > 0) {
+      notes.securedDebts = securedDebts;
       pageNotes.push(
-        "The secured debts note takes its charges from the book's register of charges, and its amount from the creditors due after more than one year less the directors' loans; confirm both.",
+        "The secured debts note takes its charges from the book's register of charges, and puts them against the bank overdraft and the creditors due after more than one year less the directors' loans; confirm each line and amount.",
       );
     } else {
       pageNotes.push(
-        "The book registers a charge but shows no creditor due after more than one year, so the secured debts note is left to you.",
+        "The book registers a charge but shows no bank overdraft or creditor due after more than one year, so the secured debts note is left to you.",
       );
     }
   }

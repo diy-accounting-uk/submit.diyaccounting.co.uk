@@ -336,9 +336,24 @@ const smallCompanyScheduleOneNotesSchema = {
     .optional()
     .describe("Whole pounds of creditorsAfterOneYear falling due after more than five years; not more than creditorsAfterOneYear"),
   securedDebts: z
-    .object({ amount: z.number().describe("Whole pounds"), security: z.string().describe("The security the company gave") })
+    .array(
+      z.object({
+        line: z
+          .enum([
+            "bankLoansOverdrafts",
+            "tradeCreditors",
+            "otherCreditors",
+            "bankLoansAfterOneYear",
+            "amountsOwedToGroupUndertakings",
+            "creditorsAfterOneYear",
+          ])
+          .describe("The balance sheet creditor line the secured debt sits under"),
+        amount: z.number().describe("Whole pounds secured, not more than the line"),
+        security: z.string().describe("The nature and form of the security the company gave"),
+      }),
+    )
     .optional()
-    .describe("Debts secured on the company's assets"),
+    .describe("Schedule 1 paragraph 55(2): one row for each creditor line holding debts the company secured"),
   exceptionalItems: z.string().optional().describe("The nature and amount of each exceptional item"),
   eventsAfterPeriod: z.string().optional().describe("Events after the reporting period: their nature and financial effect"),
   parentUndertaking: z

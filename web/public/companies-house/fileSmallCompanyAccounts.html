@@ -2944,23 +2944,6 @@ In accordance with your instructions, we have compiled these unaudited financial
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">Debts secured on the company's assets</th>
-                  <td class="ledger__figure">
-                    <label for="securedDebtsAmount" class="visually-hidden">Debts secured on the company's assets</label>
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="otherNotesHint"
-                        type="text"
-                        id="securedDebtsAmount"
-                        name="securedDebtsAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
                   <th scope="row">Dividends declared in the period</th>
                   <td class="ledger__figure">
                     <label for="dividendsDeclared" class="visually-hidden">Dividends declared in the period</label>
@@ -2996,9 +2979,57 @@ In accordance with your instructions, we have compiled these unaudited financial
                 </tr>
               </tbody>
             </table>
-            <div class="form-group">
-              <label for="securedDebtsSecurity">The security given for the secured debts</label>
-              <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="3"></textarea>
+            <div class="form-group" id="securedDebtsGroup">
+              <p class="hint" id="securedDebtsHint">
+                Debts secured on the company's assets: one row for each creditor line that holds any.
+              </p>
+              <div class="repeated-rows" id="securedDebtRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label for="securedDebtsLine">Creditor line</label>
+                    <select id="securedDebtsLine" name="securedDebtsLine" data-row-field="line">
+                      <option value="">Choose the creditor line</option>
+                      <option value="bankLoansOverdrafts">Bank loans and overdrafts, due within one year</option>
+                      <option value="tradeCreditors">Trade creditors, due within one year</option>
+                      <option value="otherCreditors">Other creditors, due within one year</option>
+                      <option value="bankLoansAfterOneYear">Bank loans, due after more than one year</option>
+                      <option value="amountsOwedToGroupUndertakings">
+                        Amounts owed to group undertakings, due after more than one year
+                      </option>
+                      <option value="creditorsAfterOneYear">
+                        Creditors due after more than one year, where the balance sheet shows no split
+                      </option>
+                    </select>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Amount secured</th>
+                        <td class="ledger__figure">
+                          <label for="securedDebtsAmount" class="visually-hidden">Amount secured</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="securedDebtsAmount"
+                              name="securedDebtsAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="form-group">
+                    <label for="securedDebtsSecurity">The security given</label>
+                    <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="2" data-row-field="security"></textarea>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="secondary-button" data-add-row-to="securedDebtRows">Add another secured debt</button>
             </div>
             <div class="form-group">
               <label for="exceptionalItems">Exceptional items</label>

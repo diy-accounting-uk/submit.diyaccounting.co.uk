@@ -665,8 +665,14 @@ test.describe("File small company accounts page", () => {
       });
     expect(await notesOf()).toEqual({});
     await page.fill("#creditorsAfterFiveYears", "1,000");
+    await page.selectOption("#securedDebtsLine", "creditorsAfterOneYear");
     await page.fill("#securedDebtsAmount", "5000");
     await page.fill("#securedDebtsSecurity", "A charge over the freehold.");
+    await page.getByRole("button", { name: "Add another secured debt" }).click();
+    const secondSecured = page.locator("#securedDebtRows .repeated-row").nth(1);
+    await secondSecured.locator('[data-row-field="line"]').selectOption("bankLoansOverdrafts");
+    await secondSecured.locator('[data-row-field="amount"]').fill("800");
+    await secondSecured.locator('[data-row-field="security"]').fill("A debenture.");
     await page.fill("#exceptionalItems", "A one-off insurance receipt.");
     await page.fill("#eventsAfterPeriod", "The company bought a van.");
     await page.fill("#parentUndertakingName", "Holdings Ltd");
@@ -676,7 +682,10 @@ test.describe("File small company accounts page", () => {
     await page.fill("#dividendsUnpaid", "1000");
     expect(await notesOf()).toEqual({
       creditorsAfterFiveYears: 1000,
-      securedDebts: { amount: 5000, security: "A charge over the freehold." },
+      securedDebts: [
+        { line: "creditorsAfterOneYear", amount: 5000, security: "A charge over the freehold." },
+        { line: "bankLoansOverdrafts", amount: 800, security: "A debenture." },
+      ],
       exceptionalItems: "A one-off insurance receipt.",
       eventsAfterPeriod: "The company bought a van.",
       parentUndertaking: { name: "Holdings Ltd", registeredOffice: "1 High Street, Cardiff" },

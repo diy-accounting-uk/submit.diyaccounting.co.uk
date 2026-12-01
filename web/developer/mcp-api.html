@@ -2438,22 +2438,38 @@
           &quot;type&quot;: &quot;number&quot;
         },
         &quot;securedDebts&quot;: {
-          &quot;description&quot;: &quot;Debts secured on the company's assets&quot;,
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;amount&quot;: {
-              &quot;type&quot;: &quot;number&quot;,
-              &quot;description&quot;: &quot;Whole pounds&quot;
+          &quot;description&quot;: &quot;Schedule 1 paragraph 55(2): one row for each creditor line holding debts the company secured&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;line&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;enum&quot;: [
+                  &quot;bankLoansOverdrafts&quot;,
+                  &quot;tradeCreditors&quot;,
+                  &quot;otherCreditors&quot;,
+                  &quot;bankLoansAfterOneYear&quot;,
+                  &quot;amountsOwedToGroupUndertakings&quot;,
+                  &quot;creditorsAfterOneYear&quot;
+                ],
+                &quot;description&quot;: &quot;The balance sheet creditor line the secured debt sits under&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds secured, not more than the line&quot;
+              },
+              &quot;security&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The nature and form of the security the company gave&quot;
+              }
             },
-            &quot;security&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;The security the company gave&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;amount&quot;,
-            &quot;security&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;line&quot;,
+              &quot;amount&quot;,
+              &quot;security&quot;
+            ]
+          }
         },
         &quot;exceptionalItems&quot;: {
           &quot;description&quot;: &quot;The nature and amount of each exceptional item&quot;,
@@ -4623,22 +4639,38 @@
           &quot;type&quot;: &quot;number&quot;
         },
         &quot;securedDebts&quot;: {
-          &quot;description&quot;: &quot;Debts secured on the company's assets&quot;,
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;amount&quot;: {
-              &quot;type&quot;: &quot;number&quot;,
-              &quot;description&quot;: &quot;Whole pounds&quot;
+          &quot;description&quot;: &quot;Schedule 1 paragraph 55(2): one row for each creditor line holding debts the company secured&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;line&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;enum&quot;: [
+                  &quot;bankLoansOverdrafts&quot;,
+                  &quot;tradeCreditors&quot;,
+                  &quot;otherCreditors&quot;,
+                  &quot;bankLoansAfterOneYear&quot;,
+                  &quot;amountsOwedToGroupUndertakings&quot;,
+                  &quot;creditorsAfterOneYear&quot;
+                ],
+                &quot;description&quot;: &quot;The balance sheet creditor line the secured debt sits under&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds secured, not more than the line&quot;
+              },
+              &quot;security&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The nature and form of the security the company gave&quot;
+              }
             },
-            &quot;security&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;The security the company gave&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;amount&quot;,
-            &quot;security&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;line&quot;,
+              &quot;amount&quot;,
+              &quot;security&quot;
+            ]
+          }
         },
         &quot;exceptionalItems&quot;: {
           &quot;description&quot;: &quot;The nature and amount of each exceptional item&quot;,

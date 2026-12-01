@@ -16,6 +16,7 @@ import {
   smallCompanyLinesFromOpeningBalance,
   smallCompanyLinesFromPublishedBalanceSheet,
   roundSmallCompanyBalanceSheet,
+  scheduleOneNotesFromRegisters,
 } from "@app/services/smallCompanyAccountsFromResults.js";
 import { smallCompanyProfitAndLossFromPublishedAccount } from "@app/services/ct600Figures.js";
 import { buildSmallCompanyAccounts, format2ProfitAndLossProblems, profitAndLossProblems } from "@app/services/smallCompanyAccountsIxbrl.js";
@@ -306,13 +307,30 @@ describe("the registers of a Company book fill the Schedule 1 notes", () => {
   test("a book with a charge and a dividend fills both notes", async () => {
     const session = await withRegisters();
     const accounts = await deriveSmallCompanyAccounts({ book: session.book, lines: session.lines });
-    expect(accounts.securedDebts).toEqual({
-      amount: 45000,
-      security: "A charge over the freehold at 1 Test Street held by the lending bank.",
-    });
+    const security = "A charge over the freehold at 1 Test Street held by the lending bank.";
+    const { bankLoansOverdrafts = 0 } = accounts.balanceSheet.currentYear;
+    expect(accounts.securedDebts).toEqual([
+      ...(bankLoansOverdrafts > 0 ? [{ line: "bankLoansOverdrafts", amount: bankLoansOverdrafts, security }] : []),
+      { line: "creditorsAfterOneYear", amount: 45000, security },
+    ]);
     expect(accounts.dividends).toEqual({ declared: 4000 });
     expect(accounts.notes.join(" ")).toContain("register of charges");
     expect(accounts.notes.join(" ")).toContain("dividends register");
+  });
+
+  test("a charge secures the bank overdraft within one year as well as the creditors after one year", () => {
+    const book = { charges: [{ description: "all the company's assets", holder: "the bank" }] };
+    const { notes } = scheduleOneNotesFromRegisters(
+      book,
+      { bankLoansOverdrafts: 2500, creditorsAfterOneYear: 9000, amountsOwedToDirectors: 1000 },
+      "2025-04-01",
+      "2026-03-31",
+    );
+    const security = "A charge over all the company's assets held by the bank.";
+    expect(notes.securedDebts).toEqual([
+      { line: "bankLoansOverdrafts", amount: 2500, security },
+      { line: "creditorsAfterOneYear", amount: 8000, security },
+    ]);
   });
 
   test("a book with neither register leaves both notes to the director", async () => {

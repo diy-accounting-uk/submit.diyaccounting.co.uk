@@ -763,6 +763,17 @@ function debtorsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
   });
 }
 
+// The creditor items a debt the company secured may sit under, by the balance sheet line that holds
+// it, with the label the note prints and whether it falls due after more than one year.
+export const SECURED_CREDITOR_LINES = {
+  bankLoansOverdrafts: { label: "Bank loans and overdrafts", afterOneYear: false },
+  tradeCreditors: { label: "Trade creditors", afterOneYear: false },
+  otherCreditors: { label: "Other creditors", afterOneYear: false },
+  bankLoansAfterOneYear: { label: "Bank loans", afterOneYear: true },
+  amountsOwedToGroupUndertakings: { label: "Amounts owed to group undertakings", afterOneYear: true },
+  creditorsAfterOneYear: { label: "Creditors", afterOneYear: true },
+};
+
 /**
  * The Schedule 1 notes a small company gives when it has something to say: creditors due after more
  * than five years and secured debts, exceptional items, events after the reporting period, the
@@ -786,12 +797,24 @@ export function scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, 
       })}</p>`,
     );
   }
-  if (input.securedDebts) {
+  if (input.securedDebts?.length) {
+    // Schedule 1 paragraph 55(2): for each creditor item, the debts secured and the security given.
+    // The total is tagged; the items, with their security, are the creditors free-text comment.
+    const total = input.securedDebts.reduce((sum, debt) => sum + debt.amount, 0);
+    const items = input.securedDebts.map((debt) => {
+      const { label, afterOneYear } = SECURED_CREDITOR_LINES[debt.line];
+      const sentence = afterOneYear
+        ? "{line}, falling due after more than one year: £{amount}. {security}"
+        : "{line}, falling due within one year: £{amount}. {security}";
+      return `<li class="secured-debt secured-${debt.line}">${escapeXmlText(
+        accountsText(sentence, { line: accountsText(label), amount: formatMonetary(debt.amount), security: debt.security }),
+      )}</li>`;
+    });
     creditorsParagraphs.push(
-      `<p>${accountsText("Debts secured on the company's assets: £{amount}. {security}", {
-        amount: money("liabilitiesSecuredByAssets", refs.currentInstant, input.securedDebts.amount),
-        security: renderTextFact("creditorsComment", refs.current, input.securedDebts.security),
+      `<p>${accountsText("Debts secured on the company's assets: £{amount}.", {
+        amount: money("liabilitiesSecuredByAssets", refs.currentInstant, total),
       })}</p>`,
+      `<ix:nonNumeric name="${qname(CONCEPTS.creditorsComment)}" contextRef="${refs.current}"><ul class="secured-debts">${items.join("")}</ul></ix:nonNumeric>`,
     );
   }
   if (creditorsParagraphs.length) notes.push({ title: accountsText("Creditors"), html: creditorsParagraphs.join("\n") });
