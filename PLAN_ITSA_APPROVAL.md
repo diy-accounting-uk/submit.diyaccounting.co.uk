@@ -586,6 +586,133 @@ The built Income Tax (MTD) work files the self-employment and property updates a
 - CIS Deductions (MTD) 3.0 is the subcontractor's deductions suffered (create, amend, delete, retrieve), not the contractor's CIS300 return (https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/cis-deductions-api/3.0). 894,100 subcontractors were registered at 31 March 2023 (the report's source).
 - The APIs, as the report's per-API verdicts class them: needed for most customers are CIS Deductions 3.0, Individuals Dividends Income 2.0, Savings Income 2.0, Employments Income 2.0, Pensions Income 2.0, Reliefs 3.0 and Business Income Source Summary 3.0; needed by fewer are Other Income 3.0, Charges 3.0, Capital Gains Income 3.0, Foreign Income 2.0, State Benefits 2.0, Partner Income 1.0, Other Deductions 2.0, Expenses 3.0, Disclosures 2.0 and Insurance Policies Income 2.0.
 
+### The design
+
+Read on 2026-12-01 from each API's page and OpenAPI file on developer.service.hmrc.gov.uk (`/api-documentation/docs/api/service/<api>/<version>/oas/file` and the files it references). Every add-on API is user-restricted under `read:self-assessment` and `write:self-assessment`, the scopes the Income Tax activities already ask for (`hmrcScopesRequired` in `web/public/submit.catalogue.toml`), so no new HMRC grant is needed. Each takes the tax year in the path, and refuses one before its minimum or after its maximum.
+
+#### Which APIs the product uses
+
+The test is what a sole trader or landlord in Income Tax (MTD) needs on their final declaration.
+
+| API | Verdict | Why |
+|---|---|---|
+| CIS Deductions 3.0 | include (IAX2) | a self-employed subcontractor's deductions suffered; the DIYA-GL book already holds them |
+| Individuals Dividends Income 2.0 | include, the UK dividends summary only (IAX3) | foreign dividends and the directorship information are for fewer customers |
+| Individuals Savings Income 2.0 | include, the UK accounts only (IAX3) | securities and foreign interest are for fewer customers |
+| Individuals Employments Income 2.0 | include (IAX3) | a sole trader with a PAYE job; HMRC holds the employment from RTI |
+| Individuals Pensions Income 2.0 | include (IAX3) | foreign pensions and overseas pension contributions only; a UK pension reaches HMRC as an employment with `occupationalPension`, and the State Pension as a state benefit |
+| Individuals Reliefs 3.0 | include pension contributions and Gift Aid (IAX4) | investment, foreign and other reliefs are for fewer customers |
+| Business Income Source Summary 3.0 | include (IAX5) | the year-to-date totals of each business, read only |
+| Individuals State Benefits 2.0 | include (IAX4) | the State Pension and Jobseeker's or Employment and Support Allowance are taxable and common in this customer base |
+| Individuals Charges 3.0 | include the High Income Child Benefit Charge only (IAX4) | pension charges and the Winter Fuel Payment are for fewer customers |
+| Individuals Other Income 3.0 | exclude | HMRC titles it "[test only]"; it has no production use |
+| Capital Gains Income 3.0, Foreign Income 2.0, Partner Income 1.0, Other Deductions 2.0, Expenses 3.0, Disclosures 2.0, Insurance Policies Income 2.0 | exclude for now | each serves a minority (residential disposals, seafarers, partners, employment expenses, Class 2 voluntary contributions, policy gains); each can follow as its own row on the same pattern |
+
+#### The endpoints each add-on uses
+
+Submit's routes follow the existing Income Tax routes: one path per add-on under `/api/v1/hmrc/itsa/`, with the NINO, the tax year and any id as query parameters or in the body, and one asynchronous Lambda per method (the `hmrcItsaLossesAndClaims*.js` pattern: an ingest handler, an SQS worker and an async-requests table). A GET route has its HEAD route beside it.
+
+| Add-on | Submit route | Lambda | HMRC endpoint |
+|---|---|---|---|
+| CIS | `GET /api/v1/hmrc/itsa/cis-deductions` | `hmrcItsaCisDeductionsGet.js` | `GET /individuals/deductions/cis/{nino}/current-position/{taxYear}/{source}` (source `all`) |
+| CIS | `POST /api/v1/hmrc/itsa/cis-deductions` | `hmrcItsaCisDeductionsPost.js` | `POST /individuals/deductions/cis/{nino}/amendments` |
+| CIS | `PUT /api/v1/hmrc/itsa/cis-deductions` | `hmrcItsaCisDeductionsPut.js` | `PUT /individuals/deductions/cis/{nino}/amendments/{submissionId}` |
+| CIS | `DELETE /api/v1/hmrc/itsa/cis-deductions` | `hmrcItsaCisDeductionsDelete.js` | `DELETE /individuals/deductions/cis/{nino}/amendments/{submissionId}/{taxYear}` |
+| Dividends | `GET`, `PUT`, `DELETE /api/v1/hmrc/itsa/dividends` | `hmrcItsaDividendsGet.js`, `…Put.js`, `…Delete.js` | `/individuals/dividends-income/uk/{nino}/{taxYear}` |
+| Savings | `GET /api/v1/hmrc/itsa/savings-accounts` | `hmrcItsaSavingsAccountsGet.js` | `GET /individuals/savings-income/uk-accounts/{nino}` |
+| Savings | `POST /api/v1/hmrc/itsa/savings-accounts` | `hmrcItsaSavingsAccountsPost.js` | `POST /individuals/savings-income/uk-accounts/{nino}` |
+| Savings | `GET`, `PUT /api/v1/hmrc/itsa/savings` | `hmrcItsaSavingsGet.js`, `…Put.js` | `/individuals/savings-income/uk-accounts/{nino}/{taxYear}/{savingsId}` |
+| Employments | `GET /api/v1/hmrc/itsa/employments` | `hmrcItsaEmploymentsGet.js` | `GET /individuals/employments-income/{nino}/{taxYear}` (the list) |
+| Employments | `POST /api/v1/hmrc/itsa/employments` | `hmrcItsaEmploymentsPost.js` | `POST /individuals/employments-income/{nino}/{taxYear}` (a custom employment) |
+| Employments | `DELETE /api/v1/hmrc/itsa/employments` | `hmrcItsaEmploymentsDelete.js` | `DELETE /individuals/employments-income/{nino}/{taxYear}/{employmentId}` (a custom one) |
+| Employments | `GET`, `PUT /api/v1/hmrc/itsa/employment-pay` | `hmrcItsaEmploymentPayGet.js`, `…Put.js` | `/individuals/employments-income/{nino}/{taxYear}/{employmentId}/financial-details` |
+| Employments | `POST /api/v1/hmrc/itsa/employment-ignore` | `hmrcItsaEmploymentIgnorePost.js` | `POST …/{employmentId}/ignore` or `…/unignore`, by a body field |
+| Pensions | `GET`, `PUT`, `DELETE /api/v1/hmrc/itsa/pensions-income` | `hmrcItsaPensionsIncomeGet.js`, `…Put.js`, `…Delete.js` | `/individuals/pensions-income/{nino}/{taxYear}` |
+| Pension contributions | `GET`, `PUT`, `DELETE /api/v1/hmrc/itsa/pension-reliefs` | `hmrcItsaPensionReliefsGet.js`, `…Put.js`, `…Delete.js` | `/individuals/reliefs/pensions/{nino}/{taxYear}` |
+| Gift Aid | `GET`, `PUT`, `DELETE /api/v1/hmrc/itsa/gift-aid` | `hmrcItsaGiftAidGet.js`, `…Put.js`, `…Delete.js` | `/individuals/reliefs/charitable-giving/{nino}/{taxYear}` |
+| State benefits | `GET`, `POST`, `DELETE /api/v1/hmrc/itsa/state-benefits` | `hmrcItsaStateBenefitsGet.js`, `…Post.js`, `…Delete.js` | `GET`/`POST /individuals/state-benefits/{nino}/{taxYear}`, `DELETE …/{benefitId}` |
+| State benefits | `PUT /api/v1/hmrc/itsa/state-benefit-amounts` | `hmrcItsaStateBenefitAmountsPut.js` | `PUT /individuals/state-benefits/{nino}/{taxYear}/{benefitId}/amounts` |
+| Child Benefit charge | `GET`, `PUT`, `DELETE /api/v1/hmrc/itsa/child-benefit-charge` | `hmrcItsaChildBenefitChargeGet.js`, `…Put.js`, `…Delete.js` | `/individuals/charges/high-income-child-benefit/{nino}/{taxYear}` |
+| Year to date | `GET /api/v1/hmrc/itsa/income-summary` | `hmrcItsaIncomeSummaryGet.js` | `GET /individuals/self-assessment/income-summary/{nino}/{typeOfBusiness}/{taxYear}/{businessId}` |
+
+That is 35 Lambdas: 4 for CIS, 17 for IAX3, 13 for IAX4 and 1 for IAX5. Not used: CIS's `source` other than `all`; savings' account rename and `other` (securities, foreign interest); the custom employment amend (a delete and an add does it), student loan benefits in kind, non-PAYE and other employment income; the reliefs' investment, foreign and other endpoints; the state benefit amend of dates and ignore; the other charges.
+
+#### The fields each page offers
+
+| Add-on | Fields the page offers (HMRC's names) |
+|---|---|
+| CIS | per contractor: `contractorName`, `employerRef` (HMRC's format `123/AB45678`), `fromDate` and `toDate` (the tax year, 6 April to 5 April); per tax month: `deductionFromDate`, `deductionToDate`, `deductionAmount`, `grossAmountPaid`, `costOfMaterials`. The read shows HMRC's `totalDeductionAmount`, `totalGrossAmountPaid`, `totalCostOfMaterials`, and each line's `source` (`contractor` lines are HMRC's and cannot be changed; `customer` lines are the person's) |
+| Dividends | `ukDividends`, `otherUkDividends` |
+| Savings | an account's `accountName`; per account and year `taxedUkInterest`, `untaxedUkInterest` |
+| Employments | the list's HMRC and custom employments; a custom employment's `employerName`, `employerRef`, `startDate`, `cessationDate`, `payrollId`, `occupationalPension`; the financial details' pay and tax taken off (`employment.pay.taxablePayToDate`, `employment.pay.totalTaxToDate`); ignore and unignore of an HMRC employment |
+| Pensions | `foreignPensions[]` (`countryCode`, `amountBeforeTax`, `taxTakenOff`, `specialWithholdingTax`, `foreignTaxCreditRelief`, `taxableAmount`); `overseasPensionContributions[]` (`customerReference`, `exemptEmployersPensionContribs`, `migrantMemReliefQopsRefNo`, `dblTaxationRelief`, `dblTaxationCountryCode`, `dblTaxationArticle`, `dblTaxationTreaty`) |
+| Pension contributions | `pensionReliefs.regularPensionContributions`, `oneOffPensionContributionsPaid`, `retirementAnnuityPayments`, `paymentToEmployersSchemeNoTaxRelief`, `overseasPensionSchemeContributions` |
+| Gift Aid | `giftAidPayments.totalAmount`, `oneOffAmount`, `amountTreatedAsPreviousTaxYear`, `amountTreatedAsSpecifiedTaxYear`; `gifts.landAndBuildings`, `gifts.sharesOrSecurities`. For 2024-25 and before also `giftAidPayments.nonUkCharities` and `gifts.nonUkCharities` (`charityNames[]`, `totalAmount`); HMRC's 2025-26 schema drops them, so the page shows them only for the earlier years |
+| State benefits | `benefitType` (`statePension`, `statePensionLumpSum`, `jobSeekersAllowance`, `employmentSupportAllowance`, `incapacityBenefit`, `bereavementAllowance`, `otherStateBenefits`), `startDate`, `endDate`; per benefit `amount`, `taxPaid` |
+| Child Benefit charge | `amountOfChildBenefitReceived`, `numberOfChildren`, `dateCeased` |
+| Year to date | read only: `total.income`, `total.expenses`, `total.additions`, `total.deductions`, `total.accountingAdjustments`, `profit.net`, `profit.taxable`, `loss.net`, `loss.taxable`, `outstandingBusinessIncome`, for each business on the account and `typeOfBusiness` (`self-employment`, `uk-property`, `foreign-property`) |
+
+#### The pages
+
+| Row | Page | Where it is reached |
+|---|---|---|
+| IAX2 | `web/public/hmrc/itsa/cisDeductions.html` with `cisDeductions.page.js`: a table per contractor for the tax year, an add form with a line per tax month, amend and delete of the person's own lines | a step after "Year-end adjustments" on `dashboard.html` |
+| IAX3 | `web/public/hmrc/itsa/income.html` with `income.page.js`: four sections, dividends, savings, employments and pensions, each with its read, its form and its delete | a step on `dashboard.html` |
+| IAX4 | `web/public/hmrc/itsa/reliefs.html` with `reliefs.page.js`: four sections, pension contributions, Gift Aid, state benefits and the Child Benefit charge | a step on `dashboard.html` |
+| IAX5 | a "Year to date" panel on `dashboard.html` (`dashboard.page.js`): one line per business with income, expenses and net profit or loss, read when a business is picked | the dashboard itself |
+
+Each page uses the year-end field pattern of `web/public/lib/itsa-year-end-fields.js`, the money inputs, the failure panel and the stages of `window.fileWithHmrc`, and its Welsh text in `i18n/cy.toml` (with `npm run build:welsh`, which writes the `web/public/cy/hmrc/itsa/` pages). Each write keeps a submission record, so `web/public/lib/receipt-kind.js` gains one kind per add-on (`itsa-cis-deductions`, `itsa-dividends`, `itsa-savings`, `itsa-employments`, `itsa-pensions-income`, `itsa-pension-reliefs`, `itsa-gift-aid`, `itsa-state-benefits`, `itsa-child-benefit-charge`). No add-on write spends a token: the final declaration carries the year's token, so none joins OpsStack's token charge sources.
+
+Each row adds one page activity to `web/public/submit.catalogue.toml` (`itsa-cis`, `itsa-income`, `itsa-reliefs`; IAX5's panel sits under `self-employed-read`), with `self-employed-read`'s bundles, `tokenCost = 0`, the page path, a name that says "preview", and environments without `prod` until UH3. The API paths sit under the `^/api/v1/hmrc/itsa.*` catch-all of `self-employed` already.
+
+#### The DIYA-GL book lines that feed them
+
+- **CIS (IAX2).** A self-employed book's sales lines carry `diya-gl:cisDeduction`, the tax a contractor customer took off (`@diy-accounting-uk/diya-gl` `app/lib/scenario-extractor.js`, `CIS_DEDUCTION_FIELD`; the Self Employed workbook's sales column W). The books import card gains a kind, `itsa-cis`, in `web/public/widgets/books-import.js`, read by a new module `web/public/lib/cis-from-book.js` from the card's `source.lines`. It groups the sales lines that carry a deduction by customer (the line's `detailComment`) and by tax month (the 6th to the 5th). Per contractor and month, `deductionAmount` is the sum of the deductions and `grossAmountPaid` the sum of the lines' amounts. The book holds no contractor employer reference and no cost of materials, so the page asks for the employer reference once per contractor and leaves the materials blank. A diya-gl column for the employer reference is a spreadsheets row, not IAX2's.
+- **The others.** A self-employed or property book holds no dividends, interest, pay, pensions, reliefs or benefits, so IAX3 and IAX4 take no book feed: the person types the figures, or copies them from the SA100 pages of the Self Assessment build (`PLAN_SELF_ASSESSMENT.md`), whose field rules the pages share.
+- **Year to date (IAX5).** BISS reads what HMRC holds; nothing is fed.
+
+#### The simulator
+
+One route file per API under `app/http-simulator/routes/`, each registered with one import and one call in `app/http-simulator/server.js`, and stateful as the sandbox is: a write is read back, and a delete removes it. State is kept in `app/http-simulator/state/store.js` beside the foreign properties (`addForeignProperty`), and cleared by its `reset()`. Each route refuses a body that HMRC's schema refuses (missing required fields, a value out of range), checks the tax year's format, and answers HMRC's codes (`FORMAT_NINO`, `FORMAT_TAX_YEAR`, `RULE_TAX_YEAR_NOT_SUPPORTED`, `MATCHING_RESOURCE_NOT_FOUND`, `RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED`).
+
+| Row | Route files |
+|---|---|
+| IAX2 | `itsa-cis-deductions.js` (a `submissionId` per create; a GET returns the contractor's lines HMRC holds as `source: contractor` beside the person's as `customer`, seeded for the simulator's test NINO) |
+| IAX3 | `itsa-dividends.js`, `itsa-savings.js` (an account list and a `savingsId` per account), `itsa-employments.js` (one HMRC employment seeded per test NINO, custom ones added, ignore and unignore), `itsa-pensions-income.js` |
+| IAX4 | `itsa-reliefs.js` (pensions and charitable giving), `itsa-state-benefits.js` (one HMRC State Pension seeded, a `benefitId` per create), `itsa-charges.js` |
+| IAX5 | `itsa-income-summary.js` (totals worked from the period summaries the simulator holds for the business; 404 `MATCHING_RESOURCE_NOT_FOUND` when it holds none) |
+
+#### Where the Lambdas go
+
+`HmrcItsaStack` holds 486 resources (CloudFormation's limit is 500) and `HmrcItsaPropertyStack` 39; an asynchronous Lambda costs about 19 (both measured on `main` at fcb2193). The 35 Lambdas need two new stacks of at most 21 Lambdas (about 410 resources) each:
+
+- `HmrcItsaAddOnsStack` (created by IAX2): CIS's 4, then IAX3's 17.
+- `HmrcItsaReliefsStack` (created by IAX4): IAX4's 13, then IAX5's 1.
+
+The routes split the same way between the API stacks (measured: `ApiStack` 331 resources, `ApiRoutesStack` 334, each held under 450 by `assertResourceTotalUnder`; a route costs about 2.7). `HmrcItsaAddOnsStack`'s 27 routes (21 and 6 HEAD) join `routesStackLambdaFunctions` in `SubmitApplication.java`, so `ApiRoutesStack` reaches about 407. `HmrcItsaReliefsStack`'s 19 routes (14 and 5 HEAD) join `lambdaFunctions`, so `ApiStack` reaches about 382. Any other row that adds routes in the same waves (ISA3's stack) counts against the same two budgets.
+
+Each Lambda's async-requests table is a `DataStack` table (`ensureTable`, with PITR and TTL; `DataStack` holds 261 resources, about 3.8 a table). The names go in a new names class, `infra/main/java/co/uk/diyaccounting/submit/names/HmrcItsaAddOnsNames.java`, joined to `SubmitSharedNames.java` by IAX2 and appended to by IAX3 to IAX5.
+
+#### The files each row creates and changes
+
+| Row | Creates | Changes |
+|---|---|---|
+| IAX2 | `app/functions/hmrc/hmrcItsaCisDeductions{Get,Post,Put,Delete}.js` and their unit tests; `app/http-simulator/routes/itsa-cis-deductions.js` and its test; `web/public/lib/services/itsa-add-ons-service.js` (the browser client of every add-on, beside `hmrc-service.js`); `web/public/lib/cis-from-book.js` and its unit test; `web/public/hmrc/itsa/cisDeductions.html`, `cisDeductions.page.js` and their browser test; `behaviour-tests/itsaCisDeductions.behaviour.test.js`; `infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaAddOnsStack.java`, `names/HmrcItsaAddOnsNames.java` and `infra/test/java/co/uk/diyaccounting/submit/stacks/HmrcItsaAddOnsStackTest.java` | `SubmitApplication.java`, `SubmitSharedNames.java`, `DataStack.java`, `DataNames.java`, `app/bin/server.js`, `app/bin/dynamodb.js`, `app/http-simulator/server.js`, `app/http-simulator/state/store.js`, `web/public/widgets/books-import.js`, `web/public/hmrc/itsa/dashboard.html`, `web/public/lib/receipt-kind.js`, `web/public/submit.catalogue.toml` and its four tests, `i18n/cy.toml`, `playwright.config.js`, `package.json`, `.github/behaviour-simulator-suites.json`, `.github/behaviour-probe-suites.json`, `.env.test`, `.env.simulator`, `.env.proxy`, `scripts/salt-rotation-tables.json`, `infra/test/resources/lambda-env-allowlist.txt` if the scan flags an import, `web/public/docs/api/openapi.json` (regenerated), and the counts in `SubmitApplicationCdkResourceTest.java`, `SubmitEnvironmentCdkResourceTest.java` and `DataStackTest.java` |
+| IAX3 | the 17 Lambdas `app/functions/hmrc/hmrcItsa{Dividends,SavingsAccounts,Savings,Employments,EmploymentPay,EmploymentIgnore,PensionsIncome}*.js` and their unit tests; `app/http-simulator/routes/itsa-{dividends,savings,employments,pensions-income}.js` and their tests; `web/public/hmrc/itsa/income.html`, `income.page.js` and their browser test; `behaviour-tests/itsaIncome.behaviour.test.js` | `HmrcItsaAddOnsStack.java`, `HmrcItsaAddOnsNames.java`, `DataStack.java`, `DataNames.java`, `app/bin/server.js`, `app/bin/dynamodb.js`, `app/http-simulator/server.js`, `app/http-simulator/state/store.js`, `web/public/lib/services/itsa-add-ons-service.js`, `web/public/hmrc/itsa/dashboard.html`, `web/public/lib/receipt-kind.js`, `web/public/submit.catalogue.toml` and its tests, `i18n/cy.toml`, `playwright.config.js`, `package.json`, the two suite lists under `.github/`, the three `.env` files, `scripts/salt-rotation-tables.json`, `openapi.json`, and the counts in the three CDK tests and `HmrcItsaAddOnsStackTest.java` |
+| IAX4 | the 13 Lambdas `app/functions/hmrc/hmrcItsa{PensionReliefs,GiftAid,StateBenefits,StateBenefitAmounts,ChildBenefitCharge}*.js` and their unit tests; `app/http-simulator/routes/itsa-{reliefs,state-benefits,charges}.js` and their tests; `web/public/hmrc/itsa/reliefs.html`, `reliefs.page.js` and their browser test; `behaviour-tests/itsaReliefs.behaviour.test.js`; `infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaReliefsStack.java` and `infra/test/java/co/uk/diyaccounting/submit/stacks/HmrcItsaReliefsStackTest.java` | `SubmitApplication.java`, `SubmitSharedNames.java`, `HmrcItsaAddOnsNames.java`, `DataStack.java`, `DataNames.java`, and the same registries, client, receipt kinds, catalogue, Welsh, suite lists, `.env` files, salt list, `openapi.json` and counts as IAX3 |
+| IAX5 | `app/functions/hmrc/hmrcItsaIncomeSummaryGet.js` and its unit test; `app/http-simulator/routes/itsa-income-summary.js` and its test | `HmrcItsaReliefsStack.java`, `HmrcItsaAddOnsNames.java`, `DataStack.java`, `DataNames.java`, `app/bin/server.js`, `app/bin/dynamodb.js`, `app/http-simulator/server.js`, `web/public/lib/services/itsa-add-ons-service.js`, `web/public/hmrc/itsa/dashboard.html` and `dashboard.page.js` (the panel) and the dashboard's browser test, `i18n/cy.toml`, the three `.env` files, `scripts/salt-rotation-tables.json`, `openapi.json`, and the counts. No behaviour suite, so neither `playwright.config.js` nor `package.json` |
+
+Against the other batches of their waves (`PLAN_WAVE_SET_CAIRN.md`):
+
+- W3: ISA3 owns `DataStack.java` and `DataNames.java`, and ISA4 owns `dashboard.html`. IAX3's tables and its dashboard step therefore move into those batches as commits of their own, or IAX3 waits for W4.
+- W2, W4 and W5: no other batch names a file IAX2, IAX4 or IAX5 changes. ISA7 (W5) owns `playwright.config.js` and `package.json`, which IAX5 does not touch.
+- The Java registries (`SubmitApplication.java`, `SubmitSharedNames.java`) change in W2 (IAX2) and W4 (IAX4); ISA3 changes them in W3.
+- Every IAX row raises the counts in `SubmitApplicationCdkResourceTest.java` and `SubmitEnvironmentCdkResourceTest.java`, each change in its own commit named "from -> to".
+
+#### The order of the build
+
+IAX2 first: it sets the pattern the others copy (the stack, the names class, the browser client, the page, the simulator route, the behaviour suite). IAX3 next, in the order dividends, savings, pensions, employments: the simplest first, and employments, with HMRC-held and custom records, last. Then IAX4: pension contributions, Gift Aid, the Child Benefit charge, state benefits. Then IAX5, which reads what the others' businesses hold. IAX6 then runs a sandbox year through `scripts/itsa-sandbox-year.js` with every add-on set, and the final declaration's calculation shows each kind of income and relief.
+
 ### Tasks
 
 | # | Task | Owner | Model | Size | Follows |

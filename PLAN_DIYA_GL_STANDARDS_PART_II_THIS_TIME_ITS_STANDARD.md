@@ -250,6 +250,110 @@ Known on 2026-11-30: DIY Accounting Limited is registered with the ICO (fee paid
 - **Tests**: the amend journey on the simulator lane records a revision in the book.
 - **Achieves**: the book's register matches what Companies House and HMRC hold after an amendment.
 
+## 5. Design: journal postings, the accruals and prepayments accounts, and reversal (PII1)
+
+Read on spreadsheets `main` at `a0be4c32a`. The standards were read from the FRC's own text: FRS 105 (September 2024) and FRS 102 (September 2024), as published on frc.org.uk. The balance sheet formats were read from Schedule 1 to the Small Companies and Groups (Accounts and Directors' Report) Regulations 2008 (SI 2008/409) on legislation.gov.uk. Code paths are in spreadsheets unless they start `submit:`.
+
+### 5.1 What the standards require
+
+- **The accrual basis.** FRS 105 paragraph 2.24: "A micro-entity shall prepare its financial statements using the accrual basis of accounting. On the accrual basis, items are recognised as assets, liabilities, equity, income or expenses when they satisfy the definitions and recognition criteria for those items." FRS 102 paragraph 2.48 says the same of any entity, "except for cash flow information". (Section 1 of this plan cites FRS 102 paragraph 2.36. That paragraph is about the potential to produce economic benefits; the accrual basis is 2.48.)
+- **A micro-entity shows both items as lines of their own.** FRS 105 paragraph 4.3 requires one of the formats in Section C of Part 1 of Schedule 1. Both formats list "Prepayments and accrued income" after current assets (Format 1 item D) and "Accruals and deferred income" after provisions (item J). Schedule 1 paragraph 1(1A) makes Section C's items "the only items which must be shown" for a micro-entity. Paragraph 4(2) lets directors combine only "items to which Arabic numbers are given in any of the formats set out in Section B". Section C's items carry letters only, and its one note covers creditors in Format 2. So a micro-entity's accounts show prepayments outside current assets and accruals as their own line. FRS 105 gives no other position.
+- **A small company may fold them into debtors and creditors.** FRS 102 paragraph 1A.12 requires a balance sheet under Part 1 of Schedule 1, and paragraph 1AA.1 lists the three ways: the formats as set out, an abridged balance sheet, or an adapted one. Section B note (6) says prepayments and accrued income "may alternatively be included under item C.II.3", inside debtors. Note (7) says accruals and deferred income "may be shown under item J or included under item E.4 or H.4, or both". Note (8) says net current assets must take prepayments into account "wherever shown".
+- **The concepts.** The FRC taxonomy's 2026 concept list (`app/data/frc-taxonomy/2026.json`) holds `PrepaymentsAccruedIncome`, `PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal`, `AccruedLiabilities`, `AccruedLiabilitiesDeferredIncome` and `AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal`. It has no `AccrualsDeferredIncome`.
+- **Reversal** is a bookkeeping method. No FRS 105 or FRS 102 paragraph governs it.
+
+**Corrections to section 4.** Two statements there do not hold, and the tasks follow this section instead:
+
+1. Section 4.1 says FRS 105 lets prepayments and accrued income sit in debtors and accruals and deferred income sit in creditors. It does not: the micro-entity formats show both as lines of their own (above). The small company formats allow it.
+2. The PII1 brief names the FRS 102 concept `AccrualsDeferredIncome`, which the taxonomy does not have.
+
+### 5.2 The posting rule for an in-year journal line
+
+- **The rule.** A posted journal line that is not an opening line posts its own `debitCreditCode` and `amount` to its own `accountMainID`. `postingsOf` (`app/lib/posting-rules.js` line 293) sends an `OB-` line to `openingPostings` (line 257) as today, and any other journal line to a new `journalPostings`. `reasonApart` (line 278) drops the in-year exclusion at line 281. `POSTING_RULES` (line 128) gains an "in-year journal" entry.
+- **The accounts a journal may not post to.** Some accounts get their year's figure from a register, and a journal on them would double count or go unread:
+  - the fixed asset cost accounts 0000 to 0040, fixed asset purchases 5900 and disposals 4006 (the asset schedule);
+  - stock 1100 (the stock count);
+  - the bank accounts 1200 to 1230 (the bank sheets: `ltdBankClosings`, `app/lib/diya-gl-roll-forward.js` line 202, closes each from its sheet);
+  - corporation tax 2300 (the computation);
+  - share capital 3000 (the share register).
+
+  A journal line on one of them is listed apart with that reason (report before reject), and `addJournalEntry` (`app/lib/diya-gl-edits.js` line 479) refuses to write one.
+- **The month.** A journal line lands in the month of its `postingDate`, counted from the period start. Profit and loss rows take it in that month's figure, so the management profit and loss shows it. Balance sheet rows take it in the closing balance.
+- **The trial balance row of each account** is the row that already takes that account. The engine builds it from the tables it keeps:
+
+| Accounts | Trial balance row |
+| --- | --- |
+| Sales 4000, 4001, 4002, 4003, 4004, 4005 | 53, 54, 55, 56, 57, 81, through `SALES_ANALYSIS_COLUMNS` (`app/lib/calculators/ltd.js` line 67) |
+| Purchases (`LTD_PURCHASE_CODE_MAP`, `app/lib/scenario-extractor.js` line 27) | the row its `PURCHASE_ANALYSIS_COLUMNS` column fills (ltd.js line 68): 60 to 62, 65, 66, 68 to 80, 84, 85, 90; 5800 and 5803 both 80 |
+| Trade debtors 1300, long-term debtors 1400 | 20, 37 |
+| 2100, 2150, 2160, 3200, 2410, 2200, 2400 | 28, 29, 30, 31, 32, 33, 34 |
+| 2500, 2600, 3100, 3300 | 39, 40, 43, 44 |
+| New 1350 and 2350 (section 5.3) | 21 and 27 |
+
+- **Where the engine changes.** `buildTrialBalance` (ltd.js line 1602) adds the journal movements, by row and month, into `monthly` (line 1713) and the closing rows. So does its attribution twin (the `unionOf` trial balance from line 2404). `trialBalance` in `app/lib/book-queries.js` (line 281) needs no change of its own: it posts through `postingsOf`.
+- A sole trader book keeps its journal lines apart as today. Part II's accrual claim is for Company accounts (section 1).
+
+### 5.3 The two Company accounts
+
+| | Prepayments and accrued income | Accruals and deferred income |
+| --- | --- | --- |
+| Number | 1350, between trade debtors 1300 and long-term debtors 1400 | 2350, between corporation tax 2300 and PAYE 2400 |
+| Chart table, class, side | `assets`, asset, D | `liabilities`, liability, C |
+| `OPENING_BALANCE_LINES` key (`app/lib/scenario-extractor.js` line 250) | `prepayments_accrued_income` | `accruals_deferred_income` |
+| Trial balance row | 21 | 27 |
+| Published balance sheet (PubBalSht) | row 14, after current assets (Format 1 item D) | row 32, after the creditors due after more than one year (item J) |
+| FRS 105 line | `prepaymentsAccruedIncome`, concept `PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal`, outside current assets | `accrualsDeferredIncome`, concept `AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal` |
+| FRS 102 Section 1A | inside debtors (note (6)): `prepayments`, concept `PrepaymentsAccruedIncome`, added to the debtors total | inside creditors due within one year (note (7)): `accruals`, concept `AccruedLiabilities` with the within-one-year member |
+
+- **Numbers.** Both numbers are free in the Company chart (`COMPANY_PLACEMENTS`, `app/lib/account-classes.js` line 116), in `OPENING_BALANCE_LINES` and in every example book.
+- **Placements.** Each account joins `COMPANY_PLACEMENTS` and `OPENING_BALANCE_LINES`. The class table builds the Company balance sheet accounts from that table (account-classes.js line 290).
+- **Trial balance rows 21 and 27.** Today they are the headings "Cash & Bank Receipts" and "CURRENT LIABILITIES", with no figures. Outside the row 91 audit sums (`SUM(D4:D90)` in each column), no formula in any sheet reads them, and the engine has no cell on either row. Inserting rows would move every cell the engine and the other sheets name.
+- **PubBalSht rows 14 and 32** are empty. Net current assets (F22) becomes `E13 + E14 - E20`, as note (8) requires. Net assets (F33) becomes `F26 - F31 - F32`. The comparative columns (A, B) follow the same pattern from the trial balance's opening column.
+- **The two regimes present the items differently.** FRS 105 has no other position, and FRS 102 allows the debtors and creditors placement. That placement is the one Submit's small company accounts already file (`submit:app/services/smallCompanyAccountsIxbrl.js` lines 86 to 93 and 485). Submit's micro-entity accounts already carry both items as optional headings (`submit:app/services/accountsIxbrlCommon.js` lines 193 and 194, with net current assets at line 1119).
+- **`accountsFacts`** (`app/lib/accounts-facts.js` line 86) adds `prepaymentsAccruedIncome` (E14) and `accrualsDeferredIncome` (F32) to `frs105`, and both lines join `FRS_105_LINES` (account-classes.js line 68). It adds `prepayments` (E14, also inside `debtors`) and `accruals` (F32) to `frs102`.
+- **What the accrual account covers.** It is for accruals and deferred income due within one year. Deferred income released over more than a year has no account here, and a book that needs one is a later task.
+
+### 5.4 The workbook (Financialaccounts.xlsx)
+
+- **A new sheet, Journals,** one row per journal line: date, reference, account (the book's number), debit, credit, reason, reverse on. Each row works out three figures: the trial balance row its account reaches (a lookup table on the sheet, holding the section 5.2 table), the month (1 to 12, from the date against the period start on Admin), and debit less credit.
+- **The trial balance takes journals in each month's empty column.** Each month's block holds one empty column inside its closing sum: N, Y, AJ, AU, BF, BQ, CB, CM, CX, DI, DT and EE, and month one's closing is `O = SUM(D:N)`. No cell in those columns is used today. Each cell takes `SUMIFS` over the Journals sheet for its own row and month. The closing balances and the final column (EJ) then carry the journals with no other formula changed.
+- **OpenAccounts** takes the two opening balances in its empty cells E17 (prepayments) and E27 (accruals). Its accuracy check (E37) adds `+E17-E27`, and trial balance D21 and D27 read them.
+- **Rows 21 and 27** take the two accounts' labels. The package builder writes the book's in-year journal lines to the Journals sheet (PII3).
+
+### 5.5 Marking an accrual or prepayment for reversal
+
+- **The field.** A line that is to reverse carries `diya-gl:reverseOn`, the ISO date of its reversal. Every line of the entry (one `documentReference`) carries the same date, which falls after the entry's `postingDate`. `addJournalEntry` takes it as a parameter. For an entry dated on the last day of the period, the books page and the MCP tool offer the day after the period end. `entryType` stays the gl-cor kind of the entry (`adjusting` for an accrual).
+- **Why a field and not an entry type.** A date says when to reverse. It also covers a reversal inside the year, such as a month-end accrual in a book kept monthly. XBRL GL's gl-usk module has elements named `reverse` and `reversingStdId` (the element list in `app/test/fixtures/xbrl-gl-2015-elements.json`). Their definitions were not read for this design, so the extension does not borrow their names.
+- **The reversal.** It is a mirror written through `reverseEntry` (`app/lib/diya-gl-edits.js` line 574) with `postingDate` set to the `reverseOn` date.
+  - A date inside the book's period is written when the entry is saved.
+  - A date after the period end is written by the roll forward into the new year's lines. Its `diya-gl:reversesEntry` names the prior year's entry number. The opening journal carries the accrual's balance, so the reversal nets it against the expense, and the next year's invoice then lands in full.
+- **Schema version diya-gl/4.**
+  - **What it adds.** The lines schema v4 is v3 plus `diya-gl:reverseOn` (a date). The book schema v4 is v3 with the format version "diya-gl/4".
+  - **Why a new version.** v3 is published and refuses an unknown field (`additionalProperties: false`, `diya-gl-lines-v3.schema.json` line 9), and Submit's pinned diya-gl 1.2.99 reads v2 and v3. An engine of that age also has no class for 1350 or 2350 and throws on an opening line it does not know (`openingPostings`). Today `schemaVersionOf` (`app/lib/app-resources.js` line 186) reads any book not marked "diya-gl/3" as v2, and a v4 book fails v2's schema (also `additionalProperties: false`). An older engine therefore refuses a v4 book at validation, before any figure.
+  - **The migration.** v3 to v4 happens in memory, as v2 to v3 does (`app/lib/diya-gl-v3.js`). No data changes: a v3 book has no `reverseOn` line and no 1350 or 2350 balance, so its figures are the same. `SCHEMA_VERSIONS` (app-resources.js line 165) gains v4, `schemaVersionOf` maps "diya-gl/4", and the engine saves v4.
+  - **Release order.** Submit pins a diya-gl release that reads v4 before any release writes it, as the bramble set does for v3.
+
+### 5.6 Which checks change
+
+- **`book-journal-reaches-no-report`** (`app/lib/book-checks.js` line 549) goes. In its place, **`book-journal-account-takes-journals`** warns on an in-year journal line on an account a register owns (section 5.2), naming the register.
+- **`book-journal-reverse-date`** warns when an entry's lines carry different `reverseOn` dates, or when the date is not after the entry's `postingDate`.
+- **`book-journal-reversal-written`** (PII4) warns when an entry's `reverseOn` falls inside the book's period and the book holds no line reversing it.
+- `book-journal-balances` (line 516) and `book-journal-has-reason` (line 537) stay. Every new check flips when one input is corrupted, as part I's rule asks.
+
+### 5.7 The roll forward
+
+- `ltdOpeningEntries` (`app/lib/diya-gl-roll-forward.js` line 318) sets `prepayments_accrued_income` from trial balance EJ21 and `accruals_deferred_income` from minus EJ27, beside the trade debtors and creditors.
+- `ensureAccounts` (line 455) declares 1350 or 2350 in the rolled chart when a balance is carried.
+- The roll forward writes the reversals that fall in the new year (section 5.5).
+- `rollForwardChecks` (line 692) adds that the rolled opening balances of 1350 and 2350 equal the prior year's closing ones.
+
+### 5.8 What each task takes from this section
+
+- **PII2:** sections 5.2, 5.3 (engine and `accountsFacts`), 5.5 (the schema v4 field, migration and validator) and 5.6. Its example book holds a year-end accrual and a prepayment.
+- **PII3:** section 5.4, with PubBalSht and OpenAccounts as in section 5.3.
+- **PII4:** the reversal in sections 5.5, 5.6 and 5.7.
+- **PII5:** reads `prepaymentsAccruedIncome` and `accrualsDeferredIncome` into Submit's micro-entity headings, and `prepayments` and `accruals` into the small company debtors and creditors lines. The MCP journal tool takes `reverseOn`.
+
 ## 7. The payroll ledger design (PII13)
 
 PII14 to PII17 build from this section, and `PLAN_MICRO_PAYROLL.md` PR2, PR3, PR4 and PR6 read it. Code paths are in `../spreadsheets.diyaccounting.co.uk` at `a0be4c3`. HMRC's rules are from GOV.UK, read on 2026-12-01:

@@ -39,9 +39,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 
 | Row | Writes | Before |
 |---|---|---|
-| PII1 | the journal and accruals design, Part II plan section 5 | spreadsheets W2 (PII2), W3 (PII3) |
 | PII9 | the GAAP evidence register, Part II plan section 6 | submit W8 (PII10) |
-| IAX1 | the add-ons design, `PLAN_ITSA_APPROVAL.md` | submit W2 (IAX2) |
 | CT35 | the specification and obligations record, private (HMRC's CT600 2027 feedback is due 2026-12-04) | CT37, after the deploy |
 
 **Left out:**
@@ -68,7 +66,7 @@ PII19 and PII18 both change the book schema (PII18 adds `lossesBroughtForward` t
 
 State: building. Wave branch `claude/cairn-w01` (a0be4c32a) in `../spreadsheets.diyaccounting.co.uk`. Dispatched 2026-12-01 00:55 UTC: currency to blizzard, filings to apex (after its setup); cedar is the integrator; dynamo is spare. Landed: none.
 
-**W2** (from W1's gated tip; needs PII1's design on `main`)
+**W2** (from W1's gated tip; PII1's design is on `main`)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
@@ -140,11 +138,11 @@ The wave branches live in this checkout as `claude/cairn-w01` and on. Code rows 
 
 `i18n/cy.toml`, `app/http-simulator/server.js`, `app/bin/server.js` (the Express routes) and `web/public/submit.catalogue.toml` are registries in every wave: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`. When W1 starts, the coordinator asks the operator for the `diya-submit-prod` yes that DRV1's batch needs.
 
-State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 to indigo, PII13 to jasper (on `main` 2026-12-01), PII9 to lantern, IAX1 to maple (kestrel's sync was refused); CT35 runs as a laptop agent; PII11 is done (8dd7bb8). IP1's Stripe prices run on the laptop when epoch's branch lands. Landed: none.
+State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 (indigo), PII13 (jasper) and IAX1 (maple) are on `main` 2026-12-01; PII9 to lantern; CT35 runs as a laptop agent; PII11 is done (8dd7bb8). IP1's Stripe prices run on the laptop when epoch's branch lands. Landed: none.
 
-**W2** (from W1's gated tip; IAX2 needs IAX1's design on `main`)
+**W2** (from W1's gated tip; IAX1's design is on `main`)
 
-When IAX1's design lands, the coordinator lists the files IAX2 to IAX5 name and checks each against the other batches of its wave (`DataStack.java` and the stack ISA3 owns, `web/public/hmrc/itsa/dashboard.html` that ISA4 owns). A shared file moves that change into the owning batch as its own commit, or the row to the next wave.
+IAX1's design names the files: IAX2 and IAX3 build `HmrcItsaAddOnsStack`, IAX4 and IAX5 `HmrcItsaReliefsStack`, each in its own wave. In W3, IAX3 appends to `DataStack.java`, `DataNames.java` and `web/public/hmrc/itsa/dashboard.html`, which ISA3 and ISA4 also change: in W3 those three files are registries, merged by union. The full API inventory is `docs-out/iax1.md` on maple's `claude/maple-iax1` (9daa90b3c); each IAX task gets it as `claude/cairn-iax1`.
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
