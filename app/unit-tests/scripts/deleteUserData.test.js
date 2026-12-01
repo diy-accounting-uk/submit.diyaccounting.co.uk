@@ -3,6 +3,7 @@
 
 // app/unit-tests/scripts/deleteUserData.test.js
 
+import { readFileSync } from "node:fs";
 import { describe, test, expect, vi } from "vitest";
 import { DeleteCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 
@@ -117,6 +118,16 @@ describe("TABLE_DEFS", () => {
 
   test("deletes a customer's VAT payment journeys", () => {
     expect(TABLE_DEFS).toContainEqual({ suffix: "vat-payment-journeys", sortKey: "clientJourneyId", action: "delete" });
+  });
+
+  test("an erasure deletes the customer's account activity history", () => {
+    expect(TABLE_DEFS).toContainEqual({ suffix: "account-activity", sortKey: "activityKey", action: "delete" });
+  });
+
+  test("a subject access export reads the customer's account activity history", () => {
+    const source = readFileSync("scripts/export-user-data.js", "utf8");
+    const list = source.slice(source.indexOf("const TABLE_SUFFIXES = ["), source.indexOf("];", source.indexOf("const TABLE_SUFFIXES = [")));
+    expect(list).toContain('"account-activity"');
   });
 });
 
