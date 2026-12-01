@@ -140,6 +140,23 @@ function lineField(name) {
   return field.describe(property.description);
 }
 
+// The line format names its own fields with a "diya-gl:" prefix. A tool's input property key must
+// match ^[a-zA-Z0-9_.-]{1,64}$ for the Anthropic API to accept the tool, so the tools take each such
+// field by its name without the prefix, and the line is built with the format's own names.
+const FORMAT_PREFIX = "diya-gl:";
+
+/** The input property key of a field of the line format. */
+export function inputKeyOf(name) {
+  return name.startsWith(FORMAT_PREFIX) ? name.slice(FORMAT_PREFIX.length) : name;
+}
+
+const FIELD_OF_INPUT_KEY = new Map(Object.keys(LINE_SCHEMA.properties).map((name) => [inputKeyOf(name), name]));
+
+/** A tool's input as a line of the format: each input key back to the field it stands for. */
+export function lineOfInput(fields) {
+  return Object.fromEntries(Object.entries(fields).map(([key, value]) => [FIELD_OF_INPUT_KEY.get(key) ?? key, value]));
+}
+
 const PAYROLL_FIELDS = [
   "diya-gl:employeeID",
   "diya-gl:grossPay",
@@ -152,13 +169,14 @@ const PAYROLL_FIELDS = [
 /**
  * The typed input of a tool that adds a line to one journal: every field of the line format except
  * the journal, which the tool sets, and the fields the tool leaves out; the required ones required.
- * @param {{required: string[], leaveOut: string[]}} fields
+ * Each property is keyed by inputKeyOf its field.
+ * @param {{required: string[], leaveOut: string[]}} fields - named as the line format names them
  */
 export function lineInputSchema({ required, leaveOut }) {
   const shape = {};
   for (const name of Object.keys(LINE_SCHEMA.properties)) {
     if (name === "sourceJournalID" || leaveOut.includes(name)) continue;
-    shape[name] = required.includes(name) ? lineField(name) : lineField(name).optional();
+    shape[inputKeyOf(name)] = required.includes(name) ? lineField(name) : lineField(name).optional();
   }
   return shape;
 }
@@ -172,7 +190,8 @@ function addLineTool({ journal, edit, tool, title, description, required = LINE_
     annotations: CHANGES_OUTSIDE_UNDOABLE,
     description,
     inputSchema: lineInputSchema({ required, leaveOut }),
-    handler: (session, fields = {}) => applyEdits(session, tool, [{ edit, params: { line: { ...fields, sourceJournalID: journal } } }]),
+    handler: (session, fields = {}) =>
+      applyEdits(session, tool, [{ edit, params: { line: { ...lineOfInput(fields), sourceJournalID: journal } } }]),
   };
 }
 

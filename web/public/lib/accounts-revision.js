@@ -228,6 +228,84 @@ export const NOTE_CONTROLLING_PARTY_FACTS = {
   name: "core:NameControllingParty",
 };
 
+// The going concern answer the accounts builders write: the basis as a hidden true or false fact,
+// the director's statement, and for accounts not prepared on that basis the reason, tagged, and the
+// basis they are prepared on, in the untagged sentence after it.
+export const NOTE_GOING_CONCERN_FACTS = {
+  basis: "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse",
+  statement: "core:DescriptionGoing-concernStatus",
+  notGoingConcernReason: "core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus",
+};
+
+// The opening of the material uncertainty sentence and of the preparation basis sentence, in each
+// language the builders write.
+const MATERIAL_UNCERTAINTY_OPENING = /(?:The directors are aware of material uncertainties|yn ymwybodol o ansicrwydd perthnasol)/;
+const PREPARATION_BASIS = /<p>(?:They have been prepared on this basis: |Maent wedi eu paratoi ar y sail hon: )([^<]*)<\/p>/;
+
+/**
+ * The director's going concern answer a filed document carries, as the accounts forms ask it: the
+ * basis (going-concern, material-uncertainty or not-going-concern), the statement, and for accounts
+ * not prepared on that basis the basis used; null when the document states no basis.
+ * @param {string} document - the filed iXBRL
+ * @returns {{goingConcernBasis: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}|null}
+ */
+export function goingConcernOf(document) {
+  const basis = textFactOf(document, NOTE_GOING_CONCERN_FACTS.basis);
+  if (basis === "false") {
+    const reason = textFactOf(document, NOTE_GOING_CONCERN_FACTS.notGoingConcernReason);
+    const preparation = PREPARATION_BASIS.exec(document)?.[1];
+    return {
+      goingConcernBasis: "not-going-concern",
+      ...(reason ? { goingConcernStatement: reason } : {}),
+      ...(preparation ? { goingConcernPreparationBasis: unescapeXmlText(preparation) } : {}),
+    };
+  }
+  if (basis !== "true") return null;
+  const statement = textFactOf(document, NOTE_GOING_CONCERN_FACTS.statement);
+  const uncertain = Boolean(statement) && MATERIAL_UNCERTAINTY_OPENING.test(document);
+  return {
+    goingConcernBasis: uncertain ? "material-uncertainty" : "going-concern",
+    ...(statement ? { goingConcernStatement: statement } : {}),
+  };
+}
+
+const GOING_CONCERN_BASIS_INPUT = {
+  "going-concern": "goingConcernBasisYes",
+  "material-uncertainty": "goingConcernBasisUncertain",
+  "not-going-concern": "goingConcernBasisNot",
+};
+
+/**
+ * Put a going concern answer into the accounts form's question and its two boxes; answers how many
+ * of them it filled.
+ * @param {{goingConcernBasis: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}|null} answer
+ */
+export function fillGoingConcern(answer) {
+  if (!answer) return 0;
+  let filled = 0;
+  const fill = (element, apply) => {
+    if (!element) return;
+    apply(element);
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+    filled += 1;
+  };
+  fill(document.getElementById(GOING_CONCERN_BASIS_INPUT[answer.goingConcernBasis]), (radio) => {
+    radio.checked = true;
+  });
+  if (answer.goingConcernStatement) {
+    fill(document.getElementById("goingConcernStatement"), (statementBox) => {
+      statementBox.value = answer.goingConcernStatement;
+    });
+  }
+  if (answer.goingConcernPreparationBasis) {
+    fill(document.getElementById("goingConcernPreparationBasis"), (basisBox) => {
+      basisBox.value = answer.goingConcernPreparationBasis;
+    });
+  }
+  return filled;
+}
+
 export const NOTE_ADVANCE_FACTS = {
   terms: "direp:DescriptionSpecificAdvanceOrCreditItsConditionsIndicativeInterestRateDirectors",
   balance: "direp:AdvancesCreditsDirectors",
@@ -691,6 +769,7 @@ export function notesOf(document) {
     shareCapital: shareCapital.shareCapital,
     taxNote: taxNoteOf(document, periodEnd),
     scheduleOne: scheduleOneNotesOf(document),
+    goingConcern: goingConcernOf(document),
     unreadable,
   };
 }
@@ -959,6 +1038,7 @@ function fillNotes(notes) {
   for (const field of policyFields) box(field).value = notes.policies[field];
   const morePolicies = policyFields.filter((field) => field !== "accountingPolicies" && field !== "goingConcernStatement");
   if (morePolicies.length && box("morePolicies")) box("morePolicies").open = true;
+  fillGoingConcern(notes.goingConcern);
 
   if (notes.controllingParty?.name) {
     box("controllingPartyNamed").checked = true;

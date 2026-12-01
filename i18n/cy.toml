@@ -31850,10 +31850,6 @@ cy = '''Ffurflen Dreth y Cwmni CT600 (2026) Fersiwn 3 cwmni cyfyngedig yn y DU.'
 hash = "d6e6833257b3"
 cy = '''Gyda chyfrifon micro-endid (FRS 105) neu gyfrifon cwmni bach (FRS 102 adran 1A), a’r cyfrifiad treth, yn iXBRL.'''
 
-[strings."ch-tax-return.the-supplementary-page-ct600a-for-loans-bc8a54"]
-hash = "bc8a548bf659"
-cy = '''Y dudalen atodol CT600A, ar gyfer benthyciadau i gyfranogwyr.'''
-
 [strings."ch-tax-return.a-short-accounting-period-of-less-a84e15"]
 hash = "a84e152ccfd3"
 cy = '''Cyfnod cyfrifyddu byr, o lai na 12 mis.'''
@@ -35115,3 +35111,43 @@ cy = '''Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach. Mae’r m
 [strings."itsa-cis.book-pick-paid"]
 hash = "a700d25124a4"
 cy = '''Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Pob mis yw’r mis y talodd y contractwr, lle mae derbynneb yn eich llyfr yn cario rhif yr anfoneb, neu ddyddiad yr anfoneb fel arall. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.'''
+
+[strings."ch-tax-return.the-supplementary-page-ct600a-for-loans-cb3287"]
+hash = "cb328720749e"
+cy = '''Y dudalen atodol CT600A, ar gyfer benthyciadau i gyfranogwyr. Caiff benthyciad a wnaed ar neu ar ôl 6 Ebrill 2026 ei ffeilio ar 33.75%, nid y gyfradd ddiweddarach o 35.75%, oherwydd mai dim ond 33.75% y mae rheolau ar-lein CThEF yn eu derbyn nes iddynt symud i RIM V1.995; mae’r ffurflen wedyn yn dangos llai o dreth nag sy’n ddyledus, felly diwygiwch hi pan fydd CThEF yn derbyn 35.75%.'''
+
+[strings."ch-tax-return.an-amended-return-for-a-period-7e8686"]
+hash = "7e8686028157"
+cy = '''Ffurflen ddiwygiedig ar gyfer cyfnod a ffeiliwyd eisoes drwy Submit.'''
+
+[strings."ch-tax-return.income-other-than-trading-profits-and-117a0c"]
+hash = "117a0cec9b07"
+cy = '''Incwm heblaw elw masnachu a llog: incwm busnes eiddo, enillion trethadwy, difidendau gan gwmnïau nad ydynt yn y DU, taliadau blynyddol, enillion anfasnachu ar asedau sefydlog anniriaethol, elw Treth Tunelledd ac incwm arall (blychau 175, 180 a 190 i 230).'''
+
+[strings."ch-tax-return.deductions-other-than-trading-losses-and-36fdbf"]
+hash = "36fdbf242165"
+cy = '''Didyniadau heblaw colledion masnachu a rhoddion cymwys: colledion ar gyfranddaliadau heb eu dyfynnu, treuliau rheoli, colledion busnes eiddo, diffygion a cholledion anfasnachu, lwfansau cyfalaf anfasnachu a rhyddhad grŵp (blychau 240 i 265, 290, 310 a 312).'''
+
+[strings."ch-tax-return.reliefs-and-credits-in-terms-of-7c4e95"]
+hash = "7c4e95b92c1e"
+cy = '''Rhyddhadau a chredydau o ran treth: Rhyddhad Treth Buddsoddi Cymunedol, Rhyddhad Trethiant Dwbl, rhyddhad cyfradd sylfaenol, Treth Gorfforaeth Ymlaen Llaw, a chredydau treth ymchwil a datblygu, creadigol, adfer tir, sicrwydd bywyd a blwyddyn gyntaf, gydag ad-daliadau treth grŵp a chredydau a ildiwyd (blychau 445 i 465, 530 i 580 a 610 i 615).'''
+
+[strings."ch-tax-return.research-and-development-creatives-land-remediation-095fe7"]
+hash = "095fe7e78638"
+cy = '''Gwariant uwch ar ymchwil a datblygu, gwaith creadigol, adfer tir ac ymchwil brechlynnau (blychau 650 i 685).'''
+
+[strings."ch-tax-return.capital-allowances-other-than-the-annual-cfcb94"]
+hash = "cfcb94307f1c"
+cy = '''Lwfansau cyfalaf heblaw’r lwfans buddsoddi blynyddol, treuliau llawn, y prif gronfa a’r gronfa cyfradd arbennig a lwfansau blwyddyn gyntaf: strwythurau ac adeiladau, adnewyddu safleoedd busnes, yr uwch-ddidyniad, ardaloedd menter, mannau gwefru cerbydau trydan a cherbydau allyriadau sero (blychau 691, 692, 711 i 730, 736 i 755, 765 a 770 i 772).'''
+
+[strings."ch-tax-return.a-company-in-a-group-that-374250"]
+hash = "37425042ec32"
+cy = '''Cwmni mewn grŵp nad yw’n fach, gyda chwmnïau grŵp 51%, sy’n talu fesul rhandaliadau chwarterol neu mewn trefniant talu grŵp, neu sy’n ildio colledion fel rhyddhad grŵp (blychau 60, 625 i 635, 785 a 795 i 855).'''
+
+[strings."ch-tax-return.banks-building-societies-and-insurance-companies-da5e7b"]
+hash = "da5e7b03365a"
+cy = '''Banciau, cymdeithasau adeiladu a chwmnïau yswiriant, masnachau ffens gylch, elw a masnachu yng Ngogledd Iwerddon, Cwmnïau Tramor a Reolir, yr ardoll fanc a’r gordal banc, Treth Datblygwyr Eiddo Preswyl, a’r ardollau ynni (blychau 150, 320, 325, 490 i 505, 616 i 618, 986 a 987).'''
+
+[strings."ch-tax-return.estimated-figures-a-notice-of-an-290878"]
+hash = "2908782f46c4"
+cy = '''Ffigurau amcangyfrifedig, hysbysiad am gynllun osgoi, addasiad neu esemptiad prisio trosglwyddo, hawliad sy’n effeithio ar gyfnod cynharach, asedau anniriaethol a ddibrisiwyd neu a werthwyd, breindaliadau trawsffiniol, Bwyta Allan i Helpu Allan a thaliadau cymorth coronafeirws (blychau 45, 55, 65, 70, 75, 471 i 474, 526, 640, 645 a 647).'''
