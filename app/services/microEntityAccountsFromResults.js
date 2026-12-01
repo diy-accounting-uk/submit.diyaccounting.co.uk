@@ -3,11 +3,12 @@
 
 // app/services/microEntityAccountsFromResults.js
 //
-// The seven FRS 105 balance-sheet lines the accounts filing takes, for the current year from the
-// engine's accountsFacts (its published balance sheet, PubBalSht, with the filing's presentation
-// rules) and for the prior year from the book's opening balance, rounded to whole pounds so the
-// filing endpoint's own check (capital and reserves equals net assets) holds. The module has no
-// fs, so the browser's books bundle runs it too.
+// The seven FRS 105 balance-sheet lines the accounts filing takes, and the prepayments and
+// accruals headings when a year carries them, for the current year from the engine's accountsFacts
+// (its published balance sheet, PubBalSht, with the filing's presentation rules) and for the prior
+// year from the book's opening balance, rounded to whole pounds so the filing endpoint's own check
+// (capital and reserves equals net assets) holds. The module has no fs, so the browser's books
+// bundle runs it too.
 
 import { accountsFacts } from "@diy-accounting-uk/diya-gl/dist/app/lib/accounts-facts.js";
 
@@ -21,7 +22,38 @@ export const BALANCE_SHEET_LINES = [
   "capitalAndReserves",
 ];
 
+// The prepayments (1350) and accruals (2350) headings a micro-entity shows as lines of their own,
+// outside current assets and creditors (FRS 105, Format 1 items D and J).
+export const ACCRUAL_HEADINGS = ["prepaymentsAccruedIncome", "accrualsDeferredIncome"];
+
 const BALANCE_TOLERANCE = 0.005;
+
+// Balance sheet lines the engine publishes that the book paths do not file yet, each with the
+// published cell and the opening balance key that carry it.
+const LINES_NOT_FILED_FROM_A_BOOK = [
+  { label: "called up share capital not paid", cell: "F5", openingKey: "share_capital_not_paid" },
+  { label: "debtors due after more than one year", cell: "F24" },
+  { label: "provisions for liabilities", cell: "F27", openingKey: "provisions_for_liabilities" },
+  { label: "deferred tax", openingKey: "deferred_tax" },
+];
+
+/**
+ * Refuses a book whose published balance sheet or opening balance carries a line the book paths
+ * do not file yet, naming the line and its amount.
+ * @param {Object} sheet - results.PubBalSht
+ * @param {Object} [opening] - scenario.opening_balance, snake_case keys
+ */
+export function refuseLinesNotFiledFromABook(sheet, opening = {}) {
+  for (const { label, cell, openingKey } of LINES_NOT_FILED_FROM_A_BOOK) {
+    const amounts = [cell ? sheet?.[cell] : 0, openingKey ? opening?.[openingKey] : 0];
+    const amount = amounts.find((value) => Math.abs(value || 0) > BALANCE_TOLERANCE);
+    if (amount !== undefined) {
+      throw new Error(
+        `The DIYA-GL book carries ${label} of ${pence(amount)}, which Submit does not yet file from a book; enter the accounts on the form instead`,
+      );
+    }
+  }
+}
 
 function isoDate(value) {
   if (value === undefined || value === null) return null;
@@ -45,12 +77,18 @@ export function factValues(facts, lines) {
   return Object.fromEntries(lines.map((line) => [line, facts[line].value]));
 }
 
-const PUBLISHED_BALANCE_SHEET_LINES = [...BALANCE_SHEET_LINES.slice(0, 4), "amountsOwedByDirectors", ...BALANCE_SHEET_LINES.slice(4)];
+const PUBLISHED_BALANCE_SHEET_LINES = [
+  ...BALANCE_SHEET_LINES.slice(0, 4),
+  "amountsOwedByDirectors",
+  ...ACCRUAL_HEADINGS,
+  ...BALANCE_SHEET_LINES.slice(4),
+];
 
 /**
- * The seven lines and the amount owed by directors, unrounded, from the engine's accountsFacts
- * for its published balance sheet. Refuses a sheet whose own net assets (F33) do not equal
- * shareholders' funds (F39).
+ * The seven lines, the amount owed by directors and the prepayments and accruals headings,
+ * unrounded, from the engine's accountsFacts for its published balance sheet. Refuses a sheet
+ * whose own net assets (F33) do not equal shareholders' funds (F39), and a sheet carrying a line
+ * the book paths do not file yet.
  * @param {Object} sheet - results.PubBalSht
  */
 export function linesFromPublishedBalanceSheet(sheet) {
@@ -61,9 +99,10 @@ export function linesFromPublishedBalanceSheet(sheet) {
   if (Math.abs(netAssets - shareholdersFunds) > BALANCE_TOLERANCE) {
     throw new Error(
       `The published balance sheet does not balance: net assets ${pence(netAssets)} against shareholders' funds ${pence(shareholdersFunds)} ` +
-        `(a difference of ${pence(netAssets - shareholdersFunds)}); a long-term debtor sits on no published line and is the usual cause`,
+        `(a difference of ${pence(netAssets - shareholdersFunds)})`,
     );
   }
+  refuseLinesNotFiledFromABook(sheet);
   // The balance sheet lines of accountsFacts read the balance sheet alone.
   return factValues(accountsFacts({ "PubBalSht": sheet, "PubP&L": {} }).frs105, PUBLISHED_BALANCE_SHEET_LINES);
 }
@@ -107,9 +146,10 @@ export function profitAndLossFromPublishedAccount(sheet) {
 }
 
 /**
- * The seven lines, unrounded, from the book's opening balance (the figures
- * the engine's OpenAccounts sheet shows). Refuses an opening balance whose
- * assets do not equal its liabilities and equity.
+ * The seven lines and the prepayments and accruals headings, unrounded, from
+ * the book's opening balance (the figures the engine's OpenAccounts sheet
+ * shows). Refuses an opening balance whose assets do not equal its
+ * liabilities and equity.
  * @param {Object} opening - scenario.opening_balance, snake_case keys
  */
 export function linesFromOpeningBalance(opening = {}) {
@@ -135,10 +175,13 @@ export function linesFromOpeningBalance(opening = {}) {
     at("vat_due") +
     at("paye_due");
   const creditorsAfterOneYear = Math.max(0, at("directors_loan")) + at("long_term_creditors");
+  const prepaymentsAccruedIncome = at("prepayments_accrued_income");
+  const accrualsDeferredIncome = at("accruals_deferred_income");
   const calledUpShareCapital = at("share_capital");
   const profitAndLossAccount = at("retained_earnings") + at("capital_reserves");
   const capitalAndReserves = calledUpShareCapital + profitAndLossAccount;
-  const netAssets = fixedAssets + currentAssets - creditorsWithinOneYear - creditorsAfterOneYear;
+  const netAssets =
+    fixedAssets + currentAssets + prepaymentsAccruedIncome - creditorsWithinOneYear - creditorsAfterOneYear - accrualsDeferredIncome;
   if (Math.abs(netAssets - capitalAndReserves) > BALANCE_TOLERANCE) {
     throw new Error(
       `The opening balance sheet does not balance: net assets ${pence(netAssets)} against capital and reserves ${pence(capitalAndReserves)} ` +
@@ -151,6 +194,8 @@ export function linesFromOpeningBalance(opening = {}) {
     creditorsWithinOneYear,
     creditorsAfterOneYear,
     amountsOwedByDirectors,
+    prepaymentsAccruedIncome,
+    accrualsDeferredIncome,
     calledUpShareCapital,
     profitAndLossAccount,
     capitalAndReserves,
@@ -158,9 +203,10 @@ export function linesFromOpeningBalance(opening = {}) {
 }
 
 /**
- * Whole pounds with the filing's identity intact: the four asset and
- * liability lines and share capital are rounded, capital and reserves is
- * derived from the four, and the profit and loss account is the remainder.
+ * Whole pounds with the filing's identity intact: the asset and liability
+ * lines, the prepayments and accruals headings the lines carry, and share
+ * capital are rounded, capital and reserves is derived from them, and the
+ * profit and loss account is the remainder.
  */
 export function roundForFiling(lines) {
   const fixedAssets = Math.round(lines.fixedAssets);
@@ -168,16 +214,43 @@ export function roundForFiling(lines) {
   const creditorsWithinOneYear = Math.round(lines.creditorsWithinOneYear);
   const creditorsAfterOneYear = Math.round(lines.creditorsAfterOneYear);
   const calledUpShareCapital = Math.round(lines.calledUpShareCapital);
-  const capitalAndReserves = fixedAssets + currentAssets - creditorsWithinOneYear - creditorsAfterOneYear;
+  const headings = Object.fromEntries(
+    ACCRUAL_HEADINGS.filter((heading) => lines[heading] !== undefined).map((heading) => [heading, Math.round(lines[heading])]),
+  );
+  const capitalAndReserves =
+    fixedAssets +
+    currentAssets +
+    (headings.prepaymentsAccruedIncome ?? 0) -
+    creditorsWithinOneYear -
+    creditorsAfterOneYear -
+    (headings.accrualsDeferredIncome ?? 0);
   return {
     fixedAssets,
     currentAssets,
+    ...(headings.prepaymentsAccruedIncome === undefined ? {} : { prepaymentsAccruedIncome: headings.prepaymentsAccruedIncome }),
     creditorsWithinOneYear,
     creditorsAfterOneYear,
+    ...(headings.accrualsDeferredIncome === undefined ? {} : { accrualsDeferredIncome: headings.accrualsDeferredIncome }),
     calledUpShareCapital,
     profitAndLossAccount: capitalAndReserves - calledUpShareCapital,
     capitalAndReserves,
   };
+}
+
+/**
+ * The two years' rounded lines, keeping a prepayments or accruals heading in both years when
+ * either year carries it and dropping it from both when neither does.
+ */
+export function withHeadingsBothYearsShow(currentYear, priorYear) {
+  const years = [{ ...currentYear }, { ...priorYear }];
+  for (const heading of ACCRUAL_HEADINGS) {
+    const shown = years.some((year) => (year[heading] ?? 0) !== 0);
+    for (const year of years) {
+      if (shown) year[heading] = year[heading] ?? 0;
+      else delete year[heading];
+    }
+  }
+  return { currentYear: years[0], priorYear: years[1] };
 }
 
 function rounded(lines) {
@@ -231,9 +304,9 @@ export function microEntityAccountsFromResults(book, results, scenario, { requir
   if (!periodStart || !periodEnd) throw new Error("The book's documentInfo carries no periodCoveredStart and periodCoveredEnd");
 
   const current = linesFromPublishedBalanceSheet(results.PubBalSht);
+  refuseLinesNotFiledFromABook({}, scenario.opening_balance);
   const prior = linesFromOpeningBalance(scenario.opening_balance);
-  const currentYear = roundForFiling(current);
-  const priorYear = roundForFiling(prior);
+  const { currentYear, priorYear } = withHeadingsBothYearsShow(roundForFiling(current), roundForFiling(prior));
   const profitAndLoss = profitAndLossFromPublishedAccount(results["PubP&L"]);
 
   const capitalReserve = scenario.opening_balance?.capital_reserves || 0;

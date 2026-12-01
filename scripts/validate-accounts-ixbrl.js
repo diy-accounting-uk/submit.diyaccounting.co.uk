@@ -11,6 +11,7 @@
  * Usage:
  *   node scripts/validate-accounts-ixbrl.js <path-to-ixbrl-file>
  *   node scripts/validate-accounts-ixbrl.js            - validates built-in micro, micro first accounts, small full, small filleted and small first accounts samples,
+ *                                                        micro and small samples with a prepayment and an accrual,
  *                                                        and revised micro, dormant, small full and small filleted samples
  *
  * The validator (https://test-validator.companieshouse.gov.uk/xbrl_validate) has no JSON API: it
@@ -293,6 +294,37 @@ function firstAccountsOf(input) {
  * The built-in samples, each as its label and its built document.
  * @returns {[string, string][]}
  */
+// The micro sample with a prepayment and an accrual shown as headings of their own, its totals unchanged.
+function microAccrualsOf(input) {
+  const current = input.balanceSheet.current;
+  return {
+    ...input,
+    balanceSheet: {
+      current: {
+        ...current,
+        currentAssets: current.currentAssets - 500,
+        prepaymentsAccruedIncome: 500,
+        creditorsWithinOneYear: current.creditorsWithinOneYear - 300,
+        accrualsDeferredIncome: 300,
+      },
+      prior: { ...input.balanceSheet.prior, prepaymentsAccruedIncome: 0, accrualsDeferredIncome: 0 },
+    },
+  };
+}
+
+// The small company sample with a prepayment inside debtors and an accrual inside the creditors due
+// within one year, its totals unchanged.
+function smallAccrualsOf(input) {
+  const current = input.balanceSheet.current;
+  return {
+    ...input,
+    balanceSheet: {
+      current: { ...current, tradeDebtors: current.debtors - 400, prepayments: 400, otherCreditors: current.otherCreditors - 300, accruals: 300 },
+      prior: input.balanceSheet.prior,
+    },
+  };
+}
+
 export function validationSamples() {
   return [
     ["micro", buildMicroEntityAccounts(SAMPLE_INPUT)],
@@ -300,6 +332,8 @@ export function validationSamples() {
     ["small-full", buildSmallCompanyAccounts(SMALL_COMPANY_SAMPLE_INPUT)],
     ["small-filleted", buildSmallCompanyAccounts({ ...SMALL_COMPANY_SAMPLE_INPUT, filleted: true })],
     ["small-first-accounts", buildSmallCompanyAccounts(firstAccountsOf(SMALL_COMPANY_SAMPLE_INPUT))],
+    ["micro-accruals", buildMicroEntityAccounts(microAccrualsOf(SAMPLE_INPUT))],
+    ["small-accruals", buildSmallCompanyAccounts(smallAccrualsOf(SMALL_COMPANY_SAMPLE_INPUT))],
     ["small-bank-and-tax-lines", buildSmallCompanyAccounts(SMALL_COMPANY_BANK_LINES_CASE_INPUT)],
     ["small-bank-and-tax-lines-welsh", inAccountsLanguage("cy", () => buildSmallCompanyAccounts(SMALL_COMPANY_BANK_LINES_CASE_INPUT))],
     ["revised-micro", buildMicroEntityAccounts({ ...SAMPLE_INPUT, ...REVISED_APPROVAL })],

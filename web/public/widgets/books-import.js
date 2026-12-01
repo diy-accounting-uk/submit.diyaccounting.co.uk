@@ -528,8 +528,10 @@
   const MICRO_BALANCE_SHEET_LINES = [
     "fixedAssets",
     "currentAssets",
+    "prepaymentsAccruedIncome",
     "creditorsWithinOneYear",
     "creditorsAfterOneYear",
+    "accrualsDeferredIncome",
     "calledUpShareCapital",
     "profitAndLossAccount",
     "capitalAndReserves",

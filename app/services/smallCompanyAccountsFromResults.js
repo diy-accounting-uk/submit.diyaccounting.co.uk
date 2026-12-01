@@ -13,7 +13,7 @@
 
 import { smallCompanyProfitAndLossFromPublishedAccount } from "./ct600Figures.js";
 import { accountsFacts } from "@diy-accounting-uk/diya-gl/dist/app/lib/accounts-facts.js";
-import { directorsAdvancesFrom, factValues } from "./microEntityAccountsFromResults.js";
+import { directorsAdvancesFrom, factValues, refuseLinesNotFiledFromABook } from "./microEntityAccountsFromResults.js";
 
 const BALANCE_TOLERANCE = 0.005;
 
@@ -70,11 +70,18 @@ const SUB_LINES = [
   "calledUpShareCapital",
   "profitAndLossAccount",
   "capitalAndReserves",
+  "prepayments",
+  "accruals",
 ];
+
+// Prepayments (1350) sit inside debtors and accruals (2350) inside the creditors due within one
+// year (Schedule 1 Section B notes (6) and (7)); a year shows each when either year carries it.
+const ACCRUAL_LINES = ["prepayments", "accruals"];
 
 /**
  * The balance sheet sub-lines, unrounded, from the engine's accountsFacts for its published
- * balance sheet. Refuses a sheet whose net assets (F33) do not equal shareholders' funds (F39).
+ * balance sheet. Refuses a sheet whose net assets (F33) do not equal shareholders' funds (F39),
+ * and a sheet carrying a line the book paths do not file yet.
  * @param {Object} sheet - results.PubBalSht
  */
 export function smallCompanyLinesFromPublishedBalanceSheet(sheet) {
@@ -85,9 +92,10 @@ export function smallCompanyLinesFromPublishedBalanceSheet(sheet) {
   if (Math.abs(netAssets - shareholdersFunds) > BALANCE_TOLERANCE) {
     throw new Error(
       `The published balance sheet does not balance: net assets ${pence(netAssets)} against shareholders' funds ${pence(shareholdersFunds)} ` +
-        `(a difference of ${pence(netAssets - shareholdersFunds)}); a long-term debtor sits on no published line and is the usual cause`,
+        `(a difference of ${pence(netAssets - shareholdersFunds)})`,
     );
   }
+  refuseLinesNotFiledFromABook(sheet);
   // The balance sheet lines of accountsFacts read the balance sheet alone.
   return factValues(accountsFacts({ "PubBalSht": sheet, "PubP&L": {} }).frs102, SUB_LINES);
 }
@@ -104,7 +112,8 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
   const tradeDebtors = at("trade_debtors");
   const otherDebtors = at("long_term_debtors");
   const amountsOwedByDirectors = Math.max(0, -at("directors_loan"));
-  const debtors = tradeDebtors + otherDebtors + amountsOwedByDirectors;
+  const prepayments = at("prepayments_accrued_income");
+  const debtors = tradeDebtors + otherDebtors + amountsOwedByDirectors + prepayments;
   const statementAccounts = at("current_account") + at("savings_account") + at("credit_card");
   const bankLoansOverdrafts = statementAccounts < 0 ? -statementAccounts : 0;
   const cashAtBank = (statementAccounts < 0 ? 0 : statementAccounts) + at("cash");
@@ -112,6 +121,7 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
   const corporationTax = at("corporation_tax");
   const taxationSocialSecurity = at("paye_due") + at("vat_due") + at("cis_due");
   const otherCreditors = at("net_wages_due") + at("wage_deductions_due") + at("dividends_due");
+  const accruals = at("accruals_deferred_income");
   const amountsOwedToDirectors = Math.max(0, at("directors_loan"));
   const creditorsAfterOneYear = amountsOwedToDirectors + at("long_term_creditors");
   const calledUpShareCapital = at("share_capital");
@@ -127,6 +137,7 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
     corporationTax -
     taxationSocialSecurity -
     otherCreditors -
+    accruals -
     creditorsAfterOneYear;
   if (Math.abs(netAssets - capitalAndReserves) > BALANCE_TOLERANCE) {
     throw new Error(
@@ -152,6 +163,8 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
     calledUpShareCapital,
     profitAndLossAccount,
     capitalAndReserves,
+    prepayments,
+    accruals,
   };
 }
 
@@ -170,10 +183,12 @@ export function roundSmallCompanyBalanceSheet(lines) {
   const taxationSocialSecurity = Math.round(lines.taxationSocialSecurity);
   const otherCreditors = Math.round(lines.otherCreditors);
   const creditorsAfterOneYear = Math.round(lines.creditorsAfterOneYear);
+  const accruals = Math.round(lines.accruals ?? 0);
   // The debtors split adds up to the rounded debtors, and the directors' loan stays within the creditors it splits.
   const otherDebtors = Math.round(lines.otherDebtors ?? 0);
   const amountsOwedByDirectors = Math.round(lines.amountsOwedByDirectors ?? 0);
-  const tradeDebtors = debtors - otherDebtors - amountsOwedByDirectors;
+  const prepayments = Math.round(lines.prepayments ?? 0);
+  const tradeDebtors = debtors - otherDebtors - amountsOwedByDirectors - prepayments;
   const amountsOwedToDirectors = Math.min(Math.round(lines.amountsOwedToDirectors ?? 0), creditorsAfterOneYear);
   const calledUpShareCapital = Math.round(lines.calledUpShareCapital);
   const capitalAndReserves =
@@ -186,6 +201,7 @@ export function roundSmallCompanyBalanceSheet(lines) {
     corporationTax -
     taxationSocialSecurity -
     otherCreditors -
+    accruals -
     creditorsAfterOneYear;
   return {
     fixedAssets,
@@ -205,7 +221,25 @@ export function roundSmallCompanyBalanceSheet(lines) {
     calledUpShareCapital,
     profitAndLossAccount: capitalAndReserves - calledUpShareCapital,
     capitalAndReserves,
+    ...(lines.prepayments === undefined ? {} : { prepayments }),
+    ...(lines.accruals === undefined ? {} : { accruals }),
   };
+}
+
+/**
+ * The two years' rounded balance sheets, keeping prepayments or accruals in both years when
+ * either year carries it and dropping it from both when neither does.
+ */
+function withAccrualLinesBothYearsShow(currentYear, priorYear) {
+  const years = [{ ...currentYear }, { ...priorYear }];
+  for (const line of ACCRUAL_LINES) {
+    const shown = years.some((year) => (year[line] ?? 0) !== 0);
+    for (const year of years) {
+      if (shown) year[line] = year[line] ?? 0;
+      else delete year[line];
+    }
+  }
+  return { currentYear: years[0], priorYear: years[1] };
 }
 
 /**
@@ -387,9 +421,12 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   if (!periodStart || !periodEnd) throw new Error("The book's documentInfo carries no periodCoveredStart and periodCoveredEnd");
 
   const current = smallCompanyLinesFromPublishedBalanceSheet(results.PubBalSht);
+  refuseLinesNotFiledFromABook({}, scenario.opening_balance);
   const prior = smallCompanyLinesFromOpeningBalance(scenario.opening_balance);
-  const currentYear = roundSmallCompanyBalanceSheet(current);
-  const priorYear = roundSmallCompanyBalanceSheet(prior);
+  const { currentYear, priorYear } = withAccrualLinesBothYearsShow(
+    roundSmallCompanyBalanceSheet(current),
+    roundSmallCompanyBalanceSheet(prior),
+  );
   const profitAndLoss = smallCompanyFormat1ProfitAndLossFromResults(results);
   const fixedAssetNote = fixedAssetNoteFromPublishedNotes(results.PubNotes);
 
