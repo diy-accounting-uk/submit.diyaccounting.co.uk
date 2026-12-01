@@ -51,6 +51,42 @@ class ActivityStackTest {
     }
 
     @Test
+    void accountActivityRuleSendsTheHistoryEventsToItsWriterWithPutItemOnTheTable() {
+        Template template = Template.fromStack(synthActivityStack());
+
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(Map.of(
+                        "Name",
+                        Match.stringLikeRegexp("-account-activity$"),
+                        "EventPattern",
+                        Match.objectLike(Map.of(
+                                "detail-type",
+                                List.of("ActivityEvent"),
+                                "detail",
+                                Map.of("event", ActivityStack.ACCOUNT_ACTIVITY_EVENTS))))));
+        assertTrue(ActivityStack.ACCOUNT_ACTIVITY_EVENTS.containsAll(
+                List.of("login", "bundle-granted", "vat-return-submitted", "book-saved", "hmrc-token-exchanged")));
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "Environment",
+                        Match.objectLike(Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "ACCOUNT_ACTIVITY_DYNAMODB_TABLE_NAME",
+                                        Match.stringLikeRegexp("-account-activity$"))))))));
+        template.hasResourceProperties(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "PolicyDocument",
+                        Match.objectLike(Map.of(
+                                "Statement",
+                                Match.arrayWith(List.of(Match.objectLike(
+                                        Map.of("Action", "dynamodb:PutItem", "Effect", "Allow")))))))));
+    }
+
+    @Test
     void stackCreatesTheTelegramForwarderAndTheSignInActivityPublishFunctions() {
         Template template = Template.fromStack(synthActivityStack());
 
