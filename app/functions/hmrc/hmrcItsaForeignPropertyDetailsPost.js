@@ -174,7 +174,7 @@ export async function ingestHandler(event) {
   let userSub;
   let bundleIds;
   try {
-    ({ userSub, bundleIds } = await enforceBundles(event));
+    ({ userSub, bundleIds } = await enforceBundles(event, { activityId: "self-employed-property-details" }));
   } catch (error) {
     await recordDetailsFailure({
       failure: "access-denied",

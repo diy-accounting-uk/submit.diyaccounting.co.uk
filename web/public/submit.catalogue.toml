@@ -551,9 +551,10 @@ metered = true
 # period lists/views) are the free "self-employed-read" activity below. The annual submission,
 # its adjustments, losses and claims, and tax liability adjustments are "self-employed-year-end",
 # which also spends a token. A page's own activity tells the truth about what it costs.
-# The catch-all API regex stays on this activity so every ITSA API call is gated to
-# Resident SE and the bundles that include it, whichever page-level activity governs the calling page.
-paths = ["hmrc/itsa/dashboard.html", "hmrc/itsa/selfEmploymentPeriod.html", "hmrc/itsa/selfEmploymentPeriodAmend.html", "hmrc/itsa/ukPropertyPeriod.html", "hmrc/itsa/ukPropertyPeriodAmend.html", "hmrc/itsa/foreignPropertyPeriod.html", "hmrc/itsa/foreignPropertyPeriodAmend.html", "^/api/v1/hmrc/itsa.*"]
+# The day pass reaches the quarterly updates only: their pages, the period routes they call, and the
+# foreign property details read the foreign property update needs. Every other Income Tax API route
+# falls to the catch-all on "self-employed-read", which the day pass does not grant.
+paths = ["hmrc/itsa/dashboard.html", "hmrc/itsa/selfEmploymentPeriod.html", "hmrc/itsa/selfEmploymentPeriodAmend.html", "hmrc/itsa/ukPropertyPeriod.html", "hmrc/itsa/ukPropertyPeriodAmend.html", "hmrc/itsa/foreignPropertyPeriod.html", "hmrc/itsa/foreignPropertyPeriodAmend.html", "^/api/v1/hmrc/itsa/(self-employment|uk-property|foreign-property)/period$", "^/api/v1/hmrc/itsa/foreign-property/details$"]
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment", "read:self-assessment-assist", "write:self-assessment-assist"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
@@ -569,7 +570,9 @@ display = "never"
 bundles = ["resident-se", "resident-pro"]
 tokenCost = 0
 metered = true
-paths = ["hmrc/itsa/businessDetails.html", "hmrc/itsa/obligations.html", "hmrc/itsa/selfEmploymentPeriods.html", "hmrc/itsa/selfEmploymentPeriodView.html", "hmrc/itsa/ukPropertyPeriods.html", "hmrc/itsa/ukPropertyPeriodView.html", "hmrc/itsa/foreignPropertyPeriods.html", "hmrc/itsa/foreignPropertyPeriodView.html"]
+# The catch-all gates every Income Tax API route to Resident SE and the bundles that include it,
+# whichever page calls it; "self-employed" adds the day pass for the quarterly update routes alone.
+paths = ["hmrc/itsa/businessDetails.html", "hmrc/itsa/obligations.html", "hmrc/itsa/selfEmploymentPeriods.html", "hmrc/itsa/selfEmploymentPeriodView.html", "hmrc/itsa/ukPropertyPeriods.html", "hmrc/itsa/ukPropertyPeriodView.html", "hmrc/itsa/foreignPropertyPeriods.html", "hmrc/itsa/foreignPropertyPeriodView.html", "^/api/v1/hmrc/itsa.*"]
 hmrcScopesRequired = ["read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 

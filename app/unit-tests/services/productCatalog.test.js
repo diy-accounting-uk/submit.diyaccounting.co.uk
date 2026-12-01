@@ -133,6 +133,7 @@ describe("productCatalogHelper", () => {
       "hmrc/itsa/ukPropertyPeriodView.html",
       "hmrc/itsa/foreignPropertyPeriods.html",
       "hmrc/itsa/foreignPropertyPeriodView.html",
+      "^/api/v1/hmrc/itsa.*",
     ]);
     // Same entitlement rules as self-employed - a read is still gated on an ITSA bundle, it
     // just spends nothing from it.
