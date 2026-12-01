@@ -84,6 +84,12 @@
               <option value="NOT_FOUND">Not Found</option>
             </select>
             <div class="choice">
+              <input type="checkbox" id="suspendTemporalValidations" name="suspendTemporalValidations" /><label
+                for="suspendTemporalValidations"
+                >Suspend temporal validations (sandbox tax year has not really ended)</label
+              >
+            </div>
+            <div class="choice">
               <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
                 for="runFraudPreventionHeaderValidation"
                 >Validate fraud prevention headers</label
@@ -148,6 +154,10 @@
         <section id="employmentsSection" aria-labelledby="employmentsHeading">
           <h2 id="employmentsHeading">Employments</h2>
           <p class="hint">HMRC holds the jobs your employers report. Add a job only if HMRC does not show it.</p>
+          <p id="employmentsYearEnd" class="hint">
+            You can add a job, send a job's pay, and leave a job out or count it again only after the tax year has ended. Before then HMRC
+            refuses the change.
+          </p>
           <div id="employmentsList"></div>
           <h3>Add a job HMRC does not show</h3>
           <div class="form-group">

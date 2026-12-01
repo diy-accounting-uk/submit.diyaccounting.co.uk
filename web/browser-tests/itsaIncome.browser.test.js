@@ -29,7 +29,7 @@ const HELD = {
   pay: { employment: { pay: { taxablePayToDate: 18250, totalTaxToDate: 1136 } } },
 };
 
-async function loadPage(page, { pensions, taxYear = "2025-26", pay = HELD.pay } = {}) {
+async function loadPage(page, { pensions, taxYear = "2025-26", pay = HELD.pay, suspend = false } = {}) {
   await page.route("**/*.js", async (route) => {
     if (route.request().resourceType() === "script") await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     else await route.continue();
@@ -79,6 +79,7 @@ window.itsaAddOns = {
   await page.evaluate(() => sessionStorage.setItem("hmrcGrantId", "grant-1"));
   await page.locator("#nino").fill("AA123456A");
   await page.locator("#taxYear").selectOption(taxYear);
+  if (suspend) await page.locator("#suspendTemporalValidations").evaluate((box) => (box.checked = true));
   await page.locator("#loadBtn").click();
   await expect(page.locator("#incomeYear")).toBeVisible();
 }
@@ -392,5 +393,41 @@ test.describe("ITSA other income", () => {
       { exemptEmployersPensionContribs: 450, customerReference: "SECOND" },
     ]);
     expect(calls[2].foreignPensions).toEqual([...pensions.foreignPensions, { countryCode: "ITA", taxableAmount: 700 }]);
+  });
+
+  test("says the job writes need a finished tax year, and asks the sandbox to suspend the check when the developer option is on", async ({
+    page,
+  }) => {
+    await loadPage(page, { suspend: true });
+    await expect(page.locator("#employmentsYearEnd")).toHaveText(
+      "You can add a job, send a job's pay, and leave a job out or count it again only after the tax year has ended. Before then HMRC refuses the change.",
+    );
+    await page.getByRole("button", { name: "Leave this job out of the year" }).click();
+    await expect(page.locator("#incomeSaved")).toContainText("leave your job");
+    await page.locator("#pay-1").fill("4000");
+    await page.locator("#tax-1").fill("20");
+    await page.locator("#offpayroll-no-1").check();
+    await page.getByRole("button", { name: "Send this job's pay to HMRC" }).nth(1).click();
+    await expect(page.locator("#incomeSaved")).toContainText("your pay");
+    await page.locator("#employerName").fill("Ryburn Kitchens");
+    await page.locator("#employmentStartDate").fill("2025-09-01");
+    await page.locator("#addEmploymentBtn").click();
+    await expect(page.locator("#incomeSaved")).toContainText("your job at Ryburn");
+    await page.getByRole("button", { name: "Delete this job" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+
+    expect((await callsOf(page, "setEmploymentIgnored"))[0].suspendTemporalValidations).toBe(true);
+    expect((await callsOf(page, "saveEmploymentPay"))[0].suspendTemporalValidations).toBe(true);
+    expect((await callsOf(page, "addEmployment"))[0].suspendTemporalValidations).toBe(true);
+    expect((await callsOf(page, "deleteEmployment"))[0]).toEqual({ employmentId: OWN_JOB });
+  });
+
+  test("does not ask the sandbox to suspend the check unless the developer option is on", async ({ page }) => {
+    await loadPage(page);
+    await page.getByRole("button", { name: "Leave this job out of the year" }).click();
+    await expect(page.locator("#incomeSaved")).toContainText("leave your job");
+    expect(await callsOf(page, "setEmploymentIgnored")).toEqual([
+      { nino: "AA123456A", taxYear: "2025-26", employmentId: HMRC_JOB, ignore: true },
+    ]);
   });
 });

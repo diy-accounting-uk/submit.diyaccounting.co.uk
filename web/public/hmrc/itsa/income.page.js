@@ -16,7 +16,7 @@ window.CarriedIdentifiers.bind("nino", document.getElementById("nino"));
 window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 
 const PENDING_KEY = "pendingIncomeRequest";
-let loaded = { nino: "", taxYear: "", testScenario: "", runFraudPreventionHeaderValidation: false };
+let loaded = { nino: "", taxYear: "", testScenario: "", runFraudPreventionHeaderValidation: false, suspendTemporalValidations: false };
 // What HMRC holds for the year's pensions: a PUT replaces the whole record, so a save of one part
 // carries the other part as held.
 let heldPensions = null;
@@ -61,6 +61,10 @@ async function requestContext(hmrcGrantId) {
     runFraudPreventionHeaderValidation: loaded.runFraudPreventionHeaderValidation,
   };
 }
+
+// The sandbox's tax year has not really ended; the developer option asks HMRC's sandbox to skip the
+// check, on the four writes that HMRC refuses before the year's end.
+const yearEndWrite = () => (loaded.suspendTemporalValidations ? { suspendTemporalValidations: true } : {});
 
 // A read HMRC answers with 404 holds nothing yet.
 async function orNothing(read) {
@@ -391,7 +395,8 @@ const ACTIONS = {
         notSent: siteText("itsa-income.failure-employment", "HMRC has not got the job."),
         sent: siteText("itsa-income.sent-employment", "HMRC has your job at {name}.", { name: employment.employerName }),
       },
-      (context) => window.itsaAddOns.addEmployment({ nino: loaded.nino, taxYear: loaded.taxYear, ...employment }, context),
+      (context) =>
+        window.itsaAddOns.addEmployment({ nino: loaded.nino, taxYear: loaded.taxYear, ...employment, ...yearEndWrite() }, context),
     ),
   deleteEmployment: (grant, { employmentId, employerName }) =>
     write(
@@ -411,7 +416,7 @@ const ACTIONS = {
         notSent: siteText("itsa-income.failure-pay", "HMRC has not got the pay."),
         sent: siteText("itsa-income.sent-pay", "HMRC has your pay from {name}.", { name: employerName }),
       },
-      (context) => window.itsaAddOns.saveEmploymentPay({ nino: loaded.nino, taxYear: loaded.taxYear, ...pay }, context),
+      (context) => window.itsaAddOns.saveEmploymentPay({ nino: loaded.nino, taxYear: loaded.taxYear, ...pay, ...yearEndWrite() }, context),
     ),
   ignore: (grant, { employmentId, employerName, ignore }) =>
     write(
@@ -423,7 +428,11 @@ const ACTIONS = {
           ? siteText("itsa-income.sent-ignore", "HMRC will leave your job at {name} out of this year.", { name: employerName })
           : siteText("itsa-income.sent-unignore", "HMRC will count your job at {name} again.", { name: employerName }),
       },
-      (context) => window.itsaAddOns.setEmploymentIgnored({ nino: loaded.nino, taxYear: loaded.taxYear, employmentId, ignore }, context),
+      (context) =>
+        window.itsaAddOns.setEmploymentIgnored(
+          { nino: loaded.nino, taxYear: loaded.taxYear, employmentId, ignore, ...yearEndWrite() },
+          context,
+        ),
     ),
   savePensions: (grant, detail) =>
     write(
@@ -524,6 +533,7 @@ function handleLoad(event) {
     taxYear: field("taxYear").value.trim(),
     testScenario: field("testScenario")?.value || "",
     runFraudPreventionHeaderValidation: field("runFraudPreventionHeaderValidation")?.checked || false,
+    suspendTemporalValidations: field("suspendTemporalValidations")?.checked || false,
   };
   ensureAuthorizedThen("load", null);
 }
