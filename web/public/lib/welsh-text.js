@@ -736,7 +736,7 @@ window.WELSH_TEXT = {
   "ch.ct.advance-terms-link": "Adran 413",
   "ch.ct.advance-terms-needs": " yn gofyn am y tri.",
   "ch.ct.agent-authorised":
-    "Mae’r cwmni wedi awdurdodi’r practis hwn i weithredu ar ei ran ar gyfer Treth Gorfforaeth (ffurflen 64-8 neu ar-lein), ac mae wedi cymeradwyo’r Ffurflen hon.",
+    "Mae’r cwmni wedi awdurdodi’r practis hwn i weithredu ar ei ran ar gyfer Treth Gorfforaeth (ffurflen 64-8 neu ar-lein). Mae’r practis yn cadw copi o’r Ffurflen hon, ac mae swyddog priodol y cwmni wedi cadarnhau yn ysgrifenedig bod y Ffurflen yn gywir ac yn gyflawn.",
   "ch.ct.aia-most": " Yr uchafswm ar gyfer {range} yw £{amount}.",
   "ch.ct.amend-accounts-alone": "Agorwch y cyfrifon hyn, yna dewiswch Diwygio",
   "ch.ct.amend-load-failed": "Methwyd â llwytho’r ffeilio i’w ddiwygio.",
@@ -797,7 +797,7 @@ window.WELSH_TEXT = {
   "ch.ct.column-question": "Cwestiwn",
   "ch.ct.computations-return": "Cyfrifiannau, Ffurflen {part}",
   "ch.ct.confirm-authorised":
-    "Cadarnhewch fod y cwmni wedi awdurdodi’r practis ar gyfer Treth Gorfforaeth a’i fod wedi cymeradwyo’r Ffurflen hon.",
+    "Cadarnhewch fod y cwmni wedi awdurdodi’r practis ar gyfer Treth Gorfforaeth, bod y practis yn cadw copi o’r Ffurflen hon, a bod swyddog priodol y cwmni wedi cadarnhau yn ysgrifenedig bod y Ffurflen yn gywir ac yn gyflawn.",
   "ch.ct.cost-accounts": "Mae’r cyfrifon a {returns} yn costio {cost} credyd (tokens).",
   "ch.ct.cost-accounts-one": "Mae’r cyfrifon a {returns} yn costio {cost} credyd (token).",
   "ch.ct.cost-none": "Nid yw Ffurflen 2 o 2 yn costio credyd (token). Defnyddiodd Ffurflen 1 y credyd ar gyfer y ddwy.",

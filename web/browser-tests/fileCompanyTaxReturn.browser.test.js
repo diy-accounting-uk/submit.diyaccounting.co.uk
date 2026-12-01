@@ -3634,8 +3634,13 @@ test.describe("File Company Tax Return entry form", () => {
       await page.locator(`#${id}`).check();
     }
     await page.locator("#previewBtn").click();
-    await expect(page.locator("#statusMessagesContainer")).toContainText("Confirm that the company has authorised the practice");
+    await expect(page.locator("#statusMessagesContainer")).toContainText(
+      "that the practice keeps a copy of this return, and that the company's proper officer has confirmed in writing that the return is correct and complete",
+    );
     expect(previewRequests).toHaveLength(0);
+    await expect(page.locator('label[for="agentAuthorised"]')).toContainText(
+      "The practice keeps a copy of this return, and the company's proper officer has confirmed in writing that the return is correct and complete.",
+    );
 
     await page.locator("#agentAuthorised").check();
     await page.locator("#previewBtn").click();

@@ -14896,16 +14896,16 @@ hash = "74cb28f7c5f8"
 cy = '''Mewngofnodwch gyda Dynodydd Defnyddiwr (ID) a chyfrinair Porth y Llywodraeth ar gyfer cofrestriad Treth Gorfforaeth y cwmni.'''
 
 [strings."ch.ct.agent-authorised"]
-hash = "f74460747708"
-cy = '''Mae’r cwmni wedi awdurdodi’r practis hwn i weithredu ar ei ran ar gyfer Treth Gorfforaeth (ffurflen 64-8 neu ar-lein), ac mae wedi cymeradwyo’r Ffurflen hon.'''
+hash = "67b5a9cbdda5"
+cy = '''Mae’r cwmni wedi awdurdodi’r practis hwn i weithredu ar ei ran ar gyfer Treth Gorfforaeth (ffurflen 64-8 neu ar-lein). Mae’r practis yn cadw copi o’r Ffurflen hon, ac mae swyddog priodol y cwmni wedi cadarnhau yn ysgrifenedig bod y Ffurflen yn gywir ac yn gyflawn.'''
 
 [strings."ch.ct.enter-practice"]
 hash = "79bf90aab9ad"
 cy = '''Rhowch enw’r practis ar gyfer cofnodion CThEF.'''
 
 [strings."ch.ct.confirm-authorised"]
-hash = "78c23309b5a7"
-cy = '''Cadarnhewch fod y cwmni wedi awdurdodi’r practis ar gyfer Treth Gorfforaeth a’i fod wedi cymeradwyo’r Ffurflen hon.'''
+hash = "4a18ff1b0aac"
+cy = '''Cadarnhewch fod y cwmni wedi awdurdodi’r practis ar gyfer Treth Gorfforaeth, bod y practis yn cadw copi o’r Ffurflen hon, a bod swyddog priodol y cwmni wedi cadarnhau yn ysgrifenedig bod y Ffurflen yn gywir ac yn gyflawn.'''
 
 [strings."ch.ct.change"]
 hash = "c0bf75bd78bf"
