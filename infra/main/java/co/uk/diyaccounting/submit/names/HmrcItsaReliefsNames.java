@@ -85,6 +85,7 @@ public class HmrcItsaReliefsNames {
     private static final String STATE_BENEFITS_PATH = "/api/v1/hmrc/itsa/state-benefits";
     private static final String STATE_BENEFIT_AMOUNTS_PATH = "/api/v1/hmrc/itsa/state-benefit-amounts";
     private static final String CHILD_BENEFIT_CHARGE_PATH = "/api/v1/hmrc/itsa/child-benefit-charge";
+    private static final String INCOME_SUMMARY_PATH = "/api/v1/hmrc/itsa/income-summary";
 
     private static ApiParameter nino(String location) {
         return new ApiParameter("nino", location, true, "National Insurance number");
@@ -103,8 +104,12 @@ public class HmrcItsaReliefsNames {
     private static final ApiParameter FPH_VALIDATION = new ApiParameter(
             "runFraudPreventionHeaderValidation", "query", false, "When true, validates HMRC Fraud Prevention Headers");
 
-    private static List<ApiParameter> query() {
-        return List.of(nino("query"), taxYear("query"), TEST_SCENARIO, FPH_VALIDATION);
+    private static List<ApiParameter> query(ApiParameter... fields) {
+        var parameters = new ArrayList<ApiParameter>(List.of(nino("query"), taxYear("query")));
+        parameters.addAll(List.of(fields));
+        parameters.add(TEST_SCENARIO);
+        parameters.add(FPH_VALIDATION);
+        return parameters;
     }
 
     private static List<ApiParameter> body(ApiParameter... fields) {
@@ -257,7 +262,22 @@ public class HmrcItsaReliefsNames {
                     "Delete the ITSA Child Benefit charge",
                     "Deletes the High Income Child Benefit Charge for a tax year",
                     "deleteItsaChildBenefitCharge",
-                    body()));
+                    body()),
+            new Definition(
+                    "hmrcItsaIncomeSummaryGet",
+                    HttpMethod.GET,
+                    INCOME_SUMMARY_PATH,
+                    false,
+                    "Retrieve an ITSA Business Income Source Summary",
+                    "Retrieves a business's year-to-date income, expenses and resulting profit or loss for a tax year",
+                    "getItsaIncomeSummary",
+                    query(
+                            new ApiParameter(
+                                    "typeOfBusiness",
+                                    "query",
+                                    true,
+                                    "self-employment, uk-property or foreign-property"),
+                            new ApiParameter("businessId", "query", true, "HMRC business id"))));
 
     /** The Lambda names by handler base name, in definition order. */
     public final Map<String, LambdaNames> lambdas = new LinkedHashMap<>();
