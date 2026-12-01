@@ -40,14 +40,16 @@ function button(text, onClick, className = "secondary-button") {
 }
 
 // A figure that cannot be below nothing; a refund leaves the tax taken off below nothing, so it can.
-function moneyInput(id, label, value, { negative = false } = {}) {
+function moneyInput(id, label, value, { negative = false, hint = "" } = {}) {
   const group = element("div", { class: "form-group" });
   group.append(element("label", { for: id }, label));
+  if (hint) group.append(element("p", { id: `${id}-hint`, class: "hint" }, hint));
   const prefixed = element("div", { class: "input-prefix input-prefix--amount" });
   prefixed.append(element("span", { "class": "prefix", "aria-hidden": "true" }, "£"));
   const input = element("input", { "type": "text", id, "name": id, "inputmode": "decimal", "data-money": "pounds-and-pence" });
   if (!negative) input.dataset.moneyMin = "0";
   if (typeof value === "number") input.value = value;
+  if (hint) input.setAttribute("aria-describedby", `${id}-hint`);
   prefixed.append(input);
   group.append(prefixed);
   return group;
@@ -97,14 +99,19 @@ function renderSavings(accounts) {
     );
     return;
   }
+  const clearsHeld = siteText("itsa-income.interest-blank-clears", "Leave this blank to clear what HMRC holds for it.");
   accounts.forEach(({ savingsAccountId, accountName, interest }, index) => {
     const fieldset = element("fieldset", { "class": "form-group savings-account", "data-savings-id": savingsAccountId });
     fieldset.append(element("legend", {}, accountName));
     fieldset.append(
-      moneyInput(`untaxed-${index}`, siteText("itsa-income.untaxed", "Interest paid without tax taken off"), interest?.untaxedUkInterest),
+      moneyInput(`untaxed-${index}`, siteText("itsa-income.untaxed", "Interest paid without tax taken off"), interest?.untaxedUkInterest, {
+        hint: clearsHeld,
+      }),
     );
     fieldset.append(
-      moneyInput(`taxed-${index}`, siteText("itsa-income.taxed", "Interest paid after tax was taken off"), interest?.taxedUkInterest),
+      moneyInput(`taxed-${index}`, siteText("itsa-income.taxed", "Interest paid after tax was taken off"), interest?.taxedUkInterest, {
+        hint: clearsHeld,
+      }),
     );
     fieldset.append(
       button(siteText("itsa-income.save-interest", "Send this account's interest to HMRC"), () =>

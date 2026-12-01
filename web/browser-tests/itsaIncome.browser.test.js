@@ -95,6 +95,8 @@ test.describe("ITSA other income", () => {
     await expect(page.locator("#dividendsHeld")).toHaveText("HMRC holds £1,200.00 from UK companies and £85.50 from UK funds.");
     await expect(page.locator(".savings-account legend")).toHaveText("Halifax savings");
     await expect(page.locator("#untaxed-0")).toHaveValue("88.4");
+    await expect(page.locator("#untaxed-0-hint")).toHaveText("Leave this blank to clear what HMRC holds for it.");
+    await expect(page.locator("#taxed-0-hint")).toHaveText("Leave this blank to clear what HMRC holds for it.");
     await expect(page.locator(".employment")).toHaveCount(2);
     await expect(page.locator("#pay-0")).toHaveValue("18250");
     await expect(page.locator(".employment").nth(1)).toContainText("A job you added.");
