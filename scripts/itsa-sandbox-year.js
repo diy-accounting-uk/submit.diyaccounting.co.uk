@@ -5,7 +5,7 @@
 // @capability HMRC-34 File a full ITSA tax year in sandbox
 // - **Use when:** a whole ITSA tax year must be filed end to end against HMRC's sandbox for one test user.
 // - **Does:** itsa-sandbox-year.js files an annual submission, a triggered and adjusted BSAS, a calculation and a final declaration for the self-employment business. It also files quarterly updates for both businesses, the add-ons (CIS deductions, dividends, savings, an employment, a foreign pension, pension contributions, Gift Aid, a state benefit, the High Income Child Benefit Charge) before the calculation, checks each add-on's figure in the calculation, and resets the sandbox's stateful test data via a checkpoint between runs. fileTaxYear runs the same year against the HTTP simulator.
-// - **Run:** `scripts/proxy-secrets.sh node scripts/itsa-sandbox-year.js`
+// - **Run:** `ITSA_SANDBOX_TAX_YEAR=2025-26 ITSA_SANDBOX_TEST_USER_FILE=<test-user.json> ITSA_SANDBOX_COGNITO_PASSWORD=<password> scripts/proxy-secrets.sh node scripts/itsa-sandbox-year.js` (proxy-secrets.sh needs a live AWS SSO session)
 // - **Entry:** `scripts/itsa-sandbox-year.js:main`
 // - **Files:** scripts/itsa-sandbox-year.js, app/unit-tests/scripts/itsa-sandbox-year.test.js, app/system-tests/itsaSandboxYearSimulator.system.test.js
 // - **Keywords:** itsa sandbox, full tax year, bsas, final declaration, checkpoint, test support api, dated quarters, cumulative model, add-ons, cis, dividends, savings, employments, pensions, reliefs, state benefits, charges
@@ -52,7 +52,11 @@
  * production Lambda handlers use, so a body this script sends is a body the shipped code would
  * also have sent. Each add-on body comes from its route's own extractAndValidateParameters.
  *
- * Usage:
+ * Usage (proxy-secrets.sh reads the sandbox client secret from Secrets Manager, so it needs a live
+ * AWS SSO session; the operator says yes to the SSO login first):
+ *   ITSA_SANDBOX_TAX_YEAR=2025-26 \
+ *   ITSA_SANDBOX_TEST_USER_FILE=<test-user.json> \
+ *   ITSA_SANDBOX_COGNITO_PASSWORD=<password> \
  *   scripts/proxy-secrets.sh node scripts/itsa-sandbox-year.js
  *
  * Environment:
@@ -1242,8 +1246,8 @@ export async function fileTaxYear({
   // dividends, savings interest, an employment, a foreign pension, pension contributions, Gift
   // Aid, a state benefit and the High Income Child Benefit Charge. Each body comes from the
   // add-on route's own extractAndValidateParameters, so it is the body the shipped Lambda sends.
-  // suspend-temporal-validations lets the employment and state benefit writes through for a year
-  // that has not ended; the other add-on APIs ignore it.
+  // suspend-temporal-validations lets the CIS deductions, employment and state benefit writes
+  // through for a year that has not ended; the other add-on APIs ignore it.
   const addOnFigures = buildAddOnTestFigures(taxYear, randomUUID().slice(0, 8));
   const addOnFields = (fields) => ({ nino, taxYear, ...fields });
   const addOnWrite = async (step, extractAndValidateParameters, method, fields, request) => {

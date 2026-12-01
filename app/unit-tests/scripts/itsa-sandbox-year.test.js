@@ -4,6 +4,7 @@
 // app/unit-tests/scripts/itsa-sandbox-year.test.js
 
 import { describe, test, expect } from "vitest";
+import { readFileSync } from "node:fs";
 
 import {
   extractCheckpointId,
@@ -480,5 +481,23 @@ describe("the add-ons a final declaration takes", () => {
     calculation.calculation.savingsAndGainsIncome.ukSavingsAndGainsIncome[0].incomeSourceId = "SAVOTHERACCOUNT";
     const savings = evaluateAddOnsInCalculation(calculation, figures, ids).find((check) => check.addOn === "savings");
     expect(savings.ok).toBe(false);
+  });
+});
+
+describe("the sandbox year script's run line", () => {
+  const source = readFileSync("scripts/itsa-sandbox-year.js", "utf8");
+
+  test("names every variable main() requires beyond what proxy-secrets.sh and .env.proxy supply, and the SSO session", () => {
+    const runLine = source.split("\n").find((line) => line.startsWith("// - **Run:**"));
+    const required = [...source.matchAll(/requireEnv\("([A-Z_]+)"\)/g)].map((match) => match[1]);
+    const fromEnvironmentFiles = ["HMRC_SANDBOX_BASE_URI", "HMRC_SANDBOX_CLIENT_ID", "HMRC_SANDBOX_CLIENT_SECRET", "DIY_SUBMIT_BASE_URL"];
+    const fromTheRunLine = required.filter((name) => !fromEnvironmentFiles.includes(name));
+    expect(fromTheRunLine.sort()).toEqual(["ITSA_SANDBOX_COGNITO_PASSWORD", "ITSA_SANDBOX_TAX_YEAR", "ITSA_SANDBOX_TEST_USER_FILE"]);
+    for (const name of fromTheRunLine) expect(runLine).toContain(`${name}=`);
+    expect(runLine).toContain("SSO session");
+  });
+
+  test("names CIS deductions among the writes the suspend-temporal-validations header lets through", () => {
+    expect(source).toContain("suspend-temporal-validations lets the CIS deductions, employment and state benefit writes");
   });
 });

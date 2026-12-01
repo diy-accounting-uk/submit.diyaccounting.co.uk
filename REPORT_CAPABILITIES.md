@@ -1632,7 +1632,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 - **Use when:** a whole ITSA tax year must be filed end to end against HMRC's sandbox for one test user.
 - **Does:** itsa-sandbox-year.js files an annual submission, a triggered and adjusted BSAS, a calculation and a final declaration for the self-employment business. It also files quarterly updates for both businesses, the add-ons (CIS deductions, dividends, savings, an employment, a foreign pension, pension contributions, Gift Aid, a state benefit, the High Income Child Benefit Charge) before the calculation, checks each add-on's figure in the calculation, and resets the sandbox's stateful test data via a checkpoint between runs. fileTaxYear runs the same year against the HTTP simulator.
-- **Run:** `scripts/proxy-secrets.sh node scripts/itsa-sandbox-year.js`
+- **Run:** `ITSA_SANDBOX_TAX_YEAR=2025-26 ITSA_SANDBOX_TEST_USER_FILE=<test-user.json> ITSA_SANDBOX_COGNITO_PASSWORD=<password> scripts/proxy-secrets.sh node scripts/itsa-sandbox-year.js` (proxy-secrets.sh needs a live AWS SSO session)
 - **Entry:** `scripts/itsa-sandbox-year.js:main`
 - **Files:** scripts/itsa-sandbox-year.js, app/unit-tests/scripts/itsa-sandbox-year.test.js, app/system-tests/itsaSandboxYearSimulator.system.test.js
 - **Keywords:** itsa sandbox, full tax year, bsas, final declaration, checkpoint, test support api, dated quarters, cumulative model, add-ons, cis, dividends, savings, employments, pensions, reliefs, state benefits, charges
