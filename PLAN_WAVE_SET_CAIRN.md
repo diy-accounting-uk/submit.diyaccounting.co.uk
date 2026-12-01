@@ -233,7 +233,7 @@ State: merged ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305),
 |---|---|---|---|
 | journals-filed | PII5 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, the iXBRL concepts, `mcp/lib/book-tools.js`; its own commit moves the CT600 readers from PubP&L F50 to CorporationTax K35 (`app/services/ct600Figures.js` line 287, `web/public/lib/ct600-fields.js` lines 1584 and 1750) |
 
-State: pending
+State: building ahead on anvil from `claude/cairn-w05-int`, tested against a diya-gl 1.2.108 tarball packed from the spreadsheets GAP5 chain (`claude/cairn-pii5-pkg`); the lock is regenerated against the published 1.2.108 before W6 lands.
 
 **W7, the look wave** (from W6's gated tip)
 
