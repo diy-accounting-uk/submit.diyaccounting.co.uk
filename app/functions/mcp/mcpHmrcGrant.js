@@ -180,6 +180,13 @@ async function callback(event, request, responseHeaders) {
     scope: responseBody.scope || grant.scope,
   });
   logger.info({ message: "MCP HMRC grant completed", grantId: parsed.grantId, hmrcAccount: grant.hmrcAccount });
+  // As hmrcTokenPost.js does for the website's grant, so the account activity history lists a grant
+  // made through an assistant. The callback carries no signed-in user; the grant holds the hash.
+  await publishActivityEvent({
+    event: "hmrc-token-exchanged",
+    summary: "HMRC token exchanged",
+    detail: { hashedSub: grant.hashedSub },
+  });
   return http200OkResponse({ request, headers: responseHeaders, data: { state: "granted" } });
 }
 

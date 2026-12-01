@@ -323,6 +323,17 @@ describe("mcpHmrcGrant", () => {
       expect(table.items.has(`hmrc-grant:${grant.grantId}`)).toBe(false);
     });
 
+    test("tells the account activity history that HMRC access was granted through an assistant", async () => {
+      const { body: grant } = await requestGrant();
+      mockPublish.mockClear();
+
+      await postCallback({ code: "auth-code-1", state: stateOf(grant.url) });
+
+      expect(mockPublish).toHaveBeenCalledWith(
+        expect.objectContaining({ event: "hmrc-token-exchanged", detail: { hashedSub: expect.any(String) } }),
+      );
+    });
+
     test("tells the account activity history that HMRC access was removed", async () => {
       const { body: grant } = await requestGrant();
       await postCallback({ code: "auth-code-1", state: stateOf(grant.url) });

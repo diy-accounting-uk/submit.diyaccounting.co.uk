@@ -78,6 +78,7 @@ test.describe("account activity page", () => {
     await expect(rows.nth(5)).toContainText("HMRC access granted");
     await expect(older).toBeHidden();
     expect(requests).toEqual([null, firstPage.next]);
+    await expect(page.getByText("Access that ends by itself after 24 hours is not listed.")).toBeVisible();
     await screenshotAll(page, "account-activity", "account-activity");
   });
 
