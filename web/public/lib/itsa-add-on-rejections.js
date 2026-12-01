@@ -12,6 +12,12 @@
   // page-chrome.js gives the text in the chosen language; without it the English stands.
   const siteText = (id, english) => (window.siteText ? window.siteText(id, english) : english);
 
+  const nonUkAmountWithoutNames = () =>
+    siteText(
+      "itsa-income.reject-non-uk-without-names",
+      "You gave an amount to charities outside the UK but named none. Add at least one charity name.",
+    );
+
   const SENTENCES = {
     RULE_OUTSIDE_AMENDMENT_WINDOW: () =>
       siteText(
@@ -42,8 +48,8 @@
       ),
     RULE_DELETE_FORBIDDEN: () =>
       siteText(
-        "itsa-income.reject-delete-forbidden",
-        "HMRC does not let you delete this job. You can delete only a job you added yourself.",
+        "itsa-income.reject-delete-not-allowed",
+        "HMRC does not let you delete this. You can delete only a job or a state benefit that you added yourself.",
       ),
     RULE_INVALID_SUBMISSION_PENSION_SCHEME: () =>
       siteText(
@@ -64,8 +70,8 @@
       ),
     RULE_START_DATE_AFTER_TAX_YEAR_END: () =>
       siteText(
-        "itsa-income.reject-start-date-after-year-end",
-        "The job starts after this tax year ends. Enter a start date inside the year or earlier.",
+        "itsa-income.reject-start-after-year-end",
+        "The start date is after this tax year ends. Enter a start date inside the year or earlier.",
       ),
     RULE_CESSATION_DATE_BEFORE_TAX_YEAR_START: () =>
       siteText(
@@ -83,15 +89,51 @@
         "A country code is three capital letters, for example ESP. Correct it and send again.",
       ),
     RULE_TAX_YEAR_NOT_SUPPORTED: () =>
-      siteText(
-        "itsa-income.reject-tax-year-not-supported",
-        "HMRC does not take this kind of income for this tax year. Choose a tax year it supports.",
-      ),
+      siteText("itsa-income.reject-year-not-supported", "HMRC does not take this for this tax year. Choose a tax year it supports."),
     FORMAT_VALUE: () =>
       siteText(
         "itsa-income.reject-value-format",
         "HMRC does not accept one of the amounts. Use pounds and pence with no more than two decimal places, within HMRC's limits.",
       ),
+    RULE_GIFT_AID_NON_UK_AMOUNT_WITHOUT_NAMES: () => nonUkAmountWithoutNames(),
+    RULE_GIFTS_NON_UK_AMOUNT_WITHOUT_NAMES: () => nonUkAmountWithoutNames(),
+    FORMAT_STRING: () =>
+      siteText(
+        "itsa-income.reject-text-format",
+        "HMRC does not accept one of the text entries. Use letters, numbers, spaces and & ' ( ) * , - . / @ £, within the length HMRC allows.",
+      ),
+    RULE_NO_INCOME_SUBMISSIONS_EXIST: () =>
+      siteText(
+        "itsa-income.reject-no-income-submissions",
+        "HMRC holds no updates for this business in this tax year yet. Send an update first.",
+      ),
+    RULE_END_DATE_BEFORE_TAX_YEAR_START: () =>
+      siteText(
+        "itsa-income.reject-end-before-year-start",
+        "The end date is before this tax year began. Enter an end date inside the year or later, or choose the earlier tax year.",
+      ),
+    RULE_END_DATE_BEFORE_START_DATE: () =>
+      siteText(
+        "itsa-income.reject-end-before-start",
+        "The end date is before the start date. Enter an end date on or after the start date.",
+      ),
+    RULE_DATE_CEASED: () =>
+      siteText(
+        "itsa-income.reject-date-ceased",
+        "HMRC does not accept the date Child Benefit stopped. Enter a date inside this tax year, or leave it empty.",
+      ),
+    FORMAT_DATE_CEASED: () =>
+      siteText(
+        "itsa-income.reject-date-ceased-format",
+        "Enter the date Child Benefit stopped as year, month and day, for example 2025-01-31.",
+      ),
+    RULE_BENEFIT_TYPE_EXISTS: () =>
+      siteText(
+        "itsa-income.reject-benefit-type-exists",
+        "You can add this kind of benefit only once in a tax year. Change the one you added instead.",
+      ),
+    FORMAT_BENEFIT_ID: () =>
+      siteText("itsa-income.reject-benefit-id-format", "HMRC does not recognise this benefit. Load the year again, then try again."),
   };
 
   /**

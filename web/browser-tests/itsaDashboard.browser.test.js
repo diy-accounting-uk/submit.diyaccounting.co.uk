@@ -314,7 +314,7 @@ test.describe("ITSA Dashboard", () => {
         window.itsaAddOns = window.itsaAddOns || {};
         window.itsaAddOns.getItsaIncomeSummary = async (nino, taxYear, typeOfBusiness, businessId) => {
           const answer = answers[businessId];
-          if (answer.status) throw Object.assign(new Error("HMRC holds no updates"), { status: answer.status });
+          if (answer.status) throw Object.assign(new Error("HMRC holds no updates"), { status: answer.status, code: answer.code });
           return answer.body;
         };
         window.displayBusinessPicker(businesses);
@@ -385,5 +385,19 @@ test.describe("ITSA Dashboard", () => {
     const firstRow = page.locator("#yearToDateRows tr").nth(0);
     await expect(firstRow).toContainText("Could not read the year to date figures");
     await expect(firstRow).not.toContainText("No updates");
+  });
+
+  test("says what HMRC's code means when a year to date read is refused with a code that has a sentence", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { status: 422, code: "RULE_TAX_YEAR_NOT_SUPPORTED" },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("Could not read the year to date figures. HMRC does not take this for this tax year.");
+    await expect(firstRow).toHaveAttribute("data-year-to-date-state", "failed");
   });
 });

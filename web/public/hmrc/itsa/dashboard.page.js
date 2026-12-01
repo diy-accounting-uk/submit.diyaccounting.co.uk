@@ -210,6 +210,11 @@ function profitOrLossText(summary) {
   return NOTHING_HELD;
 }
 
+// The code HMRC gave, from the error the client threw.
+function hmrcCodeOf(error) {
+  return error?.code || error?.body?.error?.responseBody?.code || "";
+}
+
 function yearToDateRow(business, summary, failure) {
   const row = el("tr");
   row.append(el("td", "", business.tradingName || business.typeOfBusiness || business.businessId || ""));
@@ -246,10 +251,14 @@ async function displayYearToDate(businesses, nino, hmrcGrantId) {
         });
         return yearToDateRow(business, summary);
       } catch (error) {
+        const failedText = siteText("itsa-dashboard.year-to-date-failed", "Could not read the year to date figures");
+        const sentence = error.status === 404 ? null : window.itsaAddOnRejections?.sentenceFor(hmrcCodeOf(error));
         const text =
           error.status === 404
             ? siteText("itsa-dashboard.year-to-date-none", "No updates for this year yet")
-            : siteText("itsa-dashboard.year-to-date-failed", "Could not read the year to date figures");
+            : sentence
+              ? `${failedText}. ${sentence}`
+              : failedText;
         return yearToDateRow(business, null, { status: error.status, text });
       }
     }),

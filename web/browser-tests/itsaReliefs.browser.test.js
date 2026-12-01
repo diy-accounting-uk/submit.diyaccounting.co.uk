@@ -493,8 +493,59 @@ test.describe("ITSA reliefs and benefits", () => {
     const panel = page.locator("#failureDetail");
     await expect(panel.locator('[data-part="sent"]')).toHaveText("HMRC has not got the pension contributions.");
     await expect(panel.locator('[data-part="answers"]')).toHaveText("Your figures are still in the form.");
-    await expect(panel.locator('[data-part="errors"]')).toHaveText("The tax year is not supported (RULE_TAX_YEAR_NOT_SUPPORTED)");
+    await expect(panel.locator('[data-part="errors"]')).toHaveText(
+      "HMRC does not take this for this tax year. Choose a tax year it supports.",
+    );
     await expect(page.locator("#pensionRegular")).toHaveValue("500");
+  });
+
+  test("shows a sentence for the codes HMRC answers a 422 with, and HMRC's own message for a code it does not know", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+    const refuse = (responseBody) =>
+      page.evaluate((body) => {
+        window.itsaAddOns.putChildBenefitCharge = () =>
+          Promise.reject(
+            Object.assign(new Error("HMRC could not act on the request"), {
+              status: 422,
+              body: { error: { hmrcResponseCode: 422, responseBody: body } },
+            }),
+          );
+      }, responseBody);
+    await page.locator("#childBenefitAmount").fill("100");
+    await page.locator("#childBenefitChildren").fill("1");
+    const listed = page.locator("#failureDetail [data-part='errors'] li");
+    const expected = {
+      RULE_GIFT_AID_NON_UK_AMOUNT_WITHOUT_NAMES:
+        "You gave an amount to charities outside the UK but named none. Add at least one charity name.",
+      RULE_GIFTS_NON_UK_AMOUNT_WITHOUT_NAMES:
+        "You gave an amount to charities outside the UK but named none. Add at least one charity name.",
+      FORMAT_STRING:
+        "HMRC does not accept one of the text entries. Use letters, numbers, spaces and & ' ( ) * , - . / @ £, within the length HMRC allows.",
+      RULE_NO_INCOME_SUBMISSIONS_EXIST: "HMRC holds no updates for this business in this tax year yet. Send an update first.",
+      RULE_START_DATE_AFTER_TAX_YEAR_END: "The start date is after this tax year ends. Enter a start date inside the year or earlier.",
+      RULE_END_DATE_BEFORE_TAX_YEAR_START:
+        "The end date is before this tax year began. Enter an end date inside the year or later, or choose the earlier tax year.",
+      RULE_END_DATE_BEFORE_START_DATE: "The end date is before the start date. Enter an end date on or after the start date.",
+      RULE_DATE_CEASED: "HMRC does not accept the date Child Benefit stopped. Enter a date inside this tax year, or leave it empty.",
+      FORMAT_DATE_CEASED: "Enter the date Child Benefit stopped as year, month and day, for example 2025-01-31.",
+      RULE_DELETE_FORBIDDEN: "HMRC does not let you delete this. You can delete only a job or a state benefit that you added yourself.",
+      RULE_TAX_YEAR_NOT_ENDED: "This tax year has not ended yet. Send this again after 5 April, when the year ends.",
+      RULE_BENEFIT_TYPE_EXISTS: "You can add this kind of benefit only once in a tax year. Change the one you added instead.",
+      FORMAT_BENEFIT_ID: "HMRC does not recognise this benefit. Load the year again, then try again.",
+      RULE_TAX_YEAR_NOT_SUPPORTED: "HMRC does not take this for this tax year. Choose a tax year it supports.",
+      FORMAT_VALUE:
+        "HMRC does not accept one of the amounts. Use pounds and pence with no more than two decimal places, within HMRC's limits.",
+      RULE_REQUEST_CANNOT_BE_FULFILLED: "HMRC could not act on this request. Load the year again to see what HMRC holds, then try again.",
+    };
+    for (const [code, sentence] of Object.entries(expected)) {
+      await refuse({ code, message: "HMRC's English" });
+      await page.locator("#saveChildBenefitBtn").click();
+      await expect(listed, code).toHaveText([sentence]);
+    }
+    await refuse({ code: "RULE_SOMETHING_NEW", message: "Something HMRC says" });
+    await page.locator("#saveChildBenefitBtn").click();
+    await expect(listed).toHaveText(["Something HMRC says (RULE_SOMETHING_NEW)"]);
   });
 
   test("a page of figures reads cleanly at desktop and phone width", async ({ page }) => {
