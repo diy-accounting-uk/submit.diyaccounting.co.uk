@@ -22,6 +22,8 @@ const state = {
   foreignProperties: new Map(),
   // Country codes in the foreign property annual submission last saved, keyed by `${nino}:${taxYear}`
   foreignAnnualCountries: new Map(),
+  // CIS deductions a subcontractor submitted, keyed by submissionId
+  cisDeductions: new Map(),
 };
 
 /**
@@ -36,6 +38,7 @@ export function reset() {
   state.periodSummaries.clear();
   state.foreignProperties.clear();
   state.foreignAnnualCountries.clear();
+  state.cisDeductions.clear();
 }
 
 /**
@@ -227,4 +230,43 @@ export function storeForeignAnnualCountries(nino, taxYear, countryCodes) {
  */
 export function getForeignAnnualCountries(nino, taxYear) {
   return state.foreignAnnualCountries.get(`${normaliseNino(nino)}:${taxYear}`) || [];
+}
+
+/**
+ * Keep a subcontractor's CIS deductions for one contractor and tax year
+ * @param {string} submissionId
+ * @param {{nino: string, taxYear: string, fromDate: string, toDate: string, contractorName: string, employerRef: string, periodData: Object[]}} submission
+ */
+export function storeCisDeductions(submissionId, submission) {
+  state.cisDeductions.set(submissionId, submission);
+}
+
+/**
+ * The CIS deductions kept under a submission id
+ * @param {string} submissionId
+ * @returns {Object|undefined}
+ */
+export function getCisDeductions(submissionId) {
+  return state.cisDeductions.get(submissionId);
+}
+
+/**
+ * Forget the CIS deductions kept under a submission id
+ * @param {string} submissionId
+ * @returns {boolean} whether any were kept
+ */
+export function deleteCisDeductions(submissionId) {
+  return state.cisDeductions.delete(submissionId);
+}
+
+/**
+ * Every CIS submission kept for a NINO and tax year
+ * @param {string} nino - upper case without spaces
+ * @param {string} taxYear
+ * @returns {Array<{submissionId: string}>}
+ */
+export function listCisDeductions(nino, taxYear) {
+  return [...state.cisDeductions.entries()]
+    .filter(([, submission]) => submission.nino === nino && submission.taxYear === taxYear)
+    .map(([submissionId, submission]) => ({ submissionId, ...submission }));
 }
