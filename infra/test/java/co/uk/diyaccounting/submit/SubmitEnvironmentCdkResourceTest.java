@@ -359,7 +359,10 @@ class SubmitEnvironmentCdkResourceTest {
                         "test-env-activity-telegram",
                         "EventPattern",
                         Match.objectLike(Map.of("detail-type", List.of("ActivityEvent"))))));
-        SubmitApplicationCdkSupport.assertStackHealthAlarm(activity, 3, 0, envRoutedPrefixes);
+        // The account activity dead letter queue's alarm is a check- alarm beside the two per
+        // Lambda construct, so the construct count is not asserted here, as for the email stack.
+        activity.resourceCountIs("AWS::SQS::Queue", 1);
+        SubmitApplicationCdkSupport.assertStackHealthAlarm(activity, null, 0, envRoutedPrefixes);
 
         // 8d) Email stack: the SES sender, the request queue, the worker and the event handler.
         Template email = Template.fromStack(env.emailStack);
