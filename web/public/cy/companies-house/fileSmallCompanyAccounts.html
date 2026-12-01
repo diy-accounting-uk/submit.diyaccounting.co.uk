@@ -3971,11 +3971,64 @@ In accordance with your instructions, we have compiled these unaudited financial
               >
               <input type="text" id="parentUndertakingOffice" name="parentUndertakingOffice" />
             </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.related-party-transactions-7325c5" for="relatedPartyTransactions"
-                >Trafodion â phartïon cysylltiedig</label
+            <div class="form-group" id="relatedPartyTransactionsGroup">
+              <p data-i18n="ch-small-company.related-party-transactions-one-row-for-044ae8" class="hint" id="relatedPartyTransactionsHint">
+                Trafodion â phartïon cysylltiedig: un rhes ar gyfer pob trafodiad i’w ddatgelu.
+              </p>
+              <div class="repeated-rows" id="relatedPartyRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.the-related-party-and-the-relationship-80b37f" for="relatedPartyRelationship"
+                      >Y parti cysylltiedig a’r berthynas</label
+                    >
+                    <input type="text" id="relatedPartyRelationship" name="relatedPartyRelationship" data-row-field="relationship" />
+                  </div>
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.the-transaction-f5ea41" for="relatedPartyTransactions">Y trafodiad</label>
+                    <textarea
+                      id="relatedPartyTransactions"
+                      name="relatedPartyTransactions"
+                      rows="2"
+                      data-row-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th data-i18n="ch-small-company.amount-of-the-transaction-0c602f" scope="row">Swm y trafodiad</th>
+                        <td class="ledger__figure">
+                          <label
+                            data-i18n="ch-small-company.amount-of-the-transaction-0c602f"
+                            for="relatedPartyAmount"
+                            class="visually-hidden"
+                            >Swm y trafodiad</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="relatedPartyAmount"
+                              name="relatedPartyAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button
+                data-i18n="ch-small-company.add-another-related-party-transaction-95f301"
+                type="button"
+                class="secondary-button"
+                data-add-row-to="relatedPartyRows"
               >
-              <textarea id="relatedPartyTransactions" name="relatedPartyTransactions" rows="3"></textarea>
+                Ychwanegu trafodiad arall â pharti cysylltiedig
+              </button>
             </div>
           </section>
           <section class="form-section">
