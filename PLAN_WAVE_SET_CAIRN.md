@@ -37,11 +37,10 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | diy-accounting-archive | ARC1 | 1 |
 | submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, PII5, PII21, GAP17, GAP18, PII10 | 36 |
 
-**Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception, or runs reads and approved writes):
+**Beside** (none open; GAP1's section 8 is on `main` 2026-12-01; no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception, or runs reads and approved writes):
 
 | Row | Writes | Before |
 |---|---|---|
-| GAP1 | the engine accounts, schedules and book design for G2, G3, G6 to G10, G13 to G15 and unpaid share capital, part II plan section 8 | spreadsheets W5 (GAP2) and W6 (GAP3) |
 
 **Left out:**
 
@@ -66,7 +65,7 @@ All spreadsheets rows go to a spreadsheets-pool cloud worker (the `collab-loop` 
 
 PII19 and PII18 both change the book schema (PII18 adds `lossesBroughtForward` to `tax.selfEmployment`), so they run in one batch and bump the schema version in that order.
 
-State: building. Wave branch `claude/cairn-w01` (a0be4c32a) in `../spreadsheets.diyaccounting.co.uk`. Dispatched 2026-12-01 00:55 UTC: currency to blizzard, filings to apex (after its setup); cedar is the integrator; dynamo is spare. Both batches done with GREEN router verdicts; with cedar: integrate-pii6, then integrate-pii19 with the full router as W1's gate.
+State: gated d6582ba94. PII6 and PII8 (f9c79f9b2) and PII19 and PII18 (d6582ba94) landed and signed on `claude/cairn-w01` in `../spreadsheets.diyaccounting.co.uk`; its tree equals cedar's 84a6584cc, on which the full router gave VERDICT GREEN (unit 13312, browser 595, calc, infra; 2026-12-01).
 
 **W2** (from W1's gated tip; PII1's design is on `main`)
 
@@ -74,7 +73,7 @@ State: building. Wave branch `claude/cairn-w01` (a0be4c32a) in `../spreadsheets.
 |---|---|---|---|
 | journals | PII2 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-queries.js` |
 
-State: building, started ahead of W1's gate on its tip `claude/cairn-w01-a114525` (a11452589): account-reads (ISA2) on flint, ct-journey (CT35a, CT35d, CT35b) on dusk, gaap-going-concern (GAP12) on indigo, mcp-capacity (AL42) on epoch, cis (IAX2) on maple from `claude/harbour-integrate-ses1`.
+State: building. PII2 on dynamo from cedar's W1 merge 84a6584cc (the tree of W1's gated tip d6582ba94).
 
 **W3** (from W2's gated tip; PII13's design is on `main`)
 
@@ -110,7 +109,7 @@ PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), whi
 
 State: pending
 
-**W6** (from W5's gated tip; GAP1's design on `main`)
+**W6** (from W5's gated tip; GAP1's design is section 8 of the part II plan, on `main`)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
@@ -146,7 +145,7 @@ State: pending
 
 Its pull request is independent of the other two and can merge any time its checks pass.
 
-State: building. The ARC1 agent (laptop, Haiku) is on `retire` 6.x and `npm audit fix` in the worktree, 2026-12-01.
+State: building. PR #45 (lockfile, `retire` 6.1.2, `pa11y-ci` 5.0.0) is green and clean; next `/auto-merge` in the archive repository.
 
 ## Waves: submit
 
@@ -175,19 +174,20 @@ IAX1's design names the files: IAX2 and IAX3 build `HmrcItsaAddOnsStack`, IAX4 a
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| account-reads | ISA2 | Sonnet | the six `app/functions/hmrc/hmrcItsaAccount*` and `hmrcItsaCodingOut*`, `hmrcItsaPenaltiesGet.js` handlers, their Express routes |
+| account-reads | ISA2, then ISA3 | Sonnet | the six `app/functions/hmrc/hmrcItsaAccount*` and `hmrcItsaCodingOut*`, `hmrcItsaPenaltiesGet.js` handlers, their Express routes; `HmrcItsaAccountsStack.java`, `names/HmrcItsaAccountsNames.java`, its tables in `DataStack.java` and `DataNames.java`, the stack tests |
 | cis | IAX2 | Sonnet | the CIS client, its simulator routes, its page section, its behaviour suite, `HmrcItsaAddOnsStack.java` and its names and test, its routes in `ApiRoutesStack.java`, its tables in `DataStack.java` and `DataNames.java`, the resource counts in `infra/test/java`, `playwright.config.js`, `package.json` scripts |
 | ct-journey | CT35a, then CT35d, then CT35b | Sonnet | `web/public/lib/ct600-fields.js`, `web/public/companies-house/fileCompanyTaxReturn.page.js`, `web/unit-tests/ct600-fields.test.js`, `app/unit-tests/services/ct600Figures.test.js`, `app/unit-tests/services/ct600Xml.test.js`, `web/browser-tests/fileCompanyTaxReturn.browser.test.js`, the practice browser test |
 | gaap-going-concern | GAP12 | Sonnet | `web/public/companies-house/fileMicroEntityAccounts.html` and `.page.js`, `fileSmallCompanyAccounts.html` and `.page.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `web/public/lib/standard-wording.js`, `app/test-helpers/accountsDocumentCases.js`, their unit and browser tests |
 | mcp-capacity | AL42 | Haiku | `infra/main/java/co/uk/diyaccounting/submit/stacks/McpStack.java`, `infra/test/java/co/uk/diyaccounting/submit/stacks/McpStackTest.java` |
 
-State: pending
+ISA3 moved from W3 into account-reads: ISA2's handlers fail `hmrcFunctionsCdkRegistration.test.js` until ISA3's stack constructs them (flint, 2026-12-01). `DataStack.java`, `DataNames.java` and the counts in `infra/test/java` are registries in W2 (ISA3 and IAX2), merged by union.
+
+State: building, started ahead of W1's gate on its tip `claude/cairn-w01-a114525` (a11452589): account-reads (ISA2 built, ISA3 queued) on flint, ct-journey (CT35a, CT35d, CT35b) on dusk, gaap-going-concern (GAP12) on indigo, mcp-capacity (AL42) on epoch, cis (IAX2) on maple from `claude/harbour-integrate-ses1`.
 
 **W3** (from W2's gated tip)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| account-stack | ISA3 | Sonnet | `infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaAccountsStack.java`, `names/HmrcItsaAccountsNames.java`, `DataStack.java`, `DataNames.java`, the stack tests |
 | account-page | ISA4 | Sonnet | `web/public/hmrc/itsa/account.html`, `account.page.js`, `web/public/hmrc/itsa/dashboard.html` |
 | income | IAX3 | Sonnet | the dividends, savings, employments and pensions clients, simulator routes, page sections, behaviour suite, `playwright.config.js`, `package.json` scripts |
 | gaap-director-notes | GAP13, then GAP14 | Sonnet | the W2 list, with `app/services/microEntityAccountsFromResults.js` |

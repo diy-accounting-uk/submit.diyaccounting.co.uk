@@ -624,3 +624,217 @@ They sit beside PII8's PAYE reconciliation. The reconciliation now takes PAYE du
 ### 7.9 The schema version
 
 This is a minor change within diya-gl/3. Every new field and register is optional, and `diya-gl:formatVersion` stays `diya-gl/3` (`FORMAT_VERSION_V3`, `app/lib/diya-gl-v3.js` line 19). Every existing book validates unchanged and posts the same figures, and no migration runs. Both schemas set `additionalProperties: false` (lines schema line 9), so a diya-gl release before PII14 refuses a book that uses a new field. Submit pins the release that carries PII14 before PR6 writes one. Both schema files, the spec page (`app/bin/build-diya-gl-spec.js`, PII17) and `book_format` in the MCP describe the fields.
+
+## 8. Design: the engine's accounts, schedules and book fields for the GAAP gaps (GAP1)
+
+GAP2 to GAP11 build from this section, and PII7 takes its account and row from 8.2. It closes section 6.3's G2, G3, G6 to G10, G13 to G15 and M8's called up share capital not paid. Code paths are in `../spreadsheets.diyaccounting.co.uk` at `a0be4c3` unless they start `submit:`. The workbook is `app/templates/ltd/Financialaccounts.xlsx` at the same commit, read cell by cell. The standards are the FRC's September 2024 texts of FRS 105 and FRS 102, and Schedule 1 to SI 2008/409 on legislation.gov.uk. Welsh names are the `cy` labels of `app/data/frc-concept-labels.json`; where no concept carries the account's caption, the name says "translation needed".
+
+### 8.1 What the standards require
+
+- **Provisions (G2).** FRS 105 16.5 and FRS 102 21.4: recognise a provision only when there is an obligation from a past event, a transfer is probable, and the amount can be estimated reliably. FRS 105 16.8 and FRS 102 21.7: measure it at the best estimate of the amount to settle it at the reporting date. FRS 102 21.11: review it at each reporting date, with the adjustment in profit or loss. Both formats show it as item I, "Provisions for liabilities" (Schedule 1 Section B Format 1 and Section C).
+- **Called up share capital not paid (M8).** Item A of both formats. Section B note (1) lets a small company show it at item A or inside other debtors (C.II.3).
+- **Comparatives (G3).** Schedule 1 paragraph 7, FRS 105 3.7 and FRS 102 1A.10 (through 3.14): the prior year's figure for every item, the profit and loss account included.
+- **Impairment (G6).** Fixed assets: Schedule 1 paragraphs 19 and 20, FRS 105 22.5 (loss to profit or loss at once) and 22.9 (recoverable amount), FRS 102 27.5 and 27.6. Debtors: FRS 105 9.16 to 9.18 (a loss when the carrying amount exceeds the cash expected), FRS 102 11.21 and 11.25.
+- **Intangible assets (G7).** Schedule 1 paragraph 22: written off over the useful economic life, and where that life cannot be reliably estimated, over a period the directors choose of no more than ten years. FRS 105 13.9 to 13.13 and FRS 102 18.19 to 18.22: a finite life, ten years when it cannot be estimated (FRS 105 13.10, FRS 102 18.20), straight line or another systematic basis from when the asset is available for use, residual value nil. Section B note (2): goodwill only when acquired for valuable consideration.
+- **Stock (G8).** Schedule 1 paragraphs 23 and 24, FRS 105 10.3 and FRS 102 13.4: the lower of cost and estimated selling price less costs to complete and sell. FRS 102 27.2 to 27.4 repeat the test at each reporting date.
+- **Leases (G9).** The regimes differ:
+  - FRS 105 keeps finance and operating leases. 15.6 and 15.9 classify by substance at inception. A finance lease is an asset and a liability at the lower of the asset's fair value and the present value of the minimum lease payments (15.10), at the rate implicit in the lease or the incremental borrowing rate (15.11). Payments split into a finance charge at a constant periodic rate and capital (15.12), and the asset is depreciated (15.13). Operating lease payments are an expense (15.14).
+  - FRS 102 section 20 (in force for periods beginning on or after 1 January 2026) has one lessee model. 20.45: at commencement, a right-of-use asset and a lease liability. 20.46: the asset at cost. 20.49: the liability at the present value of the payments not yet made, discounted at the rate implicit in the lease, or else the lessee's incremental or obtainable borrowing rate. 20.57: the asset depreciates under section 17. 20.62 and 20.63: the liability grows by interest at a constant periodic rate and falls by payments. 20.64: interest to profit or loss. 20.5 to 20.7: a lessee may leave short-term leases (elected by class) and low-value leases (lease by lease) off the balance sheet and expense the payments. 20.74: right-of-use assets and lease liabilities shown apart, or in the line of the owned asset with a note of which line.
+- **Debtors due after more than one year (G10).** Section B note (5): "The amount falling due after more than one year must be shown separately for each item included under debtors". They stay inside current assets (item C.II).
+- **Deferred tax (G13).** FRS 105 24.7: "A micro-entity shall not recognise deferred tax." FRS 102 29.6: deferred tax on all timing differences; 29.8: including capital allowances received before or after depreciation; 29.7: a deferred tax asset only to the extent it is probable it will be recovered; 29.12 and 29.13: at the enacted rate expected on reversal, an average rate where rates differ by profit level; 29.17: not discounted; 29.23: a liability within provisions for liabilities.
+- **Amortised cost (G14).** FRS 102 11.14 with 11.15 and 11.16: a basic debt instrument at amortised cost by the effective interest method, so arrangement fees spread over the term. FRS 105 9.12 to 9.15: interest at a constant rate on the carrying amount excluding transaction costs, normally the contractual rate, and transaction costs straight line over the term.
+- **Holiday pay (G15).** FRS 105 23.5 and FRS 102 28.6: the expected cost of accumulating compensated absences, at the undiscounted additional amount expected to be paid for the entitlement unused at the period end, falling due within one year.
+- **Provisions read for S29.** FRS 102 section 21 was read for this design: 21.4, 21.7 and 21.11 above. Section 6 marked S29 "FRS 102 section 21, paragraph unread"; the paragraphs are 21.4 and 21.7.
+- **Leases read for S23.** FRS 102 section 20 was read: 20.5 to 20.7, 20.45, 20.46, 20.49, 20.57, 20.62 to 20.64 and 20.74 above. Not read: 20.47 (what the right-of-use asset's cost comprises) and 20.58 (the depreciation period), which GAP9 reads before it codes the asset's cost and life.
+
+### 8.2 The allocation
+
+Each number, row, cell and field below is assigned once. PII1 (section 5) keeps 1350, 2350, TrialBalance rows 21 and 27, PubBalSht rows 14 and 32 and OpenAccounts E17 and E27. PII13 (section 7) keeps 2170, `employers-pension`, `statutory-pay-recovered` and bank code `PN`.
+
+**The free cells.** No formula on any sheet reads TrialBalance rows 4, 5, 18, 36, 38, 41, 45, 46, 50, 51, 52, 59 or 63, apart from row 91's audit sums (`SUM(D4:D90)` in each column). Each holds a heading or nothing. Row 90 is not free: it is Business Entertainment (`TRIAL_BALANCE_ENTERTAINMENT_ROW`, `app/lib/calculators/ltd.js` line 128, read by PubP&L E30). PubBalSht rows 5, 8, 21, 23, 25 and 27 are empty. Submit reads PubBalSht cells by address (`submit:web/public/lib/accounts-page-lines.js` lines 156 and 185, `submit:web/public/lib/ct600-fields.js` lines 1256 and 1645, `submit:app/services/ct600Figures.js` line 397), so no existing cell moves.
+
+| Account | Number, chart table, class, side | Welsh name | `OPENING_BALANCE_LINES` key and `openingBalances` field | TrialBalance row | OpenAccounts | Task |
+| --- | --- | --- | --- | --- | --- | --- |
+| Intangible assets, cost | `0050`, `assets`, asset, D | Asedau anniriaethol | `intangible_cost` and `intangible_amortisation` by side, as `OPENING_FIXED_ASSET_CLASSES` (`app/lib/scenario-extractor.js` line 238) reads 0000 to 0040; `intangibleAssetCost`, `intangibleAssetAmortisation` | 4 (cost), 5 (accumulated amortisation) | L13 cost, R13 amortisation (beside the tangible grid G13:K13 and M13:Q13) | GAP8 |
+| Intangible assets, accumulated amortisation | `0050-amortisation`, posting account, asset, C | Amorteiddiad cronedig ac amhariad, asedau anniriaethol | as above | 5 | R13 | GAP8 |
+| Amortisation charge | `amortisation`, posting account, expense, D | Treuliau amorteiddiad, asedau anniriaethol | none | 85, with 5802 | none | GAP8 |
+| Doubtful debts provision | `1310`, `assets`, asset, C | Lwfans ar gyfer colled amhariad | `doubtful_debts_provision`, side C; `doubtfulDebtsProvision` | 20, with 1300 | E40 | GAP7 |
+| Long-term debtors | `1400`, unchanged | unchanged | unchanged | 37, unchanged | E28, unchanged | GAP2 |
+| Called up share capital not paid | `1500`, `assets`, asset, D | Cyfalaf cyfranddaliadau wedi'i alw na thalwyd | `share_capital_not_paid`; `shareCapitalNotPaid` | 36 | E39 | GAP3 |
+| Loans and finance leases due within one year | `2610`, `liabilities`, liability, C | translation needed | none: the roll forward folds it back into 2600 and 2620 | 41 | none | GAP9 creates; GAP10 adds loans |
+| Finance lease liabilities | `2620`, `liabilities`, liability, C | Prydlesi cyllidol | `finance_lease_liabilities`; `financeLeaseLiabilities` | 40, with 2600 | E31, with 2600 | GAP9 |
+| Provisions for liabilities | `2700`, `liabilities`, liability, C | Darpariaethau ar gyfer rhwymedigaethau | `provisions_for_liabilities`; `provisionsForLiabilities` | 38 | E36 | GAP3 |
+| Deferred tax | `2710`, `liabilities`, liability, C | Treth ohiriedig | `deferred_tax`; `deferredTax` | 45 | E38 | GAP5 |
+| Deferred tax charge | `deferred-tax-charge`, posting account, expense, D | Gwariant treth ohiriedig | none | 50 | none | GAP5 |
+| Exchange gains and losses | `4900`, placement with class income, side C, posted only by journal | Enillion (colled) o wahaniaethau cyfnewid arian tramor | none | 63 | none | PII7 |
+
+Rows 18, 46, 51, 52 and 59 stay free. Every new row joins `AUDIT_ROWS` (`app/lib/calculators/ltd.js` line 309) and its `TRIAL_BALANCE_READS` entry. A posting account joins `POSTING_ACCOUNTS` (`app/lib/posting-rules.js` line 59). Each account joins `COMPANY_PLACEMENTS` (`app/lib/account-classes.js` line 116), and each chart account joins `STANDARD_CHART_WELSH_NAMES.ltd` (line 388) when a new book's chart declares it. OpenAccounts rows 36, 38, 39 and 40 take labels in column C, and the accuracy check E37 adds `+E39-E36-E38-E40` and the intangible `+L13-R13`.
+
+| Account | FRS 105 line | FRS 102 Section 1A line and concept | PubBalSht, PubP&L or PubNotes |
+| --- | --- | --- | --- |
+| 0050 and 0050-amortisation | `fixedAssets` | `intangibleAssets`, `IntangibleAssets`; the note's movements in `INTANGIBLE_ASSET_FIELDS` (`submit:app/services/smallCompanyAccountsIxbrl.js` line 180) | PubBalSht row 8: F8 = EJ4 + EJ5, B8 = D4 + D5; PubNotes note 5, rows 43 to 53 |
+| `amortisation` | `depreciation` | inside `administrativeExpenses`; note `AmortisationExpenseIntangibleAssets` | PubP&L E41, relabelled "Amortisation of intangible assets and goodwill" |
+| 1310 | `currentAssets` | inside `tradeDebtors`, net; note `AllowanceForImpairmentLoss` | PubBalSht E11 (row 20 is already net) |
+| 1400 | `currentAssets` | `debtorsAfterOneYear`, `Debtors` with the `AfterOneYear` member, added to `debtors` | PubBalSht F24, relabelled "Debtors due after more than one year" |
+| 1500 | `calledUpShareCapitalNotPaid`, concept `CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset` | `calledUpShareCapitalNotPaid`, same concept | PubBalSht row 5: F5 = EJ36, B5 = D36 |
+| 2610 | `creditorsWithinOneYear` | inside `bankLoansOverdrafts` | PubBalSht E19, relabelled "Bank loans, overdrafts and finance leases", adds -EJ41 |
+| 2620 | `creditorsAfterOneYear` | inside `creditorsAfterOneYear`; note `FinanceLeases` with the `AfterOneYear` member | PubBalSht E30, unchanged (-EJ40) |
+| 2700 | `provisionsForLiabilities`, concept `ProvisionsForLiabilitiesBalanceSheetSubtotal` | `provisionsForLiabilities`, same concept | PubBalSht row 27: F27 = -(EJ38 + EJ45); PubNotes note 6, rows 55 to 58 |
+| 2710 | none: always nil under FRS 105 | `deferredTax`, `DeferredTaxLiabilities`, inside `provisionsForLiabilities` (29.23) | inside F27; PubNotes row 57 |
+| `deferred-tax-charge` | `tax` (nil under FRS 105) | inside `tax`; note `DeferredTaxExpenseCreditRelatingToOriginationReversalTimingDifferences` | PubP&L F50 = EJ47 + EJ50 |
+| 4900 | `otherCharges` | inside `administrativeExpenses`; note `GainLossDueToForeignExchangeDifferencesRecognisedInProfitOrLoss` | PubP&L E39 adds EJ63 ("Bank charges and exchange differences"); MnthP&L B36 likewise (`app/lib/calculators/ltd.js` line 1831) |
+
+PubBalSht's totals: F26 = SUM(F5:F25) in the workbook, and `buildPublishedBalanceSheet` (line 1871) sets F26 = F5 + F6 + F8 + F22 + F24 (today F6 + F22, line 1902). F33 = F26 - F27 - F31 - F32. The attribution twin (line 2607) changes the same way. Provisions sit at row 27, above the creditors due after more than one year, because the rows from 28 hold cells Submit reads. That departs from Format 1's order in the workbook only; the filed accounts take the order of Submit's builders (`balanceSheetRows`, `submit:app/services/accountsIxbrlCommon.js` line 1213).
+
+**New FRS 105 lines.** `FRS_105_LINES` (`app/lib/account-classes.js` line 68) gains `calledUpShareCapitalNotPaid` and `provisionsForLiabilities`, the keys Submit's micro-entity form already uses (`submit:app/services/accountsIxbrlCommon.js` lines 192 and 195). `accountsFacts` (`app/lib/accounts-facts.js` line 86) adds F24 to `currentAssets` (FRS 105) and to `debtors` (FRS 102), and F8 to `fixedAssets`.
+
+**The accounts framework.** Deferred tax and the lease model depend on which standard the accounts follow, and the book does not say. `entityInformation` gains `diya-gl:accountsFramework`, `frs105` or `frs102-section-1a`; absent means `frs105`, so every existing book posts as today. The workbook holds it on Admin: label D23, value F23 ("FRS 105" or "FRS 102 Section 1A"; D22:F23 hold nothing today).
+
+**Book fields** (each optional; 8.4 gives the version):
+
+| Field | Where | Meaning | Task |
+| --- | --- | --- | --- |
+| `diya-gl:accountsFramework` | `entityInformation` | `frs105` or `frs102-section-1a` | GAP5 |
+| `amountUnpaid` | `members` items | Pounds still to be paid on the member's shares | GAP3 |
+| `impairment` | `fixedAssets` items | The impairment loss recognised in the year | GAP7 |
+| `intangibleAssets` | top level, array | `assetID`, `description`, `kind` (`goodwill` or `other`), `cost`, `accumulatedAmortisation`, `acquiredDate`, `usefulLifeYears` (absent means ten), `disposedDate`, `disposalProceeds` | GAP8 |
+| `closingSellingPrice` | `stock` | Estimated selling price less costs to complete and sell of the closing stock as counted | GAP6 |
+| `leases` | top level, array | `leaseID`, `description`, `assetClass` (a Schedule class), `commencementDate`, `termMonths`, `payment`, `paymentFrequency` (`monthly`, `quarterly`, `annually`), `paymentTiming` (`advance` or `arrears`), `discountRate` (yearly), `initialDirectCosts`, `classification` (`finance` or `operating`, for FRS 105 15.6), `exemption` (`short-term` or `low-value`, for FRS 102 20.5) | GAP9 |
+| `loans` | top level, array | `loanID`, `lender`, `principal`, `arrangementFees`, `startDate`, `termMonths`, `annualRate`, `repayment` (`amortising`, `interest-only`, `bullet`), `paymentFrequency` | GAP10 |
+| `diya-gl:priorYear` | top level, object | `periodStart`, `periodEnd`, `source` (`rolled`, `filed`, `entered`), `averageEmployees`, and `profitAndLoss`: one key per row of OpenAccounts' prior-year block, rows 43 to 84, named from its label (`salesTurnover` E43, `investmentGrants` E44, `openingStock` E46, `purchases` E47, `closingStock` E48, `subcontractors` E49, `wagesAndSalaries` E54 to `depreciation` E76, `otherIncome` E80, `corporationTax` E82, `dividends` E84) | GAP11 |
+| `diya-gl:leaseID` | lines | On a purchase line that pays a lease | GAP9 |
+| `diya-gl:loanID` | lines | On a bank or purchase line that draws, repays, pays interest on or pays a fee for a loan | GAP10 |
+
+The openings of 1310, 1500, 2620, 2700 and 2710 go into `openingBalances` (closed by `additionalProperties: false`) and into the opening journal as `OB-` lines.
+
+### 8.3 Each gap
+
+#### GAP2. Long-term debtors (G10)
+
+- **Made by**: unchanged postings (bank code `LDR`, `app/lib/posting-rules.js` line 106; TrialBalance EJ37, `app/lib/calculators/ltd.js` line 1754).
+- **Published**: the engine sets PubBalSht F24 = EJ37 and adds it to F26, in `buildPublishedBalanceSheet` and its twin. The workbook keeps F24 and F26 as they are; C24 takes the new label. 1400's placement becomes `frs102: Debtors with AfterOneYear`, `frs105: "currentAssets"` (`app/lib/account-classes.js` line 129), and the note at line 103 goes. `accountsFacts` adds `debtorsAfterOneYear` and puts F24 inside `debtors` and `currentAssets`, as it does for `owedByDirectors` today. Net current assets in the filed accounts include it, as Section B note (5) places it.
+- **Check**: `book-ltd-long-term-debtors-unpublished` (`app/lib/book-checks/ltd.js` line 434) goes. `book-ltd-long-term-debtor-credit` warns when 1400 closes in credit.
+- **Roll forward**: unchanged (`longTermDebtorsClosing`, `app/lib/diya-gl-roll-forward.js` line 375).
+- **Files**: `app/lib/calculators/ltd.js`, `app/lib/account-classes.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks/ltd.js`, `app/products/ltd/cell-map.js` (line 131 onwards), the workbook label C24, their tests.
+
+#### GAP3. Provisions and called up share capital not paid (G2, M8)
+
+- **Provisions, made by**: a journal under section 5.2's rule, debiting the expense account the provision is for and crediting 2700; a release reverses it. 2700 is not register-owned.
+- **Called up share capital not paid, made by**: the register. EJ36 = the sum of `members[].amountUnpaid`. The cash a share issue brings (`tb.EJ25 ... + shareIssue`, line 1742) falls by the increase, EJ36 - D36. 1500 joins section 5.2's list of accounts a journal may not post to, as share capital 3000 is.
+- **Published**: PubBalSht F27 and F5 (8.2); `accountsFacts` gives both standards' `provisionsForLiabilities` and `calledUpShareCapitalNotPaid`.
+- **Checks**: `book-ltd-provision-debit-balance` warns when 2700 closes in debit. `book-ltd-share-capital-not-paid` warns when the unpaid amounts exceed the called up share capital.
+- **Roll forward**: `ltdOpeningEntries` (line 318) carries `provisions_for_liabilities` from -EJ38 and `share_capital_not_paid` from EJ36; `ensureAccounts` (line 455) declares them; `rollForwardChecks` (line 692) compares both.
+- **Files**: `app/lib/account-classes.js`, `app/lib/scenario-extractor.js`, `app/lib/posting-rules.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks/ltd.js`, both schemas, the workbook (TrialBalance rows 36 and 38, OpenAccounts E36 and E39, PubBalSht rows 5 and 27), their tests.
+
+#### GAP4. Holiday pay (G15)
+
+- **Choice**: an accrual journal to 2350 with `diya-gl:reverseOn` (sections 5.3 and 5.5). Not a figure the engine works out, because 23.5 and 28.6 measure the additional amount expected to be paid for unused entitlement, and the register holds no entitlement, days taken or day rate. The director's figure, entered as a journal, is the measure the standards ask for, and PII4 reverses it on day one of the next year.
+- **Made by**: a journal debiting the staff cost account (5101 wages, or 5100 directors' wages, reaching TrialBalance rows 64 and 66 through their purchase columns) and crediting 2350. No new account, row or field.
+- **Published**: inside accruals (PubBalSht row 32, FRS 105 `accrualsDeferredIncome`; FRS 102 `accruals` within one year, as 23.5 asks).
+- **Check**: `book-ltd-holiday-accrual-reverses` warns on a journal entry that credits 2350 and debits 5100 or 5101 with no `diya-gl:reverseOn`.
+- **Roll forward**: PII4's reversal.
+- **Files**: `app/lib/book-checks/ltd.js`, the books page and MCP wording that name the holiday accrual, an example book, tests. No workbook part.
+
+#### GAP5. Deferred tax (G13)
+
+- **Made by**: a schedule in `buildCorporationTax` (`app/lib/calculators/ltd.js` line 1962), only when `diya-gl:accountsFramework` is `frs102-section-1a`. The timing difference is the asset schedule's net book value carried forward less its pool carried forward, `blocks.whole.K - blocks.whole.S` (`scheduleTotals`, line 622), owned assets only. The rate is the year's average rate, K35 / K28, or the small profits rate when K28 is not above nil (29.12, 29.13). The provision is the rate times the difference, floored at nil: a net asset is not recognised (29.7), and a check says so. The charge is the provision less the opening balance.
+- **Posting**: `yearEndPostings` (`app/lib/posting-rules.js` line 325) posts the charge, debit `deferred-tax-charge` (row 50), credit 2710 (row 45).
+- **Workbook**: CorporationTax rows 41 to 43 hold nothing today. C41 "Timing difference" with K41 = the Schedule's K total less its S total; C42 "Deferred tax rate" with K42; C43 "Deferred tax provision" with K43 = IF(Admin!F23 = "FRS 102 Section 1A", ROUND(K41 * K42, 2), 0). TrialBalance EJ45 = -K43 and EJ50 = K43 + D45.
+- **Published**: PubBalSht F27; PubP&L F50 = EJ47 + EJ50; PubNotes row 57.
+- **F50's readers**: F50 has been the corporation tax charge, and CT600 code reads it as that: `app/lib/ixbrl-summary-book.js` lines 707 and 742 (GAP5 points them at CorporationTax K35), and `submit:app/services/ct600Figures.js` line 287 and `submit:web/public/lib/ct600-fields.js` lines 1584 and 1750 (GAP17 points them at K35). For an FRS 105 book EJ50 is nil and F50 is unchanged.
+- **Checks**: `book-ltd-deferred-tax-frs105` warns when an FRS 105 book carries a deferred tax opening balance. `book-ltd-deferred-tax-asset-unrecognised` warns when the timing difference is negative, naming the asset left out.
+- **Roll forward**: carries `deferred_tax` from -EJ45 and copies the framework.
+- **Files**: `app/lib/calculators/ltd.js`, `app/lib/posting-rules.js`, `app/lib/accounts-facts.js`, `app/lib/ixbrl-summary-book.js`, `app/lib/account-classes.js`, `app/lib/scenario-extractor.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks/ltd.js`, both schemas, the workbook (Admin D23:F23, CorporationTax rows 41 to 43, TrialBalance rows 45 and 50, OpenAccounts E38, PubP&L F50, PubNotes note 6), their tests.
+
+#### GAP6. Stock at the lower of cost and estimated selling price (G8)
+
+- **Made by**: `buildStock` (`app/lib/calculators/ltd.js` line 1505). When `stock.closingSellingPrice` is below the counted closing value, the closing value is the selling price and the write-down joins the year-end adjustment in the last month's movement, which reaches cost of sales through TrialBalance rows 19 and 60. No new account.
+- **Workbook**: the Stock sheet takes the price in AB32 (label in B32) and the write-down in Z32 = IF(AND(AB32 <> "", AB32 < AB30), AB30 - AB32, 0). Z30's adjustment subtracts Z32. PubBalSht C10 becomes "Stock", since the figure is no longer always at cost.
+- **Check**: `book-stock-selling-price-without-count` warns on a selling price with no closing count or value.
+- **Roll forward**: the next year's opening value is the written-down closing (it already reads PubBalSht E10, `app/lib/diya-gl-roll-forward.js` line 516), and `closingSellingPrice` is left out of the rolled `stock` (lines 517 to 522).
+- **Files**: `app/lib/calculators/ltd.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks.js`, both schemas, `app/products/ltd/cell-map.js` (the E10 label), the workbook (Stock B32, Z30, Z32, AB32; PubBalSht C10), their tests.
+
+#### GAP7. Impairment and the doubtful debts provision (G6)
+
+- **Fixed assets, made by**: the asset schedule. `buildSchedule` (line 501) reads `impairment` per asset. The year's depreciation is capped at the carrying amount after the impairment, the impairment adds to depreciation carried forward, and net book value falls by both. In later years the charge spreads the carrying amount over the remaining years at the class rate (FRS 102 17.19; FRS 105 12.17). The impairment posts with depreciation: debit `depreciation` (row 87), credit the class's `-depreciation` account (rows 11 to 15), in `yearEndPostings`' depreciation entry. No new account or row.
+- **Fixed assets, workbook**: Fixedassets.xlsx Schedule column AB (the sheet ends at AA) holds each row's impairment. I = MIN(E × H, G - AB), J = F + I + AB, and the block totals take AB. PubNotes row 15 becomes "Charge for the year, including impairment" and takes the impairment.
+- **Debtors, made by**: a journal under section 5.2's rule, debiting 4005 (bad debts, row 81) and crediting 1310. TrialBalance D20 = OpenAccounts E16 - E40. PubP&L C37 becomes "Bad and doubtful debts".
+- **Checks**: `book-ltd-impairment-within-carrying-amount` warns when an impairment exceeds the asset's carrying amount before it. `book-ltd-doubtful-debts-within-debtors` warns when 1310 exceeds trade debtors.
+- **Roll forward**: `ltdFixedAssets` (line 123) adds the year's impairment to `accumulatedDepreciation` and leaves `impairment` out. 1310 carries as `doubtful_debts_provision` from the engine's account balance; row 20 is shared, so not from the row.
+- **Files**: `app/lib/calculators/ltd.js`, `app/lib/posting-rules.js`, `app/lib/accounts-facts.js`, `app/lib/account-classes.js`, `app/lib/scenario-extractor.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks/ltd.js`, both schemas, Fixedassets.xlsx Schedule and the Financialaccounts workbook (TrialBalance D20, OpenAccounts E40, PubNotes row 15, PubP&L C37), their tests.
+
+#### GAP8. Intangible assets (G7)
+
+- **Made by**: a schedule, `buildIntangibles`, beside `buildSchedule`. Each register asset amortises straight line over `usefulLifeYears`, ten when absent (FRS 105 13.10, FRS 102 18.20, Schedule 1 paragraph 22(3)), from the month of `acquiredDate` (13.12, 18.22), residual nil, the charge capped at the carrying amount. A disposal takes out cost and amortisation, and any loss reaches row 86.
+- **Purchases on 5802**: a purchase line on 5802 that names a register asset with `diya-gl:assetID` is capitalised: its cost reaches TrialBalance row 4, and it leaves column AH and row 85 (line 1704). A 5802 line naming no register asset stays an expense on row 85, and a check warns, so every existing example keeps its figures.
+- **Posting**: `yearEndPostings` debits 0050 with the additions, credits 5802 with the capitalised purchases, and posts the charge, debit `amortisation` (row 85), credit `0050-amortisation` (row 5).
+- **Workbook**: Fixedassets.xlsx takes a new sheet, Intangibles, one row per asset, laid out as the Schedule's own columns (cost, amortisation brought forward, charge, carried forward, net book value, disposals). TrialBalance D4 = OpenAccounts L13, D5 = -OpenAccounts R13, and EJ4 and EJ5 read the sheet. PubBalSht row 8 and PubNotes note 5 (rows 43 to 53: cost at start, additions, disposals, cost at end, amortisation at start, charge, on disposals, amortisation at end, net book value, and the policy "Intangible assets are amortised over their useful lives, or over ten years where a life cannot be estimated"). CorporationTax I7 keeps adding back row 85; the tax relief for intangibles is a separate rule.
+- **Published**: `accountsFacts` gives FRS 102 `intangibleAssets` and the six `INTANGIBLE_ASSET_FIELDS`, which Submit's note reads (`submit:app/services/smallCompanyAccountsIxbrl.js` line 180).
+- **Checks**: `book-ltd-goodwill-expensed` warns on a 5802 purchase that names no register asset. `book-ltd-intangible-register-matches` warns on a register addition in the year with no purchase line, or a line naming an asset the register lacks.
+- **Roll forward**: the register rolls as `ltdFixedAssets` rolls the tangible one (accumulated amortisation grows by the charge; disposed assets drop); the opening lines on 0050 carry cost (D) and amortisation (C).
+- **Files**: `app/lib/calculators/ltd.js`, `app/lib/posting-rules.js`, `app/lib/accounts-facts.js`, `app/lib/account-classes.js`, `app/lib/scenario-extractor.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks/ltd.js`, both schemas, Fixedassets.xlsx (Intangibles) and the Financialaccounts workbook (TrialBalance rows 4 and 5, OpenAccounts L13 and R13, PubBalSht row 8, PubP&L C41, PubNotes rows 43 to 53), their tests.
+
+#### GAP9. Leases (G9)
+
+- **Which leases are on the balance sheet**: under `frs105`, a lease whose `classification` is `finance` (15.6, 15.10); under `frs102-section-1a`, every lease without an `exemption` (20.45, 20.5). The rest stay an expense on 5701, leasing charges (row 79), as today.
+- **Made by**: a schedule, `buildLeases`, beside `buildHirePurchase` (line 1183). The liability at commencement is the present value of the payments at `discountRate` (20.49, 15.11); the asset's cost is that amount plus `initialDirectCosts`. Each period's interest is the constant rate on the opening liability (20.63, 15.12). The current portion is the capital repaid in the next twelve months.
+- **Asset**: the lease enters the asset schedule as a new asset row of its `assetClass`, depreciated at the class rate or over the lease term if shorter (20.57, 15.13; 20.58 to be read). TrialBalance row 16's accrual leaves out lease assets, which no purchase line brings.
+- **Postings**: commencement debits the class's cost account and credits 2620. Purchase lines naming `diya-gl:leaseID` are moved at the year end: credit 5701 with the payments, debit 2620 with the capital and debit `bank-interest-paid` (row 82) with the interest. Then the current portion moves from 2620 (and from 2600 for hire purchase) to 2610.
+- **Hire purchase**: `buildHirePurchase` holds each agreement's monthly capital (column J); its current portion moves to 2610 the same way. Today the whole amount financed sits after one year (line 1756), which FRS 105 4.4 does not allow. This changes the split of the Ltd examples that hold an agreement between E19 and E30; their net assets are unchanged, and GAP9's test names each one.
+- **Workbook**: Fixedassets.xlsx takes a new sheet, Leases, laid out as HPfinance (one row per lease: payment, rate, opening liability, interest, capital, closing liability, current portion). The Schedule takes lease assets in its new-asset rows. TrialBalance EJ40 adds the lease liability and EJ41 reads the current portions of the Leases and HPfinance sheets. PubBalSht E19 adds -EJ41. PubP&L C38 becomes "Interest payable", which GAP16 reads as Format 1's interest payable.
+- **Checks**: `book-ltd-lease-terms` warns on a lease with no term, rate or payment. `book-ltd-lease-payments-named` warns on an on-balance sheet lease with no payment line in a year it runs.
+- **Roll forward**: the register carries each lease; 2620 opens at the prior closing of 2620 plus its 2610 part; the asset carries in `fixedAssets` with its `leaseID`.
+- **Files**: `app/lib/calculators/ltd.js`, `app/lib/posting-rules.js`, `app/lib/accounts-facts.js`, `app/lib/account-classes.js`, `app/lib/scenario-extractor.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks/ltd.js`, both schemas, Fixedassets.xlsx (Leases, Schedule) and the Financialaccounts workbook (TrialBalance rows 40 and 41, OpenAccounts E31, PubBalSht E19, PubP&L C38), their tests.
+
+#### GAP10. Loans at amortised cost (G14)
+
+- **Made by**: a schedule, `buildLoans`. Under `frs102-section-1a`, the effective interest rate is the rate that discounts the loan's contractual payments to `principal - arrangementFees`, and each period's interest is that rate on the carrying amount (11.15, 11.16). Under `frs105`, interest is the contractual rate on the carrying amount excluding fees, and the fees are spread straight line over the term (9.14(b), 9.15).
+- **Postings**: the account is 2600. A fee paid on a purchase line naming `diya-gl:loanID` moves from its expense row to 2600, which reduces the carrying amount. The year's interest charge less the interest paid (bank code `J`, row 82) posts debit `bank-interest-paid`, credit 2600. The current portion moves to 2610 (GAP9's account and row). Each is a pounds journal the engine writes at the year end, and the package writes them to PII3's Journals sheet, whose lookup table gains 2610 to row 41; the workbook needs nothing else.
+- **Check**: `book-ltd-loan-movements-named` warns when the register's drawings and repayments differ from the lines naming the loan, or when the carrying amount falls below nil.
+- **Roll forward**: the register carries each loan; 2600 opens at its carrying amount.
+- **Files**: `app/lib/calculators/ltd.js`, `app/lib/posting-rules.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks/ltd.js`, the package's Journals writer, both schemas, their tests.
+
+#### GAP11. The prior year's profit and loss and employees (G3)
+
+- **Where it lives**: OpenAccounts already has a prior-year profit and loss block (rows 41 to 85, E43 to E84), and PubP&L columns A and B read it (A21 = OpenAccounts E54 and so on). The engine writes nils there today (`buildPublishedProfitAndLoss`, `app/lib/calculators/ltd.js` line 1855: B9, B14, B18, B54 = 0). `diya-gl:priorYear` fills it: `buildOpenAccounts` (line 1526) writes E43 to E84 from `profitAndLoss`, and `buildPublishedProfitAndLoss` sets column B from them as the template's own formulas do.
+- **Source one, the prior book**: `rollForward` (`app/lib/diya-gl-roll-forward.js` line 484) writes `diya-gl:priorYear` from the old book's PubP&L: F7 to `salesTurnover`, F8 to `investmentGrants`, E12, E13 and E14 to the stock and purchases keys, F15, E21 to E43, F48, F50 and F52 to theirs. `source` is `rolled`. `averageEmployees` is the figure filed with the old year's accounts when its filing record holds one (the filed figures PII19 keeps); otherwise the average, over the year's months, of the employees and directors with a payroll line that month.
+- **Source two, the filed accounts**: `new_book_from_register` reads the last filed accounts. A filed profit and loss fills `profitAndLoss` (`source` `filed`). Most small and micro filings leave the profit and loss out, and then only `averageEmployees` (`AverageNumberEmployeesDuringPeriod`) is filled, and the person enters the rest (`source` `entered`).
+- **Published**: `accountsFacts` returns `priorYear` with both standards' profit and loss lines from column B, and the engine returns the current year's `averageEmployees`, worked out the same way, for GAP18.
+- **Checks**: `rollForwardChecks` (line 692) checks that the carried lines equal the old book's PubP&L. `book-ltd-prior-year-period` warns when `periodEnd` is not the day before the book's period start.
+- **Files**: `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/diya-gl-roll-forward.js`, `app/lib/book-checks/ltd.js`, the register-start code behind `new_book_from_register`, both schemas, their tests. No workbook part: the cells exist.
+
+#### PII7's account
+
+Exchange gains and losses post to 4900 by pounds journals (section 5.2's rule), reaching TrialBalance row 63 and PubP&L E39 (8.2). Section 5.2's table gains 4900 to row 63, and PII3's Journals lookup table gains it.
+
+### 8.4 The schema version
+
+- **A minor change, under section 7.9's rule.** Every field in 8.2 is optional; the format version does not change. Each field goes into the newest book and lines schemas on `main` when its task lands: v3 while PII2 has not landed (PII2's v4 is v3 plus `diya-gl:reverseOn`, so it inherits them), v4 after. No migration runs: a book without the fields posts the same figures.
+- **Older releases.** A release before a task refuses a book that uses its field, at validation (`additionalProperties: false` on the top level, `entityInformation`, `openingBalances`, `stock`, and the `members` and `fixedAssets` items). A book that states a new account's opening only as an `OB-` line reaches an older engine's `openingPostings`, which throws naming the account. Either way the older release gives no wrong figure.
+- **Release order.** Submit pins the diya-gl release carrying a task before any release writes that task's field, as for PII14.
+
+### 8.5 Facts that differ from the board rows
+
+1. GAP1 lists TrialBalance row 90 as free. It is Business Entertainment (8.2). The free rows are 4, 5, 18, 36, 38, 41, 45, 46, 50, 51, 52, 59 and 63.
+2. PubBalSht rows 5 and 8 are empty too, and section 8 uses them.
+3. GAP10 takes 2610 and row 41 from GAP9, so GAP9 lands first within W8.
+4. GAP5's F50 change reaches CT600 readers in Submit; GAP17 points them at CorporationTax K35.
+5. GAP9 changes the creditor split of Ltd examples with a hire purchase agreement, which GAP9's "every existing example unchanged" test cannot hold for those examples.
+6. GAP11's prior-year profit and loss has a home in the workbook already (OpenAccounts rows 41 to 85), so GAP11 has no workbook part.
+
+### 8.6 What each task takes from this section
+
+- **GAP2**: 8.2 (1400's row) and 8.3 GAP2.
+- **GAP3**: 8.2 (1500, 2700, `amountUnpaid`) and 8.3 GAP3.
+- **GAP4**: 8.3 GAP4.
+- **GAP5**: 8.2 (2710, `deferred-tax-charge`, `diya-gl:accountsFramework`) and 8.3 GAP5.
+- **GAP6**: 8.2 (`closingSellingPrice`) and 8.3 GAP6.
+- **GAP7**: 8.2 (1310, `impairment`) and 8.3 GAP7.
+- **GAP8**: 8.2 (0050, `0050-amortisation`, `amortisation`, `intangibleAssets`) and 8.3 GAP8.
+- **GAP9**: 8.2 (2610, 2620, `leases`, `diya-gl:leaseID`) and 8.3 GAP9.
+- **GAP10**: 8.2 (`loans`, `diya-gl:loanID`) and 8.3 GAP10, after GAP9.
+- **GAP11**: 8.2 (`diya-gl:priorYear`) and 8.3 GAP11.
+- **GAP17**: the FRS 105 and FRS 102 lines of 8.2, and F50's readers (8.3 GAP5).
+- **GAP18**: `accountsFacts().priorYear` and `averageEmployees` (8.3 GAP11).
+- **PII7**: 4900 and row 63 (8.3).
+- 8.4 applies to every task that adds a field.
