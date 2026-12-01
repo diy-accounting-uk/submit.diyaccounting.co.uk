@@ -132,6 +132,7 @@ test("the harness files accounts for two clients through one codes link", async 
   const filing = calls.find((call) => call.tool === "run_for_clients");
   expect(filing.arguments.tool).toBe("submit_micro_entity_accounts_sandbox");
   expect(filing.arguments.args.codesEntryId).toBe(ENTRY_ID);
+  expect(filing.arguments.args.goingConcernBasis).toBe("going-concern");
   await expect(filingCard).toContainText("Alpha Ltd");
   await expect(filingCard).toContainText("Beta Ltd");
   expect(JSON.parse(await filingCard.locator("pre").textContent()).rows).toHaveLength(2);

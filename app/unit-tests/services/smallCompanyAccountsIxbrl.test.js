@@ -1367,7 +1367,7 @@ describe("the going concern basis of a small company's accounts", () => {
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
-  test("states a material uncertainty after the basis, in the director's words tagged as the going concern statement", () => {
+  test("states a material uncertainty after the basis, in the director's words tagged as the uncertainties over going concern status", () => {
     const xhtml = buildSmallCompanyAccounts({
       ...SAMPLE_INPUT,
       goingConcernBasis: "material-uncertainty",
@@ -1375,10 +1375,11 @@ describe("the going concern basis of a small company's accounts", () => {
     });
     expect(xhtml).toContain(BASIS);
     expect(xhtml).toContain(
-      'The directors are aware of material uncertainties that may cast significant doubt on the company\'s ability to continue as a going concern: <ix:nonNumeric name="core:DescriptionGoing-concernStatus" contextRef="y2026">The bank facility ends in March &amp; is not yet renewed.</ix:nonNumeric>',
+      'The directors are aware of material uncertainties that may cast significant doubt on the company\'s ability to continue as a going concern: <ix:nonNumeric name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="y2026">The bank facility ends in March &amp; is not yet renewed.</ix:nonNumeric>',
     );
     expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("true");
-    expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionGoing-concernStatus");
+    expect(factNames(xhtml)).not.toContain("core:DescriptionGoing-concernStatus");
+    expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus");
     expect(loadFrcTaxonomyConcepts()).toContain("core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse");
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
@@ -1402,7 +1403,7 @@ describe("the going concern basis of a small company's accounts", () => {
     expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("false");
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
     const welsh = inAccountsLanguage("cy", () => buildSmallCompanyAccounts(input));
-    expect(welsh).toContain("oherwydd nad yw'r cyfarwyddwyr yn ystyried bod y cwmni'n fusnes gweithredol: <ix:nonNumeric");
+    expect(welsh).toContain("oherwydd nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol: <ix:nonNumeric");
     expect(welsh).toContain("Maent wedi eu paratoi ar y sail hon: Assets at what they will realise");
   });
 

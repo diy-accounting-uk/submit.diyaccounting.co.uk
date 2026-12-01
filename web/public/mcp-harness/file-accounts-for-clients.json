@@ -70,7 +70,8 @@
             "membersNotRequiredAudit": true,
             "directorsResponsibilities": true,
             "microEntityProvisions": true
-          }
+          },
+          "goingConcernBasis": "going-concern"
         }
       }
     },

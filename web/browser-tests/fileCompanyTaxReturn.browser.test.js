@@ -1097,6 +1097,24 @@ test.describe("File Company Tax Return entry form", () => {
     });
   });
 
+  test("groups the three going concern answers under the question, and the error link focuses it", async ({ page }) => {
+    const previewRequests = [];
+    await openForm(page, previewRequests);
+    const group = page.getByRole("group", {
+      name: "Can the company keep going for at least 12 months from the day the directors approve these accounts?",
+    });
+    await expect(group.getByRole("radio")).toHaveCount(3);
+    await expect(group).toHaveCSS("border-top-width", "0px");
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.evaluate(() => {
+      for (const radio of document.querySelectorAll('input[name="goingConcernBasis"]')) radio.checked = false;
+    });
+    await page.locator("#previewBtn").click();
+    await page.locator('#ct600-error-summary a[href="#goingConcernBasis"]').click();
+    await expect(page.locator("#goingConcernBasis")).toBeFocused();
+  });
+
   test("the filled form previews the return with the figures it holds", async ({ page }) => {
     const previewRequests = [];
     await openForm(page, previewRequests);

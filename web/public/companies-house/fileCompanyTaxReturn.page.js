@@ -750,9 +750,10 @@ function goingConcernGroup() {
     "div",
     {},
     create(
-      "div",
-      { class: "form-group" },
-      create("p", { id, class: "field-label", tabindex: "-1" }, GOING_CONCERN_QUESTION.label),
+      "fieldset",
+      // A fieldset groups the three answers under the question for a screen reader; the reset keeps the look of the other groups.
+      { class: "form-group", style: "border: 0; margin: 0; padding: 0; min-width: 0" },
+      create("legend", { id, class: "field-label", tabindex: "-1" }, GOING_CONCERN_QUESTION.label),
       create("p", { id: `${id}-hint`, class: "hint" }, GOING_CONCERN_QUESTION.hint),
       errorHost(id),
       ...GOING_CONCERN_ANSWERS.map((answer) =>

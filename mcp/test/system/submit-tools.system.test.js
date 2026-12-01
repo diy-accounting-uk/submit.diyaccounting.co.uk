@@ -49,6 +49,7 @@ function accountsFiling(testCase) {
     averageEmployees: testCase.averageEmployees,
     director: testCase.director,
     statementsAccepted: testCase.statementsAccepted,
+    goingConcernBasis: testCase.goingConcernBasis,
   };
 }
 

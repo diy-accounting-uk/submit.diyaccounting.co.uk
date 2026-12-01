@@ -5,7 +5,8 @@
 // One accounts document per regime, built from the Companies House test-service cases (micro and
 // dormant) and a small company case with comparatives and a fixed asset note, with the balance
 // sheet labels a reader must see on each, in order, and each regime's accounts again with a
-// material uncertainty about going concern.
+// material uncertainty about going concern; the small company accounts also not on the going
+// concern basis, which a test-service case carries for the micro-entity.
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -341,6 +342,12 @@ export const SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LABELS = [
 export const MATERIAL_UNCERTAINTY_STATEMENT =
   "The company's only customer has given notice to end its contract in March 2027, and the directors are seeking new work to replace it.";
 
+// The director's answer when the company is not a going concern: the reason, and the basis the
+// accounts are prepared on instead.
+export const NOT_GOING_CONCERN_REASON = "The directors intend to wind the company up within twelve months of approving these accounts.";
+export const NOT_GOING_CONCERN_PREPARATION_BASIS =
+  "Assets are stated at the amounts they are expected to realise, and liabilities at the amounts expected to be paid.";
+
 export function onRegisterCompany(testCase, company, directorPerson, registeredOffice) {
   const { premises, street, locality, postalCode, country } = company.address;
   return {
@@ -370,6 +377,7 @@ export function microInputFromTestServiceCase(testCase) {
     dateOfApproval: testCase.director.dateApproved,
     goingConcernBasis: testCase.goingConcernBasis,
     ...(testCase.goingConcernStatement ? { goingConcernStatement: testCase.goingConcernStatement } : {}),
+    ...(testCase.goingConcernPreparationBasis ? { goingConcernPreparationBasis: testCase.goingConcernPreparationBasis } : {}),
     ...(testCase.revision ? { revision: testCase.revision } : {}),
     ...(testCase.dormant
       ? {
@@ -431,6 +439,16 @@ export function accountsDocumentCases() {
         ...SMALL_COMPANY_CASE_INPUT,
         goingConcernBasis: "material-uncertainty",
         goingConcernStatement: MATERIAL_UNCERTAINTY_STATEMENT,
+      }),
+      balanceSheetLabels: SMALL_BALANCE_SHEET_LABELS,
+    },
+    {
+      name: "small-company-accounts-not-going-concern",
+      xhtml: buildSmallCompanyAccounts({
+        ...SMALL_COMPANY_CASE_INPUT,
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: NOT_GOING_CONCERN_REASON,
+        goingConcernPreparationBasis: NOT_GOING_CONCERN_PREPARATION_BASIS,
       }),
       balanceSheetLabels: SMALL_BALANCE_SHEET_LABELS,
     },

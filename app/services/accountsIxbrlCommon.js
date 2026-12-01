@@ -574,9 +574,9 @@ const NOT_GOING_CONCERN_PREPARATION_BASIS_TEXT = "They have been prepared on thi
  * going concern basis the basis is stated, with the confirmation that the directors looked at least
  * 12 months ahead (FRS 102 3.8A, which Section 1A requires at 1AC.2C; FRS 105 3.3; Schedule 1
  * paragraph 11). A material uncertainty follows it in the director's words (FRS 102 3.9, first
- * sentence); with no uncertainty the director's words, when given, are the judgements made in the
- * assessment. Those words are tagged as the going concern statement, and the basis as a hidden true
- * fact. Accounts not prepared on the going concern basis say so, with the reason the company is not
+ * sentence), tagged as the uncertainties over going concern status; with no uncertainty the
+ * director's words, when given, are the judgements made in the assessment, tagged as the going
+ * concern statement. The basis is a hidden true fact. Accounts not prepared on the going concern basis say so, with the reason the company is not
  * a going concern, tagged, and the basis they are prepared on (FRS 102 3.9, second sentence;
  * FRS 105 3.9), and the basis fact is false.
  * @param {{goingConcernBasis?: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}} input
@@ -610,13 +610,11 @@ export function goingConcernParagraphs(input, contextRef) {
   }
   if (goingConcernPreparationBasis) throw new Error("goingConcernPreparationBasis is for accounts not prepared on the going concern basis");
   const paragraphs = [`<p>${escapeXmlText(accountsText(GOING_CONCERN_BASIS_TEXT))}</p>`];
-  if (goingConcernStatement) {
-    const statement = renderTextFact("descriptionGoingConcernStatus", contextRef, goingConcernStatement);
-    paragraphs.push(
-      goingConcernBasis === "material-uncertainty"
-        ? `<p>${escapeXmlText(accountsText(GOING_CONCERN_UNCERTAINTY_TEXT)).replace("{uncertainty}", statement)}</p>`
-        : `<p>${statement}</p>`,
-    );
+  if (goingConcernBasis === "material-uncertainty") {
+    const uncertainty = renderTextFact("descriptionWhyNotGoingConcern", contextRef, goingConcernStatement);
+    paragraphs.push(`<p>${escapeXmlText(accountsText(GOING_CONCERN_UNCERTAINTY_TEXT)).replace("{uncertainty}", uncertainty)}</p>`);
+  } else if (goingConcernStatement) {
+    paragraphs.push(`<p>${renderTextFact("descriptionGoingConcernStatus", contextRef, goingConcernStatement)}</p>`);
   }
   return { html: paragraphs.join("\n"), hiddenFact: renderTextFact("preparedOnGoingConcernBasis", contextRef, "true") };
 }
