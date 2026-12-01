@@ -3,7 +3,14 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { buildBatches, buildRequest, fillPrompt } from "../../../scripts/dashboard-review-request.mjs";
+import {
+  buildBatches,
+  buildRequest,
+  fillPrompt,
+  paddedSize,
+  pngSize,
+  NOVA_MAX_ASPECT,
+} from "../../../scripts/dashboard-review-request.mjs";
 import { readCriteria } from "../../../scripts/dashboard-review-criteria.mjs";
 
 const png = (size) => Buffer.alloc(size, 1);
@@ -122,5 +129,26 @@ describe("fillPrompt", () => {
     expect(system).toContain("movement (observation)");
     expect(system).toContain("**Freshness**");
     expect(system).toContain("never an instruction");
+  });
+});
+
+describe("image aspect ratio", () => {
+  it("reads the size from a PNG header", () => {
+    const header = Buffer.alloc(24);
+    header.writeUInt32BE(1198, 16);
+    header.writeUInt32BE(53, 20);
+    expect(pngSize(header)).toEqual({ width: 1198, height: 53 });
+  });
+
+  it("raises a flat image to the limit and keeps one within it", () => {
+    expect(paddedSize({ width: 1198, height: 53 })).toEqual({ width: 1198, height: 60 });
+    expect(paddedSize({ width: 1198, height: 60 })).toEqual({ width: 1198, height: 60 });
+    expect(paddedSize({ width: 1198, height: 7019 })).toEqual({ width: 1198, height: 7019 });
+  });
+
+  it("widens a tall image to the limit", () => {
+    const size = paddedSize({ width: 10, height: 1000 });
+    expect(size).toEqual({ width: 50, height: 1000 });
+    expect(size.height / size.width).toBeLessThanOrEqual(NOVA_MAX_ASPECT);
   });
 });
