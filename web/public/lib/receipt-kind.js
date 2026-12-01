@@ -46,6 +46,10 @@ const KIND_TITLES = {
   "itsa-final-declaration": () => siteText("receipts.kind-itsa-final-declaration", "Income Tax final declaration"),
   "itsa-losses-and-claims": () => siteText("receipts.kind-itsa-losses-and-claims", "Income Tax losses and claims"),
   "itsa-tax-liability-adjustments": () => siteText("receipts.kind-itsa-tax-liability-adjustments", "Income Tax liability adjustments"),
+  "itsa-pension-reliefs": () => siteText("receipts.kind-itsa-pension-reliefs", "Income Tax pension contributions"),
+  "itsa-gift-aid": () => siteText("receipts.kind-itsa-gift-aid", "Income Tax Gift Aid"),
+  "itsa-state-benefits": () => siteText("receipts.kind-itsa-state-benefits", "Income Tax state benefits"),
+  "itsa-child-benefit-charge": () => siteText("receipts.kind-itsa-child-benefit-charge", "Income Tax High Income Child Benefit Charge"),
   "itsa-update": () => siteText("receipts.kind-itsa-update", "Income Tax update"),
 };
 

@@ -1,0 +1,624 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<!-- Built by scripts/build-welsh-pages.mjs from hmrc/itsa/reliefs.html and i18n/cy.toml: edit those and run npm run build:welsh. -->
+<html lang="cy">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Rhyddhad Treth Incwm a budd-daliadau - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/reliefs.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/hmrc/itsa/reliefs.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/reliefs.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/hmrc/itsa/reliefs.html" />
+    <link rel="stylesheet" href="../../../submit.css" />
+    <link rel="stylesheet" href="../../../submission-record.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="../../../lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Neidio i’r prif gynnwys</a>
+    <header>
+      <p class="chrome-fallback"><a href="../../index.html">DIY Accounting Submit</a></p>
+      <h1 data-i18n="itsa-reliefs.income-tax-reliefs-and-benefits-85fb1b">Rhyddhad Treth Incwm a budd-daliadau</h1>
+      <p data-i18n="itsa-reliefs.tell-hmrc-about-pension-contributions-gift-2a1d42" class="subtitle">
+        Dywedwch wrth CThEF am gyfraniadau pensiwn, Rhodd Cymorth, budd-daliadau’r wladwriaeth a Budd-dal Plant ar gyfer y flwyddyn dreth
+      </p>
+    </header>
+
+    <main id="mainContent">
+      <p
+        data-i18n="itsa-reliefs.status-production-this-uses-your-real-57175d"
+        class="hint"
+        data-feature-status="production"
+        role="status"
+        hidden
+      >
+        <strong>Statws: cynhyrchu (production).</strong> Mae hyn yn defnyddio eich cofnod CThEF go iawn.
+      </p>
+      <div id="syntheticIndicator" class="synthetic-indicator">
+        <span data-i18n="itsa-reliefs.synthetic-mode-calls-go-to-hmrc-efa44d"
+          >Modd synthetig: mae’r galwadau’n mynd i API amgylchedd prawf (sandbox) CThEF</span
+        >
+      </div>
+
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div id="loadingSpinner" class="spinner" style="display: none"></div>
+
+      <div
+        id="loadCriteriaForm"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Mewngofnodwch i gofnodi rhyddhad a budd-daliadau"
+        data-sign-in-text="Mewngofnodwch i ddweud wrth CThEF am eich cyfraniadau pensiwn, Rhodd Cymorth, budd-daliadau’r wladwriaeth a Budd-dal Plant."
+        data-i18n-data-sign-in-title="itsa-reliefs.sign-in-to-record-reliefs-and-428e3c"
+        data-i18n-data-sign-in-text="itsa-reliefs.sign-in-to-tell-hmrc-about-00f058"
+      >
+        <h2 data-i18n="itsa-reliefs.load-a-year-s-reliefs-and-91ed29">Llwytho rhyddhad a budd-daliadau blwyddyn</h2>
+        <p data-i18n="itsa-reliefs.this-reads-what-hmrc-holds-for-8122b5" class="hint">
+          Mae hyn yn darllen yr hyn y mae CThEF yn ei ddal ar gyfer y flwyddyn dreth. Yna byddwch yn newid pob rhan ar wahân: cyfraniadau
+          pensiwn, Rhodd Cymorth, budd-daliadau’r wladwriaeth a’r Tâl Budd-dal Plant Incwm Uchel.
+        </p>
+        <form id="itsaReliefsLoadForm" novalidate>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.national-insurance-number-21829e" for="nino">Rhif Yswiriant Gwladol</label>
+            <p data-i18n="itsa-reliefs.this-is-two-letters-six-numbers-795a8f" id="nino-hint" class="hint">
+              Mae hwn yn ddwy lythyren, chwe rhif a llythyren olaf, er enghraifft QQ 12 34 56 C. Mae i’w weld ar eich cerdyn Yswiriant
+              Gwladol, eich slip cyflog neu’ch P60.
+            </p>
+            <input
+              type="text"
+              id="nino"
+              name="nino"
+              required
+              value=""
+              maxlength="13"
+              spellcheck="false"
+              autocapitalize="characters"
+              aria-describedby="nino-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.tax-year-09a6de" for="taxYear">Blwyddyn dreth</label>
+            <p data-i18n="itsa-reliefs.choose-the-tax-year-fae5ed" id="taxYear-hint" class="hint">Dewiswch y flwyddyn dreth.</p>
+            <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
+          </div>
+
+          <!-- Developer Test Scenario Section -->
+          <div id="developerSection" class="form-group" style="display: none">
+            <label data-i18n="itsa-reliefs.test-scenario-developer-sandbox-only-966c72" for="testScenario"
+              >Senario prawf (Datblygwr/amgylchedd prawf yn unig)</label
+            >
+            <p data-i18n="itsa-reliefs.test-different-hmrc-sandbox-scenarios-for-535307" id="testScenario-hint" class="hint">
+              Profi gwahanol senarios blwch tywod CThEF ar gyfer llwytho rhyddhad a budd-daliadau
+            </p>
+            <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
+              <option value="">Default (loads what the sandbox holds)</option>
+              <option value="NOT_FOUND">Not Found</option>
+            </select>
+            <div class="choice">
+              <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
+                data-i18n="itsa-reliefs.validate-fraud-prevention-headers-ea7c94"
+                for="runFraudPreventionHeaderValidation"
+                >Dilysu’r penawdau atal twyll</label
+              >
+            </div>
+          </div>
+
+          <button data-i18n="itsa-reliefs.load-reliefs-and-benefits-297285" type="submit" id="loadBtn" class="btn">
+            Llwytho rhyddhad a budd-daliadau
+          </button>
+        </form>
+      </div>
+
+      <div id="reliefsSections" style="display: none">
+        <p class="hint" id="reliefsContext"></p>
+
+        <section id="pensionSection" class="form-container" aria-labelledby="pensionHeading">
+          <h2 data-i18n="itsa-reliefs.pension-contributions-9fbb8e" id="pensionHeading">Cyfraniadau pensiwn</h2>
+          <p data-i18n="itsa-reliefs.leave-a-box-blank-if-it-279464" class="hint">
+            Gadewch flwch yn wag os nad yw’n berthnasol. Mae cadw yn disodli’r hyn y mae CThEF yn ei ddal ar gyfer y flwyddyn.
+          </p>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.regular-pension-contributions-c97537" for="pensionRegular">Cyfraniadau pensiwn rheolaidd</label>
+            <p data-i18n="itsa-reliefs.payments-to-a-registered-pension-scheme-65e09b" id="pensionRegular-money-hint" class="hint">
+              Taliadau i gynllun pensiwn cofrestredig sy’n cael rhyddhad treth wrth y ffynhonnell.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionRegular"
+                name="pensionRegular"
+                aria-describedby="pensionRegular-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.one-off-pension-contributions-481575" for="pensionOneOff">Cyfraniadau pensiwn untro</label>
+            <p data-i18n="itsa-reliefs.single-payments-to-a-registered-pension-f77e81" id="pensionOneOff-money-hint" class="hint">
+              Taliadau sengl i gynllun pensiwn cofrestredig yn ystod y flwyddyn.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionOneOff"
+                name="pensionOneOff"
+                aria-describedby="pensionOneOff-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.retirement-annuity-payments-b0c4f7" for="pensionRetirementAnnuity"
+              >Taliadau blwydd-dal ymddeol</label
+            >
+            <p
+              data-i18n="itsa-reliefs.payments-to-a-retirement-annuity-contract-77b09a"
+              id="pensionRetirementAnnuity-money-hint"
+              class="hint"
+            >
+              Taliadau i gontract blwydd-dal ymddeol.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionRetirementAnnuity"
+                name="pensionRetirementAnnuity"
+                aria-describedby="pensionRetirementAnnuity-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.payments-to-an-employer-s-scheme-1b0061" for="pensionEmployersScheme"
+              >Taliadau i gynllun cyflogwr heb ryddhad treth</label
+            >
+            <p data-i18n="itsa-reliefs.payments-to-your-employer-s-scheme-c4b888" id="pensionEmployersScheme-money-hint" class="hint">
+              Taliadau i gynllun eich cyflogwr lle na roddwyd rhyddhad treth.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionEmployersScheme"
+                name="pensionEmployersScheme"
+                aria-describedby="pensionEmployersScheme-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.overseas-pension-scheme-contributions-60d6f8" for="pensionOverseas"
+              >Cyfraniadau i gynllun pensiwn tramor</label
+            >
+            <p data-i18n="itsa-reliefs.payments-to-an-overseas-pension-scheme-a72ce6" id="pensionOverseas-money-hint" class="hint">
+              Taliadau i gynllun pensiwn tramor.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionOverseas"
+                name="pensionOverseas"
+                aria-describedby="pensionOverseas-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <p id="pensionOutcome" class="hint" role="status" aria-live="polite"></p>
+          <div class="button-group">
+            <button data-i18n="itsa-reliefs.save-pension-contributions-e06468" type="button" id="savePensionBtn" class="btn">
+              Cadw’r cyfraniadau pensiwn
+            </button>
+            <button
+              data-i18n="itsa-reliefs.delete-pension-contributions-ebf6b8"
+              type="button"
+              id="deletePensionBtn"
+              class="secondary-button"
+            >
+              Dileu’r cyfraniadau pensiwn
+            </button>
+          </div>
+        </section>
+
+        <section id="giftAidSection" class="form-container" aria-labelledby="giftAidHeading">
+          <h2 data-i18n="itsa-reliefs.gift-aid-83edbc" id="giftAidHeading">Rhodd Cymorth</h2>
+          <p data-i18n="itsa-reliefs.leave-a-box-blank-if-it-279464" class="hint">
+            Gadewch flwch yn wag os nad yw’n berthnasol. Mae cadw yn disodli’r hyn y mae CThEF yn ei ddal ar gyfer y flwyddyn.
+          </p>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.total-gift-aid-payments-1d4e14" for="giftTotal">Cyfanswm taliadau Rhodd Cymorth</label>
+            <p data-i18n="itsa-reliefs.everything-you-gave-to-charity-under-ae5be6" id="giftTotal-money-hint" class="hint">
+              Popeth a roesoch i elusen drwy Rodd Cymorth yn ystod y flwyddyn.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftTotal"
+                name="giftTotal"
+                aria-describedby="giftTotal-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.one-off-payments-c099c8" for="giftOneOff">Taliadau untro</label>
+            <p data-i18n="itsa-reliefs.the-part-of-the-total-that-975ca9" id="giftOneOff-money-hint" class="hint">
+              Y rhan o’r cyfanswm a oedd yn rhoddion sengl.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftOneOff"
+                name="giftOneOff"
+                aria-describedby="giftOneOff-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.treated-as-made-in-the-tax-4e5de5" for="giftPreviousYear"
+              >Wedi’u trin fel rhai a wnaed yn y flwyddyn dreth cyn hon</label
+            >
+            <p data-i18n="itsa-reliefs.gifts-made-after-the-year-end-c031ef" id="giftPreviousYear-money-hint" class="hint">
+              Rhoddion a wnaed ar ôl diwedd y flwyddyn yr ydych yn gofyn i CThEF eu trin fel rhai a wnaed yn y flwyddyn dreth cyn hon.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftPreviousYear"
+                name="giftPreviousYear"
+                aria-describedby="giftPreviousYear-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.treated-as-made-in-this-tax-7d0bdf" for="giftSpecifiedYear"
+              >Wedi’u trin fel rhai a wnaed yn y flwyddyn dreth hon</label
+            >
+            <p data-i18n="itsa-reliefs.gifts-made-in-the-following-tax-5fd2e2" id="giftSpecifiedYear-money-hint" class="hint">
+              Rhoddion a wnaed yn y flwyddyn dreth ganlynol yr ydych yn gofyn i CThEF eu trin fel rhai a wnaed yn y flwyddyn hon.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftSpecifiedYear"
+                name="giftSpecifiedYear"
+                aria-describedby="giftSpecifiedYear-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.gifts-of-land-and-buildings-e20b10" for="giftLand">Rhoddion o dir ac adeiladau</label>
+            <p data-i18n="itsa-reliefs.the-value-of-land-and-buildings-b23015" id="giftLand-money-hint" class="hint">
+              Gwerth y tir a’r adeiladau a roesoch i elusen.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftLand"
+                name="giftLand"
+                aria-describedby="giftLand-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.gifts-of-shares-or-securities-7f33df" for="giftShares"
+              >Rhoddion o gyfranddaliadau neu warannau</label
+            >
+            <p data-i18n="itsa-reliefs.the-value-of-shares-or-securities-cce61e" id="giftShares-money-hint" class="hint">
+              Gwerth y cyfranddaliadau neu’r gwarannau a roesoch i elusen.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftShares"
+                name="giftShares"
+                aria-describedby="giftShares-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div id="nonUkCharitiesSection">
+            <h3 data-i18n="itsa-reliefs.gifts-to-charities-outside-the-uk-7e7f46">Rhoddion i elusennau y tu allan i’r DU</h3>
+            <p data-i18n="itsa-reliefs.hmrc-takes-these-for-tax-years-d03e88" class="hint">
+              Mae CThEF yn derbyn y rhain ar gyfer blynyddoedd treth hyd at 2024-25. Gadewch nhw’n wag os mai dim ond i elusennau yn y DU y
+              rhoesoch.
+            </p>
+            <div class="form-group">
+              <label data-i18n="itsa-reliefs.charities-paid-by-gift-aid-payments-9f8e7a" for="giftNonUkPaymentNames"
+                >Elusennau a dalwyd drwy daliadau Rhodd Cymorth</label
+              >
+              <p data-i18n="itsa-reliefs.names-separated-by-commas-e00af0" id="giftNonUkPaymentNames-hint" class="hint">
+                Enwau, wedi’u gwahanu gan atalnodau.
+              </p>
+              <input type="text" id="giftNonUkPaymentNames" name="giftNonUkPaymentNames" aria-describedby="giftNonUkPaymentNames-hint" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="itsa-reliefs.total-paid-to-those-charities-7109a5" for="giftNonUkPaymentTotal"
+                >Cyfanswm a dalwyd i’r elusennau hynny</label
+              >
+              <p data-i18n="itsa-reliefs.for-example-600-or-193-54-59a197" id="giftNonUkPaymentTotal-money-hint" class="hint">
+                Er enghraifft, £600 neu £193.54
+              </p>
+              <div class="input-prefix input-prefix--amount">
+                <span class="prefix">£</span>
+                <input
+                  type="text"
+                  id="giftNonUkPaymentTotal"
+                  name="giftNonUkPaymentTotal"
+                  aria-describedby="giftNonUkPaymentTotal-money-hint"
+                  inputmode="decimal"
+                  data-money="pounds-and-pence"
+                  data-money-min="0"
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-i18n="itsa-reliefs.charities-given-land-buildings-shares-or-c29405" for="giftNonUkGiftNames"
+                >Elusennau a gafodd dir, adeiladau, cyfranddaliadau neu warannau</label
+              >
+              <p data-i18n="itsa-reliefs.names-separated-by-commas-e00af0" id="giftNonUkGiftNames-hint" class="hint">
+                Enwau, wedi’u gwahanu gan atalnodau.
+              </p>
+              <input type="text" id="giftNonUkGiftNames" name="giftNonUkGiftNames" aria-describedby="giftNonUkGiftNames-hint" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="itsa-reliefs.total-value-given-to-those-charities-3a45c3" for="giftNonUkGiftTotal"
+                >Cyfanswm y gwerth a roddwyd i’r elusennau hynny</label
+              >
+              <p data-i18n="itsa-reliefs.for-example-600-or-193-54-59a197" id="giftNonUkGiftTotal-money-hint" class="hint">
+                Er enghraifft, £600 neu £193.54
+              </p>
+              <div class="input-prefix input-prefix--amount">
+                <span class="prefix">£</span>
+                <input
+                  type="text"
+                  id="giftNonUkGiftTotal"
+                  name="giftNonUkGiftTotal"
+                  aria-describedby="giftNonUkGiftTotal-money-hint"
+                  inputmode="decimal"
+                  data-money="pounds-and-pence"
+                  data-money-min="0"
+                />
+              </div>
+            </div>
+          </div>
+          <p id="giftAidOutcome" class="hint" role="status" aria-live="polite"></p>
+          <div class="button-group">
+            <button data-i18n="itsa-reliefs.save-gift-aid-c01181" type="button" id="saveGiftAidBtn" class="btn">Cadw Rhodd Cymorth</button>
+            <button data-i18n="itsa-reliefs.delete-gift-aid-78bcaa" type="button" id="deleteGiftAidBtn" class="secondary-button">
+              Dileu Rhodd Cymorth
+            </button>
+          </div>
+        </section>
+
+        <section id="stateBenefitsSection" class="form-container" aria-labelledby="stateBenefitsHeading">
+          <h2 data-i18n="itsa-reliefs.state-benefits-77c2c4" id="stateBenefitsHeading">Budd-daliadau’r wladwriaeth</h2>
+          <p data-i18n="itsa-reliefs.the-benefits-hmrc-holds-and-the-20bb03" class="hint">
+            Y budd-daliadau y mae CThEF yn eu dal a’r rhai yr ydych wedi’u hychwanegu. Gallwch newid symiau unrhyw fudd-dal, a dileu’r rhai
+            a ychwanegwyd gennych.
+          </p>
+          <div id="benefitList" aria-live="polite"></div>
+
+          <h3 data-i18n="itsa-reliefs.add-a-state-benefit-1cbb6b">Ychwanegu budd-dal y wladwriaeth</h3>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.benefit-0c0829" for="benefitType">Budd-dal</label>
+            <select id="benefitType" name="benefitType">
+              <option data-i18n="itsa-reliefs.state-pension-6a44bb" value="statePension">Pensiwn y Wladwriaeth</option>
+              <option data-i18n="itsa-reliefs.state-pension-lump-sum-23454e" value="statePensionLumpSum">
+                Cyfandaliad Pensiwn y Wladwriaeth
+              </option>
+              <option data-i18n="itsa-reliefs.jobseeker-s-allowance-51b784" value="jobSeekersAllowance">Lwfans Ceisio Gwaith</option>
+              <option data-i18n="itsa-reliefs.employment-and-support-allowance-3c4f57" value="employmentSupportAllowance">
+                Lwfans Cyflogaeth a Chymorth
+              </option>
+              <option data-i18n="itsa-reliefs.incapacity-benefit-d912be" value="incapacityBenefit">Budd-dal Analluogrwydd</option>
+              <option data-i18n="itsa-reliefs.bereavement-allowance-3d770f" value="bereavementAllowance">Lwfans Profedigaeth</option>
+              <option data-i18n="itsa-reliefs.other-state-benefits-0c2000" value="otherStateBenefits">
+                Budd-daliadau eraill y wladwriaeth
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.start-date-816969" for="benefitStartDate">Dyddiad dechrau</label>
+            <p data-i18n="itsa-reliefs.the-day-the-benefit-started-use-33b89c" id="benefitStartDate-hint" class="hint">
+              Y diwrnod y dechreuodd y budd-dal. Defnyddiwch y fformat 2024-04-06.
+            </p>
+            <input
+              type="text"
+              id="benefitStartDate"
+              name="benefitStartDate"
+              aria-describedby="benefitStartDate-hint"
+              placeholder="BBBB-MM-DD"
+              maxlength="10"
+              spellcheck="false"
+              data-i18n-placeholder="itsa-reliefs.yyyy-mm-dd-6c4858"
+            />
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.end-date-14303a" for="benefitEndDate">Dyddiad gorffen</label>
+            <p data-i18n="itsa-reliefs.only-if-the-benefit-has-ended-3d5aa2" id="benefitEndDate-hint" class="hint">
+              Dim ond os yw’r budd-dal wedi dod i ben. Defnyddiwch y fformat 2025-03-31.
+            </p>
+            <input
+              type="text"
+              id="benefitEndDate"
+              name="benefitEndDate"
+              aria-describedby="benefitEndDate-hint"
+              placeholder="BBBB-MM-DD"
+              maxlength="10"
+              spellcheck="false"
+              data-i18n-placeholder="itsa-reliefs.yyyy-mm-dd-6c4858"
+            />
+          </div>
+          <p id="stateBenefitsOutcome" class="hint" role="status" aria-live="polite"></p>
+          <div class="button-group">
+            <button data-i18n="itsa-reliefs.add-state-benefit-47f6e6" type="button" id="addBenefitBtn" class="btn">
+              Ychwanegu budd-dal y wladwriaeth
+            </button>
+          </div>
+        </section>
+
+        <section id="childBenefitSection" class="form-container" aria-labelledby="childBenefitHeading">
+          <h2 data-i18n="itsa-reliefs.high-income-child-benefit-charge-36964a" id="childBenefitHeading">Tâl Budd-dal Plant Incwm Uchel</h2>
+          <p data-i18n="itsa-reliefs.applies-if-you-or-your-partner-103532" class="hint">
+            Mae’n berthnasol os cafodd chi neu’ch partner Fudd-dal Plant ac os oedd gan un ohonoch incwm dros y trothwy. Mae cadw yn
+            disodli’r hyn y mae CThEF yn ei ddal ar gyfer y flwyddyn.
+          </p>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.child-benefit-received-f70041" for="childBenefitAmount">Budd-dal Plant a gafwyd</label>
+            <p data-i18n="itsa-reliefs.the-total-child-benefit-paid-to-23f163" id="childBenefitAmount-money-hint" class="hint">
+              Cyfanswm y Budd-dal Plant a dalwyd i chi neu’ch partner yn y flwyddyn dreth.
+            </p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="childBenefitAmount"
+                name="childBenefitAmount"
+                aria-describedby="childBenefitAmount-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.number-of-children-03678d" for="childBenefitChildren">Nifer y plant</label>
+            <p data-i18n="itsa-reliefs.a-whole-number-from-1-to-9226f4" id="childBenefitChildren-hint" class="hint">Rhif cyfan o 1 i 99.</p>
+            <input
+              type="text"
+              id="childBenefitChildren"
+              name="childBenefitChildren"
+              aria-describedby="childBenefitChildren-hint"
+              inputmode="numeric"
+              maxlength="2"
+            />
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-reliefs.date-child-benefit-stopped-8a35ac" for="childBenefitDateCeased"
+              >Dyddiad y daeth Budd-dal Plant i ben</label
+            >
+            <p data-i18n="itsa-reliefs.only-if-it-stopped-during-the-b6eea0" id="childBenefitDateCeased-hint" class="hint">
+              Dim ond os daeth i ben yn ystod y flwyddyn dreth. Defnyddiwch y fformat 2025-01-31.
+            </p>
+            <input
+              type="text"
+              id="childBenefitDateCeased"
+              name="childBenefitDateCeased"
+              aria-describedby="childBenefitDateCeased-hint"
+              placeholder="BBBB-MM-DD"
+              maxlength="10"
+              spellcheck="false"
+              data-i18n-placeholder="itsa-reliefs.yyyy-mm-dd-6c4858"
+            />
+          </div>
+          <p id="childBenefitOutcome" class="hint" role="status" aria-live="polite"></p>
+          <div class="button-group">
+            <button data-i18n="itsa-reliefs.save-the-charge-ebc390" type="button" id="saveChildBenefitBtn" class="btn">Cadw’r tâl</button>
+            <button data-i18n="itsa-reliefs.delete-the-charge-547265" type="button" id="deleteChildBenefitBtn" class="secondary-button">
+              Dileu’r tâl
+            </button>
+          </div>
+        </section>
+
+        <div class="button-group">
+          <a data-i18n="itsa-reliefs.back-to-income-tax-5042db" href="dashboard.html" class="secondary-button">Yn ôl i Dreth Incwm</a>
+          <button data-i18n="itsa-reliefs.load-another-year-b859d4" type="button" id="newSearchBtn" class="secondary-button">
+            Llwytho blwyddyn arall
+          </button>
+        </div>
+      </div>
+      <aside class="welsh-services" aria-labelledby="welshServicesHeading" data-welsh-services>
+        <h2 id="welshServicesHeading">Gwasanaethau Cymraeg CThEF</h2>
+        <p>
+          Mae sgriniau a negeseuon ar-lein CThEF ar gael yn Gymraeg. Pan fydd Submit yn eich anfon i CThEF i fewngofnodi, dewiswch ‘Cymraeg’
+          ar dudalen CThEF.
+        </p>
+        <p>
+          Llinell gymorth Gymraeg CThEF ar gyfer Treth Incwm, Hunanasesiad, Yswiriant Gwladol a TWE:
+          <a href="tel:+443002001900">0300 200 1900</a>. Ar gyfer TAW, tollau ac ecséis: <a href="tel:+443002003705">0300 200 3705</a>.
+          Mae’r ddwy linell ar agor o ddydd Llun i ddydd Gwener, 8:30am i 5pm, ac ar gau ar wyliau banc.
+        </p>
+        <p>
+          <a href="https://www.gov.uk/government/organisations/hm-revenue-customs/contact/welsh-language-helplines"
+            >Llinellau cymorth Cymraeg CThEF ar GOV.UK</a
+          >
+        </p>
+        <p class="welsh-services-note">
+          Cyfieithiad o’n tudalen Saesneg yw’r dudalen hon. Mae rhannau o Submit, a’r testun y mae CThEF yn ei anfon yn ôl, yn Saesneg.
+        </p>
+      </aside>
+    </main>
+
+    <footer></footer>
+
+    <script src="../../../lib/welsh-text.js"></script>
+    <script src="../../../widgets/page-chrome.js"></script>
+    <script src="../../../lib/env-loader.js"></script>
+    <script src="../../../lib/auth-url-builder.js"></script>
+    <script type="module" src="../../../submit.js"></script>
+    <script src="../../../developer-mode.js"></script>
+    <script src="../../../lib/request-cache.js"></script>
+    <script src="../../../lib/carried-identifiers.js"></script>
+    <script src="../../../lib/toml-parser.js"></script>
+    <script src="../../../lib/money-input.js"></script>
+    <script src="../../../lib/form-errors.js"></script>
+    <script src="../../../lib/hmrc-scope-check.js"></script>
+    <script type="module" src="../../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../../lib/services/itsa-reliefs-service.js"></script>
+    <script src="../../../widgets/entitlement-status.js"></script>
+    <script src="../../../widgets/auth-status.js"></script>
+    <script src="../../../widgets/status-messages.js"></script>
+    <script src="../../../widgets/signed-out-panel.js"></script>
+    <script src="../../../widgets/pass-redeemer.js"></script>
+    <script src="../../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../../hmrc/itsa/reliefs.page.js"></script>
+  </body>
+</html>

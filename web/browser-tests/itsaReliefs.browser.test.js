@@ -1,0 +1,452 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/browser-tests/itsaReliefs.browser.test.js
+// Browser tests for the Income Tax reliefs and benefits page: the read, the form and the delete of
+// pension contributions, Gift Aid, state benefits and the High Income Child Benefit Charge.
+
+import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+import { setTimeout as delay } from "timers/promises";
+import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import {
+  serveMoneyInput,
+  serveFormErrors,
+  serveCarriedIdentifiers,
+  serveSiteStyles,
+  screenshotPath,
+  serveItsaPageScripts,
+  serveHmrcWrite,
+} from "./hmrcFieldTableAssets.js";
+
+dotenvConfigIfNotBlank({ path: ".env.test" });
+
+const URL = "http://localhost:3000/hmrc/itsa/reliefs.html";
+const NINO = "AB123456C";
+
+function readPage() {
+  return fs.readFileSync(path.join(process.cwd(), "web/public/hmrc/itsa/reliefs.html"), "utf-8");
+}
+
+const HELD = {
+  pension: { pensionReliefs: { regularPensionContributions: 1200.5, retirementAnnuityPayments: 300 } },
+  giftAid: {
+    giftAidPayments: { totalAmount: 450, oneOffAmount: 50, nonUkCharities: { charityNames: ["Water Aid Overseas"], totalAmount: 75 } },
+    gifts: { landAndBuildings: 10000, sharesOrSecurities: 2500 },
+  },
+  stateBenefits: {
+    stateBenefits: {
+      statePension: { benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab", startDate: "2024-04-06", amount: 5123.4, taxPaid: 0 },
+    },
+    customerAddedStateBenefits: {
+      jobSeekersAllowance: [
+        { benefitId: "a1b2c3d4-e5f6-4789-8abc-ba9876543210", startDate: "2024-06-01", endDate: "2024-09-30", amount: 800, taxPaid: 40 },
+      ],
+    },
+  },
+  childBenefit: { amountOfChildBenefitReceived: 2100.5, numberOfChildren: 2, dateCeased: "2025-01-31" },
+};
+
+// Stands in for the server: every call is recorded in window.calls, a write changes what the next read answers,
+// and a part that is held as null answers as HMRC does for nothing saved.
+async function stubServer(page, held) {
+  await page.addInitScript((initial) => {
+    window.calls = [];
+    window.held = initial;
+    const notFound = () => Object.assign(new Error("Matching resource not found"), { status: 404 });
+    const record = (name, details) => window.calls.push({ name, details });
+    const read = (name, key) => async (details) => {
+      record(name, details);
+      if (!window.held[key]) throw notFound();
+      return structuredClone(window.held[key]);
+    };
+    const receipt = { receiptId: "2025-01-01T00:00:00.000Z-receipt", correlationId: "corr-1" };
+    const benefitsOf = () => window.held.stateBenefits?.customerAddedStateBenefits || {};
+    window.getPensionReliefs = read("get-pension", "pension");
+    window.getGiftAid = read("get-gift-aid", "giftAid");
+    window.getStateBenefits = read("get-state-benefits", "stateBenefits");
+    window.getChildBenefitCharge = read("get-child-benefit", "childBenefit");
+    window.putPensionReliefs = async (details) => {
+      record("put-pension", details);
+      window.held.pension = { pensionReliefs: details.pensionReliefs };
+      return receipt;
+    };
+    window.deletePensionReliefs = async (details) => {
+      record("delete-pension", details);
+      window.held.pension = null;
+      return { statusCode: 204 };
+    };
+    window.putGiftAid = async (details) => {
+      record("put-gift-aid", details);
+      window.held.giftAid = { giftAidPayments: details.giftAidPayments, gifts: details.gifts };
+      return receipt;
+    };
+    window.deleteGiftAid = async (details) => {
+      record("delete-gift-aid", details);
+      window.held.giftAid = null;
+      return { statusCode: 204 };
+    };
+    window.postStateBenefit = async (details) => {
+      record("post-benefit", details);
+      const customer = benefitsOf();
+      const added = { benefitId: "c0ffee00-0000-4000-8000-000000000001", startDate: details.startDate, endDate: details.endDate };
+      customer[details.benefitType] = [...(customer[details.benefitType] || []), added];
+      window.held.stateBenefits = { ...window.held.stateBenefits, customerAddedStateBenefits: customer };
+      return { ...receipt, benefitId: added.benefitId };
+    };
+    window.putStateBenefitAmounts = async (details) => {
+      record("put-benefit-amounts", details);
+      return receipt;
+    };
+    window.deleteStateBenefit = async (details) => {
+      record("delete-benefit", details);
+      const customer = benefitsOf();
+      for (const type of Object.keys(customer)) customer[type] = customer[type].filter((b) => b.benefitId !== details.benefitId);
+      return { statusCode: 204 };
+    };
+    window.putChildBenefitCharge = async (details) => {
+      record("put-child-benefit", details);
+      const { nino, taxYear, runFraudPreventionHeaderValidation, ...charge } = details;
+      window.held.childBenefit = charge;
+      return receipt;
+    };
+    window.deleteChildBenefitCharge = async (details) => {
+      record("delete-child-benefit", details);
+      window.held.childBenefit = null;
+      return { statusCode: 204 };
+    };
+  }, held);
+}
+
+async function loadReliefsPage(page, { held = HELD } = {}) {
+  await page.addInitScript(() => sessionStorage.setItem("hmrcGrantId", "grant-1"));
+  await stubServer(page, held);
+  await page.route("**/*.js", async (route) => {
+    if (route.request().resourceType() === "script") {
+      await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+    } else {
+      await route.continue();
+    }
+  });
+  await serveItsaPageScripts(page);
+  await serveMoneyInput(page);
+  await serveFormErrors(page);
+  await serveCarriedIdentifiers(page);
+  await serveHmrcWrite(page);
+
+  const modifiedHtml = readPage().replace(
+    "<body>",
+    `<body><script>
+window.showStatus = window.showStatus || function(){};
+window.hideStatus = window.hideStatus || function(){};
+window.showLoading = window.showLoading || function(){};
+window.hideLoading = window.hideLoading || function(){};
+window.generateRandomState = window.generateRandomState || function(){ return "test-state"; };
+window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Promise.resolve({}); };
+</script>`,
+  );
+  await page.route(URL, async (route) => {
+    await route.fulfill({ status: 200, contentType: "text/html", body: modifiedHtml });
+  });
+  await page.goto(URL, { waitUntil: "domcontentloaded" });
+  await delay(200);
+}
+
+async function loadYear(page, taxYear) {
+  await page.locator("#nino").fill(NINO);
+  await page.evaluate((year) => {
+    document.getElementById("taxYear").value = year;
+  }, taxYear);
+  await page.locator("#loadBtn").click();
+  await expect(page.locator("#reliefsSections")).toBeVisible();
+  await expect(page.locator("#reliefsContext")).toContainText(taxYear);
+  await delay(100);
+}
+
+const calls = (page, name) => page.evaluate((wanted) => window.calls.filter((call) => call.name === wanted), name);
+
+test.describe("ITSA reliefs and benefits", () => {
+  test("shows the load form first and the four parts after a load", async ({ page }) => {
+    await loadReliefsPage(page);
+
+    await expect(page.locator("#itsaReliefsLoadForm")).toBeVisible();
+    await expect(page.locator("#reliefsSections")).toBeHidden();
+
+    await loadYear(page, "2024-25");
+
+    for (const heading of ["Pension contributions", "Gift Aid", "State benefits", "High Income Child Benefit Charge"]) {
+      await expect(page.getByRole("heading", { name: heading, level: 2 })).toBeVisible();
+    }
+    await expect(page.locator("#itsaReliefsLoadForm")).toBeHidden();
+  });
+
+  test("reads each part with the NINO and the tax year and fills its form", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    for (const name of ["get-pension", "get-gift-aid", "get-state-benefits", "get-child-benefit"]) {
+      const [call] = await calls(page, name);
+      expect(call.details, name).toEqual({ nino: NINO, taxYear: "2024-25" });
+    }
+    await expect(page.locator("#pensionRegular")).toHaveValue("1200.50");
+    await expect(page.locator("#pensionRetirementAnnuity")).toHaveValue("300.00");
+    await expect(page.locator("#pensionOneOff")).toHaveValue("");
+    await expect(page.locator("#giftTotal")).toHaveValue("450.00");
+    await expect(page.locator("#giftLand")).toHaveValue("10000.00");
+    await expect(page.locator("#giftNonUkPaymentNames")).toHaveValue("Water Aid Overseas");
+    await expect(page.locator("#giftNonUkPaymentTotal")).toHaveValue("75.00");
+    await expect(page.locator("#childBenefitAmount")).toHaveValue("2100.50");
+    await expect(page.locator("#childBenefitChildren")).toHaveValue("2");
+    await expect(page.locator("#childBenefitDateCeased")).toHaveValue("2025-01-31");
+    await expect(page.locator(".benefit-item")).toHaveCount(2);
+    await expect(page.locator(".benefit-item").nth(0)).toContainText("State Pension, from 6 April 2024");
+    await expect(page.locator(".benefit-item").nth(0)).toContainText("Held by HMRC");
+    await expect(page.locator(".benefit-item").nth(1)).toContainText("Jobseeker's Allowance, 1 June 2024 to 30 September 2024");
+  });
+
+  test("shows a read of nothing as nothing saved yet, not as an error", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    for (const id of ["pensionOutcome", "giftAidOutcome", "stateBenefitsOutcome", "childBenefitOutcome"]) {
+      await expect(page.locator(`#${id}`), id).toHaveText("Nothing saved yet for this tax year.");
+      await expect(page.locator(`#${id}`), id).toHaveAttribute("role", "status");
+    }
+    await expect(page.locator("#pensionRegular")).toHaveValue("");
+    await expect(page.locator(".benefit-item")).toHaveCount(0);
+  });
+
+  test("shows a failed read as an error in its own part", async ({ page }) => {
+    await loadReliefsPage(page);
+    await page.evaluate(() => {
+      window.getGiftAid = () => Promise.reject(Object.assign(new Error("HMRC is not answering"), { status: 502 }));
+    });
+    await loadYear(page, "2024-25");
+
+    await expect(page.locator("#giftAidOutcome")).toHaveText("Failed to load Gift Aid: HMRC is not answering");
+    await expect(page.locator("#giftAidOutcome")).toHaveAttribute("role", "alert");
+    await expect(page.locator("#pensionOutcome")).toHaveText("");
+  });
+
+  test("saves pension contributions and reads them back", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    await page.locator("#pensionRegular").fill("£1,200.50");
+    await page.locator("#pensionOverseas").fill("75");
+    await page.locator("#savePensionBtn").click();
+
+    await expect(page.locator("#pensionOutcome")).toHaveText("Saved to HMRC. Reference corr-1.");
+    const [call] = await calls(page, "put-pension");
+    expect(call.details).toEqual({
+      nino: NINO,
+      taxYear: "2024-25",
+      pensionReliefs: { regularPensionContributions: 1200.5, overseasPensionSchemeContributions: 75 },
+    });
+    await expect(page.locator("#pensionRegular")).toHaveValue("1200.50");
+  });
+
+  test("asks for an amount before it sends pension contributions", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    await page.locator("#savePensionBtn").click();
+
+    await expect(page.locator("#pensionOutcome")).toHaveText("Enter at least one pension contribution.");
+    expect(await calls(page, "put-pension")).toHaveLength(0);
+  });
+
+  test("deletes pension contributions", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    await page.locator("#deletePensionBtn").click();
+
+    await expect(page.locator("#pensionOutcome")).toHaveText("Deleted from HMRC.");
+    const [call] = await calls(page, "delete-pension");
+    expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25" });
+    await expect(page.locator("#pensionRegular")).toHaveValue("");
+  });
+
+  test("saves Gift Aid with the non-UK charities for 2024-25", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    await expect(page.locator("#nonUkCharitiesSection")).toBeVisible();
+    await page.locator("#giftTotal").fill("450");
+    await page.locator("#giftShares").fill("2500");
+    await page.locator("#giftNonUkPaymentNames").fill("Water Aid Overseas, Trees For Life");
+    await page.locator("#giftNonUkPaymentTotal").fill("75");
+    await page.locator("#saveGiftAidBtn").click();
+
+    await expect(page.locator("#giftAidOutcome")).toHaveText("Saved to HMRC. Reference corr-1.");
+    const [call] = await calls(page, "put-gift-aid");
+    expect(call.details).toEqual({
+      nino: NINO,
+      taxYear: "2024-25",
+      giftAidPayments: {
+        totalAmount: 450,
+        nonUkCharities: { charityNames: ["Water Aid Overseas", "Trees For Life"], totalAmount: 75 },
+      },
+      gifts: { sharesOrSecurities: 2500 },
+    });
+  });
+
+  test("hides the non-UK charities and does not send them from 2025-26", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2025-26");
+
+    await expect(page.locator("#nonUkCharitiesSection")).toBeHidden();
+    await page.locator("#giftTotal").fill("200");
+    await page.evaluate(() => {
+      document.getElementById("giftNonUkPaymentTotal").value = "99";
+    });
+    await page.locator("#saveGiftAidBtn").click();
+
+    await expect(page.locator("#giftAidOutcome")).toHaveText("Saved to HMRC. Reference corr-1.");
+    const [call] = await calls(page, "put-gift-aid");
+    expect(call.details.giftAidPayments).toEqual({ totalAmount: 200 });
+  });
+
+  test("shows the non-UK charities for every year up to 2024-25", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2023-24");
+    await expect(page.locator("#nonUkCharitiesSection")).toBeVisible();
+  });
+
+  test("deletes Gift Aid", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    await page.locator("#deleteGiftAidBtn").click();
+
+    await expect(page.locator("#giftAidOutcome")).toHaveText("Deleted from HMRC.");
+    const [call] = await calls(page, "delete-gift-aid");
+    expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25" });
+    await expect(page.locator("#giftTotal")).toHaveValue("");
+  });
+
+  test("adds a state benefit and lists it with its amount boxes", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    await page.locator("#benefitType").selectOption("incapacityBenefit");
+    await page.locator("#benefitStartDate").fill("2024-05-01");
+    await page.locator("#addBenefitBtn").click();
+
+    const [call] = await calls(page, "post-benefit");
+    expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25", benefitType: "incapacityBenefit", startDate: "2024-05-01" });
+    await expect(page.locator(".benefit-item")).toHaveCount(1);
+    await expect(page.locator(".benefit-item")).toContainText("Incapacity Benefit, from 1 May 2024");
+    await expect(page.locator("#stateBenefitsOutcome")).toHaveText("State benefit added. Enter its amount below.");
+  });
+
+  test("saves the amounts of a benefit, and sends the tax paid only when there is some", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    const item = page.locator(".benefit-item").nth(0);
+    await item.locator('input[data-field="amount"]').fill("5,200");
+    await item.locator('input[data-field="taxPaid"]').fill("");
+    await item.getByRole("button", { name: "Save amounts" }).click();
+
+    await expect(page.locator("#stateBenefitsOutcome")).toHaveText("Saved to HMRC. Reference corr-1.");
+    const [call] = await calls(page, "put-benefit-amounts");
+    expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25", benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab", amount: 5200 });
+  });
+
+  test("deletes only the benefits the customer added", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    const hmrcItem = page.locator(".benefit-item").nth(0);
+    const addedItem = page.locator(".benefit-item").nth(1);
+    await expect(hmrcItem.getByRole("button", { name: "Delete this benefit" })).toHaveCount(0);
+    await addedItem.getByRole("button", { name: "Delete this benefit" }).click();
+
+    await expect(page.locator(".benefit-item")).toHaveCount(1);
+    const [call] = await calls(page, "delete-benefit");
+    expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25", benefitId: "a1b2c3d4-e5f6-4789-8abc-ba9876543210" });
+  });
+
+  test("saves the High Income Child Benefit Charge", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    await page.locator("#childBenefitAmount").fill("2100.50");
+    await page.locator("#childBenefitChildren").fill("2");
+    await page.locator("#saveChildBenefitBtn").click();
+
+    await expect(page.locator("#childBenefitOutcome")).toHaveText("Saved to HMRC. Reference corr-1.");
+    const [call] = await calls(page, "put-child-benefit");
+    expect(call.details).toEqual({
+      nino: NINO,
+      taxYear: "2024-25",
+      amountOfChildBenefitReceived: 2100.5,
+      numberOfChildren: 2,
+    });
+  });
+
+  test("refuses a number of children outside 1 to 99 before it sends", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    await page.locator("#childBenefitAmount").fill("100");
+    await page.locator("#childBenefitChildren").fill("0");
+    await page.locator("#saveChildBenefitBtn").click();
+
+    await expect(page.locator("#childBenefitOutcome")).toHaveText("The number of children must be a whole number from 1 to 99.");
+    expect(await calls(page, "put-child-benefit")).toHaveLength(0);
+  });
+
+  test("deletes the High Income Child Benefit Charge", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    await page.locator("#deleteChildBenefitBtn").click();
+
+    await expect(page.locator("#childBenefitOutcome")).toHaveText("Deleted from HMRC.");
+    const [call] = await calls(page, "delete-child-benefit");
+    expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25" });
+    await expect(page.locator("#childBenefitAmount")).toHaveValue("");
+  });
+
+  test("shows the failure panel with HMRC's error when a save is refused, and keeps the figures", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+    await page.evaluate(() => {
+      window.putPensionReliefs = () =>
+        Promise.reject(
+          Object.assign(new Error("HMRC rejected the request"), {
+            status: 400,
+            body: {
+              message: "HMRC rejected the request",
+              error: {
+                hmrcResponseCode: 400,
+                responseBody: { code: "RULE_TAX_YEAR_NOT_SUPPORTED", message: "The tax year is not supported" },
+              },
+            },
+          }),
+        );
+    });
+    await page.locator("#pensionRegular").fill("500");
+    await page.locator("#savePensionBtn").click();
+
+    const panel = page.locator("#failureDetail");
+    await expect(panel.locator('[data-part="sent"]')).toHaveText("HMRC has not got the pension contributions.");
+    await expect(panel.locator('[data-part="answers"]')).toHaveText("Your figures are still in the form.");
+    await expect(panel.locator('[data-part="errors"]')).toHaveText("The tax year is not supported (RULE_TAX_YEAR_NOT_SUPPORTED)");
+    await expect(page.locator("#pensionRegular")).toHaveValue("500");
+  });
+
+  test("a page of figures reads cleanly at desktop and phone width", async ({ page }) => {
+    await serveSiteStyles(page);
+    await loadReliefsPage(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await loadYear(page, "2024-25");
+    await page.screenshot({ path: screenshotPath("reliefs"), fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: screenshotPath("reliefs-phone"), fullPage: true });
+  });
+});

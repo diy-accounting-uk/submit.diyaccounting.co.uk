@@ -109,6 +109,7 @@ export const WELSH_PAGES = [
     ["itsa-adjustments", "hmrc/itsa/adjustments.html"],
     ["itsa-tla", "hmrc/itsa/taxLiabilityAdjustments.html"],
     ["itsa-losses", "hmrc/itsa/lossesAndClaims.html"],
+    ["itsa-reliefs", "hmrc/itsa/reliefs.html"],
     ["itsa-final", "hmrc/itsa/finalDeclaration.html"],
   ].map(([id, en]) => ({ id, en, cy: `cy/${en}`, enUrl: `${SITE_ORIGIN}/${en}`, marks: "build" })),
 
