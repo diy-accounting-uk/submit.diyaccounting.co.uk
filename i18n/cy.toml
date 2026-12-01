@@ -18776,10 +18776,6 @@ cy = '''Polisi preifatrwydd - DIY Accounting Submit'''
 hash = "ba445cff3898"
 cy = '''Polisi preifatrwydd'''
 
-[strings."privacy.last-updated-26-november-2026-ff995c"]
-hash = "ff995c055eb2"
-cy = '''Diweddarwyd ddiwethaf: 26 Tachwedd 2026'''
-
 [strings."privacy.contents-437aea"]
 hash = "437aea62a5bd"
 cy = '''Cynnwys'''
@@ -21419,10 +21415,6 @@ cy = '''Datganiad hygyrchedd - DIY Accounting Submit'''
 [strings."accessibility.accessibility-statement-340eb8"]
 hash = "340eb8c07fae"
 cy = '''Datganiad hygyrchedd'''
-
-[strings."accessibility.last-updated-17-november-2026-bcd1c1"]
-hash = "bcd1c1d646a7"
-cy = '''Diweddarwyd ddiwethaf: 17 Tachwedd 2026'''
 
 [strings."accessibility.conformance-status-2b7f47"]
 hash = "2b7f47ca189a"
@@ -32014,3 +32006,11 @@ cy = '''0 gwall ar 1 Rhagfyr 2026 ar y 75 tudalen o’r wefan a sganiwyd o’r c
 [strings."accessibility.where-a-tool-cannot-work-out-a52e1e"]
 hash = "a52e1ed7ecdc"
 cy = '''Pan na all offeryn ganfod y lliw y tu ôl i destun, fel testun dros bennawd y dudalen, mae’n rhoi’r cyferbyniad i berson ei wirio. Nid oes neb wedi gwirio’r eitemau hynny eto.'''
+
+[strings."privacy.last-updated-1-december-2026-7bdcc9"]
+hash = "7bdcc9075575"
+cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
+
+[strings."accessibility.last-updated-1-december-2026-7bdcc9"]
+hash = "7bdcc9075575"
+cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
