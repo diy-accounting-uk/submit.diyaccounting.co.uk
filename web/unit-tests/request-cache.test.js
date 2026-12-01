@@ -171,4 +171,25 @@ describe("the page's request cache", () => {
     await expect(waiterRead).rejects.toMatchObject({ name: "AbortError" });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+
+  it("holds an authorized read until submit.js defines fetchWithIdToken, then sends it through that, never with plain fetch", async () => {
+    const cache = loadRequestCache(async () => answer(200, { stale: true }));
+    vi.stubGlobal("document", new EventTarget());
+    const read = cache.getJSON("/api/v1/bundle", { ttlMs: 5000, init: { headers: { Authorization: "Bearer dead" } } });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(fetch).not.toHaveBeenCalled();
+
+    window.fetchWithIdToken = vi.fn(async () => answer(200, { bundles: ["fresh"] }));
+    document.dispatchEvent(new Event("submit-ready"));
+
+    await expect(read).resolves.toEqual({ bundles: ["fresh"] });
+    expect(window.fetchWithIdToken).toHaveBeenCalledTimes(1);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("sends an unauthorized read at once with plain fetch", async () => {
+    const cache = loadRequestCache(async () => answer(200, { public: true }));
+    await expect(cache.getJSON("/catalogue.json")).resolves.toEqual({ public: true });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 });
