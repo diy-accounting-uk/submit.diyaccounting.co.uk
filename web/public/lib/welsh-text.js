@@ -229,6 +229,8 @@ window.WELSH_TEXT = {
   "ch.accounts.accepted": "Derbyniodd Tŷ’r Cwmnïau y cyfrifon.",
   "ch.accounts.check-failed": "Rhif cyflwyno {number}. Methodd y gwiriad statws: {message}.",
   "ch.accounts.checking": "Statws cyflwyniad {number}: {status}. Wrthi’n gwirio eto...",
+  "ch.accounts.commitment-amount": "{item}: rhowch y cyfanswm",
+  "ch.accounts.commitment-description": "{item}: disgrifiwch ef",
   "ch.accounts.confirm-477": "Cadarnhewch fod gan y cwmni hawl i eithriad rhag archwiliad o dan adran 477",
   "ch.accounts.confirm-directors": "Cadarnhewch fod y cyfarwyddwyr yn cydnabod eu cyfrifoldebau",
   "ch.accounts.confirm-members": "Cadarnhewch nad yw’r aelodau wedi ei gwneud yn ofynnol i’r cwmni gael archwiliad",
