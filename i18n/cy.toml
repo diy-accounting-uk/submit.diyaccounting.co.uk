@@ -31822,10 +31822,6 @@ cy = '''Ffurflen Dreth y Cwmni CT600 (2026) Fersiwn 3 cwmni cyfyngedig yn y DU.'
 hash = "d6e6833257b3"
 cy = '''Gyda chyfrifon micro-endid (FRS 105) neu gyfrifon cwmni bach (FRS 102 adran 1A), a’r cyfrifiad treth, yn iXBRL.'''
 
-[strings."ch-tax-return.the-supplementary-page-ct600a-for-loans-bc8a54"]
-hash = "bc8a548bf659"
-cy = '''Y dudalen atodol CT600A, ar gyfer benthyciadau i gyfranogwyr.'''
-
 [strings."ch-tax-return.a-short-accounting-period-of-less-a84e15"]
 hash = "a84e152ccfd3"
 cy = '''Cyfnod cyfrifyddu byr, o lai na 12 mis.'''
@@ -32316,3 +32312,7 @@ cy = '''Sail paratoi yn lle busnes gweithredol'''
 [strings."ch.ct600.going-concern-preparation-basis-hint"]
 hash = "63423c5bc597"
 cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''
+
+[strings."ch-tax-return.the-supplementary-page-ct600a-for-loans-cb3287"]
+hash = "cb328720749e"
+cy = '''Y dudalen atodol CT600A, ar gyfer benthyciadau i gyfranogwyr. Caiff benthyciad a wnaed ar neu ar ôl 6 Ebrill 2026 ei ffeilio ar 33.75%, nid y gyfradd ddiweddarach o 35.75%, oherwydd mai dim ond 33.75% y mae rheolau ar-lein CThEF yn eu derbyn nes iddynt symud i RIM V1.995; mae’r ffurflen wedyn yn dangos llai o dreth nag sy’n ddyledus, felly diwygiwch hi pan fydd CThEF yn derbyn 35.75%.'''

@@ -12,7 +12,7 @@ export const HMRC_CT_SOFTWARE_LIST =
 export const CT600_FILES = [
   "The Company Tax Return CT600 (2026) Version 3 of a UK limited company.",
   "With micro-entity accounts (FRS 105) or small company accounts (FRS 102 section 1A), and the tax computation, in iXBRL.",
-  "The supplementary page CT600A, for loans to participators.",
+  "The supplementary page CT600A, for loans to participators. A loan made on or after 6 April 2026 is filed at 33.75%, not the later 35.75%, because HMRC's online rules accept only 33.75% until they move to RIM V1.995; the return then shows less tax than is due, so amend it when HMRC accepts 35.75%.",
   "A short accounting period, of less than 12 months.",
   "A period of account of up to 18 months, as two returns: the first 12 months, then the rest.",
 ];

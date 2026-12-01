@@ -5,7 +5,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test, expect } from "vitest";
 import * as espree from "espree";
-import { CT600_FORM_CORRECTIONS, CT600_NOT_FILED } from "@app/services/ct600Scope.js";
+import { CT600_FILES, CT600_FORM_CORRECTIONS, CT600_NOT_FILED } from "@app/services/ct600Scope.js";
+import { S455_RATES_IN_RIM, S455_RATES_IN_RIM_UNTIL } from "@app/services/ct600Figures.js";
 
 const APP_DIRECTORY = join(process.cwd(), "app");
 
@@ -87,4 +88,14 @@ describe("CT600 scope list", () => {
       expect(refusals.some(({ message }) => pattern.test(message))).toBe(true);
     },
   );
+});
+
+describe("the CT600A line", () => {
+  test("says a loan made after the last rate HMRC's rules hold is filed at that rate", () => {
+    const line = CT600_FILES.find((text) => text.includes("CT600A"));
+    const lastRate = S455_RATES_IN_RIM[S455_RATES_IN_RIM.length - 1].rate;
+    expect(S455_RATES_IN_RIM_UNTIL).toBe("2026-04-05");
+    expect(line).toContain("on or after 6 April 2026");
+    expect(line).toContain(`filed at ${(lastRate * 100).toFixed(2)}%`);
+  });
 });
