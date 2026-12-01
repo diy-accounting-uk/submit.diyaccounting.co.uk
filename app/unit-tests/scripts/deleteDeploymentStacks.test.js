@@ -32,17 +32,27 @@ const PHASE_4 = [
 // then reports DELETE_IN_PROGRESS for 2 describes (STUB_SLOW stacks: 25) and is gone; the first
 // describe that finds it gone logs wait-return. STUB_ABSENT lists stacks that never exist,
 // STUB_FAILED lists stacks that report DELETE_FAILED after the first delete, STUB_EXPORTS and
-// STUB_IMPORTS script the guard.
+// STUB_IMPORTS script the guard. STUB_API_ID is the HttpApiId output each existing stack answers
+// (None when empty), and an apigatewayv2 delete-api logs delete-api with the API id.
 const STUB = `#!/bin/bash
 args=("$@")
 flag() { local i; for ((i = 0; i < \${#args[@]}; i++)); do [ "\${args[$i]}" = "$1" ] && { echo "\${args[$((i + 1))]}"; return; }; done; }
 has() { local a; for a in "\${args[@]}"; do [ "$a" = "$1" ] && return 0; done; return 1; }
 listed() { case ",$1," in *",$2,"*) return 0 ;; esac; local item; for item in \${1//,/ }; do case "$2" in *"$item") return 0 ;; esac; done; return 1; }
 log() { echo "$(date +%s) $1 \${2:--} \${3:-}" >> "$STUB_DIR/calls.log"; }
+if [ "$1" = apigatewayv2 ] && [ "$2" = delete-api ]; then log delete-api "$(flag --api-id)" "$(flag --region)"; exit 0; fi
 [ "$1" = cloudformation ] || exit 0
 case "$2" in
   describe-stacks)
     stack=$(flag --stack-name)
+    case "$(flag --query)" in
+      *HttpApiId*)
+        log describe-output "$stack"
+        if listed "$STUB_ABSENT" "$stack" || [ -e "$STUB_DIR/$stack.gone" ]; then exit 255; fi
+        echo "\${STUB_API_ID:-None}"
+        exit 0
+        ;;
+    esac
     log describe "$stack"
     gone() { echo "An error occurred (ValidationError) when calling the DescribeStacks operation: Stack [$stack] does not exist" >&2; exit 255; }
     listed "$STUB_ABSENT" "$stack" && gone
@@ -97,6 +107,7 @@ const runScript = (env = {}) => {
       STUB_FAILED: "",
       STUB_EXPORTS: "",
       STUB_IMPORTS: "",
+      STUB_API_ID: "",
       ...env,
     },
     encoding: "utf8",
@@ -228,6 +239,37 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     const deletes = indexesOf(calls, "delete", PHASE_4);
     const waits = indexesOf(calls, "wait-return", PHASE_4);
     expect(Math.max(...deletes)).toBeLessThan(Math.min(...waits));
+  });
+
+  test("ApiStack's HTTP API is deleted after ApiRoutesStack finishes and before ApiStack's delete", () => {
+    const { status, stdout, calls } = runScript({ STUB_API_ID: "abc123api" });
+    expect(status).toBe(0);
+    const apiDeletes = calls.filter((call) => call.verb === "delete-api");
+    expect(apiDeletes.map((call) => [call.stack, call.extra])).toEqual([["abc123api", "eu-west-2"]]);
+    const routesWait = indexesOf(calls, "wait-return", ["ApiRoutesStack"]);
+    const stackDelete = indexesOf(calls, "delete", ["ApiStack"]);
+    expect(apiDeletes[0].order).toBeGreaterThan(Math.max(...routesWait));
+    expect(apiDeletes[0].order).toBeLessThan(Math.min(...stackDelete));
+    expect(stdout).toContain(`Deleting HTTP API abc123api of ${PREFIX}ApiStack in eu-west-2`);
+  });
+
+  test("no API delete runs when ApiStack names no HttpApiId, and ApiStack still deletes", () => {
+    const { status, stdout, calls } = runScript();
+    expect(status).toBe(0);
+    expect(calls.some((call) => call.verb === "delete-api")).toBe(false);
+    expect(stdout).toContain(`${PREFIX}ApiStack names no HttpApiId, leaving its API to the stack delete`);
+    expect(indexesOf(calls, "delete", ["ApiStack"])).toHaveLength(1);
+  });
+
+  test("no API delete runs when ApiStack is gone", () => {
+    const { status, calls } = runScript({ STUB_ABSENT: "ApiStack", STUB_API_ID: "abc123api" });
+    expect(status).toBe(0);
+    expect(calls.some((call) => call.verb === "delete-api")).toBe(false);
+  });
+
+  test("ApiStack keeps its force delete when it goes DELETE_FAILED after the API delete", () => {
+    const { calls } = runScript({ STUB_API_ID: "abc123api", STUB_FAILED: "ApiStack" });
+    expect(calls.filter((call) => call.verb === "force-delete").map((call) => call.stack)).toEqual([`${PREFIX}ApiStack`]);
   });
 
   test("the script needs one deployment name", () => {

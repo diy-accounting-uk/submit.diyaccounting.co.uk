@@ -424,8 +424,9 @@ export async function ingestHandler(event, context) {
     }
 
     // Clean up external API Gateway custom domain mappings before deleting ApiStack
-    if (process.env.API_STACK_NAME) {
-      await cleanupApiGatewayMappings(process.env.API_STACK_NAME);
+    const httpApiId = process.env.API_STACK_NAME ? await httpApiIdOfStack(process.env.API_STACK_NAME) : null;
+    if (httpApiId) {
+      await cleanupApiGatewayMappings(httpApiId);
     }
 
     console.log(`Stacks to delete in order: ${stacksToDelete.join(", ")}`);
@@ -435,6 +436,9 @@ export async function ingestHandler(event, context) {
     // Delete stacks in order, the primary region first then us-east-1
     for (const stackName of stacksToDelete) {
       try {
+        if (httpApiId && stackName === process.env.API_STACK_NAME) {
+          await deleteHttpApi(httpApiId, stackName);
+        }
         console.log(`Checking if stack ${stackName} exists in region eu-west-2...`);
         let deleted = await deleteStackIfExistsAndWait(client, safeContext, stackName);
         if (!deleted) {
@@ -710,33 +714,50 @@ async function emptyBucket(bucketName) {
   console.log(`Bucket ${bucketName} emptied (or failed while emptying) successfully.`);
 }
 
-async function cleanupApiGatewayMappings(apiStackName) {
-  console.log(`Cleaning up API Gateway custom domain mappings for stack: ${apiStackName}`);
-
+/**
+ * The HTTP API id a stack names in its HttpApiId output, or null when the stack is gone, names
+ * none, or cannot be read; the API cleanup that needs it is skipped then.
+ */
+async function httpApiIdOfStack(apiStackName) {
   try {
-    // Get the API ID from CloudFormation stack outputs
     const cfClient = await getCloudFormationClient();
     const { DescribeStacksCommand } = await import("@aws-sdk/client-cloudformation");
-
-    let apiId;
-    try {
-      const stackResp = await cfClient.send(new DescribeStacksCommand({ StackName: apiStackName }));
-      const outputs = stackResp.Stacks?.[0]?.Outputs || [];
-      const apiIdOutput = outputs.find((o) => o.OutputKey === "HttpApiId");
-      apiId = apiIdOutput?.OutputValue;
-    } catch (error) {
-      if (error.message?.includes("does not exist")) {
-        console.log(`Stack ${apiStackName} does not exist, skipping API Gateway cleanup`);
-        return;
-      }
-      throw error;
+    const stackResp = await cfClient.send(new DescribeStacksCommand({ StackName: apiStackName }));
+    const outputs = stackResp.Stacks?.[0]?.Outputs || [];
+    const apiId = outputs.find((o) => o.OutputKey === "HttpApiId")?.OutputValue;
+    if (!apiId) console.log(`No HttpApiId output found in stack ${apiStackName}, skipping API Gateway cleanup`);
+    return apiId || null;
+  } catch (error) {
+    if (error.message?.includes("does not exist")) {
+      console.log(`Stack ${apiStackName} does not exist, skipping API Gateway cleanup`);
+    } else {
+      console.log(`API Gateway cleanup error (non-fatal): ${error.message}`);
     }
+    return null;
+  }
+}
 
-    if (!apiId) {
-      console.log(`No HttpApiId output found in stack ${apiStackName}, skipping`);
-      return;
-    }
+/**
+ * Deletes the HTTP API before its stack, so the stack finds its routes and authorizers gone and
+ * deletes on its first attempt: with the API in place, CloudFormation deletes the routes and
+ * authorizers at once and some authorizer deletes fail with InternalFailure. A failed API delete
+ * is logged and left to the stack delete and its forced retry.
+ */
+async function deleteHttpApi(apiId, apiStackName) {
+  try {
+    const { ApiGatewayV2Client, DeleteApiCommand } = await import("@aws-sdk/client-apigatewayv2");
+    const apigwClient = new ApiGatewayV2Client({ region: process.env.AWS_REGION || "eu-west-2" });
+    console.log(`Deleting HTTP API ${apiId} of ${apiStackName} before the stack`);
+    await apigwClient.send(new DeleteApiCommand({ ApiId: apiId }));
+  } catch (error) {
+    console.log(`Delete HTTP API ${apiId} error (left to the stack delete): ${error.message}`);
+  }
+}
 
+async function cleanupApiGatewayMappings(apiId) {
+  console.log(`Cleaning up API Gateway custom domain mappings for API: ${apiId}`);
+
+  try {
     console.log(`Found API ID: ${apiId}, scanning for external domain mappings`);
 
     const { ApiGatewayV2Client, GetDomainNamesCommand, GetApiMappingsCommand, DeleteApiMappingCommand, DeleteDomainNameCommand } =

@@ -4,7 +4,7 @@
 
 # @capability OPS-146 Delete a deployment's app stacks in parallel waves
 # - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, and the nine Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with Api's HTTP API deleted first so its routes and authorizers are gone before the stack delete, and the nine Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
 # - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 # - **Entry:** `scripts/delete-deployment-stacks.sh`
 # - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -74,6 +74,25 @@ delete_stack_in_region() {
     aws cloudformation delete-stack --stack-name "$STACK" --region "$REGION" \
       --deletion-mode FORCE_DELETE_STACK || true
     wait_for_stack_delete "$STACK" "$REGION" >/dev/null
+  fi
+}
+
+# Deletes the HTTP API a stack names in its HttpApiId output. ApiStack's routes and authorizers then
+# have nothing left to delete, so the stack completes on its first attempt: deleted with the API in
+# place, some authorizer deletes fail with InternalFailure and the stack goes DELETE_FAILED. A stack
+# that is gone or names no API is left to the stack delete.
+delete_http_api_of_stack() {
+  local STACK="$1" REGION="$2"
+  local API_ID
+  API_ID=$(aws cloudformation describe-stacks --stack-name "$STACK" --region "$REGION" \
+    --query "Stacks[0].Outputs[?OutputKey=='HttpApiId'].OutputValue | [0]" --output text 2>/dev/null || echo "")
+  if [ -z "$API_ID" ] || [ "$API_ID" = "None" ]; then
+    echo "  $STACK names no HttpApiId, leaving its API to the stack delete"
+    return 0
+  fi
+  echo "  Deleting HTTP API $API_ID of $STACK in $REGION..."
+  if ! aws apigatewayv2 delete-api --api-id "$API_ID" --region "$REGION"; then
+    echo "  The HTTP API $API_ID did not delete; the stack delete removes it"
   fi
 }
 
@@ -159,6 +178,7 @@ EDGE_PID=$!
 
 echo "=== Phase 3: ApiRoutesStack, then ApiStack (depends on Lambda stacks) ==="
 delete_stack_in_region "${PREFIX}ApiRoutesStack" eu-west-2
+delete_http_api_of_stack "${PREFIX}ApiStack" eu-west-2
 delete_stack_in_region "${PREFIX}ApiStack" eu-west-2
 
 echo "=== Phase 4: Lambda stacks (no cross-dependencies) ==="
