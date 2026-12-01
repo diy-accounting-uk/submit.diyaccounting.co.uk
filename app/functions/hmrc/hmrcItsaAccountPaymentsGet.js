@@ -68,7 +68,7 @@ export function extractAndValidateParameters(event, errorMessages) {
   };
   validateDateRange(params.fromDate, params.toDate, errorMessages);
   if (params.paymentLot && !/^[0-9A-Za-z]{1,12}$/.test(params.paymentLot)) errorMessages.push("Invalid paymentLot format");
-  if (params.paymentLotItem && !/^[0-9]{1,6}$/.test(params.paymentLotItem)) errorMessages.push("Invalid paymentLotItem format");
+  if (params.paymentLotItem && !/^\d{1,6}$/.test(params.paymentLotItem)) errorMessages.push("Invalid paymentLotItem format");
   if (Boolean(params.paymentLot) !== Boolean(params.paymentLotItem)) errorMessages.push("Give paymentLot and paymentLotItem together");
 
   // Extract HMRC account (synthetic/live) from header hmrcAccount

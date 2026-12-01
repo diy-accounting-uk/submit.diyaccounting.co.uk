@@ -64,8 +64,7 @@ export function extractAndValidateParameters(event, errorMessages) {
     errorMessages.push("Give either transactionId or chargeReference");
   }
   if (params.transactionId && !/^[0-9A-Za-z]{1,12}$/.test(params.transactionId)) errorMessages.push("Invalid transactionId format");
-  if (params.chargeReference && !/^[A-Za-z]{2}[0-9]{12}$/.test(params.chargeReference))
-    errorMessages.push("Invalid chargeReference format");
+  if (params.chargeReference && !/^[A-Za-z]{2}\d{12}$/.test(params.chargeReference)) errorMessages.push("Invalid chargeReference format");
 
   // Extract HMRC account (synthetic/live) from header hmrcAccount
   const hmrcAccountHeader = getHeader(event.headers, "hmrcAccount") || "";
