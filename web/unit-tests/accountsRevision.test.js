@@ -25,7 +25,7 @@ import {
   goingConcernOf,
 } from "../public/lib/accounts-revision.js";
 import { buildMicroEntityAccounts } from "../../app/services/microEntityAccountsIxbrl.js";
-import { inAccountsLanguage } from "../../app/services/accountsLanguage.js";
+import { inAccountsLanguage, WELSH_ACCOUNTS_TEXT } from "../../app/services/accountsLanguage.js";
 import {
   microInputFromTestServiceCase,
   SMALL_COMPANY_CASE_INPUT,
@@ -518,6 +518,23 @@ describe("the going concern answer of a filed document", () => {
     );
     expect(goingConcernOf(document)).toEqual(ANSWERS[2][1]);
   });
+
+  test.each(["en", "cy"])(
+    "reads the untagged preparation basis from the sentence the %s accounts write, and from nothing else",
+    (language) => {
+      const answer = ANSWERS[3][1];
+      const document = builders["small company"](answer, language);
+      const englishSentence = "They have been prepared on this basis: {basis}";
+      const sentence = (language === "cy" ? WELSH_ACCOUNTS_TEXT[englishSentence] : englishSentence).replace("{basis}", "");
+      expect(document).toContain(`<p>${sentence}`);
+      expect(goingConcernOf(document).goingConcernPreparationBasis).toBe(answer.goingConcernPreparationBasis);
+      const reworded = document.replace(`<p>${sentence}`, `<p>${sentence.replace(/: $/, " - ")}`);
+      expect(goingConcernOf(reworded)).toEqual({
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: answer.goingConcernStatement,
+      });
+    },
+  );
 
   test("is null for a document that states no going concern basis", () => {
     const document = filedDocument().replace(
