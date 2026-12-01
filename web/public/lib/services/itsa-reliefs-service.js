@@ -97,6 +97,26 @@ function writeOne(method, route, failed, bodyOf) {
 
 const none = () => ({});
 
+/** A business's year-to-date income, expenses and profit or loss; a business with no updates this year answers a failure whose status is 404. */
+export async function getItsaIncomeSummary(
+  { nino, taxYear, typeOfBusiness, businessId },
+  hmrcGrantId,
+  govClientHeaders = {},
+  runFraudPreventionHeaderValidation = false,
+  testScenario = null,
+) {
+  const params = new URLSearchParams({ nino, taxYear, typeOfBusiness, businessId });
+  if (testScenario) params.append("Gov-Test-Scenario", testScenario);
+  if (runFraudPreventionHeaderValidation) params.append("runFraudPreventionHeaderValidation", "true");
+  return send({
+    method: "GET",
+    url: `${BASE}/income-summary?${params}`,
+    hmrcGrantId,
+    govClientHeaders,
+    failed: siteText("itsa-reliefs.service-retrieve-income-summary", "Failed to retrieve the year to date figures."),
+  });
+}
+
 export const getPensionReliefs = readOne("pension-reliefs", () =>
   siteText("itsa-reliefs.service-retrieve-pension", "Failed to retrieve pension contributions."),
 );
@@ -184,5 +204,6 @@ if (typeof window !== "undefined") {
     getChildBenefitCharge,
     putChildBenefitCharge,
     deleteChildBenefitCharge,
+    getItsaIncomeSummary,
   });
 }

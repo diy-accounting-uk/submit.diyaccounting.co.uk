@@ -97,6 +97,21 @@
             >
           </div>
           <p id="yearTokenCost" class="hint"></p>
+          <div id="yearToDate" style="display: none">
+            <h3>Year to date</h3>
+            <p id="yearToDateTaxYear" class="hint"></p>
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th scope="col">Business</th>
+                  <th scope="col" class="money-column">Income</th>
+                  <th scope="col" class="money-column">Expenses</th>
+                  <th scope="col" class="money-column">Profit or loss</th>
+                </tr>
+              </thead>
+              <tbody id="yearToDateRows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -196,6 +211,7 @@
     <script src="../../lib/form-errors.js"></script>
     <script src="../../lib/hmrc-scope-check.js"></script>
     <script type="module" src="../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../lib/services/itsa-reliefs-service.js"></script>
     <script src="../../widgets/entitlement-status.js"></script>
     <script src="../../widgets/auth-status.js"></script>
     <script src="../../widgets/status-messages.js"></script>

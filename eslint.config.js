@@ -146,6 +146,7 @@ export default [
         getChildBenefitCharge: "readonly",
         putChildBenefitCharge: "readonly",
         deleteChildBenefitCharge: "readonly",
+        getItsaIncomeSummary: "readonly",
         getBsasUkProperty: "readonly",
         adjustBsasUkProperty: "readonly",
         getBsasForeignProperty: "readonly",

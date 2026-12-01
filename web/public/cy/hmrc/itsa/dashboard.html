@@ -114,6 +114,21 @@
             >
           </div>
           <p id="yearTokenCost" class="hint"></p>
+          <div id="yearToDate" style="display: none">
+            <h3 data-i18n="itsa-dashboard.year-to-date-757fd1">Y flwyddyn hyd yn hyn</h3>
+            <p id="yearToDateTaxYear" class="hint"></p>
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th data-i18n="itsa-dashboard.business-76f68a" scope="col">Busnes</th>
+                  <th data-i18n="itsa-dashboard.income-51595d" scope="col" class="money-column">Incwm</th>
+                  <th data-i18n="itsa-dashboard.expenses-d31141" scope="col" class="money-column">Treuliau</th>
+                  <th data-i18n="itsa-dashboard.profit-or-loss-ef75f9" scope="col" class="money-column">Elw neu golled</th>
+                </tr>
+              </thead>
+              <tbody id="yearToDateRows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -305,6 +320,7 @@
     <script src="../../../lib/form-errors.js"></script>
     <script src="../../../lib/hmrc-scope-check.js"></script>
     <script type="module" src="../../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../../lib/services/itsa-reliefs-service.js"></script>
     <script src="../../../widgets/entitlement-status.js"></script>
     <script src="../../../widgets/auth-status.js"></script>
     <script src="../../../widgets/status-messages.js"></script>

@@ -301,4 +301,87 @@ test.describe("ITSA Dashboard", () => {
     await expect(page.locator("#businessPickerResults")).toBeVisible();
     await expect(page.locator("#businessPickerList")).toContainText("No businesses found");
   });
+
+  const YEAR_TO_DATE_BUSINESSES = [
+    { businessId: "XAIS12345678901", typeOfBusiness: "self-employment", tradingName: "A Sole Trade" },
+    { businessId: "XAIS12345678902", typeOfBusiness: "uk-property", tradingName: "A Rental" },
+  ];
+
+  async function showYearToDate(page, summaryFor) {
+    await page.evaluate(
+      ({ businesses, answers }) => {
+        window.getItsaIncomeSummary = async ({ businessId }) => {
+          const answer = answers[businessId];
+          if (answer.status) throw Object.assign(new Error("HMRC holds no updates"), { status: answer.status });
+          return answer.body;
+        };
+        window.displayBusinessPicker(businesses);
+        return window.displayYearToDate(businesses, "QQ123456C", "grant-1");
+      },
+      { businesses: YEAR_TO_DATE_BUSINESSES, answers: summaryFor },
+    );
+  }
+
+  test("shows each business's income, expenses and net profit under Year to date", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { body: { total: { income: 12000, expenses: 4000.5 }, profit: { net: 7999.5, taxable: 7999.5 } } },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    await expect(page.locator("#yearToDate h3")).toHaveText("Year to date");
+    const rows = page.locator("#yearToDateRows tr");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText("A Sole Trade");
+    await expect(rows.nth(0)).toContainText("£12,000.00");
+    await expect(rows.nth(0)).toContainText("£4,000.50");
+    await expect(rows.nth(0)).toContainText("Profit £7,999.50");
+    await expect(rows.nth(1)).toContainText("A Rental");
+    await expect(rows.nth(1)).toContainText("Profit £8,000.00");
+  });
+
+  test("shows a business's net loss as a loss", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { body: { total: { income: 1000, expenses: 3500 }, loss: { net: 2500, taxable: 2500 } } },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("Loss £2,500.00");
+    await expect(firstRow).not.toContainText("Profit");
+  });
+
+  test("shows no updates for this year yet when HMRC holds none for a business", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { status: 404 },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("A Sole Trade");
+    await expect(firstRow).toContainText("No updates for this year yet");
+    await expect(page.locator("#yearToDateRows tr").nth(1)).toContainText("Profit £8,000.00");
+  });
+
+  test("shows a failed read as a failure, not as no updates", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { status: 500 },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("Could not read the year to date figures");
+    await expect(firstRow).not.toContainText("No updates");
+  });
 });
