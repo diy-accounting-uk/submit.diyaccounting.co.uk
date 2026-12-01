@@ -583,17 +583,23 @@
     return filled;
   }
 
-  // The director's going concern answer, read from the document as a revision reads it and put
-  // into the form's question. Answers how many fields it filled and the facts it placed.
-  async function fillGoingConcernFromIxbrl(input) {
-    const { goingConcernOf, fillGoingConcern, NOTE_GOING_CONCERN_FACTS } = await import("/lib/accounts-revision.js");
+  // The director's going concern answer, from the facts the books mapping read and left unplaced
+  // (so another product's attribute order or boolean format reads too), put into the form's
+  // question. Answers how many fields it filled and the facts it placed.
+  async function fillGoingConcernFromIxbrl(input, mapped) {
+    const { goingConcernAnswerOf, fillGoingConcern, NOTE_GOING_CONCERN_FACTS } = await import("/lib/accounts-revision.js");
     const decoder = new TextDecoder();
     const text = Array.isArray(input) ? input.map((part) => decoder.decode(part.bytes)).join("\n") : decoder.decode(input);
-    const answer = goingConcernOf(text);
+    const localName = (concept) => concept.slice(concept.indexOf(":") + 1);
+    const valueOf = (concept) =>
+      mapped.unmapped.find((fact) => fact.concept === localName(concept) && Object.keys(fact.dimensions ?? {}).length === 0)?.value ?? null;
+    const answer = goingConcernAnswerOf(valueOf, text);
     if (!answer) return { filled: 0, placed: [] };
     return {
       filled: fillGoingConcern(answer),
-      placed: Object.values(NOTE_GOING_CONCERN_FACTS).map((name) => name.slice(name.indexOf(":") + 1)),
+      placed: Object.values(NOTE_GOING_CONCERN_FACTS)
+        .filter((concept) => valueOf(concept) !== null)
+        .map(localName),
     };
   }
 
@@ -692,7 +698,7 @@
   async function fillMicroEntityAccountsFromIxbrl({ bundle, source, fileName }) {
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "micro");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
-    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl);
+    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
     const filled = fillMicroEntityFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl)) + goingConcern.filled;
     let advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
     if (mapped.dormant) {
@@ -825,7 +831,7 @@
   async function fillSmallCompanyAccountsFromIxbrl({ bundle, source, fileName }) {
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "small");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
-    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl);
+    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
     const filled = fillSmallCompanyFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl)) + goingConcern.filled;
     return ixbrlStatus(
       filled,

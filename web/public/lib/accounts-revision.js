@@ -242,28 +242,37 @@ export const NOTE_GOING_CONCERN_FACTS = {
 const PREPARATION_BASIS = /<p>(?:They have been prepared on this basis: |Maent wedi eu paratoi ar y sail hon: )([^<]*)<\/p>/;
 
 /**
- * The director's going concern answer a filed document carries, as the accounts forms ask it: the
- * basis (going-concern, material-uncertainty or not-going-concern), the statement, and for accounts
- * not prepared on that basis the basis used; null when the document states no basis.
- * @param {string} document - the filed iXBRL
+ * The director's going concern answer from the facts that carry it: the basis (going-concern,
+ * material-uncertainty or not-going-concern), the statement, and for accounts not prepared on that
+ * basis the basis used; null when no basis is stated.
+ * @param {(concept: string) => string|null} valueOf - the value of a fact, by its prefixed name, or null
+ * @param {string} document - the filed iXBRL, for the untagged preparation basis sentence
  * @returns {{goingConcernBasis: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}|null}
  */
-export function goingConcernOf(document) {
-  const basis = textFactOf(document, NOTE_GOING_CONCERN_FACTS.basis);
+export function goingConcernAnswerOf(valueOf, document) {
+  const basis = valueOf(NOTE_GOING_CONCERN_FACTS.basis);
+  const uncertaintyOrReason = valueOf(NOTE_GOING_CONCERN_FACTS.uncertaintyOrNotGoingConcernReason);
   if (basis === "false") {
-    const reason = textFactOf(document, NOTE_GOING_CONCERN_FACTS.uncertaintyOrNotGoingConcernReason);
     const preparation = PREPARATION_BASIS.exec(document)?.[1];
     return {
       goingConcernBasis: "not-going-concern",
-      ...(reason ? { goingConcernStatement: reason } : {}),
+      ...(uncertaintyOrReason ? { goingConcernStatement: uncertaintyOrReason } : {}),
       ...(preparation ? { goingConcernPreparationBasis: unescapeXmlText(preparation) } : {}),
     };
   }
   if (basis !== "true") return null;
-  const uncertainty = textFactOf(document, NOTE_GOING_CONCERN_FACTS.uncertaintyOrNotGoingConcernReason);
-  if (uncertainty) return { goingConcernBasis: "material-uncertainty", goingConcernStatement: uncertainty };
-  const statement = textFactOf(document, NOTE_GOING_CONCERN_FACTS.statement);
+  if (uncertaintyOrReason) return { goingConcernBasis: "material-uncertainty", goingConcernStatement: uncertaintyOrReason };
+  const statement = valueOf(NOTE_GOING_CONCERN_FACTS.statement);
   return { goingConcernBasis: "going-concern", ...(statement ? { goingConcernStatement: statement } : {}) };
+}
+
+/**
+ * The going concern answer a document the accounts builders wrote carries, as the accounts forms
+ * ask it.
+ * @param {string} document - the filed iXBRL
+ */
+export function goingConcernOf(document) {
+  return goingConcernAnswerOf((concept) => textFactOf(document, concept), document);
 }
 
 const GOING_CONCERN_BASIS_INPUT = {
