@@ -224,14 +224,48 @@ function fixedAssetNoteFromPublishedNotes(sheet) {
   return note;
 }
 
+// The monthly profit and loss cell of the book's bank interest paid: bank code J's payments, which
+// the trial balance holds on row 82 and the published account counts in administrative expenses.
+const BANK_INTEREST_PAID_CELL = "B35";
+
+/**
+ * The Format 1 profit and loss lines, in whole pounds, from the published account: its grants
+ * (PubP&L F8) leave turnover for other operating income, and its bank interest paid (MnthP&L B35)
+ * leaves administrative expenses for interest payable, so operating profit rises by the interest
+ * and profit before tax stays as published. The book holds no distribution costs apart.
+ * @param {Object} results - calculatedResultsFor output with MnthP&L and PubP&L
+ */
+export function smallCompanyFormat1ProfitAndLossFromResults(results) {
+  const published = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
+  const otherOperatingIncome = Math.round(results["PubP&L"].F8 ?? 0);
+  const interestPayable = Math.round(results["MnthP&L"]?.[BANK_INTEREST_PAID_CELL] ?? 0);
+  const turnover = published.turnover - otherOperatingIncome;
+  const grossProfit = turnover - published.costOfSales;
+  const administrativeExpenses = published.administrativeExpenses - interestPayable;
+  const operatingProfit = grossProfit - administrativeExpenses + otherOperatingIncome;
+  return {
+    ...published,
+    turnover,
+    grossProfit,
+    distributionCosts: 0,
+    administrativeExpenses,
+    otherOperatingIncome,
+    operatingProfit,
+    interestReceivable: published.profitBeforeTax - operatingProfit + interestPayable,
+    interestPayable,
+  };
+}
+
 /**
  * The Format 2 profit and loss lines (by nature), in whole pounds, from the engine's monthly and
  * published profit and loss sheets. Turnover, operating profit, profit before tax and tax are
  * rounded from the published figures; the cost lines are rounded from the monthly sheet and the
  * remaining operating expenses line takes the rounding, so every identity holds to the pound. The
- * book's stock movement sits inside raw materials, and its grants inside turnover, so the change
- * in stocks, own work capitalised and other operating income are 0; its loan interest sits inside
- * administrative expenses, so interest payable is 0.
+ * book's stock movement sits inside raw materials, so the change in stocks and own work capitalised
+ * are 0. Its grants (PubP&L F8) are other operating income and leave turnover, and its bank
+ * interest paid (MnthP&L B35) is interest payable and leaves the other operating expenses, with
+ * operating profit raised by it; loan interest the Company chart codes to legal and professional
+ * fees stays in the operating expenses.
  * @param {Object} results - calculatedResultsFor output with MnthP&L and PubP&L
  */
 export function smallCompanyFormat2ProfitAndLossFromResults(results) {
@@ -242,28 +276,31 @@ export function smallCompanyFormat2ProfitAndLossFromResults(results) {
       "The book's product carries no published profit and loss account; only a Company (ltd) book answers small company accounts",
     );
   const at = (cell) => monthly[cell] ?? 0;
-  const turnover = Math.round(published.F9 ?? 0);
+  const otherOperatingIncome = Math.round(published.F8 ?? 0);
+  const turnover = Math.round(published.F9 ?? 0) - otherOperatingIncome;
+  const interestPayable = Math.round(at(BANK_INTEREST_PAID_CELL));
   const rawMaterialsConsumables = Math.round(at("B11"));
   const otherExternalCharges = Math.round(at("B12") + at("B13"));
   const staffCosts = Math.round(at("B18") + at("B19") + at("B20"));
   const depreciation = Math.round(at("B38") + at("B40"));
-  const operatingProfit = Math.round(published.F46 ?? 0);
+  const operatingProfit = Math.round(published.F46 ?? 0) + interestPayable;
   const profitBeforeTax = Math.round(published.F49 ?? 0);
   const tax = Math.round(published.F50 ?? 0);
-  const otherOperatingExpenses = turnover - operatingProfit - rawMaterialsConsumables - otherExternalCharges - staffCosts - depreciation;
+  const otherOperatingExpenses =
+    turnover + otherOperatingIncome - operatingProfit - rawMaterialsConsumables - otherExternalCharges - staffCosts - depreciation;
   return {
     turnover,
     changeInStocks: 0,
     ownWorkCapitalised: 0,
-    otherOperatingIncome: 0,
+    otherOperatingIncome,
     rawMaterialsConsumables,
     otherExternalCharges,
     staffCosts,
     depreciation,
     otherOperatingExpenses,
     operatingProfit,
-    interestReceivable: profitBeforeTax - operatingProfit,
-    interestPayable: 0,
+    interestReceivable: profitBeforeTax - operatingProfit + interestPayable,
+    interestPayable,
     profitBeforeTax,
     tax,
     profit: profitBeforeTax - tax,
@@ -348,15 +385,7 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   const prior = smallCompanyLinesFromOpeningBalance(scenario.opening_balance);
   const currentYear = roundSmallCompanyBalanceSheet(current);
   const priorYear = roundSmallCompanyBalanceSheet(prior);
-  // The Company chart publishes none of the three Format 1 lines on its own: carriage and selling
-  // costs are administrative expenses, other operating income and grants are turnover, and loan and
-  // bank interest are administrative expenses. Each is 0, and the page note says where it sits.
-  const profitAndLoss = {
-    ...smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]),
-    distributionCosts: 0,
-    otherOperatingIncome: 0,
-    interestPayable: 0,
-  };
+  const profitAndLoss = smallCompanyFormat1ProfitAndLossFromResults(results);
   const fixedAssetNote = fixedAssetNoteFromPublishedNotes(results.PubNotes);
 
   const scheduleOne = scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd);
@@ -364,7 +393,7 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   const notes = [
     "Whole pounds: capital and reserves is derived from the rounded sub-lines, and the profit and loss account is the remainder after share capital.",
     "The interest line is profit before tax less operating profit, so every profit and loss subtotal holds after rounding.",
-    "Distribution costs, other operating income and interest payable are 0: the book holds its selling and delivery costs and its loan and bank interest in administrative expenses, and its other operating income and grants in turnover. Move an amount onto its own line when the company shows it apart.",
+    "Other operating income is the book's grants received, out of turnover, and interest payable its bank interest paid, out of administrative expenses. Distribution costs are 0: the book holds its selling and delivery costs, and any loan interest coded to legal and professional fees, in administrative expenses. Move an amount onto its own line when the company shows it apart.",
     "The average number of employees is the count of the book's employees table; confirm it before filing.",
     priorYearProfitAndLoss
       ? "The prior year's profit and loss account is the one supplied with the request; the book publishes none."

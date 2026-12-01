@@ -17,6 +17,7 @@ import {
   smallCompanyLinesFromPublishedBalanceSheet,
   roundSmallCompanyBalanceSheet,
   scheduleOneNotesFromRegisters,
+  smallCompanyFormat1ProfitAndLossFromResults,
 } from "@app/services/smallCompanyAccountsFromResults.js";
 import { smallCompanyProfitAndLossFromPublishedAccount } from "@app/services/ct600Figures.js";
 import { buildSmallCompanyAccounts, format2ProfitAndLossProblems, profitAndLossProblems } from "@app/services/smallCompanyAccountsIxbrl.js";
@@ -368,13 +369,46 @@ describe("the registers of a Company book fill the Schedule 1 notes", () => {
 });
 
 describe("the Format 1 lines a Company book publishes within others", () => {
-  test("distribution costs, other operating income and interest payable are 0, and the page note says where each sits", async () => {
+  // A published account with grants of 2,000 in turnover and bank interest paid of 500 in
+  // administrative expenses, and interest received of 300.
+  const results = {
+    "PubP&L": { F7: 100000, F8: 2000, F9: 102000, F16: 30000, F44: 40000, F46: 32000, F49: 32300, F50: 6000 },
+    "MnthP&L": { B11: 20000, B12: 5000, B13: 5000, B18: 20000, B19: 0, B20: 0, B35: 500, B38: 1000, B40: 0 },
+  };
+
+  test("the grants are other operating income and the bank interest paid interest payable, out of turnover and administrative expenses", () => {
+    const format1 = smallCompanyFormat1ProfitAndLossFromResults(results);
+    expect(format1).toMatchObject({
+      turnover: 100000,
+      otherOperatingIncome: 2000,
+      administrativeExpenses: 39500,
+      interestPayable: 500,
+      distributionCosts: 0,
+      operatingProfit: 32500,
+      interestReceivable: 300,
+      profitBeforeTax: 32300,
+    });
+    expect(profitAndLossProblems(format1)).toEqual([]);
+  });
+
+  test("Format 2 moves them the same way, and its identities hold", () => {
+    const format2 = smallCompanyFormat2ProfitAndLossFromResults(results);
+    expect(format2).toMatchObject({
+      turnover: 100000,
+      otherOperatingIncome: 2000,
+      interestPayable: 500,
+      operatingProfit: 32500,
+      interestReceivable: 300,
+    });
+    expect(format2ProfitAndLossProblems(format2)).toEqual([]);
+  });
+
+  test("a book's page note names what stays 0 and where the grants and bank interest went", async () => {
     const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
     const accounts = await deriveSmallCompanyAccounts({ book, lines });
-    expect(accounts.profitAndLoss.currentYear).toMatchObject({ distributionCosts: 0, otherOperatingIncome: 0, interestPayable: 0 });
+    expect(accounts.profitAndLoss.currentYear).toMatchObject({ distributionCosts: 0, otherOperatingIncome: 2083 });
     expect(profitAndLossProblems(accounts.profitAndLoss.currentYear)).toEqual([]);
-    const note = accounts.notes.find((text) => text.startsWith("Distribution costs, other operating income and interest payable are 0"));
-    expect(note).toContain("administrative expenses");
-    expect(note).toContain("turnover");
+    const note = accounts.notes.find((text) => text.startsWith("Other operating income is the book's grants received"));
+    expect(note).toContain("Distribution costs are 0");
   });
 });
