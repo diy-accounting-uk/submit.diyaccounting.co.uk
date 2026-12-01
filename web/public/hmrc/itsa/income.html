@@ -1,0 +1,394 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Other income - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/hmrc/itsa/income.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/hmrc/itsa/income.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/income.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/hmrc/itsa/income.html" />
+    <link rel="stylesheet" href="../../submit.css" />
+    <link rel="stylesheet" href="../../submission-record.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="../../lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="../../">DIY Accounting Submit</a></p>
+      <h1>Other income</h1>
+      <p class="subtitle">Tell HMRC about your dividends, savings interest, employment pay and foreign pensions</p>
+    </header>
+
+    <main id="mainContent">
+      <p class="hint" data-feature-status="production" role="status" hidden>
+        <strong>Status: production.</strong> This uses your real HMRC record.
+      </p>
+      <div id="syntheticIndicator" class="synthetic-indicator"><span>Synthetic mode - calls go to HMRC's sandbox API</span></div>
+
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div id="loadingSpinner" class="spinner" style="display: none"></div>
+
+      <div
+        id="loadCriteriaForm"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Sign in to record your other income"
+        data-sign-in-text="Sign in to tell HMRC about your dividends, savings, employment pay and pensions."
+      >
+        <h2>Load the year's other income</h2>
+        <form id="incomeLoadForm" novalidate>
+          <div class="form-group">
+            <label for="nino">National Insurance number</label>
+            <p id="nino-hint" class="hint">
+              This is two letters, six numbers and a final letter, for example QQ 12 34 56 C. You can find it on your National Insurance
+              card, payslip or P60.
+            </p>
+            <input
+              type="text"
+              id="nino"
+              name="nino"
+              required
+              value=""
+              maxlength="13"
+              spellcheck="false"
+              autocapitalize="characters"
+              aria-describedby="nino-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="taxYear">Tax year</label>
+            <p id="taxYear-hint" class="hint">The tax year runs from 6 April to 5 April.</p>
+            <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
+          </div>
+
+          <div id="developerSection" class="form-group" style="display: none">
+            <label for="testScenario">Test scenario (Developer/Sandbox only)</label>
+            <p id="testScenario-hint" class="hint">Test different HMRC sandbox scenarios for the income APIs</p>
+            <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
+              <option value="">Default</option>
+              <option value="STATEFUL">Stateful (keeps what you send)</option>
+              <option value="NOT_FOUND">Not Found</option>
+            </select>
+            <div class="choice">
+              <input type="checkbox" id="suspendTemporalValidations" name="suspendTemporalValidations" /><label
+                for="suspendTemporalValidations"
+                >Suspend temporal validations (sandbox tax year has not really ended)</label
+              >
+            </div>
+            <div class="choice">
+              <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
+                for="runFraudPreventionHeaderValidation"
+                >Validate fraud prevention headers</label
+              >
+            </div>
+          </div>
+
+          <button type="submit" id="loadBtn" class="btn">Load the other income</button>
+        </form>
+      </div>
+
+      <div id="incomeYear" class="form-container" style="display: none">
+        <h2 id="incomeYearHeading">Other income</h2>
+        <p id="incomeSaved" class="hint" role="status"></p>
+
+        <section id="dividendsSection" aria-labelledby="dividendsHeading">
+          <h2 id="dividendsHeading">Dividends</h2>
+          <p id="dividendsHeld" class="hint"></p>
+          <div class="form-group">
+            <label for="ukDividends">Dividends from UK companies</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input type="text" id="ukDividends" name="ukDividends" inputmode="decimal" data-money="pounds-and-pence" data-money-min="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="otherUkDividends">Other dividends from UK funds</label>
+            <p id="otherUkDividends-hint" class="hint">For example from unit trusts and open-ended investment companies.</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="otherUkDividends"
+                name="otherUkDividends"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+                aria-describedby="otherUkDividends-hint"
+              />
+            </div>
+          </div>
+          <div class="button-group">
+            <button type="button" id="saveDividendsBtn" class="btn">Send the dividends to HMRC</button>
+            <button type="button" id="deleteDividendsBtn" class="secondary-button" hidden>Delete the dividends</button>
+          </div>
+        </section>
+
+        <section id="savingsSection" aria-labelledby="savingsHeading">
+          <h2 id="savingsHeading">Savings interest</h2>
+          <p class="hint">Interest from UK banks and building societies. Interest in an ISA is tax free; leave it out.</p>
+          <div id="savingsAccounts"></div>
+          <div class="form-group">
+            <label for="accountName">Add an account</label>
+            <p id="accountName-hint" class="hint">A name you will know it by, up to 32 characters, for example Halifax savings.</p>
+            <input type="text" id="accountName" name="accountName" maxlength="32" aria-describedby="accountName-hint" />
+          </div>
+          <div class="button-group">
+            <button type="button" id="addAccountBtn" class="secondary-button">Add the account</button>
+          </div>
+        </section>
+
+        <section id="employmentsSection" aria-labelledby="employmentsHeading">
+          <h2 id="employmentsHeading">Employments</h2>
+          <p class="hint">HMRC holds the jobs your employers report. Add a job only if HMRC does not show it.</p>
+          <p id="employmentsYearEnd" class="hint">
+            You can add a job, send a job's pay, and leave a job out or count it again only after the tax year has ended. Before then HMRC
+            refuses the change.
+          </p>
+          <div id="employmentsList"></div>
+          <h3>Add a job HMRC does not show</h3>
+          <div class="form-group">
+            <label for="employerName">Employer's name</label>
+            <input type="text" id="employerName" name="employerName" maxlength="74" />
+          </div>
+          <div class="form-group">
+            <label for="employerPayeRef">Employer's PAYE reference</label>
+            <p id="employerPayeRef-hint" class="hint">
+              On your P60 or payslip, for example 123/AB12345. Leave it blank if you do not have it.
+            </p>
+            <input type="text" id="employerPayeRef" name="employerPayeRef" maxlength="14" aria-describedby="employerPayeRef-hint" />
+          </div>
+          <div class="form-group">
+            <label for="employmentStartDate">Start date</label>
+            <input type="date" id="employmentStartDate" name="employmentStartDate" />
+          </div>
+          <div class="form-group">
+            <label for="employmentEndDate">End date, if the job ended</label>
+            <input type="date" id="employmentEndDate" name="employmentEndDate" />
+          </div>
+          <div class="form-group">
+            <input type="checkbox" id="occupationalPension" name="occupationalPension" />
+            <label for="occupationalPension">This is a pension from a former employer</label>
+          </div>
+          <div class="button-group">
+            <button type="button" id="addEmploymentBtn" class="secondary-button">Add the job</button>
+          </div>
+        </section>
+
+        <section id="pensionsSection" aria-labelledby="pensionsHeading">
+          <h2 id="pensionsHeading">Foreign pensions</h2>
+          <p class="hint">
+            A UK pension reaches HMRC as an employment, and the State Pension as a state benefit. Enter pensions paid from abroad here.
+          </p>
+          <p id="pensionsHeld" class="hint"></p>
+          <div id="pensionPickGroup" class="form-group" hidden>
+            <label for="pensionPick">Pension to change</label>
+            <p id="pensionPick-hint" class="hint">Pick one HMRC holds to change it, or add a new one. The others stay as they are.</p>
+            <select id="pensionPick" name="pensionPick" aria-describedby="pensionPick-hint"></select>
+          </div>
+          <div class="form-group">
+            <label for="pensionCountry">Country the pension is paid from</label>
+            <p id="pensionCountry-hint" class="hint">The three-letter country code, for example ESP for Spain or FRA for France.</p>
+            <input
+              type="text"
+              id="pensionCountry"
+              name="pensionCountry"
+              maxlength="3"
+              spellcheck="false"
+              aria-describedby="pensionCountry-hint"
+            />
+          </div>
+          <div class="form-group">
+            <label for="pensionBeforeTax">Amount before tax</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="pensionBeforeTax"
+                name="pensionBeforeTax"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pensionTaxTakenOff">Foreign tax taken off</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="pensionTaxTakenOff"
+                name="pensionTaxTakenOff"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pensionTaxable">Taxable amount</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="pensionTaxable"
+                name="pensionTaxable"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="button-group">
+            <button type="button" id="savePensionsBtn" class="btn">Send the foreign pension to HMRC</button>
+            <button type="button" id="deletePensionsBtn" class="secondary-button" hidden>
+              Delete the foreign pensions and overseas contributions
+            </button>
+          </div>
+          <h3 id="contributionsHeading">Overseas pension contributions</h3>
+          <p class="hint">
+            Contributions your employer paid into an overseas pension scheme that are exempt from UK tax, and any relief you claim on them.
+          </p>
+          <p id="contributionsHeld" class="hint"></p>
+          <div id="contribPickGroup" class="form-group" hidden>
+            <label for="contribPick">Contribution to change</label>
+            <p id="contribPick-hint" class="hint">Pick one HMRC holds to change it, or add a new one. The others stay as they are.</p>
+            <select id="contribPick" name="contribPick" aria-describedby="contribPick-hint"></select>
+          </div>
+          <div class="form-group">
+            <label for="contribReference">Your reference for the scheme</label>
+            <p id="contribReference-hint" class="hint">Up to 90 characters, if you have one.</p>
+            <input
+              type="text"
+              id="contribReference"
+              name="contribReference"
+              spellcheck="false"
+              aria-describedby="contribReference-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="form-group">
+            <label for="contribExempt">Employer's contributions exempt from UK tax</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="contribExempt"
+                name="contribExempt"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="contribQops">Migrant member relief reference</label>
+            <p id="contribQops-hint" class="hint">
+              The scheme's QOPS reference, for example QOPS000000. Leave it blank if you do not claim the relief.
+            </p>
+            <input type="text" id="contribQops" name="contribQops" spellcheck="false" aria-describedby="contribQops-hint" maxlength="90" />
+          </div>
+          <div class="form-group">
+            <label for="contribDtrAmount">Double taxation relief</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="contribDtrAmount"
+                name="contribDtrAmount"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="contribDtrCountry">Country of the double taxation treaty</label>
+            <p id="contribDtrCountry-hint" class="hint">The three-letter country code, for example FRA for France.</p>
+            <input
+              type="text"
+              id="contribDtrCountry"
+              name="contribDtrCountry"
+              spellcheck="false"
+              aria-describedby="contribDtrCountry-hint"
+              maxlength="3"
+            />
+          </div>
+          <div class="form-group">
+            <label for="contribDtrArticle">Treaty article</label>
+            <p id="contribDtrArticle-hint" class="hint">The article of the treaty you claim relief under, for example AB3211-1.</p>
+            <input
+              type="text"
+              id="contribDtrArticle"
+              name="contribDtrArticle"
+              spellcheck="false"
+              aria-describedby="contribDtrArticle-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="form-group">
+            <label for="contribDtrTreaty">Treaty name</label>
+            <p id="contribDtrTreaty-hint" class="hint">For example Munich.</p>
+            <input
+              type="text"
+              id="contribDtrTreaty"
+              name="contribDtrTreaty"
+              spellcheck="false"
+              aria-describedby="contribDtrTreaty-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="form-group">
+            <label for="contribSf74">SF74 reference</label>
+            <p id="contribSf74-hint" class="hint">
+              The reference of your SF74 claim for transitional corresponding relief, for example SF74-123456. Leave it blank if you have
+              not made one.
+            </p>
+            <input type="text" id="contribSf74" name="contribSf74" spellcheck="false" aria-describedby="contribSf74-hint" maxlength="90" />
+          </div>
+          <div class="button-group">
+            <button type="button" id="saveContributionsBtn" class="btn">Send the overseas pension contribution to HMRC</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="../../widgets/page-chrome.js"></script>
+    <script src="../../lib/env-loader.js"></script>
+    <script src="../../lib/auth-url-builder.js"></script>
+    <script type="module" src="../../submit.js"></script>
+    <script src="../../developer-mode.js"></script>
+    <script src="../../lib/request-cache.js"></script>
+    <script src="../../lib/carried-identifiers.js"></script>
+    <script src="../../lib/toml-parser.js"></script>
+    <script src="../../lib/money-input.js"></script>
+    <script src="../../lib/form-errors.js"></script>
+    <script src="../../lib/hmrc-scope-check.js"></script>
+    <script type="module" src="../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../lib/services/itsa-add-ons-service.js"></script>
+    <script src="../../widgets/entitlement-status.js"></script>
+    <script src="../../widgets/auth-status.js"></script>
+    <script src="../../widgets/status-messages.js"></script>
+    <script src="../../widgets/signed-out-panel.js"></script>
+    <script src="../../widgets/pass-redeemer.js"></script>
+    <script src="../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../lib/itsa-add-on-rejections.js"></script>
+    <script src="income.page.js"></script>
+  </body>
+</html>

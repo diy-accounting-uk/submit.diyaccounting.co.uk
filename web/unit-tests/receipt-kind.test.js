@@ -42,6 +42,10 @@ describe("receiptKindTitle", () => {
     ["itsa-child-benefit-charge", "Income Tax High Income Child Benefit Charge"],
     ["itsa-update", "Income Tax update"],
     ["itsa-cis-deductions", "Income Tax CIS deductions"],
+    ["itsa-dividends", "Income Tax dividends"],
+    ["itsa-savings", "Income Tax savings interest"],
+    ["itsa-employments", "Income Tax employments"],
+    ["itsa-pensions-income", "Income Tax foreign pensions"],
   ];
 
   for (const [receiptKind, title] of titles) {

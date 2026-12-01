@@ -35,7 +35,8 @@ import software.amazon.awscdk.services.lambda.Function;
 import software.constructs.Construct;
 
 /**
- * Holds the Income Tax add-on Lambdas, today the CIS deductions retrieve, create, amend and delete.
+ * Holds the Income Tax add-on Lambdas: the CIS deductions routes and the other income routes
+ * (dividends, savings, employments and pensions income).
  * Each async Lambda pair costs about nineteen resources, so these live apart from HmrcItsaStack and
  * HmrcItsaPropertyStack. A Lambda with a fixed function name stays in the stack that first deployed
  * it, because a move between stacks fails on deploy.
@@ -156,6 +157,86 @@ public class HmrcItsaAddOnsStack extends Stack {
                         names.cisDeductionsDelete,
                         "HMRC_ITSA_CIS_DEDUCTIONS_DELETE_ASYNC_REQUESTS_TABLE_NAME",
                         data.hmrcItsaCisDeductionsDeleteAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.dividendsGet,
+                        "HMRC_ITSA_DIVIDENDS_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaDividendsGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.dividendsPut,
+                        "HMRC_ITSA_DIVIDENDS_PUT_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaDividendsPutAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.dividendsDelete,
+                        "HMRC_ITSA_DIVIDENDS_DELETE_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaDividendsDeleteAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.savingsAccountsGet,
+                        "HMRC_ITSA_SAVINGS_ACCOUNTS_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaSavingsAccountsGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.savingsAccountsPost,
+                        "HMRC_ITSA_SAVINGS_ACCOUNTS_POST_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaSavingsAccountsPostAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.savingsGet,
+                        "HMRC_ITSA_SAVINGS_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaSavingsGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.savingsPut,
+                        "HMRC_ITSA_SAVINGS_PUT_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaSavingsPutAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.employmentsGet,
+                        "HMRC_ITSA_EMPLOYMENTS_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaEmploymentsGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.employmentsPost,
+                        "HMRC_ITSA_EMPLOYMENTS_POST_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaEmploymentsPostAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.employmentsDelete,
+                        "HMRC_ITSA_EMPLOYMENTS_DELETE_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaEmploymentsDeleteAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.employmentPayGet,
+                        "HMRC_ITSA_EMPLOYMENT_PAY_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaEmploymentPayGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.employmentPayPut,
+                        "HMRC_ITSA_EMPLOYMENT_PAY_PUT_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaEmploymentPayPutAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.employmentIgnorePost,
+                        "HMRC_ITSA_EMPLOYMENT_IGNORE_POST_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaEmploymentIgnorePostAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.pensionsIncomeGet,
+                        "HMRC_ITSA_PENSIONS_INCOME_GET_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaPensionsIncomeGetAsyncRequestsTableName,
+                        false),
+                new Route(
+                        names.pensionsIncomePut,
+                        "HMRC_ITSA_PENSIONS_INCOME_PUT_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaPensionsIncomePutAsyncRequestsTableName,
+                        true),
+                new Route(
+                        names.pensionsIncomeDelete,
+                        "HMRC_ITSA_PENSIONS_INCOME_DELETE_ASYNC_REQUESTS_TABLE_NAME",
+                        data.hmrcItsaPensionsIncomeDeleteAsyncRequestsTableName,
                         true));
 
         for (var route : routes) {

@@ -52,6 +52,10 @@ const KIND_TITLES = {
   "itsa-child-benefit-charge": () => siteText("receipts.kind-itsa-child-benefit-charge", "Income Tax High Income Child Benefit Charge"),
   "itsa-update": () => siteText("receipts.kind-itsa-update", "Income Tax update"),
   "itsa-cis-deductions": () => siteText("receipts.kind-itsa-cis-deductions", "Income Tax CIS deductions"),
+  "itsa-dividends": () => siteText("receipts.kind-itsa-dividends", "Income Tax dividends"),
+  "itsa-savings": () => siteText("receipts.kind-itsa-savings", "Income Tax savings interest"),
+  "itsa-employments": () => siteText("receipts.kind-itsa-employments", "Income Tax employments"),
+  "itsa-pensions-income": () => siteText("receipts.kind-itsa-pensions-income", "Income Tax foreign pensions"),
 };
 
 const JOINT_TITLES = {

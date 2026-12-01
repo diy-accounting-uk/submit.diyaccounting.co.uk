@@ -258,7 +258,12 @@ test("Click through: Add, change and delete ITSA CIS deductions with HMRC", asyn
       if (testScenario) await loggedSelectOption(page, "#testScenario", testScenario, "a developer test scenario", { screenshotPath });
       if (runFraudPreventionHeaderValidation) await page.locator("#runFraudPreventionHeaderValidation").check();
     }
-    await loggedClick(page, "#loadBtn", "Loading the CIS deductions", { screenshotPath });
+    // The first load leaves for HMRC's sign-in; wait for that page before the sign-in steps read it.
+    await Promise.all([
+      page.waitForURL(/\/oauth\/authorize/, { timeout: 30_000 }),
+      loggedClick(page, "#loadBtn", "Loading the CIS deductions", { screenshotPath }),
+    ]);
+    await page.waitForLoadState("domcontentloaded");
   });
 
   await acceptCookiesHmrc(page, screenshotPath);
@@ -298,6 +303,10 @@ test("Click through: Add, change and delete ITSA CIS deductions with HMRC", asyn
 
   await test.step("The user deletes the months they added", async () => {
     await ownContractor.getByRole("button", { name: "Delete your months" }).click();
+    await page
+      .getByRole("group", { name: `Confirm deleting your months from ${contractorName}` })
+      .getByRole("button", { name: "Yes, delete" })
+      .click();
     await waitForCisSection(page, "#cisResults", "CIS deductions deleted");
     await expect(page.locator("#cisCopy")).toContainText(`HMRC no longer holds your deductions from ${contractorName}.`);
   });
