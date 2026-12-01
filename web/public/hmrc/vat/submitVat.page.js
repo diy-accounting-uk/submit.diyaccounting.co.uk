@@ -698,7 +698,7 @@ async function showPaymentAfterReceipt(receipt, filed) {
   try {
     const widget = await import("../../widgets/vat-ways-to-pay.js");
     if (reclaimed > totalVatDue) {
-      if (!(await widget.isVatPaymentListed())) return;
+      if (!(await widget.isPaymentListed(widget.VAT_PAYMENT_ACTIVITY))) return;
       const owed = document.createElement("p");
       owed.className = "vat-repayment-owed";
       owed.textContent = siteText("vat-submit.hmrc-owes-you", "HMRC owes you {amount}.", {

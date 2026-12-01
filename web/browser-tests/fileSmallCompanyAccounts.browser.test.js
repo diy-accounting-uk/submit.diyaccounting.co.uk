@@ -125,7 +125,24 @@ test.describe("File small company accounts page", () => {
     await page.addStyleTag({ content: readSubmitCss() });
     await expect(page.locator("#currentTurnover")).toBeVisible();
     await expect(page.locator("#currentChangeInStocks")).toBeHidden();
-    await expect(page.locator("#currentInterestPayable")).toBeHidden();
+    await expect(page.locator("#currentRawMaterialsConsumables")).toBeHidden();
+  });
+
+  test("format 1 shows distribution costs, other operating income and interest payable, and the subtotals and request take them", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    for (const id of ["#currentDistributionCosts", "#currentOtherOperatingIncome", "#currentInterestPayable"]) {
+      await expect(page.locator(id)).toBeVisible();
+    }
+    await fillCurrentYear(page);
+    await page.fill("#currentDistributionCosts", "1000");
+    await page.fill("#currentOtherOperatingIncome", "400");
+    await page.fill("#currentInterestPayable", "200");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Operating profit: 2400");
+    const current = await page.evaluate(() => buildAccountsPayload().smallCompany.profitAndLoss.currentYear);
+    expect(current).toMatchObject({ distributionCosts: 1000, otherOperatingIncome: 400, interestPayable: 200, operatingProfit: 2400 });
+    expect(current.profitBeforeTax).toBe(current.operatingProfit + current.interestReceivable - 200);
   });
 
   test("the profit and loss subtotals and the balance sheet check follow what is typed", async ({ page }) => {
@@ -627,6 +644,57 @@ test.describe("File small company accounts page", () => {
     expect(await page.evaluate(() => buildAccountsPayload().smallCompany.controllingParty)).toEqual({
       name: "Jo Director",
       ultimate: false,
+    });
+  });
+
+  test("the other notes reach the request only when filled in", async ({ page }) => {
+    await openFormView(page);
+    const notesOf = () =>
+      page.evaluate(() => {
+        const section = buildAccountsPayload().smallCompany;
+        const fields = [
+          "creditorsAfterFiveYears",
+          "securedDebts",
+          "exceptionalItems",
+          "eventsAfterPeriod",
+          "parentUndertaking",
+          "relatedPartyTransactions",
+          "dividends",
+        ];
+        return Object.fromEntries(fields.filter((field) => field in section).map((field) => [field, section[field]]));
+      });
+    expect(await notesOf()).toEqual({});
+    await page.fill("#creditorsAfterFiveYears", "1,000");
+    await page.selectOption("#securedDebtsLine", "creditorsAfterOneYear");
+    await page.fill("#securedDebtsAmount", "5000");
+    await page.fill("#securedDebtsSecurity", "A charge over the freehold.");
+    await page.getByRole("button", { name: "Add another secured debt" }).click();
+    const secondSecured = page.locator("#securedDebtRows .repeated-row").nth(1);
+    await secondSecured.locator('[data-row-field="line"]').selectOption("bankLoansOverdrafts");
+    await secondSecured.locator('[data-row-field="amount"]').fill("800");
+    await secondSecured.locator('[data-row-field="security"]').fill("A debenture.");
+    await page.selectOption("#exceptionalItemLine", "otherOperatingIncome");
+    await page.fill("#exceptionalItemAmount", "2,500");
+    await page.fill("#exceptionalItems", "A one-off insurance receipt.");
+    await page.fill("#eventsAfterPeriod", "The company bought a van.");
+    await page.fill("#parentUndertakingName", "Holdings Ltd");
+    await page.fill("#parentUndertakingOffice", "1 High Street, Cardiff");
+    await page.fill("#relatedPartyRelationship", "Jo Smith, a director");
+    await page.fill("#relatedPartyTransactions", "Rent paid for the office.");
+    await page.fill("#relatedPartyAmount", "6,000");
+    await page.fill("#dividendsDeclared", "4000");
+    await page.fill("#dividendsUnpaid", "1000");
+    expect(await notesOf()).toEqual({
+      creditorsAfterFiveYears: 1000,
+      securedDebts: [
+        { line: "creditorsAfterOneYear", amount: 5000, security: "A charge over the freehold." },
+        { line: "bankLoansOverdrafts", amount: 800, security: "A debenture." },
+      ],
+      exceptionalItems: [{ line: "otherOperatingIncome", description: "A one-off insurance receipt.", amount: 2500 }],
+      eventsAfterPeriod: "The company bought a van.",
+      parentUndertaking: { name: "Holdings Ltd", registeredOffice: "1 High Street, Cardiff" },
+      relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid for the office.", amount: 6000 }],
+      dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
     });
   });
 

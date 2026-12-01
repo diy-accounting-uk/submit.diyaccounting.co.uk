@@ -21,6 +21,7 @@ import {
 import { CONCEPTS, loadFrcTaxonomyConcepts } from "@app/services/accountsIxbrlCommon.js";
 import { parseXmlDocument } from "@app/lib/xmlDom.js";
 import { ixbrlStructureProblems } from "@app/lib/ixbrlStructure.js";
+import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import {
   SMALL_COMPANY_FORMAT_2_CASE_INPUT,
   SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LABELS,
@@ -1539,5 +1540,159 @@ describe("the commitments and off-balance sheet notes of a small company", () =>
     expect(xhtml).not.toContain("Financial commitments, guarantees and contingencies");
     expect(xhtml).not.toContain("Off-balance sheet arrangements");
     expect(xhtml).not.toContain("ContingentLiabilities");
+  });
+});
+
+describe("the Schedule 1 notes of a small company", () => {
+  const ALL_NOTES = {
+    ...SAMPLE_INPUT,
+    creditorsAfterFiveYears: 1200,
+    securedDebts: [
+      { line: "bankLoansOverdrafts", amount: 400, security: "The overdraft is secured by a debenture over all the company's assets." },
+      { line: "creditorsAfterOneYear", amount: 1100, security: "The bank loan is secured by a fixed charge over the company's van." },
+    ],
+    exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
+    eventsAfterPeriod: "After the year end the company signed a three-year lease on new premises.",
+    parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
+    relatedPartyTransactions: [
+      { relationship: "Jo Smith, a director", description: "Rent the company paid for the office.", amount: 6000 },
+    ],
+    dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+  };
+
+  test("prints each note with its facts when given", () => {
+    const xhtml = buildSmallCompanyAccounts(ALL_NOTES);
+    for (const heading of [
+      "Creditors",
+      "Exceptional items",
+      "Events after the reporting period",
+      "Parent undertaking",
+      "Related party transactions",
+      "Dividends",
+    ]) {
+      expect(xhtml, heading).toMatch(new RegExp(`<h3>\\d+\\. ${heading}</h3>`));
+    }
+    expect(xhtml).toContain(
+      '<xbrldi:explicitMember dimension="core:MaturitiesOrExpirationPeriodsDimension">core:MoreThanFiveYears</xbrldi:explicitMember>',
+    );
+    expect(nonFractionValue(xhtml, "core:Creditors", "e2026-more-than-five-years")).toBe(1200);
+    expect(nonFractionValue(xhtml, "core:LiabilitiesSecuredByAssets", "e2026")).toBe(1500);
+    const securityFact = visibleFacts(xhtml, "core:CreditorsFree-textComment")[0];
+    expect(securityFact.getAttribute("contextRef")).toBe("y2026");
+    expect(securityFact.textContent).toBe(
+      "Bank loans and overdrafts, falling due within one year: £400. The overdraft is secured by a debenture over all the company's assets." +
+        "Creditors, falling due after more than one year: £1,100. The bank loan is secured by a fixed charge over the company's van.",
+    );
+    expect(xhtml).toContain('<li class="secured-debt secured-bankLoansOverdrafts">');
+    expect(visibleFacts(xhtml, "core:ExceptionalItemsFree-textComment")[0].textContent).toBe(
+      "Administrative expenses: £3,000. The one-off cost of moving premises.",
+    );
+    expect(xhtml).toContain('<xbrldi:explicitMember dimension="core:ExceptionalsDimension">core:Exceptional</xbrldi:explicitMember>');
+    expect(nonFractionValue(xhtml, "core:AdministrativeExpenses", "y2026-exceptional")).toBe(3000);
+    expect(visibleFacts(xhtml, "core:NameParentSmallestGroupInWhichResultsAreConsolidated")[0].textContent).toBe("Holdco Limited");
+    expect(visibleFacts(xhtml, "core:AddressParentSmallestGroup")[0].textContent).toBe("2 High Street, Leeds LS1 1AA");
+    expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].textContent).toBe(ALL_NOTES.eventsAfterPeriod);
+    expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].getAttribute("contextRef")).toBe("y2026");
+    expect(visibleFacts(xhtml, "core:DescriptionNatureTransactionsBalancesWithRelatedParties")[0].textContent).toBe(
+      "Jo Smith, a director: Rent the company paid for the office. Amount: £6,000.",
+    );
+    expect(nonFractionValue(xhtml, "core:DividendsPaidOnShares", "y2026")).toBe(4000);
+    expect(xhtml).toContain(
+      '<p class="dividends-unpaid">Of these, £1,000 was not yet paid at the balance sheet date and is included in other creditors.</p>',
+    );
+    expect(factNames(xhtml)).not.toContain("core:DividendsFree-textComment");
+    const known = new Set(loadFrcTaxonomyConcepts());
+    expect(factNames(xhtml).filter((name) => !known.has(name))).toEqual([]);
+    expect(
+      dimensionNames(xhtml)
+        .filter(inFrcBusinessOrCoreTaxonomy)
+        .filter(({ dimension, member }) => !known.has(dimension) || !known.has(member)),
+    ).toEqual([]);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("leaves each note out when it is not given", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    for (const heading of ["Exceptional items", "Events after the reporting period", "Parent undertaking", "Related party transactions"]) {
+      expect(xhtml, heading).not.toMatch(new RegExp(`<h3>\\d+\\. ${heading}</h3>`));
+    }
+    for (const name of [
+      "core:LiabilitiesSecuredByAssets",
+      "core:CreditorsFree-textComment",
+      "core:ExceptionalItemsFree-textComment",
+      "core:NameParentSmallestGroupInWhichResultsAreConsolidated",
+      "core:AddressParentSmallestGroup",
+      "core:DescriptionEventAfterReportingDate",
+      "core:DividendsPaidOnShares",
+    ]) {
+      expect(factNames(xhtml), name).not.toContain(name);
+    }
+    expect(xhtml).not.toContain("core:MoreThanFiveYears");
+  });
+
+  test("prints dividends all paid without the unpaid sentence", () => {
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, dividends: { declared: 4000 } });
+    expect(xhtml).not.toContain("dividends-unpaid");
+  });
+
+  test("writes every note in a Welsh document", () => {
+    const xhtml = inAccountsLanguage("cy", () => buildSmallCompanyAccounts(ALL_NOTES));
+    expect(xhtml).toMatch(/<h3>\d+\. Ymgymeriad rhiant<\/h3>/);
+    expect(xhtml).toContain("Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd");
+  });
+});
+
+describe("the Format 1 lines for distribution costs, other operating income and interest payable", () => {
+  const year = {
+    turnover: 100000,
+    costOfSales: 40000,
+    grossProfit: 60000,
+    distributionCosts: 5000,
+    administrativeExpenses: 20000,
+    otherOperatingIncome: 3000,
+    operatingProfit: 38000,
+    interestReceivable: 100,
+    interestPayable: 1100,
+    profitBeforeTax: 37000,
+    tax: 7000,
+    profit: 30000,
+  };
+
+  test("a Format 1 year with the three lines adds up and carries their facts", () => {
+    expect(profitAndLossProblems(year)).toEqual([]);
+    const xhtml = buildSmallCompanyAccounts({ ...WITH_COMPARATIVES, profitAndLoss: { current: year, prior: year } });
+    for (const concept of [
+      "core:DistributionCosts",
+      "core:OtherOperatingIncomeFormat1",
+      "core:InterestPayableSimilarChargesFinanceCosts",
+    ]) {
+      expect(xhtml.match(new RegExp(`name="${concept}"`, "g"))).toHaveLength(2);
+    }
+    expect(xhtml).toContain("Distribution costs");
+    expect(xhtml).toContain("Other operating income");
+    expect(xhtml).toContain("Interest payable and similar expenses");
+  });
+
+  test("a year that does not add up through the three lines is refused", () => {
+    expect(profitAndLossProblems({ ...year, distributionCosts: 4000 })).toContain(
+      "operatingProfit must equal grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome",
+    );
+    expect(profitAndLossProblems({ ...year, interestPayable: 0 })).toContain(
+      "profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable",
+    );
+  });
+
+  test("a company with none of the three lines prints none of them", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    expect(xhtml).not.toContain('name="core:DistributionCosts"');
+    expect(xhtml).not.toContain('name="core:OtherOperatingIncomeFormat1"');
+    expect(xhtml).not.toContain('name="core:InterestPayableSimilarChargesFinanceCosts"');
+  });
+
+  test("the three concepts are in the FRC taxonomy", () => {
+    const known = new Set(loadFrcTaxonomyConcepts());
+    for (const key of ["distributionCosts", "otherOperatingIncomeFormat1", "interestPayable"]) {
+      expect(known).toContain(`${CONCEPTS[key].prefix}:${CONCEPTS[key].name}`);
+    }
   });
 });

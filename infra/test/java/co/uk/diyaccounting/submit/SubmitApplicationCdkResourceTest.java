@@ -221,12 +221,16 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                         "hmrc-itsa-bsas-foreign-property-adjust", "hmrc-itsa-bsas-foreign-property-get"),
                 routedPrefixes);
 
+        infof("Created stack:", submitApplication.hmrcItsaReliefsStack.getStackName());
+        Template hmrcItsaReliefsStackTemplate = Template.fromStack(submitApplication.hmrcItsaReliefsStack);
+        hmrcItsaReliefsStackTemplate.resourceCountIs("AWS::Lambda::Function", 28);
+        assertFunctionsNameHeaderCheckQueue(hmrcItsaReliefsStackTemplate, "hmrc-fph-check-queue");
         Template hmrcItsaAddOnsStackTemplate = Template.fromStack(submitApplication.hmrcItsaAddOnsStack);
         hmrcItsaAddOnsStackTemplate.resourceCountIs("AWS::Lambda::Function", 40);
         assertFunctionsNameHeaderCheckQueue(hmrcItsaAddOnsStackTemplate, "hmrc-fph-check-queue");
         infof("Created stack:", submitApplication.hmrcItsaAccountsStack.getStackName());
         Template hmrcItsaAccountsStackTemplate = Template.fromStack(submitApplication.hmrcItsaAccountsStack);
-        hmrcItsaAccountsStackTemplate.resourceCountIs("AWS::Lambda::Function", 12);
+        hmrcItsaAccountsStackTemplate.resourceCountIs("AWS::Lambda::Function", 14);
         assertFunctionsNameHeaderCheckQueue(hmrcItsaAccountsStackTemplate, "hmrc-fph-check-queue");
         assertGroupedStackHealthAlarm(
                 hmrcItsaAccountsStackTemplate,
@@ -511,6 +515,10 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 Map.of("RouteKey", "GET /api/v1/hmrc/itsa/account/penalties", "AuthorizationType", "CUSTOM"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/hmrc/vat/payment"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/hmrc/vat/payment/{clientJourneyId}"));
+        assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/hmrc/itsa/payment", "AuthorizationType", "JWT"));
+        assertApiRoute(
+                apiTemplates,
+                Map.of("RouteKey", "GET /api/v1/hmrc/itsa/payment/{clientJourneyId}", "AuthorizationType", "JWT"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle/{id}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/companies-house/search"));
@@ -623,7 +631,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                279,
+                301,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")
@@ -781,6 +789,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaPropertyStack));
+        assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaReliefsStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaAddOnsStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaAccountsStack));
         assertEveryLambdaHasAnExplicitLogGroup(accountStackTemplate);
@@ -931,6 +940,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 submitApplication.hmrcStack,
                 submitApplication.hmrcItsaStack,
                 submitApplication.hmrcItsaPropertyStack,
+                submitApplication.hmrcItsaReliefsStack,
                 submitApplication.hmrcItsaAddOnsStack,
                 submitApplication.hmrcItsaAccountsStack,
                 submitApplication.companiesHouseStack,

@@ -65,9 +65,8 @@ const deleteErrorScenarios = {
 };
 
 /**
- * Get the retrieve-losses-and-claims response for a Gov-Test-Scenario header. STATEFUL falls
- * through to the default set: this simulator has no per-user mutable state to reflect an
- * earlier create/amend back into a read.
+ * Get the retrieve-losses-and-claims response for a Gov-Test-Scenario header. The route answers
+ * STATEFUL itself, from what the last STATEFUL create or amend saved.
  * @param {string|undefined} scenario - Gov-Test-Scenario header value
  * @returns {{lossesAndClaims: object}|{status: number, body: object}}
  */

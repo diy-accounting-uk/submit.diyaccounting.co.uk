@@ -42,7 +42,39 @@ describe("services/smallCompanyAccountsRequest profit and loss format", () => {
     const { result, errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT));
     expect(errors).toEqual([]);
     expect(result.profitAndLossFormat).toBe(1);
-    expect(Object.keys(result.profitAndLoss.current)).toEqual(Object.keys(SMALL_COMPANY_CASE_INPUT.profitAndLoss.current));
+    expect(result.profitAndLoss.current).toEqual({
+      ...SMALL_COMPANY_CASE_INPUT.profitAndLoss.current,
+      distributionCosts: 0,
+      otherOperatingIncome: 0,
+      interestPayable: 0,
+    });
+  });
+
+  test("a Format 1 year with distribution costs, other operating income and interest payable adds up through them", () => {
+    const current = {
+      turnover: 100000,
+      costOfSales: 40000,
+      grossProfit: 60000,
+      distributionCosts: 5000,
+      administrativeExpenses: 20000,
+      otherOperatingIncome: 3000,
+      operatingProfit: 38000,
+      interestReceivable: 100,
+      interestPayable: 1100,
+      profitBeforeTax: 37000,
+      tax: 7000,
+      profit: 30000,
+    };
+    const body = sectionFrom(SMALL_COMPANY_CASE_INPUT);
+    body.profitAndLoss = { currentYear: current, priorYear: current };
+    const { result, errors } = validate(body);
+    expect(errors).toEqual([]);
+    expect(result.profitAndLoss.current).toEqual(current);
+    const { errors: wrong } = validate({
+      ...body,
+      profitAndLoss: { currentYear: { ...current, interestPayable: 1000 }, priorYear: current },
+    });
+    expect(wrong.join(" ")).toContain("profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable");
   });
 
   test("a Format 2 body validates and keeps the Format 2 lines for both years", () => {
@@ -429,5 +461,112 @@ describe("services/smallCompanyAccountsRequest commitments", () => {
 
   test("gives no commitments for a section without them", () => {
     expect(validate(sectionFrom(SMALL_COMPANY_CASE_INPUT)).result).not.toHaveProperty("commitments");
+  });
+});
+
+describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
+  const notes = (overrides) => validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, overrides));
+
+  test("keeps each note as given, trimmed", () => {
+    const { result, errors } = notes({
+      creditorsAfterFiveYears: 1200,
+      securedDebts: [{ line: "creditorsAfterOneYear", amount: 1500, security: " A fixed charge over the van. " }],
+      exceptionalItems: [{ line: "administrativeExpenses", description: " Moving costs. ", amount: 3000 }],
+      eventsAfterPeriod: "A new lease.",
+      parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
+      relatedPartyTransactions: [{ relationship: " Jo Smith, a director ", description: "Rent paid.", amount: 6000 }],
+      dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+    });
+    expect(errors).toEqual([]);
+    expect(result).toMatchObject({
+      creditorsAfterFiveYears: 1200,
+      securedDebts: [{ line: "creditorsAfterOneYear", amount: 1500, security: "A fixed charge over the van." }],
+      exceptionalItems: [{ line: "administrativeExpenses", description: "Moving costs.", amount: 3000 }],
+      eventsAfterPeriod: "A new lease.",
+      parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
+      relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid.", amount: 6000 }],
+      dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+    });
+  });
+
+  test("leaves every note out when none is given", () => {
+    const { result } = notes({});
+    for (const field of [
+      "creditorsAfterFiveYears",
+      "securedDebts",
+      "exceptionalItems",
+      "eventsAfterPeriod",
+      "parentUndertaking",
+      "relatedPartyTransactions",
+      "dividends",
+    ]) {
+      expect(result, field).not.toHaveProperty(field);
+    }
+  });
+
+  test("refuses a secured amount larger than its creditor line, and a line given twice", () => {
+    const { errors } = notes({
+      securedDebts: [
+        { line: "creditorsAfterOneYear", amount: 9999, security: "A charge" },
+        { line: "creditorsAfterOneYear", amount: 1, security: "A charge" },
+      ],
+    });
+    expect(errors).toContain(
+      "smallCompany.securedDebts[0].amount (9999) must not be more than the balance sheet's creditorsAfterOneYear (2000)",
+    );
+    expect(errors).toContain("smallCompany.securedDebts[1].line names creditorsAfterOneYear again: give each creditor line one row");
+  });
+
+  test("refuses an exceptional item larger than its line, and a second item on one line", () => {
+    const { errors } = notes({
+      exceptionalItems: [
+        { line: "administrativeExpenses", description: "Moving", amount: 999999 },
+        { line: "administrativeExpenses", description: "Moving again", amount: 1 },
+      ],
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(
+          /^smallCompany\.exceptionalItems\[0\]\.amount \(999999\) must not be more than the profit and loss account's administrativeExpenses/,
+        ),
+        "smallCompany.exceptionalItems[1].line names administrativeExpenses again: give each profit and loss line one exceptional item",
+      ]),
+    );
+  });
+
+  test("refuses a related party transaction without its relationship or amount", () => {
+    const { errors } = notes({ relatedPartyTransactions: [{ description: "Rent" }] });
+    expect(errors).toContain("Missing smallCompany.relatedPartyTransactions[0].relationship");
+    expect(errors).toContain("Missing smallCompany.relatedPartyTransactions[0].amount");
+  });
+
+  test("refuses a parent undertaking without its registered office or place of business", () => {
+    const { errors } = notes({ parentUndertaking: { name: "Holdco Limited" } });
+    expect(errors).toContain("Missing smallCompany.parentUndertaking.registeredOffice");
+  });
+
+  test("refuses figures and notes that cannot stand", () => {
+    const { errors } = notes({
+      creditorsAfterFiveYears: 999999,
+      securedDebts: [
+        { line: "tradeCreditors", amount: -1 },
+        { line: "loans", amount: 1, security: "A charge" },
+      ],
+      parentUndertaking: { registeredOffice: "Leeds" },
+      dividends: { declared: 100, unpaidAtPeriodEnd: 200 },
+      exceptionalItems: [{ line: "profit", description: "", amount: 1 }],
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^smallCompany\.creditorsAfterFiveYears \(999999\) must not be more than creditorsAfterOneYear/),
+        "Invalid smallCompany.securedDebts[0].amount - must be a whole number of pounds, not negative",
+        "Missing smallCompany.securedDebts[0].security",
+        expect.stringMatching(/^Invalid smallCompany\.securedDebts\[1\]\.line - must be one of bankLoansOverdrafts/),
+        "Missing smallCompany.parentUndertaking.name",
+        "smallCompany.dividends.unpaidAtPeriodEnd (200) must not be more than declared (100)",
+        expect.stringMatching(/^Invalid smallCompany\.exceptionalItems\[0\]\.line - must be one of turnover, costOfSales/),
+        "Missing smallCompany.exceptionalItems[0].description",
+      ]),
+    );
   });
 });

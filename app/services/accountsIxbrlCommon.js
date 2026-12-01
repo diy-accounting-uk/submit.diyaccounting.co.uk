@@ -154,6 +154,8 @@ export const CONCEPTS = {
   costSales: { prefix: "core", name: "CostSales" },
   grossProfitLoss: { prefix: "core", name: "GrossProfitLoss" },
   administrativeExpenses: { prefix: "core", name: "AdministrativeExpenses" },
+  distributionCosts: { prefix: "core", name: "DistributionCosts" },
+  otherOperatingIncomeFormat1: { prefix: "core", name: "OtherOperatingIncomeFormat1" },
   operatingProfitLoss: { prefix: "core", name: "OperatingProfitLoss" },
   otherInterestReceivable: { prefix: "core", name: "OtherInterestReceivableSimilarIncomeFinanceIncome" },
   profitLossBeforeTax: { prefix: "core", name: "ProfitLossOnOrdinaryActivitiesBeforeTax" },
@@ -268,6 +270,15 @@ export const CONCEPTS = {
   accumulatedDepreciationPropertyPlantEquipment: { prefix: "core", name: "AccumulatedDepreciationImpairmentPropertyPlantEquipment" },
   depreciationChargePropertyPlantEquipment: { prefix: "core", name: "IncreaseFromDepreciationChargeForYearPropertyPlantEquipment" },
   depreciationDisposalsPropertyPlantEquipment: { prefix: "core", name: "DisposalsDecreaseInDepreciationImpairmentPropertyPlantEquipment" },
+
+  liabilitiesSecuredByAssets: { prefix: "core", name: "LiabilitiesSecuredByAssets" },
+  creditorsComment: { prefix: "core", name: "CreditorsFree-textComment" },
+  exceptionalItemsComment: { prefix: "core", name: "ExceptionalItemsFree-textComment" },
+  nameParentSmallestGroup: { prefix: "core", name: "NameParentSmallestGroupInWhichResultsAreConsolidated" },
+  addressParentSmallestGroup: { prefix: "core", name: "AddressParentSmallestGroup" },
+  descriptionEventAfterReportingDate: { prefix: "core", name: "DescriptionEventAfterReportingDate" },
+  descriptionRelatedPartyTransactions: { prefix: "core", name: "DescriptionNatureTransactionsBalancesWithRelatedParties" },
+  dividendsPaidOnShares: { prefix: "core", name: "DividendsPaidOnShares" },
 };
 
 export const DIMENSIONS = {
@@ -283,6 +294,7 @@ export const DIMENSIONS = {
   accountsType: { prefix: "bus", name: "AccountsTypeDimension" },
   equityClasses: { prefix: "core", name: "EquityClassesDimension" },
   maturities: { prefix: "core", name: "MaturitiesOrExpirationPeriodsDimension" },
+  exceptionals: { prefix: "core", name: "ExceptionalsDimension" },
   financialInstrumentCurrentNonCurrent: { prefix: "core", name: "FinancialInstrumentCurrentNon-currentDimension" },
   taxJurisdiction: { prefix: "core", name: "TaxJurisdictionDimension" },
   propertyPlantEquipmentClasses: { prefix: "core", name: "PropertyPlantEquipmentClassesDimension" },
@@ -328,6 +340,8 @@ export const MEMBERS = {
   retainedEarningsAccumulatedLosses: { prefix: "core", name: "RetainedEarningsAccumulatedLosses" },
   withinOneYear: { prefix: "core", name: "WithinOneYear" },
   afterOneYear: { prefix: "core", name: "AfterOneYear" },
+  moreThanFiveYears: { prefix: "core", name: "MoreThanFiveYears" },
+  exceptional: { prefix: "core", name: "Exceptional" },
   currentFinancialInstruments: { prefix: "core", name: "CurrentFinancialInstruments" },
   ukTax: { prefix: "core", name: "UKTax" },
   landBuildings: { prefix: "core", name: "LandBuildings" },

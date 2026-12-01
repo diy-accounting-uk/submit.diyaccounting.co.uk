@@ -173,14 +173,24 @@ describe("the Income Tax account read parameters", () => {
       "Invalid date range - at most 732 days",
     ]);
     expect(validate(balance, { fromDate: "2026-04-06" }).errorMessages).toEqual(["Missing toDate parameter: give toDate with fromDate"]);
-    expect(validate(balance, { onlyOpenItems: "yes" }).errorMessages).toEqual(["Invalid onlyOpenItems - must be true or false"]);
+    expect(validate(balance, { onlyOpenItems: "yes", docNumber: "306001319972" }).errorMessages).toEqual([
+      "Invalid onlyOpenItems - must be true or false",
+    ]);
     expect(validate(balance, { docNumber: "short" }).errorMessages).toEqual(["Invalid docNumber format - must be 12 letters or digits"]);
-    expect(validate(balance, { nino: "not-a-nino" }).errorMessages).toEqual(["Invalid nino format"]);
+    expect(validate(balance, { nino: "not-a-nino", onlyOpenItems: "true" }).errorMessages).toEqual(["Invalid nino format"]);
+  });
+
+  test("the balance needs a date range or a document number unless it asks for open items only", () => {
+    expect(validate(balance, {}).errorMessages).toEqual(["Give fromDate and toDate, or docNumber, unless onlyOpenItems is true"]);
+    expect(validate(balance, { onlyOpenItems: "false" }).errorMessages).toHaveLength(1);
+    expect(validate(balance, { onlyOpenItems: "true" }).errorMessages).toEqual([]);
+    expect(validate(balance, { docNumber: "306001319972" }).errorMessages).toEqual([]);
   });
 
   test("the payments take a date range, or a payment lot and its item together", () => {
     expect(validate(payments, { paymentLot: "081203010024", paymentLotItem: "000001" }).errorMessages).toEqual([]);
     expect(validate(payments, { paymentLot: "081203010024" }).errorMessages).toEqual(["Give paymentLot and paymentLotItem together"]);
+    expect(validate(payments, {}).errorMessages).toEqual(["Give fromDate and toDate, or paymentLot and paymentLotItem"]);
     expect(validate(payments, { fromDate: "2026-04-06", toDate: "2026-04-05" }).errorMessages).toEqual([
       "Invalid date range - toDate must not be before fromDate",
     ]);

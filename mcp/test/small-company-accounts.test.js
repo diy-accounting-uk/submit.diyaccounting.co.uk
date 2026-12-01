@@ -51,12 +51,16 @@ describe("derive_small_company_accounts", () => {
         expect(answer.directors).toContain(example.director);
       });
 
-      it("answers every profit and loss line from the published account, in whole pounds with every subtotal holding", () => {
+      it("answers every profit and loss line from the published account, grants as other operating income and bank interest paid as interest payable, in whole pounds with every subtotal holding", () => {
         const pl = answer.profitAndLoss.currentYear;
         const sheet = results["PubP&L"];
-        expect(pl.turnover).toBe(Math.round(sheet.F9));
+        const grants = Math.round(sheet.F8 ?? 0) || 0;
+        const bankInterestPaid = Math.round(results["MnthP&L"].B35 ?? 0) || 0;
+        expect(pl.turnover).toBe(Math.round(sheet.F9) - grants);
+        expect(pl.otherOperatingIncome).toBe(grants);
         expect(pl.costOfSales).toBe(Math.round(sheet.F16));
-        expect(pl.administrativeExpenses).toBe(Math.round(sheet.F44));
+        expect(pl.administrativeExpenses).toBe(Math.round(sheet.F44) - bankInterestPaid);
+        expect(pl.interestPayable).toBe(bankInterestPaid);
         expect(pl.profitBeforeTax).toBe(Math.round(sheet.F49));
         expect(pl.tax).toBe(Math.round(sheet.F50));
         expect(profitAndLossProblems(pl)).toEqual([]);

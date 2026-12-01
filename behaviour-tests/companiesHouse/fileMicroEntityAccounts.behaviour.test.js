@@ -760,7 +760,8 @@ test("Click through: file small company accounts from a book and see the filing 
     {
       periodStart: "2025-04-01",
       periodEnd: "2026-03-31",
-      currentTurnover: "341283",
+      currentTurnover: "339200",
+      currentOtherOperatingIncome: "2083",
       currentCostOfSales: "18787",
       currentAdministrativeExpenses: "151548",
       currentTax: "29062",

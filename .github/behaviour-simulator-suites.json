@@ -166,6 +166,11 @@
     "script": "test:itsaLossesAndClaimsBehaviour-simulator"
   },
   {
+    "id": "behaviour-test-simulator-itsa-reliefs",
+    "suite": "itsaReliefsBehaviour",
+    "script": "test:itsaReliefsBehaviour-simulator"
+  },
+  {
     "id": "behaviour-test-simulator-itsa-final-declaration",
     "suite": "itsaFinalDeclarationBehaviour",
     "script": "test:itsaFinalDeclarationBehaviour-simulator"
@@ -179,5 +184,10 @@
     "id": "behaviour-test-simulator-itsa-income",
     "suite": "itsaIncomeBehaviour",
     "script": "test:itsaIncomeBehaviour-simulator"
+  },
+  {
+    "id": "behaviour-test-simulator-itsa-account",
+    "suite": "itsaAccountBehaviour",
+    "script": "test:itsaAccountBehaviour-simulator"
   }
 ]

@@ -83,4 +83,37 @@ describe("http-simulator/routes/itsa-losses-and-claims", () => {
       expect(response.status).toBe(204);
     });
   });
+
+  describe("Gov-Test-Scenario: STATEFUL", () => {
+    const claims = { losses: { broughtForwardLosses: 500 }, claims: { carryBack: { previousYearGeneralIncome: 100 } } };
+
+    test("a read returns what the last create or amend saved", async () => {
+      await request(app).put(path("2026-27")).set("Gov-Test-Scenario", "STATEFUL").send(claims);
+
+      const response = await request(app).get(path("2026-27")).set("Gov-Test-Scenario", "STATEFUL");
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject(claims);
+      expect(response.body.submittedOn).toBeDefined();
+    });
+
+    test("a read before any save answers 404", async () => {
+      const response = await request(app).get(path("2026-27")).set("Gov-Test-Scenario", "STATEFUL");
+
+      expect(response.status).toBe(404);
+      expect(response.body.code).toBe("MATCHING_RESOURCE_NOT_FOUND");
+    });
+
+    test("a delete forgets the save, and a second delete answers 404", async () => {
+      await request(app).put(path("2026-27")).set("Gov-Test-Scenario", "STATEFUL").send(claims);
+
+      const deleted = await request(app).delete(path("2026-27")).set("Gov-Test-Scenario", "STATEFUL");
+      const again = await request(app).delete(path("2026-27")).set("Gov-Test-Scenario", "STATEFUL");
+      const read = await request(app).get(path("2026-27")).set("Gov-Test-Scenario", "STATEFUL");
+
+      expect(deleted.status).toBe(204);
+      expect(again.status).toBe(404);
+      expect(read.status).toBe(404);
+    });
+  });
 });

@@ -20,7 +20,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..", "..");
 const HANDLERS_DIR = resolve(ROOT, "app/functions/hmrc");
 const STACKS_DIR = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/stacks");
-const ADD_ONS_NAMES = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/names/HmrcItsaAddOnsNames.java");
+const NAMES_DIR = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/names");
+const ADD_ONS_NAMES_FILES = ["HmrcItsaAddOnsNames.java", "HmrcItsaReliefsNames.java"].map((file) => resolve(NAMES_DIR, file));
 
 // Handlers here are invoked some way other than an API Gateway route built from
 // `<handlerBaseName>IngestLambdaFunctionName`, so they have no construct to find by that name.
@@ -53,11 +54,11 @@ function allStacksSourceText() {
     .join("\n");
 }
 
-// HmrcItsaAddOnsNames names each add-on handler as one AsyncRoute field (`this.cisDeductionsGet =
-// new AsyncRoute(root, "hmrcItsaCisDeductionsGet", ...)`), and HmrcItsaAddOnsStack builds a construct
-// from `names.<field>`. Maps a handler to the reference its stack must hold.
+// HmrcItsaAddOnsNames and HmrcItsaReliefsNames name each add-on handler as one AsyncRoute field
+// (`this.cisDeductionsGet = new AsyncRoute(root, "hmrcItsaCisDeductionsGet", ...)`), and their stacks
+// build a construct from `names.<field>`. Maps a handler to the reference its stack must hold.
 function addOnRouteReferences() {
-  const namesText = readFileSync(ADD_ONS_NAMES, "utf8");
+  const namesText = ADD_ONS_NAMES_FILES.map((file) => readFileSync(file, "utf8")).join("\n");
   return Object.fromEntries(
     [...namesText.matchAll(/this\.(\w+) =\s*new AsyncRoute\(\s*root,\s*"(\w+)"/g)].map(([, field, handler]) => [handler, `names.${field}`]),
   );

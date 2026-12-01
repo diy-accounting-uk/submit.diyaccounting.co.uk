@@ -41,6 +41,15 @@ describe("catalogue paths", () => {
     expect(activity.paths).toContain("companies-house/fileCompanyTaxReturn.html");
   });
 
+  it("the Self Assessment payment routes are listed under the itsa-payment activity", () => {
+    const tomlText = fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf-8");
+    const activity = TOML.parse(tomlText).activities.find((entry) => entry.id === "itsa-payment");
+    const matches = (candidate) => activity.paths.some((pattern) => new RegExp(pattern).test(candidate));
+    expect(matches("/api/v1/hmrc/itsa/payment")).toBe(true);
+    expect(matches("/api/v1/hmrc/itsa/payment/4b2c4d6e-1f3a-4c5b-9d7e-8f9a0b1c2d3e")).toBe(true);
+    expect(matches("/api/v1/hmrc/itsa/account/payments")).toBe(false);
+  });
+
   it("the due list's calendar feed address is listed under the due list activity", () => {
     const tomlText = fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf-8");
     const activity = TOML.parse(tomlText).activities.find((entry) => entry.id === "due-list");

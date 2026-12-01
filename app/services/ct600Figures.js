@@ -377,8 +377,8 @@ export function computationLinesFromFigures(figures) {
 /**
  * The figures a Company book's calculated results give, in the model's shape. The typed company
  * facts (name, number, UTR, company type, declarant, tax already paid) are not in a book; the
- * caller adds them. The book carries no prior-year profit and loss account, so the prior year is
- * the accounts' own when they supply one.
+ * caller adds them. The current year's profit and loss is the published account's; the book carries
+ * no prior-year profit and loss account, so the prior year is the accounts' own when they supply one.
  *
  * @param {object} results - diya-gl calculatedResultsFor output for a Company book
  * @param {{profitAndLoss: {currentYear: object, priorYear?: object}}} smallCompanyAccounts - deriveSmallCompanyAccounts output
@@ -398,7 +398,9 @@ export function ct600FiguresFromResults(results, smallCompanyAccounts) {
   }
   const positive = (value) => (value > 0 ? Math.round(value) : 0);
   const allowances = workingSheet;
-  const profitAndLoss = { current: smallCompanyAccounts.profitAndLoss.currentYear };
+  // The return takes the published account's lines as the book publishes them, grants in turnover
+  // and bank interest in administrative expenses, whatever lines the accounts show apart.
+  const profitAndLoss = { current: smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]) };
   if (smallCompanyAccounts.profitAndLoss.priorYear) profitAndLoss.prior = smallCompanyAccounts.profitAndLoss.priorYear;
   const figures = {
     periodStart: isoFromSerial(ct600.B33),

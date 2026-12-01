@@ -12,6 +12,7 @@ import {
   checkRevision,
   filedPeriodOf,
   notesOf,
+  scheduleOneNotesOf,
   refusalNextStep,
   revisionSourceOf,
   balanceSheetLinesOf,
@@ -467,64 +468,6 @@ describe("the next step of a refusal", () => {
   });
 });
 
-describe("the going concern answer of a filed document", () => {
-  const ANSWERS = [
-    ["on the going concern basis", { goingConcernBasis: "going-concern" }],
-    [
-      "on the going concern basis, with the judgements the director gives",
-      { goingConcernBasis: "going-concern", goingConcernStatement: "The directors expect the bank to renew the overdraft in March." },
-    ],
-    [
-      "with a material uncertainty",
-      {
-        goingConcernBasis: "material-uncertainty",
-        goingConcernStatement: "The main customer's contract ends in June & is not yet renewed.",
-      },
-    ],
-    [
-      "not on the going concern basis",
-      {
-        goingConcernBasis: "not-going-concern",
-        goingConcernStatement: "The directors intend to wind the company up within the year.",
-        goingConcernPreparationBasis: "Assets at what they will realise & liabilities at what will be paid.",
-      },
-    ],
-  ];
-  const builders = {
-    "micro-entity": (answer, language) =>
-      inAccountsLanguage(language, () =>
-        buildMicroEntityAccounts({ ...microInputFromTestServiceCase(MICRO_CASE), goingConcernStatement: undefined, ...answer }),
-      ),
-    "small company": (answer, language) =>
-      inAccountsLanguage(language, () =>
-        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, goingConcernStatement: undefined, ...answer }),
-      ),
-  };
-
-  for (const [form, build] of Object.entries(builders)) {
-    for (const language of ["en", "cy"]) {
-      for (const [name, answer] of ANSWERS) {
-        test(`reads ${form} accounts in ${language} filed ${name} as the question asks it`, () => {
-          expect(goingConcernOf(build(answer, language))).toEqual(answer);
-        });
-      }
-    }
-  }
-
-  test("is null for a document that states no going concern basis", () => {
-    const document = filedDocument().replace(
-      /<ix:nonNumeric name="core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse"[^>]*>[^<]*<\/ix:nonNumeric>/,
-      "",
-    );
-    expect(goingConcernOf(document)).toBeNull();
-  });
-
-  test("comes with the notes a revision carries over", () => {
-    const document = builders["small company"](ANSWERS[2][1], "en");
-    expect(notesOf(document).goingConcern).toEqual(ANSWERS[2][1]);
-  });
-});
-
 describe("the guarantees given for directors a filed document carries over to its revision", () => {
   const GUARANTEES = [
     { name: "Alex Jones", terms: "The director's bank overdraft & card.", maximumLiability: 5000, amountPaid: 250 },
@@ -610,5 +553,91 @@ describe("the commitments and off-balance sheet notes a filed document carries o
     });
     expect(notesOf(micro).commitments).toEqual({ capitalCommitments: COMMITMENTS.capitalCommitments });
     expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT)).commitments).toBeNull();
+  });
+});
+
+describe("the Schedule 1 notes a filed small company document carries over to its revision", () => {
+  const SCHEDULE_ONE_NOTES = {
+    creditorsAfterFiveYears: 1200,
+    securedDebts: [
+      { line: "bankLoansOverdrafts", amount: 100, security: "A debenture over all the company's assets & stock." },
+      { line: "creditorsAfterOneYear", amount: 1100, security: "A fixed charge over the van: first ranking." },
+    ],
+    exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
+    eventsAfterPeriod: "After the year end the company signed a three-year lease.",
+    parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
+    relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid for the office.", amount: 6000 }],
+    dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+  };
+  for (const language of ["en", "cy"]) {
+    test(`every note comes back as filed, in ${language}`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, ...SCHEDULE_ONE_NOTES }),
+      );
+      expect(scheduleOneNotesOf(document)).toEqual(SCHEDULE_ONE_NOTES);
+      expect(notesOf(document).scheduleOne).toEqual(SCHEDULE_ONE_NOTES);
+    });
+  }
+
+  test("a document without them gives none back", () => {
+    expect(scheduleOneNotesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT))).toEqual({});
+  });
+});
+
+describe("the going concern answer of a filed document", () => {
+  const ANSWERS = [
+    ["on the going concern basis", { goingConcernBasis: "going-concern" }],
+    [
+      "on the going concern basis, with the judgements the director gives",
+      { goingConcernBasis: "going-concern", goingConcernStatement: "The directors expect the bank to renew the overdraft in March." },
+    ],
+    [
+      "with a material uncertainty",
+      {
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "The main customer's contract ends in June & is not yet renewed.",
+      },
+    ],
+    [
+      "not on the going concern basis",
+      {
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The directors intend to wind the company up within the year.",
+        goingConcernPreparationBasis: "Assets at what they will realise & liabilities at what will be paid.",
+      },
+    ],
+  ];
+  const builders = {
+    "micro-entity": (answer, language) =>
+      inAccountsLanguage(language, () =>
+        buildMicroEntityAccounts({ ...microInputFromTestServiceCase(MICRO_CASE), goingConcernStatement: undefined, ...answer }),
+      ),
+    "small company": (answer, language) =>
+      inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, goingConcernStatement: undefined, ...answer }),
+      ),
+  };
+
+  for (const [form, build] of Object.entries(builders)) {
+    for (const language of ["en", "cy"]) {
+      for (const [name, answer] of ANSWERS) {
+        test(`reads ${form} accounts in ${language} filed ${name} as the question asks it`, () => {
+          expect(goingConcernOf(build(answer, language))).toEqual(answer);
+        });
+      }
+    }
+  }
+
+  test("is null for a document that states no going concern basis", () => {
+    const document = filedDocument().replace(
+      /<ix:nonNumeric name="core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse"[^>]*>[^<]*<\/ix:nonNumeric>/,
+      "",
+    );
+    expect(goingConcernOf(document)).toBeNull();
+  });
+
+  test("comes with the notes a revision carries over", () => {
+    const document = builders["small company"](ANSWERS[2][1], "en");
+    expect(notesOf(document).goingConcern).toEqual(ANSWERS[2][1]);
   });
 });

@@ -10,7 +10,8 @@ const siteText = (id, english, values) =>
     ? window.siteText(id, english, values)
     : english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
 
-window.CarriedIdentifiers.buildTaxYearSelect(document.getElementById("taxYear"));
+// HMRC reads CIS deductions for the current tax year and the four before it.
+window.CarriedIdentifiers.buildTaxYearSelect(document.getElementById("taxYear"), new Date(), 5);
 window.CarriedIdentifiers.bind("nino", document.getElementById("nino"));
 window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 
@@ -40,12 +41,20 @@ function taxMonths(taxYear) {
   });
 }
 
+/** HMRC takes a contractor's deductions for a tax year only once it has ended, on 5 April. */
+function taxYearEnded(taxYear, today = new Date()) {
+  return today.getTime() >= Date.UTC(parseInt(taxYear.slice(0, 4), 10) + 1, 3, 6);
+}
+
 function element(tag, attributes = {}, text = "") {
   const node = document.createElement(tag);
   Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
   if (text) node.textContent = text;
   return node;
 }
+
+const monthRange = (period) =>
+  siteText("itsa-cis.month-range", "{from} to {to}", { from: dayText(period.deductionFromDate), to: dayText(period.deductionToDate) });
 
 function moneyField(id, label) {
   const group = element("div", { class: "form-group" });
@@ -66,11 +75,7 @@ function addMonthRow(period = {}) {
   monthGroup.append(element("label", { for: `month-${n}` }, siteText("itsa-cis.month-label", "Tax month")));
   const select = element("select", { id: `month-${n}`, name: `month-${n}` });
   for (const month of taxMonths(loaded.taxYear)) {
-    const option = element(
-      "option",
-      { value: month.deductionFromDate },
-      `${dayText(month.deductionFromDate)} to ${dayText(month.deductionToDate)}`,
-    );
+    const option = element("option", { value: month.deductionFromDate }, monthRange(month));
     select.append(option);
   }
   if (period.deductionFromDate) select.value = period.deductionFromDate;
@@ -105,6 +110,25 @@ function resetForm({ contractorName = "", employerRef = "", periodData = [], sub
   document.getElementById("cisMonths").replaceChildren();
   monthCount = 0;
   (periodData.length ? periodData : [{}]).forEach((period) => addMonthRow(period));
+  const amendHint = document.getElementById("cisAmendHint");
+  amendHint.hidden = !submissionId;
+  amendHint.textContent = submissionId
+    ? siteText(
+        "itsa-cis.amend-hint",
+        "HMRC replaces this submission's months with the ones below. A month you remove here is deleted at HMRC when you send.",
+      )
+    : "";
+  const addingWaits = !submissionId && !taxYearEnded(loaded.taxYear);
+  document.getElementById("cisForm").hidden = addingWaits;
+  const waits = document.getElementById("cisAddAfterYearEnd");
+  waits.hidden = !addingWaits;
+  waits.textContent = addingWaits
+    ? siteText(
+        "itsa-cis.add-after-year-end",
+        "HMRC takes a contractor's deductions for {year} once the tax year ends on 5 April {end}. You can add them from 6 April.",
+        { year: loaded.taxYear, end: parseInt(loaded.taxYear.slice(0, 4), 10) + 1 },
+      )
+    : "";
 }
 
 function readPeriodData() {
@@ -113,7 +137,7 @@ function readPeriodData() {
     const month = taxMonths(loaded.taxYear).find(
       (candidate) => candidate.deductionFromDate === document.getElementById(`month-${n}`).value,
     );
-    const period = { ...month, deductionAmount: window.parseMoneyInput(document.getElementById(`deduction-${n}`).value) ?? 0 };
+    const period = { ...month, deductionAmount: window.parseMoneyInput(document.getElementById(`deduction-${n}`).value) };
     const gross = window.parseMoneyInput(document.getElementById(`gross-${n}`).value);
     const materials = window.parseMoneyInput(document.getElementById(`materials-${n}`).value);
     if (gross !== null) period.grossAmountPaid = gross;
@@ -136,9 +160,10 @@ function renderYear(position) {
   });
   const deductions = position?.cisDeductions || [];
   document.getElementById("cisTotals").textContent = deductions.length
-    ? siteText("itsa-cis.totals", "Tax taken off {deduction} on gross pay of {gross}.", {
+    ? siteText("itsa-cis.totals-materials", "Tax taken off {deduction} on gross pay of {gross}, with materials of {materials}.", {
         deduction: money(position.totalDeductionAmount ?? 0),
         gross: money(position.totalGrossAmountPaid ?? 0),
+        materials: money(position.totalCostOfMaterials ?? 0),
       })
     : siteText("itsa-cis.none-held", "HMRC holds no CIS deductions for this tax year yet.");
   for (const entry of deductions) {
@@ -158,7 +183,7 @@ function renderYear(position) {
     const tbody = element("tbody");
     for (const period of entry.periodData || []) {
       const row = element("tr");
-      row.append(element("td", {}, `${dayText(period.deductionFromDate)} to ${dayText(period.deductionToDate)}`));
+      row.append(element("td", {}, monthRange(period)));
       row.append(element("td", { class: "amount" }, money(period.deductionAmount)));
       row.append(element("td", { class: "amount" }, money(period.grossAmountPaid)));
       row.append(element("td", { class: "amount" }, money(period.costOfMaterials)));
@@ -167,15 +192,33 @@ function renderYear(position) {
     }
     table.append(thead, tbody);
     section.append(table);
-    const own = (entry.periodData || []).filter((period) => period.source === "customer" && period.submissionId);
-    const submissionId = own[0]?.submissionId;
-    if (submissionId) {
+    // Each of the person's own submissions for this contractor is changed or deleted on its own:
+    // HMRC holds the months of each under its own submissionId.
+    const submissions = new Map();
+    for (const period of entry.periodData || []) {
+      if (period.source !== "customer" || !period.submissionId) continue;
+      submissions.set(period.submissionId, [...(submissions.get(period.submissionId) ?? []), period]);
+    }
+    for (const [submissionId, own] of submissions) {
+      const sent = submissions.size > 1 && own[0].submissionDate ? dayText(own[0].submissionDate.slice(0, 10)) : "";
       const buttons = element("div", { class: "button-group" });
-      const change = element("button", { type: "button", class: "secondary-button" }, siteText("itsa-cis.change", "Change your months"));
+      const change = element(
+        "button",
+        { type: "button", class: "secondary-button" },
+        sent
+          ? siteText("itsa-cis.change-sent", "Change your months sent {date}", { date: sent })
+          : siteText("itsa-cis.change", "Change your months"),
+      );
       change.addEventListener("click", () =>
         resetForm({ contractorName: entry.contractorName, employerRef: entry.employerRef, periodData: own, submissionId }),
       );
-      const remove = element("button", { type: "button", class: "secondary-button" }, siteText("itsa-cis.delete", "Delete your months"));
+      const remove = element(
+        "button",
+        { type: "button", class: "secondary-button" },
+        sent
+          ? siteText("itsa-cis.delete-sent", "Delete your months sent {date}", { date: sent })
+          : siteText("itsa-cis.delete", "Delete your months"),
+      );
       remove.addEventListener("click", () => showDeleteConfirm(section, remove, submissionId, entry.contractorName));
       buttons.append(change, remove);
       section.append(buttons);
@@ -247,7 +290,6 @@ async function sendForm(hmrcGrantId, form) {
     );
     return;
   }
-  const start = parseInt(loaded.taxYear.slice(0, 4), 10);
   const response = await sendToHmrc(
     siteText("itsa-cis.narrate-create", "Sending the deductions to HMRC..."),
     siteText("itsa-cis.failure-not-sent", "HMRC has not got the deductions."),
@@ -256,8 +298,6 @@ async function sendForm(hmrcGrantId, form) {
         {
           nino: loaded.nino,
           taxYear: loaded.taxYear,
-          fromDate: `${start}-04-06`,
-          toDate: `${start + 1}-04-05`,
           contractorName: form.contractorName,
           employerRef: form.employerRef,
           periodData: form.periodData,
@@ -349,7 +389,7 @@ function handleSave() {
       message: siteText("itsa-cis.error-name", "Enter the contractor's name"),
     });
   }
-  if (!amendingSubmissionId && !/^\d{3}\/[^ ].{0,9}$/.test(employerRef)) {
+  if (!amendingSubmissionId && !/^\d{3}\/[^ ]{1,9}$/.test(employerRef)) {
     errors.push({
       input: document.getElementById("employerRef"),
       message: siteText(
@@ -357,6 +397,15 @@ function handleSave() {
         "Enter the employer reference as three numbers, a slash and the rest, for example 123/AB56797",
       ),
     });
+  }
+  for (const row of document.querySelectorAll("#cisMonths .cis-month")) {
+    const deduction = document.getElementById(`deduction-${row.dataset.month}`);
+    if (deduction.value.trim() === "") {
+      errors.push({
+        input: deduction,
+        message: siteText("itsa-cis.error-deduction", "Enter the tax taken off for month {n}, or 0", { n: row.dataset.month }),
+      });
+    }
   }
   if (errors.length) {
     window.formErrors.showFormErrors(errors);
@@ -384,7 +433,11 @@ function showDeleteConfirm(section, opener, submissionId, contractorName) {
     element(
       "p",
       {},
-      siteText("itsa-cis.delete-confirm", "Delete your months from {name}? HMRC will no longer hold them.", { name: contractorName }),
+      siteText(
+        "itsa-cis.delete-confirm-own",
+        "Delete your months from {name}? HMRC will no longer hold them. The months {name} reported to HMRC stay.",
+        { name: contractorName },
+      ),
     ),
   );
   const buttons = element("div", { class: "button-group" });
@@ -412,8 +465,8 @@ function offerBookContractors(contractors) {
       "p",
       { class: "hint" },
       siteText(
-        "itsa-cis.book-pick",
-        "Your book holds deductions from these contractors. Choose one to fill the form, then add its employer reference.",
+        "itsa-cis.book-pick-paid",
+        "Your book holds deductions from these contractors. Each month is the month the contractor paid, where a receipt in your book carries the invoice number, else the invoice's date. Choose one to fill the form, then add its employer reference.",
       ),
     ),
   );

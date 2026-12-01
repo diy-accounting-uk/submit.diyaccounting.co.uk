@@ -39,6 +39,10 @@
   // server side, and each call names the grant in the x-mcp-hmrc-grant header.
   let __hmrcGrantId = null;
 
+  // The account page reads the client in this session's storage, so the NINO stays out of the address.
+  const ITSA_ACCOUNT_PAGE = "hmrc/itsa/account.html?as=agent";
+  const ITSA_ACCOUNT_CLIENT_KEY = "itsaAccountClient";
+
   function getHmrcGrantId() {
     return __hmrcGrantId;
   }
@@ -311,6 +315,13 @@
     } else {
       buttons.push(
         `<button type="button" class="btn-small invite-toggle-btn" data-client-id="${clientId}" data-service="${def.service}" ${hasAccessToken ? "" : "disabled"}>Invite</button>`,
+      );
+    }
+
+    // A main agent reads the client's Income Tax account with the practice's grant.
+    if (def.service === "MTD-IT" && status === "authorised" && hasAccessToken) {
+      buttons.push(
+        `<a class="btn-small view-itsa-account-link" href="${ITSA_ACCOUNT_PAGE}" data-client-id="${clientId}">View Income Tax account</a>`,
       );
     }
 
@@ -621,6 +632,16 @@
     }
   }
 
+  // --- the client's Income Tax account ---
+
+  function openItsaAccount(clientId) {
+    const client = __clients.find((candidate) => candidate.clientId === clientId);
+    const nino = client?.identifiers?.nino;
+    if (!nino) return false;
+    writeStored(ITSA_ACCOUNT_CLIENT_KEY, JSON.stringify({ clientId, nino, displayName: client.displayName || "" }));
+    return true;
+  }
+
   // --- event delegation ---
 
   document.addEventListener("click", (e) => {
@@ -648,6 +669,12 @@
     const inviteSend = e.target.closest(".invite-send-btn");
     if (inviteSend) {
       sendInvite(inviteSend.getAttribute("data-client-id"), inviteSend.getAttribute("data-service"));
+      return;
+    }
+
+    const viewItsaAccount = e.target.closest(".view-itsa-account-link");
+    if (viewItsaAccount) {
+      if (!openItsaAccount(viewItsaAccount.getAttribute("data-client-id"))) e.preventDefault();
       return;
     }
 

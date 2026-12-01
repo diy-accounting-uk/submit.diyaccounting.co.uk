@@ -46,15 +46,17 @@ function submitApiAnswer({ status, body }) {
   return { status, body: { message: "Refused by HMRC", hmrcResponseCode: status, responseBody: body } };
 }
 
-async function loadAccountPage(page, { overrides = {}, developer = false } = {}) {
+async function loadAccountPage(page, { overrides = {}, developer = false, agentClient = null, practiceGrantId = null } = {}) {
   const requests = [];
   await page.addInitScript(
-    ({ developerOptions }) => {
+    ({ developerOptions, client, practiceGrant }) => {
       sessionStorage.setItem("hmrcGrantId", "test-grant");
       sessionStorage.setItem("hmrcAccount", "synthetic");
       if (developerOptions) sessionStorage.setItem("showDeveloperOptions", "true");
+      if (client) sessionStorage.setItem("itsaAccountClient", JSON.stringify(client));
+      if (practiceGrant) sessionStorage.setItem("practiceHmrcGrantId", practiceGrant);
     },
-    { developerOptions: developer },
+    { developerOptions: developer, client: agentClient, practiceGrant: practiceGrantId },
   );
   await page.route("**/*.js", async (route) => {
     if (route.request().resourceType() === "script") {
@@ -75,11 +77,22 @@ async function loadAccountPage(page, { overrides = {}, developer = false } = {})
       body: fs.readFileSync(path.join(PUBLIC_DIR, "lib/hmrc-display-format.js"), "utf-8"),
     });
   });
+  await page.route("**/lib/itsa-account-rejections.js", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: fs.readFileSync(path.join(PUBLIC_DIR, "lib/itsa-account-rejections.js"), "utf-8"),
+    });
+  });
+  // The ways-to-pay widget has its own tests; here it records what the page asks of it.
+  await page.route("**/widgets/vat-ways-to-pay.js", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/javascript", body: WAYS_TO_PAY_STAND_IN });
+  });
   await page.route("**/api/v1/hmrc/itsa/account/**", async (route) => {
     const url = new URL(route.request().url());
     const name = url.pathname.split("/").pop();
     const scenario = url.searchParams.get("Gov-Test-Scenario") || undefined;
-    requests.push({ name, query: url.searchParams });
+    requests.push({ name, query: url.searchParams, grant: route.request().headers()["x-mcp-hmrc-grant"] });
     const answer = overrides[name]
       ? overrides[name](url.searchParams)
       : submitApiAnswer(SIMULATED_ROUTES[name](scenario, url.searchParams));
@@ -103,13 +116,28 @@ window.getGovClientHeaders = function () { return Promise.resolve({}); };
 window.authorizedFetch = function (url, options) { return fetch(url, { method: options.method, headers: options.headers }); };
 </script>`,
   );
-  await page.route(PAGE_URL, async (route) => {
+  const pageUrl = agentClient ? `${PAGE_URL}?as=agent` : PAGE_URL;
+  await page.route(pageUrl, async (route) => {
     await route.fulfill({ status: 200, contentType: "text/html", body: html });
   });
-  await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+  await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
   await expect(page.locator("#fromDate")).not.toHaveValue("");
   return requests;
 }
+
+const WAYS_TO_PAY_STAND_IN = `
+window.__panels = [];
+window.__readBacks = [];
+export async function renderWaysToPay(container, options) {
+  window.__panels.push(options);
+  container.textContent = "Ways to pay " + options.amountInPence + " by " + options.dueDate;
+  return true;
+}
+export async function readBackPayment(container, options) {
+  window.__readBacks.push(options);
+  return null;
+}
+`;
 
 async function readAccount(page) {
   await page.locator("#nino").fill(NINO);
@@ -243,7 +271,53 @@ test.describe("Income Tax account page", () => {
     await readAccount(page);
 
     await expect(errorLines(page)).toHaveCount(1);
-    await expect(errorLines(page)).toContainText("The client or agent is not authorised");
+    await expect(errorLines(page)).toContainText("Sign in to HMRC as the person it belongs to, or as their main agent.");
+    await expect(errorLines(page)).not.toContainText("The client or agent is not authorised");
+  });
+
+  const SENTENCES = {
+    FORMAT_NINO: "HMRC does not accept this National Insurance number.",
+    FORMAT_FROM_DATE: "The start date is not a date HMRC accepts.",
+    FORMAT_TO_DATE: "The end date is not a date HMRC accepts.",
+    MISSING_FROM_DATE: "Enter a start date",
+    MISSING_TO_DATE: "Enter an end date",
+    RANGE_TO_DATE_BEFORE_FROM_DATE: "The end date is before the start date.",
+    RULE_INVALID_DATE_RANGE: "HMRC reads at most 732 days",
+    RULE_INCONSISTENT_QUERY_PARAMS: "HMRC does not accept this mix of dates and options.",
+    FORMAT_DOC_NUMBER: "HMRC does not recognise this charge's document number.",
+    FORMAT_PAYMENT_LOT: "HMRC does not recognise this payment's lot number.",
+    FORMAT_PAYMENT_LOT_ITEM: "HMRC does not recognise this payment's lot item.",
+    MISSING_PAYMENT_LOT: "HMRC needs the payment's lot number",
+    MISSING_PAYMENT_LOT_ITEM: "HMRC needs the payment's lot item",
+    FORMAT_TAX_YEAR: "HMRC does not accept this tax year.",
+    RULE_TAX_YEAR_NOT_SUPPORTED: "only from the 2021-22 tax year",
+    RULE_TAX_YEAR_RANGE_INVALID: "A tax year runs over two consecutive years",
+    FORMAT_SOURCE: "HMRC does not accept this source for coding-out figures.",
+    RULE_BUSINESS_PARTNER_NOT_EXIST: "HMRC has no record of this National Insurance number.",
+    RULE_ITSA_CONTRACT_OBJECT_NOT_EXIST: "HMRC holds no Income Tax account for this person yet",
+    FORMAT_TRANSACTION_ID: "HMRC does not recognise this charge's transaction ID.",
+    FORMAT_CHARGE_REFERENCE: "HMRC does not recognise this charge's reference.",
+  };
+  for (const [code, sentence] of Object.entries(SENTENCES)) {
+    test(`shows a sentence in place of HMRC's English message for ${code}`, async ({ page }) => {
+      await loadAccountPage(page, {
+        overrides: { balance: () => submitApiAnswer({ status: 400, body: { code, message: `HMRC says ${code}` } }) },
+      });
+      await readAccount(page);
+
+      await expect(errorLines(page)).toHaveCount(1);
+      await expect(errorLines(page)).toContainText(sentence);
+      await expect(errorLines(page)).not.toContainText(`HMRC says ${code}`);
+    });
+  }
+
+  test("keeps HMRC's own message for a code with no sentence", async ({ page }) => {
+    await loadAccountPage(page, {
+      overrides: { balance: () => submitApiAnswer({ status: 400, body: { code: "SOMETHING_NEW", message: "HMRC says something new" } }) },
+    });
+    await readAccount(page);
+
+    await expect(errorLines(page)).toHaveText(["HMRC says something new"]);
   });
 
   test("sends the developer scenario picker's Gov-Test-Scenario and shows NOT_FOUND as no account data", async ({ page }) => {
@@ -261,5 +335,141 @@ test.describe("Income Tax account page", () => {
     expect(requests.find((request) => request.name === "penalties").query.get("Gov-Test-Scenario")).toBe("LATE_SUBMISSION");
     await expect(page.locator("#penaltiesContent")).toContainText("No late payment penalties.");
     await page.locator("#developerSection").screenshot({ path: screenshotPath("itsaAccount-developer") });
+  });
+
+  async function loadWithBalance(page, balanceDetails) {
+    const balance = getBalanceAndTransactionsForScenario().body;
+    await loadAccountPage(page, {
+      overrides: {
+        balance: () => ({ status: 200, body: { ...balance, balanceDetails: { ...balance.balanceDetails, ...balanceDetails } } }),
+      },
+    });
+    await page.locator("#utr").fill("12345 67890");
+    await readAccount(page);
+  }
+
+  const NOTHING_OWED = { overdueAmount: 0, payableAmount: 0 };
+
+  test("shows one ways-to-pay panel for the overdue and the payable amounts together, with its parts named", async ({ page }) => {
+    await loadWithBalance(page, {
+      overdueAmount: 120.5,
+      earliestPaymentDateOverdue: "2026-07-31",
+      payableAmount: 2500,
+      payableDueDate: "2027-01-31",
+    });
+
+    await expect(page.locator("#accountWaysToPay .account-ways-to-pay")).toHaveCount(1);
+    await expect(page.locator("#amountToPayParts")).toHaveText(
+      "To pay now: £2,620.50. That is £120.50 overdue since 31 Jul 2026 and £2,500.00 due by 31 Jan 2027.",
+    );
+    expect(await page.evaluate(() => window.__panels)).toEqual([
+      { taxRegime: "SelfAssessment", reference: "1234567890", amountInPence: 262050, backPath: "hmrc/itsa/account.html" },
+    ]);
+  });
+
+  test("shows the payable amount alone with the date it is due", async ({ page }) => {
+    await loadWithBalance(page, { ...NOTHING_OWED, payableAmount: 2500, payableDueDate: "2027-01-31" });
+
+    await expect(page.locator("#amountToPayParts")).toHaveText("To pay now: £2,500.00. That is £2,500.00 due by 31 Jan 2027.");
+    expect(await page.evaluate(() => window.__panels)).toEqual([
+      {
+        taxRegime: "SelfAssessment",
+        reference: "1234567890",
+        amountInPence: 250000,
+        dueDate: "2027-01-31",
+        backPath: "hmrc/itsa/account.html",
+      },
+    ]);
+  });
+
+  test("shows the overdue amount alone with the date it fell due", async ({ page }) => {
+    await loadWithBalance(page, { ...NOTHING_OWED, overdueAmount: 120.5, earliestPaymentDateOverdue: "2026-07-31" });
+
+    await expect(page.locator("#amountToPayParts")).toHaveText("To pay now: £120.50. That is £120.50 overdue since 31 Jul 2026.");
+    expect((await page.evaluate(() => window.__panels))[0].amountInPence).toBe(12050);
+  });
+
+  test("asks for the UTR in place of a panel when an amount is owed and no UTR is given", async ({ page }) => {
+    const balance = getBalanceAndTransactionsForScenario().body;
+    await loadAccountPage(page, {
+      overrides: {
+        balance: () => ({ status: 200, body: { ...balance, balanceDetails: { ...balance.balanceDetails, payableAmount: 2500 } } }),
+      },
+    });
+    await readAccount(page);
+
+    await expect(page.locator("#utrNeededToPay")).toBeVisible();
+    expect(await page.evaluate(() => window.__panels)).toEqual([]);
+  });
+
+  test("shows no panel when nothing is owed", async ({ page }) => {
+    await loadWithBalance(page, NOTHING_OWED);
+
+    await expect(page.locator("#accountWaysToPay")).toBeEmpty();
+  });
+
+  test("reads back the Self Assessment payment the customer last started when the page opens", async ({ page }) => {
+    await loadAccountPage(page);
+
+    await expect.poll(() => page.evaluate(() => window.__readBacks)).toEqual([{ taxRegime: "SelfAssessment" }]);
+    await expect(page.locator("#itsaPaymentReadback")).toHaveCount(1);
+  });
+});
+
+test.describe("Income Tax account page for a practice's client", () => {
+  const CLIENT = { clientId: "01AUTHORISEDITSA000000000", nino: "AB123456D", displayName: "Sam Sole Trader" };
+  const PRACTICE_GRANT = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
+
+  test("a main agent reads the client's account with the practice's grant and the client's NINO", async ({ page }) => {
+    const requests = await loadAccountPage(page, { agentClient: CLIENT, practiceGrantId: PRACTICE_GRANT });
+    await expect(page.locator("#nino")).toHaveValue("AB123456D");
+    await expect(page.locator("#nino")).toHaveJSProperty("readOnly", true);
+    await expect(page.locator("#agentClientLine")).toContainText("Sam Sole Trader's account as their agent");
+
+    await page.locator("#readAccountBtn").click();
+    await expect(page.locator("#accountResults")).toBeVisible();
+    await expect(page.locator("#balanceContent")).toContainText("Credit available");
+    expect(requests.length).toBe(6);
+    for (const request of requests) {
+      expect(request.grant, request.name).toBe(PRACTICE_GRANT);
+      expect(request.query.get("nino"), request.name).toBe("AB123456D");
+      expect(request.query.get("clientId"), request.name).toBe("01AUTHORISEDITSA000000000");
+    }
+    await expect(errorLines(page)).toHaveCount(0);
+  });
+
+  test("a supporting agent's 403 reads that only the main agent can see the account", async ({ page }) => {
+    const refused = () => submitApiAnswer(getBalanceAndTransactionsForScenario("CLIENT_OR_AGENT_NOT_AUTHORISED"));
+    await loadAccountPage(page, {
+      agentClient: CLIENT,
+      practiceGrantId: PRACTICE_GRANT,
+      overrides: { "balance": refused, "payments": refused, "penalties": refused, "coding-out-status": refused },
+    });
+    await page.locator("#readAccountBtn").click();
+
+    await expect(errorLines(page)).toHaveText(["Only your client's main agent can see their HMRC account"]);
+  });
+
+  for (const [code, sentence] of [
+    ["client-not-authorised", "Your practice is not authorised to act for this client for Income Tax."],
+    ["client-without-nino", "This client has no National Insurance number on record."],
+    ["client-nino-mismatch", "That National Insurance number is not this client's."],
+  ]) {
+    test(`says in a sentence that Submit refused the client's account read with ${code}`, async ({ page }) => {
+      const refused = () => ({ status: 403, body: { message: "refused", error: { code } } });
+      await loadAccountPage(page, { agentClient: CLIENT, practiceGrantId: PRACTICE_GRANT, overrides: { balance: refused } });
+      await page.locator("#readAccountBtn").click();
+
+      await expect(errorLines(page)).toHaveCount(1);
+      await expect(errorLines(page)).toContainText(sentence);
+    });
+  }
+
+  test("asks the practice to connect to HMRC when it holds no grant, and reads nothing", async ({ page }) => {
+    const requests = await loadAccountPage(page, { agentClient: CLIENT });
+    await page.locator("#readAccountBtn").click();
+
+    await expect(errorLines(page)).toHaveText(["Connect to HMRC on the practice page, then open the account again."]);
+    expect(requests).toEqual([]);
   });
 });

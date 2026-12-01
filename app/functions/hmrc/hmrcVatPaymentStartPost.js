@@ -62,7 +62,7 @@ function isBackPath(backPath) {
 
 // The fraud prevention headers alone: a test scenario goes to HMRC only through the client, which
 // sends it for a synthetic account only.
-function withoutTestScenario(headers) {
+export function withoutTestScenario(headers) {
   return Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== "gov-test-scenario"));
 }
 
@@ -159,7 +159,13 @@ export async function ingestHandler(event) {
   // that fails still answers the redirect, so the customer can pay; the journey's status then has
   // no record to read, and the log says so.
   try {
-    await putVatPaymentJourney(userSub, { clientJourneyId: started.clientJourneyId, vrn, amountInPence, hmrcAccount });
+    await putVatPaymentJourney(userSub, {
+      clientJourneyId: started.clientJourneyId,
+      taxRegime: "Vat",
+      reference: vrn,
+      amountInPence,
+      hmrcAccount,
+    });
   } catch (error) {
     logger.error({
       message: "VAT payment journey not stored; its status cannot be read",

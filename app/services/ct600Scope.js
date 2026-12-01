@@ -12,9 +12,10 @@ export const HMRC_CT_SOFTWARE_LIST =
 export const CT600_FILES = [
   "The Company Tax Return CT600 (2026) Version 3 of a UK limited company.",
   "With micro-entity accounts (FRS 105) or small company accounts (FRS 102 section 1A), and the tax computation, in iXBRL.",
-  "The supplementary page CT600A, for loans to participators.",
+  "The supplementary page CT600A, for loans to participators. A loan made on or after 6 April 2026 is filed at 33.75%, not the later 35.75%, because HMRC's online rules accept only 33.75% until they move to RIM V1.995; the return then shows less tax than is due, so amend it when HMRC accepts 35.75%.",
   "A short accounting period, of less than 12 months.",
   "A period of account of up to 18 months, as two returns: the first 12 months, then the rest.",
+  "An amended return for a period already filed through Submit.",
 ];
 
 export const CT600_NOT_FILED = [
@@ -29,6 +30,38 @@ export const CT600_NOT_FILED = [
   {
     text: "A supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF.",
     refusals: [/^A supplementary page other than CT600A/],
+  },
+  {
+    text: "Income other than trading profits and interest: property business income, chargeable gains, dividends from non-UK companies, annual payments, non-trading gains on intangible assets, Tonnage Tax profits and other income (boxes 175, 180 and 190 to 230).",
+    refusals: [],
+  },
+  {
+    text: "Deductions other than trading losses and qualifying donations: losses on unquoted shares, management expenses, property business losses, non-trade deficits and losses, non-trade capital allowances and group relief (boxes 240 to 265, 290, 310 and 312).",
+    refusals: [],
+  },
+  {
+    text: "Reliefs and credits in terms of tax: Community Investment Tax Relief, Double Taxation Relief, underlying rate relief, Advance Corporation Tax, and research and development, creatives, land remediation, life assurance and first-year tax credits, with group tax refunds and credits surrendered (boxes 445 to 465, 530 to 580 and 610 to 615).",
+    refusals: [],
+  },
+  {
+    text: "Research and development, creatives, land remediation and vaccine research enhanced expenditure (boxes 650 to 685).",
+    refusals: [],
+  },
+  {
+    text: "Capital allowances other than the annual investment allowance, full expensing, the main and special rate pools and first-year allowances: structures and buildings, business premises renovation, the super-deduction, enterprise zones, electric vehicle charge points and zero-emission vehicles (boxes 691, 692, 711 to 730, 736 to 755, 765 and 770 to 772).",
+    refusals: [],
+  },
+  {
+    text: "A company in a group that is not small, with 51% group companies, that pays by quarterly instalments or in a group payment arrangement, or that surrenders losses as group relief (boxes 60, 625 to 635, 785 and 795 to 855).",
+    refusals: [],
+  },
+  {
+    text: "Banks, building societies and insurance companies, ring fence trades, Northern Ireland profits and trading, Controlled Foreign Companies, the bank levy and surcharge, Residential Property Developer Tax, and the energy levies (boxes 150, 320, 325, 490 to 505, 616 to 618, 986 and 987).",
+    refusals: [],
+  },
+  {
+    text: "Estimated figures, a notice of an avoidance scheme, a transfer pricing adjustment or exemption, a claim affecting an earlier period, intangible assets written down or sold, cross-border royalties, Eat Out to Help Out and coronavirus support payments (boxes 45, 55, 65, 70, 75, 471 to 474, 526, 640, 645 and 647).",
+    refusals: [],
   },
   {
     text: "A repayment claim (bank details, boxes 920 onward): more tax paid, or more Income Tax deducted, than the return charges.",

@@ -120,7 +120,7 @@ test.describe("File Company Tax Return page", () => {
     const scope = page.locator("#ct600Scope");
     await expect(scope).toBeVisible();
     expect(await scope.evaluate((element) => element.closest("[data-requires-sign-in]"))).toBeNull();
-    await scope.locator("summary").click();
+    await expect(scope).toHaveAttribute("open", "");
     await expect(scope.getByRole("heading", { name: "Submit files", exact: true })).toBeVisible();
     await expect(scope.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
     await expect(

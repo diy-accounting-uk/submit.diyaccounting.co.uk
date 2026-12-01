@@ -203,6 +203,7 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Cost of sales": "Cost gwerthiannau",
   "Gross profit": "Elw gros",
   "Administrative expenses": "Treuliau gweinyddol",
+  "Distribution costs": "Costau dosbarthu",
   "Operating profit": "Elw gweithredol",
   "Interest receivable and similar income": "Llog derbyniadwy ac incwm tebyg",
   "Interest payable and similar expenses": "Llog taladwy a threuliau tebyg",
@@ -283,6 +284,23 @@ export const WELSH_ACCOUNTS_TEXT = {
     "Nid oes gan y cwmni barti sy’n rheoli yn y pen draw. Ei gyfarwyddwyr sy’n berchen arno, ac nid oes un parti sy’n rheoli.",
   "The company's ultimate controlling party is {name}.": "Parti sy’n rheoli’r cwmni yn y pen draw yw {name}.",
   "The company's controlling party is {name}.": "Parti sy’n rheoli’r cwmni yw {name}.",
+  "Creditors": "Credydwyr",
+  "Creditors falling due after more than five years: £{amount}.": "Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd: £{amount}.",
+  "Debts secured on the company's assets: £{amount}.": "Dyledion wedi’u sicrhau ar asedau’r cwmni: £{amount}.",
+  "{line}, falling due within one year: £{amount}. {security}": "{line}, sy’n ddyledus o fewn blwyddyn: £{amount}. {security}",
+  "{line}, falling due after more than one year: £{amount}. {security}":
+    "{line}, sy’n ddyledus ar ôl mwy na blwyddyn: £{amount}. {security}",
+  "Exceptional items": "Eitemau eithriadol",
+  "{line}: £{amount}. {description}": "{line}: £{amount}. {description}",
+  "Events after the reporting period": "Digwyddiadau ar ôl y cyfnod adrodd",
+  "Parent undertaking": "Ymgymeriad rhiant",
+  "The parent undertaking of the smallest group that draws up group accounts including the company is {name}. Its registered office, or its principal place of business if it is unincorporated, is {office}.":
+    "Ymgymeriad rhiant y grŵp lleiaf sy’n llunio cyfrifon grŵp sy’n cynnwys y cwmni yw {name}. Ei swyddfa gofrestredig, neu ei brif fan busnes os yw’n anghorfforedig, yw {office}.",
+  "Related party transactions": "Trafodion â phartïon cysylltiedig",
+  "{relationship}: {description} Amount: £{amount}.": "{relationship}: {description} Swm: £{amount}.",
+  "Dividends declared in the {span}: £{amount}.": "Difidendau a ddatganwyd yn ystod y {span}: £{amount}.",
+  "Of these, £{amount} was not yet paid at the balance sheet date and is included in other creditors.":
+    "O’r rhain, nid oedd £{amount} wedi’i dalu eto ar ddyddiad y fantolen ac mae wedi’i gynnwys mewn credydwyr eraill.",
 };
 
 let documentLanguage = "en";

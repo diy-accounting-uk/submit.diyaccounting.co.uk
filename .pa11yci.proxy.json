@@ -46,6 +46,7 @@
     "https://local.submit.diyaccounting.co.uk:3443/hmrc/itsa/adjustments.html",
     "https://local.submit.diyaccounting.co.uk:3443/hmrc/itsa/lossesAndClaims.html",
     "https://local.submit.diyaccounting.co.uk:3443/hmrc/itsa/taxLiabilityAdjustments.html",
+    "https://local.submit.diyaccounting.co.uk:3443/hmrc/itsa/reliefs.html",
     "https://local.submit.diyaccounting.co.uk:3443/hmrc/itsa/taxCalculation.html",
     "https://local.submit.diyaccounting.co.uk:3443/hmrc/itsa/finalDeclaration.html",
     "https://local.submit.diyaccounting.co.uk:3443/hmrc/itsa/ukPropertyAdjustments.html",

@@ -771,7 +771,16 @@
   }
 
   const SMALL_PROFIT_AND_LOSS_LINES = {
-    1: ["turnover", "costOfSales", "administrativeExpenses", "interestReceivable", "tax"],
+    1: [
+      "turnover",
+      "costOfSales",
+      "distributionCosts",
+      "administrativeExpenses",
+      "otherOperatingIncome",
+      "interestReceivable",
+      "interestPayable",
+      "tax",
+    ],
     2: [
       "turnover",
       "changeInStocks",
@@ -921,6 +930,30 @@
       noteClasses.forEach(([className, figures]) => {
         filled += setFigures("note" + upperFirst(className), figures, FIXED_ASSET_NOTE_LINES);
       });
+    }
+    if (accounts.securedDebts?.length) {
+      const list = document.getElementById("securedDebtRows");
+      accounts.securedDebts.forEach((debt, index) => {
+        const row = list.querySelectorAll(".repeated-row")[index] ?? window.accountsFormSections.addRepeatedRow(list);
+        for (const [field, value] of [
+          ["line", debt.line],
+          ["amount", String(debt.amount)],
+          ["security", debt.security],
+        ]) {
+          const box = row.querySelector(`[data-row-field="${field}"]`);
+          box.value = value;
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        filled += 3;
+      });
+    }
+    if (accounts.dividends) {
+      setField("dividendsDeclared", String(accounts.dividends.declared));
+      filled += 1;
+      if (accounts.dividends.unpaidAtPeriodEnd) {
+        setField("dividendsUnpaid", String(accounts.dividends.unpaidAtPeriodEnd));
+        filled += 1;
+      }
     }
     setField("averageEmployees", String(accounts.averageNumberOfEmployees));
     filled += 1;

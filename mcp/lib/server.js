@@ -318,13 +318,80 @@ const smallCompanyProfitAndLossYearSchema = z.object({
   turnover: z.number(),
   costOfSales: z.number(),
   grossProfit: z.number(),
+  distributionCosts: z.number().optional().describe("Format 1 line 4; 0 when left out"),
   administrativeExpenses: z.number(),
-  operatingProfit: z.number(),
+  otherOperatingIncome: z.number().optional().describe("Format 1 line 6; 0 when left out"),
+  operatingProfit: z.number().describe("grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome"),
   interestReceivable: z.number(),
-  profitBeforeTax: z.number(),
+  interestPayable: z.number().optional().describe("Format 1 line 12; 0 when left out"),
+  profitBeforeTax: z.number().describe("operatingProfit plus interestReceivable less interestPayable"),
   tax: z.number(),
   profit: z.number(),
 });
+
+// The Schedule 1 notes of a small company; each prints in the accounts only when given.
+const smallCompanyScheduleOneNotesSchema = {
+  creditorsAfterFiveYears: z
+    .number()
+    .optional()
+    .describe("Whole pounds of creditorsAfterOneYear falling due after more than five years; not more than creditorsAfterOneYear"),
+  securedDebts: z
+    .array(
+      z.object({
+        line: z
+          .enum([
+            "bankLoansOverdrafts",
+            "tradeCreditors",
+            "otherCreditors",
+            "bankLoansAfterOneYear",
+            "amountsOwedToGroupUndertakings",
+            "creditorsAfterOneYear",
+          ])
+          .describe("The balance sheet creditor line the secured debt sits under"),
+        amount: z.number().describe("Whole pounds secured, not more than the line"),
+        security: z.string().describe("The nature and form of the security the company gave"),
+      }),
+    )
+    .optional()
+    .describe("Schedule 1 paragraph 55(2): one row for each creditor line holding debts the company secured"),
+  exceptionalItems: z
+    .array(
+      z.object({
+        line: z
+          .string()
+          .describe("The profit and loss line of the chosen format the item sits on, such as administrativeExpenses; one item a line"),
+        description: z.string().describe("Its nature"),
+        amount: z.number().describe("Whole pounds, not more than the line"),
+      }),
+    )
+    .optional()
+    .describe("Schedule 1 paragraph 61(2): each item of income or expenditure of exceptional size or incidence"),
+  eventsAfterPeriod: z.string().optional().describe("Events after the reporting period: their nature and financial effect"),
+  parentUndertaking: z
+    .object({
+      name: z.string().describe("The parent of the smallest group that draws up group accounts including the company"),
+      registeredOffice: z.string().describe("Its registered office, or its principal place of business if it is unincorporated"),
+    })
+    .optional()
+    .describe("Schedule 1 paragraph 65, for a company that is a subsidiary undertaking"),
+  relatedPartyTransactions: z
+    .array(
+      z.object({
+        relationship: z.string().describe("The related party and the nature of the relationship"),
+        description: z.string().describe("The transaction and anything needed to understand it"),
+        amount: z.number().describe("Whole pounds"),
+      }),
+    )
+    .optional()
+    .describe("Schedule 1 paragraph 66: material related party transactions not concluded under normal market conditions"),
+  dividends: z
+    .object({
+      declared: z.number().describe("Whole pounds declared in the period"),
+      unpaidAtPeriodEnd: z.number().optional().describe("Whole pounds of declared not yet paid at the balance sheet date"),
+    })
+    .optional()
+    .describe("Dividends declared in the period"),
+};
 
 const fixedAssetClassSchema = z.object({
   costAtStart: z.number(),
@@ -376,6 +443,7 @@ const smallCompanyFilingInputSchema = {
         .object({ ultimate: z.boolean(), name: z.string().optional().describe("Required when the party is ultimate") })
         .optional()
         .describe("Without a name, states that the company has no ultimate controlling party"),
+      ...smallCompanyScheduleOneNotesSchema,
       directors: z.array(z.string()).describe("Every director's name, at least one"),
       directorsAdvances: directorsAdvancesSchema.describe(
         "Inside smallCompany: one row per director who owed the company money in the period, each named as in directors; Companies House prints them in the note on advances and credits to directors (section 413)",

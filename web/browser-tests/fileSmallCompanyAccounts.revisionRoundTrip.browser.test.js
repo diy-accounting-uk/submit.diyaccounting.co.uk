@@ -14,7 +14,7 @@ import { SMALL_COMPANY_NOTES_CASE_INPUT } from "@app/test-helpers/accountsDocume
 import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxbrl.js";
 import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
-import { notesOf, registeredOfficeOf, accountantsReportOf } from "../public/lib/accounts-revision.js";
+import { scheduleOneNotesOf, notesOf, registeredOfficeOf, accountantsReportOf } from "../public/lib/accounts-revision.js";
 import { serveMoneyInput, servePageScripts, serveSiteStyles } from "./hmrcFieldTableAssets.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -366,6 +366,26 @@ test.describe("Revising small company accounts without a change", () => {
     expect(byName(notesOf(original).directorsGuarantees)).toEqual(byName(input.directorsGuarantees));
     expect(sent.smallCompany.directorsAdvances).toEqual(SMALL_COMPANY_NOTES_CASE_INPUT.directorsAdvances);
     expect(byName(notesOf(revised).directorsGuarantees)).toEqual(byName(input.directorsGuarantees));
+  });
+
+  test("refiles every Schedule 1 note as filed", async ({ page }) => {
+    const scheduleOne = {
+      creditorsAfterFiveYears: 1200,
+      securedDebts: [
+        { line: "tradeCreditors", amount: 100, security: "A debenture over all the company's assets & stock." },
+        { line: "creditorsAfterOneYear", amount: 1100, security: "A fixed charge over the van: first ranking." },
+      ],
+      exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
+      eventsAfterPeriod: "After the year end the company signed a three-year lease.",
+      parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
+      relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid for the office.", amount: 6000 }],
+      dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+    };
+    const input = { ...SMALL_COMPANY_NOTES_CASE_INPUT, ...scheduleOne };
+    const { original, sent, revised } = await refileUnchanged(page, input);
+    expect(scheduleOneNotesOf(original)).toEqual(scheduleOne);
+    expect(sent.smallCompany).toMatchObject(scheduleOne);
+    expect(scheduleOneNotesOf(revised)).toEqual(scheduleOne);
   });
 
   test("a line break in a filed name or the advance's terms comes back as a space in its one-line box", async ({ page }) => {

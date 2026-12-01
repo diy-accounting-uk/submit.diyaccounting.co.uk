@@ -13,6 +13,7 @@ import {
   getCalculationForScenario,
   getFinalDeclarationErrorForScenario,
 } from "../scenarios/itsa-calculations.js";
+import { ADD_ONS_CALCULATION_SCENARIO, applyAddOns } from "../scenarios/itsa-calculation-add-ons.js";
 
 const TRIGGER_CALCULATION_TYPES = ["in-year", "intent-to-finalise", "intent-to-amend"];
 const FINAL_DECLARATION_CALCULATION_TYPES = ["final-declaration", "confirm-amendment"];
@@ -22,6 +23,12 @@ const FINAL_DECLARATION_CALCULATION_TYPES = ["final-declaration", "confirm-amend
 // retrieve response does. HMRC's GET carries no calculationType of its own - the type lives
 // only in what the matching trigger call asked for.
 const triggeredCalculationTypes = new Map();
+
+// Only Submit's own scenario works the calculation from what has been filed. With no scenario,
+// DYNAMIC or a named example the read stays HMRC's published calculation, as the sandbox's does.
+function reflectsHeldAddOns(govTestScenario) {
+  return String(govTestScenario ?? "").toUpperCase() === ADD_ONS_CALCULATION_SCENARIO;
+}
 
 /**
  * Validate National Insurance number format (two letters, six digits, one suffix letter).
@@ -98,6 +105,9 @@ export function apiEndpoint(app) {
     const result = getCalculationForScenario(govTestScenario, nino, taxYear, calculationId, calculationType);
     if (result.status) {
       return res.status(result.status).json(result.body);
+    }
+    if (reflectsHeldAddOns(govTestScenario)) {
+      applyAddOns(result.calculation.calculation, nino, taxYear);
     }
 
     res.setHeader("Content-Type", "application/json");

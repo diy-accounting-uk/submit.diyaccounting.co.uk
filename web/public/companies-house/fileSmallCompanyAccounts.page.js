@@ -17,7 +17,16 @@ const amendReceiptName = new URLSearchParams(window.location.search).get("amend"
 if (!amendReceiptName) document.querySelector("[data-feature-status]").hidden = false;
 
 const PROFIT_AND_LOSS_INPUT_FIELDS = {
-  1: ["turnover", "costOfSales", "administrativeExpenses", "interestReceivable", "tax"],
+  1: [
+    "turnover",
+    "costOfSales",
+    "distributionCosts",
+    "administrativeExpenses",
+    "otherOperatingIncome",
+    "interestReceivable",
+    "interestPayable",
+    "tax",
+  ],
   2: [
     "turnover",
     "changeInStocks",
@@ -148,8 +157,9 @@ function readProfitAndLoss(prefix) {
     figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable - figures.interestPayable;
   } else {
     figures.grossProfit = figures.turnover - figures.costOfSales;
-    figures.operatingProfit = figures.grossProfit - figures.administrativeExpenses;
-    figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable;
+    figures.operatingProfit =
+      figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome;
+    figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable - figures.interestPayable;
   }
   figures.profit = figures.profitBeforeTax - figures.tax;
   return figures;
@@ -589,6 +599,7 @@ function buildAccountsPayload() {
       ...commitmentsPayload(),
       ...readPolicies(),
       ...(controllingParty ? { controllingParty } : {}),
+      ...readScheduleOneNotes(),
       ...(directorsAdvances ? { directorsAdvances } : {}),
       ...(directorsGuarantees ? { directorsGuarantees } : {}),
       ...(shareCapital ? { shareCapital } : {}),
@@ -644,6 +655,43 @@ function formProblem() {
     );
   }
   return null;
+}
+
+// The Schedule 1 notes the director typed; a note left empty is left out of the request.
+function readScheduleOneNotes() {
+  const pounds = (id) => window.parseMoneyInput(document.getElementById(id).value, { wholePounds: true }) ?? undefined;
+  const text = (id) => document.getElementById(id).value.trim();
+  const notes = {};
+  const creditorsAfterFiveYears = pounds("creditorsAfterFiveYears");
+  if (creditorsAfterFiveYears !== undefined) notes.creditorsAfterFiveYears = creditorsAfterFiveYears;
+  const securedDebts = window.accountsFormSections.readRepeatedRows("securedDebtRows").map((row) => ({
+    line: row.line,
+    amount: window.parseMoneyInput(row.amount, { wholePounds: true }) ?? undefined,
+    security: row.security,
+  }));
+  if (securedDebts.length) notes.securedDebts = securedDebts;
+  const exceptionalItems = window.accountsFormSections.readRepeatedRows("exceptionalItemRows").map((row) => ({
+    line: row.line,
+    description: row.description,
+    amount: window.parseMoneyInput(row.amount, { wholePounds: true }) ?? undefined,
+  }));
+  if (exceptionalItems.length) notes.exceptionalItems = exceptionalItems;
+  if (text("eventsAfterPeriod")) notes.eventsAfterPeriod = text("eventsAfterPeriod");
+  const relatedPartyTransactions = window.accountsFormSections.readRepeatedRows("relatedPartyRows").map((row) => ({
+    relationship: row.relationship,
+    description: row.description,
+    amount: window.parseMoneyInput(row.amount, { wholePounds: true }) ?? undefined,
+  }));
+  if (relatedPartyTransactions.length) notes.relatedPartyTransactions = relatedPartyTransactions;
+  const parentName = text("parentUndertakingName");
+  const parentOffice = text("parentUndertakingOffice");
+  if (parentName || parentOffice)
+    notes.parentUndertaking = { name: parentName, ...(parentOffice ? { registeredOffice: parentOffice } : {}) };
+  const declared = pounds("dividendsDeclared");
+  const unpaid = pounds("dividendsUnpaid");
+  if (declared !== undefined || unpaid !== undefined)
+    notes.dividends = { declared, ...(unpaid !== undefined ? { unpaidAtPeriodEnd: unpaid } : {}) };
+  return notes;
 }
 
 // The share capital note, when its box is ticked.

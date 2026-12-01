@@ -52,6 +52,13 @@ describe("carried identifiers", () => {
     expect(store.carriedVrn).toBe("123456789");
   });
 
+  it("remembers a ten-digit UTR without its spaces and ignores a shorter one", () => {
+    expect(api.remember("utr", "12345 67890")).toBe(true);
+    expect(api.recall("utr")).toBe("1234567890");
+    expect(store.carriedUtr).toBe("1234567890");
+    expect(api.remember("utr", "123456789")).toBe(false);
+  });
+
   it("ignores a value that is not yet a valid identifier", () => {
     expect(api.remember("vrn", "1234")).toBe(false);
     expect(api.recall("vrn")).toBe("");

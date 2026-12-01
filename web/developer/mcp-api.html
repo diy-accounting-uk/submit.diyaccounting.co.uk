@@ -2433,6 +2433,135 @@
             &quot;ultimate&quot;
           ]
         },
+        &quot;creditorsAfterFiveYears&quot;: {
+          &quot;description&quot;: &quot;Whole pounds of creditorsAfterOneYear falling due after more than five years; not more than creditorsAfterOneYear&quot;,
+          &quot;type&quot;: &quot;number&quot;
+        },
+        &quot;securedDebts&quot;: {
+          &quot;description&quot;: &quot;Schedule 1 paragraph 55(2): one row for each creditor line holding debts the company secured&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;line&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;enum&quot;: [
+                  &quot;bankLoansOverdrafts&quot;,
+                  &quot;tradeCreditors&quot;,
+                  &quot;otherCreditors&quot;,
+                  &quot;bankLoansAfterOneYear&quot;,
+                  &quot;amountsOwedToGroupUndertakings&quot;,
+                  &quot;creditorsAfterOneYear&quot;
+                ],
+                &quot;description&quot;: &quot;The balance sheet creditor line the secured debt sits under&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds secured, not more than the line&quot;
+              },
+              &quot;security&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The nature and form of the security the company gave&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;line&quot;,
+              &quot;amount&quot;,
+              &quot;security&quot;
+            ]
+          }
+        },
+        &quot;exceptionalItems&quot;: {
+          &quot;description&quot;: &quot;Schedule 1 paragraph 61(2): each item of income or expenditure of exceptional size or incidence&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;line&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The profit and loss line of the chosen format the item sits on, such as administrativeExpenses; one item a line&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;Its nature&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds, not more than the line&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;line&quot;,
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;eventsAfterPeriod&quot;: {
+          &quot;description&quot;: &quot;Events after the reporting period: their nature and financial effect&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;parentUndertaking&quot;: {
+          &quot;description&quot;: &quot;Schedule 1 paragraph 65, for a company that is a subsidiary undertaking&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;name&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;The parent of the smallest group that draws up group accounts including the company&quot;
+            },
+            &quot;registeredOffice&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;Its registered office, or its principal place of business if it is unincorporated&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;name&quot;,
+            &quot;registeredOffice&quot;
+          ]
+        },
+        &quot;relatedPartyTransactions&quot;: {
+          &quot;description&quot;: &quot;Schedule 1 paragraph 66: material related party transactions not concluded under normal market conditions&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;relationship&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The related party and the nature of the relationship&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The transaction and anything needed to understand it&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;relationship&quot;,
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;dividends&quot;: {
+          &quot;description&quot;: &quot;Dividends declared in the period&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;declared&quot;: {
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;description&quot;: &quot;Whole pounds declared in the period&quot;
+            },
+            &quot;unpaidAtPeriodEnd&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of declared not yet paid at the balance sheet date&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;declared&quot;
+          ]
+        },
         &quot;directors&quot;: {
           &quot;type&quot;: &quot;array&quot;,
           &quot;items&quot;: {
@@ -2732,17 +2861,31 @@
                 &quot;grossProfit&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
+                &quot;distributionCosts&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 4; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
                 &quot;administrativeExpenses&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
-                &quot;operatingProfit&quot;: {
+                &quot;otherOperatingIncome&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 6; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;operatingProfit&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome&quot;
                 },
                 &quot;interestReceivable&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
-                &quot;profitBeforeTax&quot;: {
+                &quot;interestPayable&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 12; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;profitBeforeTax&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;operatingProfit plus interestReceivable less interestPayable&quot;
                 },
                 &quot;tax&quot;: {
                   &quot;type&quot;: &quot;number&quot;
@@ -2775,17 +2918,31 @@
                 &quot;grossProfit&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
+                &quot;distributionCosts&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 4; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
                 &quot;administrativeExpenses&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
-                &quot;operatingProfit&quot;: {
+                &quot;otherOperatingIncome&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 6; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;operatingProfit&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome&quot;
                 },
                 &quot;interestReceivable&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
-                &quot;profitBeforeTax&quot;: {
+                &quot;interestPayable&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 12; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;profitBeforeTax&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;operatingProfit plus interestReceivable less interestPayable&quot;
                 },
                 &quot;tax&quot;: {
                   &quot;type&quot;: &quot;number&quot;
@@ -4521,6 +4678,135 @@
             &quot;ultimate&quot;
           ]
         },
+        &quot;creditorsAfterFiveYears&quot;: {
+          &quot;description&quot;: &quot;Whole pounds of creditorsAfterOneYear falling due after more than five years; not more than creditorsAfterOneYear&quot;,
+          &quot;type&quot;: &quot;number&quot;
+        },
+        &quot;securedDebts&quot;: {
+          &quot;description&quot;: &quot;Schedule 1 paragraph 55(2): one row for each creditor line holding debts the company secured&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;line&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;enum&quot;: [
+                  &quot;bankLoansOverdrafts&quot;,
+                  &quot;tradeCreditors&quot;,
+                  &quot;otherCreditors&quot;,
+                  &quot;bankLoansAfterOneYear&quot;,
+                  &quot;amountsOwedToGroupUndertakings&quot;,
+                  &quot;creditorsAfterOneYear&quot;
+                ],
+                &quot;description&quot;: &quot;The balance sheet creditor line the secured debt sits under&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds secured, not more than the line&quot;
+              },
+              &quot;security&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The nature and form of the security the company gave&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;line&quot;,
+              &quot;amount&quot;,
+              &quot;security&quot;
+            ]
+          }
+        },
+        &quot;exceptionalItems&quot;: {
+          &quot;description&quot;: &quot;Schedule 1 paragraph 61(2): each item of income or expenditure of exceptional size or incidence&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;line&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The profit and loss line of the chosen format the item sits on, such as administrativeExpenses; one item a line&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;Its nature&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds, not more than the line&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;line&quot;,
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;eventsAfterPeriod&quot;: {
+          &quot;description&quot;: &quot;Events after the reporting period: their nature and financial effect&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;parentUndertaking&quot;: {
+          &quot;description&quot;: &quot;Schedule 1 paragraph 65, for a company that is a subsidiary undertaking&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;name&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;The parent of the smallest group that draws up group accounts including the company&quot;
+            },
+            &quot;registeredOffice&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;Its registered office, or its principal place of business if it is unincorporated&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;name&quot;,
+            &quot;registeredOffice&quot;
+          ]
+        },
+        &quot;relatedPartyTransactions&quot;: {
+          &quot;description&quot;: &quot;Schedule 1 paragraph 66: material related party transactions not concluded under normal market conditions&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;relationship&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The related party and the nature of the relationship&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The transaction and anything needed to understand it&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;relationship&quot;,
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
+        },
+        &quot;dividends&quot;: {
+          &quot;description&quot;: &quot;Dividends declared in the period&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;declared&quot;: {
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;description&quot;: &quot;Whole pounds declared in the period&quot;
+            },
+            &quot;unpaidAtPeriodEnd&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of declared not yet paid at the balance sheet date&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;declared&quot;
+          ]
+        },
         &quot;directors&quot;: {
           &quot;type&quot;: &quot;array&quot;,
           &quot;items&quot;: {
@@ -4820,17 +5106,31 @@
                 &quot;grossProfit&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
+                &quot;distributionCosts&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 4; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
                 &quot;administrativeExpenses&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
-                &quot;operatingProfit&quot;: {
+                &quot;otherOperatingIncome&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 6; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;operatingProfit&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome&quot;
                 },
                 &quot;interestReceivable&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
-                &quot;profitBeforeTax&quot;: {
+                &quot;interestPayable&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 12; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;profitBeforeTax&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;operatingProfit plus interestReceivable less interestPayable&quot;
                 },
                 &quot;tax&quot;: {
                   &quot;type&quot;: &quot;number&quot;
@@ -4863,17 +5163,31 @@
                 &quot;grossProfit&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
+                &quot;distributionCosts&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 4; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
                 &quot;administrativeExpenses&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
-                &quot;operatingProfit&quot;: {
+                &quot;otherOperatingIncome&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 6; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;operatingProfit&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome&quot;
                 },
                 &quot;interestReceivable&quot;: {
                   &quot;type&quot;: &quot;number&quot;
                 },
-                &quot;profitBeforeTax&quot;: {
+                &quot;interestPayable&quot;: {
+                  &quot;description&quot;: &quot;Format 1 line 12; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;profitBeforeTax&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;operatingProfit plus interestReceivable less interestPayable&quot;
                 },
                 &quot;tax&quot;: {
                   &quot;type&quot;: &quot;number&quot;

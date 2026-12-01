@@ -50,8 +50,8 @@ class HmrcItsaAccountsStackTest {
     }
 
     @Test
-    void holdsTheSixAccountReadsAsIngestAndWorkerPairs() {
-        TEMPLATE.resourceCountIs("AWS::Lambda::Function", 12);
+    void holdsTheSixAccountReadsAsIngestAndWorkerPairsAndThePaymentStartAndStatus() {
+        TEMPLATE.resourceCountIs("AWS::Lambda::Function", 14);
         TEMPLATE.resourceCountIs("AWS::SQS::Queue", 12);
         for (String functionName : List.of(
                 SHARED_NAMES.hmrcItsaAccounts.hmrcItsaAccountBalanceGetIngestLambdaFunctionName,
@@ -93,5 +93,26 @@ class HmrcItsaAccountsStackTest {
                         Map.of(
                                 "Variables",
                                 Match.objectLike(Map.of("MCP_SESSIONS_DYNAMODB_TABLE_NAME", Match.anyValue()))))));
+    }
+
+    @Test
+    void thePaymentStartAndStatusKeepJourneysInThePaymentJourneysTable() {
+        for (String functionName : List.of(
+                SHARED_NAMES.hmrcItsaAccounts.hmrcItsaPaymentStartPostIngestLambdaFunctionName,
+                SHARED_NAMES.hmrcItsaAccounts.hmrcItsaPaymentStatusGetIngestLambdaFunctionName)) {
+            TEMPLATE.hasResourceProperties(
+                    "AWS::Lambda::Function",
+                    Match.objectLike(Map.of(
+                            "FunctionName",
+                            functionName,
+                            "Environment",
+                            Map.of(
+                                    "Variables",
+                                    Match.objectLike(Map.of(
+                                            "VAT_PAYMENT_JOURNEYS_DYNAMODB_TABLE_NAME",
+                                            SHARED_NAMES.data.vatPaymentJourneysTableName,
+                                            "HMRC_SANDBOX_CLIENT_ID",
+                                            "test-sandbox-client-id"))))));
+        }
     }
 }

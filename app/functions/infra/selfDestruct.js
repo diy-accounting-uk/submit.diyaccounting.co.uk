@@ -357,6 +357,7 @@ export async function ingestHandler(event, context) {
     addStackNameIfPresent(stacksToDelete, process.env.HMRC_STACK_NAME);
     addStackNameIfPresent(stacksToDelete, process.env.HMRC_ITSA_STACK_NAME);
     addStackNameIfPresent(stacksToDelete, process.env.HMRC_ITSA_PROPERTY_STACK_NAME);
+    addStackNameIfPresent(stacksToDelete, process.env.HMRC_ITSA_RELIEFS_STACK_NAME);
     addStackNameIfPresent(stacksToDelete, process.env.HMRC_ITSA_ADD_ONS_STACK_NAME);
     addStackNameIfPresent(stacksToDelete, process.env.HMRC_ITSA_ACCOUNTS_STACK_NAME);
     addStackNameIfPresent(stacksToDelete, process.env.COMPANIES_HOUSE_STACK_NAME);
