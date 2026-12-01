@@ -31,7 +31,13 @@ describe("the CIS deductions a self-employed book holds", () => {
       sale("2025-06-01", 300, "Pennine Roofing", 60),
       sale("2025-06-03", 950, "A walk-in customer"),
       sale("2026-04-10", 400, "Hartley Groundworks", 80),
-      { sourceJournalID: "purchases", postingDate: "2025-06-01", amount: 90, detailComment: "A subcontractor", "diya-gl:cisDeduction": 18 },
+      {
+        "sourceJournalID": "purchases",
+        "postingDate": "2025-06-01",
+        "amount": 90,
+        "detailComment": "A subcontractor",
+        "diya-gl:cisDeduction": 18,
+      },
     ];
 
     expect(cisDeductionsFromLines(lines, "2025-26")).toEqual([

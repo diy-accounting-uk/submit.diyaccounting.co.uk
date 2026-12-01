@@ -255,6 +255,21 @@ describe("the CIS deductions routes", () => {
     expect(receipts[0][0].input.Item.receipt.receiptKind).toBe("itsa-cis-deductions");
   });
 
+  test("a write answered by a fetch Response returns HMRC's submission id", async () => {
+    mockFetch.mockImplementation((url) =>
+      Promise.resolve(
+        String(url).includes("/individuals/")
+          ? new Response(JSON.stringify({ submissionId: SUBMISSION_ID }), { status: 200, headers: { "content-type": "application/json" } })
+          : new Response("203.0.113.1", { status: 200 }),
+      ),
+    );
+
+    const response = await postHandler(writeEvent(cisBody()));
+
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body).submissionId).toBe(SUBMISSION_ID);
+  });
+
   test("the worker retries a temporary HMRC failure through the queue", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: false,

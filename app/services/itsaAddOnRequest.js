@@ -140,7 +140,8 @@ export async function callAddOnApi(payload, { method, path, version, body, event
       method === "DELETE"
         ? await write(`${base}${path}`, headers, govClientHeaders, userSub)
         : await write(`${base}${path}`, headers, govClientHeaders, body, userSub);
-    hmrcResponse = { ...result.hmrcResponse, data: result.hmrcResponseBody };
+    // A write answers with a fetch Response, whose ok and status are getters a spread would drop.
+    hmrcResponse = { ...serializable(result.hmrcResponse), data: result.hmrcResponseBody };
     data = result.hmrcResponseBody ?? {};
   }
 

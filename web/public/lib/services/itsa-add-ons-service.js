@@ -50,7 +50,10 @@ export async function addOnRequest(method, path, fields, context, failure) {
       if (typeof window !== "undefined" && window.hmrcScopeCheck) window.hmrcScopeCheck.clearHmrcToken();
       throw hmrcRequestFailure(
         responseJson.userMessage ||
-          siteText("widget.hmrc-scope-insufficient", "Your HMRC authorization does not include the required permissions. Please try again to re-authorize."),
+          siteText(
+            "widget.hmrc-scope-insufficient",
+            "Your HMRC authorization does not include the required permissions. Please try again to re-authorize.",
+          ),
         response,
         responseJson,
       );
@@ -64,7 +67,13 @@ const CIS_PATH = "/api/v1/hmrc/itsa/cis-deductions";
 
 /** The CIS deductions HMRC holds for a tax year: the contractors' lines and the person's own. */
 export function getCisDeductions(nino, taxYear, context) {
-  return addOnRequest("GET", CIS_PATH, { nino, taxYear }, context, siteText("itsa-cis.service-retrieve", "Could not read the CIS deductions."));
+  return addOnRequest(
+    "GET",
+    CIS_PATH,
+    { nino, taxYear },
+    context,
+    siteText("itsa-cis.service-retrieve", "Could not read the CIS deductions."),
+  );
 }
 
 /** Add the deductions one contractor took off: { nino, taxYear, fromDate, toDate, contractorName, employerRef, periodData }. */
@@ -79,7 +88,13 @@ export function amendCisDeductions(amendment, context) {
 
 /** Delete a submission the person made. */
 export function deleteCisDeductions(nino, taxYear, submissionId, context) {
-  return addOnRequest("DELETE", CIS_PATH, { nino, taxYear, submissionId }, context, siteText("itsa-cis.service-delete", "Could not delete the CIS deductions."));
+  return addOnRequest(
+    "DELETE",
+    CIS_PATH,
+    { nino, taxYear, submissionId },
+    context,
+    siteText("itsa-cis.service-delete", "Could not delete the CIS deductions."),
+  );
 }
 
 if (typeof window !== "undefined") {
