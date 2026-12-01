@@ -54,9 +54,10 @@ const COMMON_ENV = ["HMRC_BASE_URI", "HMRC_SANDBOX_BASE_URI", "BUNDLE_DYNAMODB_T
  * which also carries the figures.
  * @param {object} event
  * @param {string[]} errorMessages - each problem found is pushed here
+ * @param {{taxYear?: boolean}} [needs] - taxYear: false for a route HMRC keys by the NINO alone
  * @returns {{nino: string, taxYear: string, hmrcAccount: string, testScenario?: string, runFraudPreventionHeaderValidation: boolean, body: object}}
  */
-export function addOnParameters(event, errorMessages) {
+export function addOnParameters(event, errorMessages, { taxYear: needsTaxYear = true } = {}) {
   const method = event?.requestContext?.http?.method ?? "GET";
   let body = {};
   if (method === "POST" || method === "PUT") {
@@ -70,8 +71,9 @@ export function addOnParameters(event, errorMessages) {
   const { nino, taxYear, runFraudPreventionHeaderValidation } = source;
   if (!nino) errorMessages.push("Missing nino parameter");
   else if (!isValidNino(nino)) errorMessages.push("Invalid nino format");
-  if (!taxYear) errorMessages.push("Missing taxYear parameter");
-  else if (!isValidTaxYear(taxYear)) errorMessages.push("Invalid taxYear format - must be YYYY-YY");
+  if (!taxYear) {
+    if (needsTaxYear) errorMessages.push("Missing taxYear parameter");
+  } else if (!isValidTaxYear(taxYear)) errorMessages.push("Invalid taxYear format - must be YYYY-YY");
 
   const hmrcAccount = (getHeader(event.headers, "hmrcAccount") || "").toLowerCase();
   if (hmrcAccount && hmrcAccount !== "synthetic" && hmrcAccount !== "live") {
@@ -149,7 +151,7 @@ export async function callAddOnApi(payload, { method, path, version, body, event
   if (!answer.ok) return { hmrcResponse: answer, data: null };
 
   if (receiptKind && userSub) {
-    const receiptId = `${new Date().toISOString()}-${receiptKind}-${payload.taxYear}`;
+    const receiptId = [new Date().toISOString(), receiptKind, payload.taxYear].filter(Boolean).join("-");
     await recordFiledReceipt({
       userSub,
       receiptId,
@@ -311,4 +313,39 @@ export function addOnWorkerHandler({ tableEnv, send }) {
       },
     });
   };
+}
+
+/**
+ * The ingest and worker handlers of one add-on route, from its parameters and its HMRC call.
+ * @param {object} route
+ * @param {string} route.tableEnv - the environment variable naming the route's async-requests table
+ * @param {(event: object, errorMessages: string[]) => object} route.extractParameters
+ * @param {(payload: object) => object} route.call - the callAddOnApi call for a payload:
+ *   { method, path, version, body?, event, receiptKind? }
+ * @returns {{send: (payload: object) => Promise<object>, ingestHandler: Function, workerHandler: Function}}
+ */
+export function defineAddOnRoute({ tableEnv, extractParameters, call }) {
+  const send = (payload) => callAddOnApi(payload, call(payload));
+  return {
+    send,
+    ingestHandler: addOnIngestHandler({ tableEnv, extractParameters, send }),
+    workerHandler: addOnWorkerHandler({ tableEnv, send }),
+  };
+}
+
+/** A money figure HMRC takes, 0 to 99,999,999,999.99, rounded to pence; null when blank. */
+export function moneyField(value, name, errorMessages, { negative = false } = {}) {
+  if (value === undefined || value === null || value === "") return null;
+  const amount = typeof value === "number" ? value : Number(value);
+  const lowest = negative ? -99999999999.99 : 0;
+  if (!Number.isFinite(amount) || amount < lowest || amount > 99999999999.99) {
+    errorMessages.push(`${name} must be a number from ${lowest} to 99999999999.99`);
+    return null;
+  }
+  return Math.round(amount * 100) / 100;
+}
+
+/** The fields of a body that hold a figure, without the blank ones. */
+export function presentFields(fields) {
+  return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== null && value !== undefined));
 }
