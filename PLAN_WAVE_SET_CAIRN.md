@@ -73,7 +73,7 @@ State: gated d6582ba94. PII6 and PII8 (f9c79f9b2) and PII19 and PII18 (d6582ba94
 |---|---|---|---|
 | journals | PII2 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-queries.js` |
 
-State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed and signed on spreadsheets `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02` there); the full router on its tree gave VERDICT GREEN (unit 13340, browser 595; 2026-12-01). W3 (wave branch `claude/cairn-w03`, worktree `.claude/worktrees/cairn-w03` there): PII14's engine part landed and signed f70358351 (router GREEN); PII16 with cedar as integrate-pii16; PII3 then PII14's workbook part on apex. Built ahead: PII17 (W4) and PII15 (W5) on dynamo; PII7 and PII20 (W4) on blizzard.
+State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed and signed on spreadsheets `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02` there); the full router on its tree gave VERDICT GREEN (unit 13340, browser 595; 2026-12-01). W3 (wave branch `claude/cairn-w03`, worktree `.claude/worktrees/cairn-w03` there): PII14's engine part landed and signed f70358351 (router GREEN); PII16 landed and signed 463659bc7 (router green but for the reversal property's half-penny counterexample, seed -467225192, which fails on main too); PII3 then PII14's workbook part on apex. Built ahead: PII17 (W4) and PII15 (W5) on dynamo; PII7 and PII20 (W4) on blizzard.
 
 **W3** (from W2's gated tip; PII13's design is on `main`)
 
