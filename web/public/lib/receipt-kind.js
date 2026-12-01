@@ -47,6 +47,7 @@ const KIND_TITLES = {
   "itsa-losses-and-claims": () => siteText("receipts.kind-itsa-losses-and-claims", "Income Tax losses and claims"),
   "itsa-tax-liability-adjustments": () => siteText("receipts.kind-itsa-tax-liability-adjustments", "Income Tax liability adjustments"),
   "itsa-update": () => siteText("receipts.kind-itsa-update", "Income Tax update"),
+  "itsa-cis-deductions": () => siteText("receipts.kind-itsa-cis-deductions", "Income Tax CIS deductions"),
 };
 
 const JOINT_TITLES = {

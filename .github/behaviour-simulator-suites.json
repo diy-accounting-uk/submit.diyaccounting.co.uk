@@ -169,5 +169,10 @@
     "id": "behaviour-test-simulator-itsa-final-declaration",
     "suite": "itsaFinalDeclarationBehaviour",
     "script": "test:itsaFinalDeclarationBehaviour-simulator"
+  },
+  {
+    "id": "behaviour-test-simulator-itsa-cis-deductions",
+    "suite": "itsaCisDeductionsBehaviour",
+    "script": "test:itsaCisDeductionsBehaviour-simulator"
   }
 ]
