@@ -189,7 +189,7 @@ test.describe("Income Tax account page", () => {
     await expect(balance).toContainText("Total");
     await expect(balance).toContainText("Credit available");
     await expect(balance).toContainText("£1,212.67");
-    await expect(page.locator("#refundRequested")).toContainText("£1,234.67");
+    await expect(page.locator("#refundRequested")).toContainText("HMRC is dealing with the refund you asked for: £1,234.67");
     await expect(page.locator("#refundRequested a")).toHaveAttribute("href", "https://www.gov.uk/log-in-file-self-assessment-tax-return");
 
     const charges = page.locator("#chargesContent");
@@ -270,6 +270,28 @@ test.describe("Income Tax account page", () => {
       "Method: Postal order",
     ]);
   });
+
+  const BALANCE_LEADS = [
+    [
+      { overdueAmount: 120, earliestPaymentDateOverdue: "2026-02-01", payableAmount: 50, totalBalance: 170 },
+      "You have £120.00 overdue, since 1 Feb 2026.",
+    ],
+    [{ overdueAmount: 0, payableAmount: 50, payableDueDate: "2026-07-31", totalBalance: 50 }, "You have £50.00 to pay by 31 Jul 2026."],
+    [
+      { pendingChargeDueAmount: 900, pendingChargeDueDate: "2027-01-31", totalBalance: 900 },
+      "Nothing is due yet. £900.00 falls due on 31 Jan 2027.",
+    ],
+    [{ totalBalance: -75, availableCredit: 75 }, "You owe nothing, and you have £75.00 in credit with HMRC."],
+    [{ totalBalance: 0, overdueAmount: 0, payableAmount: 0 }, "You owe nothing."],
+  ];
+  for (const [index, [balanceDetails, lead]] of BALANCE_LEADS.entries()) {
+    test(`leads the balance with one sentence for where the person stands (${index})`, async ({ page }) => {
+      await loadAccountPage(page, { overrides: { balance: () => ({ status: 200, body: { balanceDetails, documentDetails: [] } }) } });
+      await readAccount(page);
+
+      await expect(page.locator("#balanceLead")).toContainText(lead);
+    });
+  }
 
   test("lists the payments and repayments on the account apart from the charges", async ({ page }) => {
     await loadAccountPage(page, {

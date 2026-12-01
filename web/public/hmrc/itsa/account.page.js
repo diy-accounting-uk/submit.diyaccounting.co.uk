@@ -226,6 +226,52 @@ function withScenario(query, scenario) {
   return scenario ? { ...query, "Gov-Test-Scenario": scenario } : query;
 }
 
+// One sentence for where the person stands: overdue, due soon, due later, in credit, or nothing owed.
+function balanceLead(balanceDetails) {
+  const number = (value) => Number(value) || 0;
+  const overdue = number(balanceDetails.overdueAmount);
+  const payable = number(balanceDetails.payableAmount);
+  const pending = number(balanceDetails.pendingChargeDueAmount);
+  const total = number(balanceDetails.totalBalance);
+  const credit = Math.max(number(balanceDetails.availableCredit), total < 0 ? -total : 0);
+  if (overdue > 0) {
+    return balanceDetails.earliestPaymentDateOverdue
+      ? siteText(
+          "itsa-account.lead-overdue-since",
+          "You have {amount} overdue, since {date}. Pay it as soon as you can: HMRC charges interest.",
+          {
+            amount: formatAmount(overdue),
+            date: formatDate(balanceDetails.earliestPaymentDateOverdue),
+          },
+        )
+      : siteText("itsa-account.lead-overdue", "You have {amount} overdue. Pay it as soon as you can: HMRC charges interest.", {
+          amount: formatAmount(overdue),
+        });
+  }
+  if (payable > 0) {
+    return balanceDetails.payableDueDate
+      ? siteText("itsa-account.lead-payable", "You have {amount} to pay by {date}.", {
+          amount: formatAmount(payable),
+          date: formatDate(balanceDetails.payableDueDate),
+        })
+      : siteText("itsa-account.lead-payable-soon", "You have {amount} to pay soon.", { amount: formatAmount(payable) });
+  }
+  if (pending > 0) {
+    return balanceDetails.pendingChargeDueDate
+      ? siteText("itsa-account.lead-pending", "Nothing is due yet. {amount} falls due on {date}.", {
+          amount: formatAmount(pending),
+          date: formatDate(balanceDetails.pendingChargeDueDate),
+        })
+      : siteText("itsa-account.lead-pending-undated", "Nothing is due yet. {amount} falls due later.", { amount: formatAmount(pending) });
+  }
+  if (credit > 0) {
+    return siteText("itsa-account.lead-credit", "You owe nothing, and you have {amount} in credit with HMRC.", {
+      amount: formatAmount(credit),
+    });
+  }
+  return siteText("itsa-account.lead-nothing-owed", "You owe nothing.");
+}
+
 function renderBalance(balanceDetails, failed) {
   const container = document.getElementById("balanceContent");
   if (failed) {
@@ -243,7 +289,7 @@ function renderBalance(balanceDetails, failed) {
     ? element(
         "p",
         { id: "refundRequested" },
-        siteText("itsa-account.refund-requested", "A refund you asked for: {amount}. To claim a refund, use", {
+        siteText("itsa-account.refund-in-progress", "HMRC is dealing with the refund you asked for: {amount}. Follow it in", {
           amount: refundRequested.map((amount) => formatAmount(amount)).join(", "),
         }),
         " ",
@@ -256,6 +302,7 @@ function renderBalance(balanceDetails, failed) {
       )
     : null;
   container.replaceChildren(
+    element("p", { id: "balanceLead", class: "balance-lead" }, balanceLead(balanceDetails)),
     definitionList([
       [siteText("itsa-account.overdue", "Overdue"), optionalAmount(balanceDetails.overdueAmount)],
       [siteText("itsa-account.payable-now", "Payable now"), amountWithDue(balanceDetails.payableAmount, balanceDetails.payableDueDate)],
