@@ -32314,3 +32314,139 @@ cy = '''Rydych yn gweld cyfrif {client} fel ei asiant, gyda chysylltiad CThEF ei
 [strings."itsa-account.agent-client-unnamed"]
 hash = "f4b9fda93c36"
 cy = '''Rydych yn gweld cyfrif eich cleient fel ei asiant, gyda chysylltiad CThEF eich practis.'''
+
+[strings."itsa-account.client-not-authorised"]
+hash = "668f91ef0ef3"
+cy = '''Nid yw eich practis wedi’i awdurdodi i weithredu dros y cleient hwn ar gyfer Treth Incwm. Gwiriwch awdurdodiad y cleient ar dudalen y practis.'''
+
+[strings."itsa-account.client-without-nino"]
+hash = "d5d2fddc3a10"
+cy = '''Nid oes Rhif Yswiriant Gwladol ar gofnod ar gyfer y cleient hwn. Ychwanegwch ef at y cleient ar dudalen y practis, yna agorwch y cyfrif eto.'''
+
+[strings."itsa-account.client-nino-mismatch"]
+hash = "69240f6e385a"
+cy = '''Nid y Rhif Yswiriant Gwladol hwnnw yw rhif y cleient hwn. Agorwch y cyfrif eto o dudalen y practis.'''
+
+[strings."itsa-account.pay-part-overdue-since"]
+hash = "8c50ce01111a"
+cy = '''{amount} yn hwyr ers {date}'''
+
+[strings."itsa-account.pay-part-overdue"]
+hash = "3fbf96035ac0"
+cy = '''{amount} yn hwyr'''
+
+[strings."itsa-account.pay-part-due-by"]
+hash = "cad79c429ea7"
+cy = '''{amount} yn ddyledus erbyn {date}'''
+
+[strings."itsa-account.pay-part-due"]
+hash = "d51dac7c83e6"
+cy = '''{amount} yn ddyledus cyn bo hir'''
+
+[strings."itsa-account.pay-parts-join"]
+hash = "6201111b83a0"
+cy = ''' a '''
+
+[strings."itsa-account.amount-to-pay-now"]
+hash = "510e4916f7c2"
+cy = '''I’w dalu nawr: {amount}. Dyna {parts}.'''
+
+[strings."itsa-account.reject-nino-format"]
+hash = "8e1cc774f585"
+cy = '''Nid yw CThEF yn derbyn y Rhif Yswiriant Gwladol hwn. Gwiriwch ef a darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-from-date-format"]
+hash = "d275a40caf14"
+cy = '''Nid yw’r dyddiad dechrau yn ddyddiad y mae CThEF yn ei dderbyn. Dewiswch ddyddiad o’r dewisydd.'''
+
+[strings."itsa-account.reject-to-date-format"]
+hash = "71762f07165d"
+cy = '''Nid yw’r dyddiad gorffen yn ddyddiad y mae CThEF yn ei dderbyn. Dewiswch ddyddiad o’r dewisydd.'''
+
+[strings."itsa-account.reject-from-date-missing"]
+hash = "a3cc7aa2c39b"
+cy = '''Rhowch ddyddiad dechrau, yna darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-to-date-missing"]
+hash = "f6353180fb74"
+cy = '''Rhowch ddyddiad gorffen, yna darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-range-reversed"]
+hash = "53496c21566a"
+cy = '''Mae’r dyddiad gorffen cyn y dyddiad dechrau. Rhowch y dyddiad gorffen ar ôl y dyddiad dechrau.'''
+
+[strings."itsa-account.reject-date-range"]
+hash = "b3c88175e64f"
+cy = '''Mae CThEF yn darllen 732 diwrnod (dwy flynedd) ar y mwyaf ar y tro. Byrhewch yr ystod dyddiadau a darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-inconsistent-query"]
+hash = "f6fe569d8a59"
+cy = '''Nid yw CThEF yn derbyn y cyfuniad hwn o ddyddiadau a dewisiadau. Cliriwch y dewisiadau nad oes eu hangen arnoch a darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-doc-number-format"]
+hash = "95af38d0b60b"
+cy = '''Nid yw CThEF yn adnabod rhif dogfen y tâl hwn. Darllenwch y cyfrif eto ac agorwch yr hanes o’r rhestr.'''
+
+[strings."itsa-account.reject-payment-lot-format"]
+hash = "57cf021643a4"
+cy = '''Nid yw CThEF yn adnabod rhif lot y taliad hwn. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-payment-lot-item-format"]
+hash = "fc8df550bcb2"
+cy = '''Nid yw CThEF yn adnabod eitem lot y taliad hwn. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-payment-lot-missing"]
+hash = "fa0e2ddbbd93"
+cy = '''Mae CThEF angen rhif lot y taliad ynghyd â’i eitem lot. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-payment-lot-item-missing"]
+hash = "e6f66eb3ec1d"
+cy = '''Mae CThEF angen eitem lot y taliad ynghyd â’i rhif lot. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-tax-year-format"]
+hash = "b857c2b60b71"
+cy = '''Nid yw CThEF yn derbyn y flwyddyn dreth hon. Dewiswch flwyddyn dreth o’r rhestr.'''
+
+[strings."itsa-account.reject-tax-year-not-supported"]
+hash = "6819323449bc"
+cy = '''Mae CThEF yn dal ffigurau codio allan o flwyddyn dreth 2021-22 ymlaen yn unig. Dewiswch 2021-22 neu’n hwyrach.'''
+
+[strings."itsa-account.reject-tax-year-range"]
+hash = "462fd449093b"
+cy = '''Mae blwyddyn dreth yn rhedeg dros ddwy flynedd olynol, fel 2024-25. Dewiswch flwyddyn dreth o’r rhestr.'''
+
+[strings."itsa-account.reject-source-format"]
+hash = "743dd7ebe8b2"
+cy = '''Nid yw CThEF yn derbyn y ffynhonnell hon ar gyfer ffigurau codio allan. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-business-partner"]
+hash = "e7eb7ad3a3d8"
+cy = '''Nid oes gan CThEF gofnod o’r Rhif Yswiriant Gwladol hwn. Gwiriwch y rhif a darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-itsa-contract"]
+hash = "2a8604ef9fe5"
+cy = '''Nid oes gan CThEF gyfrif Treth Incwm ar gyfer y person hwn eto, felly nid oes dim i’w ddarllen.'''
+
+[strings."itsa-account.reject-transaction-id-format"]
+hash = "49b778cbae46"
+cy = '''Nid yw CThEF yn adnabod ID trafodyn y tâl hwn. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-not-authorised"]
+hash = "5d68354f65f8"
+cy = '''Nid yw CThEF yn gadael i’r mewngofnodi hwn weld y cyfrif hwn. Mewngofnodwch i CThEF fel y person y mae’n perthyn iddo, neu fel ei brif asiant.'''
+
+[strings."itsa-account.reject-charge-reference-format"]
+hash = "f203d06541c8"
+cy = '''Nid yw CThEF yn adnabod cyfeirnod y tâl hwn. Darllenwch y cyfrif eto.'''
+
+[strings."sa-pay.now-for-utr"]
+hash = "a8e0137adccc"
+cy = '''Mae hyn yn talu bil Hunanasesiad Cyfeirnod Unigryw y Trethdalwr {utr}. Gwiriwch mai cyfeirnod y person y mae’r bil ar ei gyfer ydyw.'''
+
+[strings."sa-pay.which-account"]
+hash = "c9e503a28b11"
+cy = '''Bydd eich bil yn dweud wrthych pa gyfrif banc i dalu iddo. Os nad oes bil gennych, neu os nad ydych yn siŵr, gallwch dalu i’r naill gyfrif neu’r llall.'''
+
+[strings."sa-pay.wrong-reference"]
+hash = "f5ca6739a80b"
+cy = '''Os defnyddiwch y cyfeirnod anghywir, gall eich taliad gael ei oedi neu ei ddefnyddio i dalu bil treth gwahanol sy’n ddyledus gennych.'''
