@@ -324,7 +324,7 @@ export async function ingestHandler(event) {
         }
 
         if (!resolvedPeriodKey) {
-          logger.error({
+          logger.warn({
             message: "No matching obligation found for date range",
             periodStart,
             periodEnd,

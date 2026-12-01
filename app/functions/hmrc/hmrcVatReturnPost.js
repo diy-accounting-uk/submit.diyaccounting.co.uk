@@ -452,7 +452,7 @@ async function resolvePeriodKeyFromObligations({
   }
 
   const openPeriods = obligationsArray.filter((o) => o.status === "O").map(describeObligationPeriod);
-  logger.error({ message: "No matching obligation found for date range", periodStart, periodEnd, obligations: obligationsArray });
+  logger.warn({ message: "No matching obligation found for date range", periodStart, periodEnd, obligations: obligationsArray });
   await recordSubmissionFailure({
     failure: "obligation-not-matched",
     summary: "VAT return blocked: no open obligation for the requested period",

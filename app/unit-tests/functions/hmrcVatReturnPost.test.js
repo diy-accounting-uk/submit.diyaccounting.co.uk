@@ -22,6 +22,26 @@ import {
 // ---------------------------------------------------------------------------
 // Mock AWS DynamoDB used by bundle management to avoid real AWS calls
 // ---------------------------------------------------------------------------
+// Each logger the handler creates records its calls, so a test can read the level a line went out at.
+const loggedCalls = vi.hoisted(() => []);
+vi.mock("@app/lib/logger.js", async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    createLogger: (bindings) => {
+      const real = original.createLogger(bindings);
+      const recorded = Object.create(real);
+      for (const level of ["debug", "info", "warn", "error", "fatal"]) {
+        recorded[level] = (entry, ...rest) => {
+          loggedCalls.push({ level, message: entry?.message });
+          return real[level](entry, ...rest);
+        };
+      }
+      return recorded;
+    },
+  };
+});
+
 vi.mock("@aws-sdk/lib-dynamodb", () => mockLibDynamoDb);
 vi.mock("@aws-sdk/client-dynamodb", () => mockClientDynamoDb);
 
@@ -235,6 +255,20 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     const body = parseResponseBody(response);
     expect(body.message).toContain("HMRC did not answer in time");
     expect(body.message).toContain("try again");
+  });
+
+  test("logs a period with no matching obligation at warn, which the log errors alarm does not count", async () => {
+    mockObligationsNotFound();
+    loggedCalls.length = 0;
+
+    const event = buildHmrcEvent({
+      headers: hmrcGrantHeader("test-token"),
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+    });
+    const response = await hmrcVatReturnPostHandler(event);
+    expect(response.statusCode).toBe(400);
+    const noObligation = loggedCalls.filter((call) => call.message === "No matching obligation found for date range");
+    expect(noObligation.map((call) => call.level)).toEqual(["warn"]);
   });
 
   test("returns 400 when no matching obligation found for period dates", async () => {
