@@ -34639,14 +34639,6 @@ cy = '''Eitemau eithriadol'''
 hash = "094d100b59be"
 cy = '''Digwyddiadau ar ôl y cyfnod adrodd'''
 
-[strings."ch-small-company.name-of-the-parent-undertaking-df0fee"]
-hash = "df0fee9924bb"
-cy = '''Enw’r ymgymeriad rhiant'''
-
-[strings."ch-small-company.registered-office-of-the-parent-undertaking-212a43"]
-hash = "212a4343b033"
-cy = '''Swyddfa gofrestredig yr ymgymeriad rhiant'''
-
 [strings."ch-small-company.related-party-transactions-7325c5"]
 hash = "7325c5f186cc"
 cy = '''Trafodion â phartïon cysylltiedig'''
@@ -34702,3 +34694,12 @@ cy = '''Costau dosbarthu'''
 [strings."accounts-line.distribution-costs-hint"]
 hash = "ff61a04b9e49"
 cy = '''Costau gwerthu a danfon nwyddau a gwasanaethau’r cwmni, fel cludiant a hysbysebu.'''
+
+# == The small company accounts form's parent undertaking under Schedule 1 paragraph 65, ids ch-small-company.* ==
+[strings."ch-small-company.parent-of-the-smallest-group-that-9ce640"]
+hash = "9ce6403b0a70"
+cy = '''Rhiant y grŵp lleiaf sy’n llunio cyfrifon grŵp sy’n cynnwys y cwmni'''
+
+[strings."ch-small-company.its-registered-office-or-its-principal-61537b"]
+hash = "61537b08076b"
+cy = '''Ei swyddfa gofrestredig, neu ei brif fan busnes os yw’n anghorfforedig'''
