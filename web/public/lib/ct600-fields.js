@@ -2469,14 +2469,30 @@ export function microNetAssetsOf(sheet) {
 }
 
 /**
+ * The small company profit and loss lines in the shape the Company Tax Return's accounts section
+ * holds: other operating income, such as grants, counts in turnover as trading income, and the
+ * distribution costs and interest payable count in administrative expenses, so the profit before tax
+ * is the same.
+ * @param {object} year - the small company profit and loss lines
+ */
+export function ct600ProfitAndLossFromSmall(year) {
+  const { distributionCosts = 0, otherOperatingIncome = 0, interestPayable = 0, ...lines } = year;
+  const turnover = year.turnover + otherOperatingIncome;
+  const administrativeExpenses = year.administrativeExpenses + distributionCosts + interestPayable;
+  const grossProfit = turnover - year.costOfSales;
+  return { ...lines, turnover, grossProfit, administrativeExpenses, operatingProfit: grossProfit - administrativeExpenses };
+}
+
+/**
  * A micro-entity's profit and loss account from a small company's: interest receivable is other
  * income, the cost of sales is the raw materials and consumables, and the administrative expenses
- * less the staff costs and the depreciation are other charges.
- * @param {object} year - the small company profit and loss lines
+ * less the staff costs and the depreciation are other charges, after ct600ProfitAndLossFromSmall.
+ * @param {object} smallYear - the small company profit and loss lines
  * @param {number} depreciation - the depreciation written off in the year
  * @param {number} staffCosts - the staff costs within the administrative expenses
  */
-export function microProfitAndLossFromSmall(year, depreciation, staffCosts) {
+export function microProfitAndLossFromSmall(smallYear, depreciation, staffCosts) {
+  const year = ct600ProfitAndLossFromSmall(smallYear);
   return {
     turnover: year.turnover,
     otherIncome: year.interestReceivable,
@@ -3382,7 +3398,7 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
         directors: accounts.directors?.length ? accounts.directors : [accounts.directorName].filter(Boolean),
         balanceSheet: accounts.balanceSheet,
         directorsAdvances: accounts.directorsAdvances,
-        profitAndLoss: { currentYear: accounts.profitAndLoss.currentYear },
+        profitAndLoss: { currentYear: ct600ProfitAndLossFromSmall(accounts.profitAndLoss.currentYear) },
         fixedAssetNote: Object.keys(accounts.fixedAssetNote ?? {}).length > 0 ? accounts.fixedAssetNote : undefined,
       },
     }),
@@ -3435,7 +3451,7 @@ function microEntries(figures, accounts, microAccounts) {
   }
   const current = microAccounts.balanceSheet?.currentYear ?? {};
   const micro = qualifiesAsMicroEntity({
-    turnover: accounts.profitAndLoss.currentYear.turnover,
+    turnover: ct600ProfitAndLossFromSmall(accounts.profitAndLoss.currentYear).turnover,
     balanceSheetTotal: (current.fixedAssets ?? 0) + (current.currentAssets ?? 0),
     employees: microAccounts.averageNumberOfEmployees ?? accounts.averageNumberOfEmployees ?? 0,
   });

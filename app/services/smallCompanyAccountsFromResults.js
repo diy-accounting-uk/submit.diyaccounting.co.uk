@@ -237,8 +237,8 @@ const BANK_INTEREST_PAID_CELL = "B35";
  */
 export function smallCompanyFormat1ProfitAndLossFromResults(results) {
   const published = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
-  const otherOperatingIncome = Math.round(results["PubP&L"].F8 ?? 0);
-  const interestPayable = Math.round(results["MnthP&L"]?.[BANK_INTEREST_PAID_CELL] ?? 0);
+  const otherOperatingIncome = Math.round(results["PubP&L"].F8 ?? 0) || 0;
+  const interestPayable = Math.round(results["MnthP&L"]?.[BANK_INTEREST_PAID_CELL] ?? 0) || 0;
   const turnover = published.turnover - otherOperatingIncome;
   const grossProfit = turnover - published.costOfSales;
   const administrativeExpenses = published.administrativeExpenses - interestPayable;
@@ -276,9 +276,9 @@ export function smallCompanyFormat2ProfitAndLossFromResults(results) {
       "The book's product carries no published profit and loss account; only a Company (ltd) book answers small company accounts",
     );
   const at = (cell) => monthly[cell] ?? 0;
-  const otherOperatingIncome = Math.round(published.F8 ?? 0);
+  const otherOperatingIncome = Math.round(published.F8 ?? 0) || 0;
   const turnover = Math.round(published.F9 ?? 0) - otherOperatingIncome;
-  const interestPayable = Math.round(at(BANK_INTEREST_PAID_CELL));
+  const interestPayable = Math.round(at(BANK_INTEREST_PAID_CELL)) || 0;
   const rawMaterialsConsumables = Math.round(at("B11"));
   const otherExternalCharges = Math.round(at("B12") + at("B13"));
   const staffCosts = Math.round(at("B18") + at("B19") + at("B20"));
