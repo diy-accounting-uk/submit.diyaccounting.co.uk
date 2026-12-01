@@ -2,7 +2,17 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 import { describe, it, expect } from "vitest";
-import { readEtsInputs, runEtsExchange, runTestInLiveExchange, tamperCasePassed, tamperIrmark } from "../../../scripts/lib/etsCt600.js";
+import {
+  breakBusinessRule,
+  breakSchema,
+  etsOptionRefusals,
+  readEtsInputs,
+  rejectionCasePassed,
+  runEtsDataRequest,
+  runEtsExchange,
+  runTestInLiveExchange,
+  tamperIrmark,
+} from "../../../scripts/lib/etsCt600.js";
 
 const complete = {
   HMRC_CT_ETS_SENDER_ID: "sender",
@@ -166,19 +176,126 @@ describe("the tampered IRmark case", () => {
   });
 
   it("passes on 2021 and a delete", async () => {
-    expect(tamperCasePassed(await run([error2021, govTalk("response")]))).toBe(true);
+    expect(rejectionCasePassed(await run([error2021, govTalk("response")]), { errorNumber: "2021" })).toBe(true);
   });
 
   it("fails when the return is accepted", async () => {
-    expect(tamperCasePassed(await run([govTalk("response"), govTalk("response")]))).toBe(false);
+    expect(rejectionCasePassed(await run([govTalk("response"), govTalk("response")]), { errorNumber: "2021" })).toBe(false);
   });
 
   it("fails on another error", async () => {
     const other = error2021.replace("2021", "1046");
-    expect(tamperCasePassed(await run([other, govTalk("response")]))).toBe(false);
+    expect(rejectionCasePassed(await run([other, govTalk("response")]), { errorNumber: "2021" })).toBe(false);
   });
 
   it("fails when the delete fails", async () => {
-    expect(tamperCasePassed(await run([error2021, "<x/>"], 500))).toBe(false);
+    expect(rejectionCasePassed(await run([error2021, "<x/>"], 500), { errorNumber: "2021" })).toBe(false);
+  });
+});
+
+describe("a return that breaks one business rule or the schema", () => {
+  const envelope =
+    "<CompanyTaxCalculation><CorporationTax>1900.00</CorporationTax><NetCorporationTaxChargeable>1900.00</NetCorporationTaxChargeable></CompanyTaxCalculation>";
+  const error = (number, type) =>
+    govTalk("error").replace(
+      "<GovTalkDetails><Keys/></GovTalkDetails>",
+      `<GovTalkDetails><Keys/><GovTalkErrors><Error><RaisedBy>ChRIS</RaisedBy><Number>${number}</Number><Type>${type}</Type><Text>refused</Text></Error></GovTalkErrors></GovTalkDetails>`,
+    );
+  const run = (answers, deleteStatus = 200) => {
+    const queue = [...answers];
+    return runEtsExchange({
+      submissionXml: "<GovTalkMessage/>",
+      post: async (url, xml) => ({ status: xml.includes("<Function>delete</Function>") ? deleteStatus : 200, data: queue.shift() }),
+      wait: async () => {},
+    });
+  };
+
+  it("raises box 440 by one pound and leaves box 430 as it was", () => {
+    const broken = breakBusinessRule(envelope);
+    expect(broken).toContain("<NetCorporationTaxChargeable>1901.00</NetCorporationTaxChargeable>");
+    expect(broken).toContain("<CorporationTax>1900.00</CorporationTax>");
+  });
+
+  it("puts text where the schema asks for an amount in box 440", () => {
+    expect(breakSchema(envelope)).toContain("<NetCorporationTaxChargeable>not-an-amount</NetCorporationTaxChargeable>");
+  });
+
+  it("refuses a return with no box 440 to change", () => {
+    expect(() => breakBusinessRule("<CompanyTaxCalculation/>")).toThrow(/no box 440/);
+    expect(() => breakSchema("<CompanyTaxCalculation/>")).toThrow(/no box 440/);
+  });
+
+  it("passes when HMRC answers any error and the delete goes through", async () => {
+    expect(rejectionCasePassed(await run([error("3001", "schema"), govTalk("response")]))).toBe(true);
+    expect(rejectionCasePassed(await run([error("9999", "business"), govTalk("response")]))).toBe(true);
+  });
+
+  it("fails when HMRC accepts the return or the delete fails", async () => {
+    expect(rejectionCasePassed(await run([govTalk("response"), govTalk("response")]))).toBe(false);
+    expect(rejectionCasePassed(await run([error("3001", "schema"), "<x/>"], 500))).toBe(false);
+  });
+});
+
+describe("etsOptionRefusals", () => {
+  it("lets one ETS case run with --ets", () => {
+    for (const flag of ["--tamper-irmark", "--break-rule", "--break-schema", "--data-request"]) {
+      expect(etsOptionRefusals(["--ets", flag]), flag).toEqual([]);
+    }
+    expect(etsOptionRefusals(["--ets", "--micro"])).toEqual([]);
+    expect(etsOptionRefusals(["--ets", "--scenario", "fixtures/ct-scenarios/short-period.json"])).toEqual([]);
+  });
+
+  it("refuses an ETS case without --ets", () => {
+    expect(etsOptionRefusals(["--break-rule"])).toEqual(["--break-rule works only with --ets."]);
+  });
+
+  it("refuses two ETS cases at once", () => {
+    expect(etsOptionRefusals(["--ets", "--tamper-irmark", "--break-schema"])).toEqual([
+      "--tamper-irmark and --break-schema cannot run together; give one of them.",
+    ]);
+  });
+
+  it("refuses an ETS case with a scenario", () => {
+    expect(etsOptionRefusals(["--ets", "--data-request", "--scenario", "x.json"])).toEqual(["--scenario takes none of --data-request."]);
+  });
+});
+
+describe("runEtsDataRequest", () => {
+  const listResponse =
+    '<GovTalkMessage xmlns="http://www.govtalk.gov.uk/CM/envelope"><EnvelopeVersion>2.0</EnvelopeVersion><Header><MessageDetails><Class>HMRC-CT-CT600</Class><Qualifier>response</Qualifier><Function>list</Function><TransactionID>0A1B</TransactionID></MessageDetails></Header><GovTalkDetails><Keys/></GovTalkDetails><Body><StatusReport><SenderID>sender</SenderID><StartTimeStamp>01/12/2026 00:00:00</StartTimeStamp><EndTimeStamp>01/12/2026 12:00:00</EndTimeStamp></StatusReport></Body></GovTalkMessage>';
+
+  it("posts one DATA_REQUEST to ETS with GatewayTest and the transaction ID, and reads the list response", async () => {
+    const calls = [];
+    const result = await runEtsDataRequest({
+      senderId: "sender",
+      password: "secret-password",
+      transactionId: "0A1B",
+      since: new Date(Date.UTC(2026, 10, 30)),
+      post: async (url, xml) => {
+        calls.push({ url, xml });
+        return { status: 200, data: listResponse };
+      },
+    });
+    expect(result.ok).toBe(true);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe("https://test-transaction-engine.tax.service.gov.uk/submission");
+    expect(calls[0].xml).toContain("<Function>list</Function>");
+    expect(calls[0].xml).toContain("<GatewayTest>1</GatewayTest>");
+    expect(calls[0].xml).toContain("<TransactionID>0A1B</TransactionID>");
+    expect(calls[0].xml).toContain("<StartDate>30/11/2026</StartDate>");
+    expect(result.transcript.map((entry) => entry.label)).toEqual(["data-request", "data-response"]);
+    expect(result.transcript[0].xml).not.toContain("secret-password");
+  });
+
+  it("is not ok when ETS answers an error, and throws on an HTTP failure", async () => {
+    const errorAnswer = govTalk("error").replace(
+      "<GovTalkDetails><Keys/></GovTalkDetails>",
+      "<GovTalkDetails><Keys/><GovTalkErrors><Error><RaisedBy>Gateway</RaisedBy><Number>1046</Number><Type>fatal</Type><Text>Authentication Failure</Text></Error></GovTalkErrors></GovTalkDetails>",
+    );
+    const refused = await runEtsDataRequest({ senderId: "s", password: "p", post: async () => ({ status: 200, data: errorAnswer }) });
+    expect(refused.ok).toBe(false);
+    await expect(runEtsDataRequest({ senderId: "s", password: "p", post: async () => ({ status: 503, data: "" }) })).rejects.toThrow(
+      /HTTP 503 to the DATA_REQUEST/,
+    );
   });
 });

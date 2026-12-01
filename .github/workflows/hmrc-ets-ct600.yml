@@ -2,68 +2,99 @@
 # Copyright (C) 2006-2026 DIY Accounting Limited
 
 name: hmrc-ets-ct600
-run-name: "CT600 through HMRC's External Test Service"
+run-name: "CT600 through HMRC's External Test Service${{ inputs.case && format(' ({0})', inputs.case) || '' }}"
 #
-# Files the book fixture's CT600 with HMRC's External Test Service under the SDST test
-# credentials, polls the acknowledgement, deletes the submission, then files the same return with a
-# changed IRmark (expects error 2021) and, when asked, the agent case. A later case runs even when an
-# earlier one failed. The transcripts are uploaded with the gateway user ID and password blanked.
+# Files each kind of CT600 the product builds with HMRC's External Test Service under the SDST test
+# credentials, one case after another: the small company book, a micro-entity, CT600A, an amended
+# return, an agent's return and each scenario in fixtures/ct-scenarios/. Each is polled to its final
+# response and deleted. Then the cases ETS should refuse: a changed IRmark (error 2021), a return that
+# breaks one business rule and a return that breaks the schema, each polled to its error and deleted.
+# Last, one DATA_REQUEST and its DATA_RESPONSE. Every case runs whatever the others answered. The
+# transcripts are uploaded per case with the gateway user ID and password blanked.
 
 on:
   workflow_dispatch:
     inputs:
-      agent:
-        type: boolean
-        description: "File as a practice for its client (the agent case)"
+      case:
+        type: string
+        description: "Run one case by its name (company, micro, loans, amended, agent, scenario-<name>, tamper-irmark, break-rule, break-schema, data-request). Empty runs every case."
         required: false
-        default: false
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   ets-ct600:
-    name: "CT600 through ETS"
+    name: "CT600 through ETS: ${{ matrix.name }}"
     runs-on: ubuntu-24.04
     environment: ci
+    strategy:
+      fail-fast: false
+      # One case at a time: HMRC's gateway has answered bursts of posts with an access denied page.
+      max-parallel: 1
+      matrix:
+        include:
+          - name: company
+            args: ""
+          - name: micro
+            args: "--micro"
+          - name: loans
+            args: "--loans"
+          - name: amended
+            args: "--amended"
+          - name: agent
+            args: ""
+            agent: "DIY Accounting Test Practice"
+          - name: scenario-marginal-relief-small
+            args: "--scenario fixtures/ct-scenarios/marginal-relief-small.json"
+          - name: scenario-micro-entity-loss
+            args: "--scenario fixtures/ct-scenarios/micro-entity-loss.json"
+          - name: scenario-short-period
+            args: "--scenario fixtures/ct-scenarios/short-period.json"
+          - name: scenario-long-period-part-1
+            args: "--scenario fixtures/ct-scenarios/long-period-part-1.json"
+          - name: scenario-long-period-part-2
+            args: "--scenario fixtures/ct-scenarios/long-period-part-2.json"
+          - name: tamper-irmark
+            args: "--tamper-irmark"
+          - name: break-rule
+            args: "--break-rule"
+          - name: break-schema
+            args: "--break-schema"
+          - name: data-request
+            args: "--data-request"
     steps:
       - name: Checkout
+        if: inputs.case == '' || inputs.case == matrix.name
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Node
+        if: inputs.case == '' || inputs.case == matrix.name
         uses: ./.github/actions/setup-toolchain
         with:
           npm-install: ignore-scripts
 
-      - name: Company case
-        run: node scripts/hmrc-tpvs-ct600.js --ets --out target/hmrc-ets/company
+      - name: "File the case with ETS"
+        if: inputs.case == '' || inputs.case == matrix.name
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r -a caseArgs <<< "$CASE_ARGS"
+          if [ -n "$AGENT_NAME" ]; then caseArgs+=(--agent "$AGENT_NAME"); fi
+          node scripts/hmrc-tpvs-ct600.js --ets "${caseArgs[@]}" --out "target/hmrc-ets/$CASE_NAME"
         env:
-          HMRC_CT_ETS_SENDER_ID: ${{ secrets.HMRC_CT_ETS_SENDER_ID }}
-          HMRC_CT_ETS_PASSWORD: ${{ secrets.HMRC_CT_ETS_PASSWORD }}
-          HMRC_CT_ETS_UTR: ${{ secrets.HMRC_CT_ETS_UTR }}
-          HMRC_CT_VENDOR_ID: "9873"
-
-      - name: Tampered IRmark case (expects error 2021, then delete)
-        if: always()
-        run: node scripts/hmrc-tpvs-ct600.js --ets --tamper-irmark --out target/hmrc-ets/tamper
-        env:
-          HMRC_CT_ETS_SENDER_ID: ${{ secrets.HMRC_CT_ETS_SENDER_ID }}
-          HMRC_CT_ETS_PASSWORD: ${{ secrets.HMRC_CT_ETS_PASSWORD }}
-          HMRC_CT_ETS_UTR: ${{ secrets.HMRC_CT_ETS_UTR }}
-          HMRC_CT_VENDOR_ID: "9873"
-
-      - name: Agent case
-        if: always() && inputs.agent
-        run: node scripts/hmrc-tpvs-ct600.js --ets --agent "DIY Accounting Test Practice" --out target/hmrc-ets/agent
-        env:
+          CASE_NAME: ${{ matrix.name }}
+          CASE_ARGS: ${{ matrix.args }}
+          AGENT_NAME: ${{ matrix.agent || '' }}
           HMRC_CT_ETS_SENDER_ID: ${{ secrets.HMRC_CT_ETS_SENDER_ID }}
           HMRC_CT_ETS_PASSWORD: ${{ secrets.HMRC_CT_ETS_PASSWORD }}
           HMRC_CT_ETS_UTR: ${{ secrets.HMRC_CT_ETS_UTR }}
           HMRC_CT_VENDOR_ID: "9873"
 
       - name: Upload the redacted transcript
-        if: always()
+        if: always() && (inputs.case == '' || inputs.case == matrix.name)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: hmrc-ets-ct600-transcript
+          name: hmrc-ets-ct600-${{ matrix.name }}
           path: target/hmrc-ets/
           if-no-files-found: warn
