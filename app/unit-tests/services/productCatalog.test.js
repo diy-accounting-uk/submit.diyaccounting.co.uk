@@ -209,7 +209,7 @@ describe("productCatalogHelper", () => {
     expect(activity.tokenCost).toBe(0);
     expect(activity.metered).toBe(true);
     expect(activity.paths).toEqual(["hmrc/itsa/cisDeductions.html"]);
-    expect(bundlesForActivity(catalog, "itsa-cis")).toEqual(bundlesForActivity(catalog, "self-employed"));
+    expect(bundlesForActivity(catalog, "itsa-cis")).toEqual(bundlesForActivity(catalog, "self-employed-year-end"));
     expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
     expect(activity.environments).not.toContain("prod");
   });
