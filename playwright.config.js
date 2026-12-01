@@ -174,6 +174,14 @@ export default defineConfig({
       timeout: 300_000,
     },
     {
+      name: "itsaIncomeBehaviour",
+      testDir: "behaviour-tests",
+      testMatch: ["**/itsaIncome.behaviour.test.js"],
+      workers: 1,
+      outputDir: "./target/behaviour-test-results/",
+      timeout: 300_000,
+    },
+    {
       name: "itsaFinalDeclarationBehaviour",
       testDir: "behaviour-tests",
       testMatch: ["**/itsaFinalDeclaration.behaviour.test.js"],
