@@ -174,6 +174,14 @@ export default defineConfig({
       timeout: 300_000,
     },
     {
+      name: "itsaAccountBehaviour",
+      testDir: "behaviour-tests",
+      testMatch: ["**/itsaAccount.behaviour.test.js"],
+      workers: 1,
+      outputDir: "./target/behaviour-test-results/",
+      timeout: 300_000,
+    },
+    {
       name: "getVatPenaltiesBehaviour",
       testDir: "behaviour-tests",
       testMatch: ["**/getVatPenalties.behaviour.test.js"],
