@@ -32317,9 +32317,9 @@ cy = '''Sail paratoi yn lle busnes gweithredol'''
 hash = "63423c5bc597"
 cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''
 
-[strings."itsa-dashboard.13-your-income-tax-account-dad891"]
-hash = "dad8914d37ee"
-cy = '''13. Eich cyfrif Treth Incwm'''
+[strings."itsa-dashboard.14-your-income-tax-account-b83c89"]
+hash = "b83c898a10c1"
+cy = '''14. Eich cyfrif Treth Incwm'''
 
 [strings."itsa-dashboard.see-what-you-owe-hmrc-and-469c65"]
 hash = "469c65b56745"
