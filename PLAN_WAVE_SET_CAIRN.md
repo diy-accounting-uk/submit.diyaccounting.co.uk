@@ -46,7 +46,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 |---|---|---|
 | spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP11 | 23 |
 | diy-accounting-archive | ARC1 | 1 |
-| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, ERA1, DEP1, HAS1, PII5, PII21, GAP17, GAP18, PII10 | 40 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, ERA1, DEP1, HAS1, AL43, AL44, PII5, PII21, GAP17, GAP18, PII10 | 42 |
 
 **Beside** (PII12c open; GAP1's section 8 is on `main` 2026-12-01; no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception, or runs reads and approved writes):
 
@@ -64,7 +64,6 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | OCT7, CT25, CT26 | 4 | wait on CT37 and on SDST |
 | OOS17, OPAY1, CHL1, PAY7, ODSC2, CHL2 | 4 | wait on a third party or the operator |
 | CFQ1, OPII12, OQY05 | 4 | wait on AWS Support or the operator |
-| AL43, AL44 | — | boarded after the set was defined; asked 2026-12-01 |
 
 ## Waves: spreadsheets
 
@@ -232,6 +231,8 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 | gaap-format1 | GAP16 | Sonnet | the W4 list, with `app/services/companiesHouseLastAccounts.js` |
 | deps | DEP1 | Sonnet | `package.json` overrides, `package-lock.json` |
 | hmrc-assert | HAS1 | Sonnet | `infra/hmrc/hmrc-assert.js`, `infra/hmrc/hmrc.toml`, `app/unit-tests/scripts/hmrcAssert.test.js` |
+| al43-obligation | AL43 | Haiku | `app/functions/hmrc/hmrcVatReturnGet.js`, `hmrcVatReturnPost.js` and their unit tests |
+| al44-probe | AL44 | Sonnet | `GithubProbeAlarm` in `ObservabilityStack.java`, `ObservabilityStackTest.java` |
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`.
 
