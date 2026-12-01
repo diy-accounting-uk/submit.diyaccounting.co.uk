@@ -215,6 +215,114 @@ The session decided these on the operator's instruction of 2026-11-30. Round 4's
 | LD15 | The bundles that save the book to the account: resident-pro, resident-tax-agent and resident-pro-comp as today, and resident-vat, resident-ltd (and their -comp passes) and resident-guest added (`../private.diyaccounting.co.uk/engineering/diya-gl-product/research/ai-and-tiers.md` section 1). | A filing journey ends in a saved book; the phone route needs one. The reasons to move up to Resident Pro become both filings, Income Tax and DIY Accounting AI. |
 | LD16 | `years.html` and `options.html` are design records, not product pages. The product has the live band only. | The review read them as a team's pages. |
 
+## Records and reports
+
+The operator asked for "the full scope of reasonable reports a business might be asked to produce or a bookkeeper expected to produce or retain" (2026-12-01). This section lists that scope for a UK sole trader, partnership, LLP and small limited company. Each entry names who asks or why, and the state in diya-gl today: `have`, `part` (some of it, named) or `gap`. The gaps, grouped into tasks, are in `PLAN_DIYA_GL_RECORDS_GAPS.md`. Submit and the existing plans already own the filings themselves; this section is about what the book produces and keeps behind them.
+
+### RR-A. Returns and filings the business makes
+
+| # | Return or filing | Who, how often | diya-gl |
+|---|---|---|---|
+| RR1 | VAT return (nine boxes) | HMRC, quarterly or monthly, MTD | have (`derive_vat_return`) |
+| RR2 | MTD Income Tax quarterly updates and final declaration | HMRC, sole traders and landlords over the threshold, from April 2026 | part (SE figures; Submit files) |
+| RR3 | Self Assessment SA100 with SA103/SA105, SA800 for a partnership | HMRC, yearly | part (SA103F figures; no SA800) |
+| RR4 | Company Tax Return CT600 with computations | HMRC, yearly | have (`derive_company_tax_return`) |
+| RR5 | Annual accounts (micro-entity, small) | Companies House, yearly | have (`derive_*_accounts`) |
+| RR6 | Confirmation statement | Companies House, yearly | part (registers; Submit files) |
+| RR7 | PAYE RTI: FPS each pay run, EPS monthly | HMRC | part (PII8 lists what an FPS needs) |
+| RR8 | P60 to each employee, P11D and P11D(b) | employees and HMRC, yearly | gap |
+| RR9 | CIS monthly return and payment and deduction statements | HMRC and subcontractors, monthly | gap (CIS suffered held; CIS deducted not reported) |
+| RR10 | Pension auto-enrolment declaration of compliance and re-enrolment | The Pensions Regulator, every 3 years | gap |
+| RR11 | EC Sales List and Intrastat | HMRC, Northern Ireland goods trade only | gap (niche) |
+
+### RR-B. Records the law requires the business to keep
+
+| # | Record | Why | Keep for |
+|---|---|---|---|
+| RR12 | Sales and purchase records with invoices and receipts | HMRC; VAT Regs 1995 reg 31 | SA 5 yrs after 31 Jan; company 6 yrs; VAT 6 yrs |
+| RR13 | VAT account and digital links | VAT Regs 1995 reg 32; MTD | 6 yrs |
+| RR14 | Bank, card and loan statements | HMRC | as RR12 |
+| RR15 | Payroll records: pay, deductions, SSP, SMP | PAYE regulations | 3 yrs after the tax year |
+| RR16 | Minimum wage records | NMW Regs 2015 | 6 yrs |
+| RR17 | Auto-enrolment records | Pensions Regulator | 6 yrs (opt-outs 4 yrs) |
+| RR18 | CIS records: verifications, deductions | CIS regulations | 3 yrs after the tax year |
+| RR19 | Statutory registers: members, directors, PSCs, charges | Companies Act 2006 | while the company exists |
+| RR20 | Board and members' minutes and resolutions | CA 2006 s355 | 10 yrs |
+| RR21 | Dividend vouchers and the reserves they came from | CA 2006 s830; HMRC | as RR12 |
+| RR22 | Asset records for capital allowances | HMRC | while claimed, plus as RR12 |
+| RR23 | Mileage, use of home, private use workings | HMRC | as RR12 |
+| RR24 | Cash takings: Z readings, till rolls | HMRC (cash businesses) | as RR12 |
+| RR25 | Import VAT: C79, postponed accounting statements | HMRC | 6 yrs |
+
+The state for every RR-B record: the book holds the entries and RR19's registers; it holds a source document only as a reference string (`documentReference`); it has no retention marker. Gaps RG9 and RG10.
+
+### RR-C. Bookkeeping reports a bookkeeper produces at each period end
+
+| # | Report | diya-gl |
+|---|---|---|
+| RR26 | Trial balance, any period, with comparatives | have (`trial_balance`) |
+| RR27 | Nominal ledger with running balances | part (`lines`; no running balance) |
+| RR28 | Day books: sales, purchases, cash book, journal list | part (`lines` filters) |
+| RR29 | Aged debtors and aged creditors | gap |
+| RR30 | Customer and supplier statements | gap |
+| RR31 | Bank reconciliation with open items, signed off | part (Company statement check only) |
+| RR32 | VAT return detail by box, and VAT control account | part (largest lines behind boxes 1 and 4) |
+| RR33 | Control accounts: debtors, creditors, PAYE, pensions, suspense at zero | part (`checks`) |
+| RR34 | Director's loan account statement and s455 exposure | part (balance only) |
+| RR35 | Accruals, prepayments and deferred income schedule | part (PII2, PII4) |
+| RR36 | Fixed asset register, depreciation and capital allowances | have (Schedule); GAP7, GAP8 add more |
+| RR37 | Stock and work in progress valuation | part (GAP6 adds the lower of cost and price) |
+| RR38 | Payroll summary, PAYE due by month, pensions due | have (PII8, PII15) |
+| RR39 | Dividends declared against distributable reserves | part (register; no reserves check) |
+| RR40 | Year-end adjustments list with workings | part (journals; no workings) |
+| RR41 | Exceptions: duplicates, gaps in numbering, unposted lines | part (`checks`) |
+
+### RR-D. Management reports for the owner
+
+| # | Report | diya-gl |
+|---|---|---|
+| RR42 | Profit and loss by month, year to date, against last year | have (MnthP&L, PubP&L) |
+| RR43 | Balance sheet with comparatives | have (Company); GAP11 adds the prior year |
+| RR44 | Cash flow and cash runway | gap |
+| RR45 | Budget and forecast against actual | gap |
+| RR46 | Key figures: gross margin, overheads, debtor and creditor days | gap |
+| RR47 | Tax set-aside: VAT, Corporation Tax or Income Tax to date | part (GLP4 and engine item 7 plan it) |
+| RR48 | Top customers and suppliers, spend by category | part (`lines` grouping) |
+
+### RR-E. Audit history a well-run finance function keeps
+
+| # | Record | diya-gl |
+|---|---|---|
+| RR49 | Append-only entry log: entered, posted, by whom | part (versions; no "by whom") |
+| RR50 | Change history: before, after, who, when, why | part (`undo_book_change`; no reason) |
+| RR51 | Corrections by reversal, never by deletion | part (`reverseEntry`; `remove_line` deletes) |
+| RR52 | Period close and lock; reopen with a reason | part (filings lock, PII19, PII20) |
+| RR53 | Filing register with figures, IDs and receipts | have (filings register, Submit receipts) |
+| RR54 | Import log: source file, hash, rows, balance check | gap |
+| RR55 | Master data changes: chart, VAT settings, supplier bank details | gap |
+| RR56 | Approval of large journals and payments | gap |
+| RR57 | Source document attached to each entry | part (reference string; GLP2) |
+| RR58 | Access history: sign-ins and grants | have in Submit (account activity), not in the book |
+
+### RR-F. Packs the business hands to others
+
+| # | Pack | Who asks | diya-gl |
+|---|---|---|---|
+| RR59 | Year-end handover for the accountant, by structure (below) | accountant | gap |
+| RR60 | Compliance check pack: each return figure to ledger, entries, documents | HMRC, Sch 36 FA 2008 | gap |
+| RR61 | Lender pack: accounts, management accounts, aged debtors, cash flow, tax overviews | bank, invoice finance, mortgage | gap |
+| RR62 | Insurer pack: turnover, wage roll, asset values | insurer | part (figures exist) |
+| RR63 | Due diligence pack for a buyer or investor | buyer | gap |
+| RR64 | Grant and R&D claim records: project costs and staff time | funder, HMRC | gap |
+
+RR59 by structure:
+
+- **Every structure:** every statement for the period; sales and purchase records; who owes and is owed at the year end; stock; assets bought and sold; loans and hire purchase; VAT returns; payroll year-end records; last year's accounts and returns; HMRC letters; unusual items; and the accountant's engagement letter, ID checks under the Money Laundering Regulations 2017 and the signed letter of representation.
+- **Sole trader:** UTR and NI number, drawings, capital introduced, private use, other income, payments on account, the 2023-24 transition profit.
+- **Partnership:** agreement and profit shares, each partner's capital, current account and drawings, the partnership UTR. The book has no partnership type (RG8).
+- **LLP:** the members' agreement, members' interests, designated members, Companies House details.
+- **Limited company:** the registers, minutes and dividend vouchers, director's loan movements, directors' pay, share issues, Corporation Tax paid, related parties, events after the year end, the going concern view, the UTR and the authentication code.
+
 ## The design
 
 The design canvas, every screen at 1440 and 390 wide with the decisions applied: https://claude.ai/artifact/Q44nrtJ14db8yR5DBvu1Mt. The summary page (decisions, tiers, tasks): https://claude.ai/artifact/9pY5kZVUHTMtmoBTnirZsr.
