@@ -29,6 +29,7 @@ window.WELSH_TEXT = {
   "account-activity.signed-in-with": "Wedi mewngofnodi gyda {provider}",
   "account-activity.subscription-started": "Tanysgrifiad wedi dechrau",
   "account-activity.vat-return-sent": "Ffurflen TAW wedi’i hanfon at CThEF",
+  "account-activity.where-and-country": "{where}, {country}",
   "account-activity.where-assistant": "Cynorthwyydd AI",
   "account-activity.where-diya-gl": "DIYA-GL",
   "account-activity.where-website": "Y wefan hon",

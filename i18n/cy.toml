@@ -32151,10 +32151,6 @@ cy = '''Dim gweithgarwch ar y cyfrif eto.'''
 hash = "d49f323b53c8"
 cy = '''<a href="account-activity.html">Gweithgarwch eich cyfrif</a>: pryd y gwnaethoch fewngofnodi a beth wnaethoch gyda’ch cyfrif.'''
 
-[strings."privacy.your-account-activity-each-sign-in-f99c73"]
-hash = "f99c736fcd8b"
-cy = '''Gweithgarwch eich cyfrif (pob mewngofnodi gyda’i ddarparwr, a phob bwndel, ffeilio, cadw llyfr DIYA-GL a rhoi mynediad CThEF), a ddangosir i chi ar dudalen gweithgarwch y cyfrif. Ni chedwir cyfeiriad IP.'''
-
 [strings."privacy.13-months-efae70"]
 hash = "efae70095fc4"
 cy = '''13 mis'''
@@ -32182,3 +32178,11 @@ cy = '''Mynediad CThEF wedi’i ddileu'''
 [strings."account-activity.companies-house-access-granted"]
 hash = "cb17b98f00d9"
 cy = '''Mynediad Tŷ’r Cwmnïau wedi’i roi'''
+
+[strings."account-activity.where-and-country"]
+hash = "17a9429ecac2"
+cy = '''{where}, {country}'''
+
+[strings."privacy.your-account-activity-each-sign-in-b9f594"]
+hash = "b9f5947ec99b"
+cy = '''Gweithgarwch eich cyfrif (pob mewngofnodi gyda’i ddarparwr a’r wlad y daeth ohoni, a phob bwndel, ffeilio, cadw llyfr DIYA-GL, rhoi neu ddileu mynediad CThEF a rhoi mynediad Tŷ’r Cwmnïau), a ddangosir i chi ar dudalen gweithgarwch y cyfrif. Y wlad yw cod dwy lythyren y wlad y daeth eich cysylltiad ohoni; ni chedwir cyfeiriad IP.'''

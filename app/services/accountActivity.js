@@ -18,7 +18,7 @@ import { subHashCandidates } from "./subHasher.js";
 
 // The history's kinds and the activity events each one records.
 export const ACCOUNT_ACTIVITY_EVENTS = {
-  "sign-in": ["login"],
+  "sign-in": ["login", "site-sign-in"],
   "bundle": ["bundle-granted", "subscription-activated", "pass-redeemed", "activity-charge-paid"],
   "filing": [
     "vat-return-submitted",
@@ -49,7 +49,7 @@ export const ACCOUNT_ACTIVITY_EVENTS = {
 const KIND_OF_EVENT = new Map(Object.entries(ACCOUNT_ACTIVITY_EVENTS).flatMap(([kind, events]) => events.map((event) => [event, kind])));
 
 // The detail fields a customer reads in their history; every other detail field stays out.
-const KEPT_DETAIL_FIELDS = ["provider", "bundleId", "product"];
+const KEPT_DETAIL_FIELDS = ["provider", "bundleId", "product", "country"];
 
 export const ACCOUNT_ACTIVITY_PAGE_SIZE = 50;
 
@@ -72,6 +72,9 @@ export function accountActivityKind(event) {
 export function buildAccountActivityItem(detail, eventId = crypto.randomUUID()) {
   const kind = accountActivityKind(detail?.event);
   if (!kind || !detail.hashedSub) return null;
+  // The website's sign-in is recorded from its token call (site-sign-in, with the country); the
+  // Pre Token Generation trigger's login for the same sign-in would be a second row.
+  if (detail.event === "login" && detail.appClient === "submit") return null;
   const occurredAt = new Date(detail.timestamp || Date.now()).toISOString();
   const { ttl } = accountActivityRetention(detail.actor, new Date(occurredAt));
   const kept = Object.fromEntries(KEPT_DETAIL_FIELDS.filter((field) => detail[field]).map((field) => [field, String(detail[field])]));
@@ -114,7 +117,7 @@ export async function listAccountActivity(userSub, { before } = {}) {
     .flat()
     .sort((a, b) => b.activityKey.localeCompare(a.activityKey))
     .slice(0, limit);
-  const activity = merged.map(({ occurredAt, kind, event, appClient, provider, bundleId, product }) => ({
+  const activity = merged.map(({ occurredAt, kind, event, appClient, provider, bundleId, product, country }) => ({
     occurredAt,
     kind,
     event,
@@ -122,6 +125,7 @@ export async function listAccountActivity(userSub, { before } = {}) {
     ...(provider ? { provider } : {}),
     ...(bundleId ? { bundleId } : {}),
     ...(product ? { product } : {}),
+    ...(country ? { country } : {}),
   }));
   const next = merged.length === limit ? merged[merged.length - 1].activityKey : null;
   return { activity, next };

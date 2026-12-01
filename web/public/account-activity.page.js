@@ -10,6 +10,7 @@ const siteText = (id, english, values) =>
 // What each recorded event says to the customer.
 const EVENT_TEXT = {
   "login": () => siteText("account-activity.signed-in", "Signed in"),
+  "site-sign-in": () => siteText("account-activity.signed-in", "Signed in"),
   "bundle-granted": () => siteText("account-activity.bundle-added", "Bundle added"),
   "subscription-activated": () => siteText("account-activity.subscription-started", "Subscription started"),
   "pass-redeemed": () => siteText("account-activity.pass-used", "Pass used"),
@@ -46,7 +47,7 @@ const WHERE_TEXT = {
  * @returns {string}
  */
 function whatText(entry) {
-  if (entry.event === "login" && PROVIDER_NAMES[entry.provider]) {
+  if ((entry.event === "login" || entry.event === "site-sign-in") && PROVIDER_NAMES[entry.provider]) {
     return siteText("account-activity.signed-in-with", "Signed in with {provider}", { provider: PROVIDER_NAMES[entry.provider] });
   }
   if (EVENT_TEXT[entry.event]) return EVENT_TEXT[entry.event]();
@@ -59,8 +60,23 @@ function whenText(occurredAt) {
   return new Date(occurredAt).toLocaleString(lang, { dateStyle: "long", timeStyle: "short", timeZone: "Europe/London" });
 }
 
-function whereText(appClient) {
-  return WHERE_TEXT[appClient] ? WHERE_TEXT[appClient]() : "";
+// The country's name in the page's language, from the two-letter code the history keeps.
+function countryName(code) {
+  if (!code) return "";
+  try {
+    const lang = document.documentElement.lang === "cy" ? "cy" : "en-GB";
+    return new Intl.DisplayNames([lang], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
+function whereText(entry) {
+  const where = WHERE_TEXT[entry.appClient] ? WHERE_TEXT[entry.appClient]() : "";
+  const country = countryName(entry.country);
+  if (!country) return where;
+  if (!where) return country;
+  return siteText("account-activity.where-and-country", "{where}, {country}", { where, country });
 }
 
 let nextKey = null;
@@ -85,7 +101,7 @@ async function loadActivity() {
     const cells = [
       [siteText("account-activity.column-when", "When"), whenText(entry.occurredAt)],
       [siteText("account-activity.column-what", "What"), whatText(entry)],
-      [siteText("account-activity.column-where", "Where"), whereText(entry.appClient)],
+      [siteText("account-activity.column-where", "Where"), whereText(entry)],
     ];
     for (const [label, text] of cells) {
       const cell = row.insertCell();

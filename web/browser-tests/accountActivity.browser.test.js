@@ -13,7 +13,14 @@ dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const firstPage = {
   activity: [
-    { occurredAt: "2026-12-01T09:30:00.000Z", kind: "sign-in", event: "login", appClient: "submit", provider: "Google" },
+    {
+      occurredAt: "2026-12-01T09:30:00.000Z",
+      kind: "sign-in",
+      event: "site-sign-in",
+      appClient: "submit",
+      provider: "Google",
+      country: "GB",
+    },
     { occurredAt: "2026-11-30T15:05:00.000Z", kind: "filing", event: "vat-return-submitted", appClient: "submit" },
     { occurredAt: "2026-11-29T11:00:00.000Z", kind: "book", event: "book-saved", appClient: "books", product: "ltd" },
   ],
@@ -57,7 +64,7 @@ test.describe("account activity page", () => {
     await expect(rows).toHaveCount(3);
     await expect(rows.nth(0)).toContainText("Signed in with Google");
     await expect(rows.nth(0)).toContainText("1 December 2026");
-    await expect(rows.nth(0)).toContainText("This website");
+    await expect(rows.nth(0)).toContainText("This website, United Kingdom");
     await expect(rows.nth(1)).toContainText("VAT return sent to HMRC");
     await expect(rows.nth(2)).toContainText("DIYA-GL book saved");
     await expect(rows.nth(2)).toContainText("DIYA-GL");

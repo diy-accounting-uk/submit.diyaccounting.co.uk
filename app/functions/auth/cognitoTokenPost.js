@@ -4,11 +4,20 @@
 // app/functions/auth/cognitoTokenPost.js
 
 import { createLogger } from "../../lib/logger.js";
-import { extractRequest, buildTokenExchangeResponse, buildValidationError, http200OkResponse } from "../../lib/httpResponseHelper.js";
+import {
+  extractRequest,
+  buildTokenExchangeResponse,
+  buildValidationError,
+  getHeader,
+  http200OkResponse,
+} from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { isRegisteredCognitoRedirectUri } from "../../lib/cognitoCallbackHosts.js";
+import { decodeJwtNoVerify } from "../../lib/jwtHelper.js";
+import { publishActivityEvent, classifyActor } from "../../lib/activityAlert.js";
+import { extractProvider } from "../../lib/identityProvider.js";
 
 const logger = createLogger({ source: "app/functions/auth/cognitoTokenPost.js" });
 
@@ -93,7 +102,39 @@ export async function ingestHandler(event) {
 
   const result = await buildTokenExchangeResponse(request, tokenResponse.url, tokenResponse.body);
 
+  if (grantType === "authorization_code" && result.statusCode === 200) {
+    await publishSiteSignIn(result, event?.headers);
+  }
+
   return result;
+}
+
+const COUNTRY_CODE = /^[A-Z]{2}$/;
+
+/**
+ * The website's sign-in, for the customer's account activity history: the provider from the ID
+ * token Cognito just issued and the country CloudFront adds to this request. The Pre Token
+ * Generation trigger's login event cannot see a request header, so this is where the country is.
+ * @param {{body: string}} result - the token exchange answer
+ * @param {object} headers - this request's headers
+ */
+export async function publishSiteSignIn(result, headers) {
+  const claims = decodeJwtNoVerify(JSON.parse(result.body || "{}").idToken);
+  if (!claims?.sub) return;
+  const country = String(getHeader(headers, "cloudfront-viewer-country") || "").toUpperCase();
+  const provider = extractProvider(claims.identities);
+  await publishActivityEvent({
+    event: "site-sign-in",
+    summary: "Signed in on the website",
+    userSub: claims.sub,
+    // A test user's sign-in gets the two-day retention; the operator list is not read on the sign-in path.
+    actor: classifyActor(claims.email),
+    appClient: "submit",
+    detail: {
+      ...(provider ? { provider } : {}),
+      ...(COUNTRY_CODE.test(country) ? { country } : {}),
+    },
+  });
 }
 
 // Service adaptor: authorization_code

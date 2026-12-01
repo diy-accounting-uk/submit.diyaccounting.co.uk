@@ -54,6 +54,7 @@ public class ActivityStack extends Stack {
     // kind, is ACCOUNT_ACTIVITY_EVENTS in app/services/accountActivity.js.
     public static final List<String> ACCOUNT_ACTIVITY_EVENTS = List.of(
             "login",
+            "site-sign-in",
             "bundle-granted",
             "subscription-activated",
             "pass-redeemed",

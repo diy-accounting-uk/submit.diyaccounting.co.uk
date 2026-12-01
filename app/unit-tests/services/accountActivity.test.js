@@ -68,7 +68,7 @@ describe("accountActivity", () => {
         hashedSub: "hash-a",
         actor: "customer",
         timestamp: "2026-12-01T09:30:00.000Z",
-        appClient: "submit",
+        appClient: "books",
         provider: "Google",
         summary: "Sign-in via Google: u***@example.com",
         sessionId: "session-1",
@@ -81,13 +81,30 @@ describe("accountActivity", () => {
       occurredAt: "2026-12-01T09:30:00.000Z",
       kind: "sign-in",
       event: "login",
-      appClient: "submit",
+      appClient: "books",
       provider: "Google",
       ttl: expect.any(Number),
     });
     const days = (item.ttl - Date.parse("2026-12-01T09:30:00.000Z") / 1000) / DAY_SECONDS;
     expect(days).toBeGreaterThan(390);
     expect(days).toBeLessThan(400);
+  });
+
+  test("the website's sign-in comes from its token call with the country; the trigger's login for it is skipped", () => {
+    const siteSignIn = buildAccountActivityItem(
+      {
+        event: "site-sign-in",
+        hashedSub: "h",
+        appClient: "submit",
+        provider: "Google",
+        country: "GB",
+        timestamp: "2026-12-01T09:00:00.000Z",
+      },
+      "e1",
+    );
+    expect(siteSignIn).toMatchObject({ kind: "sign-in", event: "site-sign-in", provider: "Google", country: "GB" });
+    expect(buildAccountActivityItem({ event: "login", hashedSub: "h", appClient: "submit" }, "e2")).toBeNull();
+    expect(buildAccountActivityItem({ event: "login", hashedSub: "h", appClient: "books" }, "e3")).toMatchObject({ kind: "sign-in" });
   });
 
   test("a test actor's event lives two days", () => {
