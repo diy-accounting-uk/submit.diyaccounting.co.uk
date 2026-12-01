@@ -42,7 +42,6 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | PII1 | the journal and accruals design, Part II plan section 5 | spreadsheets W2 (PII2), W3 (PII3) |
 | PII13 | the payroll ledger design, Part II plan | spreadsheets W3 (PII14) |
 | PII9 | the GAAP evidence register, Part II plan section 6 | submit W8 (PII10) |
-| PII11 | the yardstick gap list, private | submit W6 (PII12) |
 | IAX1 | the add-ons design, `PLAN_ITSA_APPROVAL.md` | submit W2 (IAX2) |
 | CT35 | the specification and obligations record, private (HMRC's CT600 2027 feedback is due 2026-12-04) | CT37, after the deploy |
 
@@ -142,7 +141,7 @@ The wave branches live in this checkout as `claude/cairn-w01` and on. Code rows 
 
 `i18n/cy.toml`, `app/http-simulator/server.js`, `app/bin/server.js` (the Express routes) and `web/public/submit.catalogue.toml` are registries in every wave: each batch appends, and the wave's assembly merges by union and runs `npm run build:welsh`. When W1 starts, the coordinator asks the operator for the `diya-submit-prod` yes that DRV1's batch needs.
 
-State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 to indigo, PII13 to jasper, PII9 to lantern, IAX1 to maple (kestrel's sync was refused); CT35 and PII11 run as laptop agents. IP1's Stripe prices run on the laptop when epoch's branch lands. Landed: none.
+State: building. Wave branch `claude/cairn-w01` (fcb21930c). Dispatched 2026-12-01 00:55 UTC, each after its setup task: session to anvil, ct-scope to bugle, ets to cyclone, account-sim to dusk, passes to epoch, canary to flint, destroy to garnet; harbour is the integrator. dash-review runs on the laptop (the DRV1 agent, worktree `.claude/worktrees/cairn-w01-drv1`, branch `claude/cairn-w01-dash-review`) for its prod read. Beside: PII1 to indigo, PII13 to jasper, PII9 to lantern, IAX1 to maple (kestrel's sync was refused); CT35 runs as a laptop agent; PII11 is done (8dd7bb8). IP1's Stripe prices run on the laptop when epoch's branch lands. Landed: none.
 
 **W2** (from W1's gated tip; IAX2 needs IAX1's design on `main`)
 
@@ -186,7 +185,7 @@ IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `pa
 
 State: pending
 
-**W6** (from W5's gated tip; PII12 needs PII11 written)
+**W6** (from W5's gated tip; PII11's list is in the private repository, 8dd7bb8)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
