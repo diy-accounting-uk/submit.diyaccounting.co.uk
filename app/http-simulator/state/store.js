@@ -325,6 +325,16 @@ export function getStateBenefits(nino, taxYear, makeHmrcBenefits) {
 }
 
 /**
+ * The state benefits held for a NINO and tax year, without making HMRC's own on a first read.
+ * @param {string} nino - National Insurance number
+ * @param {string} taxYear - Tax year
+ * @returns {Object[]} the stored benefits, or none when the year has not been read or written
+ */
+export function heldStateBenefits(nino, taxYear) {
+  return state.stateBenefits.get(`${normaliseNino(nino)}:${taxYear}`) || [];
+}
+
+/**
  * Keep a subcontractor's CIS deductions for one contractor and tax year
  * @param {string} submissionId
  * @param {{nino: string, taxYear: string, fromDate: string, toDate: string, contractorName: string, employerRef: string, periodData: Object[]}} submission
