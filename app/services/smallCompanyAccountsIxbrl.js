@@ -182,6 +182,13 @@ export function withOptionalProfitAndLossLines(figures, format) {
   return filled;
 }
 
+function profitAndLossWithOptionalLines({ current, prior }, format) {
+  return {
+    current: withOptionalProfitAndLossLines(current, format),
+    ...(prior ? { prior: withOptionalProfitAndLossLines(prior, format) } : {}),
+  };
+}
+
 export const SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LINES = [
   "turnover",
   "changeInStocks",
@@ -938,13 +945,7 @@ ${principalActivitySentence(input.principalActivity, refs)}
 export function buildSmallCompanyAccounts(request) {
   const profitAndLossFormat = request.profitAndLossFormat ?? 1;
   if (!PROFIT_AND_LOSS_FORMATS.includes(profitAndLossFormat)) throw new Error("profitAndLossFormat must be 1 or 2");
-  const input = {
-    ...request,
-    profitAndLoss: {
-      current: withOptionalProfitAndLossLines(request.profitAndLoss.current, profitAndLossFormat),
-      ...(request.profitAndLoss.prior ? { prior: withOptionalProfitAndLossLines(request.profitAndLoss.prior, profitAndLossFormat) } : {}),
-    },
-  };
+  const input = { ...request, profitAndLoss: profitAndLossWithOptionalLines(request.profitAndLoss, profitAndLossFormat) };
   const priorBalanceSheet = input.balanceSheet.prior;
   for (const [label, figures] of [
     ["current", input.balanceSheet.current],
