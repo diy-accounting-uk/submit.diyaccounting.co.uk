@@ -2915,6 +2915,100 @@ In accordance with your instructions, we have compiled these unaudited financial
               </div>
             </div>
           </section>
+          <section class="form-section" id="commitmentsSection">
+            <h3>Commitments, guarantees and contingencies</h3>
+            <p class="hint">
+              Fill in only what the company has, and leave the rest empty. Each is something not in the balance sheet at the end of the
+              year: describe it and give its total.
+            </p>
+            <div class="form-group">
+              <label for="commitmentsFinancialDescription">Financial commitments not included in the balance sheet</label>
+              <textarea id="commitmentsFinancialDescription" name="commitmentsFinancialDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="commitmentsGuaranteesDescription">Guarantees given by the company</label>
+              <textarea id="commitmentsGuaranteesDescription" name="commitmentsGuaranteesDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="commitmentsContingenciesDescription">Contingent liabilities</label>
+              <textarea id="commitmentsContingenciesDescription" name="commitmentsContingenciesDescription" rows="2"></textarea>
+            </div>
+            <p id="ledgerHintCommitments" class="hint">Whole pounds. For example, £600 or £1,200.</p>
+            <table class="ledger ledger--one-year">
+              <thead>
+                <tr>
+                  <th scope="col">Line</th>
+                  <th scope="col" class="ledger__figure">Amount (£)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Financial commitments, total</th>
+                  <td class="ledger__figure">
+                    <label for="commitmentsFinancialAmount" class="visually-hidden">Financial commitments, total</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHintCommitments"
+                        type="text"
+                        id="commitmentsFinancialAmount"
+                        name="commitmentsFinancialAmount"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Guarantees, total</th>
+                  <td class="ledger__figure">
+                    <label for="commitmentsGuaranteesAmount" class="visually-hidden">Guarantees, total</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHintCommitments"
+                        type="text"
+                        id="commitmentsGuaranteesAmount"
+                        name="commitmentsGuaranteesAmount"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Contingent liabilities, total</th>
+                  <td class="ledger__figure">
+                    <label for="commitmentsContingenciesAmount" class="visually-hidden">Contingent liabilities, total</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHintCommitments"
+                        type="text"
+                        id="commitmentsContingenciesAmount"
+                        name="commitmentsContingenciesAmount"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="form-group">
+              <label for="commitmentsOffBalanceSheet">Off-balance sheet arrangements</label>
+              <textarea
+                id="commitmentsOffBalanceSheet"
+                name="commitmentsOffBalanceSheet"
+                rows="2"
+                aria-describedby="commitmentsOffBalanceSheet-hint"
+              ></textarea>
+              <p id="commitmentsOffBalanceSheet-hint" class="hint">
+                Arrangements the balance sheet does not show, such as an asset held for the company by another party: their nature and
+                purpose, and their effect on the company.
+              </p>
+            </div>
+          </section>
           <section class="form-section" id="goingConcernSection">
             <h3>Going concern</h3>
             <p id="goingConcernQuestion">

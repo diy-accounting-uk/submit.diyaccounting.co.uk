@@ -1333,3 +1333,51 @@ describe("the going concern basis of a small company's accounts", () => {
     );
   });
 });
+
+describe("the commitments and off-balance sheet notes of a small company", () => {
+  const COMMITMENTS = {
+    financialCommitments: { description: "A five-year lease of the workshop & yard.", amount: 24000 },
+    offBalanceSheetArrangements: "Stock held for the company by its distributor, which the company pays for when it is sold.",
+  };
+
+  test("print a financial commitment with its tagged total and description, and the arrangement, as two notes", () => {
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, commitments: COMMITMENTS });
+    expect(xhtml).toMatch(/<h3>\d+\. Financial commitments, guarantees and contingencies<\/h3>/);
+    expect(xhtml).toMatch(/<h3>\d+\. Off-balance sheet arrangements<\/h3>/);
+    expect(nonFractionValue(xhtml, "core:FinancialCommitmentsOtherThanCapitalCommitments", "e2026")).toBe(24000);
+    expect(xhtml).toContain(
+      '<ix:nonNumeric name="core:DescriptionFinancialCommitmentsOtherThanCapitalCommitments" contextRef="y2026">A five-year lease of the workshop &amp; yard.</ix:nonNumeric>',
+    );
+    expect(xhtml).toMatch(
+      /name="core:GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity" contextRef="y2026">Stock held/,
+    );
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("tag a guarantee and a contingency as members of the contingent liabilities classes", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: {
+        guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
+        contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
+      },
+    });
+    expect(nonFractionValue(xhtml, "core:ContingentLiabilities", "e2026-financialGuarantees")).toBe(10000);
+    expect(nonFractionValue(xhtml, "core:ContingentLiabilities", "e2026-otherContingentLiabilities")).toBe(2500);
+    expect(xhtml).toContain(
+      '<xbrldi:explicitMember dimension="core:ContingentLiabilitiesClassesDimension">core:FinancialGuarantees</xbrldi:explicitMember>',
+    );
+    expect(xhtml).not.toContain("Off-balance sheet arrangements");
+    const concepts = new Set(loadFrcTaxonomyConcepts());
+    for (const name of factNames(xhtml).filter((fact) => /Contingent|Commitment|Off-balance/.test(fact)))
+      expect(concepts.has(name), name).toBe(true);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("print no note when the director gives none", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    expect(xhtml).not.toContain("Financial commitments, guarantees and contingencies");
+    expect(xhtml).not.toContain("Off-balance sheet arrangements");
+    expect(xhtml).not.toContain("ContingentLiabilities");
+  });
+});

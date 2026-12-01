@@ -42,7 +42,7 @@ import { buildMicroEntityAccounts, DORMANT_TRADING_STATUSES } from "../../servic
 import { SHARE_CLASSES, sharesIssuedFor } from "../../../web/public/lib/accounts-notes-check.js";
 import { comparativesFinding, endsWithinFirstFinancialYear, isFirstAccountsPeriod } from "../../../web/public/lib/first-accounts.js";
 import { buildSmallCompanyAccounts } from "../../services/smallCompanyAccountsIxbrl.js";
-import { REGISTERED_OFFICE_FIELDS, readDirectorsAdvances, readGoingConcern } from "../../services/accountsIxbrlCommon.js";
+import { REGISTERED_OFFICE_FIELDS, readCommitments, readDirectorsAdvances, readGoingConcern } from "../../services/accountsIxbrlCommon.js";
 import { fillRegisteredOffice } from "../../services/registeredOfficeFill.js";
 import { checkWelshCompany, inAccountsLanguage, readDocumentLanguage } from "../../services/accountsLanguage.js";
 import { getCompanyProfile } from "./companiesHouseCompanyGet.js";
@@ -195,6 +195,7 @@ export function extractAndValidateAccountsParameters(
     dateOfIncorporation,
     goingConcernBasis,
     goingConcernStatement,
+    commitments,
   } = parsedBody;
 
   // A client-scoped request resolves its company number from the client row instead, so the
@@ -304,6 +305,7 @@ export function extractAndValidateAccountsParameters(
     }
   }
   const goingConcern = readGoingConcern(goingConcernBasis, goingConcernStatement, "", errorMessages, { required: requireGoingConcern });
+  const validCommitments = readCommitments(commitments, "commitments", errorMessages);
 
   return {
     regime: "micro-entity",
@@ -324,6 +326,7 @@ export function extractAndValidateAccountsParameters(
     ...languageField,
     statementsAccepted: statements,
     ...goingConcern,
+    ...(validCommitments ? { commitments: validCommitments } : {}),
     ...(validDirectorsAdvances?.length ? { directorsAdvances: validDirectorsAdvances } : {}),
     ...(isDormant ? { dormant: true, dormantTradingStatus, shareClass, nominalValue: numericNominalValue } : {}),
   };

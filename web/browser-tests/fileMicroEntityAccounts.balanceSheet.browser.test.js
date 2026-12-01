@@ -264,6 +264,39 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     expect(xhtml).toMatch(/name="direp:MaximumLiabilityUnderSpecificGuaranteeDirectors" contextRef="[^"]+"[^>]*>15,000</);
   });
 
+  test("a commitment needs its total before the preview, and the commitment and the arrangement reach the request", async ({ page }) => {
+    await serveSiteStyles(page);
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.fill("#commitmentsFinancialDescription", "A five-year lease of the workshop.");
+    await page.click("#previewBtn");
+    await expect(page.locator(".error-summary")).toContainText("Financial commitments not included in the balance sheet: give the total");
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.fill("#commitmentsFinancialAmount", "24,000");
+    await page.fill("#commitmentsOffBalanceSheet", "Stock held for the company by its distributor.");
+    await page.evaluate(() => {
+      document.getElementById("formCompanyName").textContent = company.companyName;
+      document.getElementById("formCompanyNumber").textContent = company.companyNumber;
+    });
+    await screenshotAtBothWidths(page, "micro-commitments");
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    const [accounts] = await page.evaluate(() => window.rendered);
+    expect(accounts.commitments).toEqual({
+      financialCommitments: { description: "A five-year lease of the workshop.", amount: 24000 },
+      offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+    });
+  });
+
+  test("an empty commitments section sends nothing", async ({ page }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    expect(await page.evaluate(() => window.rendered[0])).not.toHaveProperty("commitments");
+  });
+
   test("an advance that does not add up is refused before the preview, in a sentence that names the director", async ({ page }) => {
     await openFormView(page);
     await fillForm(page, CONSISTENT_YEARS);

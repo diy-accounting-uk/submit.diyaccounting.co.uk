@@ -391,3 +391,26 @@ describe("the Welsh test-service cases", () => {
     expect(welshCases.map((testCase) => Boolean(testCase.smallCompany))).toEqual([false, true]);
   });
 });
+
+describe("the notes on going concern, commitments and guarantees given for directors in Welsh", () => {
+  test("a Welsh small company document writes each in Welsh, and the director's own words as given", () => {
+    const xhtml = inAccountsLanguage("cy", () =>
+      buildSmallCompanyAccounts({
+        ...SMALL_COMPANY_CASE_INPUT,
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "Mae’r prif gwsmer yn gadael.",
+        commitments: {
+          financialCommitments: { description: "Prydles pum mlynedd.", amount: 24000 },
+          offBalanceSheetArrangements: "Stoc a ddelir gan y dosbarthwr.",
+        },
+      }),
+    );
+    expect(xhtml).toContain("Busnes gweithredol");
+    expect(xhtml).toContain("Mae'r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol");
+    expect(xhtml).toContain("Ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol");
+    expect(xhtml).toContain("Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen: £");
+    expect(xhtml).toContain("Trefniadau oddi ar y fantolen");
+    expect(xhtml).toContain("Mae’r prif gwsmer yn gadael.");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+});

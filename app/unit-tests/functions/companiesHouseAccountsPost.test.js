@@ -1250,6 +1250,17 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
       expect(mockPostToGateway).not.toHaveBeenCalled();
     });
 
+    test("passes the commitments to the micro-entity builder, and refuses one without its description", async () => {
+      const commitments = { financialCommitments: { description: "A lease", amount: 1200 } };
+      await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ commitments }) }));
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ commitments });
+      const response = await companiesHouseAccountsPostHandler(
+        buildEvent({ body: buildAccountsBody({ commitments: { financialCommitments: { description: "", amount: 1200 } } }) }),
+      );
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain("Missing commitments.financialCommitments.description");
+    });
+
     test("passes the basis to the micro-entity builder", async () => {
       await companiesHouseAccountsPostHandler(buildEvent());
       expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ goingConcernBasis: "going-concern" });

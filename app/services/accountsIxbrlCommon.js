@@ -221,6 +221,17 @@ export const CONCEPTS = {
     name: "DescriptionSpecificAdvanceOrCreditItsConditionsIndicativeInterestRateDirectors",
   },
   descriptionGuaranteeTermsDirectors: { prefix: "direp", name: "DescriptionSpecificGuaranteeItsTermsDirectors" },
+  financialCommitments: { prefix: "core", name: "FinancialCommitmentsOtherThanCapitalCommitments" },
+  descriptionFinancialCommitments: { prefix: "core", name: "DescriptionFinancialCommitmentsOtherThanCapitalCommitments" },
+  contingentLiabilities: { prefix: "core", name: "ContingentLiabilities" },
+  descriptionContingentLiabilities: {
+    prefix: "core",
+    name: "GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement",
+  },
+  descriptionOffBalanceSheetArrangements: {
+    prefix: "core",
+    name: "GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity",
+  },
   maximumLiabilityGuaranteeDirectors: { prefix: "direp", name: "MaximumLiabilityUnderSpecificGuaranteeDirectors" },
   amountPaidGuaranteeDirectors: { prefix: "direp", name: "AmountPaidLiabilityIncurredInFulfillingSpecificGuaranteeDirectors" },
   amountsOwedToGroupUndertakings: { prefix: "core", name: "AmountsOwedToGroupUndertakings" },
@@ -274,6 +285,7 @@ export const DIMENSIONS = {
   controllingPartyGrouping: { prefix: "core", name: "X-ParentEntityOrControllingPartyUltimateControllingPartyGroupingDimension" },
   specificAdvanceOrCreditDirectors: { prefix: "direp", name: "X-SpecificAdvanceOrCreditDirectorsGroupingDimension" },
   specificGuaranteeDirectors: { prefix: "direp", name: "X-SpecificGuaranteeDirectorsGroupingDimension" },
+  contingentLiabilitiesClasses: { prefix: "core", name: "ContingentLiabilitiesClassesDimension" },
 };
 
 const SPECIFIC_ADVANCE_DOMAIN = { prefix: "direp", name: "SpecificAdvanceOrCreditDirectorsGroupingDimension.domain" };
@@ -287,6 +299,8 @@ const CONTROLLING_PARTY_DOMAIN = {
 
 export const MEMBERS = {
   welsh: { prefix: "lang", name: "Welsh" },
+  financialGuarantees: { prefix: "core", name: "FinancialGuarantees" },
+  otherContingentLiabilities: { prefix: "core", name: "OtherProvisionsContingentLiabilities" },
   microEntities: { prefix: "bus", name: "Micro-entities" },
   smallEntities: { prefix: "bus", name: "SmallEntities" },
   privateLimitedCompanyLtd: { prefix: "bus", name: "PrivateLimitedCompanyLtd" },
@@ -594,6 +608,119 @@ export function readGoingConcern(basis, statement, prefix, errorMessages, { requ
     ...(GOING_CONCERN_BASES.includes(basis) ? { goingConcernBasis: basis } : {}),
     ...(text ? { goingConcernStatement: text } : {}),
   };
+}
+
+// The items of the note on financial commitments, guarantees and contingencies not in the balance
+// sheet (Schedule 1 paragraph 57; FRS 105 6.2): each a description and the total amount, tagged with
+// the concepts of the FRC taxonomy; guarantees and other contingencies are members of the contingent
+// liabilities classes.
+const COMMITMENT_ITEMS = [
+  {
+    field: "financialCommitments",
+    label: "Financial commitments not included in the balance sheet",
+    amountConcept: "financialCommitments",
+    descriptionConcept: "descriptionFinancialCommitments",
+  },
+  {
+    field: "guarantees",
+    label: "Guarantees given by the company",
+    amountConcept: "contingentLiabilities",
+    descriptionConcept: "descriptionContingentLiabilities",
+    member: "financialGuarantees",
+  },
+  {
+    field: "contingencies",
+    label: "Contingent liabilities",
+    amountConcept: "contingentLiabilities",
+    descriptionConcept: "descriptionContingentLiabilities",
+    member: "otherContingentLiabilities",
+  },
+];
+
+export const COMMITMENT_FIELDS = COMMITMENT_ITEMS.map(({ field }) => field);
+
+/**
+ * The commitments, guarantees, contingencies and off-balance sheet arrangements of an accounts
+ * request: each of financialCommitments, guarantees and contingencies a {description, amount} in
+ * whole pounds, and offBalanceSheetArrangements a description. Undefined when the request gives none.
+ * @param {unknown} value
+ * @param {string} label - the request path, "commitments" or "smallCompany.commitments"
+ * @param {string[]} errorMessages - validation messages are appended here
+ * @returns {object|undefined}
+ */
+export function readCommitments(value, label, errorMessages) {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "object" || Array.isArray(value)) {
+    errorMessages.push(`Invalid ${label} - must be an object`);
+    return undefined;
+  }
+  const commitments = {};
+  for (const field of COMMITMENT_FIELDS) {
+    const item = value[field];
+    if (item === undefined || item === null) continue;
+    const description = typeof item.description === "string" ? item.description.trim() : "";
+    const amount = Number(item.amount);
+    if (!description) errorMessages.push(`Missing ${label}.${field}.description`);
+    else if (description.length > MAX_ADVANCE_TERMS_LENGTH) {
+      errorMessages.push(`${label}.${field}.description must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
+    }
+    if (item.amount === undefined || item.amount === null || !Number.isInteger(amount) || amount < 0) {
+      errorMessages.push(`${label}.${field}.amount must be a whole number of pounds, not negative`);
+    }
+    commitments[field] = { description, amount };
+  }
+  if (value.offBalanceSheetArrangements !== undefined && value.offBalanceSheetArrangements !== null) {
+    const arrangements = typeof value.offBalanceSheetArrangements === "string" ? value.offBalanceSheetArrangements.trim() : "";
+    if (!arrangements) errorMessages.push(`${label}.offBalanceSheetArrangements must be text`);
+    else if (arrangements.length > MAX_ADVANCE_TERMS_LENGTH) {
+      errorMessages.push(`${label}.offBalanceSheetArrangements must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
+    }
+    commitments.offBalanceSheetArrangements = arrangements;
+  }
+  return Object.keys(commitments).length ? commitments : undefined;
+}
+
+/**
+ * The note on financial commitments, guarantees and contingencies not in the balance sheet
+ * (Schedule 1 paragraph 57; FRS 105 6.2), and the note on off-balance sheet arrangements (Companies
+ * Act 2006 section 410A; FRS 105 6.2), each only when the director gives an item for it. Each
+ * amount is tagged at the balance sheet date and each description over the period.
+ * @param {object} note
+ * @param {object} [note.commitments] - readCommitments' answer
+ * @returns {Array<{title: string, html: string}>}
+ */
+export function commitmentsNotes({ commitments, refs, entityIdentifierXml, periodXml, additionalContexts }) {
+  if (!commitments) return [];
+  const notes = [];
+  const items = COMMITMENT_ITEMS.filter(({ field }) => commitments[field]);
+  if (items.length) {
+    const contextFor = (periodKey, member) =>
+      member
+        ? buildDimensionedContext({
+            additionalContexts,
+            entityIdentifierXml,
+            periodXml: periodXml[periodKey],
+            dimensionXml: dimensionMemberXml(DIMENSIONS.contingentLiabilitiesClasses, MEMBERS[member]),
+            id: `${periodKey}-${member}`,
+          })
+        : periodKey;
+    const paragraphs = items.map(({ field, label, amountConcept, descriptionConcept, member }) => {
+      const { description, amount } = commitments[field];
+      return `<p>${accountsText("{label}: £{amount}. {description}", {
+        label: escapeXmlText(accountsText(label)),
+        amount: renderMonetaryFact(amountConcept, contextFor(refs.currentInstant, member), "GBP", amount),
+        description: renderTextFact(descriptionConcept, contextFor(refs.current, member), description),
+      })}</p>`;
+    });
+    notes.push({ title: accountsText("Financial commitments, guarantees and contingencies"), html: paragraphs.join("\n") });
+  }
+  if (commitments.offBalanceSheetArrangements) {
+    notes.push({
+      title: accountsText("Off-balance sheet arrangements"),
+      html: `<p>${renderTextFact("descriptionOffBalanceSheetArrangements", refs.current, commitments.offBalanceSheetArrangements)}</p>`,
+    });
+  }
+  return notes;
 }
 
 export const PRODUCTION_SOFTWARE_NAME = "DIY Accounting Submit";

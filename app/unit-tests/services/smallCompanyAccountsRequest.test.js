@@ -332,3 +332,29 @@ describe("services/smallCompanyAccountsRequest going concern", () => {
     expect(result).toMatchObject({ goingConcernBasis: "material-uncertainty", goingConcernStatement: "The lease ends." });
   });
 });
+
+describe("services/smallCompanyAccountsRequest commitments", () => {
+  test("keeps the items given, trimmed, and refuses one without its total", () => {
+    const { result, errors } = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, {
+        commitments: {
+          guarantees: { description: " A lease guarantee. ", amount: 5000 },
+          offBalanceSheetArrangements: " Stock on consignment. ",
+        },
+      }),
+    );
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual({
+      guarantees: { description: "A lease guarantee.", amount: 5000 },
+      offBalanceSheetArrangements: "Stock on consignment.",
+    });
+    const refused = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { contingencies: { description: "A claim", amount: null } } }),
+    );
+    expect(refused.errors).toContain("smallCompany.commitments.contingencies.amount must be a whole number of pounds, not negative");
+  });
+
+  test("gives no commitments for a section without them", () => {
+    expect(validate(sectionFrom(SMALL_COMPANY_CASE_INPUT)).result).not.toHaveProperty("commitments");
+  });
+});

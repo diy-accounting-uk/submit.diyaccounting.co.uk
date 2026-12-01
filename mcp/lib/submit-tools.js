@@ -572,6 +572,7 @@ function accountsFilingBody(toolName, params, { allowClientId = false } = {}) {
     statementsAccepted,
     goingConcernBasis: requireField(toolName, params, "goingConcernBasis"),
     ...(params.goingConcernStatement ? { goingConcernStatement: params.goingConcernStatement } : {}),
+    ...(params.commitments ? { commitments: params.commitments } : {}),
     ...(params.registeredOffice ? { registeredOffice: params.registeredOffice } : {}),
     ...(params.accountantsReport ? { accountantsReport: params.accountantsReport } : {}),
     ...(params.revision ? { revision: params.revision } : {}),

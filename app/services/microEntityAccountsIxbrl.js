@@ -45,6 +45,7 @@ import {
   companyInformationNote,
   shareNoun,
   goingConcernParagraphs,
+  commitmentsNotes,
 } from "./accountsIxbrlCommon.js";
 import { recordFigure, recordTable } from "../lib/submissionRecord.js";
 import { accountsText } from "./accountsLanguage.js";
@@ -187,6 +188,7 @@ function withOptionalHeadings(balanceSheetYears) {
  * @param {number} input.averageNumberOfEmployees
  * @param {"going-concern"|"material-uncertainty"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty; the accounting policies note states it
  * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, or the judgements made in the assessment
+ * @param {object} [input.commitments] - financialCommitments, guarantees and contingencies, each {description, amount}, and offBalanceSheetArrangements: the notes print the items given
  * @param {string} input.directorName
  * @param {string} input.dateOfApproval - ISO date
  * @param {{originalDateOfApproval: string, nonCompliance: string, amendments: string}} [input.revision] - makes the document revised accounts that replace accounts already filed
@@ -361,6 +363,7 @@ export function buildMicroEntityAccounts(input) {
       additionalContexts,
     }),
   );
+  notes.push(...commitmentsNotes({ commitments: input.commitments, refs, entityIdentifierXml, periodXml, additionalContexts }));
 
   let shareCapitalNote;
   if (input.dormant) {

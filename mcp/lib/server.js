@@ -180,6 +180,25 @@ const goingConcernStatementSchema = z
   .optional()
   .describe("Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any");
 
+const commitmentItemSchema = z.object({
+  description: z.string().describe("What it is, in the director's words"),
+  amount: z.number().describe("Whole pounds: its total, not in the balance sheet, at the end of the period"),
+});
+const commitmentsSchema = z
+  .object({
+    financialCommitments: commitmentItemSchema.optional(),
+    guarantees: commitmentItemSchema.optional().describe("Guarantees the company gave"),
+    contingencies: commitmentItemSchema.optional().describe("Other contingent liabilities"),
+    offBalanceSheetArrangements: z
+      .string()
+      .optional()
+      .describe("Arrangements the balance sheet does not show: their nature, purpose and effect on the company"),
+  })
+  .optional()
+  .describe(
+    "Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given",
+  );
+
 const accountsFilingInputSchema = {
   registeredOffice: registeredOfficeSchema,
   accountantsReport: accountantsReportSchema,
@@ -210,6 +229,7 @@ const accountsFilingInputSchema = {
     ),
   goingConcernBasis: goingConcernBasisSchema,
   goingConcernStatement: goingConcernStatementSchema,
+  commitments: commitmentsSchema,
   companyNumber: z.string().describe("The 8-character Companies House company number"),
   companyName: z.string().describe("The registered company name"),
   periodStart: z.string().describe("The accounting period's start date, YYYY-MM-DD"),
@@ -322,6 +342,7 @@ const smallCompanyFilingInputSchema = {
       dividendPolicy: z.string().optional(),
       goingConcernBasis: goingConcernBasisSchema,
       goingConcernStatement: goingConcernStatementSchema,
+      commitments: commitmentsSchema,
       revenueRecognitionPolicy: z.string().optional(),
       tangibleFixedAssetsPolicy: z.string().optional(),
       impairmentPolicy: z.string().optional(),

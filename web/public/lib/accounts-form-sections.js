@@ -3,8 +3,9 @@
 
 // web/public/lib/accounts-form-sections.js
 // The sections the micro-entity and small company accounts pages share: the registered office
-// parts, the accountants' report, the controlling party, the going concern answer and the amounts
-// written off, waived and guaranteed in an advance row. Each reads its boxes into the part of the
+// parts, the accountants' report, the controlling party, the going concern answer, the amounts
+// written off, waived and guaranteed in an advance row, and the commitments, guarantees,
+// contingencies and off-balance sheet arrangements. Each reads its boxes into the part of the
 // request body it owns, and sends nothing when the customer left the section empty.
 
 (function () {
@@ -142,6 +143,57 @@
     return extras;
   }
 
+  const COMMITMENT_BOXES = {
+    financialCommitments: ["commitmentsFinancialDescription", "commitmentsFinancialAmount"],
+    guarantees: ["commitmentsGuaranteesDescription", "commitmentsGuaranteesAmount"],
+    contingencies: ["commitmentsContingenciesDescription", "commitmentsContingenciesAmount"],
+  };
+
+  // The commitments, guarantees, contingencies and off-balance sheet arrangements the director gave,
+  // as the request's commitments; undefined when the section is empty. An amount left empty beside
+  // a description is sent as null, for the check to name.
+  function readCommitments() {
+    const commitments = {};
+    for (const [field, [descriptionId, amountId]] of Object.entries(COMMITMENT_BOXES)) {
+      const description = boxValue(descriptionId);
+      const amountText = boxValue(amountId);
+      if (!description && !amountText) continue;
+      commitments[field] = { description, amount: amountText ? window.parseMoneyInput(amountText, { wholePounds: true }) : null };
+    }
+    const arrangements = boxValue("commitmentsOffBalanceSheet");
+    if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
+    return Object.keys(commitments).length ? commitments : undefined;
+  }
+
+  // Shows each commitment, guarantee or contingency that has a description and no total, or a total
+  // and no description, the rule the accounts route applies. Returns true when none has.
+  function requireCommitments() {
+    const errors = [];
+    for (const [descriptionId, amountId] of Object.values(COMMITMENT_BOXES)) {
+      const description = document.getElementById(descriptionId);
+      const amount = document.getElementById(amountId);
+      if (description.value.trim() && !amount.value.trim()) {
+        errors.push({
+          input: amount,
+          message: siteText("ch.accounts.commitment-amount", "{item}: give the total", {
+            item: description.labels[0].textContent.trim(),
+          }),
+          passes: () => !description.value.trim() || Boolean(amount.value.trim()),
+        });
+      } else if (amount.value.trim() && !description.value.trim()) {
+        errors.push({
+          input: description,
+          message: siteText("ch.accounts.commitment-description", "{item}: describe it", {
+            item: description.labels[0].textContent.trim(),
+          }),
+          passes: () => !amount.value.trim() || Boolean(description.value.trim()),
+        });
+      }
+    }
+    window.formErrors.showFormErrors(errors);
+    return errors.length === 0;
+  }
+
   function goingConcernBasis() {
     return document.querySelector('input[name="goingConcernBasis"]:checked')?.value;
   }
@@ -218,6 +270,8 @@ table.statement td.positive { padding-right: 1.5mm; }
     readControllingParty,
     readGoingConcern,
     readAdvanceWriteOffsAndGuarantee,
+    readCommitments,
+    requireCommitments,
     requireGoingConcern,
   };
 })();

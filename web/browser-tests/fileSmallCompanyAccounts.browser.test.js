@@ -645,6 +645,23 @@ test.describe("File small company accounts page", () => {
     expect(JSON.stringify(await page.evaluate(() => buildAccountsPayload()))).not.toContain("onsistent");
   });
 
+  test("sends each commitment, guarantee or contingency the director describes with its total, and asks for a missing description", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    await page.fill("#commitmentsGuaranteesAmount", "10,000");
+    expect(await page.evaluate(() => window.accountsFormSections.requireCommitments())).toBe(false);
+    await expect(page.locator(".error-summary")).toContainText("Guarantees given by the company: describe it");
+    await page.fill("#commitmentsGuaranteesDescription", "The bank loan of a company the director owns.");
+    await page.fill("#commitmentsContingenciesDescription", "A customer's claim the company disputes.");
+    await page.fill("#commitmentsContingenciesAmount", "2,500");
+    expect(await page.evaluate(() => window.accountsFormSections.requireCommitments())).toBe(true);
+    expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments).toEqual({
+      guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
+      contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
+    });
+  });
+
   test("asks the director for the going concern answer, and requires a description of a material uncertainty", async ({ page }) => {
     await openFormView(page);
     await expect(page.locator("#goingConcernBasisYes")).not.toBeChecked();

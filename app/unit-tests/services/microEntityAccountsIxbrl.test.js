@@ -869,3 +869,26 @@ describe("the going concern basis of a micro-entity's accounts", () => {
     );
   });
 });
+
+describe("the commitments and off-balance sheet notes of a micro-entity", () => {
+  const COMMITMENTS = {
+    financialCommitments: { description: "A five-year lease of the workshop & yard.", amount: 24000 },
+    offBalanceSheetArrangements: "Stock held for the company by its distributor, which the company pays for when it is sold.",
+  };
+
+  test("print a financial commitment and the arrangement with their facts", () => {
+    const xhtml = buildMicroEntityAccounts({ ...SAMPLE_INPUT, commitments: COMMITMENTS });
+    expect(xhtml).toMatch(/<h3>\d+\. Financial commitments, guarantees and contingencies<\/h3>/);
+    expect(xhtml).toContain("Financial commitments not included in the balance sheet: £");
+    expect(xhtml).toMatch(/name="core:FinancialCommitmentsOtherThanCapitalCommitments" contextRef="e2026"[^>]*>24,000</);
+    expect(xhtml).toMatch(/<h3>\d+\. Off-balance sheet arrangements<\/h3>/);
+    expect(xhtml).toContain("GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("print no note when the director gives none", () => {
+    const xhtml = buildMicroEntityAccounts(SAMPLE_INPUT);
+    expect(xhtml).not.toContain("Financial commitments, guarantees and contingencies");
+    expect(xhtml).not.toContain("Off-balance sheet arrangements");
+  });
+});

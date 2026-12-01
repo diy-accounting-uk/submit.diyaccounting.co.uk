@@ -280,6 +280,11 @@ async function notesProblem() {
   return findings.length ? check.noteFindingSentence(findings[0]) : null;
 }
 
+function commitmentsPayload() {
+  const commitments = window.accountsFormSections.readCommitments();
+  return commitments ? { commitments } : {};
+}
+
 function buildAccountsPayload() {
   const registeredOffice = window.accountsFormSections.readRegisteredOffice();
   const directorsAdvances = readDirectorsAdvances();
@@ -310,6 +315,7 @@ function buildAccountsPayload() {
       microEntityProvisions: document.getElementById("statementMicroEntityProvisions").checked,
     },
     ...window.accountsFormSections.readGoingConcern(),
+    ...commitmentsPayload(),
     ...(directorsAdvances ? { directorsAdvances } : {}),
     ...(revision ? { revision: revision.module.revisionRequest(revisionElements(), revision.source) } : {}),
   };
@@ -382,6 +388,7 @@ async function handleAccountsFormSubmit(event) {
     showStatus(capitalProblem, "error");
     return;
   }
+  if (!window.accountsFormSections.requireCommitments()) return;
   if (!window.accountsFormSections.requireGoingConcern()) return;
   if (!window.formErrors.requireChecked(STATEMENT_MESSAGES)) return;
 

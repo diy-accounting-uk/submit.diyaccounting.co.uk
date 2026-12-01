@@ -157,6 +157,12 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Guarantees given for directors:": "Gwarantau a roddwyd ar ran cyfarwyddwyr:",
   "{name}: {terms} Maximum liability £{maximum}.": "{name}: {terms} Uchafswm yr atebolrwydd £{maximum}.",
   "Paid in fulfilling the guarantee in the year: £{paid}.": "Swm a dalwyd i gyflawni’r warant yn y flwyddyn: £{paid}.",
+  "Financial commitments, guarantees and contingencies": "Ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol",
+  "Financial commitments not included in the balance sheet": "Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen",
+  "Guarantees given by the company": "Gwarantau a roddwyd gan y cwmni",
+  "Contingent liabilities": "Atebolrwyddau amodol",
+  "{label}: £{amount}. {description}": "{label}: £{amount}. {description}",
+  "Off-balance sheet arrangements": "Trefniadau oddi ar y fantolen",
 
   // Small company statements (the TIS phrases "wedi eu paratoi", "yn unol â" and "darpariaethau",
   // with "drefn cwmnïau bach" in place of the micro-entity statement's "micro"; "adran 444(5A) o

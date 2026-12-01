@@ -1496,6 +1496,7 @@
             <tr><td><code>nominalValue</code></td><td>number</td><td>no</td><td>Required when dormant: pounds per share. Companies House prints the number of shares called up share capital represents, of this nominal value each</td></tr>
             <tr><td><code>goingConcernBasis</code></td><td>&quot;going-concern&quot; | &quot;material-uncertainty&quot;</td><td>yes</td><td>The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes</td></tr>
             <tr><td><code>goingConcernStatement</code></td><td>string</td><td>no</td><td>Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any</td></tr>
+            <tr><td><code>commitments</code></td><td>object</td><td>no</td><td>Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given</td></tr>
             <tr><td><code>companyNumber</code></td><td>string</td><td>yes</td><td>The 8-character Companies House company number</td></tr>
             <tr><td><code>companyName</code></td><td>string</td><td>yes</td><td>The registered company name</td></tr>
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
@@ -1705,6 +1706,69 @@
     &quot;goingConcernStatement&quot;: {
       &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any&quot;,
       &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;commitments&quot;: {
+      &quot;description&quot;: &quot;Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given&quot;,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;financialCommitments&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;description&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+            },
+            &quot;amount&quot;: {
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;description&quot;,
+            &quot;amount&quot;
+          ]
+        },
+        &quot;guarantees&quot;: {
+          &quot;description&quot;: &quot;Guarantees the company gave&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;description&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+            },
+            &quot;amount&quot;: {
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;description&quot;,
+            &quot;amount&quot;
+          ]
+        },
+        &quot;contingencies&quot;: {
+          &quot;description&quot;: &quot;Other contingent liabilities&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;description&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+            },
+            &quot;amount&quot;: {
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;description&quot;,
+            &quot;amount&quot;
+          ]
+        },
+        &quot;offBalanceSheetArrangements&quot;: {
+          &quot;description&quot;: &quot;Arrangements the balance sheet does not show: their nature, purpose and effect on the company&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        }
+      }
     },
     &quot;companyNumber&quot;: {
       &quot;type&quot;: &quot;string&quot;,
@@ -2066,6 +2130,69 @@
         &quot;goingConcernStatement&quot;: {
           &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any&quot;,
           &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;commitments&quot;: {
+          &quot;description&quot;: &quot;Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;financialCommitments&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;description&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                },
+                &quot;amount&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;description&quot;,
+                &quot;amount&quot;
+              ]
+            },
+            &quot;guarantees&quot;: {
+              &quot;description&quot;: &quot;Guarantees the company gave&quot;,
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;description&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                },
+                &quot;amount&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;description&quot;,
+                &quot;amount&quot;
+              ]
+            },
+            &quot;contingencies&quot;: {
+              &quot;description&quot;: &quot;Other contingent liabilities&quot;,
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;description&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                },
+                &quot;amount&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;description&quot;,
+                &quot;amount&quot;
+              ]
+            },
+            &quot;offBalanceSheetArrangements&quot;: {
+              &quot;description&quot;: &quot;Arrangements the balance sheet does not show: their nature, purpose and effect on the company&quot;,
+              &quot;type&quot;: &quot;string&quot;
+            }
+          }
         },
         &quot;revenueRecognitionPolicy&quot;: {
           &quot;type&quot;: &quot;string&quot;
@@ -3229,6 +3356,7 @@
             <tr><td><code>nominalValue</code></td><td>number</td><td>no</td><td>Required when dormant: pounds per share. Companies House prints the number of shares called up share capital represents, of this nominal value each</td></tr>
             <tr><td><code>goingConcernBasis</code></td><td>&quot;going-concern&quot; | &quot;material-uncertainty&quot;</td><td>yes</td><td>The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes</td></tr>
             <tr><td><code>goingConcernStatement</code></td><td>string</td><td>no</td><td>Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any</td></tr>
+            <tr><td><code>commitments</code></td><td>object</td><td>no</td><td>Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given</td></tr>
             <tr><td><code>companyNumber</code></td><td>string</td><td>no</td><td>Required unless clientId is given</td></tr>
             <tr><td><code>companyName</code></td><td>string</td><td>yes</td><td>The registered company name</td></tr>
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
@@ -3440,6 +3568,69 @@
     &quot;goingConcernStatement&quot;: {
       &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any&quot;,
       &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;commitments&quot;: {
+      &quot;description&quot;: &quot;Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given&quot;,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;financialCommitments&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;description&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+            },
+            &quot;amount&quot;: {
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;description&quot;,
+            &quot;amount&quot;
+          ]
+        },
+        &quot;guarantees&quot;: {
+          &quot;description&quot;: &quot;Guarantees the company gave&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;description&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+            },
+            &quot;amount&quot;: {
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;description&quot;,
+            &quot;amount&quot;
+          ]
+        },
+        &quot;contingencies&quot;: {
+          &quot;description&quot;: &quot;Other contingent liabilities&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;description&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+            },
+            &quot;amount&quot;: {
+              &quot;type&quot;: &quot;number&quot;,
+              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;description&quot;,
+            &quot;amount&quot;
+          ]
+        },
+        &quot;offBalanceSheetArrangements&quot;: {
+          &quot;description&quot;: &quot;Arrangements the balance sheet does not show: their nature, purpose and effect on the company&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        }
+      }
     },
     &quot;companyNumber&quot;: {
       &quot;description&quot;: &quot;Required unless clientId is given&quot;,
@@ -3811,6 +4002,69 @@
         &quot;goingConcernStatement&quot;: {
           &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any&quot;,
           &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;commitments&quot;: {
+          &quot;description&quot;: &quot;Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;financialCommitments&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;description&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                },
+                &quot;amount&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;description&quot;,
+                &quot;amount&quot;
+              ]
+            },
+            &quot;guarantees&quot;: {
+              &quot;description&quot;: &quot;Guarantees the company gave&quot;,
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;description&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                },
+                &quot;amount&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;description&quot;,
+                &quot;amount&quot;
+              ]
+            },
+            &quot;contingencies&quot;: {
+              &quot;description&quot;: &quot;Other contingent liabilities&quot;,
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;description&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                },
+                &quot;amount&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;description&quot;,
+                &quot;amount&quot;
+              ]
+            },
+            &quot;offBalanceSheetArrangements&quot;: {
+              &quot;description&quot;: &quot;Arrangements the balance sheet does not show: their nature, purpose and effect on the company&quot;,
+              &quot;type&quot;: &quot;string&quot;
+            }
+          }
         },
         &quot;revenueRecognitionPolicy&quot;: {
           &quot;type&quot;: &quot;string&quot;

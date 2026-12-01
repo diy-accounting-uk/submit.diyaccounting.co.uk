@@ -508,6 +508,11 @@ function documentLanguagePayload() {
   return welsh ? { documentLanguage: "cy" } : {};
 }
 
+function commitmentsPayload() {
+  const commitments = window.accountsFormSections.readCommitments();
+  return commitments ? { commitments } : {};
+}
+
 function buildAccountsPayload() {
   const includeComparatives = comparativesIncluded();
   const dateOfIncorporation = firstAccountsDate();
@@ -559,6 +564,7 @@ function buildAccountsPayload() {
       ...(fixedAssetNote ? { fixedAssetNote } : {}),
       ...(intangibleAssetNote ? { intangibleAssetNote } : {}),
       ...window.accountsFormSections.readGoingConcern(),
+      ...commitmentsPayload(),
       ...readPolicies(),
       ...(controllingParty ? { controllingParty } : {}),
       ...(directorsAdvances ? { directorsAdvances } : {}),
@@ -680,6 +686,7 @@ async function handleAccountsFormSubmit(event) {
     showStatus(problem, "error");
     return;
   }
+  if (!window.accountsFormSections.requireCommitments()) return;
   if (!window.accountsFormSections.requireGoingConcern()) return;
   if (!window.formErrors.requireChecked(STATEMENT_MESSAGES)) return;
 
