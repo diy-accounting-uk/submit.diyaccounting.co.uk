@@ -19872,10 +19872,6 @@ cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau 
 hash = "ce770667e5f9"
 cy = '''Google'''
 
-[strings."privacy.your-sign-in-with-google-and-cf9eb0"]
-hash = "cf9eb0843332"
-cy = '''Eich mewngofnodi gyda Google, a data Google Analytics dienw'''
-
 [strings."privacy.the-european-union-and-the-united-0105b9"]
 hash = "0105b90cc9e5"
 cy = '''Yr Undeb Ewropeaidd a’r Unol Daleithiau'''
@@ -19887,10 +19883,6 @@ cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau 
 [strings."privacy.microsoft-c7bac4"]
 hash = "c7bac46904be"
 cy = '''Microsoft'''
-
-[strings."privacy.your-sign-in-with-microsoft-6643b7"]
-hash = "6643b7d8ea7c"
-cy = '''Eich mewngofnodi gyda Microsoft'''
 
 [strings."privacy.telegram-acdd1e"]
 hash = "acdd1e734125"
@@ -32178,3 +32170,13 @@ cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed c
 [strings."accessibility.automated-tests-run-against-this-website-a1a8da"]
 hash = "a1a8da32faaf"
 cy = '''Mae profion awtomataidd yn rhedeg yn erbyn y wefan hon: Pa11y ac axe-core ar bob tudalen yn eu cwmpas, a Lighthouse ar bob tudalen yn y map o’r wefan. Mae prawf gan berson sy’n defnyddio technoleg gynorthwyol, fel darllenydd sgrin, chwyddo sgrin, adnabod lleferydd a llywio â bysellfwrdd yn unig, wedi’i gynllunio ac nid yw wedi’i wneud eto.'''
+
+# == The privacy notice: what Google and Microsoft receive ==
+
+[strings."privacy.your-sign-in-with-google-with-99f64c"]
+hash = "99f64cdb089d"
+cy = '''Eich mewngofnodi gyda Google; gyda’ch caniatâd, data ffugenwol Google Analytics a mesur Google Ads; a, pan fyddwch yn agor fideo canllaw, eich cyfeiriad IP a manylion eich porwr ar gyfer YouTube'''
+
+[strings."privacy.your-sign-in-with-microsoft-and-d66b8f"]
+hash = "d66b8ff77dd6"
+cy = '''Eich mewngofnodi gyda Microsoft a, gyda’ch caniatâd, y tudalennau a welwch a’r digwyddiadau y mae tag UET Microsoft Advertising yn eu hanfon'''
