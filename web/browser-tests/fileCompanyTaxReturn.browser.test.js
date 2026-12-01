@@ -123,7 +123,9 @@ test.describe("File Company Tax Return page", () => {
     await scope.locator("summary").click();
     await expect(scope.getByRole("heading", { name: "Submit files", exact: true })).toBeVisible();
     await expect(scope.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
-    await expect(scope.getByText("A supplementary page other than CT600A.")).toBeVisible();
+    await expect(
+      scope.getByText("A supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF."),
+    ).toBeVisible();
     await expect(scope.getByRole("link", { name: "software from HMRC's list" })).toHaveAttribute(
       "href",
       "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers",
@@ -2666,6 +2668,47 @@ test.describe("File Company Tax Return entry form", () => {
     await page.locator("#previewBtn").click();
     await expect(page.locator("#previewView")).toBeVisible();
   }
+
+  test("a Yes to the supplementary page question shows the refusal, what Submit does not file and HMRC's software list, and offers no way on", async ({
+    page,
+  }) => {
+    const previewRequests = [];
+    await openForm(page, previewRequests);
+    await expect(page.locator("#otherPagesNeeded")).toHaveText(
+      "Does the return need a supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF?",
+    );
+    await expect(page.locator("#otherPagesNeededNo")).toBeChecked();
+    await expect(page.locator("#otherPagesRefusal")).toBeHidden();
+    await page.locator("#otherPagesNeededYes").check();
+    await expect(page.locator("#otherPagesNeeded-error")).toContainText(
+      "Submit does not file a return that needs a supplementary page other than CT600A, or a claim, election or statement sent as a PDF.",
+    );
+    const refusal = page.locator("#otherPagesRefusal");
+    await expect(refusal).toBeVisible();
+    await expect(refusal.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
+    await expect(refusal.getByText("A repayment claim (bank details, boxes 920 onward)", { exact: false })).toBeVisible();
+    await expect(refusal.getByText("A period of account longer than 18 months.")).toBeVisible();
+    await expect(refusal.getByRole("link", { name: "software from HMRC's list" })).toHaveAttribute(
+      "href",
+      "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers",
+    );
+    await expect(page.locator("#previewBtn")).toBeDisabled();
+    expect(previewRequests).toEqual([]);
+    await page.locator("#otherPagesNeededNo").check();
+    await expect(refusal).toBeHidden();
+    await expect(page.locator("#previewBtn")).toBeEnabled();
+  });
+
+  test("a No to the supplementary page question continues to the review", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.locator("#otherPagesNeededNo").check();
+    await expect(page.locator("#otherPagesRefusal")).toBeHidden();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await expect(page.locator("#review-row-otherPagesNeeded")).toContainText("No");
+  });
 
   test("the review lists every answer with a Change link whose hidden text names the row", async ({ page }) => {
     await reachReview(page);

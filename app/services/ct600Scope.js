@@ -27,8 +27,8 @@ export const CT600_NOT_FILED = [
     refusals: [/^The book carries no CT600 sheet/],
   },
   {
-    text: "A supplementary page other than CT600A.",
-    refusals: [],
+    text: "A supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF.",
+    refusals: [/^A supplementary page other than CT600A/],
   },
   {
     text: "A repayment claim (bank details, boxes 920 onward): more tax paid, or more Income Tax deducted, than the return charges.",
