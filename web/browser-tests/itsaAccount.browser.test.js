@@ -46,15 +46,17 @@ function submitApiAnswer({ status, body }) {
   return { status, body: { message: "Refused by HMRC", hmrcResponseCode: status, responseBody: body } };
 }
 
-async function loadAccountPage(page, { overrides = {}, developer = false } = {}) {
+async function loadAccountPage(page, { overrides = {}, developer = false, agentClient = null, practiceGrantId = null } = {}) {
   const requests = [];
   await page.addInitScript(
-    ({ developerOptions }) => {
+    ({ developerOptions, client, practiceGrant }) => {
       sessionStorage.setItem("hmrcGrantId", "test-grant");
       sessionStorage.setItem("hmrcAccount", "synthetic");
       if (developerOptions) sessionStorage.setItem("showDeveloperOptions", "true");
+      if (client) sessionStorage.setItem("itsaAccountClient", JSON.stringify(client));
+      if (practiceGrant) sessionStorage.setItem("practiceHmrcGrantId", practiceGrant);
     },
-    { developerOptions: developer },
+    { developerOptions: developer, client: agentClient, practiceGrant: practiceGrantId },
   );
   await page.route("**/*.js", async (route) => {
     if (route.request().resourceType() === "script") {
@@ -83,7 +85,7 @@ async function loadAccountPage(page, { overrides = {}, developer = false } = {})
     const url = new URL(route.request().url());
     const name = url.pathname.split("/").pop();
     const scenario = url.searchParams.get("Gov-Test-Scenario") || undefined;
-    requests.push({ name, query: url.searchParams });
+    requests.push({ name, query: url.searchParams, grant: route.request().headers()["x-mcp-hmrc-grant"] });
     const answer = overrides[name]
       ? overrides[name](url.searchParams)
       : submitApiAnswer(SIMULATED_ROUTES[name](scenario, url.searchParams));
@@ -107,10 +109,11 @@ window.getGovClientHeaders = function () { return Promise.resolve({}); };
 window.authorizedFetch = function (url, options) { return fetch(url, { method: options.method, headers: options.headers }); };
 </script>`,
   );
-  await page.route(PAGE_URL, async (route) => {
+  const pageUrl = agentClient ? `${PAGE_URL}?as=agent` : PAGE_URL;
+  await page.route(pageUrl, async (route) => {
     await route.fulfill({ status: 200, contentType: "text/html", body: html });
   });
-  await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+  await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
   await expect(page.locator("#fromDate")).not.toHaveValue("");
   return requests;
 }
@@ -352,5 +355,47 @@ test.describe("Income Tax account page", () => {
 
     await expect.poll(() => page.evaluate(() => window.__readBacks)).toEqual([{ taxRegime: "SelfAssessment" }]);
     await expect(page.locator("#itsaPaymentReadback")).toHaveCount(1);
+  });
+});
+
+test.describe("Income Tax account page for a practice's client", () => {
+  const CLIENT = { clientId: "01AUTHORISEDITSA000000000", nino: "AB123456D", displayName: "Sam Sole Trader" };
+  const PRACTICE_GRANT = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
+
+  test("a main agent reads the client's account with the practice's grant and the client's NINO", async ({ page }) => {
+    const requests = await loadAccountPage(page, { agentClient: CLIENT, practiceGrantId: PRACTICE_GRANT });
+    await expect(page.locator("#nino")).toHaveValue("AB123456D");
+    await expect(page.locator("#nino")).toHaveJSProperty("readOnly", true);
+    await expect(page.locator("#agentClientLine")).toContainText("Sam Sole Trader's account as their agent");
+
+    await page.locator("#readAccountBtn").click();
+    await expect(page.locator("#accountResults")).toBeVisible();
+    await expect(page.locator("#balanceContent")).toContainText("Credit available");
+    expect(requests.length).toBe(6);
+    for (const request of requests) {
+      expect(request.grant, request.name).toBe(PRACTICE_GRANT);
+      expect(request.query.get("nino"), request.name).toBe("AB123456D");
+    }
+    await expect(errorLines(page)).toHaveCount(0);
+  });
+
+  test("a supporting agent's 403 reads that only the main agent can see the account", async ({ page }) => {
+    const refused = () => submitApiAnswer(getBalanceAndTransactionsForScenario("CLIENT_OR_AGENT_NOT_AUTHORISED"));
+    await loadAccountPage(page, {
+      agentClient: CLIENT,
+      practiceGrantId: PRACTICE_GRANT,
+      overrides: { "balance": refused, "payments": refused, "penalties": refused, "coding-out-status": refused },
+    });
+    await page.locator("#readAccountBtn").click();
+
+    await expect(errorLines(page)).toHaveText(["Only your client's main agent can see their HMRC account"]);
+  });
+
+  test("asks the practice to connect to HMRC when it holds no grant, and reads nothing", async ({ page }) => {
+    const requests = await loadAccountPage(page, { agentClient: CLIENT });
+    await page.locator("#readAccountBtn").click();
+
+    await expect(errorLines(page)).toHaveText(["Connect to HMRC on the practice page, then open the account again."]);
+    expect(requests).toEqual([]);
   });
 });

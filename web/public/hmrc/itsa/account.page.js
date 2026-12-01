@@ -100,9 +100,30 @@ class AccountReadError extends Error {
   }
 }
 
+// A practice opens this page for a client from the practice page, which keeps the client in this
+// session's storage; the reads then go out under the practice's HMRC grant.
+const AGENT_CLIENT_KEY = "itsaAccountClient";
+const PRACTICE_GRANT_KEY = "practiceHmrcGrantId";
+
+function readAgentClient() {
+  if (new URLSearchParams(location.search).get("as") !== "agent") return null;
+  try {
+    const client = JSON.parse(sessionStorage.getItem(AGENT_CLIENT_KEY) || "null");
+    return client?.nino ? client : null;
+  } catch {
+    return null;
+  }
+}
+
+const agentClient = readAgentClient();
+
 function errorText(error) {
   if (error instanceof AccountReadError && error.notFound) {
     return siteText("itsa-account.no-account-data", "HMRC holds no account data for this period");
+  }
+  // A supporting agent has no access to this API.
+  if (agentClient && error instanceof AccountReadError && error.code === "CLIENT_OR_AGENT_NOT_AUTHORISED") {
+    return siteText("itsa-account.main-agent-only", "Only your client's main agent can see their HMRC account");
   }
   return error.message;
 }
@@ -617,7 +638,40 @@ async function handleFormSubmission(event) {
   event.preventDefault();
   if (!window.formErrors.requireFields(["nino"])) return;
   const pending = readForm();
+  if (agentClient) {
+    const practiceGrantId = sessionStorage.getItem(PRACTICE_GRANT_KEY);
+    if (!practiceGrantId) {
+      showStatus(
+        siteText("itsa-account.connect-on-practice-page", "Connect to HMRC on the practice page, then open the account again."),
+        "error",
+      );
+      return;
+    }
+    await runRead(pending, practiceGrantId);
+    return;
+  }
   await ensureAuthorizedThen(pending, (hmrcGrantId) => runRead(pending, hmrcGrantId));
+}
+
+// The client's NINO, fixed, and whose account this is.
+function showAgentClient() {
+  if (!agentClient) return;
+  const nino = document.getElementById("nino");
+  nino.value = agentClient.nino;
+  nino.readOnly = true;
+  const line = element(
+    "p",
+    { id: "agentClientLine", class: "hint" },
+    agentClient.displayName
+      ? siteText("itsa-account.agent-client", "You are viewing {client}'s account as their agent, with your practice's HMRC connection.", {
+          client: agentClient.displayName,
+        })
+      : siteText(
+          "itsa-account.agent-client-unnamed",
+          "You are viewing your client's account as their agent, with your practice's HMRC connection.",
+        ),
+  );
+  document.getElementById("mtdYearsOnly").after(line);
 }
 
 async function continueAfterOAuth() {
@@ -648,6 +702,7 @@ function initializePage() {
 }
 
 document.getElementById("itsaAccountForm").addEventListener("submit", handleFormSubmission);
+showAgentClient();
 document.getElementById("newSearchBtn").addEventListener("click", () => {
   document.getElementById("accountResults").style.display = "none";
   hideStatus();
