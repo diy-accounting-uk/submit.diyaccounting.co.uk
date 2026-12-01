@@ -18,6 +18,7 @@ describe("what the catalogue lists in each environment", () => {
     "file-psc-verification-statement",
     "vat-payment",
     "self-employed-account",
+    "itsa-payment",
   ])("%s is listed in ci and not in prod", (id) => {
     expect(isActivityListedInEnvironment(activity(id), "ci")).toBe(true);
     expect(isActivityListedInEnvironment(activity(id), "prod")).toBe(false);

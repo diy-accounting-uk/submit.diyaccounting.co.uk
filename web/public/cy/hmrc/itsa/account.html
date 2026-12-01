@@ -90,6 +90,26 @@
           </div>
 
           <div class="form-group">
+            <label data-i18n="itsa-account.unique-taxpayer-reference-optional-c7a7d0" for="utr"
+              >Cyfeirnod Unigryw y Trethdalwr (dewisol)</label
+            >
+            <p data-i18n="itsa-account.the-10-digits-on-your-self-0863f5" id="utr-hint" class="hint">
+              Y 10 digid ar eich llythyrau Hunanasesiad gan CThEF. Rhowch ef i dalu’r hyn sydd arnoch o’r dudalen hon: mae tudalennau talu
+              CThEF yn ei ddangos eto i chi ei wirio.
+            </p>
+            <input
+              type="text"
+              id="utr"
+              name="utr"
+              value=""
+              maxlength="13"
+              inputmode="numeric"
+              spellcheck="false"
+              aria-describedby="utr-hint"
+            />
+          </div>
+
+          <div class="form-group">
             <label data-i18n="itsa-account.from-date-3813fd" for="fromDate">O ddyddiad</label>
             <p data-i18n="itsa-account.the-start-of-the-current-and-1f50ce" id="fromDate-hint" class="hint">
               Dechrau’r flwyddyn dreth hon a’r llynedd, oni bai eich bod yn ei newid.
@@ -168,6 +188,7 @@
         <section id="balanceSection">
           <h2 data-i18n="itsa-account.balance-d05e07">Balans</h2>
           <div id="balanceContent"></div>
+          <div id="accountWaysToPay"></div>
         </section>
         <section id="chargesSection">
           <h2 data-i18n="itsa-account.charges-by-tax-year-57ff60">Taliadau dyledus fesul blwyddyn dreth</h2>
@@ -224,6 +245,7 @@
     <script src="../../../lib/carried-identifiers.js"></script>
     <script src="../../../lib/money-format.js"></script>
     <script src="../../../lib/hmrc-display-format.js"></script>
+    <script src="../../../lib/itsa-account-rejections.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../../lib/toml-parser.js"></script>
     <script src="../../../lib/form-errors.js"></script>

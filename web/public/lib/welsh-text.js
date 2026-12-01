@@ -2990,8 +2990,17 @@ window.WELSH_TEXT = {
   "help.support-request": "Cyflwyno cais am gymorth",
   "help.ticket-failed": "Methu cyflwyno’r cais ({status})",
   "help.try-other-keywords": "Rhowch gynnig ar eiriau allweddol gwahanol, neu",
+  "itsa-account.agent-client": "Rydych yn gweld cyfrif {client} fel ei asiant, gyda chysylltiad CThEF eich practis.",
+  "itsa-account.agent-client-unnamed": "Rydych yn gweld cyfrif eich cleient fel ei asiant, gyda chysylltiad CThEF eich practis.",
   "itsa-account.amount-coded-out": "Wedi’i gasglu drwy’ch cod treth",
   "itsa-account.amount-due-on": "{amount}, yn ddyledus ar {date}",
+  "itsa-account.amount-to-pay-now": "I’w dalu nawr: {amount}. Dyna {parts}.",
+  "itsa-account.client-nino-mismatch":
+    "Nid y Rhif Yswiriant Gwladol hwnnw yw rhif y cleient hwn. Agorwch y cyfrif eto o dudalen y practis.",
+  "itsa-account.client-not-authorised":
+    "Nid yw eich practis wedi’i awdurdodi i weithredu dros y cleient hwn ar gyfer Treth Incwm. Gwiriwch awdurdodiad y cleient ar dudalen y practis.",
+  "itsa-account.client-without-nino":
+    "Nid oes Rhif Yswiriant Gwladol ar gofnod ar gyfer y cleient hwn. Ychwanegwch ef at y cleient ar dudalen y practis, yna agorwch y cyfrif eto.",
   "itsa-account.coding-out-debt": "Dyled",
   "itsa-account.coding-out-in-year-adjustment": "Addasiad yn ystod y flwyddyn",
   "itsa-account.coding-out-paye-underpayment": "Tandaliad TWE",
@@ -3016,11 +3025,13 @@ window.WELSH_TEXT = {
   "itsa-account.col-status": "Statws",
   "itsa-account.col-yours": "Eich ffigur",
   "itsa-account.collected-through-tax-code": "yn cael ei gasglu drwy’ch cod treth",
+  "itsa-account.connect-on-practice-page": "Cysylltwch â CThEF ar dudalen y practis, yna agorwch y cyfrif eto.",
   "itsa-account.credit-available": "Credyd ar gael",
   "itsa-account.history-loading": "Yn darllen hanes y tâl...",
   "itsa-account.hmrc-online-services": "wasanaethau ar-lein CThEF",
   "itsa-account.late-payment": "Talu’n hwyr",
   "itsa-account.late-submission": "Cyflwyno’n hwyr",
+  "itsa-account.main-agent-only": "Dim ond prif asiant eich cleient sy’n gallu gweld ei gyfrif CThEF",
   "itsa-account.no-account-data": "Nid oes gan CThEF ddata cyfrif ar gyfer y cyfnod hwn",
   "itsa-account.no-balance": "Ni roddodd CThEF falans ar gyfer y cyfnod hwn.",
   "itsa-account.no-charges": "Nid oes gan CThEF daliadau dyledus ar gyfer y cyfnod hwn.",
@@ -3035,15 +3046,50 @@ window.WELSH_TEXT = {
   "itsa-account.opt-out-unknown": "Ni ddywedodd CThEF a ydych wedi dewis peidio.",
   "itsa-account.opted-out": "Rydych wedi dewis peidio â thalu drwy’ch cod treth.",
   "itsa-account.overdue": "Yn hwyr",
+  "itsa-account.pay-part-due": "{amount} yn ddyledus cyn bo hir",
+  "itsa-account.pay-part-due-by": "{amount} yn ddyledus erbyn {date}",
+  "itsa-account.pay-part-overdue": "{amount} yn hwyr",
+  "itsa-account.pay-part-overdue-since": "{amount} yn hwyr ers {date}",
+  "itsa-account.pay-parts-join": " a ",
   "itsa-account.payable-now": "I’w dalu nawr",
   "itsa-account.payment-heading": "{amount} wedi’i dalu ar {date}",
   "itsa-account.payment-method": "Dull: {method}",
   "itsa-account.penalty-points": "{points} o bwyntiau cosb gweithredol o {threshold} cyn codi cosb.",
   "itsa-account.reading": "Yn darllen eich cyfrif Treth Incwm gan CThEF...",
   "itsa-account.refund-requested": "Ad-daliad y gwnaethoch ofyn amdano: {amount}. I hawlio ad-daliad, defnyddiwch",
+  "itsa-account.reject-business-partner":
+    "Nid oes gan CThEF gofnod o’r Rhif Yswiriant Gwladol hwn. Gwiriwch y rhif a darllenwch y cyfrif eto.",
+  "itsa-account.reject-charge-reference-format": "Nid yw CThEF yn adnabod cyfeirnod y tâl hwn. Darllenwch y cyfrif eto.",
+  "itsa-account.reject-date-range":
+    "Mae CThEF yn darllen 732 diwrnod (dwy flynedd) ar y mwyaf ar y tro. Byrhewch yr ystod dyddiadau a darllenwch y cyfrif eto.",
+  "itsa-account.reject-doc-number-format":
+    "Nid yw CThEF yn adnabod rhif dogfen y tâl hwn. Darllenwch y cyfrif eto ac agorwch yr hanes o’r rhestr.",
+  "itsa-account.reject-from-date-format": "Nid yw’r dyddiad dechrau yn ddyddiad y mae CThEF yn ei dderbyn. Dewiswch ddyddiad o’r dewisydd.",
+  "itsa-account.reject-from-date-missing": "Rhowch ddyddiad dechrau, yna darllenwch y cyfrif eto.",
+  "itsa-account.reject-inconsistent-query":
+    "Nid yw CThEF yn derbyn y cyfuniad hwn o ddyddiadau a dewisiadau. Cliriwch y dewisiadau nad oes eu hangen arnoch a darllenwch y cyfrif eto.",
+  "itsa-account.reject-itsa-contract": "Nid oes gan CThEF gyfrif Treth Incwm ar gyfer y person hwn eto, felly nid oes dim i’w ddarllen.",
+  "itsa-account.reject-nino-format": "Nid yw CThEF yn derbyn y Rhif Yswiriant Gwladol hwn. Gwiriwch ef a darllenwch y cyfrif eto.",
+  "itsa-account.reject-not-authorised":
+    "Nid yw CThEF yn gadael i’r mewngofnodi hwn weld y cyfrif hwn. Mewngofnodwch i CThEF fel y person y mae’n perthyn iddo, neu fel ei brif asiant.",
+  "itsa-account.reject-payment-lot-format": "Nid yw CThEF yn adnabod rhif lot y taliad hwn. Darllenwch y cyfrif eto.",
+  "itsa-account.reject-payment-lot-item-format": "Nid yw CThEF yn adnabod eitem lot y taliad hwn. Darllenwch y cyfrif eto.",
+  "itsa-account.reject-payment-lot-item-missing": "Mae CThEF angen eitem lot y taliad ynghyd â’i rhif lot. Darllenwch y cyfrif eto.",
+  "itsa-account.reject-payment-lot-missing": "Mae CThEF angen rhif lot y taliad ynghyd â’i eitem lot. Darllenwch y cyfrif eto.",
+  "itsa-account.reject-range-reversed": "Mae’r dyddiad gorffen cyn y dyddiad dechrau. Rhowch y dyddiad gorffen ar ôl y dyddiad dechrau.",
+  "itsa-account.reject-source-format": "Nid yw CThEF yn derbyn y ffynhonnell hon ar gyfer ffigurau codio allan. Darllenwch y cyfrif eto.",
+  "itsa-account.reject-tax-year-format": "Nid yw CThEF yn derbyn y flwyddyn dreth hon. Dewiswch flwyddyn dreth o’r rhestr.",
+  "itsa-account.reject-tax-year-not-supported":
+    "Mae CThEF yn dal ffigurau codio allan o flwyddyn dreth 2021-22 ymlaen yn unig. Dewiswch 2021-22 neu’n hwyrach.",
+  "itsa-account.reject-tax-year-range":
+    "Mae blwyddyn dreth yn rhedeg dros ddwy flynedd olynol, fel 2024-25. Dewiswch flwyddyn dreth o’r rhestr.",
+  "itsa-account.reject-to-date-format": "Nid yw’r dyddiad gorffen yn ddyddiad y mae CThEF yn ei dderbyn. Dewiswch ddyddiad o’r dewisydd.",
+  "itsa-account.reject-to-date-missing": "Rhowch ddyddiad gorffen, yna darllenwch y cyfrif eto.",
+  "itsa-account.reject-transaction-id-format": "Nid yw CThEF yn adnabod ID trafodyn y tâl hwn. Darllenwch y cyfrif eto.",
   "itsa-account.show-history": "Dangos yr hanes",
   "itsa-account.tax-year": "Blwyddyn dreth {year}",
   "itsa-account.total": "Cyfanswm",
+  "itsa-account.utr-to-pay": "Rhowch eich Cyfeirnod Unigryw y Trethdalwr uchod a darllenwch y cyfrif eto i dalu o’r fan hon.",
   "itsa-annual.esba-intro":
     "Un hawliad ar gyfer pob adeilad mewn porthladd rhydd neu barth buddsoddi. Ni ellir ei ddefnyddio gyda’r lwfans incwm masnachu.",
   "itsa-annual.sba-intro": "Un hawliad ar gyfer pob adeilad. Ni ellir ei ddefnyddio gyda’r lwfans incwm masnachu.",
@@ -4229,6 +4275,22 @@ window.WELSH_TEXT = {
   "records.upload-no-product": "Nid oes llyfr DIYA-GL yn y ffeil hon y mae’r wefan hon yn ei ddarllen.",
   "records.upload-reading": "Yn darllen {name}...",
   "records.upload-saved": "Wedi cadw {title} fel llyfr DIYA-GL newydd gyda {count} o linellau.",
+  "sa-pay.bank-intro":
+    "Talwch CThEF o gyfrif banc yn y DU drwy Daliadau Cyflymach, CHAPS neu Bacs. Defnyddiwch eich Cyfeirnod Unigryw y Trethdalwr a’r llythyren K ar ei ôl fel y cyfeirnod.",
+  "sa-pay.budget-link": "Talu bob wythnos neu bob mis",
+  "sa-pay.collected-by-direct-debit":
+    "Mae CThEF yn casglu’r Hunanasesiad hwn drwy Ddebyd Uniongyrchol, felly nid oes angen i chi ei dalu eto yma.",
+  "sa-pay.direct-debit-lead":
+    "Trefnwch y Debyd Uniongyrchol yn eich cyfrif CThEF ar-lein. Gadewch {days} diwrnod gwaith y tro cyntaf y byddwch yn trefnu un. Gallwch hefyd dalu bob wythnos neu bob mis tuag at eich bil nesaf.",
+  "sa-pay.direct-debit-link": "Trefnu Debyd Uniongyrchol ar gyfer Hunanasesiad ar GOV.UK",
+  "sa-pay.link-pay-bill": "Talu eich bil treth Hunanasesiad",
+  "sa-pay.link-tax-code": "Drwy eich cod treth",
+  "sa-pay.now-for-utr":
+    "Mae hyn yn talu bil Hunanasesiad Cyfeirnod Unigryw y Trethdalwr {utr}. Gwiriwch mai cyfeirnod y person y mae’r bil ar ei gyfer ydyw.",
+  "sa-pay.which-account":
+    "Bydd eich bil yn dweud wrthych pa gyfrif banc i dalu iddo. Os nad oes bil gennych, neu os nad ydych yn siŵr, gallwch dalu i’r naill gyfrif neu’r llall.",
+  "sa-pay.wrong-reference":
+    "Os defnyddiwch y cyfeirnod anghywir, gall eich taliad gael ei oedi neu ei ddefnyddio i dalu bil treth gwahanol sy’n ddyledus gennych.",
   "settings.preview-two-settings":
     "Mae’r switsh hwn yn gosod dau beth: yn y porwr hwn, mae’n rhestru’r gweithgareddau nad yw’r wefan hon yn eu cynnig eto; gyda’ch cyfrif, mae’n agor Ffurflen Dreth y Cwmni i weithredwr.",
   "settings.read-failed":

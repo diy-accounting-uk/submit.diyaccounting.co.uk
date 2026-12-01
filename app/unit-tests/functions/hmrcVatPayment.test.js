@@ -101,7 +101,8 @@ describe("starting a VAT payment", () => {
     });
     expect(journeys.putVatPaymentJourney).toHaveBeenCalledWith("customer-1", {
       clientJourneyId: JOURNEY_ID,
-      vrn: "193054661",
+      taxRegime: "Vat",
+      reference: "193054661",
       amountInPence: 125075,
       hmrcAccount: "synthetic",
     });
@@ -224,7 +225,7 @@ describe("a VAT payment's status", () => {
 
     expect(response.statusCode).toBe(200);
     expect(bodyOf(response)).toEqual({ clientJourneyId: JOURNEY_ID, taxRegime: "Vat", amountInPence: 125075, paymentStatus: "Completed" });
-    expect(journeys.getVatPaymentJourney).toHaveBeenCalledWith("customer-1", JOURNEY_ID);
+    expect(journeys.getVatPaymentJourney).toHaveBeenCalledWith("customer-1", JOURNEY_ID, "Vat");
     expect(client.paymentStatus).toHaveBeenCalledWith(JOURNEY_ID, expect.objectContaining({ hmrcAccount: "synthetic" }));
     expect(journeys.recordVatPaymentStatus).toHaveBeenCalledWith(expect.objectContaining({ clientJourneyId: JOURNEY_ID }), "Completed");
     expect(events.publishActivityEvent).toHaveBeenCalledWith(expect.objectContaining({ event: "hmrc-vat-payment-status" }));
@@ -243,7 +244,7 @@ describe("a VAT payment's status", () => {
     const response = await statusHandler(statusEvent());
 
     expect(response.statusCode).toBe(404);
-    expect(journeys.getVatPaymentJourney).toHaveBeenCalledWith("customer-2", JOURNEY_ID);
+    expect(journeys.getVatPaymentJourney).toHaveBeenCalledWith("customer-2", JOURNEY_ID, "Vat");
     expect(client.paymentStatus).not.toHaveBeenCalled();
   });
 

@@ -19,6 +19,7 @@ const formatText = HmrcDisplayFormat.formatText;
 const codingOutTaxYearSelect = document.getElementById("codingOutTaxYear");
 window.CarriedIdentifiers.buildTaxYearSelect(codingOutTaxYearSelect);
 window.CarriedIdentifiers.bind("nino", document.getElementById("nino"));
+window.CarriedIdentifiers.bind("utr", document.getElementById("utr"));
 
 /** The start of the last tax year and today, as YYYY-MM-DD: the date range the page reads unless changed. */
 function defaultDateRange(today = new Date()) {
@@ -89,7 +90,7 @@ class AccountReadError extends Error {
     const hmrcBody = body?.responseBody || {};
     super(hmrcBody.message || body?.userMessage || body?.message || `HTTP ${status}`);
     this.status = status;
-    this.code = hmrcBody.code || body?.code;
+    this.code = hmrcBody.code || body?.error?.code || body?.code;
     this.reason = body?.reason;
     this.body = body;
   }
@@ -99,9 +100,61 @@ class AccountReadError extends Error {
   }
 }
 
+// A practice opens this page for a client from the practice page, which keeps the client in this
+// session's storage; the reads then go out under the practice's HMRC grant.
+const AGENT_CLIENT_KEY = "itsaAccountClient";
+const PRACTICE_GRANT_KEY = "practiceHmrcGrantId";
+
+function readAgentClient() {
+  if (new URLSearchParams(location.search).get("as") !== "agent") return null;
+  try {
+    const client = JSON.parse(sessionStorage.getItem(AGENT_CLIENT_KEY) || "null");
+    return client?.nino ? client : null;
+  } catch {
+    return null;
+  }
+}
+
+const agentClient = readAgentClient();
+
+// What Submit says when it refuses a practice's read of a client's account before asking HMRC.
+function clientRefusalText(code) {
+  switch (code) {
+    case "client-not-authorised":
+      return siteText(
+        "itsa-account.client-not-authorised",
+        "Your practice is not authorised to act for this client for Income Tax. Check the client's authorisation on the practice page.",
+      );
+    case "client-without-nino":
+      return siteText(
+        "itsa-account.client-without-nino",
+        "This client has no National Insurance number on record. Add it to the client on the practice page, then open the account again.",
+      );
+    case "client-nino-mismatch":
+      return siteText(
+        "itsa-account.client-nino-mismatch",
+        "That National Insurance number is not this client's. Open the account again from the practice page.",
+      );
+    default:
+      return null;
+  }
+}
+
 function errorText(error) {
   if (error instanceof AccountReadError && error.notFound) {
     return siteText("itsa-account.no-account-data", "HMRC holds no account data for this period");
+  }
+  if (agentClient && error instanceof AccountReadError) {
+    const refusal = clientRefusalText(error.code);
+    if (refusal) return refusal;
+  }
+  // A supporting agent has no access to this API.
+  if (agentClient && error instanceof AccountReadError && error.code === "CLIENT_OR_AGENT_NOT_AUTHORISED") {
+    return siteText("itsa-account.main-agent-only", "Only your client's main agent can see their HMRC account");
+  }
+  if (error instanceof AccountReadError) {
+    const sentence = window.itsaAccountRejections?.sentenceFor(error.code);
+    if (sentence) return sentence;
   }
   return error.message;
 }
@@ -116,6 +169,7 @@ async function requestHeaders(hmrcGrantId) {
 
 async function readAccount(route, query, request) {
   const params = new URLSearchParams({ nino: request.nino, ...query });
+  if (request.clientId) params.append("clientId", request.clientId);
   if (request.runFraudPreventionHeaderValidation) params.append("runFraudPreventionHeaderValidation", "true");
   const response = await window.authorizedFetch(`/api/v1/hmrc/itsa/account/${route}?${params}`, {
     method: "GET",
@@ -460,12 +514,97 @@ function renderPenalties(penalties) {
   container.replaceChildren(...parts);
 }
 
+// What the customer pays now, from balanceDetails. HMRC's payableAmount is the charges due within
+// 30 days and its overdueAmount the charges already past their due date, so a charge is in one or
+// the other and the amount to pay now is their sum.
+function amountToPayNow(balanceDetails) {
+  const overdue = Number(balanceDetails?.overdueAmount);
+  const payable = Number(balanceDetails?.payableAmount);
+  const parts = [];
+  if (overdue > 0) parts.push({ overdue: true, amount: overdue, dueDate: balanceDetails.earliestPaymentDateOverdue });
+  if (payable > 0) parts.push({ overdue: false, amount: payable, dueDate: balanceDetails.payableDueDate });
+  return { amount: parts.reduce((sum, part) => sum + part.amount, 0), parts };
+}
+
+function partText({ overdue, amount, dueDate }) {
+  const values = { amount: formatAmount(amount), date: dueDate ? formatDate(dueDate) : "" };
+  if (overdue) {
+    return dueDate
+      ? siteText("itsa-account.pay-part-overdue-since", "{amount} overdue since {date}", values)
+      : siteText("itsa-account.pay-part-overdue", "{amount} overdue", values);
+  }
+  return dueDate
+    ? siteText("itsa-account.pay-part-due-by", "{amount} due by {date}", values)
+    : siteText("itsa-account.pay-part-due", "{amount} due soon", values);
+}
+
+// The ways to pay: one panel for the amount to pay now, with its overdue and due-soon parts named
+// beside it, when the customer gave a UTR. This page is the payment's back page.
+async function renderWaysToPay(balanceDetails, utr) {
+  const holder = document.getElementById("accountWaysToPay");
+  holder.replaceChildren();
+  const { amount, parts } = amountToPayNow(balanceDetails);
+  if (parts.length === 0) return;
+  if (!/^\d{10}$/.test(utr || "")) {
+    holder.appendChild(
+      element(
+        "p",
+        { id: "utrNeededToPay", class: "hint" },
+        siteText("itsa-account.utr-to-pay", "Give your Unique Taxpayer Reference above and read the account again to pay from here."),
+      ),
+    );
+    return;
+  }
+  try {
+    const { renderWaysToPay: renderPanel } = await import("../../widgets/vat-ways-to-pay.js");
+    const panel = element("div", { class: "account-ways-to-pay" });
+    holder.appendChild(panel);
+    const shown = await renderPanel(panel, {
+      taxRegime: "SelfAssessment",
+      reference: utr,
+      amountInPence: Math.round(amount * 100),
+      // An overdue part has no date still to come, so only a bill with nothing overdue names one.
+      dueDate: parts.some((part) => part.overdue) ? undefined : parts[0].dueDate,
+      backPath: "hmrc/itsa/account.html",
+    });
+    if (!shown) {
+      panel.remove();
+      return;
+    }
+    const joined = parts.map(partText).join(siteText("itsa-account.pay-parts-join", " and "));
+    panel.prepend(
+      element(
+        "p",
+        { id: "amountToPayParts", class: "amount-to-pay-parts" },
+        siteText("itsa-account.amount-to-pay-now", "To pay now: {amount}. That is {parts}.", {
+          amount: formatAmount(amount),
+          parts: joined,
+        }),
+      ),
+    );
+  } catch (error) {
+    console.error("The ways to pay could not be shown", error);
+  }
+}
+
+// How the payment the customer last started from this page stands, at the top of the page.
+async function showPaymentReadback() {
+  const holder = element("div", { id: "itsaPaymentReadback" });
+  document.getElementById("mainContent")?.prepend(holder);
+  try {
+    const { readBackPayment } = await import("../../widgets/vat-ways-to-pay.js");
+    await readBackPayment(holder, { taxRegime: "SelfAssessment" });
+  } catch (error) {
+    console.error("The payment's status could not be shown", error);
+  }
+}
+
 function failedReads(results) {
   return results.filter((result) => result.status === "rejected").map((result) => result.reason);
 }
 
 async function readWholeAccount(pending, hmrcGrantId) {
-  const request = { ...pending, headers: await requestHeaders(hmrcGrantId) };
+  const request = { ...pending, clientId: agentClient?.clientId, headers: await requestHeaders(hmrcGrantId) };
   const range = { fromDate: pending.fromDate, toDate: pending.toDate };
   const yearQuery = { taxYear: pending.codingOutTaxYear };
   const [balance, payments, penalties, hmrcHeld, user, codingOutStatus] = await Promise.allSettled([
@@ -479,6 +618,7 @@ async function readWholeAccount(pending, hmrcGrantId) {
 
   const balanceAndTransactions = settledValue(balance);
   renderBalance(balanceAndTransactions?.balanceDetails);
+  await renderWaysToPay(balanceAndTransactions?.balanceDetails, pending.utr);
   renderCharges(balanceAndTransactions?.documentDetails, request);
   renderPayments(settledValue(payments)?.payments);
   renderCodingOut(balanceAndTransactions?.balanceDetails?.amountCodedOut, pending.codingOutTaxYear, hmrcHeld, user, codingOutStatus);
@@ -498,6 +638,7 @@ async function readWholeAccount(pending, hmrcGrantId) {
 function readForm() {
   return {
     nino: document.getElementById("nino").value.replace(/\s+/g, "").toUpperCase(),
+    utr: document.getElementById("utr").value.replace(/\s+/g, ""),
     fromDate: document.getElementById("fromDate").value,
     toDate: document.getElementById("toDate").value,
     codingOutTaxYear: codingOutTaxYearSelect.value || previousTaxYear(),
@@ -509,6 +650,7 @@ function readForm() {
 
 function restoreForm(pending) {
   document.getElementById("nino").value = pending.nino || "";
+  document.getElementById("utr").value = pending.utr || "";
   document.getElementById("fromDate").value = pending.fromDate || "";
   document.getElementById("toDate").value = pending.toDate || "";
   if (pending.codingOutTaxYear) codingOutTaxYearSelect.value = pending.codingOutTaxYear;
@@ -562,7 +704,40 @@ async function handleFormSubmission(event) {
   event.preventDefault();
   if (!window.formErrors.requireFields(["nino"])) return;
   const pending = readForm();
+  if (agentClient) {
+    const practiceGrantId = sessionStorage.getItem(PRACTICE_GRANT_KEY);
+    if (!practiceGrantId) {
+      showStatus(
+        siteText("itsa-account.connect-on-practice-page", "Connect to HMRC on the practice page, then open the account again."),
+        "error",
+      );
+      return;
+    }
+    await runRead(pending, practiceGrantId);
+    return;
+  }
   await ensureAuthorizedThen(pending, (hmrcGrantId) => runRead(pending, hmrcGrantId));
+}
+
+// The client's NINO, fixed, and whose account this is.
+function showAgentClient() {
+  if (!agentClient) return;
+  const nino = document.getElementById("nino");
+  nino.value = agentClient.nino;
+  nino.readOnly = true;
+  const line = element(
+    "p",
+    { id: "agentClientLine", class: "hint" },
+    agentClient.displayName
+      ? siteText("itsa-account.agent-client", "You are viewing {client}'s account as their agent, with your practice's HMRC connection.", {
+          client: agentClient.displayName,
+        })
+      : siteText(
+          "itsa-account.agent-client-unnamed",
+          "You are viewing your client's account as their agent, with your practice's HMRC connection.",
+        ),
+  );
+  document.getElementById("mtdYearsOnly").after(line);
 }
 
 async function continueAfterOAuth() {
@@ -593,6 +768,7 @@ function initializePage() {
 }
 
 document.getElementById("itsaAccountForm").addEventListener("submit", handleFormSubmission);
+showAgentClient();
 document.getElementById("newSearchBtn").addEventListener("click", () => {
   document.getElementById("accountResults").style.display = "none";
   hideStatus();
@@ -605,5 +781,6 @@ setDefaults();
 
 document.addEventListener("DOMContentLoaded", () => {
   initializePage();
+  showPaymentReadback();
   continueAfterOAuth();
 });

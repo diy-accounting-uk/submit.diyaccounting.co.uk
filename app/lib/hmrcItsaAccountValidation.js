@@ -6,6 +6,7 @@
 // states them: a date range of at most 732 days, the balance flags, and the coding-out sources.
 
 import { isValidIsoDate } from "./hmrcValidation.js";
+import { isClientAuthorisedForService } from "./hmrcAgentAuthorisation.js";
 
 export const MAX_DATE_RANGE_DAYS = 732;
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -47,4 +48,31 @@ export function validateFlags(params, names, errorMessages) {
       errorMessages.push(`Invalid ${name} - must be true or false`);
     }
   }
+}
+
+// A practice reads a client's account under the client's MTD-IT authorisation.
+export const ITSA_AGENT_SERVICE = "MTD-IT";
+
+const normalisedNino = (nino) =>
+  String(nino ?? "")
+    .replace(/\s+/g, "")
+    .toUpperCase();
+
+/**
+ * The NINO a read sends. A practice's request names its client: the client must be authorised for
+ * MTD-IT, and the NINO is the one on the client's row, so a NINO that is not that client's is refused.
+ * @param {{clientId?: string, client?: object|null, nino?: string}} request
+ * @returns {{nino?: string, refusal?: {message: string, code: string}}}
+ */
+export function clientScopedNino({ clientId, client, nino }) {
+  if (!clientId) return { nino };
+  if (!isClientAuthorisedForService(client, ITSA_AGENT_SERVICE)) {
+    return { refusal: { message: "Client is not authorised for MTD-IT", code: "client-not-authorised" } };
+  }
+  const held = normalisedNino(client.identifiers?.nino);
+  if (!held) return { refusal: { message: "The client has no National Insurance number on record", code: "client-without-nino" } };
+  if (nino && normalisedNino(nino) !== held) {
+    return { refusal: { message: "The National Insurance number is not this client's", code: "client-nino-mismatch" } };
+  }
+  return { nino: held };
 }

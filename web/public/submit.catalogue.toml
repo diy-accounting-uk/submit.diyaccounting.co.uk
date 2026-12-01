@@ -1119,6 +1119,21 @@ hmrcScopesRequired = ["read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 paths = ["hmrc/itsa/account.html"]
 
+# itsa-payment: pay Self Assessment on HMRC's own pages, started from the Income Tax account page
+# with the UTR and the amount filled in. Unlocked by: the same bundles as self-employed-account;
+# costs no token. The routes use no customer HMRC token, so no HMRC scope. Off prod until UH3.
+# display: never - it is a panel on the account page
+[[activities]]
+id = "itsa-payment"
+name = "Pay Income Tax on HMRC's pages (sandbox)"
+nameCy = "Talu Treth Incwm ar dudalennau CThEF (amgylchedd prawf)"
+display = "never"
+bundles = ["resident-pro"]
+tokenCost = 0
+metered = false
+paths = ["^/api/v1/hmrc/itsa/payment.*"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
 # Passes:
 # Example invite pass record in DynamoDB:
 # Do I need a pass admin screen?

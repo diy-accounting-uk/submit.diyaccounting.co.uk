@@ -65,6 +65,24 @@ describe("the simulator's Initiate payment API", () => {
     expect(page.text).not.toContain("<b>Shop</b>");
   });
 
+  test("starts a Self Assessment journey for a 10-digit UTR and answers its status with the regime", async () => {
+    const started = await request(app)
+      .post("/payments/make-payment/pay")
+      .set(BEARER)
+      .set("Gov-Test-Scenario", "COMPLETED")
+      .send({ taxRegime: "SelfAssessment", reference: "1234567890", amountInPence: 250000 });
+    expect(started.status).toBe(201);
+
+    const status = await request(app).get(`/payments/make-payment/status?clientJourneyId=${started.body.clientJourneyId}`).set(BEARER);
+    expect(status.body).toMatchObject({ taxRegime: "SelfAssessment", amountInPence: 250000, paymentStatus: "Completed" });
+
+    const nineDigits = await request(app)
+      .post("/payments/make-payment/pay")
+      .set(BEARER)
+      .send({ taxRegime: "SelfAssessment", reference: "123456789", amountInPence: 250000 });
+    expect(nineDigits.body.errors.map(({ code }) => code)).toContain("INVALID_REFERENCE");
+  });
+
   test("answers 404 for the page of a journey it does not hold", async () => {
     expect((await request(app).get("/payments/make-payment/journey/unknown")).status).toBe(404);
   });

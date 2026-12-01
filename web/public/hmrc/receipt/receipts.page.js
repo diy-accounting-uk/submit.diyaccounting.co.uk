@@ -633,7 +633,7 @@ async function showPaymentReadback() {
   document.querySelector("#mainContent .form-container")?.prepend(holder);
   try {
     const { readBackPayment } = await import("../../widgets/vat-ways-to-pay.js");
-    await readBackPayment(holder);
+    await readBackPayment(holder, { taxRegime: "Vat" });
   } catch (error) {
     console.error("The payment's status could not be shown", error);
   }

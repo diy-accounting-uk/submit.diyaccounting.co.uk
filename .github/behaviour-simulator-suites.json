@@ -184,5 +184,10 @@
     "id": "behaviour-test-simulator-itsa-income",
     "suite": "itsaIncomeBehaviour",
     "script": "test:itsaIncomeBehaviour-simulator"
+  },
+  {
+    "id": "behaviour-test-simulator-itsa-account",
+    "suite": "itsaAccountBehaviour",
+    "script": "test:itsaAccountBehaviour-simulator"
   }
 ]
