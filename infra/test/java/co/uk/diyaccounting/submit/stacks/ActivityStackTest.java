@@ -61,6 +61,8 @@ class ActivityStackTest {
                         Match.stringLikeRegexp("-account-activity$"),
                         "EventPattern",
                         Match.objectLike(Map.of(
+                                "source",
+                                List.of("diy.submit"),
                                 "detail-type",
                                 List.of("ActivityEvent"),
                                 "detail",

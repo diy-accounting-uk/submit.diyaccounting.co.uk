@@ -34,6 +34,10 @@ import software.constructs.Construct;
 
 public class ActivityStack extends Stack {
 
+    // The sources the history's events are published from: publishActivityEvent sets
+    // "diy.<site>" (app/lib/activityAlert.js), and every history event is the submit site's.
+    public static final List<String> ACCOUNT_ACTIVITY_SOURCES = List.of("diy.submit");
+
     // The activity events the customer's account activity history records; the same list, by
     // kind, is ACCOUNT_ACTIVITY_EVENTS in app/services/accountActivity.js.
     public static final List<String> ACCOUNT_ACTIVITY_EVENTS = List.of(
@@ -323,6 +327,7 @@ public class ActivityStack extends Stack {
                 .ruleName(props.resourceNamePrefix() + "-account-activity")
                 .eventBus(this.activityBus)
                 .eventPattern(EventPattern.builder()
+                        .source(ACCOUNT_ACTIVITY_SOURCES)
                         .detailType(List.of("ActivityEvent"))
                         .detail(Map.of("event", ACCOUNT_ACTIVITY_EVENTS))
                         .build())
