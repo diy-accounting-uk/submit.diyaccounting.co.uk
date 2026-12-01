@@ -753,6 +753,7 @@ public class OpsStack extends Stack {
                         .prefix("health/")
                         .build())
                 .startAfterCreation(true)
+                .provisionedResourceCleanup(true)
                 .build();
         this.healthCanary.getNode().addDependency(canaryRolePropagationWait);
 
@@ -803,6 +804,7 @@ public class OpsStack extends Stack {
                         .prefix("api/")
                         .build())
                 .startAfterCreation(true)
+                .provisionedResourceCleanup(true)
                 .build();
         this.apiCanary.getNode().addDependency(canaryRolePropagationWait);
 

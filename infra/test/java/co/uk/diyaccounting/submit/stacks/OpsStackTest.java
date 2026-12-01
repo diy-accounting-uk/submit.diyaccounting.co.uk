@@ -157,6 +157,21 @@ class OpsStackTest {
     }
 
     @Test
+    void eachCanaryNamesItsRuntimeAndDeletesItsLambdaWithTheStack() {
+        OpsStack opsStack = synthOpsStack("prod", null, "https://submit.diyaccounting.co.uk/");
+        Template template = Template.fromStack(opsStack);
+
+        var canaries = template.findResources("AWS::Synthetics::Canary");
+        assertEquals(2, canaries.size());
+        for (var canary : canaries.values()) {
+            @SuppressWarnings("unchecked")
+            var properties = (Map<String, Object>) canary.get("Properties");
+            assertEquals("syn-nodejs-puppeteer-12.0", properties.get("RuntimeVersion"));
+            assertEquals("AUTOMATIC", properties.get("ProvisionedResourceCleanup"));
+        }
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void canariesWaitForTheRolePropagationWhichWaitsForTheRoleAndItsPolicy() {
         OpsStack opsStack = synthOpsStack("prod", null, "https://submit.diyaccounting.co.uk/");
