@@ -903,6 +903,15 @@
         filled += setFigures("note" + upperFirst(className), figures, FIXED_ASSET_NOTE_LINES);
       });
     }
+    if (accounts.securedDebts) {
+      setField("securedDebtsAmount", String(accounts.securedDebts.amount));
+      setField("securedDebtsSecurity", accounts.securedDebts.security);
+      filled += 2;
+    }
+    if (accounts.dividends) {
+      setField("dividendsDeclared", String(accounts.dividends.declared));
+      filled += 1;
+    }
     setField("averageEmployees", String(accounts.averageNumberOfEmployees));
     filled += 1;
     if (accounts.directors.length > 0) {

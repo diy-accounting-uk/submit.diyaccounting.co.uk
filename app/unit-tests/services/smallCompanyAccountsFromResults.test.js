@@ -287,3 +287,61 @@ describe("an overdrawn directors' loan account in a Company book", () => {
     });
   });
 });
+
+describe("the registers of a Company book fill the Schedule 1 notes", () => {
+  const withRegisters = async () => {
+    const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
+    const { periodStart, periodEnd } = await deriveSmallCompanyAccounts({ book, lines });
+    const registered = {
+      ...book,
+      charges: [{ chargeDate: periodStart, description: "the freehold at 1 Test Street", valuation: 250000, holder: "the lending bank" }],
+      dividends: [
+        { boardMeetingDate: periodEnd, amount: 4000.4 },
+        { boardMeetingDate: "2001-01-01", amount: 999 },
+      ],
+    };
+    return { book: registered, lines, periodStart, periodEnd };
+  };
+
+  test("a book with a charge and a dividend fills both notes", async () => {
+    const session = await withRegisters();
+    const accounts = await deriveSmallCompanyAccounts({ book: session.book, lines: session.lines });
+    expect(accounts.securedDebts).toEqual({ amount: 45000, security: "A charge over the freehold at 1 Test Street held by the lending bank." });
+    expect(accounts.dividends).toEqual({ declared: 4000 });
+    expect(accounts.notes.join(" ")).toContain("register of charges");
+    expect(accounts.notes.join(" ")).toContain("dividends register");
+  });
+
+  test("a book with neither register leaves both notes to the director", async () => {
+    const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
+    const accounts = await deriveSmallCompanyAccounts({ book: { ...book, charges: [], dividends: [] }, lines });
+    expect(accounts.securedDebts).toBeUndefined();
+    expect(accounts.dividends).toBeUndefined();
+  });
+
+  test("the notes the registers fill print in the accounts with their facts", async () => {
+    const session = await withRegisters();
+    const accounts = await deriveSmallCompanyAccounts({ book: session.book, lines: session.lines });
+    const xhtml = buildSmallCompanyAccounts({
+      companyNumber: accounts.companyNumber,
+      companyName: accounts.companyName,
+      registeredOffice: { addressLine1: "1 Test Street", cityOrTown: "London", postalCode: "EC1A 1AA" },
+      periodStart: accounts.periodStart,
+      periodEnd: accounts.periodEnd,
+      averageNumberOfEmployees: accounts.averageNumberOfEmployees,
+      principalActivity: "Software",
+      accountingPolicies: "Prepared under FRS 102 section 1A.",
+      directors: accounts.directors,
+      directorName: accounts.directorName,
+      dateOfApproval: "2026-09-01",
+      balanceSheet: { current: accounts.balanceSheet.currentYear, prior: accounts.balanceSheet.priorYear },
+      profitAndLoss: { current: accounts.profitAndLoss.currentYear },
+      fixedAssetNote: accounts.fixedAssetNote,
+      directorsAdvances: accounts.directorsAdvances.map((advance) => ({ ...advance, terms: "Interest free" })),
+      securedDebts: accounts.securedDebts,
+      dividends: accounts.dividends,
+    });
+    expect(xhtml).toContain('name="core:LiabilitiesSecuredByAssets"');
+    expect(xhtml).toContain('name="core:DividendsPaidOnShares"');
+  });
+});

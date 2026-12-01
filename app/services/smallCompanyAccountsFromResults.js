@@ -271,6 +271,48 @@ export function smallCompanyFormat2ProfitAndLossFromResults(results) {
 }
 
 /**
+ * The Schedule 1 notes the book's registers answer: the debts secured by the charges register,
+ * and the dividends the board declared in the period from the dividends register. The secured
+ * amount is the creditors due after more than one year less the directors' loans, because each
+ * registered charge secures a long-term creditor and a director's loan carries no charge.
+ * @param {Object} book
+ * @param {Object} currentYear - the rounded current balance sheet
+ * @param {string} periodStart
+ * @param {string} periodEnd
+ */
+export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd) {
+  const notes = {};
+  const pageNotes = [];
+  const charges = (book.charges ?? []).filter((charge) => charge?.description);
+  if (charges.length > 0) {
+    const amount = Math.max(0, (currentYear.creditorsAfterOneYear ?? 0) - (currentYear.amountsOwedToDirectors ?? 0));
+    const security = charges
+      .map((charge) => `A charge over ${charge.description}${charge.holder ? ` held by ${charge.holder}` : ""}.`)
+      .join(" ");
+    if (amount > 0) {
+      notes.securedDebts = { amount, security };
+      pageNotes.push(
+        "The secured debts note takes its charges from the book's register of charges, and its amount from the creditors due after more than one year less the directors' loans; confirm both.",
+      );
+    } else {
+      pageNotes.push("The book registers a charge but shows no creditor due after more than one year, so the secured debts note is left to you.");
+    }
+  }
+  const declaredInPeriod = (book.dividends ?? []).filter((dividend) => {
+    const day = isoDate(dividend?.declaredDate ?? dividend?.boardMeetingDate);
+    return day && day >= periodStart && day <= periodEnd;
+  });
+  const declared = Math.round(declaredInPeriod.reduce((total, dividend) => total + (dividend.amount || 0), 0));
+  if (declared > 0) {
+    notes.dividends = { declared };
+    pageNotes.push(
+      "The dividends note takes the dividends declared in the period from the book's dividends register; add the part not yet paid at the balance sheet date.",
+    );
+  }
+  return { notes, pageNotes };
+}
+
+/**
  * The figures a small company accounts filing takes, from a loaded Company book and its
  * calculated results. Pure, so the browser's books bundle runs it too.
  * @param {Object} book
@@ -294,6 +336,7 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   const profitAndLoss = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
   const fixedAssetNote = fixedAssetNoteFromPublishedNotes(results.PubNotes);
 
+  const scheduleOne = scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd);
   const capitalReserve = scenario.opening_balance?.capital_reserves || 0;
   const notes = [
     "Whole pounds: capital and reserves is derived from the rounded sub-lines, and the profit and loss account is the remainder after share capital.",
@@ -313,6 +356,8 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
       `A capital reserve of ${pence(capitalReserve)} is folded into the profit and loss account; the sub-line set has no other reserve line.`,
     );
 
+  notes.push(...scheduleOne.pageNotes);
+
   return {
     companyNumber: entity["diya-gl:companyNumber"] ?? null,
     companyName: entity.organizationIdentifier ?? null,
@@ -327,6 +372,7 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
     profitAndLossFormat2: { currentYear: smallCompanyFormat2ProfitAndLossFromResults(results) },
     balanceSheet: { currentYear, priorYear },
     fixedAssetNote,
+    ...scheduleOne.notes,
     derivation: {
       currentYear: { sheet: "PubBalSht", lines: Object.fromEntries(Object.entries(current).map(([key, value]) => [key, pence(value)])) },
       priorYear: { sheet: "OpenAccounts", lines: Object.fromEntries(Object.entries(prior).map(([key, value]) => [key, pence(value)])) },
