@@ -15,7 +15,7 @@ The operator decisions recorded in `PLAN_WAVE_SET_CAIRN.md` ("Operator decisions
 
 ## Status
 
-defined 2026-12-01 (split from cairn); starts when cairn is on `main` in both repositories. Built ahead: GAP6 (f075c9e91) and ERA1 (0bd3afcc8) built; GAP9 and era1-rest building; GAP7, GAP8, GAP10 and GAP11 queued on the same workers.
+defined 2026-12-01 (split from cairn); starts when cairn is on `main` in both repositories. Built ahead: GAP6 (f075c9e91) and ERA1 (0bd3afcc8) built; GAP9 and era1-fix building; GAP7, GAP8, GAP10 and GAP11 queued on the same workers.
 
 ## The goal
 
@@ -78,7 +78,7 @@ The wave branches live in this checkout as `claude/cascade-w01` and on, the firs
 | erasure | ERA1 | Sonnet | the erasure record in `scripts/delete-user-data.js`, `scripts/dr-restore-from-backup-account.sh`, `scripts/restore-dynamodb-pitr.sh`, `web/public/privacy.html`, a table in `DataStack.java` and `DataNames.java` if it needs one |
 | revisions-filed | PII21 | Sonnet | the filing record Submit writes to the book, the amend journeys' recording, `mcp/lib/book-tools.js` |
 
-State: pending (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasures` record, outside the backup plan, of hashed sub and date; both restore scripts re-erase each subject erased after the recovery point before traffic returns; the privacy sentence held to the scripts by test; npm test 17491, `mvnw verify` 613. Its follow-on `era1-rest`: the cross-account restore script runs the same step, and the record reaches the submit-backup account so a lost prod account does not lose it)
+State: pending (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasures` record, outside the backup plan, of hashed sub and date; both restore scripts re-erase each subject erased after the recovery point before traffic returns; the privacy sentence held to the scripts by test; npm test 17491, `mvnw verify` 613. `era1-rest` (c0bbc8a06): the cross-account restore script runs the same step; BackupStack selects the record and `delete-user-data.yml` copies it to the cross-account vault after each erasure; the DR script reads the newest copy under the backup account's role; no new IAM grant; npm test 17492, `mvnw verify` 613. `era1-fix` on indigo: the DR script's copy starts in the backup account, as AWS Backup requires, and the cross-account restore skips the lake lookup where the target has no lake)
 
 **W2** (from W1's gated tip; starts when this set's spreadsheets release is on npm)
 
