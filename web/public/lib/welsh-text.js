@@ -2949,8 +2949,12 @@ window.WELSH_TEXT = {
   "itsa-calculation.failure-not-calculated": "Nid yw CThEF wedi cyfrifo’r dreth.",
   "itsa-calculation.messages": "Negeseuon",
   "itsa-calculation.narrate-asking": "Wrthi’n gofyn i CThEF gyfrifo’r dreth...",
-  "itsa-cis.book-pick":
-    "Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.",
+  "itsa-cis.add-after-year-end":
+    "Mae CThEF yn cymryd didyniadau contractwr ar gyfer {year} pan ddaw’r flwyddyn dreth i ben ar 5 Ebrill {end}. Gallwch eu hychwanegu o 6 Ebrill.",
+  "itsa-cis.amend-hint":
+    "Mae CThEF yn rhoi’r misoedd isod yn lle misoedd y cyflwyniad hwn. Bydd mis y byddwch yn ei dynnu yma yn cael ei ddileu yn CThEF pan fyddwch yn anfon.",
+  "itsa-cis.book-pick-paid":
+    "Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Pob mis yw’r mis y talodd y contractwr, lle mae derbynneb yn eich llyfr yn cario rhif yr anfoneb, neu ddyddiad yr anfoneb fel arall. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.",
   "itsa-cis.book-use": "Defnyddio {name}",
   "itsa-cis.change": "Newid eich misoedd",
   "itsa-cis.change-sent": "Newid eich misoedd a anfonwyd {date}",
@@ -2960,11 +2964,13 @@ window.WELSH_TEXT = {
   "itsa-cis.column-month": "Mis treth",
   "itsa-cis.column-source": "Ffynhonnell",
   "itsa-cis.delete": "Dileu eich misoedd",
-  "itsa-cis.delete-confirm": "Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach.",
   "itsa-cis.delete-confirm-label": "Cadarnhau dileu eich misoedd gan {name}",
+  "itsa-cis.delete-confirm-own":
+    "Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach. Mae’r misoedd a adroddodd {name} i CThEF yn aros.",
   "itsa-cis.delete-keep": "Cadw",
   "itsa-cis.delete-sent": "Dileu eich misoedd a anfonwyd {date}",
   "itsa-cis.delete-yes": "Ydw, dileu",
+  "itsa-cis.error-deduction": "Rhowch y dreth a dynnwyd ar gyfer mis {n}, neu 0",
   "itsa-cis.error-employer-ref": "Rhowch gyfeirnod y cyflogwr fel tri rhif, blaenslaes a’r gweddill, er enghraifft 123/AB56797",
   "itsa-cis.error-name": "Rhowch enw’r contractwr",
   "itsa-cis.failure-answers-form": "Mae eich ffigurau yn dal yn y ffurflen.",
@@ -2979,6 +2985,7 @@ window.WELSH_TEXT = {
   "itsa-cis.loading": "Wrthi’n llwytho’r didyniadau CIS...",
   "itsa-cis.month-label": "Mis treth",
   "itsa-cis.month-legend": "Mis {n}",
+  "itsa-cis.month-range": "{from} i {to}",
   "itsa-cis.narrate-amend": "Wrthi’n anfon y didyniadau wedi’u newid at CThEF...",
   "itsa-cis.narrate-create": "Wrthi’n anfon y didyniadau at CThEF...",
   "itsa-cis.narrate-delete": "Wrthi’n gofyn i CThEF ddileu’r didyniadau...",
@@ -3014,7 +3021,7 @@ window.WELSH_TEXT = {
   "itsa-cis.service-retrieve": "Methu darllen y didyniadau CIS.",
   "itsa-cis.source-contractor": "Gan y contractwr",
   "itsa-cis.source-customer": "Wedi’u rhoi gennych chi",
-  "itsa-cis.totals": "Treth a dynnwyd {deduction} ar dâl gros o {gross}.",
+  "itsa-cis.totals-materials": "Treth a dynnwyd {deduction} ar dâl gros o {gross}, gyda deunyddiau o {materials}.",
   "itsa-cis.year-heading": "Didyniadau CIS ar gyfer {year}",
   "itsa-dashboard.find-failed": "Methwyd â dod o hyd i’ch busnesau: {reason}",
   "itsa-dashboard.finding": "Wrthi’n dod o hyd i’ch busnesau...",
