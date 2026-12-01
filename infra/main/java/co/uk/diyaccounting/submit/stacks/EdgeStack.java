@@ -434,55 +434,79 @@ public class EdgeStack extends Stack {
                         .override(true)
                         .build());
 
+        // The CORS and security headers of the web pages, shared by the web policy and the
+        // policy of the test reports and developer docs.
+        ResponseHeadersCorsBehavior webCors = ResponseHeadersCorsBehavior.builder()
+                .accessControlAllowCredentials(false)
+                .accessControlAllowHeaders(List.of("*"))
+                .accessControlAllowMethods(List.of("GET", "HEAD", "OPTIONS"))
+                .accessControlAllowOrigins(
+                        List.of(props.sharedNames().publicBaseUrl.replaceAll("/$", "")))
+                .accessControlExposeHeaders(List.of())
+                .accessControlMaxAge(software.amazon.awscdk.Duration.seconds(600))
+                .originOverride(true)
+                .build();
+        ResponseSecurityHeadersBehavior webSecurityHeaders = ResponseSecurityHeadersBehavior.builder()
+                .contentSecurityPolicy(ResponseHeadersContentSecurityPolicy.builder()
+                        .contentSecurityPolicy(webContentSecurityPolicyUntilFrameAncestors
+                                + "frame-ancestors 'none'; "
+                                + "form-action 'self';")
+                        .override(true)
+                        .build())
+                .strictTransportSecurity(ResponseHeadersStrictTransportSecurity.builder()
+                        .accessControlMaxAge(software.amazon.awscdk.Duration.days(365))
+                        .includeSubdomains(true)
+                        .override(true)
+                        .build())
+                .contentTypeOptions(ResponseHeadersContentTypeOptions.builder()
+                        .override(true)
+                        .build())
+                .frameOptions(ResponseHeadersFrameOptions.builder()
+                        .frameOption(HeadersFrameOption.DENY)
+                        .override(true)
+                        .build())
+                .referrerPolicy(ResponseHeadersReferrerPolicy.builder()
+                        .referrerPolicy(
+                                software.amazon.awscdk.services.cloudfront.HeadersReferrerPolicy
+                                        .STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
+                        .override(true)
+                        .build())
+                .xssProtection(ResponseHeadersXSSProtection.builder()
+                        .protection(true)
+                        .modeBlock(true)
+                        .override(true)
+                        .build())
+                .build();
+
         // Define a custom Response Headers Policy with CSP that allows AWS RUM client + dataplane
         ResponseHeadersPolicy webResponseHeadersPolicy = ResponseHeadersPolicy.Builder.create(
                         this, props.resourceNamePrefix() + "-WHP")
                 .responseHeadersPolicyName(props.resourceNamePrefix() + "-whp")
                 .comment("CORS + security headers with CSP allowing CloudWatch RUM client & dataplane")
-                .corsBehavior(ResponseHeadersCorsBehavior.builder()
-                        .accessControlAllowCredentials(false)
-                        .accessControlAllowHeaders(List.of("*"))
-                        .accessControlAllowMethods(List.of("GET", "HEAD", "OPTIONS"))
-                        .accessControlAllowOrigins(
-                                List.of(props.sharedNames().publicBaseUrl.replaceAll("/$", "")))
-                        .accessControlExposeHeaders(List.of())
-                        .accessControlMaxAge(software.amazon.awscdk.Duration.seconds(600))
-                        .originOverride(true)
-                        .build())
-                .securityHeadersBehavior(ResponseSecurityHeadersBehavior.builder()
-                        .contentSecurityPolicy(ResponseHeadersContentSecurityPolicy.builder()
-                                .contentSecurityPolicy(webContentSecurityPolicyUntilFrameAncestors
-                                        + "frame-ancestors 'none'; "
-                                        + "form-action 'self';")
-                                .override(true)
-                                .build())
-                        .strictTransportSecurity(ResponseHeadersStrictTransportSecurity.builder()
-                                .accessControlMaxAge(software.amazon.awscdk.Duration.days(365))
-                                .includeSubdomains(true)
-                                .override(true)
-                                .build())
-                        .contentTypeOptions(ResponseHeadersContentTypeOptions.builder()
-                                .override(true)
-                                .build())
-                        .frameOptions(ResponseHeadersFrameOptions.builder()
-                                .frameOption(HeadersFrameOption.DENY)
-                                .override(true)
-                                .build())
-                        .referrerPolicy(ResponseHeadersReferrerPolicy.builder()
-                                .referrerPolicy(
-                                        software.amazon.awscdk.services.cloudfront.HeadersReferrerPolicy
-                                                .STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
-                                .override(true)
-                                .build())
-                        .xssProtection(ResponseHeadersXSSProtection.builder()
-                                .protection(true)
-                                .modeBlock(true)
-                                .override(true)
-                                .build())
-                        .build())
+                .corsBehavior(webCors)
+                .securityHeadersBehavior(webSecurityHeaders)
                 // Custom headers for security policies not covered by securityHeadersBehavior
                 .customHeadersBehavior(ResponseCustomHeadersBehavior.builder()
                         .customHeaders(webCustomHeaders)
+                        .build())
+                .build();
+
+        // The test reports under /tests/ and the developer docs under /docs/ stay public; X-Robots-Tag
+        // keeps a search engine from indexing them.
+        List<ResponseCustomHeader> testsAndDocsCustomHeaders = new ArrayList<>(webCustomHeaders);
+        testsAndDocsCustomHeaders.add(ResponseCustomHeader.builder()
+                .header("X-Robots-Tag")
+                .value("noindex")
+                .override(true)
+                .build());
+        ResponseHeadersPolicy testsAndDocsResponseHeadersPolicy = ResponseHeadersPolicy.Builder.create(
+                        this, props.resourceNamePrefix() + "-TestsDocsWHP")
+                .responseHeadersPolicyName(props.resourceNamePrefix() + "-tests-docs-headers")
+                .comment("Security headers as the web pages, noindex, for /tests/ and /docs/")
+                .corsBehavior(webCors)
+                .securityHeadersBehavior(webSecurityHeaders)
+                .customHeadersBehavior(ResponseCustomHeadersBehavior.builder()
+                        .customHeaders(testsAndDocsCustomHeaders)
                         .build())
                 .build();
 
@@ -864,7 +888,7 @@ public class EdgeStack extends Stack {
                 .allowedMethods(AllowedMethods.ALLOW_GET_HEAD_OPTIONS)
                 .originRequestPolicy(OriginRequestPolicy.CORS_S3_ORIGIN)
                 .viewerProtocolPolicy(ViewerProtocolPolicy.REDIRECT_TO_HTTPS)
-                .responseHeadersPolicy(webResponseHeadersPolicy)
+                .responseHeadersPolicy(testsAndDocsResponseHeadersPolicy)
                 .cachePolicy(testsAndDocsCachePolicy)
                 .compress(true)
                 .build();
