@@ -2497,6 +2497,7 @@ window.WELSH_TEXT = {
   "ch.revision.note-controlling-party": "parti sy’n rheoli",
   "ch.revision.note-debtors": "dyledwyr",
   "ch.revision.note-directors-advances": "blaensymiau a chredydau i gyfarwyddwyr",
+  "ch.revision.note-directors-guarantees": "gwarantau a roddwyd ar ran cyfarwyddwyr",
   "ch.revision.note-intangible-assets": "asedau anniriaethol",
   "ch.revision.note-policies": "polisïau cyfrifyddu",
   "ch.revision.note-share-capital": "cyfalaf cyfranddaliadau wedi’i alw",
