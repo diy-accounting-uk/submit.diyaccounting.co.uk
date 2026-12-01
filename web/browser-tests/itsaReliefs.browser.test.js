@@ -364,11 +364,36 @@ test.describe("ITSA reliefs and benefits", () => {
     await loadYear(page, "2024-25");
 
     await page.locator("#deletePensionBtn").click();
+    await expect(page.locator("#reliefsDeleteConfirm")).toHaveText(
+      "Delete all your pension contributions for 2024-25? HMRC will no longer hold them.Yes, deleteKeep",
+    );
+    expect(await calls(page, "delete-pension")).toHaveLength(0);
+    await page.getByRole("button", { name: "Yes, delete" }).click();
 
-    await expect(page.locator("#pensionOutcome")).toHaveText("Deleted from HMRC.");
+    await expect(page.locator("#pensionOutcome")).toHaveText("Deleted all pension contributions for 2024-25 from HMRC.");
+    await expect(page.locator("#reliefsDeleteConfirm")).toHaveCount(0);
     const [call] = await calls(page, "delete-pension");
     expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25" });
     await expect(page.locator("#pensionRegular")).toHaveValue("");
+  });
+
+  test("keeps what HMRC holds when the customer answers Keep to a delete question", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    for (const [button, name] of [
+      ["#deletePensionBtn", "delete-pension"],
+      ["#deleteGiftAidBtn", "delete-gift-aid"],
+      ["#deleteChildBenefitBtn", "delete-child-benefit"],
+    ]) {
+      await page.locator(button).click();
+      await expect(page.locator("#reliefsDeleteConfirm")).toBeVisible();
+      await page.getByRole("button", { name: "Keep" }).click();
+      await expect(page.locator("#reliefsDeleteConfirm")).toHaveCount(0);
+      await expect(page.locator(button)).toBeFocused();
+      expect(await calls(page, name)).toHaveLength(0);
+    }
+    await expect(page.locator("#pensionRegular")).toHaveValue("1200.50");
   });
 
   test("saves Gift Aid with the non-UK charities for 2024-25", async ({ page }) => {
@@ -443,8 +468,10 @@ test.describe("ITSA reliefs and benefits", () => {
     await loadYear(page, "2024-25");
 
     await page.locator("#deleteGiftAidBtn").click();
+    await expect(page.locator("#reliefsDeleteConfirm")).toContainText("Delete all your Gift Aid for 2024-25? HMRC will no longer hold it.");
+    await page.getByRole("button", { name: "Yes, delete" }).click();
 
-    await expect(page.locator("#giftAidOutcome")).toHaveText("Deleted from HMRC.");
+    await expect(page.locator("#giftAidOutcome")).toHaveText("Deleted all Gift Aid for 2024-25 from HMRC.");
     const [call] = await calls(page, "delete-gift-aid");
     expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25" });
     await expect(page.locator("#giftTotal")).toHaveValue("");
@@ -512,8 +539,16 @@ test.describe("ITSA reliefs and benefits", () => {
     const addedItem = page.locator(".benefit-item").nth(1);
     await expect(hmrcItem.getByRole("button", { name: "Delete this benefit" })).toHaveCount(0);
     await addedItem.getByRole("button", { name: "Delete this benefit" }).click();
+    await expect(page.locator("#reliefsDeleteConfirm")).toContainText(
+      "Delete Jobseeker's Allowance, 1 June 2024 to 30 September 2024 for 2024-25? HMRC will no longer hold this benefit or its amounts.",
+    );
+    expect(await calls(page, "delete-benefit")).toHaveLength(0);
+    await page.getByRole("button", { name: "Yes, delete" }).click();
 
     await expect(page.locator(".benefit-item")).toHaveCount(1);
+    await expect(page.locator("#stateBenefitsOutcome")).toHaveText(
+      "Deleted Jobseeker's Allowance, 1 June 2024 to 30 September 2024 and its amounts for 2024-25 from HMRC.",
+    );
     const [call] = await calls(page, "delete-benefit");
     expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25", benefitId: "a1b2c3d4-e5f6-4789-8abc-ba9876543210" });
   });
@@ -553,8 +588,14 @@ test.describe("ITSA reliefs and benefits", () => {
     await loadYear(page, "2024-25");
 
     await page.locator("#deleteChildBenefitBtn").click();
+    await expect(page.locator("#reliefsDeleteConfirm")).toContainText(
+      "Delete the High Income Child Benefit Charge record for 2024-25? HMRC will no longer hold it.",
+    );
+    await page.getByRole("button", { name: "Yes, delete" }).click();
 
-    await expect(page.locator("#childBenefitOutcome")).toHaveText("Deleted from HMRC.");
+    await expect(page.locator("#childBenefitOutcome")).toHaveText(
+      "Deleted the High Income Child Benefit Charge record for 2024-25 from HMRC.",
+    );
     const [call] = await calls(page, "delete-child-benefit");
     expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25" });
     await expect(page.locator("#childBenefitAmount")).toHaveValue("");

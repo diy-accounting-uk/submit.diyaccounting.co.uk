@@ -1818,7 +1818,14 @@ export async function saveItsaReliefsPension(page, { regularPensionContributions
 export async function deleteItsaReliefsPension(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user deletes pension contributions", async () => {
     await loggedClick(page, "#deletePensionBtn", "Deleting pension contributions", { screenshotPath });
-    await expectReliefsOutcome(page, "#pensionOutcome", "Deleted from HMRC", "pension contributions deleted", screenshotPath);
+    await loggedClick(page, "#reliefsDeleteConfirm button:has-text('Yes, delete')", "Confirming the delete", { screenshotPath });
+    await expectReliefsOutcome(
+      page,
+      "#pensionOutcome",
+      "Deleted all pension contributions",
+      "pension contributions deleted",
+      screenshotPath,
+    );
     await expect(page.locator("#pensionRegular")).toHaveValue("");
   });
 }
@@ -1863,7 +1870,8 @@ export async function addSetAmountsAndDeleteItsaReliefsStateBenefit(
 
   await test.step("The user deletes the benefit they added", async () => {
     await page.locator(`.benefit-item[data-benefit-id="${benefitId}"]`).getByRole("button", { name: "Delete this benefit" }).click();
-    await expectReliefsOutcome(page, "#stateBenefitsOutcome", "Deleted from HMRC", "state benefit deleted", screenshotPath);
+    await loggedClick(page, "#reliefsDeleteConfirm button:has-text('Yes, delete')", "Confirming the delete", { screenshotPath });
+    await expectReliefsOutcome(page, "#stateBenefitsOutcome", "and its amounts", "state benefit deleted", screenshotPath);
     await expect(page.locator(`.benefit-item[data-benefit-id="${benefitId}"]`)).toHaveCount(0);
   });
   return benefitId;

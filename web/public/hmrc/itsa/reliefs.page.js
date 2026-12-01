@@ -116,8 +116,42 @@ function savedMessage(result) {
     : siteText("itsa-reliefs.saved", "Saved to HMRC.");
 }
 
-function deletedMessage() {
-  return siteText("itsa-reliefs.deleted", "Deleted from HMRC.");
+// A delete asks first, below the buttons of its section: "Yes, delete" sends it, "Keep" closes the question and
+// returns to the button that opened it. One question shows at a time.
+function showDeleteConfirm(opener, { label, text, onYes }) {
+  byId("reliefsDeleteConfirm")?.remove();
+  const panel = element("div", {
+    className: "reliefs-delete-confirm",
+    attributes: { "id": "reliefsDeleteConfirm", "role": "group", "aria-label": label },
+  });
+  panel.append(element("p", { text }));
+  const buttons = element("div", { className: "button-group" });
+  const yes = element("button", {
+    text: siteText("itsa-reliefs.delete-yes", "Yes, delete"),
+    className: "secondary-button",
+    attributes: { type: "button" },
+  });
+  yes.addEventListener("click", () => {
+    panel.remove();
+    onYes();
+  });
+  const keep = element("button", {
+    text: siteText("itsa-reliefs.delete-keep", "Keep"),
+    className: "secondary-button",
+    attributes: { type: "button" },
+  });
+  keep.addEventListener("click", () => {
+    panel.remove();
+    opener.focus();
+  });
+  buttons.append(yes, keep);
+  panel.append(buttons);
+  (opener.closest(".button-group") ?? opener).insertAdjacentElement("afterend", panel);
+  yes.focus();
+}
+
+function confirmDelete(opener, type, { label, text }) {
+  showDeleteConfirm(opener, { label, text, onYes: () => runAction(actionFor(type)) });
 }
 
 function namesOf(text) {
@@ -504,7 +538,8 @@ function writeFor(action) {
       call: (context) => window.itsaAddOns.deletePensionReliefs(action.nino, action.taxYear, context),
       sending: siteText("itsa-reliefs.narrate-deleting-pension", "Asking HMRC to delete the pension contributions..."),
       notSent: siteText("itsa-reliefs.failure-not-deleted-pension", "HMRC has not deleted the pension contributions."),
-      done: deletedMessage,
+      done: () =>
+        siteText("itsa-reliefs.deleted-pension", "Deleted all pension contributions for {year} from HMRC.", { year: action.taxYear }),
     },
     "save-gift-aid": {
       section: "giftAid",
@@ -524,7 +559,7 @@ function writeFor(action) {
       call: (context) => window.itsaAddOns.deleteGiftAid(action.nino, action.taxYear, context),
       sending: siteText("itsa-reliefs.narrate-deleting-gift-aid", "Asking HMRC to delete Gift Aid..."),
       notSent: siteText("itsa-reliefs.failure-not-deleted-gift-aid", "HMRC has not deleted the Gift Aid."),
-      done: deletedMessage,
+      done: () => siteText("itsa-reliefs.deleted-gift-aid", "Deleted all Gift Aid for {year} from HMRC.", { year: action.taxYear }),
     },
     "add-benefit": {
       section: "stateBenefits",
@@ -558,7 +593,11 @@ function writeFor(action) {
       call: (context) => window.itsaAddOns.deleteStateBenefit(action.nino, action.taxYear, action.benefitId, context),
       sending: siteText("itsa-reliefs.narrate-deleting-benefit", "Asking HMRC to delete the state benefit..."),
       notSent: siteText("itsa-reliefs.failure-not-deleted-benefit", "HMRC has not deleted the state benefit."),
-      done: deletedMessage,
+      done: () =>
+        siteText("itsa-reliefs.deleted-benefit", "Deleted {benefit} and its amounts for {year} from HMRC.", {
+          benefit: action.benefitName,
+          year: action.taxYear,
+        }),
     },
     "save-child-benefit": {
       section: "childBenefit",
@@ -572,7 +611,10 @@ function writeFor(action) {
       call: (context) => window.itsaAddOns.deleteChildBenefitCharge(action.nino, action.taxYear, context),
       sending: siteText("itsa-reliefs.narrate-deleting-child-benefit", "Asking HMRC to delete the Child Benefit charge..."),
       notSent: siteText("itsa-reliefs.failure-not-deleted-child-benefit", "HMRC has not deleted the Child Benefit charge."),
-      done: deletedMessage,
+      done: () =>
+        siteText("itsa-reliefs.deleted-child-benefit", "Deleted the High Income Child Benefit Charge record for {year} from HMRC.", {
+          year: action.taxYear,
+        }),
     },
   };
   return writes[action.type];
@@ -759,7 +801,16 @@ async function handleBenefitClick(event) {
   const item = button.closest(".benefit-item");
   const benefitId = item.dataset.benefitId;
   if (button.dataset.action === "delete-benefit") {
-    await runAction(actionFor("delete-benefit", { benefitId }));
+    const benefitName = item.querySelector("h3").textContent;
+    showDeleteConfirm(button, {
+      label: siteText("itsa-reliefs.delete-benefit-confirm-label", "Confirm deleting {benefit}", { benefit: benefitName }),
+      text: siteText(
+        "itsa-reliefs.delete-benefit-confirm",
+        "Delete {benefit} for {year}? HMRC will no longer hold this benefit or its amounts.",
+        { benefit: benefitName, year: loadedTaxYear },
+      ),
+      onYes: () => runAction(actionFor("delete-benefit", { benefitId, benefitName })),
+    });
     return;
   }
   if (window.formErrors.reportMoneyProblems(item)) return;
@@ -794,15 +845,41 @@ async function handleSaveChildBenefit() {
 
 byId("itsaReliefsLoadForm").addEventListener("submit", handleLoadFormSubmission);
 byId("savePensionBtn").addEventListener("click", handleSavePension);
-byId("deletePensionBtn").addEventListener("click", () => runAction(actionFor("delete-pension")));
+byId("deletePensionBtn").addEventListener("click", (event) =>
+  confirmDelete(event.currentTarget, "delete-pension", {
+    label: siteText("itsa-reliefs.delete-pension-confirm-label", "Confirm deleting the pension contributions"),
+    text: siteText(
+      "itsa-reliefs.delete-pension-confirm",
+      "Delete all your pension contributions for {year}? HMRC will no longer hold them.",
+      { year: loadedTaxYear },
+    ),
+  }),
+);
 byId("saveGiftAidBtn").addEventListener("click", handleSaveGiftAid);
-byId("deleteGiftAidBtn").addEventListener("click", () => runAction(actionFor("delete-gift-aid")));
+byId("deleteGiftAidBtn").addEventListener("click", (event) =>
+  confirmDelete(event.currentTarget, "delete-gift-aid", {
+    label: siteText("itsa-reliefs.delete-gift-aid-confirm-label", "Confirm deleting Gift Aid"),
+    text: siteText("itsa-reliefs.delete-gift-aid-confirm", "Delete all your Gift Aid for {year}? HMRC will no longer hold it.", {
+      year: loadedTaxYear,
+    }),
+  }),
+);
 byId("addBenefitBtn").addEventListener("click", handleAddBenefit);
 byId("benefitList").addEventListener("click", handleBenefitClick);
 byId("saveChildBenefitBtn").addEventListener("click", handleSaveChildBenefit);
-byId("deleteChildBenefitBtn").addEventListener("click", () => runAction(actionFor("delete-child-benefit")));
+byId("deleteChildBenefitBtn").addEventListener("click", (event) =>
+  confirmDelete(event.currentTarget, "delete-child-benefit", {
+    label: siteText("itsa-reliefs.delete-child-benefit-confirm-label", "Confirm deleting the Child Benefit charge"),
+    text: siteText(
+      "itsa-reliefs.delete-child-benefit-confirm",
+      "Delete the High Income Child Benefit Charge record for {year}? HMRC will no longer hold it.",
+      { year: loadedTaxYear },
+    ),
+  }),
+);
 
 byId("newSearchBtn")?.addEventListener("click", () => {
+  byId("reliefsDeleteConfirm")?.remove();
   chosenSandboxOptions = null;
   byId("reliefsSections").style.display = "none";
   byId("loadCriteriaForm").style.display = "block";
