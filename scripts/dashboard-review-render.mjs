@@ -183,7 +183,7 @@ function mergePanels(panelsByTab) {
  * Returns the PNG itself when its aspect ratio is within the judge model's limit, else the same
  * picture on a white canvas large enough to be within it.
  */
-async function withinAspectLimit(context, png) {
+export async function withinAspectLimit(context, png) {
   const from = pngSize(png);
   const to = paddedSize(from);
   if (to.width === from.width && to.height === from.height) return png;
