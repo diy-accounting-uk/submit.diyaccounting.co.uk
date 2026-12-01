@@ -45,4 +45,21 @@ describe("the privacy notice", () => {
       "Your sign-in with Microsoft and, with your consent, the page views and events the Microsoft Advertising UET tag sends",
     );
   });
+
+  test("cites each vendor's own published terms for the transfer safeguard it names, and names none for PayPal", () => {
+    const rowOf = (organisation) =>
+      read("web/public/privacy.html")
+        .split("<tr>")
+        .find((row) => row.includes(`<td>${organisation}</td>`));
+    expect(rowOf("Stripe")).toContain('href="https://stripe.com/gb/privacy"');
+    expect(rowOf("Stripe")).toContain('href="https://stripe.com/legal/dpa"');
+    expect(rowOf("Google")).toContain('href="https://policies.google.com/privacy/frameworks"');
+    expect(rowOf("Google")).toContain('href="https://business.safety.google/adsprocessorterms/"');
+    expect(rowOf("Microsoft")).toContain('href="https://privacy.microsoft.com/en-gb/privacystatement"');
+    expect(rowOf("PayPal")).toContain('href="https://www.paypal.com/uk/legalhub/paypal/privacy-full"');
+    expect(rowOf("PayPal")).not.toMatch(/binding corporate rules|contractual clauses|Data Privacy Framework/);
+    expect(notice).toContain(
+      "The UK Extension to the EU-US Data Privacy Framework, and the EU standard contractual clauses with the UK International Data Transfer Addendum",
+    );
+  });
 });
