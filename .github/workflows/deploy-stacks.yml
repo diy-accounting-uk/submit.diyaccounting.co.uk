@@ -251,6 +251,26 @@ jobs:
 
   deploy-hmrc-itsa-reliefs:
     name: 'deploy HmrcItsaReliefsStack via deploy-cdk-stack.yml'
+    if: >-
+      ${{ !cancelled() && inputs.validate-secrets-result == 'success' }}
+    uses: ./.github/workflows/deploy-cdk-stack.yml
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+      pages: write
+      pull-requests: read
+    with:
+      stackName: ${{ inputs.deployment-name }}-app-HmrcItsaReliefsStack
+      force-stack-deployment: 'true'
+      environment-name: ${{ inputs.environment-name }}
+      deployment-name: ${{ inputs.deployment-name }}
+      cdk-application: 'application'
+      lookup-cognito: 'true'
+      base-image-tag: ${{ inputs.base-image-tag }}
+      # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
+      # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
+
   deploy-hmrc-itsa-add-ons:
     name: 'deploy HmrcItsaAddOnsStack via deploy-cdk-stack.yml'
     if: >-
@@ -263,7 +283,6 @@ jobs:
       pages: write
       pull-requests: read
     with:
-      stackName: ${{ inputs.deployment-name }}-app-HmrcItsaReliefsStack
       stackName: ${{ inputs.deployment-name }}-app-HmrcItsaAddOnsStack
       force-stack-deployment: 'true'
       environment-name: ${{ inputs.environment-name }}

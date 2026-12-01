@@ -169,6 +169,11 @@ export default defineConfig({
       name: "itsaReliefsBehaviour",
       testDir: "behaviour-tests",
       testMatch: ["**/itsaReliefs.behaviour.test.js"],
+      workers: 1,
+      outputDir: "./target/behaviour-test-results/",
+      timeout: 300_000,
+    },
+    {
       name: "itsaCisDeductionsBehaviour",
       testDir: "behaviour-tests",
       testMatch: ["**/itsaCisDeductions.behaviour.test.js"],
