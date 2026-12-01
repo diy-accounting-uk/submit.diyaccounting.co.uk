@@ -262,6 +262,16 @@ class SubmitEnvironmentCdkResourceTest {
                         "Period", 18000,
                         "EvaluationPeriods", 1,
                         "ComparisonOperator", "GreaterThanOrEqualToThreshold",
+                        "TreatMissingData", "notBreaching")));
+        observability.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName", "test-env-github-probe-stale",
+                        "Namespace", "test-submit.diyaccounting.co.uk",
+                        "MetricName", "behaviour-test",
+                        "Period", 86400,
+                        "EvaluationPeriods", 1,
+                        "ComparisonOperator", "LessThanThreshold",
                         "TreatMissingData", "breaching")));
 
         // Any request to the HMRC production API without a required fraud prevention header in a
