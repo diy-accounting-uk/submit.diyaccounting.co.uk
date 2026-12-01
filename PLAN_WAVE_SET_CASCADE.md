@@ -78,7 +78,7 @@ The wave branches live in this checkout as `claude/cascade-w01` and on, the firs
 | erasure | ERA1 | Sonnet | the erasure record in `scripts/delete-user-data.js`, `scripts/dr-restore-from-backup-account.sh`, `scripts/restore-dynamodb-pitr.sh`, `web/public/privacy.html`, a table in `DataStack.java` and `DataNames.java` if it needs one |
 | revisions-filed | PII21 | Sonnet | the filing record Submit writes to the book, the amend journeys' recording, `mcp/lib/book-tools.js` |
 
-State: pending (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasures` record, outside the backup plan, of hashed sub and date; both restore scripts re-erase each subject erased after the recovery point before traffic returns; the privacy sentence held to the scripts by test; npm test 17491, `mvnw verify` 613. `era1-rest` (c0bbc8a06): the cross-account restore script runs the same step; BackupStack selects the record and `delete-user-data.yml` copies it to the cross-account vault after each erasure; the DR script reads the newest copy under the backup account's role; no new IAM grant; npm test 17492, `mvnw verify` 613. `era1-fix` on indigo: the DR script's copy starts in the backup account, as AWS Backup requires, and the cross-account restore skips the lake lookup where the target has no lake)
+State: pending (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasures` record, outside the backup plan, of hashed sub and date; both restore scripts re-erase each subject erased after the recovery point before traffic returns; the privacy sentence held to the scripts by test; npm test 17491, `mvnw verify` 613. `era1-rest` (c0bbc8a06): the cross-account restore script runs the same step; BackupStack selects the record and `delete-user-data.yml` copies it to the cross-account vault after each erasure; the DR script reads the newest copy under the backup account's role; no new IAM grant; npm test 17492, `mvnw verify` 613. `era1-fix` (fedb2bc5a): the DR script's copy starts in the backup account under `backup-copy-role` from the stacks' vault names into `<table>-restored`, with a dry run; `delete-user-data.js --restored-table` skips the subscriptions lookup when the target has no analytics lake; a dry-run test of both scripts; npm test 17498)
 
 **W2** (from W1's gated tip; starts when this set's spreadsheets release is on npm)
 
@@ -101,6 +101,10 @@ State: pending
 The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (PII10's claim, both accounts forms and the documents GAP17 and GAP18 fill from a book, the privacy page's restore sentence), `ui-ux-pro-max` on the guide's screenshots of those journeys, and each video whose page changed re-recorded, then published after the prod deploy.
 
 State: pending
+
+## Open decision, asked when cascade starts
+
+- **DR copy into prod.** A real disaster-recovery copy from the backup account into prod, or into a new prod account, needs `backup-copy-role` granted CopyIntoBackupVault on that account's primary vault and keys, and that vault's access and key policies to admit it. Today only ci's are (`BackupAccountAccessStack`, `BackupStack` `isCi`), because the drill never touches prod's vault (BackupStack's comment). Alternatives: extend both sides to prod so `dr-restore-from-backup-account.sh` runs end to end; or keep prod's vault closed, and the copy fails with AccessDenied until a DR event, when the grant is made by hand. Found by indigo's era1-fix (fedb2bc5a).
 
 ## Gates
 
