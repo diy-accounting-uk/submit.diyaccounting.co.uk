@@ -4,11 +4,11 @@
 
 // @capability HMRC-34 File a full ITSA tax year in sandbox
 // - **Use when:** a whole ITSA tax year must be filed end to end against HMRC's sandbox for one test user.
-// - **Does:** itsa-sandbox-year.js files an annual submission, a triggered and adjusted BSAS, a calculation and a final declaration for the self-employment business. It also files quarterly updates for both businesses and resets the sandbox's stateful test data via a checkpoint between runs.
+// - **Does:** itsa-sandbox-year.js files an annual submission, a triggered and adjusted BSAS, a calculation and a final declaration for the self-employment business. It also files quarterly updates for both businesses, the add-ons (CIS deductions, dividends, savings, an employment, a foreign pension, pension contributions, Gift Aid, a state benefit, the High Income Child Benefit Charge) before the calculation, checks each add-on's figure in the calculation, and resets the sandbox's stateful test data via a checkpoint between runs. fileTaxYear runs the same year against the HTTP simulator.
 // - **Run:** `scripts/proxy-secrets.sh node scripts/itsa-sandbox-year.js`
 // - **Entry:** `scripts/itsa-sandbox-year.js:main`
-// - **Files:** scripts/itsa-sandbox-year.js, app/unit-tests/scripts/itsa-sandbox-year.test.js
-// - **Keywords:** itsa sandbox, full tax year, bsas, final declaration, checkpoint, test support api, dated quarters, cumulative model
+// - **Files:** scripts/itsa-sandbox-year.js, app/unit-tests/scripts/itsa-sandbox-year.test.js, app/system-tests/itsaSandboxYearSimulator.system.test.js
+// - **Keywords:** itsa sandbox, full tax year, bsas, final declaration, checkpoint, test support api, dated quarters, cumulative model, add-ons, cis, dividends, savings, employments, pensions, reliefs, state benefits, charges
 // - **Related:** HMRC-33, HMRC-35, HMRC-16, HMRC-21
 // @end-capability
 
@@ -18,6 +18,14 @@
  * business and a UK property business: an annual submission, a triggered and adjusted business
  * source adjustable summary, an intent-to-finalise calculation and a final declaration, all
  * against the self-employment business, plus a quarterly update for each business every quarter.
+ * Before the calculation it files each add-on a final declaration takes besides the businesses
+ * (CIS deductions, dividends, savings interest, an employment, a foreign pension, pension
+ * contributions, Gift Aid, a state benefit and the High Income Child Benefit Charge), and after it
+ * checks that the calculation's read shows each add-on's figure.
+ *
+ * `fileTaxYear` holds every HMRC call from the test-support reset to the final declaration, so
+ * `app/system-tests/itsaSandboxYearSimulator.system.test.js` files the same year against the HTTP
+ * simulator.
  *
  * `resolveItsaSubmissionModel` (`app/lib/hmrcValidation.js`) decides how the quarterly updates
  * are filed, the same way the production handlers decide it: a year up to 2024-25 POSTs four
@@ -42,7 +50,7 @@
  * it imports (buildSelfEmploymentPeriodRequestBody, buildAnnualSubmissionRequestBody,
  * buildBsasTriggerRequestBody, buildBsasAdjustRequestBody) are the same pure functions the
  * production Lambda handlers use, so a body this script sends is a body the shipped code would
- * also have sent.
+ * also have sent. Each add-on body comes from its route's own extractAndValidateParameters.
  *
  * Usage:
  *   scripts/proxy-secrets.sh node scripts/itsa-sandbox-year.js
@@ -108,6 +116,24 @@ import { buildBsasUkPropertyAdjustRequestBody } from "../app/functions/hmrc/hmrc
 import { buildLossesAndClaimsRequestBody, LossesAndClaimsValidationError } from "../app/functions/hmrc/hmrcItsaLossesAndClaimsPut.js";
 import { buildTaxLiabilityAdjustmentsRequestBody } from "../app/functions/hmrc/hmrcItsaTaxLiabilityAdjustmentsPut.js";
 import { itsaAssist } from "../app/lib/hmrcAssistApi.js";
+import { API_VERSIONS as RELIEFS_API_VERSIONS, paths as reliefsPaths } from "../app/lib/hmrcItsaReliefsApi.js";
+import { CIS_API_VERSION } from "../app/functions/hmrc/hmrcItsaCisDeductionsGet.js";
+import { extractAndValidateParameters as cisDeductionsParameters } from "../app/functions/hmrc/hmrcItsaCisDeductionsPost.js";
+import { DIVIDENDS_API_VERSION } from "../app/functions/hmrc/hmrcItsaDividendsGet.js";
+import { extractAndValidateParameters as dividendsParameters } from "../app/functions/hmrc/hmrcItsaDividendsPut.js";
+import { SAVINGS_API_VERSION } from "../app/functions/hmrc/hmrcItsaSavingsAccountsGet.js";
+import { extractAndValidateParameters as savingsAccountParameters } from "../app/functions/hmrc/hmrcItsaSavingsAccountsPost.js";
+import { extractAndValidateParameters as savingsInterestParameters } from "../app/functions/hmrc/hmrcItsaSavingsPut.js";
+import { EMPLOYMENTS_API_VERSION } from "../app/functions/hmrc/hmrcItsaEmploymentsGet.js";
+import { extractAndValidateParameters as employmentParameters } from "../app/functions/hmrc/hmrcItsaEmploymentsPost.js";
+import { extractAndValidateParameters as employmentPayParameters } from "../app/functions/hmrc/hmrcItsaEmploymentPayPut.js";
+import { PENSIONS_API_VERSION } from "../app/functions/hmrc/hmrcItsaPensionsIncomeGet.js";
+import { extractAndValidateParameters as pensionsIncomeParameters } from "../app/functions/hmrc/hmrcItsaPensionsIncomePut.js";
+import { extractAndValidateParameters as pensionReliefsParameters } from "../app/functions/hmrc/hmrcItsaPensionReliefsPut.js";
+import { extractAndValidateParameters as giftAidParameters } from "../app/functions/hmrc/hmrcItsaGiftAidPut.js";
+import { extractAndValidateParameters as stateBenefitParameters } from "../app/functions/hmrc/hmrcItsaStateBenefitsPost.js";
+import { extractAndValidateParameters as stateBenefitAmountsParameters } from "../app/functions/hmrc/hmrcItsaStateBenefitAmountsPut.js";
+import { extractAndValidateParameters as childBenefitChargeParameters } from "../app/functions/hmrc/hmrcItsaChildBenefitChargePut.js";
 import { ITSA_NO_MESSAGES_CALCULATION_ID, ITSA_NOT_FOUND_CALCULATION_ID } from "../app/http-simulator/scenarios/assist.js";
 
 // Individual Calculations 8.0: recommended minimum wait between the trigger's 202 and the
@@ -147,7 +173,7 @@ const THROTTLE_RETRY_DELAY_MS = 20000;
 // spec says makes the response's date fields track the requested tax year.
 const CALCULATION_RETRIEVE_SCENARIO = "DYNAMIC";
 
-const transcript = [];
+export const transcript = [];
 
 function resolveDefaultOutDir(taxYear) {
   // Resolve to ../itsa-sandbox/<tax-year>/ relative to workspace root (outside the repository).
@@ -405,6 +431,122 @@ export function evaluateSuspendTemporalValidationsHeaderOnWrites(transcript) {
 }
 
 /**
+ * The add-on figures this run files before the calculation: a month of CIS deductions, UK
+ * dividends, the interest on one savings account, one employment's pay, one foreign pension,
+ * pension contributions, Gift Aid, one state benefit and the High Income Child Benefit Charge.
+ * Each is the fields this application's own add-on route takes, so the request body comes from
+ * the same extractAndValidateParameters the Lambda runs.
+ * @param {string} taxYear - e.g. "2025-26"
+ * @param {string} runLabel - letters and numbers that make this run's savings account name its own
+ * @returns {Object}
+ */
+export function buildAddOnTestFigures(taxYear, runLabel) {
+  const start = parseInt(taxYear.slice(0, 4), 10);
+  const firstDay = `${start}-04-06`;
+  return {
+    cisDeductions: {
+      fromDate: firstDay,
+      toDate: `${start + 1}-04-05`,
+      contractorName: "Pennine Groundworks Ltd",
+      employerRef: "123/AB56797",
+      periodData: [
+        {
+          deductionFromDate: firstDay,
+          deductionToDate: `${start}-05-05`,
+          deductionAmount: 240,
+          costOfMaterials: 50,
+          grossAmountPaid: 1200,
+        },
+      ],
+    },
+    dividends: { ukDividends: 1500, otherUkDividends: 250 },
+    savingsAccount: { accountName: `Year end saver ${runLabel}` },
+    savingsInterest: { untaxedUkInterest: 400 },
+    employment: { employerName: "Calder Valley Joinery Ltd", employerRef: "123/AB12346", startDate: firstDay, occupationalPension: false },
+    // HMRC's financial details take offPayrollWorker from 2023-24 and refuse it before.
+    employmentPay: { taxablePayToDate: 9000, totalTaxToDate: 400, ...(taxYear >= "2023-24" ? { offPayrollWorker: false } : {}) },
+    pensionsIncome: { foreignPensions: [{ countryCode: "FRA", amountBeforeTax: 1800, taxTakenOff: 180, taxableAmount: 1800 }] },
+    pensionReliefs: { pensionReliefs: { regularPensionContributions: 1200, oneOffPensionContributionsPaid: 300 } },
+    giftAid: { giftAidPayments: { totalAmount: 400 } },
+    stateBenefit: { benefitType: "jobSeekersAllowance", startDate: firstDay, endDate: `${start}-10-05` },
+    stateBenefitAmounts: { amount: 1500, taxPaid: 0 },
+    childBenefitCharge: { amountOfChildBenefitReceived: 1331.2, numberOfChildren: 1 },
+  };
+}
+
+function roundToPence(value) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+/**
+ * Whether each add-on this run filed shows in the calculation's read, add-on by add-on. The
+ * calculation is Individual Calculations 8.0's retrieve body; Gift Aid shows grossed up at the
+ * basic rate.
+ * @param {Object} calculation - the retrieve response body
+ * @param {Object} figures - what buildAddOnTestFigures gave
+ * @param {{savingsAccountId: string, employmentId: string, benefitId: string}} ids - the ids HMRC gave the records this run created
+ * @returns {Array<{addOn: string, expected: number, found: number|undefined, ok: boolean}>}
+ */
+export function evaluateAddOnsInCalculation(calculation, figures, ids) {
+  const sections = calculation?.calculation ?? {};
+  const cis = roundToPence(figures.cisDeductions.periodData.reduce((total, period) => total + period.deductionAmount, 0));
+  const savings = (sections.savingsAndGainsIncome?.ukSavingsAndGainsIncome ?? []).find(
+    (entry) => entry.incomeSourceId === ids.savingsAccountId,
+  );
+  const employment = (sections.employmentAndPensionsIncome?.employmentAndPensionsIncomeDetail ?? []).find(
+    (entry) => entry.incomeSourceId === ids.employmentId,
+  );
+  const foreignPension = (sections.foreignIncome?.overseasPensionsStateBenefitsRoyaltiesDetail ?? []).find(
+    (entry) => entry.countryCode === figures.pensionsIncome.foreignPensions[0].countryCode,
+  );
+  const benefit = (sections.stateBenefitsIncome?.stateBenefitsDetail?.[figures.stateBenefit.benefitType] ?? []).find(
+    (entry) => entry.incomeSourceId === ids.benefitId,
+  );
+  const reliefs = figures.pensionReliefs.pensionReliefs;
+  const checks = [
+    ["cis-deductions", cis, sections.taxDeductedAtSource?.cis],
+    ["dividends", figures.dividends.ukDividends, sections.dividendsIncome?.ukDividends?.dividends],
+    ["other-uk-dividends", figures.dividends.otherUkDividends, sections.dividendsIncome?.ukDividends?.otherUkDividends],
+    ["savings", figures.savingsInterest.untaxedUkInterest, savings?.grossIncome],
+    ["employment-pay", figures.employmentPay.taxablePayToDate, employment?.taxablePayToDate],
+    ["employment-tax", figures.employmentPay.totalTaxToDate, employment?.totalTaxToDate],
+    ["foreign-pension", figures.pensionsIncome.foreignPensions[0].taxableAmount, foreignPension?.grossIncome],
+    [
+      "pension-reliefs",
+      roundToPence(reliefs.regularPensionContributions + reliefs.oneOffPensionContributionsPaid),
+      sections.pensionContributionReliefs?.totalPensionContributionReliefs,
+    ],
+    ["gift-aid", roundToPence(figures.giftAid.giftAidPayments.totalAmount * 1.25), sections.giftAid?.grossGiftAidPayments],
+    ["state-benefit", figures.stateBenefitAmounts.amount, benefit?.amount],
+    [
+      "child-benefit-charge",
+      figures.childBenefitCharge.amountOfChildBenefitReceived,
+      sections.highIncomeChildBenefitCharge?.amountOfChildBenefitReceived,
+    ],
+  ];
+  return checks.map(([addOn, expected, found]) => ({ addOn, expected, found, ok: found === expected }));
+}
+
+/**
+ * The payload an add-on route's own extractAndValidateParameters makes from the fields a page
+ * would send, refusing the run when the route refuses the fields.
+ * @param {string} step
+ * @param {(event: Object, errorMessages: string[]) => Object} extractAndValidateParameters
+ * @param {"POST"|"PUT"} method
+ * @param {Object} fields
+ * @returns {Object}
+ */
+export function addOnPayload(step, extractAndValidateParameters, method, fields) {
+  const errorMessages = [];
+  const payload = extractAndValidateParameters(
+    { requestContext: { http: { method } }, headers: {}, body: JSON.stringify(fields) },
+    errorMessages,
+  );
+  if (errorMessages.length > 0) throw new Error(`${step}: the add-on route refused the fields: ${errorMessages.join("; ")}`);
+  return payload;
+}
+
+/**
  * Whether a fraud prevention header validator response counts as clean: no errors and no
  * warnings at all. This run signs in through Cognito with TOTP and builds
  * Gov-Client-Multi-Factor from that sign-in's own ID token, the way a live customer's request
@@ -615,81 +757,29 @@ async function callHmrc({ step, method, url, headers, body, okStatuses, nino }) 
   throw new Error(`${step} was still throttled (429) after ${THROTTLE_MAX_ATTEMPTS} attempts`);
 }
 
-async function main() {
-  dotenv.config({ path: ".env.proxy", override: false });
-
-  const sandboxBase = requireEnv("HMRC_SANDBOX_BASE_URI").replace(/\/$/, "");
-  const clientId = requireEnv("HMRC_SANDBOX_CLIENT_ID");
-  requireEnv("HMRC_SANDBOX_CLIENT_SECRET");
-  const appBaseUrl = requireEnv("DIY_SUBMIT_BASE_URL").replace(/\/$/, "");
-  const redirectUri = `${appBaseUrl}/activities/submitVatCallback.html`;
-  const taxYear = requireEnv("ITSA_SANDBOX_TAX_YEAR");
-  if (!/^\d{4}-\d{2}$/.test(taxYear)) {
-    throw new Error(`ITSA_SANDBOX_TAX_YEAR must look like "2023-24", got "${taxYear}"`);
-  }
-  const scope =
-    process.env.ITSA_SANDBOX_SCOPE || "read:self-assessment write:self-assessment read:self-assessment-assist write:self-assessment-assist";
-  const cognitoPassword = requireEnv("ITSA_SANDBOX_COGNITO_PASSWORD");
-  const cognitoEnvironment = process.env.ITSA_SANDBOX_COGNITO_ENVIRONMENT || "ci";
-  const cognitoLane = process.env.ITSA_SANDBOX_COGNITO_LANE || "local";
-  const outDir = process.env.ITSA_SANDBOX_OUT_DIR || resolveDefaultOutDir(taxYear);
-  mkdirSync(outDir, { recursive: true });
-  const checkpointFile = `${outDir}/checkpoint-id.txt`;
-
-  const testUser = JSON.parse(readFileSync(requireEnv("ITSA_SANDBOX_TEST_USER_FILE"), "utf8"));
-  const nino = testUser.nino;
-  if (!nino) throw new Error("Test user file has no nino");
-
-  // Phase 1: authorise and exchange the code for an access token.
-  const state = randomUUID();
-  const authorizeUrl = buildAuthorizeUrl({ sandboxBase, clientId, redirectUri, scope, state });
-
-  record("authorize", { scope, redirectUri, clientIdSuffix: clientId.slice(-4), nino: maskNino(nino), taxYear });
-
-  const { code, visited } = await getAuthorizationCode({
-    authorizeUrl,
-    redirectUri,
-    userId: testUser.userId,
-    password: testUser.password,
-    outDir,
-    headful: process.env.ITSA_SANDBOX_HEADFUL === "true",
-    label: "itsa-sandbox-year",
-  });
-  record("authorization-code-received", { pagesVisited: visited, codeLength: code.length });
-
-  const { url: tokenUrl, body: tokenBody } = await prepareTokenExchangeRequest(code, "synthetic");
-  const tokenResponse = await fetch(tokenUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/vnd.hmrc.1.0+json" },
-    body: JSON.stringify(tokenBody),
-  });
-  const tokenJson = await tokenResponse.json();
-  if (!tokenResponse.ok || !tokenJson.access_token) {
-    record("token-exchange-failed", { status: tokenResponse.status, body: tokenJson });
-    throw new Error(`Token exchange failed with ${tokenResponse.status}`);
-  }
-  record("token-exchange", { status: tokenResponse.status, grantedScope: tokenJson.scope, expiresIn: tokenJson.expires_in });
-  const accessToken = tokenJson.access_token;
-
-  // Phase 2: build the same fraud prevention headers a real request would carry, once, and
-  // reuse them for every call in this run - the validator call at the end checks this exact set.
-  // Signing in through Cognito first means Gov-Client-Multi-Factor comes from a real ID token's
-  // claims, the way buildServerMultiFactorHeader builds it for a live customer's request.
-  const idToken = await signInCognitoTestLane({ environment: cognitoEnvironment, lane: cognitoLane, password: cognitoPassword });
-  const cognitoAuthorizerContext = buildCognitoAuthorizerContext(idToken);
-  record("cognito-sign-in", { lane: cognitoLane, sub: cognitoAuthorizerContext.sub, mfaMethod: cognitoAuthorizerContext.mfa_method });
-
-  const vendorPublicIp = await detectVendorPublicIp();
-  process.env.USER_SUB_HASH_SALT = JSON.stringify({ current: "itsa-sandbox-year", versions: { "itsa-sandbox-year": randomUUID() } });
-  await initializeSalt();
-  const { govClientHeaders } = buildFraudHeaders(buildSyntheticEvent(vendorPublicIp, cognitoAuthorizerContext), {
-    bundleIds: ["resident-pro"],
-  });
-  record("fraud-headers", { headerNames: Object.keys(govClientHeaders).sort() });
-
-  const hmrcHeaders = (apiVersion, testScenario) =>
-    buildHmrcHeaders(accessToken, govClientHeaders, testScenario, randomUUID(), undefined, randomUUID(), apiVersion);
-
+/**
+ * File one tax year against an HMRC base: reset the test user's stateful data through the test
+ * support API, file both businesses' quarterly updates, annual submissions and adjustable
+ * summaries, the loss claims and tax liability adjustment where the year takes them, the add-ons,
+ * then trigger and read the intent-to-finalise calculation, ask Self Assessment Assist for its
+ * report and submit the final declaration. Every call is recorded in `transcript`.
+ * @param {Object} params
+ * @param {string} params.sandboxBase - HMRC's sandbox, or the simulator standing in for it
+ * @param {string} params.nino
+ * @param {string} params.taxYear
+ * @param {(apiVersion: string, testScenario?: string) => Object} params.hmrcHeaders - the headers of every call, the access token and fraud prevention headers among them
+ * @param {string} params.checkpointFile - where the vendor-state checkpoint id and the two business ids are kept between runs
+ * @param {number} [params.calculationWaitMs] - the wait between the calculation trigger and its first read
+ * @returns {Promise<{checkpointId: string, businessId: string, propertyBusinessId: string, finalCalculationId: string, calculation: Object, addOns: {figures: Object, ids: Object}}>}
+ */
+export async function fileTaxYear({
+  sandboxBase,
+  nino,
+  taxYear,
+  hmrcHeaders,
+  checkpointFile,
+  calculationWaitMs = CALCULATION_MIN_WAIT_MS,
+}) {
   // Phase 3: reset the test user's stateful sandbox data and get both businesses ready to file
   // against. The checkpoint-create call answers 404 MATCHING_RESOURCE_NOT_FOUND against a NINO
   // with no test-support data yet, so a checkpoint can only be taken after the businesses and
@@ -1144,6 +1234,114 @@ async function main() {
     record("losses-and-adjustments-skipped", { taxYear });
   }
 
+  // Phase 7e: the add-ons a final declaration takes besides the businesses: CIS deductions,
+  // dividends, savings interest, an employment, a foreign pension, pension contributions, Gift
+  // Aid, a state benefit and the High Income Child Benefit Charge. Each body comes from the
+  // add-on route's own extractAndValidateParameters, so it is the body the shipped Lambda sends.
+  // suspend-temporal-validations lets the employment and state benefit writes through for a year
+  // that has not ended; the other add-on APIs ignore it.
+  const addOnFigures = buildAddOnTestFigures(taxYear, randomUUID().slice(0, 8));
+  const addOnFields = (fields) => ({ nino, taxYear, ...fields });
+  const addOnWrite = async (step, extractAndValidateParameters, method, fields, request) => {
+    const payload = addOnPayload(step, extractAndValidateParameters, method, addOnFields(fields));
+    const { path, version, body } = request(payload);
+    return callHmrc({
+      step,
+      method,
+      url: `${sandboxBase}${path}`,
+      headers: suspendTemporalValidationsHeaders(version, STATEFUL_SCENARIO),
+      body,
+      okStatuses: [200, 201, 204],
+      nino,
+    });
+  };
+
+  await addOnWrite("add-on-cis-deductions", cisDeductionsParameters, "POST", addOnFigures.cisDeductions, (payload) => ({
+    path: `/individuals/deductions/cis/${payload.nino}/amendments`,
+    version: CIS_API_VERSION,
+    body: payload.cisDeductions,
+  }));
+  await addOnWrite("add-on-dividends", dividendsParameters, "PUT", addOnFigures.dividends, (payload) => ({
+    path: `/individuals/dividends-income/uk/${payload.nino}/${payload.taxYear}`,
+    version: DIVIDENDS_API_VERSION,
+    body: payload.dividends,
+  }));
+  const savingsAccount = await addOnWrite(
+    "add-on-savings-account",
+    savingsAccountParameters,
+    "POST",
+    addOnFigures.savingsAccount,
+    (payload) => ({
+      path: `/individuals/savings-income/uk-accounts/${payload.nino}`,
+      version: SAVINGS_API_VERSION,
+      body: { accountName: payload.accountName },
+    }),
+  );
+  const savingsAccountId = savingsAccount.body.savingsAccountId;
+  if (!savingsAccountId) throw new Error(`Savings account response carried no savingsAccountId: ${JSON.stringify(savingsAccount.body)}`);
+  await addOnWrite(
+    "add-on-savings-interest",
+    savingsInterestParameters,
+    "PUT",
+    { ...addOnFigures.savingsInterest, savingsId: savingsAccountId },
+    (payload) => ({
+      path: `/individuals/savings-income/uk-accounts/${payload.nino}/${payload.taxYear}/${payload.savingsId}`,
+      version: SAVINGS_API_VERSION,
+      body: payload.interest,
+    }),
+  );
+  const employment = await addOnWrite("add-on-employment", employmentParameters, "POST", addOnFigures.employment, (payload) => ({
+    path: `/individuals/employments-income/${payload.nino}/${payload.taxYear}`,
+    version: EMPLOYMENTS_API_VERSION,
+    body: payload.employment,
+  }));
+  const employmentId = employment.body.employmentId;
+  if (!employmentId) throw new Error(`Employment response carried no employmentId: ${JSON.stringify(employment.body)}`);
+  await addOnWrite("add-on-employment-pay", employmentPayParameters, "PUT", { ...addOnFigures.employmentPay, employmentId }, (payload) => ({
+    path: `/individuals/employments-income/${payload.nino}/${payload.taxYear}/${payload.employmentId}/financial-details`,
+    version: EMPLOYMENTS_API_VERSION,
+    body: { employment: payload.employment },
+  }));
+  await addOnWrite("add-on-pensions-income", pensionsIncomeParameters, "PUT", addOnFigures.pensionsIncome, (payload) => ({
+    path: `/individuals/pensions-income/${payload.nino}/${payload.taxYear}`,
+    version: PENSIONS_API_VERSION,
+    body: payload.pensions,
+  }));
+  await addOnWrite("add-on-pension-reliefs", pensionReliefsParameters, "PUT", addOnFigures.pensionReliefs, (payload) => ({
+    path: reliefsPaths.pensionReliefs(payload),
+    version: RELIEFS_API_VERSIONS.reliefs,
+    body: payload.hmrcBody,
+  }));
+  await addOnWrite("add-on-gift-aid", giftAidParameters, "PUT", addOnFigures.giftAid, (payload) => ({
+    path: reliefsPaths.giftAid(payload),
+    version: RELIEFS_API_VERSIONS.reliefs,
+    body: payload.hmrcBody,
+  }));
+  const stateBenefit = await addOnWrite("add-on-state-benefit", stateBenefitParameters, "POST", addOnFigures.stateBenefit, (payload) => ({
+    path: reliefsPaths.stateBenefits(payload),
+    version: RELIEFS_API_VERSIONS.stateBenefits,
+    body: payload.hmrcBody,
+  }));
+  const benefitId = stateBenefit.body.benefitId;
+  if (!benefitId) throw new Error(`State benefit response carried no benefitId: ${JSON.stringify(stateBenefit.body)}`);
+  await addOnWrite(
+    "add-on-state-benefit-amounts",
+    stateBenefitAmountsParameters,
+    "PUT",
+    { ...addOnFigures.stateBenefitAmounts, benefitId },
+    (payload) => ({
+      path: reliefsPaths.stateBenefitAmounts(payload),
+      version: RELIEFS_API_VERSIONS.stateBenefits,
+      body: payload.hmrcBody,
+    }),
+  );
+  await addOnWrite("add-on-child-benefit-charge", childBenefitChargeParameters, "PUT", addOnFigures.childBenefitCharge, (payload) => ({
+    path: reliefsPaths.childBenefitCharge(payload),
+    version: RELIEFS_API_VERSIONS.charges,
+    body: payload.hmrcBody,
+  }));
+  const addOns = { figures: addOnFigures, ids: { savingsAccountId, employmentId, benefitId } };
+
   // Phase 8: trigger the intent-to-finalise calculation, wait, and poll until it is ready. No
   // crystallisation-obligations read first - the same obligations-api gap that rules out
   // reading quarterly obligations (see buildStandardQuarterlyPeriods's doc comment) applies to
@@ -1160,7 +1358,7 @@ async function main() {
   const finalCalculationId = calcTrigger.body.calculationId;
   if (!finalCalculationId) throw new Error(`Calculation trigger response carried no calculationId: ${JSON.stringify(calcTrigger.body)}`);
 
-  await sleep(CALCULATION_MIN_WAIT_MS);
+  await sleep(calculationWaitMs);
 
   // Polls through callHmrc, not a raw fetch, so a 429 MESSAGE_THROTTLED_OUT here gets the same
   // backoff-and-retry every other call in this script gets, rather than aborting the run - a
@@ -1260,6 +1458,92 @@ async function main() {
     nino,
   });
 
+  return { checkpointId, businessId, propertyBusinessId, finalCalculationId, calculation, addOns };
+}
+
+async function main() {
+  dotenv.config({ path: ".env.proxy", override: false });
+
+  const sandboxBase = requireEnv("HMRC_SANDBOX_BASE_URI").replace(/\/$/, "");
+  const clientId = requireEnv("HMRC_SANDBOX_CLIENT_ID");
+  requireEnv("HMRC_SANDBOX_CLIENT_SECRET");
+  const appBaseUrl = requireEnv("DIY_SUBMIT_BASE_URL").replace(/\/$/, "");
+  const redirectUri = `${appBaseUrl}/activities/submitVatCallback.html`;
+  const taxYear = requireEnv("ITSA_SANDBOX_TAX_YEAR");
+  if (!/^\d{4}-\d{2}$/.test(taxYear)) {
+    throw new Error(`ITSA_SANDBOX_TAX_YEAR must look like "2023-24", got "${taxYear}"`);
+  }
+  const scope =
+    process.env.ITSA_SANDBOX_SCOPE || "read:self-assessment write:self-assessment read:self-assessment-assist write:self-assessment-assist";
+  const cognitoPassword = requireEnv("ITSA_SANDBOX_COGNITO_PASSWORD");
+  const cognitoEnvironment = process.env.ITSA_SANDBOX_COGNITO_ENVIRONMENT || "ci";
+  const cognitoLane = process.env.ITSA_SANDBOX_COGNITO_LANE || "local";
+  const outDir = process.env.ITSA_SANDBOX_OUT_DIR || resolveDefaultOutDir(taxYear);
+  mkdirSync(outDir, { recursive: true });
+  const checkpointFile = `${outDir}/checkpoint-id.txt`;
+
+  const testUser = JSON.parse(readFileSync(requireEnv("ITSA_SANDBOX_TEST_USER_FILE"), "utf8"));
+  const nino = testUser.nino;
+  if (!nino) throw new Error("Test user file has no nino");
+
+  // Phase 1: authorise and exchange the code for an access token.
+  const state = randomUUID();
+  const authorizeUrl = buildAuthorizeUrl({ sandboxBase, clientId, redirectUri, scope, state });
+
+  record("authorize", { scope, redirectUri, clientIdSuffix: clientId.slice(-4), nino: maskNino(nino), taxYear });
+
+  const { code, visited } = await getAuthorizationCode({
+    authorizeUrl,
+    redirectUri,
+    userId: testUser.userId,
+    password: testUser.password,
+    outDir,
+    headful: process.env.ITSA_SANDBOX_HEADFUL === "true",
+    label: "itsa-sandbox-year",
+  });
+  record("authorization-code-received", { pagesVisited: visited, codeLength: code.length });
+
+  const { url: tokenUrl, body: tokenBody } = await prepareTokenExchangeRequest(code, "synthetic");
+  const tokenResponse = await fetch(tokenUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/vnd.hmrc.1.0+json" },
+    body: JSON.stringify(tokenBody),
+  });
+  const tokenJson = await tokenResponse.json();
+  if (!tokenResponse.ok || !tokenJson.access_token) {
+    record("token-exchange-failed", { status: tokenResponse.status, body: tokenJson });
+    throw new Error(`Token exchange failed with ${tokenResponse.status}`);
+  }
+  record("token-exchange", { status: tokenResponse.status, grantedScope: tokenJson.scope, expiresIn: tokenJson.expires_in });
+  const accessToken = tokenJson.access_token;
+
+  // Phase 2: build the same fraud prevention headers a real request would carry, once, and
+  // reuse them for every call in this run - the validator call at the end checks this exact set.
+  // Signing in through Cognito first means Gov-Client-Multi-Factor comes from a real ID token's
+  // claims, the way buildServerMultiFactorHeader builds it for a live customer's request.
+  const idToken = await signInCognitoTestLane({ environment: cognitoEnvironment, lane: cognitoLane, password: cognitoPassword });
+  const cognitoAuthorizerContext = buildCognitoAuthorizerContext(idToken);
+  record("cognito-sign-in", { lane: cognitoLane, sub: cognitoAuthorizerContext.sub, mfaMethod: cognitoAuthorizerContext.mfa_method });
+
+  const vendorPublicIp = await detectVendorPublicIp();
+  process.env.USER_SUB_HASH_SALT = JSON.stringify({ current: "itsa-sandbox-year", versions: { "itsa-sandbox-year": randomUUID() } });
+  await initializeSalt();
+  const { govClientHeaders } = buildFraudHeaders(buildSyntheticEvent(vendorPublicIp, cognitoAuthorizerContext), {
+    bundleIds: ["resident-pro"],
+  });
+  record("fraud-headers", { headerNames: Object.keys(govClientHeaders).sort() });
+
+  const hmrcHeaders = (apiVersion, testScenario) =>
+    buildHmrcHeaders(accessToken, govClientHeaders, testScenario, randomUUID(), undefined, randomUUID(), apiVersion);
+
+  const { checkpointId, businessId, propertyBusinessId, calculation, addOns } = await fileTaxYear({
+    sandboxBase,
+    nino,
+    taxYear,
+    hmrcHeaders,
+    checkpointFile,
+  });
+
   // Phase 10: the fraud header validator, called with the exact header set every call above used.
   const validation = await fetch(`${sandboxBase}/test/fraud-prevention-headers/validate`, {
     method: "GET",
@@ -1279,12 +1563,23 @@ async function main() {
   const bothBusinessesOk = bothBusinessesInCalculationIncomeSources(transcript, businessId, propertyBusinessId);
   const lossClaimsReadBackOk = evaluateLossClaimsReadBack(transcript);
   const suspendTemporalValidationsOk = evaluateSuspendTemporalValidationsHeaderOnWrites(transcript);
+  // HMRC's sandbox answers the DYNAMIC retrieve with a canned calculation, so a miss here is
+  // recorded and printed, not a failure; the simulator works its calculation from what was filed.
+  const addOnChecks = evaluateAddOnsInCalculation(calculation, addOns.figures, addOns.ids);
+  record("calculation-add-ons", { addOnChecks });
   const skippedLabel = "skipped (tax year before 2026-27)";
 
   console.log(`[itsa-sandbox-year] transcript written to ${outFile}`);
   console.log(`[itsa-sandbox-year] final declaration 204: ${finalDeclarationOk}`);
   console.log(`[itsa-sandbox-year] fraud header validator clean: ${validatorOk} (code=${validationBody.code})`);
   console.log(`[itsa-sandbox-year] both businesses in calculation income sources: ${bothBusinessesOk}`);
+  console.log(
+    `[itsa-sandbox-year] add-ons in the calculation: ${addOnChecks.filter((check) => check.ok).length} of ${addOnChecks.length}` +
+      addOnChecks
+        .filter((check) => !check.ok)
+        .map((check) => `; ${check.addOn} expected ${check.expected}, found ${check.found}`)
+        .join(""),
+  );
   console.log(`[itsa-sandbox-year] loss claims read back: ${lossClaimsReadBackOk === "skipped" ? skippedLabel : lossClaimsReadBackOk}`);
   console.log(
     `[itsa-sandbox-year] suspend-temporal-validations on every losses and adjustments write: ${
