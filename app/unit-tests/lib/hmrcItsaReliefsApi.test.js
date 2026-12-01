@@ -58,7 +58,10 @@ describe("Gift Aid body", () => {
   });
 
   test("refuses non-UK charities from 2025-26", () => {
-    const { errorMessages } = build(buildGiftAidBody, { taxYear: "2025-26", gifts: { nonUkCharities: { totalAmount: 40 } } });
+    const { errorMessages } = build(buildGiftAidBody, {
+      taxYear: "2025-26",
+      gifts: { nonUkCharities: { charityNames: ["Croix-Rouge"], totalAmount: 40 } },
+    });
     expect(errorMessages).toEqual(["Non-UK charities are not part of the return from 2025-26; remove them for 2025-26"]);
   });
 
@@ -127,5 +130,43 @@ describe("High Income Child Benefit Charge body", () => {
     ]);
     expect(build(buildChildBenefitChargeBody, { amountOfChildBenefitReceived: 1, numberOfChildren: 1.5 }).errorMessages).toHaveLength(1);
     expect(build(buildChildBenefitChargeBody, { numberOfChildren: 1 }).errorMessages).toEqual(["Missing amountOfChildBenefitReceived"]);
+  });
+});
+
+describe("checks HMRC makes, made before sending", () => {
+  test("a non-UK charities total needs the charities' names", () => {
+    const { errorMessages } = build(buildGiftAidBody, { taxYear: "2024-25", gifts: { nonUkCharities: { totalAmount: 40 } } });
+    expect(errorMessages[0]).toContain("Missing gifts.nonUkCharities.charityNames");
+  });
+
+  test("a charity name keeps to HMRC's characters and 75 of them", () => {
+    const refused = (name) =>
+      build(buildGiftAidBody, { taxYear: "2024-25", giftAidPayments: { nonUkCharities: { charityNames: [name], totalAmount: 1 } } })
+        .errorMessages;
+    expect(refused("Médecins Sans Frontières")[0]).toContain("Invalid giftAidPayments.nonUkCharities.charityNames");
+    expect(refused("A".repeat(76))[0]).toContain("Invalid giftAidPayments.nonUkCharities.charityNames");
+    expect(refused("Save the Children (Fund) & Co. 1/2")).toEqual([]);
+  });
+
+  test("a benefit's tax paid may be negative, a repayment", () => {
+    expect(build(buildStateBenefitAmountsBody, { amount: 100, taxPaid: -25.5 }).body).toEqual({ amount: 100, taxPaid: -25.5 });
+  });
+
+  test("a benefit starts by the end of the tax year and ends after it starts", () => {
+    const benefit = (dates) => build(buildStateBenefitBody, { benefitType: "statePension", taxYear: "2025-26", ...dates }).errorMessages;
+    expect(benefit({ startDate: "2026-04-06" })).toEqual(["The start date cannot be after the tax year ends on 2026-04-05"]);
+    expect(benefit({ startDate: "2024-01-01", endDate: "2025-04-05" })).toEqual([
+      "The end date cannot be before the tax year starts on 2025-04-06",
+    ]);
+    expect(benefit({ startDate: "2024-01-01", endDate: "2025-04-06" })).toEqual([]);
+  });
+
+  test("the date Child Benefit stopped falls in the tax year", () => {
+    const charge = (dateCeased) =>
+      build(buildChildBenefitChargeBody, { taxYear: "2025-26", amountOfChildBenefitReceived: 1, numberOfChildren: 1, dateCeased })
+        .errorMessages;
+    expect(charge("2026-04-06")).toEqual(["The date Child Benefit stopped must be in the tax year, 2025-04-06 to 2026-04-05"]);
+    expect(charge("2025-04-05")).toHaveLength(1);
+    expect(charge("2026-04-05")).toEqual([]);
   });
 });

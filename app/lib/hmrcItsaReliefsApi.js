@@ -6,7 +6,7 @@
 // contributions and Gift Aid (Individuals Reliefs 3.0), state benefits (Individuals State
 // Benefits 2.0) and the High Income Child Benefit Charge (Individuals Charges 3.0).
 
-import { isValidIsoDate } from "./hmrcValidation.js";
+import { isValidIsoDate, isValidTaxYear } from "./hmrcValidation.js";
 
 export const RELIEFS_ACTIVITY_ID = "itsa-reliefs";
 
@@ -78,14 +78,15 @@ function roundToPence(value) {
  * Check one money field: absent is fine unless required, otherwise a number from 0 to HMRC's maximum.
  * @returns {number|undefined} the amount rounded to pence, or undefined when absent
  */
-function moneyField(value, label, errorMessages, { required = false } = {}) {
+function moneyField(value, label, errorMessages, { required = false, negative = false } = {}) {
   if (isBlank(value)) {
     if (required) errorMessages.push(`Missing ${label}`);
     return undefined;
   }
   const amount = Number(value);
-  if (!Number.isFinite(amount) || amount < 0 || amount > MONEY_MAXIMUM) {
-    errorMessages.push(`Invalid ${label} - must be an amount from 0 to ${MONEY_MAXIMUM}`);
+  const lowest = negative ? -MONEY_MAXIMUM : 0;
+  if (!Number.isFinite(amount) || amount < lowest || amount > MONEY_MAXIMUM) {
+    errorMessages.push(`Invalid ${label} - must be an amount from ${lowest} to ${MONEY_MAXIMUM}`);
     return undefined;
   }
   return roundToPence(amount);
@@ -126,6 +127,9 @@ export function buildPensionReliefsBody(fields, errorMessages) {
   return { pensionReliefs };
 }
 
+// HMRC's pattern for a charity's name (FORMAT_STRING).
+const CHARITY_NAME = /^[A-Za-z0-9 &'()*,\-./@£]{1,75}$/;
+
 function nonUkCharitiesOf(section, prefix, errorMessages) {
   const charities = section?.nonUkCharities;
   if (!charities || typeof charities !== "object") return undefined;
@@ -136,7 +140,17 @@ function nonUkCharitiesOf(section, prefix, errorMessages) {
     errorMessages.push(`Missing ${prefix}.nonUkCharities.totalAmount`);
     return undefined;
   }
-  return names.length > 0 ? { charityNames: names, totalAmount } : { totalAmount };
+  // HMRC refuses a non-UK total without the charities' names.
+  if (names.length === 0) {
+    errorMessages.push(`Missing ${prefix}.nonUkCharities.charityNames - name each charity the total was given to`);
+    return undefined;
+  }
+  const refused = names.filter((name) => !CHARITY_NAME.test(name));
+  if (refused.length > 0) {
+    errorMessages.push(`Invalid ${prefix}.nonUkCharities.charityNames - up to 75 letters, numbers, spaces and & ' ( ) * , - . / @ £`);
+    return undefined;
+  }
+  return { charityNames: names, totalAmount };
 }
 
 /**
@@ -164,9 +178,15 @@ export function buildGiftAidBody(fields, errorMessages) {
   return body;
 }
 
+/** The first and last day of a tax year, YYYY-MM-DD. */
+function taxYearBounds(taxYear) {
+  const start = parseInt(taxYear.slice(0, 4), 10);
+  return { first: `${start}-04-06`, last: `${start + 1}-04-05` };
+}
+
 /** The Create State Benefit body: a benefit type, a start date and an optional end date. */
 export function buildStateBenefitBody(fields, errorMessages) {
-  const { benefitType, startDate, endDate } = fields;
+  const { benefitType, startDate, endDate, taxYear } = fields;
   if (!benefitType) errorMessages.push("Missing benefitType");
   if (benefitType && !BENEFIT_TYPES.includes(benefitType)) errorMessages.push("Invalid benefitType");
   if (!startDate) errorMessages.push("Missing startDate");
@@ -175,13 +195,23 @@ export function buildStateBenefitBody(fields, errorMessages) {
   if (startDate && !isBlank(endDate) && isValidIsoDate(startDate) && isValidIsoDate(endDate) && endDate < startDate) {
     errorMessages.push("The end date cannot be before the start date");
   }
+  if (taxYear && isValidTaxYear(taxYear)) {
+    const { first, last } = taxYearBounds(taxYear);
+    if (startDate && isValidIsoDate(startDate) && startDate > last) {
+      errorMessages.push(`The start date cannot be after the tax year ends on ${last}`);
+    }
+    if (!isBlank(endDate) && isValidIsoDate(endDate) && endDate < first) {
+      errorMessages.push(`The end date cannot be before the tax year starts on ${first}`);
+    }
+  }
   return isBlank(endDate) ? { benefitType, startDate } : { benefitType, startDate, endDate };
 }
 
 /** The Amend State Benefit Amounts body: the amount, and the tax paid when there was any. */
 export function buildStateBenefitAmountsBody(fields, errorMessages) {
   const amount = moneyField(fields.amount, "amount", errorMessages, { required: true });
-  const taxPaid = moneyField(fields.taxPaid, "taxPaid", errorMessages);
+  // A repayment of tax leaves the tax paid below nothing.
+  const taxPaid = moneyField(fields.taxPaid, "taxPaid", errorMessages, { negative: true });
   const body = { amount };
   if (taxPaid !== undefined) body.taxPaid = taxPaid;
   return body;
@@ -198,8 +228,13 @@ export function buildChildBenefitChargeBody(fields, errorMessages) {
   else if (!Number.isInteger(numberOfChildren) || numberOfChildren < 1 || numberOfChildren > 99) {
     errorMessages.push("Invalid numberOfChildren - must be a whole number from 1 to 99");
   }
-  const { dateCeased } = fields;
+  const { dateCeased, taxYear } = fields;
   if (!isBlank(dateCeased) && !isValidIsoDate(dateCeased)) errorMessages.push("Invalid dateCeased - must be YYYY-MM-DD");
+  if (!isBlank(dateCeased) && isValidIsoDate(dateCeased) && taxYear && isValidTaxYear(taxYear)) {
+    const { first, last } = taxYearBounds(taxYear);
+    if (dateCeased < first || dateCeased > last)
+      errorMessages.push(`The date Child Benefit stopped must be in the tax year, ${first} to ${last}`);
+  }
   const body = { amountOfChildBenefitReceived, numberOfChildren };
   if (!isBlank(dateCeased)) body.dateCeased = dateCeased;
   return body;
