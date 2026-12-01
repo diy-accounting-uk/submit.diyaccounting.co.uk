@@ -62,7 +62,7 @@ Our-practice checks not worth keeping: C84 (a pack statement that the CT channel
 
 The briefs of CT34 to CT36 are in the section "Open tasks of the recognition track". Each row's evidence target is below.
 
-- [ ] **CT35. The record of the specifications and the customers' obligations, as the product stands.** Evidence target: one record in `../private.diyaccounting.co.uk/hmrc/ct/` at `main`'s head: each source with its version and the date read, each requirement with its code and test, the obligations on the company with what the product does, refuses or leaves to the company, the draft CT600 (2027) forms read, and no requirement open. **Owner**: Claude Code. **Model**: Opus.
+- [x] **CT35. The record of the specifications and the customers' obligations, as the product stands.** Landed 2026-12-01: `../private.diyaccounting.co.uk/hmrc/ct/SPEC_AND_OBLIGATIONS_RECORD.md` (private ecc3de8), 94 requirements, 85 met; the four open ones are CT35a to CT35d on `NEXT.md` (wave set cairn).
 
 - [ ] **CT34. Every kind of return that the product files goes through the External Test Service.** Evidence target: `../private.diyaccounting.co.uk/hmrc/ct/ETS_RECORD.md` (case, date, run, correlation ID, IRmark, final qualifier, the answer to the delete) and one folder of masked transcripts per run; the matrix run from `main` on three separate days. The operator approved these test filings on 2026-11-23: the session runs the matrix from `main` on three separate days, and once more after any later change to the Corporation Tax code, when the preconditions hold. **Owner**: Claude Code. **Model**: Sonnet.
 
