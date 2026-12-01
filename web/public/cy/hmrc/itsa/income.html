@@ -305,6 +305,117 @@
               Dileu’r pensiynau tramor
             </button>
           </div>
+          <h3 data-i18n="itsa-income.overseas-pension-contributions-15d6be" id="contributionsHeading">Cyfraniadau pensiwn tramor</h3>
+          <p data-i18n="itsa-income.contributions-your-employer-paid-into-an-56096a" class="hint">
+            Cyfraniadau a dalodd eich cyflogwr i gynllun pensiwn tramor sydd wedi’u heithrio rhag treth y DU, ac unrhyw ryddhad rydych yn ei
+            hawlio arnynt.
+          </p>
+          <p id="contributionsHeld" class="hint"></p>
+          <div class="form-group">
+            <label data-i18n="itsa-income.your-reference-for-the-scheme-025cc5" for="contribReference"
+              >Eich cyfeirnod ar gyfer y cynllun</label
+            >
+            <p data-i18n="itsa-income.up-to-90-characters-if-you-b26d7a" id="contribReference-hint" class="hint">
+              Hyd at 90 nod, os oes gennych un.
+            </p>
+            <input
+              type="text"
+              id="contribReference"
+              name="contribReference"
+              spellcheck="false"
+              aria-describedby="contribReference-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-income.employer-s-contributions-exempt-from-uk-57572f" for="contribExempt"
+              >Cyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU</label
+            >
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="contribExempt"
+                name="contribExempt"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-income.migrant-member-relief-reference-a997f6" for="contribQops">Cyfeirnod rhyddhad aelod mudol</label>
+            <p data-i18n="itsa-income.the-scheme-s-qops-reference-q-cd468f" id="contribQops-hint" class="hint">
+              Cyfeirnod QOPS y cynllun: Q a chwe rhif, er enghraifft Q123456. Gadewch ef yn wag os nad ydych yn hawlio’r rhyddhad.
+            </p>
+            <input type="text" id="contribQops" name="contribQops" spellcheck="false" aria-describedby="contribQops-hint" maxlength="7" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-income.double-taxation-relief-b2a222" for="contribDtrAmount">Rhyddhad trethiant dwbl</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="contribDtrAmount"
+                name="contribDtrAmount"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-income.country-of-the-double-taxation-treaty-248d84" for="contribDtrCountry"
+              >Gwlad y cytuniad trethiant dwbl</label
+            >
+            <p data-i18n="itsa-income.the-three-letter-country-code-for-2cf43c" id="contribDtrCountry-hint" class="hint">
+              Y cod gwlad tair llythyren, er enghraifft FRA ar gyfer Ffrainc.
+            </p>
+            <input
+              type="text"
+              id="contribDtrCountry"
+              name="contribDtrCountry"
+              spellcheck="false"
+              aria-describedby="contribDtrCountry-hint"
+              maxlength="3"
+            />
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-income.treaty-article-6ce1ba" for="contribDtrArticle">Erthygl y cytuniad</label>
+            <p data-i18n="itsa-income.the-article-of-the-treaty-you-9ece35" id="contribDtrArticle-hint" class="hint">
+              Erthygl y cytuniad rydych yn hawlio rhyddhad oddi tani, er enghraifft AB3211-1.
+            </p>
+            <input
+              type="text"
+              id="contribDtrArticle"
+              name="contribDtrArticle"
+              spellcheck="false"
+              aria-describedby="contribDtrArticle-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="form-group">
+            <label data-i18n="itsa-income.treaty-name-18e65a" for="contribDtrTreaty">Enw’r cytuniad</label>
+            <p data-i18n="itsa-income.for-example-munich-7776d2" id="contribDtrTreaty-hint" class="hint">Er enghraifft Munich.</p>
+            <input
+              type="text"
+              id="contribDtrTreaty"
+              name="contribDtrTreaty"
+              spellcheck="false"
+              aria-describedby="contribDtrTreaty-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="button-group">
+            <button
+              data-i18n="itsa-income.send-the-overseas-pension-contribution-to-bd624f"
+              type="button"
+              id="saveContributionsBtn"
+              class="btn"
+            >
+              Anfon y cyfraniad pensiwn tramor at CThEF
+            </button>
+          </div>
         </section>
       </div>
       <aside class="welsh-services" aria-labelledby="welshServicesHeading" data-welsh-services>

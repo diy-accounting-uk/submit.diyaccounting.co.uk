@@ -17,6 +17,9 @@ window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 
 const PENDING_KEY = "pendingIncomeRequest";
 let loaded = { nino: "", taxYear: "", testScenario: "", runFraudPreventionHeaderValidation: false };
+// What HMRC holds for the year's pensions: a PUT replaces the whole record, so a save of one part
+// carries the other part as held.
+let heldPensions = null;
 
 const money = (value) =>
   typeof value === "number" ? `£${value.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "";
@@ -172,6 +175,7 @@ function renderEmployments(list, payById) {
 }
 
 function renderPensions(pensions) {
+  heldPensions = pensions ?? null;
   const foreign = pensions?.foreignPensions ?? [];
   field("deletePensionsBtn").hidden = !pensions;
   field("pensionsHeld").textContent = foreign.length
@@ -184,6 +188,23 @@ function renderPensions(pensions) {
   field("pensionBeforeTax").value = first?.amountBeforeTax ?? "";
   field("pensionTaxTakenOff").value = first?.taxTakenOff ?? "";
   field("pensionTaxable").value = first?.taxableAmount ?? "";
+  renderContributions(pensions?.overseasPensionContributions ?? []);
+}
+
+function renderContributions(contributions) {
+  field("contributionsHeld").textContent = contributions.length
+    ? siteText("itsa-income.contributions-held", "HMRC holds {list} of exempt employer's contributions.", {
+        list: contributions.map((contribution) => money(contribution.exemptEmployersPensionContribs)).join(", "),
+      })
+    : siteText("itsa-income.contributions-none", "HMRC holds no overseas pension contributions for this tax year yet.");
+  const first = contributions[0];
+  field("contribReference").value = first?.customerReference ?? "";
+  field("contribExempt").value = first?.exemptEmployersPensionContribs ?? "";
+  field("contribQops").value = first?.migrantMemReliefQopsRefNo ?? "";
+  field("contribDtrAmount").value = first?.dblTaxationRelief ?? "";
+  field("contribDtrCountry").value = first?.dblTaxationCountryCode ?? "";
+  field("contribDtrArticle").value = first?.dblTaxationArticle ?? "";
+  field("contribDtrTreaty").value = first?.dblTaxationTreaty ?? "";
 }
 
 async function loadYear(hmrcGrantId, savedText = "") {
@@ -321,6 +342,16 @@ const ACTIONS = {
         sending: siteText("itsa-income.narrate-pensions", "Sending the foreign pension to HMRC..."),
         notSent: siteText("itsa-income.failure-pensions", "HMRC has not got the foreign pension."),
         sent: siteText("itsa-income.sent-pensions", "HMRC has your foreign pension."),
+      },
+      (context) => window.itsaAddOns.savePensionsIncome({ nino: loaded.nino, taxYear: loaded.taxYear, ...detail }, context),
+    ),
+  saveContributions: (grant, detail) =>
+    write(
+      grant,
+      {
+        sending: siteText("itsa-income.narrate-contributions", "Sending the overseas pension contribution to HMRC..."),
+        notSent: siteText("itsa-income.failure-contributions", "HMRC has not got the overseas pension contribution."),
+        sent: siteText("itsa-income.sent-contributions", "HMRC has your overseas pension contribution."),
       },
       (context) => window.itsaAddOns.savePensionsIncome({ nino: loaded.nino, taxYear: loaded.taxYear, ...detail }, context),
     ),
@@ -535,7 +566,75 @@ function handleSavePensions() {
   const taxTakenOff = moneyValue("pensionTaxTakenOff");
   if (beforeTax !== null) pension.amountBeforeTax = beforeTax;
   if (taxTakenOff !== null) pension.taxTakenOff = taxTakenOff;
-  ensureAuthorizedThen("savePensions", { foreignPensions: [pension] });
+  const contributions = heldPensions?.overseasPensionContributions;
+  ensureAuthorizedThen("savePensions", {
+    foreignPensions: [pension],
+    ...(contributions?.length ? { overseasPensionContributions: contributions } : {}),
+  });
+}
+
+const QOPS_REFERENCE = /^Q\d{6}$/;
+const COUNTRY_CODE = /^[A-Z]{3}$/;
+
+/** The overseas pension contribution the fields hold, or the problems that stop it being sent. */
+function readContribution(values) {
+  const errors = [];
+  const contribution = {};
+  if (values.exempt === null) {
+    errors.push({
+      id: "contribExempt",
+      message: siteText("itsa-income.error-contrib-exempt", "Enter the employer's contributions exempt from UK tax"),
+    });
+  } else {
+    contribution.exemptEmployersPensionContribs = values.exempt;
+  }
+  if (values.reference) contribution.customerReference = values.reference;
+  if (values.qops) {
+    if (QOPS_REFERENCE.test(values.qops)) contribution.migrantMemReliefQopsRefNo = values.qops;
+    else
+      errors.push({
+        id: "contribQops",
+        message: siteText("itsa-income.error-contrib-qops", "Enter the QOPS reference as Q and six numbers, for example Q123456"),
+      });
+  }
+  if (values.dtrAmount !== null) contribution.dblTaxationRelief = values.dtrAmount;
+  if (values.dtrCountry) {
+    if (COUNTRY_CODE.test(values.dtrCountry)) contribution.dblTaxationCountryCode = values.dtrCountry;
+    else
+      errors.push({
+        id: "contribDtrCountry",
+        message: siteText("itsa-income.error-country", "Enter the three-letter country code, for example ESP"),
+      });
+  }
+  if (values.dtrArticle) contribution.dblTaxationArticle = values.dtrArticle;
+  if (values.dtrTreaty) contribution.dblTaxationTreaty = values.dtrTreaty;
+  const treatyParts = [values.dtrAmount !== null, Boolean(values.dtrCountry), Boolean(values.dtrArticle), Boolean(values.dtrTreaty)];
+  if (treatyParts.some(Boolean) && values.dtrAmount === null) {
+    errors.push({
+      id: "contribDtrAmount",
+      message: siteText("itsa-income.error-contrib-dtr", "Enter the double taxation relief, or leave the treaty fields blank"),
+    });
+  }
+  return { contribution, errors };
+}
+
+function handleSaveContributions() {
+  if (!noProblems([])) return;
+  const { contribution, errors } = readContribution({
+    reference: field("contribReference").value.trim(),
+    exempt: moneyValue("contribExempt"),
+    qops: field("contribQops").value.trim().toUpperCase(),
+    dtrAmount: moneyValue("contribDtrAmount"),
+    dtrCountry: field("contribDtrCountry").value.trim().toUpperCase(),
+    dtrArticle: field("contribDtrArticle").value.trim(),
+    dtrTreaty: field("contribDtrTreaty").value.trim(),
+  });
+  if (!noProblems(errors.map(({ id, message }) => ({ input: field(id), message })))) return;
+  const foreignPensions = heldPensions?.foreignPensions;
+  ensureAuthorizedThen("saveContributions", {
+    ...(foreignPensions?.length ? { foreignPensions } : {}),
+    overseasPensionContributions: [contribution],
+  });
 }
 
 function initializePage() {
@@ -566,6 +665,7 @@ field("deleteDividendsBtn").addEventListener("click", (event) =>
 field("addAccountBtn").addEventListener("click", handleAddAccount);
 field("addEmploymentBtn").addEventListener("click", handleAddEmployment);
 field("savePensionsBtn").addEventListener("click", handleSavePensions);
+field("saveContributionsBtn").addEventListener("click", handleSaveContributions);
 field("deletePensionsBtn").addEventListener("click", (event) =>
   showDeleteConfirm(event.currentTarget, {
     label: siteText("itsa-income.delete-pensions-confirm-label", "Confirm deleting the foreign pensions"),

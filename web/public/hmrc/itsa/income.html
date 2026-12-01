@@ -242,6 +242,97 @@
             <button type="button" id="savePensionsBtn" class="btn">Send the foreign pension to HMRC</button>
             <button type="button" id="deletePensionsBtn" class="secondary-button" hidden>Delete the foreign pensions</button>
           </div>
+          <h3 id="contributionsHeading">Overseas pension contributions</h3>
+          <p class="hint">
+            Contributions your employer paid into an overseas pension scheme that are exempt from UK tax, and any relief you claim on them.
+          </p>
+          <p id="contributionsHeld" class="hint"></p>
+          <div class="form-group">
+            <label for="contribReference">Your reference for the scheme</label>
+            <p id="contribReference-hint" class="hint">Up to 90 characters, if you have one.</p>
+            <input
+              type="text"
+              id="contribReference"
+              name="contribReference"
+              spellcheck="false"
+              aria-describedby="contribReference-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="form-group">
+            <label for="contribExempt">Employer's contributions exempt from UK tax</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="contribExempt"
+                name="contribExempt"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="contribQops">Migrant member relief reference</label>
+            <p id="contribQops-hint" class="hint">
+              The scheme's QOPS reference: Q and six numbers, for example Q123456. Leave it blank if you do not claim the relief.
+            </p>
+            <input type="text" id="contribQops" name="contribQops" spellcheck="false" aria-describedby="contribQops-hint" maxlength="7" />
+          </div>
+          <div class="form-group">
+            <label for="contribDtrAmount">Double taxation relief</label>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix" aria-hidden="true">£</span>
+              <input
+                type="text"
+                id="contribDtrAmount"
+                name="contribDtrAmount"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="contribDtrCountry">Country of the double taxation treaty</label>
+            <p id="contribDtrCountry-hint" class="hint">The three-letter country code, for example FRA for France.</p>
+            <input
+              type="text"
+              id="contribDtrCountry"
+              name="contribDtrCountry"
+              spellcheck="false"
+              aria-describedby="contribDtrCountry-hint"
+              maxlength="3"
+            />
+          </div>
+          <div class="form-group">
+            <label for="contribDtrArticle">Treaty article</label>
+            <p id="contribDtrArticle-hint" class="hint">The article of the treaty you claim relief under, for example AB3211-1.</p>
+            <input
+              type="text"
+              id="contribDtrArticle"
+              name="contribDtrArticle"
+              spellcheck="false"
+              aria-describedby="contribDtrArticle-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="form-group">
+            <label for="contribDtrTreaty">Treaty name</label>
+            <p id="contribDtrTreaty-hint" class="hint">For example Munich.</p>
+            <input
+              type="text"
+              id="contribDtrTreaty"
+              name="contribDtrTreaty"
+              spellcheck="false"
+              aria-describedby="contribDtrTreaty-hint"
+              maxlength="90"
+            />
+          </div>
+          <div class="button-group">
+            <button type="button" id="saveContributionsBtn" class="btn">Send the overseas pension contribution to HMRC</button>
+          </div>
         </section>
       </div>
     </main>

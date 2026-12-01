@@ -32645,3 +32645,95 @@ cy = '''Cadarnhau dileu’r pensiynau tramor'''
 [strings."itsa-income.delete-pensions-confirm"]
 hash = "7a0da62f5cb6"
 cy = '''Dileu’r pensiynau tramor ar gyfer y flwyddyn hon? Ni fydd CThEF yn eu dal mwyach.'''
+
+[strings."itsa-income.overseas-pension-contributions-15d6be"]
+hash = "15d6be37a71a"
+cy = '''Cyfraniadau pensiwn tramor'''
+
+[strings."itsa-income.contributions-your-employer-paid-into-an-56096a"]
+hash = "56096a9fdd1e"
+cy = '''Cyfraniadau a dalodd eich cyflogwr i gynllun pensiwn tramor sydd wedi’u heithrio rhag treth y DU, ac unrhyw ryddhad rydych yn ei hawlio arnynt.'''
+
+[strings."itsa-income.your-reference-for-the-scheme-025cc5"]
+hash = "025cc507cd42"
+cy = '''Eich cyfeirnod ar gyfer y cynllun'''
+
+[strings."itsa-income.up-to-90-characters-if-you-b26d7a"]
+hash = "b26d7af3fe59"
+cy = '''Hyd at 90 nod, os oes gennych un.'''
+
+[strings."itsa-income.employer-s-contributions-exempt-from-uk-57572f"]
+hash = "57572f0ea2da"
+cy = '''Cyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU'''
+
+[strings."itsa-income.migrant-member-relief-reference-a997f6"]
+hash = "a997f6c45bfe"
+cy = '''Cyfeirnod rhyddhad aelod mudol'''
+
+[strings."itsa-income.the-scheme-s-qops-reference-q-cd468f"]
+hash = "cd468fe75c7a"
+cy = '''Cyfeirnod QOPS y cynllun: Q a chwe rhif, er enghraifft Q123456. Gadewch ef yn wag os nad ydych yn hawlio’r rhyddhad.'''
+
+[strings."itsa-income.double-taxation-relief-b2a222"]
+hash = "b2a2221870a7"
+cy = '''Rhyddhad trethiant dwbl'''
+
+[strings."itsa-income.country-of-the-double-taxation-treaty-248d84"]
+hash = "248d84d53340"
+cy = '''Gwlad y cytuniad trethiant dwbl'''
+
+[strings."itsa-income.the-three-letter-country-code-for-2cf43c"]
+hash = "2cf43ca5407e"
+cy = '''Y cod gwlad tair llythyren, er enghraifft FRA ar gyfer Ffrainc.'''
+
+[strings."itsa-income.treaty-article-6ce1ba"]
+hash = "6ce1ba92c09e"
+cy = '''Erthygl y cytuniad'''
+
+[strings."itsa-income.the-article-of-the-treaty-you-9ece35"]
+hash = "9ece350eff23"
+cy = '''Erthygl y cytuniad rydych yn hawlio rhyddhad oddi tani, er enghraifft AB3211-1.'''
+
+[strings."itsa-income.treaty-name-18e65a"]
+hash = "18e65ad028a5"
+cy = '''Enw’r cytuniad'''
+
+[strings."itsa-income.for-example-munich-7776d2"]
+hash = "7776d2fd0b6c"
+cy = '''Er enghraifft Munich.'''
+
+[strings."itsa-income.send-the-overseas-pension-contribution-to-bd624f"]
+hash = "bd624fcca9ea"
+cy = '''Anfon y cyfraniad pensiwn tramor at CThEF'''
+
+[strings."itsa-income.contributions-held"]
+hash = "b8ac36931ef7"
+cy = '''Mae gan CThEF {list} o gyfraniadau cyflogwr sydd wedi’u heithrio.'''
+
+[strings."itsa-income.contributions-none"]
+hash = "87534e6decc9"
+cy = '''Nid oes gan CThEF unrhyw gyfraniadau pensiwn tramor ar gyfer y flwyddyn dreth hon eto.'''
+
+[strings."itsa-income.narrate-contributions"]
+hash = "78564a4b6c35"
+cy = '''Wrthi’n anfon y cyfraniad pensiwn tramor at CThEF...'''
+
+[strings."itsa-income.failure-contributions"]
+hash = "4bb5a51b85d9"
+cy = '''Nid yw CThEF wedi cael y cyfraniad pensiwn tramor.'''
+
+[strings."itsa-income.sent-contributions"]
+hash = "b48c64e743c0"
+cy = '''Mae gan CThEF eich cyfraniad pensiwn tramor.'''
+
+[strings."itsa-income.error-contrib-exempt"]
+hash = "413aaa411bc4"
+cy = '''Rhowch gyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU'''
+
+[strings."itsa-income.error-contrib-qops"]
+hash = "78e481558bd5"
+cy = '''Rhowch y cyfeirnod QOPS fel Q a chwe rhif, er enghraifft Q123456'''
+
+[strings."itsa-income.error-contrib-dtr"]
+hash = "1bfe68239061"
+cy = '''Rhowch y rhyddhad trethiant dwbl, neu gadewch feysydd y cytuniad yn wag'''

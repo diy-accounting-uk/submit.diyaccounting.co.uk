@@ -29,7 +29,7 @@ const HELD = {
   pay: { employment: { pay: { taxablePayToDate: 18250, totalTaxToDate: 1136 } } },
 };
 
-async function loadPage(page) {
+async function loadPage(page, { pensions } = {}) {
   await page.route("**/*.js", async (route) => {
     if (route.request().resourceType() === "script") await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     else await route.continue();
@@ -67,7 +67,7 @@ window.itsaAddOns = {
   getEmploymentPay: (nino, taxYear, employmentId) => (employmentId === "${HMRC_JOB}" ? record("getEmploymentPay", null, HELD.pay) : notFound()),
   saveEmploymentPay: (detail) => record("saveEmploymentPay", detail),
   setEmploymentIgnored: (detail) => record("setEmploymentIgnored", detail),
-  getPensionsIncome: () => notFound(),
+  getPensionsIncome: () => ${pensions ? `record("getPensionsIncome", null, ${JSON.stringify(pensions)})` : "notFound()"},
   savePensionsIncome: (detail) => record("savePensionsIncome", detail),
   deletePensionsIncome: () => record("deletePensionsIncome"),
 };
@@ -229,6 +229,87 @@ test.describe("ITSA other income", () => {
     await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your foreign pension.");
     expect(await callsOf(page, "savePensionsIncome")).toEqual([
       { nino: "AA123456A", taxYear: "2025-26", foreignPensions: [{ countryCode: "ESP", taxableAmount: 5000, amountBeforeTax: 5200 }] },
+    ]);
+  });
+
+  test("sends an overseas pension contribution with its relief and treaty, as HMRC's API takes it", async ({ page }) => {
+    await loadPage(page);
+    await expect(page.locator("#contributionsHeld")).toHaveText("HMRC holds no overseas pension contributions for this tax year yet.");
+    await page.locator("#contribReference").fill("PENSIONINCOME245");
+    await page.locator("#contribExempt").fill("1999.99");
+    await page.locator("#contribQops").fill("q100000");
+    await page.locator("#contribDtrAmount").fill("250");
+    await page.locator("#contribDtrCountry").fill("fra");
+    await page.locator("#contribDtrArticle").fill("AB3211-1");
+    await page.locator("#contribDtrTreaty").fill("Munich");
+    await page.locator("#saveContributionsBtn").click();
+
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your overseas pension contribution.");
+    expect(await callsOf(page, "savePensionsIncome")).toEqual([
+      {
+        nino: "AA123456A",
+        taxYear: "2025-26",
+        overseasPensionContributions: [
+          {
+            exemptEmployersPensionContribs: 1999.99,
+            customerReference: "PENSIONINCOME245",
+            migrantMemReliefQopsRefNo: "Q100000",
+            dblTaxationRelief: 250,
+            dblTaxationCountryCode: "FRA",
+            dblTaxationArticle: "AB3211-1",
+            dblTaxationTreaty: "Munich",
+          },
+        ],
+      },
+    ]);
+  });
+
+  test("refuses a contribution with no exempt amount, a QOPS reference out of pattern or treaty fields with no relief", async ({
+    page,
+  }) => {
+    await loadPage(page);
+    await page.locator("#contribQops").fill("Q12345");
+    await page.locator("#contribDtrCountry").fill("FR");
+    await page.locator("#contribDtrTreaty").fill("Munich");
+    await page.locator("#saveContributionsBtn").click();
+
+    const summary = page.locator(".error-summary");
+    await expect(summary).toContainText("Enter the employer's contributions exempt from UK tax");
+    await expect(summary).toContainText("Enter the QOPS reference as Q and six numbers");
+    await expect(summary).toContainText("Enter the three-letter country code");
+    await expect(summary).toContainText("Enter the double taxation relief, or leave the treaty fields blank");
+    expect(await callsOf(page, "savePensionsIncome")).toEqual([]);
+  });
+
+  test("keeps what HMRC holds of the other part when it sends a foreign pension or a contribution", async ({ page }) => {
+    const pensions = {
+      foreignPensions: [{ countryCode: "ESP", taxableAmount: 5000 }],
+      overseasPensionContributions: [{ exemptEmployersPensionContribs: 800 }],
+    };
+    await loadPage(page, { pensions });
+    await expect(page.locator("#contributionsHeld")).toHaveText("HMRC holds £800.00 of exempt employer's contributions.");
+    await expect(page.locator("#contribExempt")).toHaveValue("800");
+
+    await page.locator("#contribExempt").fill("900");
+    await page.locator("#saveContributionsBtn").click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your overseas pension contribution.");
+    await page.locator("#pensionTaxable").fill("5100");
+    await page.locator("#savePensionsBtn").click();
+    await expect(page.locator("#incomeSaved")).toHaveText("HMRC has your foreign pension.");
+
+    expect(await callsOf(page, "savePensionsIncome")).toEqual([
+      {
+        nino: "AA123456A",
+        taxYear: "2025-26",
+        foreignPensions: [{ countryCode: "ESP", taxableAmount: 5000 }],
+        overseasPensionContributions: [{ exemptEmployersPensionContribs: 900 }],
+      },
+      {
+        nino: "AA123456A",
+        taxYear: "2025-26",
+        foreignPensions: [{ countryCode: "ESP", taxableAmount: 5100 }],
+        overseasPensionContributions: [{ exemptEmployersPensionContribs: 800 }],
+      },
     ]);
   });
 });
