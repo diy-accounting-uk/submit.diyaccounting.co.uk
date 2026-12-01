@@ -128,7 +128,7 @@ class McpStackTest {
     }
 
     @Test
-    void theHttpFunctionHasReservedConcurrencyOfTen() {
+    void theHttpFunctionHasReservedConcurrencyOfTwentyFive() {
         McpStack stack = synthMcpStack();
 
         Template.fromStack(stack)
@@ -138,7 +138,7 @@ class McpStackTest {
                                 "FunctionName",
                                 stack.mcpHttpLambdaProps.ingestFunctionName(),
                                 "ReservedConcurrentExecutions",
-                                10)));
+                                25)));
     }
 
     @Test
