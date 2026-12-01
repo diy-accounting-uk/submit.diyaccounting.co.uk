@@ -111,7 +111,7 @@ State: gated a9ee44764. On spreadsheets `claude/cairn-w03` (worktree `.claude/wo
 
 PII7 and PII20 are one tier (Opus) but separate batches: they share no source file once PII7 keeps its posting to a new function in `posting-rules.js` that PII20 does not touch.
 
-State: building. Wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04` there, from a9ee44764). Cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip, then W3 into that chain (ed4f6d8d7), then pii17-rest (f53702649, router GREEN: unit 199, browser 53); then pii3-rest (3de4453df; 339c25c68, no conflicts, router GREEN: unit 201, calc, browser 53, infra), now pii17-rest2 (879b127ab, which brings cis-docs), then pii14-rest (1b13cc0c8). The router on the last head is W4's gate; the laptop then signs W4 as one landing. Built ahead: PII15, PII4, pii4-rest, GAP2 to GAP5, gap16-reader, rolled-book-export (W5, W6); GAP6 to GAP11 build ahead for cascade on blizzard and dynamo.
+State: building. Wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04` there, from a9ee44764). Cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip, then W3 into that chain (ed4f6d8d7), then pii17-rest (f53702649, router GREEN: unit 199, browser 53); then pii3-rest (3de4453df; 339c25c68, no conflicts, router GREEN: unit 201, calc, browser 53, infra), now pii17-rest2 (879b127ab, which brings cis-docs), then pii14-rest (1b13cc0c8). The router on the last head is W4's gate; the laptop then signs W4 as one landing. Built ahead: PII15, PII4, pii4-rest, GAP2 to GAP5, gap16-reader, rolled-book-export (W5, W6), which blizzard merges ahead on its GAP5 chain as `claude/cairn-w56-int`; GAP6 to GAP11 are cascade's, which starts only when the operator asks.
 
 **W5** (from W4's gated tip)
 
@@ -225,7 +225,7 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`.
 
-State: building ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305), AL43 (garnet 4969885fe), AL44 (anvil b43089868), HAS1 (bugle f6c1ecc62), the PII12 chain with CT35c (`claude/cairn-qy11-extras3` bf75542ee) and pii12-fix (609a53233). Garnet merges them onto its W4 head (`claude/garnet-integrate-w5`, then `claude/cairn-w05-int`) with the rolling gate; after W4 is gated, that head merges onto it and the laptop signs W5 as one landing.
+State: merged ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305), AL43 (garnet 4969885fe), AL44 (anvil b43089868), HAS1 (bugle f6c1ecc62), the PII12 chain with CT35c (`claude/cairn-qy11-extras3` bf75542ee) and pii12-fix (609a53233). Garnet merged them onto its W4 head (`claude/cairn-w05-int` 85bdb400f: no conflicts apart from `i18n/cy.toml` by union; counts from the run, API routes 301 -> 303, Custom::AWS 240 -> 242, Custom::EnsurePitr 110 -> 111; rolling gate passed: npm test 18142, mcp 654, `mvnw verify`, Prettier, Spotless, the ESLint ratchet, the content scan, the Welsh proof, the micro-entity simulator suite 16). After W4 is signed, that head merges onto it and the laptop signs W5 as one landing.
 
 **W6** (from W5's gated tip; starts when cairn's spreadsheets set is on `main` and its diya-gl release is on npm)
 

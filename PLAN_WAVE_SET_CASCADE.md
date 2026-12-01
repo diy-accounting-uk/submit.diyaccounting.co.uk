@@ -15,11 +15,11 @@ The operator decisions recorded in `PLAN_WAVE_SET_CAIRN.md` ("Operator decisions
 
 ## Status
 
-defined 2026-12-01 (split from cairn); starts when cairn is on `main` in both repositories. Built ahead: GAP6 (f075c9e91) and ERA1 (0bd3afcc8) built; GAP9 and era1-fix building; GAP7, GAP8, GAP10 and GAP11 queued on the same workers.
+defined 2026-12-01 (split from cairn); not started. It starts when the operator asks, and not before (operator, 2026-12-01). Work done ahead before that word, kept on the workers' branches: GAP6 (blizzard f075c9e91), ERA1 with era1-rest and era1-fix (indigo fedb2bc5a); GAP7 (blizzard) and GAP9 (dynamo) stopped part-built as wip.
 
 ## The goal
 
-Do all the work that can be done locally, in as many waves as it needs, then pay for one ci deployment and one prod deployment for each repository. Cairn lands first; this set's waves branch from `main` after cairn's merge in each repository.
+Do all the work that can be done locally, in as many waves as it needs, then pay for one ci deployment and one prod deployment for each repository. Cairn lands first; when the operator starts this set, its waves branch from `main` in each repository.
 
 ## The set
 
@@ -47,15 +47,15 @@ Why each row is here and not in cairn:
 
 ## Waves: spreadsheets
 
-The wave branches live in `../spreadsheets.diyaccounting.co.uk` as `claude/cascade-w01` and `claude/cascade-w02`, the first from `origin/main` after cairn's spreadsheets merge. Each batch's gate is `npm test` there (the router) with a `PASS` verdict. The built-ahead branches on blizzard and dynamo sit on GAP5's chain, which is in cairn; each lands after a merge of the new `main`.
+The wave branches live in `../spreadsheets.diyaccounting.co.uk` as `claude/cascade-w01` and `claude/cascade-w02`, the first from `origin/main` when the set starts. Each batch's gate is `npm test` there (the router) with a `PASS` verdict. The built-ahead branches on blizzard and dynamo sit on GAP5's chain, which is in cairn; each lands after a merge of the new `main`.
 
-**W1** (from `origin/main` after cairn)
+**W1** (from `origin/main`)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | gaap-assets | GAP6, then GAP7, then GAP8 | Sonnet | `app/lib/account-classes.js`, `app/lib/posting-rules.js`, `app/lib/calculators/ltd.js` (the asset schedule, the stock, the published notes), `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-checks/ltd.js`, the book and lines schemas, `app/lib/diya-gl-roll-forward.js`, the Stock, Schedule, TrialBalance, PubBalSht and PubNotes sheets of `app/templates/ltd/Financialaccounts.xlsx` and the ltd package outputs, the example books and reconciliation tests |
 
-State: pending (GAP6 built ahead on blizzard, f075c9e91, router GREEN; GAP7 and GAP8 next there)
+State: not started (GAP6 built ahead, blizzard f075c9e91, router GREEN; GAP7 stopped as wip)
 
 **W2** (from W1's gated tip)
 
@@ -65,20 +65,20 @@ State: pending (GAP6 built ahead on blizzard, f075c9e91, router GREEN; GAP7 and 
 
 The rows of W1 and W2 share every engine file, so each wave is one batch in sequence.
 
-State: pending (GAP9 building ahead on dynamo; GAP10 and GAP11 queued there)
+State: not started (GAP9 stopped as wip on dynamo)
 
 ## Waves: submit
 
-The wave branches live in this checkout as `claude/cascade-w01` and on, the first from `origin/main` after cairn's submit merge.
+The wave branches live in this checkout as `claude/cascade-w01` and on, the first from `origin/main` when the set starts.
 
-**W1** (from `origin/main` after cairn; PII21 pins the diya-gl release that cairn's PII5 pinned or a newer one)
+**W1** (from `origin/main`; PII21 pins the diya-gl release that cairn's PII5 pinned or a newer one)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | erasure | ERA1 | Sonnet | the erasure record in `scripts/delete-user-data.js`, `scripts/dr-restore-from-backup-account.sh`, `scripts/restore-dynamodb-pitr.sh`, `web/public/privacy.html`, a table in `DataStack.java` and `DataNames.java` if it needs one |
 | revisions-filed | PII21 | Sonnet | the filing record Submit writes to the book, the amend journeys' recording, `mcp/lib/book-tools.js` |
 
-State: pending (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasures` record, outside the backup plan, of hashed sub and date; both restore scripts re-erase each subject erased after the recovery point before traffic returns; the privacy sentence held to the scripts by test; npm test 17491, `mvnw verify` 613. `era1-rest` (c0bbc8a06): the cross-account restore script runs the same step; BackupStack selects the record and `delete-user-data.yml` copies it to the cross-account vault after each erasure; the DR script reads the newest copy under the backup account's role; no new IAM grant; npm test 17492, `mvnw verify` 613. `era1-fix` (fedb2bc5a): the DR script's copy starts in the backup account under `backup-copy-role` from the stacks' vault names into `<table>-restored`, with a dry run; `delete-user-data.js --restored-table` skips the subscriptions lookup when the target has no analytics lake; a dry-run test of both scripts; npm test 17498)
+State: not started (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasures` record, outside the backup plan, of hashed sub and date; both restore scripts re-erase each subject erased after the recovery point before traffic returns; the privacy sentence held to the scripts by test; npm test 17491, `mvnw verify` 613. `era1-rest` (c0bbc8a06): the cross-account restore script runs the same step; BackupStack selects the record and `delete-user-data.yml` copies it to the cross-account vault after each erasure; the DR script reads the newest copy under the backup account's role; no new IAM grant; npm test 17492, `mvnw verify` 613. `era1-fix` (fedb2bc5a): the DR script's copy starts in the backup account under `backup-copy-role` from the stacks' vault names into `<table>-restored`, with a dry run; `delete-user-data.js --restored-table` skips the subscriptions lookup when the target has no analytics lake; a dry-run test of both scripts; npm test 17498)
 
 **W2** (from W1's gated tip; starts when this set's spreadsheets release is on npm)
 
@@ -102,7 +102,7 @@ The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on
 
 State: pending
 
-## Open decision, asked when cascade starts
+## Open decision, asked when the operator starts cascade
 
 - **DR copy into prod.** A real disaster-recovery copy from the backup account into prod, or into a new prod account, needs `backup-copy-role` granted CopyIntoBackupVault on that account's primary vault and keys, and that vault's access and key policies to admit it. Today only ci's are (`BackupAccountAccessStack`, `BackupStack` `isCi`), because the drill never touches prod's vault (BackupStack's comment). Alternatives: extend both sides to prod so `dr-restore-from-backup-account.sh` runs end to end; or keep prod's vault closed, and the copy fails with AccessDenied until a DR event, when the grant is made by hand. Found by indigo's era1-fix (fedb2bc5a).
 
