@@ -228,14 +228,17 @@ function element(tag, { text, className, attributes } = {}) {
 
 const yearEndFields = import("../../lib/itsa-year-end-fields.js");
 
-function benefitAmountField(index, name, labelText, value) {
+// Tax already paid can be below nothing: a repayment of tax taken off the benefit.
+const LOWEST_TAX_PAID = "-99999999999.99";
+
+function benefitAmountField(index, name, labelText, value, { minimum = "0" } = {}) {
   const id = `benefit-${name}-${index}`;
   const group = element("div", { className: "form-group" });
   group.append(element("label", { text: labelText, attributes: { for: id } }));
   const prefixed = element("div", { className: "input-prefix input-prefix--amount" });
   prefixed.append(element("span", { text: "£", className: "prefix" }));
   const input = element("input", {
-    attributes: { "type": "text", id, "name": id, "inputmode": "decimal", "data-money": "pounds-and-pence", "data-money-min": "0" },
+    attributes: { "type": "text", id, "name": id, "inputmode": "decimal", "data-money": "pounds-and-pence", "data-money-min": minimum },
   });
   input.value = poundsAndPence(value);
   input.dataset.field = name;
@@ -267,7 +270,11 @@ function benefitItem(benefit, index) {
     }),
   );
   item.append(benefitAmountField(index, "amount", siteText("itsa-reliefs.benefit-amount", "Amount received"), benefit.amount));
-  item.append(benefitAmountField(index, "taxPaid", siteText("itsa-reliefs.benefit-tax-paid", "Tax already paid"), benefit.taxPaid));
+  item.append(
+    benefitAmountField(index, "taxPaid", siteText("itsa-reliefs.benefit-tax-paid", "Tax already paid"), benefit.taxPaid, {
+      minimum: LOWEST_TAX_PAID,
+    }),
+  );
   const buttons = element("div", { className: "button-group" });
   const save = element("button", {
     text: siteText("itsa-reliefs.benefit-save-amounts", "Save amounts"),

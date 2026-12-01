@@ -413,6 +413,31 @@ test.describe("ITSA reliefs and benefits", () => {
     expect(call.details).toEqual({ nino: NINO, taxYear: "2024-25", benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab", amount: 5200 });
   });
 
+  test("accepts a negative tax paid for a state benefit, as a repayment, and refuses a negative amount received", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    const item = page.locator(".benefit-item").nth(0);
+    await expect(item.locator('input[data-field="taxPaid"]')).toHaveAttribute("data-money-min", "-99999999999.99");
+    await item.locator('input[data-field="amount"]').fill("-5");
+    await item.getByRole("button", { name: "Save amounts" }).click();
+    await expect(item.locator('input[data-field="amount"]')).toHaveAttribute("aria-invalid", "true");
+    expect(await calls(page, "put-benefit-amounts")).toHaveLength(0);
+
+    await item.locator('input[data-field="amount"]').fill("5200");
+    await item.locator('input[data-field="taxPaid"]').fill("-40.50");
+    await item.getByRole("button", { name: "Save amounts" }).click();
+    await expect(page.locator("#stateBenefitsOutcome")).toHaveText("Saved to HMRC. Reference corr-1.");
+    const [call] = await calls(page, "put-benefit-amounts");
+    expect(call.details).toEqual({
+      nino: NINO,
+      taxYear: "2024-25",
+      benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab",
+      amount: 5200,
+      taxPaid: -40.5,
+    });
+  });
+
   test("deletes only the benefits the customer added", async ({ page }) => {
     await loadReliefsPage(page);
     await loadYear(page, "2024-25");
