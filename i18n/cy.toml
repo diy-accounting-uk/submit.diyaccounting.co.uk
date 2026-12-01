@@ -32063,3 +32063,19 @@ cy = '''Mewngofnodwch i gofnodi didyniadau CIS'''
 [strings."itsa-cis.sign-in-to-tell-hmrc-the-24cab9"]
 hash = "24cab9261f46"
 cy = '''Mewngofnodwch i roi gwybod i CThEF am y dreth a dynnodd contractwyr o’ch tâl.'''
+
+[strings."itsa-cis.delete-confirm-label"]
+hash = "48e446a292af"
+cy = '''Cadarnhau dileu eich misoedd gan {name}'''
+
+[strings."itsa-cis.delete-confirm"]
+hash = "34791e17aeda"
+cy = '''Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach.'''
+
+[strings."itsa-cis.delete-yes"]
+hash = "7b05a8e35af9"
+cy = '''Ydw, dileu'''
+
+[strings."itsa-cis.delete-keep"]
+hash = "183f00f483d3"
+cy = '''Cadw'''
