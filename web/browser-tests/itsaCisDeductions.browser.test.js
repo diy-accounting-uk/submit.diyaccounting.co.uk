@@ -49,9 +49,40 @@ const POSITION = {
   ],
 };
 
+// The person sent Hartley Groundworks' months in two submissions; HMRC holds each under its own id.
+const TWO_SUBMISSIONS = {
+  ...POSITION,
+  cisDeductions: [
+    {
+      contractorName: "Hartley Groundworks",
+      employerRef: "123/AB56797",
+      periodData: [
+        {
+          deductionFromDate: "2025-05-06",
+          deductionToDate: "2025-06-05",
+          deductionAmount: 100,
+          grossAmountPaid: 500,
+          source: "customer",
+          submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c",
+          submissionDate: "2026-05-11T16:38:57Z",
+        },
+        {
+          deductionFromDate: "2025-08-06",
+          deductionToDate: "2025-09-05",
+          deductionAmount: 40,
+          grossAmountPaid: 200,
+          source: "customer",
+          submissionId: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+          submissionDate: "2026-06-02T09:00:00Z",
+        },
+      ],
+    },
+  ],
+};
+
 // The add-on client and the books import card stand in: the client records each call and answers
 // with the position above; the card hands back the fill the page gave it.
-async function loadPage(page) {
+async function loadPage(page, position = POSITION) {
   await page.route("**/*.js", async (route) => {
     if (route.request().resourceType() === "script") await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     else await route.continue();
@@ -73,7 +104,7 @@ window.generateRandomState = function(){ return "test-state"; };
 window.getGovClientHeaders = function(){ return Promise.resolve({}); };
 window.cisCalls = [];
 window.itsaAddOns = {
-  getCisDeductions: (nino, taxYear) => { window.cisCalls.push({ call: "get", nino, taxYear }); return Promise.resolve(${JSON.stringify(POSITION)}); },
+  getCisDeductions: (nino, taxYear) => { window.cisCalls.push({ call: "get", nino, taxYear }); return Promise.resolve(${JSON.stringify(position)}); },
   createCisDeductions: (deductions) => { window.cisCalls.push({ call: "create", deductions }); return Promise.resolve({ submissionId: "new", receiptId: "R-1" }); },
   amendCisDeductions: (amendment) => { window.cisCalls.push({ call: "amend", amendment }); return Promise.resolve({ receiptId: "R-2" }); },
   deleteCisDeductions: (nino, taxYear, submissionId) => { window.cisCalls.push({ call: "delete", submissionId }); return Promise.resolve({ receiptId: "R-3" }); },
@@ -216,5 +247,28 @@ test.describe("ITSA CIS deductions", () => {
     await expect(page.locator("#contractorName")).toHaveValue("Pennine Roofing");
     await expect(page.locator("#month-1")).toHaveValue("2025-05-06");
     await expect(page.locator("#deduction-1")).toHaveValue("60");
+  });
+
+  test("changes and deletes each of the person's submissions for a contractor on its own", async ({ page }) => {
+    await loadPage(page, TWO_SUBMISSIONS);
+    await loadYear(page);
+
+    const own = page.locator(".cis-contractor");
+    await expect(own.getByRole("button", { name: /^Change your months sent/ })).toHaveCount(2);
+    await own.getByRole("button", { name: "Change your months sent 2 Jun 2026" }).click();
+    await page.locator("#deduction-1").fill("45");
+    await page.locator("#saveBtn").click();
+    const amend = await page.evaluate(() => window.cisCalls.find((c) => c.call === "amend").amendment);
+    expect(amend.submissionId).toBe("9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d");
+    expect(amend.periodData).toEqual([
+      { deductionFromDate: "2025-08-06", deductionToDate: "2025-09-05", deductionAmount: 45, grossAmountPaid: 200 },
+    ]);
+
+    await page.locator("#backToYearBtn").click();
+    await page.locator(".cis-contractor").getByRole("button", { name: "Delete your months sent 11 May 2026" }).click();
+    await page.getByRole("button", { name: "Yes, delete" }).click();
+    expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "delete"))).toEqual([
+      { call: "delete", submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c" },
+    ]);
   });
 });

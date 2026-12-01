@@ -167,15 +167,33 @@ function renderYear(position) {
     }
     table.append(thead, tbody);
     section.append(table);
-    const own = (entry.periodData || []).filter((period) => period.source === "customer" && period.submissionId);
-    const submissionId = own[0]?.submissionId;
-    if (submissionId) {
+    // Each of the person's own submissions for this contractor is changed or deleted on its own:
+    // HMRC holds the months of each under its own submissionId.
+    const submissions = new Map();
+    for (const period of entry.periodData || []) {
+      if (period.source !== "customer" || !period.submissionId) continue;
+      submissions.set(period.submissionId, [...(submissions.get(period.submissionId) ?? []), period]);
+    }
+    for (const [submissionId, own] of submissions) {
+      const sent = submissions.size > 1 && own[0].submissionDate ? dayText(own[0].submissionDate.slice(0, 10)) : "";
       const buttons = element("div", { class: "button-group" });
-      const change = element("button", { type: "button", class: "secondary-button" }, siteText("itsa-cis.change", "Change your months"));
+      const change = element(
+        "button",
+        { type: "button", class: "secondary-button" },
+        sent
+          ? siteText("itsa-cis.change-sent", "Change your months sent {date}", { date: sent })
+          : siteText("itsa-cis.change", "Change your months"),
+      );
       change.addEventListener("click", () =>
         resetForm({ contractorName: entry.contractorName, employerRef: entry.employerRef, periodData: own, submissionId }),
       );
-      const remove = element("button", { type: "button", class: "secondary-button" }, siteText("itsa-cis.delete", "Delete your months"));
+      const remove = element(
+        "button",
+        { type: "button", class: "secondary-button" },
+        sent
+          ? siteText("itsa-cis.delete-sent", "Delete your months sent {date}", { date: sent })
+          : siteText("itsa-cis.delete", "Delete your months"),
+      );
       remove.addEventListener("click", () => showDeleteConfirm(section, remove, submissionId, entry.contractorName));
       buttons.append(change, remove);
       section.append(buttons);
