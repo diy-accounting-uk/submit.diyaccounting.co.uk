@@ -838,9 +838,30 @@ describe("the going concern basis of a micro-entity's accounts", () => {
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
-  test("refuses a basis that is not one of the two answers", () => {
-    expect(() => buildMicroEntityAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "break-up" })).toThrow(
-      "goingConcernBasis must be one of going-concern, material-uncertainty",
+  test("states accounts not prepared on the going concern basis, the reason tagged and the basis used, with the basis fact false", () => {
+    const xhtml = buildMicroEntityAccounts({
+      ...SAMPLE_INPUT,
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "The directors intend to wind the company up after the period end.",
+      goingConcernPreparationBasis: "Assets are stated at the amounts they are expected to realise.",
+    });
+    expect(xhtml).not.toContain(BASIS);
+    expect(xhtml).toMatch(
+      /have not been prepared on the going concern basis, because the directors do not regard the company as a going concern: <ix:nonNumeric name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="[^"]+">The directors intend to wind the company up after the period end\.<\/ix:nonNumeric>/,
     );
+    expect(xhtml).toContain("<p>They have been prepared on this basis: Assets are stated at the amounts they are expected to realise.</p>");
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("false");
+    expect(factNames(xhtml)).not.toContain("core:DescriptionGoing-concernStatus");
+    expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("refuses a basis that is not one of the three answers, and a not-going-concern answer without its reason and basis", () => {
+    expect(() => buildMicroEntityAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "break-up" })).toThrow(
+      "goingConcernBasis must be one of going-concern, material-uncertainty, not-going-concern",
+    );
+    expect(() =>
+      buildMicroEntityAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "not-going-concern", goingConcernStatement: "Winding up." }),
+    ).toThrow("need goingConcernStatement and goingConcernPreparationBasis");
   });
 });

@@ -78,6 +78,7 @@ export async function fillInCompanyTaxReturnForm(
     await page.check("#statementSection477Exemption");
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
+    await page.check("#goingConcernBasisYes");
     await page.check(regime === "micro" ? "#statementMicroEntityProvisions" : "#statementSmallCompaniesRegime");
     await page.check("#declarationAccepted");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-return-form-filled-${regime}.png`, readerView: true });
@@ -115,6 +116,7 @@ export async function fillInCompanyTaxReturnFormFromIxbrl(
     await page.check("#statementSection477Exemption");
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
+    await page.check("#goingConcernBasisYes");
     await page.check("#statementMicroEntityProvisions");
     await page.check("#declarationAccepted");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-return-form-filled-ixbrl.png`, readerView: true });
@@ -172,6 +174,7 @@ export async function typeInCompanyTaxReturnForm(page, screenshotPath = defaultS
     await page.check("#statementSection477Exemption");
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
+    await page.check("#goingConcernBasisYes");
     await page.check("#statementSmallCompaniesRegime");
     await page.check("#declarationAccepted");
     await expect(page.locator("[aria-invalid=true]")).toHaveCount(0);
@@ -807,6 +810,7 @@ export async function typeInLongPeriodCompanyTaxReturnForm(page, screenshotPath 
     await page.check("#statementSection477Exemption");
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
+    await page.check("#goingConcernBasisYes");
     await page.check("#statementSmallCompaniesRegime");
     await page.check("#declarationAccepted");
     await expect(page.locator("[aria-invalid=true]")).toHaveCount(0);

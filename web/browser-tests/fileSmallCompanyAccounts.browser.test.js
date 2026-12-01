@@ -634,6 +634,33 @@ test.describe("File small company accounts page", () => {
     expect(await page.evaluate(() => buildAccountsPayload().smallCompany)).toMatchObject({ goingConcernBasis: "going-concern" });
     expect(await page.evaluate(() => buildAccountsPayload().smallCompany)).not.toHaveProperty("goingConcernStatement");
   });
+
+  test("asks for the reason and the basis used of accounts not prepared on the going concern basis, and sends the basis used with that answer only", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    await page.check("#goingConcernBasisNot");
+    expect(await page.evaluate(() => window.accountsFormSections.requireGoingConcern())).toBe(false);
+    await expect(page.locator(".error-summary")).toContainText(
+      "Say in the going concern statement why the directors do not regard the company as a going concern",
+    );
+    await expect(page.locator(".error-summary")).toContainText("Say the basis the accounts are prepared on instead of going concern");
+
+    await page.fill("#goingConcernStatement", "The company sold its trade and is to be wound up.");
+    await page.fill("#goingConcernPreparationBasis", "Assets at what they will realise and liabilities at what will be paid.");
+    expect(await page.evaluate(() => window.accountsFormSections.requireGoingConcern())).toBe(true);
+    expect(await page.evaluate(() => buildAccountsPayload().smallCompany)).toMatchObject({
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "The company sold its trade and is to be wound up.",
+      goingConcernPreparationBasis: "Assets at what they will realise and liabilities at what will be paid.",
+    });
+    await page
+      .locator("#goingConcernSection")
+      .screenshot({ path: "target/browser-test-results/going-concern/small-company-not-going-concern.png" });
+
+    await page.check("#goingConcernBasisYes");
+    expect(await page.evaluate(() => buildAccountsPayload().smallCompany)).not.toHaveProperty("goingConcernPreparationBasis");
+  });
 });
 
 const PUBLIC_DIR = path.join(process.cwd(), "web/public");

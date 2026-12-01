@@ -159,14 +159,20 @@ const documentLanguageSchema = z
   );
 
 const goingConcernBasisSchema = z
-  .enum(["going-concern", "material-uncertainty"])
+  .enum(["going-concern", "material-uncertainty", "not-going-concern"])
   .describe(
-    "The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes",
+    "The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes, not-going-concern when the directors do not regard the company as a going concern, with the reason in goingConcernStatement and the basis used in goingConcernPreparationBasis",
   );
 const goingConcernStatementSchema = z
   .string()
   .optional()
-  .describe("Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any");
+  .describe(
+    "Required with material-uncertainty: the uncertainty, in the director's words. Required with not-going-concern: why the company is not regarded as a going concern. Otherwise the judgements made, if any",
+  );
+const goingConcernPreparationBasisSchema = z
+  .string()
+  .optional()
+  .describe("Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words");
 
 const accountsFilingInputSchema = {
   registeredOffice: registeredOfficeSchema,
@@ -198,6 +204,7 @@ const accountsFilingInputSchema = {
     ),
   goingConcernBasis: goingConcernBasisSchema,
   goingConcernStatement: goingConcernStatementSchema,
+  goingConcernPreparationBasis: goingConcernPreparationBasisSchema,
   companyNumber: z.string().describe("The 8-character Companies House company number"),
   companyName: z.string().describe("The registered company name"),
   periodStart: z.string().describe("The accounting period's start date, YYYY-MM-DD"),
@@ -310,6 +317,7 @@ const smallCompanyFilingInputSchema = {
       dividendPolicy: z.string().optional(),
       goingConcernBasis: goingConcernBasisSchema,
       goingConcernStatement: goingConcernStatementSchema,
+      goingConcernPreparationBasis: goingConcernPreparationBasisSchema,
       revenueRecognitionPolicy: z.string().optional(),
       tangibleFixedAssetsPolicy: z.string().optional(),
       impairmentPolicy: z.string().optional(),

@@ -800,8 +800,9 @@ ${principalActivitySentence(input.principalActivity, refs)}
  * @param {{current: object, prior?: object}} input.profitAndLoss - the lines of the format: SMALL_COMPANY_PROFIT_AND_LOSS_LINES or SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LINES
  * @param {Record<string, object>} [input.fixedAssetNote] - FIXED_ASSET_CLASSES to FIXED_ASSET_CLASS_FIELDS
  * @param {object} [input.intangibleAssetNote] - INTANGIBLE_ASSET_FIELDS of the one intangible assets note; its net book value is part of fixed assets
- * @param {"going-concern"|"material-uncertainty"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty; the note states it
- * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, or the judgements made in the assessment
+ * @param {"going-concern"|"material-uncertainty"|"not-going-concern"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty, or not on it; the note states it
+ * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, the reason the company is not a going concern, or the judgements made in the assessment
+ * @param {string} [input.goingConcernPreparationBasis] - the basis accounts not prepared on the going concern basis are prepared on
  * @param {string} [input.revenueRecognitionPolicy] - SMALL_COMPANY_POLICY_FIELDS texts (turnover, tangible fixed assets and depreciation, impairment, stocks, cash, financial instruments, employee benefits, foreign currency, leases, tax, current and deferred tax, dividends), each tagged in the accounting policies note under its subheading
  * @param {{accountantsName: string, statement: string}} [input.accountantsReport] - adds the accountants' report page and the audit exempt with accountants' report status
  * @param {Array<{name: string, terms: string, balanceAtStart: number, advanced: number, repaid: number, balanceAtEnd: number}>} [input.directorsAdvances] - the section 413 note on advances and credits to directors; required when a balance sheet shows amountsOwedByDirectors

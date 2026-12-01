@@ -124,10 +124,16 @@
     return document.querySelector('input[name="goingConcernBasis"]:checked')?.value;
   }
 
-  // The director's going concern answer, as the request's goingConcernBasis and goingConcernStatement.
+  // The director's going concern answer, as the request's goingConcernBasis, goingConcernStatement
+  // and, for accounts not prepared on the going concern basis, goingConcernPreparationBasis.
   function readGoingConcern() {
     const statement = boxValue("goingConcernStatement");
-    return { goingConcernBasis: goingConcernBasis(), ...(statement ? { goingConcernStatement: statement } : {}) };
+    const preparationBasis = goingConcernBasis() === "not-going-concern" ? boxValue("goingConcernPreparationBasis") : "";
+    return {
+      goingConcernBasis: goingConcernBasis(),
+      ...(statement ? { goingConcernStatement: statement } : {}),
+      ...(preparationBasis ? { goingConcernPreparationBasis: preparationBasis } : {}),
+    };
   }
 
   // Shows what the going concern answer still needs, the rule the accounts route applies. Returns
@@ -150,6 +156,25 @@
         message: siteText("ch.accounts.going-concern-describe", "Describe the material uncertainty in the going concern statement"),
         passes: () => goingConcernBasis() !== "material-uncertainty" || Boolean(statementBox.value.trim()),
       });
+    } else if (goingConcernBasis() === "not-going-concern") {
+      const preparationBox = document.getElementById("goingConcernPreparationBasis");
+      if (!statementBox.value.trim()) {
+        errors.push({
+          input: statementBox,
+          message: siteText(
+            "ch.accounts.not-going-concern-reason",
+            "Say in the going concern statement why the directors do not regard the company as a going concern",
+          ),
+          passes: () => goingConcernBasis() !== "not-going-concern" || Boolean(statementBox.value.trim()),
+        });
+      }
+      if (!preparationBox.value.trim()) {
+        errors.push({
+          input: preparationBox,
+          message: siteText("ch.accounts.not-going-concern-basis", "Say the basis the accounts are prepared on instead of going concern"),
+          passes: () => goingConcernBasis() !== "not-going-concern" || Boolean(preparationBox.value.trim()),
+        });
+      }
     }
     window.formErrors.showFormErrors(errors);
     return errors.length === 0;

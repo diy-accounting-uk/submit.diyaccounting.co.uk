@@ -84,6 +84,7 @@ async function typeLongForm(page, extra = {}) {
     "statementMembersNotRequiredAudit",
     "statementDirectorsResponsibilities",
     "statementSmallCompaniesRegime",
+    "goingConcernBasisYes",
     "declarationAccepted",
   ]) {
     await page.locator(`#${id}`).check();
@@ -275,6 +276,7 @@ async function typeShortForm(page) {
     "statementMembersNotRequiredAudit",
     "statementDirectorsResponsibilities",
     "statementSmallCompaniesRegime",
+    "goingConcernBasisYes",
     "declarationAccepted",
   ]) {
     await page.locator(`#${id}`).check();

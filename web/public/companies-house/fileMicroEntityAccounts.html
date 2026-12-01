@@ -826,6 +826,15 @@ In accordance with your instructions, we have compiled these unaudited financial
                   >
                 </div>
               </div>
+              <div class="form-group">
+                <div class="choice">
+                  <input type="radio" id="goingConcernBasisNot" name="goingConcernBasis" value="not-going-concern" /><label
+                    for="goingConcernBasisNot"
+                    >No. The directors do not regard the company as a going concern, and the accounts are prepared on another basis. Say why
+                    in the going concern statement.</label
+                  >
+                </div>
+              </div>
             </div>
             <div class="form-group">
               <label for="goingConcernStatement">Going concern statement</label>
@@ -838,6 +847,19 @@ In accordance with your instructions, we have compiled these unaudited financial
               <p id="goingConcernStatement-hint" class="hint">
                 With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it.
                 Otherwise leave this empty, or add the judgements the directors made.
+              </p>
+            </div>
+            <div class="form-group">
+              <label for="goingConcernPreparationBasis">Basis of preparation instead of going concern</label>
+              <textarea
+                id="goingConcernPreparationBasis"
+                name="goingConcernPreparationBasis"
+                rows="3"
+                aria-describedby="goingConcernPreparationBasis-hint"
+              ></textarea>
+              <p id="goingConcernPreparationBasis-hint" class="hint">
+                Only when the company is not a going concern: the basis the accounts are prepared on, for example assets at what they are
+                expected to sell for and liabilities at what will be paid.
               </p>
             </div>
           </section>

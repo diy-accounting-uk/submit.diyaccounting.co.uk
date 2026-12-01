@@ -324,4 +324,29 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
       goingConcernStatement: "The company's only customer ends its contract in March.",
     });
   });
+
+  test("sends accounts not prepared on the going concern basis only with the reason and the basis used", async ({ page }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.check("#goingConcernBasisNot");
+    await page.click("#previewBtn");
+    await expect(page.locator(".error-summary")).toContainText(
+      "Say in the going concern statement why the directors do not regard the company as a going concern",
+    );
+    await expect(page.locator(".error-summary")).toContainText("Say the basis the accounts are prepared on instead of going concern");
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.fill("#goingConcernStatement", "The directors intend to wind the company up.");
+    await page.fill("#goingConcernPreparationBasis", "Assets at the amounts they are expected to realise.");
+    await page
+      .locator("#goingConcernSection")
+      .screenshot({ path: "target/browser-test-results/going-concern/micro-entity-not-going-concern.png" });
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    expect(await page.evaluate(() => window.rendered[0])).toMatchObject({
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "The directors intend to wind the company up.",
+      goingConcernPreparationBasis: "Assets at the amounts they are expected to realise.",
+    });
+  });
 });

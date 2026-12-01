@@ -82,6 +82,7 @@ export async function buildCtReturnBodyFromBook({ bookDirectory = FIXTURE_BOOK_D
   const exported = await buildCtReturnExportFromBook({ bookDirectory, loansToParticipators });
   return {
     ...exported,
+    smallCompany: { ...exported.smallCompany, goingConcernBasis: "going-concern" },
     statementsAccepted: {
       section477Exemption: true,
       membersNotRequiredAudit: true,
@@ -113,6 +114,7 @@ export async function buildMicroCtReturnBodyFromBook({ bookDirectory = FIXTURE_B
     ...rest,
     balanceSheet: micro.balanceSheet,
     profitAndLoss: { currentYear: microProfitAndLossYear(smallCompany.profitAndLoss.currentYear, depreciation, staffCosts) },
+    goingConcernBasis: smallCompany.goingConcernBasis,
     statementsAccepted: {
       section477Exemption: true,
       membersNotRequiredAudit: true,

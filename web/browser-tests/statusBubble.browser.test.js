@@ -127,6 +127,7 @@ async function fillFromTheBook(page) {
     "statementMembersNotRequiredAudit",
     "statementDirectorsResponsibilities",
     "statementSmallCompaniesRegime",
+    "goingConcernBasisYes",
     "declarationAccepted",
   ]) {
     await page.locator(`#${id}`).check();

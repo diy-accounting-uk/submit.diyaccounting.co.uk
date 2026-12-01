@@ -912,6 +912,22 @@ describe("submit-tools", () => {
       });
     });
 
+    it("sends accounts not prepared on the going concern basis with the reason and the basis used", async () => {
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, RENDER_MICRO_ENTITY_ACCOUNTS_RESPONSE));
+      vi.stubGlobal("fetch", mockFetch);
+      await renderMicroEntityAccounts(session, {
+        ...ACCOUNTS_PARAMS,
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The company is to be wound up.",
+        goingConcernPreparationBasis: "A break-up basis.",
+      });
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toMatchObject({
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The company is to be wound up.",
+        goingConcernPreparationBasis: "A break-up basis.",
+      });
+    });
+
     it("still requires companyNumber when clientId is given, since the preview route never reads it", async () => {
       const withoutCompanyNumber = { ...ACCOUNTS_PARAMS };
       delete withoutCompanyNumber.companyNumber;
@@ -1076,6 +1092,7 @@ describe("submit-tools", () => {
       ...LANGUAGE_AND_ADVANCES,
       ...DORMANT,
       goingConcernStatement: "The judgements the directors made.",
+      goingConcernPreparationBasis: "A break-up basis.",
     };
     const SMALL_OPTIONAL = { ...OPTIONAL_FIELDS, documentLanguage: LANGUAGE_AND_ADVANCES.documentLanguage };
     const SMALL = {

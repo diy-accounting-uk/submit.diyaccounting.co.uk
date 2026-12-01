@@ -1250,6 +1250,30 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
       expect(mockPostToGateway).not.toHaveBeenCalled();
     });
 
+    test("passes accounts not prepared on the going concern basis to the builder with the reason and the basis used", async () => {
+      const body = buildAccountsBody({
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The company is to be wound up.",
+        goingConcernPreparationBasis: "A break-up basis.",
+      });
+      await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The company is to be wound up.",
+        goingConcernPreparationBasis: "A break-up basis.",
+      });
+    });
+
+    test("refuses accounts not prepared on the going concern basis with no basis used, and sends nothing", async () => {
+      const body = buildAccountsBody({ goingConcernBasis: "not-going-concern", goingConcernStatement: "The company is to be wound up." });
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain(
+        "Missing goingConcernPreparationBasis - say the basis the accounts are prepared on",
+      );
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
     test("passes the basis to the micro-entity builder", async () => {
       await companiesHouseAccountsPostHandler(buildEvent());
       expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ goingConcernBasis: "going-concern" });
