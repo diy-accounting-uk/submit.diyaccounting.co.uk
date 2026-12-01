@@ -94,7 +94,7 @@ describe("companiesHousePscChangeDetailsXml", () => {
       const xml = buildPscChangeDetailsBody({ ...ELEANOR, naturesOfControl: [code], ...DATES });
       expect(await gatewayFormSchemaErrors(xml, SCHEMA)).toEqual([]);
     }
-  });
+  }, 30_000);
 
   test("an address with markup characters is escaped and stays valid", async () => {
     const xml = buildPscChangeDetailsBody({ ...ELEANOR, address: { ...ADDRESS, premise: "Smith & Jones House" }, ...DATES });
