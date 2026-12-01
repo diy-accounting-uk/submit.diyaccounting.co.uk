@@ -12,6 +12,7 @@ import {
   checkRevision,
   filedPeriodOf,
   notesOf,
+  scheduleOneNotesOf,
   refusalNextStep,
   revisionSourceOf,
   balanceSheetLinesOf,
@@ -551,5 +552,33 @@ describe("the commitments and off-balance sheet notes a filed document carries o
     });
     expect(notesOf(micro).commitments).toEqual({ capitalCommitments: COMMITMENTS.capitalCommitments });
     expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT)).commitments).toBeNull();
+  });
+});
+
+describe("the Schedule 1 notes a filed small company document carries over to its revision", () => {
+  const SCHEDULE_ONE_NOTES = {
+    creditorsAfterFiveYears: 1200,
+    securedDebts: [
+      { line: "bankLoansOverdrafts", amount: 100, security: "A debenture over all the company's assets & stock." },
+      { line: "creditorsAfterOneYear", amount: 1100, security: "A fixed charge over the van: first ranking." },
+    ],
+    exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
+    eventsAfterPeriod: "After the year end the company signed a three-year lease.",
+    parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
+    relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid for the office.", amount: 6000 }],
+    dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+  };
+  for (const language of ["en", "cy"]) {
+    test(`every note comes back as filed, in ${language}`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, ...SCHEDULE_ONE_NOTES }),
+      );
+      expect(scheduleOneNotesOf(document)).toEqual(SCHEDULE_ONE_NOTES);
+      expect(notesOf(document).scheduleOne).toEqual(SCHEDULE_ONE_NOTES);
+    });
+  }
+
+  test("a document without them gives none back", () => {
+    expect(scheduleOneNotesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT))).toEqual({});
   });
 });

@@ -606,6 +606,58 @@ function taxNoteOf(document, periodEnd) {
  * @param {string} document - the filed iXBRL
  * @returns {{policies: Record<string,string>, controllingParty: object|null, debtors: object|null, directorsAdvances: object[], intangibleAssetNote: object|null, shareCapital: object|null, taxNote: {current?: number, prior?: number}|null, unreadable: string[]}}
  */
+// The pounds of a printed amount such as "£1,500", or NaN.
+const poundsOf = (text) => (/^[\d,]+$/.test(text ?? "") ? Number(text.replace(/,/g, "")) : NaN);
+
+// The text of each list item of a class the small company builder prints, by the item's own class.
+function listItemsOf(document, itemPattern) {
+  return Array.from(document.matchAll(new RegExp(`<li class="${itemPattern}">([\\s\\S]*?)</li>`, "g")), (match) => match.slice(1));
+}
+
+/**
+ * The Schedule 1 notes of filed small company accounts (paragraphs 55, 61, 64, 65, 66 and the
+ * dividends), as the request carries them: the tagged facts, and the items of each list by the
+ * class of the line they sit on. A note the document does not carry is left out.
+ * @param {string} document - the filed iXBRL
+ * @returns {object}
+ */
+export function scheduleOneNotesOf(document) {
+  const notes = {};
+  const contextOf = (contextRef) => new RegExp(`<xbrli:context id="${contextRef}">([\\s\\S]*?)</xbrli:context>`).exec(document)?.[1] ?? "";
+  const fiveYears = figuresOf(document, "core:Creditors").find(({ contextRef }) =>
+    contextOf(contextRef).includes("core:MoreThanFiveYears"),
+  );
+  if (fiveYears) notes.creditorsAfterFiveYears = fiveYears.value;
+  const securedDebts = listItemsOf(document, "secured-debt secured-([A-Za-z]+)").map(([line, text]) => {
+    const [, amount, security] = /: £([\d,]+)\. ([\s\S]*)$/.exec(unescapeXmlText(text)) ?? [];
+    return { line, amount: poundsOf(amount), security };
+  });
+  if (securedDebts.length) notes.securedDebts = securedDebts;
+  const exceptionalItems = listItemsOf(document, "exceptional exceptional-([A-Za-z]+)").map(([line, html]) => {
+    const [, amount, description] = /£<ix:nonFraction[^>]*>([\d,]+)<\/ix:nonFraction>\. ([\s\S]*)$/.exec(html) ?? [];
+    return { line, description: unescapeXmlText(description ?? ""), amount: poundsOf(amount) };
+  });
+  if (exceptionalItems.length) notes.exceptionalItems = exceptionalItems;
+  const events = textFactOf(document, "core:DescriptionEventAfterReportingDate");
+  if (events) notes.eventsAfterPeriod = events;
+  const parentName = textFactOf(document, "core:NameParentSmallestGroupInWhichResultsAreConsolidated");
+  if (parentName) {
+    notes.parentUndertaking = { name: parentName, registeredOffice: textFactOf(document, "core:AddressParentSmallestGroup") };
+  }
+  const relatedPartyTransactions = listItemsOf(document, "related-party").map(([html]) => ({
+    relationship: unescapeXmlText(/<span class="related-party-relationship">([^<]*)<\/span>/.exec(html)?.[1] ?? ""),
+    description: unescapeXmlText(/<span class="related-party-description">([^<]*)<\/span>/.exec(html)?.[1] ?? ""),
+    amount: poundsOf(/£([\d,]+)\.$/.exec(html)?.[1]),
+  }));
+  if (relatedPartyTransactions.length) notes.relatedPartyTransactions = relatedPartyTransactions;
+  const declared = figuresOf(document, "core:DividendsPaidOnShares")[0]?.value;
+  if (declared !== undefined) {
+    const unpaid = /<p class="dividends-unpaid">[^<]*?£([\d,]+)/.exec(document)?.[1];
+    notes.dividends = { declared, ...(unpaid ? { unpaidAtPeriodEnd: poundsOf(unpaid) } : {}) };
+  }
+  return notes;
+}
+
 export function notesOf(document) {
   const periodEnd = filedPeriodOf(document)?.periodEnd;
   const policies = policiesOf(document);
@@ -638,6 +690,7 @@ export function notesOf(document) {
     intangibleAssetNote: intangible.intangibleAssetNote,
     shareCapital: shareCapital.shareCapital,
     taxNote: taxNoteOf(document, periodEnd),
+    scheduleOne: scheduleOneNotesOf(document),
     unreadable,
   };
 }
@@ -867,6 +920,37 @@ function fillDirectorsGuarantees(directorsGuarantees, advanceRows) {
   return taken;
 }
 
+// Fill a repeated list's rows with the items as filed, adding a row for each item past the first.
+function fillRepeatedRows(listId, items) {
+  const list = box(listId);
+  items.forEach((item, index) => {
+    const row = list.querySelectorAll(".repeated-row")[index] ?? window.accountsFormSections.addRepeatedRow(list);
+    for (const [field, value] of Object.entries(item)) {
+      const target = row.querySelector(`[data-row-field="${field}"]`);
+      if (target) target.value = typeof value === "number" ? String(value) : oneLine(value);
+    }
+  });
+}
+
+// Fill the small company form's Other notes boxes with the Schedule 1 notes as filed.
+function fillScheduleOneNotes(scheduleOne) {
+  if (!scheduleOne || !box("scheduleOneNotesSection")) return;
+  if (scheduleOne.creditorsAfterFiveYears !== undefined) box("creditorsAfterFiveYears").value = String(scheduleOne.creditorsAfterFiveYears);
+  if (scheduleOne.securedDebts) fillRepeatedRows("securedDebtRows", scheduleOne.securedDebts);
+  if (scheduleOne.exceptionalItems) fillRepeatedRows("exceptionalItemRows", scheduleOne.exceptionalItems);
+  if (scheduleOne.eventsAfterPeriod) box("eventsAfterPeriod").value = scheduleOne.eventsAfterPeriod;
+  if (scheduleOne.parentUndertaking) {
+    box("parentUndertakingName").value = oneLine(scheduleOne.parentUndertaking.name);
+    box("parentUndertakingOffice").value = oneLine(scheduleOne.parentUndertaking.registeredOffice ?? "");
+  }
+  if (scheduleOne.relatedPartyTransactions) fillRepeatedRows("relatedPartyRows", scheduleOne.relatedPartyTransactions);
+  if (scheduleOne.dividends) {
+    box("dividendsDeclared").value = String(scheduleOne.dividends.declared);
+    box("dividendsUnpaid").value =
+      scheduleOne.dividends.unpaidAtPeriodEnd === undefined ? "" : String(scheduleOne.dividends.unpaidAtPeriodEnd);
+  }
+}
+
 // Fill each note into the form's boxes as filed, and answer the titles of the notes whose facts the
 // document carries and does not give, with the advance rows the document holds and the form took.
 // Each form has the boxes for every note its builder writes.
@@ -926,6 +1010,8 @@ function fillNotes(notes) {
   if (notes.taxNote && box("currentTax")) {
     for (const [year, value] of Object.entries(notes.taxNote)) box(`${year}Tax`).value = String(value);
   }
+
+  fillScheduleOneNotes(notes.scheduleOne);
 
   // A dormant micro-entity's share capital note comes back through the books mapping, into its own boxes.
   if (notes.shareCapital && box("includeShareCapitalNote")) {
