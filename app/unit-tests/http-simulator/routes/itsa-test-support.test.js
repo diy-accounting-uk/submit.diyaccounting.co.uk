@@ -106,4 +106,63 @@ describe("http-simulator/routes/itsa-test-support", () => {
       expect(response.body.code).toBe("FORMAT_TAX_YEAR");
     });
   });
+
+  describe("vendor-state", () => {
+    const VENDOR_STATE = "/individuals/self-assessment-test-support/vendor-state";
+
+    async function createBusiness(typeOfBusiness) {
+      const created = await request(app).post(`/individuals/self-assessment-test-support/business/${NINO}`).send({ typeOfBusiness });
+      return created.body.businessId;
+    }
+
+    test("a delete for a NINO with no test-support data answers 404, which the year script takes as nothing to wipe", async () => {
+      const response = await request(app).delete(`${VENDOR_STATE}?nino=${NINO}`);
+
+      expect(response.status).toBe(404);
+      expect(response.body.code).toBe("MATCHING_RESOURCE_NOT_FOUND");
+    });
+
+    test("a delete forgets the NINO's created businesses", async () => {
+      await createBusiness("uk-property");
+
+      const deleted = await request(app).delete(`${VENDOR_STATE}?nino=${NINO}`);
+      const listed = await request(app).get(`/individuals/business/details/${NINO}/list`);
+
+      expect(deleted.status).toBe(204);
+      expect(listed.body.listOfBusinesses[0].typeOfBusiness).toBe("self-employment");
+    });
+
+    test("a checkpoint of a NINO with no test-support data answers 404", async () => {
+      const response = await request(app).post(`${VENDOR_STATE}/checkpoints?nino=${NINO}`);
+
+      expect(response.status).toBe(404);
+    });
+
+    test("a checkpoint answers 201 with its id, and a restore brings back the businesses it kept", async () => {
+      const businessId = await createBusiness("uk-property");
+      const checkpoint = await request(app).post(`${VENDOR_STATE}/checkpoints?nino=${NINO}`);
+      await request(app).delete(`${VENDOR_STATE}?nino=${NINO}`);
+
+      const restored = await request(app).post(`${VENDOR_STATE}/checkpoints/${checkpoint.body.checkpointId}/restore`);
+      const listed = await request(app).get(`/individuals/business/details/${NINO}/list`);
+
+      expect(checkpoint.status).toBe(201);
+      expect(checkpoint.body.checkpointId).toMatch(/^[0-9a-f-]{36}$/);
+      expect(restored.status).toBe(204);
+      expect(listed.body.listOfBusinesses).toEqual([{ typeOfBusiness: "uk-property", businessId }]);
+    });
+
+    test("a restore of a checkpoint the simulator does not hold answers 404", async () => {
+      const response = await request(app).post(`${VENDOR_STATE}/checkpoints/11111111-2222-4333-8444-555555555555/restore`);
+
+      expect(response.status).toBe(404);
+    });
+
+    test("a checkpoint refuses an invalid NINO", async () => {
+      const response = await request(app).post(`${VENDOR_STATE}/checkpoints?nino=not-a-nino`);
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("FORMAT_NINO");
+    });
+  });
 });

@@ -22,7 +22,20 @@ import {
   bothBusinessesInCalculationIncomeSources,
   evaluateLossClaimsReadBack,
   evaluateSuspendTemporalValidationsHeaderOnWrites,
+  buildAddOnTestFigures,
+  evaluateAddOnsInCalculation,
+  addOnPayload,
 } from "../../../scripts/itsa-sandbox-year.js";
+import { extractAndValidateParameters as cisDeductionsParameters } from "../../functions/hmrc/hmrcItsaCisDeductionsPost.js";
+import { extractAndValidateParameters as dividendsParameters } from "../../functions/hmrc/hmrcItsaDividendsPut.js";
+import { extractAndValidateParameters as savingsAccountParameters } from "../../functions/hmrc/hmrcItsaSavingsAccountsPost.js";
+import { extractAndValidateParameters as employmentParameters } from "../../functions/hmrc/hmrcItsaEmploymentsPost.js";
+import { extractAndValidateParameters as employmentPayParameters } from "../../functions/hmrc/hmrcItsaEmploymentPayPut.js";
+import { extractAndValidateParameters as pensionsIncomeParameters } from "../../functions/hmrc/hmrcItsaPensionsIncomePut.js";
+import { extractAndValidateParameters as pensionReliefsParameters } from "../../functions/hmrc/hmrcItsaPensionReliefsPut.js";
+import { extractAndValidateParameters as giftAidParameters } from "../../functions/hmrc/hmrcItsaGiftAidPut.js";
+import { extractAndValidateParameters as stateBenefitParameters } from "../../functions/hmrc/hmrcItsaStateBenefitsPost.js";
+import { extractAndValidateParameters as childBenefitChargeParameters } from "../../functions/hmrc/hmrcItsaChildBenefitChargePut.js";
 
 // A minimal, unsigned JWT carrying only the claims buildCognitoAuthorizerContext reads - this
 // script trusts the token because it just received it directly from Cognito's own sign-in
@@ -383,5 +396,89 @@ describe("evaluateSuspendTemporalValidationsHeaderOnWrites", () => {
     ];
 
     expect(evaluateSuspendTemporalValidationsHeaderOnWrites(transcript)).toBe(true);
+  });
+});
+
+describe("the add-ons a final declaration takes", () => {
+  const ids = {
+    savingsAccountId: "SAVKB2UVwUTBQGJ",
+    employmentId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c",
+    benefitId: "b1e8057e-fbbc-47a8-a8b4-78d9f015c253",
+  };
+
+  function calculationShowing(figures) {
+    return {
+      calculation: {
+        taxDeductedAtSource: { cis: 240 },
+        dividendsIncome: {
+          ukDividends: { dividends: figures.dividends.ukDividends, otherUkDividends: figures.dividends.otherUkDividends },
+        },
+        savingsAndGainsIncome: { ukSavingsAndGainsIncome: [{ incomeSourceId: ids.savingsAccountId, grossIncome: 400 }] },
+        employmentAndPensionsIncome: {
+          employmentAndPensionsIncomeDetail: [{ incomeSourceId: ids.employmentId, taxablePayToDate: 9000, totalTaxToDate: 400 }],
+        },
+        foreignIncome: { overseasPensionsStateBenefitsRoyaltiesDetail: [{ countryCode: "FRA", grossIncome: 1800 }] },
+        pensionContributionReliefs: { totalPensionContributionReliefs: 1500 },
+        giftAid: { grossGiftAidPayments: 500 },
+        stateBenefitsIncome: { stateBenefitsDetail: { jobSeekersAllowance: [{ incomeSourceId: ids.benefitId, amount: 1500 }] } },
+        highIncomeChildBenefitCharge: { amountOfChildBenefitReceived: 1331.2 },
+      },
+    };
+  }
+
+  test.each([
+    ["cisDeductions", cisDeductionsParameters, "POST"],
+    ["dividends", dividendsParameters, "PUT"],
+    ["savingsAccount", savingsAccountParameters, "POST"],
+    ["employment", employmentParameters, "POST"],
+    ["pensionsIncome", pensionsIncomeParameters, "PUT"],
+    ["pensionReliefs", pensionReliefsParameters, "PUT"],
+    ["giftAid", giftAidParameters, "PUT"],
+    ["stateBenefit", stateBenefitParameters, "POST"],
+    ["childBenefitCharge", childBenefitChargeParameters, "PUT"],
+  ])("the %s figures pass the add-on route's own checks in every tax year the script files", (name, extract, method) => {
+    for (const taxYear of ["2022-23", "2023-24", "2025-26", "2026-27"]) {
+      const figures = buildAddOnTestFigures(taxYear, "a1b2c3d4");
+      expect(() => addOnPayload(name, extract, method, { nino: "AA123456A", taxYear, ...figures[name] })).not.toThrow();
+    }
+  });
+
+  test.each(["2022-23", "2023-24", "2026-27"])("the employment pay figures pass the pay route's checks for %s", (taxYear) => {
+    const figures = buildAddOnTestFigures(taxYear, "a1b2c3d4");
+    const payload = addOnPayload("pay", employmentPayParameters, "PUT", {
+      nino: "AA123456A",
+      taxYear,
+      employmentId: ids.employmentId,
+      ...figures.employmentPay,
+    });
+    expect(payload.employment.pay).toEqual({ taxablePayToDate: 9000, totalTaxToDate: 400 });
+  });
+
+  test("an add-on route's refusal stops the run with the route's own message", () => {
+    expect(() => addOnPayload("add-on-dividends", dividendsParameters, "PUT", { nino: "AA123456A", taxYear: "2025-26" })).toThrow(
+      "add-on-dividends: the add-on route refused the fields: Enter ukDividends or otherUkDividends",
+    );
+  });
+
+  test("a calculation that shows every add-on passes each check", () => {
+    const figures = buildAddOnTestFigures("2025-26", "a1b2c3d4");
+    const checks = evaluateAddOnsInCalculation(calculationShowing(figures), figures, ids);
+    expect(checks).toHaveLength(11);
+    expect(checks.every((check) => check.ok)).toBe(true);
+  });
+
+  test("a calculation without the add-ons, as HMRC's canned DYNAMIC answer is, fails each check with what it found", () => {
+    const figures = buildAddOnTestFigures("2025-26", "a1b2c3d4");
+    const checks = evaluateAddOnsInCalculation({ calculation: { allowancesAndDeductions: { personalAllowance: 12570 } } }, figures, ids);
+    expect(checks.filter((check) => check.ok)).toEqual([]);
+    expect(checks.find((check) => check.addOn === "gift-aid")).toEqual({ addOn: "gift-aid", expected: 500, found: undefined, ok: false });
+  });
+
+  test("a savings figure on another account does not count as this run's", () => {
+    const figures = buildAddOnTestFigures("2025-26", "a1b2c3d4");
+    const calculation = calculationShowing(figures);
+    calculation.calculation.savingsAndGainsIncome.ukSavingsAndGainsIncome[0].incomeSourceId = "SAVOTHERACCOUNT";
+    const savings = evaluateAddOnsInCalculation(calculation, figures, ids).find((check) => check.addOn === "savings");
+    expect(savings.ok).toBe(false);
   });
 });

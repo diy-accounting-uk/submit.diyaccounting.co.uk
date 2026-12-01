@@ -59,8 +59,10 @@ diagnostic.
 - The sandbox application (client id ending `v4tV`) subscribed, on the HMRC Developer Hub, to
   every API this script calls: Self Assessment Test Support, Obligations, Self Employment
   Business, Property Business, Business Source Adjustable Summary, Individual Calculations,
-  Individual Losses, Individuals Tax Liability Adjustments and Self Assessment Individual
-  Details, alongside the Business Details subscription the phase 1 spike already proved. Only
+  Individual Losses, Individuals Tax Liability Adjustments, Self Assessment Individual
+  Details, CIS Deductions, Individuals Dividends Income, Individuals Savings Income,
+  Individuals Employments Income, Individuals Pensions Income, Individuals Reliefs, Individuals
+  State Benefits and Individuals Charges, alongside the Business Details subscription the phase 1 spike already proved. Only
   the Developer Hub account holder can add a subscription; a script cannot.
 - The `ci` environment's `local` Cognito test lane (`synthetic-local@test.diyaccounting.co.uk`)
   enrolled with a TOTP device whose secret is stored at
@@ -110,9 +112,11 @@ to workspace root, outside the repository).
 | Property BSAS trigger | `POST .../adjustable-summary/{nino}/trigger` (`typeOfBusiness: "uk-property"`) | `200` with `calculationId` |
 | Property BSAS retrieve | `GET .../adjustable-summary/{nino}/uk-property/{calculationId}/{taxYear}`, `Gov-Test-Scenario: UK_PROPERTY_PROFIT` | `200`, HMRC's own canned example |
 | Property BSAS adjust | `POST .../adjustable-summary/{nino}/uk-property/{calculationId}/adjust/{taxYear}` | `200`/`204` |
+| Add-ons, each with `Gov-Test-Scenario: STATEFUL` and `suspend-temporal-validations: true` | `POST .../deductions/cis/{nino}/amendments`; `PUT .../dividends-income/uk/{nino}/{taxYear}`; `POST .../savings-income/uk-accounts/{nino}` then `PUT .../{taxYear}/{savingsAccountId}`; `POST .../employments-income/{nino}/{taxYear}` then `PUT .../{employmentId}/financial-details`; `PUT .../pensions-income/{nino}/{taxYear}`; `PUT .../reliefs/pensions/{nino}/{taxYear}`; `PUT .../reliefs/charitable-giving/{nino}/{taxYear}`; `POST .../state-benefits/{nino}/{taxYear}` then `PUT .../{benefitId}/amounts`; `PUT .../charges/high-income-child-benefit/{nino}/{taxYear}` | `200`/`201`/`204`; the three creates answer `savingsAccountId`, `employmentId` and `benefitId` |
 | Calculation trigger | `POST .../calculations/{nino}/self-assessment/{taxYear}/trigger/intent-to-finalise` | `202` with `calculationId` |
 | Calculation retrieve | `GET .../calculations/{nino}/self-assessment/{taxYear}/{calculationId}`, `Gov-Test-Scenario: DYNAMIC` | `404` while HMRC is still calculating (retried, same as a `429` on this call, through `callHmrc`'s own backoff), then `200` with `metadata.calculationType` of `"final-declaration"` - HMRC's own canned value, see below |
 | Calculation retrieve, income sources | read from the same response, no extra call | `inputs.incomeSources.businessIncomeSources`, printed at the end as `both businesses in calculation income sources: <true\|false>` - not asserted on, since HMRC's canned `DYNAMIC` calculation is known to answer fixture-only ids |
+| Calculation retrieve, add-ons | read from the same response, no extra call | each add-on's figure in its calculation section, printed as `add-ons in the calculation: <n> of 11` with each miss; not asserted on, since the canned `DYNAMIC` calculation does not carry this run's figures. `app/system-tests/itsaSandboxYearSimulator.system.test.js` asserts all 11 on the simulator |
 | Minimum supported tax year, losses and tax liability adjustments | n/a | `2026-27` - HMRC's own hard-coded minimum for Individual Losses 7.0 and Individuals Tax Liability Adjustments 1.0, below `resolveItsaSubmissionModel`'s own boundary. `isLossesAndAdjustmentsSupportedTaxYear` gates the whole sequence below on it: run A (2023-24) and run B (2025-26) skip it, recording `losses-and-adjustments-skipped`; only a run against `2026-27` exercises it |
 | Loss claim put, self-employment | `PUT .../losses/{nino}/businesses/{businessId}/loss-claims/{taxYear}`, `Gov-Test-Scenario: STATEFUL`, `suspend-temporal-validations: true` | `200`/`204`, tax year `2026-27` or later only |
 | Loss claim get, self-employment | `GET .../losses/{nino}/businesses/{businessId}/loss-claims/{taxYear}`, `Gov-Test-Scenario: STATEFUL` | `200`, `claims.carryBack` present |

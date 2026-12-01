@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// app/unit-tests/http-simulator/routes/itsa-calculation-add-ons.test.js
+
+import { describe, test, expect, beforeEach } from "vitest";
+import express from "express";
+import request from "supertest";
+import { apiEndpoint as calculationsEndpoint } from "@app/http-simulator/routes/itsa-calculations.js";
+import { apiEndpoint as cisEndpoint } from "@app/http-simulator/routes/itsa-cis-deductions.js";
+import { apiEndpoint as dividendsEndpoint } from "@app/http-simulator/routes/itsa-dividends.js";
+import { apiEndpoint as savingsEndpoint } from "@app/http-simulator/routes/itsa-savings.js";
+import { apiEndpoint as employmentsEndpoint } from "@app/http-simulator/routes/itsa-employments.js";
+import { apiEndpoint as pensionsIncomeEndpoint } from "@app/http-simulator/routes/itsa-pensions-income.js";
+import { apiEndpoint as reliefsEndpoint } from "@app/http-simulator/routes/itsa-reliefs.js";
+import { apiEndpoint as stateBenefitsEndpoint } from "@app/http-simulator/routes/itsa-state-benefits.js";
+import { apiEndpoint as chargesEndpoint } from "@app/http-simulator/routes/itsa-charges.js";
+import { reset as resetState } from "@app/http-simulator/state/store.js";
+
+const NINO = "AA123456A";
+const TAX_YEAR = "2025-26";
+
+function buildApp() {
+  const app = express();
+  app.use(express.json());
+  for (const endpoint of [
+    cisEndpoint,
+    dividendsEndpoint,
+    savingsEndpoint,
+    employmentsEndpoint,
+    pensionsIncomeEndpoint,
+    reliefsEndpoint,
+    stateBenefitsEndpoint,
+    chargesEndpoint,
+    calculationsEndpoint,
+  ]) {
+    endpoint(app);
+  }
+  return app;
+}
+
+async function retrieveCalculation(app, scenario) {
+  const trigger = await request(app)
+    .post(`/individuals/calculations/${NINO}/self-assessment/${TAX_YEAR}/trigger/intent-to-finalise`)
+    .send({});
+  const read = request(app).get(`/individuals/calculations/${NINO}/self-assessment/${TAX_YEAR}/${trigger.body.calculationId}`);
+  return scenario ? read.set("Gov-Test-Scenario", scenario) : read;
+}
+
+const SUSPEND = { "suspend-temporal-validations": "true" };
+
+async function fileEveryAddOn(app) {
+  await request(app)
+    .post(`/individuals/deductions/cis/${NINO}/amendments`)
+    .send({
+      fromDate: "2025-04-06",
+      toDate: "2026-04-05",
+      contractorName: "Pennine Groundworks Ltd",
+      employerRef: "123/AB56797",
+      periodData: [{ deductionFromDate: "2025-04-06", deductionToDate: "2025-05-05", deductionAmount: 240 }],
+    })
+    .expect(200);
+  await request(app)
+    .put(`/individuals/dividends-income/uk/${NINO}/${TAX_YEAR}`)
+    .send({ ukDividends: 1500, otherUkDividends: 250 })
+    .expect(200);
+  const account = await request(app)
+    .post(`/individuals/savings-income/uk-accounts/${NINO}`)
+    .send({ accountName: "Year end saver" })
+    .expect(200);
+  await request(app)
+    .put(`/individuals/savings-income/uk-accounts/${NINO}/${TAX_YEAR}/${account.body.savingsAccountId}`)
+    .send({ untaxedUkInterest: 400 })
+    .expect(200);
+  const employment = await request(app)
+    .post(`/individuals/employments-income/${NINO}/${TAX_YEAR}`)
+    .set(SUSPEND)
+    .send({ employerName: "Calder Valley Joinery Ltd", startDate: "2025-04-06", occupationalPension: false })
+    .expect(200);
+  await request(app)
+    .put(`/individuals/employments-income/${NINO}/${TAX_YEAR}/${employment.body.employmentId}/financial-details`)
+    .set(SUSPEND)
+    .send({ employment: { pay: { taxablePayToDate: 9000, totalTaxToDate: 400 }, offPayrollWorker: false } })
+    .expect(200);
+  await request(app)
+    .put(`/individuals/pensions-income/${NINO}/${TAX_YEAR}`)
+    .send({ foreignPensions: [{ countryCode: "FRA", taxableAmount: 1800, taxTakenOff: 180 }] })
+    .expect(200);
+  await request(app)
+    .put(`/individuals/reliefs/pensions/${NINO}/${TAX_YEAR}`)
+    .send({ pensionReliefs: { regularPensionContributions: 1200, oneOffPensionContributionsPaid: 300 } });
+  await request(app)
+    .put(`/individuals/reliefs/charitable-giving/${NINO}/${TAX_YEAR}`)
+    .send({ giftAidPayments: { totalAmount: 400 } });
+  const benefit = await request(app)
+    .post(`/individuals/state-benefits/${NINO}/${TAX_YEAR}`)
+    .set(SUSPEND)
+    .send({ benefitType: "jobSeekersAllowance", startDate: "2025-04-06" })
+    .expect(200);
+  await request(app)
+    .put(`/individuals/state-benefits/${NINO}/${TAX_YEAR}/${benefit.body.benefitId}/amounts`)
+    .send({ amount: 1500 })
+    .expect(204);
+  await request(app)
+    .put(`/individuals/charges/high-income-child-benefit/${NINO}/${TAX_YEAR}`)
+    .send({ amountOfChildBenefitReceived: 1331.2, numberOfChildren: 1 });
+  return { savingsAccountId: account.body.savingsAccountId, employmentId: employment.body.employmentId, benefitId: benefit.body.benefitId };
+}
+
+describe("http-simulator calculation retrieve with add-ons held", () => {
+  let app;
+
+  beforeEach(() => {
+    resetState();
+    app = buildApp();
+  });
+
+  test("a year with no add-ons keeps the calculation's own sections", async () => {
+    const response = await retrieveCalculation(app);
+
+    expect(response.status).toBe(200);
+    expect(Object.keys(response.body.calculation).sort()).toEqual(["allowancesAndDeductions", "endOfYearEstimate", "taxCalculation"]);
+  });
+
+  test.each([[undefined], ["STATEFUL"], ["DYNAMIC"]])("the calculation read with scenario %s shows each add-on held", async (scenario) => {
+    const ids = await fileEveryAddOn(app);
+
+    const { body } = await retrieveCalculation(app, scenario);
+    const sections = body.calculation;
+
+    // The pay write also brings in the employment HMRC holds, whose tax to date is 1136.
+    expect(sections.taxDeductedAtSource).toEqual({ cis: 240, payeEmployments: 1536 });
+    expect(sections.dividendsIncome.ukDividends).toMatchObject({ dividends: 1500, otherUkDividends: 250 });
+    expect(sections.dividendsIncome.totalUkDividends).toBe(1750);
+    expect(sections.savingsAndGainsIncome.ukSavingsAndGainsIncome).toEqual([
+      expect.objectContaining({ incomeSourceId: ids.savingsAccountId, grossIncome: 400 }),
+    ]);
+    expect(sections.employmentAndPensionsIncome.employmentAndPensionsIncomeDetail).toEqual([
+      expect.objectContaining({ incomeSourceId: ids.employmentId, source: "customer", taxablePayToDate: 9000, totalTaxToDate: 400 }),
+      expect.objectContaining({ source: "hmrc-held", taxablePayToDate: 18250, totalTaxToDate: 1136 }),
+    ]);
+    expect(sections.employmentAndPensionsIncome.totalPayeEmploymentAndLumpSumIncome).toBe(27250);
+    expect(sections.foreignIncome.overseasPensionsStateBenefitsRoyaltiesDetail).toEqual([
+      { countryCode: "FRA", grossIncome: 1800, taxDeducted: 180 },
+    ]);
+    expect(sections.pensionContributionReliefs.totalPensionContributionReliefs).toBe(1500);
+    expect(sections.giftAid.grossGiftAidPayments).toBe(500);
+    expect(sections.stateBenefitsIncome.stateBenefitsDetail.jobSeekersAllowance).toEqual([
+      { incomeSourceId: ids.benefitId, amount: 1500, source: "customer" },
+    ]);
+    expect(sections.highIncomeChildBenefitCharge.amountOfChildBenefitReceived).toBe(1331.2);
+  });
+
+  test("a named example calculation stays as HMRC publishes it", async () => {
+    await fileEveryAddOn(app);
+
+    const { body } = await retrieveCalculation(app, "UK_SE_GIFTAID_EXAMPLE");
+
+    expect(body.calculation.dividendsIncome).toBeUndefined();
+    expect(body.calculation.allowancesAndDeductions.giftAidRelief).toBe(400);
+  });
+
+  test("an ignored HMRC-held employment leaves the calculation", async () => {
+    const listed = await request(app).get(`/individuals/employments-income/${NINO}/${TAX_YEAR}`);
+    const hmrcHeld = listed.body.employments[0].employmentId;
+
+    const before = await retrieveCalculation(app);
+    await request(app).post(`/individuals/employments-income/${NINO}/${TAX_YEAR}/${hmrcHeld}/ignore`).set(SUSPEND).expect(200);
+    const after = await retrieveCalculation(app);
+
+    expect(before.body.calculation.employmentAndPensionsIncome.employmentAndPensionsIncomeDetail[0]).toMatchObject({
+      incomeSourceId: hmrcHeld,
+      source: "hmrc-held",
+    });
+    expect(after.body.calculation.employmentAndPensionsIncome).toBeUndefined();
+  });
+});

@@ -1643,11 +1643,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### HMRC-34 File a full ITSA tax year in sandbox
 
 - **Use when:** a whole ITSA tax year must be filed end to end against HMRC's sandbox for one test user.
-- **Does:** itsa-sandbox-year.js files an annual submission, a triggered and adjusted BSAS, a calculation and a final declaration for the self-employment business. It also files quarterly updates for both businesses and resets the sandbox's stateful test data via a checkpoint between runs.
+- **Does:** itsa-sandbox-year.js files an annual submission, a triggered and adjusted BSAS, a calculation and a final declaration for the self-employment business. It also files quarterly updates for both businesses, the add-ons (CIS deductions, dividends, savings, an employment, a foreign pension, pension contributions, Gift Aid, a state benefit, the High Income Child Benefit Charge) before the calculation, checks each add-on's figure in the calculation, and resets the sandbox's stateful test data via a checkpoint between runs. fileTaxYear runs the same year against the HTTP simulator.
 - **Run:** `scripts/proxy-secrets.sh node scripts/itsa-sandbox-year.js`
 - **Entry:** `scripts/itsa-sandbox-year.js:main`
-- **Files:** scripts/itsa-sandbox-year.js, app/unit-tests/scripts/itsa-sandbox-year.test.js
-- **Keywords:** itsa sandbox, full tax year, bsas, final declaration, checkpoint, test support api, dated quarters, cumulative model
+- **Files:** scripts/itsa-sandbox-year.js, app/unit-tests/scripts/itsa-sandbox-year.test.js, app/system-tests/itsaSandboxYearSimulator.system.test.js
+- **Keywords:** itsa sandbox, full tax year, bsas, final declaration, checkpoint, test support api, dated quarters, cumulative model, add-ons, cis, dividends, savings, employments, pensions, reliefs, state benefits, charges
 - **Related:** HMRC-33, HMRC-35, HMRC-16, HMRC-21
 
 #### HMRC-36 Provide ITSA behaviour-test step helpers
@@ -7437,6 +7437,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - ad insight: [DATA-62](#data-62-read-and-forecast-the-microsoft-advertising-account)
 - add-bundle: [BILL-01](#bill-01-grant-a-bundle-to-a-user)
 - add-on: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
+- add-ons: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - add-references command: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
 - add_client: [MCP-08](#mcp-08-manage-practice-clients-and-hmrc-agent-authorisation)
 - addinitscript: [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video)
@@ -7815,7 +7816,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - charge history: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - charge no activation: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
 - charge reference: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
-- charges: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record), [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
+- charges: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox), [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record), [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
 - chat harness: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
 - chat harness on prod: [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - chat routing: [OPS-70](#ops-70-forward-operational-activity-events-to-telegram)
@@ -7842,7 +7843,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - ci slot: [OPS-10](#ops-10-claim-release-and-track-a-ci-deployment-slot), [OPS-14a](#ops-14a-wait-for-a-ci-slot-then-sweep-stale-stacks)
 - ci-set: [OPS-05](#ops-05-promote-a-ci-deployment-to-the-ci-apex), [OPS-10](#ops-10-claim-release-and-track-a-ci-deployment-slot), [OPS-14a](#ops-14a-wait-for-a-ci-slot-then-sweep-stale-stacks)
 - ci-state.json: [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server)
-- cis: [SITE-22](#site-22-source-and-publish-sourced-tax-facts)
+- cis: [SITE-22](#site-22-source-and-publish-sourced-tax-facts), [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - cis benchmark: [OPS-121](#ops-121-provision-the-security-baseline-stack)
 - cis deductions: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
 - citation references: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
@@ -8256,7 +8257,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - dispute auto-accept: [BILL-31](#bill-31-configure-stripe-account-policies)
 - dist bin: [SS-05](#ss-05-run-the-diya-gl-cli)
 - distribution: [OPS-73](#ops-73-detect-404-scan-rate-attacks)
-- dividends: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax), [SS-04](#ss-04-apply-book-edits-and-derivations)
+- dividends: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax), [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox), [SS-04](#ss-04-apply-book-edits-and-derivations)
 - diy-accounting-archive: [SS-18](#ss-18-archive-a-cut-of-packages-to-diy-accounting-archive)
 - diya-gl: [BILL-15](#bill-15-move-a-book-to-a-client), [BILL-17](#bill-17-upload-a-diya-gl-book), [BILL-18](#bill-18-delete-a-diya-gl-book), [BILL-19](#bill-19-list-a-users-diya-gl-books), [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book), [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle), [BILL-22](#bill-22-check-diya-gl-retention-entitlement), [BILL-23](#bill-23-store-diya-gl-books-in-s3), [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - diya-gl bank lines: [MCP-10](#mcp-10-import-a-natwest-bank-statement-into-diya-gl-lines)
@@ -8373,6 +8374,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - embedded videos: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
 - emf: [OPS-83](#ops-83-emit-cloudwatch-emf-metrics)
 - employment: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
+- employments: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - empty form: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - empty state: [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell)
 - enable gcp apis: [DATA-40](#data-40-enable-required-google-cloud-apis)
@@ -9362,6 +9364,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - penetration report: [OPS-38](#ops-38-run-the-weekly-compliance-test-check)
 - penetration test: [OPS-62](#ops-62-report-accessibility-penetration-testing)
 - pension: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
+- pensions: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - per-account synthesis: [OPS-123](#ops-123-wire-cdk-application-entrypoints-per-account)
 - per-client loop: [MCP-09](#mcp-09-run-a-client-scoped-tool-across-every-practice-client)
 - performance max: [DATA-59](#data-59-pull-google-ads-daily-cost-into-the-lake)
@@ -9633,6 +9636,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - releases: [OPS-85](#ops-85-obtain-and-use-github-app-api-tokens), [MCP-16](#mcp-16-parse-paypal-statements-into-diya-gl-lines)
 - releases.json: [SS-17](#ss-17-build-reconciliation-pages-and-record-releases)
 - relief claims: [HMRC-17](#hmrc-17-manage-itsa-losses-and-claims)
+- reliefs: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - reload skills: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - remedy budget: [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget)
 - remedy row: [OPS-21](#ops-21-auto-close-resolved-alarm-issues), [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope)
@@ -9785,6 +9789,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - save_book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - save_workbook: [SS-06](#ss-06-serve-the-diya-gl-mcp-server)
 - savework book: [SS-16](#ss-16-write-workbooks-from-diya-gl-data)
+- savings: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - savings interest: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
 - sbom: [OPS-39](#ops-39-generate-a-software-bill-of-materials)
 - sc 1.2.1: [OPS-90](#ops-90-encode-captured-video-frames-and-captions)
@@ -10011,6 +10016,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - standalone cdk app: [DATA-17](#data-17-export-aws-billing-data-in-focus-format)
 - start execution: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
 - state: [BILL-49](#bill-49-read-an-affiliates-tier-and-state)
+- state benefits: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - state machine execution: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
 - statement: [MCP-16](#mcp-16-parse-paypal-statements-into-diya-gl-lines)
 - statement table: [SITE-23](#site-23-render-a-submission-record-in-the-house-style)

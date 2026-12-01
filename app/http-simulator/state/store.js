@@ -29,6 +29,10 @@ const state = {
   // CIS deductions a subcontractor submitted, keyed by submissionId
   cisDeductions: new Map(),
   incomeRecords: new Map(),
+  // Test Support vendor-state checkpoints: the NINO and its test-support businesses when taken, keyed by checkpointId
+  vendorStateCheckpoints: new Map(),
+  // Bodies a Gov-Test-Scenario: STATEFUL create or amend saved, keyed by `${resource}|${key}`
+  statefulSaves: new Map(),
 };
 
 /**
@@ -47,6 +51,8 @@ export function reset() {
   state.stateBenefits.clear();
   state.cisDeductions.clear();
   state.incomeRecords.clear();
+  state.vendorStateCheckpoints.clear();
+  state.statefulSaves.clear();
 }
 
 /**
@@ -178,6 +184,37 @@ export function getTestSupportBusinesses(nino) {
 }
 
 /**
+ * Forget the businesses the Self Assessment Test Support API created for a NINO.
+ * @param {string} nino - National Insurance number
+ * @returns {boolean} whether any were held
+ */
+export function deleteTestSupportBusinesses(nino) {
+  return state.testSupportBusinesses.delete(normaliseNino(nino));
+}
+
+/**
+ * Keep a vendor-state checkpoint of a NINO's test-support businesses.
+ * @param {string} checkpointId
+ * @param {string} nino - National Insurance number
+ */
+export function storeVendorStateCheckpoint(checkpointId, nino) {
+  const key = normaliseNino(nino);
+  state.vendorStateCheckpoints.set(checkpointId, { nino: key, businesses: [...(state.testSupportBusinesses.get(key) || [])] });
+}
+
+/**
+ * Put a NINO's test-support businesses back as a checkpoint kept them.
+ * @param {string} checkpointId
+ * @returns {boolean} whether the checkpoint was held
+ */
+export function restoreVendorStateCheckpoint(checkpointId) {
+  const checkpoint = state.vendorStateCheckpoints.get(checkpointId);
+  if (!checkpoint) return false;
+  state.testSupportBusinesses.set(checkpoint.nino, [...checkpoint.businesses]);
+  return true;
+}
+
+/**
  * Remember a foreign property created through Create Foreign Property Details.
  * @param {string} nino - National Insurance number
  * @param {string} businessId - Business ID
@@ -288,6 +325,16 @@ export function getStateBenefits(nino, taxYear, makeHmrcBenefits) {
 }
 
 /**
+ * The state benefits held for a NINO and tax year, without making HMRC's own on a first read.
+ * @param {string} nino - National Insurance number
+ * @param {string} taxYear - Tax year
+ * @returns {Object[]} the stored benefits, or none when the year has not been read or written
+ */
+export function heldStateBenefits(nino, taxYear) {
+  return state.stateBenefits.get(`${normaliseNino(nino)}:${taxYear}`) || [];
+}
+
+/**
  * Keep a subcontractor's CIS deductions for one contractor and tax year
  * @param {string} submissionId
  * @param {{nino: string, taxYear: string, fromDate: string, toDate: string, contractorName: string, employerRef: string, periodData: Object[]}} submission
@@ -351,4 +398,24 @@ export function deleteIncomeRecord(kind, key) {
 export function listIncomeRecords(kind, keyPrefix) {
   const start = `${kind}|${keyPrefix}`;
   return [...state.incomeRecords.entries()].filter(([key]) => key.startsWith(start)).map(([, record]) => record);
+}
+
+/**
+ * Keep the body a STATEFUL create or amend saved, so a STATEFUL read of the same resource returns it
+ * @param {string} resource - e.g. "loss-claims"
+ * @param {string} key - the NINO, upper case without spaces, first, then the parts that make the resource its own
+ * @param {Object} body
+ */
+export function storeStatefulSave(resource, key, body) {
+  state.statefulSaves.set(`${resource}|${key}`, body);
+}
+
+/** The body a STATEFUL create or amend saved, or undefined */
+export function getStatefulSave(resource, key) {
+  return state.statefulSaves.get(`${resource}|${key}`);
+}
+
+/** Forget a STATEFUL save; answers whether one was kept */
+export function deleteStatefulSave(resource, key) {
+  return state.statefulSaves.delete(`${resource}|${key}`);
 }

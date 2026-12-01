@@ -6,6 +6,7 @@
 // Handles: GET|PUT|DELETE /individuals/tax-liability/adjustments/{nino}/{taxYear}
 
 import { randomUUID } from "crypto";
+import { deleteStatefulSave, getStatefulSave, storeStatefulSave } from "../state/store.js";
 import {
   getTaxLiabilityAdjustmentsForScenario,
   getTaxLiabilityAdjustmentsAmendErrorForScenario,
@@ -47,6 +48,17 @@ function isEntirelyEmptyBody(body) {
   });
 }
 
+const NOT_FOUND = { code: "MATCHING_RESOURCE_NOT_FOUND", message: "Matching resource not found" };
+
+// Under Gov-Test-Scenario: STATEFUL a read returns what the last create or amend saved.
+function isStateful(govTestScenario) {
+  return String(govTestScenario ?? "").toUpperCase() === "STATEFUL";
+}
+
+function statefulKey(params) {
+  return `${String(params.nino).replace(/\s+/g, "").toUpperCase()}:${params.taxYear}`;
+}
+
 export function apiEndpoint(app) {
   // GET /individuals/tax-liability/adjustments/{nino}/{taxYear}
   app.get("/individuals/tax-liability/adjustments/:nino/:taxYear", (req, res) => {
@@ -56,6 +68,13 @@ export function apiEndpoint(app) {
     console.log(`[http-simulator:itsa-tax-liability-adjustments] GET /individuals/tax-liability/adjustments/${nino}/${taxYear}`);
 
     if (!validatePathParams(req, res)) return;
+
+    if (isStateful(govTestScenario)) {
+      const saved = getStatefulSave("tax-liability-adjustments", statefulKey(req.params));
+      if (!saved) return res.status(404).json(NOT_FOUND);
+      res.setHeader("x-correlationid", randomUUID());
+      return res.json(saved);
+    }
 
     const result = getTaxLiabilityAdjustmentsForScenario(govTestScenario);
     if (result.status) {
@@ -89,6 +108,9 @@ export function apiEndpoint(app) {
     }
 
     // Default and STATEFUL: HMRC's create/amend endpoint returns 204 with no body.
+    if (isStateful(govTestScenario)) {
+      storeStatefulSave("tax-liability-adjustments", statefulKey(req.params), { submittedOn: new Date().toISOString(), ...req.body });
+    }
     res.setHeader("x-correlationid", randomUUID());
     res.status(204).send();
   });
@@ -105,6 +127,9 @@ export function apiEndpoint(app) {
     const scenarioError = getTaxLiabilityAdjustmentsDeleteErrorForScenario(govTestScenario);
     if (scenarioError) {
       return res.status(scenarioError.status).json(scenarioError.body);
+    }
+    if (isStateful(govTestScenario) && !deleteStatefulSave("tax-liability-adjustments", statefulKey(req.params))) {
+      return res.status(404).json(NOT_FOUND);
     }
 
     res.setHeader("x-correlationid", randomUUID());
