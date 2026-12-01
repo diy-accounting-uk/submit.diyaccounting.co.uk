@@ -293,6 +293,39 @@ test.describe("Income Tax account page", () => {
     });
   }
 
+  test("shows the interest already owed on a charge beside the interest still accruing, and marks an estimate", async ({ page }) => {
+    await loadAccountPage(page, {
+      overrides: {
+        balance: () => ({
+          status: 200,
+          body: {
+            balanceDetails: { totalBalance: 1000 },
+            documentDetails: [
+              {
+                taxYear: "2025-26",
+                documentId: "9",
+                documentDescription: "ITSA- POA 1",
+                documentDueDate: "2026-01-31",
+                originalAmount: 1000,
+                outstandingAmount: 1000,
+                isChargeEstimate: true,
+                latePaymentInterest: { accruingInterestAmount: 12.5, interestOutstandingAmount: 30.25 },
+              },
+            ],
+          },
+        }),
+      },
+    });
+    await readAccount(page);
+
+    const headings = await page.locator("#chargesContent thead th").allTextContents();
+    expect(headings).toEqual(["Charge", "Due", "Original amount", "Outstanding", "Interest accruing", "Interest owed", "History"]);
+    const row = page.locator("#chargesContent tbody tr").first();
+    await expect(row).toContainText("£12.50");
+    await expect(row).toContainText("£30.25");
+    await expect(row.locator(".charge-estimate")).toHaveText(" an estimate, until your tax return");
+  });
+
   test("lists the payments and repayments on the account apart from the charges", async ({ page }) => {
     await loadAccountPage(page, {
       overrides: {

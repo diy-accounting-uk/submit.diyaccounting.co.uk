@@ -378,6 +378,14 @@ function chargeRow(charge, request) {
           siteText("itsa-account.collected-through-tax-code", "collected through your tax code"),
         )
       : null,
+    charge.isChargeEstimate
+      ? element(
+          "span",
+          { class: "hint charge-estimate" },
+          " ",
+          siteText("itsa-account.charge-estimate", "an estimate, until your tax return"),
+        )
+      : null,
   );
   return [
     element(
@@ -388,9 +396,10 @@ function chargeRow(charge, request) {
       moneyCell(charge.originalAmount),
       moneyCell(charge.outstandingAmount),
       moneyCell(charge.latePaymentInterest?.accruingInterestAmount),
+      moneyCell(charge.latePaymentInterest?.interestOutstandingAmount),
       element("td", {}, charge.documentId ? historyButton : ""),
     ),
-    element("tr", { class: "charge-history-row", hidden: "" }, element("td", { colspan: "6" }, historyHolder)),
+    element("tr", { class: "charge-history-row", hidden: "" }, element("td", { colspan: "7" }, historyHolder)),
   ];
 }
 
@@ -457,6 +466,7 @@ function renderCharges(documentDetails, request, failed) {
           [siteText("itsa-account.col-original", "Original amount"), "money-column"],
           [siteText("itsa-account.col-outstanding", "Outstanding"), "money-column"],
           [siteText("itsa-account.col-interest", "Interest accruing"), "money-column"],
+          [siteText("itsa-account.col-interest-owed", "Interest owed"), "money-column"],
           [siteText("itsa-account.col-history", "History")],
         ],
         byTaxYear.get(year).flatMap((charge) => chargeRow(charge, request)),
