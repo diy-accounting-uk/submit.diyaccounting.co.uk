@@ -131,7 +131,7 @@ test.describe("ITSA CIS deductions", () => {
     await loadYear(page);
 
     await expect(page.locator("#cisYearHeading")).toHaveText("CIS deductions for 2025-26");
-    await expect(page.locator("#cisTotals")).toHaveText("Tax taken off £300.00 on gross pay of £1,500.00.");
+    await expect(page.locator("#cisTotals")).toHaveText("Tax taken off £300.00 on gross pay of £1,500.00, with materials of £0.00.");
     const contractors = page.locator(".cis-contractor");
     await expect(contractors).toHaveCount(2);
     await expect(contractors.nth(0)).toContainText("From the contractor");
@@ -205,7 +205,9 @@ test.describe("ITSA CIS deductions", () => {
     const own = page.locator(".cis-contractor").nth(1);
     await own.getByRole("button", { name: "Delete your months" }).click();
     const confirm = page.getByRole("group", { name: "Confirm deleting your months from Hartley Groundworks" });
-    await expect(confirm).toContainText("Delete your months from Hartley Groundworks? HMRC will no longer hold them.");
+    await expect(confirm).toContainText(
+      "Delete your months from Hartley Groundworks? HMRC will no longer hold them. The months Hartley Groundworks reported to HMRC stay.",
+    );
     await expect(confirm.getByRole("button", { name: "Yes, delete" })).toBeFocused();
     expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "delete"))).toHaveLength(0);
 
@@ -327,5 +329,26 @@ test.describe("ITSA CIS deductions", () => {
     await page.getByRole("button", { name: "Change your months" }).click();
     await expect(page.locator("#cisForm")).toBeVisible();
     await expect(page.locator("#cisAddAfterYearEnd")).toBeHidden();
+  });
+
+  test("says a month removed in a change is deleted at HMRC, and asks for the tax taken off in every month", async ({ page }) => {
+    await loadPage(page);
+    await loadYear(page);
+
+    await expect(page.locator("#cisAmendHint")).toBeHidden();
+    await page.getByRole("button", { name: "Change your months" }).click();
+    await expect(page.locator("#cisAmendHint")).toHaveText(
+      "HMRC replaces this submission's months with the ones below. A month you remove here is deleted at HMRC when you send.",
+    );
+    await page.locator("#deduction-1").fill("");
+    await page.locator("#saveBtn").click();
+    await expect(page.locator(".error-summary")).toContainText("Enter the tax taken off for month 1, or 0");
+    expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "amend"))).toHaveLength(0);
+  });
+
+  test("offers the five tax years HMRC reads CIS deductions for", async ({ page }) => {
+    await loadPage(page);
+    const options = await page.locator("#taxYear option").evaluateAll((all) => all.map((option) => option.value).filter(Boolean));
+    expect(options).toHaveLength(5);
   });
 });
