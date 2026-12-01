@@ -223,7 +223,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
 
         infof("Created stack:", submitApplication.hmrcItsaReliefsStack.getStackName());
         Template hmrcItsaReliefsStackTemplate = Template.fromStack(submitApplication.hmrcItsaReliefsStack);
-        hmrcItsaReliefsStackTemplate.resourceCountIs("AWS::Lambda::Function", 26);
+        hmrcItsaReliefsStackTemplate.resourceCountIs("AWS::Lambda::Function", 28);
         assertFunctionsNameHeaderCheckQueue(hmrcItsaReliefsStackTemplate, "hmrc-fph-check-queue");
 
         infof("Created stack:", submitApplication.companiesHouseStack.getStackName());
