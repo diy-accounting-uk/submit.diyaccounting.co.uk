@@ -271,6 +271,57 @@ test.describe("Income Tax account page", () => {
     ]);
   });
 
+  test("lists the payments and repayments on the account apart from the charges", async ({ page }) => {
+    await loadAccountPage(page, {
+      overrides: {
+        balance: () => ({
+          status: 200,
+          body: {
+            balanceDetails: { totalBalance: 100 },
+            documentDetails: [
+              {
+                taxYear: "2025-26",
+                documentId: "1",
+                documentDescription: "ITSA- POA 1",
+                documentDueDate: "2026-01-31",
+                originalAmount: 400,
+                outstandingAmount: 100,
+              },
+              {
+                taxYear: "2025-26",
+                documentId: "2",
+                documentDescription: "Payment",
+                documentDate: "2026-01-20",
+                originalAmount: -300,
+                outstandingAmount: 0,
+              },
+              {
+                taxYear: "2025-26",
+                documentId: "3",
+                documentDescription: "Repayment",
+                documentDate: "2026-02-02",
+                originalAmount: -50,
+                outstandingAmount: -50,
+              },
+            ],
+          },
+        }),
+      },
+    });
+    await readAccount(page);
+
+    const chargeRows = page.locator("#chargesContent table").first().locator("tbody tr:not(.charge-history-row)");
+    await expect(chargeRows).toHaveCount(1);
+    await expect(chargeRows.first()).toContainText("First payment on account");
+    await expect(page.locator("#creditsHeading")).toHaveText("Payments and repayments on your account");
+    const creditRows = page.locator("#chargesContent table").last().locator("tbody tr");
+    await expect(creditRows).toHaveCount(2);
+    await expect(creditRows.nth(0)).toContainText("Payment");
+    await expect(creditRows.nth(0)).toContainText("£300.00");
+    await expect(creditRows.nth(1)).toContainText("Repayment to you");
+    await expect(creditRows.nth(1)).toContainText("£50.00");
+  });
+
   test("opens a charge's history from the charge-history route", async ({ page }) => {
     const requests = await loadAccountPage(page);
     await readAccount(page);

@@ -347,15 +347,50 @@ function chargeRow(charge, request) {
   ];
 }
 
+// HMRC's documentDetails holds the person's payments and repayments beside the charges: a credit
+// is a Payment or Repayment document, or one whose original amount is below nothing.
+function isCredit(document) {
+  return ["payment", "repayment"].includes(codeKey(document.documentDescription)) || Number(document.originalAmount) < 0;
+}
+
+function creditsTable(credits) {
+  return table(
+    [
+      [siteText("itsa-account.col-credit", "Credit")],
+      [siteText("itsa-account.col-date", "Date")],
+      [siteText("itsa-account.col-amount", "Amount"), "money-column"],
+      [siteText("itsa-account.col-not-yet-used", "Not yet used"), "money-column"],
+    ],
+    credits.map((credit) =>
+      element(
+        "tr",
+        {},
+        element("td", {}, documentDescriptionText(credit.documentDescription)),
+        element("td", { class: "date-column" }, formatDate(credit.effectiveDateOfPayment || credit.documentDate)),
+        moneyCell(Math.abs(Number(credit.originalAmount)) || credit.originalAmount),
+        moneyCell(credit.outstandingAmount === undefined ? undefined : Math.abs(Number(credit.outstandingAmount))),
+      ),
+    ),
+  );
+}
+
 function renderCharges(documentDetails, request, failed) {
   const container = document.getElementById("chargesContent");
   if (failed) {
     container.replaceChildren(readFailed(siteText("itsa-account.charges-read-failed", "Could not read your charges from HMRC.")));
     return;
   }
-  const charges = documentDetails || [];
+  const documents = documentDetails || [];
+  const charges = documents.filter((document) => !isCredit(document));
+  const credits = documents.filter(isCredit);
+  const creditParts = credits.length
+    ? [
+        element("h3", { id: "creditsHeading" }, siteText("itsa-account.credits", "Payments and repayments on your account")),
+        creditsTable(credits),
+      ]
+    : [];
   if (charges.length === 0) {
-    container.replaceChildren(noData(siteText("itsa-account.no-charges", "HMRC holds no charges for this period.")));
+    container.replaceChildren(noData(siteText("itsa-account.no-charges", "HMRC holds no charges for this period.")), ...creditParts);
     return;
   }
   const byTaxYear = new Map();
@@ -380,6 +415,7 @@ function renderCharges(documentDetails, request, failed) {
         byTaxYear.get(year).flatMap((charge) => chargeRow(charge, request)),
       ),
     ]),
+    ...creditParts,
   );
 }
 
