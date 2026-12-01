@@ -8,6 +8,7 @@
 // state benefits and the High Income Child Benefit Charge.
 
 import { getReliefOrCharge, heldStateBenefits, listCisDeductions, listIncomeRecords, getIncomeRecord } from "../state/store.js";
+import { childBenefitChargeOf, incomeTaxOn } from "./itsa-income-tax.js";
 
 const BASIC_RATE = 0.2;
 // Gift Aid is paid net of basic rate tax; the calculation shows the payments grossed up.
@@ -193,12 +194,6 @@ function stateBenefitsSection(nino, taxYear) {
   };
 }
 
-function childBenefitChargeSection(nino, taxYear) {
-  const charge = getReliefOrCharge("childBenefitCharge", nino, taxYear)?.body;
-  if (!charge) return {};
-  return { highIncomeChildBenefitCharge: { amountOfChildBenefitReceived: charge.amountOfChildBenefitReceived } };
-}
-
 /**
  * The calculation sections for every add-on the simulator holds for a NINO and tax year. A
  * section is left out when nothing it shows is held, so a year with no add-ons adds nothing.
@@ -220,7 +215,6 @@ export function addOnSectionsOf(nino, taxYear) {
     ...pensionReliefs.section,
     ...giftAidSection(held, taxYear),
     ...stateBenefits.section,
-    ...childBenefitChargeSection(held, taxYear),
   };
   const cis = cisSection(held, taxYear).taxDeductedAtSource;
   const payeEmployments = sum(employments.tax.filter((entry) => !entry.occupationalPension).map((entry) => entry.totalTaxToDate));
@@ -237,9 +231,33 @@ export function addOnSectionsOf(nino, taxYear) {
   return sections;
 }
 
+const amount = (value) => (typeof value === "number" ? value : 0);
+
+// The add-ons' income, deductions and band extension, read from their calculation sections.
+function addOnIncomeOf(sections) {
+  const employments = sections.employmentAndPensionsIncome;
+  return {
+    nonSavings: sum([
+      employments?.totalPayeEmploymentAndLumpSumIncome,
+      employments?.totalOccupationalPensionIncome,
+      sections.foreignIncome?.chargeableOverseasPensionsStateBenefitsRoyalties,
+      sections.stateBenefitsIncome?.totalStateBenefitsIncome,
+    ]),
+    savings: amount(sections.savingsAndGainsIncome?.totalChargeableSavingsAndGains),
+    dividends: amount(sections.dividendsIncome?.totalChargeableDividends),
+    deductions: amount(sections.allowancesAndDeductions?.pensionContributions),
+    bandExtension: sum([sections.giftAid?.grossGiftAidPayments, sections.pensionContributionReliefs?.totalPensionContributionReliefs]),
+  };
+}
+
 /**
- * A calculation with the add-ons held for its NINO and tax year in their sections. Sections the
- * add-ons and the example share (allowancesAndDeductions) keep the example's own fields.
+ * A calculation with the add-ons held for its NINO and tax year in their sections, and its tax
+ * totals moved by them. The add-ons' Income Tax is worked at the year's bands on top of the
+ * example's business income (endOfYearEstimate.totalTaxableIncome), and the High Income Child
+ * Benefit Charge from the adjusted net income; both add to incomeTax.totalIncomeTaxDue. The tax
+ * the add-ons had deducted adds to totalTaxDeducted, and totalIncomeTaxAndNicsDue is the income
+ * tax and NICs less it. Sections the add-ons and the example share (allowancesAndDeductions) keep
+ * the example's own fields.
  * @param {Object} calculation - the calculation object of a retrieve body, changed in place
  * @param {string} nino
  * @param {string} taxYear
@@ -247,7 +265,41 @@ export function addOnSectionsOf(nino, taxYear) {
  */
 export function applyAddOns(calculation, nino, taxYear) {
   const { allowancesAndDeductions, ...sections } = addOnSectionsOf(nino, taxYear);
+  const childBenefit = getReliefOrCharge("childBenefitCharge", normalisedNino(nino), taxYear)?.body;
+  if (Object.keys(sections).length === 0 && !allowancesAndDeductions && !childBenefit) return calculation;
   Object.assign(calculation, sections);
   if (allowancesAndDeductions) calculation.allowancesAndDeductions = { ...calculation.allowancesAndDeductions, ...allowancesAndDeductions };
+
+  const business = amount(calculation.endOfYearEstimate?.totalTaxableIncome);
+  const addOns = addOnIncomeOf({ ...sections, allowancesAndDeductions });
+  const nonSavings = Math.max(0, business + addOns.nonSavings - addOns.deductions);
+  const adjustedNetIncome = Math.max(0, nonSavings + addOns.savings + addOns.dividends - addOns.bandExtension);
+  const businessOnly = { nonSavings: business, savings: 0, dividends: 0, bandExtension: 0, adjustedNetIncome: business };
+  const withAddOns = {
+    nonSavings,
+    savings: addOns.savings,
+    dividends: addOns.dividends,
+    bandExtension: addOns.bandExtension,
+    adjustedNetIncome,
+  };
+  const addOnTax = roundToPence(incomeTaxOn(withAddOns, taxYear) - incomeTaxOn(businessOnly, taxYear));
+
+  let charge = 0;
+  if (childBenefit) {
+    calculation.highIncomeChildBenefitCharge = childBenefitChargeOf(childBenefit.amountOfChildBenefitReceived, adjustedNetIncome, taxYear);
+    charge = calculation.highIncomeChildBenefitCharge.highIncomeBenefitCharge;
+  }
+
+  const totals = calculation.taxCalculation;
+  if (totals) {
+    const incomeTax = roundToPence(amount(totals.incomeTax?.totalIncomeTaxDue) + addOnTax + charge);
+    const deducted = sum([totals.totalTaxDeducted, ...Object.values(sections.taxDeductedAtSource ?? {})]);
+    calculation.taxCalculation = {
+      ...totals,
+      incomeTax: { ...totals.incomeTax, totalIncomeTaxDue: incomeTax },
+      totalTaxDeducted: deducted,
+      totalIncomeTaxAndNicsDue: roundToPence(incomeTax + amount(totals.nics?.totalNic) - deducted),
+    };
+  }
   return calculation;
 }

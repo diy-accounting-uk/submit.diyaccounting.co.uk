@@ -241,4 +241,42 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
     });
     expect(body.calculation.taxDeductedAtSource).toMatchObject({ bbsi: 20, stateBenefits: 150 });
   });
+
+  test("works the add-ons' Income Tax, the child benefit charge and the tax deducted into the totals the page reads", async () => {
+    await request(app)
+      .post(`/individuals/deductions/cis/${NINO}/amendments`)
+      .send({
+        fromDate: "2025-04-06",
+        toDate: "2026-04-05",
+        contractorName: "Pennine Groundworks Ltd",
+        employerRef: "123/AB56797",
+        periodData: [{ deductionFromDate: "2025-04-06", deductionToDate: "2025-05-05", deductionAmount: 240 }],
+      })
+      .expect(200);
+    await request(app).put(`/individuals/dividends-income/uk/${NINO}/${TAX_YEAR}`).send({ ukDividends: 50000 }).expect(200);
+    await request(app)
+      .put(`/individuals/charges/high-income-child-benefit/${NINO}/${TAX_YEAR}`)
+      .send({ amountOfChildBenefitReceived: 1331.2, numberOfChildren: 1 });
+
+    const { body } = await retrieveCalculation(app);
+
+    // The example's business income is 15,000. Adjusted net income 65,000 is 5,000 over the
+    // threshold: 25 steps of 200, so 25% of 1,331.20, 332 in whole pounds.
+    expect(body.calculation.highIncomeChildBenefitCharge).toEqual({
+      adjustedNetIncome: 65000,
+      amountOfChildBenefitReceived: 1331.2,
+      incomeThreshold: 60000,
+      childBenefitChargeTaper: 200,
+      rate: 1,
+      highIncomeBenefitCharge: 332,
+    });
+    // Dividends of 50,000 above 2,430 of taxable business income: 500 at nil, 34,770 at 8.75%
+    // and 14,730 at 33.75% is 8,013.75, on top of the example's 1,400, with the charge.
+    expect(body.calculation.taxCalculation).toEqual({
+      incomeTax: { totalIncomeTaxDue: 9745.75 },
+      nics: { totalNic: 500 },
+      totalTaxDeducted: 240,
+      totalIncomeTaxAndNicsDue: 10005.75,
+    });
+  });
 });
