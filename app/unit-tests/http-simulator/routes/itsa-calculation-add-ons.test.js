@@ -204,4 +204,15 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
       },
     });
   });
+
+  test("grosses up the Gift Aid paid in the year to whole pounds, after the payments carried back and forward", async () => {
+    await request(app)
+      .put(`/individuals/reliefs/charitable-giving/${NINO}/${TAX_YEAR}`)
+      .send({ giftAidPayments: { totalAmount: 333.33, amountTreatedAsPreviousTaxYear: 100, amountTreatedAsSpecifiedTaxYear: 50 } });
+
+    const { body } = await retrieveCalculation(app);
+
+    // (333.33 - 100 + 50) x 1.25 = 354.16, shown as 354.
+    expect(body.calculation.giftAid).toEqual({ grossGiftAidPayments: 354, rate: 20, giftAidTax: 70.8 });
+  });
 });

@@ -516,7 +516,8 @@ export function evaluateAddOnsInCalculation(calculation, figures, ids) {
       roundToPence(reliefs.regularPensionContributions + reliefs.oneOffPensionContributionsPaid),
       sections.pensionContributionReliefs?.totalPensionContributionReliefs,
     ],
-    ["gift-aid", roundToPence(figures.giftAid.giftAidPayments.totalAmount * 1.25), sections.giftAid?.grossGiftAidPayments],
+    // HMRC shows the Gift Aid paid in the year grossed up at the basic rate, in whole pounds.
+    ["gift-aid", Math.round(figures.giftAid.giftAidPayments.totalAmount * 1.25), sections.giftAid?.grossGiftAidPayments],
     ["state-benefit", figures.stateBenefitAmounts.amount, benefit?.amount],
     [
       "child-benefit-charge",

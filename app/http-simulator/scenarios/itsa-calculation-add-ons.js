@@ -140,11 +140,19 @@ function pensionReliefsSection(nino, taxYear) {
   };
 }
 
+// The Gift Aid payments that count in the year: the year's total, less what is carried back to the
+// year before, plus what the next year's payments carry back into this one.
+function giftAidPaidInYear(payments) {
+  return (payments.totalAmount ?? 0) - (payments.amountTreatedAsPreviousTaxYear ?? 0) + (payments.amountTreatedAsSpecifiedTaxYear ?? 0);
+}
+
 function giftAidSection(nino, taxYear) {
   const payments = getReliefOrCharge("giftAid", nino, taxYear)?.body?.giftAidPayments;
   if (payments?.totalAmount === undefined) return {};
-  const grossGiftAidPayments = roundToPence(payments.totalAmount * GIFT_AID_GROSS_UP);
-  return { giftAid: { grossGiftAidPayments, rate: 20, giftAidTax: roundToPence(grossGiftAidPayments - payments.totalAmount) } };
+  const net = giftAidPaidInYear(payments);
+  // HMRC's grossGiftAidPayments is whole pounds.
+  const grossGiftAidPayments = Math.round(net * GIFT_AID_GROSS_UP);
+  return { giftAid: { grossGiftAidPayments, rate: 20, giftAidTax: roundToPence(grossGiftAidPayments * 0.2) } };
 }
 
 function stateBenefitsSection(nino, taxYear) {
