@@ -373,6 +373,21 @@ test.describe("ITSA Dashboard", () => {
     await expect(page.locator("#yearToDateRows tr").nth(1)).toContainText("Profit £8,000.00");
   });
 
+  test("shows no updates for this year yet when HMRC answers that the business has no income submissions", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { status: 400, code: "RULE_NO_INCOME_SUBMISSIONS_EXIST" },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("No updates for this year yet");
+    await expect(firstRow).toHaveAttribute("data-year-to-date-state", "none");
+    await expect(firstRow).not.toContainText("Could not read");
+  });
+
   test("shows a failed read as a failure, not as no updates", async ({ page }) => {
     await setupRoutes(page);
     await loadDashboard(page);

@@ -210,6 +210,9 @@ function profitOrLossText(summary) {
   return NOTHING_HELD;
 }
 
+// HMRC answers 400 with this code, not 404, for a business that has sent no updates.
+const NO_UPDATES_CODE = "RULE_NO_INCOME_SUBMISSIONS_EXIST";
+
 // The code HMRC gave, from the error the client threw.
 function hmrcCodeOf(error) {
   return error?.code || error?.body?.error?.responseBody?.code || "";
@@ -221,7 +224,7 @@ function yearToDateRow(business, summary, failure) {
   if (failure) {
     const cell = el("td", "", failure.text);
     cell.colSpan = 3;
-    row.setAttribute("data-year-to-date-state", failure.status === 404 ? "none" : "failed");
+    row.setAttribute("data-year-to-date-state", failure.none ? "none" : "failed");
     row.append(cell);
     return row;
   }
@@ -230,7 +233,7 @@ function yearToDateRow(business, summary, failure) {
 }
 
 // One read per business HMRC listed, for the current tax year. A business HMRC holds no updates
-// for answers 404 and shows as that, not as a failure.
+// for answers 404, or 400 with RULE_NO_INCOME_SUBMISSIONS_EXIST, and shows as that, not as a failure.
 async function displayYearToDate(businesses, nino, hmrcGrantId) {
   const panel = document.getElementById("yearToDate");
   if (!businesses || businesses.length === 0) {
@@ -251,15 +254,16 @@ async function displayYearToDate(businesses, nino, hmrcGrantId) {
         });
         return yearToDateRow(business, summary);
       } catch (error) {
+        const code = hmrcCodeOf(error);
+        const none = error.status === 404 || code === NO_UPDATES_CODE;
+        const sentence = none ? null : window.itsaAddOnRejections?.sentenceFor(code);
         const failedText = siteText("itsa-dashboard.year-to-date-failed", "Could not read the year to date figures");
-        const sentence = error.status === 404 ? null : window.itsaAddOnRejections?.sentenceFor(hmrcCodeOf(error));
-        const text =
-          error.status === 404
-            ? siteText("itsa-dashboard.year-to-date-none", "No updates for this year yet")
-            : sentence
-              ? `${failedText}. ${sentence}`
-              : failedText;
-        return yearToDateRow(business, null, { status: error.status, text });
+        const text = none
+          ? siteText("itsa-dashboard.year-to-date-none", "No updates for this year yet")
+          : sentence
+            ? `${failedText}. ${sentence}`
+            : failedText;
+        return yearToDateRow(business, null, { none, text });
       }
     }),
   );
