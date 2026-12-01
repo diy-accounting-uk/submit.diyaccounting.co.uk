@@ -248,6 +248,62 @@ test.describe("ITSA reliefs and benefits", () => {
     await expect(page.locator("#pensionRegular")).toHaveValue("1200.50");
   });
 
+  test("each field carries a note in HMRC's terms that links to HMRC's description of the field", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    const API = "https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service";
+    const sources = {
+      pension: [
+        `${API}/individuals-reliefs-api/3.0`,
+        ["pensionRegular", "pensionOneOff", "pensionRetirementAnnuity", "pensionEmployersScheme", "pensionOverseas"],
+      ],
+      gift: [
+        `${API}/individuals-reliefs-api/3.0`,
+        [
+          "giftTotal",
+          "giftOneOff",
+          "giftPreviousYear",
+          "giftSpecifiedYear",
+          "giftLand",
+          "giftShares",
+          "giftNonUkPaymentNames",
+          "giftNonUkPaymentTotal",
+          "giftNonUkGiftNames",
+          "giftNonUkGiftTotal",
+        ],
+      ],
+      benefit: [`${API}/individuals-state-benefits-api/2.0`, ["benefitType", "benefitStartDate", "benefitEndDate"]],
+      childBenefit: [`${API}/individuals-charges-api/3.0`, ["childBenefitAmount", "childBenefitChildren", "childBenefitDateCeased"]],
+    };
+    for (const [href, ids] of Object.values(sources)) {
+      for (const id of ids) {
+        const link = page.locator(`#${id}-hint a`);
+        await expect(link, id).toHaveText("HMRC's description of this field");
+        await expect(link, id).toHaveAttribute("href", href);
+        await expect(link, id).toHaveAttribute("target", "_blank");
+        await expect(page.locator(`#${id}`), id).toHaveAttribute("aria-describedby", new RegExp(`(^| )${id}-hint( |$)`));
+      }
+    }
+    await expect(page.locator("#benefitStartDate-hint")).toContainText("The day the benefit started. Use the format 2024-04-06.");
+    await expect(page.locator("#pensionRegular-money-hint")).toHaveText("For example, £600 or £193.54");
+  });
+
+  test("the amounts of each state benefit carry a note that links to HMRC's description", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    for (const id of ["benefit-amount-0", "benefit-taxPaid-0", "benefit-amount-1", "benefit-taxPaid-1"]) {
+      const link = page.locator(`#${id}-hint a`);
+      await expect(link, id).toHaveText("HMRC's description of this field");
+      await expect(link, id).toHaveAttribute(
+        "href",
+        "https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/individuals-state-benefits-api/2.0",
+      );
+    }
+    await expect(page.locator("#benefit-taxPaid-0-hint")).toContainText("The tax already taken off this benefit before you received it.");
+  });
+
   test("asks for an amount before it sends pension contributions", async ({ page }) => {
     await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
     await loadYear(page, "2024-25");

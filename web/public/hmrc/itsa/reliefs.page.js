@@ -226,6 +226,8 @@ function element(tag, { text, className, attributes } = {}) {
   return node;
 }
 
+const yearEndFields = import("../../lib/itsa-year-end-fields.js");
+
 function benefitAmountField(index, name, labelText, value) {
   const id = `benefit-${name}-${index}`;
   const group = element("div", { className: "form-group" });
@@ -239,6 +241,10 @@ function benefitAmountField(index, name, labelText, value) {
   input.dataset.field = name;
   prefixed.append(input);
   group.append(prefixed);
+  yearEndFields.then(({ yearEndNote }) => {
+    group.querySelector("label").after(yearEndNote("reliefs", `benefit-${name}`, id));
+    input.setAttribute("aria-describedby", `${id}-hint`);
+  });
   return group;
 }
 
@@ -726,6 +732,8 @@ byId("newSearchBtn")?.addEventListener("click", () => {
 byId("nino").addEventListener("input", function (e) {
   e.target.value = e.target.value.toUpperCase();
 });
+
+yearEndFields.then(({ showYearEndFields }) => showYearEndFields(document, "reliefs"));
 
 document.addEventListener("DOMContentLoaded", function () {
   initializePage();
