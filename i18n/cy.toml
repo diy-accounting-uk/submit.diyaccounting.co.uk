@@ -31910,3 +31910,56 @@ cy = '''<strong>Derbynebau derbyn CThEF</strong>: Ateb CThEF i bob diweddariad c
 [strings."chrome.bundle-resident-se-comp"]
 hash = "a0a1eab90881"
 cy = '''Resident SE (am ddim)'''
+
+# == The accounts forms' going concern question, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.going-concern-* ==
+[strings."ch-micro-entity.going-concern-828746"]
+hash = "828746f1aab6"
+cy = '''Busnes gweithredol'''
+
+[strings."ch-micro-entity.can-the-company-keep-going-for-4419b3"]
+hash = "4419b3712f9c"
+cy = '''A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn? Mae’r cyfrifon yn nodi ateb y cyfarwyddwr.'''
+
+[strings."ch-micro-entity.yes-the-accounts-are-prepared-on-286aa7"]
+hash = "286aa7dd5cd6"
+cy = '''Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.'''
+
+[strings."ch-micro-entity.there-is-a-material-uncertainty-about-9f25fd"]
+hash = "9f25fd93181f"
+cy = '''Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol, ac yn disgrifio’r ansicrwydd.'''
+
+[strings."ch-micro-entity.going-concern-statement-9ed03f"]
+hash = "9ed03f42c30c"
+cy = '''Datganiad busnes gweithredol'''
+
+[strings."ch-micro-entity.with-a-material-uncertainty-describe-it-bd68f7"]
+hash = "bd68f79f2d88"
+cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''
+
+[strings."ch-small-company.can-the-company-keep-going-for-4419b3"]
+hash = "4419b3712f9c"
+cy = '''A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn? Mae’r cyfrifon yn nodi ateb y cyfarwyddwr.'''
+
+[strings."ch-small-company.yes-the-accounts-are-prepared-on-286aa7"]
+hash = "286aa7dd5cd6"
+cy = '''Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.'''
+
+[strings."ch-small-company.there-is-a-material-uncertainty-about-9f25fd"]
+hash = "9f25fd93181f"
+cy = '''Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol, ac yn disgrifio’r ansicrwydd.'''
+
+[strings."ch-small-company.going-concern-statement-9ed03f"]
+hash = "9ed03f42c30c"
+cy = '''Datganiad busnes gweithredol'''
+
+[strings."ch-small-company.with-a-material-uncertainty-describe-it-bd68f7"]
+hash = "bd68f79f2d88"
+cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''
+
+[strings."ch.accounts.going-concern-required"]
+hash = "7eef1f8b8c26"
+cy = '''Dywedwch a all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn'''
+
+[strings."ch.accounts.going-concern-describe"]
+hash = "2923a0e3fc7b"
+cy = '''Disgrifiwch yr ansicrwydd perthnasol yn y datganiad busnes gweithredol'''
