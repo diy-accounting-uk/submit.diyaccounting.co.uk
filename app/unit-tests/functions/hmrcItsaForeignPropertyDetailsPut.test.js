@@ -95,6 +95,9 @@ import {
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
+// The bundles the user in the refusal cases holds.
+let refusedUserBundles = [];
+
 const VALID_NINO = "AB123456C";
 const VALID_PROPERTY_ID = "P1234567890ABCD";
 const VALID_TAX_YEAR = "2026-27";
@@ -116,7 +119,10 @@ describe("hmrcItsaForeignPropertyDetailsPut ingestHandler", () => {
     mockEventBridgeSend.mockResolvedValue({});
     mockSend.mockImplementation(async (cmd) => {
       const lib = await import("@aws-sdk/lib-dynamodb");
-      if (cmd instanceof lib.QueryCommand) return { Items: [], Count: 0 };
+      if (cmd instanceof lib.QueryCommand)
+        return cmd.input?.TableName === process.env.BUNDLE_DYNAMODB_TABLE_NAME
+          ? { Items: [{ bundleId: "resident-se", expiry: new Date(Date.now() + 86400000).toISOString() }], Count: 1 }
+          : { Items: [], Count: 0 };
       if (cmd instanceof lib.GetCommand) return { Item: null };
       return {};
     });
@@ -251,15 +257,29 @@ describe("hmrcItsaForeignPropertyDetailsPut bundle enforcement", () => {
     Object.assign(process.env, setupTestEnv());
     mockFetch = setupFetchMock();
     vi.resetAllMocks();
+    refusedUserBundles = [];
     mockEventBridgeSend.mockResolvedValue({});
     mockSend.mockImplementation(async (cmd) => {
       const lib = await import("@aws-sdk/lib-dynamodb");
-      if (cmd instanceof lib.QueryCommand) return { Items: [], Count: 0 };
+      if (cmd instanceof lib.QueryCommand)
+        return cmd.input?.TableName === process.env.BUNDLE_DYNAMODB_TABLE_NAME
+          ? { Items: refusedUserBundles, Count: refusedUserBundles.length }
+          : { Items: [], Count: 0 };
       return {};
     });
   });
 
   test("returns 403 JSON when the authenticated user holds no bundle entitled to ITSA", async () => {
+    const event = requestEvent();
+    event.requestContext.http.path = "/api/v1/hmrc/itsa/foreign-property/details";
+    const response = await handler(event);
+    expect(response.statusCode).toBe(403);
+    expect(parseResponseBody(response).code).toBe("BUNDLE_FORBIDDEN");
+    expect(mockFetch.mock.calls.filter(([url]) => String(url).includes("/individuals/"))).toHaveLength(0);
+  });
+
+  test("returns 403 JSON to a user who holds only the day pass, which reaches the quarterly updates and not the property details", async () => {
+    refusedUserBundles = [{ bundleId: "day-guest", expiry: new Date(Date.now() + 86400000).toISOString() }];
     const event = requestEvent();
     event.requestContext.http.path = "/api/v1/hmrc/itsa/foreign-property/details";
     const response = await handler(event);

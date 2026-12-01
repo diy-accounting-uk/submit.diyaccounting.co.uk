@@ -121,7 +121,10 @@ describe("hmrcItsaFinalDeclarationPost token cost, receipt and failure reporting
     Object.assign(process.env, setupTestEnv());
     vi.clearAllMocks();
     mockSend.mockImplementation(async (cmd) => {
-      if (cmd instanceof MockQueryCommand) return { Items: [], Count: 0 };
+      if (cmd instanceof MockQueryCommand)
+        return cmd.input?.TableName === process.env.BUNDLE_DYNAMODB_TABLE_NAME
+          ? { Items: [{ bundleId: "resident-se", expiry: new Date(Date.now() + 86400000).toISOString() }], Count: 1 }
+          : { Items: [], Count: 0 };
       if (cmd instanceof MockPutCommand) return {};
       if (cmd instanceof MockUpdateCommand) return {};
       if (cmd instanceof MockGetCommand) return { Item: null };
@@ -131,14 +134,14 @@ describe("hmrcItsaFinalDeclarationPost token cost, receipt and failure reporting
     mockChargeTokenOnSuccess.mockResolvedValue({ consumed: true, tokensRemaining: 4, cost: 1 });
   });
 
-  test("checks token availability for the self-employed activity on the initial request, before HMRC is called", async () => {
+  test("checks token availability for the final declaration activity on the initial request, before HMRC is called", async () => {
     mockHmrcSuccess(mockFetch, {});
 
     const response = await hmrcItsaFinalDeclarationPostHandler(buildInitialDeclarationEvent());
     expect(response.statusCode).toBe(200);
 
     expect(mockHasTokensForActivity).toHaveBeenCalledTimes(1);
-    expect(mockHasTokensForActivity).toHaveBeenCalledWith("test-sub", "self-employed", expect.any(Object));
+    expect(mockHasTokensForActivity).toHaveBeenCalledWith("test-sub", "self-employed-final-declaration", expect.any(Object));
     const tokenCallOrder = mockHasTokensForActivity.mock.invocationCallOrder[0];
     const fetchCallOrder = mockFetch.mock.invocationCallOrder[0];
     expect(tokenCallOrder).toBeLessThan(fetchCallOrder);
@@ -241,7 +244,7 @@ describe("hmrcItsaFinalDeclarationPost token cost, receipt and failure reporting
     expect(response.statusCode).toBe(200);
 
     expect(mockChargeTokenOnSuccess).toHaveBeenCalledTimes(1);
-    expect(mockChargeTokenOnSuccess).toHaveBeenCalledWith("test-sub", "self-employed");
+    expect(mockChargeTokenOnSuccess).toHaveBeenCalledWith("test-sub", "self-employed-final-declaration");
     const chargeCallOrder = mockChargeTokenOnSuccess.mock.invocationCallOrder[0];
     const fetchCallOrder = mockFetch.mock.invocationCallOrder[0];
     expect(fetchCallOrder).toBeLessThan(chargeCallOrder);

@@ -117,16 +117,21 @@ function buildDeclarationEvent({ body = {}, headers = {} } = {}) {
 }
 
 let mockFetch;
+// The bundles the signed-in user holds, as the bundle table answers them.
+let heldBundles;
+const farExpiry = () => new Date(Date.now() + 86400000).toISOString();
 
 describe("hmrcItsaFinalDeclarationPost ingestHandler", () => {
   beforeEach(() => {
     Object.assign(process.env, setupTestEnv());
     mockFetch = setupFetchMock();
     vi.resetAllMocks();
+    heldBundles = [{ bundleId: "resident-se", expiry: farExpiry() }];
     mockEventBridgeSend.mockResolvedValue({});
     mockSend.mockImplementation(async (cmd) => {
       const lib = await import("@aws-sdk/lib-dynamodb");
       if (cmd instanceof lib.QueryCommand) {
+        if (cmd.input?.TableName === process.env.BUNDLE_DYNAMODB_TABLE_NAME) return { Items: heldBundles, Count: heldBundles.length };
         return { Items: [], Count: 0 };
       }
       if (cmd instanceof lib.PutCommand) {
@@ -140,6 +145,19 @@ describe("hmrcItsaFinalDeclarationPost ingestHandler", () => {
       }
       return {};
     });
+  });
+
+  test("refuses a user who holds only the day pass, which reaches the quarterly updates and not the final declaration", async () => {
+    heldBundles = [{ bundleId: "day-guest", expiry: farExpiry() }];
+    const response = await hmrcItsaFinalDeclarationPostHandler(buildDeclarationEvent());
+    expect(response.statusCode).toBe(403);
+    expect(parseResponseBody(response).code).toBe("BUNDLE_FORBIDDEN");
+    expect(mockFetch.mock.calls.filter(([url]) => String(url).startsWith(process.env.HMRC_BASE_URI))).toEqual([]);
+  });
+
+  test("lets a Resident SE user past the bundle check", async () => {
+    const response = await hmrcItsaFinalDeclarationPostHandler(buildDeclarationEvent({ body: { nino: undefined } }));
+    expect(response.statusCode).toBe(400);
   });
 
   test("returns 400 when nino is missing", async () => {
@@ -192,6 +210,7 @@ describe("hmrcItsaFinalDeclarationPost ingestHandler", () => {
   });
 
   test("returns 403 JSON when the authenticated user holds no bundle entitled to ITSA self-employment", async () => {
+    heldBundles = [];
     const event = buildDeclarationEvent();
     event.requestContext.http.path = "/api/v1/hmrc/itsa/final-declaration";
     const response = await hmrcItsaFinalDeclarationPostHandler(event);
