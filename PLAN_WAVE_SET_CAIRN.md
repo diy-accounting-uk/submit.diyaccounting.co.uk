@@ -111,7 +111,7 @@ State: gated a9ee44764. On spreadsheets `claude/cairn-w03` (worktree `.claude/wo
 
 PII7 and PII20 are one tier (Opus) but separate batches: they share no source file once PII7 keeps its posting to a new function in `posting-rules.js` that PII20 does not touch.
 
-State: building. Wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04` there, from a9ee44764). Cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip, then W3 into that chain (ed4f6d8d7), then pii17-rest (f53702649, router GREEN: unit 199, browser 53); now pii3-rest (3de4453df), then pii17-rest2 (879b127ab, which brings cis-docs). The router on the last head is W4's gate; the laptop then signs W4 as one landing. Built ahead: PII15, PII4, pii4-rest, GAP2 to GAP5, gap16-reader, rolled-book-export (W5, W6); building: pii14-rest on apex. GAP6 to GAP11 build ahead for cascade on blizzard and dynamo.
+State: building. Wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04` there, from a9ee44764). Cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip, then W3 into that chain (ed4f6d8d7), then pii17-rest (f53702649, router GREEN: unit 199, browser 53); now pii3-rest (3de4453df), then pii17-rest2 (879b127ab, which brings cis-docs), then pii14-rest (1b13cc0c8). The router on the last head is W4's gate; the laptop then signs W4 as one landing. Built ahead: PII15, PII4, pii4-rest, GAP2 to GAP5, gap16-reader, rolled-book-export (W5, W6); GAP6 to GAP11 build ahead for cascade on blizzard and dynamo.
 
 **W5** (from W4's gated tip)
 
