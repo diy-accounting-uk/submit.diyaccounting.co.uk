@@ -350,6 +350,27 @@ test.describe("ITSA reliefs and benefits", () => {
     });
   });
 
+  test("refuses a non-UK charities total with no charity name, and a name HMRC would not take, before it sends", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    await page.locator("#giftTotal").fill("450");
+    await page.locator("#giftNonUkPaymentTotal").fill("75");
+    await page.locator("#saveGiftAidBtn").click();
+    await expect(page.locator("#giftNonUkPaymentNames-error")).toContainText("Enter at least one charity name for the total you entered");
+    expect(await calls(page, "put-gift-aid")).toHaveLength(0);
+
+    await page.locator("#giftNonUkPaymentNames").fill("Water Aid #1");
+    await page.locator("#saveGiftAidBtn").click();
+    await expect(page.locator("#giftNonUkPaymentNames-error")).toContainText("Charity names can use up to 75 letters");
+    expect(await calls(page, "put-gift-aid")).toHaveLength(0);
+
+    await page.locator("#giftNonUkPaymentNames").fill("Water Aid (UK) & Co. 1/2");
+    await page.locator("#saveGiftAidBtn").click();
+    await expect(page.locator("#giftAidOutcome")).toHaveText("Saved to HMRC. Reference corr-1.");
+    expect(await calls(page, "put-gift-aid")).toHaveLength(1);
+  });
+
   test("hides the non-UK charities and does not send them from 2025-26", async ({ page }) => {
     await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
     await loadYear(page, "2025-26");

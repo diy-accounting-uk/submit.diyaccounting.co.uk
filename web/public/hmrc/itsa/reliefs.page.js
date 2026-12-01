@@ -151,6 +151,39 @@ function readNonUkCharities(namesId, totalId) {
   return charityNames.length > 0 ? { charityNames, totalAmount } : { totalAmount };
 }
 
+// HMRC's pattern for one charity name.
+const CHARITY_NAME_PATTERN = /^[A-Za-z0-9 &'()*,-./@£]{1,75}$/;
+
+// The field errors of the two non-UK charity groups: a total needs a name, and each name must be one HMRC takes.
+function nonUkCharityErrors() {
+  if (!hasNonUkCharities(loadedTaxYear)) return [];
+  const errors = [];
+  for (const [namesId, totalId] of [
+    ["giftNonUkPaymentNames", "giftNonUkPaymentTotal"],
+    ["giftNonUkGiftNames", "giftNonUkGiftTotal"],
+  ]) {
+    const input = byId(namesId);
+    const names = namesOf(input.value);
+    if (money(totalId) !== undefined && names.length === 0) {
+      errors.push({
+        input,
+        message: siteText("itsa-reliefs.error-charity-name-missing", "Enter at least one charity name for the total you entered"),
+        passes: () => namesOf(input.value).length > 0,
+      });
+    } else if (names.some((name) => !CHARITY_NAME_PATTERN.test(name))) {
+      errors.push({
+        input,
+        message: siteText(
+          "itsa-reliefs.error-charity-name-format",
+          "Charity names can use up to 75 letters, numbers, spaces and & ' ( ) * , - . / @ £. Check the names",
+        ),
+        passes: () => namesOf(input.value).every((name) => CHARITY_NAME_PATTERN.test(name)),
+      });
+    }
+  }
+  return errors;
+}
+
 function readGiftAid() {
   const giftAidPayments = {};
   const gifts = {};
@@ -660,6 +693,11 @@ async function handleSavePension() {
 
 async function handleSaveGiftAid() {
   if (sectionHasProblems("giftAidSection")) return;
+  const charityErrors = nonUkCharityErrors();
+  if (charityErrors.length > 0) {
+    window.formErrors.showFormErrors(charityErrors);
+    return;
+  }
   const body = readGiftAid();
   if (Object.keys(body).length === 0) {
     refuse("giftAidOutcome", siteText("itsa-reliefs.enter-gift-aid", "Enter at least one Gift Aid payment or gift."));
