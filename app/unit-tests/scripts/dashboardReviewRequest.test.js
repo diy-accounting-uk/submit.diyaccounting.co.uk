@@ -3,7 +3,14 @@
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { buildBatches, buildRequest, fillPrompt, paddedSize, pngSize, NOVA_MAX_ASPECT } from "../../../scripts/dashboard-review-request.mjs";
+import {
+  buildBatches,
+  buildRequest,
+  fillPrompt,
+  paddedSize,
+  pngSize,
+  NOVA_MAX_ASPECT,
+} from "../../../scripts/dashboard-review-request.mjs";
 import { readCriteria } from "../../../scripts/dashboard-review-criteria.mjs";
 
 const png = (size) => Buffer.alloc(size, 1);
