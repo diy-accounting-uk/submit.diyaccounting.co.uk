@@ -970,10 +970,41 @@ async function ensureAuthorizedThen(pending, run) {
   await run(hmrcGrantId);
 }
 
+// HMRC reads at most 732 days of balance and payments at a time.
+const MAX_RANGE_DAYS = 732;
+
+// The date range's problems, the way HMRC would refuse them, before anything is sent.
+function dateRangeErrors(fromDate, toDate) {
+  const fromBox = document.getElementById("fromDate");
+  const toBox = document.getElementById("toDate");
+  if (!fromDate) return [{ input: fromBox, message: siteText("itsa-account.error-from-date", "Enter the from date") }];
+  if (!toDate) return [{ input: toBox, message: siteText("itsa-account.error-to-date", "Enter the to date") }];
+  const days = (Date.parse(`${toDate}T00:00:00Z`) - Date.parse(`${fromDate}T00:00:00Z`)) / 86400000;
+  if (days < 0) {
+    return [
+      { input: toBox, message: siteText("itsa-account.error-range-reversed", "The to date must be the same as or after the from date") },
+    ];
+  }
+  if (days > MAX_RANGE_DAYS) {
+    return [
+      {
+        input: toBox,
+        message: siteText("itsa-account.error-range-too-long", "HMRC reads at most 732 days at a time. Bring the dates closer together"),
+      },
+    ];
+  }
+  return [];
+}
+
 async function handleFormSubmission(event) {
   event.preventDefault();
   if (!window.formErrors.requireFields(["nino"])) return;
   const pending = readForm();
+  const rangeErrors = dateRangeErrors(pending.fromDate, pending.toDate);
+  if (rangeErrors.length) {
+    window.formErrors.showFormErrors(rangeErrors);
+    return;
+  }
   if (agentClient) {
     const practiceGrantId = sessionStorage.getItem(PRACTICE_GRANT_KEY);
     if (!practiceGrantId) {

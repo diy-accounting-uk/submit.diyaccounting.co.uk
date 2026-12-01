@@ -476,6 +476,25 @@ test.describe("Income Tax account page", () => {
     );
   });
 
+  test("checks the date range before reading: the to date after the from date, and at most 732 days", async ({ page }) => {
+    const requests = await loadAccountPage(page);
+    await page.locator("#nino").fill(NINO);
+
+    await page.locator("#fromDate").fill("2026-06-01");
+    await page.locator("#toDate").fill("2026-05-01");
+    await page.locator("#readAccountBtn").click();
+    await expect(page.locator(".error-summary")).toContainText("The to date must be the same as or after the from date");
+
+    await page.locator("#fromDate").fill("2023-01-01");
+    await page.locator("#toDate").fill("2026-01-01");
+    await page.locator("#readAccountBtn").click();
+    await expect(page.locator(".error-summary")).toContainText("HMRC reads at most 732 days at a time");
+    expect(requests).toEqual([]);
+    await expect(page.locator("#fromDate-hint")).toHaveText(
+      "6 April of last tax year unless you change it, so the page covers this tax year and the last.",
+    );
+  });
+
   test("opens a charge's history from the charge-history route", async ({ page }) => {
     const requests = await loadAccountPage(page);
     await readAccount(page);
