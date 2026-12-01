@@ -242,8 +242,8 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 | `STRIPE_TEST_SECRET_KEY` | secret | Stripe test-mode secret API key. | `deploy-env-secrets.yml` |
 | `STRIPE_TEST_WEBHOOK_SECRET` | secret | Stripe test-mode webhook signing secret. | `deploy-env-secrets.yml` |
 | `STRIPE_WEBHOOK_SECRET` | secret | Stripe live-mode webhook signing secret. | `deploy-env-secrets.yml` |
-| `SUBMIT_ACCOUNT_ID` | variable | AWS account id of the environment. | 15 workflows |
-| `SUBMIT_ACTIONS_ROLE_ARN` | variable | AWS role that workflows assume for read and run tasks. | 54 workflows |
+| `SUBMIT_ACCOUNT_ID` | variable | AWS account id of the environment. | 16 workflows |
+| `SUBMIT_ACTIONS_ROLE_ARN` | variable | AWS role that workflows assume for read and run tasks. | 55 workflows |
 | `SUBMIT_ALARM_TRIAGE_ROLE_ARN` | variable | AWS role for alarm triage reads. | `alarm-remedy-close.yml` `alarm-replay.yml` `alarm-triage.yml` `dashboard-review-nightly.yml` |
 | `SUBMIT_CERTIFICATE_ARN` | variable | ACM certificate for the site. | `deploy-environment.yml` |
 | `SUBMIT_DEPLOY_ROLE_ARN` | variable | AWS role that deploys stacks. | 50 workflows |
