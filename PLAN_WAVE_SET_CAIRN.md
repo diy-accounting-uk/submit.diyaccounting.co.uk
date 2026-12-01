@@ -17,6 +17,8 @@
 
 > IP1: "Approve test and live" — the Stripe prices.
 
+> 2026-12-01: PII14 "Fold both into PII14" (the Payslips recovery and a bank code for 2160); CT35's open requirements "a, b, c and d join cairn"; PII9's gaps "Board the gaps into cairn"; SDST feedback "Draft it now".
+
 (operator, 2026-11-30)
 
 ## Status
@@ -33,20 +35,20 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 |---|---|---|
 | spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15 | 13 |
 | diy-accounting-archive | ARC1 | 1 |
-| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, ISA3, ISA4, IAX3, ISA6, ISA5, IAX4, ISA7, IAX5, IAX6, PII12, PII5, PII21, PII10 | 24 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, CT35a, CT35d, CT35b, ISA3, ISA4, IAX3, ISA6, ISA5, IAX4, ISA7, IAX5, IAX6, PII12, CT35c, PII5, PII21, PII10 | 28 |
 
 **Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception, or runs reads and approved writes):
 
 | Row | Writes | Before |
 |---|---|---|
 | PII9 | the GAAP evidence register, Part II plan section 6 | submit W8 (PII10) |
-| CT35 | the specification and obligations record, private (HMRC's CT600 2027 feedback is due 2026-12-04) | CT37, after the deploy |
 
 **Left out:**
 
 | Row | Test | Why |
 |---|---|---|
-| CT37 | 1 | the release record runs on the release commit, after CT34 to CT36 are on `main` |
+| CT37 | 1 | the release record runs on the release commit, after CT34, CT36 and CT35a to CT35d are on `main` |
+| OCT12 | 4 | the SDST feedback email: a laptop draft, then the operator's send by 2026-12-04 |
 | ISA8, IAX7 | 1 | the application evidence cites the ISA7 and IAX ci runs; they run after the deploy, beside |
 | OCT7, CT25, CT26 | 4 | wait on CT37 and on SDST |
 | OOS17, OPAY1, CHL1, PAY7, ODSC2, CHL2 | 4 | wait on a third party or the operator |
@@ -148,6 +150,7 @@ IAX1's design names the files: IAX2 and IAX3 build `HmrcItsaAddOnsStack`, IAX4 a
 |---|---|---|---|
 | account-reads | ISA2 | Sonnet | the six `app/functions/hmrc/hmrcItsaAccount*` and `hmrcItsaCodingOut*`, `hmrcItsaPenaltiesGet.js` handlers, their Express routes |
 | cis | IAX2 | Sonnet | the CIS client, its simulator routes, its page section, its behaviour suite, `playwright.config.js`, `package.json` scripts |
+| ct-journey | CT35a, then CT35d, then CT35b | Sonnet | `web/public/lib/ct600-fields.js`, `web/public/companies-house/fileCompanyTaxReturn.page.js`, `web/unit-tests/ct600-fields.test.js`, `app/unit-tests/services/ct600Figures.test.js`, `app/unit-tests/services/ct600Xml.test.js`, `web/browser-tests/fileCompanyTaxReturn.browser.test.js`, the practice browser test |
 
 State: pending
 
@@ -187,7 +190,7 @@ State: pending
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | final-declaration | IAX6 | Sonnet | `scripts/itsa-sandbox-year.js` and the calculation reads |
-| security | PII12 | Opus | `web/public/security.html` and the fixes PII11 ranks first |
+| security | PII12, with CT35c as its own commit | Opus | `web/public/security.html` and the fixes PII11 ranks first |
 
 State: pending
 
