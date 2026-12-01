@@ -81,8 +81,12 @@
             <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
               <option value="">Default</option>
               <option value="STATEFUL">Stateful (keeps what you send)</option>
-              <option value="DYNAMIC">Dynamic (adds a contractor's deductions)</option>
+              <option value="DYNAMIC">Dynamic (HMRC's example, in the year you load)</option>
               <option value="NOT_FOUND">Not Found</option>
+              <option value="DUPLICATE_SUBMISSION">Duplicate submission (adding)</option>
+              <option value="UNALIGNED_DEDUCTIONS_PERIOD">Unaligned deductions period (changing)</option>
+              <option value="TAX_YEAR_NOT_SUPPORTED">Tax year not supported (deleting)</option>
+              <option value="OUTSIDE_AMENDMENT_WINDOW">Outside amendment window</option>
             </select>
             <div class="choice">
               <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
