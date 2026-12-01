@@ -1062,6 +1062,21 @@ metered = false
 paths = ["companies-house/changeOfficer.html", "^/api/v1/companies-house/officer-change.*", "^/api/v1/companies-house/forms/officer-change/.*"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
+# self-employed-account: the Income Tax (MTD) account view - the balance and charges, the payments
+# and their allocations, a charge's history, the coding-out amounts and status, and the penalties,
+# read from HMRC's Self Assessment Accounts API. Reads only, so it costs nothing. Its API calls
+# are gated by self-employed's ^/api/v1/hmrc/itsa.* pattern.
+[[activities]]
+id = "self-employed-account"
+name = "Self Assessment account (HMRC, sandbox)"
+nameCy = "Cyfrif Hunanasesiad (CThEF, amgylchedd prawf)"
+display = "never"
+bundles = ["resident-pro"]
+tokenCost = 0
+metered = true
+hmrcScopesRequired = ["read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
 # Passes:
 # Example invite pass record in DynamoDB:
 # Do I need a pass admin screen?

@@ -280,6 +280,7 @@ describe("functions/infra/selfDestruct", () => {
       HMRC_ITSA_STACK_NAME: "hmrc-itsa",
       HMRC_ITSA_PROPERTY_STACK_NAME: "hmrc-itsa-property",
       HMRC_ITSA_ADD_ONS_STACK_NAME: "hmrc-itsa-add-ons",
+      HMRC_ITSA_ACCOUNTS_STACK_NAME: "hmrc-itsa-accounts",
       COMPANIES_HOUSE_STACK_NAME: "companies-house",
       BILLING_STACK_NAME: "billing",
       DIYA_GL_STACK_NAME: "diya-gl",
@@ -288,6 +289,14 @@ describe("functions/infra/selfDestruct", () => {
       SLOT_PARAMETER_NAME: "/submit/ci/slots/ci-set1",
       AWS_REGION: "eu-west-2",
     });
+  });
+
+  it("takes the Income Tax account stack down with the other app stacks", async () => {
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    const stackNames = JSON.parse(res.body).results.map((r) => r.stackName);
+    expect(stackNames).toContain("hmrc-itsa-accounts");
+    expect(stackNames.indexOf("hmrc-itsa-accounts")).toBeLessThan(stackNames.indexOf("companies-house"));
   });
 
   it("returns 200 and skips deletions when stacks do not exist", async () => {
@@ -726,6 +735,7 @@ describe("functions/infra/selfDestruct", () => {
       "hmrc-itsa",
       "hmrc-itsa-property",
       "hmrc-itsa-add-ons",
+      "hmrc-itsa-accounts",
       "companies-house",
       "billing",
       "diya-gl",
@@ -802,6 +812,7 @@ describe("functions/infra/selfDestruct", () => {
       "hmrc-itsa",
       "hmrc-itsa-property",
       "hmrc-itsa-add-ons",
+      "hmrc-itsa-accounts",
       "companies-house",
       "billing",
       "diya-gl",

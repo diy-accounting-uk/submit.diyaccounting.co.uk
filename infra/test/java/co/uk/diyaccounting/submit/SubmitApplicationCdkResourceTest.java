@@ -224,6 +224,27 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         Template hmrcItsaAddOnsStackTemplate = Template.fromStack(submitApplication.hmrcItsaAddOnsStack);
         hmrcItsaAddOnsStackTemplate.resourceCountIs("AWS::Lambda::Function", 8);
         assertFunctionsNameHeaderCheckQueue(hmrcItsaAddOnsStackTemplate, "hmrc-fph-check-queue");
+        infof("Created stack:", submitApplication.hmrcItsaAccountsStack.getStackName());
+        Template hmrcItsaAccountsStackTemplate = Template.fromStack(submitApplication.hmrcItsaAccountsStack);
+        hmrcItsaAccountsStackTemplate.resourceCountIs("AWS::Lambda::Function", 12);
+        assertFunctionsNameHeaderCheckQueue(hmrcItsaAccountsStackTemplate, "hmrc-fph-check-queue");
+        assertGroupedStackHealthAlarm(
+                hmrcItsaAccountsStackTemplate,
+                List.of(
+                        "hmrc-itsa-account-balance-get",
+                        "hmrc-itsa-account-charge-history-get",
+                        "hmrc-itsa-account-payments-get",
+                        "hmrc-itsa-coding-out-amounts-get",
+                        "hmrc-itsa-coding-out-status-get",
+                        "hmrc-itsa-penalties-get"),
+                outsideCallerQueueChecks(
+                        "hmrc-itsa-account-balance-get",
+                        "hmrc-itsa-account-charge-history-get",
+                        "hmrc-itsa-account-payments-get",
+                        "hmrc-itsa-coding-out-amounts-get",
+                        "hmrc-itsa-coding-out-status-get",
+                        "hmrc-itsa-penalties-get"),
+                routedPrefixes);
 
         infof("Created stack:", submitApplication.companiesHouseStack.getStackName());
         Template companiesHouseStackTemplate = Template.fromStack(submitApplication.companiesHouseStack);
@@ -470,6 +491,24 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 apiTemplates, Map.of("RouteKey", "GET /api/v1/operator/console-image", "AuthorizationType", "CUSTOM"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/operator/record", "AuthorizationType", "CUSTOM"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/bundle"));
+        assertApiRoute(
+                apiTemplates,
+                Map.of("RouteKey", "GET /api/v1/hmrc/itsa/account/balance", "AuthorizationType", "CUSTOM"));
+        assertApiRoute(
+                apiTemplates,
+                Map.of("RouteKey", "GET /api/v1/hmrc/itsa/account/payments", "AuthorizationType", "CUSTOM"));
+        assertApiRoute(
+                apiTemplates,
+                Map.of("RouteKey", "GET /api/v1/hmrc/itsa/account/charge-history", "AuthorizationType", "CUSTOM"));
+        assertApiRoute(
+                apiTemplates,
+                Map.of("RouteKey", "GET /api/v1/hmrc/itsa/account/coding-out", "AuthorizationType", "CUSTOM"));
+        assertApiRoute(
+                apiTemplates,
+                Map.of("RouteKey", "GET /api/v1/hmrc/itsa/account/coding-out-status", "AuthorizationType", "CUSTOM"));
+        assertApiRoute(
+                apiTemplates,
+                Map.of("RouteKey", "GET /api/v1/hmrc/itsa/account/penalties", "AuthorizationType", "CUSTOM"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "POST /api/v1/hmrc/vat/payment"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "GET /api/v1/hmrc/vat/payment/{clientJourneyId}"));
         assertApiRoute(apiTemplates, Map.of("RouteKey", "DELETE /api/v1/bundle"));
@@ -584,7 +623,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                245,
+                257,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")
@@ -743,6 +782,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaPropertyStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaAddOnsStack));
+        assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaAccountsStack));
         assertEveryLambdaHasAnExplicitLogGroup(accountStackTemplate);
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.billingStack));
         assertEveryLambdaHasAnExplicitLogGroup(apiStackTemplate);
@@ -892,6 +932,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 submitApplication.hmrcItsaStack,
                 submitApplication.hmrcItsaPropertyStack,
                 submitApplication.hmrcItsaAddOnsStack,
+                submitApplication.hmrcItsaAccountsStack,
                 submitApplication.companiesHouseStack,
                 submitApplication.accountStack,
                 submitApplication.billingStack,

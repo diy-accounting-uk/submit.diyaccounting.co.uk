@@ -242,6 +242,8 @@ public class SelfDestructStack extends Stack {
         putIfNotNull(
                 selfDestructLambdaEnv, "HMRC_ITSA_PROPERTY_STACK_NAME", props.sharedNames().hmrcItsaPropertyStackId);
         putIfNotNull(selfDestructLambdaEnv, "HMRC_ITSA_ADD_ONS_STACK_NAME", props.sharedNames().hmrcItsaAddOnsStackId);
+        putIfNotNull(
+                selfDestructLambdaEnv, "HMRC_ITSA_ACCOUNTS_STACK_NAME", props.sharedNames().hmrcItsaAccountsStackId);
         putIfNotNull(selfDestructLambdaEnv, "COMPANIES_HOUSE_STACK_NAME", props.sharedNames().companiesHouseStackId);
         putIfNotNull(selfDestructLambdaEnv, "ACCOUNT_STACK_NAME", props.sharedNames().accountStackId);
         putIfNotNull(selfDestructLambdaEnv, "BILLING_STACK_NAME", props.sharedNames().billingStackId);

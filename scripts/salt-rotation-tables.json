@@ -233,6 +233,30 @@
       "sortKey": "requestId"
     },
     {
+      "table": "hmrc-itsa-account-balance-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-account-payments-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-account-charge-history-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-coding-out-amounts-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-coding-out-status-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-penalties-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
       "table": "companies-house-accounts-async-requests",
       "sortKey": "requestId"
     },

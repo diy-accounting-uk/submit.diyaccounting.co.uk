@@ -78,6 +78,7 @@ class MetricFilterLogGroupCdkResourceTest {
                 submitApplication.hmrcItsaStack,
                 submitApplication.hmrcItsaPropertyStack,
                 submitApplication.hmrcItsaAddOnsStack,
+                submitApplication.hmrcItsaAccountsStack,
                 submitApplication.companiesHouseStack,
                 submitApplication.accountStack,
                 submitApplication.billingStack,
