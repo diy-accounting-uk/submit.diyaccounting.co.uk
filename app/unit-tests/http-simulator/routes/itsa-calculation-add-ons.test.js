@@ -174,4 +174,34 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
     });
     expect(after.body.calculation.employmentAndPensionsIncome).toBeUndefined();
   });
+
+  test("relief at source contributions are reliefs, and the other pension payments are deductions beside the personal allowance", async () => {
+    await request(app)
+      .put(`/individuals/reliefs/pensions/${NINO}/${TAX_YEAR}`)
+      .send({
+        pensionReliefs: {
+          regularPensionContributions: 1200,
+          oneOffPensionContributionsPaid: 300,
+          retirementAnnuityPayments: 600,
+          paymentToEmployersSchemeNoTaxRelief: 250,
+          overseasPensionSchemeContributions: 150,
+        },
+      });
+
+    const { body } = await retrieveCalculation(app);
+
+    expect(body.calculation.pensionContributionReliefs).toEqual({
+      totalPensionContributionReliefs: 1500,
+      pensionContributionDetail: { regularPensionContributions: 1200, oneOffPensionContributionsPaid: 300 },
+    });
+    expect(body.calculation.allowancesAndDeductions).toEqual({
+      personalAllowance: 12570,
+      pensionContributions: 1000,
+      pensionContributionsDetail: {
+        retirementAnnuityPayments: 600,
+        paymentToEmployersSchemeNoTaxRelief: 250,
+        overseasPensionSchemeContributions: 150,
+      },
+    });
+  });
 });

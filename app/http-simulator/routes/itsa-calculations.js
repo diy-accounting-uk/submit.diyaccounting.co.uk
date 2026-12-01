@@ -13,7 +13,7 @@ import {
   getCalculationForScenario,
   getFinalDeclarationErrorForScenario,
 } from "../scenarios/itsa-calculations.js";
-import { addOnSectionsOf } from "../scenarios/itsa-calculation-add-ons.js";
+import { applyAddOns } from "../scenarios/itsa-calculation-add-ons.js";
 
 const TRIGGER_CALCULATION_TYPES = ["in-year", "intent-to-finalise", "intent-to-amend"];
 const FINAL_DECLARATION_CALCULATION_TYPES = ["final-declaration", "confirm-amendment"];
@@ -107,7 +107,7 @@ export function apiEndpoint(app) {
       return res.status(result.status).json(result.body);
     }
     if (reflectsHeldAddOns(govTestScenario)) {
-      Object.assign(result.calculation.calculation, addOnSectionsOf(nino, taxYear));
+      applyAddOns(result.calculation.calculation, nino, taxYear);
     }
 
     res.setHeader("Content-Type", "application/json");

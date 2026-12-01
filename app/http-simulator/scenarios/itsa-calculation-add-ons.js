@@ -110,25 +110,33 @@ function foreignPensionsSection(nino, taxYear) {
   };
 }
 
+// Relief at source contributions are pension contribution reliefs; retirement annuity payments,
+// payments to an employer's scheme with no tax relief and overseas scheme contributions are
+// deductions from income, in allowancesAndDeductions.
+const RELIEF_AT_SOURCE_FIELDS = ["regularPensionContributions", "oneOffPensionContributionsPaid"];
+const PENSION_DEDUCTION_FIELDS = ["retirementAnnuityPayments", "paymentToEmployersSchemeNoTaxRelief", "overseasPensionSchemeContributions"];
+
+function heldFields(reliefs, fields) {
+  return Object.fromEntries(fields.filter((field) => reliefs[field] !== undefined).map((field) => [field, reliefs[field]]));
+}
+
 function pensionReliefsSection(nino, taxYear) {
   const reliefs = getReliefOrCharge("pensionReliefs", nino, taxYear)?.body?.pensionReliefs;
-  if (!reliefs) return {};
-  const pensionContributionDetail = Object.fromEntries(
-    [
-      "regularPensionContributions",
-      "oneOffPensionContributionsPaid",
-      "retirementAnnuityPayments",
-      "paymentToEmployersSchemeNoTaxRelief",
-      "overseasPensionSchemeContributions",
-    ]
-      .filter((field) => reliefs[field] !== undefined)
-      .map((field) => [field, reliefs[field]]),
-  );
+  if (!reliefs) return { section: {}, deductions: {} };
+  const pensionContributionDetail = heldFields(reliefs, RELIEF_AT_SOURCE_FIELDS);
+  const pensionContributionsDetail = heldFields(reliefs, PENSION_DEDUCTION_FIELDS);
   return {
-    pensionContributionReliefs: {
-      totalPensionContributionReliefs: sum(Object.values(pensionContributionDetail)),
-      pensionContributionDetail,
-    },
+    section: Object.keys(pensionContributionDetail).length
+      ? {
+          pensionContributionReliefs: {
+            totalPensionContributionReliefs: sum(Object.values(pensionContributionDetail)),
+            pensionContributionDetail,
+          },
+        }
+      : {},
+    deductions: Object.keys(pensionContributionsDetail).length
+      ? { pensionContributions: sum(Object.values(pensionContributionsDetail)), pensionContributionsDetail }
+      : {},
   };
 }
 
@@ -176,12 +184,13 @@ function childBenefitChargeSection(nino, taxYear) {
 export function addOnSectionsOf(nino, taxYear) {
   const held = normalisedNino(nino);
   const employments = employmentsSection(held, taxYear);
+  const pensionReliefs = pensionReliefsSection(held, taxYear);
   const sections = {
     ...dividendsSection(held, taxYear),
     ...savingsSection(held, taxYear),
     ...employments.section,
     ...foreignPensionsSection(held, taxYear),
-    ...pensionReliefsSection(held, taxYear),
+    ...pensionReliefs.section,
     ...giftAidSection(held, taxYear),
     ...stateBenefitsSection(held, taxYear),
     ...childBenefitChargeSection(held, taxYear),
@@ -195,5 +204,21 @@ export function addOnSectionsOf(nino, taxYear) {
     ...(employments.tax.some((entry) => entry.occupationalPension) ? { occupationalPensions } : {}),
   };
   if (Object.keys(taxDeductedAtSource).length) sections.taxDeductedAtSource = taxDeductedAtSource;
+  if (Object.keys(pensionReliefs.deductions).length) sections.allowancesAndDeductions = pensionReliefs.deductions;
   return sections;
+}
+
+/**
+ * A calculation with the add-ons held for its NINO and tax year in their sections. Sections the
+ * add-ons and the example share (allowancesAndDeductions) keep the example's own fields.
+ * @param {Object} calculation - the calculation object of a retrieve body, changed in place
+ * @param {string} nino
+ * @param {string} taxYear
+ * @returns {Object} the same calculation object
+ */
+export function applyAddOns(calculation, nino, taxYear) {
+  const { allowancesAndDeductions, ...sections } = addOnSectionsOf(nino, taxYear);
+  Object.assign(calculation, sections);
+  if (allowancesAndDeductions) calculation.allowancesAndDeductions = { ...calculation.allowancesAndDeductions, ...allowancesAndDeductions };
+  return calculation;
 }
