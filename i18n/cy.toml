@@ -32530,3 +32530,47 @@ cy = '''Methwyd â chadw’r Tâl Budd-dal Plant Incwm Uchel.'''
 [strings."itsa-reliefs.service-delete-child-benefit-charge"]
 hash = "0104d27d474a"
 cy = '''Methwyd â dileu’r Tâl Budd-dal Plant Incwm Uchel.'''
+
+[strings."itsa-dashboard.year-to-date-757fd1"]
+hash = "757fd1902294"
+cy = '''Y flwyddyn hyd yn hyn'''
+
+[strings."itsa-dashboard.business-76f68a"]
+hash = "76f68a75f01e"
+cy = '''Busnes'''
+
+[strings."itsa-dashboard.income-51595d"]
+hash = "51595db91914"
+cy = '''Incwm'''
+
+[strings."itsa-dashboard.expenses-d31141"]
+hash = "d311416fa3aa"
+cy = '''Treuliau'''
+
+[strings."itsa-dashboard.profit-or-loss-ef75f9"]
+hash = "ef75f9f28c90"
+cy = '''Elw neu golled'''
+
+[strings."itsa-dashboard.year-to-date-loss"]
+hash = "c979d4dc39d7"
+cy = '''Colled {amount}'''
+
+[strings."itsa-dashboard.year-to-date-profit"]
+hash = "fe7ff0b9e8e6"
+cy = '''Elw {amount}'''
+
+[strings."itsa-dashboard.year-to-date-tax-year"]
+hash = "2aa3934d6e06"
+cy = '''Blwyddyn dreth {year}.'''
+
+[strings."itsa-dashboard.year-to-date-none"]
+hash = "89ffccad04ed"
+cy = '''Dim diweddariadau ar gyfer y flwyddyn hon eto'''
+
+[strings."itsa-dashboard.year-to-date-failed"]
+hash = "67f5d519d21c"
+cy = '''Methwyd â darllen ffigurau’r flwyddyn hyd yn hyn'''
+
+[strings."itsa-reliefs.service-retrieve-income-summary"]
+hash = "c69631b6182c"
+cy = '''Methwyd â nôl ffigurau’r flwyddyn hyd yn hyn.'''
