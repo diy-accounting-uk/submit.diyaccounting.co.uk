@@ -166,7 +166,7 @@ class OpsStackTest {
         for (var canary : canaries.values()) {
             @SuppressWarnings("unchecked")
             var properties = (Map<String, Object>) canary.get("Properties");
-            assertEquals("syn-nodejs-puppeteer-12.0", properties.get("RuntimeVersion"));
+            assertEquals("syn-nodejs-puppeteer-13.0", properties.get("RuntimeVersion"));
             assertEquals("AUTOMATIC", properties.get("ProvisionedResourceCleanup"));
         }
     }
