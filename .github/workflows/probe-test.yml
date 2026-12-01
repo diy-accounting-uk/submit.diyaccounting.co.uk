@@ -58,6 +58,7 @@ on:
           - 'itsaLossesAndClaimsBehaviour'
           - 'itsaAnnualSubmissionBehaviour'
           - 'itsaFinalDeclarationBehaviour'
+          - 'itsaCisDeductionsBehaviour'
           - 'getVatReturnBehaviour'
           - 'postVatReturnFraudPreventionHeadersBehaviour'
           - 'submitVatBehaviour'
