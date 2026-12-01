@@ -17,7 +17,7 @@
 
 > IP1: "Approve test and live" — the Stripe prices.
 
-> 2026-12-01: PII14 "Fold both into PII14" (the Payslips recovery and a bank code for 2160); CT35's open requirements "a, b, c and d join cairn"; PII9's gaps "Board the gaps into cairn"; SDST feedback "Draft it now".
+> 2026-12-01: AL42 "Raise to 25" (the MCP function's reserved concurrency) joins W2. PII14 "Fold both into PII14" (the Payslips recovery and a bank code for 2160); CT35's open requirements "a, b, c and d join cairn"; PII9's gaps "Board the gaps into cairn"; SDST feedback "Draft it now".
 
 (operator, 2026-11-30)
 
@@ -35,7 +35,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 |---|---|---|
 | spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP11 | 23 |
 | diy-accounting-archive | ARC1 | 1 |
-| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, PII5, PII21, GAP17, GAP18, PII10 | 35 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, PII5, PII21, GAP17, GAP18, PII10 | 36 |
 
 **Beside** (no pull request; each writes a plan section or a private file, pushed to `main` or the private repository by the docs exception, or runs reads and approved writes):
 
@@ -74,7 +74,7 @@ State: building. Wave branch `claude/cairn-w01` (a0be4c32a) in `../spreadsheets.
 |---|---|---|---|
 | journals | PII2 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-queries.js` |
 
-State: pending
+State: building, started ahead of W1's gate on its tip `claude/cairn-w01-a114525` (a11452589): account-reads (ISA2) on flint, ct-journey (CT35a, CT35d, CT35b) on dusk, gaap-going-concern (GAP12) on indigo, mcp-capacity (AL42) on epoch, cis (IAX2) on maple from `claude/harbour-integrate-ses1`.
 
 **W3** (from W2's gated tip; PII13's design is on `main`)
 
@@ -179,6 +179,7 @@ IAX1's design names the files: IAX2 and IAX3 build `HmrcItsaAddOnsStack`, IAX4 a
 | cis | IAX2 | Sonnet | the CIS client, its simulator routes, its page section, its behaviour suite, `HmrcItsaAddOnsStack.java` and its names and test, its routes in `ApiRoutesStack.java`, its tables in `DataStack.java` and `DataNames.java`, the resource counts in `infra/test/java`, `playwright.config.js`, `package.json` scripts |
 | ct-journey | CT35a, then CT35d, then CT35b | Sonnet | `web/public/lib/ct600-fields.js`, `web/public/companies-house/fileCompanyTaxReturn.page.js`, `web/unit-tests/ct600-fields.test.js`, `app/unit-tests/services/ct600Figures.test.js`, `app/unit-tests/services/ct600Xml.test.js`, `web/browser-tests/fileCompanyTaxReturn.browser.test.js`, the practice browser test |
 | gaap-going-concern | GAP12 | Sonnet | `web/public/companies-house/fileMicroEntityAccounts.html` and `.page.js`, `fileSmallCompanyAccounts.html` and `.page.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `web/public/lib/standard-wording.js`, `app/test-helpers/accountsDocumentCases.js`, their unit and browser tests |
+| mcp-capacity | AL42 | Haiku | `infra/main/java/co/uk/diyaccounting/submit/stacks/McpStack.java`, `infra/test/java/co/uk/diyaccounting/submit/stacks/McpStackTest.java` |
 
 State: pending
 
