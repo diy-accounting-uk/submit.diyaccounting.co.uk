@@ -239,7 +239,7 @@ describe("productCatalogHelper", () => {
     const activity = catalog.activities.find((a) => a.id === "itsa-income");
     expect(activity.tokenCost).toBe(0);
     expect(activity.paths).toEqual(["hmrc/itsa/income.html"]);
-    expect(bundlesForActivity(catalog, "itsa-income")).toEqual(bundlesForActivity(catalog, "self-employed"));
+    expect(bundlesForActivity(catalog, "itsa-income")).toEqual(bundlesForActivity(catalog, "itsa-cis"));
     expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
     expect(activity.environments).not.toContain("prod");
   });

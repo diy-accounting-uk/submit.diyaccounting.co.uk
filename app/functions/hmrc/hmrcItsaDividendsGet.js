@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
-// @capability HMRC-45 Manage a person's dividends, savings, employment and pensions income for Income Tax
+// @capability HMRC-46 Manage a person's dividends, savings, employment and pensions income for Income Tax
 // - **Use when:** a person's Income Tax year needs the UK dividends, UK savings interest, PAYE employment pay or foreign pensions HMRC holds for it read, added, changed or removed.
 // - **Does:** Sixteen async Lambdas on the shared add-on request path (app/services/itsaAddOnRequest.js) call HMRC's Dividends Income, Savings Income, Employments Income and Pensions Income APIs, version 2.0: the UK dividends summary (GET, PUT, DELETE); the UK savings accounts (list, add) and each account's interest for a year (GET, PUT); the employments list, a custom employment (add, delete), an employment's pay and tax (GET, PUT) and ignore or unignore of an HMRC employment; and the foreign pensions and overseas pension contributions (GET, PUT, DELETE). A write keeps a receipt. web/public/hmrc/itsa/income.html offers the four sections.
 // - **Run:** `npm run test:itsaIncomeBehaviour-simulator`; `npx vitest run app/unit-tests/functions/hmrcItsaIncome.test.js`
