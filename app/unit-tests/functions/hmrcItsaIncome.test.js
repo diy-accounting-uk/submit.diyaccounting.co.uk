@@ -279,14 +279,89 @@ describe("the income add-on routes", () => {
     expect(hmrcCalls()).toEqual([]);
   });
 
-  test("the employment pay save sends pay and tax, and takes a tax refund below nothing", async () => {
+  test("the employment pay save sends pay, tax and the off-payroll answer, and takes a tax refund below nothing", async () => {
     mockHmrcSuccess(mockFetch, {});
     await employmentPayPut.ingestHandler(
-      writeEvent("PUT", { employmentId: EMPLOYMENT_ID, taxablePayToDate: 21000, totalTaxToDate: -120.5 }),
+      writeEvent("PUT", { employmentId: EMPLOYMENT_ID, taxablePayToDate: 21000, totalTaxToDate: -120.5, offPayrollWorker: false }),
     );
     const call = onlyHmrcCall();
     expect(call.url.endsWith(`/${EMPLOYMENT_ID}/financial-details`)).toBe(true);
-    expect(call.body).toEqual({ employment: { pay: { taxablePayToDate: 21000, totalTaxToDate: -120.5 } } });
+    expect(call.body).toEqual({ employment: { pay: { taxablePayToDate: 21000, totalTaxToDate: -120.5 }, offPayrollWorker: false } });
+  });
+
+  test("the employment pay save needs the off-payroll answer from 2023-24", async () => {
+    const response = await employmentPayPut.ingestHandler(
+      writeEvent("PUT", { employmentId: EMPLOYMENT_ID, taxablePayToDate: 21000, totalTaxToDate: 100 }),
+    );
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response).message).toContain("offPayrollWorker");
+    expect(hmrcCalls()).toEqual([]);
+  });
+
+  test("the employment pay save leaves the off-payroll answer out before 2023-24, and refuses one sent", async () => {
+    mockHmrcSuccess(mockFetch, {});
+    await employmentPayPut.ingestHandler(
+      writeEvent("PUT", { taxYear: "2022-23", employmentId: EMPLOYMENT_ID, taxablePayToDate: 21000, totalTaxToDate: 100 }),
+    );
+    expect(onlyHmrcCall().body).toEqual({ employment: { pay: { taxablePayToDate: 21000, totalTaxToDate: 100 } } });
+    const refused = await employmentPayPut.ingestHandler(
+      writeEvent("PUT", {
+        taxYear: "2022-23",
+        employmentId: EMPLOYMENT_ID,
+        taxablePayToDate: 1,
+        totalTaxToDate: 1,
+        offPayrollWorker: true,
+      }),
+    );
+    expect(refused.statusCode).toBe(400);
+  });
+
+  test.each([
+    [
+      "the custom employment add",
+      () => employmentsPost,
+      { employerName: "Calder Joinery", startDate: "2025-06-01", occupationalPension: false },
+      "POST",
+    ],
+    [
+      "the employment pay save",
+      () => employmentPayPut,
+      { employmentId: EMPLOYMENT_ID, taxablePayToDate: 1, totalTaxToDate: 1, offPayrollWorker: false },
+      "PUT",
+    ],
+    ["the employment ignore", () => employmentIgnorePost, { employmentId: EMPLOYMENT_ID, ignore: true }, "POST"],
+  ])("%s asks HMRC's sandbox to take a year that has not ended only when told to", async (_name, route, body, method) => {
+    mockHmrcSuccess(mockFetch, {});
+    await route().ingestHandler(writeEvent(method, { ...body, suspendTemporalValidations: true }));
+    expect(hmrcCalls()[0][1].headers["suspend-temporal-validations"]).toBe("true");
+    mockHmrcSuccess(mockFetch, {});
+    await route().ingestHandler(writeEvent(method, body));
+    expect(hmrcCalls()[1][1].headers["suspend-temporal-validations"]).toBeUndefined();
+  });
+
+  test.each([
+    [{ employerRef: "123/AB-12/X" }, null],
+    [{ employerRef: "123/ AB1" }, "employerRef"],
+    [{ payrollId: "PAY-001/A#" }, null],
+    [{ payrollId: "PAY_001" }, "payrollId"],
+    [{ payrollId: "PAY£1" }, "payrollId"],
+  ])("the custom employment add takes HMRC's employer reference and payroll id patterns: %j", async (fields, refused) => {
+    mockHmrcSuccess(mockFetch, { employmentId: EMPLOYMENT_ID });
+    const response = await employmentsPost.ingestHandler(
+      writeEvent("POST", { employerName: "Calder Joinery", startDate: "2025-06-01", occupationalPension: false, ...fields }),
+    );
+    if (refused) {
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain(refused);
+    } else {
+      expect(onlyHmrcCall().body).toMatchObject(fields);
+    }
+  });
+
+  test("an employment id must be HMRC's UUID form", async () => {
+    const response = await employmentsDelete.ingestHandler(queryEvent("DELETE", { employmentId: "4557ecb5-fd32-08cc-01f5-e6acd1099f3c" }));
+    expect(response.statusCode).toBe(400);
+    expect(hmrcCalls()).toEqual([]);
   });
 
   test("the employment pay save needs both figures", async () => {
@@ -352,7 +427,7 @@ describe("the income add-on routes", () => {
     [
       "employment pay",
       employmentPayPut,
-      () => writeEvent("PUT", { employmentId: EMPLOYMENT_ID, taxablePayToDate: 1, totalTaxToDate: 0 }),
+      () => writeEvent("PUT", { employmentId: EMPLOYMENT_ID, taxablePayToDate: 1, totalTaxToDate: 0, offPayrollWorker: false }),
       "itsa-employments",
     ],
     [
@@ -368,6 +443,17 @@ describe("the income add-on routes", () => {
     const receipts = mockSend.mock.calls.filter((call) => call[0] instanceof lib.PutCommand && call[0].input.Item?.receiptId);
     expect(receipts).toHaveLength(1);
     expect(receipts[0][0].input.Item.receipt.receiptKind).toBe(kind);
+  });
+
+  test("the pensions save refuses a double taxation country code HMRC would refuse", async () => {
+    const response = await pensionsIncomePut.ingestHandler(
+      writeEvent("PUT", {
+        overseasPensionContributions: [{ exemptEmployersPensionContribs: 100, dblTaxationRelief: 10, dblTaxationCountryCode: "France" }],
+      }),
+    );
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response).message).toContain("dblTaxationCountryCode");
+    expect(hmrcCalls()).toEqual([]);
   });
 
   test("a read keeps no submission record", async () => {

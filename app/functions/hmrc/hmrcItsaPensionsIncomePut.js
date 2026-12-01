@@ -45,6 +45,10 @@ export function extractAndValidateParameters(event, errorMessages) {
     const name = `overseasPensionContributions[${index}]`;
     const exempt = moneyField(contribution?.exemptEmployersPensionContribs, `${name}.exemptEmployersPensionContribs`, errorMessages);
     if (exempt === null) errorMessages.push(`Enter ${name}.exemptEmployersPensionContribs`);
+    const dblTaxationCountryCode = contribution?.dblTaxationCountryCode;
+    if (dblTaxationCountryCode && !COUNTRY_CODE.test(dblTaxationCountryCode)) {
+      errorMessages.push(`${name}.dblTaxationCountryCode must be a three-letter country code`);
+    }
     for (const field of CONTRIBUTION_TEXT_FIELDS) {
       const value = contribution?.[field];
       if (value && (!CONTRIBUTION_TEXT.test(value) || !value.trim())) errorMessages.push(`${name}.${field} is not in HMRC's format`);

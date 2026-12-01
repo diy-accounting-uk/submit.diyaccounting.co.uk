@@ -14,6 +14,9 @@ export function apiEndpoint(app) {
 }
 /* v8 ignore stop */
 
+// HMRC's financial details take offPayrollWorker from 2023-24, and refuse it before.
+const FIRST_OFF_PAYROLL_TAX_YEAR = "2023-24";
+
 export function extractAndValidateParameters(event, errorMessages) {
   const parameters = addOnParameters(event, errorMessages);
   const { employmentId } = parameters.body;
@@ -23,7 +26,16 @@ export function extractAndValidateParameters(event, errorMessages) {
   const totalTaxToDate = moneyField(parameters.body.totalTaxToDate, "totalTaxToDate", errorMessages, { negative: true });
   if (taxablePayToDate === null) errorMessages.push("Enter taxablePayToDate");
   if (totalTaxToDate === null) errorMessages.push("Enter totalTaxToDate");
-  return { ...parameters, body: undefined, employmentId, pay: { taxablePayToDate, totalTaxToDate } };
+  const { offPayrollWorker } = parameters.body;
+  const asksOffPayroll = Boolean(parameters.taxYear) && parameters.taxYear >= FIRST_OFF_PAYROLL_TAX_YEAR;
+  if (asksOffPayroll && typeof offPayrollWorker !== "boolean") {
+    errorMessages.push(`offPayrollWorker must be true or false from ${FIRST_OFF_PAYROLL_TAX_YEAR}`);
+  }
+  if (!asksOffPayroll && offPayrollWorker !== undefined && offPayrollWorker !== null) {
+    errorMessages.push(`offPayrollWorker is not part of the financial details before ${FIRST_OFF_PAYROLL_TAX_YEAR}`);
+  }
+  const employment = { pay: { taxablePayToDate, totalTaxToDate }, ...(asksOffPayroll ? { offPayrollWorker } : {}) };
+  return { ...parameters, body: undefined, employmentId, employment };
 }
 
 export const { send, ingestHandler, workerHandler } = defineAddOnRoute({
@@ -33,8 +45,9 @@ export const { send, ingestHandler, workerHandler } = defineAddOnRoute({
     method: "PUT",
     path: `/individuals/employments-income/${payload.nino}/${payload.taxYear}/${payload.employmentId}/financial-details`,
     version: EMPLOYMENTS_API_VERSION,
-    body: { employment: { pay: payload.pay } },
+    body: { employment: payload.employment },
     event: "itsa-employment-pay-saved",
     receiptKind: "itsa-employments",
+    suspendTemporalValidations: payload.suspendTemporalValidations,
   }),
 });

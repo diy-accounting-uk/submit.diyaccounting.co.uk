@@ -8,7 +8,7 @@ import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { addOnParameters, defineAddOnRoute } from "../../services/itsaAddOnRequest.js";
 
 export const EMPLOYMENTS_API_VERSION = "2.0";
-export const EMPLOYMENT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const EMPLOYMENT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /* v8 ignore start */
 export function apiEndpoint(app) {

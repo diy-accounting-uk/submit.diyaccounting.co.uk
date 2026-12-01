@@ -68,7 +68,7 @@ export function addOnParameters(event, errorMessages, { taxYear: needsTaxYear = 
     }
   }
   const source = method === "POST" || method === "PUT" ? body : event.queryStringParameters || {};
-  const { nino, taxYear, runFraudPreventionHeaderValidation } = source;
+  const { nino, taxYear, runFraudPreventionHeaderValidation, suspendTemporalValidations } = source;
   if (!nino) errorMessages.push("Missing nino parameter");
   else if (!isValidNino(nino)) errorMessages.push("Invalid nino format");
   if (!taxYear) {
@@ -85,6 +85,7 @@ export function addOnParameters(event, errorMessages, { taxYear: needsTaxYear = 
     hmrcAccount,
     testScenario: (event.queryStringParameters || {})["Gov-Test-Scenario"] || source.testScenario,
     runFraudPreventionHeaderValidation: runFraudPreventionHeaderValidation === true || runFraudPreventionHeaderValidation === "true",
+    suspendTemporalValidations: suspendTemporalValidations === true || suspendTemporalValidations === "true",
     body,
   };
 }
@@ -110,9 +111,10 @@ function serializable(hmrcResponse) {
  * @param {object} [call.body] - the JSON a write sends
  * @param {string} call.event - the activity event a success publishes
  * @param {string} [call.receiptKind] - for a write, the kind its submission record carries
+ * @param {boolean} [call.suspendTemporalValidations] - asks HMRC's sandbox to take a write for a tax year that has not ended; production ignores it
  * @returns {Promise<{hmrcResponse: object, data: object|null}>}
  */
-export async function callAddOnApi(payload, { method, path, version, body, event, receiptKind }) {
+export async function callAddOnApi(payload, { method, path, version, body, event, receiptKind, suspendTemporalValidations }) {
   const { hmrcAccessToken, govClientHeaders, testScenario, hmrcAccount, userSub, requestId, traceparent, correlationId } = payload;
   if (hmrcAccount === "synthetic" && payload.runFraudPreventionHeaderValidation) {
     try {
@@ -130,6 +132,7 @@ export async function callAddOnApi(payload, { method, path, version, body, event
   /* v8 ignore stop */
 
   const headers = buildHmrcHeaders(hmrcAccessToken, govClientHeaders, testScenario, requestId, traceparent, correlationId, version);
+  if (suspendTemporalValidations) headers["suspend-temporal-validations"] = "true";
   let hmrcResponse;
   let data;
   if (method === "GET") {

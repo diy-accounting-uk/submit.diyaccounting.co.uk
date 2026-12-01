@@ -32,5 +32,6 @@ export const { send, ingestHandler, workerHandler } = defineAddOnRoute({
     body: {},
     event: payload.ignore ? "itsa-employment-ignored" : "itsa-employment-unignored",
     receiptKind: "itsa-employments",
+    suspendTemporalValidations: payload.suspendTemporalValidations,
   }),
 });

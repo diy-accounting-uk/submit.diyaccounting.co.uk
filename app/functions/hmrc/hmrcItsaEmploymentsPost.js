@@ -8,7 +8,8 @@ import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { addOnParameters, defineAddOnRoute, presentFields } from "../../services/itsaAddOnRequest.js";
 import { EMPLOYMENTS_API_VERSION } from "./hmrcItsaEmploymentsGet.js";
 
-const EMPLOYER_REF = /^\d{3}\/[A-Za-z0-9 ]{1,10}$/;
+const EMPLOYER_REF = /^\d{3}\/[^ ].{0,9}$/;
+const PAYROLL_ID = /^[A-Za-z0-9 .,\-()/=!"%&*;<>'+:?#]{0,38}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /* v8 ignore start */
@@ -23,10 +24,11 @@ export function extractAndValidateParameters(event, errorMessages) {
   if (typeof employerName !== "string" || !/^.{1,74}$/.test(employerName.trim()))
     errorMessages.push("employerName must be 1 to 74 characters");
   if (employerRef && !EMPLOYER_REF.test(employerRef))
-    errorMessages.push("employerRef must be three numbers, a slash and up to ten letters or numbers");
+    errorMessages.push("employerRef must be three numbers, a slash and up to ten characters that do not start with a space");
   if (!ISO_DATE.test(startDate ?? "")) errorMessages.push("startDate must be a date, YYYY-MM-DD");
   if (cessationDate && !ISO_DATE.test(cessationDate)) errorMessages.push("cessationDate must be a date, YYYY-MM-DD");
-  if (payrollId && !/^.{1,38}$/.test(payrollId)) errorMessages.push("payrollId must be 1 to 38 characters");
+  if (payrollId && !PAYROLL_ID.test(payrollId))
+    errorMessages.push("payrollId must be up to 38 letters, numbers, spaces and . , - ( ) / = ! \" % & * ; < > ' + : ? #");
   if (typeof occupationalPension !== "boolean") errorMessages.push("occupationalPension must be true or false");
   const employment = presentFields({
     employerRef: employerRef || null,
@@ -49,5 +51,6 @@ export const { send, ingestHandler, workerHandler } = defineAddOnRoute({
     body: payload.employment,
     event: "itsa-employment-added",
     receiptKind: "itsa-employments",
+    suspendTemporalValidations: payload.suspendTemporalValidations,
   }),
 });
