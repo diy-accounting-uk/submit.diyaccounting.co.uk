@@ -21664,30 +21664,6 @@ cy = '''<strong>Dogfennaeth yr API (/docs/api/):</strong> Cydran trydydd parti a
 hash = "097e6210173d"
 cy = '''<strong>Canlyniadau profion (/tests/):</strong> Adroddiadau profion a gynhyrchir ar gyfer datblygwyr'''
 
-[strings."accessibility.compatibility-b37ddf"]
-hash = "b37ddf1f6e0f"
-cy = '''Cydnawsedd'''
-
-[strings."accessibility.this-website-is-designed-to-be-853a89"]
-hash = "853a892b4db2"
-cy = '''Mae’r wefan hon wedi’i dylunio i fod yn gydnaws â’r technolegau cynorthwyol canlynol:'''
-
-[strings."accessibility.screen-readers-nvda-jaws-voiceover-talkback-c4d52f"]
-hash = "c4d52f2724b1"
-cy = '''Rhaglenni darllen sgrin (NVDA, JAWS, VoiceOver, TalkBack)'''
-
-[strings."accessibility.screen-magnification-software-006021"]
-hash = "0060213c5562"
-cy = '''Meddalwedd chwyddo sgrin'''
-
-[strings."accessibility.speech-recognition-software-ba309a"]
-hash = "ba309a387e9c"
-cy = '''Meddalwedd adnabod llais'''
-
-[strings."accessibility.keyboard-only-navigation-01f2c0"]
-hash = "01f2c0cb19d9"
-cy = '''Gwe-lywio â bysellfwrdd yn unig'''
-
 [strings."accessibility.browser-support-2bd218"]
 hash = "2bd218b87fe8"
 cy = '''Porwyr a gefnogir'''
@@ -21763,10 +21739,6 @@ cy = '''Gweithdrefn gorfodi'''
 [strings."accessibility.if-you-are-not-satisfied-with-fec9b4"]
 hash = "fec9b4375122"
 cy = '''Os nad ydych yn fodlon â’n hymateb i’ch pryder am hygyrchedd, gallwch godi’r mater gyda’r <a href="https://www.equalityadvisoryservice.com/" target="_blank" rel="noopener">Gwasanaeth Cynghori a Chefnogi Cydraddoldeb (EASS)</a> (yn Saesneg).'''
-
-[strings."accessibility.the-equality-and-human-rights-commission-9ec9d7"]
-hash = "9ec9d7295ec3"
-cy = '''Y Comisiwn Cydraddoldeb a Hawliau Dynol (EHRC) sy’n gyfrifol am orfodi <a href="https://www.legislation.gov.uk/uksi/2018/952/contents/made" target="_blank" rel="noopener" >Rheoliadau Hygyrchedd Cyrff y Sector Cyhoeddus (Gwefannau ac Apiau ar gyfer Dyfeisiau Symudol) (Rhif 2) 2018</a > (yn Saesneg) (y ‘rheoliadau hygyrchedd’). Er nad yw DIY Accounting Limited yn gorff sector cyhoeddus, rydym yn cydymffurfio â’r safonau hyn o’n gwirfodd.'''
 
 [strings."accessibility.compliance-reports-798c08"]
 hash = "798c08bfbe80"
@@ -32034,3 +32006,15 @@ cy = '''<strong>Derbynebau derbyn CThEF</strong>: Ateb CThEF i bob diweddariad c
 [strings."chrome.bundle-resident-se-comp"]
 hash = "a0a1eab90881"
 cy = '''Resident SE (am ddim)'''
+
+[strings."accessibility.assistive-technology-807791"]
+hash = "807791158824"
+cy = '''Technoleg gynorthwyol'''
+
+[strings."accessibility.automated-tests-run-against-this-website-274162"]
+hash = "274162d1c1af"
+cy = '''Mae profion awtomataidd yn rhedeg yn erbyn y wefan hon: Pa11y ac axe-core ar bob tudalen yn eu cwmpas, a Lighthouse ar y tudalennau cartref, amdanom ni, canllaw, cyfraddau a chyflwyno TAW. Mae prawf gan berson sy’n defnyddio technoleg gynorthwyol, fel darllenydd sgrin, chwyddo sgrin, adnabod lleferydd a llywio â bysellfwrdd yn unig, wedi’i gynllunio ac nid yw wedi’i wneud eto.'''
+
+[strings."accessibility.the-equality-and-human-rights-commission-b94149"]
+hash = "b941495d0341"
+cy = '''Y Comisiwn Cydraddoldeb a Hawliau Dynol (EHRC) sy’n gyfrifol am orfodi <a href="https://www.legislation.gov.uk/uksi/2018/952/contents/made" target="_blank" rel="noopener" >Rheoliadau Hygyrchedd Cyrff y Sector Cyhoeddus (Gwefannau ac Apiau ar gyfer Dyfeisiau Symudol) (Rhif 2) 2018</a > (yn Saesneg) (y ‘rheoliadau hygyrchedd’). Nid yw DIY Accounting Limited yn gorff sector cyhoeddus. Rydym yn dilyn y safon y mae’r rheoliadau hyn yn ei defnyddio, WCAG 2.2 Lefel AA, ac nid ydym eto’n hawlio cydymffurfiaeth lawn â hi.'''
