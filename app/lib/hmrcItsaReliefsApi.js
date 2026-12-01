@@ -17,7 +17,14 @@ export const API_VERSIONS = {
   reliefs: "3.0",
   stateBenefits: "2.0",
   charges: "3.0",
+  incomeSummary: "3.0",
 };
+
+export const INCOME_SUMMARY_ACTIVITY_ID = "self-employed-read";
+
+export const TYPES_OF_BUSINESS = ["self-employment", "uk-property", "foreign-property"];
+
+const BUSINESS_ID_PATTERN = /^X[A-Za-z0-9]IS\d{11}$/;
 
 const MONEY_MAXIMUM = 99999999999.99;
 const BENEFIT_ID_PATTERN = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
@@ -58,6 +65,8 @@ export const paths = {
   stateBenefit: ({ nino, taxYear, benefitId }) => `/individuals/state-benefits/${nino}/${taxYear}/${benefitId}`,
   stateBenefitAmounts: ({ nino, taxYear, benefitId }) => `/individuals/state-benefits/${nino}/${taxYear}/${benefitId}/amounts`,
   childBenefitCharge: ({ nino, taxYear }) => `/individuals/charges/high-income-child-benefit/${nino}/${taxYear}`,
+  incomeSummary: ({ nino, typeOfBusiness, taxYear, businessId }) =>
+    `/individuals/self-assessment/income-summary/${nino}/${typeOfBusiness}/${taxYear}/${businessId}`,
 };
 
 function isBlank(value) {
@@ -108,6 +117,16 @@ export function validateBenefitId(fields, errorMessages) {
   if (!benefitId) errorMessages.push("Missing benefitId parameter");
   if (benefitId && !BENEFIT_ID_PATTERN.test(benefitId)) errorMessages.push("Invalid benefitId format");
   return benefitId;
+}
+
+/** The business a Business Income Source Summary is read for: its type and its id. */
+export function validateBusiness(fields, errorMessages) {
+  const { typeOfBusiness, businessId } = fields;
+  if (!typeOfBusiness) errorMessages.push("Missing typeOfBusiness parameter");
+  if (typeOfBusiness && !TYPES_OF_BUSINESS.includes(typeOfBusiness)) errorMessages.push("Invalid typeOfBusiness");
+  if (!businessId) errorMessages.push("Missing businessId parameter");
+  if (businessId && !BUSINESS_ID_PATTERN.test(businessId)) errorMessages.push("Invalid businessId format");
+  return { typeOfBusiness, businessId };
 }
 
 /** The Create and Amend Pensions Reliefs body: pensionReliefs with at least one amount. */

@@ -101,6 +101,7 @@ import * as stateBenefitAmountsPut from "@app/functions/hmrc/hmrcItsaStateBenefi
 import * as childBenefitChargeGet from "@app/functions/hmrc/hmrcItsaChildBenefitChargeGet.js";
 import * as childBenefitChargePut from "@app/functions/hmrc/hmrcItsaChildBenefitChargePut.js";
 import * as childBenefitChargeDelete from "@app/functions/hmrc/hmrcItsaChildBenefitChargeDelete.js";
+import * as incomeSummaryGet from "@app/functions/hmrc/hmrcItsaIncomeSummaryGet.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -217,6 +218,14 @@ const CASES = [
     method: "DELETE",
     version: "3.0",
     path: `${BASE}/charges/high-income-child-benefit/${NINO}/${TAX_YEAR}`,
+  },
+  {
+    name: "income summary read",
+    handler: incomeSummaryGet,
+    method: "GET",
+    version: "3.0",
+    path: `${BASE}/self-assessment/income-summary/${NINO}/self-employment/${TAX_YEAR}/XAIS12345678901`,
+    fields: { typeOfBusiness: "self-employment", businessId: "XAIS12345678901" },
   },
 ];
 
@@ -358,9 +367,23 @@ describe("Income Tax reliefs add-on handlers", () => {
   });
 
   test("the route answers 404 where the activity is not listed", async () => {
+    const environmentName = process.env.ENVIRONMENT_NAME;
     process.env.ENVIRONMENT_NAME = "prod";
-    const response = await giftAidGet.ingestHandler(buildEvent(CASES[3]));
-    expect(response.statusCode).toBe(404);
+    try {
+      const response = await giftAidGet.ingestHandler(buildEvent(CASES[3]));
+      expect(response.statusCode).toBe(404);
+      expect(hmrcCalls()).toHaveLength(0);
+    } finally {
+      process.env.ENVIRONMENT_NAME = environmentName;
+    }
+  });
+
+  test("an income summary needs a known type of business and a business id", async () => {
+    const response = await incomeSummaryGet.ingestHandler(
+      buildEvent(CASES[13], { fields: { typeOfBusiness: "partnership", businessId: "123" } }),
+    );
+    expect(response.statusCode).toBe(400);
+    expect(JSON.parse(response.body).message).toMatch(/typeOfBusiness|businessId/);
     expect(hmrcCalls()).toHaveLength(0);
   });
 });

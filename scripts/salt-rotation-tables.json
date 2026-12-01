@@ -269,6 +269,10 @@
       "sortKey": "requestId"
     },
     {
+      "table": "hmrc-itsa-income-summary-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
       "table": "companies-house-accounts-async-requests",
       "sortKey": "requestId"
     },

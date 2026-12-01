@@ -117,6 +117,7 @@ import { apiEndpoint as hmrcItsaStateBenefitAmountsPutApiEndpoint } from "../fun
 import { apiEndpoint as hmrcItsaChildBenefitChargeGetApiEndpoint } from "../functions/hmrc/hmrcItsaChildBenefitChargeGet.js";
 import { apiEndpoint as hmrcItsaChildBenefitChargePutApiEndpoint } from "../functions/hmrc/hmrcItsaChildBenefitChargePut.js";
 import { apiEndpoint as hmrcItsaChildBenefitChargeDeleteApiEndpoint } from "../functions/hmrc/hmrcItsaChildBenefitChargeDelete.js";
+import { apiEndpoint as hmrcItsaIncomeSummaryGetApiEndpoint } from "../functions/hmrc/hmrcItsaIncomeSummaryGet.js";
 import { apiEndpoint as hmrcReceiptGetApiEndpoint } from "../functions/hmrc/hmrcReceiptGet.js";
 import { apiEndpoint as companiesHouseSearchGetApiEndpoint } from "../functions/companies-house/companiesHouseSearchGet.js";
 import { apiEndpoint as companiesHouseCompanyGetApiEndpoint } from "../functions/companies-house/companiesHouseCompanyGet.js";
@@ -516,6 +517,7 @@ hmrcItsaStateBenefitAmountsPutApiEndpoint(app);
 hmrcItsaChildBenefitChargeGetApiEndpoint(app);
 hmrcItsaChildBenefitChargePutApiEndpoint(app);
 hmrcItsaChildBenefitChargeDeleteApiEndpoint(app);
+hmrcItsaIncomeSummaryGetApiEndpoint(app);
 hmrcReceiptGetApiEndpoint(app);
 companiesHouseSearchGetApiEndpoint(app);
 companiesHouseCompanyGetApiEndpoint(app);
