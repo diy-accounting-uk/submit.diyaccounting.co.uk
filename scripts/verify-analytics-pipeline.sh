@@ -9,10 +9,12 @@
 # landed in today's partition and queries it back through the Athena workgroup. Read-only
 # apart from that one event.
 #
-# Usage: scripts/verify-analytics-pipeline.sh [environment-name]
+# Run it from the workflow, which assumes {env}-env-pipeline-verify-role: the activity bus takes
+# a diy.submit event only from a role named {env}-*, so any other caller is refused there.
 #
-#   AWS_PROFILE=diya-submit-ci scripts/verify-analytics-pipeline.sh ci
-#   AWS_PROFILE=diya-submit-prod scripts/verify-analytics-pipeline.sh prod
+#   gh workflow run verify-analytics-pipeline.yml -f environment-name=ci
+#
+# Usage inside that role: scripts/verify-analytics-pipeline.sh [environment-name]
 
 set -euo pipefail
 
@@ -22,6 +24,16 @@ REGION="${AWS_REGION:-eu-west-2}"
 BUFFER_WAIT_SECONDS="${BUFFER_WAIT_SECONDS:-930}"
 
 ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
+CALLER="$(aws sts get-caller-identity --query Arn --output text)"
+case "${CALLER}" in
+  "arn:aws:sts::${ACCOUNT}:assumed-role/${ENV_NAME}-env-pipeline-verify-role/"*) ;;
+  *)
+    echo "Refused: this check runs as ${ENV_NAME}-env-pipeline-verify-role, not ${CALLER}."
+    echo "The activity bus takes its probe event only from that role. Run the workflow:"
+    echo "  gh workflow run verify-analytics-pipeline.yml -f environment-name=${ENV_NAME}"
+    exit 1
+    ;;
+esac
 BUS="${ENV_NAME}-env-activity-bus"
 LAKE="${ENV_NAME}-env-analytics-lake-${ACCOUNT}"
 WORKGROUP="${ENV_NAME}-env-analytics"
