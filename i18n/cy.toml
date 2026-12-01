@@ -32062,18 +32062,6 @@ cy = '''Gwarantau a roddwyd gan y cwmni'''
 hash = "05eb168bbee7"
 cy = '''Atebolrwyddau amodol'''
 
-[strings."ch-micro-entity.financial-commitments-total-8d089e"]
-hash = "8d089e7d9ef6"
-cy = '''Ymrwymiadau ariannol, cyfanswm'''
-
-[strings."ch-micro-entity.guarantees-total-aa574e"]
-hash = "aa574e1afdee"
-cy = '''Gwarantau, cyfanswm'''
-
-[strings."ch-micro-entity.contingent-liabilities-total-ead9b9"]
-hash = "ead9b9bdf9ff"
-cy = '''Atebolrwyddau amodol, cyfanswm'''
-
 [strings."ch-micro-entity.off-balance-sheet-arrangements-84222c"]
 hash = "84222c4e15ca"
 cy = '''Trefniadau oddi ar y fantolen'''
@@ -32101,18 +32089,6 @@ cy = '''Gwarantau a roddwyd gan y cwmni'''
 [strings."ch-small-company.contingent-liabilities-05eb16"]
 hash = "05eb168bbee7"
 cy = '''Atebolrwyddau amodol'''
-
-[strings."ch-small-company.financial-commitments-total-8d089e"]
-hash = "8d089e7d9ef6"
-cy = '''Ymrwymiadau ariannol, cyfanswm'''
-
-[strings."ch-small-company.guarantees-total-aa574e"]
-hash = "aa574e1afdee"
-cy = '''Gwarantau, cyfanswm'''
-
-[strings."ch-small-company.contingent-liabilities-total-ead9b9"]
-hash = "ead9b9bdf9ff"
-cy = '''Atebolrwyddau amodol, cyfanswm'''
 
 [strings."ch-small-company.off-balance-sheet-arrangements-84222c"]
 hash = "84222c4e15ca"
@@ -32153,17 +32129,9 @@ cy = '''gwarantau a roddwyd ar ran cyfarwyddwyr'''
 hash = "be740a084fad"
 cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
 
-[strings."ch-micro-entity.capital-commitments-total-d61721"]
-hash = "d617211053eb"
-cy = '''Ymrwymiadau cyfalaf, cyfanswm'''
-
 [strings."ch-small-company.capital-commitments-not-included-in-the-be740a"]
 hash = "be740a084fad"
 cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
-
-[strings."ch-small-company.capital-commitments-total-d61721"]
-hash = "d617211053eb"
-cy = '''Ymrwymiadau cyfalaf, cyfanswm'''
 
 # == The revision's note of what to enter again: the commitments note, id ch.revision.note-commitments ==
 [strings."ch.revision.note-commitments"]
@@ -32190,3 +32158,72 @@ cy = '''Ychwanegu gwarant arall'''
 [strings."ch.accounts.remove-guarantee"]
 hash = "ab1d095fc0da"
 cy = '''Dileu’r warant hon'''
+
+# == Several items of each kind of commitment on the accounts forms, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.remove-commitment ==
+[strings."ch-micro-entity.financial-commitment-amount-5f69a4"]
+hash = "5f69a4e58130"
+cy = '''Ymrwymiad ariannol, swm'''
+
+[strings."ch-micro-entity.add-another-financial-commitment-43ae9a"]
+hash = "43ae9a4e3adc"
+cy = '''Ychwanegu ymrwymiad ariannol arall'''
+
+[strings."ch-micro-entity.capital-commitment-amount-123aef"]
+hash = "123aef19ccc2"
+cy = '''Ymrwymiad cyfalaf, swm'''
+
+[strings."ch-micro-entity.add-another-capital-commitment-09f415"]
+hash = "09f41502ee62"
+cy = '''Ychwanegu ymrwymiad cyfalaf arall'''
+
+[strings."ch-micro-entity.guarantee-amount-ffca1d"]
+hash = "ffca1d079f38"
+cy = '''Gwarant, swm'''
+
+[strings."ch-micro-entity.add-another-guarantee-given-by-the-a1d1fe"]
+hash = "a1d1fef4f506"
+cy = '''Ychwanegu gwarant arall a roddwyd gan y cwmni'''
+
+[strings."ch-micro-entity.contingent-liability-amount-when-it-can-64a84e"]
+hash = "64a84e45c4da"
+cy = '''Atebolrwydd amodol, swm pan ellir ei amcangyfrif'''
+
+[strings."ch-micro-entity.add-another-contingent-liability-24db00"]
+hash = "24db007e8817"
+cy = '''Ychwanegu atebolrwydd amodol arall'''
+
+[strings."ch-small-company.financial-commitment-amount-5f69a4"]
+hash = "5f69a4e58130"
+cy = '''Ymrwymiad ariannol, swm'''
+
+[strings."ch-small-company.add-another-financial-commitment-43ae9a"]
+hash = "43ae9a4e3adc"
+cy = '''Ychwanegu ymrwymiad ariannol arall'''
+
+[strings."ch-small-company.capital-commitment-amount-123aef"]
+hash = "123aef19ccc2"
+cy = '''Ymrwymiad cyfalaf, swm'''
+
+[strings."ch-small-company.add-another-capital-commitment-09f415"]
+hash = "09f41502ee62"
+cy = '''Ychwanegu ymrwymiad cyfalaf arall'''
+
+[strings."ch-small-company.guarantee-amount-ffca1d"]
+hash = "ffca1d079f38"
+cy = '''Gwarant, swm'''
+
+[strings."ch-small-company.add-another-guarantee-given-by-the-a1d1fe"]
+hash = "a1d1fef4f506"
+cy = '''Ychwanegu gwarant arall a roddwyd gan y cwmni'''
+
+[strings."ch-small-company.contingent-liability-amount-when-it-can-64a84e"]
+hash = "64a84e45c4da"
+cy = '''Atebolrwydd amodol, swm pan ellir ei amcangyfrif'''
+
+[strings."ch-small-company.add-another-contingent-liability-24db00"]
+hash = "24db007e8817"
+cy = '''Ychwanegu atebolrwydd amodol arall'''
+
+[strings."ch.accounts.remove-commitment"]
+hash = "a334dfdbdf1c"
+cy = '''Dileu hwn'''
