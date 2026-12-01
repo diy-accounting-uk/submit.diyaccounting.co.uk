@@ -4,8 +4,9 @@
 // API client for making authorized requests
 
 import { fetchWithId } from "../utils/correlation-utils.js";
-import { ensureSession, isSignInRedirectStarted, isSignInRefused, sendToSignIn, setSignInRefused } from "./auth-service.js";
+import { ensureSession, isSignInRedirectStarted, isSignInRefused, isTokenExpired, sendToSignIn, setSignInRefused } from "./auth-service.js";
 import { serviceOfUrl } from "../utils/dom-utils.js";
+import { getJwtExpiryMs } from "../utils/jwt-utils.js";
 
 // page-chrome.js gives the text in the chosen language; without it the English stands.
 function siteText(id, english, values) {
@@ -232,6 +233,41 @@ function setSessionTokenHeaders(headers) {
   if (idToken && !headers.has("X-Id-Token")) headers.set("X-Id-Token", idToken);
 }
 
+// How close to its expiry a stored token is refreshed before a call sends it.
+const SEND_EXPIRY_MARGIN_MS = 30_000;
+
+function storedToken(name) {
+  try {
+    return localStorage.getItem(name);
+  } catch {
+    return null;
+  }
+}
+
+function expiresWithin(jwt, ms) {
+  const expMs = getJwtExpiryMs(jwt);
+  return Boolean(expMs) && expMs - Date.now() < ms;
+}
+
+// A page loaded on an expired sign-in starts a refresh without waiting for it. A call waits for that
+// refresh (or starts one) when the stored access or ID token is expired or about to be, so it never
+// sends a dead token. A refresh that fails leaves the call to meet the 401 path.
+async function refreshBeforeSending() {
+  const accessToken = storedToken("cognitoAccessToken");
+  const idToken = storedToken("cognitoIdToken");
+  if (!expiresWithin(accessToken, SEND_EXPIRY_MARGIN_MS) && !expiresWithin(idToken, SEND_EXPIRY_MARGIN_MS)) return;
+  await ensureSession({ force: true });
+}
+
+// API Gateway answers the custom authorizer's deny as a 403 whose body is only {"message":"Forbidden"}.
+// Sent with a dead token, that deny means the sign-in expired, not that a bundle is missing; a 403
+// from a handler carries a code or a reason.
+async function isExpiredTokenDeny(response, sentTokens) {
+  if (!sentTokens.some((token) => isTokenExpired(token))) return false;
+  const body = await apiErrorBody(response.clone());
+  return Boolean(body) && Object.keys(body).length === 1 && body.message === "Forbidden";
+}
+
 async function authorizedFetchOnce(input, init) {
   // A sign-in this page already saw refused is refreshed before it is sent again. When it cannot be,
   // the page goes to sign in and sends nothing.
@@ -242,8 +278,10 @@ async function authorizedFetchOnce(input, init) {
     }
     setSignInRefused(false);
   }
+  await refreshBeforeSending();
   const headers = new Headers(init.headers || {});
   setSessionTokenHeaders(headers);
+  const sentTokens = [storedToken("cognitoAccessToken"), storedToken("cognitoIdToken")];
   if (init.fireAndForget) headers.set("x-wait-time-ms", "0");
   headers.set("x-initial-request", "true");
 
@@ -256,14 +294,16 @@ async function authorizedFetchOnce(input, init) {
     first = await executeAsyncRequestPolling(first, input, init, headers);
   }
 
-  // Handle 403 Forbidden - likely missing bundle entitlement
-  if (first.status === 403) {
+  // A 403 is a missing entitlement, unless it is the authorizer refusing a token that expired in
+  // flight, which takes the 401 path below.
+  const expiredTokenDeny = first.status === 403 && (await isExpiredTokenDeny(first, sentTokens));
+  if (first.status === 403 && !expiredTokenDeny) {
     await handle403Error(first.clone());
     return first; // Return the 403 response with body still readable for caller
   }
 
   // Handle 401 Unauthorized - token expired or invalid
-  if (first.status !== 401) return first;
+  if (first.status !== 401 && !expiredTokenDeny) return first;
 
   // One-time retry after forcing refresh
   console.log("Received 401, attempting token refresh...");
@@ -300,6 +340,7 @@ async function authorizedFetchOnce(input, init) {
 
   // A 401 after a real refresh means the session cannot be repaired here
   if (second.status === 401) sendToSignIn();
+  if (second.status === 403) await handle403Error(second.clone());
 
   return second;
 }
@@ -322,6 +363,7 @@ async function isUpstreamRejection(response) {
  */
 export async function fetchWithIdToken(input, init = {}) {
   if (isSignInRedirectStarted()) return leavingForSignIn();
+  await refreshBeforeSending();
   // Helper to get the current idToken
   const getIdToken = () => {
     try {

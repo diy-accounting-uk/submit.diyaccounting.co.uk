@@ -496,16 +496,15 @@ describe("Token refresh on 401 errors", () => {
     it("a failed refresh sends the user to sign in without a retry", async () => {
       storageMock.cognitoAccessToken = expiredJwt();
       storageMock.cognitoIdToken = expiredJwt();
-      fetchMock
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          json: async () => ({ message: "Unauthorized" }),
-          clone() {
-            return this;
-          },
-        })
-        .mockResolvedValueOnce({ ok: false, status: 400, json: async () => ({ error: "invalid_grant" }) });
+      // The refresh before sending fails, the expired token is refused, and nothing can refresh it.
+      fetchMock.mockResolvedValueOnce({ ok: false, status: 400, json: async () => ({ error: "invalid_grant" }) }).mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        json: async () => ({ message: "Unauthorized" }),
+        clone() {
+          return this;
+        },
+      });
       await window.authorizedFetch("/api/v1/bundle");
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expectSignedOutAndSentToSignIn();
@@ -522,13 +521,16 @@ describe("Token refresh on 401 errors", () => {
           return this;
         },
       };
+      const refreshed = { ok: true, status: 200, json: async () => ({ accessToken: liveJwt(), idToken: liveJwt() }) };
+      // The expired token is refreshed before sending; the call is refused, refreshed again and retried once.
       fetchMock
+        .mockResolvedValueOnce(refreshed)
         .mockResolvedValueOnce(unauthorized)
-        .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ accessToken: liveJwt(), idToken: liveJwt() }) })
+        .mockResolvedValueOnce(refreshed)
         .mockResolvedValueOnce(unauthorized);
       const result = await window.fetchWithIdToken("/api/v1/bundle", {});
       expect(result.status).toBe(401);
-      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(fetchMock).toHaveBeenCalledTimes(4);
       expect(window.location.href).toBe("/auth/login.html?next=%2Fbundles.html");
     });
 

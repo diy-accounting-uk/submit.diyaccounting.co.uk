@@ -4,9 +4,9 @@
 // web/unit-tests/api-client-403.test.js
 // @vitest-environment happy-dom
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { showFailure } from "../public/lib/utils/dom-utils.js";
-import { handle403Error } from "../public/lib/services/api-client.js";
+import { authorizedFetch, fetchWithIdToken, handle403Error } from "../public/lib/services/api-client.js";
 
 const shown = () => document.querySelector(".status-message-content")?.textContent ?? "";
 
@@ -47,5 +47,125 @@ describe("handle403Error", () => {
     expect(shown()).toContain("You cannot use this yet");
     expect(shown()).toContain("Your account has no bundle that allows this.");
     expect(shown()).not.toContain("firewall");
+  });
+});
+
+// A JWT whose exp is the given number of seconds from now.
+const jwtExpiringIn = (seconds) => {
+  const encode = (value) => btoa(JSON.stringify(value)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  return `${encode({ alg: "none" })}.${encode({ exp: Math.floor(Date.now() / 1000) + seconds })}.signature`;
+};
+
+const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+describe("a call made on an expired sign-in", () => {
+  const FRESH_ACCESS = jwtExpiringIn(3600);
+  const FRESH_ID = jwtExpiringIn(3600);
+  let calls;
+  let answer;
+
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="statusMessagesContainer"></div>';
+    window.showFailure = showFailure;
+    localStorage.clear();
+    localStorage.setItem("cognitoRefreshToken", "refresh-token");
+    calls = [];
+    answer = () => json(200, { ok: true });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input, init = {}) => {
+        const url = typeof input === "string" ? input : input.url;
+        const headers = new Headers(init.headers || {});
+        calls.push({ url, xAuthorization: headers.get("X-Authorization"), authorization: headers.get("Authorization") });
+        if (url.includes("/api/v1/cognito/token")) {
+          return json(200, { accessToken: FRESH_ACCESS, idToken: FRESH_ID, refreshToken: "refresh-token-2" });
+        }
+        return answer(url, headers);
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it("refreshes the session before the first call, so the call carries the new token", async () => {
+    localStorage.setItem("cognitoAccessToken", jwtExpiringIn(-60));
+    localStorage.setItem("cognitoIdToken", jwtExpiringIn(-60));
+
+    const response = await authorizedFetch("/api/v1/operator/snapshot", { customAuthorizer: true });
+
+    expect(response.status).toBe(200);
+    expect(calls.map((call) => call.url)).toEqual(["/api/v1/cognito/token", "/api/v1/operator/snapshot"]);
+    expect(calls[1].xAuthorization).toBe(`Bearer ${FRESH_ACCESS}`);
+  });
+
+  it("refreshes a token that expires within 30 seconds before the call sends it", async () => {
+    localStorage.setItem("cognitoAccessToken", jwtExpiringIn(10));
+    localStorage.setItem("cognitoIdToken", jwtExpiringIn(3600));
+
+    await authorizedFetch("/api/v1/operator/snapshot");
+
+    expect(calls[0].url).toBe("/api/v1/cognito/token");
+    expect(calls[1].xAuthorization).toBe(`Bearer ${FRESH_ACCESS}`);
+  });
+
+  it("refreshes and retries once when the authorizer refuses a token that expired in flight, and shows no failure", async () => {
+    const sent = jwtExpiringIn(31);
+    localStorage.setItem("cognitoAccessToken", sent);
+    localStorage.setItem("cognitoIdToken", jwtExpiringIn(3600));
+    const realNow = Date.now.bind(Date);
+    answer = (url, headers) => {
+      if (headers.get("X-Authorization") !== `Bearer ${sent}`) return json(200, { panels: [] });
+      // A minute passes before the authorizer reads the token, which has then expired.
+      vi.spyOn(Date, "now").mockImplementation(() => realNow() + 60_000);
+      return json(403, { message: "Forbidden" });
+    };
+
+    const response = await authorizedFetch("/api/v1/operator/snapshot", { customAuthorizer: true });
+
+    expect(response.status).toBe(200);
+    expect(calls.map((call) => [call.url, call.xAuthorization])).toEqual([
+      ["/api/v1/operator/snapshot", `Bearer ${sent}`],
+      ["/api/v1/cognito/token", null],
+      ["/api/v1/operator/snapshot", `Bearer ${FRESH_ACCESS}`],
+    ]);
+    expect(shown()).toBe("");
+    vi.restoreAllMocks();
+  });
+
+  it("keeps the missing-bundle message for a 403 a handler answers with a code", async () => {
+    localStorage.setItem("cognitoAccessToken", FRESH_ACCESS);
+    localStorage.setItem("cognitoIdToken", FRESH_ID);
+    answer = () => json(403, { message: "Forbidden - missing required bundle", code: "BUNDLE_ENTITLEMENT_REQUIRED" });
+
+    const response = await authorizedFetch("/api/v1/hmrc/vat/obligation");
+
+    expect(response.status).toBe(403);
+    expect(calls.map((call) => call.url)).toEqual(["/api/v1/hmrc/vat/obligation"]);
+    expect(shown()).toContain("You cannot use this yet");
+  });
+
+  it("keeps the missing-bundle message for the authorizer's bare 403 when the token sent was alive", async () => {
+    localStorage.setItem("cognitoAccessToken", FRESH_ACCESS);
+    localStorage.setItem("cognitoIdToken", FRESH_ID);
+    answer = () => json(403, { message: "Forbidden" });
+
+    await authorizedFetch("/api/v1/operator/snapshot", { customAuthorizer: true });
+
+    expect(calls.map((call) => call.url)).toEqual(["/api/v1/operator/snapshot"]);
+    expect(shown()).toContain("You cannot use this yet");
+  });
+
+  it("refreshes an expired ID token before a fetchWithIdToken call sends it", async () => {
+    localStorage.setItem("cognitoAccessToken", jwtExpiringIn(-60));
+    localStorage.setItem("cognitoIdToken", jwtExpiringIn(-60));
+
+    const response = await fetchWithIdToken("/api/v1/bundle");
+
+    expect(response.status).toBe(200);
+    expect(calls[0].url).toBe("/api/v1/cognito/token");
+    expect(calls[1].authorization).toBe(`Bearer ${FRESH_ID}`);
   });
 });
