@@ -32316,3 +32316,7 @@ cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cy
 [strings."ch-tax-return.the-supplementary-page-ct600a-for-loans-cb3287"]
 hash = "cb328720749e"
 cy = '''Y dudalen atodol CT600A, ar gyfer benthyciadau i gyfranogwyr. Caiff benthyciad a wnaed ar neu ar ôl 6 Ebrill 2026 ei ffeilio ar 33.75%, nid y gyfradd ddiweddarach o 35.75%, oherwydd mai dim ond 33.75% y mae rheolau ar-lein CThEF yn eu derbyn nes iddynt symud i RIM V1.995; mae’r ffurflen wedyn yn dangos llai o dreth nag sy’n ddyledus, felly diwygiwch hi pan fydd CThEF yn derbyn 35.75%.'''
+
+[strings."ch-tax-return.an-amended-return-for-a-period-7e8686"]
+hash = "7e8686028157"
+cy = '''Ffurflen ddiwygiedig ar gyfer cyfnod a ffeiliwyd eisoes drwy Submit.'''

@@ -99,3 +99,10 @@ describe("the CT600A line", () => {
     expect(line).toContain(`filed at ${(lastRate * 100).toFixed(2)}%`);
   });
 });
+
+describe("the amended return", () => {
+  test("is in what Submit files, as the return's XML files ReturnType amended", () => {
+    expect(CT600_FILES).toContain("An amended return for a period already filed through Submit.");
+    expect(readFileSync(join(APP_DIRECTORY, "services", "ct600Xml.js"), "utf8")).toContain('ReturnType="${amended ? "amended" : "new"}"');
+  });
+});
