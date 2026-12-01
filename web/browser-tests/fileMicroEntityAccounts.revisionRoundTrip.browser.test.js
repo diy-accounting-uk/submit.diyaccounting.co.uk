@@ -113,6 +113,7 @@ async function openAmend(page, receipt) {
 async function fileUnchanged(page) {
   await page.evaluate(() => {
     for (const box of document.querySelectorAll('input[type="checkbox"][id^="statement"]')) box.checked = true;
+    document.getElementById("goingConcernBasisYes").checked = true;
   });
   await page.fill("#revisionNonCompliance", "Nothing changes in the notes.");
   await page.fill("#revisionAmendments", "Nothing changes.");

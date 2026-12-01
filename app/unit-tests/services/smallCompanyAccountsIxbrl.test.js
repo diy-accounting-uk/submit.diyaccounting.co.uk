@@ -942,6 +942,7 @@ describe("the creditor lines, policies, accountants' report and controlling part
   test("tags each policy under its subheading in the order of the note, and the going concern basis true", () => {
     const xhtml = buildSmallCompanyAccounts({
       ...SAMPLE_INPUT,
+      goingConcernBasis: "going-concern",
       goingConcernStatement: "Going on.",
       revenueRecognitionPolicy: "Turnover policy.",
       tangibleFixedAssetsPolicy: "Fixed asset policy.",
@@ -1248,5 +1249,42 @@ describe("the first accounts of a small company", () => {
 
   test("accounts that are not the first carry no date of incorporation", () => {
     expect(buildSmallCompanyAccounts(SAMPLE_INPUT)).not.toContain("DateFormationOrIncorporation");
+  });
+});
+
+describe("the going concern basis of a small company's accounts", () => {
+  const BASIS =
+    "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.";
+
+  test("states the basis under its own heading in the accounting policies note, with the basis fact true", () => {
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "going-concern" });
+    const note = xhtml.slice(xhtml.indexOf("<h4>Going concern</h4>"));
+    expect(xhtml.indexOf("<h4>Basis of preparation</h4>")).toBeLessThan(xhtml.indexOf("<h4>Going concern</h4>"));
+    expect(note).toContain(`<p>${BASIS}</p>`);
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("true");
+    expect(factNames(xhtml)).not.toContain("core:DescriptionGoing-concernStatus");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("states a material uncertainty after the basis, in the director's words tagged as the going concern statement", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The bank facility ends in March & is not yet renewed.",
+    });
+    expect(xhtml).toContain(BASIS);
+    expect(xhtml).toContain(
+      'The directors are aware of material uncertainties that may cast significant doubt on the company\'s ability to continue as a going concern: <ix:nonNumeric name="core:DescriptionGoing-concernStatus" contextRef="y2026">The bank facility ends in March &amp; is not yet renewed.</ix:nonNumeric>',
+    );
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("true");
+    expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionGoing-concernStatus");
+    expect(loadFrcTaxonomyConcepts()).toContain("core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("refuses a material uncertainty with nothing to describe it", () => {
+    expect(() => buildSmallCompanyAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "material-uncertainty" })).toThrow(
+      "A material uncertainty needs goingConcernStatement to describe it",
+    );
   });
 });

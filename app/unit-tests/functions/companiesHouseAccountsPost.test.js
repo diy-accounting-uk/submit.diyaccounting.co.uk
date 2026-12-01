@@ -176,6 +176,7 @@ function buildAccountsBody(overrides = {}) {
       directorsResponsibilities: true,
       microEntityProvisions: true,
     },
+    goingConcernBasis: "going-concern",
     ...overrides,
   };
 }
@@ -205,9 +206,11 @@ function buildSmallCompanyBody(overrides = {}, smallOverrides = {}) {
       directorsResponsibilities: true,
       smallCompaniesRegime: true,
     },
+    goingConcernBasis: undefined,
     smallCompany: {
       principalActivity: "Software consultancy",
       accountingPolicies: "Historical cost convention.",
+      goingConcernBasis: "going-concern",
       directors: ["Jo Director"],
       // The company's first accounts, so they have no prior year.
       dateOfIncorporation: "2025-01-01",
@@ -1228,6 +1231,31 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
     expect(response.statusCode).toBe(200);
     expect(parseResponseBody(response)).toEqual({});
   });
+
+  describe("the going concern answer of a micro-entity filing", () => {
+    test("refuses a filing with no answer, and sends nothing", async () => {
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ goingConcernBasis: undefined }) }));
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain(
+        "Missing or invalid goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis",
+      );
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("refuses a material uncertainty with no description, and sends nothing", async () => {
+      const body = buildAccountsBody({ goingConcernBasis: "material-uncertainty", goingConcernStatement: "  " });
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain("Missing goingConcernStatement - describe the material uncertainty");
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("passes the basis to the micro-entity builder", async () => {
+      await companiesHouseAccountsPostHandler(buildEvent());
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ goingConcernBasis: "going-concern" });
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).not.toHaveProperty("goingConcernStatement");
+    });
+  });
 });
 
 describe("companiesHouseAccountsPost client-scoped requests", () => {
@@ -1700,6 +1728,25 @@ describe("companiesHouseAccountsPost client-scoped requests", () => {
       const response = await companiesHouseAccountsPostHandler(buildEvent({ body: buildSmallCompanyBody({ dormant: true }) }));
       expect(response.statusCode).toBe(400);
       expect(parseResponseBody(response).message).toContain("dormant cannot be combined with smallCompany");
+    });
+
+    test("refuses a small company filing with no going concern answer, and sends nothing", async () => {
+      const body = buildSmallCompanyBody({}, {});
+      delete body.smallCompany.goingConcernBasis;
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain("Missing or invalid smallCompany.goingConcernBasis");
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("files small company accounts that state the material uncertainty in the director's words", async () => {
+      const body = buildSmallCompanyBody();
+      body.smallCompany.goingConcernBasis = "material-uncertainty";
+      body.smallCompany.goingConcernStatement = " The bank facility ends in March. ";
+      await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      const [submission] = mockBuildAccountsSubmission.mock.calls[0];
+      expect(submission.ixbrl).toContain("may cast significant doubt on the company's ability to continue as a going concern:");
+      expect(submission.ixbrl).toMatch(/name="core:DescriptionGoing-concernStatus" contextRef="[^"]+">The bank facility ends in March\.</);
     });
 
     test("a micro-entity filing still goes through the micro-entity builder", async () => {

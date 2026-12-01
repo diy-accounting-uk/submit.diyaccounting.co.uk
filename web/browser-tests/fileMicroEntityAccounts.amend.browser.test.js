@@ -652,6 +652,7 @@ test.describe("File micro-entity accounts page - revising accounts from a receip
     await serveFile(page, "**/lib/accounts-notes-check.js", "lib/accounts-notes-check.js");
     await expect(page.locator("#revisionSection")).toBeVisible();
     for (const statement of await page.locator('input[type="checkbox"][id^="statement"]').all()) await statement.check();
+    await page.check("#goingConcernBasisYes");
     await page.evaluate(() => {
       window.renderMicroEntityAccounts = async (accounts) => ({ ixbrl: await window.buildPreviewIxbrl(accounts) });
     });

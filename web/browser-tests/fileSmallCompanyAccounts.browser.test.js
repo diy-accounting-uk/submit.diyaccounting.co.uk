@@ -536,10 +536,8 @@ test.describe("File small company accounts page", () => {
       await page.evaluate(() => Object.keys(buildAccountsPayload().smallCompany).filter((key) => /Policy|Statement/.test(key))),
     ).toEqual([]);
     await page.locator("#morePolicies summary").click();
-    await page.fill("#goingConcernStatement", "  The company is a going concern.  ");
     await page.fill("#impairmentPolicy", "Assets are reviewed for impairment each year.");
     const smallCompany = await page.evaluate(() => buildAccountsPayload().smallCompany);
-    expect(smallCompany.goingConcernStatement).toBe("The company is a going concern.");
     expect(smallCompany.impairmentPolicy).toBe("Assets are reviewed for impairment each year.");
     expect(smallCompany.revenueRecognitionPolicy).toBeUndefined();
     await page.fill("#propertyPlantEquipmentPolicy", "Cost less depreciation.");
@@ -554,7 +552,6 @@ test.describe("File small company accounts page", () => {
       functionalPresentationCurrencyPolicy: "Pounds sterling.",
     });
     expect(await page.locator("#morePolicies textarea").evaluateAll((boxes) => boxes.map((box) => box.id))).toEqual([
-      "goingConcernStatement",
       "revenueRecognitionPolicy",
       "tangibleFixedAssetsPolicy",
       "propertyPlantEquipmentPolicy",
@@ -605,6 +602,37 @@ test.describe("File small company accounts page", () => {
       "These accounts are unaudited, so this statement does not apply",
     );
     expect(JSON.stringify(await page.evaluate(() => buildAccountsPayload()))).not.toContain("onsistent");
+  });
+
+  test("asks the director for the going concern answer, and requires a description of a material uncertainty", async ({ page }) => {
+    await openFormView(page);
+    await expect(page.locator("#goingConcernBasisYes")).not.toBeChecked();
+    await expect(page.locator("#goingConcernBasisUncertain")).not.toBeChecked();
+    await expect(page.locator("#morePolicies #goingConcernStatement")).toHaveCount(0);
+
+    expect(await page.evaluate(() => window.accountsFormSections.requireGoingConcern())).toBe(false);
+    await expect(page.locator(".error-summary")).toContainText(
+      "Say whether the company can keep going for at least 12 months from the day the directors approve these accounts",
+    );
+
+    await page.check("#goingConcernBasisUncertain");
+    expect(await page.evaluate(() => window.accountsFormSections.requireGoingConcern())).toBe(false);
+    await expect(page.locator(".error-summary")).toContainText("Describe the material uncertainty in the going concern statement");
+
+    await page.fill("#goingConcernStatement", "  The bank facility ends in March and is not yet renewed.  ");
+    expect(await page.evaluate(() => window.accountsFormSections.requireGoingConcern())).toBe(true);
+    const smallCompany = await page.evaluate(() => buildAccountsPayload().smallCompany);
+    expect(smallCompany).toMatchObject({
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The bank facility ends in March and is not yet renewed.",
+    });
+    await page.locator("#goingConcernSection").screenshot({ path: "target/browser-test-results/going-concern/small-company.png" });
+
+    await page.check("#goingConcernBasisYes");
+    await page.fill("#goingConcernStatement", "");
+    expect(await page.evaluate(() => window.accountsFormSections.requireGoingConcern())).toBe(true);
+    expect(await page.evaluate(() => buildAccountsPayload().smallCompany)).toMatchObject({ goingConcernBasis: "going-concern" });
+    expect(await page.evaluate(() => buildAccountsPayload().smallCompany)).not.toHaveProperty("goingConcernStatement");
   });
 });
 

@@ -42,7 +42,7 @@ import { buildMicroEntityAccounts, DORMANT_TRADING_STATUSES } from "../../servic
 import { SHARE_CLASSES, sharesIssuedFor } from "../../../web/public/lib/accounts-notes-check.js";
 import { comparativesFinding, endsWithinFirstFinancialYear, isFirstAccountsPeriod } from "../../../web/public/lib/first-accounts.js";
 import { buildSmallCompanyAccounts } from "../../services/smallCompanyAccountsIxbrl.js";
-import { REGISTERED_OFFICE_FIELDS, readDirectorsAdvances } from "../../services/accountsIxbrlCommon.js";
+import { REGISTERED_OFFICE_FIELDS, readDirectorsAdvances, readGoingConcern } from "../../services/accountsIxbrlCommon.js";
 import { fillRegisteredOffice } from "../../services/registeredOfficeFill.js";
 import { checkWelshCompany, inAccountsLanguage, readDocumentLanguage } from "../../services/accountsLanguage.js";
 import { getCompanyProfile } from "./companiesHouseCompanyGet.js";
@@ -165,8 +165,13 @@ export function readAccountantsReport(value, errorMessages) {
 }
 
 // Extracts and validates the accounts filing request. Shared with the render Lambda, which
-// never needs the company authentication code because it never reaches the gateway.
-export function extractAndValidateAccountsParameters(event, errorMessages, { requireCompanyAuthCode = true, clientId } = {}) {
+// never needs the company authentication code because it never reaches the gateway, and with the
+// Company Tax Return request, whose form asks no going concern question yet.
+export function extractAndValidateAccountsParameters(
+  event,
+  errorMessages,
+  { requireCompanyAuthCode = true, requireGoingConcern = true, clientId } = {},
+) {
   const parsedBody = parseRequestBody(event) || {};
   const {
     companyNumber,
@@ -188,6 +193,8 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     directorsAdvances,
     documentLanguage,
     dateOfIncorporation,
+    goingConcernBasis,
+    goingConcernStatement,
   } = parsedBody;
 
   // A client-scoped request resolves its company number from the client row instead, so the
@@ -259,7 +266,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
   const revisionField = revision ? { revision } : {};
 
   if (isSmallCompany) {
-    const small = extractAndValidateSmallCompany(smallCompany, statementsAccepted, errorMessages, periodStart);
+    const small = extractAndValidateSmallCompany(smallCompany, statementsAccepted, errorMessages, periodStart, { requireGoingConcern });
     return {
       regime: "small-company",
       companyNumber: normalisedCompanyNumber,
@@ -296,6 +303,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
       errorMessages.push(`The user must accept the ${statementKey} statement`);
     }
   }
+  const goingConcern = readGoingConcern(goingConcernBasis, goingConcernStatement, "", errorMessages, { required: requireGoingConcern });
 
   return {
     regime: "micro-entity",
@@ -315,6 +323,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     ...revisionField,
     ...languageField,
     statementsAccepted: statements,
+    ...goingConcern,
     ...(validDirectorsAdvances?.length ? { directorsAdvances: validDirectorsAdvances } : {}),
     ...(isDormant ? { dormant: true, dormantTradingStatus, shareClass, nominalValue: numericNominalValue } : {}),
   };

@@ -803,3 +803,44 @@ describe("the first accounts of a micro-entity", () => {
     expect(xhtml).not.toContain("DateFormationOrIncorporation");
   });
 });
+
+describe("the going concern basis of a micro-entity's accounts", () => {
+  const BASIS =
+    "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.";
+
+  function hiddenText(xhtml, name) {
+    const hidden = parseXmlDocument(xhtml).getElementsByTagName("ix:hidden")[0];
+    return Array.from(hidden.getElementsByTagName("ix:nonNumeric")).find((fact) => fact.getAttribute("name") === name)?.textContent;
+  }
+
+  test("states the basis in the accounting policies note, with the basis fact true", () => {
+    const xhtml = buildMicroEntityAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "going-concern" });
+    const policies = xhtml.slice(xhtml.indexOf("FRS 105 The Financial Reporting Standard applicable to the Micro-entities Regime."));
+    expect(policies.indexOf("<h4>Going concern</h4>")).toBeGreaterThan(0);
+    expect(policies).toContain(`<p>${BASIS}</p>`);
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("true");
+    expect(factNames(xhtml)).not.toContain("core:DescriptionGoing-concernStatus");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("states a material uncertainty after the basis, in the director's words tagged as the going concern statement", () => {
+    const xhtml = buildMicroEntityAccounts({
+      ...SAMPLE_INPUT,
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The company's one customer ends its contract in March.",
+    });
+    expect(xhtml).toContain(BASIS);
+    expect(xhtml).toMatch(
+      /may cast significant doubt on the company's ability to continue as a going concern: <ix:nonNumeric name="core:DescriptionGoing-concernStatus" contextRef="[^"]+">The company's one customer ends its contract in March\.<\/ix:nonNumeric>/,
+    );
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("true");
+    expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionGoing-concernStatus");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("refuses a basis that is not one of the two answers", () => {
+    expect(() => buildMicroEntityAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "break-up" })).toThrow(
+      "goingConcernBasis must be one of going-concern, material-uncertainty",
+    );
+  });
+});

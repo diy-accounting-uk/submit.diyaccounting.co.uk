@@ -514,6 +514,80 @@ export function renderTextFact(conceptKey, contextRef, text) {
   return `<ix:nonNumeric name="${qname(CONCEPTS[conceptKey])}" contextRef="${contextRef}">${escapeXmlText(text)}</ix:nonNumeric>`;
 }
 
+export const GOING_CONCERN_BASES = ["going-concern", "material-uncertainty"];
+
+export const GOING_CONCERN_BASIS_TEXT =
+  "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.";
+
+const GOING_CONCERN_UNCERTAINTY_TEXT =
+  "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: {uncertainty}";
+
+/**
+ * The going concern paragraphs of the accounting policies note, from the director's answer. The
+ * basis is stated in every case, with the confirmation that the directors looked at least 12 months
+ * ahead (FRS 102 3.8A, which Section 1A requires at 1AC.2C; FRS 105 3.3; Schedule 1 paragraph 11).
+ * A material uncertainty follows it in the director's words (FRS 102 3.9); with no uncertainty the
+ * director's words, when given, are the judgements made in the assessment. The words are tagged as
+ * the going concern statement, and the basis as a hidden true fact.
+ * @param {{goingConcernBasis?: string, goingConcernStatement?: string}} input
+ * @param {string} contextRef - the current period's context
+ * @returns {{html: string, hiddenFact: string}|null} null when the input carries no answer
+ */
+export function goingConcernParagraphs(input, contextRef) {
+  const { goingConcernBasis, goingConcernStatement } = input;
+  if (!goingConcernBasis) {
+    if (goingConcernStatement) throw new Error("goingConcernStatement needs goingConcernBasis");
+    return null;
+  }
+  if (!GOING_CONCERN_BASES.includes(goingConcernBasis)) {
+    throw new Error(`goingConcernBasis must be one of ${GOING_CONCERN_BASES.join(", ")}`);
+  }
+  if (goingConcernBasis === "material-uncertainty" && !goingConcernStatement) {
+    throw new Error("A material uncertainty needs goingConcernStatement to describe it");
+  }
+  const paragraphs = [`<p>${escapeXmlText(accountsText(GOING_CONCERN_BASIS_TEXT))}</p>`];
+  if (goingConcernStatement) {
+    const statement = renderTextFact("descriptionGoingConcernStatus", contextRef, goingConcernStatement);
+    paragraphs.push(
+      goingConcernBasis === "material-uncertainty"
+        ? `<p>${escapeXmlText(accountsText(GOING_CONCERN_UNCERTAINTY_TEXT)).replace("{uncertainty}", statement)}</p>`
+        : `<p>${statement}</p>`,
+    );
+  }
+  return { html: paragraphs.join("\n"), hiddenFact: renderTextFact("preparedOnGoingConcernBasis", contextRef, "true") };
+}
+
+/**
+ * The director's going concern answer from an accounts filing request: the accounts are prepared on
+ * the going concern basis, or on it with a material uncertainty that the statement describes.
+ * @param {unknown} basis - the request's goingConcernBasis
+ * @param {unknown} statement - the request's goingConcernStatement
+ * @param {string} prefix - where the two fields sit in the body, "" or "smallCompany."
+ * @param {string[]} errorMessages - validation messages are appended here
+ * @param {{required?: boolean}} [options] - required is false where the form does not ask the question yet, so a request with neither field passes
+ * @returns {{goingConcernBasis?: string, goingConcernStatement?: string}}
+ */
+export function readGoingConcern(basis, statement, prefix, errorMessages, { required = true } = {}) {
+  const absent = (value) => value === undefined || value === null;
+  if (!required && absent(basis) && absent(statement)) return {};
+  if (!GOING_CONCERN_BASES.includes(basis)) {
+    errorMessages.push(
+      `Missing or invalid ${prefix}goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis (going-concern) or describe a material uncertainty (material-uncertainty)`,
+    );
+  }
+  if (statement !== undefined && statement !== null && typeof statement !== "string") {
+    errorMessages.push(`Invalid ${prefix}goingConcernStatement - must be text`);
+  }
+  const text = typeof statement === "string" ? statement.trim() : "";
+  if (basis === "material-uncertainty" && !text) {
+    errorMessages.push(`Missing ${prefix}goingConcernStatement - describe the material uncertainty`);
+  }
+  return {
+    ...(GOING_CONCERN_BASES.includes(basis) ? { goingConcernBasis: basis } : {}),
+    ...(text ? { goingConcernStatement: text } : {}),
+  };
+}
+
 export const PRODUCTION_SOFTWARE_NAME = "DIY Accounting Submit";
 
 let cachedPackageVersion;

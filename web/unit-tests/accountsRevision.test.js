@@ -197,12 +197,13 @@ describe("the period a filed document is for", () => {
 
 describe("the notes a filed document carries over to its revision", () => {
   const qname = (conceptKey) => `${CONCEPTS[conceptKey].prefix}:${CONCEPTS[conceptKey].name}`;
-  const POLICY_FIELDS = ["accountingPolicies", ...SMALL_COMPANY_POLICY_FIELDS.map(({ field }) => field)];
+  const POLICY_FIELDS = ["accountingPolicies", "goingConcernStatement", ...SMALL_COMPANY_POLICY_FIELDS.map(({ field }) => field)];
 
   test("are read by the facts the builders tag them with", () => {
     expect(NOTE_POLICY_FACTS).toEqual(
       Object.fromEntries([
         ["accountingPolicies", qname("generalDescriptionBasisMeasurement")],
+        ["goingConcernStatement", qname("descriptionGoingConcernStatus")],
         ...SMALL_COMPANY_POLICY_FIELDS.map(({ field, conceptKey }) => [field, qname(conceptKey)]),
       ]),
     );

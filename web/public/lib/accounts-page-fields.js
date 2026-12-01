@@ -39,7 +39,6 @@ const SHARED_IDS = [
 ];
 
 const MORE_POLICY_IDS = [
-  "goingConcernStatement",
   "revenueRecognitionPolicy",
   "tangibleFixedAssetsPolicy",
   "propertyPlantEquipmentPolicy",
@@ -78,6 +77,7 @@ function ownEntries() {
     { id: "shareCapitalNominalValue", ...nominalValue },
     { id: "includeShareCapitalNote", reference: "R47", termSource: regulationsParagraph(47) },
     { id: "directorsAdvanceAtEnd", reference: "CA 413(3)", termSource: companiesActSection(413) },
+    { id: "goingConcernStatement", reference: "R11", termSource: regulationsParagraph(11) },
     ...MORE_POLICY_IDS.map((id) => ({ id, ...policy, noteOnSection: true })),
   ];
 }

@@ -45,10 +45,10 @@ test.describe("Standard wording on the small company accounts form", () => {
     await button.click();
     await expect(box).toHaveValue("Stocks are valued at the lower of cost and estimated selling price less costs to complete and sell.");
 
-    const going = page.locator("#goingConcernStatement");
-    await going.fill("The company has the support of its bank for the next 12 months.");
-    await page.locator('[data-standard-wording-for="goingConcernStatement"] button').click();
-    await expect(going).toHaveValue("The company has the support of its bank for the next 12 months.");
+    const turnover = page.locator("#revenueRecognitionPolicy");
+    await turnover.fill("Turnover is recognised when the work is delivered.");
+    await page.locator('[data-standard-wording-for="revenueRecognitionPolicy"] button').click();
+    await expect(turnover).toHaveValue("Turnover is recognised when the work is delivered.");
   });
 
   test("the depreciation method offers two choices and selects the rate for the person to type", async ({ page }) => {

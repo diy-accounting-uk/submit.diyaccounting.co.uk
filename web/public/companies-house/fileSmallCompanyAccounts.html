@@ -2496,10 +2496,6 @@
                 Each text appears in the accounting policies note under its own heading. Leave a box empty to leave it out.
               </p>
               <div class="form-group">
-                <label for="goingConcernStatement">Going concern</label>
-                <textarea id="goingConcernStatement" name="goingConcernStatement" rows="3"></textarea>
-              </div>
-              <div class="form-group">
                 <label for="revenueRecognitionPolicy">Turnover</label>
                 <textarea id="revenueRecognitionPolicy" name="revenueRecognitionPolicy" rows="3"></textarea>
               </div>
@@ -2821,6 +2817,45 @@ In accordance with your instructions, we have compiled these unaudited financial
                 </div>
                 <p id="shareCapitalNominalValue-hint" class="hint">For example, 1 or 0.01.</p>
               </div>
+            </div>
+          </section>
+          <section class="form-section" id="goingConcernSection">
+            <h3>Going concern</h3>
+            <p id="goingConcernQuestion">
+              Can the company keep going for at least 12 months from the day the directors approve these accounts? The accounts state the
+              director's answer.
+            </p>
+            <div role="radiogroup" aria-labelledby="goingConcernQuestion">
+              <div class="form-group">
+                <div class="choice">
+                  <input type="radio" id="goingConcernBasisYes" name="goingConcernBasis" value="going-concern" /><label
+                    for="goingConcernBasisYes"
+                    >Yes. The accounts are prepared on the going concern basis.</label
+                  >
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="choice">
+                  <input type="radio" id="goingConcernBasisUncertain" name="goingConcernBasis" value="material-uncertainty" /><label
+                    for="goingConcernBasisUncertain"
+                    >There is a material uncertainty about whether it can. The accounts are still prepared on the going concern basis, and
+                    describe the uncertainty.</label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="goingConcernStatement">Going concern statement</label>
+              <textarea
+                id="goingConcernStatement"
+                name="goingConcernStatement"
+                rows="3"
+                aria-describedby="goingConcernStatement-hint"
+              ></textarea>
+              <p id="goingConcernStatement-hint" class="hint">
+                With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it.
+                Otherwise leave this empty, or add the judgements the directors made.
+              </p>
             </div>
           </section>
           <section class="form-section">

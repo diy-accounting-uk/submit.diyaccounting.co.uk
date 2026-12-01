@@ -3,8 +3,9 @@
 
 // web/public/lib/accounts-form-sections.js
 // The sections the micro-entity and small company accounts pages share: the registered office
-// parts, the accountants' report and the controlling party. Each reads its boxes into the part of
-// the request body it owns, and sends nothing when the customer left the section empty.
+// parts, the accountants' report, the controlling party and the going concern answer. Each reads
+// its boxes into the part of the request body it owns, and sends nothing when the customer left the
+// section empty.
 
 (function () {
   "use strict";
@@ -119,6 +120,41 @@
     return undefined;
   }
 
+  function goingConcernBasis() {
+    return document.querySelector('input[name="goingConcernBasis"]:checked')?.value;
+  }
+
+  // The director's going concern answer, as the request's goingConcernBasis and goingConcernStatement.
+  function readGoingConcern() {
+    const statement = boxValue("goingConcernStatement");
+    return { goingConcernBasis: goingConcernBasis(), ...(statement ? { goingConcernStatement: statement } : {}) };
+  }
+
+  // Shows what the going concern answer still needs, the rule the accounts route applies. Returns
+  // true when the answer is complete.
+  function requireGoingConcern() {
+    const statementBox = document.getElementById("goingConcernStatement");
+    const errors = [];
+    if (!goingConcernBasis()) {
+      errors.push({
+        input: document.getElementById("goingConcernBasisYes"),
+        message: siteText(
+          "ch.accounts.going-concern-required",
+          "Say whether the company can keep going for at least 12 months from the day the directors approve these accounts",
+        ),
+        passes: () => Boolean(goingConcernBasis()),
+      });
+    } else if (goingConcernBasis() === "material-uncertainty" && !statementBox.value.trim()) {
+      errors.push({
+        input: statementBox,
+        message: siteText("ch.accounts.going-concern-describe", "Describe the material uncertainty in the going concern statement"),
+        passes: () => goingConcernBasis() !== "material-uncertainty" || Boolean(statementBox.value.trim()),
+      });
+    }
+    window.formErrors.showFormErrors(errors);
+    return errors.length === 0;
+  }
+
   // The document's own style lays a statement out for paper: wide page margins and a fixed width for
   // each figure column. In a frame on a phone that pushes the last column past the frame's edge, so
   // the framed copy alone takes narrower margins and columns as wide as their figures.
@@ -158,5 +194,7 @@ table.statement td.positive { padding-right: 1.5mm; }
     readAccountantsReport,
     showControllingPartyFields,
     readControllingParty,
+    readGoingConcern,
+    requireGoingConcern,
   };
 })();

@@ -22,6 +22,7 @@ function sectionFrom(caseInput, overrides = {}) {
   return {
     principalActivity: caseInput.principalActivity,
     accountingPolicies: caseInput.accountingPolicies,
+    goingConcernBasis: caseInput.goingConcernBasis,
     directors: caseInput.directors,
     balanceSheet: { currentYear: caseInput.balanceSheet.current, priorYear: caseInput.balanceSheet.prior },
     profitAndLoss: { currentYear: caseInput.profitAndLoss.current, priorYear: caseInput.profitAndLoss.prior },
@@ -307,5 +308,27 @@ describe("services/smallCompanyAccountsRequest comparatives", () => {
     expect(validateFor(section, SMALL_COMPANY_CASE_INPUT.periodStart).errors).toContain(
       "Invalid smallCompany.dateOfIncorporation - must be YYYY-MM-DD",
     );
+  });
+});
+
+describe("services/smallCompanyAccountsRequest going concern", () => {
+  test("refuses a section with no going concern answer", () => {
+    const { errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { goingConcernBasis: undefined }));
+    expect(errors).toContain(
+      "Missing or invalid smallCompany.goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis (going-concern) or describe a material uncertainty (material-uncertainty)",
+    );
+  });
+
+  test("refuses a material uncertainty with no description", () => {
+    const { errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { goingConcernBasis: "material-uncertainty" }));
+    expect(errors).toContain("Missing smallCompany.goingConcernStatement - describe the material uncertainty");
+  });
+
+  test("keeps the basis and the trimmed description of a material uncertainty", () => {
+    const { result, errors } = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, { goingConcernBasis: "material-uncertainty", goingConcernStatement: " The lease ends. " }),
+    );
+    expect(errors).toEqual([]);
+    expect(result).toMatchObject({ goingConcernBasis: "material-uncertainty", goingConcernStatement: "The lease ends." });
   });
 });
