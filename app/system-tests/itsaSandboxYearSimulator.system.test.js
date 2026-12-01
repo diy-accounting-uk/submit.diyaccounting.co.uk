@@ -13,6 +13,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { startSimulator } from "../http-simulator/index.js";
 import { buildHmrcHeaders } from "../services/hmrcApi.js";
 import { evaluateAddOnsInCalculation, fileTaxYear, transcript } from "../../scripts/itsa-sandbox-year.js";
+import { ADD_ONS_CALCULATION_SCENARIO } from "../http-simulator/scenarios/itsa-calculation-add-ons.js";
 
 const nino = "AA123456A";
 const govClientHeaders = {
@@ -41,6 +42,9 @@ describe.each(["2025-26", "2026-27"])("A whole %s tax year filed on the simulato
       hmrcHeaders,
       checkpointFile: join(mkdtempSync(join(tmpdir(), "itsa-sandbox-year-")), "checkpoint-id.txt"),
       calculationWaitMs: 0,
+      // HMRC's DYNAMIC read answers its published calculation; the simulator's own scenario works
+      // the calculation from what this run filed.
+      calculationRetrieveScenario: ADD_ONS_CALCULATION_SCENARIO,
     });
   }, 60000);
 
@@ -90,5 +94,11 @@ describe.each(["2025-26", "2026-27"])("A whole %s tax year filed on the simulato
     const finalDeclaration = transcript.slice(firstEntry).find((entry) => entry.step === "final-declaration");
     expect(finalDeclaration.status).toBe(204);
     expect(finalDeclaration.url).toContain(filed.finalCalculationId);
+  });
+
+  it("reads the calculation under the simulator's add-ons scenario", () => {
+    const reads = transcript.slice(firstEntry).filter((entry) => entry.step === "calculation-retrieve-attempt");
+    expect(reads.length).toBeGreaterThan(0);
+    for (const read of reads) expect(read.requestHeaders["Gov-Test-Scenario"]).toBe(ADD_ONS_CALCULATION_SCENARIO);
   });
 });
