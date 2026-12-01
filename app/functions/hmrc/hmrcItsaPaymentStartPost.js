@@ -64,8 +64,8 @@ export function extractAndValidateParameters(event, errorMessages) {
   const reference = String(utr ?? "").replace(/\s+/g, "");
   if (!utr) errorMessages.push("Missing Unique Taxpayer Reference");
   else if (!isValidUtr(reference)) errorMessages.push("Invalid Unique Taxpayer Reference format - must be 10 digits");
-  if (!Number.isSafeInteger(amountInPence) || amountInPence < 0)
-    errorMessages.push("amountInPence must be a whole number of pence, 0 or more");
+  if (!Number.isSafeInteger(amountInPence) || amountInPence < 1)
+    errorMessages.push("amountInPence must be a whole number of pence, more than 0");
   if (!isBackPath(backPath)) errorMessages.push(`backPath must be one of ${ITSA_PAYMENT_BACK_PATHS.join(", ")}, with or without cy/`);
   const hmrcAccount = (getHeader(event.headers, "hmrcAccount") || "").toLowerCase();
   if (hmrcAccount && hmrcAccount !== "synthetic" && hmrcAccount !== "live") {

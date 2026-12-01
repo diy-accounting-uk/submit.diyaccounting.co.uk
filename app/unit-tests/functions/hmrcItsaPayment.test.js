@@ -127,7 +127,8 @@ describe("starting a Self Assessment payment", () => {
   test.each([
     [{ ...START, utr: "123456789" }, "Invalid Unique Taxpayer Reference format - must be 10 digits"],
     [{ ...START, utr: undefined }, "Missing Unique Taxpayer Reference"],
-    [{ ...START, amountInPence: -5 }, "amountInPence must be a whole number of pence, 0 or more"],
+    [{ ...START, amountInPence: -5 }, "amountInPence must be a whole number of pence, more than 0"],
+    [{ ...START, amountInPence: 0 }, "amountInPence must be a whole number of pence, more than 0"],
     [{ ...START, backPath: "hmrc/vat/vatLiabilities.html" }, "backPath must be one of"],
   ])("refuses %j and starts no journey", async (body, message) => {
     const response = await startHandler(startEvent(body));
