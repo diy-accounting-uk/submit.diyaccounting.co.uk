@@ -147,15 +147,36 @@ describe("a call made on an expired sign-in", () => {
     expect(shown()).toContain("You cannot use this yet");
   });
 
-  it("keeps the missing-bundle message for the authorizer's bare 403 when the token sent was alive", async () => {
+  it("sends the person to sign in when the authorizer revokes a live session after a country change", async () => {
+    // The revocation signs the person out everywhere, so the refresh token no longer works.
+    vi.resetModules();
+    const { authorizedFetch: freshAuthorizedFetch } = await import("../public/lib/services/api-client.js");
+    localStorage.removeItem("cognitoRefreshToken");
+    localStorage.setItem("cognitoAccessToken", FRESH_ACCESS);
+    localStorage.setItem("cognitoIdToken", FRESH_ID);
+    window.showStatus = vi.fn();
+    window.signInHref = () => "#sign-in";
+    answer = () => json(403, { message: "Forbidden" });
+
+    await freshAuthorizedFetch("/api/v1/operator/snapshot", { customAuthorizer: true });
+
+    expect(calls.map((call) => call.url)).toEqual(["/api/v1/operator/snapshot"]);
+    expect(window.location.hash).toBe("#sign-in");
+    expect(shown()).not.toContain("You cannot use this yet");
+    delete window.showStatus;
+    delete window.signInHref;
+  });
+
+  it("refreshes once after the authorizer's bare 403 on a live token, and shows the message once if the retry is refused too", async () => {
     localStorage.setItem("cognitoAccessToken", FRESH_ACCESS);
     localStorage.setItem("cognitoIdToken", FRESH_ID);
     answer = () => json(403, { message: "Forbidden" });
 
-    await authorizedFetch("/api/v1/operator/snapshot", { customAuthorizer: true });
+    const response = await authorizedFetch("/api/v1/operator/snapshot", { customAuthorizer: true });
 
-    expect(calls.map((call) => call.url)).toEqual(["/api/v1/operator/snapshot"]);
-    expect(shown()).toContain("You cannot use this yet");
+    expect(response.status).toBe(403);
+    expect(calls.map((call) => call.url)).toEqual(["/api/v1/operator/snapshot", "/api/v1/cognito/token", "/api/v1/operator/snapshot"]);
+    expect(document.querySelectorAll(".status-message-content")).toHaveLength(1);
   });
 
   it("shows the missing-bundle message once when the retry after an expired token's bare 403 answers a missing bundle", async () => {
