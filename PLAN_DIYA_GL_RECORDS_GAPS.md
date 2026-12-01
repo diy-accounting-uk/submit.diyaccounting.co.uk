@@ -47,6 +47,10 @@ Every report and record in `PLAN_DIYA_GL_PRODUCT.md` section "Records and report
 
 RR10 (auto-enrolment declaration) and RR11 (EC Sales List and Intrastat for Northern Ireland goods) have no task yet; they go here when a customer needs them.
 
+## Product tasks that wait on these
+
+`PLAN_DIYA_GL_PRODUCT.md`'s task table names these in its Follows column: GLP2 follows RG3 (its Undo record is RG3's event log); LDG3 follows RG9; LDG4 follows RG4 and RG5; LDG6 follows RG6 and RG11; LDG9 follows RG10. Its "Records and reports" tables name the RG task each RR row depends on.
+
 ## Order
 
 1. RG1, RG3, RG6, RG8, RG10 can start together; RG3 and RG8 are designs that change the schema, so their builds follow their designs.
