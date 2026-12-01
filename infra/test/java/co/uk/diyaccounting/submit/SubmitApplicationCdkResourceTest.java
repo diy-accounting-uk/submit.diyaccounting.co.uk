@@ -225,6 +225,9 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         Template hmrcItsaReliefsStackTemplate = Template.fromStack(submitApplication.hmrcItsaReliefsStack);
         hmrcItsaReliefsStackTemplate.resourceCountIs("AWS::Lambda::Function", 28);
         assertFunctionsNameHeaderCheckQueue(hmrcItsaReliefsStackTemplate, "hmrc-fph-check-queue");
+        Template hmrcItsaAddOnsStackTemplate = Template.fromStack(submitApplication.hmrcItsaAddOnsStack);
+        hmrcItsaAddOnsStackTemplate.resourceCountIs("AWS::Lambda::Function", 8);
+        assertFunctionsNameHeaderCheckQueue(hmrcItsaAddOnsStackTemplate, "hmrc-fph-check-queue");
 
         infof("Created stack:", submitApplication.companiesHouseStack.getStackName());
         Template companiesHouseStackTemplate = Template.fromStack(submitApplication.companiesHouseStack);
@@ -585,7 +588,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                259,
+                264,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")
@@ -744,6 +747,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaPropertyStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaReliefsStack));
+        assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaAddOnsStack));
         assertEveryLambdaHasAnExplicitLogGroup(accountStackTemplate);
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.billingStack));
         assertEveryLambdaHasAnExplicitLogGroup(apiStackTemplate);
@@ -893,6 +897,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 submitApplication.hmrcItsaStack,
                 submitApplication.hmrcItsaPropertyStack,
                 submitApplication.hmrcItsaReliefsStack,
+                submitApplication.hmrcItsaAddOnsStack,
                 submitApplication.companiesHouseStack,
                 submitApplication.accountStack,
                 submitApplication.billingStack,

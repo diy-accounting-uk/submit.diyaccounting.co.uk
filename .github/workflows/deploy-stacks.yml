@@ -81,6 +81,8 @@ on:
         value: ${{ jobs.results.outputs.deploy-hmrc-itsa-property-result }}
       deploy-hmrc-itsa-reliefs-result:
         value: ${{ jobs.results.outputs.deploy-hmrc-itsa-reliefs-result }}
+      deploy-hmrc-itsa-add-ons-result:
+        value: ${{ jobs.results.outputs.deploy-hmrc-itsa-add-ons-result }}
       deploy-account-result:
         value: ${{ jobs.results.outputs.deploy-account-result }}
       deploy-edge-result:
@@ -249,6 +251,8 @@ jobs:
 
   deploy-hmrc-itsa-reliefs:
     name: 'deploy HmrcItsaReliefsStack via deploy-cdk-stack.yml'
+  deploy-hmrc-itsa-add-ons:
+    name: 'deploy HmrcItsaAddOnsStack via deploy-cdk-stack.yml'
     if: >-
       ${{ !cancelled() && inputs.validate-secrets-result == 'success' }}
     uses: ./.github/workflows/deploy-cdk-stack.yml
@@ -260,6 +264,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-HmrcItsaReliefsStack
+      stackName: ${{ inputs.deployment-name }}-app-HmrcItsaAddOnsStack
       force-stack-deployment: 'true'
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
@@ -383,6 +388,7 @@ jobs:
       && needs.deploy-hmrc-itsa.result == 'success'
       && needs.deploy-hmrc-itsa-property.result == 'success'
       && needs.deploy-hmrc-itsa-reliefs.result == 'success'
+      && needs.deploy-hmrc-itsa-add-ons.result == 'success'
       && needs.deploy-companies-house.result == 'success'
       && needs.deploy-account.result == 'success'
       && needs.deploy-billing.result == 'success'
@@ -393,6 +399,7 @@ jobs:
       - deploy-hmrc-itsa
       - deploy-hmrc-itsa-property
       - deploy-hmrc-itsa-reliefs
+      - deploy-hmrc-itsa-add-ons
       - deploy-companies-house
       - deploy-account
       - deploy-billing
@@ -541,6 +548,7 @@ jobs:
       && needs.deploy-hmrc-itsa.result == 'success'
       && needs.deploy-hmrc-itsa-property.result == 'success'
       && needs.deploy-hmrc-itsa-reliefs.result == 'success'
+      && needs.deploy-hmrc-itsa-add-ons.result == 'success'
       && needs.deploy-account.result == 'success'
       && needs.deploy-api.result == 'success'
       && needs.wait-for-environment-edge-inputs.result == 'success' }}
@@ -551,6 +559,7 @@ jobs:
       - deploy-hmrc-itsa
       - deploy-hmrc-itsa-property
       - deploy-hmrc-itsa-reliefs
+      - deploy-hmrc-itsa-add-ons
       - deploy-account
       - deploy-api
     uses: ./.github/workflows/deploy-cdk-stack.yml
@@ -869,6 +878,7 @@ jobs:
       - deploy-hmrc-itsa
       - deploy-hmrc-itsa-property
       - deploy-hmrc-itsa-reliefs
+      - deploy-hmrc-itsa-add-ons
       - deploy-account
       - deploy-edge
       - deploy-ops
@@ -885,6 +895,7 @@ jobs:
       deploy-hmrc-itsa-result: ${{ needs.deploy-hmrc-itsa.result }}
       deploy-hmrc-itsa-property-result: ${{ needs.deploy-hmrc-itsa-property.result }}
       deploy-hmrc-itsa-reliefs-result: ${{ needs.deploy-hmrc-itsa-reliefs.result }}
+      deploy-hmrc-itsa-add-ons-result: ${{ needs.deploy-hmrc-itsa-add-ons.result }}
       deploy-account-result: ${{ needs.deploy-account.result }}
       deploy-edge-result: ${{ needs.deploy-edge.result }}
       deploy-ops-result: ${{ needs.deploy-ops.result }}

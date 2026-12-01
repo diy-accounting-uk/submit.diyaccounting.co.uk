@@ -51,6 +51,7 @@ const KIND_TITLES = {
   "itsa-state-benefits": () => siteText("receipts.kind-itsa-state-benefits", "Income Tax state benefits"),
   "itsa-child-benefit-charge": () => siteText("receipts.kind-itsa-child-benefit-charge", "Income Tax High Income Child Benefit Charge"),
   "itsa-update": () => siteText("receipts.kind-itsa-update", "Income Tax update"),
+  "itsa-cis-deductions": () => siteText("receipts.kind-itsa-cis-deductions", "Income Tax CIS deductions"),
 };
 
 const JOINT_TITLES = {

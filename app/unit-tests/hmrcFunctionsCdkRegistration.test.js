@@ -21,6 +21,7 @@ const ROOT = resolve(__dirname, "..", "..");
 const HANDLERS_DIR = resolve(ROOT, "app/functions/hmrc");
 const STACKS_DIR = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/stacks");
 const NAMES_DIR = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/names");
+const ADD_ONS_NAMES = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/names/HmrcItsaAddOnsNames.java");
 
 // Handlers here are invoked some way other than an API Gateway route built from
 // `<handlerBaseName>IngestLambdaFunctionName`, so they have no construct to find by that name.
@@ -59,13 +60,30 @@ function reliefsDefinitionsText() {
   return readFileSync(resolve(NAMES_DIR, "HmrcItsaReliefsNames.java"), "utf8");
 }
 
+// HmrcItsaAddOnsNames names each add-on handler as one AsyncRoute field (`this.cisDeductionsGet =
+// new AsyncRoute(root, "hmrcItsaCisDeductionsGet", ...)`), and HmrcItsaAddOnsStack builds a construct
+// from `names.<field>`. Maps a handler to the reference its stack must hold.
+function addOnRouteReferences() {
+  const namesText = readFileSync(ADD_ONS_NAMES, "utf8");
+  return Object.fromEntries(
+    [...namesText.matchAll(/this\.(\w+) =\s*new AsyncRoute\(root, "(\w+)"/g)].map(([, field, handler]) => [handler, `names.${field}`]),
+  );
+}
+
 describe("app/functions/hmrc handlers are registered in the CDK", () => {
   it("has a stack construct referencing every handler's ingest function name", () => {
     const stacksText = allStacksSourceText();
+    const addOnRoutes = addOnRouteReferences();
 
     const offenders = [];
     for (const baseName of handlerBaseNames()) {
       if (EXEMPT_HANDLERS.has(baseName)) continue;
+      if (addOnRoutes[baseName]) {
+        if (!stacksText.includes(addOnRoutes[baseName])) {
+          offenders.push(`${baseName}: no stack references ${addOnRoutes[baseName]} -- the Lambda has a file but no CDK construct`);
+        }
+        continue;
+      }
       const registeredName = FIELD_NAME_OVERRIDES[baseName] ?? baseName;
       const fieldName = `${registeredName}IngestLambdaFunctionName`;
       const builtFromDefinitions =

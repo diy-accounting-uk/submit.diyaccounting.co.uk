@@ -30,6 +30,7 @@ import co.uk.diyaccounting.submit.stacks.BillingStack;
 import co.uk.diyaccounting.submit.stacks.CompaniesHouseStack;
 import co.uk.diyaccounting.submit.stacks.DiyaGlStack;
 import co.uk.diyaccounting.submit.stacks.EdgeStack;
+import co.uk.diyaccounting.submit.stacks.HmrcItsaAddOnsStack;
 import co.uk.diyaccounting.submit.stacks.HmrcItsaPropertyStack;
 import co.uk.diyaccounting.submit.stacks.HmrcItsaReliefsStack;
 import co.uk.diyaccounting.submit.stacks.HmrcItsaStack;
@@ -55,6 +56,7 @@ public class SubmitApplication {
     public final HmrcItsaStack hmrcItsaStack;
     public final HmrcItsaPropertyStack hmrcItsaPropertyStack;
     public final HmrcItsaReliefsStack hmrcItsaReliefsStack;
+    public final HmrcItsaAddOnsStack hmrcItsaAddOnsStack;
     public final CompaniesHouseStack companiesHouseStack;
     public final AccountStack accountStack;
     public final BillingStack billingStack;
@@ -581,6 +583,31 @@ public class SubmitApplication {
                         .mcpUserPoolClientId(cognitoMcpUserPoolClientId)
                         .build());
 
+        // Create the HmrcItsaAddOnsStack - the Income Tax add-on Lambdas (CIS deductions)
+        infof(
+                "Synthesizing stack %s for deployment %s to environment %s",
+                sharedNames.hmrcItsaAddOnsStackId, deploymentName, envName);
+        this.hmrcItsaAddOnsStack = new HmrcItsaAddOnsStack(
+                app,
+                sharedNames.hmrcItsaAddOnsStackId,
+                HmrcItsaAddOnsStack.HmrcItsaAddOnsStackProps.builder()
+                        .env(primaryEnv)
+                        .crossRegionReferences(false)
+                        .envName(envName)
+                        .deploymentName(deploymentName)
+                        .resourceNamePrefix(sharedNames.appResourceNamePrefix)
+                        .cloudTrailEnabled(cloudTrailEnabled)
+                        .sharedNames(sharedNames)
+                        .baseImageTag(baseImageTag)
+                        .hmrcBaseUri(hmrcBaseUri)
+                        .hmrcClientId(hmrcClientId)
+                        .hmrcClientSecretArn(hmrcClientSecretArn)
+                        .hmrcSandboxBaseUri(appProps.hmrcSandboxBaseUri)
+                        .hmrcSandboxClientId(appProps.hmrcSandboxClientId)
+                        .hmrcSandboxClientSecretArn(hmrcSandboxClientSecretArn)
+                        .mcpUserPoolClientId(cognitoMcpUserPoolClientId)
+                        .build());
+
         // Create the CompaniesHouseStack
         infof(
                 "Synthesizing stack %s for deployment %s to environment %s",
@@ -834,6 +861,7 @@ public class SubmitApplication {
         List<AbstractApiLambdaProps> routesStackLambdaFunctions = new java.util.ArrayList<>();
         routesStackLambdaFunctions.addAll(this.hmrcItsaStack.lambdaFunctionProps);
         routesStackLambdaFunctions.addAll(this.hmrcItsaPropertyStack.lambdaFunctionProps);
+        routesStackLambdaFunctions.addAll(this.hmrcItsaAddOnsStack.lambdaFunctionProps);
         routesStackLambdaFunctions.addAll(this.companiesHouseStack.lambdaFunctionProps);
         routesStackLambdaFunctions.addAll(this.diyaGlStack.lambdaFunctionProps);
         if (this.mcpStack != null) routesStackLambdaFunctions.addAll(this.mcpStack.lambdaFunctionProps);
@@ -896,6 +924,7 @@ public class SubmitApplication {
         this.apiRoutesStack.addStackDependency(apiStack);
         this.apiRoutesStack.addStackDependency(hmrcItsaStack);
         this.apiRoutesStack.addStackDependency(hmrcItsaPropertyStack);
+        this.apiRoutesStack.addStackDependency(hmrcItsaAddOnsStack);
         this.apiRoutesStack.addStackDependency(companiesHouseStack);
         this.apiRoutesStack.addStackDependency(diyaGlStack);
         if (this.mcpStack != null) this.apiRoutesStack.addStackDependency(mcpStack);

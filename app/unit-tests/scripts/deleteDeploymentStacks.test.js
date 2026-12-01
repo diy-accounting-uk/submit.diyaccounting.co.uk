@@ -22,6 +22,7 @@ const PHASE_4 = [
   "HmrcItsaStack",
   "HmrcItsaPropertyStack",
   "HmrcItsaReliefsStack",
+  "HmrcItsaAddOnsStack",
   "CompaniesHouseStack",
   "AccountStack",
   "BillingStack",
@@ -184,11 +185,11 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     expect(Math.min(...apiDelete)).toBeGreaterThan(Math.max(...routesWait));
   });
 
-  test("all nine phase 4 deletes start before the first of them finishes", () => {
+  test("every phase 4 delete starts before the first of them finishes", () => {
     const { calls } = runScript();
     const deletes = indexesOf(calls, "delete", PHASE_4);
     const waits = indexesOf(calls, "wait-return", PHASE_4);
-    expect(deletes.length).toBe(10);
+    expect(deletes.length).toBe(PHASE_4.length);
     expect(Math.max(...deletes)).toBeLessThan(Math.min(...waits));
   });
 

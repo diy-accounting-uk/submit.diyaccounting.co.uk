@@ -42,6 +42,7 @@ const RECEIPT_KIND_TITLES = {
   "itsa-state-benefits": "State benefits",
   "itsa-child-benefit-charge": "High Income Child Benefit Charge",
   "itsa-final-declaration": "Final declaration",
+  "itsa-cis-deductions": "CIS deductions",
   "ct-return": "Corporation Tax return",
   ...companiesHouseReceiptTitles("en"),
 };
@@ -63,6 +64,7 @@ const WELSH_RECEIPT_KIND_TITLES = {
   "itsa-state-benefits": "Budd-daliadau’r wladwriaeth",
   "itsa-child-benefit-charge": "Tâl Budd-dal Plant Incwm Uchel",
   "itsa-final-declaration": "Datganiad terfynol",
+  "itsa-cis-deductions": "Didyniadau CIS",
   "ct-return": "Ffurflen Dreth Gorfforaeth",
   ...companiesHouseReceiptTitles("cy"),
 };
