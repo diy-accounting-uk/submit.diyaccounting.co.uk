@@ -108,6 +108,7 @@ test.describe("The VAT ways-to-pay panel", () => {
       "Due date and help",
     ]);
     await expect(panel.locator(".vat-ways-to-pay-now")).toContainText("Pay £1,234.56 on HMRC's own pages");
+    await expect(panel.locator(".vat-ways-to-pay-payee")).toHaveCount(0);
     await expect(panel.locator(".vat-ways-to-pay-value")).toHaveText([
       HMRC_VAT_BANK_DETAILS.accountName,
       HMRC_VAT_BANK_DETAILS.sortCode,
@@ -379,6 +380,10 @@ test.describe("The Self Assessment ways-to-pay panel", () => {
       "Due date and help",
     ]);
     await expect(panel.locator(".vat-ways-to-pay-now")).toContainText("Pay £2,500.00 on HMRC's own pages");
+    await expect(panel.locator(".vat-ways-to-pay-payee")).toHaveText(
+      `This pays the Self Assessment bill of Unique Taxpayer Reference ${UTR}. Check that it is the reference of the person the bill is for.`,
+    );
+    await expect(panel.locator(".vat-ways-to-pay-now button")).toBeVisible();
     await expect(panel.locator(".vat-ways-to-pay-bank")).toContainText("Unique Taxpayer Reference followed by the letter K");
     await expect(panel.locator(".vat-ways-to-pay-value")).toHaveText([
       "HMRC Cumbernauld",

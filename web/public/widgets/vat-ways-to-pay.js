@@ -164,6 +164,7 @@ const REGIMES = {
         "vat-pay.bank-intro",
         "Pay HMRC from a UK bank account by Faster Payments, CHAPS or Bacs. Use your VAT registration number as the reference.",
       ),
+    payNowNote: () => null,
     bankAccounts: [HMRC_VAT_BANK_DETAILS],
     bankNotes: () => ({ before: null, after: null }),
     paymentReference: (reference) => reference,
@@ -190,6 +191,12 @@ const REGIMES = {
       siteText(
         "sa-pay.bank-intro",
         "Pay HMRC from a UK bank account by Faster Payments, CHAPS or Bacs. Use your Unique Taxpayer Reference followed by the letter K as the reference.",
+      ),
+    payNowNote: (reference) =>
+      siteText(
+        "sa-pay.now-for-utr",
+        "This pays the Self Assessment bill of Unique Taxpayer Reference {utr}. Check that it is the reference of the person the bill is for.",
+        { utr: reference },
       ),
     bankAccounts: HMRC_SELF_ASSESSMENT_BANK_ACCOUNTS,
     bankNotes: () => ({
@@ -267,6 +274,9 @@ function payNowSection(regime, { reference, amountInPence, backPath, directDebit
     section.appendChild(label);
     section.appendChild(scenario);
   }
+
+  const payeeNote = regime.payNowNote(reference);
+  if (payeeNote) section.appendChild(element("p", "vat-ways-to-pay-payee", payeeNote));
 
   const button = element("button", "btn vat-ways-to-pay-button", siteText("vat-pay.now-button", "Pay now through HMRC"));
   button.type = "button";
