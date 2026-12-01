@@ -134,6 +134,12 @@ describe("the hosted write tools", () => {
     expect(listed.add_sale_line.properties.amount.type).toBe("number");
     expect(listed.add_sale_line.properties.taxCode.enum).toEqual(LINE_SCHEMA.properties.taxCode.enum);
     expect(listed.add_sale_line.required.sort()).toEqual(["accountMainID", "amount", "postingDate"]);
+    expect(listed.add_bank_line.required).toEqual(expect.arrayContaining(["debitCreditCode", "bankAccountID", "bankCode"]));
+    expect(listed.add_bank_line.properties.bankCode.enum).toEqual(LINE_SCHEMA.properties["diya-gl:bankCode"].enum);
+    expect(listed.add_payroll_line.required.sort()).toEqual(
+      ["accountMainID", "employeeID", "employeeNI", "grossPay", "incomeTax", "postingDate"].sort(),
+    );
+    expect(Object.keys(listed.add_payroll_line.properties)).not.toContain("netPay");
     expect(listed.remove_line.required).toEqual(["entryNumber"]);
     expect(listed.set_members.properties.members.items.required.sort()).toEqual(["memberID", "name", "shares"]);
   });
@@ -155,6 +161,26 @@ describe("the hosted write tools", () => {
     expect(answer).not.toHaveProperty("lines");
     expect(answer).not.toHaveProperty("book");
     expect(session.cloud.etag).toBe("etag-1111-2");
+  });
+
+  it("add_bank_line takes the bank code and account without the format's prefix and stores them under the format's names", async () => {
+    const session = await openSavedBook(store);
+
+    await HOSTED_WRITE_OVERRIDES.add_bank_line.handler(session, {
+      entryNumber: "TXN-9002",
+      postingDate: "2025-06-20",
+      accountMainID: "1200",
+      amount: 300,
+      debitCreditCode: "D",
+      bankAccountID: "1200",
+      bankCode: "DR",
+      detailComment: "Acme Ltd",
+    });
+
+    const added = session.lines.find((line) => line.entryNumber === "TXN-9002");
+    expect(added).toMatchObject({ "sourceJournalID": "bank", "diya-gl:bankCode": "DR", "diya-gl:bankAccountID": "1200" });
+    expect(added).not.toHaveProperty("bankCode");
+    expect(added).not.toHaveProperty("bankAccountID");
   });
 
   it("a line edit leaves the session as it was when the book changed in the account meanwhile", async () => {
