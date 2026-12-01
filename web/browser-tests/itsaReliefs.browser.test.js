@@ -56,65 +56,66 @@ async function stubServer(page, held) {
     window.held = initial;
     const notFound = () => Object.assign(new Error("Matching resource not found"), { status: 404 });
     const record = (name, details) => window.calls.push({ name, details });
-    const read = (name, key) => async (details) => {
-      record(name, details);
+    const read = (name, key) => async (nino, taxYear) => {
+      record(name, { nino, taxYear });
       if (!window.held[key]) throw notFound();
       return structuredClone(window.held[key]);
     };
     const receipt = { receiptId: "2025-01-01T00:00:00.000Z-receipt", correlationId: "corr-1" };
     const benefitsOf = () => window.held.stateBenefits?.customerAddedStateBenefits || {};
-    window.getPensionReliefs = read("get-pension", "pension");
-    window.getGiftAid = read("get-gift-aid", "giftAid");
-    window.getStateBenefits = read("get-state-benefits", "stateBenefits");
-    window.getChildBenefitCharge = read("get-child-benefit", "childBenefit");
-    window.putPensionReliefs = async (details) => {
-      record("put-pension", details);
-      window.held.pension = { pensionReliefs: details.pensionReliefs };
-      return receipt;
-    };
-    window.deletePensionReliefs = async (details) => {
-      record("delete-pension", details);
-      window.held.pension = null;
-      return { statusCode: 204 };
-    };
-    window.putGiftAid = async (details) => {
-      record("put-gift-aid", details);
-      window.held.giftAid = { giftAidPayments: details.giftAidPayments, gifts: details.gifts };
-      return receipt;
-    };
-    window.deleteGiftAid = async (details) => {
-      record("delete-gift-aid", details);
-      window.held.giftAid = null;
-      return { statusCode: 204 };
-    };
-    window.postStateBenefit = async (details) => {
-      record("post-benefit", details);
-      const customer = benefitsOf();
-      const added = { benefitId: "c0ffee00-0000-4000-8000-000000000001", startDate: details.startDate, endDate: details.endDate };
-      customer[details.benefitType] = [...(customer[details.benefitType] || []), added];
-      window.held.stateBenefits = { ...window.held.stateBenefits, customerAddedStateBenefits: customer };
-      return { ...receipt, benefitId: added.benefitId };
-    };
-    window.putStateBenefitAmounts = async (details) => {
-      record("put-benefit-amounts", details);
-      return receipt;
-    };
-    window.deleteStateBenefit = async (details) => {
-      record("delete-benefit", details);
-      const customer = benefitsOf();
-      for (const type of Object.keys(customer)) customer[type] = customer[type].filter((b) => b.benefitId !== details.benefitId);
-      return { statusCode: 204 };
-    };
-    window.putChildBenefitCharge = async (details) => {
-      record("put-child-benefit", details);
-      const { nino, taxYear, runFraudPreventionHeaderValidation, ...charge } = details;
-      window.held.childBenefit = charge;
-      return receipt;
-    };
-    window.deleteChildBenefitCharge = async (details) => {
-      record("delete-child-benefit", details);
-      window.held.childBenefit = null;
-      return { statusCode: 204 };
+    window.itsaAddOns = {
+      getPensionReliefs: read("get-pension", "pension"),
+      getGiftAid: read("get-gift-aid", "giftAid"),
+      getStateBenefits: read("get-state-benefits", "stateBenefits"),
+      getChildBenefitCharge: read("get-child-benefit", "childBenefit"),
+      putPensionReliefs: async (nino, taxYear, pensionReliefs) => {
+        record("put-pension", { nino, taxYear, pensionReliefs });
+        window.held.pension = { pensionReliefs };
+        return receipt;
+      },
+      deletePensionReliefs: async (nino, taxYear) => {
+        record("delete-pension", { nino, taxYear });
+        window.held.pension = null;
+        return { receiptId: receipt.receiptId };
+      },
+      putGiftAid: async (nino, taxYear, giftAid) => {
+        record("put-gift-aid", { nino, taxYear, ...giftAid });
+        window.held.giftAid = { giftAidPayments: giftAid.giftAidPayments, gifts: giftAid.gifts };
+        return receipt;
+      },
+      deleteGiftAid: async (nino, taxYear) => {
+        record("delete-gift-aid", { nino, taxYear });
+        window.held.giftAid = null;
+        return { receiptId: receipt.receiptId };
+      },
+      postStateBenefit: async (nino, taxYear, benefit) => {
+        record("post-benefit", { nino, taxYear, ...benefit });
+        const customer = benefitsOf();
+        const added = { benefitId: "c0ffee00-0000-4000-8000-000000000001", startDate: benefit.startDate, endDate: benefit.endDate };
+        customer[benefit.benefitType] = [...(customer[benefit.benefitType] || []), added];
+        window.held.stateBenefits = { ...window.held.stateBenefits, customerAddedStateBenefits: customer };
+        return { ...receipt, benefitId: added.benefitId };
+      },
+      putStateBenefitAmounts: async (nino, taxYear, benefitId, amounts) => {
+        record("put-benefit-amounts", { nino, taxYear, benefitId, ...amounts });
+        return receipt;
+      },
+      deleteStateBenefit: async (nino, taxYear, benefitId) => {
+        record("delete-benefit", { nino, taxYear, benefitId });
+        const customer = benefitsOf();
+        for (const type of Object.keys(customer)) customer[type] = customer[type].filter((b) => b.benefitId !== benefitId);
+        return { receiptId: receipt.receiptId };
+      },
+      putChildBenefitCharge: async (nino, taxYear, charge) => {
+        record("put-child-benefit", { nino, taxYear, ...charge });
+        window.held.childBenefit = charge;
+        return receipt;
+      },
+      deleteChildBenefitCharge: async (nino, taxYear) => {
+        record("delete-child-benefit", { nino, taxYear });
+        window.held.childBenefit = null;
+        return { receiptId: receipt.receiptId };
+      },
     };
   }, held);
 }
@@ -220,7 +221,7 @@ test.describe("ITSA reliefs and benefits", () => {
   test("shows a failed read as an error in its own part", async ({ page }) => {
     await loadReliefsPage(page);
     await page.evaluate(() => {
-      window.getGiftAid = () => Promise.reject(Object.assign(new Error("HMRC is not answering"), { status: 502 }));
+      window.itsaAddOns.getGiftAid = () => Promise.reject(Object.assign(new Error("HMRC is not answering"), { status: 502 }));
     });
     await loadYear(page, "2024-25");
 
@@ -416,7 +417,7 @@ test.describe("ITSA reliefs and benefits", () => {
     await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
     await loadYear(page, "2024-25");
     await page.evaluate(() => {
-      window.putPensionReliefs = () =>
+      window.itsaAddOns.putPensionReliefs = () =>
         Promise.reject(
           Object.assign(new Error("HMRC rejected the request"), {
             status: 400,

@@ -339,25 +339,25 @@ function isNothingSaved(error) {
 const SECTIONS = {
   pension: {
     outcome: "pensionOutcome",
-    read: () => getPensionReliefs,
+    read: "getPensionReliefs",
     populate: populatePension,
     failed: (reason) => siteText("itsa-reliefs.load-failed-pension", "Failed to load pension contributions: {reason}", { reason }),
   },
   giftAid: {
     outcome: "giftAidOutcome",
-    read: () => getGiftAid,
+    read: "getGiftAid",
     populate: populateGiftAid,
     failed: (reason) => siteText("itsa-reliefs.load-failed-gift-aid", "Failed to load Gift Aid: {reason}", { reason }),
   },
   stateBenefits: {
     outcome: "stateBenefitsOutcome",
-    read: () => getStateBenefits,
+    read: "getStateBenefits",
     populate: populateBenefits,
     failed: (reason) => siteText("itsa-reliefs.load-failed-state-benefits", "Failed to load state benefits: {reason}", { reason }),
   },
   childBenefit: {
     outcome: "childBenefitOutcome",
-    read: () => getChildBenefitCharge,
+    read: "getChildBenefitCharge",
     populate: populateChildBenefit,
     failed: (reason) =>
       siteText("itsa-reliefs.load-failed-child-benefit", "Failed to load the High Income Child Benefit Charge: {reason}", { reason }),
@@ -368,13 +368,12 @@ const SECTIONS = {
 async function readSection(name, hmrcGrantId) {
   const section = SECTIONS[name];
   try {
-    const held = await section.read()(
-      { nino: loadedNino, taxYear: loadedTaxYear },
+    const held = await window.itsaAddOns[section.read](loadedNino, loadedTaxYear, {
       hmrcGrantId,
-      await govClientHeaders(),
-      sandboxOptions().runFraudPreventionHeaderValidation,
-      sandboxOptions().testScenario,
-    );
+      govClientHeaders: await govClientHeaders(),
+      runFraudPreventionHeaderValidation: sandboxOptions().runFraudPreventionHeaderValidation,
+      testScenario: sandboxOptions().testScenario,
+    });
     section.populate(held);
     setOutcome(section.outcome, name === "stateBenefits" && benefitsOf(held).length === 0 ? nothingSavedYet() : "");
   } catch (error) {
@@ -410,69 +409,85 @@ function showSections({ nino, taxYear, testScenario, runFraudPreventionHeaderVal
 
 // What one write needs: the call, the words of its sending stage and its failure, and the part to read again afterwards.
 function writeFor(action) {
-  const base = { nino: action.nino, taxYear: action.taxYear };
   const writes = {
     "save-pension": {
       section: "pension",
-      call: (...rest) => putPensionReliefs({ ...base, pensionReliefs: action.pensionReliefs }, ...rest),
+      call: (context) => window.itsaAddOns.putPensionReliefs(action.nino, action.taxYear, action.pensionReliefs, context),
       sending: siteText("itsa-reliefs.narrate-saving-pension", "Sending the pension contributions to HMRC..."),
       notSent: siteText("itsa-reliefs.failure-not-sent-pension", "HMRC has not got the pension contributions."),
       done: savedMessage,
     },
     "delete-pension": {
       section: "pension",
-      call: (...rest) => deletePensionReliefs(base, ...rest),
+      call: (context) => window.itsaAddOns.deletePensionReliefs(action.nino, action.taxYear, context),
       sending: siteText("itsa-reliefs.narrate-deleting-pension", "Asking HMRC to delete the pension contributions..."),
       notSent: siteText("itsa-reliefs.failure-not-deleted-pension", "HMRC has not deleted the pension contributions."),
       done: deletedMessage,
     },
     "save-gift-aid": {
       section: "giftAid",
-      call: (...rest) => putGiftAid({ ...base, giftAidPayments: action.giftAidPayments, gifts: action.gifts }, ...rest),
+      call: (context) =>
+        window.itsaAddOns.putGiftAid(
+          action.nino,
+          action.taxYear,
+          { giftAidPayments: action.giftAidPayments, gifts: action.gifts },
+          context,
+        ),
       sending: siteText("itsa-reliefs.narrate-saving-gift-aid", "Sending Gift Aid to HMRC..."),
       notSent: siteText("itsa-reliefs.failure-not-sent-gift-aid", "HMRC has not got the Gift Aid."),
       done: savedMessage,
     },
     "delete-gift-aid": {
       section: "giftAid",
-      call: (...rest) => deleteGiftAid(base, ...rest),
+      call: (context) => window.itsaAddOns.deleteGiftAid(action.nino, action.taxYear, context),
       sending: siteText("itsa-reliefs.narrate-deleting-gift-aid", "Asking HMRC to delete Gift Aid..."),
       notSent: siteText("itsa-reliefs.failure-not-deleted-gift-aid", "HMRC has not deleted the Gift Aid."),
       done: deletedMessage,
     },
     "add-benefit": {
       section: "stateBenefits",
-      call: (...rest) =>
-        postStateBenefit({ ...base, benefitType: action.benefitType, startDate: action.startDate, endDate: action.endDate }, ...rest),
+      call: (context) =>
+        window.itsaAddOns.postStateBenefit(
+          action.nino,
+          action.taxYear,
+          { benefitType: action.benefitType, startDate: action.startDate, endDate: action.endDate },
+          context,
+        ),
       sending: siteText("itsa-reliefs.narrate-adding-benefit", "Sending the state benefit to HMRC..."),
       notSent: siteText("itsa-reliefs.failure-not-sent-benefit", "HMRC has not got the state benefit."),
       done: () => siteText("itsa-reliefs.benefit-added", "State benefit added. Enter its amount below."),
     },
     "save-benefit-amounts": {
       section: "stateBenefits",
-      call: (...rest) =>
-        putStateBenefitAmounts({ ...base, benefitId: action.benefitId, amount: action.amount, taxPaid: action.taxPaid }, ...rest),
+      call: (context) =>
+        window.itsaAddOns.putStateBenefitAmounts(
+          action.nino,
+          action.taxYear,
+          action.benefitId,
+          { amount: action.amount, taxPaid: action.taxPaid },
+          context,
+        ),
       sending: siteText("itsa-reliefs.narrate-saving-amounts", "Sending the amounts to HMRC..."),
       notSent: siteText("itsa-reliefs.failure-not-sent-amounts", "HMRC has not got the amounts."),
       done: savedMessage,
     },
     "delete-benefit": {
       section: "stateBenefits",
-      call: (...rest) => deleteStateBenefit({ ...base, benefitId: action.benefitId }, ...rest),
+      call: (context) => window.itsaAddOns.deleteStateBenefit(action.nino, action.taxYear, action.benefitId, context),
       sending: siteText("itsa-reliefs.narrate-deleting-benefit", "Asking HMRC to delete the state benefit..."),
       notSent: siteText("itsa-reliefs.failure-not-deleted-benefit", "HMRC has not deleted the state benefit."),
       done: deletedMessage,
     },
     "save-child-benefit": {
       section: "childBenefit",
-      call: (...rest) => putChildBenefitCharge({ ...base, ...action.charge }, ...rest),
+      call: (context) => window.itsaAddOns.putChildBenefitCharge(action.nino, action.taxYear, action.charge, context),
       sending: siteText("itsa-reliefs.narrate-saving-child-benefit", "Sending the Child Benefit charge to HMRC..."),
       notSent: siteText("itsa-reliefs.failure-not-sent-child-benefit", "HMRC has not got the Child Benefit charge."),
       done: savedMessage,
     },
     "delete-child-benefit": {
       section: "childBenefit",
-      call: (...rest) => deleteChildBenefitCharge(base, ...rest),
+      call: (context) => window.itsaAddOns.deleteChildBenefitCharge(action.nino, action.taxYear, context),
       sending: siteText("itsa-reliefs.narrate-deleting-child-benefit", "Asking HMRC to delete the Child Benefit charge..."),
       notSent: siteText("itsa-reliefs.failure-not-deleted-child-benefit", "HMRC has not deleted the Child Benefit charge."),
       done: deletedMessage,
@@ -481,12 +496,17 @@ function writeFor(action) {
   return writes[action.type];
 }
 
-// The write's call takes the grant, the headers and the sandbox options after its details.
+// The write's call takes the request context: the grant, the headers and the sandbox options.
 async function performWrite(action, hmrcGrantId, answers) {
   const write = writeFor(action);
   const headers = await govClientHeaders();
   const result = await window.fileWithHmrc({ sending: write.sending, notSent: write.notSent, answers }, () =>
-    write.call(hmrcGrantId, headers, action.runFraudPreventionHeaderValidation, action.testScenario),
+    write.call({
+      hmrcGrantId,
+      govClientHeaders: headers,
+      runFraudPreventionHeaderValidation: action.runFraudPreventionHeaderValidation,
+      testScenario: action.testScenario,
+    }),
   );
   await readSection(write.section, hmrcGrantId);
   setOutcome(SECTIONS[write.section].outcome, write.done(result));

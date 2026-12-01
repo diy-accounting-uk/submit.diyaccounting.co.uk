@@ -240,13 +240,10 @@ async function displayYearToDate(businesses, nino, hmrcGrantId) {
   const rows = await Promise.all(
     businesses.map(async (business) => {
       try {
-        const summary = await getItsaIncomeSummary(
-          { nino, taxYear, typeOfBusiness: business.typeOfBusiness, businessId: business.businessId },
+        const summary = await window.itsaAddOns.getItsaIncomeSummary(nino, taxYear, business.typeOfBusiness, business.businessId, {
           hmrcGrantId,
           govClientHeaders,
-          false,
-          null,
-        );
+        });
         return yearToDateRow(business, summary);
       } catch (error) {
         const text =
