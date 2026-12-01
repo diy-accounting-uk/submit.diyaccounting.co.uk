@@ -432,4 +432,41 @@ test.describe("ITSA other income", () => {
       { nino: "AA123456A", taxYear: "2025-26", employmentId: HMRC_JOB, ignore: true },
     ]);
   });
+
+  test("shows a sentence per HMRC code in the failure panel, and HMRC's own message for a code it does not know", async ({ page }) => {
+    await loadPage(page);
+    const refuse = (responseBody) =>
+      page.evaluate((body) => {
+        window.itsaAddOns.saveDividends = () =>
+          Promise.reject(
+            Object.assign(new Error("Could not save the dividends."), {
+              status: 422,
+              body: { error: { hmrcResponseCode: 422, responseBody: body } },
+            }),
+          );
+      }, responseBody);
+    const listed = page.locator("#failureDetail [data-part='errors'] li");
+
+    await refuse({ code: "RULE_TAX_YEAR_NOT_ENDED", message: "Tax year not ended" });
+    await page.locator("#saveDividendsBtn").click();
+    await expect(listed).toHaveText(["This tax year has not ended yet. Send this again after 5 April, when the year ends."]);
+
+    await refuse({
+      code: "INVALID_REQUEST",
+      message: "Invalid request",
+      errors: [
+        { code: "RULE_COUNTRY_CODE", message: "Country code not recognised" },
+        { code: "FORMAT_VALUE", message: "Value format wrong" },
+      ],
+    });
+    await page.locator("#saveDividendsBtn").click();
+    await expect(listed).toHaveText([
+      "HMRC does not recognise this country code. Use the three-letter code of the country, for example ESP.",
+      "HMRC does not accept one of the amounts. Use pounds and pence with no more than two decimal places, within HMRC's limits.",
+    ]);
+
+    await refuse({ code: "RULE_SOMETHING_NEW", message: "Something HMRC says" });
+    await page.locator("#saveDividendsBtn").click();
+    await expect(listed).toHaveText(["Something HMRC says (RULE_SOMETHING_NEW)"]);
+  });
 });
