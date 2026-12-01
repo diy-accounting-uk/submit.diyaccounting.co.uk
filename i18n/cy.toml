@@ -21424,10 +21424,6 @@ cy = '''Datganiad hygyrchedd'''
 hash = "bcd1c1d646a7"
 cy = '''Diweddarwyd ddiwethaf: 17 Tachwedd 2026'''
 
-[strings."accessibility.on-3-november-2026-we-ran-39ec9d"]
-hash = "39ec9dee651d"
-cy = '''Ar 3 Tachwedd 2026 fe wnaethom redeg tri offeryn awtomataidd yn erbyn y wefan hon. Ni chanfu Pa11y unrhyw wallau ar 33 tudalen. Ni chanfu axe-core unrhyw achosion o dorri’r rheolau ar 56 tudalen o’r gosodiad prawf. Rhoddodd Lighthouse sgôr hygyrchedd o 100 i’r hafan, y dudalen amdanom ni, y canllaw, y dudalen cyfraddau a’r dudalen cyflwyno TAW. Nid oes neb eto wedi gwirio’r wefan gyda rhaglen darllen sgrin, yn ôl trefn y bysellfwrdd nac ar chwyddiad o 400 y cant.'''
-
 [strings."accessibility.conformance-status-2b7f47"]
 hash = "2b7f47ca189a"
 cy = '''Statws cydymffurfiaeth'''
@@ -21475,14 +21471,6 @@ cy = '''Canlyniad'''
 [strings."accessibility.pa11y-b8646d"]
 hash = "b8646d4c17ab"
 cy = '''<a href="https://pa11y.org/" target="_blank" rel="noopener">Pa11y</a> (yn Saesneg)'''
-
-[strings."accessibility.wcag-2-1-level-aa-0418c6"]
-hash = "0418c6b4b50a"
-cy = '''WCAG 2.1 Lefel AA'''
-
-[strings."accessibility.0-errors-on-the-33-pages-9918c6"]
-hash = "9918c60e0123"
-cy = '''0 gwall ar y 33 tudalen o’r wefan a sganiwyd o’r cod ffynhonnell cyfredol, gan gynnwys y dudalen cyflwyno TAW a’r dudalen cyfraddau. Nid yw’r tudalennau Treth Incwm (MTD) yn y sgan hwn.'''
 
 [strings."accessibility.axe-core-e84302"]
 hash = "e843022b3ce4"
@@ -21627,10 +21615,6 @@ cy = '''Gall defnyddiwr rhaglen darllen sgrin ddod ar draws label, trefn penawda
 [strings."accessibility.a-keyboard-user-may-meet-a-320d92"]
 hash = "320d927665b7"
 cy = '''Gall defnyddiwr bysellfwrdd ddod ar draws tudalen lle mae trefn y tabiau’n od, a gall ymwelydd sy’n chwyddo i 400 y cant ddod ar draws cynllun sy’n torri. Ni wiriwyd y naill na’r llall.'''
-
-[strings."accessibility.the-pa11y-scan-of-the-income-e4d83b"]
-hash = "e4d83bbd3e94"
-cy = '''Nid yw sgan Pa11y o’r tudalennau Treth Incwm (MTD) nac o dudalennau Tŷ’r Cwmnïau wedi’i ailadrodd ar y cod ffynhonnell cyfredol. Mae axe-core yn cwmpasu’r tudalennau Treth Incwm (MTD) ac nid yw’n nodi unrhyw achosion o dorri’r rheolau.'''
 
 [strings."accessibility.the-reports-under-compliance-reports-are-8da253"]
 hash = "8da2539147bd"
@@ -32018,3 +32002,15 @@ cy = '''Mae profion awtomataidd yn rhedeg yn erbyn y wefan hon: Pa11y ac axe-cor
 [strings."accessibility.the-equality-and-human-rights-commission-b94149"]
 hash = "b941495d0341"
 cy = '''Y Comisiwn Cydraddoldeb a Hawliau Dynol (EHRC) sy’n gyfrifol am orfodi <a href="https://www.legislation.gov.uk/uksi/2018/952/contents/made" target="_blank" rel="noopener" >Rheoliadau Hygyrchedd Cyrff y Sector Cyhoeddus (Gwefannau ac Apiau ar gyfer Dyfeisiau Symudol) (Rhif 2) 2018</a > (yn Saesneg) (y ‘rheoliadau hygyrchedd’). Nid yw DIY Accounting Limited yn gorff sector cyhoeddus. Rydym yn dilyn y safon y mae’r rheoliadau hyn yn ei defnyddio, WCAG 2.2 Lefel AA, ac nid ydym eto’n hawlio cydymffurfiaeth lawn â hi.'''
+
+[strings."accessibility.on-3-november-2026-we-ran-cf2056"]
+hash = "cf20567884f5"
+cy = '''Ar 3 Tachwedd 2026 fe wnaethom redeg tri offeryn awtomataidd yn erbyn y wefan hon. Ni chanfu Pa11y, a redwyd eto ar 1 Rhagfyr 2026, unrhyw wallau ar 75 tudalen. Ni chanfu axe-core unrhyw achosion o dorri’r rheolau ar 56 tudalen o’r gosodiad prawf. Rhoddodd Lighthouse sgôr hygyrchedd o 100 i’r hafan, y dudalen amdanom ni, y canllaw, y dudalen cyfraddau a’r dudalen cyflwyno TAW. Nid oes neb eto wedi gwirio’r wefan gyda rhaglen darllen sgrin, yn ôl trefn y bysellfwrdd nac ar chwyddiad o 400 y cant.'''
+
+[strings."accessibility.0-errors-on-1-december-2026-abba0a"]
+hash = "abba0a666f90"
+cy = '''0 gwall ar 1 Rhagfyr 2026 ar y 75 tudalen o’r wefan a sganiwyd o’r cod ffynhonnell cyfredol, gan gynnwys y tudalennau TAW, Treth Incwm (MTD) a Thŷ’r Cwmnïau.'''
+
+[strings."accessibility.where-a-tool-cannot-work-out-a52e1e"]
+hash = "a52e1ed7ecdc"
+cy = '''Pan na all offeryn ganfod y lliw y tu ôl i destun, fel testun dros bennawd y dudalen, mae’n rhoi’r cyferbyniad i berson ei wirio. Nid oes neb wedi gwirio’r eitemau hynny eto.'''

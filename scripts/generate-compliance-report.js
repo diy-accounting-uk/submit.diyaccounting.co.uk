@@ -549,7 +549,7 @@ ${zap.suppressedAlerts.map((a) => `| ${a.name} | ${a.risk} | ${a.reason} |`).joi
 
 ## 2. Accessibility Checks
 
-### 2.1 Pa11y (WCAG 2.1 Level AA)
+### 2.1 Pa11y (WCAG 2.2 Level AA)
 
 ${
   pa11y.found

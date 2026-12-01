@@ -32,8 +32,8 @@ describe("compliance-accessibility-rows", () => {
       },
     });
     expect(rows).toEqual([
-      { page: "https://x/a", violations: 2, passes: 0, standard: "wcag2aa" },
-      { page: "https://x/b", violations: 0, passes: 0, standard: "wcag2aa" },
+      { page: "https://x/a", violations: 2, passes: 0, standard: "wcag22aa" },
+      { page: "https://x/b", violations: 0, passes: 0, standard: "wcag22aa" },
     ]);
   });
 
@@ -49,7 +49,7 @@ describe("compliance-accessibility-rows", () => {
       axeWcag22: null,
     });
     expect(rows).toEqual([
-      { tool: "pa11y", page: "https://x/a", violations: 1, passes: 0, standard: "wcag2aa" },
+      { tool: "pa11y", page: "https://x/a", violations: 1, passes: 0, standard: "wcag22aa" },
       { tool: "axe", page: "https://x/a", violations: 0, passes: 1, standard: "wcag21aa" },
     ]);
   });
