@@ -4,10 +4,10 @@
 
 # @capability OPS-109 Disaster-recovery restore into a new prod account
 # - **Use when:** a full disaster-recovery drill needs a new prod AWS account restored from the backup account's vault.
-# - **Does:** dr-restore-from-backup-account.sh restores a new prod AWS account from the backup account's vault as a full disaster-recovery drill. restore-tables-from-backup.sh copies DynamoDB table data cross-account by scan and batch-write-item, since AWS Backup's cross-account copy needs a vault setup this repository has not built yet.
+# - **Does:** dr-restore-from-backup-account.sh restores a new prod AWS account from the backup account's vault as a full disaster-recovery drill. restore-tables-from-backup.sh copies DynamoDB table data cross-account by scan and batch-write-item, since AWS Backup's cross-account copy needs a vault setup this repository has not built yet. Before traffic returns it deletes again the data of anyone erased after the recovery point, from the erasure record (erasures-since.js, delete-user-data.js --restored-table).
 # - **Run:** `./scripts/dr-restore-from-backup-account.sh <new-account-id> <backup-account-id> [restore-point] [region]`; `./scripts/aws-accounts/restore-tables-from-backup.sh --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run]`
 # - **Entry:** `scripts/dr-restore-from-backup-account.sh`; `scripts/aws-accounts/restore-tables-from-backup.sh`
-# - **Files:** scripts/dr-restore-from-backup-account.sh, scripts/aws-accounts/restore-tables-from-backup.sh
+# - **Files:** scripts/dr-restore-from-backup-account.sh, scripts/aws-accounts/restore-tables-from-backup.sh, scripts/erasures-since.js
 # - **Keywords:** disaster recovery, dr drill, restore prod, backup vault, cross-account restore, scan and batch-write
 # - **Related:** OPS-105
 # @end-capability
@@ -24,6 +24,10 @@
 
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# The AWS profile of the account that holds the erasure record (<env>-env-erasures), when it is
+# not the account this script restores into. Unset, the current credentials read it.
+ERASURE_RECORD_PROFILE="${ERASURE_RECORD_PROFILE:-}"
 NEW_ACCOUNT_ID="${1:-}"
 BACKUP_ACCOUNT_ID="${2:-}"
 RESTORE_POINT="${3:-latest}"
@@ -177,13 +181,59 @@ RESTORE_JOB_ID=$(aws backup start-restore-job \
     --output text)
 
 echo "Restore job started: $RESTORE_JOB_ID"
+echo "Waiting for the restore to complete..."
+while true; do
+    RESTORE_STATUS=$(aws backup describe-restore-job \
+        --restore-job-id "$RESTORE_JOB_ID" \
+        --region "$REGION" \
+        --query 'Status' \
+        --output text)
+    echo "  Status: $RESTORE_STATUS"
+    if [ "$RESTORE_STATUS" = "COMPLETED" ]; then
+        break
+    elif [ "$RESTORE_STATUS" = "FAILED" ] || [ "$RESTORE_STATUS" = "ABORTED" ]; then
+        echo "ERROR: Restore job $RESTORE_STATUS!"
+        exit 1
+    fi
+    sleep 30
+done
+
+# Step 7: before traffic returns, delete again the data of anyone erased after the recovery
+# point. The erasure record is never restored, so it holds every erasure since.
+echo ""
+echo "Step 7: Deleting again the data of anyone erased after the recovery point..."
+RECOVERY_POINT_TIME=$(aws backup describe-recovery-point \
+    --backup-vault-name "prod-submit-primary-vault" \
+    --recovery-point-arn "$COPIED_RECOVERY_POINT" \
+    --region "$REGION" \
+    --query 'CreationDate' \
+    --output text)
+ENVIRONMENT_NAME="${TABLE_NAME%%-env-*}"
+ERASED_FILE="$(mktemp)"
+if [ -n "$ERASURE_RECORD_PROFILE" ]; then
+    AWS_PROFILE="$ERASURE_RECORD_PROFILE" AWS_REGION="$REGION" \
+        node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RECOVERY_POINT_TIME" > "$ERASED_FILE"
+else
+    echo "ERASURE_RECORD_PROFILE is not set: reading the erasure record with the current credentials."
+    AWS_REGION="$REGION" node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RECOVERY_POINT_TIME" > "$ERASED_FILE"
+fi
+ERASED_COUNT=$(grep -c . "$ERASED_FILE" || true)
+echo "Erased after $RECOVERY_POINT_TIME: $ERASED_COUNT"
+while IFS= read -r HASHED_SUB; do
+    [ -n "$HASHED_SUB" ] || continue
+    AWS_REGION="$REGION" node "$SCRIPT_DIR/delete-user-data.js" "$ENVIRONMENT_NAME" \
+        --hashed-sub "$HASHED_SUB" \
+        --restored-table "${TABLE_NAME}=${RESTORE_TABLE_NAME}" \
+        --confirm
+done < "$ERASED_FILE"
+rm -f "$ERASED_FILE"
+
 echo ""
 echo "=============================================="
-echo "DISASTER RECOVERY INITIATED"
+echo "DISASTER RECOVERY RESTORED"
 echo "=============================================="
-echo "Monitor restore job: aws backup describe-restore-job --restore-job-id $RESTORE_JOB_ID --region $REGION"
 echo ""
-echo "Next steps after restore completes:"
+echo "Next steps:"
 echo "1. Verify data in restored table"
 echo "2. Run CDK deployment to recreate infrastructure"
 echo "3. Update DNS records"

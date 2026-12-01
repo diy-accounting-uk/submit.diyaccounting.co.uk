@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// app/unit-tests/scripts/erasuresSince.test.js
+
+import { describe, test, expect, vi } from "vitest";
+import { ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { erasuresAfter, readErasureRecord } from "../../../scripts/erasures-since.js";
+
+const RECOVERY_POINT = "2026-11-01T03:00:00.000Z";
+
+describe("the erasures after a recovery point", () => {
+  test("takes every erasure after the recovery point and none at or before it", () => {
+    const records = [
+      { hashedSub: "erased-before", erasedAt: "2026-10-31T23:59:59.000Z" },
+      { hashedSub: "erased-at-the-point", erasedAt: RECOVERY_POINT },
+      { hashedSub: "erased-after", erasedAt: "2026-11-01T03:00:00.001Z" },
+      { hashedSub: "erased-later", erasedAt: "2026-11-20T10:00:00.000Z" },
+    ];
+
+    expect(erasuresAfter(records, RECOVERY_POINT)).toEqual(["erased-after", "erased-later"]);
+  });
+
+  test("names a person erased twice after the recovery point once, and is empty when nobody was erased since", () => {
+    const twice = [
+      { hashedSub: "twice", erasedAt: "2026-11-02T00:00:00.000Z" },
+      { hashedSub: "twice", erasedAt: "2026-11-03T00:00:00.000Z" },
+    ];
+    expect(erasuresAfter(twice, RECOVERY_POINT)).toEqual(["twice"]);
+    expect(erasuresAfter([{ hashedSub: "old", erasedAt: "2026-01-01T00:00:00.000Z" }], RECOVERY_POINT)).toEqual([]);
+    expect(erasuresAfter([], RECOVERY_POINT)).toEqual([]);
+  });
+
+  test("refuses a recovery point that is not a time", () => {
+    expect(() => erasuresAfter([], "latest")).toThrow("not a time");
+  });
+
+  test("reads every page of the record, the hashed sub and time only", async () => {
+    const pages = [
+      { Items: [{ hashedSub: "a", erasedAt: "2026-11-02T00:00:00.000Z" }], LastEvaluatedKey: { hashedSub: "a" } },
+      { Items: [{ hashedSub: "b", erasedAt: "2026-11-03T00:00:00.000Z" }] },
+    ];
+    const docClient = { send: vi.fn(async () => pages.shift()) };
+
+    const records = await readErasureRecord(docClient, "ci-env-erasures");
+
+    expect(records.map((record) => record.hashedSub)).toEqual(["a", "b"]);
+    const [first, second] = docClient.send.mock.calls.map(([command]) => command);
+    expect(first).toBeInstanceOf(ScanCommand);
+    expect(first.input).toMatchObject({ TableName: "ci-env-erasures", ProjectionExpression: "hashedSub, erasedAt" });
+    expect(second.input.ExclusiveStartKey).toEqual({ hashedSub: "a" });
+  });
+});
