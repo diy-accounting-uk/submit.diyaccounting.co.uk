@@ -1623,7 +1623,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### HMRC-32 Register and verify HMRC Developer Hub application config
 
 - **Use when:** the sandbox or production HMRC Developer Hub app's API subscriptions must be checked.
-- **Does:** hmrc.toml declares the sandbox and production HMRC Developer Hub applications as code: client ids, hosts, redirect URIs and API subscriptions. hmrc-assert.js probes each subscription and treats a 403 RESOURCE_FORBIDDEN as a build failure.
+- **Does:** hmrc.toml declares the sandbox and production HMRC Developer Hub applications as code: client ids, hosts, redirect URIs and API subscriptions. hmrc-assert.js probes each application-restricted subscription with a client-credentials token and treats a 403 RESOURCE_FORBIDDEN as a build failure; a user-restricted subscription it reports as unknown with the reason, since HMRC refuses an application token there before it checks the subscription.
 - **Run:** `node infra/hmrc/hmrc-assert.js --environment ci`; `node infra/hmrc/hmrc-assert.js --environment prod`
 - **Entry:** `infra/hmrc/hmrc-assert.js:main`; `infra/hmrc/hmrc.toml`
 - **Files:** infra/hmrc/hmrc.toml, infra/hmrc/hmrc-assert.js, app/unit-tests/scripts/hmrcAssert.test.js
