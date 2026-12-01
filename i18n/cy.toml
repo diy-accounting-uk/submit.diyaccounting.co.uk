@@ -32227,3 +32227,92 @@ cy = '''Ychwanegu atebolrwydd amodol arall'''
 [strings."ch.accounts.remove-commitment"]
 hash = "a334dfdbdf1c"
 cy = '''Dileu hwn'''
+
+# == Paragraph 57 on the accounts forms: pension, group and participating interest commitments and the security given, ids ch-micro-entity.* and ch-small-company.* ==
+[strings."ch-micro-entity.pension-commitments-not-included-in-the-a982ae"]
+hash = "a982ae13bf82"
+cy = '''Ymrwymiadau pensiwn nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-micro-entity.pension-commitment-amount-f2d3a2"]
+hash = "f2d3a2320343"
+cy = '''Ymrwymiad pensiwn, swm'''
+
+[strings."ch-micro-entity.add-another-pension-commitment-87369c"]
+hash = "87369c66849f"
+cy = '''Ychwanegu ymrwymiad pensiwn arall'''
+
+[strings."ch-micro-entity.commitments-to-group-undertakings-46b3e4"]
+hash = "46b3e466e0c2"
+cy = '''Ymrwymiadau i ymgymeriadau grŵp'''
+
+[strings."ch-micro-entity.commitment-to-a-group-undertaking-amount-fa0004"]
+hash = "fa0004d99c96"
+cy = '''Ymrwymiad i ymgymeriad grŵp, swm'''
+
+[strings."ch-micro-entity.add-another-commitment-to-a-group-2ee1f5"]
+hash = "2ee1f5437ae4"
+cy = '''Ychwanegu ymrwymiad arall i ymgymeriad grŵp'''
+
+[strings."ch-micro-entity.commitments-to-undertakings-in-which-the-014d0b"]
+hash = "014d0bdb7022"
+cy = '''Ymrwymiadau i ymgymeriadau y mae gan y cwmni fuddiant cyfranogol ynddynt'''
+
+[strings."ch-micro-entity.commitment-to-an-undertaking-with-a-8e58b2"]
+hash = "8e58b2416f00"
+cy = '''Ymrwymiad i ymgymeriad â buddiant cyfranogol, swm'''
+
+[strings."ch-micro-entity.add-another-commitment-to-an-undertaking-ca7d13"]
+hash = "ca7d136ba9ee"
+cy = '''Ychwanegu ymrwymiad arall i ymgymeriad â buddiant cyfranogol'''
+
+[strings."ch-micro-entity.security-the-company-gave-for-them-ddbae6"]
+hash = "ddbae68015b1"
+cy = '''Sicrwydd a roddodd y cwmni ar eu cyfer'''
+
+[strings."ch-micro-entity.the-nature-and-form-of-any-cfe7f6"]
+hash = "cfe7f661ec05"
+cy = '''Natur a ffurf unrhyw sicrwydd, fel arwystl dros eiddo’r cwmni.'''
+
+[strings."ch-small-company.pension-commitments-not-included-in-the-a982ae"]
+hash = "a982ae13bf82"
+cy = '''Ymrwymiadau pensiwn nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-small-company.pension-commitment-amount-f2d3a2"]
+hash = "f2d3a2320343"
+cy = '''Ymrwymiad pensiwn, swm'''
+
+[strings."ch-small-company.add-another-pension-commitment-87369c"]
+hash = "87369c66849f"
+cy = '''Ychwanegu ymrwymiad pensiwn arall'''
+
+[strings."ch-small-company.commitments-to-group-undertakings-46b3e4"]
+hash = "46b3e466e0c2"
+cy = '''Ymrwymiadau i ymgymeriadau grŵp'''
+
+[strings."ch-small-company.commitment-to-a-group-undertaking-amount-fa0004"]
+hash = "fa0004d99c96"
+cy = '''Ymrwymiad i ymgymeriad grŵp, swm'''
+
+[strings."ch-small-company.add-another-commitment-to-a-group-2ee1f5"]
+hash = "2ee1f5437ae4"
+cy = '''Ychwanegu ymrwymiad arall i ymgymeriad grŵp'''
+
+[strings."ch-small-company.commitments-to-undertakings-in-which-the-014d0b"]
+hash = "014d0bdb7022"
+cy = '''Ymrwymiadau i ymgymeriadau y mae gan y cwmni fuddiant cyfranogol ynddynt'''
+
+[strings."ch-small-company.commitment-to-an-undertaking-with-a-8e58b2"]
+hash = "8e58b2416f00"
+cy = '''Ymrwymiad i ymgymeriad â buddiant cyfranogol, swm'''
+
+[strings."ch-small-company.add-another-commitment-to-an-undertaking-ca7d13"]
+hash = "ca7d136ba9ee"
+cy = '''Ychwanegu ymrwymiad arall i ymgymeriad â buddiant cyfranogol'''
+
+[strings."ch-small-company.security-the-company-gave-for-them-ddbae6"]
+hash = "ddbae68015b1"
+cy = '''Sicrwydd a roddodd y cwmni ar eu cyfer'''
+
+[strings."ch-small-company.the-nature-and-form-of-any-cfe7f6"]
+hash = "cfe7f661ec05"
+cy = '''Natur a ffurf unrhyw sicrwydd, fel arwystl dros eiddo’r cwmni.'''
