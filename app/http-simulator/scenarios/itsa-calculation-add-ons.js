@@ -9,6 +9,7 @@
 
 import { getReliefOrCharge, heldStateBenefits, listCisDeductions, listIncomeRecords, getIncomeRecord } from "../state/store.js";
 
+const BASIC_RATE = 0.2;
 // Gift Aid is paid net of basic rate tax; the calculation shows the payments grossed up.
 const GIFT_AID_GROSS_UP = 1.25;
 
@@ -49,16 +50,27 @@ function savingsSection(nino, taxYear) {
   const detail = accounts
     .map((account) => ({ account, interest: getIncomeRecord("savings", `${nino}:${taxYear}:${account.savingsAccountId}`) }))
     .filter(({ interest }) => interest)
-    .map(({ account, interest }) => ({
-      incomeSourceId: account.savingsAccountId,
-      incomeSourceType: "uk-savings-and-gains",
-      incomeSourceName: account.accountName,
-      grossIncome: sum([interest.taxedUkInterest, interest.untaxedUkInterest]),
-    }));
-  if (!detail.length) return {};
+    .map(({ account, interest }) => {
+      // Taxed interest is received net of basic rate tax, so it is grossed up and the tax shown.
+      const taxedNet = interest.taxedUkInterest ?? 0;
+      const taxedGross = roundToPence(taxedNet / (1 - BASIC_RATE));
+      const netIncome = sum([taxedNet, interest.untaxedUkInterest]);
+      return {
+        incomeSourceId: account.savingsAccountId,
+        incomeSourceType: "uk-savings-and-gains",
+        incomeSourceName: account.accountName,
+        grossIncome: sum([taxedGross, interest.untaxedUkInterest]),
+        netIncome,
+        taxDeducted: roundToPence(taxedGross - taxedNet),
+      };
+    });
+  if (!detail.length) return { section: {}, taxDeducted: 0 };
   const total = sum(detail.map((entry) => entry.grossIncome));
   return {
-    savingsAndGainsIncome: { totalChargeableSavingsAndGains: total, totalUkSavingsAndGains: total, ukSavingsAndGainsIncome: detail },
+    section: {
+      savingsAndGainsIncome: { totalChargeableSavingsAndGains: total, totalUkSavingsAndGains: total, ukSavingsAndGainsIncome: detail },
+    },
+    taxDeducted: sum(detail.map((entry) => entry.taxDeducted)),
   };
 }
 
@@ -99,6 +111,7 @@ function foreignPensionsSection(nino, taxYear) {
   const detail = foreignPensions.map((pension) => ({
     countryCode: pension.countryCode,
     grossIncome: pension.taxableAmount,
+    netIncome: roundToPence(pension.taxableAmount - (pension.taxTakenOff ?? 0)),
     ...(pension.taxTakenOff !== undefined ? { taxDeducted: pension.taxTakenOff } : {}),
     ...(pension.foreignTaxCreditRelief !== undefined ? { foreignTaxCreditRelief: pension.foreignTaxCreditRelief } : {}),
   }));
@@ -157,7 +170,7 @@ function giftAidSection(nino, taxYear) {
 
 function stateBenefitsSection(nino, taxYear) {
   const benefits = heldStateBenefits(nino, taxYear).filter((benefit) => benefit.amount !== undefined);
-  if (!benefits.length) return {};
+  if (!benefits.length) return { section: {}, taxPaid: 0 };
   const stateBenefitsDetail = {};
   for (const benefit of benefits) {
     (stateBenefitsDetail[benefit.benefitType] ||= []).push({
@@ -167,12 +180,16 @@ function stateBenefitsSection(nino, taxYear) {
       source: benefit.source === "customer" ? "customer" : "hmrc-held",
     });
   }
+  const taxPaid = sum(benefits.map((benefit) => benefit.taxPaid));
   return {
-    stateBenefitsIncome: {
-      totalStateBenefitsIncome: sum(benefits.map((benefit) => benefit.amount)),
-      totalStateBenefitsTaxPaid: sum(benefits.map((benefit) => benefit.taxPaid)),
-      stateBenefitsDetail,
+    section: {
+      stateBenefitsIncome: {
+        totalStateBenefitsIncome: sum(benefits.map((benefit) => benefit.amount)),
+        totalStateBenefitsTaxPaid: taxPaid,
+        stateBenefitsDetail,
+      },
     },
+    taxPaid,
   };
 }
 
@@ -193,14 +210,16 @@ export function addOnSectionsOf(nino, taxYear) {
   const held = normalisedNino(nino);
   const employments = employmentsSection(held, taxYear);
   const pensionReliefs = pensionReliefsSection(held, taxYear);
+  const savings = savingsSection(held, taxYear);
+  const stateBenefits = stateBenefitsSection(held, taxYear);
   const sections = {
     ...dividendsSection(held, taxYear),
-    ...savingsSection(held, taxYear),
+    ...savings.section,
     ...employments.section,
     ...foreignPensionsSection(held, taxYear),
     ...pensionReliefs.section,
     ...giftAidSection(held, taxYear),
-    ...stateBenefitsSection(held, taxYear),
+    ...stateBenefits.section,
     ...childBenefitChargeSection(held, taxYear),
   };
   const cis = cisSection(held, taxYear).taxDeductedAtSource;
@@ -210,6 +229,8 @@ export function addOnSectionsOf(nino, taxYear) {
     ...cis,
     ...(employments.tax.some((entry) => !entry.occupationalPension) ? { payeEmployments } : {}),
     ...(employments.tax.some((entry) => entry.occupationalPension) ? { occupationalPensions } : {}),
+    ...(savings.taxDeducted > 0 ? { bbsi: savings.taxDeducted } : {}),
+    ...(stateBenefits.taxPaid > 0 ? { stateBenefits: stateBenefits.taxPaid } : {}),
   };
   if (Object.keys(taxDeductedAtSource).length) sections.taxDeductedAtSource = taxDeductedAtSource;
   if (Object.keys(pensionReliefs.deductions).length) sections.allowancesAndDeductions = pensionReliefs.deductions;

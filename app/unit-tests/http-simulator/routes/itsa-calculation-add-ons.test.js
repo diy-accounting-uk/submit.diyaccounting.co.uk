@@ -133,7 +133,7 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
     expect(sections.dividendsIncome.ukDividends).toMatchObject({ dividends: 1500, otherUkDividends: 250 });
     expect(sections.dividendsIncome.totalUkDividends).toBe(1750);
     expect(sections.savingsAndGainsIncome.ukSavingsAndGainsIncome).toEqual([
-      expect.objectContaining({ incomeSourceId: ids.savingsAccountId, grossIncome: 400 }),
+      expect.objectContaining({ incomeSourceId: ids.savingsAccountId, grossIncome: 400, netIncome: 400, taxDeducted: 0 }),
     ]);
     expect(sections.employmentAndPensionsIncome.employmentAndPensionsIncomeDetail).toEqual([
       expect.objectContaining({ incomeSourceId: ids.employmentId, source: "customer", taxablePayToDate: 9000, totalTaxToDate: 400 }),
@@ -141,7 +141,7 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
     ]);
     expect(sections.employmentAndPensionsIncome.totalPayeEmploymentAndLumpSumIncome).toBe(27250);
     expect(sections.foreignIncome.overseasPensionsStateBenefitsRoyaltiesDetail).toEqual([
-      { countryCode: "FRA", grossIncome: 1800, taxDeducted: 180 },
+      { countryCode: "FRA", grossIncome: 1800, netIncome: 1620, taxDeducted: 180 },
     ]);
     expect(sections.pensionContributionReliefs.totalPensionContributionReliefs).toBe(1500);
     expect(sections.giftAid.grossGiftAidPayments).toBe(500);
@@ -214,5 +214,31 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
 
     // (333.33 - 100 + 50) x 1.25 = 354.16, shown as 354.
     expect(body.calculation.giftAid).toEqual({ grossGiftAidPayments: 354, rate: 20, giftAidTax: 70.8 });
+  });
+
+  test("grosses up taxed interest with its tax in bbsi, and carries a state benefit's tax paid to tax deducted at source", async () => {
+    const account = await request(app).post(`/individuals/savings-income/uk-accounts/${NINO}`).send({ accountName: "Taxed saver" });
+    await request(app)
+      .put(`/individuals/savings-income/uk-accounts/${NINO}/${TAX_YEAR}/${account.body.savingsAccountId}`)
+      .send({ taxedUkInterest: 80, untaxedUkInterest: 50 })
+      .expect(200);
+    const benefit = await request(app)
+      .post(`/individuals/state-benefits/${NINO}/${TAX_YEAR}`)
+      .set(SUSPEND)
+      .send({ benefitType: "employmentSupportAllowance", startDate: "2025-04-06" })
+      .expect(200);
+    await request(app)
+      .put(`/individuals/state-benefits/${NINO}/${TAX_YEAR}/${benefit.body.benefitId}/amounts`)
+      .send({ amount: 2000, taxPaid: 150 })
+      .expect(204);
+
+    const { body } = await retrieveCalculation(app);
+
+    expect(body.calculation.savingsAndGainsIncome.ukSavingsAndGainsIncome[0]).toMatchObject({
+      grossIncome: 150,
+      netIncome: 130,
+      taxDeducted: 20,
+    });
+    expect(body.calculation.taxDeductedAtSource).toMatchObject({ bbsi: 20, stateBenefits: 150 });
   });
 });
