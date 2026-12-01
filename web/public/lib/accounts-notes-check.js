@@ -19,7 +19,7 @@ export const MAX_ADVANCE_TERMS_LENGTH = 4000;
 
 export const DIRECTORS_ADVANCE_FIGURES = ["balanceAtStart", "advanced", "repaid", "balanceAtEnd"];
 
-// The amounts written off and waived in the year (section 413(3)(d) and (e)), which a row gives only when there are any.
+// The amounts written off and waived in the year (section 413(3)(e) and (f)), which a row gives only when there are any.
 export const DIRECTORS_ADVANCE_OPTIONAL_FIGURES = ["writtenOff", "waived"];
 
 // The amounts of a guarantee given for a director (section 413(4)): the maximum liability, and any amount paid in fulfilling it.
