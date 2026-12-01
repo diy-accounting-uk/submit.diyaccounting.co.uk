@@ -59,7 +59,7 @@ function allStacksSourceText() {
 function addOnRouteReferences() {
   const namesText = readFileSync(ADD_ONS_NAMES, "utf8");
   return Object.fromEntries(
-    [...namesText.matchAll(/this\.(\w+) =\s*new AsyncRoute\(root, "(\w+)"/g)].map(([, field, handler]) => [handler, `names.${field}`]),
+    [...namesText.matchAll(/this\.(\w+) =\s*new AsyncRoute\(\s*root,\s*"(\w+)"/g)].map(([, field, handler]) => [handler, `names.${field}`]),
   );
 }
 

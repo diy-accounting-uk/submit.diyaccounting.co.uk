@@ -42,6 +42,10 @@ import { apiEndpoint as itsaLossesAndClaimsEndpoint } from "./routes/itsa-losses
 import { apiEndpoint as itsaTaxLiabilityAdjustmentsEndpoint } from "./routes/itsa-tax-liability-adjustments.js";
 import { apiEndpoint as itsaAccountsEndpoint } from "./routes/itsa-accounts.js";
 import { apiEndpoint as itsaCisDeductionsEndpoint } from "./routes/itsa-cis-deductions.js";
+import { apiEndpoint as itsaDividendsEndpoint } from "./routes/itsa-dividends.js";
+import { apiEndpoint as itsaSavingsEndpoint } from "./routes/itsa-savings.js";
+import { apiEndpoint as itsaEmploymentsEndpoint } from "./routes/itsa-employments.js";
+import { apiEndpoint as itsaPensionsIncomeEndpoint } from "./routes/itsa-pensions-income.js";
 import { apiEndpoint as fraudHeadersEndpoint } from "./routes/fraud-headers.js";
 import { apiEndpoint as testUserEndpoint } from "./routes/test-user.js";
 import { apiEndpoint as companiesHouseEndpoint } from "./routes/companies-house.js";
@@ -124,6 +128,10 @@ export function createApp() {
   itsaTaxLiabilityAdjustmentsEndpoint(app);
   itsaAccountsEndpoint(app);
   itsaCisDeductionsEndpoint(app);
+  itsaDividendsEndpoint(app);
+  itsaSavingsEndpoint(app);
+  itsaEmploymentsEndpoint(app);
+  itsaPensionsIncomeEndpoint(app);
   fraudHeadersEndpoint(app);
   testUserEndpoint(app);
   companiesHouseEndpoint(app);

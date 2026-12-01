@@ -6772,9 +6772,21 @@ cy = '''Yn berthnasol os tynnodd contractwyr dreth oddi ar yr hyn a dalwyd i chi
 hash = "6a778352a12e"
 cy = '''Ewch i’r didyniadau CIS'''
 
-[strings."itsa-dashboard.10-losses-and-claims-1fa9d4"]
-hash = "1fa9d467eeec"
-cy = '''10. Colledion a hawliadau'''
+[strings."itsa-dashboard.10-other-income-9e586a"]
+hash = "9e586ae69f9a"
+cy = '''10. Incwm arall'''
+
+[strings."itsa-dashboard.applies-if-you-had-uk-dividends-43e40c"]
+hash = "43e40c4bca04"
+cy = '''Yn berthnasol os cawsoch ddifidendau yn y DU, llog ar gynilion yn y DU, swydd ochr yn ochr â’ch busnes neu bensiwn o dramor. Gwiriwch beth sydd gan CThEF ac ychwanegwch yr hyn sydd ar goll.'''
+
+[strings."itsa-dashboard.go-to-other-income-ea3e41"]
+hash = "ea3e4195b81a"
+cy = '''Ewch i’r incwm arall'''
+
+[strings."itsa-dashboard.11-losses-and-claims-c5aa7e"]
+hash = "c5aa7e461fac"
+cy = '''11. Colledion a hawliadau'''
 
 [strings."itsa-dashboard.applies-if-the-picked-business-made-9d6ccc"]
 hash = "9d6ccc29ddc5"
@@ -6784,9 +6796,9 @@ cy = '''Yn berthnasol os gwnaeth y busnes a ddewiswyd golled eleni, neu os yw’
 hash = "2fe76f8e7040"
 cy = '''Ewch i’r colledion a’r hawliadau'''
 
-[strings."itsa-dashboard.11-tax-liability-adjustments-3bc4d2"]
-hash = "3bc4d2e48d60"
-cy = '''11. Addasiadau i’r rhwymedigaeth dreth'''
+[strings."itsa-dashboard.12-tax-liability-adjustments-9f1573"]
+hash = "9f15733f7cde"
+cy = '''12. Addasiadau i’r rhwymedigaeth dreth'''
 
 [strings."itsa-dashboard.applies-only-if-a-carry-back-8c0ea9"]
 hash = "8c0ea9c078c6"
@@ -6796,9 +6808,9 @@ cy = '''Yn berthnasol dim ond os gwnaed hawliad i gario’n ôl yn Colledion a H
 hash = "6d31c6cbb8ee"
 cy = '''Ewch i’r addasiadau i’r rhwymedigaeth dreth'''
 
-[strings."itsa-dashboard.12-tax-calculation-b6c822"]
-hash = "b6c82229b448"
-cy = '''12. Cyfrifiad treth'''
+[strings."itsa-dashboard.13-tax-calculation-8669da"]
+hash = "8669dac2b157"
+cy = '''13. Cyfrifiad treth'''
 
 [strings."itsa-dashboard.request-a-calculation-and-see-what-43966a"]
 hash = "43966a244bda"
@@ -6808,9 +6820,9 @@ cy = '''Gofynnwch am gyfrifiad a gweld beth sy’n ddyledus ar gyfer y flwyddyn 
 hash = "47e2ab0103fe"
 cy = '''Ewch i’r cyfrifiad treth'''
 
-[strings."itsa-dashboard.13-final-declaration-cb4881"]
-hash = "cb4881e8b83c"
-cy = '''13. Datganiad terfynol'''
+[strings."itsa-dashboard.14-final-declaration-d0bced"]
+hash = "d0bced5c56f0"
+cy = '''14. Datganiad terfynol'''
 
 [strings."itsa-dashboard.read-the-calculation-again-confirm-it-790d63"]
 hash = "790d63ba7b74"
@@ -30411,6 +30423,22 @@ cy = '''Diweddariad Treth Incwm'''
 hash = "77410459d6cc"
 cy = '''Didyniadau CIS Treth Incwm'''
 
+[strings."receipts.kind-itsa-dividends"]
+hash = "fbca9ab352b5"
+cy = '''Difidendau Treth Incwm'''
+
+[strings."receipts.kind-itsa-savings"]
+hash = "b97921b8be53"
+cy = '''Llog ar gynilion Treth Incwm'''
+
+[strings."receipts.kind-itsa-employments"]
+hash = "5b3470ca57af"
+cy = '''Cyflogaethau Treth Incwm'''
+
+[strings."receipts.kind-itsa-pensions-income"]
+hash = "d39063977376"
+cy = '''Pensiynau tramor Treth Incwm'''
+
 [strings."receipts.kind-receipt"]
 hash = "dad5a9692313"
 cy = '''Derbynneb'''
@@ -32146,6 +32174,328 @@ cy = '''Dywedwch a all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r 
 hash = "2923a0e3fc7b"
 cy = '''Disgrifiwch yr ansicrwydd perthnasol yn y datganiad busnes gweithredol'''
 
+# == The other income page and its client, ids itsa-income.* ==
+
+[strings."itsa-income.dividends-held"]
+hash = "ed0a87b191b8"
+cy = '''Mae gan CThEF {uk} gan gwmnïau yn y DU a {other} gan gronfeydd yn y DU.'''
+
+[strings."itsa-income.dividends-none"]
+hash = "7a325801a907"
+cy = '''Nid oes gan CThEF unrhyw ddifidendau ar gyfer y flwyddyn dreth hon eto.'''
+
+[strings."itsa-income.savings-none"]
+hash = "80d7b42c40d4"
+cy = '''Nid ydych wedi dweud wrth CThEF am unrhyw gyfrifon cynilo eto.'''
+
+[strings."itsa-income.untaxed"]
+hash = "9266ebdb7f96"
+cy = '''Llog a dalwyd heb dynnu treth'''
+
+[strings."itsa-income.taxed"]
+hash = "ea9827aca783"
+cy = '''Llog a dalwyd ar ôl tynnu treth'''
+
+[strings."itsa-income.save-interest"]
+hash = "8fecd469fed7"
+cy = '''Anfon llog y cyfrif hwn at CThEF'''
+
+[strings."itsa-income.employments-none"]
+hash = "ebaf85a6c531"
+cy = '''Nid oes gan CThEF unrhyw swyddi ar gyfer y flwyddyn dreth hon.'''
+
+[strings."itsa-income.employment-custom"]
+hash = "aa5dc4a3384f"
+cy = '''Swydd a ychwanegwyd gennych.'''
+
+[strings."itsa-income.employment-ignored"]
+hash = "dde3acc15d08"
+cy = '''O ffurflenni eich cyflogwr. Gofynnoch i CThEF ei gadael allan o’r flwyddyn hon.'''
+
+[strings."itsa-income.employment-hmrc"]
+hash = "1fddb5610abc"
+cy = '''O ffurflenni eich cyflogwr.'''
+
+[strings."itsa-income.pay"]
+hash = "45d5f8201acf"
+cy = '''Tâl trethadwy ar gyfer y flwyddyn'''
+
+[strings."itsa-income.tax"]
+hash = "1926de1c1a7e"
+cy = '''Treth a dynnwyd ar gyfer y flwyddyn'''
+
+[strings."itsa-income.save-pay"]
+hash = "56f03a36fd3a"
+cy = '''Anfon tâl y swydd hon at CThEF'''
+
+[strings."itsa-income.delete-employment"]
+hash = "426f66436467"
+cy = '''Dileu’r swydd hon'''
+
+[strings."itsa-income.unignore"]
+hash = "6f2206f1d8f0"
+cy = '''Cyfrif y swydd hon eto'''
+
+[strings."itsa-income.ignore"]
+hash = "205582cb7660"
+cy = '''Gadael y swydd hon allan o’r flwyddyn'''
+
+[strings."itsa-income.pensions-held"]
+hash = "5bfd6e365c06"
+cy = '''Mae gan CThEF {list}.'''
+
+[strings."itsa-income.pensions-none"]
+hash = "272a5bb05d2a"
+cy = '''Nid oes gan CThEF unrhyw bensiynau tramor ar gyfer y flwyddyn dreth hon eto.'''
+
+[strings."itsa-income.loading"]
+hash = "1db4bc4d0524"
+cy = '''Wrthi’n llwytho’r incwm arall...'''
+
+[strings."itsa-income.year-heading"]
+hash = "8335621ee30d"
+cy = '''Incwm arall ar gyfer {year}'''
+
+[strings."itsa-income.failure-answers-form"]
+hash = "cf0dbb37e799"
+cy = '''Mae eich ffigurau yn dal yn y ffurflen.'''
+
+[strings."itsa-income.receipt"]
+hash = "0e5492ea1608"
+cy = '''Wedi’i gadw yn eich derbynebau fel {id}.'''
+
+[strings."itsa-income.narrate-dividends"]
+hash = "3fbf0532a98e"
+cy = '''Wrthi’n anfon y difidendau at CThEF...'''
+
+[strings."itsa-income.failure-dividends"]
+hash = "db565c6b3d8e"
+cy = '''Nid yw CThEF wedi cael y difidendau.'''
+
+[strings."itsa-income.sent-dividends"]
+hash = "30502a8b42c8"
+cy = '''Mae gan CThEF eich difidendau.'''
+
+[strings."itsa-income.narrate-dividends-delete"]
+hash = "d3938e9889ad"
+cy = '''Wrthi’n gofyn i CThEF ddileu’r difidendau...'''
+
+[strings."itsa-income.failure-dividends-delete"]
+hash = "131cc72c028c"
+cy = '''Mae gan CThEF y difidendau o hyd.'''
+
+[strings."itsa-income.sent-dividends-delete"]
+hash = "749d462cd920"
+cy = '''Nid oes gan CThEF ddifidendau ar gyfer y flwyddyn hon mwyach.'''
+
+[strings."itsa-income.narrate-account"]
+hash = "63e72a63ade3"
+cy = '''Wrthi’n ychwanegu’r cyfrif cynilo yn CThEF...'''
+
+[strings."itsa-income.failure-account"]
+hash = "343ae0a76922"
+cy = '''Nid yw CThEF wedi cael y cyfrif cynilo.'''
+
+[strings."itsa-income.sent-account"]
+hash = "16d7488e2c7b"
+cy = '''Mae gan CThEF eich cyfrif cynilo {name}.'''
+
+[strings."itsa-income.narrate-interest"]
+hash = "11e366b3f02c"
+cy = '''Wrthi’n anfon y llog at CThEF...'''
+
+[strings."itsa-income.failure-interest"]
+hash = "efb9ab8899bd"
+cy = '''Nid yw CThEF wedi cael y llog.'''
+
+[strings."itsa-income.sent-interest"]
+hash = "d985a74941e1"
+cy = '''Mae gan CThEF y llog ar {name}.'''
+
+[strings."itsa-income.narrate-employment"]
+hash = "c7155f2537fa"
+cy = '''Wrthi’n ychwanegu’r swydd yn CThEF...'''
+
+[strings."itsa-income.failure-employment"]
+hash = "44711eab36bc"
+cy = '''Nid yw CThEF wedi cael y swydd.'''
+
+[strings."itsa-income.sent-employment"]
+hash = "5a3476f57dee"
+cy = '''Mae gan CThEF eich swydd yn {name}.'''
+
+[strings."itsa-income.narrate-employment-delete"]
+hash = "13233c2671c9"
+cy = '''Wrthi’n gofyn i CThEF ddileu’r swydd...'''
+
+[strings."itsa-income.failure-employment-delete"]
+hash = "fe32cf876c89"
+cy = '''Mae gan CThEF y swydd o hyd.'''
+
+[strings."itsa-income.sent-employment-delete"]
+hash = "7c0d0b684f7c"
+cy = '''Nid oes gan CThEF eich swydd yn {name} mwyach.'''
+
+[strings."itsa-income.narrate-pay"]
+hash = "c0a623d6a041"
+cy = '''Wrthi’n anfon y tâl at CThEF...'''
+
+[strings."itsa-income.failure-pay"]
+hash = "0cc35926ddb2"
+cy = '''Nid yw CThEF wedi cael y tâl.'''
+
+[strings."itsa-income.sent-pay"]
+hash = "245684980c24"
+cy = '''Mae gan CThEF eich tâl gan {name}.'''
+
+[strings."itsa-income.narrate-ignore"]
+hash = "97afc0aaf81a"
+cy = '''Wrthi’n dweud wrth CThEF am y swydd...'''
+
+[strings."itsa-income.failure-ignore"]
+hash = "9d549bb4af21"
+cy = '''Nid yw CThEF wedi newid y swydd.'''
+
+[strings."itsa-income.sent-ignore"]
+hash = "9facc7bfae0f"
+cy = '''Bydd CThEF yn gadael eich swydd yn {name} allan o’r flwyddyn hon.'''
+
+[strings."itsa-income.sent-unignore"]
+hash = "2be838fe7086"
+cy = '''Bydd CThEF yn cyfrif eich swydd yn {name} eto.'''
+
+[strings."itsa-income.narrate-pensions"]
+hash = "c4a5f7e2908a"
+cy = '''Wrthi’n anfon y pensiwn tramor at CThEF...'''
+
+[strings."itsa-income.failure-pensions"]
+hash = "db5d1f5f2ba1"
+cy = '''Nid yw CThEF wedi cael y pensiwn tramor.'''
+
+[strings."itsa-income.sent-pensions"]
+hash = "751fb25125c8"
+cy = '''Mae gan CThEF eich pensiwn tramor.'''
+
+[strings."itsa-income.narrate-pensions-delete"]
+hash = "06c276cbd7d7"
+cy = '''Wrthi’n gofyn i CThEF ddileu cofnod pensiynau’r flwyddyn...'''
+
+[strings."itsa-income.failure-pensions-delete"]
+hash = "2f4c9a35e466"
+cy = '''Mae gan CThEF y pensiynau tramor a’r cyfraniadau tramor o hyd.'''
+
+[strings."itsa-income.sent-pensions-delete"]
+hash = "69386a7233bf"
+cy = '''Nid oes gan CThEF bensiynau tramor na chyfraniadau pensiwn tramor ar gyfer y flwyddyn hon mwyach.'''
+
+[strings."itsa-income.load-failed"]
+hash = "66670f44e508"
+cy = '''Methu llwytho’r incwm arall: {reason}'''
+
+[strings."itsa-income.error-dividends"]
+hash = "00bc5e042a7c"
+cy = '''Rhowch eich difidendau gan gwmnïau yn y DU neu gronfeydd yn y DU'''
+
+[strings."itsa-income.error-account-name"]
+hash = "a2caab64175a"
+cy = '''Rhowch enw o hyd at 32 o lythrennau, rhifau, bylchau ac & ' ( ) * , - . / @ £'''
+
+[strings."itsa-income.error-interest"]
+hash = "ffb4a1e4b91c"
+cy = '''Rhowch y llog a dalodd y cyfrif hwn'''
+
+[strings."itsa-income.error-employer-name"]
+hash = "432c7e16d603"
+cy = '''Rhowch enw’r cyflogwr'''
+
+[strings."itsa-income.error-employer-ref"]
+hash = "775eeb9dd5eb"
+cy = '''Rhowch y cyfeirnod TWE fel tri rhif, blaenslaes a’r gweddill, er enghraifft 123/AB12345'''
+
+[strings."itsa-income.error-start-date"]
+hash = "f49e8a495ba5"
+cy = '''Rhowch y dyddiad y dechreuodd y swydd'''
+
+[strings."itsa-income.error-pay"]
+hash = "04eaf812a00c"
+cy = '''Rhowch y tâl trethadwy ar gyfer y flwyddyn'''
+
+[strings."itsa-income.error-tax"]
+hash = "e4ab0043b217"
+cy = '''Rhowch y dreth a dynnwyd ar gyfer y flwyddyn'''
+
+[strings."itsa-income.error-country"]
+hash = "c3099af790c7"
+cy = '''Rhowch y cod gwlad tair llythyren, er enghraifft ESP'''
+
+[strings."itsa-income.error-taxable"]
+hash = "795e42dbf320"
+cy = '''Rhowch swm trethadwy’r pensiwn'''
+
+[strings."itsa-income.service-dividends-read"]
+hash = "2169dc2c106c"
+cy = '''Methu darllen y difidendau.'''
+
+[strings."itsa-income.service-dividends-save"]
+hash = "c4e9bd71efa3"
+cy = '''Methu cadw’r difidendau.'''
+
+[strings."itsa-income.service-dividends-delete"]
+hash = "0597c95ebc21"
+cy = '''Methu dileu’r difidendau.'''
+
+[strings."itsa-income.service-accounts-read"]
+hash = "5b32665ecc5a"
+cy = '''Methu darllen y cyfrifon cynilo.'''
+
+[strings."itsa-income.service-account-add"]
+hash = "579314d734c1"
+cy = '''Methu ychwanegu’r cyfrif cynilo.'''
+
+[strings."itsa-income.service-savings-read"]
+hash = "8547b1f66735"
+cy = '''Methu darllen y llog.'''
+
+[strings."itsa-income.service-savings-save"]
+hash = "43a648ea643a"
+cy = '''Methu cadw’r llog.'''
+
+[strings."itsa-income.service-employments-read"]
+hash = "718274ec5360"
+cy = '''Methu darllen y cyflogaethau.'''
+
+[strings."itsa-income.service-employment-add"]
+hash = "ffa218ce63f1"
+cy = '''Methu ychwanegu’r swydd.'''
+
+[strings."itsa-income.service-employment-delete"]
+hash = "60f1147b7cf3"
+cy = '''Methu dileu’r swydd.'''
+
+[strings."itsa-income.service-pay-read"]
+hash = "251cc043aff1"
+cy = '''Methu darllen y tâl.'''
+
+[strings."itsa-income.service-pay-save"]
+hash = "30cb27475d2f"
+cy = '''Methu cadw’r tâl.'''
+
+[strings."itsa-income.service-ignore"]
+hash = "5a2cd88036ba"
+cy = '''Methu newid y swydd.'''
+
+[strings."itsa-income.service-pensions-read"]
+hash = "343665aae604"
+cy = '''Methu darllen y pensiynau.'''
+
+[strings."itsa-income.service-pensions-save"]
+hash = "784812126467"
+cy = '''Methu cadw’r pensiynau.'''
+
+[strings."itsa-income.service-pensions-delete"]
+hash = "dd1075346b9b"
+cy = '''Methu dileu’r pensiynau.'''
+
 [strings."itsa-cis.title"]
 hash = "59b4b5730416"
 cy = '''Didyniadau CIS - DIY Accounting Submit'''
@@ -32664,3 +33014,442 @@ cy = '''Dim cosbau am dalu’n hwyr.'''
 [strings."itsa-account.reading"]
 hash = "563b38fe6a51"
 cy = '''Yn darllen eich cyfrif Treth Incwm gan CThEF...'''
+
+[strings."itsa-income.title"]
+hash = "f4010ca9766e"
+cy = '''Incwm arall - DIY Accounting Submit'''
+
+[strings."itsa-income.other-income-fc7b7b"]
+hash = "fc7b7bd5e266"
+cy = '''Incwm arall'''
+
+[strings."itsa-income.tell-hmrc-about-your-dividends-savings-66404e"]
+hash = "66404ecb250b"
+cy = '''Rhoi gwybod i CThEF am eich difidendau, llog cynilion, tâl cyflogaeth a phensiynau tramor'''
+
+[strings."itsa-income.status-production-this-uses-your-real-57175d"]
+hash = "57175db21370"
+cy = '''<strong>Statws: cynhyrchu (production).</strong> Mae hyn yn defnyddio eich cofnod CThEF go iawn.'''
+
+[strings."itsa-income.synthetic-mode-calls-go-to-hmrc-efa44d"]
+hash = "efa44dee9611"
+cy = '''Modd synthetig: mae’r galwadau’n mynd i API amgylchedd prawf (sandbox) CThEF'''
+
+[strings."itsa-income.load-the-year-s-other-income-85b788"]
+hash = "85b788e3fb10"
+cy = '''Llwytho incwm arall y flwyddyn'''
+
+[strings."itsa-income.national-insurance-number-21829e"]
+hash = "21829e7b7b1b"
+cy = '''Rhif Yswiriant Gwladol'''
+
+[strings."itsa-income.this-is-two-letters-six-numbers-795a8f"]
+hash = "795a8f3f3fdd"
+cy = '''Mae hwn yn ddwy lythyren, chwe rhif a llythyren olaf, er enghraifft QQ 12 34 56 C. Mae i’w weld ar eich cerdyn Yswiriant Gwladol, eich slip cyflog neu’ch P60.'''
+
+[strings."itsa-income.tax-year-09a6de"]
+hash = "09a6de3cf95f"
+cy = '''Blwyddyn dreth'''
+
+[strings."itsa-income.the-tax-year-runs-from-6-d11b3a"]
+hash = "d11b3a76a686"
+cy = '''Mae’r flwyddyn dreth yn rhedeg o 6 Ebrill i 5 Ebrill.'''
+
+[strings."itsa-income.test-scenario-developer-sandbox-only-966c72"]
+hash = "966c7252e138"
+cy = '''Senario prawf (Datblygwr/amgylchedd prawf yn unig)'''
+
+[strings."itsa-income.test-different-hmrc-sandbox-scenarios-for-21bc98"]
+hash = "21bc98aaf184"
+cy = '''Profi gwahanol senarios amgylchedd prawf CThEF ar gyfer yr APIs incwm'''
+
+[strings."itsa-income.validate-fraud-prevention-headers-ea7c94"]
+hash = "ea7c941445f7"
+cy = '''Dilysu’r penawdau atal twyll'''
+
+[strings."itsa-income.load-the-other-income-4773e1"]
+hash = "4773e1fefd26"
+cy = '''Llwytho’r incwm arall'''
+
+[strings."itsa-income.dividends-6e0b22"]
+hash = "6e0b22a7cbc0"
+cy = '''Difidendau'''
+
+[strings."itsa-income.dividends-from-uk-companies-2b4046"]
+hash = "2b4046d2ada7"
+cy = '''Difidendau gan gwmnïau yn y DU'''
+
+[strings."itsa-income.other-dividends-from-uk-funds-bb0402"]
+hash = "bb040273c5d6"
+cy = '''Difidendau eraill gan gronfeydd yn y DU'''
+
+[strings."itsa-income.for-example-from-unit-trusts-and-584e9b"]
+hash = "584e9b9f3f73"
+cy = '''Er enghraifft gan ymddiriedolaethau unedol a chwmnïau buddsoddi penagored.'''
+
+[strings."itsa-income.send-the-dividends-to-hmrc-fbb6f5"]
+hash = "fbb6f521cec0"
+cy = '''Anfon y difidendau at CThEF'''
+
+[strings."itsa-income.delete-the-dividends-fb2eb1"]
+hash = "fb2eb1be835a"
+cy = '''Dileu’r difidendau'''
+
+[strings."itsa-income.savings-interest-b7c811"]
+hash = "b7c81116b8ee"
+cy = '''Llog cynilion'''
+
+[strings."itsa-income.interest-from-uk-banks-and-building-e0f225"]
+hash = "e0f2257c93bd"
+cy = '''Llog gan fanciau a chymdeithasau adeiladu yn y DU. Mae llog mewn ISA yn ddi-dreth; gadewch ef allan.'''
+
+[strings."itsa-income.add-an-account-e9cd49"]
+hash = "e9cd49a1ea6a"
+cy = '''Ychwanegu cyfrif'''
+
+[strings."itsa-income.a-name-you-will-know-it-3bd107"]
+hash = "3bd1073eaf6a"
+cy = '''Enw y byddwch yn ei adnabod wrtho, hyd at 32 nod, er enghraifft cynilion Halifax.'''
+
+[strings."itsa-income.add-the-account-2db84a"]
+hash = "2db84aea9324"
+cy = '''Ychwanegu’r cyfrif'''
+
+[strings."itsa-income.employments-d61919"]
+hash = "d61919cbd33b"
+cy = '''Cyflogaethau'''
+
+[strings."itsa-income.hmrc-holds-the-jobs-your-employers-71c731"]
+hash = "71c731c54897"
+cy = '''Mae gan CThEF y swyddi y mae eich cyflogwyr yn rhoi gwybod amdanynt. Ychwanegwch swydd dim ond os nad yw CThEF yn ei dangos.'''
+
+[strings."itsa-income.add-a-job-hmrc-does-not-16848a"]
+hash = "16848acfa5d4"
+cy = '''Ychwanegu swydd nad yw CThEF yn ei dangos'''
+
+[strings."itsa-income.employer-s-name-c67021"]
+hash = "c670213a8ea8"
+cy = '''Enw’r cyflogwr'''
+
+[strings."itsa-income.employer-s-paye-reference-4a8aaf"]
+hash = "4a8aaff5e380"
+cy = '''Cyfeirnod TWE y cyflogwr'''
+
+[strings."itsa-income.on-your-p60-or-payslip-for-9dfbca"]
+hash = "9dfbcaddfcc9"
+cy = '''Ar eich P60 neu’ch slip cyflog, er enghraifft 123/AB12345. Gadewch ef yn wag os nad yw gennych.'''
+
+[strings."itsa-income.start-date-816969"]
+hash = "8169693101a4"
+cy = '''Dyddiad dechrau'''
+
+[strings."itsa-income.end-date-if-the-job-ended-683dba"]
+hash = "683dba7a513e"
+cy = '''Dyddiad gorffen, os daeth y swydd i ben'''
+
+[strings."itsa-income.this-is-a-pension-from-a-a75b7c"]
+hash = "a75b7c8810b4"
+cy = '''Pensiwn gan gyn-gyflogwr yw hwn'''
+
+[strings."itsa-income.add-the-job-a2a27f"]
+hash = "a2a27fed1195"
+cy = '''Ychwanegu’r swydd'''
+
+[strings."itsa-income.foreign-pensions-195629"]
+hash = "19562929e7c0"
+cy = '''Pensiynau tramor'''
+
+[strings."itsa-income.a-uk-pension-reaches-hmrc-as-282bfa"]
+hash = "282bfa73b5fe"
+cy = '''Mae pensiwn yn y DU yn cyrraedd CThEF fel cyflogaeth, a Phensiwn y Wladwriaeth fel budd-dal y wladwriaeth. Rhowch bensiynau a delir o dramor yma.'''
+
+[strings."itsa-income.country-the-pension-is-paid-from-45660a"]
+hash = "45660a7e8932"
+cy = '''Y wlad y telir y pensiwn ohoni'''
+
+[strings."itsa-income.the-three-letter-country-code-for-6398e1"]
+hash = "6398e1622ff7"
+cy = '''Y cod gwlad tair llythyren, er enghraifft ESP ar gyfer Sbaen neu FRA ar gyfer Ffrainc.'''
+
+[strings."itsa-income.amount-before-tax-a4ebac"]
+hash = "a4ebacacc159"
+cy = '''Swm cyn treth'''
+
+[strings."itsa-income.foreign-tax-taken-off-861fcd"]
+hash = "861fcde19efa"
+cy = '''Treth dramor a dynnwyd'''
+
+[strings."itsa-income.taxable-amount-4af88a"]
+hash = "4af88aef650d"
+cy = '''Swm trethadwy'''
+
+[strings."itsa-income.send-the-foreign-pension-to-hmrc-62ac08"]
+hash = "62ac0896efe7"
+cy = '''Anfon y pensiwn tramor at CThEF'''
+
+
+[strings."itsa-income.sign-in-to-record-your-other-6d90d8"]
+hash = "6d90d80fb5a7"
+cy = '''Mewngofnodwch i gofnodi eich incwm arall'''
+
+[strings."itsa-income.sign-in-to-tell-hmrc-about-43c685"]
+hash = "43c685dca905"
+cy = '''Mewngofnodwch i roi gwybod i CThEF am eich difidendau, cynilion, tâl cyflogaeth a phensiynau.'''
+
+[strings."itsa-income.delete-employment-confirm-label"]
+hash = "c450e2e25dd2"
+cy = '''Cadarnhau dileu eich swydd yn {name}'''
+
+[strings."itsa-income.delete-employment-confirm"]
+hash = "ba91511a4cd4"
+cy = '''Dileu eich swydd yn {name}? Ni fydd CThEF yn ei dal mwyach.'''
+
+[strings."itsa-income.delete-yes"]
+hash = "7b05a8e35af9"
+cy = '''Ydw, dileu'''
+
+[strings."itsa-income.delete-keep"]
+hash = "183f00f483d3"
+cy = '''Cadw'''
+
+[strings."itsa-income.delete-dividends-confirm-label"]
+hash = "8cf1f5f449b8"
+cy = '''Cadarnhau dileu’r difidendau'''
+
+[strings."itsa-income.delete-dividends-confirm"]
+hash = "913bc043f75d"
+cy = '''Dileu’r difidendau ar gyfer y flwyddyn hon? Ni fydd CThEF yn eu dal mwyach.'''
+
+[strings."itsa-income.delete-pensions-confirm-label"]
+hash = "b8b67bd7e5d1"
+cy = '''Cadarnhau dileu’r pensiynau tramor a’r cyfraniadau tramor'''
+
+[strings."itsa-income.delete-pensions-confirm"]
+hash = "5f35e7233f6a"
+cy = '''Dileu cofnod pensiynau cyfan y flwyddyn hon? Ni fydd CThEF yn dal eich pensiynau tramor na’ch cyfraniadau pensiwn tramor mwyach.'''
+
+[strings."itsa-income.overseas-pension-contributions-15d6be"]
+hash = "15d6be37a71a"
+cy = '''Cyfraniadau pensiwn tramor'''
+
+[strings."itsa-income.contributions-your-employer-paid-into-an-56096a"]
+hash = "56096a9fdd1e"
+cy = '''Cyfraniadau a dalodd eich cyflogwr i gynllun pensiwn tramor sydd wedi’u heithrio rhag treth y DU, ac unrhyw ryddhad rydych yn ei hawlio arnynt.'''
+
+[strings."itsa-income.your-reference-for-the-scheme-025cc5"]
+hash = "025cc507cd42"
+cy = '''Eich cyfeirnod ar gyfer y cynllun'''
+
+[strings."itsa-income.up-to-90-characters-if-you-b26d7a"]
+hash = "b26d7af3fe59"
+cy = '''Hyd at 90 nod, os oes gennych un.'''
+
+[strings."itsa-income.employer-s-contributions-exempt-from-uk-57572f"]
+hash = "57572f0ea2da"
+cy = '''Cyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU'''
+
+[strings."itsa-income.migrant-member-relief-reference-a997f6"]
+hash = "a997f6c45bfe"
+cy = '''Cyfeirnod rhyddhad aelod mudol'''
+
+
+[strings."itsa-income.double-taxation-relief-b2a222"]
+hash = "b2a2221870a7"
+cy = '''Rhyddhad trethiant dwbl'''
+
+[strings."itsa-income.country-of-the-double-taxation-treaty-248d84"]
+hash = "248d84d53340"
+cy = '''Gwlad y cytuniad trethiant dwbl'''
+
+[strings."itsa-income.the-three-letter-country-code-for-2cf43c"]
+hash = "2cf43ca5407e"
+cy = '''Y cod gwlad tair llythyren, er enghraifft FRA ar gyfer Ffrainc.'''
+
+[strings."itsa-income.treaty-article-6ce1ba"]
+hash = "6ce1ba92c09e"
+cy = '''Erthygl y cytuniad'''
+
+[strings."itsa-income.the-article-of-the-treaty-you-9ece35"]
+hash = "9ece350eff23"
+cy = '''Erthygl y cytuniad rydych yn hawlio rhyddhad oddi tani, er enghraifft AB3211-1.'''
+
+[strings."itsa-income.treaty-name-18e65a"]
+hash = "18e65ad028a5"
+cy = '''Enw’r cytuniad'''
+
+[strings."itsa-income.for-example-munich-7776d2"]
+hash = "7776d2fd0b6c"
+cy = '''Er enghraifft Munich.'''
+
+[strings."itsa-income.send-the-overseas-pension-contribution-to-bd624f"]
+hash = "bd624fcca9ea"
+cy = '''Anfon y cyfraniad pensiwn tramor at CThEF'''
+
+[strings."itsa-income.contributions-held"]
+hash = "b8ac36931ef7"
+cy = '''Mae gan CThEF {list} o gyfraniadau cyflogwr sydd wedi’u heithrio.'''
+
+[strings."itsa-income.contributions-none"]
+hash = "87534e6decc9"
+cy = '''Nid oes gan CThEF unrhyw gyfraniadau pensiwn tramor ar gyfer y flwyddyn dreth hon eto.'''
+
+[strings."itsa-income.narrate-contributions"]
+hash = "78564a4b6c35"
+cy = '''Wrthi’n anfon y cyfraniad pensiwn tramor at CThEF...'''
+
+[strings."itsa-income.failure-contributions"]
+hash = "4bb5a51b85d9"
+cy = '''Nid yw CThEF wedi cael y cyfraniad pensiwn tramor.'''
+
+[strings."itsa-income.sent-contributions"]
+hash = "b48c64e743c0"
+cy = '''Mae gan CThEF eich cyfraniad pensiwn tramor.'''
+
+[strings."itsa-income.error-contrib-exempt"]
+hash = "413aaa411bc4"
+cy = '''Rhowch gyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU'''
+
+
+[strings."itsa-income.error-contrib-dtr"]
+hash = "1bfe68239061"
+cy = '''Rhowch y rhyddhad trethiant dwbl, neu gadewch feysydd y cytuniad yn wag'''
+
+[strings."itsa-income.the-scheme-s-qops-reference-for-991508"]
+hash = "991508c92854"
+cy = '''Cyfeirnod QOPS y cynllun, er enghraifft QOPS000000. Gadewch ef yn wag os nad ydych yn hawlio’r rhyddhad.'''
+
+[strings."itsa-income.sf74-reference-3790b3"]
+hash = "3790b3e1e2db"
+cy = '''Cyfeirnod SF74'''
+
+[strings."itsa-income.the-reference-of-your-sf74-claim-ec39e8"]
+hash = "ec39e879e197"
+cy = '''Cyfeirnod eich hawliad SF74 am ryddhad cyfatebol trosiannol, er enghraifft SF74-123456. Gadewch ef yn wag os nad ydych wedi gwneud un.'''
+
+[strings."itsa-income.error-contrib-text"]
+hash = "fe6845f85d16"
+cy = '''Defnyddiwch lythrennau, rhifau, bylchau a - _ & ` ( ) : . ' ^ yn unig, hyd at 90 nod'''
+
+[strings."itsa-income.delete-the-foreign-pensions-and-overseas-837d35"]
+hash = "837d355315c9"
+cy = '''Dileu’r pensiynau tramor a’r cyfraniadau tramor'''
+
+[strings."itsa-income.suspend-temporal-validations-sandbox-tax-year-a827ba"]
+hash = "a827ba00a602"
+cy = '''Atal dilysiadau amser (nid yw blwyddyn dreth yr amgylchedd prawf wedi dod i ben mewn gwirionedd)'''
+
+[strings."itsa-income.you-can-add-a-job-send-c3865f"]
+hash = "c3865f74259a"
+cy = '''Gallwch ychwanegu swydd, anfon tâl swydd, a gadael swydd allan neu ei chyfrif eto dim ond ar ôl i’r flwyddyn dreth ddod i ben. Cyn hynny mae CThEF yn gwrthod y newid.'''
+
+[strings."itsa-income.pension-to-change-24cca3"]
+hash = "24cca36d7b93"
+cy = '''Pensiwn i’w newid'''
+
+[strings."itsa-income.pick-one-hmrc-holds-to-change-2be02f"]
+hash = "2be02f231fdb"
+cy = '''Dewiswch un sydd gan CThEF i’w newid, neu ychwanegwch un newydd. Mae’r lleill yn aros fel y maent.'''
+
+[strings."itsa-income.contribution-to-change-dc6098"]
+hash = "dc609855d6df"
+cy = '''Cyfraniad i’w newid'''
+
+[strings."itsa-income.interest-blank-clears"]
+hash = "03e4348898e3"
+cy = '''Gadewch hwn yn wag i glirio’r hyn sydd gan CThEF ar ei gyfer.'''
+
+[strings."itsa-income.off-payroll"]
+hash = "a25571afaf3a"
+cy = '''A oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon?'''
+
+[strings."itsa-income.off-payroll-hint"]
+hash = "f6234c9243ff"
+cy = '''Atebwch ie os oeddech yn gweithio drwy eich cwmni eich hun a bod eich cleient wedi tynnu treth ac Yswiriant Gwladol o dan y rheolau oddi ar y gyflogres.'''
+
+[strings."itsa-income.off-payroll-yes"]
+hash = "85a39ab345d6"
+cy = '''Oeddwn'''
+
+[strings."itsa-income.off-payroll-no"]
+hash = "1ea442a134b2"
+cy = '''Nac oeddwn'''
+
+[strings."itsa-income.pick-new-pension"]
+hash = "4b183dc13324"
+cy = '''Ychwanegu pensiwn tramor newydd'''
+
+[strings."itsa-income.pick-new-contribution"]
+hash = "460f8c9bda2f"
+cy = '''Ychwanegu cyfraniad newydd'''
+
+[strings."itsa-income.error-off-payroll"]
+hash = "8757d6e1d56c"
+cy = '''Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon'''
+
+[strings."itsa-income.reject-outside-amendment-window"]
+hash = "f4da9fa8ca73"
+cy = '''Mae’r flwyddyn dreth hon wedi mynd heibio’r amser y mae CThEF yn ei ganiatáu ar gyfer newidiadau. Ni fydd CThEF yn derbyn y newid hwn.'''
+
+[strings."itsa-income.reject-tax-year-not-ended"]
+hash = "c9852341a213"
+cy = '''Nid yw’r flwyddyn dreth hon wedi dod i ben eto. Anfonwch hwn eto ar ôl 5 Ebrill, pan fydd y flwyddyn yn dod i ben.'''
+
+[strings."itsa-income.reject-duplicate-account-name"]
+hash = "f76d5bcf9458"
+cy = '''Mae gennych gyfrif cynilo gyda’r enw hwn eisoes. Defnyddiwch enw gwahanol.'''
+
+[strings."itsa-income.reject-maximum-savings-accounts"]
+hash = "c758a3ecaf8c"
+cy = '''Mae gan CThEF y nifer mwyaf o gyfrifon cynilo y mae’n eu caniatáu i chi. Anfonwch y llog at gyfrif yr ydych eisoes wedi’i ychwanegu.'''
+
+[strings."itsa-income.reject-account-name-format"]
+hash = "07c3c694220b"
+cy = '''Nid yw CThEF yn derbyn enw’r cyfrif hwn. Defnyddiwch hyd at 32 o lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £.'''
+
+[strings."itsa-income.reject-custom-employment"]
+hash = "a411a2e63205"
+cy = '''Gwnaethoch ychwanegu’r swydd hon eich hun, felly ni all CThEF ei gadael allan o’r flwyddyn na’i chyfrif eto. Dilëwch y swydd yn lle hynny.'''
+
+[strings."itsa-income.reject-delete-forbidden"]
+hash = "7cca6919e117"
+cy = '''Nid yw CThEF yn gadael i chi ddileu’r swydd hon. Gallwch ddileu swydd yr ydych wedi’i hychwanegu eich hun yn unig.'''
+
+[strings."itsa-income.reject-pension-scheme"]
+hash = "4c925304bd4d"
+cy = '''Nid yw CThEF yn derbyn y manylion hyn ar gyfer swydd sy’n bensiwn galwedigaethol: dim ond yswiriant meddygol y gall pensiwn ei gario fel budd.'''
+
+[strings."itsa-income.reject-request-cannot-be-fulfilled"]
+hash = "6f4ebcce8bc4"
+cy = '''Ni allai CThEF weithredu ar y cais hwn. Llwythwch y flwyddyn eto i weld beth sydd gan CThEF, yna rhowch gynnig arall arni.'''
+
+[strings."itsa-income.reject-missing-off-payroll"]
+hash = "880f76c86e5b"
+cy = '''Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon, yna anfonwch eto.'''
+
+[strings."itsa-income.reject-not-allowed-off-payroll"]
+hash = "ff42e7049cc6"
+cy = '''Dim ond o flwyddyn dreth 2023-24 ymlaen y mae CThEF yn gofyn am waith oddi ar y gyflogres. Anfonwch dâl y flwyddyn hon hebddo.'''
+
+[strings."itsa-income.reject-start-date-after-year-end"]
+hash = "504cfd4c2913"
+cy = '''Mae’r swydd yn dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.'''
+
+[strings."itsa-income.reject-end-date-before-year-start"]
+hash = "94c84c307d77"
+cy = '''Daeth y swydd i ben cyn i’r flwyddyn dreth hon ddechrau. Rhowch ddyddiad gorffen o fewn y flwyddyn neu’n hwyrach, neu dewiswch y flwyddyn dreth gynharach.'''
+
+[strings."itsa-income.reject-country-code"]
+hash = "fc0db404a19d"
+cy = '''Nid yw CThEF yn adnabod y cod gwlad hwn. Defnyddiwch god tair llythyren y wlad, er enghraifft ESP.'''
+
+[strings."itsa-income.reject-country-code-format"]
+hash = "f38d5a1326b6"
+cy = '''Mae cod gwlad yn dair priflythyren, er enghraifft ESP. Cywirwch ef ac anfonwch eto.'''
+
+[strings."itsa-income.reject-tax-year-not-supported"]
+hash = "f9779f427dc4"
+cy = '''Nid yw CThEF yn derbyn y math hwn o incwm ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.'''
+
+[strings."itsa-income.reject-value-format"]
+hash = "a908f4a774d2"
+cy = '''Nid yw CThEF yn derbyn un o’r symiau. Defnyddiwch bunnoedd a cheiniogau heb fwy na dau le degol, o fewn terfynau CThEF.'''

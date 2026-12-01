@@ -662,6 +662,19 @@ paths = ["hmrc/itsa/cisDeductions.html"]
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
+# itsa-income: the other income page (UK dividends, UK savings interest, employments and foreign
+# pensions). The final declaration counts what it holds; it files no return of its own, so it costs nothing.
+[[activities]]
+id = "itsa-income"
+name = "Self Assessment other income (HMRC, preview)"
+display = "never"
+bundles = ["resident-pro"]
+tokenCost = 0
+metered = true
+paths = ["hmrc/itsa/income.html"]
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
 [[activities]]
 id = "company-lookup"
 name = "Company Lookup (Companies House)"
