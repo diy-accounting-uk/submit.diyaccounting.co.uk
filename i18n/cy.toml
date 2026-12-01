@@ -32172,3 +32172,8 @@ cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
 [strings."ch-small-company.capital-commitments-total-d61721"]
 hash = "d617211053eb"
 cy = '''Ymrwymiadau cyfalaf, cyfanswm'''
+
+# == The revision's note of what to enter again: the commitments note, id ch.revision.note-commitments ==
+[strings."ch.revision.note-commitments"]
+hash = "9681e309baeb"
+cy = '''ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol'''
