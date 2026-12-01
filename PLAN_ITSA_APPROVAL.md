@@ -275,6 +275,7 @@ operator's approval to enable it for live users on prod.
   Assessment Accounts among them (IA7); each activity in a bundle sold on prod; the operator's
   approval, asked when the other preconditions hold (operator, 2026-11-22: not given ahead).
   The Income Tax tools of `HOSTED_TOOL_NAMES` (`derive_itsa_*`, `submit_itsa_*`, `derive_uk_property_*`) join `PROD_HOSTED_TOOL_NAMES` in the same change, with `web/public/mcp.html` and a plugin version (operator, 2026-11-28: the MCP launched with prod's current tools, `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_HOSTED_MCP.md` MCP1).
+  When `resident-se` is listed on prod (IP1, garnet's review of 2026-12-01): `resident-pro` includes `resident-se`, or the bundles page (`web/public/bundles.page.js` `holderIncludingThis`, line 364) shows a bundle as included by its activities, so a Pro holder is not offered Resident SE; `web/public/terms.html` gains the Resident SE row and Pro's "Everything in Resident VAT, Resident Ltd and Resident SE"; the day pass's `passSummary` (catalogue line 50, Welsh line 51) names the quarterly updates; and the six-use yearly link of `resident-se-comp` for spreadsheets customers is made on `web/public/operator/campaign-passes.html`.
   **Owner**: Claude Code (build), Operator (approval). **Model**: Sonnet. **Size**: ~8 files.
 - [ ] **UH2. Income Tax and diya-gl storage in Resident Pro.** `prod` on the `self-employed*` and
   `diya-gl-storage` activities. Preconditions: UH3; the operator's approval, asked when the other preconditions hold
