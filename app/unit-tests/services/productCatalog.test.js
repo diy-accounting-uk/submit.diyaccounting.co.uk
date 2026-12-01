@@ -107,7 +107,7 @@ describe("productCatalogHelper", () => {
     expect(bundlesForActivity(catalog, "self-employed-account")).toEqual(["resident-pro", "resident-tax-agent", "resident-pro-comp"]);
     expect(isActivityAvailable(catalog, "self-employed-account", "resident-se")).toBe(false);
     expect(isActivityAvailable(catalog, "self-employed-account", "day-guest")).toBe(false);
-    const gate = catalog.activities.find((a) => a.id === "self-employed");
+    const gate = catalog.activities.find((a) => a.id === "self-employed-read");
     expect(gate.paths.some((pattern) => new RegExp(pattern).test("/api/v1/hmrc/itsa/account/balance"))).toBe(true);
   });
 
