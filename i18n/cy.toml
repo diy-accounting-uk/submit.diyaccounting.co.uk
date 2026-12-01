@@ -20854,9 +20854,9 @@ cy = '''Busnesau sy’n ffeilio drostynt eu hunain'''
 hash = "f46bba994906"
 cy = '''£39.99 y flwyddyn, neu £3.99 y mis'''
 
-[strings."terms.submit-vat-returns-to-hmrc-and-2e6d99"]
-hash = "2e6d994935c2"
-cy = '''Cyflwyno Ffurflenni TAW i CThEF a Chyfrifon i Dŷ’r Cwmnïau. Popeth yn Resident VAT, Resident Ltd a Resident SE, ynghyd â chadw a llwytho llyfrau diya-gl. 100 credyd y mis.'''
+[strings."terms.submit-vat-returns-to-hmrc-and-e6659c"]
+hash = "e6659c0dfe13"
+cy = '''Cyflwyno Ffurflenni TAW i CThEF a Chyfrifon i Dŷ’r Cwmnïau. Popeth yn Resident VAT a Resident Ltd, ynghyd â Hunanasesiad Treth Incwm a chadw a llwytho llyfrau diya-gl. 100 credyd y mis.'''
 
 [strings."terms.resident-tax-agent-ee4318"]
 hash = "ee43181cf79e"
@@ -20950,9 +20950,9 @@ cy = '''Ni all cyfrif sydd â thaliad wedi’i herio neu rybudd twyll gan gyhoed
 hash = "a151f2e912fe"
 cy = '''Tanysgrifiadau'''
 
-[strings."terms.you-buy-resident-vat-resident-ltd-4bf7fb"]
-hash = "4bf7fb378e09"
-cy = '''Rydych yn prynu Resident VAT, Resident Ltd, Resident SE, Resident Pro a Resident Tax Agent fel tanysgrifiad drwy Stripe. Stripe sy’n cymryd eich manylion talu; nid ydym yn storio rhif eich cerdyn'''
+[strings."terms.you-buy-resident-vat-resident-ltd-a30063"]
+hash = "a30063b71baa"
+cy = '''Rydych yn prynu Resident VAT, Resident Ltd, Resident Pro a Resident Tax Agent fel tanysgrifiad drwy Stripe. Stripe sy’n cymryd eich manylion talu; nid ydym yn storio rhif eich cerdyn'''
 
 [strings."terms.a-subscription-starts-when-your-payment-dca93c"]
 hash = "dca93c5ad2e4"
@@ -31894,18 +31894,6 @@ cy = '''Ar gyfer Ffurflen Dreth nad yw Submit yn ei ffeilio, defnyddiwch <a href
 [strings."bundles.description-resident-se"]
 hash = "531d6aef2aef"
 cy = '''Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.'''
-
-[strings."terms.resident-se-2752b7"]
-hash = "2752b7990df7"
-cy = '''Resident SE'''
-
-[strings."terms.sole-traders-and-landlords-who-file-88fab8"]
-hash = "88fab8f0e208"
-cy = '''Unig fasnachwyr a landlordiaid sy’n ffeilio Treth Incwm o dan y cynllun Troi Treth yn Ddigidol'''
-
-[strings."terms.send-income-tax-quarterly-updates-and-3ff92c"]
-hash = "3ff92ca3f122"
-cy = '''Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. 100 credyd y mis.'''
 
 [strings."privacy.income-tax-filing-data-f37902"]
 hash = "f37902320879"

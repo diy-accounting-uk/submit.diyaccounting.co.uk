@@ -86,6 +86,75 @@ describe("bundleEnforcement.js", () => {
   });
 
   describe("enforceBundles", () => {
+    describe("the day pass and the Income Tax routes", () => {
+      const expiry = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      function itsaEvent(urlPath) {
+        process.env.ENVIRONMENT_NAME = "ci";
+        const authorizerContext = {
+          "sub": "itsa-user",
+          "cognito:username": "test",
+          "email": "itsa@test.diyaccounting.co.uk",
+          "scope": "read write",
+        };
+        return buildEvent(makeJWT("itsa-user"), authorizerContext, urlPath);
+      }
+      const quarterlyRoutes = [
+        "/api/v1/hmrc/itsa/self-employment/period",
+        "/api/v1/hmrc/itsa/uk-property/period",
+        "/api/v1/hmrc/itsa/foreign-property/period",
+        "/api/v1/hmrc/itsa/foreign-property/details",
+      ];
+      const otherRoutes = [
+        "/api/v1/hmrc/itsa/final-declaration",
+        "/api/v1/hmrc/itsa/losses-and-claims",
+        "/api/v1/hmrc/itsa/tax-liability-adjustments",
+        "/api/v1/hmrc/itsa/self-employment/annual",
+        "/api/v1/hmrc/itsa/uk-property/annual",
+        "/api/v1/hmrc/itsa/foreign-property/annual",
+        "/api/v1/hmrc/itsa/self-employment/periods",
+        "/api/v1/hmrc/itsa/business/details",
+        "/api/v1/hmrc/itsa/obligations",
+        "/api/v1/hmrc/itsa/calculation",
+        "/api/v1/hmrc/itsa/calculation/trigger",
+        "/api/v1/hmrc/itsa/bsas/self-employment",
+        "/api/v1/hmrc/itsa/bsas/trigger",
+        "/api/v1/hmrc/itsa/status",
+        "/api/v1/hmrc/itsa/assist/report",
+      ];
+
+      test.each(quarterlyRoutes)("lets a day pass holder reach the quarterly update route %s", async (urlPath) => {
+        getUserBundles.mockResolvedValue([{ bundleId: "day-guest", expiry: expiry() }]);
+        await expect(enforceBundles(itsaEvent(urlPath))).resolves.toBeDefined();
+      });
+
+      test.each(otherRoutes)("refuses a day pass holder on %s", async (urlPath) => {
+        getUserBundles.mockResolvedValue([{ bundleId: "day-guest", expiry: expiry() }]);
+        await expect(enforceBundles(itsaEvent(urlPath))).rejects.toMatchObject({
+          name: "BundleEntitlementError",
+          details: { code: "BUNDLE_FORBIDDEN" },
+        });
+      });
+
+      test.each([...quarterlyRoutes, ...otherRoutes])("lets a Resident SE holder reach %s", async (urlPath) => {
+        getUserBundles.mockResolvedValue([{ bundleId: "resident-se", expiry: expiry() }]);
+        await expect(enforceBundles(itsaEvent(urlPath))).resolves.toBeDefined();
+      });
+
+      test.each([
+        ["/api/v1/hmrc/itsa/final-declaration", "self-employed-final-declaration"],
+        ["/api/v1/hmrc/itsa/foreign-property/details", "self-employed-property-details"],
+        ["/api/v1/hmrc/itsa/losses-and-claims", "self-employed-year-end-delete"],
+      ])(
+        "refuses a day pass holder on %s under its handler's activity %s, and lets a Resident SE holder through",
+        async (urlPath, activityId) => {
+          getUserBundles.mockResolvedValue([{ bundleId: "day-guest", expiry: expiry() }]);
+          await expect(enforceBundles(itsaEvent(urlPath), { activityId })).rejects.toMatchObject({ details: { code: "BUNDLE_FORBIDDEN" } });
+          getUserBundles.mockResolvedValue([{ bundleId: "resident-se", expiry: expiry() }]);
+          await expect(enforceBundles(itsaEvent(urlPath), { activityId })).resolves.toBeDefined();
+        },
+      );
+    });
+
     describe("the operator routes behind the custom authorizer", () => {
       const expiry = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
       const cognitoCaller = { sub: "operator-sub", email: "operator@test.diyaccounting.co.uk", scope: "aws.cognito.signin.user.admin" };
@@ -256,7 +325,7 @@ describe("bundleEnforcement.js", () => {
 
       await expect(enforceBundles(event)).rejects.toMatchObject({
         name: "BundleEntitlementError",
-        details: { code: "ACTIVITY_ENVIRONMENT_RESTRICTED", activityId: "self-employed" },
+        details: { code: "ACTIVITY_ENVIRONMENT_RESTRICTED", activityId: "self-employed-read" },
       });
     });
 
