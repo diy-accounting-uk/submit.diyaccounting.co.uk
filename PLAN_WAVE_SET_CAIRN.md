@@ -21,6 +21,17 @@
 
 (operator, 2026-11-30)
 
+## Operator decisions for the rest of the set (2026-12-01)
+
+- Leftovers, adjacent bugs and review findings inside a row's purpose are built as tasks without asking, in submit and spreadsheets.
+- A page claim the code does not bear out is reworded to what holds; a mechanism becomes a board row.
+- Approved ahead, each after every gate and proof passes, through `/auto-merge --merge`: the spreadsheets set PR and its npm release; the submit set PR to `main` (the prod deploy); a small archive or www PR a row needs.
+- Approved ahead for the proofs, each reversed in the same session: Cognito native auth on ci; the SSO login to `diya-submit-prod` with Cognito native auth on prod (the prod proofs and the Welsh proof); `npm run deploy:app-ci` of a candidate fix to the standing ci set.
+- W9 re-records each video whose page changed, and after the prod deploy publishes them public, deleting the old ones.
+- At most two ci sets stand at once (7 response headers policies a deployment against the default 20); the raise to 50 is requested and tracked on `NEXT.md` CFQ1.
+- Machine-written Welsh ships as it is.
+- QY-11's history also records HMRC access removed, Companies House grants and the sign-in country.
+
 ## Status
 
 defined 2026-11-30; approved 2026-12-01 (`/collab-loop cairn`); building wave 1
