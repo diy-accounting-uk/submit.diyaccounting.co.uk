@@ -32021,14 +32021,6 @@ cy = '''Uchafswm yr atebolrwydd o dan y warant'''
 hash = "58f24d40ea1e"
 cy = '''Swm a dalwyd i gyflawni’r warant yn y flwyddyn'''
 
-[strings."ch-micro-entity.a-guarantee-given-for-the-director-67d438"]
-hash = "67d438c690aa"
-cy = '''Gwarant a roddwyd ar ran y cyfarwyddwr (dewisol)'''
-
-[strings."ch-small-company.a-guarantee-given-for-that-director-944969"]
-hash = "9449693b6aca"
-cy = '''Gwarant a roddwyd ar ran y cyfarwyddwr hwnnw (dewisol)'''
-
 [strings."ch.notes.arithmetic-written-off"]
 hash = "6459fb486a28"
 cy = '''Nid yw’r blaenswm i {name} yn adio: yn ddyledus ar y dechrau, ynghyd â’r hyn a roddwyd ymlaen llaw, llai’r hyn a ad-dalwyd, a ddilëwyd ac a hepgorwyd yw £{expected}, felly’r swm sy’n ddyledus ar y diwedd yw £{expected}.'''
@@ -32177,3 +32169,24 @@ cy = '''Ymrwymiadau cyfalaf, cyfanswm'''
 [strings."ch.revision.note-commitments"]
 hash = "9681e309baeb"
 cy = '''ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol'''
+
+# == Several guarantees given for a director on the accounts forms, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.remove-guarantee ==
+[strings."ch-micro-entity.guarantees-given-for-the-director-optional-602a01"]
+hash = "602a0183d0ba"
+cy = '''Gwarantau a roddwyd ar ran y cyfarwyddwr (dewisol)'''
+
+[strings."ch-micro-entity.add-another-guarantee-942259"]
+hash = "942259c77704"
+cy = '''Ychwanegu gwarant arall'''
+
+[strings."ch-small-company.guarantees-given-for-that-director-optional-308238"]
+hash = "308238812ff6"
+cy = '''Gwarantau a roddwyd ar ran y cyfarwyddwr hwnnw (dewisol)'''
+
+[strings."ch-small-company.add-another-guarantee-942259"]
+hash = "942259c77704"
+cy = '''Ychwanegu gwarant arall'''
+
+[strings."ch.accounts.remove-guarantee"]
+hash = "ab1d095fc0da"
+cy = '''Dileu’r warant hon'''
