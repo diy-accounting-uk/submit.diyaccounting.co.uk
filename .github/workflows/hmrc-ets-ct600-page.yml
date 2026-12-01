@@ -4,16 +4,19 @@
 name: hmrc-ets-ct600-page
 run-name: "CT600 through the page to HMRC's External Test Service on ${{ inputs.deployment-name || 'the last known good ci deployment' }}"
 #
-# Files one Corporation Tax return through web/public/companies-house/fileCompanyTaxReturn.html on a
-# ci deployment, signed in as the companyTaxReturnBehaviour lane's durable test user. The page sends
-# it to HMRC's External Test Service with the ETS credentials from the ci environment secrets. The
-# test waits for the acknowledgement and the final response, then checks the IRmark and the receipt.
-# The Lambda polls and deletes the submission at the Transaction Engine.
+# Files Corporation Tax returns through web/public/companies-house/fileCompanyTaxReturn.html on a
+# ci deployment, signed in as the companyTaxReturnBehaviour lane's durable test user, one journey for
+# each path the page offers: small company accounts from a book (@ets-book), a micro-entity from a
+# book (@ets-micro), a larger company with supplementary page CT600A (@ets-loans), typed entry
+# (@ets-typed), and a 15 month period of account as two returns (@ets-long-period). The page sends
+# each return to HMRC's External Test Service with the ETS credentials from the ci environment
+# secrets. Each journey waits for the acknowledgement and the final response, then checks the IRmark
+# and the receipt. The Lambda polls and deletes each submission at the Transaction Engine.
 #
 # The Playwright trace is off whenever TEST_AUTH_PASSWORD is set (playwright.config.js), the video is
-# off for the ETS journey, and the ETS credentials are filled without a logged step. Only
-# target/ets-evidence/ is uploaded: two screenshots of receipt elements and a receipt summary
-# (correlation ID, IRmark, IRmark receipt).
+# off for the ETS journeys, and the ETS credentials are filled without a logged step. Only
+# target/ets-evidence/ is uploaded: for each journey, screenshots of receipt elements and a receipt
+# summary (correlation ID, IRmark, IRmark receipt), each file named by its journey.
 
 on:
   workflow_dispatch:
@@ -23,6 +26,18 @@ on:
         description: 'ci deployment to file on, e.g. ci-set1. Empty uses the last known good ci deployment.'
         required: false
         default: ''
+      journey:
+        type: choice
+        description: 'The journey to file, or all of them one after another'
+        required: false
+        default: all
+        options:
+          - all
+          - book
+          - micro
+          - loans
+          - typed
+          - long-period
 
 permissions:
   id-token: write
@@ -98,7 +113,8 @@ jobs:
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-jammy
     environment: ci
-    timeout-minutes: 40
+    # Five journeys, one of them two returns, each settled by ETS in about three minutes.
+    timeout-minutes: 120
     # The lane's durable Cognito user is shared with any other run of this suite.
     concurrency:
       group: behaviour-test-user-ci-companyTaxReturnBehaviour
@@ -148,10 +164,14 @@ jobs:
 
       - name: 'Run behaviour test companyTaxReturnBehaviour-ci with the ETS credentials'
         id: behaviour-test
-        # ETS settles in about three minutes; the test allows ten for the outcome.
-        timeout-minutes: 30
-        run: npm run test:companyTaxReturnBehaviour-ci -- --grep "External Test Service"
+        # ETS settles in about three minutes; each journey allows ten for each outcome.
+        timeout-minutes: 100
+        shell: bash
+        run: |
+          if [ "$JOURNEY" = "all" ]; then TAG="@ets-"; else TAG="@ets-${JOURNEY}"; fi
+          npm run test:companyTaxReturnBehaviour-ci -- --grep "$TAG"
         env:
+          JOURNEY: ${{ inputs.journey || 'all' }}
           DIY_SUBMIT_BASE_URL: ${{ needs.names.outputs.public-url }}
           DEPLOYMENT_NAME: ${{ needs.names.outputs.deployment-name }}
           HMRC_ACCOUNT: synthetic
