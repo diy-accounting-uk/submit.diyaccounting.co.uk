@@ -28,6 +28,13 @@ function failureReason(responseJson) {
  * @param {string} failure - what the person reads when the call fails
  * @returns {Promise<object>} the route's answer
  */
+// The server answers an HMRC refusal flat, {message, hmrcResponseCode, responseBody}; the failure
+// panel reads HMRC's status and codes under body.error, so the refusal carries them there too.
+function panelBodyOf(responseJson) {
+  if (typeof responseJson?.hmrcResponseCode !== "number" || responseJson.error) return responseJson;
+  return { ...responseJson, error: { hmrcResponseCode: responseJson.hmrcResponseCode, responseBody: responseJson.responseBody } };
+}
+
 export async function addOnRequest(method, path, fields, context, failure) {
   const { hmrcGrantId, govClientHeaders = {}, runFraudPreventionHeaderValidation = false, testScenario = null } = context;
   const headers = { "x-mcp-hmrc-grant": hmrcGrantId, "Content-Type": "application/json", ...govClientHeaders, "x-wait-time-ms": "0" };
@@ -58,7 +65,7 @@ export async function addOnRequest(method, path, fields, context, failure) {
         responseJson,
       );
     }
-    throw hmrcRequestFailure(`${failure}${failureReason(responseJson)}`, response, responseJson);
+    throw hmrcRequestFailure(`${failure}${failureReason(responseJson)}`, response, panelBodyOf(responseJson));
   }
   return responseJson;
 }
