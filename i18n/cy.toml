@@ -32048,3 +32048,92 @@ cy = '''Mae prif delerau’r warant a roddwyd ar ran {name} yn {limit} nod ar y 
 [strings."ch.notes.guarantee-figure"]
 hash = "75bed0392b65"
 cy = '''Mae symiau’r warant a roddwyd ar ran {name} mewn punnoedd cyfan, ac nid oes yr un yn llai na dim.'''
+
+# == The accounts forms' commitments, guarantees, contingencies and off-balance sheet arrangements, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.commitment-* ==
+[strings."ch-micro-entity.commitments-guarantees-and-contingencies-67ff16"]
+hash = "67ff1683b788"
+cy = '''Ymrwymiadau, gwarantau ac atebolrwyddau amodol'''
+
+[strings."ch-micro-entity.fill-in-only-what-the-company-073e09"]
+hash = "073e09c10b47"
+cy = '''Llenwch dim ond yr hyn sydd gan y cwmni, a gadewch y gweddill yn wag. Mae pob un yn rhywbeth nad yw yn y fantolen ar ddiwedd y flwyddyn: disgrifiwch ef a rhowch ei gyfanswm.'''
+
+[strings."ch-micro-entity.financial-commitments-not-included-in-the-5ee2c9"]
+hash = "5ee2c97c5cf8"
+cy = '''Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-micro-entity.guarantees-given-by-the-company-cf8464"]
+hash = "cf8464e5900b"
+cy = '''Gwarantau a roddwyd gan y cwmni'''
+
+[strings."ch-micro-entity.contingent-liabilities-05eb16"]
+hash = "05eb168bbee7"
+cy = '''Atebolrwyddau amodol'''
+
+[strings."ch-micro-entity.financial-commitments-total-8d089e"]
+hash = "8d089e7d9ef6"
+cy = '''Ymrwymiadau ariannol, cyfanswm'''
+
+[strings."ch-micro-entity.guarantees-total-aa574e"]
+hash = "aa574e1afdee"
+cy = '''Gwarantau, cyfanswm'''
+
+[strings."ch-micro-entity.contingent-liabilities-total-ead9b9"]
+hash = "ead9b9bdf9ff"
+cy = '''Atebolrwyddau amodol, cyfanswm'''
+
+[strings."ch-micro-entity.off-balance-sheet-arrangements-84222c"]
+hash = "84222c4e15ca"
+cy = '''Trefniadau oddi ar y fantolen'''
+
+[strings."ch-micro-entity.arrangements-the-balance-sheet-does-not-3dcdaa"]
+hash = "3dcdaa8dde30"
+cy = '''Trefniadau nad yw’r fantolen yn eu dangos, fel ased a ddelir ar ran y cwmni gan barti arall: eu natur a’u diben, a’u heffaith ar y cwmni.'''
+
+[strings."ch-small-company.commitments-guarantees-and-contingencies-67ff16"]
+hash = "67ff1683b788"
+cy = '''Ymrwymiadau, gwarantau ac atebolrwyddau amodol'''
+
+[strings."ch-small-company.fill-in-only-what-the-company-073e09"]
+hash = "073e09c10b47"
+cy = '''Llenwch dim ond yr hyn sydd gan y cwmni, a gadewch y gweddill yn wag. Mae pob un yn rhywbeth nad yw yn y fantolen ar ddiwedd y flwyddyn: disgrifiwch ef a rhowch ei gyfanswm.'''
+
+[strings."ch-small-company.financial-commitments-not-included-in-the-5ee2c9"]
+hash = "5ee2c97c5cf8"
+cy = '''Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-small-company.guarantees-given-by-the-company-cf8464"]
+hash = "cf8464e5900b"
+cy = '''Gwarantau a roddwyd gan y cwmni'''
+
+[strings."ch-small-company.contingent-liabilities-05eb16"]
+hash = "05eb168bbee7"
+cy = '''Atebolrwyddau amodol'''
+
+[strings."ch-small-company.financial-commitments-total-8d089e"]
+hash = "8d089e7d9ef6"
+cy = '''Ymrwymiadau ariannol, cyfanswm'''
+
+[strings."ch-small-company.guarantees-total-aa574e"]
+hash = "aa574e1afdee"
+cy = '''Gwarantau, cyfanswm'''
+
+[strings."ch-small-company.contingent-liabilities-total-ead9b9"]
+hash = "ead9b9bdf9ff"
+cy = '''Atebolrwyddau amodol, cyfanswm'''
+
+[strings."ch-small-company.off-balance-sheet-arrangements-84222c"]
+hash = "84222c4e15ca"
+cy = '''Trefniadau oddi ar y fantolen'''
+
+[strings."ch-small-company.arrangements-the-balance-sheet-does-not-3dcdaa"]
+hash = "3dcdaa8dde30"
+cy = '''Trefniadau nad yw’r fantolen yn eu dangos, fel ased a ddelir ar ran y cwmni gan barti arall: eu natur a’u diben, a’u heffaith ar y cwmni.'''
+
+[strings."ch.accounts.commitment-amount"]
+hash = "a6374fc55610"
+cy = '''{item}: rhowch y cyfanswm'''
+
+[strings."ch.accounts.commitment-description"]
+hash = "8469e28dfdb6"
+cy = '''{item}: disgrifiwch ef'''
