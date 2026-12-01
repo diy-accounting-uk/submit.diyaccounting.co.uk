@@ -69,6 +69,12 @@ public class DataNames {
     public String hmrcItsaCisDeductionsPutAsyncRequestsTableName;
     public String hmrcItsaCisDeductionsDeleteAsyncRequestsTableName;
     public String companiesHouseAccountsAsyncRequestsTableName;
+    public String hmrcItsaAccountBalanceGetAsyncRequestsTableName;
+    public String hmrcItsaAccountPaymentsGetAsyncRequestsTableName;
+    public String hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName;
+    public String hmrcItsaCodingOutAmountsGetAsyncRequestsTableName;
+    public String hmrcItsaCodingOutStatusGetAsyncRequestsTableName;
+    public String hmrcItsaPenaltiesGetAsyncRequestsTableName;
     public String hmrcApiRequestsTableName;
     public String passesTableName;
     public String bundleCapacityTableName;
@@ -204,6 +210,18 @@ public class DataNames {
                 "%s-hmrc-itsa-cis-deductions-delete-async-requests".formatted(root.envResourceNamePrefix);
         this.companiesHouseAccountsAsyncRequestsTableName =
                 "%s-companies-house-accounts-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaAccountBalanceGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-account-balance-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaAccountPaymentsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-account-payments-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-account-charge-history-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCodingOutAmountsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-coding-out-amounts-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCodingOutStatusGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-coding-out-status-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPenaltiesGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-penalties-get-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcApiRequestsTableName = "%s-hmrc-api-requests".formatted(root.envResourceNamePrefix);
         this.passesTableName = "%s-passes".formatted(root.envResourceNamePrefix);
         this.bundleCapacityTableName = "%s-bundle-capacity".formatted(root.envResourceNamePrefix);

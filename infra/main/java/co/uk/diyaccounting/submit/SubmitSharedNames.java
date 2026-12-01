@@ -17,6 +17,7 @@ import co.uk.diyaccounting.submit.names.DataNames;
 import co.uk.diyaccounting.submit.names.DiyaGlNames;
 import co.uk.diyaccounting.submit.names.EcrNames;
 import co.uk.diyaccounting.submit.names.EmailNames;
+import co.uk.diyaccounting.submit.names.HmrcItsaAccountsNames;
 import co.uk.diyaccounting.submit.names.HmrcItsaAddOnsNames;
 import co.uk.diyaccounting.submit.names.HmrcItsaNames;
 import co.uk.diyaccounting.submit.names.HmrcItsaPropertyNames;
@@ -121,6 +122,7 @@ public class SubmitSharedNames {
     public String hmrcItsaStackId;
     public String hmrcItsaPropertyStackId;
     public String hmrcItsaAddOnsStackId;
+    public String hmrcItsaAccountsStackId;
     public String companiesHouseStackId;
     public String accountStackId;
     public String apiStackId;
@@ -149,6 +151,7 @@ public class SubmitSharedNames {
     public final CompaniesHouseNames companiesHouse;
     public final HmrcItsaPropertyNames hmrcItsaProperty;
     public final HmrcItsaAddOnsNames hmrcItsaAddOns;
+    public final HmrcItsaAccountsNames hmrcItsaAccounts;
     public final HmrcNames hmrc;
     public final HmrcItsaNames hmrcItsa;
     public final DataNames data;
@@ -246,6 +249,7 @@ public class SubmitSharedNames {
         this.hmrcItsaStackId = "%s-app-HmrcItsaStack".formatted(props.deploymentName);
         this.hmrcItsaPropertyStackId = "%s-app-HmrcItsaPropertyStack".formatted(props.deploymentName);
         this.hmrcItsaAddOnsStackId = "%s-app-HmrcItsaAddOnsStack".formatted(props.deploymentName);
+        this.hmrcItsaAccountsStackId = "%s-app-HmrcItsaAccountsStack".formatted(props.deploymentName);
         this.companiesHouseStackId = "%s-app-CompaniesHouseStack".formatted(props.deploymentName);
         this.accountStackId = "%s-app-AccountStack".formatted(props.deploymentName);
         this.billingStackId = "%s-app-BillingStack".formatted(props.deploymentName);
@@ -272,6 +276,7 @@ public class SubmitSharedNames {
         this.companiesHouse = new CompaniesHouseNames(props, this);
         this.hmrcItsaProperty = new HmrcItsaPropertyNames(props, this);
         this.hmrcItsaAddOns = new HmrcItsaAddOnsNames(props, this);
+        this.hmrcItsaAccounts = new HmrcItsaAccountsNames(props, this);
         this.hmrc = new HmrcNames(props, this);
         this.hmrcItsa = new HmrcItsaNames(props, this);
         this.data = new DataNames(props, this);

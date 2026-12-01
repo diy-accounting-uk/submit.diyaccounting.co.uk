@@ -4,7 +4,7 @@
 
 # @capability OPS-146 Delete a deployment's app stacks in parallel waves
 # - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with Api's HTTP API deleted first so its routes and authorizers are gone before the stack delete, and the ten Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with Api's HTTP API deleted first so its routes and authorizers are gone before the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
 # - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 # - **Entry:** `scripts/delete-deployment-stacks.sh`
 # - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -188,6 +188,7 @@ delete_wave "Phase 4" \
   "${PREFIX}HmrcItsaStack:eu-west-2" \
   "${PREFIX}HmrcItsaPropertyStack:eu-west-2" \
   "${PREFIX}HmrcItsaAddOnsStack:eu-west-2" \
+  "${PREFIX}HmrcItsaAccountsStack:eu-west-2" \
   "${PREFIX}CompaniesHouseStack:eu-west-2" \
   "${PREFIX}AccountStack:eu-west-2" \
   "${PREFIX}BillingStack:eu-west-2" \

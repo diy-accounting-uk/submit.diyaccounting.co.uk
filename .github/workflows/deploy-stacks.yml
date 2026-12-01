@@ -81,6 +81,8 @@ on:
         value: ${{ jobs.results.outputs.deploy-hmrc-itsa-property-result }}
       deploy-hmrc-itsa-add-ons-result:
         value: ${{ jobs.results.outputs.deploy-hmrc-itsa-add-ons-result }}
+      deploy-hmrc-itsa-accounts-result:
+        value: ${{ jobs.results.outputs.deploy-hmrc-itsa-accounts-result }}
       deploy-account-result:
         value: ${{ jobs.results.outputs.deploy-account-result }}
       deploy-edge-result:
@@ -269,6 +271,28 @@ jobs:
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
 
+  deploy-hmrc-itsa-accounts:
+    name: 'deploy HmrcItsaAccountsStack via deploy-cdk-stack.yml'
+    if: >-
+      ${{ !cancelled() && inputs.validate-secrets-result == 'success' }}
+    uses: ./.github/workflows/deploy-cdk-stack.yml
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+      pages: write
+      pull-requests: read
+    with:
+      stackName: ${{ inputs.deployment-name }}-app-HmrcItsaAccountsStack
+      force-stack-deployment: 'true'
+      environment-name: ${{ inputs.environment-name }}
+      deployment-name: ${{ inputs.deployment-name }}
+      cdk-application: 'application'
+      lookup-cognito: 'true'
+      base-image-tag: ${{ inputs.base-image-tag }}
+      # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
+      # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
+
   deploy-companies-house:
     name: 'deploy CompaniesHouseStack via deploy-cdk-stack.yml'
     if: >-
@@ -383,6 +407,7 @@ jobs:
       && needs.deploy-hmrc-itsa.result == 'success'
       && needs.deploy-hmrc-itsa-property.result == 'success'
       && needs.deploy-hmrc-itsa-add-ons.result == 'success'
+      && needs.deploy-hmrc-itsa-accounts.result == 'success'
       && needs.deploy-companies-house.result == 'success'
       && needs.deploy-account.result == 'success'
       && needs.deploy-billing.result == 'success'
@@ -393,6 +418,7 @@ jobs:
       - deploy-hmrc-itsa
       - deploy-hmrc-itsa-property
       - deploy-hmrc-itsa-add-ons
+      - deploy-hmrc-itsa-accounts
       - deploy-companies-house
       - deploy-account
       - deploy-billing
@@ -541,6 +567,7 @@ jobs:
       && needs.deploy-hmrc-itsa.result == 'success'
       && needs.deploy-hmrc-itsa-property.result == 'success'
       && needs.deploy-hmrc-itsa-add-ons.result == 'success'
+      && needs.deploy-hmrc-itsa-accounts.result == 'success'
       && needs.deploy-account.result == 'success'
       && needs.deploy-api.result == 'success'
       && needs.wait-for-environment-edge-inputs.result == 'success' }}
@@ -551,6 +578,7 @@ jobs:
       - deploy-hmrc-itsa
       - deploy-hmrc-itsa-property
       - deploy-hmrc-itsa-add-ons
+      - deploy-hmrc-itsa-accounts
       - deploy-account
       - deploy-api
     uses: ./.github/workflows/deploy-cdk-stack.yml
@@ -869,6 +897,7 @@ jobs:
       - deploy-hmrc-itsa
       - deploy-hmrc-itsa-property
       - deploy-hmrc-itsa-add-ons
+      - deploy-hmrc-itsa-accounts
       - deploy-account
       - deploy-edge
       - deploy-ops
@@ -885,6 +914,7 @@ jobs:
       deploy-hmrc-itsa-result: ${{ needs.deploy-hmrc-itsa.result }}
       deploy-hmrc-itsa-property-result: ${{ needs.deploy-hmrc-itsa-property.result }}
       deploy-hmrc-itsa-add-ons-result: ${{ needs.deploy-hmrc-itsa-add-ons.result }}
+      deploy-hmrc-itsa-accounts-result: ${{ needs.deploy-hmrc-itsa-accounts.result }}
       deploy-account-result: ${{ needs.deploy-account.result }}
       deploy-edge-result: ${{ needs.deploy-edge.result }}
       deploy-ops-result: ${{ needs.deploy-ops.result }}

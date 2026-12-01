@@ -86,6 +86,12 @@ public class DataStack extends Stack {
     public ITable hmrcItsaBsasUkPropertyAdjustPostAsyncRequestsTable;
     public ITable hmrcItsaBsasForeignPropertyGetAsyncRequestsTable;
     public ITable hmrcItsaBsasForeignPropertyAdjustPostAsyncRequestsTable;
+    public ITable hmrcItsaAccountBalanceGetAsyncRequestsTable;
+    public ITable hmrcItsaAccountPaymentsGetAsyncRequestsTable;
+    public ITable hmrcItsaAccountChargeHistoryGetAsyncRequestsTable;
+    public ITable hmrcItsaCodingOutAmountsGetAsyncRequestsTable;
+    public ITable hmrcItsaCodingOutStatusGetAsyncRequestsTable;
+    public ITable hmrcItsaPenaltiesGetAsyncRequestsTable;
     public ITable hmrcItsaCalculationTriggerPostAsyncRequestsTable;
     public ITable hmrcItsaCalculationGetAsyncRequestsTable;
     public ITable hmrcItsaFinalDeclarationPostAsyncRequestsTable;
@@ -848,6 +854,102 @@ public class DataStack extends Stack {
         infof(
                 "Ensured HMRC ITSA BSAS foreign property adjust async requests DynamoDB table with name %s",
                 props.sharedNames().data.hmrcItsaBsasForeignPropertyAdjustPostAsyncRequestsTableName);
+
+        // HMRC ITSA account balance and transactions async request storage
+        this.hmrcItsaAccountBalanceGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountBalanceGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaAccountBalanceGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountBalanceGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaAccountBalanceGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA account balance and transactions async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaAccountBalanceGetAsyncRequestsTableName);
+
+        // HMRC ITSA account payments and allocations async request storage
+        this.hmrcItsaAccountPaymentsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountPaymentsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaAccountPaymentsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountPaymentsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaAccountPaymentsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA account payments and allocations async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaAccountPaymentsGetAsyncRequestsTableName);
+
+        // HMRC ITSA account charge history async request storage
+        this.hmrcItsaAccountChargeHistoryGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountChargeHistoryGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountChargeHistoryGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA account charge history async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName);
+
+        // HMRC ITSA coding-out amounts async request storage
+        this.hmrcItsaCodingOutAmountsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCodingOutAmountsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaCodingOutAmountsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCodingOutAmountsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaCodingOutAmountsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA coding-out amounts async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaCodingOutAmountsGetAsyncRequestsTableName);
+
+        // HMRC ITSA coding-out status async request storage
+        this.hmrcItsaCodingOutStatusGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCodingOutStatusGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaCodingOutStatusGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCodingOutStatusGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaCodingOutStatusGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA coding-out status async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaCodingOutStatusGetAsyncRequestsTableName);
+
+        // HMRC ITSA penalties async request storage
+        this.hmrcItsaPenaltiesGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPenaltiesGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaPenaltiesGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPenaltiesGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaPenaltiesGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA penalties async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaPenaltiesGetAsyncRequestsTableName);
 
         // HMRC ITSA tax calculation trigger async request storage
         this.hmrcItsaCalculationTriggerPostAsyncRequestsTable = ensureTable(
@@ -1768,6 +1870,54 @@ public class DataStack extends Stack {
                 this,
                 "HmrcItsaBsasForeignPropertyAdjustPostAsyncRequestsTableArn",
                 this.hmrcItsaBsasForeignPropertyAdjustPostAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountBalanceGetAsyncRequestsTableName",
+                this.hmrcItsaAccountBalanceGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountBalanceGetAsyncRequestsTableArn",
+                this.hmrcItsaAccountBalanceGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountPaymentsGetAsyncRequestsTableName",
+                this.hmrcItsaAccountPaymentsGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountPaymentsGetAsyncRequestsTableArn",
+                this.hmrcItsaAccountPaymentsGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountChargeHistoryGetAsyncRequestsTableName",
+                this.hmrcItsaAccountChargeHistoryGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountChargeHistoryGetAsyncRequestsTableArn",
+                this.hmrcItsaAccountChargeHistoryGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaCodingOutAmountsGetAsyncRequestsTableName",
+                this.hmrcItsaCodingOutAmountsGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaCodingOutAmountsGetAsyncRequestsTableArn",
+                this.hmrcItsaCodingOutAmountsGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaCodingOutStatusGetAsyncRequestsTableName",
+                this.hmrcItsaCodingOutStatusGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaCodingOutStatusGetAsyncRequestsTableArn",
+                this.hmrcItsaCodingOutStatusGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaPenaltiesGetAsyncRequestsTableName",
+                this.hmrcItsaPenaltiesGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaPenaltiesGetAsyncRequestsTableArn",
+                this.hmrcItsaPenaltiesGetAsyncRequestsTable.getTableArn());
         cfnOutput(
                 this,
                 "HmrcItsaCalculationTriggerPostAsyncRequestsTableName",

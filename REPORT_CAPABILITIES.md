@@ -80,6 +80,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [HMRC-09](#hmrc-09-retrieve-itsa-business-details) Retrieve ITSA business details: use when a taxpayer's self-employment or UK property businesses must be listed by NINO.
     - [HMRC-10](#hmrc-10-retrieve-itsa-obligations) Retrieve ITSA obligations: use when quarterly, annual or final-declaration ITSA obligations must be listed for a business.
     - [HMRC-11](#hmrc-11-retrieve-itsa-status) Retrieve ITSA status: use when a taxpayer's Making Tax Digital enrolment for a tax year must be checked.
+    - [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc) Read the Income Tax (MTD) account from HMRC: use when a customer's Self Assessment account must be read from HMRC: the balance and its charges, the payments and their allocations, a charge's history, the coding-out amounts and status, or the penalties.
   - [ITSA periodic and annual submissions](#itsa-periodic-and-annual-submissions-hmrc)
     - [HMRC-12](#hmrc-12-submit-and-manage-self-employment-periodic-updates) Submit and manage self-employment periodic updates: use when quarterly or cumulative self-employment income and expense updates must be filed or read.
     - [HMRC-13](#hmrc-13-submit-and-manage-the-self-employment-annual-summary) Submit and manage the self-employment annual summary: use when the year-end self-employment allowances and adjustments summary must be read or filed.
@@ -1170,7 +1171,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area HMRC -->
 - [VAT filing](#vat-filing-hmrc): [HMRC-01](#hmrc-01-submit-a-vat-return) Submit a VAT return · [HMRC-02](#hmrc-02-retrieve-a-submitted-vat-return) Retrieve a submitted VAT return · [HMRC-03](#hmrc-03-retrieve-vat-obligations) Retrieve VAT obligations · [HMRC-04](#hmrc-04-retrieve-vat-liabilities) Retrieve VAT liabilities · [HMRC-05](#hmrc-05-retrieve-vat-payments) Retrieve VAT payments · [HMRC-06](#hmrc-06-retrieve-vat-penalties) Retrieve VAT penalties · [HMRC-07](#hmrc-07-build-and-validate-9-box-vat-return-data) Build and validate 9-box VAT return data · [HMRC-08](#hmrc-08-parse-vat-returns-from-a-bulk-csv-file) Parse VAT returns from a bulk CSV file
-- [ITSA business and obligations](#itsa-business-and-obligations-hmrc): [HMRC-09](#hmrc-09-retrieve-itsa-business-details) Retrieve ITSA business details · [HMRC-10](#hmrc-10-retrieve-itsa-obligations) Retrieve ITSA obligations · [HMRC-11](#hmrc-11-retrieve-itsa-status) Retrieve ITSA status
+- [ITSA business and obligations](#itsa-business-and-obligations-hmrc): [HMRC-09](#hmrc-09-retrieve-itsa-business-details) Retrieve ITSA business details · [HMRC-10](#hmrc-10-retrieve-itsa-obligations) Retrieve ITSA obligations · [HMRC-11](#hmrc-11-retrieve-itsa-status) Retrieve ITSA status · [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc) Read the Income Tax (MTD) account from HMRC
 - [ITSA periodic and annual submissions](#itsa-periodic-and-annual-submissions-hmrc): [HMRC-12](#hmrc-12-submit-and-manage-self-employment-periodic-updates) Submit and manage self-employment periodic updates · [HMRC-13](#hmrc-13-submit-and-manage-the-self-employment-annual-summary) Submit and manage the self-employment annual summary · [HMRC-14](#hmrc-14-submit-and-manage-uk-property-periodic-updates) Submit and manage UK property periodic updates · [HMRC-15](#hmrc-15-submit-and-manage-the-uk-property-annual-summary) Submit and manage the UK property annual summary · [HMRC-39](#hmrc-39-submit-and-manage-foreign-property-periodic-updates-and-property-details) Submit and manage foreign property periodic updates and property details · [HMRC-40](#hmrc-40-submit-and-manage-the-foreign-property-annual-summary-and-its-adjustments) Submit and manage the foreign property annual summary and its adjustments
 - [ITSA year-end processing](#itsa-year-end-processing-hmrc): [HMRC-16](#hmrc-16-trigger-and-adjust-the-business-source-adjustable-summary) Trigger and adjust the Business Source Adjustable Summary · [HMRC-17](#hmrc-17-manage-itsa-losses-and-claims) Manage ITSA losses and claims · [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments) Manage ITSA tax liability adjustments · [HMRC-19](#hmrc-19-calculate-itsa-tax-liability) Calculate ITSA tax liability · [HMRC-20](#hmrc-20-retrieve-itsa-crystallisation-obligations) Retrieve ITSA crystallisation obligations · [HMRC-21](#hmrc-21-submit-the-itsa-final-declaration) Submit the ITSA final declaration · [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax) Manage a subcontractor's CIS deductions for Income Tax
 - [Receipts and HMRC authentication](#receipts-and-hmrc-authentication-hmrc): [HMRC-22](#hmrc-22-store-and-retrieve-hmrc-submission-receipts) Store and retrieve HMRC submission receipts · [HMRC-23](#hmrc-23-exchange-an-hmrc-oauth-code-for-a-token) Exchange an HMRC OAuth code for a token · [HMRC-24](#hmrc-24-verify-hmrc-agent-authorisation-for-a-client) Verify HMRC agent authorisation for a client
@@ -1277,6 +1278,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [HMRC-09](#hmrc-09-retrieve-itsa-business-details) Retrieve ITSA business details
 - [HMRC-10](#hmrc-10-retrieve-itsa-obligations) Retrieve ITSA obligations
 - [HMRC-11](#hmrc-11-retrieve-itsa-status) Retrieve ITSA status
+- [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc) Read the Income Tax (MTD) account from HMRC
 <!-- /generated:group itsa-business-and-obligations-hmrc -->
 
 #### HMRC-09 Retrieve ITSA business details
@@ -1308,6 +1310,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** app/functions/hmrc/hmrcItsaStatusGet.js, app/unit-tests/functions/hmrcItsaStatusGet.test.js
 - **Keywords:** itsa status, mtd enrolment, tax year, hmrc itsa status api, making tax digital
 - **Related:** HMRC-09
+
+#### HMRC-45 Read the Income Tax (MTD) account from HMRC
+
+- **Use when:** a customer's Self Assessment account must be read from HMRC: the balance and its charges, the payments and their allocations, a charge's history, the coding-out amounts and status, or the penalties.
+- **Does:** hmrcItsaAccountBalanceGet, hmrcItsaAccountPaymentsGet, hmrcItsaAccountChargeHistoryGet, hmrcItsaCodingOutAmountsGet, hmrcItsaCodingOutStatusGet and hmrcItsaPenaltiesGet read HMRC's Self Assessment Accounts (MTD) API 4.0 under /accounts/self-assessment/{nino}, each an ingest and SQS worker pair; app/lib/hmrcItsaAccountValidation.js checks the date range and the flags. They read only.
+- **Run:** `GET /api/v1/hmrc/itsa/account/balance`; `GET /api/v1/hmrc/itsa/account/payments`; `GET /api/v1/hmrc/itsa/account/charge-history`; `GET /api/v1/hmrc/itsa/account/coding-out`; `GET /api/v1/hmrc/itsa/account/coding-out-status`; `GET /api/v1/hmrc/itsa/account/penalties`
+- **Entry:** `app/functions/hmrc/hmrcItsaAccountBalanceGet.js:ingestHandler`; `app/functions/hmrc/hmrcItsaAccountPaymentsGet.js:ingestHandler`; `app/functions/hmrc/hmrcItsaAccountChargeHistoryGet.js:ingestHandler`; `app/functions/hmrc/hmrcItsaCodingOutAmountsGet.js:ingestHandler`; `app/functions/hmrc/hmrcItsaCodingOutStatusGet.js:ingestHandler`; `app/functions/hmrc/hmrcItsaPenaltiesGet.js:ingestHandler`
+- **Files:** app/functions/hmrc/hmrcItsaAccountBalanceGet.js, app/functions/hmrc/hmrcItsaAccountPaymentsGet.js, app/functions/hmrc/hmrcItsaAccountChargeHistoryGet.js, app/functions/hmrc/hmrcItsaCodingOutAmountsGet.js, app/functions/hmrc/hmrcItsaCodingOutStatusGet.js, app/functions/hmrc/hmrcItsaPenaltiesGet.js, app/lib/hmrcItsaAccountValidation.js, app/unit-tests/functions/hmrcItsaAccountReads.test.js, app/http-simulator/routes/itsa-accounts.js
+- **Keywords:** self assessment accounts, itsa account, balance and transactions, payments and allocations, charge history, coding out, penalties, self-employed-account
+- **Related:** HMRC-18
 
 ### ITSA periodic and annual submissions (HMRC)
 
@@ -3136,7 +3148,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-146 Delete a deployment's app stacks in parallel waves
 
 - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-- **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with Api's HTTP API deleted first so its routes and authorizers are gone before the stack delete, and the ten Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+- **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with Api's HTTP API deleted first so its routes and authorizers are gone before the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
 - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 - **Entry:** `scripts/delete-deployment-stacks.sh`
 - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -7572,6 +7584,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - backup plan: [OPS-111](#ops-111-provision-cross-account-backup-vaults-and-plans)
 - backup salt: [OPS-44](#ops-44-hash-and-rotate-the-subject-id-salt)
 - backup vault: [OPS-48](#ops-48-verify-backup-health-daily), [OPS-109](#ops-109-disaster-recovery-restore-into-a-new-prod-account), [OPS-111](#ops-111-provision-cross-account-backup-vaults-and-plans)
+- balance and transactions: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - balance sheet: [CH-07](#ch-07-render-micro-entity-and-small-company-accounts-for-review), [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake), [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing)
 - balance transaction: [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit)
 - balance transactions: [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake), [MCP-13](#mcp-13-import-stripe-transaction-and-payout-lines)
@@ -7785,6 +7798,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - channel handle: [DATA-46](#data-46-configure-the-youtube-channel-as-code)
 - channel state: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
 - channel uploads: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
+- charge history: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - charge no activation: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
 - charge reference: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
 - charges: [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record), [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake)
@@ -7891,6 +7905,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - codes link: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - codesentryid: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - coding agent: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
+- coding out: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - cognito: [SITE-01](#site-01-sign-customers-in-via-cognito), [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh), [OPS-110](#ops-110-force-logout-all-users-during-a-security-incident), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle), [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - cognito client id: [DATA-44](#data-44-assert-google-oauth-client-configuration)
 - cognito export: [OPS-137](#ops-137-export-cognito-users-for-reporting-or-backup)
@@ -8826,6 +8841,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - iterate: [DEV-30](#dev-30-run-the-delivery-cycle-unattended), [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - iterate skill: [SS-49](#ss-49-run-the-delivery-cycle-unattended)
 - itsa: [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures), [DEV-09](#dev-09-simulate-hmrc-itsa-mtd-api)
+- itsa account: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - itsa annual submission: [HMRC-13](#hmrc-13-submit-and-manage-the-self-employment-annual-summary), [HMRC-15](#hmrc-15-submit-and-manage-the-uk-property-annual-summary)
 - itsa business details: [HMRC-09](#hmrc-09-retrieve-itsa-business-details)
 - itsa calculation: [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments), [HMRC-19](#hmrc-19-calculate-itsa-tax-liability)
@@ -9301,6 +9317,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - payable: [BILL-47](#bill-47-release-held-commission-lines-daily), [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals)
 - payment history: [HMRC-05](#hmrc-05-retrieve-vat-payments)
 - payments: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
+- payments and allocations: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - payments on account: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
 - payout: [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit), [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect)
 - payout schedule: [BILL-31](#bill-31-configure-stripe-account-policies)
@@ -9315,7 +9332,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - paypal_donations: [DATA-55](#data-55-pull-paypal-receipts-into-the-lake)
 - pdf: [MCP-16](#mcp-16-parse-paypal-statements-into-diya-gl-lines)
 - pdftotext: [MCP-16](#mcp-16-parse-paypal-statements-into-diya-gl-lines)
-- penalties: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
+- penalties: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc), [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
 - penalty points: [HMRC-06](#hmrc-06-retrieve-vat-penalties)
 - pending: [BILL-14](#bill-14-cancel-a-pending-client-authorisation-invite)
 - pending filing: [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending)
@@ -9824,8 +9841,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - seed book.toml: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
 - seen filing: [SITE-42](#site-42-send-the-watched-company-alert-emails)
 - self assessment: [DEV-09](#dev-09-simulate-hmrc-itsa-mtd-api)
+- self assessment accounts: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - self employment business api: [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures)
 - self-destruct: [OPS-13](#ops-13-auto-destroy-stale-ci-deployments)
+- self-employed-account: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - self-employment: [HMRC-09](#hmrc-09-retrieve-itsa-business-details), [DEV-09](#dev-09-simulate-hmrc-itsa-mtd-api)
 - self-employment allowances: [HMRC-13](#hmrc-13-submit-and-manage-the-self-employment-annual-summary)
 - self-employment bsas: [HMRC-16](#hmrc-16-trigger-and-adjust-the-business-source-adjustable-summary)
