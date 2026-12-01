@@ -9,7 +9,7 @@ import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi }
 import { CIS_API_VERSION } from "./hmrcItsaCisDeductionsGet.js";
 
 const TABLE_ENV = "HMRC_ITSA_CIS_DEDUCTIONS_POST_ASYNC_REQUESTS_TABLE_NAME";
-const EMPLOYER_REFERENCE = /^[0-9]{3}\/[^ ].{0,9}$/;
+const EMPLOYER_REFERENCE = /^\d{3}\/[^ ].{0,9}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PERIOD_FIELDS = ["deductionFromDate", "deductionToDate", "deductionAmount", "costOfMaterials", "grossAmountPaid"];
 
