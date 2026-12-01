@@ -96,6 +96,20 @@ describe("productCatalogHelper", () => {
     }
   });
 
+  it("self-employed-account reads the Income Tax account for Resident Pro at no token cost with the read scope only", () => {
+    const catalog = parseCatalog(tomlText);
+    const activity = catalog.activities.find((a) => a.id === "self-employed-account");
+    expect(activity.tokenCost).toBe(0);
+    expect(activity.metered).toBe(true);
+    expect(activity.hmrcScopesRequired).toEqual(["read:self-assessment"]);
+    expect(activity.nameCy).toBe("Cyfrif Hunanasesiad (CThEF, amgylchedd prawf)");
+    expect(bundlesForActivity(catalog, "self-employed-account")).toEqual(["resident-pro", "resident-tax-agent", "resident-pro-comp"]);
+    expect(isActivityAvailable(catalog, "self-employed-account", "resident-se")).toBe(false);
+    expect(isActivityAvailable(catalog, "self-employed-account", "day-guest")).toBe(false);
+    const gate = catalog.activities.find((a) => a.id === "self-employed");
+    expect(gate.paths.some((pattern) => new RegExp(pattern).test("/api/v1/hmrc/itsa/account/balance"))).toBe(true);
+  });
+
   it("self-employed carries the foreign property quarterly update and its amendment, and not the list or the view", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "self-employed");
