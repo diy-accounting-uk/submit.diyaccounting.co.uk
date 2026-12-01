@@ -283,6 +283,9 @@ export function getStateBenefits(nino, taxYear, makeHmrcBenefits) {
   const key = `${normaliseNino(nino)}:${taxYear}`;
   if (!state.stateBenefits.has(key)) state.stateBenefits.set(key, makeHmrcBenefits());
   return state.stateBenefits.get(key);
+}
+
+/**
  * Keep a subcontractor's CIS deductions for one contractor and tax year
  * @param {string} submissionId
  * @param {{nino: string, taxYear: string, fromDate: string, toDate: string, contractorName: string, employerRef: string, periodData: Object[]}} submission
