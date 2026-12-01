@@ -1063,6 +1063,7 @@ tokenCost = 0
 metered = true
 hmrcScopesRequired = ["read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
+paths = ["hmrc/itsa/account.html"]
 
 # Passes:
 # Example invite pass record in DynamoDB:

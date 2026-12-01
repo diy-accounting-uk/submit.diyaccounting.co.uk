@@ -99,6 +99,7 @@ describe("productCatalogHelper", () => {
   it("self-employed-account reads the Income Tax account for Resident Pro at no token cost with the read scope only", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "self-employed-account");
+    expect(activity.paths).toEqual(["hmrc/itsa/account.html"]);
     expect(activity.tokenCost).toBe(0);
     expect(activity.metered).toBe(true);
     expect(activity.hmrcScopesRequired).toEqual(["read:self-assessment"]);
