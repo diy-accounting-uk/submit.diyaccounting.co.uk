@@ -354,6 +354,110 @@ Read on spreadsheets `main` at `a0be4c32a`. The standards were read from the FRC
 - **PII4:** the reversal in sections 5.5, 5.6 and 5.7.
 - **PII5:** reads `prepaymentsAccruedIncome` and `accrualsDeferredIncome` into Submit's micro-entity headings, and `prepayments` and `accruals` into the small company debtors and creditors lines. The MCP journal tool takes `reverseOn`.
 
+## 6. GAAP evidence register
+
+Each requirement was read from the text: Schedule 1 to SI 2008/409 on legislation.gov.uk, and the FRS 105 and FRS 102 editions of September 2024. A requirement marked unread is one whose paragraph was not found in that text. Paths are in spreadsheets (commit a0be4c3) unless they start `submit:` (commit fcb21930c). Gaps that no task covers carry a G number. Section 6.3 lists them as rows to board.
+
+The claim "prepared under FRS 105 or FRS 102 Section 1A" is not supported yet: M1, M2, M4, M8, M16 to M18, M21 to M23, M26 to M29 and M32 are not met for a micro-entity, and M11 is met in part, and S1 rests on every S row.
+
+### 6.1 Micro-entity: FRS 105 and Schedule 1
+
+34 rows: 16 met, 1 met in part, 15 not met, 2 not applicable.
+
+| # | Requirement | Source | State | Evidence or task |
+| --- | --- | --- | --- | --- |
+| M1 | Accrual basis | Sch 1 para 14; FRS 105 2.24 | not met | Trade debtors and creditors post on the invoice (`app/lib/posting-rules.js` lines 194 and 212). An in-year journal reaches no report (line 281); `book-journal-reaches-no-report` only warns (`app/lib/book-checks.js` line 554). PII1 to PII5 |
+| M2 | Going concern basis | Sch 1 para 11; FRS 105 3.3 | not met | The micro-entity form asks the director no going concern question. G1 |
+| M3 | Consistent policies and format | Sch 1 paras 2 and 12 | met | One mapping from account to line (`app/lib/account-classes.js` line 68, `FRS_105_LINES`) |
+| M4 | Prudence: realised profits only, liabilities and losses recognised | Sch 1 para 13 | not met | Depends on M21, M23 and M28 |
+| M5 | Separate valuation, no set-off | Sch 1 paras 8 and 15 | met | Debtors and creditors are separate lines; an overdrawn directors' loan becomes a debtor (`app/lib/accounts-facts.js` line 93) |
+| M6 | Opening balance sheet equals the prior closing one | Sch 1 para 15A | met | `ltdOpeningEntries` (`app/lib/diya-gl-roll-forward.js` line 318); check `app/products/ltd/checks/index.js` line 73 |
+| M7 | Substance of transactions | Sch 1 para 9 | not applicable | A judgement the director makes when recording a line; no code decides it |
+| M8 | Balance sheet format (Section C, items A to K) | Sch 1 para 1(1A); FRS 105 4.3 | not met | Built at `submit:app/services/accountsIxbrlCommon.js` line 1213. Prepayments and accrued income, accruals and deferred income, provisions and called up share capital not paid are typed on the form only (line 1194); no book field fills them. PII1, PII5; provisions G2 |
+| M9 | Creditors within and after one year | FRS 105 4.4 | met | Account 2500 classed after one year (`app/lib/account-classes.js` line 158); check `app/lib/book-checks/ltd.js` line 450 |
+| M10 | Profit and loss format (Section C, items A to H) | Sch 1 para 1(1A); FRS 105 5.3 | met | `submit:app/services/microEntityAccountsIxbrl.js` line 53; engine mapping `app/lib/account-classes.js` line 76 |
+| M11 | Comparatives for every item | Sch 1 para 7; FRS 105 3.7 | met in part | Prior-year balance sheet from the opening balance (`submit:app/services/microEntityAccountsIxbrl.js` line 312). No prior-year profit and loss is derived and the employees note has no prior figure (line 338). G3 |
+| M12 | No heading without a figure | Sch 1 para 5 | met | Optional headings print only when the year carries a figure (`submit:app/services/accountsIxbrlCommon.js` line 1213, `optionalRow`) |
+| M13 | Micro-entity provisions statement | FRS 105 3.14; s.414(3) | met | `submit:app/services/accountsIxbrlCommon.js` line 323, printed above the approval (`submit:app/services/microEntityAccountsIxbrl.js` line 461) |
+| M14 | Registered number, country, company type, office | FRS 105 3.13 | met | `submit:app/services/accountsIxbrlCommon.js` line 1092 |
+| M15 | Average number of employees (s.411) | FRS 105 6.2 | met | `submit:app/services/microEntityAccountsIxbrl.js` line 338 |
+| M16 | Advances, credits and guarantees to directors (s.413) | FRS 105 6.2 | not met | Opening, advanced, repaid, closing and conditions given (`submit:app/services/accountsIxbrlCommon.js` line 726). Amounts written off or waived and guarantees are missing. G4 |
+| M17 | Financial commitments, guarantees and contingencies | Sch 1 para 57; FRS 105 6.2 | not met | No field in the builder or form. G5 |
+| M18 | Off-balance sheet arrangements (s.410A) | FRS 105 6.2 | not met | No field in the builder or form. G5 |
+| M19 | Fixed assets at cost | Sch 1 para 17; FRS 105 12.14 | met | Asset schedule at cost (`app/lib/calculators/ltd.js` line 501) |
+| M20 | Depreciation over the useful life | Sch 1 para 18; FRS 105 12.17 | met | Charge at `app/lib/calculators/ltd.js` line 576; posting `app/lib/posting-rules.js` line 346 |
+| M21 | Impairment of assets | Sch 1 paras 19 and 20; FRS 105 section 22 | not met | Only a specific bad debt write-off (`app/lib/account-classes.js` line 231); no fixed asset impairment or doubtful debt provision. G6 |
+| M22 | Intangibles and goodwill amortised, life at most ten years | Sch 1 paras 21 and 22; FRS 105 13.10 and 13.11 | not met | Goodwill amortisation is an expense line only (`app/lib/calculators/ltd.js` line 1704); no schedule or life. G7 |
+| M23 | Stock at the lower of cost and estimated selling price | Sch 1 paras 23 and 24; FRS 105 10.3 | not met | Closing stock at the counted cost (`app/lib/calculators/ltd.js` line 1505); no selling price test. G8 |
+| M24 | Current tax | FRS 105 24.4 | met | `buildCorporationTax` (`app/lib/calculators/ltd.js` line 1962); posting `app/lib/posting-rules.js` line 382 |
+| M25 | No deferred tax | FRS 105 24.7 | met | The engine holds no deferred tax account |
+| M26 | Foreign currency: transaction-date rate, closing rate, differences to profit and loss | FRS 105 25.3, 25.5, 25.6 | not met | `book-currency-not-gbp` warns (`app/lib/book-checks.js` line 571); a diya-gl/3 book refuses the line (`app/lib/diya-gl-schema.js` line 290). PII6, PII7 |
+| M27 | Finance leases as asset and liability | FRS 105 15.6 | not met | Hire purchase moves the amount financed to 2600 (`app/lib/calculators/ltd.js` line 1183); no finance lease. G9 |
+| M28 | Provisions | FRS 105 16.5 | not met | No account in the engine; typed only on the form. G2 |
+| M29 | Short-term employee benefits (holiday pay) and pension costs | FRS 105 23.5 | not met | Payroll posts gross pay and employer NI only (`app/lib/posting-rules.js` line 250). PII13, PII14 for pension; holiday pay G15 |
+| M30 | Revenue when the goods or services are supplied | FRS 105 section 18 | met | Sales by invoice date (`app/lib/calculators/ltd.js` line 380), posted to debtors (`app/lib/posting-rules.js` line 194) |
+| M31 | Borrowing costs as an expense | FRS 105 20.2 | met | No account capitalises interest (`app/lib/account-classes.js` line 68) |
+| M32 | Corrections of errors and changes of policy | FRS 105 8.9 to 8.11 | not met | A second filing of a period is refused (`app/lib/diya-gl-filings.js` line 182). PII19, PII20 |
+| M33 | Adjusting events after the period | FRS 105 26.4 | not applicable | The director records an adjusting line before approval; the book takes it like any other line |
+| M34 | Balance sheet balances | Sch 1 Section C | met | Check `app/products/ltd/checks/index.js` line 61; `submit:app/services/accountsIxbrlCommon.js` line 1127 refuses a mismatch |
+
+### 6.2 Small company: FRS 102 Section 1A and Schedule 1
+
+30 rows: 5 met, 3 met in part, 19 not met, 2 not applicable, 1 unread.
+
+| # | Requirement | Source | State | Evidence or task |
+| --- | --- | --- | --- | --- |
+| S1 | True and fair view | FRS 102 1A.5 | not met | Rests on every row below |
+| S2 | Section 1A compliance and small companies regime statements | FRS 102 1A.6A; s.414(3) | met | `submit:app/services/smallCompanyAccountsIxbrl.js` line 60, printed at line 720; `submit:app/services/accountsIxbrlCommon.js` line 325 |
+| S3 | Complete set: balance sheet, profit and loss, notes | FRS 102 1A.8 | met | `submit:app/services/smallCompanyAccountsIxbrl.js` lines 63, 150 and 716 |
+| S4 | Comparatives | FRS 102 1A.10 | met in part | Prior-year balance sheet (`submit:app/services/smallCompanyAccountsIxbrl.js` line 914); no prior-year profit and loss is derived (`submit:app/services/smallCompanyAccountsFromResults.js` line 302). G3 |
+| S5 | Balance sheet Format 1, debtors after one year shown apart | FRS 102 1A.12; Sch 1 Section B | not met | Lines at `submit:app/services/smallCompanyAccountsIxbrl.js` line 63. Long-term debtors 1400 reach no line (`app/lib/account-classes.js` line 129; check `app/lib/book-checks/ltd.js` line 434). G10 |
+| S6 | Profit and loss Format 1 | FRS 102 1A.14; Sch 1 Section B | not met | Lines at `submit:app/services/smallCompanyAccountsIxbrl.js` line 150; no distribution costs, other operating income or interest payable. G11 |
+| S7 | Accrual basis | FRS 102 2.48; Sch 1 para 14 | not met | As M1. PII1 to PII5 |
+| S8 | Going concern | Sch 1 para 11; FRS 102 paragraph unread | met in part | Optional going concern policy text (`submit:app/services/smallCompanyAccountsIxbrl.js` line 124); no question to the director. G1 |
+| S9 | Accounting policies note | Sch 1 para 44; FRS 102 1A.16A | met | `submit:app/services/smallCompanyAccountsIxbrl.js` line 716 |
+| S10 | Fixed asset movements: cost, additions, disposals, depreciation | Sch 1 para 48 | met | `submit:app/services/smallCompanyAccountsIxbrl.js` lines 555 to 574 |
+| S11 | Revaluation details | Sch 1 para 54 | not applicable | The book records assets at cost; no revaluation is entered |
+| S12 | Creditors after five years and secured debts | Sch 1 para 55 | not met | No field. G12 |
+| S13 | Commitments, guarantees and contingencies | Sch 1 para 57 | not met | As M17. G5 |
+| S14 | Exceptional items | Sch 1 para 61 | not met | No field. G12 |
+| S15 | Post balance sheet events | Sch 1 para 64 | not met | No field. G12 |
+| S16 | Parent undertaking | Sch 1 para 65 | met in part | Controlling party only (`submit:app/services/accountsIxbrlCommon.js` line 628). G12 |
+| S17 | Related party transactions | Sch 1 para 66 | not met | No field. G12 |
+| S18 | Advances to directors (s.413) | FRS 102 1A.16A | not met | As M16. G4 |
+| S19 | Average number of employees (s.411) | FRS 102 1A.16A | met | `submit:app/services/smallCompanyAccountsIxbrl.js` line 964 |
+| S20 | Dividends | FRS 102 1A.16A | not met | Dividends due fold into other creditors (`submit:app/services/smallCompanyAccountsFromResults.js` line 114); no note. G12 |
+| S21 | Deferred tax on timing differences | FRS 102 29.6 | not met | `submit:app/services/smallCompanyAccountsIxbrl.js` line 825 carries none. G13 |
+| S22 | Foreign currency: closing rate | FRS 102 30.9; spot rate paragraph unread | not met | As M26. PII6, PII7 |
+| S23 | Leases: lessee accounting | FRS 102 section 20, paragraph unread | unread | Hire purchase only (`app/lib/calculators/ltd.js` line 1183). G9 |
+| S24 | Basic financial instruments at amortised cost | FRS 102 11.14 | not met | Loans held at their balance; no effective interest for an interest-bearing loan. G14 |
+| S25 | Stock at the lower of cost and estimated selling price | FRS 102 13.4 | not met | As M23. G8 |
+| S26 | Intangible life at most ten years when not estimable | FRS 102 18.20 | not met | As M22. G7 |
+| S27 | Correction of a material prior period error | FRS 102 10.21 | not met | As M32. PII19, PII20 |
+| S28 | Compensated absences (holiday pay) | FRS 102 28.6 | not met | As M29. G15 |
+| S29 | Provisions | FRS 102 section 21, paragraph unread | not met | As M28. G2 |
+| S30 | Adjusting events after the period | FRS 102 32.2 | not applicable | As M33 |
+
+### 6.3 Gaps no task covers
+
+| # | Gap | Repository |
+| --- | --- | --- |
+| G1 | Ask the director to confirm going concern; state the basis or the uncertainty | submit |
+| G2 | A provisions account in the Company chart, posted and published as provisions for liabilities | spreadsheets, submit |
+| G3 | Prior-year profit and loss and employees from the prior book or the filed accounts | spreadsheets, submit |
+| G4 | Directors' advances: amounts written off or waived, and guarantees | submit |
+| G5 | Commitments, guarantees, contingencies and off-balance sheet arrangements note | submit |
+| G6 | Impairment of fixed assets and a doubtful debt provision | spreadsheets |
+| G7 | Intangible asset schedule with useful life, ten-year default, amortisation | spreadsheets, submit |
+| G8 | Stock at the lower of cost and estimated selling price | spreadsheets |
+| G9 | Finance lease (and the FRS 102 lessee model once its paragraph is read) | spreadsheets |
+| G10 | Long-term debtors 1400 on a debtors after one year line | spreadsheets, submit |
+| G11 | Format 1 lines: distribution costs, other operating income, interest payable | submit |
+| G12 | Small company notes: creditors after five years, secured debts, exceptional items, events after the period, parent undertaking, related parties, dividends | submit |
+| G13 | Deferred tax for a small company | spreadsheets, submit |
+| G14 | Amortised cost for interest-bearing loans | spreadsheets |
+| G15 | Holiday pay accrual | spreadsheets |
+
 ## 7. The payroll ledger design (PII13)
 
 PII14 to PII17 build from this section, and `PLAN_MICRO_PAYROLL.md` PR2, PR3, PR4 and PR6 read it. Code paths are in `../spreadsheets.diyaccounting.co.uk` at `a0be4c3`. HMRC's rules are from GOV.UK, read on 2026-12-01:
