@@ -3712,128 +3712,217 @@ In accordance with your instructions, we have compiled these unaudited financial
               Llenwch dim ond yr hyn sydd gan y cwmni, a gadewch y gweddill yn wag. Mae pob un yn rhywbeth nad yw yn y fantolen ar ddiwedd y
               flwyddyn: disgrifiwch ef a rhowch ei gyfanswm.
             </p>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.financial-commitments-not-included-in-the-5ee2c9" for="commitmentsFinancialDescription"
-                >Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen</label
-              >
-              <textarea id="commitmentsFinancialDescription" name="commitmentsFinancialDescription" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.capital-commitments-not-included-in-the-be740a" for="commitmentsCapitalDescription"
-                >Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen</label
-              >
-              <textarea id="commitmentsCapitalDescription" name="commitmentsCapitalDescription" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.guarantees-given-by-the-company-cf8464" for="commitmentsGuaranteesDescription"
-                >Gwarantau a roddwyd gan y cwmni</label
-              >
-              <textarea id="commitmentsGuaranteesDescription" name="commitmentsGuaranteesDescription" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label data-i18n="ch-small-company.contingent-liabilities-05eb16" for="commitmentsContingenciesDescription"
-                >Atebolrwyddau amodol</label
-              >
-              <textarea id="commitmentsContingenciesDescription" name="commitmentsContingenciesDescription" rows="2"></textarea>
-            </div>
             <p data-i18n="ch-small-company.whole-pounds-for-example-600-or-94af4a" id="ledgerHintCommitments" class="hint">
               Punnoedd cyfan. Er enghraifft, £600 neu £1,200.
             </p>
-            <table class="ledger ledger--one-year">
-              <thead>
-                <tr>
-                  <th data-i18n="ch-small-company.line-d7852c" scope="col">Llinell</th>
-                  <th data-i18n="ch-small-company.amount-2d7841" scope="col" class="ledger__figure">Swm (£)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th data-i18n="ch-small-company.financial-commitments-total-8d089e" scope="row">Ymrwymiadau ariannol, cyfanswm</th>
-                  <td class="ledger__figure">
+            <div class="commitment-kind" data-commitment-kind="financialCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
                     <label
-                      data-i18n="ch-small-company.financial-commitments-total-8d089e"
-                      for="commitmentsFinancialAmount"
-                      class="visually-hidden"
-                      >Ymrwymiadau ariannol, cyfanswm</label
+                      data-i18n="ch-small-company.financial-commitments-not-included-in-the-5ee2c9"
+                      for="commitmentsFinancialDescription"
+                      >Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen</label
                     >
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHintCommitments"
-                        type="text"
-                        id="commitmentsFinancialAmount"
-                        name="commitmentsFinancialAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th data-i18n="ch-small-company.capital-commitments-total-d61721" scope="row">Ymrwymiadau cyfalaf, cyfanswm</th>
-                  <td class="ledger__figure">
-                    <label
-                      data-i18n="ch-small-company.capital-commitments-total-d61721"
-                      for="commitmentsCapitalAmount"
-                      class="visually-hidden"
-                      >Ymrwymiadau cyfalaf, cyfanswm</label
+                    <textarea
+                      id="commitmentsFinancialDescription"
+                      name="commitmentsFinancialDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th data-i18n="ch-small-company.financial-commitment-amount-5f69a4" scope="row">Ymrwymiad ariannol, swm</th>
+                        <td class="ledger__figure">
+                          <label
+                            data-i18n="ch-small-company.financial-commitment-amount-5f69a4"
+                            for="commitmentsFinancialAmount"
+                            class="visually-hidden"
+                            >Ymrwymiad ariannol, swm</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsFinancialAmount"
+                              name="commitmentsFinancialAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button
+                data-i18n="ch-small-company.add-another-financial-commitment-43ae9a"
+                type="button"
+                class="secondary-button commitment-add"
+              >
+                Ychwanegu ymrwymiad ariannol arall
+              </button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="capitalCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.capital-commitments-not-included-in-the-be740a" for="commitmentsCapitalDescription"
+                      >Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen</label
                     >
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHintCommitments"
-                        type="text"
-                        id="commitmentsCapitalAmount"
-                        name="commitmentsCapitalAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th data-i18n="ch-small-company.guarantees-total-aa574e" scope="row">Gwarantau, cyfanswm</th>
-                  <td class="ledger__figure">
-                    <label data-i18n="ch-small-company.guarantees-total-aa574e" for="commitmentsGuaranteesAmount" class="visually-hidden"
-                      >Gwarantau, cyfanswm</label
+                    <textarea
+                      id="commitmentsCapitalDescription"
+                      name="commitmentsCapitalDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th data-i18n="ch-small-company.capital-commitment-amount-123aef" scope="row">Ymrwymiad cyfalaf, swm</th>
+                        <td class="ledger__figure">
+                          <label
+                            data-i18n="ch-small-company.capital-commitment-amount-123aef"
+                            for="commitmentsCapitalAmount"
+                            class="visually-hidden"
+                            >Ymrwymiad cyfalaf, swm</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsCapitalAmount"
+                              name="commitmentsCapitalAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button
+                data-i18n="ch-small-company.add-another-capital-commitment-09f415"
+                type="button"
+                class="secondary-button commitment-add"
+              >
+                Ychwanegu ymrwymiad cyfalaf arall
+              </button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="guarantees">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.guarantees-given-by-the-company-cf8464" for="commitmentsGuaranteesDescription"
+                      >Gwarantau a roddwyd gan y cwmni</label
                     >
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHintCommitments"
-                        type="text"
-                        id="commitmentsGuaranteesAmount"
-                        name="commitmentsGuaranteesAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th data-i18n="ch-small-company.contingent-liabilities-total-ead9b9" scope="row">Atebolrwyddau amodol, cyfanswm</th>
-                  <td class="ledger__figure">
-                    <label
-                      data-i18n="ch-small-company.contingent-liabilities-total-ead9b9"
-                      for="commitmentsContingenciesAmount"
-                      class="visually-hidden"
-                      >Atebolrwyddau amodol, cyfanswm</label
+                    <textarea
+                      id="commitmentsGuaranteesDescription"
+                      name="commitmentsGuaranteesDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th data-i18n="ch-small-company.guarantee-amount-ffca1d" scope="row">Gwarant, swm</th>
+                        <td class="ledger__figure">
+                          <label
+                            data-i18n="ch-small-company.guarantee-amount-ffca1d"
+                            for="commitmentsGuaranteesAmount"
+                            class="visually-hidden"
+                            >Gwarant, swm</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsGuaranteesAmount"
+                              name="commitmentsGuaranteesAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button
+                data-i18n="ch-small-company.add-another-guarantee-given-by-the-a1d1fe"
+                type="button"
+                class="secondary-button commitment-add"
+              >
+                Ychwanegu gwarant arall a roddwyd gan y cwmni
+              </button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="contingencies">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label data-i18n="ch-small-company.contingent-liabilities-05eb16" for="commitmentsContingenciesDescription"
+                      >Atebolrwyddau amodol</label
                     >
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHintCommitments"
-                        type="text"
-                        id="commitmentsContingenciesAmount"
-                        name="commitmentsContingenciesAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                    <textarea
+                      id="commitmentsContingenciesDescription"
+                      name="commitmentsContingenciesDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th data-i18n="ch-small-company.contingent-liability-amount-when-it-can-64a84e" scope="row">
+                          Atebolrwydd amodol, swm pan ellir ei amcangyfrif
+                        </th>
+                        <td class="ledger__figure">
+                          <label
+                            data-i18n="ch-small-company.contingent-liability-amount-when-it-can-64a84e"
+                            for="commitmentsContingenciesAmount"
+                            class="visually-hidden"
+                            >Atebolrwydd amodol, swm pan ellir ei amcangyfrif</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsContingenciesAmount"
+                              name="commitmentsContingenciesAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button
+                data-i18n="ch-small-company.add-another-contingent-liability-24db00"
+                type="button"
+                class="secondary-button commitment-add"
+              >
+                Ychwanegu atebolrwydd amodol arall
+              </button>
+            </div>
             <div class="form-group">
               <label data-i18n="ch-small-company.off-balance-sheet-arrangements-84222c" for="commitmentsOffBalanceSheet"
                 >Trefniadau oddi ar y fantolen</label
