@@ -432,7 +432,7 @@ describe("the notes on going concern, commitments and guarantees given for direc
       }),
     );
     expect(xhtml).toContain("Busnes gweithredol");
-    expect(xhtml).toContain("Mae'r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol");
+    expect(xhtml).toContain("Mae’r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol");
     expect(xhtml).toContain("Ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol");
     expect(xhtml).toContain("Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen: £");
     expect(xhtml).toContain("Trefniadau oddi ar y fantolen");
