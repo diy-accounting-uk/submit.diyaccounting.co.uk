@@ -184,7 +184,7 @@ Built ahead of their waves on the W1 tip, landing in their own wave: GAP13 and G
 
 ISA3 moved from W3 into account-reads: ISA2's handlers fail `hmrcFunctionsCdkRegistration.test.js` until ISA3's stack constructs them (flint, 2026-12-01). `DataStack.java`, `DataNames.java` and the counts in `infra/test/java` are registries in W2 (ISA3 and IAX2), merged by union.
 
-State: building, started ahead of W1's gate on its tip `claude/cairn-w01-a114525` (a11452589): account-reads (ISA2 built, ISA3 queued) on flint, ct-journey (CT35a, CT35d, CT35b) on dusk, gaap-going-concern (GAP12) on indigo, mcp-capacity (AL42) on epoch, cis (IAX2) on maple from `claude/harbour-integrate-ses1`.
+State: building. Wave branch `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02`) from W1's gated tip; landed and signed: CT35a a60fe4aae. With harbour: integrate-ct35d, integrate-al42, integrate-ct35b. Started ahead of W1's gate on its tip `claude/cairn-w01-a114525` (a11452589): account-reads (ISA2 built, ISA3 queued) on flint, ct-journey (CT35a, CT35d, CT35b) on dusk, gaap-going-concern (GAP12) on indigo, mcp-capacity (AL42) on epoch, cis (IAX2) on maple from `claude/harbour-integrate-ses1`.
 
 **W3** (from W2's gated tip)
 
