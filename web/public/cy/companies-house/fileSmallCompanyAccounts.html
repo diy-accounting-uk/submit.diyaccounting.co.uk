@@ -3160,10 +3160,6 @@
                 Mae pob testun yn ymddangos yn y nodyn polisïau cyfrifyddu o dan ei bennawd ei hun. Gadewch flwch yn wag i’w adael allan.
               </p>
               <div class="form-group">
-                <label data-i18n="ch-small-company.going-concern-828746" for="goingConcernStatement">Busnes gweithredol</label>
-                <textarea id="goingConcernStatement" name="goingConcernStatement" rows="3"></textarea>
-              </div>
-              <div class="form-group">
                 <label data-i18n="ch-small-company.turnover-8ecaf1" for="revenueRecognitionPolicy">Trosiant</label>
                 <textarea id="revenueRecognitionPolicy" name="revenueRecognitionPolicy" rows="3"></textarea>
               </div>
@@ -3574,6 +3570,49 @@ In accordance with your instructions, we have compiled these unaudited financial
                   Er enghraifft, 1 neu 0.01.
                 </p>
               </div>
+            </div>
+          </section>
+          <section class="form-section" id="goingConcernSection">
+            <h3 data-i18n="ch-small-company.going-concern-828746">Busnes gweithredol</h3>
+            <p data-i18n="ch-small-company.can-the-company-keep-going-for-4419b3" id="goingConcernQuestion">
+              A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn? Mae’r cyfrifon yn nodi
+              ateb y cyfarwyddwr.
+            </p>
+            <div role="radiogroup" aria-labelledby="goingConcernQuestion">
+              <div class="form-group">
+                <div class="choice">
+                  <input type="radio" id="goingConcernBasisYes" name="goingConcernBasis" value="going-concern" /><label
+                    data-i18n="ch-small-company.yes-the-accounts-are-prepared-on-286aa7"
+                    for="goingConcernBasisYes"
+                    >Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.</label
+                  >
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="choice">
+                  <input type="radio" id="goingConcernBasisUncertain" name="goingConcernBasis" value="material-uncertainty" /><label
+                    data-i18n="ch-small-company.there-is-a-material-uncertainty-about-9f25fd"
+                    for="goingConcernBasisUncertain"
+                    >Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol,
+                    ac yn disgrifio’r ansicrwydd.</label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.going-concern-statement-9ed03f" for="goingConcernStatement"
+                >Datganiad busnes gweithredol</label
+              >
+              <textarea
+                id="goingConcernStatement"
+                name="goingConcernStatement"
+                rows="3"
+                aria-describedby="goingConcernStatement-hint"
+              ></textarea>
+              <p data-i18n="ch-small-company.with-a-material-uncertainty-describe-it-bd68f7" id="goingConcernStatement-hint" class="hint">
+                Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud
+                amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.
+              </p>
             </div>
           </section>
           <section class="form-section">
