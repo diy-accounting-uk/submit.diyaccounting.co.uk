@@ -187,6 +187,23 @@ test.describe("Revising micro-entity accounts without a change", () => {
     });
   }
 
+  for (const [label, options] of [
+    ["in English", {}],
+    ["in Welsh", { language: "cy" }],
+  ]) {
+    test(`refiles the guarantee given for the director, with no advance, as filed, ${label}`, async ({ page }) => {
+      const base = microInput("micro-entity-accounts");
+      const input = {
+        ...base,
+        directorsGuarantees: [{ name: base.directorName, terms: "A lease the director signed.", maximumLiability: 12000, amountPaid: 0 }],
+      };
+      const { original, revised } = await refileUnchanged(page, input, options);
+      expect(notesOf(original).directorsGuarantees).toEqual(input.directorsGuarantees);
+      expect(notesOf(revised).directorsGuarantees).toEqual(input.directorsGuarantees);
+      expect(notesOf(revised).directorsAdvances).toEqual([]);
+    });
+  }
+
   test("opens accounts that hold two advance rows with the first in the form's one row, and says the second is not filled", async ({
     page,
   }) => {

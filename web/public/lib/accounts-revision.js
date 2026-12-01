@@ -235,6 +235,12 @@ export const NOTE_ADVANCE_FACTS = {
   repaid: "direp:AdvancesCreditsRepaidInPeriodDirectors",
 };
 
+export const NOTE_GUARANTEE_FACTS = {
+  terms: "direp:DescriptionSpecificGuaranteeItsTermsDirectors",
+  maximumLiability: "direp:MaximumLiabilityUnderSpecificGuaranteeDirectors",
+  amountPaid: "direp:AmountPaidLiabilityIncurredInFulfillingSpecificGuaranteeDirectors",
+};
+
 export const NOTE_INTANGIBLE_FACTS = {
   cost: "core:IntangibleAssetsGrossCost",
   additions: "core:AdditionsOtherThanThroughBusinessCombinationsIntangibleAssets",
@@ -347,6 +353,32 @@ function directorsAdvancesOf(document, periodEnd) {
   });
   const complete = directorsAdvances.every((row) => Object.values(row).every((value) => value !== undefined && !Number.isNaN(value)));
   return complete && directorsAdvances.length > 0 ? { directorsAdvances, unreadable: false } : { directorsAdvances: [], unreadable: true };
+}
+
+// The guarantees given for directors, each by the director the paragraph names and the three
+// specific guarantee facts on that director's officer context and guarantee member. The amounts
+// written off or waived of an advance carry no tag, so they do not come back.
+function directorsGuaranteesOf(document) {
+  if (!carriesFact(document, NOTE_GUARANTEE_FACTS.terms)) return { directorsGuarantees: [], unreadable: false };
+  const termsPattern = new RegExp(
+    `<p>([^<]*): <ix:nonNumeric name="${NOTE_GUARANTEE_FACTS.terms}" contextRef="[^"]*(-director-\\d+-guarantee-\\d+)">([^<]*)</ix:nonNumeric>`,
+    "g",
+  );
+  const maximum = figuresOf(document, NOTE_GUARANTEE_FACTS.maximumLiability);
+  const paid = figuresOf(document, NOTE_GUARANTEE_FACTS.amountPaid);
+  const directorsGuarantees = Array.from(document.matchAll(termsPattern), ([, name, member, terms]) => {
+    const amountPaid = paid.find(({ contextRef }) => contextRef.endsWith(member))?.value;
+    return {
+      name: unescapeXmlText(name),
+      terms: unescapeXmlText(terms),
+      maximumLiability: maximum.find(({ contextRef }) => contextRef.endsWith(member))?.value,
+      ...(amountPaid === undefined ? {} : { amountPaid }),
+    };
+  });
+  const complete = directorsGuarantees.every((row) => Object.values(row).every((value) => value !== undefined && !Number.isNaN(value)));
+  return complete && directorsGuarantees.length > 0
+    ? { directorsGuarantees, unreadable: false }
+    : { directorsGuarantees: [], unreadable: true };
 }
 
 // The figures of the intangible assets note: the opening cost and amortisation are the facts at the
@@ -495,6 +527,7 @@ export function notesOf(document) {
   const controllingParty = controllingPartyOf(document);
   const debtors = debtorsOf(document, periodEnd);
   const advances = directorsAdvancesOf(document, periodEnd);
+  const guarantees = directorsGuaranteesOf(document);
   const intangible = intangibleAssetNoteOf(document, periodEnd);
   const shareCapital = shareCapitalOf(document);
   const unreadable = [
@@ -502,6 +535,7 @@ export function notesOf(document) {
     ["controllingParty", controllingParty.unreadable],
     ["debtors", debtors.unreadable],
     ["directorsAdvances", advances.unreadable],
+    ["directorsGuarantees", guarantees.unreadable],
     ["intangibleAssetNote", intangible.unreadable],
     ["shareCapital", shareCapital.unreadable],
   ]
@@ -512,6 +546,7 @@ export function notesOf(document) {
     controllingParty: controllingParty.controllingParty,
     debtors: debtors.debtors,
     directorsAdvances: advances.directorsAdvances,
+    directorsGuarantees: guarantees.directorsGuarantees,
     intangibleAssetNote: intangible.intangibleAssetNote,
     shareCapital: shareCapital.shareCapital,
     taxNote: taxNoteOf(document, periodEnd),
@@ -630,6 +665,7 @@ const NOTE_TITLE = {
   controllingParty: () => siteText("ch.revision.note-controlling-party", "controlling party"),
   debtors: () => siteText("ch.revision.note-debtors", "debtors"),
   directorsAdvances: () => siteText("ch.revision.note-directors-advances", "advances and credits to directors"),
+  directorsGuarantees: () => siteText("ch.revision.note-directors-guarantees", "guarantees given for directors"),
   intangibleAssetNote: () => siteText("ch.revision.note-intangible-assets", "intangible assets"),
   shareCapital: () => siteText("ch.revision.note-share-capital", "called up share capital"),
 };
@@ -678,6 +714,38 @@ const oneLine = (text) =>
     .map((part) => part.trim())
     .join(" ");
 
+// Fill each guarantee into the guarantee boxes of the advance row of its director: the one row of
+// the micro-entity form, or on the small company form the row that names the director, else an
+// empty row, else a new one. A row holds one guarantee, so a director's further guarantees are left
+// for the customer to enter; answers the guarantees taken.
+function fillDirectorsGuarantees(directorsGuarantees, advanceRows) {
+  const taken = [];
+  const boxOf = (row, field) => row.querySelector(`[data-advance-field="${field}"]`);
+  const holdsGuarantee = (row) => boxOf(row, "guaranteeTerms").value.trim() !== "";
+  const rowEmpty = (row) => Array.from(row.querySelectorAll("[data-advance-field]")).every((input) => input.value.trim() === "");
+  for (const guarantee of directorsGuarantees) {
+    let row;
+    if (!box("addDirectorsAdvance")) {
+      row = advanceRows()[0];
+    } else {
+      const rows = Array.from(advanceRows());
+      row = rows.find((candidate) => boxOf(candidate, "name").value.trim() === guarantee.name) ?? rows.find(rowEmpty);
+      if (!row && rows.length < MAX_DIRECTORS_ADVANCES) {
+        box("addDirectorsAdvance").click();
+        row = Array.from(advanceRows()).at(-1);
+      }
+    }
+    if (!row || holdsGuarantee(row)) continue;
+    if (boxOf(row, "name")) boxOf(row, "name").value = oneLine(guarantee.name);
+    boxOf(row, "guaranteeTerms").value = oneLine(guarantee.terms);
+    boxOf(row, "guaranteeMaximumLiability").value = String(guarantee.maximumLiability);
+    boxOf(row, "guaranteeAmountPaid").value = guarantee.amountPaid === undefined ? "" : String(guarantee.amountPaid);
+    row.querySelector(".directors-guarantee").open = true;
+    taken.push(guarantee);
+  }
+  return taken;
+}
+
 // Fill each note into the form's boxes as filed, and answer the titles of the notes whose facts the
 // document carries and does not give, with the advance rows the document holds and the form took.
 // Each form has the boxes for every note its builder writes.
@@ -713,13 +781,15 @@ function fillNotes(notes) {
       if (advanceBox) advanceBox.value = typeof value === "string" ? oneLine(value) : String(value);
     }
   });
-  // A filleted copy has no directors' report, so a director an advance names may be missing from the list.
-  if (box("directors") && advancesFilled.length) {
+  const guaranteesTaken = fillDirectorsGuarantees(notes.directorsGuarantees, advanceRows);
+  // A filleted copy has no directors' report, so a director an advance or a guarantee names may be missing from the list.
+  const namedDirectors = [...advancesFilled, ...guaranteesTaken].map((row) => row.name);
+  if (box("directors") && namedDirectors.length) {
     const directors = box("directors")
       .value.split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
-    const missing = advancesFilled.map((advance) => advance.name).filter((name) => !directors.includes(name));
+    const missing = namedDirectors.filter((name) => !directors.includes(name));
     if (missing.length) box("directors").value = [...directors, ...new Set(missing)].join("\n");
   }
 
@@ -740,9 +810,10 @@ function fillNotes(notes) {
     box("shareCapitalClass").value = notes.shareCapital.shareClass;
     box("shareCapitalNominalValue").value = String(notes.shareCapital.nominalValue);
   }
+  const guaranteesLeft = guaranteesTaken.length < notes.directorsGuarantees.length;
   return {
     toEnter: Object.keys(NOTE_TITLE)
-      .filter((note) => notes.unreadable.includes(note))
+      .filter((note) => notes.unreadable.includes(note) || (note === "directorsGuarantees" && guaranteesLeft))
       .map((note) => NOTE_TITLE[note]()),
     advanceRows: { filed: notes.directorsAdvances.length, taken: rowsTaken },
   };

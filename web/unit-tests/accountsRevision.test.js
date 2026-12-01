@@ -465,3 +465,24 @@ describe("the next step of a refusal", () => {
     expect(from("/cy/companies-house/fileSmallCompanyAccounts.html")).toBe("/cy/hmrc/receipt/receipts.html");
   });
 });
+
+describe("the guarantees given for directors a filed document carries over to its revision", () => {
+  const GUARANTEES = [
+    { name: "Alex Jones", terms: "The director's bank overdraft & card.", maximumLiability: 5000, amountPaid: 250 },
+    { name: "Alan James Morgan", terms: "A lease the director signed.", maximumLiability: 12000 },
+  ];
+  for (const language of ["en", "cy"]) {
+    test(`come back as filed, in ${language}, with an advance and without one`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_NOTES_CASE_INPUT, directorsGuarantees: GUARANTEES }),
+      );
+      const notes = notesOf(document);
+      expect(notes.directorsGuarantees).toEqual(GUARANTEES);
+      expect(notes.unreadable).toEqual([]);
+    });
+  }
+
+  test("a document without guarantees gives none back", () => {
+    expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_NOTES_CASE_INPUT)).directorsGuarantees).toEqual([]);
+  });
+});
