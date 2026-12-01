@@ -580,6 +580,19 @@ metered = true
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
+# itsa-cis: the CIS deductions page. It reads and changes the deductions HMRC holds for a tax
+# year, which the final declaration then counts; it files no return of its own, so it costs nothing.
+[[activities]]
+id = "itsa-cis"
+name = "Self Assessment CIS deductions (HMRC, preview)"
+display = "never"
+bundles = ["resident-pro"]
+tokenCost = 0
+metered = true
+paths = ["hmrc/itsa/cisDeductions.html"]
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
 [[activities]]
 id = "company-lookup"
 name = "Company Lookup (Companies House)"

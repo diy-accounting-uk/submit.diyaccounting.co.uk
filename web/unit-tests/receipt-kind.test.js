@@ -37,6 +37,7 @@ describe("receiptKindTitle", () => {
     ["itsa-losses-and-claims", "Income Tax losses and claims"],
     ["itsa-tax-liability-adjustments", "Income Tax liability adjustments"],
     ["itsa-update", "Income Tax update"],
+    ["itsa-cis-deductions", "Income Tax CIS deductions"],
   ];
 
   for (const [receiptKind, title] of titles) {

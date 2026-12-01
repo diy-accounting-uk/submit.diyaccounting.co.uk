@@ -6760,9 +6760,21 @@ cy = '''Gofynnwch am y crynodeb diwedd blwyddyn, darllenwch yr elw net a gyfrifo
 hash = "8544b4cf2311"
 cy = '''Ewch i’r addasiadau diwedd blwyddyn'''
 
-[strings."itsa-dashboard.9-losses-and-claims-40ae6f"]
-hash = "40ae6f5a13f6"
-cy = '''9. Colledion a hawliadau'''
+[strings."itsa-dashboard.9-cis-deductions-959aa6"]
+hash = "959aa6751478"
+cy = '''9. Didyniadau CIS'''
+
+[strings."itsa-dashboard.applies-if-contractors-took-tax-off-506466"]
+hash = "506466316d37"
+cy = '''Yn berthnasol os tynnodd contractwyr dreth oddi ar yr hyn a dalwyd i chi o dan Gynllun y Diwydiant Adeiladu. Gwiriwch y didyniadau sydd gan CThEF ac ychwanegwch unrhyw rai sydd ar goll.'''
+
+[strings."itsa-dashboard.go-to-cis-deductions-6a7783"]
+hash = "6a778352a12e"
+cy = '''Ewch i’r didyniadau CIS'''
+
+[strings."itsa-dashboard.10-losses-and-claims-1fa9d4"]
+hash = "1fa9d467eeec"
+cy = '''10. Colledion a hawliadau'''
 
 [strings."itsa-dashboard.applies-if-the-picked-business-made-9d6ccc"]
 hash = "9d6ccc29ddc5"
@@ -6772,9 +6784,9 @@ cy = '''Yn berthnasol os gwnaeth y busnes a ddewiswyd golled eleni, neu os yw’
 hash = "2fe76f8e7040"
 cy = '''Ewch i’r colledion a’r hawliadau'''
 
-[strings."itsa-dashboard.10-tax-liability-adjustments-2303e5"]
-hash = "2303e57a3c00"
-cy = '''10. Addasiadau i’r rhwymedigaeth dreth'''
+[strings."itsa-dashboard.11-tax-liability-adjustments-3bc4d2"]
+hash = "3bc4d2e48d60"
+cy = '''11. Addasiadau i’r rhwymedigaeth dreth'''
 
 [strings."itsa-dashboard.applies-only-if-a-carry-back-8c0ea9"]
 hash = "8c0ea9c078c6"
@@ -6784,9 +6796,9 @@ cy = '''Yn berthnasol dim ond os gwnaed hawliad i gario’n ôl yn Colledion a H
 hash = "6d31c6cbb8ee"
 cy = '''Ewch i’r addasiadau i’r rhwymedigaeth dreth'''
 
-[strings."itsa-dashboard.11-tax-calculation-3a7fc0"]
-hash = "3a7fc06e8369"
-cy = '''11. Cyfrifiad treth'''
+[strings."itsa-dashboard.12-tax-calculation-b6c822"]
+hash = "b6c82229b448"
+cy = '''12. Cyfrifiad treth'''
 
 [strings."itsa-dashboard.request-a-calculation-and-see-what-43966a"]
 hash = "43966a244bda"
@@ -6796,9 +6808,9 @@ cy = '''Gofynnwch am gyfrifiad a gweld beth sy’n ddyledus ar gyfer y flwyddyn 
 hash = "47e2ab0103fe"
 cy = '''Ewch i’r cyfrifiad treth'''
 
-[strings."itsa-dashboard.12-final-declaration-9559a9"]
-hash = "9559a9592163"
-cy = '''12. Datganiad terfynol'''
+[strings."itsa-dashboard.13-final-declaration-cb4881"]
+hash = "cb4881e8b83c"
+cy = '''13. Datganiad terfynol'''
 
 [strings."itsa-dashboard.read-the-calculation-again-confirm-it-790d63"]
 hash = "790d63ba7b74"
@@ -30391,6 +30403,10 @@ cy = '''Addasiadau i rwymedigaeth Treth Incwm'''
 hash = "3b7513eafb57"
 cy = '''Diweddariad Treth Incwm'''
 
+[strings."receipts.kind-itsa-cis-deductions"]
+hash = "77410459d6cc"
+cy = '''Didyniadau CIS Treth Incwm'''
+
 [strings."receipts.kind-receipt"]
 hash = "dad5a9692313"
 cy = '''Derbynneb'''
@@ -31785,3 +31801,165 @@ cy = '''<strong>Ffigurau’r cyfrifon o flwyddyn i flwyddyn</strong>: y prif ffi
 [strings."help.each-report-states-figures-dates-and-a20f91"]
 hash = "a20f9103c826"
 cy = '''Mae pob adroddiad yn nodi ffigurau, dyddiadau a newidiadau, yn enwi’r ffeilio y daw pob un ohono, ac nid yw’n rhoi barn. Mae pob un yn dweud pryd y darllenodd Submit y gofrestr. Mae Submit yn cadw copi o’r hyn y mae’n ei ddarllen am hyd at awr, a’r ffigurau a ddarllenwyd o gyfrifon a ffeiliwyd am hyd at 400 diwrnod.'''
+
+# == The CIS deductions page and its client, ids itsa-cis.* ==
+
+[strings."itsa-cis.month-legend"]
+hash = "62e7d8af668d"
+cy = '''Mis {n}'''
+
+[strings."itsa-cis.month-label"]
+hash = "63220df56c7b"
+cy = '''Mis treth'''
+
+[strings."itsa-cis.field-deduction"]
+hash = "c30ff075c0af"
+cy = '''Treth a dynnwyd'''
+
+[strings."itsa-cis.field-gross"]
+hash = "e99dbfbd6490"
+cy = '''Swm gros a dalwyd, cyn y didyniad'''
+
+[strings."itsa-cis.field-materials"]
+hash = "cbedcc07d365"
+cy = '''Cost deunyddiau'''
+
+[strings."itsa-cis.remove-month"]
+hash = "967bc5dc3135"
+cy = '''Tynnu’r mis hwn'''
+
+[strings."itsa-cis.form-heading-change"]
+hash = "9b4a25f3e353"
+cy = '''Newid eich didyniadau gan {name}'''
+
+[strings."itsa-cis.form-heading-add"]
+hash = "50e2c331dd7c"
+cy = '''Ychwanegu didyniadau contractwr'''
+
+[strings."itsa-cis.source-contractor"]
+hash = "237ca6049b86"
+cy = '''Gan y contractwr'''
+
+[strings."itsa-cis.source-customer"]
+hash = "c9dbe7487003"
+cy = '''Wedi’u rhoi gennych chi'''
+
+[strings."itsa-cis.year-heading"]
+hash = "8d2cf2b7d775"
+cy = '''Didyniadau CIS ar gyfer {year}'''
+
+[strings."itsa-cis.totals"]
+hash = "403ee837ab6b"
+cy = '''Treth a dynnwyd {deduction} ar dâl gros o {gross}.'''
+
+[strings."itsa-cis.none-held"]
+hash = "a89a43a6ac58"
+cy = '''Nid oes gan CThEF unrhyw ddidyniadau CIS ar gyfer y flwyddyn dreth hon eto.'''
+
+[strings."itsa-cis.column-month"]
+hash = "63220df56c7b"
+cy = '''Mis treth'''
+
+[strings."itsa-cis.column-deduction"]
+hash = "c30ff075c0af"
+cy = '''Treth a dynnwyd'''
+
+[strings."itsa-cis.column-gross"]
+hash = "a57c1fdb2fdd"
+cy = '''Gros a dalwyd'''
+
+[strings."itsa-cis.column-materials"]
+hash = "fd10a146e962"
+cy = '''Deunyddiau'''
+
+[strings."itsa-cis.column-source"]
+hash = "0e570ca6fabe"
+cy = '''Ffynhonnell'''
+
+[strings."itsa-cis.change"]
+hash = "c5e84e186a61"
+cy = '''Newid eich misoedd'''
+
+[strings."itsa-cis.delete"]
+hash = "3f6f70e84e68"
+cy = '''Dileu eich misoedd'''
+
+[strings."itsa-cis.loading"]
+hash = "beb55a1690bd"
+cy = '''Wrthi’n llwytho’r didyniadau CIS...'''
+
+[strings."itsa-cis.receipt"]
+hash = "0e5492ea1608"
+cy = '''Wedi’i gadw yn eich derbynebau fel {id}.'''
+
+[strings."itsa-cis.failure-answers-form"]
+hash = "cf0dbb37e799"
+cy = '''Mae eich ffigurau yn dal yn y ffurflen.'''
+
+[strings."itsa-cis.narrate-amend"]
+hash = "9ba1b9266417"
+cy = '''Wrthi’n anfon y didyniadau wedi’u newid at CThEF...'''
+
+[strings."itsa-cis.failure-not-sent"]
+hash = "8105722d66a5"
+cy = '''Nid yw CThEF wedi cael y didyniadau.'''
+
+[strings."itsa-cis.sent-amend"]
+hash = "4a0007dd81b7"
+cy = '''Mae gan CThEF eich didyniadau wedi’u newid gan {name}.'''
+
+[strings."itsa-cis.narrate-create"]
+hash = "3a07808b3c3d"
+cy = '''Wrthi’n anfon y didyniadau at CThEF...'''
+
+[strings."itsa-cis.sent-create"]
+hash = "55425c8f3741"
+cy = '''Mae gan CThEF eich didyniadau gan {name}.'''
+
+[strings."itsa-cis.narrate-delete"]
+hash = "83b5dbe6eea2"
+cy = '''Wrthi’n gofyn i CThEF ddileu’r didyniadau...'''
+
+[strings."itsa-cis.failure-not-deleted"]
+hash = "92bf341fb134"
+cy = '''Mae gan CThEF y didyniadau o hyd.'''
+
+[strings."itsa-cis.sent-delete"]
+hash = "9f1a9bc69727"
+cy = '''Nid oes gan CThEF eich didyniadau gan {name} mwyach.'''
+
+[strings."itsa-cis.load-failed"]
+hash = "fade7e824c81"
+cy = '''Methu llwytho’r didyniadau CIS: {reason}'''
+
+[strings."itsa-cis.error-name"]
+hash = "8d97aba8618c"
+cy = '''Rhowch enw’r contractwr'''
+
+[strings."itsa-cis.error-employer-ref"]
+hash = "4e1f895ed904"
+cy = '''Rhowch gyfeirnod y cyflogwr fel tri rhif, blaenslaes a’r gweddill, er enghraifft 123/AB56797'''
+
+[strings."itsa-cis.book-pick"]
+hash = "7a8775d46d77"
+cy = '''Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.'''
+
+[strings."itsa-cis.book-use"]
+hash = "a622e464b086"
+cy = '''Defnyddio {name}'''
+
+[strings."itsa-cis.service-retrieve"]
+hash = "866eb8c42de5"
+cy = '''Methu darllen y didyniadau CIS.'''
+
+[strings."itsa-cis.service-create"]
+hash = "e03b86f41da6"
+cy = '''Methu ychwanegu’r didyniadau CIS.'''
+
+[strings."itsa-cis.service-amend"]
+hash = "0a2eb0249647"
+cy = '''Methu newid y didyniadau CIS.'''
+
+[strings."itsa-cis.service-delete"]
+hash = "fea1826525dd"
+cy = '''Methu dileu’r didyniadau CIS.'''
