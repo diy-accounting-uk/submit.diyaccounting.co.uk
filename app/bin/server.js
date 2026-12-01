@@ -181,6 +181,8 @@ import { apiEndpoint as hmrcItsaAccountChargeHistoryGetApiEndpoint } from "../fu
 import { apiEndpoint as hmrcItsaCodingOutAmountsGetApiEndpoint } from "../functions/hmrc/hmrcItsaCodingOutAmountsGet.js";
 import { apiEndpoint as hmrcItsaCodingOutStatusGetApiEndpoint } from "../functions/hmrc/hmrcItsaCodingOutStatusGet.js";
 import { apiEndpoint as hmrcItsaPenaltiesGetApiEndpoint } from "../functions/hmrc/hmrcItsaPenaltiesGet.js";
+import { apiEndpoint as hmrcItsaPaymentStartPostApiEndpoint } from "../functions/hmrc/hmrcItsaPaymentStartPost.js";
+import { apiEndpoint as hmrcItsaPaymentStatusGetApiEndpoint } from "../functions/hmrc/hmrcItsaPaymentStatusGet.js";
 import { dotenvConfigIfNotBlank, validateEnv } from "../lib/env.js";
 import { context, createLogger } from "../lib/logger.js";
 import { detectVendorPublicIp } from "../lib/buildFraudHeaders.js";
@@ -573,6 +575,8 @@ hmrcItsaAccountChargeHistoryGetApiEndpoint(app);
 hmrcItsaCodingOutAmountsGetApiEndpoint(app);
 hmrcItsaCodingOutStatusGetApiEndpoint(app);
 hmrcItsaPenaltiesGetApiEndpoint(app);
+hmrcItsaPaymentStartPostApiEndpoint(app);
+hmrcItsaPaymentStatusGetApiEndpoint(app);
 
 // An API path with no route answers JSON with status 404, as API Gateway does on the deployed site.
 app.all(/^\/api\//, (req, res) => {
