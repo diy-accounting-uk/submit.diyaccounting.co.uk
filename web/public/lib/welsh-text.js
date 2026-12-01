@@ -242,6 +242,14 @@ window.WELSH_TEXT = {
   "ch.accounts.failure-sent-not-filed": "Ni chymerodd Tŷ’r Cwmnïau y cyfrifon, ac ni ffeiliwyd dim.",
   "ch.accounts.failure-sent-preview": "Ni anfonwyd dim at Dŷ’r Cwmnïau. Caiff y rhagolwg ei greu cyn i ddim gael ei anfon.",
   "ch.accounts.failure-technical": "Manylion technegol",
+  "ch.accounts.field-events-after-period-hint":
+    "Natur ac effaith ariannol digwyddiadau perthnasol ar ôl dyddiad y fantolen nad yw’r cyfrifon yn eu hadlewyrchu.",
+  "ch.accounts.field-exceptional-items-hint": "Swm a natur pob eitem o incwm neu wariant o faint neu achlysur eithriadol.",
+  "ch.accounts.field-parent-undertaking-hint": "Llenwch hwn pan fo’r cwmni’n ymgymeriad is-gwmni.",
+  "ch.accounts.field-related-parties-hint":
+    "Trafodion perthnasol â pherchnogion, â chwmnïau y mae gan y cwmni fuddiant cyfranogol ynddynt, neu â chyfarwyddwyr, na chawsant eu cwblhau o dan amodau arferol y farchnad.",
+  "ch.accounts.field-secured-debts-hint":
+    "Un rhes ar gyfer pob llinell credydwyr sy’n dal dyled a sicrhaodd y cwmni, gyda natur a ffurf y sicrwydd.",
   "ch.accounts.field-share-class-hint":
     "Mae cyfranddaliadau o’r un dosbarth pan fo’r hawliau sydd ynghlwm wrthynt yr un fath ym mhob ffordd.",
   "ch.accounts.file-failed": "Methwyd â ffeilio’r cyfrifon gyda Thŷ’r Cwmnïau.",
