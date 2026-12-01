@@ -188,7 +188,7 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     const { calls } = runScript();
     const deletes = indexesOf(calls, "delete", PHASE_4);
     const waits = indexesOf(calls, "wait-return", PHASE_4);
-    expect(deletes.length).toBe(9);
+    expect(deletes.length).toBe(10);
     expect(Math.max(...deletes)).toBeLessThan(Math.min(...waits));
   });
 
