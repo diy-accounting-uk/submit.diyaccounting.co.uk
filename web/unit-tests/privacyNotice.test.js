@@ -22,13 +22,18 @@ function pageText(file) {
 const notice = pageText("web/public/privacy.html");
 
 describe("the privacy notice", () => {
-  test("says a restore brings deleted data back until the person asks again, as no restore script deletes anything", () => {
+  test("says a restore deletes again the data of anyone erased since the backup, as both restore scripts and the erasure record do", () => {
     for (const script of ["scripts/dr-restore-from-backup-account.sh", "scripts/restore-dynamodb-pitr.sh"]) {
-      expect(read(script)).not.toMatch(/delete-user-data/);
+      const source = read(script);
+      expect(source).toContain("erasures-since.js");
+      expect(source).toMatch(/delete-user-data\.js"[^\n]*\n[^\n]*--hashed-sub "\$HASHED_SUB"[^\n]*\n[^\n]*--restored-table/);
     }
-    expect(notice).not.toContain("we delete your data again before the restored data is used");
+    const erasure = read("scripts/delete-user-data.js");
+    expect(erasure).toContain("export const ERASURE_RECORD_RETENTION_DAYS = 2600;");
+    expect(erasure).toMatch(/return \{ hashedSub, erasedAt, ttl:/);
+    expect(notice).not.toContain("if your data comes back that way, ask us and we delete it again");
     expect(notice).toContain(
-      "A restore brings back what that backup holds, including data deleted after it was made; if your data comes back that way, ask us and we delete it again.",
+      "before the restored data is used we delete again the data of anyone erased since that backup was made. For this we keep a record of each erasure: a one-way code for your account and the date, nothing else, kept for 2,600 days, past the time the oldest backup ages out.",
     );
   });
 
