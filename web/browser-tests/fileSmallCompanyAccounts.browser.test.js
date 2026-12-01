@@ -678,12 +678,32 @@ test.describe("File small company accounts page", () => {
     await expect(rows.nth(0).locator(".directors-guarantee-item")).toHaveCount(1);
   });
 
+  test("a kind takes a second item, each with its own description and amount, and a removed item is not sent", async ({ page }) => {
+    await openFormView(page);
+    const kind = page.locator('[data-commitment-kind="financialCommitments"]');
+    await kind.locator('[data-commitment-field="description"]').first().fill("A five-year lease of the workshop.");
+    await kind.locator('[data-commitment-field="amount"]').first().fill("24,000");
+    await kind.getByRole("button", { name: "Add another financial commitment" }).click();
+    const second = kind.locator(".commitment-item").nth(1);
+    await expect(second.locator('label[for="commitmentsFinancialDescription-c2"]')).toHaveCount(1);
+    await second.locator('[data-commitment-field="description"]').fill("A three-year software licence.");
+    await second.locator('[data-commitment-field="amount"]').fill("3,600");
+    expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments).toEqual({
+      financialCommitments: [
+        { description: "A five-year lease of the workshop.", amount: 24000 },
+        { description: "A three-year software licence.", amount: 3600 },
+      ],
+    });
+    await second.getByRole("button", { name: "Remove this one" }).click();
+    expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments.financialCommitments).toHaveLength(1);
+  });
+
   test("sends a contingent liability described without a total", async ({ page }) => {
     await openFormView(page);
     await page.fill("#commitmentsContingenciesDescription", "A claim whose outcome cannot be estimated.");
     expect(await page.evaluate(() => window.accountsFormSections.requireCommitments())).toBe(true);
     expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments).toEqual({
-      contingencies: { description: "A claim whose outcome cannot be estimated." },
+      contingencies: [{ description: "A claim whose outcome cannot be estimated." }],
     });
   });
 
@@ -701,9 +721,9 @@ test.describe("File small company accounts page", () => {
     await page.fill("#commitmentsCapitalAmount", "32,000");
     expect(await page.evaluate(() => window.accountsFormSections.requireCommitments())).toBe(true);
     expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments).toEqual({
-      capitalCommitments: { description: "A new delivery van, ordered in March.", amount: 32000 },
-      guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
-      contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
+      capitalCommitments: [{ description: "A new delivery van, ordered in March.", amount: 32000 }],
+      guarantees: [{ description: "The bank loan of a company the director owns.", amount: 10000 }],
+      contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
     });
   });
 

@@ -194,59 +194,102 @@
     if (remove) remove.closest(".directors-guarantee-item").remove();
   });
 
-  const COMMITMENT_BOXES = {
-    financialCommitments: ["commitmentsFinancialDescription", "commitmentsFinancialAmount"],
-    capitalCommitments: ["commitmentsCapitalDescription", "commitmentsCapitalAmount"],
-    guarantees: ["commitmentsGuaranteesDescription", "commitmentsGuaranteesAmount"],
-    contingencies: ["commitmentsContingenciesDescription", "commitmentsContingenciesAmount"],
-  };
+  const COMMITMENT_KINDS = ["financialCommitments", "capitalCommitments", "guarantees", "contingencies"];
+
+  function commitmentItems(field) {
+    return Array.from(document.querySelectorAll(`[data-commitment-kind="${field}"] .commitment-item`));
+  }
+
+  function commitmentBox(item, field) {
+    return item.querySelector(`[data-commitment-field="${field}"]`);
+  }
 
   // The commitments, guarantees, contingencies and off-balance sheet arrangements the director gave,
-  // as the request's commitments; undefined when the section is empty. An amount left empty beside
-  // a description is sent as null, for the check to name.
+  // as the request's commitments: a list for each kind of the items that hold something; undefined
+  // when the section is empty. An amount left empty beside a description is sent as null, for the
+  // check to name, but a contingency may have none.
   function readCommitments() {
     const commitments = {};
-    for (const [field, [descriptionId, amountId]] of Object.entries(COMMITMENT_BOXES)) {
-      const description = boxValue(descriptionId);
-      const amountText = boxValue(amountId);
-      if (!description && !amountText) continue;
-      if (!amountText && field === "contingencies") commitments[field] = { description };
-      else commitments[field] = { description, amount: amountText ? window.parseMoneyInput(amountText, { wholePounds: true }) : null };
+    for (const field of COMMITMENT_KINDS) {
+      const list = commitmentItems(field)
+        .map((item) => ({
+          description: commitmentBox(item, "description").value.trim(),
+          amountText: commitmentBox(item, "amount").value.trim(),
+        }))
+        .filter(({ description, amountText }) => description || amountText)
+        .map(({ description, amountText }) => {
+          if (!amountText && field === "contingencies") return { description };
+          return { description, amount: amountText ? window.parseMoneyInput(amountText, { wholePounds: true }) : null };
+        });
+      if (list.length) commitments[field] = list;
     }
     const arrangements = boxValue("commitmentsOffBalanceSheet");
     if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
     return Object.keys(commitments).length ? commitments : undefined;
   }
 
-  // Shows each commitment or guarantee that has a description and no total, or any item with a total
-  // and no description, the rule the accounts route applies; a contingency may have no total.
-  // Returns true when none has.
+  // Shows each commitment or guarantee that has a description and no amount, or any item with an
+  // amount and no description, the rule the accounts route applies; a contingency may have no
+  // amount. Returns true when none has.
   function requireCommitments() {
     const errors = [];
-    for (const [field, [descriptionId, amountId]] of Object.entries(COMMITMENT_BOXES)) {
-      const description = document.getElementById(descriptionId);
-      const amount = document.getElementById(amountId);
-      if (description.value.trim() && !amount.value.trim() && field !== "contingencies") {
-        errors.push({
-          input: amount,
-          message: siteText("ch.accounts.commitment-amount", "{item}: give the total", {
-            item: description.labels[0].textContent.trim(),
-          }),
-          passes: () => !description.value.trim() || Boolean(amount.value.trim()),
-        });
-      } else if (amount.value.trim() && !description.value.trim()) {
-        errors.push({
-          input: description,
-          message: siteText("ch.accounts.commitment-description", "{item}: describe it", {
-            item: description.labels[0].textContent.trim(),
-          }),
-          passes: () => !amount.value.trim() || Boolean(description.value.trim()),
-        });
+    for (const field of COMMITMENT_KINDS) {
+      for (const item of commitmentItems(field)) {
+        const description = commitmentBox(item, "description");
+        const amount = commitmentBox(item, "amount");
+        const kind = document.querySelector(`[data-commitment-kind="${field}"] .commitment-item label`).textContent.trim();
+        if (description.value.trim() && !amount.value.trim() && field !== "contingencies") {
+          errors.push({
+            input: amount,
+            message: siteText("ch.accounts.commitment-amount", "{item}: give the total", { item: kind }),
+            passes: () => !description.value.trim() || Boolean(amount.value.trim()),
+          });
+        } else if (amount.value.trim() && !description.value.trim()) {
+          errors.push({
+            input: description,
+            message: siteText("ch.accounts.commitment-description", "{item}: describe it", { item: kind }),
+            passes: () => !amount.value.trim() || Boolean(description.value.trim()),
+          });
+        }
       }
     }
     window.formErrors.showFormErrors(errors);
     return errors.length === 0;
   }
+
+  let commitmentItemsAdded = 0;
+
+  // Another item of a kind of commitment: a copy of its first with its own ids, empty, and a button
+  // that takes it away. Answers the new item.
+  function addCommitmentItem(kind) {
+    const items = kind.querySelector(".commitment-items");
+    const item = items.querySelector(".commitment-item").cloneNode(true);
+    item.querySelectorAll(".commitment-remove").forEach((button) => button.remove());
+    commitmentItemsAdded += 1;
+    const suffix = `-c${commitmentItemsAdded + 1}`;
+    item.querySelectorAll("[id]").forEach((element) => {
+      element.id += suffix;
+    });
+    item.querySelectorAll("[for]").forEach((label) => label.setAttribute("for", label.getAttribute("for") + suffix));
+    item.querySelectorAll("input, textarea").forEach((box) => {
+      box.value = "";
+      box.name += suffix;
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary-button commitment-remove";
+    remove.textContent = siteText("ch.accounts.remove-commitment", "Remove this one");
+    item.append(remove);
+    items.append(item);
+    return item;
+  }
+
+  document.addEventListener("click", (event) => {
+    const add = event.target.closest?.(".commitment-add");
+    if (add) addCommitmentItem(add.closest(".commitment-kind"));
+    const remove = event.target.closest?.(".commitment-remove");
+    if (remove) remove.closest(".commitment-item").remove();
+  });
 
   function goingConcernBasis() {
     return document.querySelector('input[name="goingConcernBasis"]:checked')?.value;
@@ -329,6 +372,7 @@ table.statement td.positive { padding-right: 1.5mm; }
     addGuaranteeItem,
     readCommitments,
     requireCommitments,
+    addCommitmentItem,
     requireGoingConcern,
   };
 })();

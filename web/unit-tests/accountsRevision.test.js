@@ -489,10 +489,10 @@ describe("the guarantees given for directors a filed document carries over to it
 
 describe("the commitments and off-balance sheet notes a filed document carries over to its revision", () => {
   const COMMITMENTS = {
-    financialCommitments: { description: "A five-year lease of the workshop & yard.", amount: 24000 },
-    capitalCommitments: { description: "A new delivery van.", amount: 32000 },
-    guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
-    contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
+    financialCommitments: [{ description: "A five-year lease of the workshop & yard.", amount: 24000 }],
+    capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
+    guarantees: [{ description: "The bank loan of a company the director owns.", amount: 10000 }],
+    contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
     offBalanceSheetArrangements: "Stock held for the company by its distributor.",
   };
   for (const language of ["en", "cy"]) {
@@ -506,12 +506,25 @@ describe("the commitments and off-balance sheet notes a filed document carries o
     });
   }
 
+  test("several items of a kind come back item by item, a contingency without its amount among them", () => {
+    const commitments = {
+      guarantees: [
+        { description: "A lease guarantee & indemnity.", amount: 10000 },
+        { description: "A bank guarantee.", amount: 4000 },
+      ],
+      contingencies: [{ description: "A disputed claim." }, { description: "A tax enquiry.", amount: 1500 }],
+    };
+    const notes = notesOf(buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments }));
+    expect(notes.commitments).toEqual(commitments);
+    expect(notes.unreadable).toEqual([]);
+  });
+
   test("a contingency filed without an amount comes back as its description alone", () => {
     const document = buildSmallCompanyAccounts({
       ...SMALL_COMPANY_CASE_INPUT,
-      commitments: { contingencies: { description: "A disputed claim." } },
+      commitments: { contingencies: [{ description: "A disputed claim." }] },
     });
-    expect(notesOf(document).commitments).toEqual({ contingencies: { description: "A disputed claim." } });
+    expect(notesOf(document).commitments).toEqual({ contingencies: [{ description: "A disputed claim." }] });
     expect(notesOf(document).unreadable).toEqual([]);
   });
 

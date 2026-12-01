@@ -184,20 +184,18 @@ const goingConcernStatementSchema = z
 
 const commitmentItemSchema = z.object({
   description: z.string().describe("What it is, in the director's words"),
-  amount: z.number().describe("Whole pounds: its total, not in the balance sheet, at the end of the period"),
+  amount: z.number().describe("Whole pounds: its amount, not in the balance sheet, at the end of the period"),
+});
+const contingencyItemSchema = z.object({
+  description: z.string().describe("What it is, in the director's words"),
+  amount: z.number().optional().describe("Whole pounds, when the amount can be estimated"),
 });
 const commitmentsSchema = z
   .object({
-    financialCommitments: commitmentItemSchema.optional(),
-    capitalCommitments: commitmentItemSchema.optional().describe("Commitments to buy fixed assets"),
-    guarantees: commitmentItemSchema.optional().describe("Guarantees the company gave"),
-    contingencies: z
-      .object({
-        description: z.string().describe("What it is, in the director's words"),
-        amount: z.number().optional().describe("Whole pounds, when the amount can be estimated"),
-      })
-      .optional()
-      .describe("Other contingent liabilities"),
+    financialCommitments: z.array(commitmentItemSchema).optional().describe("Each financial commitment"),
+    capitalCommitments: z.array(commitmentItemSchema).optional().describe("Each commitment to buy fixed assets"),
+    guarantees: z.array(commitmentItemSchema).optional().describe("Each guarantee the company gave"),
+    contingencies: z.array(contingencyItemSchema).optional().describe("Each other contingent liability"),
     offBalanceSheetArrangements: z
       .string()
       .optional()

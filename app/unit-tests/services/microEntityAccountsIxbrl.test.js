@@ -871,7 +871,7 @@ describe("the going concern basis of a micro-entity's accounts", () => {
 
 describe("the commitments and off-balance sheet notes of a micro-entity", () => {
   const COMMITMENTS = {
-    financialCommitments: { description: "A five-year lease of the workshop & yard.", amount: 24000 },
+    financialCommitments: [{ description: "A five-year lease of the workshop & yard.", amount: 24000 }],
     offBalanceSheetArrangements: "Stock held for the company by its distributor, which the company pays for when it is sold.",
   };
 
@@ -888,7 +888,7 @@ describe("the commitments and off-balance sheet notes of a micro-entity", () => 
   test("print a capital commitment with its tagged total", () => {
     const xhtml = buildMicroEntityAccounts({
       ...SAMPLE_INPUT,
-      commitments: { capitalCommitments: { description: "A new delivery van.", amount: 32000 } },
+      commitments: { capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }] },
     });
     expect(xhtml).toContain("Capital commitments not included in the balance sheet: £");
     expect(xhtml).toMatch(/name="core:CapitalCommitments" contextRef="e2026"[^>]*>32,000</);

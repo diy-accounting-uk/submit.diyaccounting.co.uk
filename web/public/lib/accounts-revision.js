@@ -384,6 +384,19 @@ function contingentClassOf(document, contextRef) {
   return /<xbrldi:explicitMember dimension="core:ContingentLiabilitiesClassesDimension">([^<]+)</.exec(context)?.[1] ?? null;
 }
 
+// The items of a kind of commitment the note lists one by one, each with its amount in whole pounds
+// when it has one; null when the note gives the kind as one item.
+function listedCommitmentsOf(document, field) {
+  const list = new RegExp(`<ul class="commitment-items commitment-${field}">([\\s\\S]*?)</ul>`).exec(document)?.[1];
+  if (!list) return null;
+  return Array.from(list.matchAll(/<li>([^<]*)<\/li>/g), ([, text]) => {
+    const withAmount = /^([\s\S]*): £([\d,]+)$/.exec(text);
+    return withAmount
+      ? { description: unescapeXmlText(withAmount[1]), amount: Number(withAmount[2].replace(/,/g, "")) }
+      : { description: unescapeXmlText(text) };
+  });
+}
+
 // The commitments note and the off-balance sheet arrangements note, item by item: the amount at the
 // balance sheet date and the description of each, told apart by the class member of their context.
 function commitmentsOf(document) {
@@ -397,13 +410,18 @@ function commitmentsOf(document) {
   const commitments = {};
   let unreadable = false;
   for (const [field, { amount, description, member }] of Object.entries(NOTE_COMMITMENT_FACTS)) {
+    const listed = listedCommitmentsOf(document, field);
+    if (listed) {
+      commitments[field] = listed;
+      continue;
+    }
     const ofItem = ({ contextRef }) => contingentClassOf(document, contextRef) === (member ?? null);
     const figure = figuresOf(document, amount).find(ofItem);
     const text = descriptionsOf(description).find(ofItem);
     if (!figure && !text) continue;
-    if (!figure && text && field === "contingencies") commitments[field] = { description: text.text };
+    if (!figure && text && field === "contingencies") commitments[field] = [{ description: text.text }];
     else if (!figure || !text || Number.isNaN(figure.value)) unreadable = true;
-    else commitments[field] = { description: text.text, amount: figure.value };
+    else commitments[field] = [{ description: text.text, amount: figure.value }];
   }
   const arrangements = textFactOf(document, NOTE_OFF_BALANCE_SHEET_FACT);
   if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
@@ -773,20 +791,19 @@ const oneLine = (text) =>
     .map((part) => part.trim())
     .join(" ");
 
-const COMMITMENT_BOX_IDS = {
-  financialCommitments: ["commitmentsFinancialDescription", "commitmentsFinancialAmount"],
-  capitalCommitments: ["commitmentsCapitalDescription", "commitmentsCapitalAmount"],
-  guarantees: ["commitmentsGuaranteesDescription", "commitmentsGuaranteesAmount"],
-  contingencies: ["commitmentsContingenciesDescription", "commitmentsContingenciesAmount"],
-};
+const COMMITMENT_KINDS = ["financialCommitments", "capitalCommitments", "guarantees", "contingencies"];
 
-// Fill each item of the commitments and off-balance sheet notes into its boxes, as filed.
+// Fill each item of the commitments and off-balance sheet notes into its boxes, as filed: a kind
+// takes another item on the form for each item past its first.
 function fillCommitments(commitments) {
   if (!commitments || !box("commitmentsSection")) return;
-  for (const [field, [descriptionId, amountId]] of Object.entries(COMMITMENT_BOX_IDS)) {
-    if (!commitments[field]) continue;
-    box(descriptionId).value = commitments[field].description;
-    box(amountId).value = String(commitments[field].amount);
+  for (const field of COMMITMENT_KINDS) {
+    const kind = document.querySelector(`[data-commitment-kind="${field}"]`);
+    (commitments[field] ?? []).forEach((item, index) => {
+      const target = kind.querySelectorAll(".commitment-item")[index] ?? window.accountsFormSections.addCommitmentItem(kind);
+      target.querySelector('[data-commitment-field="description"]').value = item.description;
+      target.querySelector('[data-commitment-field="amount"]').value = item.amount === undefined ? "" : String(item.amount);
+    });
   }
   if (commitments.offBalanceSheetArrangements) box("commitmentsOffBalanceSheet").value = commitments.offBalanceSheetArrangements;
 }

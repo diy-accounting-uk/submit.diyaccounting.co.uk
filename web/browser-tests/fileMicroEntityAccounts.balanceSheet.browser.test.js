@@ -272,7 +272,7 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     await page.locator(".directors-guarantee summary").click();
     await page.fill("#directorsGuaranteeTerms", "A lease the director signed.");
     await page.fill("#directorsGuaranteeMaximum", "12,000");
-    await page.getByRole("button", { name: "Add another guarantee" }).click();
+    await page.getByRole("button", { name: "Add another guarantee", exact: true }).click();
     const second = page.locator(".directors-guarantee-item").nth(1);
     await second.locator('[data-guarantee-field="terms"]').fill("The director's car finance.");
     await second.locator('[data-guarantee-field="maximumLiability"]').fill("9,000");
@@ -308,8 +308,8 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     await expect(page.locator("#previewView")).toBeVisible();
     const [accounts] = await page.evaluate(() => window.rendered);
     expect(accounts.commitments).toEqual({
-      financialCommitments: { description: "A five-year lease of the workshop.", amount: 24000 },
-      capitalCommitments: { description: "A new delivery van.", amount: 32000 },
+      financialCommitments: [{ description: "A five-year lease of the workshop.", amount: 24000 }],
+      capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
       offBalanceSheetArrangements: "Stock held for the company by its distributor.",
     });
   });

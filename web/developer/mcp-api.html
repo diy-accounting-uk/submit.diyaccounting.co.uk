@@ -1718,74 +1718,87 @@
       &quot;type&quot;: &quot;object&quot;,
       &quot;properties&quot;: {
         &quot;financialCommitments&quot;: {
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;description&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+          &quot;description&quot;: &quot;Each financial commitment&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
             },
-            &quot;amount&quot;: {
-              &quot;type&quot;: &quot;number&quot;,
-              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;description&quot;,
-            &quot;amount&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;capitalCommitments&quot;: {
-          &quot;description&quot;: &quot;Commitments to buy fixed assets&quot;,
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;description&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+          &quot;description&quot;: &quot;Each commitment to buy fixed assets&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
             },
-            &quot;amount&quot;: {
-              &quot;type&quot;: &quot;number&quot;,
-              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;description&quot;,
-            &quot;amount&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;guarantees&quot;: {
-          &quot;description&quot;: &quot;Guarantees the company gave&quot;,
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;description&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+          &quot;description&quot;: &quot;Each guarantee the company gave&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
             },
-            &quot;amount&quot;: {
-              &quot;type&quot;: &quot;number&quot;,
-              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;description&quot;,
-            &quot;amount&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;contingencies&quot;: {
-          &quot;description&quot;: &quot;Other contingent liabilities&quot;,
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;description&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+          &quot;description&quot;: &quot;Each other contingent liability&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;description&quot;: &quot;Whole pounds, when the amount can be estimated&quot;,
+                &quot;type&quot;: &quot;number&quot;
+              }
             },
-            &quot;amount&quot;: {
-              &quot;description&quot;: &quot;Whole pounds, when the amount can be estimated&quot;,
-              &quot;type&quot;: &quot;number&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;description&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;description&quot;
+            ]
+          }
         },
         &quot;offBalanceSheetArrangements&quot;: {
           &quot;description&quot;: &quot;Arrangements the balance sheet does not show: their nature, purpose and effect on the company&quot;,
@@ -2159,74 +2172,87 @@
           &quot;type&quot;: &quot;object&quot;,
           &quot;properties&quot;: {
             &quot;financialCommitments&quot;: {
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;description&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              &quot;description&quot;: &quot;Each financial commitment&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
                 },
-                &quot;amount&quot;: {
-                  &quot;type&quot;: &quot;number&quot;,
-                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;description&quot;,
-                &quot;amount&quot;
-              ]
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
             },
             &quot;capitalCommitments&quot;: {
-              &quot;description&quot;: &quot;Commitments to buy fixed assets&quot;,
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;description&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              &quot;description&quot;: &quot;Each commitment to buy fixed assets&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
                 },
-                &quot;amount&quot;: {
-                  &quot;type&quot;: &quot;number&quot;,
-                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;description&quot;,
-                &quot;amount&quot;
-              ]
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
             },
             &quot;guarantees&quot;: {
-              &quot;description&quot;: &quot;Guarantees the company gave&quot;,
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;description&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              &quot;description&quot;: &quot;Each guarantee the company gave&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
                 },
-                &quot;amount&quot;: {
-                  &quot;type&quot;: &quot;number&quot;,
-                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;description&quot;,
-                &quot;amount&quot;
-              ]
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
             },
             &quot;contingencies&quot;: {
-              &quot;description&quot;: &quot;Other contingent liabilities&quot;,
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;description&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              &quot;description&quot;: &quot;Each other contingent liability&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;description&quot;: &quot;Whole pounds, when the amount can be estimated&quot;,
+                    &quot;type&quot;: &quot;number&quot;
+                  }
                 },
-                &quot;amount&quot;: {
-                  &quot;description&quot;: &quot;Whole pounds, when the amount can be estimated&quot;,
-                  &quot;type&quot;: &quot;number&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;description&quot;
-              ]
+                &quot;required&quot;: [
+                  &quot;description&quot;
+                ]
+              }
             },
             &quot;offBalanceSheetArrangements&quot;: {
               &quot;description&quot;: &quot;Arrangements the balance sheet does not show: their nature, purpose and effect on the company&quot;,
@@ -3625,74 +3651,87 @@
       &quot;type&quot;: &quot;object&quot;,
       &quot;properties&quot;: {
         &quot;financialCommitments&quot;: {
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;description&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+          &quot;description&quot;: &quot;Each financial commitment&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
             },
-            &quot;amount&quot;: {
-              &quot;type&quot;: &quot;number&quot;,
-              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;description&quot;,
-            &quot;amount&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;capitalCommitments&quot;: {
-          &quot;description&quot;: &quot;Commitments to buy fixed assets&quot;,
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;description&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+          &quot;description&quot;: &quot;Each commitment to buy fixed assets&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
             },
-            &quot;amount&quot;: {
-              &quot;type&quot;: &quot;number&quot;,
-              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;description&quot;,
-            &quot;amount&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;guarantees&quot;: {
-          &quot;description&quot;: &quot;Guarantees the company gave&quot;,
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;description&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+          &quot;description&quot;: &quot;Each guarantee the company gave&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+              }
             },
-            &quot;amount&quot;: {
-              &quot;type&quot;: &quot;number&quot;,
-              &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;description&quot;,
-            &quot;amount&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;contingencies&quot;: {
-          &quot;description&quot;: &quot;Other contingent liabilities&quot;,
-          &quot;type&quot;: &quot;object&quot;,
-          &quot;properties&quot;: {
-            &quot;description&quot;: {
-              &quot;type&quot;: &quot;string&quot;,
-              &quot;description&quot;: &quot;What it is, in the director's words&quot;
+          &quot;description&quot;: &quot;Each other contingent liability&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;description&quot;: &quot;Whole pounds, when the amount can be estimated&quot;,
+                &quot;type&quot;: &quot;number&quot;
+              }
             },
-            &quot;amount&quot;: {
-              &quot;description&quot;: &quot;Whole pounds, when the amount can be estimated&quot;,
-              &quot;type&quot;: &quot;number&quot;
-            }
-          },
-          &quot;required&quot;: [
-            &quot;description&quot;
-          ]
+            &quot;required&quot;: [
+              &quot;description&quot;
+            ]
+          }
         },
         &quot;offBalanceSheetArrangements&quot;: {
           &quot;description&quot;: &quot;Arrangements the balance sheet does not show: their nature, purpose and effect on the company&quot;,
@@ -4076,74 +4115,87 @@
           &quot;type&quot;: &quot;object&quot;,
           &quot;properties&quot;: {
             &quot;financialCommitments&quot;: {
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;description&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              &quot;description&quot;: &quot;Each financial commitment&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
                 },
-                &quot;amount&quot;: {
-                  &quot;type&quot;: &quot;number&quot;,
-                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;description&quot;,
-                &quot;amount&quot;
-              ]
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
             },
             &quot;capitalCommitments&quot;: {
-              &quot;description&quot;: &quot;Commitments to buy fixed assets&quot;,
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;description&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              &quot;description&quot;: &quot;Each commitment to buy fixed assets&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
                 },
-                &quot;amount&quot;: {
-                  &quot;type&quot;: &quot;number&quot;,
-                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;description&quot;,
-                &quot;amount&quot;
-              ]
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
             },
             &quot;guarantees&quot;: {
-              &quot;description&quot;: &quot;Guarantees the company gave&quot;,
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;description&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              &quot;description&quot;: &quot;Each guarantee the company gave&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;type&quot;: &quot;number&quot;,
+                    &quot;description&quot;: &quot;Whole pounds: its amount, not in the balance sheet, at the end of the period&quot;
+                  }
                 },
-                &quot;amount&quot;: {
-                  &quot;type&quot;: &quot;number&quot;,
-                  &quot;description&quot;: &quot;Whole pounds: its total, not in the balance sheet, at the end of the period&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;description&quot;,
-                &quot;amount&quot;
-              ]
+                &quot;required&quot;: [
+                  &quot;description&quot;,
+                  &quot;amount&quot;
+                ]
+              }
             },
             &quot;contingencies&quot;: {
-              &quot;description&quot;: &quot;Other contingent liabilities&quot;,
-              &quot;type&quot;: &quot;object&quot;,
-              &quot;properties&quot;: {
-                &quot;description&quot;: {
-                  &quot;type&quot;: &quot;string&quot;,
-                  &quot;description&quot;: &quot;What it is, in the director's words&quot;
+              &quot;description&quot;: &quot;Each other contingent liability&quot;,
+              &quot;type&quot;: &quot;array&quot;,
+              &quot;items&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                  &quot;description&quot;: {
+                    &quot;type&quot;: &quot;string&quot;,
+                    &quot;description&quot;: &quot;What it is, in the director's words&quot;
+                  },
+                  &quot;amount&quot;: {
+                    &quot;description&quot;: &quot;Whole pounds, when the amount can be estimated&quot;,
+                    &quot;type&quot;: &quot;number&quot;
+                  }
                 },
-                &quot;amount&quot;: {
-                  &quot;description&quot;: &quot;Whole pounds, when the amount can be estimated&quot;,
-                  &quot;type&quot;: &quot;number&quot;
-                }
-              },
-              &quot;required&quot;: [
-                &quot;description&quot;
-              ]
+                &quot;required&quot;: [
+                  &quot;description&quot;
+                ]
+              }
             },
             &quot;offBalanceSheetArrangements&quot;: {
               &quot;description&quot;: &quot;Arrangements the balance sheet does not show: their nature, purpose and effect on the company&quot;,

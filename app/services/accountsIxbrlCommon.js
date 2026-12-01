@@ -653,8 +653,9 @@ export const COMMITMENT_FIELDS = COMMITMENT_ITEMS.map(({ field }) => field);
 
 /**
  * The commitments, guarantees, contingencies and off-balance sheet arrangements of an accounts
- * request: each of financialCommitments, capitalCommitments, guarantees and contingencies a {description, amount} in
- * whole pounds, the amount of a contingency optional, and offBalanceSheetArrangements a description. Undefined when the request gives none.
+ * request: each of financialCommitments, capitalCommitments, guarantees and contingencies a list of
+ * {description, amount} in whole pounds, the amount of a contingency optional, and
+ * offBalanceSheetArrangements a description. Undefined when the request gives none.
  * @param {unknown} value
  * @param {string} label - the request path, "commitments" or "smallCompany.commitments"
  * @param {string[]} errorMessages - validation messages are appended here
@@ -668,19 +669,13 @@ export function readCommitments(value, label, errorMessages) {
   }
   const commitments = {};
   for (const { field, amountOptional } of COMMITMENT_ITEMS) {
-    const item = value[field];
-    if (item === undefined || item === null) continue;
-    const description = typeof item.description === "string" ? item.description.trim() : "";
-    const amount = Number(item.amount);
-    const noAmount = item.amount === undefined || item.amount === null;
-    if (!description) errorMessages.push(`Missing ${label}.${field}.description`);
-    else if (description.length > MAX_ADVANCE_TERMS_LENGTH) {
-      errorMessages.push(`${label}.${field}.description must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
+    const list = value[field];
+    if (list === undefined || list === null) continue;
+    if (!Array.isArray(list) || list.length === 0) {
+      errorMessages.push(`Invalid ${label}.${field} - must be a list of at least one {description, amount}`);
+      continue;
     }
-    if (noAmount ? !amountOptional : !Number.isInteger(amount) || amount < 0) {
-      errorMessages.push(`${label}.${field}.amount must be a whole number of pounds, not negative`);
-    }
-    commitments[field] = noAmount && amountOptional ? { description } : { description, amount };
+    commitments[field] = list.map((item, index) => readCommitmentItem(item, `${label}.${field}[${index}]`, amountOptional, errorMessages));
   }
   if (value.offBalanceSheetArrangements !== undefined && value.offBalanceSheetArrangements !== null) {
     const arrangements = typeof value.offBalanceSheetArrangements === "string" ? value.offBalanceSheetArrangements.trim() : "";
@@ -693,11 +688,39 @@ export function readCommitments(value, label, errorMessages) {
   return Object.keys(commitments).length ? commitments : undefined;
 }
 
+// One item of a kind of commitment: its description, and its amount in whole pounds, which a
+// contingency may leave out.
+function readCommitmentItem(item, path, amountOptional, errorMessages) {
+  const description = typeof item?.description === "string" ? item.description.trim() : "";
+  const amount = Number(item?.amount);
+  const noAmount = item?.amount === undefined || item?.amount === null;
+  if (!description) errorMessages.push(`Missing ${path}.description`);
+  else if (description.length > MAX_ADVANCE_TERMS_LENGTH) {
+    errorMessages.push(`${path}.description must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
+  }
+  if (noAmount ? !amountOptional : !Number.isInteger(amount) || amount < 0) {
+    errorMessages.push(`${path}.amount must be a whole number of pounds, not negative`);
+  }
+  return noAmount && amountOptional ? { description } : { description, amount };
+}
+
+// The items of a kind given more than one, each with its own amount, as a list after the tagged
+// total and descriptions; the class names the kind, which a revision reads them back by.
+function commitmentItemsList(field, list) {
+  const items = list.map((item) =>
+    item.amount === undefined
+      ? `<li>${escapeXmlText(item.description)}</li>`
+      : `<li>${escapeXmlText(item.description)}: £${formatMonetary(item.amount)}</li>`,
+  );
+  return `\n<ul class="commitment-items commitment-${field}">\n${items.join("\n")}\n</ul>`;
+}
+
 /**
  * The note on financial commitments, guarantees and contingencies not in the balance sheet
  * (Schedule 1 paragraph 57; FRS 105 6.2), and the note on off-balance sheet arrangements (Companies
  * Act 2006 section 410A; FRS 105 6.2), each only when the director gives an item for it. Each
- * amount is tagged at the balance sheet date and each description over the period.
+ * kind's total is tagged at the balance sheet date and its descriptions over the period; a kind with
+ * several items lists each with its amount.
  * @param {object} note
  * @param {object} [note.commitments] - readCommitments' answer
  * @returns {Array<{title: string, html: string}>}
@@ -718,16 +741,24 @@ export function commitmentsNotes({ commitments, refs, entityIdentifierXml, perio
           })
         : periodKey;
     const paragraphs = items.map(({ field, label, amountConcept, descriptionConcept, member }) => {
-      const { description, amount } = commitments[field];
+      const list = commitments[field];
+      const amounts = list.filter((item) => item.amount !== undefined).map((item) => item.amount);
+      const description = list.map((item) => item.description).join(" ");
       const descriptionFact = renderTextFact(descriptionConcept, contextFor(refs.current, member), description);
-      if (amount === undefined) {
-        return `<p>${accountsText("{label}: {description}", { label: escapeXmlText(accountsText(label)), description: descriptionFact })}</p>`;
-      }
-      return `<p>${accountsText("{label}: £{amount}. {description}", {
-        label: escapeXmlText(accountsText(label)),
-        amount: renderMonetaryFact(amountConcept, contextFor(refs.currentInstant, member), "GBP", amount),
-        description: descriptionFact,
-      })}</p>`;
+      const labelText = escapeXmlText(accountsText(label));
+      const summary = amounts.length
+        ? accountsText("{label}: £{amount}. {description}", {
+            label: labelText,
+            amount: renderMonetaryFact(
+              amountConcept,
+              contextFor(refs.currentInstant, member),
+              "GBP",
+              amounts.reduce((sum, value) => sum + value, 0),
+            ),
+            description: descriptionFact,
+          })
+        : accountsText("{label}: {description}", { label: labelText, description: descriptionFact });
+      return `<p>${summary}</p>${list.length > 1 ? commitmentItemsList(field, list) : ""}`;
     });
     notes.push({ title: accountsText("Financial commitments, guarantees and contingencies"), html: paragraphs.join("\n") });
   }

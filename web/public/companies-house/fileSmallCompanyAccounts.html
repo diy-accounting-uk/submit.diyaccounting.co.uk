@@ -2928,101 +2928,161 @@ In accordance with your instructions, we have compiled these unaudited financial
               Fill in only what the company has, and leave the rest empty. Each is something not in the balance sheet at the end of the
               year: describe it and give its total.
             </p>
-            <div class="form-group">
-              <label for="commitmentsFinancialDescription">Financial commitments not included in the balance sheet</label>
-              <textarea id="commitmentsFinancialDescription" name="commitmentsFinancialDescription" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label for="commitmentsCapitalDescription">Capital commitments not included in the balance sheet</label>
-              <textarea id="commitmentsCapitalDescription" name="commitmentsCapitalDescription" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label for="commitmentsGuaranteesDescription">Guarantees given by the company</label>
-              <textarea id="commitmentsGuaranteesDescription" name="commitmentsGuaranteesDescription" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-              <label for="commitmentsContingenciesDescription">Contingent liabilities</label>
-              <textarea id="commitmentsContingenciesDescription" name="commitmentsContingenciesDescription" rows="2"></textarea>
-            </div>
             <p id="ledgerHintCommitments" class="hint">Whole pounds. For example, £600 or £1,200.</p>
-            <table class="ledger ledger--one-year">
-              <thead>
-                <tr>
-                  <th scope="col">Line</th>
-                  <th scope="col" class="ledger__figure">Amount (£)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Financial commitments, total</th>
-                  <td class="ledger__figure">
-                    <label for="commitmentsFinancialAmount" class="visually-hidden">Financial commitments, total</label>
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHintCommitments"
-                        type="text"
-                        id="commitmentsFinancialAmount"
-                        name="commitmentsFinancialAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Capital commitments, total</th>
-                  <td class="ledger__figure">
-                    <label for="commitmentsCapitalAmount" class="visually-hidden">Capital commitments, total</label>
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHintCommitments"
-                        type="text"
-                        id="commitmentsCapitalAmount"
-                        name="commitmentsCapitalAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Guarantees, total</th>
-                  <td class="ledger__figure">
-                    <label for="commitmentsGuaranteesAmount" class="visually-hidden">Guarantees, total</label>
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHintCommitments"
-                        type="text"
-                        id="commitmentsGuaranteesAmount"
-                        name="commitmentsGuaranteesAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Contingent liabilities, total</th>
-                  <td class="ledger__figure">
-                    <label for="commitmentsContingenciesAmount" class="visually-hidden">Contingent liabilities, total</label>
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHintCommitments"
-                        type="text"
-                        id="commitmentsContingenciesAmount"
-                        name="commitmentsContingenciesAmount"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                      />
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="commitment-kind" data-commitment-kind="financialCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsFinancialDescription">Financial commitments not included in the balance sheet</label>
+                    <textarea
+                      id="commitmentsFinancialDescription"
+                      name="commitmentsFinancialDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Financial commitment, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsFinancialAmount" class="visually-hidden">Financial commitment, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsFinancialAmount"
+                              name="commitmentsFinancialAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another financial commitment</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="capitalCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsCapitalDescription">Capital commitments not included in the balance sheet</label>
+                    <textarea
+                      id="commitmentsCapitalDescription"
+                      name="commitmentsCapitalDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Capital commitment, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsCapitalAmount" class="visually-hidden">Capital commitment, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsCapitalAmount"
+                              name="commitmentsCapitalAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another capital commitment</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="guarantees">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsGuaranteesDescription">Guarantees given by the company</label>
+                    <textarea
+                      id="commitmentsGuaranteesDescription"
+                      name="commitmentsGuaranteesDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Guarantee, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsGuaranteesAmount" class="visually-hidden">Guarantee, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsGuaranteesAmount"
+                              name="commitmentsGuaranteesAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another guarantee given by the company</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="contingencies">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsContingenciesDescription">Contingent liabilities</label>
+                    <textarea
+                      id="commitmentsContingenciesDescription"
+                      name="commitmentsContingenciesDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Contingent liability, amount when it can be estimated</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsContingenciesAmount" class="visually-hidden"
+                            >Contingent liability, amount when it can be estimated</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsContingenciesAmount"
+                              name="commitmentsContingenciesAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another contingent liability</button>
+            </div>
             <div class="form-group">
               <label for="commitmentsOffBalanceSheet">Off-balance sheet arrangements</label>
               <textarea

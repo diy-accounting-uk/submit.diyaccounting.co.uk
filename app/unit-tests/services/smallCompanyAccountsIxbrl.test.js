@@ -1390,7 +1390,7 @@ describe("the going concern basis of a small company's accounts", () => {
 
 describe("the commitments and off-balance sheet notes of a small company", () => {
   const COMMITMENTS = {
-    financialCommitments: { description: "A five-year lease of the workshop & yard.", amount: 24000 },
+    financialCommitments: [{ description: "A five-year lease of the workshop & yard.", amount: 24000 }],
     offBalanceSheetArrangements: "Stock held for the company by its distributor, which the company pays for when it is sold.",
   };
 
@@ -1412,8 +1412,8 @@ describe("the commitments and off-balance sheet notes of a small company", () =>
     const xhtml = buildSmallCompanyAccounts({
       ...SAMPLE_INPUT,
       commitments: {
-        guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
-        contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
+        guarantees: [{ description: "The bank loan of a company the director owns.", amount: 10000 }],
+        contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
       },
     });
     expect(nonFractionValue(xhtml, "core:ContingentLiabilities", "e2026-financialGuarantees")).toBe(10000);
@@ -1431,7 +1431,7 @@ describe("the commitments and off-balance sheet notes of a small company", () =>
   test("print a capital commitment tagged CapitalCommitments at the balance sheet date, after the financial commitments", () => {
     const xhtml = buildSmallCompanyAccounts({
       ...SAMPLE_INPUT,
-      commitments: { ...COMMITMENTS, capitalCommitments: { description: "A new delivery van, ordered in March.", amount: 32000 } },
+      commitments: { ...COMMITMENTS, capitalCommitments: [{ description: "A new delivery van, ordered in March.", amount: 32000 }] },
     });
     expect(nonFractionValue(xhtml, "core:CapitalCommitments", "e2026")).toBe(32000);
     expect(xhtml).toContain(
@@ -1442,10 +1442,28 @@ describe("the commitments and off-balance sheet notes of a small company", () =>
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
+  test("print several commitments of one kind as their tagged total and descriptions, then each with its amount", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: {
+        financialCommitments: [
+          { description: "A five-year lease of the workshop.", amount: 24000 },
+          { description: "A three-year software licence.", amount: 3600 },
+        ],
+      },
+    });
+    expect(nonFractionValue(xhtml, "core:FinancialCommitmentsOtherThanCapitalCommitments", "e2026")).toBe(27600);
+    expect(xhtml).toContain(">A five-year lease of the workshop. A three-year software licence.</ix:nonNumeric>");
+    expect(xhtml).toContain(
+      '<ul class="commitment-items commitment-financialCommitments">\n<li>A five-year lease of the workshop.: £24,000</li>\n<li>A three-year software licence.: £3,600</li>\n</ul>',
+    );
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
   test("print a contingent liability with no amount as its description alone", () => {
     const xhtml = buildSmallCompanyAccounts({
       ...SAMPLE_INPUT,
-      commitments: { contingencies: { description: "A customer's claim whose outcome cannot be estimated." } },
+      commitments: { contingencies: [{ description: "A customer's claim whose outcome cannot be estimated." }] },
     });
     expect(xhtml).toMatch(
       /<p>Contingent liabilities: <ix:nonNumeric name="core:GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement" contextRef="y2026-otherContingentLiabilities">A customer's claim whose outcome cannot be estimated\.<\/ix:nonNumeric><\/p>/,

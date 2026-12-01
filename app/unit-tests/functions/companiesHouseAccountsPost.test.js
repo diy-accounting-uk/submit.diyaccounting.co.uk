@@ -1251,14 +1251,14 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
     });
 
     test("passes the commitments to the micro-entity builder, and refuses one without its description", async () => {
-      const commitments = { financialCommitments: { description: "A lease", amount: 1200 } };
+      const commitments = { financialCommitments: [{ description: "A lease", amount: 1200 }] };
       await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ commitments }) }));
       expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ commitments });
       const response = await companiesHouseAccountsPostHandler(
-        buildEvent({ body: buildAccountsBody({ commitments: { financialCommitments: { description: "", amount: 1200 } } }) }),
+        buildEvent({ body: buildAccountsBody({ commitments: { financialCommitments: [{ description: "", amount: 1200 }] } }) }),
       );
       expect(response.statusCode).toBe(400);
-      expect(parseResponseBody(response).message).toContain("Missing commitments.financialCommitments.description");
+      expect(parseResponseBody(response).message).toContain("Missing commitments.financialCommitments[0].description");
     });
 
     test("passes a guarantee for the signing director with no advance, and refuses one for anyone else", async () => {

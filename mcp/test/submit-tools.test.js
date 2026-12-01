@@ -1077,8 +1077,8 @@ describe("submit-tools", () => {
       ...DORMANT,
       goingConcernStatement: "The judgements the directors made.",
       commitments: {
-        financialCommitments: { description: "A three-year software licence.", amount: 3600 },
-        capitalCommitments: { description: "A new delivery van.", amount: 32000 },
+        financialCommitments: [{ description: "A three-year software licence.", amount: 3600 }],
+        capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
       },
       directorsGuarantees: [{ name: "A Director", terms: "A lease the director signed.", maximumLiability: 12000 }],
     };

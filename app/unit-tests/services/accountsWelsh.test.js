@@ -400,7 +400,7 @@ describe("the notes on going concern, commitments and guarantees given for direc
         goingConcernBasis: "material-uncertainty",
         goingConcernStatement: "Mae’r prif gwsmer yn gadael.",
         commitments: {
-          financialCommitments: { description: "Prydles pum mlynedd.", amount: 24000 },
+          financialCommitments: [{ description: "Prydles pum mlynedd.", amount: 24000 }],
           offBalanceSheetArrangements: "Stoc a ddelir gan y dosbarthwr.",
         },
       }),
