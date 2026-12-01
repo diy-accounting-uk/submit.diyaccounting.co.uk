@@ -4,7 +4,7 @@
 
 // @capability HMRC-32 Register and verify HMRC Developer Hub application config
 // - **Use when:** the sandbox or production HMRC Developer Hub app's API subscriptions must be checked.
-// - **Does:** hmrc.toml declares the sandbox and production HMRC Developer Hub applications as code: client ids, hosts, redirect URIs and API subscriptions. hmrc-assert.js probes each subscription and treats a 403 RESOURCE_FORBIDDEN as a build failure.
+// - **Does:** hmrc.toml declares the sandbox and production HMRC Developer Hub applications as code: client ids, hosts, redirect URIs and API subscriptions. hmrc-assert.js probes each application-restricted subscription with a client-credentials token and treats a 403 RESOURCE_FORBIDDEN as a build failure; a user-restricted subscription it reports as unknown with the reason, since HMRC refuses an application token there before it checks the subscription.
 // - **Run:** `node infra/hmrc/hmrc-assert.js --environment ci`; `node infra/hmrc/hmrc-assert.js --environment prod`
 // - **Entry:** `infra/hmrc/hmrc-assert.js:main`; `infra/hmrc/hmrc.toml`
 // - **Files:** infra/hmrc/hmrc.toml, infra/hmrc/hmrc-assert.js, app/unit-tests/scripts/hmrcAssert.test.js
@@ -15,9 +15,12 @@
 /**
  *
  * Assert infra/hmrc/hmrc.toml's API subscriptions against live HMRC state. A subscription
- * cannot be added here - only the Developer Hub account holder can do that - but it can be
- * checked: an unsubscribed call answers 403 RESOURCE_FORBIDDEN, so a subscription that
- * disappears is a red build rather than a failed customer submission.
+ * cannot be added here - only the Developer Hub account holder can do that - but an
+ * application-restricted one can be checked: an unsubscribed call answers 403
+ * RESOURCE_FORBIDDEN, so a subscription that disappears is a red build rather than a failed
+ * customer submission. A user-restricted API answers an application token 401
+ * INVALID_CREDENTIALS before it checks the subscription, so its subscription is reported as
+ * unknown, with that reason, and not probed.
  *
  * Usage: node infra/hmrc/hmrc-assert.js --environment ci
  *        node infra/hmrc/hmrc-assert.js --environment prod
@@ -37,11 +40,17 @@ import { SecretsManagerClient, GetSecretValueCommand } from "@aws-sdk/client-sec
 
 export const CONFIG_PATH = "infra/hmrc/hmrc.toml";
 
+const RESTRICTIONS = ["user", "application"];
+
 function normalizeSubscription(entry) {
   if (!entry.api || !entry.version || !entry.probe) {
     throw new Error(`[[subscription]] entry is missing api, version or probe: ${JSON.stringify(entry)}`);
   }
-  return { api: entry.api, version: entry.version, probe: entry.probe, method: entry.method ?? "GET" };
+  const restriction = entry.restriction ?? "user";
+  if (!RESTRICTIONS.includes(restriction)) {
+    throw new Error(`[[subscription]] ${entry.api} has restriction "${restriction}" (expected user or application)`);
+  }
+  return { api: entry.api, version: entry.version, probe: entry.probe, method: entry.method ?? "GET", restriction };
 }
 
 function normalizeApplication(name, entry) {
@@ -96,17 +105,31 @@ export function applicationsForEnvironment(environmentName) {
   throw new Error(`Unknown environment "${environmentName}" (expected ci or prod)`);
 }
 
+export const USER_RESTRICTED_REASON =
+  "user-restricted: HMRC answers a client-credentials token 401 INVALID_CREDENTIALS before it checks the subscription";
+export const PRODUCTION_REASON = "production: a probe sends no fraud prevention headers, and HMRC records each such call";
+
 /**
- * The subscriptions a run probes. A probe call carries no fraud prevention headers, and HMRC
- * records each headerless call against a production application, so the production application
- * is proved by its token exchange alone and its subscriptions are never called.
+ * The subscriptions a run probes, and the ones it reports as unknown with the reason. A probe
+ * call carries no fraud prevention headers, and HMRC records each headerless call against a
+ * production application, so the production application is proved by its token exchange alone
+ * and its subscriptions are never called. A user-restricted subscription is not probed either:
+ * the client-credentials token never reaches its subscription check.
  *
  * @param {string} applicationName
  * @param {{subscriptions: object[]}} application
- * @returns {object[]}
+ * @returns {{probed: object[], unknown: {subscription: object, reason: string}[]}}
  */
 export function subscriptionsToProbe(applicationName, application) {
-  return applicationName === "production" ? [] : application.subscriptions;
+  if (applicationName === "production") {
+    return { probed: [], unknown: application.subscriptions.map((subscription) => ({ subscription, reason: PRODUCTION_REASON })) };
+  }
+  return {
+    probed: application.subscriptions.filter((subscription) => subscription.restriction === "application"),
+    unknown: application.subscriptions
+      .filter((subscription) => subscription.restriction === "user")
+      .map((subscription) => ({ subscription, reason: USER_RESTRICTED_REASON })),
+  };
 }
 
 /**
@@ -131,11 +154,12 @@ export function probeRequest({ host, subscription, accessToken }) {
 /**
  * Classify a probe's response as proof the application is subscribed to that API, or proof
  * it is not. 403 RESOURCE_FORBIDDEN is HMRC's specific "not subscribed to this API" answer;
- * every other documented status this probe can hit (200 success, 400 a validation the probe's
- * placeholder path parameters trip, 401 a token problem unrelated to subscription, 404 the
- * placeholder resource not existing, 405 and 415 a POST-only endpoint refusing the probe's
- * method or empty body) means the gateway let the call through to the API itself, which only
- * happens once subscribed.
+ * 200 success, 400 a validation the probe's placeholder path parameters trip, 404 the
+ * placeholder resource not existing, and 405 and 415 a POST-only endpoint refusing the probe's
+ * method or empty body mean the gateway let the call through to the API itself, which only
+ * happens once subscribed. A 401 is unknown: HMRC answers 401 INVALID_CREDENTIALS to an
+ * application token on a user-restricted endpoint before it checks the subscription, so it
+ * proves nothing either way.
  *
  * @param {number} status
  * @param {{code?: string}|undefined} body
@@ -145,7 +169,7 @@ export function classifySubscriptionResponse(status, body) {
   if (status === 403 && body?.code === "RESOURCE_FORBIDDEN") {
     return "not-subscribed";
   }
-  if ([200, 400, 401, 404, 405, 415].includes(status)) {
+  if ([200, 400, 404, 405, 415].includes(status)) {
     return "subscribed";
   }
   return "unknown";
@@ -193,11 +217,9 @@ async function assertApplication(applicationName, application, environmentName, 
   }
 
   console.log("  token exchange: ok");
-  const probed = subscriptionsToProbe(applicationName, application);
-  if (probed.length < application.subscriptions.length) {
-    console.log(
-      `  ${application.subscriptions.length - probed.length} subscription(s) not probed: a probe sends no fraud prevention headers`,
-    );
+  const { probed, unknown } = subscriptionsToProbe(applicationName, application);
+  for (const { subscription, reason } of unknown) {
+    console.log(`  ${subscription.api} (${subscription.version}): unknown, not probed (${reason})`);
   }
   for (const subscription of probed) {
     const request = probeRequest({ host: application.host, subscription, accessToken });
