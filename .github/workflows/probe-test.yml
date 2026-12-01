@@ -59,6 +59,7 @@ on:
           - 'itsaAnnualSubmissionBehaviour'
           - 'itsaFinalDeclarationBehaviour'
           - 'itsaCisDeductionsBehaviour'
+          - 'itsaIncomeBehaviour'
           - 'getVatReturnBehaviour'
           - 'postVatReturnFraudPreventionHeadersBehaviour'
           - 'submitVatBehaviour'
