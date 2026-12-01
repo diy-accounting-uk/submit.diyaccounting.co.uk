@@ -306,26 +306,6 @@
                   </td>
                 </tr>
                 <tr data-profit-and-loss-format="2" hidden>
-                  <th scope="row">Other operating income</th>
-                  <td class="ledger__figure">
-                    <label for="currentOtherOperatingIncome" class="visually-hidden">Other operating income, this year</label>
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHint1"
-                        type="text"
-                        id="currentOtherOperatingIncome"
-                        name="currentOtherOperatingIncome"
-                        value="0"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                        data-required-message="Enter other operating income this year"
-                        disabled
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr data-profit-and-loss-format="2" hidden>
                   <th scope="row">Raw materials and consumables</th>
                   <td class="ledger__figure">
                     <label for="currentRawMaterialsConsumables" class="visually-hidden">Raw materials and consumables, this year</label>
@@ -468,6 +448,25 @@
                   </td>
                 </tr>
                 <tr data-profit-and-loss-format="1">
+                  <th scope="row">Distribution costs</th>
+                  <td class="ledger__figure">
+                    <label for="currentDistributionCosts" class="visually-hidden">Distribution costs, this year</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint1"
+                        type="text"
+                        id="currentDistributionCosts"
+                        name="currentDistributionCosts"
+                        inputmode="decimal"
+                        value="0"
+                        data-money="whole-pounds"
+                        data-required-message="Enter distribution costs this year"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr data-profit-and-loss-format="1">
                   <th scope="row">Administrative expenses</th>
                   <td class="ledger__figure">
                     <label for="currentAdministrativeExpenses" class="visually-hidden">Administrative expenses, this year</label>
@@ -483,6 +482,25 @@
                         value="0"
                         data-money="whole-pounds"
                         data-required-message="Enter administrative expenses this year"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Other operating income</th>
+                  <td class="ledger__figure">
+                    <label for="currentOtherOperatingIncome" class="visually-hidden">Other operating income, this year</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint1"
+                        type="text"
+                        id="currentOtherOperatingIncome"
+                        name="currentOtherOperatingIncome"
+                        value="0"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                        data-required-message="Enter other operating income this year"
                       />
                     </div>
                   </td>
@@ -506,7 +524,7 @@
                     </div>
                   </td>
                 </tr>
-                <tr data-profit-and-loss-format="2" hidden>
+                <tr>
                   <th scope="row">Interest payable and similar expenses</th>
                   <td class="ledger__figure">
                     <label for="currentInterestPayable" class="visually-hidden">Interest payable and similar expenses, this year</label>
@@ -521,7 +539,6 @@
                         inputmode="decimal"
                         data-money="whole-pounds"
                         data-required-message="Enter interest payable and similar expenses this year"
-                        disabled
                       />
                     </div>
                   </td>
@@ -1030,26 +1047,6 @@
                     </td>
                   </tr>
                   <tr data-profit-and-loss-format="2" hidden>
-                    <th scope="row">Other operating income</th>
-                    <td class="ledger__figure">
-                      <label for="priorOtherOperatingIncome" class="visually-hidden">Other operating income, last year</label>
-                      <div class="input-prefix input-prefix--amount">
-                        <span class="prefix" aria-hidden="true">£</span
-                        ><input
-                          aria-describedby="ledgerHint3"
-                          type="text"
-                          id="priorOtherOperatingIncome"
-                          name="priorOtherOperatingIncome"
-                          value="0"
-                          inputmode="decimal"
-                          data-money="whole-pounds"
-                          data-required-message="Enter other operating income last year"
-                          disabled
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                  <tr data-profit-and-loss-format="2" hidden>
                     <th scope="row">Raw materials and consumables</th>
                     <td class="ledger__figure">
                       <label for="priorRawMaterialsConsumables" class="visually-hidden">Raw materials and consumables, last year</label>
@@ -1190,6 +1187,25 @@
                     </td>
                   </tr>
                   <tr data-profit-and-loss-format="1">
+                    <th scope="row">Distribution costs</th>
+                    <td class="ledger__figure">
+                      <label for="priorDistributionCosts" class="visually-hidden">Distribution costs, last year</label>
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint3"
+                          type="text"
+                          id="priorDistributionCosts"
+                          name="priorDistributionCosts"
+                          inputmode="decimal"
+                          value="0"
+                          data-money="whole-pounds"
+                          data-required-message="Enter distribution costs last year"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-profit-and-loss-format="1">
                     <th scope="row">Administrative expenses</th>
                     <td class="ledger__figure">
                       <label for="priorAdministrativeExpenses" class="visually-hidden">Administrative expenses, last year</label>
@@ -1204,6 +1220,25 @@
                           value="0"
                           data-money="whole-pounds"
                           data-required-message="Enter administrative expenses last year"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Other operating income</th>
+                    <td class="ledger__figure">
+                      <label for="priorOtherOperatingIncome" class="visually-hidden">Other operating income, last year</label>
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint3"
+                          type="text"
+                          id="priorOtherOperatingIncome"
+                          name="priorOtherOperatingIncome"
+                          value="0"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                          data-required-message="Enter other operating income last year"
                         />
                       </div>
                     </td>
@@ -1227,7 +1262,7 @@
                       </div>
                     </td>
                   </tr>
-                  <tr data-profit-and-loss-format="2" hidden>
+                  <tr>
                     <th scope="row">Interest payable and similar expenses</th>
                     <td class="ledger__figure">
                       <label for="priorInterestPayable" class="visually-hidden">Interest payable and similar expenses, last year</label>
@@ -1242,7 +1277,6 @@
                           inputmode="decimal"
                           data-money="whole-pounds"
                           data-required-message="Enter interest payable and similar expenses last year"
-                          disabled
                         />
                       </div>
                     </td>

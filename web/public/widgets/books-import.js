@@ -754,7 +754,16 @@
   }
 
   const SMALL_PROFIT_AND_LOSS_LINES = {
-    1: ["turnover", "costOfSales", "administrativeExpenses", "interestReceivable", "tax"],
+    1: [
+      "turnover",
+      "costOfSales",
+      "distributionCosts",
+      "administrativeExpenses",
+      "otherOperatingIncome",
+      "interestReceivable",
+      "interestPayable",
+      "tax",
+    ],
     2: [
       "turnover",
       "changeInStocks",

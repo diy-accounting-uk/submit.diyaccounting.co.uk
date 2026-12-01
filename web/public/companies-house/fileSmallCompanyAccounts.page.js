@@ -17,7 +17,16 @@ const amendReceiptName = new URLSearchParams(window.location.search).get("amend"
 if (!amendReceiptName) document.querySelector("[data-feature-status]").hidden = false;
 
 const PROFIT_AND_LOSS_INPUT_FIELDS = {
-  1: ["turnover", "costOfSales", "administrativeExpenses", "interestReceivable", "tax"],
+  1: [
+    "turnover",
+    "costOfSales",
+    "distributionCosts",
+    "administrativeExpenses",
+    "otherOperatingIncome",
+    "interestReceivable",
+    "interestPayable",
+    "tax",
+  ],
   2: [
     "turnover",
     "changeInStocks",
@@ -148,8 +157,9 @@ function readProfitAndLoss(prefix) {
     figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable - figures.interestPayable;
   } else {
     figures.grossProfit = figures.turnover - figures.costOfSales;
-    figures.operatingProfit = figures.grossProfit - figures.administrativeExpenses;
-    figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable;
+    figures.operatingProfit =
+      figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome;
+    figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable - figures.interestPayable;
   }
   figures.profit = figures.profitBeforeTax - figures.tax;
   return figures;

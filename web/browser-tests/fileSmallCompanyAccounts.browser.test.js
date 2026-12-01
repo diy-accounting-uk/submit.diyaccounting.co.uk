@@ -125,7 +125,24 @@ test.describe("File small company accounts page", () => {
     await page.addStyleTag({ content: readSubmitCss() });
     await expect(page.locator("#currentTurnover")).toBeVisible();
     await expect(page.locator("#currentChangeInStocks")).toBeHidden();
-    await expect(page.locator("#currentInterestPayable")).toBeHidden();
+    await expect(page.locator("#currentRawMaterialsConsumables")).toBeHidden();
+  });
+
+  test("format 1 shows distribution costs, other operating income and interest payable, and the subtotals and request take them", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    for (const id of ["#currentDistributionCosts", "#currentOtherOperatingIncome", "#currentInterestPayable"]) {
+      await expect(page.locator(id)).toBeVisible();
+    }
+    await fillCurrentYear(page);
+    await page.fill("#currentDistributionCosts", "1000");
+    await page.fill("#currentOtherOperatingIncome", "400");
+    await page.fill("#currentInterestPayable", "200");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Operating profit: 2400");
+    const current = await page.evaluate(() => buildAccountsPayload().smallCompany.profitAndLoss.currentYear);
+    expect(current).toMatchObject({ distributionCosts: 1000, otherOperatingIncome: 400, interestPayable: 200, operatingProfit: 2400 });
+    expect(current.profitBeforeTax).toBe(current.operatingProfit + current.interestReceivable - 200);
   });
 
   test("the profit and loss subtotals and the balance sheet check follow what is typed", async ({ page }) => {
