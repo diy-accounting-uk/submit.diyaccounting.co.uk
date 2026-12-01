@@ -885,6 +885,16 @@ describe("the commitments and off-balance sheet notes of a micro-entity", () => 
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
+  test("print a capital commitment with its tagged total", () => {
+    const xhtml = buildMicroEntityAccounts({
+      ...SAMPLE_INPUT,
+      commitments: { capitalCommitments: { description: "A new delivery van.", amount: 32000 } },
+    });
+    expect(xhtml).toContain("Capital commitments not included in the balance sheet: £");
+    expect(xhtml).toMatch(/name="core:CapitalCommitments" contextRef="e2026"[^>]*>32,000</);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
   test("print no note when the director gives none", () => {
     const xhtml = buildMicroEntityAccounts(SAMPLE_INPUT);
     expect(xhtml).not.toContain("Financial commitments, guarantees and contingencies");

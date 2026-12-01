@@ -1389,6 +1389,20 @@ describe("the commitments and off-balance sheet notes of a small company", () =>
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
+  test("print a capital commitment tagged CapitalCommitments at the balance sheet date, after the financial commitments", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: { ...COMMITMENTS, capitalCommitments: { description: "A new delivery van, ordered in March.", amount: 32000 } },
+    });
+    expect(nonFractionValue(xhtml, "core:CapitalCommitments", "e2026")).toBe(32000);
+    expect(xhtml).toContain(
+      '<ix:nonNumeric name="core:DescriptionCapitalCommitments" contextRef="y2026">A new delivery van, ordered in March.</ix:nonNumeric>',
+    );
+    expect(xhtml.indexOf("Capital commitments not included")).toBeGreaterThan(xhtml.indexOf("Financial commitments not included"));
+    expect(loadFrcTaxonomyConcepts()).toContain("core:CapitalCommitments");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
   test("print no note when the director gives none", () => {
     const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
     expect(xhtml).not.toContain("Financial commitments, guarantees and contingencies");

@@ -189,6 +189,7 @@ const commitmentItemSchema = z.object({
 const commitmentsSchema = z
   .object({
     financialCommitments: commitmentItemSchema.optional(),
+    capitalCommitments: commitmentItemSchema.optional().describe("Commitments to buy fixed assets"),
     guarantees: commitmentItemSchema.optional().describe("Guarantees the company gave"),
     contingencies: commitmentItemSchema.optional().describe("Other contingent liabilities"),
     offBalanceSheetArrangements: z

@@ -354,6 +354,14 @@ describe("services/smallCompanyAccountsRequest commitments", () => {
     expect(refused.errors).toContain("smallCompany.commitments.contingencies.amount must be a whole number of pounds, not negative");
   });
 
+  test("keeps a capital commitment", () => {
+    const { result, errors } = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { capitalCommitments: { description: "A van", amount: 32000 } } }),
+    );
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual({ capitalCommitments: { description: "A van", amount: 32000 } });
+  });
+
   test("gives no commitments for a section without them", () => {
     expect(validate(sectionFrom(SMALL_COMPANY_CASE_INPUT)).result).not.toHaveProperty("commitments");
   });

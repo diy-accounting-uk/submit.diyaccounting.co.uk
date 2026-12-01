@@ -160,6 +160,7 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Paid in fulfilling the guarantee in the year: £{paid}.": "Swm a dalwyd i gyflawni’r warant yn y flwyddyn: £{paid}.",
   "Financial commitments, guarantees and contingencies": "Ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol",
   "Financial commitments not included in the balance sheet": "Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen",
+  "Capital commitments not included in the balance sheet": "Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen",
   "Guarantees given by the company": "Gwarantau a roddwyd gan y cwmni",
   "Contingent liabilities": "Atebolrwyddau amodol",
   "{label}: £{amount}. {description}": "{label}: £{amount}. {description}",

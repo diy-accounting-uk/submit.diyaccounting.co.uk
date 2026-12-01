@@ -223,6 +223,8 @@ export const CONCEPTS = {
   },
   descriptionGuaranteeTermsDirectors: { prefix: "direp", name: "DescriptionSpecificGuaranteeItsTermsDirectors" },
   financialCommitments: { prefix: "core", name: "FinancialCommitmentsOtherThanCapitalCommitments" },
+  capitalCommitments: { prefix: "core", name: "CapitalCommitments" },
+  descriptionCapitalCommitments: { prefix: "core", name: "DescriptionCapitalCommitments" },
   descriptionFinancialCommitments: { prefix: "core", name: "DescriptionFinancialCommitmentsOtherThanCapitalCommitments" },
   contingentLiabilities: { prefix: "core", name: "ContingentLiabilities" },
   descriptionContingentLiabilities: {
@@ -623,6 +625,12 @@ const COMMITMENT_ITEMS = [
     descriptionConcept: "descriptionFinancialCommitments",
   },
   {
+    field: "capitalCommitments",
+    label: "Capital commitments not included in the balance sheet",
+    amountConcept: "capitalCommitments",
+    descriptionConcept: "descriptionCapitalCommitments",
+  },
+  {
     field: "guarantees",
     label: "Guarantees given by the company",
     amountConcept: "contingentLiabilities",
@@ -642,7 +650,7 @@ export const COMMITMENT_FIELDS = COMMITMENT_ITEMS.map(({ field }) => field);
 
 /**
  * The commitments, guarantees, contingencies and off-balance sheet arrangements of an accounts
- * request: each of financialCommitments, guarantees and contingencies a {description, amount} in
+ * request: each of financialCommitments, capitalCommitments, guarantees and contingencies a {description, amount} in
  * whole pounds, and offBalanceSheetArrangements a description. Undefined when the request gives none.
  * @param {unknown} value
  * @param {string} label - the request path, "commitments" or "smallCompany.commitments"

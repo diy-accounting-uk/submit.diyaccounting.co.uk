@@ -289,6 +289,8 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     expect(await page.evaluate(() => window.rendered.length)).toBe(0);
 
     await page.fill("#commitmentsFinancialAmount", "24,000");
+    await page.fill("#commitmentsCapitalDescription", "A new delivery van.");
+    await page.fill("#commitmentsCapitalAmount", "32,000");
     await page.fill("#commitmentsOffBalanceSheet", "Stock held for the company by its distributor.");
     await page.evaluate(() => {
       document.getElementById("formCompanyName").textContent = company.companyName;
@@ -300,6 +302,7 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     const [accounts] = await page.evaluate(() => window.rendered);
     expect(accounts.commitments).toEqual({
       financialCommitments: { description: "A five-year lease of the workshop.", amount: 24000 },
+      capitalCommitments: { description: "A new delivery van.", amount: 32000 },
       offBalanceSheetArrangements: "Stock held for the company by its distributor.",
     });
   });

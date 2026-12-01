@@ -909,6 +909,10 @@ In accordance with your instructions, we have compiled these unaudited financial
               <textarea id="commitmentsFinancialDescription" name="commitmentsFinancialDescription" rows="2"></textarea>
             </div>
             <div class="form-group">
+              <label for="commitmentsCapitalDescription">Capital commitments not included in the balance sheet</label>
+              <textarea id="commitmentsCapitalDescription" name="commitmentsCapitalDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group">
               <label for="commitmentsGuaranteesDescription">Guarantees given by the company</label>
               <textarea id="commitmentsGuaranteesDescription" name="commitmentsGuaranteesDescription" rows="2"></textarea>
             </div>
@@ -936,6 +940,23 @@ In accordance with your instructions, we have compiled these unaudited financial
                         type="text"
                         id="commitmentsFinancialAmount"
                         name="commitmentsFinancialAmount"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Capital commitments, total</th>
+                  <td class="ledger__figure">
+                    <label for="commitmentsCapitalAmount" class="visually-hidden">Capital commitments, total</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHintCommitments"
+                        type="text"
+                        id="commitmentsCapitalAmount"
+                        name="commitmentsCapitalAmount"
                         inputmode="decimal"
                         data-money="whole-pounds"
                       />

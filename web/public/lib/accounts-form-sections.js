@@ -160,6 +160,7 @@
 
   const COMMITMENT_BOXES = {
     financialCommitments: ["commitmentsFinancialDescription", "commitmentsFinancialAmount"],
+    capitalCommitments: ["commitmentsCapitalDescription", "commitmentsCapitalAmount"],
     guarantees: ["commitmentsGuaranteesDescription", "commitmentsGuaranteesAmount"],
     contingencies: ["commitmentsContingenciesDescription", "commitmentsContingenciesAmount"],
   };

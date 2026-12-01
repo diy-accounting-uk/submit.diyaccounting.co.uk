@@ -652,8 +652,11 @@ test.describe("File small company accounts page", () => {
     await page.fill("#commitmentsGuaranteesDescription", "The bank loan of a company the director owns.");
     await page.fill("#commitmentsContingenciesDescription", "A customer's claim the company disputes.");
     await page.fill("#commitmentsContingenciesAmount", "2,500");
+    await page.fill("#commitmentsCapitalDescription", "A new delivery van, ordered in March.");
+    await page.fill("#commitmentsCapitalAmount", "32,000");
     expect(await page.evaluate(() => window.accountsFormSections.requireCommitments())).toBe(true);
     expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments).toEqual({
+      capitalCommitments: { description: "A new delivery van, ordered in March.", amount: 32000 },
       guarantees: { description: "The bank loan of a company the director owns.", amount: 10000 },
       contingencies: { description: "A customer's claim the company disputes.", amount: 2500 },
     });
