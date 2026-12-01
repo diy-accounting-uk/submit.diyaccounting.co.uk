@@ -465,3 +465,91 @@ describe("the next step of a refusal", () => {
     expect(from("/cy/companies-house/fileSmallCompanyAccounts.html")).toBe("/cy/hmrc/receipt/receipts.html");
   });
 });
+
+describe("the guarantees given for directors a filed document carries over to its revision", () => {
+  const GUARANTEES = [
+    { name: "Alex Jones", terms: "The director's bank overdraft & card.", maximumLiability: 5000, amountPaid: 250 },
+    { name: "Alan James Morgan", terms: "A lease the director signed.", maximumLiability: 12000 },
+  ];
+  for (const language of ["en", "cy"]) {
+    test(`come back as filed, in ${language}, with an advance and without one`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_NOTES_CASE_INPUT, directorsGuarantees: GUARANTEES }),
+      );
+      const notes = notesOf(document);
+      expect(notes.directorsGuarantees).toEqual(GUARANTEES);
+      expect(notes.unreadable).toEqual([]);
+    });
+  }
+
+  test("a document without guarantees gives none back", () => {
+    expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_NOTES_CASE_INPUT)).directorsGuarantees).toEqual([]);
+  });
+});
+
+describe("the commitments and off-balance sheet notes a filed document carries over to its revision", () => {
+  const COMMITMENTS = {
+    financialCommitments: [{ description: "A five-year lease of the workshop & yard.", amount: 24000 }],
+    capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
+    guarantees: [{ description: "The bank loan of a company the director owns.", amount: 10000 }],
+    contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
+    offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+  };
+  for (const language of ["en", "cy"]) {
+    test(`come back item by item, in ${language}, the guarantee and the contingency told apart by their class`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments: COMMITMENTS }),
+      );
+      const notes = notesOf(document);
+      expect(notes.commitments).toEqual(COMMITMENTS);
+      expect(notes.unreadable).toEqual([]);
+    });
+  }
+
+  test("several items of a kind come back item by item, a contingency without its amount among them", () => {
+    const commitments = {
+      guarantees: [
+        { description: "A lease guarantee & indemnity.", amount: 10000 },
+        { description: "A bank guarantee.", amount: 4000 },
+      ],
+      contingencies: [{ description: "A disputed claim." }, { description: "A tax enquiry.", amount: 1500 }],
+    };
+    const notes = notesOf(buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments }));
+    expect(notes.commitments).toEqual(commitments);
+    expect(notes.unreadable).toEqual([]);
+  });
+
+  for (const language of ["en", "cy"]) {
+    test(`the commitments shown apart and the security given come back as filed, in ${language}`, () => {
+      const commitments = {
+        pensionCommitments: [{ description: "Contributions due & unpaid.", amount: 6000 }],
+        groupUndertakingCommitments: [
+          { description: "A facility.", amount: 50000 },
+          { description: "A guarantee fee.", amount: 1000 },
+        ],
+        participatingInterestCommitments: [{ description: "Capital due.", amount: 8000 }],
+        securityGiven: "A fixed charge over the freehold: first ranking.",
+      };
+      const document = inAccountsLanguage(language, () => buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments }));
+      expect(notesOf(document).commitments).toEqual(commitments);
+    });
+  }
+
+  test("a contingency filed without an amount comes back as its description alone", () => {
+    const document = buildSmallCompanyAccounts({
+      ...SMALL_COMPANY_CASE_INPUT,
+      commitments: { contingencies: [{ description: "A disputed claim." }] },
+    });
+    expect(notesOf(document).commitments).toEqual({ contingencies: [{ description: "A disputed claim." }] });
+    expect(notesOf(document).unreadable).toEqual([]);
+  });
+
+  test("a micro-entity document gives back the items it carries, and one without the notes gives none", () => {
+    const micro = buildMicroEntityAccounts({
+      ...microInputFromTestServiceCase(MICRO_CASE),
+      commitments: { capitalCommitments: COMMITMENTS.capitalCommitments },
+    });
+    expect(notesOf(micro).commitments).toEqual({ capitalCommitments: COMMITMENTS.capitalCommitments });
+    expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT)).commitments).toBeNull();
+  });
+});

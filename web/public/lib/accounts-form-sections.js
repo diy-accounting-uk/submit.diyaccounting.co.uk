@@ -3,9 +3,10 @@
 
 // web/public/lib/accounts-form-sections.js
 // The sections the micro-entity and small company accounts pages share: the registered office
-// parts, the accountants' report, the controlling party and the going concern answer. Each reads
-// its boxes into the part of the request body it owns, and sends nothing when the customer left the
-// section empty.
+// parts, the accountants' report, the controlling party, the going concern answer, the amounts
+// written off, waived and guaranteed in an advance row, and the commitments, guarantees,
+// contingencies and off-balance sheet arrangements. Each reads its boxes into the part of the
+// request body it owns, and sends nothing when the customer left the section empty.
 
 (function () {
   "use strict";
@@ -120,6 +121,186 @@
     return undefined;
   }
 
+  const filled = (box) => box.value.trim() !== "";
+
+  // Whether one advance row holds an advance: any of its advance boxes filled, or a director named
+  // with no guarantee, so that a row naming a director for guarantees alone sends no advance.
+  function advanceRowHoldsAdvance(row) {
+    const boxes = Array.from(row.querySelectorAll("[data-advance-field]"));
+    if (boxes.some((box) => box.dataset.advanceField !== "name" && filled(box))) return true;
+    const guaranteeGiven = Array.from(row.querySelectorAll("[data-guarantee-field]")).some(filled);
+    return !guaranteeGiven && boxes.some((box) => box.dataset.advanceField === "name" && filled(box));
+  }
+
+  // The amounts written off and waived in the year from the boxes of one advance row, each only when there is one.
+  function readAdvanceWriteOffs(row) {
+    const extras = {};
+    for (const field of ["writtenOff", "waived"]) {
+      const amount = window.parseMoneyInput(row.querySelector(`[data-advance-field="${field}"]`).value, { wholePounds: true }) ?? 0;
+      if (amount) extras[field] = amount;
+    }
+    return extras;
+  }
+
+  // The guarantees given for the director an advance row names, one for each guarantee item that
+  // holds something, as items of the request's directorsGuarantees.
+  function readRowGuarantees(row, name) {
+    return Array.from(row.querySelectorAll(".directors-guarantee-item"))
+      .filter((item) => Array.from(item.querySelectorAll("[data-guarantee-field]")).some(filled))
+      .map((item) => {
+        const box = (field) => item.querySelector(`[data-guarantee-field="${field}"]`);
+        const pounds = (field) => window.parseMoneyInput(box(field).value, { wholePounds: true }) ?? 0;
+        return {
+          name,
+          terms: box("terms").value.trim(),
+          maximumLiability: pounds("maximumLiability"),
+          ...(filled(box("amountPaid")) ? { amountPaid: pounds("amountPaid") } : {}),
+        };
+      });
+  }
+
+  let guaranteeItemsAdded = 0;
+
+  // Another guarantee item in a guarantees disclosure: a copy of its first with its own ids, empty,
+  // and a button that takes it away. Answers the new item.
+  function addGuaranteeItem(disclosure) {
+    const items = disclosure.querySelector(".directors-guarantee-items");
+    const item = items.querySelector(".directors-guarantee-item").cloneNode(true);
+    item.querySelectorAll(".directors-guarantee-remove").forEach((button) => button.remove());
+    guaranteeItemsAdded += 1;
+    const suffix = `-g${guaranteeItemsAdded + 1}`;
+    item.querySelectorAll("[id]").forEach((element) => {
+      element.id += suffix;
+    });
+    item.querySelectorAll("[for]").forEach((label) => label.setAttribute("for", label.getAttribute("for") + suffix));
+    item.querySelectorAll("input").forEach((box) => {
+      box.value = "";
+      box.name += suffix;
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary-button directors-guarantee-remove";
+    remove.textContent = siteText("ch.accounts.remove-guarantee", "Remove this guarantee");
+    item.append(remove);
+    items.append(item);
+    return item;
+  }
+
+  // The add and remove buttons of every guarantees disclosure, including those of advance rows added later.
+  document.addEventListener("click", (event) => {
+    const add = event.target.closest?.(".directors-guarantee-add");
+    if (add) addGuaranteeItem(add.closest(".directors-guarantee"));
+    const remove = event.target.closest?.(".directors-guarantee-remove");
+    if (remove) remove.closest(".directors-guarantee-item").remove();
+  });
+
+  const COMMITMENT_KINDS = [
+    "financialCommitments",
+    "capitalCommitments",
+    "pensionCommitments",
+    "groupUndertakingCommitments",
+    "participatingInterestCommitments",
+    "guarantees",
+    "contingencies",
+  ];
+
+  function commitmentItems(field) {
+    return Array.from(document.querySelectorAll(`[data-commitment-kind="${field}"] .commitment-item`));
+  }
+
+  function commitmentBox(item, field) {
+    return item.querySelector(`[data-commitment-field="${field}"]`);
+  }
+
+  // The commitments, guarantees, contingencies and off-balance sheet arrangements the director gave,
+  // as the request's commitments: a list for each kind of the items that hold something; undefined
+  // when the section is empty. An amount left empty beside a description is sent as null, for the
+  // check to name, but a contingency may have none.
+  function readCommitments() {
+    const commitments = {};
+    for (const field of COMMITMENT_KINDS) {
+      const list = commitmentItems(field)
+        .map((item) => ({
+          description: commitmentBox(item, "description").value.trim(),
+          amountText: commitmentBox(item, "amount").value.trim(),
+        }))
+        .filter(({ description, amountText }) => description || amountText)
+        .map(({ description, amountText }) => {
+          if (!amountText && field === "contingencies") return { description };
+          return { description, amount: amountText ? window.parseMoneyInput(amountText, { wholePounds: true }) : null };
+        });
+      if (list.length) commitments[field] = list;
+    }
+    const security = boxValue("commitmentsSecurityGiven");
+    if (security) commitments.securityGiven = security;
+    const arrangements = boxValue("commitmentsOffBalanceSheet");
+    if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
+    return Object.keys(commitments).length ? commitments : undefined;
+  }
+
+  // Shows each commitment or guarantee that has a description and no amount, or any item with an
+  // amount and no description, the rule the accounts route applies; a contingency may have no
+  // amount. Returns true when none has.
+  function requireCommitments() {
+    const errors = [];
+    for (const field of COMMITMENT_KINDS) {
+      for (const item of commitmentItems(field)) {
+        const description = commitmentBox(item, "description");
+        const amount = commitmentBox(item, "amount");
+        const kind = document.querySelector(`[data-commitment-kind="${field}"] .commitment-item label`).textContent.trim();
+        if (description.value.trim() && !amount.value.trim() && field !== "contingencies") {
+          errors.push({
+            input: amount,
+            message: siteText("ch.accounts.commitment-amount", "{item}: give the total", { item: kind }),
+            passes: () => !description.value.trim() || Boolean(amount.value.trim()),
+          });
+        } else if (amount.value.trim() && !description.value.trim()) {
+          errors.push({
+            input: description,
+            message: siteText("ch.accounts.commitment-description", "{item}: describe it", { item: kind }),
+            passes: () => !amount.value.trim() || Boolean(description.value.trim()),
+          });
+        }
+      }
+    }
+    window.formErrors.showFormErrors(errors);
+    return errors.length === 0;
+  }
+
+  let commitmentItemsAdded = 0;
+
+  // Another item of a kind of commitment: a copy of its first with its own ids, empty, and a button
+  // that takes it away. Answers the new item.
+  function addCommitmentItem(kind) {
+    const items = kind.querySelector(".commitment-items");
+    const item = items.querySelector(".commitment-item").cloneNode(true);
+    item.querySelectorAll(".commitment-remove").forEach((button) => button.remove());
+    commitmentItemsAdded += 1;
+    const suffix = `-c${commitmentItemsAdded + 1}`;
+    item.querySelectorAll("[id]").forEach((element) => {
+      element.id += suffix;
+    });
+    item.querySelectorAll("[for]").forEach((label) => label.setAttribute("for", label.getAttribute("for") + suffix));
+    item.querySelectorAll("input, textarea").forEach((box) => {
+      box.value = "";
+      box.name += suffix;
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary-button commitment-remove";
+    remove.textContent = siteText("ch.accounts.remove-commitment", "Remove this one");
+    item.append(remove);
+    items.append(item);
+    return item;
+  }
+
+  document.addEventListener("click", (event) => {
+    const add = event.target.closest?.(".commitment-add");
+    if (add) addCommitmentItem(add.closest(".commitment-kind"));
+    const remove = event.target.closest?.(".commitment-remove");
+    if (remove) remove.closest(".commitment-item").remove();
+  });
+
   function goingConcernBasis() {
     return document.querySelector('input[name="goingConcernBasis"]:checked')?.value;
   }
@@ -220,6 +401,13 @@ table.statement td.positive { padding-right: 1.5mm; }
     showControllingPartyFields,
     readControllingParty,
     readGoingConcern,
+    advanceRowHoldsAdvance,
+    readAdvanceWriteOffs,
+    readRowGuarantees,
+    addGuaranteeItem,
+    readCommitments,
+    requireCommitments,
+    addCommitmentItem,
     requireGoingConcern,
   };
 })();

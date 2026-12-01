@@ -188,9 +188,10 @@ function rounded(lines) {
  * The section 413 note rows for a director's loan account that is overdrawn at either balance
  * sheet date, as { directorsAdvances }, or nothing. The book holds the two balances and no
  * gross movements, so a year's net rise is the advance and a net fall is the repayment. The
- * interest rate and the main conditions are the company's to state. A book with an overdrawn
- * loan and no director throws when the note is required (a filed document must carry it) and
- * gives no note otherwise (figures only).
+ * interest rate and the main conditions are the company's to state, and so are any amounts written
+ * off or waived and any guarantee given for the director, which the book does not hold. A book
+ * with an overdrawn loan and no director throws when the note is required (a filed document must
+ * carry it) and gives no note otherwise (figures only).
  */
 export function directorsAdvancesFrom(currentYear, priorYear, directorName, { requireNote }) {
   const balanceAtEnd = Math.round(currentYear.amountsOwedByDirectors ?? 0);

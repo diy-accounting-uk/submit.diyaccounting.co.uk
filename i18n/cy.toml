@@ -33453,3 +33453,356 @@ cy = '''Nid yw CThEF yn derbyn y math hwn o incwm ar gyfer y flwyddyn dreth hon.
 [strings."itsa-income.reject-value-format"]
 hash = "a908f4a774d2"
 cy = '''Nid yw CThEF yn derbyn un o’r symiau. Defnyddiwch bunnoedd a cheiniogau heb fwy na dau le degol, o fewn terfynau CThEF.'''
+
+# == The directors' advances note: amounts written off or waived, and guarantees given for a director, ids ch-micro-entity.*, ch-small-company.* and ch.notes.* ==
+[strings."ch-micro-entity.written-off-in-the-year-f97287"]
+hash = "f9728733606c"
+cy = '''Wedi’u dileu yn y flwyddyn'''
+
+[strings."ch-micro-entity.waived-in-the-year-3d74a9"]
+hash = "3d74a9669408"
+cy = '''Wedi’u hepgor yn y flwyddyn'''
+
+[strings."ch-micro-entity.filling-the-form-from-your-records-f79a0e"]
+hash = "f79a0ecafa05"
+cy = '''Mae llenwi’r ffurflen o’ch cofnodion yn gadael y symiau a ddilëwyd neu a hepgorwyd a’r warant yn wag. Teipiwch nhw pan fo rhai.'''
+
+[strings."ch-micro-entity.section-413-asks-for-the-main-998619"]
+hash = "9986191cafc4"
+cy = '''Mae adran 413 yn gofyn am y prif delerau, yr uchafswm atebolrwydd ac unrhyw swm a dalodd y cwmni i’w chyflawni.'''
+
+[strings."ch-micro-entity.main-terms-of-the-guarantee-3768ae"]
+hash = "3768ae4d8e3e"
+cy = '''Prif delerau’r warant'''
+
+[strings."ch-micro-entity.maximum-liability-under-the-guarantee-8aa8d5"]
+hash = "8aa8d5bd25dc"
+cy = '''Uchafswm yr atebolrwydd o dan y warant'''
+
+[strings."ch-micro-entity.paid-in-fulfilling-the-guarantee-in-58f24d"]
+hash = "58f24d40ea1e"
+cy = '''Swm a dalwyd i gyflawni’r warant yn y flwyddyn'''
+
+[strings."ch-small-company.written-off-in-the-year-f97287"]
+hash = "f9728733606c"
+cy = '''Wedi’u dileu yn y flwyddyn'''
+
+[strings."ch-small-company.waived-in-the-year-3d74a9"]
+hash = "3d74a9669408"
+cy = '''Wedi’u hepgor yn y flwyddyn'''
+
+[strings."ch-small-company.filling-the-form-from-your-records-f79a0e"]
+hash = "f79a0ecafa05"
+cy = '''Mae llenwi’r ffurflen o’ch cofnodion yn gadael y symiau a ddilëwyd neu a hepgorwyd a’r warant yn wag. Teipiwch nhw pan fo rhai.'''
+
+[strings."ch-small-company.section-413-asks-for-the-main-998619"]
+hash = "9986191cafc4"
+cy = '''Mae adran 413 yn gofyn am y prif delerau, yr uchafswm atebolrwydd ac unrhyw swm a dalodd y cwmni i’w chyflawni.'''
+
+[strings."ch-small-company.main-terms-of-the-guarantee-3768ae"]
+hash = "3768ae4d8e3e"
+cy = '''Prif delerau’r warant'''
+
+[strings."ch-small-company.maximum-liability-under-the-guarantee-8aa8d5"]
+hash = "8aa8d5bd25dc"
+cy = '''Uchafswm yr atebolrwydd o dan y warant'''
+
+[strings."ch-small-company.paid-in-fulfilling-the-guarantee-in-58f24d"]
+hash = "58f24d40ea1e"
+cy = '''Swm a dalwyd i gyflawni’r warant yn y flwyddyn'''
+
+[strings."ch.notes.arithmetic-written-off"]
+hash = "6459fb486a28"
+cy = '''Nid yw’r blaenswm i {name} yn adio: yn ddyledus ar y dechrau, ynghyd â’r hyn a roddwyd ymlaen llaw, llai’r hyn a ad-dalwyd, a ddilëwyd ac a hepgorwyd yw £{expected}, felly’r swm sy’n ddyledus ar y diwedd yw £{expected}.'''
+
+[strings."ch.notes.too-many-guarantees"]
+hash = "2b6182f9f222"
+cy = '''Mae’r nodyn yn rhoi {limit} gwarant ar y mwyaf ar ran {name}.'''
+
+[strings."ch.notes.guarantee-terms-missing"]
+hash = "6ea74a12de69"
+cy = '''Rhowch brif delerau’r warant a roddwyd ar ran {name}.'''
+
+[strings."ch.notes.guarantee-terms-too-long"]
+hash = "6fdd9e507955"
+cy = '''Mae prif delerau’r warant a roddwyd ar ran {name} yn {limit} nod ar y mwyaf.'''
+
+[strings."ch.notes.guarantee-figure"]
+hash = "75bed0392b65"
+cy = '''Mae symiau’r warant a roddwyd ar ran {name} mewn punnoedd cyfan, ac nid oes yr un yn llai na dim.'''
+
+# == The accounts forms' commitments, guarantees, contingencies and off-balance sheet arrangements, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.commitment-* ==
+[strings."ch-micro-entity.commitments-guarantees-and-contingencies-67ff16"]
+hash = "67ff1683b788"
+cy = '''Ymrwymiadau, gwarantau ac atebolrwyddau amodol'''
+
+[strings."ch-micro-entity.fill-in-only-what-the-company-073e09"]
+hash = "073e09c10b47"
+cy = '''Llenwch dim ond yr hyn sydd gan y cwmni, a gadewch y gweddill yn wag. Mae pob un yn rhywbeth nad yw yn y fantolen ar ddiwedd y flwyddyn: disgrifiwch ef a rhowch ei gyfanswm.'''
+
+[strings."ch-micro-entity.financial-commitments-not-included-in-the-5ee2c9"]
+hash = "5ee2c97c5cf8"
+cy = '''Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-micro-entity.guarantees-given-by-the-company-cf8464"]
+hash = "cf8464e5900b"
+cy = '''Gwarantau a roddwyd gan y cwmni'''
+
+[strings."ch-micro-entity.contingent-liabilities-05eb16"]
+hash = "05eb168bbee7"
+cy = '''Atebolrwyddau amodol'''
+
+[strings."ch-micro-entity.off-balance-sheet-arrangements-84222c"]
+hash = "84222c4e15ca"
+cy = '''Trefniadau oddi ar y fantolen'''
+
+[strings."ch-micro-entity.arrangements-the-balance-sheet-does-not-3dcdaa"]
+hash = "3dcdaa8dde30"
+cy = '''Trefniadau nad yw’r fantolen yn eu dangos, fel ased a ddelir ar ran y cwmni gan barti arall: eu natur a’u diben, a’u heffaith ar y cwmni.'''
+
+[strings."ch-small-company.commitments-guarantees-and-contingencies-67ff16"]
+hash = "67ff1683b788"
+cy = '''Ymrwymiadau, gwarantau ac atebolrwyddau amodol'''
+
+[strings."ch-small-company.fill-in-only-what-the-company-073e09"]
+hash = "073e09c10b47"
+cy = '''Llenwch dim ond yr hyn sydd gan y cwmni, a gadewch y gweddill yn wag. Mae pob un yn rhywbeth nad yw yn y fantolen ar ddiwedd y flwyddyn: disgrifiwch ef a rhowch ei gyfanswm.'''
+
+[strings."ch-small-company.financial-commitments-not-included-in-the-5ee2c9"]
+hash = "5ee2c97c5cf8"
+cy = '''Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-small-company.guarantees-given-by-the-company-cf8464"]
+hash = "cf8464e5900b"
+cy = '''Gwarantau a roddwyd gan y cwmni'''
+
+[strings."ch-small-company.contingent-liabilities-05eb16"]
+hash = "05eb168bbee7"
+cy = '''Atebolrwyddau amodol'''
+
+[strings."ch-small-company.off-balance-sheet-arrangements-84222c"]
+hash = "84222c4e15ca"
+cy = '''Trefniadau oddi ar y fantolen'''
+
+[strings."ch-small-company.arrangements-the-balance-sheet-does-not-3dcdaa"]
+hash = "3dcdaa8dde30"
+cy = '''Trefniadau nad yw’r fantolen yn eu dangos, fel ased a ddelir ar ran y cwmni gan barti arall: eu natur a’u diben, a’u heffaith ar y cwmni.'''
+
+[strings."ch.accounts.commitment-amount"]
+hash = "a6374fc55610"
+cy = '''{item}: rhowch y cyfanswm'''
+
+[strings."ch.accounts.commitment-description"]
+hash = "8469e28dfdb6"
+cy = '''{item}: disgrifiwch ef'''
+
+# == The guarantees given for directors as a list of their own, ids ch.notes.guarantee-* ==
+[strings."ch.notes.guarantee-not-a-director"]
+hash = "e5ae778e6d66"
+cy = '''Mae {name} wedi’i enwi ar gyfer gwarant, ond nid yw ymhlith y cyfarwyddwyr a restrwyd. Ychwanegwch nhw at y cyfarwyddwyr, neu cywirwch yr enw.'''
+
+[strings."ch.notes.guarantee-not-the-signer"]
+hash = "3f8387ce5d58"
+cy = '''Mae {name} wedi’i enwi ar gyfer gwarant, ond ar gyfrifon micro-endid mae gwarant yn enwi’r cyfarwyddwr sy’n llofnodi’r cyfrifon, {signer}. Cywirwch yr enw.'''
+
+[strings."ch.notes.guarantee-name-missing"]
+hash = "47f343dd1301"
+cy = '''Enwch y cyfarwyddwr y rhoddwyd pob gwarant ar ei ran.'''
+
+# == The revision's note of what to enter again: guarantees given for directors, id ch.revision.note-directors-guarantees ==
+[strings."ch.revision.note-directors-guarantees"]
+hash = "d99636fba9c8"
+cy = '''gwarantau a roddwyd ar ran cyfarwyddwyr'''
+
+# == The accounts forms' capital commitments, ids ch-micro-entity.* and ch-small-company.* ==
+[strings."ch-micro-entity.capital-commitments-not-included-in-the-be740a"]
+hash = "be740a084fad"
+cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-small-company.capital-commitments-not-included-in-the-be740a"]
+hash = "be740a084fad"
+cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
+
+# == The revision's note of what to enter again: the commitments note, id ch.revision.note-commitments ==
+[strings."ch.revision.note-commitments"]
+hash = "9681e309baeb"
+cy = '''ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol'''
+
+# == Several guarantees given for a director on the accounts forms, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.remove-guarantee ==
+[strings."ch-micro-entity.guarantees-given-for-the-director-optional-602a01"]
+hash = "602a0183d0ba"
+cy = '''Gwarantau a roddwyd ar ran y cyfarwyddwr (dewisol)'''
+
+[strings."ch-micro-entity.add-another-guarantee-942259"]
+hash = "942259c77704"
+cy = '''Ychwanegu gwarant arall'''
+
+[strings."ch-small-company.guarantees-given-for-that-director-optional-308238"]
+hash = "308238812ff6"
+cy = '''Gwarantau a roddwyd ar ran y cyfarwyddwr hwnnw (dewisol)'''
+
+[strings."ch-small-company.add-another-guarantee-942259"]
+hash = "942259c77704"
+cy = '''Ychwanegu gwarant arall'''
+
+[strings."ch.accounts.remove-guarantee"]
+hash = "ab1d095fc0da"
+cy = '''Dileu’r warant hon'''
+
+# == Several items of each kind of commitment on the accounts forms, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.remove-commitment ==
+[strings."ch-micro-entity.financial-commitment-amount-5f69a4"]
+hash = "5f69a4e58130"
+cy = '''Ymrwymiad ariannol, swm'''
+
+[strings."ch-micro-entity.add-another-financial-commitment-43ae9a"]
+hash = "43ae9a4e3adc"
+cy = '''Ychwanegu ymrwymiad ariannol arall'''
+
+[strings."ch-micro-entity.capital-commitment-amount-123aef"]
+hash = "123aef19ccc2"
+cy = '''Ymrwymiad cyfalaf, swm'''
+
+[strings."ch-micro-entity.add-another-capital-commitment-09f415"]
+hash = "09f41502ee62"
+cy = '''Ychwanegu ymrwymiad cyfalaf arall'''
+
+[strings."ch-micro-entity.guarantee-amount-ffca1d"]
+hash = "ffca1d079f38"
+cy = '''Gwarant, swm'''
+
+[strings."ch-micro-entity.add-another-guarantee-given-by-the-a1d1fe"]
+hash = "a1d1fef4f506"
+cy = '''Ychwanegu gwarant arall a roddwyd gan y cwmni'''
+
+[strings."ch-micro-entity.contingent-liability-amount-when-it-can-64a84e"]
+hash = "64a84e45c4da"
+cy = '''Atebolrwydd amodol, swm pan ellir ei amcangyfrif'''
+
+[strings."ch-micro-entity.add-another-contingent-liability-24db00"]
+hash = "24db007e8817"
+cy = '''Ychwanegu atebolrwydd amodol arall'''
+
+[strings."ch-small-company.financial-commitment-amount-5f69a4"]
+hash = "5f69a4e58130"
+cy = '''Ymrwymiad ariannol, swm'''
+
+[strings."ch-small-company.add-another-financial-commitment-43ae9a"]
+hash = "43ae9a4e3adc"
+cy = '''Ychwanegu ymrwymiad ariannol arall'''
+
+[strings."ch-small-company.capital-commitment-amount-123aef"]
+hash = "123aef19ccc2"
+cy = '''Ymrwymiad cyfalaf, swm'''
+
+[strings."ch-small-company.add-another-capital-commitment-09f415"]
+hash = "09f41502ee62"
+cy = '''Ychwanegu ymrwymiad cyfalaf arall'''
+
+[strings."ch-small-company.guarantee-amount-ffca1d"]
+hash = "ffca1d079f38"
+cy = '''Gwarant, swm'''
+
+[strings."ch-small-company.add-another-guarantee-given-by-the-a1d1fe"]
+hash = "a1d1fef4f506"
+cy = '''Ychwanegu gwarant arall a roddwyd gan y cwmni'''
+
+[strings."ch-small-company.contingent-liability-amount-when-it-can-64a84e"]
+hash = "64a84e45c4da"
+cy = '''Atebolrwydd amodol, swm pan ellir ei amcangyfrif'''
+
+[strings."ch-small-company.add-another-contingent-liability-24db00"]
+hash = "24db007e8817"
+cy = '''Ychwanegu atebolrwydd amodol arall'''
+
+[strings."ch.accounts.remove-commitment"]
+hash = "a334dfdbdf1c"
+cy = '''Dileu hwn'''
+
+# == Paragraph 57 on the accounts forms: pension, group and participating interest commitments and the security given, ids ch-micro-entity.* and ch-small-company.* ==
+[strings."ch-micro-entity.pension-commitments-not-included-in-the-a982ae"]
+hash = "a982ae13bf82"
+cy = '''Ymrwymiadau pensiwn nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-micro-entity.pension-commitment-amount-f2d3a2"]
+hash = "f2d3a2320343"
+cy = '''Ymrwymiad pensiwn, swm'''
+
+[strings."ch-micro-entity.add-another-pension-commitment-87369c"]
+hash = "87369c66849f"
+cy = '''Ychwanegu ymrwymiad pensiwn arall'''
+
+[strings."ch-micro-entity.commitments-to-group-undertakings-46b3e4"]
+hash = "46b3e466e0c2"
+cy = '''Ymrwymiadau i ymgymeriadau grŵp'''
+
+[strings."ch-micro-entity.commitment-to-a-group-undertaking-amount-fa0004"]
+hash = "fa0004d99c96"
+cy = '''Ymrwymiad i ymgymeriad grŵp, swm'''
+
+[strings."ch-micro-entity.add-another-commitment-to-a-group-2ee1f5"]
+hash = "2ee1f5437ae4"
+cy = '''Ychwanegu ymrwymiad arall i ymgymeriad grŵp'''
+
+[strings."ch-micro-entity.commitments-to-undertakings-in-which-the-014d0b"]
+hash = "014d0bdb7022"
+cy = '''Ymrwymiadau i ymgymeriadau y mae gan y cwmni fuddiant cyfranogol ynddynt'''
+
+[strings."ch-micro-entity.commitment-to-an-undertaking-with-a-8e58b2"]
+hash = "8e58b2416f00"
+cy = '''Ymrwymiad i ymgymeriad â buddiant cyfranogol, swm'''
+
+[strings."ch-micro-entity.add-another-commitment-to-an-undertaking-ca7d13"]
+hash = "ca7d136ba9ee"
+cy = '''Ychwanegu ymrwymiad arall i ymgymeriad â buddiant cyfranogol'''
+
+[strings."ch-micro-entity.security-the-company-gave-for-them-ddbae6"]
+hash = "ddbae68015b1"
+cy = '''Sicrwydd a roddodd y cwmni ar eu cyfer'''
+
+[strings."ch-micro-entity.the-nature-and-form-of-any-cfe7f6"]
+hash = "cfe7f661ec05"
+cy = '''Natur a ffurf unrhyw sicrwydd, fel arwystl dros eiddo’r cwmni.'''
+
+[strings."ch-small-company.pension-commitments-not-included-in-the-a982ae"]
+hash = "a982ae13bf82"
+cy = '''Ymrwymiadau pensiwn nad ydynt wedi’u cynnwys yn y fantolen'''
+
+[strings."ch-small-company.pension-commitment-amount-f2d3a2"]
+hash = "f2d3a2320343"
+cy = '''Ymrwymiad pensiwn, swm'''
+
+[strings."ch-small-company.add-another-pension-commitment-87369c"]
+hash = "87369c66849f"
+cy = '''Ychwanegu ymrwymiad pensiwn arall'''
+
+[strings."ch-small-company.commitments-to-group-undertakings-46b3e4"]
+hash = "46b3e466e0c2"
+cy = '''Ymrwymiadau i ymgymeriadau grŵp'''
+
+[strings."ch-small-company.commitment-to-a-group-undertaking-amount-fa0004"]
+hash = "fa0004d99c96"
+cy = '''Ymrwymiad i ymgymeriad grŵp, swm'''
+
+[strings."ch-small-company.add-another-commitment-to-a-group-2ee1f5"]
+hash = "2ee1f5437ae4"
+cy = '''Ychwanegu ymrwymiad arall i ymgymeriad grŵp'''
+
+[strings."ch-small-company.commitments-to-undertakings-in-which-the-014d0b"]
+hash = "014d0bdb7022"
+cy = '''Ymrwymiadau i ymgymeriadau y mae gan y cwmni fuddiant cyfranogol ynddynt'''
+
+[strings."ch-small-company.commitment-to-an-undertaking-with-a-8e58b2"]
+hash = "8e58b2416f00"
+cy = '''Ymrwymiad i ymgymeriad â buddiant cyfranogol, swm'''
+
+[strings."ch-small-company.add-another-commitment-to-an-undertaking-ca7d13"]
+hash = "ca7d136ba9ee"
+cy = '''Ychwanegu ymrwymiad arall i ymgymeriad â buddiant cyfranogol'''
+
+[strings."ch-small-company.security-the-company-gave-for-them-ddbae6"]
+hash = "ddbae68015b1"
+cy = '''Sicrwydd a roddodd y cwmni ar eu cyfer'''
+
+[strings."ch-small-company.the-nature-and-form-of-any-cfe7f6"]
+hash = "cfe7f661ec05"
+cy = '''Natur a ffurf unrhyw sicrwydd, fel arwystl dros eiddo’r cwmni.'''
