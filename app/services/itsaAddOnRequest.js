@@ -14,6 +14,7 @@ import {
   http200OkResponse,
   http404NotFoundResponse,
   http401UnauthorizedResponse,
+  http422UnprocessableEntityResponse,
   http500ServerErrorResponse,
   getHeader,
 } from "../lib/httpResponseHelper.js";
@@ -28,6 +29,7 @@ import {
   hmrcHttpDelete,
   extractHmrcAccessTokenFromLambdaEvent,
   http400BadRequestFromHmrcResponse,
+  buildHmrcRejectionMessage,
   http403ForbiddenFromHmrcResponse,
   http404NotFoundFromHmrcResponse,
   http500ServerErrorFromHmrcResponse,
@@ -183,6 +185,19 @@ function hmrcFailureResponse(request, hmrcAccessToken, hmrcResponse, responseHea
   if (status === 403) return http403ForbiddenFromHmrcResponse(hmrcAccessToken, hmrcResponse, responseHeaders);
   if (status === 404) return http404NotFoundFromHmrcResponse(request, hmrcResponse, responseHeaders);
   if (status === 400) return http400BadRequestFromHmrcResponse(request, hmrcResponse, responseHeaders);
+  // HMRC answers a business rule it cannot apply (RULE_REQUEST_CANNOT_BE_FULFILLED and its peers)
+  // with 422: the person's request, not a fault, so its code goes back as HMRC gave it.
+  if (status === 422) {
+    return http422UnprocessableEntityResponse({
+      request,
+      headers: { ...responseHeaders },
+      data: {
+        message: buildHmrcRejectionMessage(hmrcResponse.data, "HMRC could not act on the request"),
+        hmrcResponseCode: 422,
+        responseBody: hmrcResponse.data,
+      },
+    });
+  }
   return http500ServerErrorFromHmrcResponse(request, hmrcResponse, responseHeaders);
 }
 

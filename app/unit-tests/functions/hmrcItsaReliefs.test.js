@@ -340,6 +340,16 @@ describe("Income Tax reliefs add-on handlers", () => {
     expect(receiptPuts()).toHaveLength(0);
   });
 
+  test("a 422 from HMRC comes back as a 422 carrying HMRC's code", async () => {
+    mockHmrcError(mockFetch, 422, {
+      code: "RULE_REQUEST_CANNOT_BE_FULFILLED",
+      message: "Custom (will vary in production depending on the actual error)",
+    });
+    const response = await pensionReliefsGet.ingestHandler(buildEvent(CASES[0]));
+    expect(response.statusCode).toBe(422);
+    expect(JSON.parse(response.body).responseBody.code).toBe("RULE_REQUEST_CANNOT_BE_FULFILLED");
+  });
+
   test("a 400 from HMRC comes back as a 400", async () => {
     mockHmrcError(mockFetch, 400, { code: "RULE_TAX_YEAR_NOT_SUPPORTED", message: "Tax year not supported" });
     const response = await pensionReliefsGet.ingestHandler(buildEvent(CASES[0]));
