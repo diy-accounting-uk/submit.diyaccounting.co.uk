@@ -32137,3 +32137,16 @@ cy = '''{item}: rhowch y cyfanswm'''
 [strings."ch.accounts.commitment-description"]
 hash = "8469e28dfdb6"
 cy = '''{item}: disgrifiwch ef'''
+
+# == The guarantees given for directors as a list of their own, ids ch.notes.guarantee-* ==
+[strings."ch.notes.guarantee-not-a-director"]
+hash = "e5ae778e6d66"
+cy = '''Mae {name} wedi’i enwi ar gyfer gwarant, ond nid yw ymhlith y cyfarwyddwyr a restrwyd. Ychwanegwch nhw at y cyfarwyddwyr, neu cywirwch yr enw.'''
+
+[strings."ch.notes.guarantee-not-the-signer"]
+hash = "3f8387ce5d58"
+cy = '''Mae {name} wedi’i enwi ar gyfer gwarant, ond ar gyfrifon micro-endid mae gwarant yn enwi’r cyfarwyddwr sy’n llofnodi’r cyfrifon, {signer}. Cywirwch yr enw.'''
+
+[strings."ch.notes.guarantee-name-missing"]
+hash = "47f343dd1301"
+cy = '''Enwch y cyfarwyddwr y rhoddwyd pob gwarant ar ei ran.'''
