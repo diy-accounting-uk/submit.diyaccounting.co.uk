@@ -448,11 +448,9 @@ test.describe("File small company accounts page", () => {
       balanceAtEnd: "250",
     });
     await rows.nth(1).locator("summary").click();
-    await fill(rows.nth(1), {
-      name: "Alan James Morgan",
-      guaranteeTerms: "The director's car finance, to 2028.",
-      guaranteeMaximumLiability: "9,000",
-    });
+    await fill(rows.nth(1), { name: "Alan James Morgan" });
+    await rows.nth(1).locator('[data-guarantee-field="terms"]').fill("The director's car finance, to 2028.");
+    await rows.nth(1).locator('[data-guarantee-field="maximumLiability"]').fill("9,000");
     const advances = await page.evaluate(() => readDirectorsAdvances());
     expect(advances).toHaveLength(1);
     expect(advances[0]).toMatchObject({ name: "Alex Jones", waived: 150, balanceAtEnd: 250 });
@@ -640,6 +638,44 @@ test.describe("File small company accounts page", () => {
       "These accounts are unaudited, so this statement does not apply",
     );
     expect(JSON.stringify(await page.evaluate(() => buildAccountsPayload()))).not.toContain("onsistent");
+  });
+
+  test("a director's row takes a second guarantee, and removing an advance row moves the later row's guarantees up with it", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    const rows = page.locator(".directors-advance-row");
+    await rows.nth(0).locator('[data-advance-field="name"]').fill("Alex Jones");
+    await rows.nth(0).locator("summary").click();
+    const firstItems = rows.nth(0).locator(".directors-guarantee-item");
+    await firstItems.nth(0).locator('[data-guarantee-field="terms"]').fill("The director's overdraft.");
+    await firstItems.nth(0).locator('[data-guarantee-field="maximumLiability"]').fill("5,000");
+    await rows.nth(0).getByRole("button", { name: "Add another guarantee" }).click();
+    await expect(firstItems).toHaveCount(2);
+    await expect(firstItems.nth(1).locator('label[for="directorsGuaranteeTerms-g2"]')).toHaveCount(1);
+    await firstItems.nth(1).locator('[data-guarantee-field="terms"]').fill("The director's car finance.");
+    await firstItems.nth(1).locator('[data-guarantee-field="maximumLiability"]').fill("9,000");
+    await firstItems.nth(1).locator('[data-guarantee-field="amountPaid"]').fill("250");
+    expect(await page.evaluate(() => readDirectorsGuarantees())).toEqual([
+      { name: "Alex Jones", terms: "The director's overdraft.", maximumLiability: 5000 },
+      { name: "Alex Jones", terms: "The director's car finance.", maximumLiability: 9000, amountPaid: 250 },
+    ]);
+    expect(await page.evaluate(() => readDirectorsAdvances())).toBeUndefined();
+
+    await page.click("#addDirectorsAdvance");
+    await expect(rows.nth(1).locator(".directors-guarantee-item")).toHaveCount(1);
+    await rows.nth(1).locator('[data-advance-field="name"]').fill("Alan James Morgan");
+    await rows.nth(1).locator("summary").click();
+    await rows.nth(1).locator('[data-guarantee-field="terms"]').fill("A lease the director signed.");
+    await rows.nth(1).locator('[data-guarantee-field="maximumLiability"]').fill("12,000");
+    await rows.nth(0).getByRole("button", { name: "Remove this advance" }).click();
+    expect(await page.evaluate(() => readDirectorsGuarantees())).toEqual([
+      { name: "Alan James Morgan", terms: "A lease the director signed.", maximumLiability: 12000 },
+    ]);
+
+    await rows.nth(0).getByRole("button", { name: "Add another guarantee" }).click();
+    await rows.nth(0).getByRole("button", { name: "Remove this guarantee" }).click();
+    await expect(rows.nth(0).locator(".directors-guarantee-item")).toHaveCount(1);
   });
 
   test("sends a contingent liability described without a total", async ({ page }) => {

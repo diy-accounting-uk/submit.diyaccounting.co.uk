@@ -791,33 +791,39 @@ function fillCommitments(commitments) {
   if (commitments.offBalanceSheetArrangements) box("commitmentsOffBalanceSheet").value = commitments.offBalanceSheetArrangements;
 }
 
-// Fill each guarantee into the guarantee boxes of the advance row of its director: the one row of
-// the micro-entity form, or on the small company form the row that names the director, else an
-// empty row, else a new one. A row holds one guarantee, so a director's further guarantees are left
-// for the customer to enter; answers the guarantees taken.
+// Fill each guarantee into a guarantee item of the advance row of its director: the one row of the
+// micro-entity form, or on the small company form the row that names the director, else an empty
+// row, else a new one; a row takes another item for each further guarantee of its director.
+// Answers the guarantees taken.
 function fillDirectorsGuarantees(directorsGuarantees, advanceRows) {
   const taken = [];
-  const boxOf = (row, field) => row.querySelector(`[data-advance-field="${field}"]`);
-  const holdsGuarantee = (row) => boxOf(row, "guaranteeTerms").value.trim() !== "";
-  const rowEmpty = (row) => Array.from(row.querySelectorAll("[data-advance-field]")).every((input) => input.value.trim() === "");
+  const nameBox = (row) => row.querySelector('[data-advance-field="name"]');
+  const rowEmpty = (row) =>
+    Array.from(row.querySelectorAll("[data-advance-field], [data-guarantee-field]")).every((input) => input.value.trim() === "");
+  const itemEmpty = (item) => Array.from(item.querySelectorAll("[data-guarantee-field]")).every((input) => input.value.trim() === "");
   for (const guarantee of directorsGuarantees) {
     let row;
     if (!box("addDirectorsAdvance")) {
       row = advanceRows()[0];
     } else {
       const rows = Array.from(advanceRows());
-      row = rows.find((candidate) => boxOf(candidate, "name").value.trim() === guarantee.name) ?? rows.find(rowEmpty);
+      row = rows.find((candidate) => nameBox(candidate).value.trim() === guarantee.name) ?? rows.find(rowEmpty);
       if (!row && rows.length < MAX_DIRECTORS_ADVANCES) {
         box("addDirectorsAdvance").click();
         row = Array.from(advanceRows()).at(-1);
       }
     }
-    if (!row || holdsGuarantee(row)) continue;
-    if (boxOf(row, "name")) boxOf(row, "name").value = oneLine(guarantee.name);
-    boxOf(row, "guaranteeTerms").value = oneLine(guarantee.terms);
-    boxOf(row, "guaranteeMaximumLiability").value = String(guarantee.maximumLiability);
-    boxOf(row, "guaranteeAmountPaid").value = guarantee.amountPaid === undefined ? "" : String(guarantee.amountPaid);
-    row.querySelector(".directors-guarantee").open = true;
+    if (!row) continue;
+    if (nameBox(row)) nameBox(row).value = oneLine(guarantee.name);
+    const disclosure = row.querySelector(".directors-guarantee");
+    const item =
+      Array.from(row.querySelectorAll(".directors-guarantee-item")).find(itemEmpty) ??
+      window.accountsFormSections.addGuaranteeItem(disclosure);
+    const field = (name) => item.querySelector(`[data-guarantee-field="${name}"]`);
+    field("terms").value = oneLine(guarantee.terms);
+    field("maximumLiability").value = String(guarantee.maximumLiability);
+    field("amountPaid").value = guarantee.amountPaid === undefined ? "" : String(guarantee.amountPaid);
+    disclosure.open = true;
     taken.push(guarantee);
   }
   return taken;

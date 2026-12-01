@@ -191,11 +191,14 @@ test.describe("Revising micro-entity accounts without a change", () => {
     ["in English", {}],
     ["in Welsh", { language: "cy" }],
   ]) {
-    test(`refiles the guarantee given for the director, with no advance, as filed, ${label}`, async ({ page }) => {
+    test(`refiles both guarantees given for the director, with no advance, as filed, ${label}`, async ({ page }) => {
       const base = microInput("micro-entity-accounts");
       const input = {
         ...base,
-        directorsGuarantees: [{ name: base.directorName, terms: "A lease the director signed.", maximumLiability: 12000, amountPaid: 0 }],
+        directorsGuarantees: [
+          { name: base.directorName, terms: "A lease the director signed.", maximumLiability: 12000, amountPaid: 0 },
+          { name: base.directorName, terms: "The director's car finance.", maximumLiability: 9000 },
+        ],
       };
       const { original, revised } = await refileUnchanged(page, input, options);
       expect(notesOf(original).directorsGuarantees).toEqual(input.directorsGuarantees);

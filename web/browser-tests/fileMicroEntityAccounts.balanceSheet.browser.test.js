@@ -266,17 +266,24 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     expect(xhtml).toMatch(/name="direp:MaximumLiabilityUnderSpecificGuaranteeDirectors" contextRef="[^"]+"[^>]*>15,000</);
   });
 
-  test("a guarantee for the director with the advance boxes left empty sends the guarantee and no advance", async ({ page }) => {
+  test("two guarantees for the director with the advance boxes left empty send both guarantees and no advance", async ({ page }) => {
     await openFormView(page);
     await fillForm(page, CONSISTENT_YEARS);
     await page.locator(".directors-guarantee summary").click();
     await page.fill("#directorsGuaranteeTerms", "A lease the director signed.");
     await page.fill("#directorsGuaranteeMaximum", "12,000");
+    await page.getByRole("button", { name: "Add another guarantee" }).click();
+    const second = page.locator(".directors-guarantee-item").nth(1);
+    await second.locator('[data-guarantee-field="terms"]').fill("The director's car finance.");
+    await second.locator('[data-guarantee-field="maximumLiability"]').fill("9,000");
     await page.click("#previewBtn");
     await expect(page.locator("#previewView")).toBeVisible();
     const [accounts] = await page.evaluate(() => window.rendered);
     expect(accounts).not.toHaveProperty("directorsAdvances");
-    expect(accounts.directorsGuarantees).toEqual([{ name: "Jo Director", terms: "A lease the director signed.", maximumLiability: 12000 }]);
+    expect(accounts.directorsGuarantees).toEqual([
+      { name: "Jo Director", terms: "A lease the director signed.", maximumLiability: 12000 },
+      { name: "Jo Director", terms: "The director's car finance.", maximumLiability: 9000 },
+    ]);
   });
 
   test("a commitment needs its total before the preview, and the commitment and the arrangement reach the request", async ({ page }) => {

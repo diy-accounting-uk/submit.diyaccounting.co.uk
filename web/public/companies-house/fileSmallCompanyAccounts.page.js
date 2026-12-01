@@ -186,11 +186,11 @@ function readDirectorsAdvances() {
   return advances.length ? advances : undefined;
 }
 
-// One guarantee for each advance row that gives one, for the director the row names, with or without an advance.
+// The guarantees each advance row gives, for the director the row names, with or without an advance.
 function readDirectorsGuarantees() {
-  const guarantees = Array.from(document.querySelectorAll(".directors-advance-row"))
-    .map((row) => window.accountsFormSections.readRowGuarantee(row, row.querySelector('[data-advance-field="name"]').value.trim()))
-    .filter(Boolean);
+  const guarantees = Array.from(document.querySelectorAll(".directors-advance-row")).flatMap((row) =>
+    window.accountsFormSections.readRowGuarantees(row, row.querySelector('[data-advance-field="name"]').value.trim()),
+  );
   return guarantees.length ? guarantees : undefined;
 }
 
@@ -221,6 +221,16 @@ function removeDirectorsAdvanceRow(row) {
       box.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
+  // A row's guarantees move up with it: the guarantee items of each later row change places with the
+  // row above's, so the removed row's end up in the last row, which goes.
+  for (let index = rows.indexOf(row); index < rows.length - 1; index++) {
+    const upper = rows[index].querySelector(".directors-guarantee-items");
+    const lower = rows[index + 1].querySelector(".directors-guarantee-items");
+    const marker = document.createComment("");
+    upper.replaceWith(marker);
+    lower.replaceWith(upper);
+    marker.replaceWith(lower);
+  }
   rows.at(-1).remove();
   numberDirectorsAdvanceRows();
 }
@@ -243,6 +253,10 @@ function addDirectorsAdvanceRow() {
   const rows = document.getElementById("directorsAdvanceRows");
   const row = rows.querySelector(".directors-advance-row").cloneNode(true);
   row.querySelectorAll(".directors-advance-row__title, .directors-advance-row__remove").forEach((element) => element.remove());
+  row.querySelectorAll(".directors-guarantee-item ~ .directors-guarantee-item").forEach((item) => item.remove());
+  row.querySelectorAll("details").forEach((disclosure) => {
+    disclosure.open = false;
+  });
   directorsAdvanceRowsAdded += 1;
   const suffix = `-${directorsAdvanceRowsAdded + 1}`;
   row.querySelectorAll("[id]").forEach((element) => {

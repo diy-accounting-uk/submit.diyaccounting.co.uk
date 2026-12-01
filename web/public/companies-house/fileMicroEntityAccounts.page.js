@@ -268,11 +268,11 @@ function readDirectorsAdvances() {
   ];
 }
 
-// The guarantee given for the director approving the accounts, with or without an advance.
+// The guarantees given for the director approving the accounts, with or without an advance.
 function readDirectorsGuarantees() {
   const row = document.querySelector(".directors-advance-row");
-  const guarantee = window.accountsFormSections.readRowGuarantee(row, document.getElementById("directorName").value.trim());
-  return guarantee ? [guarantee] : undefined;
+  const guarantees = window.accountsFormSections.readRowGuarantees(row, document.getElementById("directorName").value.trim());
+  return guarantees.length ? guarantees : undefined;
 }
 
 // The first thing wrong with the advance to the director, by the rules the accounts route applies,

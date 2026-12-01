@@ -347,7 +347,7 @@ test.describe("Revising small company accounts without a change", () => {
     expect(notesOf(revised).commitments).toEqual(input.commitments);
   });
 
-  test("refiles the guarantees given for a director with an advance and for one without, as filed", async ({ page }) => {
+  test("refiles the guarantees given for a director with an advance, two of them, and for one without, as filed", async ({ page }) => {
     const [advance] = SMALL_COMPANY_NOTES_CASE_INPUT.directorsAdvances;
     const otherDirector = SMALL_COMPANY_NOTES_CASE_INPUT.directors.find((name) => name !== advance.name);
     const input = {
@@ -355,10 +355,11 @@ test.describe("Revising small company accounts without a change", () => {
       directorsGuarantees: [
         { name: otherDirector, terms: "The director's car finance, to 2028.", maximumLiability: 9000 },
         { name: advance.name, terms: "The director's bank overdraft.", maximumLiability: 5000, amountPaid: 250 },
+        { name: advance.name, terms: "A lease the director signed.", maximumLiability: 12000 },
       ],
     };
     const { original, sent, revised } = await refileUnchanged(page, input);
-    const byName = (rows) => [...rows].sort((a, b) => a.name.localeCompare(b.name));
+    const byName = (rows) => [...rows].sort((a, b) => a.name.localeCompare(b.name) || a.terms.localeCompare(b.terms));
     expect(byName(notesOf(original).directorsGuarantees)).toEqual(byName(input.directorsGuarantees));
     expect(sent.smallCompany.directorsAdvances).toEqual(SMALL_COMPANY_NOTES_CASE_INPUT.directorsAdvances);
     expect(byName(notesOf(revised).directorsGuarantees)).toEqual(byName(input.directorsGuarantees));

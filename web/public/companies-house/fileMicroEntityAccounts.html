@@ -841,60 +841,65 @@ In accordance with your instructions, we have compiled these unaudited financial
                 are any.
               </p>
               <details class="directors-guarantee">
-                <summary>A guarantee given for the director (optional)</summary>
+                <summary>Guarantees given for the director (optional)</summary>
                 <p class="hint">
                   Section 413 asks for the main terms, the maximum liability and any amount the company paid in fulfilling it.
                 </p>
-                <div class="form-group">
-                  <label for="directorsGuaranteeTerms">Main terms of the guarantee</label>
-                  <input type="text" id="directorsGuaranteeTerms" data-advance-field="guaranteeTerms" name="directorsGuaranteeTerms" />
+                <div class="directors-guarantee-items">
+                  <div class="directors-guarantee-item">
+                    <div class="form-group">
+                      <label for="directorsGuaranteeTerms">Main terms of the guarantee</label>
+                      <input type="text" id="directorsGuaranteeTerms" data-guarantee-field="terms" name="directorsGuaranteeTerms" />
+                    </div>
+                    <table class="ledger ledger--one-year">
+                      <thead>
+                        <tr>
+                          <th scope="col">Line</th>
+                          <th scope="col" class="ledger__figure">Amount (£)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">Maximum liability under the guarantee</th>
+                          <td class="ledger__figure">
+                            <label for="directorsGuaranteeMaximum" class="visually-hidden">Maximum liability under the guarantee</label>
+                            <div class="input-prefix input-prefix--amount">
+                              <span class="prefix" aria-hidden="true">£</span
+                              ><input
+                                aria-describedby="ledgerHintAdvances"
+                                type="text"
+                                id="directorsGuaranteeMaximum"
+                                data-guarantee-field="maximumLiability"
+                                name="directorsGuaranteeMaximum"
+                                inputmode="decimal"
+                                data-money="whole-pounds"
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Paid in fulfilling the guarantee in the year</th>
+                          <td class="ledger__figure">
+                            <label for="directorsGuaranteePaid" class="visually-hidden">Paid in fulfilling the guarantee in the year</label>
+                            <div class="input-prefix input-prefix--amount">
+                              <span class="prefix" aria-hidden="true">£</span
+                              ><input
+                                aria-describedby="ledgerHintAdvances"
+                                type="text"
+                                id="directorsGuaranteePaid"
+                                data-guarantee-field="amountPaid"
+                                name="directorsGuaranteePaid"
+                                inputmode="decimal"
+                                data-money="whole-pounds"
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <table class="ledger ledger--one-year">
-                  <thead>
-                    <tr>
-                      <th scope="col">Line</th>
-                      <th scope="col" class="ledger__figure">Amount (£)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Maximum liability under the guarantee</th>
-                      <td class="ledger__figure">
-                        <label for="directorsGuaranteeMaximum" class="visually-hidden">Maximum liability under the guarantee</label>
-                        <div class="input-prefix input-prefix--amount">
-                          <span class="prefix" aria-hidden="true">£</span
-                          ><input
-                            aria-describedby="ledgerHintAdvances"
-                            type="text"
-                            id="directorsGuaranteeMaximum"
-                            data-advance-field="guaranteeMaximumLiability"
-                            name="directorsGuaranteeMaximum"
-                            inputmode="decimal"
-                            data-money="whole-pounds"
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Paid in fulfilling the guarantee in the year</th>
-                      <td class="ledger__figure">
-                        <label for="directorsGuaranteePaid" class="visually-hidden">Paid in fulfilling the guarantee in the year</label>
-                        <div class="input-prefix input-prefix--amount">
-                          <span class="prefix" aria-hidden="true">£</span
-                          ><input
-                            aria-describedby="ledgerHintAdvances"
-                            type="text"
-                            id="directorsGuaranteePaid"
-                            data-advance-field="guaranteeAmountPaid"
-                            name="directorsGuaranteePaid"
-                            inputmode="decimal"
-                            data-money="whole-pounds"
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <button type="button" class="secondary-button directors-guarantee-add">Add another guarantee</button>
               </details>
             </div>
           </section>

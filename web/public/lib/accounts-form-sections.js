@@ -121,16 +121,14 @@
     return undefined;
   }
 
-  const GUARANTEE_FIELDS = ["guaranteeTerms", "guaranteeMaximumLiability", "guaranteeAmountPaid"];
+  const filled = (box) => box.value.trim() !== "";
 
   // Whether one advance row holds an advance: any of its advance boxes filled, or a director named
-  // with no guarantee, so that a row naming a director for a guarantee alone sends no advance.
+  // with no guarantee, so that a row naming a director for guarantees alone sends no advance.
   function advanceRowHoldsAdvance(row) {
     const boxes = Array.from(row.querySelectorAll("[data-advance-field]"));
-    const filled = (box) => box.value.trim() !== "";
-    const advanceBoxes = boxes.filter((box) => box.dataset.advanceField !== "name" && !GUARANTEE_FIELDS.includes(box.dataset.advanceField));
-    if (advanceBoxes.some(filled)) return true;
-    const guaranteeGiven = boxes.some((box) => GUARANTEE_FIELDS.includes(box.dataset.advanceField) && filled(box));
+    if (boxes.some((box) => box.dataset.advanceField !== "name" && filled(box))) return true;
+    const guaranteeGiven = Array.from(row.querySelectorAll("[data-guarantee-field]")).some(filled);
     return !guaranteeGiven && boxes.some((box) => box.dataset.advanceField === "name" && filled(box));
   }
 
@@ -144,19 +142,57 @@
     return extras;
   }
 
-  // The guarantee given for the director an advance row names, as one item of the request's
-  // directorsGuarantees; undefined when the row holds none.
-  function readRowGuarantee(row, name) {
-    const box = (field) => row.querySelector(`[data-advance-field="${field}"]`);
-    if (GUARANTEE_FIELDS.every((field) => box(field).value.trim() === "")) return undefined;
-    const pounds = (field) => window.parseMoneyInput(box(field).value, { wholePounds: true }) ?? 0;
-    return {
-      name,
-      terms: box("guaranteeTerms").value.trim(),
-      maximumLiability: pounds("guaranteeMaximumLiability"),
-      ...(box("guaranteeAmountPaid").value.trim() === "" ? {} : { amountPaid: pounds("guaranteeAmountPaid") }),
-    };
+  // The guarantees given for the director an advance row names, one for each guarantee item that
+  // holds something, as items of the request's directorsGuarantees.
+  function readRowGuarantees(row, name) {
+    return Array.from(row.querySelectorAll(".directors-guarantee-item"))
+      .filter((item) => Array.from(item.querySelectorAll("[data-guarantee-field]")).some(filled))
+      .map((item) => {
+        const box = (field) => item.querySelector(`[data-guarantee-field="${field}"]`);
+        const pounds = (field) => window.parseMoneyInput(box(field).value, { wholePounds: true }) ?? 0;
+        return {
+          name,
+          terms: box("terms").value.trim(),
+          maximumLiability: pounds("maximumLiability"),
+          ...(filled(box("amountPaid")) ? { amountPaid: pounds("amountPaid") } : {}),
+        };
+      });
   }
+
+  let guaranteeItemsAdded = 0;
+
+  // Another guarantee item in a guarantees disclosure: a copy of its first with its own ids, empty,
+  // and a button that takes it away. Answers the new item.
+  function addGuaranteeItem(disclosure) {
+    const items = disclosure.querySelector(".directors-guarantee-items");
+    const item = items.querySelector(".directors-guarantee-item").cloneNode(true);
+    item.querySelectorAll(".directors-guarantee-remove").forEach((button) => button.remove());
+    guaranteeItemsAdded += 1;
+    const suffix = `-g${guaranteeItemsAdded + 1}`;
+    item.querySelectorAll("[id]").forEach((element) => {
+      element.id += suffix;
+    });
+    item.querySelectorAll("[for]").forEach((label) => label.setAttribute("for", label.getAttribute("for") + suffix));
+    item.querySelectorAll("input").forEach((box) => {
+      box.value = "";
+      box.name += suffix;
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary-button directors-guarantee-remove";
+    remove.textContent = siteText("ch.accounts.remove-guarantee", "Remove this guarantee");
+    item.append(remove);
+    items.append(item);
+    return item;
+  }
+
+  // The add and remove buttons of every guarantees disclosure, including those of advance rows added later.
+  document.addEventListener("click", (event) => {
+    const add = event.target.closest?.(".directors-guarantee-add");
+    if (add) addGuaranteeItem(add.closest(".directors-guarantee"));
+    const remove = event.target.closest?.(".directors-guarantee-remove");
+    if (remove) remove.closest(".directors-guarantee-item").remove();
+  });
 
   const COMMITMENT_BOXES = {
     financialCommitments: ["commitmentsFinancialDescription", "commitmentsFinancialAmount"],
@@ -289,7 +325,8 @@ table.statement td.positive { padding-right: 1.5mm; }
     readGoingConcern,
     advanceRowHoldsAdvance,
     readAdvanceWriteOffs,
-    readRowGuarantee,
+    readRowGuarantees,
+    addGuaranteeItem,
     readCommitments,
     requireCommitments,
     requireGoingConcern,
