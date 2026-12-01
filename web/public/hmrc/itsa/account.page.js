@@ -514,16 +514,37 @@ function renderPenalties(penalties) {
   container.replaceChildren(...parts);
 }
 
-// The ways to pay: one panel for the overdue amount and one for the amount payable now, each with
-// its due date, when the customer gave a UTR. This page is the payment's back page.
+// What the customer pays now, from balanceDetails. HMRC's payableAmount is the charges due within
+// 30 days and its overdueAmount the charges already past their due date, so a charge is in one or
+// the other and the amount to pay now is their sum.
+function amountToPayNow(balanceDetails) {
+  const overdue = Number(balanceDetails?.overdueAmount);
+  const payable = Number(balanceDetails?.payableAmount);
+  const parts = [];
+  if (overdue > 0) parts.push({ overdue: true, amount: overdue, dueDate: balanceDetails.earliestPaymentDateOverdue });
+  if (payable > 0) parts.push({ overdue: false, amount: payable, dueDate: balanceDetails.payableDueDate });
+  return { amount: parts.reduce((sum, part) => sum + part.amount, 0), parts };
+}
+
+function partText({ overdue, amount, dueDate }) {
+  const values = { amount: formatAmount(amount), date: dueDate ? formatDate(dueDate) : "" };
+  if (overdue) {
+    return dueDate
+      ? siteText("itsa-account.pay-part-overdue-since", "{amount} overdue since {date}", values)
+      : siteText("itsa-account.pay-part-overdue", "{amount} overdue", values);
+  }
+  return dueDate
+    ? siteText("itsa-account.pay-part-due-by", "{amount} due by {date}", values)
+    : siteText("itsa-account.pay-part-due", "{amount} due soon", values);
+}
+
+// The ways to pay: one panel for the amount to pay now, with its overdue and due-soon parts named
+// beside it, when the customer gave a UTR. This page is the payment's back page.
 async function renderWaysToPay(balanceDetails, utr) {
   const holder = document.getElementById("accountWaysToPay");
   holder.replaceChildren();
-  const dues = [
-    { amount: balanceDetails?.overdueAmount, dueDate: balanceDetails?.earliestPaymentDateOverdue },
-    { amount: balanceDetails?.payableAmount, dueDate: balanceDetails?.payableDueDate },
-  ].filter(({ amount }) => Number(amount) > 0);
-  if (dues.length === 0) return;
+  const { amount, parts } = amountToPayNow(balanceDetails);
+  if (parts.length === 0) return;
   if (!/^\d{10}$/.test(utr || "")) {
     holder.appendChild(
       element(
@@ -536,18 +557,31 @@ async function renderWaysToPay(balanceDetails, utr) {
   }
   try {
     const { renderWaysToPay: renderPanel } = await import("../../widgets/vat-ways-to-pay.js");
-    for (const { amount, dueDate } of dues) {
-      const panel = element("div", { class: "account-ways-to-pay" });
-      holder.appendChild(panel);
-      const shown = await renderPanel(panel, {
-        taxRegime: "SelfAssessment",
-        reference: utr,
-        amountInPence: Math.round(Number(amount) * 100),
-        dueDate,
-        backPath: "hmrc/itsa/account.html",
-      });
-      if (!shown) panel.remove();
+    const panel = element("div", { class: "account-ways-to-pay" });
+    holder.appendChild(panel);
+    const shown = await renderPanel(panel, {
+      taxRegime: "SelfAssessment",
+      reference: utr,
+      amountInPence: Math.round(amount * 100),
+      // An overdue part has no date still to come, so only a bill with nothing overdue names one.
+      dueDate: parts.some((part) => part.overdue) ? undefined : parts[0].dueDate,
+      backPath: "hmrc/itsa/account.html",
+    });
+    if (!shown) {
+      panel.remove();
+      return;
     }
+    const joined = parts.map(partText).join(siteText("itsa-account.pay-parts-join", " and "));
+    panel.prepend(
+      element(
+        "p",
+        { id: "amountToPayParts", class: "amount-to-pay-parts" },
+        siteText("itsa-account.amount-to-pay-now", "To pay now: {amount}. That is {parts}.", {
+          amount: formatAmount(amount),
+          parts: joined,
+        }),
+      ),
+    );
   } catch (error) {
     console.error("The ways to pay could not be shown", error);
   }

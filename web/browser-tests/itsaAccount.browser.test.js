@@ -337,41 +337,41 @@ test.describe("Income Tax account page", () => {
     await page.locator("#developerSection").screenshot({ path: screenshotPath("itsaAccount-developer") });
   });
 
-  test("shows a Self Assessment ways-to-pay panel for the overdue and the payable amounts when a UTR is given", async ({ page }) => {
+  async function loadWithBalance(page, balanceDetails) {
     const balance = getBalanceAndTransactionsForScenario().body;
     await loadAccountPage(page, {
       overrides: {
-        balance: () => ({
-          status: 200,
-          body: {
-            ...balance,
-            balanceDetails: {
-              ...balance.balanceDetails,
-              overdueAmount: 120.5,
-              earliestPaymentDateOverdue: "2026-07-31",
-              payableAmount: 2500,
-              payableDueDate: "2027-01-31",
-            },
-          },
-        }),
+        balance: () => ({ status: 200, body: { ...balance, balanceDetails: { ...balance.balanceDetails, ...balanceDetails } } }),
       },
     });
     await page.locator("#utr").fill("12345 67890");
     await readAccount(page);
+  }
 
-    await expect(page.locator("#accountWaysToPay .account-ways-to-pay")).toHaveText([
-      "Ways to pay 12050 by 2026-07-31",
-      "Ways to pay 250000 by 2027-01-31",
+  const NOTHING_OWED = { overdueAmount: 0, payableAmount: 0 };
+
+  test("shows one ways-to-pay panel for the overdue and the payable amounts together, with its parts named", async ({ page }) => {
+    await loadWithBalance(page, {
+      overdueAmount: 120.5,
+      earliestPaymentDateOverdue: "2026-07-31",
+      payableAmount: 2500,
+      payableDueDate: "2027-01-31",
+    });
+
+    await expect(page.locator("#accountWaysToPay .account-ways-to-pay")).toHaveCount(1);
+    await expect(page.locator("#amountToPayParts")).toHaveText(
+      "To pay now: £2,620.50. That is £120.50 overdue since 31 Jul 2026 and £2,500.00 due by 31 Jan 2027.",
+    );
+    expect(await page.evaluate(() => window.__panels)).toEqual([
+      { taxRegime: "SelfAssessment", reference: "1234567890", amountInPence: 262050, backPath: "hmrc/itsa/account.html" },
     ]);
-    const panels = await page.evaluate(() => window.__panels);
-    expect(panels).toEqual([
-      {
-        taxRegime: "SelfAssessment",
-        reference: "1234567890",
-        amountInPence: 12050,
-        dueDate: "2026-07-31",
-        backPath: "hmrc/itsa/account.html",
-      },
+  });
+
+  test("shows the payable amount alone with the date it is due", async ({ page }) => {
+    await loadWithBalance(page, { ...NOTHING_OWED, payableAmount: 2500, payableDueDate: "2027-01-31" });
+
+    await expect(page.locator("#amountToPayParts")).toHaveText("To pay now: £2,500.00. That is £2,500.00 due by 31 Jan 2027.");
+    expect(await page.evaluate(() => window.__panels)).toEqual([
       {
         taxRegime: "SelfAssessment",
         reference: "1234567890",
@@ -380,6 +380,13 @@ test.describe("Income Tax account page", () => {
         backPath: "hmrc/itsa/account.html",
       },
     ]);
+  });
+
+  test("shows the overdue amount alone with the date it fell due", async ({ page }) => {
+    await loadWithBalance(page, { ...NOTHING_OWED, overdueAmount: 120.5, earliestPaymentDateOverdue: "2026-07-31" });
+
+    await expect(page.locator("#amountToPayParts")).toHaveText("To pay now: £120.50. That is £120.50 overdue since 31 Jul 2026.");
+    expect((await page.evaluate(() => window.__panels))[0].amountInPence).toBe(12050);
   });
 
   test("asks for the UTR in place of a panel when an amount is owed and no UTR is given", async ({ page }) => {
