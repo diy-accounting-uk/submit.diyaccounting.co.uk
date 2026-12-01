@@ -73,7 +73,7 @@ State: gated d6582ba94. PII6 and PII8 (f9c79f9b2) and PII19 and PII18 (d6582ba94
 |---|---|---|---|
 | journals | PII2 | Sonnet | `app/lib/posting-rules.js`, `app/lib/account-classes.js`, `app/lib/calculators/ltd.js`, `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-queries.js` |
 
-State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed and signed on spreadsheets `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02` there); the full router on its tree gave VERDICT GREEN (unit 13340, browser 595; 2026-12-01). W3: PII14's engine part (dynamo) with cedar as integrate-pii14; PII16 on dynamo; PII3 then PII14's workbook part on apex.
+State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed and signed on spreadsheets `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02` there); the full router on its tree gave VERDICT GREEN (unit 13340, browser 595; 2026-12-01). W3 (wave branch `claude/cairn-w03`, worktree `.claude/worktrees/cairn-w03` there): PII14's engine part landed and signed f70358351 (router GREEN); PII16 with cedar as integrate-pii16; PII3 then PII14's workbook part on apex. Built ahead: PII17 (W4) and PII15 (W5) on dynamo; PII7 and PII20 (W4) on blizzard.
 
 **W3** (from W2's gated tip; PII13's design is on `main`)
 
@@ -185,7 +185,7 @@ Built ahead of their waves on the W1 tip, landing in their own wave: GAP13 and G
 
 ISA3 moved from W3 into account-reads: ISA2's handlers fail `hmrcFunctionsCdkRegistration.test.js` until ISA3's stack constructs them (flint, 2026-12-01). `DataStack.java`, `DataNames.java` and the counts in `infra/test/java` are registries in W2 (ISA3 and IAX2), merged by union.
 
-State: building. Wave branch `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02`) from W1's gated tip; landed and signed: CT35a a60fe4aae, CT35d 9cb67ded1, AL42 09cd8cc3c, CT35b 3e3a6f8b3 (the ct-journey and mcp-capacity batches are complete), IAX2 846bafb86, SES1's review tests 76b5360b0. With harbour: integrate-isa3 (ISA2 with ISA3), integrate-gap12, integrate-ip2-fix. To follow: ISA2 with ISA3 (flint), GAP12 (indigo), IAX2 (maple), ip2-fix (dusk, from garnet's review of IP1, IP2 and CT36). Started ahead of W1's gate on its tip `claude/cairn-w01-a114525` (a11452589): account-reads (ISA2 built, ISA3 queued) on flint, ct-journey (CT35a, CT35d, CT35b) on dusk, gaap-going-concern (GAP12) on indigo, mcp-capacity (AL42) on epoch, cis (IAX2) on maple from `claude/harbour-integrate-ses1`.
+State: building. Wave branch `claude/cairn-w02` (worktree `.claude/worktrees/cairn-w02`) from W1's gated tip; landed and signed: CT35a a60fe4aae, CT35d 9cb67ded1, AL42 09cd8cc3c, CT35b 3e3a6f8b3 (the ct-journey and mcp-capacity batches are complete), IAX2 846bafb86, SES1's review tests 76b5360b0, ISA2 and ISA3 f1fa873b8. With harbour: integrate-gap12, integrate-ip2-fix, integrate-iax2-rest, integrate-gap12b, integrate-mkey1, then W2's rolling gate. To follow: ISA2 with ISA3 (flint), GAP12 (indigo), IAX2 (maple), ip2-fix (dusk, from garnet's review of IP1, IP2 and CT36). Started ahead of W1's gate on its tip `claude/cairn-w01-a114525` (a11452589): account-reads (ISA2 built, ISA3 queued) on flint, ct-journey (CT35a, CT35d, CT35b) on dusk, gaap-going-concern (GAP12) on indigo, mcp-capacity (AL42) on epoch, cis (IAX2) on maple from `claude/harbour-integrate-ses1`.
 
 **W3** (from W2's gated tip)
 
