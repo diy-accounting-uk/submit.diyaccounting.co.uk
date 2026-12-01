@@ -387,7 +387,27 @@ describe("the Welsh test-service cases", () => {
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
-  test("the set holds a micro-entity case and a small company case", () => {
-    expect(welshCases.map((testCase) => Boolean(testCase.smallCompany))).toEqual([false, true]);
+  test("the set holds a micro-entity case and a small company case, then each again with another going concern answer", () => {
+    expect(welshCases.map((testCase) => Boolean(testCase.smallCompany))).toEqual([false, true, false, true]);
+    expect(welshCases.map((testCase) => (testCase.smallCompany ?? testCase).goingConcernBasis)).toEqual([
+      "going-concern",
+      "going-concern",
+      "material-uncertainty",
+      "not-going-concern",
+    ]);
+  });
+
+  test.each([
+    ["micro-entity-accounts-material-uncertainty-welsh", "Mae'r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol"],
+    ["small-company-accounts-not-going-concern-welsh", "Nid yw'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol"],
+  ])("%s states the answer in Welsh, with the director's Welsh words tagged", (name, sentence) => {
+    const testCase = welshCases.find((candidate) => candidate.name === name);
+    const { accounts } = accountsOf(testCase);
+    const xhtml = buildAccountsIxbrl(accounts);
+    const answer = testCase.smallCompany ?? testCase;
+    expect(xhtml.replaceAll("&apos;", "'").replaceAll("’", "'")).toContain(sentence);
+    const tagged =
+      /name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="[^"]+">([^<]*)</.exec(xhtml);
+    expect(tagged?.[1]).toBe(answer.goingConcernStatement);
   });
 });

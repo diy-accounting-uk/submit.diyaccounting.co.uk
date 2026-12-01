@@ -54,6 +54,8 @@ const KIND_OF = {
   "micro-entity-accounts-dormant-revised": "dormant-revised",
   "small-company-accounts-full-revised": "small-full-revised",
   "small-company-accounts-filleted-revised": "small-filleted-revised",
+  "micro-entity-accounts-not-going-concern": "micro",
+  "small-company-accounts-full-material-uncertainty": "small-full",
 };
 
 const text = (markup) =>
