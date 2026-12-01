@@ -1894,6 +1894,11 @@ window.WELSH_TEXT = {
     "Nid yw’r blaenswm i {name} yn adio: yn ddyledus ar y dechrau, ynghyd â’r hyn a roddwyd ymlaen llaw, llai’r hyn a ad-dalwyd, a ddilëwyd ac a hepgorwyd yw £{expected}, felly’r swm sy’n ddyledus ar y diwedd yw £{expected}.",
   "ch.notes.figure": "Mae symiau’r blaenswm i {name} yn bunnoedd cyfan, ac nid oes yr un yn llai na dim.",
   "ch.notes.guarantee-figure": "Mae symiau’r warant a roddwyd ar ran {name} mewn punnoedd cyfan, ac nid oes yr un yn llai na dim.",
+  "ch.notes.guarantee-name-missing": "Enwch y cyfarwyddwr y rhoddwyd pob gwarant ar ei ran.",
+  "ch.notes.guarantee-not-a-director":
+    "Mae {name} wedi’i enwi ar gyfer gwarant, ond nid yw ymhlith y cyfarwyddwyr a restrwyd. Ychwanegwch nhw at y cyfarwyddwyr, neu cywirwch yr enw.",
+  "ch.notes.guarantee-not-the-signer":
+    "Mae {name} wedi’i enwi ar gyfer gwarant, ond ar gyfrifon micro-endid mae gwarant yn enwi’r cyfarwyddwr sy’n llofnodi’r cyfrifon, {signer}. Cywirwch yr enw.",
   "ch.notes.guarantee-terms-missing": "Rhowch brif delerau’r warant a roddwyd ar ran {name}.",
   "ch.notes.guarantee-terms-too-long": "Mae prif delerau’r warant a roddwyd ar ran {name} yn {limit} nod ar y mwyaf.",
   "ch.notes.name-missing": "Rhowch enw’r cyfarwyddwr ym mhob rhes blaenswm.",
