@@ -613,6 +613,53 @@ function codingOutAmountsTable(hmrcHeld, user) {
     : noData(siteText("itsa-account.no-coding-out-amounts", "HMRC holds no coding-out amounts for that year."));
 }
 
+// The figures the person sent that HMRC has not matched to a coding-out amount, from either read.
+function unmatchedSubmissionsTable(...results) {
+  const seen = new Set();
+  const rows = [];
+  for (const result of results) {
+    const unmatched = result?.unmatchedCustomerSubmissions || {};
+    for (const [key, label] of codingOutComponents()) {
+      const entries = Array.isArray(unmatched[key]) ? unmatched[key] : unmatched[key] ? [unmatched[key]] : [];
+      for (const entry of entries) {
+        const identity = `${key}:${entry.id}:${entry.submittedOn}:${entry.amount}`;
+        if (seen.has(identity)) continue;
+        seen.add(identity);
+        rows.push(
+          element(
+            "tr",
+            {},
+            element("td", {}, label),
+            element("td", { class: "date-column" }, formatDate(entry.submittedOn)),
+            moneyCell(entry.amount),
+          ),
+        );
+      }
+    }
+  }
+  if (rows.length === 0) return null;
+  return element(
+    "div",
+    { id: "unmatchedSubmissions" },
+    element(
+      "p",
+      {},
+      siteText(
+        "itsa-account.unmatched-submissions",
+        "You sent these figures, and HMRC has not matched them to an amount it collects through your tax code:",
+      ),
+    ),
+    table(
+      [
+        [siteText("itsa-account.col-component", "Amount")],
+        [siteText("itsa-account.col-sent-on", "Sent on")],
+        [siteText("itsa-account.col-figure", "Figure"), "money-column"],
+      ],
+      rows,
+    ),
+  );
+}
+
 function settledValue(result) {
   return result.status === "fulfilled" ? result.value : null;
 }
@@ -637,6 +684,7 @@ function renderCodingOut(amountCodedOut, taxYear, hmrcHeldResult, userResult, st
     amountsFailed
       ? readFailed(siteText("itsa-account.coding-out-read-failed", "Could not read the coding-out amounts from HMRC."))
       : codingOutAmountsTable(settledValue(hmrcHeldResult), settledValue(userResult)),
+    unmatchedSubmissionsTable(settledValue(hmrcHeldResult), settledValue(userResult)),
     element("p", { id: "codingOutOptOut" }, optOut),
   );
 }

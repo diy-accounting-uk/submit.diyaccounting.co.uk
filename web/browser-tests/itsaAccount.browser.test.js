@@ -495,6 +495,18 @@ test.describe("Income Tax account page", () => {
     );
   });
 
+  test("lists the coding-out figures the person sent that HMRC has not matched", async ({ page }) => {
+    await loadAccountPage(page);
+    await readAccount(page);
+
+    const unmatched = page.locator("#unmatchedSubmissions");
+    await expect(unmatched).toContainText("HMRC has not matched them");
+    await expect(unmatched).toContainText("Self Assessment underpayment");
+    await expect(unmatched).toContainText("£12.32");
+    await expect(unmatched).toContainText("PAYE underpayment");
+    await expect(unmatched).toContainText("£71.99");
+  });
+
   test("opens a charge's history from the charge-history route", async ({ page }) => {
     const requests = await loadAccountPage(page);
     await readAccount(page);
