@@ -32011,41 +32011,21 @@ cy = '''Gadewch flwch yn wag os nad yw’n berthnasol. Mae cadw yn disodli’r h
 hash = "c9753759a60d"
 cy = '''Cyfraniadau pensiwn rheolaidd'''
 
-[strings."itsa-reliefs.payments-to-a-registered-pension-scheme-65e09b"]
-hash = "65e09ba50ea4"
-cy = '''Taliadau i gynllun pensiwn cofrestredig sy’n cael rhyddhad treth wrth y ffynhonnell.'''
-
 [strings."itsa-reliefs.one-off-pension-contributions-481575"]
 hash = "48157577c211"
 cy = '''Cyfraniadau pensiwn untro'''
-
-[strings."itsa-reliefs.single-payments-to-a-registered-pension-f77e81"]
-hash = "f77e81697603"
-cy = '''Taliadau sengl i gynllun pensiwn cofrestredig yn ystod y flwyddyn.'''
 
 [strings."itsa-reliefs.retirement-annuity-payments-b0c4f7"]
 hash = "b0c4f717f586"
 cy = '''Taliadau blwydd-dal ymddeol'''
 
-[strings."itsa-reliefs.payments-to-a-retirement-annuity-contract-77b09a"]
-hash = "77b09ad3c52c"
-cy = '''Taliadau i gontract blwydd-dal ymddeol.'''
-
 [strings."itsa-reliefs.payments-to-an-employer-s-scheme-1b0061"]
 hash = "1b00610724df"
 cy = '''Taliadau i gynllun cyflogwr heb ryddhad treth'''
 
-[strings."itsa-reliefs.payments-to-your-employer-s-scheme-c4b888"]
-hash = "c4b888dc6161"
-cy = '''Taliadau i gynllun eich cyflogwr lle na roddwyd rhyddhad treth.'''
-
 [strings."itsa-reliefs.overseas-pension-scheme-contributions-60d6f8"]
 hash = "60d6f8374627"
 cy = '''Cyfraniadau i gynllun pensiwn tramor'''
-
-[strings."itsa-reliefs.payments-to-an-overseas-pension-scheme-a72ce6"]
-hash = "a72ce628f33f"
-cy = '''Taliadau i gynllun pensiwn tramor.'''
 
 [strings."itsa-reliefs.save-pension-contributions-e06468"]
 hash = "e064682081ca"
@@ -32063,49 +32043,25 @@ cy = '''Rhodd Cymorth'''
 hash = "1d4e149a2d5a"
 cy = '''Cyfanswm taliadau Rhodd Cymorth'''
 
-[strings."itsa-reliefs.everything-you-gave-to-charity-under-ae5be6"]
-hash = "ae5be68dbb3c"
-cy = '''Popeth a roesoch i elusen drwy Rodd Cymorth yn ystod y flwyddyn.'''
-
 [strings."itsa-reliefs.one-off-payments-c099c8"]
 hash = "c099c8d97084"
 cy = '''Taliadau untro'''
-
-[strings."itsa-reliefs.the-part-of-the-total-that-975ca9"]
-hash = "975ca97ea1ae"
-cy = '''Y rhan o’r cyfanswm a oedd yn rhoddion sengl.'''
 
 [strings."itsa-reliefs.treated-as-made-in-the-tax-4e5de5"]
 hash = "4e5de5a89025"
 cy = '''Wedi’u trin fel rhai a wnaed yn y flwyddyn dreth cyn hon'''
 
-[strings."itsa-reliefs.gifts-made-after-the-year-end-c031ef"]
-hash = "c031ef8b28b0"
-cy = '''Rhoddion a wnaed ar ôl diwedd y flwyddyn yr ydych yn gofyn i CThEF eu trin fel rhai a wnaed yn y flwyddyn dreth cyn hon.'''
-
 [strings."itsa-reliefs.treated-as-made-in-this-tax-7d0bdf"]
 hash = "7d0bdfad3f75"
 cy = '''Wedi’u trin fel rhai a wnaed yn y flwyddyn dreth hon'''
-
-[strings."itsa-reliefs.gifts-made-in-the-following-tax-5fd2e2"]
-hash = "5fd2e23ca7d1"
-cy = '''Rhoddion a wnaed yn y flwyddyn dreth ganlynol yr ydych yn gofyn i CThEF eu trin fel rhai a wnaed yn y flwyddyn hon.'''
 
 [strings."itsa-reliefs.gifts-of-land-and-buildings-e20b10"]
 hash = "e20b105d981d"
 cy = '''Rhoddion o dir ac adeiladau'''
 
-[strings."itsa-reliefs.the-value-of-land-and-buildings-b23015"]
-hash = "b23015c32c34"
-cy = '''Gwerth y tir a’r adeiladau a roesoch i elusen.'''
-
 [strings."itsa-reliefs.gifts-of-shares-or-securities-7f33df"]
 hash = "7f33df7dbee0"
 cy = '''Rhoddion o gyfranddaliadau neu warannau'''
-
-[strings."itsa-reliefs.the-value-of-shares-or-securities-cce61e"]
-hash = "cce61e08cc8d"
-cy = '''Gwerth y cyfranddaliadau neu’r gwarannau a roesoch i elusen.'''
 
 [strings."itsa-reliefs.gifts-to-charities-outside-the-uk-7e7f46"]
 hash = "7e7f46b91472"
@@ -32118,10 +32074,6 @@ cy = '''Mae CThEF yn derbyn y rhain ar gyfer blynyddoedd treth hyd at 2024-25. G
 [strings."itsa-reliefs.charities-paid-by-gift-aid-payments-9f8e7a"]
 hash = "9f8e7aebe8e0"
 cy = '''Elusennau a dalwyd drwy daliadau Rhodd Cymorth'''
-
-[strings."itsa-reliefs.names-separated-by-commas-e00af0"]
-hash = "e00af0368e8f"
-cy = '''Enwau, wedi’u gwahanu gan atalnodau.'''
 
 [strings."itsa-reliefs.total-paid-to-those-charities-7109a5"]
 hash = "7109a5447757"
@@ -32195,17 +32147,9 @@ cy = '''Budd-daliadau eraill y wladwriaeth'''
 hash = "8169693101a4"
 cy = '''Dyddiad dechrau'''
 
-[strings."itsa-reliefs.the-day-the-benefit-started-use-33b89c"]
-hash = "33b89cc5a38a"
-cy = '''Y diwrnod y dechreuodd y budd-dal. Defnyddiwch y fformat 2024-04-06.'''
-
 [strings."itsa-reliefs.end-date-14303a"]
 hash = "14303aa0c4a0"
 cy = '''Dyddiad gorffen'''
-
-[strings."itsa-reliefs.only-if-the-benefit-has-ended-3d5aa2"]
-hash = "3d5aa299b9cf"
-cy = '''Dim ond os yw’r budd-dal wedi dod i ben. Defnyddiwch y fformat 2025-03-31.'''
 
 [strings."itsa-reliefs.add-state-benefit-47f6e6"]
 hash = "47f6e69c1aea"
@@ -32223,25 +32167,13 @@ cy = '''Mae’n berthnasol os cafodd chi neu’ch partner Fudd-dal Plant ac os o
 hash = "f7004174b430"
 cy = '''Budd-dal Plant a gafwyd'''
 
-[strings."itsa-reliefs.the-total-child-benefit-paid-to-23f163"]
-hash = "23f163c7be5c"
-cy = '''Cyfanswm y Budd-dal Plant a dalwyd i chi neu’ch partner yn y flwyddyn dreth.'''
-
 [strings."itsa-reliefs.number-of-children-03678d"]
 hash = "03678d5d4426"
 cy = '''Nifer y plant'''
 
-[strings."itsa-reliefs.a-whole-number-from-1-to-9226f4"]
-hash = "9226f4b0dd1f"
-cy = '''Rhif cyfan o 1 i 99.'''
-
 [strings."itsa-reliefs.date-child-benefit-stopped-8a35ac"]
 hash = "8a35ac9249ea"
 cy = '''Dyddiad y daeth Budd-dal Plant i ben'''
-
-[strings."itsa-reliefs.only-if-it-stopped-during-the-b6eea0"]
-hash = "b6eea0323af8"
-cy = '''Dim ond os daeth i ben yn ystod y flwyddyn dreth. Defnyddiwch y fformat 2025-01-31.'''
 
 [strings."itsa-reliefs.save-the-charge-ebc390"]
 hash = "ebc390661008"
@@ -32751,3 +32683,95 @@ cy = '''Methu newid y didyniadau CIS.'''
 [strings."itsa-cis.service-delete"]
 hash = "fea1826525dd"
 cy = '''Methu dileu’r didyniadau CIS.'''
+
+[strings."itsa-reliefs.pension-regular-note"]
+hash = "65e09ba50ea4"
+cy = '''Taliadau i gynllun pensiwn cofrestredig sy’n cael rhyddhad treth wrth y ffynhonnell.'''
+
+[strings."itsa-reliefs.pension-one-off-note"]
+hash = "f77e81697603"
+cy = '''Taliadau sengl i gynllun pensiwn cofrestredig yn ystod y flwyddyn.'''
+
+[strings."itsa-reliefs.pension-retirement-annuity-note"]
+hash = "77b09ad3c52c"
+cy = '''Taliadau i gontract blwydd-dal ymddeol.'''
+
+[strings."itsa-reliefs.pension-employers-scheme-note"]
+hash = "c4b888dc6161"
+cy = '''Taliadau i gynllun eich cyflogwr lle na roddwyd rhyddhad treth.'''
+
+[strings."itsa-reliefs.pension-overseas-note"]
+hash = "a72ce628f33f"
+cy = '''Taliadau i gynllun pensiwn tramor.'''
+
+[strings."itsa-reliefs.gift-total-note"]
+hash = "ae5be68dbb3c"
+cy = '''Popeth a roesoch i elusen drwy Rodd Cymorth yn ystod y flwyddyn.'''
+
+[strings."itsa-reliefs.gift-one-off-note"]
+hash = "975ca97ea1ae"
+cy = '''Y rhan o’r cyfanswm a oedd yn rhoddion sengl.'''
+
+[strings."itsa-reliefs.gift-previous-year-note"]
+hash = "c031ef8b28b0"
+cy = '''Rhoddion a wnaed ar ôl diwedd y flwyddyn yr ydych yn gofyn i CThEF eu trin fel rhai a wnaed yn y flwyddyn dreth cyn hon.'''
+
+[strings."itsa-reliefs.gift-specified-year-note"]
+hash = "5fd2e23ca7d1"
+cy = '''Rhoddion a wnaed yn y flwyddyn dreth ganlynol yr ydych yn gofyn i CThEF eu trin fel rhai a wnaed yn y flwyddyn hon.'''
+
+[strings."itsa-reliefs.gift-land-note"]
+hash = "b23015c32c34"
+cy = '''Gwerth y tir a’r adeiladau a roesoch i elusen.'''
+
+[strings."itsa-reliefs.gift-shares-note"]
+hash = "cce61e08cc8d"
+cy = '''Gwerth y cyfranddaliadau neu’r gwarannau a roesoch i elusen.'''
+
+[strings."itsa-reliefs.gift-non-uk-payment-names-note"]
+hash = "1d74f10caa22"
+cy = '''Yr elusennau y tu allan i’r DU y talwyd taliadau Rhodd Cymorth iddynt. Enwau, wedi’u gwahanu gan atalnodau.'''
+
+[strings."itsa-reliefs.gift-non-uk-payment-total-note"]
+hash = "801e2f28a2dd"
+cy = '''Cyfanswm y taliadau Rhodd Cymorth i’r elusennau hynny.'''
+
+[strings."itsa-reliefs.gift-non-uk-gift-names-note"]
+hash = "fefab93a0124"
+cy = '''Yr elusennau y tu allan i’r DU a gafodd roddion o dir, adeiladau, cyfranddaliadau neu warannau. Enwau, wedi’u gwahanu gan atalnodau.'''
+
+[strings."itsa-reliefs.gift-non-uk-gift-total-note"]
+hash = "a2a8ac0a5770"
+cy = '''Cyfanswm gwerth y rhoddion i’r elusennau hynny.'''
+
+[strings."itsa-reliefs.benefit-type-note"]
+hash = "318e4770e662"
+cy = '''Y math o fudd-dal gwladol rydych yn ei ychwanegu.'''
+
+[strings."itsa-reliefs.benefit-start-date-note"]
+hash = "33b89cc5a38a"
+cy = '''Y diwrnod y dechreuodd y budd-dal. Defnyddiwch y fformat 2024-04-06.'''
+
+[strings."itsa-reliefs.benefit-end-date-note"]
+hash = "3d5aa299b9cf"
+cy = '''Dim ond os yw’r budd-dal wedi dod i ben. Defnyddiwch y fformat 2025-03-31.'''
+
+[strings."itsa-reliefs.child-benefit-amount-note"]
+hash = "23f163c7be5c"
+cy = '''Cyfanswm y Budd-dal Plant a dalwyd i chi neu’ch partner yn y flwyddyn dreth.'''
+
+[strings."itsa-reliefs.child-benefit-children-note"]
+hash = "3fb47ac091fb"
+cy = '''Nifer y plant y talwyd y Budd-dal Plant ar eu cyfer: rhif cyfan o 1 i 99.'''
+
+[strings."itsa-reliefs.child-benefit-date-ceased-note"]
+hash = "b6eea0323af8"
+cy = '''Dim ond os daeth i ben yn ystod y flwyddyn dreth. Defnyddiwch y fformat 2025-01-31.'''
+
+[strings."itsa-reliefs.benefit-amount-note"]
+hash = "1fe3135e2cdb"
+cy = '''Cyfanswm y budd-dal hwn a gawsoch yn ystod y flwyddyn dreth.'''
+
+[strings."itsa-reliefs.benefit-tax-paid-note"]
+hash = "4b5a5483b814"
+cy = '''Y dreth a dynnwyd eisoes oddi ar y budd-dal hwn cyn i chi ei gael.'''
