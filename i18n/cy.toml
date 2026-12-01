@@ -31963,3 +31963,88 @@ cy = '''Dywedwch a all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r 
 [strings."ch.accounts.going-concern-describe"]
 hash = "2923a0e3fc7b"
 cy = '''Disgrifiwch yr ansicrwydd perthnasol yn y datganiad busnes gweithredol'''
+
+# == The directors' advances note: amounts written off or waived, and guarantees given for a director, ids ch-micro-entity.*, ch-small-company.* and ch.notes.* ==
+[strings."ch-micro-entity.written-off-in-the-year-f97287"]
+hash = "f9728733606c"
+cy = '''Wedi’u dileu yn y flwyddyn'''
+
+[strings."ch-micro-entity.waived-in-the-year-3d74a9"]
+hash = "3d74a9669408"
+cy = '''Wedi’u hepgor yn y flwyddyn'''
+
+[strings."ch-micro-entity.filling-the-form-from-your-records-f79a0e"]
+hash = "f79a0ecafa05"
+cy = '''Mae llenwi’r ffurflen o’ch cofnodion yn gadael y symiau a ddilëwyd neu a hepgorwyd a’r warant yn wag. Teipiwch nhw pan fo rhai.'''
+
+[strings."ch-micro-entity.section-413-asks-for-the-main-998619"]
+hash = "9986191cafc4"
+cy = '''Mae adran 413 yn gofyn am y prif delerau, yr uchafswm atebolrwydd ac unrhyw swm a dalodd y cwmni i’w chyflawni.'''
+
+[strings."ch-micro-entity.main-terms-of-the-guarantee-3768ae"]
+hash = "3768ae4d8e3e"
+cy = '''Prif delerau’r warant'''
+
+[strings."ch-micro-entity.maximum-liability-under-the-guarantee-8aa8d5"]
+hash = "8aa8d5bd25dc"
+cy = '''Uchafswm yr atebolrwydd o dan y warant'''
+
+[strings."ch-micro-entity.paid-in-fulfilling-the-guarantee-in-58f24d"]
+hash = "58f24d40ea1e"
+cy = '''Swm a dalwyd i gyflawni’r warant yn y flwyddyn'''
+
+[strings."ch-small-company.written-off-in-the-year-f97287"]
+hash = "f9728733606c"
+cy = '''Wedi’u dileu yn y flwyddyn'''
+
+[strings."ch-small-company.waived-in-the-year-3d74a9"]
+hash = "3d74a9669408"
+cy = '''Wedi’u hepgor yn y flwyddyn'''
+
+[strings."ch-small-company.filling-the-form-from-your-records-f79a0e"]
+hash = "f79a0ecafa05"
+cy = '''Mae llenwi’r ffurflen o’ch cofnodion yn gadael y symiau a ddilëwyd neu a hepgorwyd a’r warant yn wag. Teipiwch nhw pan fo rhai.'''
+
+[strings."ch-small-company.section-413-asks-for-the-main-998619"]
+hash = "9986191cafc4"
+cy = '''Mae adran 413 yn gofyn am y prif delerau, yr uchafswm atebolrwydd ac unrhyw swm a dalodd y cwmni i’w chyflawni.'''
+
+[strings."ch-small-company.main-terms-of-the-guarantee-3768ae"]
+hash = "3768ae4d8e3e"
+cy = '''Prif delerau’r warant'''
+
+[strings."ch-small-company.maximum-liability-under-the-guarantee-8aa8d5"]
+hash = "8aa8d5bd25dc"
+cy = '''Uchafswm yr atebolrwydd o dan y warant'''
+
+[strings."ch-small-company.paid-in-fulfilling-the-guarantee-in-58f24d"]
+hash = "58f24d40ea1e"
+cy = '''Swm a dalwyd i gyflawni’r warant yn y flwyddyn'''
+
+[strings."ch-micro-entity.a-guarantee-given-for-the-director-67d438"]
+hash = "67d438c690aa"
+cy = '''Gwarant a roddwyd ar ran y cyfarwyddwr (dewisol)'''
+
+[strings."ch-small-company.a-guarantee-given-for-that-director-944969"]
+hash = "9449693b6aca"
+cy = '''Gwarant a roddwyd ar ran y cyfarwyddwr hwnnw (dewisol)'''
+
+[strings."ch.notes.arithmetic-written-off"]
+hash = "6459fb486a28"
+cy = '''Nid yw’r blaenswm i {name} yn adio: yn ddyledus ar y dechrau, ynghyd â’r hyn a roddwyd ymlaen llaw, llai’r hyn a ad-dalwyd, a ddilëwyd ac a hepgorwyd yw £{expected}, felly’r swm sy’n ddyledus ar y diwedd yw £{expected}.'''
+
+[strings."ch.notes.too-many-guarantees"]
+hash = "2b6182f9f222"
+cy = '''Mae’r nodyn yn rhoi {limit} gwarant ar y mwyaf ar ran {name}.'''
+
+[strings."ch.notes.guarantee-terms-missing"]
+hash = "6ea74a12de69"
+cy = '''Rhowch brif delerau’r warant a roddwyd ar ran {name}.'''
+
+[strings."ch.notes.guarantee-terms-too-long"]
+hash = "6fdd9e507955"
+cy = '''Mae prif delerau’r warant a roddwyd ar ran {name} yn {limit} nod ar y mwyaf.'''
+
+[strings."ch.notes.guarantee-figure"]
+hash = "75bed0392b65"
+cy = '''Mae symiau’r warant a roddwyd ar ran {name} mewn punnoedd cyfan, ac nid oes yr un yn llai na dim.'''
