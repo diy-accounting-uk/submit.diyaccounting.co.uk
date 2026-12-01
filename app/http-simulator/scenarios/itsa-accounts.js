@@ -36,11 +36,11 @@ const ITSA_CONTRACT_OBJECT_NOT_EXIST = {
 
 const balanceAndTransactions = {
   balanceDetails: {
-    payableAmount: -99999999999.99,
-    payableDueDate: "1920-02-29",
-    pendingChargeDueAmount: -99999999999.99,
-    pendingChargeDueDate: "1920-02-29",
-    overdueAmount: -99999999999.99,
+    payableAmount: 2500.0,
+    payableDueDate: "2027-01-31",
+    pendingChargeDueAmount: 1800.0,
+    pendingChargeDueDate: "2027-07-31",
+    overdueAmount: 120.5,
     bcdBalancePerYear: [
       {
         taxYear: "2022-23",
@@ -51,8 +51,8 @@ const balanceAndTransactions = {
         bcdAmount: 1600.12,
       },
     ],
-    earliestPaymentDateOverdue: "1920-02-29",
-    totalBalance: -99999999999.99,
+    earliestPaymentDateOverdue: "2026-07-31",
+    totalBalance: 4420.5,
     amountCodedOut: 3456.67,
     totalBcdBalance: 2600.24,
     totalFormalInformalStandovers: 5009.99,
