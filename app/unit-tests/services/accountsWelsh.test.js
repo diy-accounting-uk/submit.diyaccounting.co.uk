@@ -108,6 +108,12 @@ describe("a document language for the accounts", () => {
     expect(inAccountsLanguage("en", () => accountsText("A phrase nobody translated"))).toBe("A phrase nobody translated");
   });
 
+  test("the going concern wording writes the Welsh apostrophe as ’, as the phrases outside the TIS statements do", () => {
+    const goingConcern = Object.entries(WELSH_ACCOUNTS_TEXT).filter(([english]) => /going concern/i.test(english));
+    expect(goingConcern.length).toBe(4);
+    for (const [english, welsh] of goingConcern) expect(welsh, english).not.toContain("'");
+  });
+
   test("every Welsh wording keeps the values of its English", () => {
     for (const [english, welsh] of Object.entries(WELSH_ACCOUNTS_TEXT)) {
       const names = (text) => (text.match(/\{[a-zA-Z]+\}/g) ?? []).sort();
@@ -398,14 +404,14 @@ describe("the Welsh test-service cases", () => {
   });
 
   test.each([
-    ["micro-entity-accounts-material-uncertainty-welsh", "Mae'r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol"],
-    ["small-company-accounts-not-going-concern-welsh", "Nid yw'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol"],
+    ["micro-entity-accounts-material-uncertainty-welsh", "Mae’r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol"],
+    ["small-company-accounts-not-going-concern-welsh", "Nid yw’r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol"],
   ])("%s states the answer in Welsh, with the director's Welsh words tagged", (name, sentence) => {
     const testCase = welshCases.find((candidate) => candidate.name === name);
     const { accounts } = accountsOf(testCase);
     const xhtml = buildAccountsIxbrl(accounts);
     const answer = testCase.smallCompany ?? testCase;
-    expect(xhtml.replaceAll("&apos;", "'").replaceAll("’", "'")).toContain(sentence);
+    expect(xhtml).toContain(sentence);
     const tagged =
       /name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="[^"]+">([^<]*)</.exec(xhtml);
     expect(tagged?.[1]).toBe(answer.goingConcernStatement);

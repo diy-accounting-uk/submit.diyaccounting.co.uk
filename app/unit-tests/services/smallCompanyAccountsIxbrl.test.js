@@ -1303,7 +1303,7 @@ describe("the going concern basis of a small company's accounts", () => {
     expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("false");
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
     const welsh = inAccountsLanguage("cy", () => buildSmallCompanyAccounts(input));
-    expect(welsh).toContain("oherwydd nad yw'r cyfarwyddwyr yn ystyried bod y cwmni'n fusnes gweithredol: <ix:nonNumeric");
+    expect(welsh).toContain("oherwydd nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol: <ix:nonNumeric");
     expect(welsh).toContain("Maent wedi eu paratoi ar y sail hon: Assets at what they will realise");
   });
 

@@ -212,11 +212,11 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Basis of preparation": "Sail paratoi",
   "Going concern": "Busnes gweithredol",
   "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.":
-    "Mae'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol. Mae'r cyfarwyddwyr wedi ystyried gwybodaeth am ddyfodol y cwmni sy'n cwmpasu o leiaf 12 mis o'r dyddiad y gwnaethant gymeradwyo'r datganiadau ariannol hyn.",
+    "Mae’r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol. Mae’r cyfarwyddwyr wedi ystyried gwybodaeth am ddyfodol y cwmni sy’n cwmpasu o leiaf 12 mis o’r dyddiad y gwnaethant gymeradwyo’r datganiadau ariannol hyn.",
   "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: {uncertainty}":
-    "Mae'r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol a allai fwrw amheuaeth sylweddol ar allu'r cwmni i barhau fel busnes gweithredol: {uncertainty}",
+    "Mae’r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol a allai fwrw amheuaeth sylweddol ar allu’r cwmni i barhau fel busnes gweithredol: {uncertainty}",
   "These financial statements have not been prepared on the going concern basis, because the directors do not regard the company as a going concern: {reason}":
-    "Nid yw'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol, oherwydd nad yw'r cyfarwyddwyr yn ystyried bod y cwmni'n fusnes gweithredol: {reason}",
+    "Nid yw’r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol, oherwydd nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol: {reason}",
   "They have been prepared on this basis: {basis}": "Maent wedi eu paratoi ar y sail hon: {basis}",
   "Tangible fixed assets": "Asedau sefydlog diriaethol",
   "Intangible assets": "Asedau anniriaethol",
