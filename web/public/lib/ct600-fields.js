@@ -1602,10 +1602,11 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
     reference: "μPL G",
     termSource: REGULATIONS_URL,
     source: {
-      thisYear: sheetCell("PubP&L!F50"),
+      thisYear: sheetCell("CorporationTax!K35"),
       lastYear: sheetCell("PubP&L!B50"),
-      workbookLabel: "Corporation tax",
-      differenceNote: 'The spreadsheet calls this "Corporation tax". The format calls it "Tax".',
+      workbookLabel: "Corporation Tax chargeable",
+      differenceNote:
+        'The return takes the Corporation Tax chargeable on this period\'s profit (CorporationTax!K35). The profit and loss account\'s "Corporation tax" (PubP&L!F50) adds any deferred tax. The format calls it "Tax".',
     },
   },
 ];
@@ -1768,10 +1769,11 @@ export const PROFIT_AND_LOSS_FIELDS = [
     reference: "PL1 13",
     termSource: REGULATIONS_URL,
     source: {
-      thisYear: sheetCell("PubP&L!F50"),
+      thisYear: sheetCell("CorporationTax!K35"),
       lastYear: sheetCell("PubP&L!B50"),
-      workbookLabel: "Corporation tax",
-      differenceNote: 'The spreadsheet calls this "Corporation tax". The format calls it "Tax on profit or loss".',
+      workbookLabel: "Corporation Tax chargeable",
+      differenceNote:
+        'The return takes the Corporation Tax chargeable on this period\'s profit (CorporationTax!K35). The profit and loss account\'s "Corporation tax" (PubP&L!F50) adds any deferred tax. The format calls it "Tax on profit or loss".',
     },
   },
 ];

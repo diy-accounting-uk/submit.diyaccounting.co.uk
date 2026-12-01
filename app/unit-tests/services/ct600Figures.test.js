@@ -153,6 +153,33 @@ describe("deriveCt600FromFigures worked from the precision-code-ltd book", () =>
   });
 });
 
+describe("a Company Tax Return from a book with deferred tax", () => {
+  // The accruals example kept under FRS 102 Section 1A: its asset schedule's net book value runs
+  // ahead of its tax pool, so the accounts charge deferred tax on top of the current tax.
+  function bookWithDeferredTax() {
+    const session = loadDiyaGlData(join(process.cwd(), "fixtures", "diya-gl", "precision-code-ltd-accruals"));
+    session.book.entityInformation["diya-gl:accountsFramework"] = "frs102-section-1a";
+    return session;
+  }
+
+  test("takes the tax line from the current tax (CorporationTax K35), not the published charge with deferred tax (PubP&L F50)", async () => {
+    const session = bookWithDeferredTax();
+    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    expect(bookResults["PubP&L"].F50).toBeGreaterThan(bookResults.CorporationTax.K35);
+    const { figures } = await deriveCompanyTaxReturn(session, COMPANY);
+    const currentTax = Math.round(bookResults.CorporationTax.K35);
+    expect(figures.profitAndLoss.current.tax).toBe(currentTax);
+    expect(figures.profitAndLoss.current.profit).toBe(figures.profitAndLoss.current.profitBeforeTax - currentTax);
+  });
+
+  test("the return's tax charge agrees with the current tax", async () => {
+    const session = bookWithDeferredTax();
+    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const { boxes } = await deriveCompanyTaxReturn(session, COMPANY);
+    expect(Math.abs(boxes[440] - bookResults.CorporationTax.K35)).toBeLessThan(5);
+  });
+});
+
 describe("deriveCt600FromFigures worked from typed figures", () => {
   test("charges the tax from the typed figures with no book and no working sheet", () => {
     const { boxes } = derive(TYPED);
