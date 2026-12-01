@@ -54,6 +54,7 @@ export function changeText(change) {
     case "add_purchase_line":
     case "add_bank_line":
     case "add_payroll_line":
+    case "add_journal_entry":
     case "change_line":
     case "remove_line":
     case "change_payroll_line":

@@ -162,6 +162,7 @@ describe("the hosted tool set", () => {
   it("keeps prod's tool set to the tools prod serves: the DIYA-GL book tools, the derivations and links, the rules, help, deadlines and receipts", () => {
     expect([...hostedToolNames("prod")].sort()).toEqual([
       "add_bank_line",
+      "add_journal_entry",
       "add_payroll_line",
       "add_purchase_line",
       "add_sale_line",
@@ -215,6 +216,7 @@ describe("the hosted tool set", () => {
       "add_purchase_line",
       "add_bank_line",
       "add_payroll_line",
+      "add_journal_entry",
       "change_line",
       "change_payroll_line",
       "remove_line",

@@ -35448,3 +35448,7 @@ cy = '''Lle mae datganiad preifatrwydd PayPal yn ei ddweud'''
 [strings."privacy.paypal-is-its-own-controller-for-af081b"]
 hash = "af081bc2498f"
 cy = '''PayPal yw rheolydd y taliad ei hun; mae ei <a href="https://www.paypal.com/uk/legalhub/paypal/privacy-full" target="_blank" rel="noopener">ddatganiad preifatrwydd</a> (yn Saesneg) yn dweud sut mae’n diogelu trosglwyddiad'''
+
+[strings."records.a-journal-entry-marked-as-an-3f414c"]
+hash = "3f414cb4002e"
+cy = '''Mae cofnod dyddlyfr sydd wedi'i farcio fel croniad neu ragdaliad yn cael ei wrthdroi ar y diwrnod ar ôl diwedd y cyfnod, felly mae anfoneb y flwyddyn nesaf yn cael ei chyfrif yn llawn.'''
