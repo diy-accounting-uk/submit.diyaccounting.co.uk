@@ -326,6 +326,81 @@ test.describe("Income Tax account page", () => {
     await expect(row.locator(".charge-estimate")).toHaveText(" an estimate, until your tax return");
   });
 
+  test("names each penalty's type, status and appeal in words, lists every late update, and shows an accruing penalty's amount", async ({
+    page,
+  }) => {
+    await loadAccountPage(page, {
+      overrides: {
+        penalties: () => ({
+          status: 200,
+          body: {
+            lateSubmissionPenalty: {
+              summary: { activePenaltyPoints: 2 },
+              details: [
+                {
+                  penaltyCategory: "point",
+                  penaltyStatus: "active",
+                  penaltyExpiryDate: "2027-07-31",
+                  lateSubmissions: [
+                    { taxPeriodStartDate: "2025-04-06", taxPeriodEndDate: "2025-07-05" },
+                    { taxPeriodStartDate: "2025-07-06", taxPeriodEndDate: "2025-10-05" },
+                  ],
+                  appealInformation: [{ status: "under-appeal" }],
+                },
+                { penaltyCategory: "charge", penaltyStatus: "inactive", chargeAmount: 200, lateSubmissions: [] },
+              ],
+            },
+            latePaymentPenalty: {
+              details: [
+                {
+                  penaltyCategory: "lpp1",
+                  penaltyStatus: "accruing",
+                  penaltyAmountAccruing: 48.2,
+                  penaltyAmountOutstanding: 0,
+                  principalChargeReference: "XV123451234512",
+                  principalChargeBillingFrom: "2025-04-06",
+                  principalChargeBillingTo: "2026-04-05",
+                },
+                {
+                  penaltyCategory: "lpp2",
+                  penaltyStatus: "posted",
+                  penaltyAmountOutstanding: 75,
+                  appealInformation: [{ status: "cannot-be-appealed" }],
+                },
+              ],
+            },
+          },
+        }),
+      },
+    });
+    await readAccount(page);
+
+    await expect(page.locator("#penaltyPoints")).toHaveText("2 active penalty points.");
+    const [submissionTable, paymentTable] = [
+      page.locator("#penaltiesContent table").nth(0),
+      page.locator("#penaltiesContent table").nth(1),
+    ];
+    const point = submissionTable.locator("tbody tr").nth(0);
+    await expect(point.locator("td").nth(0)).toHaveText("Penalty point");
+    await expect(point.locator("td").nth(1)).toContainText(";");
+    await expect(point.locator("td").nth(2)).toHaveText("Counts towards a penalty");
+    await expect(point.locator("td").nth(5)).toHaveText("Under appeal");
+    const charge = submissionTable.locator("tbody tr").nth(1);
+    await expect(charge.locator("td").nth(0)).toHaveText("Penalty charge");
+    await expect(charge.locator("td").nth(2)).toHaveText("No longer counts");
+    const accruing = paymentTable.locator("tbody tr").nth(0);
+    await expect(accruing.locator("td").nth(0)).toContainText("Tax for");
+    await expect(accruing.locator("td").nth(0)).toContainText("XV123451234512");
+    await expect(accruing.locator("td").nth(1)).toHaveText("First late payment penalty");
+    await expect(accruing.locator("td").nth(2)).toHaveText("Still growing");
+    await expect(accruing.locator("td").nth(4)).toHaveText("£48.20");
+    const posted = paymentTable.locator("tbody tr").nth(1);
+    await expect(posted.locator("td").nth(1)).toHaveText("Second late payment penalty");
+    await expect(posted.locator("td").nth(2)).toHaveText("Charged");
+    await expect(posted.locator("td").nth(4)).toHaveText("£75.00");
+    await expect(posted.locator("td").nth(5)).toHaveText("Cannot be appealed");
+  });
+
   test("lists the payments and repayments on the account apart from the charges", async ({ page }) => {
     await loadAccountPage(page, {
       overrides: {

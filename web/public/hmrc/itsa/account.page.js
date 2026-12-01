@@ -617,6 +617,62 @@ function renderCodingOut(amountCodedOut, taxYear, hmrcHeldResult, userResult, st
   );
 }
 
+// Words for HMRC's penalty enums, called as a row is drawn; HMRC's text stands for a value with none.
+function penaltyWords(value, words) {
+  const entry = words[String(value ?? "")];
+  return entry ? entry() : HmrcDisplayFormat.sentenceCase(value);
+}
+
+function lateSubmissionTypeText(category) {
+  return penaltyWords(category, {
+    point: () => siteText("itsa-account.lsp-point", "Penalty point"),
+    threshold: () => siteText("itsa-account.lsp-threshold", "Penalty point at the threshold"),
+    charge: () => siteText("itsa-account.lsp-charge", "Penalty charge"),
+  });
+}
+
+function lateSubmissionStatusText(status) {
+  return penaltyWords(status, {
+    active: () => siteText("itsa-account.lsp-active", "Counts towards a penalty"),
+    inactive: () => siteText("itsa-account.lsp-inactive", "No longer counts"),
+  });
+}
+
+function latePaymentTypeText(category) {
+  return penaltyWords(category, {
+    lpp1: () => siteText("itsa-account.lpp1", "First late payment penalty"),
+    lpp2: () => siteText("itsa-account.lpp2", "Second late payment penalty"),
+  });
+}
+
+function latePaymentStatusText(status) {
+  return penaltyWords(status, {
+    accruing: () => siteText("itsa-account.lpp-accruing", "Still growing"),
+    posted: () => siteText("itsa-account.lpp-posted", "Charged"),
+  });
+}
+
+function appealText(appealInformation) {
+  const latest = (appealInformation || [])[0];
+  if (!latest) return formatText(undefined);
+  return penaltyWords(latest.status, {
+    "under-appeal": () => siteText("itsa-account.appeal-under", "Under appeal"),
+    "appeal-upheld": () => siteText("itsa-account.appeal-upheld", "Appeal upheld"),
+    "appeal-rejected": () => siteText("itsa-account.appeal-rejected", "Appeal rejected"),
+    "cannot-be-appealed": () => siteText("itsa-account.appeal-not-possible", "Cannot be appealed"),
+  });
+}
+
+function penaltyPointsText(summary) {
+  const points = summary.activePenaltyPoints ?? 0;
+  return summary.regimeThreshold === undefined || summary.regimeThreshold === null
+    ? siteText("itsa-account.penalty-points-only", "{points} active penalty points.", { points })
+    : siteText("itsa-account.penalty-points", "{points} active penalty points of {threshold} before a penalty is charged.", {
+        points,
+        threshold: summary.regimeThreshold,
+      });
+}
+
 function renderPenalties(penalties, failed) {
   const container = document.getElementById("penaltiesContent");
   if (failed) {
@@ -628,38 +684,38 @@ function renderPenalties(penalties, failed) {
   const summary = penalties?.lateSubmissionPenalty?.summary;
   const parts = [];
   parts.push(element("h3", {}, siteText("itsa-account.late-submission", "Late submission")));
-  if (summary) {
-    parts.push(
-      element(
-        "p",
-        { id: "penaltyPoints" },
-        siteText("itsa-account.penalty-points", "{points} active penalty points of {threshold} before a penalty is charged.", {
-          points: summary.activePenaltyPoints ?? 0,
-          threshold: summary.regimeThreshold ?? "-",
-        }),
-      ),
-    );
-  }
+  if (summary) parts.push(element("p", { id: "penaltyPoints" }, penaltyPointsText(summary)));
   parts.push(
     lateSubmissions.length
       ? table(
           [
-            [siteText("itsa-account.col-period", "Period")],
+            [siteText("itsa-account.col-type", "Type")],
+            [siteText("itsa-account.col-periods", "Late updates")],
             [siteText("itsa-account.col-status", "Status")],
             [siteText("itsa-account.col-expires", "Expires")],
             [siteText("itsa-account.col-penalty", "Penalty"), "money-column"],
+            [siteText("itsa-account.col-appeal", "Appeal")],
           ],
-          lateSubmissions.map((penalty) => {
-            const submission = penalty.lateSubmissions?.[0] || {};
-            return element(
+          lateSubmissions.map((penalty) =>
+            element(
               "tr",
               {},
-              element("td", {}, formatDateRange(submission.taxPeriodStartDate, submission.taxPeriodEndDate)),
-              element("td", {}, HmrcDisplayFormat.sentenceCase(penalty.penaltyStatus)),
+              element("td", {}, lateSubmissionTypeText(penalty.penaltyCategory)),
+              element(
+                "td",
+                {},
+                (penalty.lateSubmissions || []).length
+                  ? penalty.lateSubmissions
+                      .map((submission) => formatDateRange(submission.taxPeriodStartDate, submission.taxPeriodEndDate))
+                      .join("; ")
+                  : formatText(undefined),
+              ),
+              element("td", {}, lateSubmissionStatusText(penalty.penaltyStatus)),
               element("td", { class: "date-column" }, formatDate(penalty.penaltyExpiryDate)),
               moneyCell(penalty.chargeAmount),
-            );
-          }),
+              element("td", {}, appealText(penalty.appealInformation)),
+            ),
+          ),
         )
       : noData(siteText("itsa-account.no-late-submission", "No late submission penalties.")),
   );
@@ -669,18 +725,31 @@ function renderPenalties(penalties, failed) {
       ? table(
           [
             [siteText("itsa-account.col-charge", "Charge")],
+            [siteText("itsa-account.col-type", "Type")],
             [siteText("itsa-account.col-status", "Status")],
             [siteText("itsa-account.col-due", "Due")],
-            [siteText("itsa-account.col-outstanding", "Outstanding"), "money-column"],
+            [siteText("itsa-account.col-penalty-amount", "Amount"), "money-column"],
+            [siteText("itsa-account.col-appeal", "Appeal")],
           ],
           latePayments.map((penalty) =>
             element(
               "tr",
               {},
-              element("td", {}, formatText(penalty.principalChargeReference)),
-              element("td", {}, HmrcDisplayFormat.sentenceCase(penalty.penaltyStatus)),
+              element(
+                "td",
+                {},
+                penalty.principalChargeBillingFrom || penalty.principalChargeBillingTo
+                  ? siteText("itsa-account.lpp-charge-for", "Tax for {period}", {
+                      period: formatDateRange(penalty.principalChargeBillingFrom, penalty.principalChargeBillingTo),
+                    })
+                  : formatText(undefined),
+                penalty.principalChargeReference ? element("span", { class: "hint" }, ` ${penalty.principalChargeReference}`) : null,
+              ),
+              element("td", {}, latePaymentTypeText(penalty.penaltyCategory)),
+              element("td", {}, latePaymentStatusText(penalty.penaltyStatus)),
               element("td", { class: "date-column" }, formatDate(penalty.penaltyChargeDueDate)),
-              moneyCell(penalty.penaltyAmountOutstanding),
+              moneyCell(penalty.penaltyStatus === "accruing" ? penalty.penaltyAmountAccruing : penalty.penaltyAmountOutstanding),
+              element("td", {}, appealText(penalty.appealInformation)),
             ),
           ),
         )
