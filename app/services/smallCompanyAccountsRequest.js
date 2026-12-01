@@ -172,6 +172,76 @@ function readControllingParty(values, errorMessages) {
   return { ultimate: values.ultimate === true, ...(name ? { name } : {}) };
 }
 
+// A whole number of pounds that is not negative, or undefined when the field is absent.
+function readOptionalPounds(raw, label, errorMessages) {
+  if (raw === undefined || raw === null || raw === "") return undefined;
+  const numeric = Number(raw);
+  if (!Number.isInteger(numeric) || numeric < 0) {
+    errorMessages.push(`Invalid ${label} - must be a whole number of pounds, not negative`);
+    return undefined;
+  }
+  return numeric;
+}
+
+function readObject(values, label, errorMessages) {
+  if (values === undefined || values === null) return undefined;
+  if (typeof values !== "object" || Array.isArray(values)) {
+    errorMessages.push(`Invalid ${label} - must be an object`);
+    return undefined;
+  }
+  return values;
+}
+
+/**
+ * The Schedule 1 notes of a small company: creditors due after more than five years, secured debts,
+ * exceptional items, events after the period, the parent undertaking, related party transactions
+ * and dividends. Each is left out when the request leaves it out.
+ */
+function readScheduleOneNotes(section, currentBalanceSheet, errorMessages) {
+  const notes = {};
+  const creditorsAfterFiveYears = readOptionalPounds(
+    section.creditorsAfterFiveYears,
+    "smallCompany.creditorsAfterFiveYears",
+    errorMessages,
+  );
+  if (creditorsAfterFiveYears !== undefined) {
+    if (Number.isFinite(currentBalanceSheet.creditorsAfterOneYear) && creditorsAfterFiveYears > currentBalanceSheet.creditorsAfterOneYear) {
+      errorMessages.push(
+        `smallCompany.creditorsAfterFiveYears (${creditorsAfterFiveYears}) must not be more than creditorsAfterOneYear (${currentBalanceSheet.creditorsAfterOneYear})`,
+      );
+    }
+    notes.creditorsAfterFiveYears = creditorsAfterFiveYears;
+  }
+  const secured = readObject(section.securedDebts, "smallCompany.securedDebts", errorMessages);
+  if (secured) {
+    const amount = readOptionalPounds(secured.amount, "smallCompany.securedDebts.amount", errorMessages);
+    const security = requiredText(secured.security, "smallCompany.securedDebts.security", errorMessages);
+    if (amount === undefined) errorMessages.push("Missing smallCompany.securedDebts.amount");
+    if (amount !== undefined && security) notes.securedDebts = { amount, security };
+  }
+  for (const field of ["exceptionalItems", "eventsAfterPeriod", "relatedPartyTransactions"]) {
+    const text = readOptionalText(section[field], `smallCompany.${field}`, errorMessages);
+    if (text) notes[field] = text;
+  }
+  const parent = readObject(section.parentUndertaking, "smallCompany.parentUndertaking", errorMessages);
+  if (parent) {
+    const name = requiredText(parent.name, "smallCompany.parentUndertaking.name", errorMessages);
+    const registeredOffice = readOptionalText(parent.registeredOffice, "smallCompany.parentUndertaking.registeredOffice", errorMessages);
+    if (name) notes.parentUndertaking = { name, ...(registeredOffice ? { registeredOffice } : {}) };
+  }
+  const dividends = readObject(section.dividends, "smallCompany.dividends", errorMessages);
+  if (dividends) {
+    const declared = readOptionalPounds(dividends.declared, "smallCompany.dividends.declared", errorMessages);
+    const unpaidAtPeriodEnd = readOptionalPounds(dividends.unpaidAtPeriodEnd, "smallCompany.dividends.unpaidAtPeriodEnd", errorMessages);
+    if (declared === undefined) errorMessages.push("Missing smallCompany.dividends.declared");
+    if (declared !== undefined && unpaidAtPeriodEnd !== undefined && unpaidAtPeriodEnd > declared) {
+      errorMessages.push(`smallCompany.dividends.unpaidAtPeriodEnd (${unpaidAtPeriodEnd}) must not be more than declared (${declared})`);
+    }
+    if (declared !== undefined) notes.dividends = { declared, ...(unpaidAtPeriodEnd ? { unpaidAtPeriodEnd } : {}) };
+  }
+  return notes;
+}
+
 function readShareCapital(values, calledUpShareCapital, errorMessages) {
   if (values === undefined || values === null) return undefined;
   const { shareClass } = values;
@@ -279,6 +349,7 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
     if (text) policies[field] = text;
   }
   const controllingParty = readControllingParty(section.controllingParty, errorMessages);
+  const scheduleOneNotes = readScheduleOneNotes(section, currentBalanceSheet, errorMessages);
   const directorsAdvances = readDirectorsAdvances(section.directorsAdvances, "smallCompany.directorsAdvances", errorMessages, {
     directorNames: directors,
     amountsOwedByDirectors: currentBalanceSheet.amountsOwedByDirectors ?? 0,
@@ -314,6 +385,7 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
     ...(commitments ? { commitments } : {}),
     ...policies,
     ...(controllingParty ? { controllingParty } : {}),
+    ...scheduleOneNotes,
     ...(directorsAdvances?.length ? { directorsAdvances } : {}),
     ...(directorsGuarantees?.length ? { directorsGuarantees } : {}),
     statementsAccepted: statements,

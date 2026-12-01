@@ -268,6 +268,13 @@ export const CONCEPTS = {
   accumulatedDepreciationPropertyPlantEquipment: { prefix: "core", name: "AccumulatedDepreciationImpairmentPropertyPlantEquipment" },
   depreciationChargePropertyPlantEquipment: { prefix: "core", name: "IncreaseFromDepreciationChargeForYearPropertyPlantEquipment" },
   depreciationDisposalsPropertyPlantEquipment: { prefix: "core", name: "DisposalsDecreaseInDepreciationImpairmentPropertyPlantEquipment" },
+
+  liabilitiesSecuredByAssets: { prefix: "core", name: "LiabilitiesSecuredByAssets" },
+  creditorsComment: { prefix: "core", name: "CreditorsFree-textComment" },
+  exceptionalItemsComment: { prefix: "core", name: "ExceptionalItemsFree-textComment" },
+  nameParentEntity: { prefix: "core", name: "NameParentEntity" },
+  dividendsPaidOnShares: { prefix: "core", name: "DividendsPaidOnShares" },
+  dividendsComment: { prefix: "core", name: "DividendsFree-textComment" },
 };
 
 export const DIMENSIONS = {
@@ -328,6 +335,7 @@ export const MEMBERS = {
   retainedEarningsAccumulatedLosses: { prefix: "core", name: "RetainedEarningsAccumulatedLosses" },
   withinOneYear: { prefix: "core", name: "WithinOneYear" },
   afterOneYear: { prefix: "core", name: "AfterOneYear" },
+  moreThanFiveYears: { prefix: "core", name: "MoreThanFiveYears" },
   currentFinancialInstruments: { prefix: "core", name: "CurrentFinancialInstruments" },
   ukTax: { prefix: "core", name: "UKTax" },
   landBuildings: { prefix: "core", name: "LandBuildings" },

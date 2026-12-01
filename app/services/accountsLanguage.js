@@ -283,6 +283,19 @@ export const WELSH_ACCOUNTS_TEXT = {
     "Nid oes gan y cwmni barti sy’n rheoli yn y pen draw. Ei gyfarwyddwyr sy’n berchen arno, ac nid oes un parti sy’n rheoli.",
   "The company's ultimate controlling party is {name}.": "Parti sy’n rheoli’r cwmni yn y pen draw yw {name}.",
   "The company's controlling party is {name}.": "Parti sy’n rheoli’r cwmni yw {name}.",
+  "Creditors": "Credydwyr",
+  "Creditors falling due after more than five years: £{amount}.": "Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd: £{amount}.",
+  "Debts secured on the company's assets: £{amount}. {security}": "Dyledion wedi’u sicrhau ar asedau’r cwmni: £{amount}. {security}",
+  "Exceptional items": "Eitemau eithriadol",
+  "Events after the reporting period": "Digwyddiadau ar ôl y cyfnod adrodd",
+  "Parent undertaking": "Ymgymeriad rhiant",
+  "The company's parent undertaking is {name}, whose registered office is {office}.":
+    "Ymgymeriad rhiant y cwmni yw {name}, a’i swyddfa gofrestredig yw {office}.",
+  "The company's parent undertaking is {name}.": "Ymgymeriad rhiant y cwmni yw {name}.",
+  "Related party transactions": "Trafodion â phartïon cysylltiedig",
+  "Dividends declared in the {span}: £{amount}.": "Difidendau a ddatganwyd yn ystod y {span}: £{amount}.",
+  "Of these, £{amount} was not yet paid at the balance sheet date and is included in other creditors.":
+    "O’r rhain, nid oedd £{amount} wedi’i dalu eto ar ddyddiad y fantolen ac mae wedi’i gynnwys mewn credydwyr eraill.",
 };
 
 let documentLanguage = "en";

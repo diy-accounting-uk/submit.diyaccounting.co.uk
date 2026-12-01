@@ -431,3 +431,64 @@ describe("services/smallCompanyAccountsRequest commitments", () => {
     expect(validate(sectionFrom(SMALL_COMPANY_CASE_INPUT)).result).not.toHaveProperty("commitments");
   });
 });
+
+describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
+  const notes = (overrides) => validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, overrides));
+
+  test("keeps each note as given, trimmed", () => {
+    const { result, errors } = notes({
+      creditorsAfterFiveYears: 1200,
+      securedDebts: { amount: 1500, security: " A fixed charge over the van. " },
+      exceptionalItems: " Moving costs. ",
+      eventsAfterPeriod: "A new lease.",
+      parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
+      relatedPartyTransactions: "Rent paid to a director.",
+      dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+    });
+    expect(errors).toEqual([]);
+    expect(result).toMatchObject({
+      creditorsAfterFiveYears: 1200,
+      securedDebts: { amount: 1500, security: "A fixed charge over the van." },
+      exceptionalItems: "Moving costs.",
+      eventsAfterPeriod: "A new lease.",
+      parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
+      relatedPartyTransactions: "Rent paid to a director.",
+      dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+    });
+  });
+
+  test("leaves every note out when none is given", () => {
+    const { result } = notes({});
+    for (const field of [
+      "creditorsAfterFiveYears",
+      "securedDebts",
+      "exceptionalItems",
+      "eventsAfterPeriod",
+      "parentUndertaking",
+      "relatedPartyTransactions",
+      "dividends",
+    ]) {
+      expect(result, field).not.toHaveProperty(field);
+    }
+  });
+
+  test("refuses figures and notes that cannot stand", () => {
+    const { errors } = notes({
+      creditorsAfterFiveYears: 999999,
+      securedDebts: { amount: -1 },
+      parentUndertaking: { registeredOffice: "Leeds" },
+      dividends: { declared: 100, unpaidAtPeriodEnd: 200 },
+      exceptionalItems: 7,
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^smallCompany\.creditorsAfterFiveYears \(999999\) must not be more than creditorsAfterOneYear/),
+        "Invalid smallCompany.securedDebts.amount - must be a whole number of pounds, not negative",
+        "Missing smallCompany.securedDebts.security",
+        "Missing smallCompany.parentUndertaking.name",
+        "smallCompany.dividends.unpaidAtPeriodEnd (200) must not be more than declared (100)",
+        "Invalid smallCompany.exceptionalItems - must be text",
+      ]),
+    );
+  });
+});

@@ -21,6 +21,7 @@ import {
 import { CONCEPTS, loadFrcTaxonomyConcepts } from "@app/services/accountsIxbrlCommon.js";
 import { parseXmlDocument } from "@app/lib/xmlDom.js";
 import { ixbrlStructureProblems } from "@app/lib/ixbrlStructure.js";
+import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import {
   SMALL_COMPANY_FORMAT_2_CASE_INPUT,
   SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LABELS,
@@ -1539,5 +1540,90 @@ describe("the commitments and off-balance sheet notes of a small company", () =>
     expect(xhtml).not.toContain("Financial commitments, guarantees and contingencies");
     expect(xhtml).not.toContain("Off-balance sheet arrangements");
     expect(xhtml).not.toContain("ContingentLiabilities");
+  });
+});
+
+describe("the Schedule 1 notes of a small company", () => {
+  const ALL_NOTES = {
+    ...SAMPLE_INPUT,
+    creditorsAfterFiveYears: 1200,
+    securedDebts: { amount: 1500, security: "The bank loan is secured by a fixed charge over the company's van." },
+    exceptionalItems: "A one-off £3,000 cost of moving premises is in administrative expenses.",
+    eventsAfterPeriod: "After the year end the company signed a three-year lease on new premises.",
+    parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
+    relatedPartyTransactions: "The company paid rent of £6,000 to Jo Smith, a director, at market rate.",
+    dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+  };
+
+  test("prints each note with its facts when given", () => {
+    const xhtml = buildSmallCompanyAccounts(ALL_NOTES);
+    for (const heading of [
+      "Creditors",
+      "Exceptional items",
+      "Events after the reporting period",
+      "Parent undertaking",
+      "Related party transactions",
+      "Dividends",
+    ]) {
+      expect(xhtml, heading).toMatch(new RegExp(`<h3>\\d+\\. ${heading}</h3>`));
+    }
+    expect(xhtml).toContain(
+      '<xbrldi:explicitMember dimension="core:MaturitiesOrExpirationPeriodsDimension">core:MoreThanFiveYears</xbrldi:explicitMember>',
+    );
+    expect(nonFractionValue(xhtml, "core:Creditors", "e2026-more-than-five-years")).toBe(1200);
+    expect(nonFractionValue(xhtml, "core:LiabilitiesSecuredByAssets", "e2026")).toBe(1500);
+    expect(visibleFacts(xhtml, "core:CreditorsFree-textComment")[0].textContent).toBe(ALL_NOTES.securedDebts.security);
+    expect(visibleFacts(xhtml, "core:ExceptionalItemsFree-textComment")[0].textContent).toBe(ALL_NOTES.exceptionalItems);
+    expect(visibleFacts(xhtml, "core:NameParentEntity")[0].textContent).toBe("Holdco Limited");
+    expect(xhtml).toContain("whose registered office is 2 High Street, Leeds LS1 1AA.");
+    expect(xhtml).toContain(ALL_NOTES.eventsAfterPeriod);
+    expect(xhtml).toContain(ALL_NOTES.relatedPartyTransactions);
+    expect(nonFractionValue(xhtml, "core:DividendsPaidOnShares", "y2026")).toBe(4000);
+    expect(visibleFacts(xhtml, "core:DividendsFree-textComment")[0].textContent).toBe(
+      "Of these, £1,000 was not yet paid at the balance sheet date and is included in other creditors.",
+    );
+    const known = new Set(loadFrcTaxonomyConcepts());
+    expect(factNames(xhtml).filter((name) => !known.has(name))).toEqual([]);
+    expect(
+      dimensionNames(xhtml)
+        .filter(inFrcBusinessOrCoreTaxonomy)
+        .filter(({ dimension, member }) => !known.has(dimension) || !known.has(member)),
+    ).toEqual([]);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("leaves each note out when it is not given", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    for (const heading of ["Exceptional items", "Events after the reporting period", "Parent undertaking", "Related party transactions"]) {
+      expect(xhtml, heading).not.toMatch(new RegExp(`<h3>\\d+\\. ${heading}</h3>`));
+    }
+    for (const name of [
+      "core:LiabilitiesSecuredByAssets",
+      "core:CreditorsFree-textComment",
+      "core:ExceptionalItemsFree-textComment",
+      "core:NameParentEntity",
+      "core:DividendsPaidOnShares",
+      "core:DividendsFree-textComment",
+    ]) {
+      expect(factNames(xhtml), name).not.toContain(name);
+    }
+    expect(xhtml).not.toContain("core:MoreThanFiveYears");
+  });
+
+  test("prints a parent undertaking with no registered office, and dividends all paid, in the shorter forms", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      parentUndertaking: { name: "Holdco Limited" },
+      dividends: { declared: 4000 },
+    });
+    expect(xhtml).toContain("The company's parent undertaking is ");
+    expect(xhtml).not.toContain("whose registered office is");
+    expect(factNames(xhtml)).not.toContain("core:DividendsFree-textComment");
+  });
+
+  test("writes every note in a Welsh document", () => {
+    const xhtml = inAccountsLanguage("cy", () => buildSmallCompanyAccounts(ALL_NOTES));
+    expect(xhtml).toMatch(/<h3>\d+\. Ymgymeriad rhiant<\/h3>/);
+    expect(xhtml).toContain("Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd");
   });
 });

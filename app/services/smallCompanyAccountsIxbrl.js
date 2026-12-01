@@ -719,6 +719,87 @@ function debtorsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
   });
 }
 
+/**
+ * The Schedule 1 notes a small company gives when it has something to say: creditors due after more
+ * than five years and secured debts, exceptional items, events after the reporting period, the
+ * parent undertaking, related party transactions and dividends. Each is absent when its input is.
+ * @returns {Array<{title: string, html: string}>}
+ */
+export function scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, additionalContexts }) {
+  const notes = [];
+  const creditorsParagraphs = [];
+  if (input.creditorsAfterFiveYears !== undefined) {
+    const contextRef = buildDimensionedContext({
+      additionalContexts,
+      entityIdentifierXml,
+      periodXml: periodXml[refs.currentInstant],
+      dimensionXml: dimensionMemberXml(DIMENSIONS.maturities, MEMBERS.moreThanFiveYears),
+      id: `${refs.currentInstant}-more-than-five-years`,
+    });
+    creditorsParagraphs.push(
+      `<p>${accountsText("Creditors falling due after more than five years: £{amount}.", {
+        amount: money("creditors", contextRef, input.creditorsAfterFiveYears),
+      })}</p>`,
+    );
+  }
+  if (input.securedDebts) {
+    creditorsParagraphs.push(
+      `<p>${accountsText("Debts secured on the company's assets: £{amount}. {security}", {
+        amount: money("liabilitiesSecuredByAssets", refs.currentInstant, input.securedDebts.amount),
+        security: renderTextFact("creditorsComment", refs.currentInstant, input.securedDebts.security),
+      })}</p>`,
+    );
+  }
+  if (creditorsParagraphs.length) notes.push({ title: accountsText("Creditors"), html: creditorsParagraphs.join("\n") });
+  if (input.exceptionalItems) {
+    notes.push({
+      title: accountsText("Exceptional items"),
+      html: `<p>${renderTextFact("exceptionalItemsComment", refs.current, input.exceptionalItems)}</p>`,
+    });
+  }
+  if (input.eventsAfterPeriod) {
+    notes.push({ title: accountsText("Events after the reporting period"), html: `<p>${escapeXmlText(input.eventsAfterPeriod)}</p>` });
+  }
+  if (input.parentUndertaking) {
+    const name = renderTextFact("nameParentEntity", refs.current, input.parentUndertaking.name);
+    notes.push({
+      title: accountsText("Parent undertaking"),
+      html: `<p>${
+        input.parentUndertaking.registeredOffice
+          ? accountsText("The company's parent undertaking is {name}, whose registered office is {office}.", {
+              name,
+              office: escapeXmlText(input.parentUndertaking.registeredOffice),
+            })
+          : accountsText("The company's parent undertaking is {name}.", { name })
+      }</p>`,
+    });
+  }
+  if (input.relatedPartyTransactions) {
+    notes.push({ title: accountsText("Related party transactions"), html: `<p>${escapeXmlText(input.relatedPartyTransactions)}</p>` });
+  }
+  if (input.dividends) {
+    const paragraphs = [
+      `<p>${accountsText("Dividends declared in the {span}: £{amount}.", {
+        span: escapeXmlText(periodSpanWord(input.periodStart, input.periodEnd)),
+        amount: money("dividendsPaidOnShares", refs.current, input.dividends.declared),
+      })}</p>`,
+    ];
+    if (input.dividends.unpaidAtPeriodEnd) {
+      paragraphs.push(
+        `<p>${renderTextFact(
+          "dividendsComment",
+          refs.current,
+          accountsText("Of these, £{amount} was not yet paid at the balance sheet date and is included in other creditors.", {
+            amount: formatMonetary(input.dividends.unpaidAtPeriodEnd),
+          }),
+        )}</p>`,
+      );
+    }
+    notes.push({ title: accountsText("Dividends"), html: paragraphs.join("\n") });
+  }
+  return notes;
+}
+
 function accountingPoliciesNote({ input, refs }) {
   const policies = SMALL_COMPANY_POLICY_FIELDS.filter(({ field }) => input[field]);
   const goingConcern = goingConcernParagraphs(input, refs.current);
@@ -1060,6 +1141,8 @@ export function buildSmallCompanyAccounts(input) {
     }),
   );
   notes.push(...commitmentsNotes({ commitments: input.commitments, refs, entityIdentifierXml, periodXml, additionalContexts }));
+
+  notes.push(...scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, additionalContexts }));
 
   if (showsTaxNote) {
     const taxYears = [
