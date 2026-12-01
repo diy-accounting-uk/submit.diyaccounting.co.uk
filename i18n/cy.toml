@@ -32613,3 +32613,35 @@ cy = '''Mewngofnodwch i gofnodi eich incwm arall'''
 [strings."itsa-income.sign-in-to-tell-hmrc-about-43c685"]
 hash = "43c685dca905"
 cy = '''Mewngofnodwch i roi gwybod i CThEF am eich difidendau, cynilion, tâl cyflogaeth a phensiynau.'''
+
+[strings."itsa-income.delete-employment-confirm-label"]
+hash = "c450e2e25dd2"
+cy = '''Cadarnhau dileu eich swydd yn {name}'''
+
+[strings."itsa-income.delete-employment-confirm"]
+hash = "ba91511a4cd4"
+cy = '''Dileu eich swydd yn {name}? Ni fydd CThEF yn ei dal mwyach.'''
+
+[strings."itsa-income.delete-yes"]
+hash = "7b05a8e35af9"
+cy = '''Ydw, dileu'''
+
+[strings."itsa-income.delete-keep"]
+hash = "183f00f483d3"
+cy = '''Cadw'''
+
+[strings."itsa-income.delete-dividends-confirm-label"]
+hash = "8cf1f5f449b8"
+cy = '''Cadarnhau dileu’r difidendau'''
+
+[strings."itsa-income.delete-dividends-confirm"]
+hash = "913bc043f75d"
+cy = '''Dileu’r difidendau ar gyfer y flwyddyn hon? Ni fydd CThEF yn eu dal mwyach.'''
+
+[strings."itsa-income.delete-pensions-confirm-label"]
+hash = "1a22d3198d5d"
+cy = '''Cadarnhau dileu’r pensiynau tramor'''
+
+[strings."itsa-income.delete-pensions-confirm"]
+hash = "7a0da62f5cb6"
+cy = '''Dileu’r pensiynau tramor ar gyfer y flwyddyn hon? Ni fydd CThEF yn eu dal mwyach.'''

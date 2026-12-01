@@ -306,6 +306,10 @@ test("Click through: Send ITSA other income to HMRC", async ({ page }, testInfo)
     await job.getByRole("button", { name: "Send this job's pay to HMRC" }).click();
     await expectSaved(page, `HMRC has your pay from ${employerName}.`);
     await page.locator(".employment", { hasText: employerName }).getByRole("button", { name: "Delete this job" }).click();
+    await page
+      .getByRole("group", { name: `Confirm deleting your job at ${employerName}` })
+      .getByRole("button", { name: "Yes, delete" })
+      .click();
     await expectSaved(page, `HMRC no longer holds your job at ${employerName}.`);
   });
 
@@ -315,6 +319,7 @@ test("Click through: Send ITSA other income to HMRC", async ({ page }, testInfo)
     await loggedClick(page, "#savePensionsBtn", "Sending the foreign pension to HMRC", { screenshotPath });
     await expectSaved(page, "HMRC has your foreign pension.");
     await loggedClick(page, "#deletePensionsBtn", "Deleting the foreign pensions", { screenshotPath });
+    await page.getByRole("group", { name: "Confirm deleting the foreign pensions" }).getByRole("button", { name: "Yes, delete" }).click();
     await expectSaved(page, "HMRC no longer holds foreign pensions for this year.");
   });
 

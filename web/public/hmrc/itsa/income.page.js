@@ -146,7 +146,15 @@ function renderEmployments(list, payById) {
     );
     if (custom) {
       buttons.append(
-        button(siteText("itsa-income.delete-employment", "Delete this job"), () => handleDeleteEmployment(employmentId, employerName)),
+        button(siteText("itsa-income.delete-employment", "Delete this job"), (event) =>
+          showDeleteConfirm(event.currentTarget, {
+            label: siteText("itsa-income.delete-employment-confirm-label", "Confirm deleting your job at {name}", { name: employerName }),
+            text: siteText("itsa-income.delete-employment-confirm", "Delete your job at {name}? HMRC will no longer hold it.", {
+              name: employerName,
+            }),
+            onYes: () => handleDeleteEmployment(employmentId, employerName),
+          }),
+        ),
       );
     } else {
       buttons.append(
@@ -484,6 +492,27 @@ function handleDeleteEmployment(employmentId, employerName) {
   ensureAuthorizedThen("deleteEmployment", { employmentId, employerName });
 }
 
+// A delete asks first, below the buttons of its section: "Yes, delete" sends it, "Keep" closes
+// the question and returns to the button that opened it. One question shows at a time.
+function showDeleteConfirm(opener, { label, text, onYes }) {
+  document.getElementById("incomeDeleteConfirm")?.remove();
+  const panel = element("div", { "id": "incomeDeleteConfirm", "class": "income-delete-confirm", "role": "group", "aria-label": label });
+  panel.append(element("p", {}, text));
+  const buttons = element("div", { class: "button-group" });
+  const yes = button(siteText("itsa-income.delete-yes", "Yes, delete"), () => {
+    panel.remove();
+    onYes();
+  });
+  const keep = button(siteText("itsa-income.delete-keep", "Keep"), () => {
+    panel.remove();
+    opener.focus();
+  });
+  buttons.append(yes, keep);
+  panel.append(buttons);
+  (opener.closest(".button-group") ?? opener).insertAdjacentElement("afterend", panel);
+  yes.focus();
+}
+
 function handleSavePensions() {
   const countryCode = field("pensionCountry").value.trim().toUpperCase();
   const errors = [];
@@ -527,11 +556,23 @@ function initializePage() {
 
 field("incomeLoadForm").addEventListener("submit", handleLoad);
 field("saveDividendsBtn").addEventListener("click", handleSaveDividends);
-field("deleteDividendsBtn").addEventListener("click", () => ensureAuthorizedThen("deleteDividends", null));
+field("deleteDividendsBtn").addEventListener("click", (event) =>
+  showDeleteConfirm(event.currentTarget, {
+    label: siteText("itsa-income.delete-dividends-confirm-label", "Confirm deleting the dividends"),
+    text: siteText("itsa-income.delete-dividends-confirm", "Delete the dividends for this year? HMRC will no longer hold them."),
+    onYes: () => ensureAuthorizedThen("deleteDividends", null),
+  }),
+);
 field("addAccountBtn").addEventListener("click", handleAddAccount);
 field("addEmploymentBtn").addEventListener("click", handleAddEmployment);
 field("savePensionsBtn").addEventListener("click", handleSavePensions);
-field("deletePensionsBtn").addEventListener("click", () => ensureAuthorizedThen("deletePensions", null));
+field("deletePensionsBtn").addEventListener("click", (event) =>
+  showDeleteConfirm(event.currentTarget, {
+    label: siteText("itsa-income.delete-pensions-confirm-label", "Confirm deleting the foreign pensions"),
+    text: siteText("itsa-income.delete-pensions-confirm", "Delete the foreign pensions for this year? HMRC will no longer hold them."),
+    onYes: () => ensureAuthorizedThen("deletePensions", null),
+  }),
+);
 field("nino").addEventListener("input", (event) => {
   event.target.value = event.target.value.toUpperCase();
 });
