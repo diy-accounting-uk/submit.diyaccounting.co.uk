@@ -2456,7 +2456,7 @@ function renderAgentAuthorisation() {
       id: "agentAuthorised",
       label: siteText(
         "ch.ct.agent-authorised",
-        "The company has authorised this practice to act for it for Corporation Tax (form 64-8 or online), and has approved this return.",
+        "The company has authorised this practice to act for it for Corporation Tax (form 64-8 or online). The practice keeps a copy of this return, and the company's proper officer has confirmed in writing that the return is correct and complete.",
       ),
     }),
   );
@@ -2475,7 +2475,7 @@ function agentProblem() {
   if (!element("agentAuthorised").checked)
     return siteText(
       "ch.ct.confirm-authorised",
-      "Confirm that the company has authorised the practice for Corporation Tax and has approved this return.",
+      "Confirm that the company has authorised the practice for Corporation Tax, that the practice keeps a copy of this return, and that the company's proper officer has confirmed in writing that the return is correct and complete.",
     );
   return null;
 }
