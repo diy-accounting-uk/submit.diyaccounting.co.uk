@@ -187,6 +187,7 @@ delete_wave "Phase 4" \
   "${PREFIX}HmrcStack:eu-west-2" \
   "${PREFIX}HmrcItsaStack:eu-west-2" \
   "${PREFIX}HmrcItsaPropertyStack:eu-west-2" \
+  "${PREFIX}HmrcItsaReliefsStack:eu-west-2" \
   "${PREFIX}CompaniesHouseStack:eu-west-2" \
   "${PREFIX}AccountStack:eu-west-2" \
   "${PREFIX}BillingStack:eu-west-2" \

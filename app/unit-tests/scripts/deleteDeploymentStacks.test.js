@@ -21,6 +21,7 @@ const PHASE_4 = [
   "HmrcStack",
   "HmrcItsaStack",
   "HmrcItsaPropertyStack",
+  "HmrcItsaReliefsStack",
   "CompaniesHouseStack",
   "AccountStack",
   "BillingStack",

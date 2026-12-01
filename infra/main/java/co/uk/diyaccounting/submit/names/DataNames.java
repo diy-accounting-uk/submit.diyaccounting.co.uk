@@ -6,6 +6,8 @@
 package co.uk.diyaccounting.submit.names;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class DataNames {
 
@@ -64,6 +66,7 @@ public class DataNames {
     public String hmrcItsaTaxLiabilityAdjustmentsGetAsyncRequestsTableName;
     public String hmrcItsaTaxLiabilityAdjustmentsPutAsyncRequestsTableName;
     public String hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName;
+    public final Map<String, String> hmrcItsaReliefsAsyncRequestsTableNames = new LinkedHashMap<>();
     public String companiesHouseAccountsAsyncRequestsTableName;
     public String hmrcApiRequestsTableName;
     public String passesTableName;
@@ -190,6 +193,11 @@ public class DataNames {
                 "%s-hmrc-itsa-tax-liability-adjustments-put-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName =
                 "%s-hmrc-itsa-tax-liability-adjustments-delete-async-requests".formatted(root.envResourceNamePrefix);
+        for (var definition : HmrcItsaReliefsNames.DEFINITIONS) {
+            this.hmrcItsaReliefsAsyncRequestsTableNames.put(
+                    definition.handlerBaseName(),
+                    "%s-%s-async-requests".formatted(root.envResourceNamePrefix, definition.dashedName()));
+        }
         this.companiesHouseAccountsAsyncRequestsTableName =
                 "%s-companies-house-accounts-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcApiRequestsTableName = "%s-hmrc-api-requests".formatted(root.envResourceNamePrefix);

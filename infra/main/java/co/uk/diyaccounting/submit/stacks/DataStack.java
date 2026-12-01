@@ -26,6 +26,8 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.ensureTableWithoutPointIn
 import static co.uk.diyaccounting.submit.utils.KindCdk.ensureTimeToLive;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import co.uk.diyaccounting.submit.names.HmrcItsaReliefsNames;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.immutables.value.Value;
@@ -99,6 +101,7 @@ public class DataStack extends Stack {
     public ITable hmrcItsaTaxLiabilityAdjustmentsGetAsyncRequestsTable;
     public ITable hmrcItsaTaxLiabilityAdjustmentsPutAsyncRequestsTable;
     public ITable hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTable;
+    public final Map<String, ITable> hmrcItsaReliefsAsyncRequestsTables = new LinkedHashMap<>();
     public ITable companiesHouseAccountsAsyncRequestsTable;
     public ITable hmrcApiRequestsTable;
     public ITable passesTable;
@@ -1052,6 +1055,26 @@ public class DataStack extends Stack {
         infof(
                 "Ensured HMRC ITSA tax liability adjustments DELETE async requests DynamoDB table with name %s",
                 props.sharedNames().data.hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName);
+
+        // HMRC ITSA reliefs, Gift Aid, state benefits and Child Benefit charge async request storage
+        for (var definition : HmrcItsaReliefsNames.DEFINITIONS) {
+            var tableName = props.sharedNames()
+                    .data
+                    .hmrcItsaReliefsAsyncRequestsTableNames
+                    .get(definition.handlerBaseName());
+            var idSuffix = definition.handlerBaseName().substring(0, 1).toUpperCase()
+                    + definition.handlerBaseName().substring(1);
+            this.hmrcItsaReliefsAsyncRequestsTables.put(
+                    definition.handlerBaseName(),
+                    ensureTable(
+                            this,
+                            props.resourceNamePrefix() + "-" + idSuffix + "AsyncRequestsTable",
+                            tableName,
+                            "hashedSub",
+                            "requestId"));
+            ensureTimeToLive(this, props.resourceNamePrefix() + "-" + idSuffix + "AsyncTTL", tableName, "ttl");
+            infof("Ensured %s async requests DynamoDB table with name %s", definition.handlerBaseName(), tableName);
+        }
 
         // Companies House accounts filing async request storage - the submission-number counter
         // allocateSubmissionNumber() increments also lives here, keyed apart from any real

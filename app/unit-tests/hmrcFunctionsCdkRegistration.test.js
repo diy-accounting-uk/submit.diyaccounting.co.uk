@@ -20,6 +20,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..", "..");
 const HANDLERS_DIR = resolve(ROOT, "app/functions/hmrc");
 const STACKS_DIR = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/stacks");
+const NAMES_DIR = resolve(ROOT, "infra/main/java/co/uk/diyaccounting/submit/names");
 
 // Handlers here are invoked some way other than an API Gateway route built from
 // `<handlerBaseName>IngestLambdaFunctionName`, so they have no construct to find by that name.
@@ -52,6 +53,12 @@ function allStacksSourceText() {
     .join("\n");
 }
 
+// HmrcItsaReliefsStack builds one Lambda pair per entry of HmrcItsaReliefsNames.DEFINITIONS, so a
+// handler listed there is registered through that loop and its field name appears nowhere.
+function reliefsDefinitionsText() {
+  return readFileSync(resolve(NAMES_DIR, "HmrcItsaReliefsNames.java"), "utf8");
+}
+
 describe("app/functions/hmrc handlers are registered in the CDK", () => {
   it("has a stack construct referencing every handler's ingest function name", () => {
     const stacksText = allStacksSourceText();
@@ -61,7 +68,9 @@ describe("app/functions/hmrc handlers are registered in the CDK", () => {
       if (EXEMPT_HANDLERS.has(baseName)) continue;
       const registeredName = FIELD_NAME_OVERRIDES[baseName] ?? baseName;
       const fieldName = `${registeredName}IngestLambdaFunctionName`;
-      if (!stacksText.includes(fieldName)) {
+      const builtFromDefinitions =
+        stacksText.includes("HmrcItsaReliefsNames.DEFINITIONS") && reliefsDefinitionsText().includes(`"${baseName}",`);
+      if (!stacksText.includes(fieldName) && !builtFromDefinitions) {
         offenders.push(`${baseName}: no stack references sharedNames().${fieldName} -- the Lambda has a file but no CDK construct`);
       }
     }
