@@ -1094,78 +1094,89 @@ In accordance with your instructions, we have compiled these unaudited financial
                 rhai.
               </p>
               <details class="directors-guarantee">
-                <summary data-i18n="ch-micro-entity.a-guarantee-given-for-the-director-67d438">
-                  Gwarant a roddwyd ar ran y cyfarwyddwr (dewisol)
+                <summary data-i18n="ch-micro-entity.guarantees-given-for-the-director-optional-602a01">
+                  Gwarantau a roddwyd ar ran y cyfarwyddwr (dewisol)
                 </summary>
                 <p data-i18n="ch-micro-entity.section-413-asks-for-the-main-998619" class="hint">
                   Mae adran 413 yn gofyn am y prif delerau, yr uchafswm atebolrwydd ac unrhyw swm a dalodd y cwmni i’w chyflawni.
                 </p>
-                <div class="form-group">
-                  <label data-i18n="ch-micro-entity.main-terms-of-the-guarantee-3768ae" for="directorsGuaranteeTerms"
-                    >Prif delerau’r warant</label
-                  >
-                  <input type="text" id="directorsGuaranteeTerms" data-advance-field="guaranteeTerms" name="directorsGuaranteeTerms" />
+                <div class="directors-guarantee-items">
+                  <div class="directors-guarantee-item">
+                    <div class="form-group">
+                      <label data-i18n="ch-micro-entity.main-terms-of-the-guarantee-3768ae" for="directorsGuaranteeTerms"
+                        >Prif delerau’r warant</label
+                      >
+                      <input type="text" id="directorsGuaranteeTerms" data-guarantee-field="terms" name="directorsGuaranteeTerms" />
+                    </div>
+                    <table class="ledger ledger--one-year">
+                      <thead>
+                        <tr>
+                          <th data-i18n="ch-micro-entity.line-d7852c" scope="col">Llinell</th>
+                          <th data-i18n="ch-micro-entity.amount-2d7841" scope="col" class="ledger__figure">Swm (£)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th data-i18n="ch-micro-entity.maximum-liability-under-the-guarantee-8aa8d5" scope="row">
+                            Uchafswm yr atebolrwydd o dan y warant
+                          </th>
+                          <td class="ledger__figure">
+                            <label
+                              data-i18n="ch-micro-entity.maximum-liability-under-the-guarantee-8aa8d5"
+                              for="directorsGuaranteeMaximum"
+                              class="visually-hidden"
+                              >Uchafswm yr atebolrwydd o dan y warant</label
+                            >
+                            <div class="input-prefix input-prefix--amount">
+                              <span class="prefix" aria-hidden="true">£</span
+                              ><input
+                                aria-describedby="ledgerHintAdvances"
+                                type="text"
+                                id="directorsGuaranteeMaximum"
+                                data-guarantee-field="maximumLiability"
+                                name="directorsGuaranteeMaximum"
+                                inputmode="decimal"
+                                data-money="whole-pounds"
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <th data-i18n="ch-micro-entity.paid-in-fulfilling-the-guarantee-in-58f24d" scope="row">
+                            Swm a dalwyd i gyflawni’r warant yn y flwyddyn
+                          </th>
+                          <td class="ledger__figure">
+                            <label
+                              data-i18n="ch-micro-entity.paid-in-fulfilling-the-guarantee-in-58f24d"
+                              for="directorsGuaranteePaid"
+                              class="visually-hidden"
+                              >Swm a dalwyd i gyflawni’r warant yn y flwyddyn</label
+                            >
+                            <div class="input-prefix input-prefix--amount">
+                              <span class="prefix" aria-hidden="true">£</span
+                              ><input
+                                aria-describedby="ledgerHintAdvances"
+                                type="text"
+                                id="directorsGuaranteePaid"
+                                data-guarantee-field="amountPaid"
+                                name="directorsGuaranteePaid"
+                                inputmode="decimal"
+                                data-money="whole-pounds"
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <table class="ledger ledger--one-year">
-                  <thead>
-                    <tr>
-                      <th data-i18n="ch-micro-entity.line-d7852c" scope="col">Llinell</th>
-                      <th data-i18n="ch-micro-entity.amount-2d7841" scope="col" class="ledger__figure">Swm (£)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th data-i18n="ch-micro-entity.maximum-liability-under-the-guarantee-8aa8d5" scope="row">
-                        Uchafswm yr atebolrwydd o dan y warant
-                      </th>
-                      <td class="ledger__figure">
-                        <label
-                          data-i18n="ch-micro-entity.maximum-liability-under-the-guarantee-8aa8d5"
-                          for="directorsGuaranteeMaximum"
-                          class="visually-hidden"
-                          >Uchafswm yr atebolrwydd o dan y warant</label
-                        >
-                        <div class="input-prefix input-prefix--amount">
-                          <span class="prefix" aria-hidden="true">£</span
-                          ><input
-                            aria-describedby="ledgerHintAdvances"
-                            type="text"
-                            id="directorsGuaranteeMaximum"
-                            data-advance-field="guaranteeMaximumLiability"
-                            name="directorsGuaranteeMaximum"
-                            inputmode="decimal"
-                            data-money="whole-pounds"
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th data-i18n="ch-micro-entity.paid-in-fulfilling-the-guarantee-in-58f24d" scope="row">
-                        Swm a dalwyd i gyflawni’r warant yn y flwyddyn
-                      </th>
-                      <td class="ledger__figure">
-                        <label
-                          data-i18n="ch-micro-entity.paid-in-fulfilling-the-guarantee-in-58f24d"
-                          for="directorsGuaranteePaid"
-                          class="visually-hidden"
-                          >Swm a dalwyd i gyflawni’r warant yn y flwyddyn</label
-                        >
-                        <div class="input-prefix input-prefix--amount">
-                          <span class="prefix" aria-hidden="true">£</span
-                          ><input
-                            aria-describedby="ledgerHintAdvances"
-                            type="text"
-                            id="directorsGuaranteePaid"
-                            data-advance-field="guaranteeAmountPaid"
-                            name="directorsGuaranteePaid"
-                            inputmode="decimal"
-                            data-money="whole-pounds"
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <button
+                  data-i18n="ch-micro-entity.add-another-guarantee-942259"
+                  type="button"
+                  class="secondary-button directors-guarantee-add"
+                >
+                  Ychwanegu gwarant arall
+                </button>
               </details>
             </div>
           </section>

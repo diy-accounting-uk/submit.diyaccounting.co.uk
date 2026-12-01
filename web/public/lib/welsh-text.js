@@ -254,6 +254,7 @@ window.WELSH_TEXT = {
   "ch.accounts.not-finished": "Mae’r cyfrifon gan Dŷ’r Cwmnïau ac nid yw wedi gorffen eu gwirio.",
   "ch.accounts.preview-failed": "Methwyd â chreu’r rhagolwg o’r cyfrifon.",
   "ch.accounts.rejected": "Gwrthododd Tŷ’r Cwmnïau y cyfrifon.",
+  "ch.accounts.remove-guarantee": "Dileu’r warant hon",
   "ch.accounts.status-line": "Statws: {status}. Rhif cyflwyno {number}.",
   "ch.accounts.unknown-error": "gwall anhysbys",
   "ch.address.country": "Gwlad",
