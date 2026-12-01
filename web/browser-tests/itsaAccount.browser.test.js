@@ -194,7 +194,8 @@ test.describe("Income Tax account page", () => {
 
     const charges = page.locator("#chargesContent");
     await expect(charges.locator("h3")).toHaveText(["Tax year 2020-21"]);
-    await expect(charges).toContainText("ITSA- POA 1");
+    await expect(charges).toContainText("First payment on account");
+    await expect(charges).not.toContainText("ITSA- POA 1");
     await expect(charges).toContainText("collected through your tax code");
     await expect(charges).toContainText("£5,009.99");
 
@@ -229,6 +230,45 @@ test.describe("Income Tax account page", () => {
     expectCleanFigures(expect, (await page.locator("#accountResults td").allInnerTexts()).join(" "));
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.locator("#accountResults").screenshot({ path: screenshotPath("itsaAccount-sections") });
+  });
+
+  test("names HMRC's charge codes and payment methods in words, and keeps HMRC's text for one it does not know", async ({ page }) => {
+    const charge = (documentId, documentDescription) => ({
+      taxYear: "2025-26",
+      documentId,
+      documentDescription,
+      documentDueDate: "2026-01-31",
+      originalAmount: 100,
+      outstandingAmount: 100,
+    });
+    await loadAccountPage(page, {
+      overrides: {
+        balance: () => ({
+          status: 200,
+          body: {
+            balanceDetails: { totalBalance: 300 },
+            documentDetails: [charge("1", "ITSA - POA 2"), charge("2", "ITSA- Bal Charge"), charge("3", "Something new")],
+          },
+        }),
+        payments: () => ({
+          status: 200,
+          body: {
+            payments: [
+              { paymentAmount: 50, transactionDate: "2026-01-10", paymentMethod: "BACS", paymentReference: "PAY123", allocations: [] },
+              { paymentAmount: 20, transactionDate: "2026-01-12", paymentMethod: "Postal order", allocations: [] },
+            ],
+          },
+        }),
+      },
+    });
+    await readAccount(page);
+
+    const charges = page.locator("#chargesContent tbody tr:not(.charge-history-row) td:first-child");
+    await expect(charges).toHaveText(["Second payment on account", "Balancing payment", "Something new"]);
+    await expect(page.locator("#paymentsContent .payment-method")).toHaveText([
+      "Method: Bank transfer (Bacs) Reference PAY123",
+      "Method: Postal order",
+    ]);
   });
 
   test("opens a charge's history from the charge-history route", async ({ page }) => {

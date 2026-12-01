@@ -78,6 +78,42 @@ function definitionList(entries) {
   );
 }
 
+// HMRC's codes compared without their spaces, hyphens and case: "ITSA- POA 1" and "ITSA - POA 1" are one.
+function codeKey(code) {
+  return String(code ?? "")
+    .replace(/[^0-9A-Za-z]/g, "")
+    .toLowerCase();
+}
+
+// Called as a row is drawn, so the reader's language has loaded. HMRC's text stands for a code with no words here.
+function documentDescriptionText(code) {
+  const words = {
+    itsapoa1: () => siteText("itsa-account.doc-poa1", "First payment on account"),
+    itsapoa2: () => siteText("itsa-account.doc-poa2", "Second payment on account"),
+    itsabalcharge: () => siteText("itsa-account.doc-balancing", "Balancing payment"),
+    newcharge: () => siteText("itsa-account.doc-new-charge", "New charge"),
+    trmnewcharge: () => siteText("itsa-account.doc-return-charge", "Charge from your tax return"),
+    trmamendcharge: () => siteText("itsa-account.doc-amended-return-charge", "Charge from your amended tax return"),
+    clearingdocument: () => siteText("itsa-account.doc-clearing", "Clearing entry"),
+    payment: () => siteText("itsa-account.doc-payment", "Payment"),
+    repayment: () => siteText("itsa-account.doc-repayment", "Repayment to you"),
+  }[codeKey(code)];
+  return words ? words() : formatText(code);
+}
+
+function paymentMethodText(method) {
+  const words = {
+    bacs: () => siteText("itsa-account.method-bacs", "Bank transfer (Bacs)"),
+    fasterpayments: () => siteText("itsa-account.method-faster-payments", "Bank transfer (Faster Payments)"),
+    chaps: () => siteText("itsa-account.method-chaps", "Bank transfer (CHAPS)"),
+    paymentbycard: () => siteText("itsa-account.method-card", "Debit or credit card"),
+    card: () => siteText("itsa-account.method-card", "Debit or credit card"),
+    directdebit: () => siteText("itsa-account.method-direct-debit", "Direct Debit"),
+    cheque: () => siteText("itsa-account.method-cheque", "Cheque"),
+  }[codeKey(method)];
+  return words ? words() : formatText(method);
+}
+
 function amountWithDue(amount, dueDate) {
   if (amount === undefined || amount === null) return null;
   return dueDate
@@ -286,7 +322,7 @@ function chargeRow(charge, request) {
   const description = element(
     "td",
     {},
-    formatText(charge.documentDescription || charge.documentText),
+    charge.documentDescription ? documentDescriptionText(charge.documentDescription) : formatText(charge.documentText),
     charge.isCodedOut
       ? element(
           "span",
@@ -371,7 +407,19 @@ function renderPayments(payments, failed) {
             date: formatDate(payment.transactionDate),
           }),
         ),
-        element("p", {}, siteText("itsa-account.payment-method", "Method: {method}", { method: formatText(payment.paymentMethod) })),
+        element(
+          "p",
+          { class: "payment-method" },
+          siteText("itsa-account.payment-method", "Method: {method}", { method: paymentMethodText(payment.paymentMethod) }),
+          payment.paymentReference
+            ? element(
+                "span",
+                { class: "hint" },
+                " ",
+                siteText("itsa-account.payment-reference", "Reference {reference}", { reference: payment.paymentReference }),
+              )
+            : null,
+        ),
         (payment.allocations || []).length
           ? table(
               [
