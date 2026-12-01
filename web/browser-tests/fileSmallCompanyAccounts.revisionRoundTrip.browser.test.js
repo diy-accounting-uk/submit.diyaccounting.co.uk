@@ -110,6 +110,7 @@ async function fileUnchanged(page, input, reviseAs) {
   }
   await page.evaluate(() => {
     for (const box of document.querySelectorAll('input[type="checkbox"][id^="statement"]')) box.checked = true;
+    document.getElementById("goingConcernBasisYes").checked = true;
   });
   await page.fill("#revisionNonCompliance", "Nothing changes in the notes.");
   await page.fill("#revisionAmendments", "Nothing changes.");
@@ -274,6 +275,7 @@ test.describe("Revising small company accounts without a change", () => {
       }
       await page.evaluate(() => {
         for (const box of document.querySelectorAll('input[type="checkbox"][id^="statement"]')) box.checked = true;
+        document.getElementById("goingConcernBasisYes").checked = true;
       });
       await page.fill("#revisionNonCompliance", "The profit and loss account was left out.");
       await page.fill("#revisionAmendments", "The full copy is filed.");
@@ -309,6 +311,7 @@ test.describe("Revising small company accounts without a change", () => {
     await page.evaluate((ixbrl) => {
       window.renderMicroEntityAccounts = async () => ({ ixbrl });
       for (const box of document.querySelectorAll('input[type="checkbox"][id^="statement"]')) box.checked = true;
+      document.getElementById("goingConcernBasisYes").checked = true;
     }, original);
     await page.fill("#revisionNonCompliance", "The interest rate of an advance was stated wrongly.");
     await page.fill("#revisionAmendments", "The advances note states the rate charged.");

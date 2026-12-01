@@ -51,6 +51,7 @@ import {
   companyInformationNote,
   principalActivitySentence,
   shareNoun,
+  goingConcernParagraphs,
 } from "./accountsIxbrlCommon.js";
 import { recordAmount, recordFigure, recordTable } from "../lib/submissionRecord.js";
 import { SHARE_CLASS_LABEL } from "./microEntityAccountsIxbrl.js";
@@ -119,9 +120,9 @@ export function balanceSheetBreakdownProblems(figures) {
   return problems;
 }
 
-// The optional policy texts of the accounting policies note, in the order the note prints them.
+// The optional policy texts of the accounting policies note, in the order the note prints them,
+// after the going concern paragraphs.
 export const SMALL_COMPANY_POLICY_FIELDS = [
-  { field: "goingConcernStatement", heading: "Going concern", conceptKey: "descriptionGoingConcernStatus" },
   { field: "revenueRecognitionPolicy", heading: "Turnover", conceptKey: "revenueRecognitionPolicy" },
   { field: "tangibleFixedAssetsPolicy", heading: "Tangible fixed assets", conceptKey: "propertyPlantEquipmentMeasurementBasis" },
   { field: "propertyPlantEquipmentPolicy", heading: "Tangible fixed assets", conceptKey: "propertyPlantEquipmentPolicy" },
@@ -715,11 +716,13 @@ function debtorsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
 
 function accountingPoliciesNote({ input, refs }) {
   const policies = SMALL_COMPANY_POLICY_FIELDS.filter(({ field }) => input[field]);
-  const subheading = (text) => (policies.length > 0 ? `\n<h4>${text}</h4>` : "");
+  const goingConcern = goingConcernParagraphs(input, refs.current);
+  const subheading = (text) => (policies.length > 0 || goingConcern ? `\n<h4>${text}</h4>` : "");
   const parts = [
     `<p>${renderTextFact("statementComplianceWithReportingFramework", refs.current, accountsText(SMALL_COMPANY_FRAMEWORK_COMPLIANCE))}</p>`,
     `${subheading(accountsText("Basis of preparation"))}\n<p>${renderTextFact("generalDescriptionBasisMeasurement", refs.current, input.accountingPolicies)}</p>`,
   ];
+  if (goingConcern) parts.push(`${subheading(accountsText("Going concern"))}\n${goingConcern.html}`);
   let previousHeading;
   for (const { field, heading, conceptKey } of policies) {
     const fact = `<p>${renderTextFact(conceptKey, refs.current, input[field])}</p>`;
@@ -797,7 +800,9 @@ ${principalActivitySentence(input.principalActivity, refs)}
  * @param {{current: object, prior?: object}} input.profitAndLoss - the lines of the format: SMALL_COMPANY_PROFIT_AND_LOSS_LINES or SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LINES
  * @param {Record<string, object>} [input.fixedAssetNote] - FIXED_ASSET_CLASSES to FIXED_ASSET_CLASS_FIELDS
  * @param {object} [input.intangibleAssetNote] - INTANGIBLE_ASSET_FIELDS of the one intangible assets note; its net book value is part of fixed assets
- * @param {string} [input.goingConcernStatement] - SMALL_COMPANY_POLICY_FIELDS texts (going concern, turnover, tangible fixed assets and depreciation, impairment, stocks, cash, financial instruments, employee benefits, foreign currency, leases, tax, current and deferred tax, dividends), each tagged in the accounting policies note under its subheading
+ * @param {"going-concern"|"material-uncertainty"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty; the note states it
+ * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, or the judgements made in the assessment
+ * @param {string} [input.revenueRecognitionPolicy] - SMALL_COMPANY_POLICY_FIELDS texts (turnover, tangible fixed assets and depreciation, impairment, stocks, cash, financial instruments, employee benefits, foreign currency, leases, tax, current and deferred tax, dividends), each tagged in the accounting policies note under its subheading
  * @param {{accountantsName: string, statement: string}} [input.accountantsReport] - adds the accountants' report page and the audit exempt with accountants' report status
  * @param {Array<{name: string, terms: string, balanceAtStart: number, advanced: number, repaid: number, balanceAtEnd: number}>} [input.directorsAdvances] - the section 413 note on advances and credits to directors; required when a balance sheet shows amountsOwedByDirectors
  * @param {{ultimate: boolean, name?: string}} [input.controllingParty] - adds the controlling party note; an ultimate party needs a name; without a name the note states that the company has no ultimate controlling party
@@ -942,9 +947,8 @@ export function buildSmallCompanyAccounts(input) {
     controllingPartyContextRef = controllingPartyFacts.contextRef;
     hiddenFacts.push(...controllingPartyFacts.facts);
   }
-  if (input.goingConcernStatement) {
-    hiddenFacts.push(renderTextFact("preparedOnGoingConcernBasis", refs.current, "true"));
-  }
+  const goingConcern = goingConcernParagraphs(input, refs.current);
+  if (goingConcern) hiddenFacts.push(goingConcern.hiddenFact);
 
   const statementKeys = input.filleted
     ? [...SMALL_COMPANY_STATEMENT_KEYS, "statementProfitAndLossNotDelivered"]

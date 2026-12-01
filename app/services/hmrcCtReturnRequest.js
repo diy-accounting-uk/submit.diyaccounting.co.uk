@@ -221,7 +221,12 @@ export function extractAndValidateCtReturnParameters(
 ) {
   const body = parseRequestBody(event) || {};
   const clientId = client?.clientId;
-  const accounts = extractAndValidateAccountsParameters(event, errorMessages, { requireCompanyAuthCode: false, clientId });
+  // The Company Tax Return form asks no going concern question yet; an answer given is still checked and stated.
+  const accounts = extractAndValidateAccountsParameters(event, errorMessages, {
+    requireCompanyAuthCode: false,
+    requireGoingConcern: false,
+    clientId,
+  });
   // A client request takes the company number and the UTR from the client row, never from the body.
   if (client) accounts.companyNumber = client.identifiers?.companyNumber;
   if (accounts.regime === "micro-entity") {

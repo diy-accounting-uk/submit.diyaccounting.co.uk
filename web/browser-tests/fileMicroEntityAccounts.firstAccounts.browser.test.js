@@ -94,6 +94,7 @@ async function fillCurrentYearAndApprove(page) {
     "statementMembersNotRequiredAudit",
     "statementDirectorsResponsibilities",
     "statementMicroEntityProvisions",
+    "goingConcernBasisYes",
   ]) {
     await page.check(`#${id}`);
   }

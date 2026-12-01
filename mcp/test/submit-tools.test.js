@@ -112,6 +112,7 @@ const ACCOUNTS_PARAMS = {
     directorsResponsibilities: true,
     microEntityProvisions: true,
   },
+  goingConcernBasis: "going-concern",
 };
 
 const CONFIRMATION_STATEMENT_PARAMS = {
@@ -891,6 +892,26 @@ describe("submit-tools", () => {
       await expect(renderMicroEntityAccounts(session, params)).rejects.toThrow("microEntityProvisions");
     });
 
+    it("refuses without the director's going concern answer, and sends a material uncertainty in the director's words", async () => {
+      const { goingConcernBasis, ...unanswered } = ACCOUNTS_PARAMS;
+      expect(goingConcernBasis).toBe("going-concern");
+      await expect(renderMicroEntityAccounts(session, unanswered)).rejects.toThrow(
+        "render_micro_entity_accounts_sandbox requires goingConcernBasis",
+      );
+
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, RENDER_MICRO_ENTITY_ACCOUNTS_RESPONSE));
+      vi.stubGlobal("fetch", mockFetch);
+      await renderMicroEntityAccounts(session, {
+        ...ACCOUNTS_PARAMS,
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "The only customer ends its contract in March.",
+      });
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toMatchObject({
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "The only customer ends its contract in March.",
+      });
+    });
+
     it("still requires companyNumber when clientId is given, since the preview route never reads it", async () => {
       const withoutCompanyNumber = { ...ACCOUNTS_PARAMS };
       delete withoutCompanyNumber.companyNumber;
@@ -962,6 +983,7 @@ describe("submit-tools", () => {
       smallCompany: {
         principalActivity: "Building",
         accountingPolicies: "Cost",
+        goingConcernBasis: "going-concern",
         directors: ["A Director"],
         balanceSheet: { currentYear: { fixedAssets: 1 } },
         profitAndLoss: { currentYear: { turnover: 1 } },
@@ -1049,7 +1071,12 @@ describe("submit-tools", () => {
       ],
     };
     const DORMANT = { dormant: true, dormantTradingStatus: "neverTraded", shareClass: "ordinaryShares", nominalValue: 1 };
-    const MICRO_OPTIONAL = { ...OPTIONAL_FIELDS, ...LANGUAGE_AND_ADVANCES, ...DORMANT };
+    const MICRO_OPTIONAL = {
+      ...OPTIONAL_FIELDS,
+      ...LANGUAGE_AND_ADVANCES,
+      ...DORMANT,
+      goingConcernStatement: "The judgements the directors made.",
+    };
     const SMALL_OPTIONAL = { ...OPTIONAL_FIELDS, documentLanguage: LANGUAGE_AND_ADVANCES.documentLanguage };
     const SMALL = {
       ...ACCOUNTS_PARAMS,
@@ -1063,6 +1090,7 @@ describe("submit-tools", () => {
       smallCompany: {
         principalActivity: "Building",
         accountingPolicies: "Cost",
+        goingConcernBasis: "going-concern",
         directors: ["A Director"],
         balanceSheet: { currentYear: { fixedAssets: 1 } },
         profitAndLoss: { currentYear: { turnover: 1 } },
@@ -1423,6 +1451,7 @@ describe("submit-tools", () => {
       smallCompany: {
         principalActivity: "Building",
         accountingPolicies: "Cost",
+        goingConcernBasis: "going-concern",
         directors: ["A Director"],
         balanceSheet: { currentYear: { fixedAssets: 1 } },
         profitAndLoss: { currentYear: { turnover: 1 } },
@@ -1446,6 +1475,14 @@ describe("submit-tools", () => {
     it("refuses a render without a small-company statement accepted", async () => {
       const params = { ...SMALL_PARAMS, statementsAccepted: { ...SMALL_PARAMS.statementsAccepted, smallCompaniesRegime: false } };
       await expect(renderSmallCompanyAccounts(session, params)).rejects.toThrow("smallCompaniesRegime");
+    });
+
+    it("refuses a render without the director's going concern answer", async () => {
+      const { goingConcernBasis, ...unanswered } = SMALL_PARAMS.smallCompany;
+      expect(goingConcernBasis).toBe("going-concern");
+      await expect(renderSmallCompanyAccounts(session, { ...SMALL_PARAMS, smallCompany: unanswered })).rejects.toThrow(
+        "render_small_company_accounts_sandbox requires smallCompany.goingConcernBasis",
+      );
     });
 
     it("submits with the codes entry id and a clientId in place of companyNumber", async () => {

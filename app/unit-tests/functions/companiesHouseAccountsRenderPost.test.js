@@ -114,6 +114,7 @@ function buildAccountsBody(overrides = {}) {
       directorsResponsibilities: true,
       microEntityProvisions: true,
     },
+    goingConcernBasis: "going-concern",
     ...overrides,
   };
 }
@@ -143,9 +144,11 @@ function buildSmallCompanyBody(overrides = {}, smallOverrides = {}) {
       directorsResponsibilities: true,
       smallCompaniesRegime: true,
     },
+    goingConcernBasis: undefined,
     smallCompany: {
       principalActivity: "Software consultancy",
       accountingPolicies: "Historical cost convention.",
+      goingConcernBasis: "going-concern",
       directors: ["Jo Director"],
       // The company's first accounts, so they have no prior year.
       dateOfIncorporation: "2025-01-01",

@@ -158,6 +158,16 @@ const documentLanguageSchema = z
     "cy files the accounts in Welsh, which only a company registered in Wales may do: Companies House prints every statement, heading and label in Welsh. en, the default, files them in English",
   );
 
+const goingConcernBasisSchema = z
+  .enum(["going-concern", "material-uncertainty"])
+  .describe(
+    "The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes",
+  );
+const goingConcernStatementSchema = z
+  .string()
+  .optional()
+  .describe("Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any");
+
 const accountsFilingInputSchema = {
   registeredOffice: registeredOfficeSchema,
   accountantsReport: accountantsReportSchema,
@@ -186,6 +196,8 @@ const accountsFilingInputSchema = {
     .describe(
       "Required when dormant: pounds per share. Companies House prints the number of shares called up share capital represents, of this nominal value each",
     ),
+  goingConcernBasis: goingConcernBasisSchema,
+  goingConcernStatement: goingConcernStatementSchema,
   companyNumber: z.string().describe("The 8-character Companies House company number"),
   companyName: z.string().describe("The registered company name"),
   periodStart: z.string().describe("The accounting period's start date, YYYY-MM-DD"),
@@ -296,7 +308,8 @@ const smallCompanyFilingInputSchema = {
       taxPolicy: z.string().optional(),
       currentIncomeTaxPolicy: z.string().optional().describe("How current tax is calculated"),
       dividendPolicy: z.string().optional(),
-      goingConcernStatement: z.string().optional(),
+      goingConcernBasis: goingConcernBasisSchema,
+      goingConcernStatement: goingConcernStatementSchema,
       revenueRecognitionPolicy: z.string().optional(),
       tangibleFixedAssetsPolicy: z.string().optional(),
       impairmentPolicy: z.string().optional(),

@@ -211,6 +211,10 @@ export const WELSH_ACCOUNTS_TEXT = {
     "Mae’r datganiadau ariannol hyn wedi eu paratoi yn unol ag Adran 1A Endidau Bach FRS 102, y Safon Adrodd Ariannol sy’n gymwys yn y DU a Gweriniaeth Iwerddon.",
   "Basis of preparation": "Sail paratoi",
   "Going concern": "Busnes gweithredol",
+  "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.":
+    "Mae'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol. Mae'r cyfarwyddwyr wedi ystyried gwybodaeth am ddyfodol y cwmni sy'n cwmpasu o leiaf 12 mis o'r dyddiad y gwnaethant gymeradwyo'r datganiadau ariannol hyn.",
+  "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: {uncertainty}":
+    "Mae'r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol a allai fwrw amheuaeth sylweddol ar allu'r cwmni i barhau fel busnes gweithredol: {uncertainty}",
   "Tangible fixed assets": "Asedau sefydlog diriaethol",
   "Intangible assets": "Asedau anniriaethol",
   "Impairment": "Amhariad",

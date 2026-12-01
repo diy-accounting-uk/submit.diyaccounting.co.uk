@@ -22,7 +22,7 @@ import {
   intangibleAssetClosingFigures,
 } from "./smallCompanyAccountsIxbrl.js";
 import { SHARE_CLASSES, shareCapitalFindings, directorsAdvancesMissing } from "../../web/public/lib/accounts-notes-check.js";
-import { readDirectorsAdvances } from "./accountsIxbrlCommon.js";
+import { readDirectorsAdvances, readGoingConcern } from "./accountsIxbrlCommon.js";
 import { comparativesFinding } from "../../web/public/lib/first-accounts.js";
 import { capitalAndReservesMismatch, capitalAndReservesMessage, YEAR_NAMES } from "../../web/public/lib/balance-sheet-check.js";
 
@@ -190,9 +190,17 @@ function readShareCapital(values, calledUpShareCapital, errorMessages) {
  * @param {object} smallCompany - the body's smallCompany object
  * @param {object} statementsAccepted - the body's statementsAccepted object
  * @param {string[]} errorMessages - validation messages are appended here
+ * @param {string} [periodStart] - the accounts' period start, which decides whether the prior year is required
+ * @param {{requireGoingConcern?: boolean}} [options] - requireGoingConcern is false where the form asks no going concern question yet
  * @returns {object} the buildSmallCompanyAccounts input fields this section supplies, plus the accepted statements
  */
-export function extractAndValidateSmallCompany(smallCompany, statementsAccepted, errorMessages, periodStart) {
+export function extractAndValidateSmallCompany(
+  smallCompany,
+  statementsAccepted,
+  errorMessages,
+  periodStart,
+  { requireGoingConcern = true } = {},
+) {
   const section = smallCompany && typeof smallCompany === "object" ? smallCompany : {};
 
   if (section.filleted !== undefined && typeof section.filleted !== "boolean") {
@@ -263,6 +271,9 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
   const fixedAssetNote = readFixedAssetNote(section.fixedAssetNote, currentBalanceSheet.fixedAssets, errorMessages, intangibleNetBookValue);
 
   const shareCapital = readShareCapital(section.shareCapital, currentBalanceSheet.calledUpShareCapital, errorMessages);
+  const goingConcern = readGoingConcern(section.goingConcernBasis, section.goingConcernStatement, "smallCompany.", errorMessages, {
+    required: requireGoingConcern,
+  });
   const policies = {};
   for (const { field } of SMALL_COMPANY_POLICY_FIELDS) {
     const text = readOptionalText(section[field], `smallCompany.${field}`, errorMessages);
@@ -300,6 +311,7 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
     ...(fixedAssetNote ? { fixedAssetNote } : {}),
     ...(intangibleAssetNote ? { intangibleAssetNote } : {}),
     ...(shareCapital ? { shareCapital } : {}),
+    ...goingConcern,
     ...policies,
     ...(controllingParty ? { controllingParty } : {}),
     ...(directorsAdvances?.length ? { directorsAdvances } : {}),

@@ -115,6 +115,7 @@ async function fillForm(page, years) {
     "statementMembersNotRequiredAudit",
     "statementDirectorsResponsibilities",
     "statementMicroEntityProvisions",
+    "goingConcernBasisYes",
   ]) {
     await page.check(`#${id}`);
   }
@@ -293,5 +294,34 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     await page.click("#previewBtn");
     await expect(page.locator("#previewView")).toBeVisible();
     expect(await page.evaluate(() => window.rendered.length)).toBe(1);
+  });
+
+  test("renders nothing until the director answers the going concern question, and sends a material uncertainty in their words", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.evaluate(() => {
+      document.getElementById("goingConcernBasisYes").checked = false;
+    });
+    await page.click("#previewBtn");
+    await expect(page.locator(".error-summary")).toContainText(
+      "Say whether the company can keep going for at least 12 months from the day the directors approve these accounts",
+    );
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.check("#goingConcernBasisUncertain");
+    await page.click("#previewBtn");
+    await expect(page.locator(".error-summary")).toContainText("Describe the material uncertainty in the going concern statement");
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.fill("#goingConcernStatement", "The company's only customer ends its contract in March.");
+    await page.locator("#goingConcernSection").screenshot({ path: "target/browser-test-results/going-concern/micro-entity.png" });
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    expect(await page.evaluate(() => window.rendered[0])).toMatchObject({
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The company's only customer ends its contract in March.",
+    });
   });
 });

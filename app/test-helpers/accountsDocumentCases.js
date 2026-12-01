@@ -4,7 +4,8 @@
 // app/test-helpers/accountsDocumentCases.js
 // One accounts document per regime, built from the Companies House test-service cases (micro and
 // dormant) and a small company case with comparatives and a fixed asset note, with the balance
-// sheet labels a reader must see on each, in order.
+// sheet labels a reader must see on each, in order, and each regime's accounts again with a
+// material uncertainty about going concern.
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -59,6 +60,7 @@ export const SMALL_COMPANY_CASE_INPUT = {
   principalActivity: "Software consultancy",
   accountingPolicies:
     "The financial statements have been prepared under the historical cost convention and in accordance with FRS 102 section 1A. Tangible fixed assets are depreciated at 25% a year on cost.",
+  goingConcernBasis: "going-concern",
   directors: ["Alan James Morgan", "Alex Jones"],
   directorName: "Alan James Morgan",
   dateOfApproval: "2026-09-15",
@@ -334,6 +336,11 @@ export const SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LABELS = [
  * @param {{forename: string, surname: string}} directorPerson - a person of that file's PEOPLE
  * @param {object} [registeredOffice] - the office the accounts state; the company's office on the register when not given
  */
+// The director's answer when a material uncertainty hangs over the company: the accounts state the
+// basis, then the uncertainty in the director's words.
+export const MATERIAL_UNCERTAINTY_STATEMENT =
+  "The company's only customer has given notice to end its contract in March 2027, and the directors are seeking new work to replace it.";
+
 export function onRegisterCompany(testCase, company, directorPerson, registeredOffice) {
   const { premises, street, locality, postalCode, country } = company.address;
   return {
@@ -361,6 +368,8 @@ export function microInputFromTestServiceCase(testCase) {
     averageNumberOfEmployees: testCase.averageEmployees,
     directorName: testCase.director.name,
     dateOfApproval: testCase.director.dateApproved,
+    goingConcernBasis: testCase.goingConcernBasis,
+    ...(testCase.goingConcernStatement ? { goingConcernStatement: testCase.goingConcernStatement } : {}),
     ...(testCase.revision ? { revision: testCase.revision } : {}),
     ...(testCase.dormant
       ? {
@@ -389,8 +398,18 @@ export function accountsDocumentCases() {
       xhtml: buildMicroEntityAccounts(microInputFromTestServiceCase(testCase)),
       balanceSheetLabels: MICRO_BALANCE_SHEET_LABELS,
     }));
+  const microCase = testServiceCases.find((testCase) => testCase.name === "micro-entity-accounts");
   return [
     ...microCases,
+    {
+      name: "micro-entity-accounts-material-uncertainty",
+      xhtml: buildMicroEntityAccounts({
+        ...microInputFromTestServiceCase(microCase),
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: MATERIAL_UNCERTAINTY_STATEMENT,
+      }),
+      balanceSheetLabels: MICRO_BALANCE_SHEET_LABELS,
+    },
     {
       name: "small-company-accounts",
       xhtml: buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT),
@@ -404,6 +423,15 @@ export function accountsDocumentCases() {
     {
       name: "small-company-accounts-filleted",
       xhtml: buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, filleted: true }),
+      balanceSheetLabels: SMALL_BALANCE_SHEET_LABELS,
+    },
+    {
+      name: "small-company-accounts-material-uncertainty",
+      xhtml: buildSmallCompanyAccounts({
+        ...SMALL_COMPANY_CASE_INPUT,
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: MATERIAL_UNCERTAINTY_STATEMENT,
+      }),
       balanceSheetLabels: SMALL_BALANCE_SHEET_LABELS,
     },
   ];

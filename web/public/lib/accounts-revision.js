@@ -684,7 +684,8 @@ const oneLine = (text) =>
 function fillNotes(notes) {
   const policyFields = Object.keys(notes.policies);
   for (const field of policyFields) box(field).value = notes.policies[field];
-  if (policyFields.some((field) => field !== "accountingPolicies") && box("morePolicies")) box("morePolicies").open = true;
+  const morePolicies = policyFields.filter((field) => field !== "accountingPolicies" && field !== "goingConcernStatement");
+  if (morePolicies.length && box("morePolicies")) box("morePolicies").open = true;
 
   if (notes.controllingParty?.name) {
     box("controllingPartyNamed").checked = true;

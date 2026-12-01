@@ -40,6 +40,7 @@
       "status": "TERMINAL",
       "pinned": false,
       "note": "Not yet filed. Files on the test service's company 04549236, which the earlier runs filed on (the PSC verification cases); the registered office and the director, Alan James Morgan, are invented, as in those cases, and the authentication code is a placeholder. The figures are synthetic. The register shows 04549236 incorporated long before the period this case calls the first, so the first run shows whether the test service checks a first accounts set's date of incorporation: an ACCEPT or a REJECT is the answer either way."
-    }
+    },
+    "goingConcernBasis": "going-concern"
   }
 ]
