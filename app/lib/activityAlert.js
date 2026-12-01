@@ -91,7 +91,10 @@ export async function publishActivityEvent({
             EventBusName: busName,
             Source: `diy.${site}`,
             DetailType: "ActivityEvent",
+            // detail first, so a publisher's detail adds fields but cannot replace the event,
+            // the actor or the hashed sub this function sets.
             Detail: JSON.stringify({
+              ...detail,
               event,
               site,
               summary,
@@ -103,7 +106,6 @@ export async function publishActivityEvent({
               ...(clientId ? { clientId } : {}),
               ...(appClient ? { appClient } : {}),
               ...(sessionId ? { sessionId } : {}),
-              ...detail,
             }),
           },
         ],
