@@ -31,4 +31,18 @@ describe("the privacy notice", () => {
       "A restore brings back what that backup holds, including data deleted after it was made; if your data comes back that way, ask us and we delete it again.",
     );
   });
+
+  test("names what Google and Microsoft receive: analytics, ad measurement, the UET tag and the YouTube guide videos", () => {
+    const analytics = read("web/public/lib/analytics.js");
+    expect(analytics).toContain("googletagmanager.com/gtag");
+    expect(analytics).toContain("bat.bing.com");
+    expect(read("web/public/lib/section-video.js")).toContain("https://www.youtube-nocookie.com/embed/");
+    expect(notice).not.toContain("anonymised Google Analytics data");
+    expect(notice).toContain(
+      "Your sign-in with Google; with your consent, pseudonymous Google Analytics and Google Ads measurement data; and, when you open a guide video, your IP address and browser details for YouTube",
+    );
+    expect(notice).toContain(
+      "Your sign-in with Microsoft and, with your consent, the page views and events the Microsoft Advertising UET tag sends",
+    );
+  });
 });
