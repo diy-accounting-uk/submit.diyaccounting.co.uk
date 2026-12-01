@@ -643,6 +643,7 @@ const COMMITMENT_ITEMS = [
     amountConcept: "contingentLiabilities",
     descriptionConcept: "descriptionContingentLiabilities",
     member: "otherContingentLiabilities",
+    amountOptional: true,
   },
 ];
 
@@ -651,7 +652,7 @@ export const COMMITMENT_FIELDS = COMMITMENT_ITEMS.map(({ field }) => field);
 /**
  * The commitments, guarantees, contingencies and off-balance sheet arrangements of an accounts
  * request: each of financialCommitments, capitalCommitments, guarantees and contingencies a {description, amount} in
- * whole pounds, and offBalanceSheetArrangements a description. Undefined when the request gives none.
+ * whole pounds, the amount of a contingency optional, and offBalanceSheetArrangements a description. Undefined when the request gives none.
  * @param {unknown} value
  * @param {string} label - the request path, "commitments" or "smallCompany.commitments"
  * @param {string[]} errorMessages - validation messages are appended here
@@ -664,19 +665,20 @@ export function readCommitments(value, label, errorMessages) {
     return undefined;
   }
   const commitments = {};
-  for (const field of COMMITMENT_FIELDS) {
+  for (const { field, amountOptional } of COMMITMENT_ITEMS) {
     const item = value[field];
     if (item === undefined || item === null) continue;
     const description = typeof item.description === "string" ? item.description.trim() : "";
     const amount = Number(item.amount);
+    const noAmount = item.amount === undefined || item.amount === null;
     if (!description) errorMessages.push(`Missing ${label}.${field}.description`);
     else if (description.length > MAX_ADVANCE_TERMS_LENGTH) {
       errorMessages.push(`${label}.${field}.description must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
     }
-    if (item.amount === undefined || item.amount === null || !Number.isInteger(amount) || amount < 0) {
+    if (noAmount ? !amountOptional : !Number.isInteger(amount) || amount < 0) {
       errorMessages.push(`${label}.${field}.amount must be a whole number of pounds, not negative`);
     }
-    commitments[field] = { description, amount };
+    commitments[field] = noAmount && amountOptional ? { description } : { description, amount };
   }
   if (value.offBalanceSheetArrangements !== undefined && value.offBalanceSheetArrangements !== null) {
     const arrangements = typeof value.offBalanceSheetArrangements === "string" ? value.offBalanceSheetArrangements.trim() : "";
@@ -715,10 +717,14 @@ export function commitmentsNotes({ commitments, refs, entityIdentifierXml, perio
         : periodKey;
     const paragraphs = items.map(({ field, label, amountConcept, descriptionConcept, member }) => {
       const { description, amount } = commitments[field];
+      const descriptionFact = renderTextFact(descriptionConcept, contextFor(refs.current, member), description);
+      if (amount === undefined) {
+        return `<p>${accountsText("{label}: {description}", { label: escapeXmlText(accountsText(label)), description: descriptionFact })}</p>`;
+      }
       return `<p>${accountsText("{label}: £{amount}. {description}", {
         label: escapeXmlText(accountsText(label)),
         amount: renderMonetaryFact(amountConcept, contextFor(refs.currentInstant, member), "GBP", amount),
-        description: renderTextFact(descriptionConcept, contextFor(refs.current, member), description),
+        description: descriptionFact,
       })}</p>`;
     });
     notes.push({ title: accountsText("Financial commitments, guarantees and contingencies"), html: paragraphs.join("\n") });

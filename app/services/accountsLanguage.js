@@ -164,6 +164,7 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Guarantees given by the company": "Gwarantau a roddwyd gan y cwmni",
   "Contingent liabilities": "Atebolrwyddau amodol",
   "{label}: £{amount}. {description}": "{label}: £{amount}. {description}",
+  "{label}: {description}": "{label}: {description}",
   "Off-balance sheet arrangements": "Trefniadau oddi ar y fantolen",
 
   // Small company statements (the TIS phrases "wedi eu paratoi", "yn unol â" and "darpariaethau",

@@ -191,7 +191,13 @@ const commitmentsSchema = z
     financialCommitments: commitmentItemSchema.optional(),
     capitalCommitments: commitmentItemSchema.optional().describe("Commitments to buy fixed assets"),
     guarantees: commitmentItemSchema.optional().describe("Guarantees the company gave"),
-    contingencies: commitmentItemSchema.optional().describe("Other contingent liabilities"),
+    contingencies: z
+      .object({
+        description: z.string().describe("What it is, in the director's words"),
+        amount: z.number().optional().describe("Whole pounds, when the amount can be estimated"),
+      })
+      .optional()
+      .describe("Other contingent liabilities"),
     offBalanceSheetArrangements: z
       .string()
       .optional()

@@ -174,21 +174,23 @@
       const description = boxValue(descriptionId);
       const amountText = boxValue(amountId);
       if (!description && !amountText) continue;
-      commitments[field] = { description, amount: amountText ? window.parseMoneyInput(amountText, { wholePounds: true }) : null };
+      if (!amountText && field === "contingencies") commitments[field] = { description };
+      else commitments[field] = { description, amount: amountText ? window.parseMoneyInput(amountText, { wholePounds: true }) : null };
     }
     const arrangements = boxValue("commitmentsOffBalanceSheet");
     if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
     return Object.keys(commitments).length ? commitments : undefined;
   }
 
-  // Shows each commitment, guarantee or contingency that has a description and no total, or a total
-  // and no description, the rule the accounts route applies. Returns true when none has.
+  // Shows each commitment or guarantee that has a description and no total, or any item with a total
+  // and no description, the rule the accounts route applies; a contingency may have no total.
+  // Returns true when none has.
   function requireCommitments() {
     const errors = [];
-    for (const [descriptionId, amountId] of Object.values(COMMITMENT_BOXES)) {
+    for (const [field, [descriptionId, amountId]] of Object.entries(COMMITMENT_BOXES)) {
       const description = document.getElementById(descriptionId);
       const amount = document.getElementById(amountId);
-      if (description.value.trim() && !amount.value.trim()) {
+      if (description.value.trim() && !amount.value.trim() && field !== "contingencies") {
         errors.push({
           input: amount,
           message: siteText("ch.accounts.commitment-amount", "{item}: give the total", {

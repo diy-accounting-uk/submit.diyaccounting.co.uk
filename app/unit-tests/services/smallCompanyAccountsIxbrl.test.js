@@ -1403,6 +1403,18 @@ describe("the commitments and off-balance sheet notes of a small company", () =>
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
+  test("print a contingent liability with no amount as its description alone", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: { contingencies: { description: "A customer's claim whose outcome cannot be estimated." } },
+    });
+    expect(xhtml).toMatch(
+      /<p>Contingent liabilities: <ix:nonNumeric name="core:GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement" contextRef="y2026-otherContingentLiabilities">A customer's claim whose outcome cannot be estimated\.<\/ix:nonNumeric><\/p>/,
+    );
+    expect(factNames(xhtml)).not.toContain("core:ContingentLiabilities");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
   test("print no note when the director gives none", () => {
     const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
     expect(xhtml).not.toContain("Financial commitments, guarantees and contingencies");

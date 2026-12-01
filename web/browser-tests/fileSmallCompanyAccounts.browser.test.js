@@ -642,6 +642,15 @@ test.describe("File small company accounts page", () => {
     expect(JSON.stringify(await page.evaluate(() => buildAccountsPayload()))).not.toContain("onsistent");
   });
 
+  test("sends a contingent liability described without a total", async ({ page }) => {
+    await openFormView(page);
+    await page.fill("#commitmentsContingenciesDescription", "A claim whose outcome cannot be estimated.");
+    expect(await page.evaluate(() => window.accountsFormSections.requireCommitments())).toBe(true);
+    expect((await page.evaluate(() => buildAccountsPayload())).smallCompany.commitments).toEqual({
+      contingencies: { description: "A claim whose outcome cannot be estimated." },
+    });
+  });
+
   test("sends each commitment, guarantee or contingency the director describes with its total, and asks for a missing description", async ({
     page,
   }) => {

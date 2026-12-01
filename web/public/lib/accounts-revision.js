@@ -401,7 +401,8 @@ function commitmentsOf(document) {
     const figure = figuresOf(document, amount).find(ofItem);
     const text = descriptionsOf(description).find(ofItem);
     if (!figure && !text) continue;
-    if (!figure || !text || Number.isNaN(figure.value)) unreadable = true;
+    if (!figure && text && field === "contingencies") commitments[field] = { description: text.text };
+    else if (!figure || !text || Number.isNaN(figure.value)) unreadable = true;
     else commitments[field] = { description: text.text, amount: figure.value };
   }
   const arrangements = textFactOf(document, NOTE_OFF_BALANCE_SHEET_FACT);

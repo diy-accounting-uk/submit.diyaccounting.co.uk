@@ -506,6 +506,15 @@ describe("the commitments and off-balance sheet notes a filed document carries o
     });
   }
 
+  test("a contingency filed without an amount comes back as its description alone", () => {
+    const document = buildSmallCompanyAccounts({
+      ...SMALL_COMPANY_CASE_INPUT,
+      commitments: { contingencies: { description: "A disputed claim." } },
+    });
+    expect(notesOf(document).commitments).toEqual({ contingencies: { description: "A disputed claim." } });
+    expect(notesOf(document).unreadable).toEqual([]);
+  });
+
   test("a micro-entity document gives back the items it carries, and one without the notes gives none", () => {
     const micro = buildMicroEntityAccounts({
       ...microInputFromTestServiceCase(MICRO_CASE),

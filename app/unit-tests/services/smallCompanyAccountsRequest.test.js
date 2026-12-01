@@ -349,9 +349,19 @@ describe("services/smallCompanyAccountsRequest commitments", () => {
       offBalanceSheetArrangements: "Stock on consignment.",
     });
     const refused = validate(
-      sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { contingencies: { description: "A claim", amount: null } } }),
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { guarantees: { description: "A lease", amount: null } } }),
     );
-    expect(refused.errors).toContain("smallCompany.commitments.contingencies.amount must be a whole number of pounds, not negative");
+    expect(refused.errors).toContain("smallCompany.commitments.guarantees.amount must be a whole number of pounds, not negative");
+  });
+
+  test("takes a contingency without its amount, and refuses a commitment without one", () => {
+    const { result, errors } = validate(
+      sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { contingencies: { description: "A disputed claim" } } }),
+    );
+    expect(errors).toEqual([]);
+    expect(result.commitments).toEqual({ contingencies: { description: "A disputed claim" } });
+    const refused = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { commitments: { guarantees: { description: "A guarantee" } } }));
+    expect(refused.errors).toContain("smallCompany.commitments.guarantees.amount must be a whole number of pounds, not negative");
   });
 
   test("keeps a capital commitment", () => {
