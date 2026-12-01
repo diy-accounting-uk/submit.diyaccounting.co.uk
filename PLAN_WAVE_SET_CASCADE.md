@@ -15,7 +15,7 @@ The operator decisions recorded in `PLAN_WAVE_SET_CAIRN.md` ("Operator decisions
 
 ## Status
 
-defined 2026-12-01 (split from cairn); starts when cairn is on `main` in both repositories. Built ahead: GAP6 and GAP9 building, GAP7, GAP8, GAP10 and GAP11 queued on the same workers, ERA1 building.
+defined 2026-12-01 (split from cairn); starts when cairn is on `main` in both repositories. Built ahead: GAP6 built (f075c9e91), GAP9 building, GAP7, GAP8, GAP10 and GAP11 queued on the same workers, ERA1 building.
 
 ## The goal
 
@@ -55,7 +55,7 @@ The wave branches live in `../spreadsheets.diyaccounting.co.uk` as `claude/casca
 |---|---|---|---|
 | gaap-assets | GAP6, then GAP7, then GAP8 | Sonnet | `app/lib/account-classes.js`, `app/lib/posting-rules.js`, `app/lib/calculators/ltd.js` (the asset schedule, the stock, the published notes), `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-checks/ltd.js`, the book and lines schemas, `app/lib/diya-gl-roll-forward.js`, the Stock, Schedule, TrialBalance, PubBalSht and PubNotes sheets of `app/templates/ltd/Financialaccounts.xlsx` and the ltd package outputs, the example books and reconciliation tests |
 
-State: pending (GAP6 building ahead on blizzard; GAP7 and GAP8 queued there)
+State: pending (GAP6 built ahead on blizzard, f075c9e91, router GREEN; GAP7 and GAP8 next there)
 
 **W2** (from W1's gated tip)
 
