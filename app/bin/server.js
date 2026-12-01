@@ -175,6 +175,12 @@ import { apiEndpoint as billingCheckoutSessionGetApiEndpoint } from "../function
 import { apiEndpoint as billingPortalGetApiEndpoint } from "../functions/billing/billingPortalGet.js";
 import { apiEndpoint as billingRecoverPostApiEndpoint } from "../functions/billing/billingRecoverPost.js";
 import { apiEndpoint as billingWebhookPostApiEndpoint } from "../functions/billing/billingWebhookPost.js";
+import { apiEndpoint as hmrcItsaAccountBalanceGetApiEndpoint } from "../functions/hmrc/hmrcItsaAccountBalanceGet.js";
+import { apiEndpoint as hmrcItsaAccountPaymentsGetApiEndpoint } from "../functions/hmrc/hmrcItsaAccountPaymentsGet.js";
+import { apiEndpoint as hmrcItsaAccountChargeHistoryGetApiEndpoint } from "../functions/hmrc/hmrcItsaAccountChargeHistoryGet.js";
+import { apiEndpoint as hmrcItsaCodingOutAmountsGetApiEndpoint } from "../functions/hmrc/hmrcItsaCodingOutAmountsGet.js";
+import { apiEndpoint as hmrcItsaCodingOutStatusGetApiEndpoint } from "../functions/hmrc/hmrcItsaCodingOutStatusGet.js";
+import { apiEndpoint as hmrcItsaPenaltiesGetApiEndpoint } from "../functions/hmrc/hmrcItsaPenaltiesGet.js";
 import { dotenvConfigIfNotBlank, validateEnv } from "../lib/env.js";
 import { context, createLogger } from "../lib/logger.js";
 import { detectVendorPublicIp } from "../lib/buildFraudHeaders.js";
@@ -561,6 +567,12 @@ billingCheckoutSessionGetApiEndpoint(app);
 billingPortalGetApiEndpoint(app);
 billingRecoverPostApiEndpoint(app);
 billingWebhookPostApiEndpoint(app);
+hmrcItsaAccountBalanceGetApiEndpoint(app);
+hmrcItsaAccountPaymentsGetApiEndpoint(app);
+hmrcItsaAccountChargeHistoryGetApiEndpoint(app);
+hmrcItsaCodingOutAmountsGetApiEndpoint(app);
+hmrcItsaCodingOutStatusGetApiEndpoint(app);
+hmrcItsaPenaltiesGetApiEndpoint(app);
 
 // An API path with no route answers JSON with status 404, as API Gateway does on the deployed site.
 app.all(/^\/api\//, (req, res) => {
