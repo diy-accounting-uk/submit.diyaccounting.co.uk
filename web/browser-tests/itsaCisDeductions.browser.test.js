@@ -308,4 +308,21 @@ test.describe("ITSA CIS deductions", () => {
       "HMRC holds nothing that matches this request. Load the year again to see what HMRC holds, then try again.",
     ]);
   });
+
+  test("offers adding a contractor only once the tax year has ended, and keeps change for the person's own", async ({ page }) => {
+    await loadPage(page);
+    const current = await page.evaluate(() => window.CarriedIdentifiers.currentTaxYear());
+    await page.locator("#nino").fill("AA123456A");
+    await page.locator("#taxYear").selectOption(current);
+    await page.locator("#loadBtn").click();
+    await expect(page.locator("#cisYear")).toBeVisible();
+
+    await expect(page.locator("#cisForm")).toBeHidden();
+    await expect(page.locator("#cisAddAfterYearEnd")).toContainText(
+      `HMRC takes a contractor's deductions for ${current} once the tax year ends`,
+    );
+    await page.getByRole("button", { name: "Change your months" }).click();
+    await expect(page.locator("#cisForm")).toBeVisible();
+    await expect(page.locator("#cisAddAfterYearEnd")).toBeHidden();
+  });
 });

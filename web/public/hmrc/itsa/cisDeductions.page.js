@@ -40,6 +40,11 @@ function taxMonths(taxYear) {
   });
 }
 
+/** HMRC takes a contractor's deductions for a tax year only once it has ended, on 5 April. */
+function taxYearEnded(taxYear, today = new Date()) {
+  return today.getTime() >= Date.UTC(parseInt(taxYear.slice(0, 4), 10) + 1, 3, 6);
+}
+
 function element(tag, attributes = {}, text = "") {
   const node = document.createElement(tag);
   Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
@@ -105,6 +110,17 @@ function resetForm({ contractorName = "", employerRef = "", periodData = [], sub
   document.getElementById("cisMonths").replaceChildren();
   monthCount = 0;
   (periodData.length ? periodData : [{}]).forEach((period) => addMonthRow(period));
+  const addingWaits = !submissionId && !taxYearEnded(loaded.taxYear);
+  document.getElementById("cisForm").hidden = addingWaits;
+  const waits = document.getElementById("cisAddAfterYearEnd");
+  waits.hidden = !addingWaits;
+  waits.textContent = addingWaits
+    ? siteText(
+        "itsa-cis.add-after-year-end",
+        "HMRC takes a contractor's deductions for {year} once the tax year ends on 5 April {end}. You can add them from 6 April.",
+        { year: loaded.taxYear, end: parseInt(loaded.taxYear.slice(0, 4), 10) + 1 },
+      )
+    : "";
 }
 
 function readPeriodData() {

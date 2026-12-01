@@ -104,26 +104,29 @@
         <div id="booksImport"></div>
         <div id="cisFromBook"></div>
 
-        <h2 id="cisFormHeading">Add a contractor's deductions</h2>
-        <p class="hint">
-          Enter each month from your payment and deduction statements. A tax month runs from the 6th of one month to the 5th of the next.
-        </p>
-        <div class="form-group">
-          <label for="contractorName">Contractor's name</label>
-          <input type="text" id="contractorName" name="contractorName" maxlength="105" />
-        </div>
-        <div class="form-group">
-          <label for="employerRef">Contractor's employer reference</label>
-          <p id="employerRef-hint" class="hint">On the contractor's payment and deduction statement, for example 123/AB56797.</p>
-          <input type="text" id="employerRef" name="employerRef" maxlength="14" spellcheck="false" aria-describedby="employerRef-hint" />
-        </div>
-        <div id="cisMonths"></div>
-        <div class="button-group">
-          <button type="button" id="addMonthBtn" class="secondary-button">Add a month</button>
-        </div>
-        <div class="button-group">
-          <button type="button" id="saveBtn" class="btn">Send the deductions to HMRC</button>
-          <button type="button" id="cancelAmendBtn" class="secondary-button" hidden>Stop changing</button>
+        <p id="cisAddAfterYearEnd" class="hint" hidden></p>
+        <div id="cisForm">
+          <h2 id="cisFormHeading">Add a contractor's deductions</h2>
+          <p class="hint">
+            Enter each month from your payment and deduction statements. A tax month runs from the 6th of one month to the 5th of the next.
+          </p>
+          <div class="form-group">
+            <label for="contractorName">Contractor's name</label>
+            <input type="text" id="contractorName" name="contractorName" maxlength="105" />
+          </div>
+          <div class="form-group">
+            <label for="employerRef">Contractor's employer reference</label>
+            <p id="employerRef-hint" class="hint">On the contractor's payment and deduction statement, for example 123/AB56797.</p>
+            <input type="text" id="employerRef" name="employerRef" maxlength="14" spellcheck="false" aria-describedby="employerRef-hint" />
+          </div>
+          <div id="cisMonths"></div>
+          <div class="button-group">
+            <button type="button" id="addMonthBtn" class="secondary-button">Add a month</button>
+          </div>
+          <div class="button-group">
+            <button type="button" id="saveBtn" class="btn">Send the deductions to HMRC</button>
+            <button type="button" id="cancelAmendBtn" class="secondary-button" hidden>Stop changing</button>
+          </div>
         </div>
       </div>
 
