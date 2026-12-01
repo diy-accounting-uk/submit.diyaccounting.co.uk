@@ -95,7 +95,7 @@ State: gated ce21fcfda. PII2 (dynamo 43fe51e84, cedar's merge 4f4ea125c) landed 
 
 PII14 and PII16 each bump a schema version; they land in that order inside the batch. PII4 moved to W5: its check is in `book-checks.js` and its reversal mark may change the lines schema, both owned by the payroll batch here.
 
-State: building ahead of W2's gate. Garnet integrates on harbour's W2 integration head (`claude/cairn-w02-int`, 55edc30c2, whose tree equals the signed W2 tip): integrate-isa4 done (023d5a192: the account step renumbered after W2's CIS step), integrate-iax3 done (7f0f38a31: IAX3 with its fixes; the account step 15, IAX3's capability HMRC-46, itsa-income for resident-se and resident-pro; npm test 17664), integrate-gap13 (GAP13, GAP14, gap13b, gap14b, gap13c, b11174f56), then W3's rolling gate; MKEY1 and W2's gate fixes follow as integrate-wave-2. The W3 wave branch is made from W2's gated tip.
+State: building ahead of W2's gate. Garnet integrates on harbour's W2 integration head (`claude/cairn-w02-int`, 55edc30c2, whose tree equals the signed W2 tip): integrate-isa4 done (023d5a192: the account step renumbered after W2's CIS step), integrate-iax3 done (7f0f38a31: IAX3 with its fixes; the account step 15, IAX3's capability HMRC-46, itsa-income for resident-se and resident-pro; npm test 17664), integrate-gap13 done (dc39446e7: GAP13, GAP14, gap13b, gap14b, gap13c); W3's rolling gate on that head passed (npm test 17706, 3160 browser tests, `mvnw verify`, the content scan, Prettier, Spotless, the ESLint ratchets, the Welsh proof, the itsaIncome, fileMicroEntityAccounts and companiesHouse suites) after two fixes in W2 content: the reserved NINO ZZ123456A in ISA1's scenario, and the going concern basis fact as a statement the form makes (harbour fixes the same test on W2 by placing the facts; integrate-wave-2 keeps one); MKEY1 and W2's gate fixes follow as integrate-wave-2. The W3 wave branch is made from W2's gated tip.
 
 **W4** (from W3's gated tip)
 
@@ -107,7 +107,7 @@ State: building ahead of W2's gate. Garnet integrates on harbour's W2 integratio
 
 PII7 and PII20 are one tier (Opus) but separate batches: they share no source file once PII7 keeps its posting to a new function in `posting-rules.js` that PII20 does not touch.
 
-State: pending
+State: building ahead. Garnet integrates on its W3 head (dc39446e7): integrate-iax4 (IAX4, IAX5, iax4-rest, iax4-fix), integrate-gap15 (GAP15, GAP16, gap16b, gap15-fix, cherry-picked from the signed W2 base), then W4's rolling gate; ISA6 with ISA5, ISA7 and isa5-fix follow when bugle's isa5-fix is done. IAX5, GAP16 and ISA7 are W5 rows that ride in W4 because their chains carry them, so W5 holds only what is left.
 
 **W5** (from W4's gated tip)
 
