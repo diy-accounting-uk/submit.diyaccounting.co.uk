@@ -221,6 +221,11 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                         "hmrc-itsa-bsas-foreign-property-adjust", "hmrc-itsa-bsas-foreign-property-get"),
                 routedPrefixes);
 
+        infof("Created stack:", submitApplication.hmrcItsaReliefsStack.getStackName());
+        Template hmrcItsaReliefsStackTemplate = Template.fromStack(submitApplication.hmrcItsaReliefsStack);
+        hmrcItsaReliefsStackTemplate.resourceCountIs("AWS::Lambda::Function", 26);
+        assertFunctionsNameHeaderCheckQueue(hmrcItsaReliefsStackTemplate, "hmrc-fph-check-queue");
+
         infof("Created stack:", submitApplication.companiesHouseStack.getStackName());
         Template companiesHouseStackTemplate = Template.fromStack(submitApplication.companiesHouseStack);
         companiesHouseStackTemplate.resourceCountIs("AWS::Lambda::Function", 47);
@@ -738,6 +743,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaStack));
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaPropertyStack));
+        assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.hmrcItsaReliefsStack));
         assertEveryLambdaHasAnExplicitLogGroup(accountStackTemplate);
         assertEveryLambdaHasAnExplicitLogGroup(Template.fromStack(submitApplication.billingStack));
         assertEveryLambdaHasAnExplicitLogGroup(apiStackTemplate);
@@ -886,6 +892,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                 submitApplication.hmrcStack,
                 submitApplication.hmrcItsaStack,
                 submitApplication.hmrcItsaPropertyStack,
+                submitApplication.hmrcItsaReliefsStack,
                 submitApplication.companiesHouseStack,
                 submitApplication.accountStack,
                 submitApplication.billingStack,
