@@ -77,6 +77,13 @@ async function loadAccountPage(page, { overrides = {}, developer = false, agentC
       body: fs.readFileSync(path.join(PUBLIC_DIR, "lib/hmrc-display-format.js"), "utf-8"),
     });
   });
+  await page.route("**/lib/itsa-account-rejections.js", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      body: fs.readFileSync(path.join(PUBLIC_DIR, "lib/itsa-account-rejections.js"), "utf-8"),
+    });
+  });
   // The ways-to-pay widget has its own tests; here it records what the page asks of it.
   await page.route("**/widgets/vat-ways-to-pay.js", async (route) => {
     await route.fulfill({ status: 200, contentType: "application/javascript", body: WAYS_TO_PAY_STAND_IN });
@@ -264,7 +271,53 @@ test.describe("Income Tax account page", () => {
     await readAccount(page);
 
     await expect(errorLines(page)).toHaveCount(1);
-    await expect(errorLines(page)).toContainText("The client or agent is not authorised");
+    await expect(errorLines(page)).toContainText("Sign in to HMRC as the person it belongs to, or as their main agent.");
+    await expect(errorLines(page)).not.toContainText("The client or agent is not authorised");
+  });
+
+  const SENTENCES = {
+    FORMAT_NINO: "HMRC does not accept this National Insurance number.",
+    FORMAT_FROM_DATE: "The start date is not a date HMRC accepts.",
+    FORMAT_TO_DATE: "The end date is not a date HMRC accepts.",
+    MISSING_FROM_DATE: "Enter a start date",
+    MISSING_TO_DATE: "Enter an end date",
+    RANGE_TO_DATE_BEFORE_FROM_DATE: "The end date is before the start date.",
+    RULE_INVALID_DATE_RANGE: "HMRC reads at most 732 days",
+    RULE_INCONSISTENT_QUERY_PARAMS: "HMRC does not accept this mix of dates and options.",
+    FORMAT_DOC_NUMBER: "HMRC does not recognise this charge's document number.",
+    FORMAT_PAYMENT_LOT: "HMRC does not recognise this payment's lot number.",
+    FORMAT_PAYMENT_LOT_ITEM: "HMRC does not recognise this payment's lot item.",
+    MISSING_PAYMENT_LOT: "HMRC needs the payment's lot number",
+    MISSING_PAYMENT_LOT_ITEM: "HMRC needs the payment's lot item",
+    FORMAT_TAX_YEAR: "HMRC does not accept this tax year.",
+    RULE_TAX_YEAR_NOT_SUPPORTED: "only from the 2021-22 tax year",
+    RULE_TAX_YEAR_RANGE_INVALID: "A tax year runs over two consecutive years",
+    FORMAT_SOURCE: "HMRC does not accept this source for coding-out figures.",
+    RULE_BUSINESS_PARTNER_NOT_EXIST: "HMRC has no record of this National Insurance number.",
+    RULE_ITSA_CONTRACT_OBJECT_NOT_EXIST: "HMRC holds no Income Tax account for this person yet",
+    FORMAT_TRANSACTION_ID: "HMRC does not recognise this charge's transaction ID.",
+    FORMAT_CHARGE_REFERENCE: "HMRC does not recognise this charge's reference.",
+  };
+  for (const [code, sentence] of Object.entries(SENTENCES)) {
+    test(`shows a sentence in place of HMRC's English message for ${code}`, async ({ page }) => {
+      await loadAccountPage(page, {
+        overrides: { balance: () => submitApiAnswer({ status: 400, body: { code, message: `HMRC says ${code}` } }) },
+      });
+      await readAccount(page);
+
+      await expect(errorLines(page)).toHaveCount(1);
+      await expect(errorLines(page)).toContainText(sentence);
+      await expect(errorLines(page)).not.toContainText(`HMRC says ${code}`);
+    });
+  }
+
+  test("keeps HMRC's own message for a code with no sentence", async ({ page }) => {
+    await loadAccountPage(page, {
+      overrides: { balance: () => submitApiAnswer({ status: 400, body: { code: "SOMETHING_NEW", message: "HMRC says something new" } }) },
+    });
+    await readAccount(page);
+
+    await expect(errorLines(page)).toHaveText(["HMRC says something new"]);
   });
 
   test("sends the developer scenario picker's Gov-Test-Scenario and shows NOT_FOUND as no account data", async ({ page }) => {

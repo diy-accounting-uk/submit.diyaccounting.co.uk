@@ -152,6 +152,10 @@ function errorText(error) {
   if (agentClient && error instanceof AccountReadError && error.code === "CLIENT_OR_AGENT_NOT_AUTHORISED") {
     return siteText("itsa-account.main-agent-only", "Only your client's main agent can see their HMRC account");
   }
+  if (error instanceof AccountReadError) {
+    const sentence = window.itsaAccountRejections?.sentenceFor(error.code);
+    if (sentence) return sentence;
+  }
   return error.message;
 }
 
