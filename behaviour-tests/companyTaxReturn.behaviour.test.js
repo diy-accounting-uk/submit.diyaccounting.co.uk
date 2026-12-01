@@ -43,6 +43,7 @@ import {
   hideEtsCredentialsInScreenshots,
   ETS_EVIDENCE_DIRECTORY,
   verifyReturnAcceptedByEtsWithItsReceipt,
+  verifyBothReturnsAcceptedByEts,
   readStoredReturnReceipt,
   verifyMicroEntityReview,
   verifyReturnAccepted,
@@ -355,11 +356,32 @@ test("Click through: the product refuses a Corporation Tax that differs from the
   await logOutAndExpectToBeLoggedOut(page, screenshotPath);
 });
 
-test("Click through: file the Company Tax Return through HMRC's External Test Service and keep the IRmark receipt", async ({
+// The stored receipt of each return ETS accepted, by the IRmark the page showed, written as the
+// journey's summary beside its two receipt screenshots.
+async function keepEtsReceiptSummaries(page, irmarks, evidenceName) {
+  const summaries = [];
+  for (const irmark of irmarks) {
+    const stored = await readStoredReturnReceipt(page, irmark);
+    expect(stored, "a stored receipt with the IRmark the page showed").toBeTruthy();
+    expect(stored.irmarkReceipt).toBeTruthy();
+    expect(stored.irmarkReceiptMismatch).toBeUndefined();
+    summaries.push({
+      correlationId: stored.correlationId,
+      irmark: stored.irmark,
+      irmarkReceipt: stored.irmarkReceipt,
+      receiptSignature: stored.receiptSignature,
+    });
+  }
+  fs.writeFileSync(`${ETS_EVIDENCE_DIRECTORY}/${evidenceName}-ets-receipt-summary.json`, JSON.stringify(summaries, null, 2));
+}
+
+// ETS answers about three minutes after each submission, then the Lambda deletes it.
+const ETS_JOURNEY_TIMEOUT_MS = 900_000;
+
+test("Click through: file the Company Tax Return through HMRC's External Test Service and keep the IRmark receipt @ets-book", async ({
   page,
 }, testInfo) => {
-  // ETS answers about three minutes after the submission, then the Lambda deletes it.
-  test.setTimeout(900_000);
+  test.setTimeout(ETS_JOURNEY_TIMEOUT_MS);
   hideEtsCredentialsInScreenshots(page, etsCredentials);
   const bookExport = await buildCtReturnExportFromBook();
   await reachCompanyForm(page, testInfo);
@@ -370,25 +392,96 @@ test("Click through: file the Company Tax Return through HMRC's External Test Se
   );
   await previewCompanyTaxReturn(page, screenshotPath);
   await enterEtsCredentialsAndSubmit(page, etsCredentials);
-  const shownIrmark = await verifyReturnAcceptedByEtsWithItsReceipt(page, etsCredentials);
+  const shownIrmark = await verifyReturnAcceptedByEtsWithItsReceipt(page, { ...etsCredentials, evidenceName: "book" });
+  await keepEtsReceiptSummaries(page, [shownIrmark], "book");
 
-  const stored = await readStoredReturnReceipt(page, shownIrmark);
-  expect(stored, "a stored receipt with the IRmark the page showed").toBeTruthy();
-  expect(stored.irmarkReceipt).toBeTruthy();
-  expect(stored.irmarkReceiptMismatch).toBeUndefined();
-  fs.writeFileSync(
-    `${ETS_EVIDENCE_DIRECTORY}/ets-receipt-summary.json`,
-    JSON.stringify(
-      {
-        correlationId: stored.correlationId,
-        irmark: stored.irmark,
-        irmarkReceipt: stored.irmarkReceipt,
-        receiptSignature: stored.receiptSignature,
-      },
-      null,
-      2,
-    ),
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+
+test("Click through: file a micro-entity's Company Tax Return from a book through HMRC's External Test Service @ets-micro", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(ETS_JOURNEY_TIMEOUT_MS);
+  hideEtsCredentialsInScreenshots(page, etsCredentials);
+  const bookExport = await buildCtReturnExportFromBook({ bookDirectory: MICRO_ENTITY_FIXTURE_BOOK_DIRECTORY });
+  await reachCompanyForm(page, testInfo);
+  await fillInCompanyTaxReturnForm(
+    page,
+    {
+      utr: etsCredentials.utr,
+      utrIsSecret: true,
+      declarantName: bookExport.director.name,
+      regime: "micro",
+      bookDirectory: MICRO_ENTITY_FIXTURE_BOOK_DIRECTORY,
+    },
+    screenshotPath,
   );
+  await previewCompanyTaxReturn(page, screenshotPath);
+  await verifyMicroEntityReview(page, screenshotPath);
+  await enterEtsCredentialsAndSubmit(page, etsCredentials);
+  const shownIrmark = await verifyReturnAcceptedByEtsWithItsReceipt(page, { ...etsCredentials, evidenceName: "micro" });
+  await keepEtsReceiptSummaries(page, [shownIrmark], "micro");
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+
+test("Click through: file a larger company's Company Tax Return with supplementary page CT600A from a book through HMRC's External Test Service @ets-loans", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(ETS_JOURNEY_TIMEOUT_MS);
+  hideEtsCredentialsInScreenshots(page, etsCredentials);
+  await reachCompanyForm(page, testInfo);
+  await fillInCompanyTaxReturnForm(
+    page,
+    {
+      utr: etsCredentials.utr,
+      utrIsSecret: true,
+      declarantName: "Carol Smith",
+      bookDirectory: LARGE_COMPANY_FIXTURE_BOOK_DIRECTORY,
+      directorsAdvanceTerms: DIRECTORS_ADVANCE_TERMS,
+    },
+    screenshotPath,
+  );
+  await previewCompanyTaxReturn(page, screenshotPath);
+  await verifyLargeCompanyReviewWithLoans(page, screenshotPath);
+  await enterEtsCredentialsAndSubmit(page, etsCredentials);
+  const shownIrmark = await verifyReturnAcceptedByEtsWithItsReceipt(page, { ...etsCredentials, evidenceName: "loans" });
+  await keepEtsReceiptSummaries(page, [shownIrmark], "loans");
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+
+test("Click through: type the Company Tax Return and file it through HMRC's External Test Service @ets-typed", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(ETS_JOURNEY_TIMEOUT_MS);
+  hideEtsCredentialsInScreenshots(page, etsCredentials);
+  await reachCompanyForm(page, testInfo);
+  await typeInCompanyTaxReturnForm(page, screenshotPath);
+  // The typed answers carry HMRC's sample UTR; ETS files only under the SDST test company's UTR.
+  await page.locator("#utr").fill(etsCredentials.utr);
+  await previewCompanyTaxReturn(page, screenshotPath);
+  await enterEtsCredentialsAndSubmit(page, etsCredentials);
+  const shownIrmark = await verifyReturnAcceptedByEtsWithItsReceipt(page, { ...etsCredentials, evidenceName: "typed" });
+  await keepEtsReceiptSummaries(page, [shownIrmark], "typed");
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+
+test("Click through: type a 15 month period of account and file its two Company Tax Returns through HMRC's External Test Service @ets-long-period", async ({
+  page,
+}, testInfo) => {
+  // Two returns, each settled by ETS before the next is sent.
+  test.setTimeout(2 * ETS_JOURNEY_TIMEOUT_MS);
+  hideEtsCredentialsInScreenshots(page, etsCredentials);
+  await reachCompanyForm(page, testInfo);
+  await typeInLongPeriodCompanyTaxReturnForm(page, screenshotPath);
+  await page.locator("#utr").fill(etsCredentials.utr);
+  await previewCompanyTaxReturn(page, screenshotPath);
+  await verifyTwoReviews(page, screenshotPath);
+  await enterEtsCredentialsAndSubmit(page, etsCredentials);
+  const shownIrmarks = await verifyBothReturnsAcceptedByEts(page, { ...etsCredentials, evidenceName: "long-period" });
+  await keepEtsReceiptSummaries(page, shownIrmarks, "long-period");
 
   await logOutAndExpectToBeLoggedOut(page, screenshotPath);
 });

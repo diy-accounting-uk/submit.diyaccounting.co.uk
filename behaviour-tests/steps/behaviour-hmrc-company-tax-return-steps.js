@@ -353,7 +353,12 @@ export function hideEtsCredentialsInScreenshots(page, { utr }) {
 
 const ETS_OUTCOME_TIMEOUT_MS = 600_000;
 
-export async function verifyReturnAcceptedByEtsWithItsReceipt(page, { utr }) {
+// Each ETS journey names its evidence files, so the journeys of one run keep their own.
+function etsEvidencePath(evidenceName, file) {
+  return `${ETS_EVIDENCE_DIRECTORY}/${evidenceName ? `${evidenceName}-` : ""}${file}`;
+}
+
+export async function verifyReturnAcceptedByEtsWithItsReceipt(page, { utr, evidenceName = "" }) {
   return test.step("The user waits for the External Test Service to settle, then sees the IRmark and the receipt as proof of submission", async () => {
     await expect(page.locator("#returnResult")).toContainText("HMRC accepted", { timeout: ETS_OUTCOME_TIMEOUT_MS });
     await expect(page.locator("#returnIrmark")).toContainText(/IRmark: [A-Z2-7]{32}/);
@@ -363,11 +368,32 @@ export async function verifyReturnAcceptedByEtsWithItsReceipt(page, { utr }) {
     await expect(page.locator("#returnRecord")).toContainText("proof that it filed the return");
     const irmark = (await page.locator("#returnIrmark code").first().textContent()).trim();
     fs.mkdirSync(ETS_EVIDENCE_DIRECTORY, { recursive: true });
-    await page.locator("#receiptProof").screenshot({ path: `${ETS_EVIDENCE_DIRECTORY}/01-receipt-proof.png` });
+    await page.locator("#receiptProof").screenshot({ path: etsEvidencePath(evidenceName, "01-receipt-proof.png") });
     await page
       .locator("#returnRecord")
-      .screenshot({ path: `${ETS_EVIDENCE_DIRECTORY}/02-receipt-record.png`, mask: [page.getByText(utr)] });
+      .screenshot({ path: etsEvidencePath(evidenceName, "02-receipt-record.png"), mask: [page.getByText(utr)] });
     return irmark;
+  });
+}
+
+export async function verifyBothReturnsAcceptedByEts(page, { utr, evidenceName }) {
+  return test.step("The user waits for the External Test Service to settle both returns of the period of account, then sees each IRmark and receipt", async () => {
+    await expect(page.locator("#returnResult")).toContainText("HMRC accepted the Company Tax Return 1 of 2", {
+      timeout: ETS_OUTCOME_TIMEOUT_MS,
+    });
+    await expect(page.locator("#returnResult")).toContainText("HMRC accepted the Company Tax Return 2 of 2", {
+      timeout: ETS_OUTCOME_TIMEOUT_MS,
+    });
+    await expect(page.locator("#returnIrmark")).toContainText(/Return 1 of 2 IRmark: [A-Z2-7]{32}/);
+    await expect(page.locator("#returnIrmark")).toContainText(/Return 2 of 2 IRmark: [A-Z2-7]{32}/);
+    await expect(page.locator("#irmarkMismatchWarning")).toHaveCount(0);
+    await expect(page.locator("#returnRecord .customer-copy")).toHaveCount(2);
+    const irmarks = (await page.locator("#returnIrmark code").allTextContents()).map((text) => text.trim());
+    fs.mkdirSync(ETS_EVIDENCE_DIRECTORY, { recursive: true });
+    await page
+      .locator("#returnRecord")
+      .screenshot({ path: etsEvidencePath(evidenceName, "02-receipt-record.png"), mask: [page.getByText(utr)] });
+    return irmarks;
   });
 }
 
