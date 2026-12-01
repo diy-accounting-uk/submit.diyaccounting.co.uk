@@ -403,9 +403,7 @@ test.describe("Income Tax account page", () => {
   });
 
   test("shows no panel when nothing is owed", async ({ page }) => {
-    await loadAccountPage(page);
-    await page.locator("#utr").fill("1234567890");
-    await readAccount(page);
+    await loadWithBalance(page, NOTHING_OWED);
 
     await expect(page.locator("#accountWaysToPay")).toBeEmpty();
   });
