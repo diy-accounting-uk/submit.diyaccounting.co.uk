@@ -90,8 +90,15 @@ class HmrcItsaAddOnsStackTest {
     }
 
     @Test
-    void holdsTheFourCisDeductionsRoutes() {
-        TEMPLATE.resourceCountIs("AWS::Lambda::Function", 8);
-        TEMPLATE.resourceCountIs("AWS::SQS::Queue", 8);
+    void holdsTheCisDeductionsAndOtherIncomeRoutes() {
+        TEMPLATE.resourceCountIs("AWS::Lambda::Function", 40);
+        TEMPLATE.resourceCountIs("AWS::SQS::Queue", 40);
+    }
+
+    @Test
+    void staysUnderCloudFormationsResourceLimit() {
+        @SuppressWarnings("unchecked")
+        var resources = (java.util.Map<String, Object>) TEMPLATE.toJSON().get("Resources");
+        org.junit.jupiter.api.Assertions.assertTrue(resources.size() < 500, "resources: " + resources.size());
     }
 }

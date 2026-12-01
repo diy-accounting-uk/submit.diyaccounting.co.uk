@@ -257,6 +257,70 @@
       "sortKey": "requestId"
     },
     {
+      "table": "hmrc-itsa-dividends-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-dividends-put-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-dividends-delete-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-savings-accounts-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-savings-accounts-post-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-savings-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-savings-put-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-employments-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-employments-post-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-employments-delete-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-employment-pay-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-employment-pay-put-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-employment-ignore-post-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-pensions-income-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-pensions-income-put-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-pensions-income-delete-async-requests",
+      "sortKey": "requestId"
+    },
+    {
       "table": "companies-house-accounts-async-requests",
       "sortKey": "requestId"
     },

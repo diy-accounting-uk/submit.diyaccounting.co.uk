@@ -330,6 +330,44 @@ test.describe("Revising small company accounts without a change", () => {
     expect(closing.x + closing.width).toBeLessThanOrEqual(frame.x + frame.width);
   });
 
+  test("refiles the commitments and off-balance sheet notes as filed, two guarantees among them", async ({ page }) => {
+    const input = {
+      ...SMALL_COMPANY_NOTES_CASE_INPUT,
+      commitments: {
+        financialCommitments: [{ description: "A five-year lease of the workshop.", amount: 24000 }],
+        capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
+        guarantees: [
+          { description: "A bank guarantee.", amount: 4000 },
+          { description: "The bank loan of a company the director owns.", amount: 10000 },
+        ],
+        contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
+        offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+      },
+    };
+    const { original, sent, revised } = await refileUnchanged(page, input);
+    expect(notesOf(original).commitments).toEqual(input.commitments);
+    expect(sent.smallCompany.commitments).toEqual(input.commitments);
+    expect(notesOf(revised).commitments).toEqual(input.commitments);
+  });
+
+  test("refiles the guarantees given for a director with an advance, two of them, and for one without, as filed", async ({ page }) => {
+    const [advance] = SMALL_COMPANY_NOTES_CASE_INPUT.directorsAdvances;
+    const otherDirector = SMALL_COMPANY_NOTES_CASE_INPUT.directors.find((name) => name !== advance.name);
+    const input = {
+      ...SMALL_COMPANY_NOTES_CASE_INPUT,
+      directorsGuarantees: [
+        { name: otherDirector, terms: "The director's car finance, to 2028.", maximumLiability: 9000 },
+        { name: advance.name, terms: "The director's bank overdraft.", maximumLiability: 5000, amountPaid: 250 },
+        { name: advance.name, terms: "A lease the director signed.", maximumLiability: 12000 },
+      ],
+    };
+    const { original, sent, revised } = await refileUnchanged(page, input);
+    const byName = (rows) => [...rows].sort((a, b) => a.name.localeCompare(b.name) || a.terms.localeCompare(b.terms));
+    expect(byName(notesOf(original).directorsGuarantees)).toEqual(byName(input.directorsGuarantees));
+    expect(sent.smallCompany.directorsAdvances).toEqual(SMALL_COMPANY_NOTES_CASE_INPUT.directorsAdvances);
+    expect(byName(notesOf(revised).directorsGuarantees)).toEqual(byName(input.directorsGuarantees));
+  });
+
   test("a line break in a filed name or the advance's terms comes back as a space in its one-line box", async ({ page }) => {
     const input = {
       ...SMALL_COMPANY_NOTES_CASE_INPUT,

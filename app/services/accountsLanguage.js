@@ -152,6 +152,31 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Advanced": "Wedi’i roi ymlaen llaw",
   "Repaid": "Wedi’i ad-dalu",
   "Owed at end": "Yn ddyledus ar y diwedd",
+  "Written off": "Wedi’u dileu",
+  "Waived": "Wedi’u hepgor",
+  "Guarantees given for directors:": "Gwarantau a roddwyd ar ran cyfarwyddwyr:",
+  "Guarantees given for directors": "Gwarantau a roddwyd ar ran cyfarwyddwyr",
+  "Total maximum liability under the guarantees given for directors: £{maximum}.":
+    "Cyfanswm yr uchafswm atebolrwydd o dan y gwarantau a roddwyd ar ran cyfarwyddwyr: £{maximum}.",
+  "Total paid in fulfilling them in the year: £{paid}.": "Cyfanswm a dalwyd i’w cyflawni yn y flwyddyn: £{paid}.",
+  "{name}: {terms} Maximum liability £{maximum}.": "{name}: {terms} Uchafswm yr atebolrwydd £{maximum}.",
+  "Paid in fulfilling the guarantee in the year: £{paid}.": "Swm a dalwyd i gyflawni’r warant yn y flwyddyn: £{paid}.",
+  "Financial commitments, guarantees and contingencies": "Ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol",
+  "Financial commitments not included in the balance sheet": "Ymrwymiadau ariannol nad ydynt wedi’u cynnwys yn y fantolen",
+  "Capital commitments not included in the balance sheet": "Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen",
+  "Guarantees given by the company": "Gwarantau a roddwyd gan y cwmni",
+  "Pension commitments not included in the balance sheet": "Ymrwymiadau pensiwn nad ydynt wedi’u cynnwys yn y fantolen",
+  "Commitments to group undertakings": "Ymrwymiadau i ymgymeriadau grŵp",
+  "Commitments to undertakings in which the company has a participating interest":
+    "Ymrwymiadau i ymgymeriadau y mae gan y cwmni fuddiant cyfranogol ynddynt",
+  "{label}: £{amount}.": "{label}: £{amount}.",
+  "Total of the financial commitments, guarantees and contingencies not included in the balance sheet: £{amount}.":
+    "Cyfanswm yr ymrwymiadau ariannol, y gwarantau a’r atebolrwyddau amodol nad ydynt wedi’u cynnwys yn y fantolen: £{amount}.",
+  "Security given for them: {security}": "Sicrwydd a roddwyd ar eu cyfer: {security}",
+  "Contingent liabilities": "Atebolrwyddau amodol",
+  "{label}: £{amount}. {description}": "{label}: £{amount}. {description}",
+  "{label}: {description}": "{label}: {description}",
+  "Off-balance sheet arrangements": "Trefniadau oddi ar y fantolen",
 
   // Small company statements (the TIS phrases "wedi eu paratoi", "yn unol â" and "darpariaethau",
   // with "drefn cwmnïau bach" in place of the micro-entity statement's "micro"; "adran 444(5A) o

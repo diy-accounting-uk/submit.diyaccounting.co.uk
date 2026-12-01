@@ -1,0 +1,609 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// page-chrome.js gives the text in the reader's language; without it (in a unit test) the English stands.
+const siteText = (id, english, values) =>
+  window.siteText
+    ? window.siteText(id, english, values)
+    : english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
+
+const PENDING_KEY = "pendingItsaAccountRequest";
+const HMRC_ONLINE_SERVICES = "https://www.gov.uk/log-in-file-self-assessment-tax-return";
+const NOT_FOUND_CODES = new Set(["MATCHING_RESOURCE_NOT_FOUND", "NOT_FOUND"]);
+
+const formatDate = HmrcDisplayFormat.formatDate;
+const formatDateRange = HmrcDisplayFormat.formatDateRange;
+const formatAmount = HmrcDisplayFormat.formatAmount;
+const formatText = HmrcDisplayFormat.formatText;
+
+const codingOutTaxYearSelect = document.getElementById("codingOutTaxYear");
+window.CarriedIdentifiers.buildTaxYearSelect(codingOutTaxYearSelect);
+window.CarriedIdentifiers.bind("nino", document.getElementById("nino"));
+
+/** The start of the last tax year and today, as YYYY-MM-DD: the date range the page reads unless changed. */
+function defaultDateRange(today = new Date()) {
+  const currentStartYear = Number(window.CarriedIdentifiers.currentTaxYear(today).slice(0, 4));
+  const pad = (number) => String(number).padStart(2, "0");
+  return {
+    fromDate: `${currentStartYear - 1}-04-06`,
+    toDate: `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`,
+  };
+}
+
+function previousTaxYear(today = new Date()) {
+  const currentStartYear = Number(window.CarriedIdentifiers.currentTaxYear(today).slice(0, 4));
+  return `${currentStartYear - 1}-${String(currentStartYear % 100).padStart(2, "0")}`;
+}
+
+function setDefaults() {
+  const { fromDate, toDate } = defaultDateRange();
+  document.getElementById("fromDate").value = fromDate;
+  document.getElementById("toDate").value = toDate;
+  codingOutTaxYearSelect.value = previousTaxYear();
+}
+
+function element(tag, attributes = {}, ...children) {
+  const created = document.createElement(tag);
+  Object.entries(attributes).forEach(([name, value]) => created.setAttribute(name, value));
+  created.append(...children.filter((child) => child !== null && child !== undefined));
+  return created;
+}
+
+function noData(text) {
+  return element("p", { class: "no-data" }, text);
+}
+
+function table(headings, rows) {
+  const headerRow = element("tr", {}, ...headings.map(([text, className]) => element("th", className ? { class: className } : {}, text)));
+  return HmrcDisplayFormat.scrollable(
+    element("table", { class: "results-table" }, element("thead", {}, headerRow), element("tbody", {}, ...rows)),
+  );
+}
+
+function moneyCell(value) {
+  return element("td", { class: "money-column" }, formatAmount(value));
+}
+
+function definitionList(entries) {
+  return element(
+    "dl",
+    { class: "account-figures" },
+    ...entries.filter(([, value]) => value !== null).flatMap(([term, value]) => [element("dt", {}, term), element("dd", {}, value)]),
+  );
+}
+
+function amountWithDue(amount, dueDate) {
+  if (amount === undefined || amount === null) return null;
+  return dueDate
+    ? siteText("itsa-account.amount-due-on", "{amount}, due {date}", { amount: formatAmount(amount), date: formatDate(dueDate) })
+    : formatAmount(amount);
+}
+
+function optionalAmount(value) {
+  return value === undefined || value === null ? null : formatAmount(value);
+}
+
+// An HMRC refusal as the page shows it: HMRC's own message where it gave one.
+class AccountReadError extends Error {
+  constructor(status, body) {
+    const hmrcBody = body?.responseBody || {};
+    super(hmrcBody.message || body?.userMessage || body?.message || `HTTP ${status}`);
+    this.status = status;
+    this.code = hmrcBody.code || body?.code;
+    this.reason = body?.reason;
+    this.body = body;
+  }
+
+  get notFound() {
+    return this.status === 404 || NOT_FOUND_CODES.has(this.code);
+  }
+}
+
+function errorText(error) {
+  if (error instanceof AccountReadError && error.notFound) {
+    return siteText("itsa-account.no-account-data", "HMRC holds no account data for this period");
+  }
+  return error.message;
+}
+
+async function requestHeaders(hmrcGrantId) {
+  const govClientHeaders = await getGovClientHeaders();
+  const headers = { "x-mcp-hmrc-grant": hmrcGrantId, "Content-Type": "application/json", ...govClientHeaders, "x-wait-time-ms": "0" };
+  const hmrcAccount = await window.readHmrcAccount?.();
+  if (hmrcAccount) headers.hmrcAccount = hmrcAccount;
+  return headers;
+}
+
+async function readAccount(route, query, request) {
+  const params = new URLSearchParams({ nino: request.nino, ...query });
+  if (request.runFraudPreventionHeaderValidation) params.append("runFraudPreventionHeaderValidation", "true");
+  const response = await window.authorizedFetch(`/api/v1/hmrc/itsa/account/${route}?${params}`, {
+    method: "GET",
+    headers: request.headers,
+    pollPendingMessage: siteText("widget.still-processing", "Still processing..."),
+  });
+  const body = await response.json();
+  if (!response.ok) throw new AccountReadError(response.status, body);
+  return body;
+}
+
+function withScenario(query, scenario) {
+  return scenario ? { ...query, "Gov-Test-Scenario": scenario } : query;
+}
+
+function renderBalance(balanceDetails) {
+  const container = document.getElementById("balanceContent");
+  if (!balanceDetails) {
+    container.replaceChildren(noData(siteText("itsa-account.no-balance", "HMRC returned no balance for this period.")));
+    return;
+  }
+  const refundRequested = [balanceDetails.firstPendingAmountRequested, balanceDetails.secondPendingAmountRequested].filter(
+    (amount) => amount !== undefined && amount !== null,
+  );
+  const refundNote = refundRequested.length
+    ? element(
+        "p",
+        { id: "refundRequested" },
+        siteText("itsa-account.refund-requested", "A refund you asked for: {amount}. To claim a refund, use", {
+          amount: refundRequested.map((amount) => formatAmount(amount)).join(", "),
+        }),
+        " ",
+        element(
+          "a",
+          { href: HMRC_ONLINE_SERVICES, target: "_blank", rel: "noopener" },
+          siteText("itsa-account.hmrc-online-services", "HMRC online services"),
+        ),
+        ".",
+      )
+    : null;
+  container.replaceChildren(
+    definitionList([
+      [siteText("itsa-account.overdue", "Overdue"), optionalAmount(balanceDetails.overdueAmount)],
+      [siteText("itsa-account.payable-now", "Payable now"), amountWithDue(balanceDetails.payableAmount, balanceDetails.payableDueDate)],
+      [
+        siteText("itsa-account.not-yet-due", "Not yet due"),
+        amountWithDue(balanceDetails.pendingChargeDueAmount, balanceDetails.pendingChargeDueDate),
+      ],
+      [siteText("itsa-account.total", "Total"), optionalAmount(balanceDetails.totalBalance)],
+      [siteText("itsa-account.credit-available", "Credit available"), optionalAmount(balanceDetails.availableCredit)],
+    ]),
+    refundNote,
+  );
+}
+
+function chargeHistoryRows(chargeHistoryDetails) {
+  return (chargeHistoryDetails || []).map((change) =>
+    element(
+      "tr",
+      {},
+      element("td", { class: "date-column" }, formatDate(change.changeDate || change.transactionDate)),
+      element("td", {}, formatText(change.description)),
+      moneyCell(change.totalAmount),
+      element("td", {}, formatText(change.changeReason)),
+    ),
+  );
+}
+
+async function showChargeHistory(button, holder, documentId, request) {
+  button.disabled = true;
+  holder.closest("tr")?.removeAttribute("hidden");
+  holder.replaceChildren(element("p", { class: "hint" }, siteText("itsa-account.history-loading", "Reading the charge's history...")));
+  try {
+    const result = await readAccount("charge-history", withScenario({ transactionId: documentId }, request.testScenario), request);
+    const rows = chargeHistoryRows(result?.chargeHistoryDetails);
+    holder.replaceChildren(
+      rows.length
+        ? table(
+            [
+              [siteText("itsa-account.col-changed", "Changed")],
+              [siteText("itsa-account.col-description", "Description")],
+              [siteText("itsa-account.col-amount", "Amount"), "money-column"],
+              [siteText("itsa-account.col-reason", "Reason")],
+            ],
+            rows,
+          )
+        : noData(siteText("itsa-account.no-history", "HMRC holds no changes to this charge.")),
+    );
+  } catch (error) {
+    holder.replaceChildren();
+    showStatus(errorText(error), "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function chargeRow(charge, request) {
+  const historyHolder = element("div", { class: "charge-history" });
+  const historyButton = element(
+    "button",
+    { type: "button", class: "secondary-button charge-history-button" },
+    siteText("itsa-account.show-history", "Show history"),
+  );
+  historyButton.addEventListener("click", () => showChargeHistory(historyButton, historyHolder, charge.documentId, request));
+  const description = element(
+    "td",
+    {},
+    formatText(charge.documentDescription || charge.documentText),
+    charge.isCodedOut
+      ? element(
+          "span",
+          { class: "hint coded-out" },
+          " ",
+          siteText("itsa-account.collected-through-tax-code", "collected through your tax code"),
+        )
+      : null,
+  );
+  return [
+    element(
+      "tr",
+      { "data-document-id": charge.documentId || "" },
+      description,
+      element("td", { class: "date-column" }, formatDate(charge.documentDueDate)),
+      moneyCell(charge.originalAmount),
+      moneyCell(charge.outstandingAmount),
+      moneyCell(charge.latePaymentInterest?.accruingInterestAmount),
+      element("td", {}, charge.documentId ? historyButton : ""),
+    ),
+    element("tr", { class: "charge-history-row", hidden: "" }, element("td", { colspan: "6" }, historyHolder)),
+  ];
+}
+
+function renderCharges(documentDetails, request) {
+  const container = document.getElementById("chargesContent");
+  const charges = documentDetails || [];
+  if (charges.length === 0) {
+    container.replaceChildren(noData(siteText("itsa-account.no-charges", "HMRC holds no charges for this period.")));
+    return;
+  }
+  const byTaxYear = new Map();
+  for (const charge of charges) {
+    const year = charge.taxYear || "";
+    if (!byTaxYear.has(year)) byTaxYear.set(year, []);
+    byTaxYear.get(year).push(charge);
+  }
+  const years = [...byTaxYear.keys()].sort().reverse();
+  container.replaceChildren(
+    ...years.flatMap((year) => [
+      element("h3", {}, siteText("itsa-account.tax-year", "Tax year {year}", { year })),
+      table(
+        [
+          [siteText("itsa-account.col-charge", "Charge")],
+          [siteText("itsa-account.col-due", "Due")],
+          [siteText("itsa-account.col-original", "Original amount"), "money-column"],
+          [siteText("itsa-account.col-outstanding", "Outstanding"), "money-column"],
+          [siteText("itsa-account.col-interest", "Interest accruing"), "money-column"],
+          [siteText("itsa-account.col-history", "History")],
+        ],
+        byTaxYear.get(year).flatMap((charge) => chargeRow(charge, request)),
+      ),
+    ]),
+  );
+}
+
+function renderPayments(payments) {
+  const container = document.getElementById("paymentsContent");
+  const list = payments || [];
+  if (list.length === 0) {
+    container.replaceChildren(noData(siteText("itsa-account.no-payments", "HMRC holds no payments for this period.")));
+    return;
+  }
+  container.replaceChildren(
+    ...list.map((payment) =>
+      element(
+        "div",
+        { class: "account-payment" },
+        element(
+          "h3",
+          {},
+          siteText("itsa-account.payment-heading", "{amount} paid on {date}", {
+            amount: formatAmount(payment.paymentAmount),
+            date: formatDate(payment.transactionDate),
+          }),
+        ),
+        element("p", {}, siteText("itsa-account.payment-method", "Method: {method}", { method: formatText(payment.paymentMethod) })),
+        (payment.allocations || []).length
+          ? table(
+              [
+                [siteText("itsa-account.col-charge", "Charge")],
+                [siteText("itsa-account.col-period", "Period")],
+                [siteText("itsa-account.col-allocated", "Allocated"), "money-column"],
+              ],
+              payment.allocations.map((allocation) =>
+                element(
+                  "tr",
+                  {},
+                  element(
+                    "td",
+                    {},
+                    formatText(allocation.chargeDetail?.chargeTypeDescription || allocation.chargeReference),
+                    allocation.chargeReference ? element("span", { class: "hint" }, ` ${allocation.chargeReference}`) : null,
+                  ),
+                  element("td", {}, formatDateRange(allocation.startDate, allocation.endDate)),
+                  moneyCell(allocation.amount),
+                ),
+              ),
+            )
+          : noData(siteText("itsa-account.not-allocated", "HMRC has not allocated this payment yet.")),
+      ),
+    ),
+  );
+}
+
+// Called when the table is drawn, so the reader's language has loaded.
+function codingOutComponents() {
+  return [
+    ["selfAssessmentUnderpayment", siteText("itsa-account.coding-out-sa-underpayment", "Self Assessment underpayment")],
+    ["payeUnderpayment", siteText("itsa-account.coding-out-paye-underpayment", "PAYE underpayment")],
+    ["debt", siteText("itsa-account.coding-out-debt", "Debt")],
+    ["inYearAdjustment", siteText("itsa-account.coding-out-in-year-adjustment", "In-year adjustment")],
+  ];
+}
+
+function componentTotal(components, key) {
+  const entry = components?.[key];
+  if (entry === undefined || entry === null) return null;
+  const entries = Array.isArray(entry) ? entry : [entry];
+  if (entries.length === 0) return null;
+  return entries.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+}
+
+function codingOutAmountsTable(hmrcHeld, user) {
+  const rows = codingOutComponents()
+    .filter(([key]) => componentTotal(hmrcHeld?.taxCodeComponents, key) !== null || componentTotal(user?.taxCodeComponents, key) !== null)
+    .map(([key, label]) =>
+      element(
+        "tr",
+        {},
+        element("td", {}, label),
+        moneyCell(componentTotal(hmrcHeld?.taxCodeComponents, key)),
+        moneyCell(componentTotal(user?.taxCodeComponents, key)),
+      ),
+    );
+  return rows.length
+    ? table(
+        [
+          [siteText("itsa-account.col-component", "Amount")],
+          [siteText("itsa-account.col-hmrc-held", "HMRC's figure"), "money-column"],
+          [siteText("itsa-account.col-yours", "Your figure"), "money-column"],
+        ],
+        rows,
+      )
+    : noData(siteText("itsa-account.no-coding-out-amounts", "HMRC holds no coding-out amounts for that year."));
+}
+
+function settledValue(result) {
+  return result.status === "fulfilled" ? result.value : null;
+}
+
+function renderCodingOut(amountCodedOut, taxYear, hmrcHeldResult, userResult, statusResult) {
+  const container = document.getElementById("codingOutContent");
+  const status = settledValue(statusResult);
+  const optOut =
+    status && typeof status.optOutIndicator === "boolean"
+      ? status.optOutIndicator
+        ? siteText("itsa-account.opted-out", "You have opted out of paying through your tax code.")
+        : siteText("itsa-account.not-opted-out", "You have not opted out of paying through your tax code.")
+      : siteText("itsa-account.opt-out-unknown", "HMRC did not say whether you have opted out.");
+  container.replaceChildren(
+    definitionList([[siteText("itsa-account.amount-coded-out", "Collected through your tax code"), optionalAmount(amountCodedOut)]]),
+    element("h3", {}, siteText("itsa-account.coding-out-year", "Coding out for {year}", { year: taxYear })),
+    codingOutAmountsTable(settledValue(hmrcHeldResult), settledValue(userResult)),
+    element("p", { id: "codingOutOptOut" }, optOut),
+  );
+}
+
+function renderPenalties(penalties) {
+  const container = document.getElementById("penaltiesContent");
+  const lateSubmissions = penalties?.lateSubmissionPenalty?.details || [];
+  const latePayments = penalties?.latePaymentPenalty?.details || [];
+  const summary = penalties?.lateSubmissionPenalty?.summary;
+  const parts = [];
+  parts.push(element("h3", {}, siteText("itsa-account.late-submission", "Late submission")));
+  if (summary) {
+    parts.push(
+      element(
+        "p",
+        { id: "penaltyPoints" },
+        siteText("itsa-account.penalty-points", "{points} active penalty points of {threshold} before a penalty is charged.", {
+          points: summary.activePenaltyPoints ?? 0,
+          threshold: summary.regimeThreshold ?? "-",
+        }),
+      ),
+    );
+  }
+  parts.push(
+    lateSubmissions.length
+      ? table(
+          [
+            [siteText("itsa-account.col-period", "Period")],
+            [siteText("itsa-account.col-status", "Status")],
+            [siteText("itsa-account.col-expires", "Expires")],
+            [siteText("itsa-account.col-penalty", "Penalty"), "money-column"],
+          ],
+          lateSubmissions.map((penalty) => {
+            const submission = penalty.lateSubmissions?.[0] || {};
+            return element(
+              "tr",
+              {},
+              element("td", {}, formatDateRange(submission.taxPeriodStartDate, submission.taxPeriodEndDate)),
+              element("td", {}, HmrcDisplayFormat.sentenceCase(penalty.penaltyStatus)),
+              element("td", { class: "date-column" }, formatDate(penalty.penaltyExpiryDate)),
+              moneyCell(penalty.chargeAmount),
+            );
+          }),
+        )
+      : noData(siteText("itsa-account.no-late-submission", "No late submission penalties.")),
+  );
+  parts.push(element("h3", {}, siteText("itsa-account.late-payment", "Late payment")));
+  parts.push(
+    latePayments.length
+      ? table(
+          [
+            [siteText("itsa-account.col-charge", "Charge")],
+            [siteText("itsa-account.col-status", "Status")],
+            [siteText("itsa-account.col-due", "Due")],
+            [siteText("itsa-account.col-outstanding", "Outstanding"), "money-column"],
+          ],
+          latePayments.map((penalty) =>
+            element(
+              "tr",
+              {},
+              element("td", {}, formatText(penalty.principalChargeReference)),
+              element("td", {}, HmrcDisplayFormat.sentenceCase(penalty.penaltyStatus)),
+              element("td", { class: "date-column" }, formatDate(penalty.penaltyChargeDueDate)),
+              moneyCell(penalty.penaltyAmountOutstanding),
+            ),
+          ),
+        )
+      : noData(siteText("itsa-account.no-late-payment", "No late payment penalties.")),
+  );
+  container.replaceChildren(...parts);
+}
+
+function failedReads(results) {
+  return results.filter((result) => result.status === "rejected").map((result) => result.reason);
+}
+
+async function readWholeAccount(pending, hmrcGrantId) {
+  const request = { ...pending, headers: await requestHeaders(hmrcGrantId) };
+  const range = { fromDate: pending.fromDate, toDate: pending.toDate };
+  const yearQuery = { taxYear: pending.codingOutTaxYear };
+  const [balance, payments, penalties, hmrcHeld, user, codingOutStatus] = await Promise.allSettled([
+    readAccount("balance", withScenario(range, pending.testScenario), request),
+    readAccount("payments", withScenario(range, pending.testScenario), request),
+    readAccount("penalties", withScenario({}, pending.penaltiesTestScenario), request),
+    readAccount("coding-out", withScenario({ ...yearQuery, source: "hmrcHeld" }, pending.testScenario), request),
+    readAccount("coding-out", withScenario({ ...yearQuery, source: "user" }, pending.testScenario), request),
+    readAccount("coding-out-status", withScenario(yearQuery, pending.testScenario), request),
+  ]);
+
+  const balanceAndTransactions = settledValue(balance);
+  renderBalance(balanceAndTransactions?.balanceDetails);
+  renderCharges(balanceAndTransactions?.documentDetails, request);
+  renderPayments(settledValue(payments)?.payments);
+  renderCodingOut(balanceAndTransactions?.balanceDetails?.amountCodedOut, pending.codingOutTaxYear, hmrcHeld, user, codingOutStatus);
+  renderPenalties(settledValue(penalties));
+
+  document.getElementById("accountResults").style.display = "block";
+  hideStatus();
+  // The coding-out amounts each source does not hold are a section's empty state, not an error.
+  const errors = failedReads([balance, payments, penalties, codingOutStatus]);
+  const isBundleRefusal = (error) => Boolean(window.EntitlementStatus?.isBundleRefusal?.(error));
+  const messages = [...new Set(errors.filter((error) => !isBundleRefusal(error)).map(errorText))];
+  messages.forEach((message) => showStatus(message, "error"));
+  if (errors.some(isBundleRefusal)) window.EntitlementStatus.showPassNeeded("hmrc");
+  if (errors.some((error) => error.status === 401)) window.hmrcScopeCheck?.clearHmrcToken();
+}
+
+function readForm() {
+  return {
+    nino: document.getElementById("nino").value.replace(/\s+/g, "").toUpperCase(),
+    fromDate: document.getElementById("fromDate").value,
+    toDate: document.getElementById("toDate").value,
+    codingOutTaxYear: codingOutTaxYearSelect.value || previousTaxYear(),
+    testScenario: document.getElementById("testScenario")?.value || "",
+    penaltiesTestScenario: document.getElementById("penaltiesTestScenario")?.value || "",
+    runFraudPreventionHeaderValidation: document.getElementById("runFraudPreventionHeaderValidation")?.checked || false,
+  };
+}
+
+function restoreForm(pending) {
+  document.getElementById("nino").value = pending.nino || "";
+  document.getElementById("fromDate").value = pending.fromDate || "";
+  document.getElementById("toDate").value = pending.toDate || "";
+  if (pending.codingOutTaxYear) codingOutTaxYearSelect.value = pending.codingOutTaxYear;
+  if (pending.testScenario) document.getElementById("testScenario").value = pending.testScenario;
+  if (pending.penaltiesTestScenario) document.getElementById("penaltiesTestScenario").value = pending.penaltiesTestScenario;
+}
+
+async function runRead(pending, hmrcGrantId) {
+  try {
+    showLoading();
+    hideStatus();
+    showStatus(siteText("itsa-account.reading", "Reading your Income Tax account from HMRC..."), "info");
+    await readWholeAccount(pending, hmrcGrantId);
+  } catch (error) {
+    console.error("The Income Tax account could not be read", error);
+    showStatus(errorText(error), "error");
+  } finally {
+    hideLoading();
+  }
+}
+
+// Signs in to HMRC when no grant with the page's scope is held, keeping the request for the return.
+async function ensureAuthorizedThen(pending, run) {
+  if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
+    window.EntitlementStatus.showPassNeeded("hmrc");
+    return;
+  }
+  const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
+  const scopeSufficient = hmrcGrantId ? await window.hmrcScopeCheck.isTokenSufficient() : false;
+  if (!scopeSufficient) {
+    if (hmrcGrantId) window.hmrcScopeCheck.clearHmrcToken();
+    showLoading();
+    showStatus(siteText("widget.hmrc-auth-starting", "Initiating HMRC authentication..."), "info");
+    const state = generateRandomState();
+    const hmrcAccount = await window.readHmrcAccount();
+    sessionStorage.setItem("oauth_state", state);
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+    sessionStorage.setItem("currentActivity", `${location.pathname}`);
+    const oauthScope = await window.hmrcScopeCheck.getOAuthScopeString();
+    const authResponseUrl = await window.authUrlBuilder.buildHmrcAuthUrl(state, oauthScope, hmrcAccount || "live");
+    try {
+      window.__correlation?.prepareRedirect?.();
+    } catch {}
+    window.location.href = authResponseUrl;
+    return;
+  }
+  await run(hmrcGrantId);
+}
+
+async function handleFormSubmission(event) {
+  event.preventDefault();
+  if (!window.formErrors.requireFields(["nino"])) return;
+  const pending = readForm();
+  await ensureAuthorizedThen(pending, (hmrcGrantId) => runRead(pending, hmrcGrantId));
+}
+
+async function continueAfterOAuth() {
+  const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || "null");
+  const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
+  if (!pending || !hmrcGrantId) return;
+  sessionStorage.removeItem(PENDING_KEY);
+  sessionStorage.removeItem("currentActivity");
+  sessionStorage.removeItem("oauth_state");
+  restoreForm(pending);
+  await runRead(pending, hmrcGrantId);
+}
+
+function initializePage() {
+  window.showHmrcStatusForService(
+    siteText(
+      "itsa.status-sandbox-text",
+      "This runs against HMRC's sandbox. Nothing you send reaches your real HMRC record. Production waits on HMRC's recognition of our software after its 2027 update.",
+    ),
+  );
+  window.showSyntheticIndicatorForAccount();
+  const devSection = document.getElementById("developerSection");
+  function updateDeveloperSectionVisibility() {
+    if (devSection) devSection.style.display = sessionStorage.getItem("showDeveloperOptions") === "true" ? "block" : "none";
+  }
+  updateDeveloperSectionVisibility();
+  window.addEventListener("developer-mode-changed", updateDeveloperSectionVisibility);
+}
+
+document.getElementById("itsaAccountForm").addEventListener("submit", handleFormSubmission);
+document.getElementById("newSearchBtn").addEventListener("click", () => {
+  document.getElementById("accountResults").style.display = "none";
+  hideStatus();
+});
+document.getElementById("nino").addEventListener("input", (event) => {
+  event.target.value = event.target.value.toUpperCase();
+});
+
+setDefaults();
+
+document.addEventListener("DOMContentLoaded", () => {
+  initializePage();
+  continueAfterOAuth();
+});

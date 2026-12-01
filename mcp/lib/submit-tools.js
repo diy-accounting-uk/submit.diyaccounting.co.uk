@@ -531,6 +531,7 @@ function languageAndAdvancesFields(params) {
   return {
     ...(params.documentLanguage ? { documentLanguage: params.documentLanguage } : {}),
     ...(params.directorsAdvances ? { directorsAdvances: params.directorsAdvances } : {}),
+    ...(params.directorsGuarantees ? { directorsGuarantees: params.directorsGuarantees } : {}),
   };
 }
 
@@ -573,6 +574,7 @@ function accountsFilingBody(toolName, params, { allowClientId = false } = {}) {
     goingConcernBasis: requireField(toolName, params, "goingConcernBasis"),
     ...(params.goingConcernStatement ? { goingConcernStatement: params.goingConcernStatement } : {}),
     ...(params.goingConcernPreparationBasis ? { goingConcernPreparationBasis: params.goingConcernPreparationBasis } : {}),
+    ...(params.commitments ? { commitments: params.commitments } : {}),
     ...(params.registeredOffice ? { registeredOffice: params.registeredOffice } : {}),
     ...(params.accountantsReport ? { accountantsReport: params.accountantsReport } : {}),
     ...(params.revision ? { revision: params.revision } : {}),

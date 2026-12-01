@@ -42,7 +42,13 @@ import { buildMicroEntityAccounts, DORMANT_TRADING_STATUSES } from "../../servic
 import { SHARE_CLASSES, sharesIssuedFor } from "../../../web/public/lib/accounts-notes-check.js";
 import { comparativesFinding, endsWithinFirstFinancialYear, isFirstAccountsPeriod } from "../../../web/public/lib/first-accounts.js";
 import { buildSmallCompanyAccounts } from "../../services/smallCompanyAccountsIxbrl.js";
-import { REGISTERED_OFFICE_FIELDS, readDirectorsAdvances, readGoingConcern } from "../../services/accountsIxbrlCommon.js";
+import {
+  REGISTERED_OFFICE_FIELDS,
+  readCommitments,
+  readDirectorsAdvances,
+  readDirectorsGuarantees,
+  readGoingConcern,
+} from "../../services/accountsIxbrlCommon.js";
 import { fillRegisteredOffice } from "../../services/registeredOfficeFill.js";
 import { checkWelshCompany, inAccountsLanguage, readDocumentLanguage } from "../../services/accountsLanguage.js";
 import { getCompanyProfile } from "./companiesHouseCompanyGet.js";
@@ -164,6 +170,17 @@ export function readAccountantsReport(value, errorMessages) {
   return report;
 }
 
+// The micro-entity notes a request may carry beyond the figures: the commitments, guarantees,
+// contingencies and off-balance sheet arrangements, and the guarantees given for the director who signs.
+function readMicroEntityNotes({ commitments, directorsGuarantees }, directorName, errorMessages) {
+  const validCommitments = readCommitments(commitments, "commitments", errorMessages);
+  const validGuarantees = readDirectorsGuarantees(directorsGuarantees, "directorsGuarantees", errorMessages, { signerName: directorName });
+  return {
+    ...(validCommitments ? { commitments: validCommitments } : {}),
+    ...(validGuarantees?.length ? { directorsGuarantees: validGuarantees } : {}),
+  };
+}
+
 // Extracts and validates the accounts filing request. Shared with the render Lambda and the
 // Company Tax Return request, which never need the company authentication code because they never
 // reach the gateway.
@@ -192,6 +209,8 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     goingConcernBasis,
     goingConcernStatement,
     goingConcernPreparationBasis,
+    commitments,
+    directorsGuarantees,
   } = parsedBody;
 
   // A client-scoped request resolves its company number from the client row instead, so the
@@ -305,6 +324,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     "",
     errorMessages,
   );
+  const microNotes = readMicroEntityNotes({ commitments, directorsGuarantees }, directorName, errorMessages);
 
   return {
     regime: "micro-entity",
@@ -325,6 +345,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     ...languageField,
     statementsAccepted: statements,
     ...goingConcern,
+    ...microNotes,
     ...(validDirectorsAdvances?.length ? { directorsAdvances: validDirectorsAdvances } : {}),
     ...(isDormant ? { dormant: true, dormantTradingStatus, shareClass, nominalValue: numericNominalValue } : {}),
   };
