@@ -15,6 +15,7 @@ import { createLogger } from "../../lib/logger.js";
 import { resolveAppClient } from "../../lib/appClientResolver.js";
 import { initializeSalt, hashSub, isSaltInitialized } from "../../services/subHasher.js";
 import { getSignInSession, putSignInSession } from "../../data/dynamoDbSecurityStateRepository.js";
+import { extractProvider } from "../../lib/identityProvider.js";
 
 const logger = createLogger({ source: "app/functions/auth/signInActivityPublish.js" });
 
@@ -22,24 +23,6 @@ const logger = createLogger({ source: "app/functions/auth/signInActivityPublish.
 // lifetime (60 minutes, the Cognito default) plus 5 minutes' grace: the old tokens lapsed and
 // nothing kept the session alive.
 export const SESSION_RESUME_THRESHOLD_MS = (60 + 5) * 60 * 1000;
-
-/**
- * Extract the identity provider name from a Cognito `identities` attribute, which is a JSON
- * string for a federated user and absent for a native Cognito user.
- *
- * @param {string|Array} [identities]
- * @returns {string} the provider name, or "" when there is none
- */
-export function extractProvider(identities) {
-  if (!identities) return "";
-  try {
-    const parsed = typeof identities === "string" ? JSON.parse(identities) : identities;
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed[0].providerName || "";
-  } catch {
-    return "";
-  }
-  return "";
-}
 
 /**
  * Classify a Pre Token Generation `triggerSource` and prior session state into the sign-in

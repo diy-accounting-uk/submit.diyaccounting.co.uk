@@ -50,6 +50,7 @@ import { prepareTokenExchangeRequest, exchangeOrFail } from "../hmrc/hmrcTokenPo
 import { ownCallbackRedirectUri } from "../../lib/oauthRedirectUri.js";
 import { openGrantFor, GRANT_ID_PATTERN } from "../../lib/mcpHmrcGrantAccess.js";
 import { getFraudPreventionHeadersFeedback } from "../../services/hmrcFraudPreventionFeedback.js";
+import { publishActivityEvent } from "../../lib/activityAlert.js";
 
 const logger = createLogger({ source: "app/functions/mcp/mcpHmrcGrant.js" });
 
@@ -179,6 +180,13 @@ async function callback(event, request, responseHeaders) {
     scope: responseBody.scope || grant.scope,
   });
   logger.info({ message: "MCP HMRC grant completed", grantId: parsed.grantId, hmrcAccount: grant.hmrcAccount });
+  // As hmrcTokenPost.js does for the website's grant, so the account activity history lists a grant
+  // made through an assistant. The callback carries no signed-in user; the grant holds the hash.
+  await publishActivityEvent({
+    event: "hmrc-token-exchanged",
+    summary: "HMRC token exchanged",
+    detail: { hashedSub: grant.hashedSub },
+  });
   return http200OkResponse({ request, headers: responseHeaders, data: { state: "granted" } });
 }
 
@@ -208,6 +216,8 @@ async function remove(event, grantId, request, responseHeaders) {
     });
   }
   await deleteHmrcGrant(grantId);
+  // The customer's account activity history records the removal (app/services/accountActivity.js).
+  await publishActivityEvent({ event: "hmrc-access-removed", summary: "HMRC access removed", userSub: user.sub });
   return { statusCode: 204, headers: { ...responseHeaders }, body: "" };
 }
 

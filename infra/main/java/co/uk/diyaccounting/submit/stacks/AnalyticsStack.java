@@ -74,6 +74,7 @@ import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.events.targets.FirehoseDeliveryStream;
 import software.amazon.awscdk.services.glue.CfnDatabase;
 import software.amazon.awscdk.services.glue.CfnTable;
+import software.amazon.awscdk.services.iam.ArnPrincipal;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.iam.Role;
@@ -112,6 +113,7 @@ public class AnalyticsStack extends Stack {
     public final CfnDeliveryStream activityEventsStream;
     public final CfnDatabase glueDatabase;
     public final CfnWorkGroup workGroup;
+    public final Role pipelineVerifyRole;
 
     @Value.Immutable
     public interface AnalyticsStackProps extends StackProps, SubmitStackProps {
@@ -911,9 +913,64 @@ public class AnalyticsStack extends Stack {
                 .build();
 
         // ============================================================================
+        // Pipeline verification: the role verify-analytics-pipeline.yml chains into
+        // ============================================================================
+        // The activity bus takes a diy.submit event only from a role named {env}-* (ActivityStack),
+        // so the end-to-end check publishes its one event as this role. It can put events on the
+        // bus, list and read the lake, and run Athena queries in this stack's workgroup; nothing else.
+        String githubActionsRoleArn =
+                "arn:aws:iam::%s:role/submit-%s-github-actions-role".formatted(this.getAccount(), props.envName());
+        String activityBusArn = "arn:aws:events:%s:%s:event-bus/%s"
+                .formatted(this.getRegion(), this.getAccount(), sharedNames.activity.activityBusName);
+        this.pipelineVerifyRole = Role.Builder.create(this, prefix + "-PipelineVerifyRole")
+                .roleName(sharedNames.analytics.pipelineVerifyRoleName)
+                .maxSessionDuration(Duration.hours(1))
+                .description("Role the analytics pipeline check chains into to publish one probe event and"
+                        + " query it back through Athena")
+                .assumedBy(new ArnPrincipal(githubActionsRoleArn))
+                .build();
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("PutProbeEvent")
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(activityBusArn))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("RunAthenaQueries")
+                .actions(List.of("athena:StartQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults"))
+                .resources(List.of("arn:aws:athena:%s:%s:workgroup/%s"
+                        .formatted(this.getRegion(), this.getAccount(), sharedNames.analytics.athenaWorkGroupName)))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("ReadCatalogue")
+                .actions(List.of("glue:GetDatabase", "glue:GetTable", "glue:GetPartitions"))
+                .resources(List.of(
+                        glueCatalogArn(),
+                        glueDatabaseArn(sharedNames.analytics.glueDatabaseName),
+                        "arn:aws:glue:%s:%s:table/%s/*"
+                                .formatted(
+                                        this.getRegion(), this.getAccount(), sharedNames.analytics.glueDatabaseName)))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("ReadLake")
+                .actions(List.of("s3:GetObject"))
+                .resources(List.of(this.lakeBucket.getBucketArn() + "/*"))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("ListLakeAndResults")
+                .actions(List.of("s3:GetBucketLocation", "s3:ListBucket"))
+                .resources(List.of(this.lakeBucket.getBucketArn(), this.resultsBucket.getBucketArn()))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("WriteAndReadQueryResults")
+                .actions(List.of("s3:GetObject", "s3:PutObject"))
+                .resources(List.of(this.resultsBucket.getBucketArn() + "/*"))
+                .build());
+
+        // ============================================================================
         // Outputs
         // ============================================================================
         cfnOutput(this, "AnalyticsLakeBucketName", this.lakeBucket.getBucketName());
+        cfnOutput(this, "PipelineVerifyRoleArn", this.pipelineVerifyRole.getRoleArn());
         cfnOutput(this, "AnalyticsResultsBucketName", this.resultsBucket.getBucketName());
         cfnOutput(this, "ActivityEventsDeliveryStreamName", sharedNames.analytics.activityEventsDeliveryStreamName);
         cfnOutput(this, "GlueDatabaseName", sharedNames.analytics.glueDatabaseName);

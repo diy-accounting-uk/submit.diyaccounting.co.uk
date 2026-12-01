@@ -14,6 +14,7 @@ public class AnalyticsNames {
     public String analyticsResultsBucketName;
     public String glueDatabaseName;
     public String athenaWorkGroupName;
+    public String pipelineVerifyRoleName;
     public String stateMachineName;
     public String activityEventsDeliveryStreamName;
     public String activityEventsDeliveryStreamLogGroupName;
@@ -40,6 +41,7 @@ public class AnalyticsNames {
                 "%s-analytics-results-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
         this.glueDatabaseName = "%s_env_analytics".formatted(props.envName);
         this.athenaWorkGroupName = "%s-analytics".formatted(root.envResourceNamePrefix);
+        this.pipelineVerifyRoleName = "%s-pipeline-verify-role".formatted(root.envResourceNamePrefix);
         this.stateMachineName = "%s-analytics-nightly".formatted(root.envResourceNamePrefix);
         this.activityEventsDeliveryStreamName = "%s-activity-events".formatted(root.envResourceNamePrefix);
         this.activityEventsDeliveryStreamLogGroupName =

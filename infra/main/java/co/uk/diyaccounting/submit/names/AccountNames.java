@@ -292,6 +292,14 @@ public class AccountNames {
     public String passMyPassesGetLambdaUrlPath;
     public boolean passMyPassesGetLambdaJwtAuthorizer;
     public boolean passMyPassesGetLambdaCustomAuthorizer;
+    public String accountActivityGetIngestLambdaHandler;
+    public String accountActivityGetIngestLambdaFunctionName;
+    public String accountActivityGetIngestLambdaArn;
+    public String accountActivityGetIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod accountActivityGetLambdaHttpMethod;
+    public String accountActivityGetLambdaUrlPath;
+    public boolean accountActivityGetLambdaJwtAuthorizer;
+    public boolean accountActivityGetLambdaCustomAuthorizer;
     public String passDeletePostIngestLambdaHandler;
     public String passDeletePostIngestLambdaFunctionName;
     public String passDeletePostIngestLambdaArn;
@@ -1178,6 +1186,34 @@ public class AccountNames {
                 "listMyPasses",
                 List.of(new ApiParameter(
                         "limit", "query", false, "Maximum number of passes to return (default 20, max 50)"))));
+
+        // Account Activity GET Lambda (JWT auth - the caller's own sign-ins and account actions)
+        this.accountActivityGetLambdaHttpMethod = HttpMethod.GET;
+        this.accountActivityGetLambdaUrlPath = "/api/v1/account/activity";
+        this.accountActivityGetLambdaJwtAuthorizer = true;
+        this.accountActivityGetLambdaCustomAuthorizer = false;
+        var accountActivityGetLambdaHandlerName = "accountActivityGet.ingestHandler";
+        var accountActivityGetLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(accountActivityGetLambdaHandlerName);
+        this.accountActivityGetIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, accountActivityGetLambdaHandlerDashed);
+        this.accountActivityGetIngestLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, accountActivityGetLambdaHandlerName);
+        this.accountActivityGetIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, accountActivityGetLambdaHandlerDashed);
+        this.accountActivityGetIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.accountActivityGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.accountActivityGetLambdaHttpMethod,
+                this.accountActivityGetLambdaUrlPath,
+                "List account activity",
+                "Lists the authenticated user's own sign-ins and account actions, newest first",
+                "listAccountActivity",
+                List.of(new ApiParameter(
+                        "before",
+                        "query",
+                        false,
+                        "The next key a previous page returned, to read the page after it"))));
 
         // Commission Mine GET Lambda (JWT auth - the referrer's own commission totals)
         this.commissionMineGetLambdaHttpMethod = HttpMethod.GET;

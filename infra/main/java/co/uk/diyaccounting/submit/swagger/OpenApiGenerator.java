@@ -638,6 +638,7 @@ public class OpenApiGenerator {
 <html lang="en-GB">
 <head>
     <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
     <title>DIY Accounting Submit API</title>
     <link rel="stylesheet" type="text/css" href="vendor/swagger-ui.css" />
     <style>

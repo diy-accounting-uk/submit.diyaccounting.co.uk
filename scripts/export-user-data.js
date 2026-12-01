@@ -15,7 +15,7 @@
 /**
  * Export all data for a specific user (GDPR Right of Access / Data Portability)
  *
- * Queries all 8 DynamoDB tables (`<environment-name>-env-<table>`) by hashedSub partition key.
+ * Queries the DynamoDB tables in TABLE_SUFFIXES (`<environment-name>-env-<table>`) by hashedSub partition key.
  * Output is in JSON format suitable for providing to the user.
  *
  * Usage:
@@ -106,7 +106,7 @@ async function computeAllHashedSubs(userSub) {
   return [...new Set(hashes)];
 }
 
-// All 8 DynamoDB tables with their suffixes
+// The DynamoDB tables a subject access export reads, by suffix
 const TABLE_SUFFIXES = [
   "bundles",
   "receipts",
@@ -116,6 +116,11 @@ const TABLE_SUFFIXES = [
   "hmrc-vat-return-post-async-requests",
   "hmrc-vat-return-get-async-requests",
   "hmrc-vat-obligation-get-async-requests",
+  "activity-charges",
+  "practice-clients",
+  "due-list",
+  "vat-payment-journeys",
+  "account-activity",
 ];
 
 /**

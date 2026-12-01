@@ -51,10 +51,116 @@ class ActivityStackTest {
     }
 
     @Test
+    void accountActivityRuleSendsTheHistoryEventsToItsWriterWithPutItemOnTheTable() {
+        Template template = Template.fromStack(synthActivityStack());
+
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(Map.of(
+                        "Name",
+                        Match.stringLikeRegexp("-account-activity$"),
+                        "EventPattern",
+                        Match.objectLike(Map.of(
+                                "source",
+                                List.of("diy.submit"),
+                                "detail-type",
+                                List.of("ActivityEvent"),
+                                "detail",
+                                Map.of("event", ActivityStack.ACCOUNT_ACTIVITY_EVENTS))))));
+        assertTrue(ActivityStack.ACCOUNT_ACTIVITY_EVENTS.containsAll(
+                List.of("login", "bundle-granted", "vat-return-submitted", "book-saved", "hmrc-token-exchanged")));
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "Environment",
+                        Match.objectLike(Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "ACCOUNT_ACTIVITY_DYNAMODB_TABLE_NAME",
+                                        Match.stringLikeRegexp("-account-activity$"))))))));
+        template.hasResourceProperties(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "PolicyDocument",
+                        Match.objectLike(Map.of(
+                                "Statement",
+                                Match.arrayWith(List.of(Match.objectLike(
+                                        Map.of("Action", "dynamodb:PutItem", "Effect", "Allow")))))))));
+    }
+
+    @Test
+    void anAccountActivityEventTheWriterCannotTakeEndsInADeadLetterQueueThatAlarms() {
+        Template template = Template.fromStack(synthActivityStack());
+
+        template.hasResourceProperties(
+                "AWS::SQS::Queue",
+                Match.objectLike(Map.of("QueueName", Match.stringLikeRegexp("-account-activity-dlq$"))));
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(Map.of(
+                        "Name",
+                        Match.stringLikeRegexp("-account-activity$"),
+                        "Targets",
+                        Match.arrayWith(List.of(Match.objectLike(Map.of(
+                                "DeadLetterConfig",
+                                Match.objectLike(Map.of("Arn", Match.anyValue())),
+                                "RetryPolicy",
+                                Match.objectLike(Map.of(
+                                        "MaximumRetryAttempts",
+                                        ActivityStack.ACCOUNT_ACTIVITY_DELIVERY_RETRIES)))))))));
+        template.hasResourceProperties(
+                "AWS::Lambda::EventInvokeConfig",
+                Match.objectLike(Map.of(
+                        "MaximumRetryAttempts",
+                        2,
+                        "DestinationConfig",
+                        Match.objectLike(
+                                Map.of("OnFailure", Match.objectLike(Map.of("Destination", Match.anyValue())))))));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        Match.stringLikeRegexp("^check-.*-account-activity-dlq-not-empty$"),
+                        "MetricName",
+                        "ApproximateNumberOfMessagesVisible",
+                        "Threshold",
+                        1)));
+    }
+
+    @Test
+    void onlyThisEnvironmentsRolesMayPutASubmitEventOnTheBus() {
+        Template template = Template.fromStack(synthActivityStack());
+
+        template.hasResourceProperties(
+                "AWS::Events::EventBusPolicy",
+                Match.objectLike(Map.of(
+                        "Statement",
+                        Match.objectLike(Map.of(
+                                "Sid",
+                                "cdk-OnlyThisEnvironmentsRolesPublishSubmitEvents",
+                                "Effect",
+                                "Deny",
+                                "Principal",
+                                Map.of("AWS", "*"),
+                                "Action",
+                                "events:PutEvents",
+                                "Condition",
+                                Map.of(
+                                        "StringEquals",
+                                        Map.of("events:source", List.of("diy.submit")),
+                                        "ArnNotLike",
+                                        Map.of(
+                                                "aws:PrincipalArn",
+                                                Match.stringLikeRegexp("^arn:aws:iam::[0-9]+:role/ci-\\*$"))))))));
+        assertEquals(
+                "arn:aws:iam::111111111111:role/ci-*", ActivityStack.publisherRoleArnPattern("111111111111", "ci"));
+    }
+
+    @Test
     void stackCreatesTheTelegramForwarderAndTheSignInActivityPublishFunctions() {
         Template template = Template.fromStack(synthActivityStack());
 
-        template.resourceCountIs("AWS::Lambda::Function", 2);
+        template.resourceCountIs("AWS::Lambda::Function", 3);
         template.hasResourceProperties(
                 "AWS::Lambda::Function", Match.objectLike(Map.of("FunctionName", "ci-env-sign-in-activity-publish")));
     }

@@ -171,6 +171,9 @@ public class AccountStack extends Stack {
     public AbstractApiLambdaProps passMyPassesGetLambdaProps;
     public Function passMyPassesGetLambda;
     public ILogGroup passMyPassesGetLambdaLogGroup;
+    public AbstractApiLambdaProps accountActivityGetLambdaProps;
+    public Function accountActivityGetLambda;
+    public ILogGroup accountActivityGetLambdaLogGroup;
     public AbstractApiLambdaProps passDeletePostLambdaProps;
     public Function passDeletePostLambda;
     public ILogGroup passDeletePostLambdaLogGroup;
@@ -2040,6 +2043,49 @@ public class AccountStack extends Stack {
                 this.passMyPassesGetLambda.getNode().getId());
 
         // ============================================================================
+        // Account Activity GET Lambda (JWT auth - the caller's own sign-ins and account actions)
+        // ============================================================================
+        ITable accountActivityTable = Table.fromTableName(
+                this,
+                "ImportedAccountActivityTable-%s".formatted(props.deploymentName()),
+                props.sharedNames().data.accountActivityTableName);
+        var accountActivityGetLambdaEnv = new PopulatedMap<String, String>()
+                .with("ACCOUNT_ACTIVITY_DYNAMODB_TABLE_NAME", accountActivityTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        var accountActivityGetApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.accountActivityGetIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.accountActivityGetIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.accountActivityGetIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.accountActivityGetIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(props.sharedNames()
+                                .account
+                                .accountActivityGetIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().account.accountActivityGetLambdaHttpMethod)
+                        .urlPath(props.sharedNames().account.accountActivityGetLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().account.accountActivityGetLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().account.accountActivityGetLambdaCustomAuthorizer)
+                        .environment(accountActivityGetLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(accountActivityGetApiLambda);
+        this.accountActivityGetLambdaProps = accountActivityGetApiLambda.apiProps;
+        this.accountActivityGetLambda = accountActivityGetApiLambda.ingestLambda;
+        this.accountActivityGetLambdaLogGroup = accountActivityGetApiLambda.logGroup;
+        this.lambdaFunctionProps.add(this.accountActivityGetLambdaProps);
+        // Reads the caller's own partition only: a Query, never a Scan.
+        accountActivityTable.grant(this.accountActivityGetLambda, "dynamodb:Query");
+        SubHashSaltHelper.grantSaltAccess(this.accountActivityGetLambda, region, account, props.envName());
+        infof(
+                "Created Account Activity GET Lambda %s",
+                this.accountActivityGetLambda.getNode().getId());
+
+        // ============================================================================
         // Commission Mine GET Lambda (JWT auth - the referrer's own commission totals)
         // ============================================================================
         var commissionMineGetLambdaEnv = new PopulatedMap<String, String>()
@@ -2907,6 +2953,7 @@ public class AccountStack extends Stack {
         cfnOutput(this, "PassGeneratePostLambdaArn", this.passGeneratePostLambda.getFunctionArn());
         cfnOutput(this, "CommissionMineGetLambdaArn", this.commissionMineGetLambda.getFunctionArn());
         cfnOutput(this, "PassMyPassesGetLambdaArn", this.passMyPassesGetLambda.getFunctionArn());
+        cfnOutput(this, "AccountActivityGetLambdaArn", this.accountActivityGetLambda.getFunctionArn());
         cfnOutput(this, "PassDeletePostLambdaArn", this.passDeletePostLambda.getFunctionArn());
         cfnOutput(this, "BundleCapacityReconcileLambdaArn", this.bundleCapacityReconcileLambda.getFunctionArn());
         cfnOutput(this, "SessionBeaconPostLambdaArn", this.sessionBeaconPostLambda.getFunctionArn());

@@ -71,7 +71,7 @@ export function rowsFromPa11yResults(pa11yResults) {
     page,
     violations: Array.isArray(issues) ? issues.length : 0,
     passes: 0,
-    standard: "wcag2aa",
+    standard: "wcag22aa",
   }));
 }
 

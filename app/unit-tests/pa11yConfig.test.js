@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const WAF_REQUESTS_PER_FIVE_MINUTES = 2000;
 const MEASURED_REQUESTS_PER_PAGE = 45;
@@ -29,6 +29,27 @@ describe("Pa11y configuration against the edge rate limit", () => {
         const pagesPerWindow = 300 / secondsPerPage;
         const requestsPerWindow = Math.min(submitPages, pagesPerWindow) * MEASURED_REQUESTS_PER_PAGE;
         expect(requestsPerWindow).toBeLessThan(WAF_REQUESTS_PER_FIVE_MINUTES);
+      });
+    });
+  }
+
+  for (const environment of ["ci", "prod", "proxy"]) {
+    describe(`${environment} scope and standard`, () => {
+      const config = readJson(`.pa11yci.${environment}.json`);
+
+      it("checks WCAG 2.2 AA: the axe runner at the WCAG2AA standard plus axe's WCAG 2.2 AA rule", () => {
+        expect(config.defaults.standard).toBe("WCAG2AA");
+        expect(config.defaults.runners).toEqual(["axe"]);
+        expect(config.defaults.rules).toContain("target-size");
+      });
+
+      it("scans every Companies House page and the Income Tax (MTD) dashboard", () => {
+        const paths = config.urls.map((u) => new URL(String(u.url || u)).pathname);
+        const companiesHousePages = readdirSync("web/public/companies-house").filter((f) => f.endsWith(".html"));
+        for (const page of companiesHousePages) {
+          expect(paths).toContain(`/companies-house/${page}`);
+        }
+        expect(paths).toContain("/hmrc/itsa/dashboard.html");
       });
     });
   }

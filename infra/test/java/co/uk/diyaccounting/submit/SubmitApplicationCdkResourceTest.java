@@ -338,9 +338,9 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // sessionBeaconPost(1),
         // sessionSignOutPost(1), activityStartedPost(1), accountAcquisitionPost(1), accountSettingsPut(1),
         // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1), dueListRefresh(1), dueListReminders(1),
-        // dueListUserRowPut(1), dueListCalendarFeedPost(1), dueListCalendarGet(1)
+        // dueListUserRowPut(1), dueListCalendarFeedPost(1), dueListCalendarGet(1), accountActivityGet(1)
         Template accountStackTemplate = Template.fromStack(submitApplication.accountStack);
-        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 47);
+        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 48);
         assertGroupedStackHealthAlarm(
                 accountStackTemplate,
                 List.of(
@@ -631,7 +631,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                301,
+                303,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")

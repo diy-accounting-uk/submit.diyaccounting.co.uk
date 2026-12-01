@@ -1013,6 +1013,15 @@ metered = false
 paths = ["hmrc/receipt/receipts.html", "companies-house/filings.html", "^/api/v1/hmrc/receipt.*"]
 
 [[activities]]
+id = "account-activity"
+name = "View your account activity"
+nameCy = "Gweld gweithgarwch eich cyfrif"
+display = "on-entitlement"
+bundles = ["default"]
+metered = false
+paths = ["account-activity.html", "^/api/v1/account/activity$"]
+
+[[activities]]
 id = "generate-pass-digital"
 name = "Generate Digital Pass"
 nameCy = "Creu tocyn digidol"

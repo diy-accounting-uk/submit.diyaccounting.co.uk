@@ -186,6 +186,50 @@ class AnalyticsStackTest {
     }
 
     @Test
+    void thePipelineCheckRoleIsNamedForTheBusPolicyAndMayOnlyPublishAndQuery() throws IOException {
+        Template template = synthAnalyticsTemplate();
+        template.hasResourceProperties(
+                "AWS::IAM::Role",
+                Match.objectLike(Map.of("RoleName", Match.stringLikeRegexp("^[a-z0-9]+-env-pipeline-verify-role$"))));
+
+        Map<String, List<String>> actionsBySid = Map.of(
+                "PutProbeEvent", List.of("events:PutEvents"),
+                "RunAthenaQueries",
+                        List.of("athena:StartQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults"),
+                "ReadCatalogue", List.of("glue:GetDatabase", "glue:GetTable", "glue:GetPartitions"),
+                "ReadLake", List.of("s3:GetObject"),
+                "ListLakeAndResults", List.of("s3:GetBucketLocation", "s3:ListBucket"),
+                "WriteAndReadQueryResults", List.of("s3:GetObject", "s3:PutObject"));
+        Map<String, Map<String, Object>> policies = template.findResources(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "Properties",
+                        Match.objectLike(Map.of(
+                                "PolicyDocument",
+                                Match.objectLike(Map.of(
+                                        "Statement",
+                                        Match.arrayWith(
+                                                List.of(Match.objectLike(Map.of("Sid", "PutProbeEvent")))))))))));
+        assertEquals(1, policies.size());
+        Map<String, Object> document = (Map<String, Object>)
+                ((Map<String, Object>) policies.values().iterator().next().get("Properties")).get("PolicyDocument");
+        List<Map<String, Object>> statements = (List<Map<String, Object>>) document.get("Statement");
+        assertEquals(
+                actionsBySid.keySet(),
+                new java.util.HashSet<>(statements.stream()
+                        .map(statement -> String.valueOf(statement.get("Sid")))
+                        .toList()));
+        for (Map<String, Object> statement : statements) {
+            Object action = statement.get("Action");
+            List<String> actions = action instanceof List<?> list
+                    ? list.stream().map(String::valueOf).toList()
+                    : List.of(String.valueOf(action));
+            assertEquals(actionsBySid.get(String.valueOf(statement.get("Sid"))), actions);
+            assertEquals("Allow", statement.get("Effect"));
+        }
+    }
+
+    @Test
     void sbomArchivePrefixOutlivesTheCuratedRuleThatWouldOtherwiseCatchIt() {
         List<LifecycleRule> rules = AnalyticsStack.buildLakeLifecycleRules(true);
 

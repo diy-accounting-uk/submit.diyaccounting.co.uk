@@ -28,6 +28,22 @@
         "operationId" : "recordAccountAcquisition"
       }
     },
+    "/account/activity" : {
+      "get" : {
+        "summary" : "List account activity",
+        "description" : "Lists the authenticated user's own sign-ins and account actions, newest first",
+        "operationId" : "listAccountActivity",
+        "parameters" : [ {
+          "name" : "before",
+          "in" : "query",
+          "required" : false,
+          "description" : "The next key a previous page returned, to read the page after it",
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      }
+    },
     "/account/settings" : {
       "put" : {
         "summary" : "Change account settings",

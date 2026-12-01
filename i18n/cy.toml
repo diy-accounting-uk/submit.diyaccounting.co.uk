@@ -18804,10 +18804,6 @@ cy = '''Polisi preifatrwydd - DIY Accounting Submit'''
 hash = "ba445cff3898"
 cy = '''Polisi preifatrwydd'''
 
-[strings."privacy.last-updated-26-november-2026-ff995c"]
-hash = "ff995c055eb2"
-cy = '''Diweddarwyd ddiwethaf: 26 Tachwedd 2026'''
-
 [strings."privacy.contents-437aea"]
 hash = "437aea62a5bd"
 cy = '''Cynnwys'''
@@ -19828,6 +19824,10 @@ cy = '''Unrhyw fanylion ychwanegol i’n helpu i brosesu eich cais'''
 hash = "47d99892e255"
 cy = '''Byddwn yn ymateb i’ch cais o fewn <strong>30 diwrnod</strong>. Ar gyfer dileu data, byddwn yn dileu eich Bundles, eich data dilysu a’ch logiau archwilio o fewn 30 diwrnod. Bydd derbynebau cyflwyno CThEF yn cael eu cadw am 7 mlynedd yn unol â gofynion cadw cofnodion treth y DU, ond byddant yn cael eu gwneud yn ddienw lle bo modd.'''
 
+[strings."privacy.deletion-removes-your-data-from-the-5bb86e"]
+hash = "5bb86ee3fad5"
+cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Os byddwn byth yn adfer o gopi wrth gefn, byddwn yn dileu eich data eto cyn i’r data a adferwyd gael ei ddefnyddio.'''
+
 [strings."privacy.data-recipients-2e82a4"]
 hash = "2e82a4f61804"
 cy = '''Derbynwyr data'''
@@ -19860,9 +19860,129 @@ cy = '''<strong>Hysbysiad Preifatrwydd CThEF</strong>: <a href="https://www.gov.
 hash = "669411cb1783"
 cy = '''Amazon Web Services (prosesydd data)'''
 
-[strings."privacy.we-use-amazon-web-services-aws-cf6ace"]
-hash = "cf6ace4a77d0"
-cy = '''Rydym yn defnyddio Amazon Web Services (AWS) i letya a rhedeg y wefan, yr API a’r gwasanaethau monitro. Mae AWS yn gweithredu fel prosesydd data ar ein rhan o dan Gytundeb Prosesu Data. Mae’r holl ddata yn cael ei brosesu yn <strong>rhanbarth EU West (Llundain)</strong> oni nodir yn wahanol.'''
+[strings."privacy.we-use-amazon-web-services-aws-dc63f9"]
+hash = "dc63f98b9853"
+cy = '''Rydym yn defnyddio Amazon Web Services (AWS) i letya a rhedeg y wefan, yr API a’r gwasanaethau monitro. Mae AWS yn gweithredu fel prosesydd data ar ein rhan o dan Gytundeb Prosesu Data. Mae’r holl ddata yn cael ei brosesu yn <strong>rhanbarth EU West (Llundain)</strong> oni nodir yn wahanol. Mae’r copïau wrth gefn yn cael eu cadw mewn ail gyfrif AWS sy’n eiddo i ni, yn yr un rhanbarth yn Llundain (eu-west-2).'''
+
+[strings."privacy.these-organisations-also-receive-personal-data-bcc892"]
+hash = "bcc8926bac60"
+cy = '''Mae’r sefydliadau hyn hefyd yn cael data personol gan y gwasanaeth. Mae pob un yn dweud ble mae’n ei brosesu a sut mae’n diogelu trosglwyddiad:'''
+
+[strings."privacy.organisation-350be3"]
+hash = "350be3643ce7"
+cy = '''Sefydliad'''
+
+[strings."privacy.what-it-receives-c264fe"]
+hash = "c264fe6ded3c"
+cy = '''Beth mae’n ei gael'''
+
+[strings."privacy.where-1daaa3"]
+hash = "1daaa38f33cd"
+cy = '''Ble'''
+
+[strings."privacy.transfer-safeguard-165f43"]
+hash = "165f43cbac51"
+cy = '''Mesur diogelu trosglwyddo'''
+
+[strings."privacy.stripe-961a60"]
+hash = "961a6062ba1b"
+cy = '''Stripe'''
+
+[strings."privacy.your-email-and-payment-details-for-cd1a9a"]
+hash = "cd1a9a0eefba"
+cy = '''Eich e-bost a’ch manylion talu, ar gyfer tanysgrifiadau a ffioedd ffeilio'''
+
+[strings."privacy.ireland-the-united-states-and-stripe-b6dd99"]
+hash = "b6dd990c54ee"
+cy = '''Iwerddon, yr Unol Daleithiau a lleoliadau eraill Stripe'''
+
+[strings."privacy.the-uk-extension-to-the-eu-7ce72a"]
+hash = "7ce72a390b89"
+cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau contract safonol gydag Atodiad y DU'''
+
+[strings."privacy.google-ce7706"]
+hash = "ce770667e5f9"
+cy = '''Google'''
+
+[strings."privacy.your-sign-in-with-google-and-cf9eb0"]
+hash = "cf9eb0843332"
+cy = '''Eich mewngofnodi gyda Google, a data Google Analytics dienw'''
+
+[strings."privacy.the-european-union-and-the-united-0105b9"]
+hash = "0105b90cc9e5"
+cy = '''Yr Undeb Ewropeaidd a’r Unol Daleithiau'''
+
+[strings."privacy.the-uk-extension-to-the-eu-da9d17"]
+hash = "da9d17954e7a"
+cy = '''Estyniad y DU i Fframwaith Preifatrwydd Data yr UE a’r UD, a chymalau contract safonol'''
+
+[strings."privacy.microsoft-c7bac4"]
+hash = "c7bac46904be"
+cy = '''Microsoft'''
+
+[strings."privacy.your-sign-in-with-microsoft-6643b7"]
+hash = "6643b7d8ea7c"
+cy = '''Eich mewngofnodi gyda Microsoft'''
+
+[strings."privacy.telegram-acdd1e"]
+hash = "acdd1e734125"
+cy = '''Telegram'''
+
+[strings."privacy.operational-alerts-with-masked-email-addresses-1226b7"]
+hash = "1226b7b48b6a"
+cy = '''Rhybuddion gweithredol gyda chyfeiriadau e-bost wedi’u cuddio a chyfeirnodau cyfrif wedi’u stwnsio'''
+
+[strings."privacy.the-netherlands-for-users-in-the-6f52d4"]
+hash = "6f52d488795b"
+cy = '''Yr Iseldiroedd, ar gyfer defnyddwyr yn y DU a’r AEE'''
+
+[strings."privacy.uk-adequacy-regulations-for-the-eea-c7ab30"]
+hash = "c7ab30dd3098"
+cy = '''Rheoliadau digonolrwydd y DU ar gyfer yr AEE'''
+
+[strings."privacy.paypal-ab8a4f"]
+hash = "ab8a4f6bb84d"
+cy = '''PayPal'''
+
+[strings."privacy.your-name-email-and-the-amount-375776"]
+hash = "37577654efab"
+cy = '''Eich enw, eich e-bost a’r swm pan fyddwch yn rhoi drwy PayPal'''
+
+[strings."privacy.luxembourg-and-paypal-s-other-locations-71d362"]
+hash = "71d3624fe820"
+cy = '''Lwcsembwrg a lleoliadau eraill PayPal'''
+
+[strings."privacy.paypal-s-binding-corporate-rules-13275f"]
+hash = "13275f492184"
+cy = '''Rheolau corfforaethol rhwymol PayPal'''
+
+[strings."privacy.companies-house-dbfbe8"]
+hash = "dbfbe8c46331"
+cy = '''Tŷ’r Cwmnïau'''
+
+[strings."privacy.the-company-filings-you-make-with-b6c6f5"]
+hash = "b6c6f5c36c29"
+cy = '''Y ffeiliadau cwmni rydych yn eu gwneud, gyda’r manylion sydd ynddynt'''
+
+[strings."privacy.the-united-kingdom-36580b"]
+hash = "36580b1faff6"
+cy = '''Y Deyrnas Unedig'''
+
+[strings."privacy.no-transfer-companies-house-is-a-4ad0b7"]
+hash = "4ad0b795a851"
+cy = '''Dim trosglwyddiad: mae Tŷ’r Cwmnïau yn gorff llywodraeth yn y DU'''
+
+[strings."privacy.github-f911e4"]
+hash = "f911e414cf6b"
+cy = '''GitHub'''
+
+[strings."privacy.what-you-write-in-a-support-81f970"]
+hash = "81f970688e8e"
+cy = '''Yr hyn rydych yn ei ysgrifennu mewn cais am gymorth, a rhybuddion gyda chyfeirnodau cyfrif wedi’u cuddio'''
+
+[strings."privacy.the-united-states-e72937"]
+hash = "e72937d547d7"
+cy = '''Yr Unol Daleithiau'''
 
 [strings."privacy.aws-services-we-use-include-cf0a6d"]
 hash = "cf0a6d0a15a3"
@@ -21324,14 +21444,6 @@ cy = '''Datganiad hygyrchedd - DIY Accounting Submit'''
 hash = "340eb8c07fae"
 cy = '''Datganiad hygyrchedd'''
 
-[strings."accessibility.last-updated-17-november-2026-bcd1c1"]
-hash = "bcd1c1d646a7"
-cy = '''Diweddarwyd ddiwethaf: 17 Tachwedd 2026'''
-
-[strings."accessibility.on-3-november-2026-we-ran-39ec9d"]
-hash = "39ec9dee651d"
-cy = '''Ar 3 Tachwedd 2026 fe wnaethom redeg tri offeryn awtomataidd yn erbyn y wefan hon. Ni chanfu Pa11y unrhyw wallau ar 33 tudalen. Ni chanfu axe-core unrhyw achosion o dorri’r rheolau ar 56 tudalen o’r gosodiad prawf. Rhoddodd Lighthouse sgôr hygyrchedd o 100 i’r hafan, y dudalen amdanom ni, y canllaw, y dudalen cyfraddau a’r dudalen cyflwyno TAW. Nid oes neb eto wedi gwirio’r wefan gyda rhaglen darllen sgrin, yn ôl trefn y bysellfwrdd nac ar chwyddiad o 400 y cant.'''
-
 [strings."accessibility.conformance-status-2b7f47"]
 hash = "2b7f47ca189a"
 cy = '''Statws cydymffurfiaeth'''
@@ -21379,14 +21491,6 @@ cy = '''Canlyniad'''
 [strings."accessibility.pa11y-b8646d"]
 hash = "b8646d4c17ab"
 cy = '''<a href="https://pa11y.org/" target="_blank" rel="noopener">Pa11y</a> (yn Saesneg)'''
-
-[strings."accessibility.wcag-2-1-level-aa-0418c6"]
-hash = "0418c6b4b50a"
-cy = '''WCAG 2.1 Lefel AA'''
-
-[strings."accessibility.0-errors-on-the-33-pages-9918c6"]
-hash = "9918c60e0123"
-cy = '''0 gwall ar y 33 tudalen o’r wefan a sganiwyd o’r cod ffynhonnell cyfredol, gan gynnwys y dudalen cyflwyno TAW a’r dudalen cyfraddau. Nid yw’r tudalennau Treth Incwm (MTD) yn y sgan hwn.'''
 
 [strings."accessibility.axe-core-e84302"]
 hash = "e843022b3ce4"
@@ -21532,10 +21636,6 @@ cy = '''Gall defnyddiwr rhaglen darllen sgrin ddod ar draws label, trefn penawda
 hash = "320d927665b7"
 cy = '''Gall defnyddiwr bysellfwrdd ddod ar draws tudalen lle mae trefn y tabiau’n od, a gall ymwelydd sy’n chwyddo i 400 y cant ddod ar draws cynllun sy’n torri. Ni wiriwyd y naill na’r llall.'''
 
-[strings."accessibility.the-pa11y-scan-of-the-income-e4d83b"]
-hash = "e4d83bbd3e94"
-cy = '''Nid yw sgan Pa11y o’r tudalennau Treth Incwm (MTD) nac o dudalennau Tŷ’r Cwmnïau wedi’i ailadrodd ar y cod ffynhonnell cyfredol. Mae axe-core yn cwmpasu’r tudalennau Treth Incwm (MTD) ac nid yw’n nodi unrhyw achosion o dorri’r rheolau.'''
-
 [strings."accessibility.the-reports-under-compliance-reports-are-8da253"]
 hash = "8da2539147bd"
 cy = '''Mae’r adroddiadau o dan Adroddiadau cydymffurfio yn cael eu hadnewyddu bob wythnos, felly gallant fod yn hŷn na’r datganiad hwn.'''
@@ -21567,30 +21667,6 @@ cy = '''<strong>Dogfennaeth yr API (/docs/api/):</strong> Cydran trydydd parti a
 [strings."accessibility.test-results-tests-generated-test-reports-097e62"]
 hash = "097e6210173d"
 cy = '''<strong>Canlyniadau profion (/tests/):</strong> Adroddiadau profion a gynhyrchir ar gyfer datblygwyr'''
-
-[strings."accessibility.compatibility-b37ddf"]
-hash = "b37ddf1f6e0f"
-cy = '''Cydnawsedd'''
-
-[strings."accessibility.this-website-is-designed-to-be-853a89"]
-hash = "853a892b4db2"
-cy = '''Mae’r wefan hon wedi’i dylunio i fod yn gydnaws â’r technolegau cynorthwyol canlynol:'''
-
-[strings."accessibility.screen-readers-nvda-jaws-voiceover-talkback-c4d52f"]
-hash = "c4d52f2724b1"
-cy = '''Rhaglenni darllen sgrin (NVDA, JAWS, VoiceOver, TalkBack)'''
-
-[strings."accessibility.screen-magnification-software-006021"]
-hash = "0060213c5562"
-cy = '''Meddalwedd chwyddo sgrin'''
-
-[strings."accessibility.speech-recognition-software-ba309a"]
-hash = "ba309a387e9c"
-cy = '''Meddalwedd adnabod llais'''
-
-[strings."accessibility.keyboard-only-navigation-01f2c0"]
-hash = "01f2c0cb19d9"
-cy = '''Gwe-lywio â bysellfwrdd yn unig'''
 
 [strings."accessibility.browser-support-2bd218"]
 hash = "2bd218b87fe8"
@@ -21667,10 +21743,6 @@ cy = '''Gweithdrefn gorfodi'''
 [strings."accessibility.if-you-are-not-satisfied-with-fec9b4"]
 hash = "fec9b4375122"
 cy = '''Os nad ydych yn fodlon â’n hymateb i’ch pryder am hygyrchedd, gallwch godi’r mater gyda’r <a href="https://www.equalityadvisoryservice.com/" target="_blank" rel="noopener">Gwasanaeth Cynghori a Chefnogi Cydraddoldeb (EASS)</a> (yn Saesneg).'''
-
-[strings."accessibility.the-equality-and-human-rights-commission-9ec9d7"]
-hash = "9ec9d7295ec3"
-cy = '''Y Comisiwn Cydraddoldeb a Hawliau Dynol (EHRC) sy’n gyfrifol am orfodi <a href="https://www.legislation.gov.uk/uksi/2018/952/contents/made" target="_blank" rel="noopener" >Rheoliadau Hygyrchedd Cyrff y Sector Cyhoeddus (Gwefannau ac Apiau ar gyfer Dyfeisiau Symudol) (Rhif 2) 2018</a > (yn Saesneg) (y ‘rheoliadau hygyrchedd’). Er nad yw DIY Accounting Limited yn gorff sector cyhoeddus, rydym yn cydymffurfio â’r safonau hyn o’n gwirfodd.'''
 
 [strings."accessibility.compliance-reports-798c08"]
 hash = "798c08bfbe80"
@@ -35151,3 +35223,212 @@ cy = '''Banciau, cymdeithasau adeiladu a chwmnïau yswiriant, masnachau ffens gy
 [strings."ch-tax-return.estimated-figures-a-notice-of-an-290878"]
 hash = "2908782f46c4"
 cy = '''Ffigurau amcangyfrifedig, hysbysiad am gynllun osgoi, addasiad neu esemptiad prisio trosglwyddo, hawliad sy’n effeithio ar gyfnod cynharach, asedau anniriaethol a ddibrisiwyd neu a werthwyd, breindaliadau trawsffiniol, Bwyta Allan i Helpu Allan a thaliadau cymorth coronafeirws (blychau 45, 55, 65, 70, 75, 471 i 474, 526, 640, 645 a 647).'''
+
+[strings."accessibility.assistive-technology-807791"]
+hash = "807791158824"
+cy = '''Technoleg gynorthwyol'''
+
+[strings."accessibility.automated-tests-run-against-this-website-274162"]
+hash = "274162d1c1af"
+cy = '''Mae profion awtomataidd yn rhedeg yn erbyn y wefan hon: Pa11y ac axe-core ar bob tudalen yn eu cwmpas, a Lighthouse ar y tudalennau cartref, amdanom ni, canllaw, cyfraddau a chyflwyno TAW. Mae prawf gan berson sy’n defnyddio technoleg gynorthwyol, fel darllenydd sgrin, chwyddo sgrin, adnabod lleferydd a llywio â bysellfwrdd yn unig, wedi’i gynllunio ac nid yw wedi’i wneud eto.'''
+
+[strings."accessibility.the-equality-and-human-rights-commission-b94149"]
+hash = "b941495d0341"
+cy = '''Y Comisiwn Cydraddoldeb a Hawliau Dynol (EHRC) sy’n gyfrifol am orfodi <a href="https://www.legislation.gov.uk/uksi/2018/952/contents/made" target="_blank" rel="noopener" >Rheoliadau Hygyrchedd Cyrff y Sector Cyhoeddus (Gwefannau ac Apiau ar gyfer Dyfeisiau Symudol) (Rhif 2) 2018</a > (yn Saesneg) (y ‘rheoliadau hygyrchedd’). Nid yw DIY Accounting Limited yn gorff sector cyhoeddus. Rydym yn dilyn y safon y mae’r rheoliadau hyn yn ei defnyddio, WCAG 2.2 Lefel AA, ac nid ydym eto’n hawlio cydymffurfiaeth lawn â hi.'''
+
+[strings."accessibility.on-3-november-2026-we-ran-cf2056"]
+hash = "cf20567884f5"
+cy = '''Ar 3 Tachwedd 2026 fe wnaethom redeg tri offeryn awtomataidd yn erbyn y wefan hon. Ni chanfu Pa11y, a redwyd eto ar 1 Rhagfyr 2026, unrhyw wallau ar 75 tudalen. Ni chanfu axe-core unrhyw achosion o dorri’r rheolau ar 56 tudalen o’r gosodiad prawf. Rhoddodd Lighthouse sgôr hygyrchedd o 100 i’r hafan, y dudalen amdanom ni, y canllaw, y dudalen cyfraddau a’r dudalen cyflwyno TAW. Nid oes neb eto wedi gwirio’r wefan gyda rhaglen darllen sgrin, yn ôl trefn y bysellfwrdd nac ar chwyddiad o 400 y cant.'''
+
+[strings."accessibility.0-errors-on-1-december-2026-abba0a"]
+hash = "abba0a666f90"
+cy = '''0 gwall ar 1 Rhagfyr 2026 ar y 75 tudalen o’r wefan a sganiwyd o’r cod ffynhonnell cyfredol, gan gynnwys y tudalennau TAW, Treth Incwm (MTD) a Thŷ’r Cwmnïau.'''
+
+[strings."accessibility.where-a-tool-cannot-work-out-a52e1e"]
+hash = "a52e1ed7ecdc"
+cy = '''Pan na all offeryn ganfod y lliw y tu ôl i destun, fel testun dros bennawd y dudalen, mae’n rhoi’r cyferbyniad i berson ei wirio. Nid oes neb wedi gwirio’r eitemau hynny eto.'''
+
+[strings."privacy.last-updated-1-december-2026-7bdcc9"]
+hash = "7bdcc9075575"
+cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
+
+[strings."accessibility.last-updated-1-december-2026-7bdcc9"]
+hash = "7bdcc9075575"
+cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
+
+[strings."account-activity.title"]
+hash = "9a13982f9ddc"
+cy = '''Gweithgarwch eich cyfrif - DIY Accounting Submit'''
+
+[strings."account-activity.your-account-activity-81f9f6"]
+hash = "81f9f6f33559"
+cy = '''Gweithgarwch eich cyfrif'''
+
+[strings."account-activity.when-you-signed-in-and-what-c78128"]
+hash = "c78128ec1050"
+cy = '''Pryd y gwnaethoch fewngofnodi a beth wnaethoch gyda’ch cyfrif'''
+
+[strings."account-activity.we-keep-each-entry-for-13-f64315"]
+hash = "f643159926e1"
+cy = '''Rydym yn cadw pob cofnod am 13 mis. Os gwelwch fewngofnodi neu weithred nad ydych yn ei hadnabod, ysgrifennwch at <a href="mailto:support@diyaccounting.co.uk">support@diyaccounting.co.uk</a>.'''
+
+[strings."account-activity.when-cf9c7a"]
+hash = "cf9c7aa24a26"
+cy = '''Pryd'''
+
+[strings."account-activity.what-f8cf83"]
+hash = "f8cf83a76a98"
+cy = '''Beth'''
+
+[strings."account-activity.where-1daaa3"]
+hash = "1daaa38f33cd"
+cy = '''Ble'''
+
+[strings."account-activity.no-account-activity-yet-81271a"]
+hash = "81271a202df4"
+cy = '''Dim gweithgarwch ar y cyfrif eto.'''
+
+[strings."account-activity.show-older-activity-c2a079"]
+hash = "c2a079f513bf"
+cy = '''Dangos gweithgarwch hŷn'''
+
+[strings."account-activity.sign-in-to-see-your-account-b08f28"]
+hash = "b08f28fed4d8"
+cy = '''Mewngofnodwch i weld gweithgarwch eich cyfrif'''
+
+[strings."account-activity.sign-in-to-see-when-you-aeeb5e"]
+hash = "aeeb5ef592c1"
+cy = '''Mewngofnodwch i weld pryd y gwnaethoch fewngofnodi a’r gweithredoedd a wnaethoch ar eich cyfrif.'''
+
+[strings."account-activity.signed-in"]
+hash = "ca566c8968e7"
+cy = '''Wedi mewngofnodi'''
+
+[strings."account-activity.bundle-added"]
+hash = "628100f04fc5"
+cy = '''Bwndel wedi’i ychwanegu'''
+
+[strings."account-activity.subscription-started"]
+hash = "e75b913b27ed"
+cy = '''Tanysgrifiad wedi dechrau'''
+
+[strings."account-activity.pass-used"]
+hash = "9fdf16ab2289"
+cy = '''Tocyn wedi’i ddefnyddio'''
+
+[strings."account-activity.filing-fee-paid"]
+hash = "65c656c2adab"
+cy = '''Ffi ffeilio wedi’i thalu'''
+
+[strings."account-activity.vat-return-sent"]
+hash = "27b5d0a56ed8"
+cy = '''Ffurflen TAW wedi’i hanfon at CThEF'''
+
+[strings."account-activity.ct-return-sent"]
+hash = "fdacaabb24d5"
+cy = '''Ffurflen Dreth Gorfforaeth wedi’i hanfon at CThEF'''
+
+[strings."account-activity.accounts-sent"]
+hash = "7368cf3dcc25"
+cy = '''Cyfrifon wedi’u hanfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.confirmation-statement-sent"]
+hash = "dc1a12265f52"
+cy = '''Datganiad cadarnhau wedi’i anfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.ch-filing-sent"]
+hash = "3959630d3e87"
+cy = '''Ffeilio wedi’i anfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.registered-email-sent"]
+hash = "e0a20f04bbf0"
+cy = '''Cyfeiriad e-bost cofrestredig wedi’i anfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.registered-office-sent"]
+hash = "7308ed6de822"
+cy = '''Cyfeiriad swyddfa gofrestredig wedi’i anfon at Dŷ’r Cwmnïau'''
+
+[strings."account-activity.final-declaration-sent"]
+hash = "2b61ed142644"
+cy = '''Datganiad terfynol Treth Incwm wedi’i anfon at CThEF'''
+
+[strings."account-activity.book-saved"]
+hash = "9a4066a17718"
+cy = '''Llyfr DIYA-GL wedi’i gadw'''
+
+[strings."account-activity.hmrc-access-granted"]
+hash = "f148ff8d5b86"
+cy = '''Mynediad CThEF wedi’i roi'''
+
+[strings."account-activity.where-website"]
+hash = "60b896e5173a"
+cy = '''Y wefan hon'''
+
+[strings."account-activity.where-diya-gl"]
+hash = "83363423e6ba"
+cy = '''DIYA-GL'''
+
+[strings."account-activity.where-assistant"]
+hash = "c59fb741b17e"
+cy = '''Cynorthwyydd AI'''
+
+[strings."account-activity.signed-in-with"]
+hash = "c05b558f4f50"
+cy = '''Wedi mewngofnodi gyda {provider}'''
+
+[strings."account-activity.itsa-update-sent"]
+hash = "ea3dcd5bc66a"
+cy = '''Diweddariad Treth Incwm wedi’i anfon at CThEF'''
+
+[strings."account-activity.load-failed"]
+hash = "3a955fc9322c"
+cy = '''Nid oedd modd llwytho gweithgarwch eich cyfrif. Rhowch gynnig arall arni nes ymlaen.'''
+
+[strings."account-activity.none"]
+hash = "81271a202df4"
+cy = '''Dim gweithgarwch ar y cyfrif eto.'''
+
+[strings."bundles.your-account-activity-when-you-signed-d49f32"]
+hash = "d49f323b53c8"
+cy = '''<a href="account-activity.html">Gweithgarwch eich cyfrif</a>: pryd y gwnaethoch fewngofnodi a beth wnaethoch gyda’ch cyfrif.'''
+
+[strings."privacy.13-months-efae70"]
+hash = "efae70095fc4"
+cy = '''13 mis'''
+
+[strings."privacy.letting-you-check-your-own-sign-cde3ae"]
+hash = "cde3aea11761"
+cy = '''Gadael i chi wirio’ch mewngofnodi a’ch gweithredoedd eich hun ar y cyfrif'''
+
+[strings."account-activity.column-when"]
+hash = "cf9c7aa24a26"
+cy = '''Pryd'''
+
+[strings."account-activity.column-what"]
+hash = "f8cf83a76a98"
+cy = '''Beth'''
+
+[strings."account-activity.column-where"]
+hash = "1daaa38f33cd"
+cy = '''Ble'''
+
+[strings."account-activity.hmrc-access-removed"]
+hash = "63c331dc9586"
+cy = '''Mynediad CThEF wedi’i ddileu'''
+
+[strings."account-activity.companies-house-access-granted"]
+hash = "cb17b98f00d9"
+cy = '''Mynediad Tŷ’r Cwmnïau wedi’i roi'''
+
+[strings."account-activity.where-and-country"]
+hash = "17a9429ecac2"
+cy = '''{where}, {country}'''
+
+[strings."privacy.your-account-activity-each-sign-in-b9f594"]
+hash = "b9f5947ec99b"
+cy = '''Gweithgarwch eich cyfrif (pob mewngofnodi gyda’i ddarparwr a’r wlad y daeth ohoni, a phob bwndel, ffeilio, cadw llyfr DIYA-GL, rhoi neu ddileu mynediad CThEF a rhoi mynediad Tŷ’r Cwmnïau), a ddangosir i chi ar dudalen gweithgarwch y cyfrif. Y wlad yw cod dwy lythyren y wlad y daeth eich cysylltiad ohoni; ni chedwir cyfeiriad IP.'''
+
+
+[strings."account-activity.access-you-give-an-assistant-ends-b58552"]
+hash = "b58552787fa0"
+cy = '''Mae mynediad a roddwch i gynorthwyydd yn dod i ben ohono’i hun ar ôl 24 awr ac nid yw hynny wedi’i restru. Mae mynediad CThEF a roddwch ar y wefan hon hefyd yn dod i ben ohono’i hun ar ôl 24 awr, ac nid yw hynny wedi’i restru chwaith; mae allgofnodi’n ei derfynu ar unwaith, ac mae hynny’n dangos fel mynediad CThEF wedi’i ddileu.'''
