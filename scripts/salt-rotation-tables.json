@@ -217,6 +217,58 @@
       "sortKey": "requestId"
     },
     {
+      "table": "hmrc-itsa-pension-reliefs-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-pension-reliefs-put-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-pension-reliefs-delete-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-gift-aid-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-gift-aid-put-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-gift-aid-delete-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-state-benefits-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-state-benefits-post-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-state-benefits-delete-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-state-benefit-amounts-put-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-child-benefit-charge-get-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-child-benefit-charge-put-async-requests",
+      "sortKey": "requestId"
+    },
+    {
+      "table": "hmrc-itsa-child-benefit-charge-delete-async-requests",
+      "sortKey": "requestId"
+    },
+    {
       "table": "companies-house-accounts-async-requests",
       "sortKey": "requestId"
     },
