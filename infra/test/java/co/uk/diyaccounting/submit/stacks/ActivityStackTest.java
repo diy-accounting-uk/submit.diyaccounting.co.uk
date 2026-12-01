@@ -128,6 +128,35 @@ class ActivityStackTest {
     }
 
     @Test
+    void onlyThisEnvironmentsRolesMayPutASubmitEventOnTheBus() {
+        Template template = Template.fromStack(synthActivityStack());
+
+        template.hasResourceProperties(
+                "AWS::Events::EventBusPolicy",
+                Match.objectLike(Map.of(
+                        "Statement",
+                        Match.objectLike(Map.of(
+                                "Sid",
+                                "cdk-OnlyThisEnvironmentsRolesPublishSubmitEvents",
+                                "Effect",
+                                "Deny",
+                                "Principal",
+                                Map.of("AWS", "*"),
+                                "Action",
+                                "events:PutEvents",
+                                "Condition",
+                                Map.of(
+                                        "StringEquals",
+                                        Map.of("events:source", List.of("diy.submit")),
+                                        "ArnNotLike",
+                                        Map.of(
+                                                "aws:PrincipalArn",
+                                                Match.stringLikeRegexp("^arn:aws:iam::[0-9]+:role/ci-\\*$"))))))));
+        assertEquals(
+                "arn:aws:iam::111111111111:role/ci-*", ActivityStack.publisherRoleArnPattern("111111111111", "ci"));
+    }
+
+    @Test
     void stackCreatesTheTelegramForwarderAndTheSignInActivityPublishFunctions() {
         Template template = Template.fromStack(synthActivityStack());
 

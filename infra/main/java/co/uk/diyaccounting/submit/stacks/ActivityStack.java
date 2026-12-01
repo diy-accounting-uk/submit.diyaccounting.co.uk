@@ -30,6 +30,7 @@ import software.amazon.awscdk.services.events.EventBus;
 import software.amazon.awscdk.services.events.EventPattern;
 import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.events.targets.LambdaFunction;
+import software.amazon.awscdk.services.iam.AnyPrincipal;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.lambda.EventInvokeConfigOptions;
@@ -136,6 +137,11 @@ public class ActivityStack extends Stack {
         }
     }
 
+    /** The ARN pattern of the roles that may publish to an environment's activity bus. */
+    public static String publisherRoleArnPattern(String account, String envName) {
+        return "arn:aws:iam::%s:role/%s-*".formatted(account, envName);
+    }
+
     public ActivityStack(final Construct scope, final String id, final ActivityStackProps props) {
         super(scope, id, props);
 
@@ -145,6 +151,23 @@ public class ActivityStack extends Stack {
         this.activityBus = EventBus.Builder.create(this, props.resourceNamePrefix() + "-ActivityBus")
                 .eventBusName(props.sharedNames().activity.activityBusName)
                 .build();
+
+        // Only this environment's own roles may put a diy.submit event on the bus. Every publisher
+        // is a Lambda role CDK names after its stack, and every stack of the environment is named
+        // "{env}-env-..." or "{deployment}-app-..." with a deployment name that starts "{env}-", so
+        // a role of another principal, or of another environment, is refused.
+        this.activityBus.addToResourcePolicy(PolicyStatement.Builder.create()
+                .sid("OnlyThisEnvironmentsRolesPublishSubmitEvents")
+                .effect(Effect.DENY)
+                .principals(List.of(new AnyPrincipal()))
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(this.activityBus.getEventBusArn()))
+                .conditions(Map.of(
+                        "StringEquals",
+                        Map.of("events:source", ACCOUNT_ACTIVITY_SOURCES),
+                        "ArnNotLike",
+                        Map.of("aws:PrincipalArn", publisherRoleArnPattern(this.getAccount(), props.envName()))))
+                .build());
 
         cfnOutput(this, "ActivityBusName", this.activityBus.getEventBusName());
         cfnOutput(this, "ActivityBusArn", this.activityBus.getEventBusArn());
