@@ -1264,6 +1264,45 @@ describe("the advances to directors note of a small company", () => {
     expect(plain).not.toContain("Waived");
   });
 
+  test("with two directors gives a totals row of the advances and totals of the guarantees, tagged without the officer dimension", () => {
+    const xhtml = buildSmallCompanyAccounts(
+      owingInput({
+        balanceSheet: { current: { ...CURRENT_BALANCE_SHEET, tradeDebtors: 1700, amountsOwedByDirectors: 800 } },
+        directorsAdvances: [
+          { ...ADVANCE, advanced: 600, balanceAtEnd: 500, waived: 100 },
+          { ...ADVANCE, name: "Alex Jones", advanced: 300, balanceAtEnd: 300 },
+        ],
+        directorsGuarantees: [
+          { name: "Jo Smith", terms: "The director's overdraft.", maximumLiability: 5000, amountPaid: 250 },
+          { name: "Alex Jones", terms: "The director's car finance.", maximumLiability: 9000 },
+        ],
+      }),
+    );
+    expect(xhtml).toMatch(/<tr class="total"><td class="label">Total<\/td>/);
+    expect(nonFractionValue(xhtml, "direp:AdvancesCreditsMadeInPeriodDirectors", "y2026")).toBe(900);
+    expect(nonFractionValue(xhtml, "direp:AdvancesCreditsDirectors", "e2026")).toBe(800);
+    expect(xhtml).toMatch(/<tr class="total">.*<td class="figure positive">100<\/td>/);
+    expect(nonFractionValue(xhtml, "direp:MaximumLiabilityUnderGuaranteesDirectors", "e2026")).toBe(14000);
+    expect(nonFractionValue(xhtml, "direp:AmountPaidLiabilityIncurredInFulfillingGuaranteesDirectors", "y2026")).toBe(250);
+    expect(xhtml).toContain("Total maximum liability under the guarantees given for directors: £");
+    const concepts = new Set(loadFrcTaxonomyConcepts());
+    for (const name of [
+      "direp:MaximumLiabilityUnderGuaranteesDirectors",
+      "direp:AmountPaidLiabilityIncurredInFulfillingGuaranteesDirectors",
+    ]) {
+      expect(concepts.has(name), name).toBe(true);
+    }
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("with one director and one guarantee gives no totals", () => {
+    const xhtml = buildSmallCompanyAccounts(
+      owingInput({ directorsGuarantees: [{ name: "Jo Smith", terms: "The director's overdraft.", maximumLiability: 5000 }] }),
+    );
+    expect(xhtml).not.toContain('<tr class="total"><td class="label">Total</td>');
+    expect(xhtml).not.toContain("MaximumLiabilityUnderGuaranteesDirectors");
+  });
+
   test("a guarantee for a director with no advance stands on its own note, on that director's context", () => {
     const xhtml = buildSmallCompanyAccounts({
       ...SAMPLE_INPUT,

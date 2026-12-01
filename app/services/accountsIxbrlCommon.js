@@ -236,6 +236,8 @@ export const CONCEPTS = {
     name: "GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity",
   },
   maximumLiabilityGuaranteeDirectors: { prefix: "direp", name: "MaximumLiabilityUnderSpecificGuaranteeDirectors" },
+  maximumLiabilityGuaranteesDirectors: { prefix: "direp", name: "MaximumLiabilityUnderGuaranteesDirectors" },
+  amountPaidGuaranteesDirectors: { prefix: "direp", name: "AmountPaidLiabilityIncurredInFulfillingGuaranteesDirectors" },
   amountPaidGuaranteeDirectors: { prefix: "direp", name: "AmountPaidLiabilityIncurredInFulfillingSpecificGuaranteeDirectors" },
   amountsOwedToGroupUndertakings: { prefix: "core", name: "AmountsOwedToGroupUndertakings" },
   propertyPlantEquipmentPolicy: { prefix: "core", name: "PropertyPlantEquipmentPolicy" },
@@ -1046,7 +1048,22 @@ export function directorsAdvancesNotes({
       });
     return { position, contextIn };
   };
-  const guaranteesHtml = directorsGuaranteesHtml({ directorsGuarantees, officer, refs, periodXml });
+  // A context with no dimension for a period, for the totals section 413(5) asks for: the
+  // document's own context for that period when it has one, else a new one.
+  const plainContext = (periodXmlValue, id) => {
+    const own = Object.entries(periodXml).find(([, value]) => value === periodXmlValue)?.[0];
+    if (own) return own;
+    if (!additionalContexts.some((context) => context.startsWith(`<xbrli:context id="${id}">`))) {
+      additionalContexts.push(
+        `<xbrli:context id="${id}"><xbrli:entity>${entityIdentifierXml}</xbrli:entity>${periodXmlValue}</xbrli:context>`,
+      );
+    }
+    return id;
+  };
+  const guaranteesHtml = [
+    ...directorsGuaranteesHtml({ directorsGuarantees, officer, refs, periodXml }),
+    ...guaranteesTotalsHtml({ directorsGuarantees, refs, periodXml, plainContext }),
+  ];
   if (directorsAdvances.length === 0) {
     return [{ title: accountsText("Guarantees given for directors"), html: guaranteesHtml.join("\n") }];
   }
@@ -1085,6 +1102,22 @@ export function directorsAdvancesNotes({
       ],
     };
   });
+  if (directorsAdvances.length >= 2) {
+    const total = (field) => directorsAdvances.reduce((sum, advance) => sum + (advance[field] ?? 0), 0);
+    const totalCell = (conceptKey, contextRef, field) =>
+      recordFigure(renderMonetaryFact(conceptKey, contextRef, "GBP", total(field)), total(field));
+    rows.push({
+      label: accountsText("Total"),
+      style: "total",
+      cells: [
+        totalCell("advancesCreditsDirectors", plainContext(startInstantXml, `start-${refs.currentInstant}`), "balanceAtStart"),
+        totalCell("advancesCreditsMadeDirectors", refs.current, "advanced"),
+        totalCell("advancesCreditsRepaidDirectors", refs.current, "repaid"),
+        ...shownOptional.map((field) => recordAmount(total(field))),
+        totalCell("advancesCreditsDirectors", refs.currentInstant, "balanceAtEnd"),
+      ],
+    });
+  }
   const guaranteesHeading = `<p>${escapeXmlText(accountsText("Guarantees given for directors:"))}</p>`;
   const guaranteesSection = guaranteesHtml.length ? ["", guaranteesHeading, ...guaranteesHtml].join("\n") : "";
   return [
@@ -1103,6 +1136,27 @@ ${recordTable({
 })}
 ${termsHtml.join("\n")}${guaranteesSection}`,
     },
+  ];
+}
+
+// The totals of the guarantees given for directors (section 413(5)(c) and (d)) when there are two or
+// more: the maximum liability, and the amount paid when any guarantee states one, tagged without the
+// officer dimension.
+function guaranteesTotalsHtml({ directorsGuarantees, refs, periodXml, plainContext }) {
+  if (directorsGuarantees.length < 2) return [];
+  const maximum = directorsGuarantees.reduce((sum, guarantee) => sum + guarantee.maximumLiability, 0);
+  const paidGiven = directorsGuarantees.some((guarantee) => guarantee.amountPaid !== undefined);
+  const paid = directorsGuarantees.reduce((sum, guarantee) => sum + (guarantee.amountPaid ?? 0), 0);
+  const amount = (conceptKey, contextRef, value) => renderMonetaryFact(conceptKey, contextRef, "GBP", value);
+  const paidSentence = paidGiven
+    ? ` ${accountsText("Total paid in fulfilling them in the year: £{paid}.", {
+        paid: amount("amountPaidGuaranteesDirectors", plainContext(periodXml[refs.current], refs.current), paid),
+      })}`
+    : "";
+  return [
+    `<p>${accountsText("Total maximum liability under the guarantees given for directors: £{maximum}.", {
+      maximum: amount("maximumLiabilityGuaranteesDirectors", refs.currentInstant, maximum),
+    })}${paidSentence}</p>`,
   ];
 }
 
