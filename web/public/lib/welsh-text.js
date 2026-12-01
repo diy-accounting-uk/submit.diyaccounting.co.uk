@@ -25,6 +25,8 @@ window.WELSH_TEXT = {
     "Stociau cau o nwyddau gorffenedig a gwaith ar y gweill llai stociau agor. Mae gostyngiad yn ffigur minws.",
   "accounts-line.depreciation": "Dibrisiant a symiau eraill a ddilëwyd oddi ar asedau sefydlog diriaethol ac anniriaethol",
   "accounts-line.depreciation-hint": "Y dibrisiant a’r amorteiddiad a godwyd ar asedau sefydlog y cwmni yn y cyfnod.",
+  "accounts-line.distribution-costs": "Costau dosbarthu",
+  "accounts-line.distribution-costs-hint": "Costau gwerthu a danfon nwyddau a gwasanaethau’r cwmni, fel cludiant a hysbysebu.",
   "accounts-line.interest-payable": "Llog taladwy a threuliau tebyg",
   "accounts-line.interest-payable-hint": "Llog a dalodd y cwmni ar fenthyciadau a gorddrafftiau.",
   "accounts-line.other-debtors": "O’r rhain, dyledwyr eraill",

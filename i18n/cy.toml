@@ -34674,3 +34674,31 @@ cy = '''O’r difidendau hynny, heb eu talu eto ar ddyddiad y fantolen'''
 [strings."ch-small-company.the-security-given-for-the-secured-6fa014"]
 hash = "6fa014c619ba"
 cy = '''Y sicrwydd a roddwyd am y dyledion wedi’u sicrhau'''
+
+[strings."ch-small-company.distribution-costs-81daa3"]
+hash = "81daa3b81b4e"
+cy = '''Costau dosbarthu'''
+
+[strings."ch-small-company.distribution-costs-this-year-393ad9"]
+hash = "393ad9a8a90d"
+cy = '''Costau dosbarthu, eleni'''
+
+[strings."ch-small-company.distribution-costs-last-year-48687c"]
+hash = "48687ce5dfeb"
+cy = '''Costau dosbarthu, y llynedd'''
+
+[strings."ch-small-company.enter-distribution-costs-this-year-ffea97"]
+hash = "ffea97794dee"
+cy = '''Rhowch swm eleni ar gyfer costau dosbarthu'''
+
+[strings."ch-small-company.enter-distribution-costs-last-year-5cdea1"]
+hash = "5cdea12f05af"
+cy = '''Rhowch swm y llynedd ar gyfer costau dosbarthu'''
+
+[strings."accounts-line.distribution-costs"]
+hash = "81daa3b81b4e"
+cy = '''Costau dosbarthu'''
+
+[strings."accounts-line.distribution-costs-hint"]
+hash = "ff61a04b9e49"
+cy = '''Costau gwerthu a danfon nwyddau a gwasanaethau’r cwmni, fel cludiant a hysbysebu.'''
