@@ -790,7 +790,7 @@ export function scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, 
     creditorsParagraphs.push(
       `<p>${accountsText("Debts secured on the company's assets: £{amount}. {security}", {
         amount: money("liabilitiesSecuredByAssets", refs.currentInstant, input.securedDebts.amount),
-        security: renderTextFact("creditorsComment", refs.currentInstant, input.securedDebts.security),
+        security: renderTextFact("creditorsComment", refs.current, input.securedDebts.security),
       })}</p>`,
     );
   }

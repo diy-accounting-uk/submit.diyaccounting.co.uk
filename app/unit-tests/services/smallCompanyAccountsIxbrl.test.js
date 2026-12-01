@@ -1573,6 +1573,7 @@ describe("the Schedule 1 notes of a small company", () => {
     expect(nonFractionValue(xhtml, "core:Creditors", "e2026-more-than-five-years")).toBe(1200);
     expect(nonFractionValue(xhtml, "core:LiabilitiesSecuredByAssets", "e2026")).toBe(1500);
     expect(visibleFacts(xhtml, "core:CreditorsFree-textComment")[0].textContent).toBe(ALL_NOTES.securedDebts.security);
+    expect(visibleFacts(xhtml, "core:CreditorsFree-textComment")[0].getAttribute("contextRef")).toBe("y2026");
     expect(visibleFacts(xhtml, "core:ExceptionalItemsFree-textComment")[0].textContent).toBe(ALL_NOTES.exceptionalItems);
     expect(visibleFacts(xhtml, "core:NameParentEntity")[0].textContent).toBe("Holdco Limited");
     expect(xhtml).toContain("whose registered office is 2 High Street, Leeds LS1 1AA.");
