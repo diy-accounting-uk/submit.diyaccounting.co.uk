@@ -3289,6 +3289,57 @@
         }
       }
     },
+    "/hmrc/itsa/payment" : {
+      "post" : {
+        "summary" : "Start a Self Assessment payment on HMRC's pages",
+        "description" : "Starts HMRC's payment journey for a Unique Taxpayer Reference and an amount, and keeps the journey for the customer",
+        "operationId" : "startItsaPayment",
+        "parameters" : [ {
+          "name" : "Gov-Test-Scenario",
+          "in" : "query",
+          "required" : false,
+          "description" : "HMRC sandbox payment outcome, for a synthetic account",
+          "schema" : {
+            "type" : "string",
+            "example" : "QUARTERLY_ONE_MET"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
+    "/hmrc/itsa/payment/{clientJourneyId}" : {
+      "get" : {
+        "summary" : "Get how a Self Assessment payment stands",
+        "description" : "Reads from HMRC how a Self Assessment payment journey the customer started stands",
+        "operationId" : "getItsaPaymentStatus",
+        "parameters" : [ {
+          "name" : "clientJourneyId",
+          "in" : "path",
+          "required" : true,
+          "description" : "HMRC's id of the payment journey",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "tags" : [ "HMRC" ],
+        "security" : [ {
+          "CognitoAuth" : [ ]
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Request completed successfully"
+          }
+        }
+      }
+    },
     "/hmrc/itsa/self-employment/annual" : {
       "get" : {
         "summary" : "Retrieve an ITSA self-employment annual submission",

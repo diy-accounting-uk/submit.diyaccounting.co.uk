@@ -73,9 +73,7 @@ describe("the simulator's Initiate payment API", () => {
       .send({ taxRegime: "SelfAssessment", reference: "1234567890", amountInPence: 250000 });
     expect(started.status).toBe(201);
 
-    const status = await request(app)
-      .get(`/payments/make-payment/status?clientJourneyId=${started.body.clientJourneyId}`)
-      .set(BEARER);
+    const status = await request(app).get(`/payments/make-payment/status?clientJourneyId=${started.body.clientJourneyId}`).set(BEARER);
     expect(status.body).toMatchObject({ taxRegime: "SelfAssessment", amountInPence: 250000, paymentStatus: "Completed" });
 
     const nineDigits = await request(app)
