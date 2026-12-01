@@ -225,9 +225,54 @@ test.describe("ITSA reliefs and benefits", () => {
     });
     await loadYear(page, "2024-25");
 
-    await expect(page.locator("#giftAidOutcome")).toHaveText("Failed to load Gift Aid: HMRC is not answering");
+    await expect(page.locator("#giftAidOutcome")).toHaveText(
+      "Failed to load Gift Aid: HMRC is not answering Could not read what HMRC holds, so saving now could replace it. Load the year again.",
+    );
     await expect(page.locator("#giftAidOutcome")).toHaveAttribute("role", "alert");
     await expect(page.locator("#pensionOutcome")).toHaveText("");
+  });
+
+  test("turns off Save and Delete for a part whose read failed, and turns them on after a read that works", async ({ page }) => {
+    await loadReliefsPage(page);
+    await page.evaluate(() => {
+      const working = { pension: window.itsaAddOns.getPensionReliefs, benefits: window.itsaAddOns.getStateBenefits };
+      window.restoreReads = () => {
+        window.itsaAddOns.getPensionReliefs = working.pension;
+        window.itsaAddOns.getStateBenefits = working.benefits;
+      };
+      const refuse = () => Promise.reject(Object.assign(new Error("HMRC is not answering"), { status: 502 }));
+      window.itsaAddOns.getPensionReliefs = refuse;
+      window.itsaAddOns.getStateBenefits = refuse;
+    });
+    await loadYear(page, "2024-25");
+
+    await expect(page.locator("#savePensionBtn")).toBeDisabled();
+    await expect(page.locator("#deletePensionBtn")).toBeDisabled();
+    await expect(page.locator("#pensionOutcome")).toContainText(
+      "Could not read what HMRC holds, so saving now could replace it. Load the year again.",
+    );
+    await expect(page.locator("#stateBenefitsOutcome")).toContainText("Load the year again.");
+    await expect(page.locator("#saveGiftAidBtn")).toBeEnabled();
+    await expect(page.locator("#saveChildBenefitBtn")).toBeEnabled();
+    expect(await calls(page, "put-pension")).toHaveLength(0);
+
+    await page.evaluate(() => window.restoreReads());
+    await page.locator("#newSearchBtn").click();
+    await loadYear(page, "2024-25");
+
+    await expect(page.locator("#savePensionBtn")).toBeEnabled();
+    await expect(page.locator("#deletePensionBtn")).toBeEnabled();
+    await expect(page.locator("#pensionOutcome")).toHaveText("");
+    await expect(page.locator(".benefit-item").nth(1).getByRole("button", { name: "Save amounts" })).toBeEnabled();
+  });
+
+  test("leaves Save on when HMRC holds nothing for a part", async ({ page }) => {
+    await loadReliefsPage(page, { held: { pension: null, giftAid: null, stateBenefits: null, childBenefit: null } });
+    await loadYear(page, "2024-25");
+
+    await expect(page.locator("#savePensionBtn")).toBeEnabled();
+    await expect(page.locator("#saveGiftAidBtn")).toBeEnabled();
+    await expect(page.locator("#saveChildBenefitBtn")).toBeEnabled();
   });
 
   test("saves pension contributions and reads them back", async ({ page }) => {

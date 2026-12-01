@@ -410,6 +410,38 @@ const SECTIONS = {
   },
 };
 
+// A part whose read failed keeps its Save and Delete off: a save sends only what is typed, so it could replace
+// what HMRC holds with less.
+const blockedSections = new Set();
+
+function readFailedMessage() {
+  return siteText(
+    "itsa-reliefs.read-failed-blocked",
+    "Could not read what HMRC holds, so saving now could replace it. Load the year again.",
+  );
+}
+
+function writeControlsOf(name) {
+  if (name === "stateBenefits") return Array.from(byId("benefitList").querySelectorAll("button"));
+  const ids = {
+    pension: ["savePensionBtn", "deletePensionBtn"],
+    giftAid: ["saveGiftAidBtn", "deleteGiftAidBtn"],
+    childBenefit: ["saveChildBenefitBtn", "deleteChildBenefitBtn"],
+  };
+  return ids[name].map(byId);
+}
+
+function setSectionBlocked(name, blocked) {
+  if (blocked) blockedSections.add(name);
+  else blockedSections.delete(name);
+  for (const control of writeControlsOf(name)) control.disabled = blocked;
+}
+
+// The words under a part: what it says, and why saving is off when its read failed.
+function outcomeText(name, message) {
+  return blockedSections.has(name) && message ? `${message} ${readFailedMessage()}` : message;
+}
+
 // Shows what HMRC holds for one part. HMRC answering "nothing there" is an empty form, not an error.
 async function readSection(name, hmrcGrantId) {
   const section = SECTIONS[name];
@@ -421,15 +453,19 @@ async function readSection(name, hmrcGrantId) {
       testScenario: sandboxOptions().testScenario,
     });
     section.populate(held);
+    setSectionBlocked(name, false);
     setOutcome(section.outcome, name === "stateBenefits" && benefitsOf(held).length === 0 ? nothingSavedYet() : "");
   } catch (error) {
     if (window.EntitlementStatus?.isBundleRefusal(error)) {
+      setSectionBlocked(name, true);
       window.EntitlementStatus.showPassNeeded("hmrc");
     } else if (isNothingSaved(error)) {
       section.populate(null);
+      setSectionBlocked(name, false);
       setOutcome(section.outcome, nothingSavedYet());
     } else {
-      setOutcome(section.outcome, section.failed(error.message), { error: true });
+      setSectionBlocked(name, true);
+      setOutcome(section.outcome, `${section.failed(error.message)} ${readFailedMessage()}`, { error: true });
     }
   }
 }
@@ -555,7 +591,7 @@ async function performWrite(action, hmrcGrantId, answers) {
     }),
   );
   await readSection(write.section, hmrcGrantId);
-  setOutcome(SECTIONS[write.section].outcome, write.done(result));
+  setOutcome(SECTIONS[write.section].outcome, outcomeText(write.section, write.done(result)));
 }
 
 async function perform(action, hmrcGrantId, answers) {
