@@ -158,6 +158,56 @@ describe("a call made on an expired sign-in", () => {
     expect(shown()).toContain("You cannot use this yet");
   });
 
+  it("shows the missing-bundle message once when the retry after an expired token's bare 403 answers a missing bundle", async () => {
+    const sent = jwtExpiringIn(31);
+    localStorage.setItem("cognitoAccessToken", sent);
+    localStorage.setItem("cognitoIdToken", jwtExpiringIn(3600));
+    const realNow = Date.now.bind(Date);
+    answer = (url, headers) => {
+      if (headers.get("X-Authorization") !== `Bearer ${sent}`) {
+        return json(403, { message: "Forbidden - missing required bundle", code: "BUNDLE_ENTITLEMENT_REQUIRED" });
+      }
+      // A minute passes before the authorizer reads the token, which has then expired.
+      vi.spyOn(Date, "now").mockImplementation(() => realNow() + 60_000);
+      return json(403, { message: "Forbidden" });
+    };
+
+    const response = await authorizedFetch("/api/v1/operator/snapshot", { customAuthorizer: true });
+
+    expect(response.status).toBe(403);
+    expect(calls.map((call) => [call.url, call.xAuthorization])).toEqual([
+      ["/api/v1/operator/snapshot", `Bearer ${sent}`],
+      ["/api/v1/cognito/token", null],
+      ["/api/v1/operator/snapshot", `Bearer ${FRESH_ACCESS}`],
+    ]);
+    expect(document.querySelectorAll(".status-message-content")).toHaveLength(1);
+    expect(shown()).toContain("You cannot use this yet");
+    expect(shown()).toContain("Your account has no bundle that allows this.");
+    vi.restoreAllMocks();
+  });
+
+  it("sends the person to sign in, and shows no missing-bundle message, when an expired token's bare 403 cannot be refreshed", async () => {
+    // Sending to sign in sets a flag in the module that stops every later call, so this case loads its own copy.
+    vi.resetModules();
+    const { authorizedFetch: freshAuthorizedFetch } = await import("../public/lib/services/api-client.js");
+    localStorage.removeItem("cognitoRefreshToken");
+    localStorage.setItem("cognitoAccessToken", jwtExpiringIn(-60));
+    localStorage.setItem("cognitoIdToken", jwtExpiringIn(-60));
+    window.showStatus = vi.fn();
+    window.signInHref = () => "#sign-in";
+    answer = () => json(403, { message: "Forbidden" });
+
+    await freshAuthorizedFetch("/api/v1/operator/snapshot", { customAuthorizer: true });
+
+    expect(calls.map((call) => call.url)).toEqual(["/api/v1/operator/snapshot"]);
+    expect(window.showStatus).toHaveBeenCalledWith("Your session has expired. Please sign in again.", "warning");
+    expect(window.location.hash).toBe("#sign-in");
+    expect(localStorage.getItem("cognitoAccessToken")).toBeNull();
+    expect(shown()).not.toContain("You cannot use this yet");
+    delete window.showStatus;
+    delete window.signInHref;
+  });
+
   it("refreshes an expired ID token before a fetchWithIdToken call sends it", async () => {
     localStorage.setItem("cognitoAccessToken", jwtExpiringIn(-60));
     localStorage.setItem("cognitoIdToken", jwtExpiringIn(-60));
