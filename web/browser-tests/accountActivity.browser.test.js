@@ -20,7 +20,10 @@ const firstPage = {
   next: "2026-11-29T11:00:00.000Z#4f1c2b9e-0d7a-4a51-9a3e-2b6d8c1e5f70",
 };
 const secondPage = {
-  activity: [{ occurredAt: "2026-11-01T08:00:00.000Z", kind: "hmrc-grant", event: "hmrc-token-exchanged", appClient: "submit" }],
+  activity: [
+    { occurredAt: "2026-11-02T08:00:00.000Z", kind: "hmrc-grant", event: "hmrc-access-removed", appClient: "submit" },
+    { occurredAt: "2026-11-01T08:00:00.000Z", kind: "hmrc-grant", event: "hmrc-token-exchanged", appClient: "submit" },
+  ],
   next: null,
 };
 
@@ -56,8 +59,9 @@ test.describe("account activity page", () => {
     const older = page.getByRole("button", { name: "Show older activity" });
     await expect(older).toBeVisible();
     await older.click();
-    await expect(rows).toHaveCount(4);
-    await expect(rows.nth(3)).toContainText("HMRC access granted");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.nth(3)).toContainText("HMRC access removed");
+    await expect(rows.nth(4)).toContainText("HMRC access granted");
     await expect(older).toBeHidden();
     expect(requests).toEqual([null, firstPage.next]);
     await screenshotAll(page, "account-activity", "account-activity");

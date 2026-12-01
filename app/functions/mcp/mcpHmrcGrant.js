@@ -50,6 +50,7 @@ import { prepareTokenExchangeRequest, exchangeOrFail } from "../hmrc/hmrcTokenPo
 import { ownCallbackRedirectUri } from "../../lib/oauthRedirectUri.js";
 import { openGrantFor, GRANT_ID_PATTERN } from "../../lib/mcpHmrcGrantAccess.js";
 import { getFraudPreventionHeadersFeedback } from "../../services/hmrcFraudPreventionFeedback.js";
+import { publishActivityEvent } from "../../lib/activityAlert.js";
 
 const logger = createLogger({ source: "app/functions/mcp/mcpHmrcGrant.js" });
 
@@ -208,6 +209,8 @@ async function remove(event, grantId, request, responseHeaders) {
     });
   }
   await deleteHmrcGrant(grantId);
+  // The customer's account activity history records the removal (app/services/accountActivity.js).
+  await publishActivityEvent({ event: "hmrc-access-removed", summary: "HMRC access removed", userSub: user.sub });
   return { statusCode: 204, headers: { ...responseHeaders }, body: "" };
 }
 

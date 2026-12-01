@@ -41,6 +41,7 @@ describe("accountActivity", () => {
     expect(accountActivityKind("vat-return-submitted")).toBe("filing");
     expect(accountActivityKind("book-saved")).toBe("book");
     expect(accountActivityKind("hmrc-token-exchanged")).toBe("hmrc-grant");
+    expect(accountActivityKind("hmrc-access-removed")).toBe("hmrc-grant");
   });
 
   test("a refresh, a query and a page view are not account activity", () => {

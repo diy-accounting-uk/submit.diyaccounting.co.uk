@@ -17,6 +17,7 @@ window.WELSH_TEXT = {
   "account-activity.filing-fee-paid": "Ffi ffeilio wedi’i thalu",
   "account-activity.final-declaration-sent": "Datganiad terfynol Treth Incwm wedi’i anfon at CThEF",
   "account-activity.hmrc-access-granted": "Mynediad CThEF wedi’i roi",
+  "account-activity.hmrc-access-removed": "Mynediad CThEF wedi’i ddileu",
   "account-activity.itsa-update-sent": "Diweddariad Treth Incwm wedi’i anfon at CThEF",
   "account-activity.load-failed": "Nid oedd modd llwytho gweithgarwch eich cyfrif. Rhowch gynnig arall arni nes ymlaen.",
   "account-activity.none": "Dim gweithgarwch ar y cyfrif eto.",

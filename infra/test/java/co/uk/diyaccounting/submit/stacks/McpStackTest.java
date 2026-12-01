@@ -78,6 +78,32 @@ class McpStackTest {
     }
 
     @Test
+    void theHmrcGrantFunctionMayPublishTheRemovalToTheActivityBus() {
+        Template template = Template.fromStack(synthMcpStack());
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        Match.stringLikeRegexp("hmrc-grant"),
+                        "Environment",
+                        Match.objectLike(Map.of(
+                                "Variables",
+                                Match.objectLike(
+                                        Map.of("ACTIVITY_BUS_NAME", Match.stringLikeRegexp("-env-activity-bus$"))))))));
+        template.hasResourceProperties(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "PolicyDocument",
+                        Match.objectLike(Map.of(
+                                "Statement",
+                                Match.arrayWith(List.of(Match.objectLike(Map.of(
+                                        "Action",
+                                        "events:PutEvents",
+                                        "Resource",
+                                        Match.stringLikeRegexp(":event-bus/.*-env-activity-bus$"))))))))));
+    }
+
+    @Test
     void theBlobKeyArnIsLookedUpFromSsm() {
         Template template = Template.fromStack(synthMcpStack());
 

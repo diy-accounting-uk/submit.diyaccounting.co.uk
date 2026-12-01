@@ -42,7 +42,7 @@ export const ACCOUNT_ACTIVITY_EVENTS = {
     "itsa-final-declaration-submitted",
   ],
   "book": ["book-saved"],
-  "hmrc-grant": ["hmrc-token-exchanged"],
+  "hmrc-grant": ["hmrc-token-exchanged", "hmrc-access-removed"],
 };
 
 const KIND_OF_EVENT = new Map(Object.entries(ACCOUNT_ACTIVITY_EVENTS).flatMap(([kind, events]) => events.map((event) => [event, kind])));

@@ -32174,3 +32174,7 @@ cy = '''Beth'''
 [strings."account-activity.column-where"]
 hash = "1daaa38f33cd"
 cy = '''Ble'''
+
+[strings."account-activity.hmrc-access-removed"]
+hash = "63c331dc9586"
+cy = '''Mynediad CThEF wedi’i ddileu'''
