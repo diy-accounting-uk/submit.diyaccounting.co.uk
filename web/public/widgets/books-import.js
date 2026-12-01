@@ -931,6 +931,10 @@
     if (accounts.dividends) {
       setField("dividendsDeclared", String(accounts.dividends.declared));
       filled += 1;
+      if (accounts.dividends.unpaidAtPeriodEnd) {
+        setField("dividendsUnpaid", String(accounts.dividends.unpaidAtPeriodEnd));
+        filled += 1;
+      }
     }
     setField("averageEmployees", String(accounts.averageNumberOfEmployees));
     filled += 1;

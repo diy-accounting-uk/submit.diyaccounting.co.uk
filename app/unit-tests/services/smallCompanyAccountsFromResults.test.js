@@ -334,6 +334,15 @@ describe("the registers of a Company book fill the Schedule 1 notes", () => {
     ]);
   });
 
+  test("the part of the dividends unpaid at the period end is the dividends creditor's closing balance, at most what was declared", () => {
+    const book = { dividends: [{ boardMeetingDate: "2026-03-01", amount: 4000 }] };
+    const unpaid = (dividendsDueAtPeriodEnd) =>
+      scheduleOneNotesFromRegisters(book, {}, "2025-04-01", "2026-03-31", { dividendsDueAtPeriodEnd }).notes.dividends;
+    expect(unpaid(1500)).toEqual({ declared: 4000, unpaidAtPeriodEnd: 1500 });
+    expect(unpaid(9000)).toEqual({ declared: 4000, unpaidAtPeriodEnd: 4000 });
+    expect(unpaid(0)).toEqual({ declared: 4000 });
+  });
+
   test("a book with neither register leaves both notes to the director", async () => {
     const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
     const accounts = await deriveSmallCompanyAccounts({ book: { ...book, charges: [], dividends: [] }, lines });

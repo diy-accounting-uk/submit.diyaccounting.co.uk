@@ -311,13 +311,14 @@ export function smallCompanyFormat2ProfitAndLossFromResults(results) {
  * The Schedule 1 notes the book's registers answer: the debts secured by the charges register,
  * against the bank overdraft and the creditors due after more than one year less the directors'
  * loans, because a registered charge secures the company's bank borrowing and a director's loan
- * carries none; and the dividends the board declared in the period from the dividends register.
+ * carries none; and the dividends the board declared in the period from the dividends register,
+ * with the part unpaid at the period end from the dividends creditor's closing balance.
  * @param {Object} book
  * @param {Object} currentYear - the rounded current balance sheet
  * @param {string} periodStart
  * @param {string} periodEnd
  */
-export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd) {
+export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd, { dividendsDueAtPeriodEnd = 0 } = {}) {
   const notes = {};
   const pageNotes = [];
   const charges = (book.charges ?? []).filter((charge) => charge?.description);
@@ -356,9 +357,13 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
   });
   const declared = Math.round(declaredInPeriod.reduce((total, dividend) => total + (dividend.amount || 0), 0));
   if (declared > 0) {
-    notes.dividends = { declared };
+    // The register holds no payment date: the bank pays a dividend under code DV, against the
+    // dividends creditor, so the part unpaid at the period end is that creditor's closing balance,
+    // at most what the period declared.
+    const unpaidAtPeriodEnd = Math.min(declared, Math.max(0, Math.round(dividendsDueAtPeriodEnd)));
+    notes.dividends = { declared, ...(unpaidAtPeriodEnd > 0 ? { unpaidAtPeriodEnd } : {}) };
     pageNotes.push(
-      "The dividends note takes the dividends declared in the period from the book's dividends register; add the part not yet paid at the balance sheet date.",
+      "The dividends note takes the dividends declared in the period from the book's dividends register, and the part not yet paid at the balance sheet date from the dividends the bank has not paid (code DV); confirm both.",
     );
   }
   return { notes, pageNotes };
@@ -388,7 +393,9 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   const profitAndLoss = smallCompanyFormat1ProfitAndLossFromResults(results);
   const fixedAssetNote = fixedAssetNoteFromPublishedNotes(results.PubNotes);
 
-  const scheduleOne = scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd);
+  const scheduleOne = scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd, {
+    dividendsDueAtPeriodEnd: -(results.TrialBalance?.EJ31 ?? 0),
+  });
   const capitalReserve = scenario.opening_balance?.capital_reserves || 0;
   const notes = [
     "Whole pounds: capital and reserves is derived from the rounded sub-lines, and the profit and loss account is the remainder after share capital.",
