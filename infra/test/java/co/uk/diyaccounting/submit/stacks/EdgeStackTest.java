@@ -442,8 +442,8 @@ class EdgeStackTest {
     void publicDeadlinesPathAnswersCorsForTheSpreadsheetsAndDiyaGlSitesWithTheApiSecurityHeaders() {
         Template template = Template.fromStack(synthEdgeStack());
         var policies = template.findResources("AWS::CloudFront::ResponseHeadersPolicy");
-        assertEquals(6, policies.size(), "custom response headers policies of one deployment");
-        template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 6);
+        assertEquals(7, policies.size(), "custom response headers policies of one deployment");
+        template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 7);
 
         String deadlinesPolicyId = null;
         Map<String, Object> deadlinesConfig = null;
@@ -559,7 +559,7 @@ class EdgeStackTest {
                                         Map.of("HeaderBehavior", "none"))))))));
         assertEquals(3600, EdgeStack.PUBLIC_REGISTER_CACHE_MAX_TTL_SECONDS);
         template.resourceCountIs("AWS::CloudFront::CachePolicy", 4);
-        template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 6);
+        template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 7);
 
         String deadlinesPolicyId = template.findResources("AWS::CloudFront::ResponseHeadersPolicy").entrySet().stream()
                 .filter(entry -> String.valueOf(((Map<String, Object>)
