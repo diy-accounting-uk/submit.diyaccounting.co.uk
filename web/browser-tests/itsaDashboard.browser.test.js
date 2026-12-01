@@ -82,7 +82,7 @@ test.describe("ITSA Dashboard", () => {
     await loadDashboard(page);
 
     const links = page.locator(".dashboard-step a.secondary-button");
-    await expect(links).toHaveCount(14);
+    await expect(links).toHaveCount(15);
     await expect(links.nth(0)).toHaveAttribute("href", "businessDetails.html");
     await expect(links.nth(1)).toHaveAttribute("href", "obligations.html");
     await expect(links.nth(2)).toHaveAttribute("href", "selfEmploymentPeriod.html");
@@ -92,11 +92,12 @@ test.describe("ITSA Dashboard", () => {
     await expect(links.nth(6)).toHaveAttribute("href", "annualSubmission.html");
     await expect(links.nth(7)).toHaveAttribute("href", "adjustments.html");
     await expect(links.nth(8)).toHaveAttribute("href", "cisDeductions.html");
-    await expect(links.nth(9)).toHaveAttribute("href", "reliefs.html");
-    await expect(links.nth(10)).toHaveAttribute("href", "lossesAndClaims.html");
-    await expect(links.nth(11)).toHaveAttribute("href", "taxLiabilityAdjustments.html");
-    await expect(links.nth(12)).toHaveAttribute("href", "taxCalculation.html");
-    await expect(links.nth(13)).toHaveAttribute("href", "finalDeclaration.html");
+    await expect(links.nth(9)).toHaveAttribute("href", "income.html");
+    await expect(links.nth(10)).toHaveAttribute("href", "reliefs.html");
+    await expect(links.nth(11)).toHaveAttribute("href", "lossesAndClaims.html");
+    await expect(links.nth(12)).toHaveAttribute("href", "taxLiabilityAdjustments.html");
+    await expect(links.nth(13)).toHaveAttribute("href", "taxCalculation.html");
+    await expect(links.nth(14)).toHaveAttribute("href", "finalDeclaration.html");
   });
 
   // Losses and Claims and Tax Liability Adjustments stay on the page even when they do not
