@@ -31983,10 +31983,6 @@ cy = '''Resident SE (am ddim)'''
 hash = "807791158824"
 cy = '''Technoleg gynorthwyol'''
 
-[strings."accessibility.automated-tests-run-against-this-website-274162"]
-hash = "274162d1c1af"
-cy = '''Mae profion awtomataidd yn rhedeg yn erbyn y wefan hon: Pa11y ac axe-core ar bob tudalen yn eu cwmpas, a Lighthouse ar y tudalennau cartref, amdanom ni, canllaw, cyfraddau a chyflwyno TAW. Mae prawf gan berson sy’n defnyddio technoleg gynorthwyol, fel darllenydd sgrin, chwyddo sgrin, adnabod lleferydd a llywio â bysellfwrdd yn unig, wedi’i gynllunio ac nid yw wedi’i wneud eto.'''
-
 [strings."accessibility.the-equality-and-human-rights-commission-b94149"]
 hash = "b941495d0341"
 cy = '''Y Comisiwn Cydraddoldeb a Hawliau Dynol (EHRC) sy’n gyfrifol am orfodi <a href="https://www.legislation.gov.uk/uksi/2018/952/contents/made" target="_blank" rel="noopener" >Rheoliadau Hygyrchedd Cyrff y Sector Cyhoeddus (Gwefannau ac Apiau ar gyfer Dyfeisiau Symudol) (Rhif 2) 2018</a > (yn Saesneg) (y ‘rheoliadau hygyrchedd’). Nid yw DIY Accounting Limited yn gorff sector cyhoeddus. Rydym yn dilyn y safon y mae’r rheoliadau hyn yn ei defnyddio, WCAG 2.2 Lefel AA, ac nid ydym eto’n hawlio cydymffurfiaeth lawn â hi.'''
@@ -32176,3 +32172,9 @@ cy = '''Ble'''
 [strings."privacy.deletion-removes-your-data-from-the-ef1591"]
 hash = "ef15912b8238"
 cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Dim ond i adfer y gwasanaeth ar ôl methiant y byddwn yn adfer o gopi wrth gefn. Mae adfer yn dod â’r hyn sydd yn y copi wrth gefn hwnnw yn ôl, gan gynnwys data a ddilëwyd ar ôl ei wneud; os daw eich data yn ôl felly, gofynnwch i ni a byddwn yn ei ddileu eto.'''
+
+# == The accessibility statement: the pages Lighthouse checks ==
+
+[strings."accessibility.automated-tests-run-against-this-website-a1a8da"]
+hash = "a1a8da32faaf"
+cy = '''Mae profion awtomataidd yn rhedeg yn erbyn y wefan hon: Pa11y ac axe-core ar bob tudalen yn eu cwmpas, a Lighthouse ar bob tudalen yn y map o’r wefan. Mae prawf gan berson sy’n defnyddio technoleg gynorthwyol, fel darllenydd sgrin, chwyddo sgrin, adnabod lleferydd a llywio â bysellfwrdd yn unig, wedi’i gynllunio ac nid yw wedi’i wneud eto.'''
