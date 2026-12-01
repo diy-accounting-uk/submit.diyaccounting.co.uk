@@ -1786,6 +1786,8 @@ export async function verifyItsaReliefsLoaded(page, { taxYear } = {}, screenshot
     for (const heading of ["Pension contributions", "Gift Aid", "State benefits", "High Income Child Benefit Charge"]) {
       await expect(page.getByRole("heading", { name: heading, level: 2 })).toBeVisible();
     }
+    // The parts show before HMRC's four reads answer; each read fills its part's boxes when it does.
+    await expect(page.locator("#loadingSpinner")).toBeHidden({ timeout: 450_000 });
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1000);
     for (const outcome of RELIEFS_OUTCOMES) {
