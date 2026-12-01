@@ -3656,6 +3656,80 @@ In accordance with your instructions, we have compiled these unaudited financial
               </div>
             </div>
           </section>
+          <section class="form-section" id="scheduleOneNotesSection">
+            <h3 data-i18n="ch-small-company.other-notes-a19714">Nodiadau eraill</h3>
+            <p data-i18n="ch-small-company.each-note-prints-in-the-accounts-fc415b" class="hint">
+              Mae pob nodyn yn cael ei argraffu yn y cyfrifon pan fyddwch yn ei lenwi. Gadewch nodyn yn wag pan nad yw’n berthnasol.
+            </p>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.creditors-falling-due-after-more-than-1d51b4" for="creditorsAfterFiveYears"
+                >Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd (£)</label
+              >
+              <input
+                type="text"
+                id="creditorsAfterFiveYears"
+                name="creditorsAfterFiveYears"
+                inputmode="decimal"
+                data-money="whole-pounds"
+                aria-describedby="creditorsAfterFiveYears-hint"
+              />
+              <p data-i18n="ch-small-company.the-part-of-the-creditors-due-a2d862" id="creditorsAfterFiveYears-hint" class="hint">
+                Y rhan o’r credydwyr sy’n ddyledus ar ôl mwy na blwyddyn sy’n ddyledus ar ôl mwy na phum mlynedd.
+              </p>
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.debts-secured-on-the-company-s-7d2272" for="securedDebtsAmount"
+                >Dyledion wedi’u sicrhau ar asedau’r cwmni (£)</label
+              >
+              <input type="text" id="securedDebtsAmount" name="securedDebtsAmount" inputmode="decimal" data-money="whole-pounds" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.the-security-given-for-those-debts-34deb5" for="securedDebtsSecurity"
+                >Y sicrwydd a roddwyd am y dyledion hynny</label
+              >
+              <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.exceptional-items-7a75df" for="exceptionalItems">Eitemau eithriadol</label>
+              <textarea id="exceptionalItems" name="exceptionalItems" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.events-after-the-reporting-period-094d10" for="eventsAfterPeriod"
+                >Digwyddiadau ar ôl y cyfnod adrodd</label
+              >
+              <textarea id="eventsAfterPeriod" name="eventsAfterPeriod" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.name-of-the-parent-undertaking-df0fee" for="parentUndertakingName"
+                >Enw’r ymgymeriad rhiant</label
+              >
+              <input type="text" id="parentUndertakingName" name="parentUndertakingName" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.registered-office-of-the-parent-undertaking-212a43" for="parentUndertakingOffice"
+                >Swyddfa gofrestredig yr ymgymeriad rhiant</label
+              >
+              <input type="text" id="parentUndertakingOffice" name="parentUndertakingOffice" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.related-party-transactions-7325c5" for="relatedPartyTransactions"
+                >Trafodion â phartïon cysylltiedig</label
+              >
+              <textarea id="relatedPartyTransactions" name="relatedPartyTransactions" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.dividends-declared-in-the-period-eb3283" for="dividendsDeclared"
+                >Difidendau a ddatganwyd yn y cyfnod (£)</label
+              >
+              <input type="text" id="dividendsDeclared" name="dividendsDeclared" inputmode="decimal" data-money="whole-pounds" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="ch-small-company.of-those-not-yet-paid-at-a3382e" for="dividendsUnpaid"
+                >O’r rheini, heb eu talu eto ar ddyddiad y fantolen (£)</label
+              >
+              <input type="text" id="dividendsUnpaid" name="dividendsUnpaid" inputmode="decimal" data-money="whole-pounds" />
+            </div>
+          </section>
           <section class="form-section">
             <h3 data-i18n="ch-small-company.called-up-share-capital-4473b4">Cyfalaf cyfranddaliadau wedi’i alw</h3>
             <div class="form-group">
