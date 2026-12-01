@@ -68,6 +68,22 @@ public class DataNames {
     public String hmrcItsaCisDeductionsPostAsyncRequestsTableName;
     public String hmrcItsaCisDeductionsPutAsyncRequestsTableName;
     public String hmrcItsaCisDeductionsDeleteAsyncRequestsTableName;
+    public String hmrcItsaDividendsGetAsyncRequestsTableName;
+    public String hmrcItsaDividendsPutAsyncRequestsTableName;
+    public String hmrcItsaDividendsDeleteAsyncRequestsTableName;
+    public String hmrcItsaSavingsAccountsGetAsyncRequestsTableName;
+    public String hmrcItsaSavingsAccountsPostAsyncRequestsTableName;
+    public String hmrcItsaSavingsGetAsyncRequestsTableName;
+    public String hmrcItsaSavingsPutAsyncRequestsTableName;
+    public String hmrcItsaEmploymentsGetAsyncRequestsTableName;
+    public String hmrcItsaEmploymentsPostAsyncRequestsTableName;
+    public String hmrcItsaEmploymentsDeleteAsyncRequestsTableName;
+    public String hmrcItsaEmploymentPayGetAsyncRequestsTableName;
+    public String hmrcItsaEmploymentPayPutAsyncRequestsTableName;
+    public String hmrcItsaEmploymentIgnorePostAsyncRequestsTableName;
+    public String hmrcItsaPensionsIncomeGetAsyncRequestsTableName;
+    public String hmrcItsaPensionsIncomePutAsyncRequestsTableName;
+    public String hmrcItsaPensionsIncomeDeleteAsyncRequestsTableName;
     public String companiesHouseAccountsAsyncRequestsTableName;
     public String hmrcApiRequestsTableName;
     public String passesTableName;
@@ -202,6 +218,38 @@ public class DataNames {
                 "%s-hmrc-itsa-cis-deductions-put-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcItsaCisDeductionsDeleteAsyncRequestsTableName =
                 "%s-hmrc-itsa-cis-deductions-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaDividendsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-dividends-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaDividendsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-dividends-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaDividendsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-dividends-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaSavingsAccountsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-savings-accounts-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaSavingsAccountsPostAsyncRequestsTableName =
+                "%s-hmrc-itsa-savings-accounts-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaSavingsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-savings-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaSavingsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-savings-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-employments-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentsPostAsyncRequestsTableName =
+                "%s-hmrc-itsa-employments-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-employments-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentPayGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-employment-pay-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentPayPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-employment-pay-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentIgnorePostAsyncRequestsTableName =
+                "%s-hmrc-itsa-employment-ignore-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionsIncomeGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-pensions-income-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionsIncomePutAsyncRequestsTableName =
+                "%s-hmrc-itsa-pensions-income-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionsIncomeDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-pensions-income-delete-async-requests".formatted(root.envResourceNamePrefix);
         this.companiesHouseAccountsAsyncRequestsTableName =
                 "%s-companies-house-accounts-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcApiRequestsTableName = "%s-hmrc-api-requests".formatted(root.envResourceNamePrefix);
