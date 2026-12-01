@@ -194,8 +194,8 @@ export function linesFromOpeningBalance(opening = {}) {
     creditorsWithinOneYear,
     creditorsAfterOneYear,
     amountsOwedByDirectors,
-    prepaymentsAccruedIncome,
-    accrualsDeferredIncome,
+    ...(prepaymentsAccruedIncome ? { prepaymentsAccruedIncome } : {}),
+    ...(accrualsDeferredIncome ? { accrualsDeferredIncome } : {}),
     calledUpShareCapital,
     profitAndLossAccount,
     capitalAndReserves,
@@ -253,8 +253,13 @@ export function withHeadingsBothYearsShow(currentYear, priorYear) {
   return { currentYear: years[0], priorYear: years[1] };
 }
 
-function rounded(lines) {
-  return Object.fromEntries(Object.entries(lines).map(([key, value]) => [key, pence(value)]));
+// The lines to the penny, leaving out a prepayments or accruals heading the balance sheet does not show.
+function rounded(lines, shown) {
+  return Object.fromEntries(
+    Object.entries(lines)
+      .filter(([key]) => !ACCRUAL_HEADINGS.includes(key) || key in shown)
+      .map(([key, value]) => [key, pence(value)]),
+  );
 }
 
 /**
@@ -336,8 +341,8 @@ export function microEntityAccountsFromResults(book, results, scenario, { requir
     profitAndLoss,
     balanceSheet: { currentYear, priorYear },
     derivation: {
-      currentYear: { sheet: "PubBalSht", lines: rounded(current) },
-      priorYear: { sheet: "OpenAccounts", lines: rounded(prior) },
+      currentYear: { sheet: "PubBalSht", lines: rounded(current, currentYear) },
+      priorYear: { sheet: "OpenAccounts", lines: rounded(prior, priorYear) },
     },
     notes,
   };

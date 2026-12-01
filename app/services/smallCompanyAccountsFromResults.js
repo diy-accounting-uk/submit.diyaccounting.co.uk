@@ -163,8 +163,8 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
     calledUpShareCapital,
     profitAndLossAccount,
     capitalAndReserves,
-    prepayments,
-    accruals,
+    ...(prepayments ? { prepayments } : {}),
+    ...(accruals ? { accruals } : {}),
   };
 }
 
@@ -224,6 +224,15 @@ export function roundSmallCompanyBalanceSheet(lines) {
     ...(lines.prepayments === undefined ? {} : { prepayments }),
     ...(lines.accruals === undefined ? {} : { accruals }),
   };
+}
+
+// The lines to the penny, leaving out prepayments or accruals the balance sheet does not show.
+function penceLines(lines, shown) {
+  return Object.fromEntries(
+    Object.entries(lines)
+      .filter(([key]) => !ACCRUAL_LINES.includes(key) || key in shown)
+      .map(([key, value]) => [key, pence(value)]),
+  );
 }
 
 /**
@@ -471,8 +480,8 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
     fixedAssetNote,
     ...scheduleOne.notes,
     derivation: {
-      currentYear: { sheet: "PubBalSht", lines: Object.fromEntries(Object.entries(current).map(([key, value]) => [key, pence(value)])) },
-      priorYear: { sheet: "OpenAccounts", lines: Object.fromEntries(Object.entries(prior).map(([key, value]) => [key, pence(value)])) },
+      currentYear: { sheet: "PubBalSht", lines: penceLines(current, currentYear) },
+      priorYear: { sheet: "OpenAccounts", lines: penceLines(prior, priorYear) },
     },
     notes,
   };
