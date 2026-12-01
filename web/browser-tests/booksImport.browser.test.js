@@ -1155,6 +1155,60 @@ function builtAccountsDocument(caseName, overrides = {}) {
   return Buffer.from(buildAccountsIxbrl(accounts), "utf8");
 }
 
+test.describe("books import of the going concern answer in an iXBRL accounts document", () => {
+  const ANSWERS = [
+    ["on the going concern basis", { goingConcernBasis: "going-concern" }, "#goingConcernBasisYes"],
+    [
+      "with a material uncertainty",
+      {
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "The main customer's contract ends in June and is not yet renewed.",
+      },
+      "#goingConcernBasisUncertain",
+    ],
+    [
+      "not on the going concern basis",
+      {
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The directors intend to wind the company up within the year.",
+        goingConcernPreparationBasis: "Assets at what they will realise and liabilities at what will be paid.",
+      },
+      "#goingConcernBasisNot",
+    ],
+  ];
+  const SMALL_CASE = ACCOUNTS_CASES.find((testCase) => testCase.name === "small-company-accounts-full");
+  const FORMS = [
+    [
+      "micro-entity",
+      MICRO_URL,
+      (answer) => builtAccountsDocument("micro-entity-accounts", { goingConcernStatement: undefined, ...answer }),
+    ],
+    [
+      "small company",
+      SMALL_URL,
+      (answer) =>
+        builtAccountsDocument("small-company-accounts-full", {
+          smallCompany: { ...SMALL_CASE.smallCompany, goingConcernStatement: undefined, ...answer },
+        }),
+    ],
+  ];
+
+  for (const [form, url, documentWith] of FORMS) {
+    for (const [name, answer, radio] of ANSWERS) {
+      test(`a ${form} document filed ${name} fills the going concern question`, async ({ page }) => {
+        await openAccountsPage(page, url, PRECISION.number);
+        await chooseFile(page, "accounts.xhtml", documentWith(answer), "application/xhtml+xml");
+
+        await expect(page.locator("#booksImportStatus")).toContainText("from accounts.xhtml", { timeout: 60_000 });
+        await expect(page.locator(radio)).toBeChecked();
+        await expect(page.locator("#goingConcernStatement")).toHaveValue(answer.goingConcernStatement ?? "");
+        await expect(page.locator("#goingConcernPreparationBasis")).toHaveValue(answer.goingConcernPreparationBasis ?? "");
+        await expect(page.locator("#booksImportUnplaced li", { hasText: "Going-concern" })).toHaveCount(0);
+      });
+    }
+  }
+});
+
 test.describe("books import of an iXBRL accounts document", () => {
   test("a micro-entity document fills the micro-entity form", async ({ page }) => {
     await openAccountsPage(page, MICRO_URL, PRECISION.number);
