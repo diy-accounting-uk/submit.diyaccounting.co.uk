@@ -54,6 +54,7 @@ const FIXED = [
   /^write ok findings=\d+ rejected=\d+ images=\d+$/,
   /^(snapshot-missing|render-timeout tab=\w+|image-load-failed|answer-too-large|refused-write|config-missing|bundle-invalid)$/,
   /^(bedrock-error|error) [A-Za-z0-9]+$/,
+  /^bedrock-message [A-Za-z0-9 .,:;()_/=-]{1,200}$/,
 ];
 
 let sandbox;
@@ -258,22 +259,32 @@ describe("dashboard review nightly, review mode", () => {
     }
   });
 
-  test("a Bedrock error prints its exception name only", async () => {
-    const error = new Error("secret message 12345 with a figure");
-    error.name = "ThrottlingException";
+  test("a Bedrock error prints its exception name and a sanitised, capped message", async () => {
+    const error = new Error(`Too many images <b>"x"</b>\n${"y".repeat(500)}`);
+    error.name = "ValidationException";
     sendMock.mockRejectedValue(error);
     const { code, lines, out } = await review();
     expect(code).toBe(1);
-    expect(lines.at(-1)).toBe("bedrock-error ThrottlingException");
-    expect(out).not.toMatch(/secret|12345|figure/);
+    expect(lines.at(-2)).toBe("bedrock-error ValidationException");
+    expect(lines.at(-1)).toMatch(/^bedrock-message Too many images b x /);
+    expect(lines.at(-1).length).toBeLessThanOrEqual("bedrock-message ".length + 200);
+    expect(out).not.toMatch(/[<>"]/);
     expect(fs.readFileSync(env.GITHUB_OUTPUT, "utf8")).toBe("");
+  });
+
+  test("a Bedrock error with no usable message prints the exception name only", async () => {
+    const error = new Error("{}<>\n");
+    error.name = "ThrottlingException";
+    sendMock.mockRejectedValue(error);
+    const { lines } = await review();
+    expect(lines.at(-1)).toBe("bedrock-error ThrottlingException");
   });
 
   test("an exception name that is not a plain word prints as Error", async () => {
     const error = new Error("x");
     error.name = "Bad Name! ../";
     sendMock.mockRejectedValue(error);
-    expect((await review()).lines.at(-1)).toBe("bedrock-error Error");
+    expect((await review()).lines.at(-2)).toBe("bedrock-error Error");
   });
 
   test("a failure from the render prints its fixed code and not its message", async () => {

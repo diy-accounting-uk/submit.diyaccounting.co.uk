@@ -65,17 +65,31 @@ const FIXED_LINES = [
   /^write ok findings=\d+ rejected=\d+ images=\d+$/,
   /^(snapshot-missing|render-timeout tab=[A-Za-z0-9_-]{1,40}|image-load-failed|answer-too-large|refused-write|config-missing|bundle-invalid)$/,
   /^(bedrock-error|error) [A-Za-z0-9]{1,60}$/,
+  /^bedrock-message [A-Za-z0-9 .,:;()_/=-]{1,200}$/,
 ];
 
 class NightlyError extends Error {
-  constructor(code) {
+  constructor(code, detail = null) {
     super(code);
     this.code = code;
+    this.detail = detail;
   }
 }
 
 function exceptionName(error) {
   return /^[A-Za-z0-9]{1,60}$/.test(String(error && error.name)) ? error.name : "Error";
+}
+
+const BEDROCK_MESSAGE_MAX = 200;
+
+/** The service's message with every character outside the fixed set replaced by a space, capped. Null when nothing is left. */
+export function bedrockMessage(error) {
+  const text = String((error && error.message) || "")
+    .replace(/[^A-Za-z0-9 .,:;()_/=-]/g, " ")
+    .replace(/ {2,}/g, " ")
+    .trim()
+    .slice(0, BEDROCK_MESSAGE_MAX);
+  return text.length > 0 ? text : null;
 }
 
 function codeOf(error) {
@@ -235,7 +249,7 @@ async function sendToBedrock(build) {
   try {
     return await client.send(build(sdk));
   } catch (error) {
-    throw new NightlyError(`bedrock-error ${exceptionName(error)}`);
+    throw new NightlyError(`bedrock-error ${exceptionName(error)}`, bedrockMessage(error));
   }
 }
 
@@ -598,6 +612,7 @@ export async function runNightly({ argv, env, stdout = process.stdout, deps = {}
     return 0;
   } catch (error) {
     out(codeOf(error));
+    if (error instanceof NightlyError && error.detail) out(`bedrock-message ${error.detail}`);
     return 1;
   }
 }

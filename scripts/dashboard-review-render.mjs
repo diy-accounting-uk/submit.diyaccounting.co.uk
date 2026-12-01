@@ -23,6 +23,7 @@ import os from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
 import { snapshotAnswer } from "./dashboard-review-data.mjs";
+import { paddedSize, pngSize } from "./dashboard-review-request.mjs";
 import { readSubmitCss } from "../web/browser-tests/submitCss.js";
 
 const ORIGIN = "http://localhost:3000";
@@ -179,6 +180,38 @@ function mergePanels(panelsByTab) {
 }
 
 /**
+ * Returns the PNG itself when its aspect ratio is within the judge model's limit, else the same
+ * picture on a white canvas large enough to be within it.
+ */
+async function withinAspectLimit(context, png) {
+  const from = pngSize(png);
+  const to = paddedSize(from);
+  if (to.width === from.width && to.height === from.height) return png;
+  const blank = await context.newPage();
+  try {
+    const encoded = await blank.evaluate(
+      async ({ data, width, height }) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const drawing = canvas.getContext("2d");
+        drawing.fillStyle = "#ffffff";
+        drawing.fillRect(0, 0, width, height);
+        drawing.drawImage(image, 0, 0);
+        return canvas.toDataURL("image/png").split(",")[1];
+      },
+      { data: png.toString("base64"), ...to },
+    );
+    return Buffer.from(encoded, "base64");
+  } finally {
+    await blank.close();
+  }
+}
+
+/**
  * Renders web/public/operator/dashboard.html from stored data and screenshots what a reader sees.
  *
  * @param {{ publicDir: string, data: object }} input data is the return of readReviewData()
@@ -281,11 +314,14 @@ export async function renderDashboard({ publicDir, data }) {
 
       for (const panel of read.panels) {
         if (!panel.open || panel.holdsCaptures) continue;
-        const png = await page.locator(`[id="${panel.id}"]`).first().screenshot();
+        const png = await withinAspectLimit(context, await page.locator(`[id="${panel.id}"]`).first().screenshot());
         screenshots.push({ tabId, panelId: panel.id, kind: "panel", captureId: null, png });
       }
       for (const capture of read.captures) {
-        const png = await page.locator(`.console-capture-item[data-capture-id="${capture.captureId}"]`).first().screenshot();
+        const png = await withinAspectLimit(
+          context,
+          await page.locator(`.console-capture-item[data-capture-id="${capture.captureId}"]`).first().screenshot(),
+        );
         screenshots.push({ tabId, panelId: `console-${capture.captureId}`, kind: "capture", captureId: capture.captureId, png });
       }
     }

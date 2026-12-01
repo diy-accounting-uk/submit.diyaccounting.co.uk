@@ -13,6 +13,21 @@ export const REVIEW_MAX_TOKENS = 8000;
 // Nova accepts at most 20 images in a request and 3.75 MB for each one.
 export const NOVA_MAX_IMAGES = 20;
 export const NOVA_MAX_IMAGE_BYTES = 3_750_000;
+// Nova refuses an image whose longer side is more than 20 times its shorter side.
+export const NOVA_MAX_ASPECT = 20;
+
+/** The width and height of a PNG, read from its header. */
+export function pngSize(png) {
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
+
+/** The smallest size at least as large as the image whose aspect ratio is within Nova's limit. */
+export function paddedSize({ width, height }) {
+  return {
+    width: Math.max(width, Math.ceil(height / NOVA_MAX_ASPECT)),
+    height: Math.max(height, Math.ceil(width / NOVA_MAX_ASPECT)),
+  };
+}
 
 const ID_SHAPE = /^[A-Za-z0-9_.-]{1,120}$/;
 const TIME_SHAPE = /^[0-9T:.+\-Z ]{1,40}$/;
