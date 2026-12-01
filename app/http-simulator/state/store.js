@@ -31,6 +31,8 @@ const state = {
   incomeRecords: new Map(),
   // Test Support vendor-state checkpoints: the NINO and its test-support businesses when taken, keyed by checkpointId
   vendorStateCheckpoints: new Map(),
+  // Bodies a Gov-Test-Scenario: STATEFUL create or amend saved, keyed by `${resource}|${key}`
+  statefulSaves: new Map(),
 };
 
 /**
@@ -50,6 +52,7 @@ export function reset() {
   state.cisDeductions.clear();
   state.incomeRecords.clear();
   state.vendorStateCheckpoints.clear();
+  state.statefulSaves.clear();
 }
 
 /**
@@ -385,4 +388,24 @@ export function deleteIncomeRecord(kind, key) {
 export function listIncomeRecords(kind, keyPrefix) {
   const start = `${kind}|${keyPrefix}`;
   return [...state.incomeRecords.entries()].filter(([key]) => key.startsWith(start)).map(([, record]) => record);
+}
+
+/**
+ * Keep the body a STATEFUL create or amend saved, so a STATEFUL read of the same resource returns it
+ * @param {string} resource - e.g. "loss-claims"
+ * @param {string} key - the NINO, upper case without spaces, first, then the parts that make the resource its own
+ * @param {Object} body
+ */
+export function storeStatefulSave(resource, key, body) {
+  state.statefulSaves.set(`${resource}|${key}`, body);
+}
+
+/** The body a STATEFUL create or amend saved, or undefined */
+export function getStatefulSave(resource, key) {
+  return state.statefulSaves.get(`${resource}|${key}`);
+}
+
+/** Forget a STATEFUL save; answers whether one was kept */
+export function deleteStatefulSave(resource, key) {
+  return state.statefulSaves.delete(`${resource}|${key}`);
 }
