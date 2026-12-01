@@ -191,16 +191,9 @@ function readShareCapital(values, calledUpShareCapital, errorMessages) {
  * @param {object} statementsAccepted - the body's statementsAccepted object
  * @param {string[]} errorMessages - validation messages are appended here
  * @param {string} [periodStart] - the accounts' period start, which decides whether the prior year is required
- * @param {{requireGoingConcern?: boolean}} [options] - requireGoingConcern is false where the form asks no going concern question yet
  * @returns {object} the buildSmallCompanyAccounts input fields this section supplies, plus the accepted statements
  */
-export function extractAndValidateSmallCompany(
-  smallCompany,
-  statementsAccepted,
-  errorMessages,
-  periodStart,
-  { requireGoingConcern = true } = {},
-) {
+export function extractAndValidateSmallCompany(smallCompany, statementsAccepted, errorMessages, periodStart) {
   const section = smallCompany && typeof smallCompany === "object" ? smallCompany : {};
 
   if (section.filleted !== undefined && typeof section.filleted !== "boolean") {
@@ -271,9 +264,7 @@ export function extractAndValidateSmallCompany(
   const fixedAssetNote = readFixedAssetNote(section.fixedAssetNote, currentBalanceSheet.fixedAssets, errorMessages, intangibleNetBookValue);
 
   const shareCapital = readShareCapital(section.shareCapital, currentBalanceSheet.calledUpShareCapital, errorMessages);
-  const goingConcern = readGoingConcern(section.goingConcernBasis, section.goingConcernStatement, "smallCompany.", errorMessages, {
-    required: requireGoingConcern,
-  });
+  const goingConcern = readGoingConcern(section.goingConcernBasis, section.goingConcernStatement, "smallCompany.", errorMessages);
   const policies = {};
   for (const { field } of SMALL_COMPANY_POLICY_FIELDS) {
     const text = readOptionalText(section[field], `smallCompany.${field}`, errorMessages);

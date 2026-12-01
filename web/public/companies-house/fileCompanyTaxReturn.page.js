@@ -27,6 +27,9 @@ import {
   OTHER_PAGES_FIELD,
   FIXED_ASSET_CLASSES,
   FIXED_ASSET_FIELDS,
+  GOING_CONCERN_ANSWERS,
+  GOING_CONCERN_QUESTION,
+  GOING_CONCERN_STATEMENT_FIELD,
   LOAN_ROW_FIELDS,
   MICRO_BALANCE_SHEET_FIELDS,
   MICRO_PROFIT_AND_LOSS_FIELDS,
@@ -738,6 +741,36 @@ function regimeGroup() {
   );
 }
 
+// The going concern question the accounts forms ask, and the statement a material uncertainty needs.
+function goingConcernGroup() {
+  const { id } = GOING_CONCERN_QUESTION;
+  return create(
+    "div",
+    {},
+    create(
+      "div",
+      { class: "form-group" },
+      create("p", { id, class: "field-label", tabindex: "-1" }, GOING_CONCERN_QUESTION.label),
+      create("p", { id: `${id}-hint`, class: "hint" }, GOING_CONCERN_QUESTION.hint),
+      errorHost(id),
+      ...GOING_CONCERN_ANSWERS.map((answer) =>
+        choiceRow(
+          create("input", {
+            "type": "radio",
+            "id": answer.id,
+            "name": id,
+            "value": answer.value,
+            "data-error-target": id,
+            "aria-describedby": `${id}-hint`,
+          }),
+          create("label", { for: answer.id }, answer.label),
+        ),
+      ),
+    ),
+    accountsTextGroup({ ...GOING_CONCERN_STATEMENT_FIELD, type: "textarea" }),
+  );
+}
+
 function forRegime(regime, ...children) {
   return create("div", { "data-regime": regime }, ...children);
 }
@@ -808,6 +841,8 @@ function accountsSection() {
     ),
     create("h4", {}, siteText("ch.ct.about-accounts", "About the accounts")),
     ...ACCOUNTS_TEXT_FIELDS.map((field) => (field.smallOnly ? forRegime("small", accountsTextGroup(field)) : accountsTextGroup(field))),
+    create("h4", {}, siteText("ch.ct.going-concern-heading", "Going concern")),
+    goingConcernGroup(),
   ];
 }
 

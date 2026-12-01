@@ -276,6 +276,17 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     expect(update.input.ExpressionAttributeValues[":data"].pollUrl).toBe("http://localhost:9000/hmrc-transaction-engine/poll");
   });
 
+  test("refuses a return whose accounts carry no going concern answer, as the accounts routes do", async () => {
+    const errors = [];
+    const { goingConcernBasis, ...smallCompany } = baseBody.smallCompany;
+    expect(goingConcernBasis).toBe("going-concern");
+    extractAndValidateCtReturnParameters({ body: JSON.stringify({ ...baseBody, smallCompany }) }, errors, {
+      requireGatewayCredentials: false,
+      requireReviewedBoxes: false,
+    });
+    expect(errors).toEqual([expect.stringContaining("Missing or invalid smallCompany.goingConcernBasis")]);
+  });
+
   describe("the message size limit", () => {
     afterEach(() => {
       buildSubmissionOverride = undefined;

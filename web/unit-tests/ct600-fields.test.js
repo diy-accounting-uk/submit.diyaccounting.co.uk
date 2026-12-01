@@ -217,6 +217,7 @@ describe("the precision-code-ltd book filling the form", () => {
     values.declarantStatus = "Director";
     values.directorDateApproved = "2026-09-15";
     values.declarationAccepted = true;
+    values.goingConcernBasis = "going-concern";
     for (const { id } of STATEMENT_FIELDS) values[id] = true;
     return values;
   }
@@ -326,10 +327,30 @@ describe("the form's own checks", () => {
       loansMade: "no",
       declarantStatus: "Director",
       declarationAccepted: true,
+      goingConcernBasis: "going-concern",
     });
     for (const { id } of STATEMENT_FIELDS) values[id] = true;
     return values;
   }
+
+  test("asks the going concern question, and the statement a material uncertainty needs", () => {
+    const targets = (values) => formProblems(values).map(({ target }) => target);
+    expect(targets({ ...complete(), goingConcernBasis: undefined })).toContain("goingConcernBasis");
+    expect(targets({ ...complete(), goingConcernBasis: "material-uncertainty" })).toContain("goingConcernStatement");
+    expect(targets({ ...complete(), goingConcernBasis: "material-uncertainty", goingConcernStatement: "The bank loan is due." })).toEqual(
+      [],
+    );
+  });
+
+  test("the request carries the going concern answer with the accounts", () => {
+    const values = { ...complete(), goingConcernBasis: "material-uncertainty", goingConcernStatement: " The bank loan is due. " };
+    expect(ct600RequestFromValues(values, COMPANY).smallCompany).toMatchObject({
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The bank loan is due.",
+    });
+    const micro = ct600RequestFromValues({ ...values, accountsRegime: "micro" }, COMPANY);
+    expect(micro).toMatchObject({ goingConcernBasis: "material-uncertainty", goingConcernStatement: "The bank loan is due." });
+  });
 
   test("the supplementary page question sits beside the company type question and takes yes or no", () => {
     const ids = CT600_FORM_FIELDS.map((field) => field.id);
@@ -616,6 +637,7 @@ describe("a micro-entity's accounts", () => {
       loansMade: "no",
       declarantStatus: "Director",
       declarationAccepted: true,
+      goingConcernBasis: "going-concern",
       statementSection477Exemption: true,
       statementMembersNotRequiredAudit: true,
       statementDirectorsResponsibilities: true,
@@ -841,6 +863,7 @@ describe("a period of account longer than 12 months", () => {
       loanAmount1Ap2: "15000",
       declarantStatus: "Director",
       declarationAccepted: true,
+      goingConcernBasis: "going-concern",
       ...extra,
     });
     for (const { id } of STATEMENT_FIELDS) values[id] = true;

@@ -315,6 +315,7 @@ test.describe("File Company Tax Return entry form", () => {
       "statementMembersNotRequiredAudit",
       "statementDirectorsResponsibilities",
       regime === "micro" ? "statementMicroEntityProvisions" : "statementSmallCompaniesRegime",
+      "goingConcernBasisYes",
       "declarationAccepted",
     ]) {
       await page.locator(`#${id}`).check();
@@ -1070,6 +1071,30 @@ test.describe("File Company Tax Return entry form", () => {
     await page.locator("#review-box-3 a.review-change").click();
     await expect(page.locator("#formView")).toBeVisible();
     await expect(page.locator("#utr")).toBeFocused();
+  });
+
+  test("asks the going concern question the accounts forms ask, and sends the answer with the accounts", async ({ page }) => {
+    const previewRequests = [];
+    await openForm(page, previewRequests);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.evaluate(() => {
+      for (const radio of document.querySelectorAll('input[name="goingConcernBasis"]')) radio.checked = false;
+    });
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#ct600-error-summary")).toContainText(
+      "Say whether the company can keep going for at least 12 months from the day the directors approve these accounts",
+    );
+    await page.locator("#goingConcernBasisUncertain").check();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#ct600-error-summary")).toContainText("Describe the material uncertainty in the going concern statement");
+    await page.locator("#goingConcernStatement").fill("The company's bank loan falls due in March and is not yet renewed.");
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    expect(previewRequests.at(-1).smallCompany).toMatchObject({
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The company's bank loan falls due in March and is not yet renewed.",
+    });
   });
 
   test("the filled form previews the return with the figures it holds", async ({ page }) => {
@@ -1859,6 +1884,7 @@ test.describe("File Company Tax Return entry form", () => {
       "statementMembersNotRequiredAudit",
       "statementDirectorsResponsibilities",
       "statementSmallCompaniesRegime",
+      "goingConcernBasisYes",
       "declarationAccepted",
     ]) {
       await page.locator(`#${id}`).check();
@@ -3629,6 +3655,7 @@ test.describe("File Company Tax Return entry form", () => {
       "statementMembersNotRequiredAudit",
       "statementDirectorsResponsibilities",
       "statementSmallCompaniesRegime",
+      "goingConcernBasisYes",
       "declarationAccepted",
     ]) {
       await page.locator(`#${id}`).check();

@@ -859,6 +859,7 @@ window.WELSH_TEXT = {
   "ch.ct.gateway-stored-each": "Maent yn cael eu hanfon gyda phob un o’r ddwy Ffurflen ac nid ydynt byth yn cael eu cadw.",
   "ch.ct.gateway-stored-once": "Maent yn cael eu hanfon unwaith gyda’r Ffurflen hon ac nid ydynt byth yn cael eu cadw.",
   "ch.ct.gateway-waiting": " wedi’i derbyn gan y porth. Yn aros am CThEF...",
+  "ch.ct.going-concern-heading": "Busnes gweithredol",
   "ch.ct.guide-link": "canllaw Ffurflen Dreth y Cwmni",
   "ch.ct.hmrc-accepted": "Derbyniodd CThEF Ffurflen Dreth y Cwmni",
   "ch.ct.hmrc-accepted-amended": "Derbyniodd CThEF y Ffurflen Dreth y Cwmni ddiwygiedig",
@@ -1337,6 +1338,14 @@ window.WELSH_TEXT = {
     "Mae Submit yn ffeilio cyfnod hir pan fydd y cyfnod cyfrifyddu cyntaf yn dechrau ar ddiwrnod cyntaf y cyfrifon.",
   "ch.ct600.first-year-allowance-expenditure-hint": "Gwariant cymhwysol. Nid yw’n newid yr elw masnachu.",
   "ch.ct600.full-expensing-allowances-hint": "Lwfansau a hawliwyd yn llawn o dan wariant llawn. Cadwch nhw allan o ffigur y brif gronfa.",
+  "ch.ct600.going-concern": "A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn?",
+  "ch.ct600.going-concern-hint": "Mae’r cyfrifon yn nodi ateb y cyfarwyddwr.",
+  "ch.ct600.going-concern-statement": "Datganiad busnes gweithredol",
+  "ch.ct600.going-concern-statement-hint":
+    "Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.",
+  "ch.ct600.going-concern-uncertain":
+    "Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol, ac yn disgrifio’r ansicrwydd.",
+  "ch.ct600.going-concern-yes": "Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.",
   "ch.ct600.income-tax-deducted-hint": "Er enghraifft, £600 neu £193.54. Dim mwy na’r Dreth Gorfforaeth ym mlwch 440.",
   "ch.ct600.last-year": "y llynedd",
   "ch.ct600.loan-amount": "Benthyciad {row}: y swm sy’n dal yn ddyledus",

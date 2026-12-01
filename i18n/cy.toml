@@ -31979,3 +31979,31 @@ cy = '''Mae CT600B i CT600P yn cwmpasu, er enghraifft, cwmnïau tramor a reolir,
 [strings."ch.ct600.other-pages-refusal"]
 hash = "45fbce3a0297"
 cy = '''Nid yw Submit yn ffeilio ffurflen y mae angen tudalen atodol arni heblaw CT600A, neu hawliad, etholiad neu ddatganiad a anfonir fel PDF.'''
+
+[strings."ch.ct.going-concern-heading"]
+hash = "828746f1aab6"
+cy = '''Busnes gweithredol'''
+
+[strings."ch.ct600.going-concern"]
+hash = "003726910f85"
+cy = '''A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn?'''
+
+[strings."ch.ct600.going-concern-hint"]
+hash = "75e61742cb28"
+cy = '''Mae’r cyfrifon yn nodi ateb y cyfarwyddwr.'''
+
+[strings."ch.ct600.going-concern-yes"]
+hash = "286aa7dd5cd6"
+cy = '''Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.'''
+
+[strings."ch.ct600.going-concern-uncertain"]
+hash = "9f25fd93181f"
+cy = '''Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol, ac yn disgrifio’r ansicrwydd.'''
+
+[strings."ch.ct600.going-concern-statement"]
+hash = "9ed03f42c30c"
+cy = '''Datganiad busnes gweithredol'''
+
+[strings."ch.ct600.going-concern-statement-hint"]
+hash = "bd68f79f2d88"
+cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''

@@ -564,12 +564,9 @@ export function goingConcernParagraphs(input, contextRef) {
  * @param {unknown} statement - the request's goingConcernStatement
  * @param {string} prefix - where the two fields sit in the body, "" or "smallCompany."
  * @param {string[]} errorMessages - validation messages are appended here
- * @param {{required?: boolean}} [options] - required is false where the form does not ask the question yet, so a request with neither field passes
  * @returns {{goingConcernBasis?: string, goingConcernStatement?: string}}
  */
-export function readGoingConcern(basis, statement, prefix, errorMessages, { required = true } = {}) {
-  const absent = (value) => value === undefined || value === null;
-  if (!required && absent(basis) && absent(statement)) return {};
+export function readGoingConcern(basis, statement, prefix, errorMessages) {
   if (!GOING_CONCERN_BASES.includes(basis)) {
     errorMessages.push(
       `Missing or invalid ${prefix}goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis (going-concern) or describe a material uncertainty (material-uncertainty)`,

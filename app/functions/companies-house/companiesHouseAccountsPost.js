@@ -164,14 +164,10 @@ export function readAccountantsReport(value, errorMessages) {
   return report;
 }
 
-// Extracts and validates the accounts filing request. Shared with the render Lambda, which
-// never needs the company authentication code because it never reaches the gateway, and with the
-// Company Tax Return request, whose form asks no going concern question yet.
-export function extractAndValidateAccountsParameters(
-  event,
-  errorMessages,
-  { requireCompanyAuthCode = true, requireGoingConcern = true, clientId } = {},
-) {
+// Extracts and validates the accounts filing request. Shared with the render Lambda and the
+// Company Tax Return request, which never need the company authentication code because they never
+// reach the gateway.
+export function extractAndValidateAccountsParameters(event, errorMessages, { requireCompanyAuthCode = true, clientId } = {}) {
   const parsedBody = parseRequestBody(event) || {};
   const {
     companyNumber,
@@ -266,7 +262,7 @@ export function extractAndValidateAccountsParameters(
   const revisionField = revision ? { revision } : {};
 
   if (isSmallCompany) {
-    const small = extractAndValidateSmallCompany(smallCompany, statementsAccepted, errorMessages, periodStart, { requireGoingConcern });
+    const small = extractAndValidateSmallCompany(smallCompany, statementsAccepted, errorMessages, periodStart);
     return {
       regime: "small-company",
       companyNumber: normalisedCompanyNumber,
@@ -303,7 +299,7 @@ export function extractAndValidateAccountsParameters(
       errorMessages.push(`The user must accept the ${statementKey} statement`);
     }
   }
-  const goingConcern = readGoingConcern(goingConcernBasis, goingConcernStatement, "", errorMessages, { required: requireGoingConcern });
+  const goingConcern = readGoingConcern(goingConcernBasis, goingConcernStatement, "", errorMessages);
 
   return {
     regime: "micro-entity",
