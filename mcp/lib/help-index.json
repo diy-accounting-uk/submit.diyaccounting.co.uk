@@ -1442,7 +1442,7 @@
     }
   ],
   "bookFormat": {
-    "diyaGlVersion": "1.2.107",
+    "diyaGlVersion": "1.2.108",
     "files": [
       { "name": "book.toml", "holds": "the business, the period, the chart of accounts, the tax settings and the registers, in TOML" },
       { "name": "lines.jsonl", "holds": "the transaction lines, one JSON object a line" }
@@ -1574,6 +1574,31 @@
       },
       { "name": "amount", "type": "number", "required": true, "description": "gl-cor:amount — Always positive, penny precision" },
       { "name": "amountCurrency", "type": "string", "description": "gl-muc:amountCurrency — ISO 4217 currency code" },
+      {
+        "name": "amountOriginalAmount",
+        "type": "number",
+        "description": "gl-muc:amountOriginalAmount — The line's amount in the currency of the transaction, before it is translated into pounds. amount is this times amountOriginalExchangeRate, to the penny."
+      },
+      {
+        "name": "amountOriginalCurrency",
+        "type": "string",
+        "description": "gl-muc:amountOriginalCurrency — ISO 4217 code of the transaction's currency"
+      },
+      {
+        "name": "amountOriginalExchangeRate",
+        "type": "number",
+        "description": "gl-muc:amountOriginalExchangeRate — Pounds per one unit of amountOriginalCurrency, as used to translate the line"
+      },
+      {
+        "name": "amountOriginalExchangeRateDate",
+        "type": "string",
+        "description": "gl-muc:amountOriginalExchangeRateDate — The day the rate is taken at (ISO 8601)"
+      },
+      {
+        "name": "amountOriginalExchangeRateSource",
+        "type": "string",
+        "description": "gl-muc:amountOriginalExchangeRateSource — Where the rate comes from, e.g. HMRC's monthly exchange rates"
+      },
       { "name": "documentType", "type": "string", "description": "gl-cor:documentType — Type of source document" },
       { "name": "documentReference", "type": "string", "description": "gl-cor:documentReference — Invoice/receipt number" },
       { "name": "documentNumber", "type": "string", "description": "gl-cor:documentNumber — Internal document number" },

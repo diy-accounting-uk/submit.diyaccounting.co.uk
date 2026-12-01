@@ -144,9 +144,9 @@ async function zippedBook(bookToml) {
 }
 
 describe("books-bundle.js with a v3 book", () => {
-  it("reads a v3 book's account class, summary concept, Welsh label and register of filings", async () => {
+  it("reads a v3 book's account class, summary concept, Welsh label and register of filings, as a diya-gl/4 book", async () => {
     const source = await zippedBook(bookWithVersion("diya-gl/3"));
-    expect(source.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/3");
+    expect(source.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/4");
     expect({ ...source.book.accounts.sales["4000"] }).toEqual(
       expect.objectContaining({ "diya-gl:accountClass": "income", "diya-gl:summaryConcept": "TurnoverRevenue" }),
     );
@@ -166,6 +166,12 @@ describe("books-bundle.js with a v3 book", () => {
     const derived = await deriveVatReturn(v3.book, v3.lines, period);
     expect(derived.boxes).toEqual(expect.objectContaining({ box1: 5610, box4: 3789, box5: 1821 }));
     expect(derived).toEqual(await deriveVatReturn(v2.book, v2.lines, period));
+  });
+
+  it("opens a book saved at diya-gl/4", async () => {
+    const source = await zippedBook(bookWithVersion("diya-gl/4"));
+    expect(source.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/4");
+    expect(source.lines).toHaveLength(171);
   });
 
   it("refuses the v3 fields in a book that states v2", async () => {

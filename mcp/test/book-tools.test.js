@@ -95,7 +95,7 @@ describe("open_book", () => {
     });
   }
 
-  it("opens a v3 book with the summary and report figures of the same book in v2, keeping the fields v3 adds", async () => {
+  it("opens a v3 book as diya-gl/4 with the summary and report figures of the same book in v2, keeping the fields v3 adds", async () => {
     const source = join(FIXTURES, EXAMPLES[0].dir);
     const v3 = writeV3Book("brickwork-v3");
 
@@ -104,7 +104,7 @@ describe("open_book", () => {
     const session = createSession();
     const summary = await openBook(session, { path: v3 });
     expect({ ...summary, sourcePath: undefined }).toEqual({ ...before, sourcePath: undefined });
-    expect(session.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/3");
+    expect(session.book.documentInfo["diya-gl:formatVersion"]).toBe("diya-gl/4");
     expect(session.book.accounts.sales["4000"]["diya-gl:accountClass"]).toBe("income");
     expect(session.book["diya-gl:filings"]).toHaveLength(1);
     expect(figures(session.book, session.lines)).toEqual(figures(original.book, original.lines));
@@ -124,22 +124,22 @@ describe("open_book", () => {
 });
 
 describe("save_book of a book in a later format than the engine writes", () => {
-  // The engine writes diya-gl/3, so a book opened as v3 and then marked with a later format
+  // The engine writes diya-gl/4, so a book opened as v3 and then marked with a later format
   // stands for a book the engine would lose fields of.
   async function sessionWithLaterFormat(name) {
     const session = createSession();
     await openBook(session, { path: writeV3Book(name) });
-    session.book.documentInfo["diya-gl:formatVersion"] = "diya-gl/4";
+    session.book.documentInfo["diya-gl:formatVersion"] = "diya-gl/5";
     return session;
   }
 
   for (const format of ["diya-gl-dir", "diya-gl-zip", "json", "zip", "xlsx"]) {
     it(`refuses ${format} and writes nothing`, async () => {
-      const session = await sessionWithLaterFormat(`brickwork-v4-save-${format}`);
-      const target = join(scratch, "v4-saved", format);
+      const session = await sessionWithLaterFormat(`brickwork-v5-save-${format}`);
+      const target = join(scratch, "v5-saved", format);
 
       await expect(saveBook(session, { path: target, format })).rejects.toThrow(
-        "This DIYA-GL book states the format diya-gl/4, and the diya-gl engine this server uses writes diya-gl/3 books only. Saving it would drop the fields its format adds, so nothing was saved.",
+        "This DIYA-GL book states the format diya-gl/5, and the diya-gl engine this server uses writes diya-gl/4 books only. Saving it would drop the fields its format adds, so nothing was saved.",
       );
       expect(existsSync(target)).toBe(false);
     });
@@ -147,7 +147,7 @@ describe("save_book of a book in a later format than the engine writes", () => {
 
   it("refuses to save it to the account, and sends nothing", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
-    const session = await sessionWithLaterFormat("brickwork-v4-save-cloud");
+    const session = await sessionWithLaterFormat("brickwork-v5-save-cloud");
 
     await expect(saveBook(session, { cloud: true, bookId: "book-1" })).rejects.toThrow("so nothing was saved");
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -156,14 +156,14 @@ describe("save_book of a book in a later format than the engine writes", () => {
 });
 
 describe("save_book of a v3 book", () => {
-  it("writes it as diya-gl/3 and keeps the fields v3 adds", async () => {
+  it("writes it as diya-gl/4 and keeps the fields v3 adds", async () => {
     const session = createSession();
     await openBook(session, { path: writeV3Book("brickwork-v3-save-dir") });
     const target = join(scratch, "v3-saved", "diya-gl-dir");
 
     await saveBook(session, { path: target, format: "diya-gl-dir" });
     const saved = readFileSync(join(target, "book.toml"), "utf8");
-    expect(saved).toMatch(/"diya-gl:formatVersion" = "diya-gl\/3"/);
+    expect(saved).toMatch(/"diya-gl:formatVersion" = "diya-gl\/4"/);
     expect(saved).toContain("Gwerthiant");
     expect(saved).toContain("diya-gl:filings");
   });
