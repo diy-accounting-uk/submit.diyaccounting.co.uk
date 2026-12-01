@@ -872,8 +872,21 @@ export function scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, 
       )}</p>`,
     });
   }
-  if (input.relatedPartyTransactions) {
-    notes.push({ title: accountsText("Related party transactions"), html: `<p>${escapeXmlText(input.relatedPartyTransactions)}</p>` });
+  if (input.relatedPartyTransactions?.length) {
+    // Schedule 1 paragraph 66(2): the amount, the nature of the relationship and other information,
+    // as the related parties description fact holding a list, one transaction an item.
+    const items = input.relatedPartyTransactions.map(
+      (item) =>
+        `<li class="related-party">${accountsText("{relationship}: {description} Amount: £{amount}.", {
+          relationship: `<span class="related-party-relationship">${escapeXmlText(item.relationship)}</span>`,
+          description: `<span class="related-party-description">${escapeXmlText(item.description)}</span>`,
+          amount: formatMonetary(item.amount),
+        })}</li>`,
+    );
+    notes.push({
+      title: accountsText("Related party transactions"),
+      html: `<ix:nonNumeric name="${qname(CONCEPTS.descriptionRelatedPartyTransactions)}" contextRef="${refs.current}"><ul class="related-parties">${items.join("")}</ul></ix:nonNumeric>`,
+    });
   }
   if (input.dividends) {
     const paragraphs = [

@@ -2520,8 +2520,30 @@
           ]
         },
         &quot;relatedPartyTransactions&quot;: {
-          &quot;description&quot;: &quot;Related party transactions not made under normal market conditions&quot;,
-          &quot;type&quot;: &quot;string&quot;
+          &quot;description&quot;: &quot;Schedule 1 paragraph 66: material related party transactions not concluded under normal market conditions&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;relationship&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The related party and the nature of the relationship&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The transaction and anything needed to understand it&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;relationship&quot;,
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;dividends&quot;: {
           &quot;description&quot;: &quot;Dividends declared in the period&quot;,
@@ -4743,8 +4765,30 @@
           ]
         },
         &quot;relatedPartyTransactions&quot;: {
-          &quot;description&quot;: &quot;Related party transactions not made under normal market conditions&quot;,
-          &quot;type&quot;: &quot;string&quot;
+          &quot;description&quot;: &quot;Schedule 1 paragraph 66: material related party transactions not concluded under normal market conditions&quot;,
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+              &quot;relationship&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The related party and the nature of the relationship&quot;
+              },
+              &quot;description&quot;: {
+                &quot;type&quot;: &quot;string&quot;,
+                &quot;description&quot;: &quot;The transaction and anything needed to understand it&quot;
+              },
+              &quot;amount&quot;: {
+                &quot;type&quot;: &quot;number&quot;,
+                &quot;description&quot;: &quot;Whole pounds&quot;
+              }
+            },
+            &quot;required&quot;: [
+              &quot;relationship&quot;,
+              &quot;description&quot;,
+              &quot;amount&quot;
+            ]
+          }
         },
         &quot;dividends&quot;: {
           &quot;description&quot;: &quot;Dividends declared in the period&quot;,

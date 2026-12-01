@@ -297,6 +297,7 @@ export const WELSH_ACCOUNTS_TEXT = {
   "The parent undertaking of the smallest group that draws up group accounts including the company is {name}. Its registered office, or its principal place of business if it is unincorporated, is {office}.":
     "Ymgymeriad rhiant y grŵp lleiaf sy’n llunio cyfrifon grŵp sy’n cynnwys y cwmni yw {name}. Ei swyddfa gofrestredig, neu ei brif fan busnes os yw’n anghorfforedig, yw {office}.",
   "Related party transactions": "Trafodion â phartïon cysylltiedig",
+  "{relationship}: {description} Amount: £{amount}.": "{relationship}: {description} Swm: £{amount}.",
   "Dividends declared in the {span}: £{amount}.": "Difidendau a ddatganwyd yn ystod y {span}: £{amount}.",
   "Of these, £{amount} was not yet paid at the balance sheet date and is included in other creditors.":
     "O’r rhain, nid oedd £{amount} wedi’i dalu eto ar ddyddiad y fantolen ac mae wedi’i gynnwys mewn credydwyr eraill.",

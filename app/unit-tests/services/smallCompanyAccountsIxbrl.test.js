@@ -1554,7 +1554,9 @@ describe("the Schedule 1 notes of a small company", () => {
     exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
     eventsAfterPeriod: "After the year end the company signed a three-year lease on new premises.",
     parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
-    relatedPartyTransactions: "The company paid rent of £6,000 to Jo Smith, a director, at market rate.",
+    relatedPartyTransactions: [
+      { relationship: "Jo Smith, a director", description: "Rent the company paid for the office.", amount: 6000 },
+    ],
     dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
   };
 
@@ -1591,7 +1593,9 @@ describe("the Schedule 1 notes of a small company", () => {
     expect(visibleFacts(xhtml, "core:AddressParentSmallestGroup")[0].textContent).toBe("2 High Street, Leeds LS1 1AA");
     expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].textContent).toBe(ALL_NOTES.eventsAfterPeriod);
     expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].getAttribute("contextRef")).toBe("y2026");
-    expect(xhtml).toContain(ALL_NOTES.relatedPartyTransactions);
+    expect(visibleFacts(xhtml, "core:DescriptionNatureTransactionsBalancesWithRelatedParties")[0].textContent).toBe(
+      "Jo Smith, a director: Rent the company paid for the office. Amount: £6,000.",
+    );
     expect(nonFractionValue(xhtml, "core:DividendsPaidOnShares", "y2026")).toBe(4000);
     expect(xhtml).toContain(
       '<p class="dividends-unpaid">Of these, £1,000 was not yet paid at the balance sheet date and is included in other creditors.</p>',

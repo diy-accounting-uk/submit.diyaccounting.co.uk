@@ -374,7 +374,16 @@ const smallCompanyScheduleOneNotesSchema = {
     })
     .optional()
     .describe("Schedule 1 paragraph 65, for a company that is a subsidiary undertaking"),
-  relatedPartyTransactions: z.string().optional().describe("Related party transactions not made under normal market conditions"),
+  relatedPartyTransactions: z
+    .array(
+      z.object({
+        relationship: z.string().describe("The related party and the nature of the relationship"),
+        description: z.string().describe("The transaction and anything needed to understand it"),
+        amount: z.number().describe("Whole pounds"),
+      }),
+    )
+    .optional()
+    .describe("Schedule 1 paragraph 66: material related party transactions not concluded under normal market conditions"),
   dividends: z
     .object({
       declared: z.number().describe("Whole pounds declared in the period"),

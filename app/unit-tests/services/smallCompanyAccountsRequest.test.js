@@ -474,7 +474,7 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
       exceptionalItems: [{ line: "administrativeExpenses", description: " Moving costs. ", amount: 3000 }],
       eventsAfterPeriod: "A new lease.",
       parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
-      relatedPartyTransactions: "Rent paid to a director.",
+      relatedPartyTransactions: [{ relationship: " Jo Smith, a director ", description: "Rent paid.", amount: 6000 }],
       dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
     });
     expect(errors).toEqual([]);
@@ -484,7 +484,7 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
       exceptionalItems: [{ line: "administrativeExpenses", description: "Moving costs.", amount: 3000 }],
       eventsAfterPeriod: "A new lease.",
       parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
-      relatedPartyTransactions: "Rent paid to a director.",
+      relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid.", amount: 6000 }],
       dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
     });
   });
@@ -532,6 +532,12 @@ describe("services/smallCompanyAccountsRequest Schedule 1 notes", () => {
         "smallCompany.exceptionalItems[1].line names administrativeExpenses again: give each profit and loss line one exceptional item",
       ]),
     );
+  });
+
+  test("refuses a related party transaction without its relationship or amount", () => {
+    const { errors } = notes({ relatedPartyTransactions: [{ description: "Rent" }] });
+    expect(errors).toContain("Missing smallCompany.relatedPartyTransactions[0].relationship");
+    expect(errors).toContain("Missing smallCompany.relatedPartyTransactions[0].amount");
   });
 
   test("refuses a parent undertaking without its registered office or place of business", () => {

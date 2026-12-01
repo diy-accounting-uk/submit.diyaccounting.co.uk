@@ -679,7 +679,9 @@ test.describe("File small company accounts page", () => {
     await page.fill("#eventsAfterPeriod", "The company bought a van.");
     await page.fill("#parentUndertakingName", "Holdings Ltd");
     await page.fill("#parentUndertakingOffice", "1 High Street, Cardiff");
-    await page.fill("#relatedPartyTransactions", "Rent paid to a director: £6,000.");
+    await page.fill("#relatedPartyRelationship", "Jo Smith, a director");
+    await page.fill("#relatedPartyTransactions", "Rent paid for the office.");
+    await page.fill("#relatedPartyAmount", "6,000");
     await page.fill("#dividendsDeclared", "4000");
     await page.fill("#dividendsUnpaid", "1000");
     expect(await notesOf()).toEqual({
@@ -691,7 +693,7 @@ test.describe("File small company accounts page", () => {
       exceptionalItems: [{ line: "otherOperatingIncome", description: "A one-off insurance receipt.", amount: 2500 }],
       eventsAfterPeriod: "The company bought a van.",
       parentUndertaking: { name: "Holdings Ltd", registeredOffice: "1 High Street, Cardiff" },
-      relatedPartyTransactions: "Rent paid to a director: £6,000.",
+      relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid for the office.", amount: 6000 }],
       dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
     });
   });

@@ -277,6 +277,7 @@ export const CONCEPTS = {
   nameParentSmallestGroup: { prefix: "core", name: "NameParentSmallestGroupInWhichResultsAreConsolidated" },
   addressParentSmallestGroup: { prefix: "core", name: "AddressParentSmallestGroup" },
   descriptionEventAfterReportingDate: { prefix: "core", name: "DescriptionEventAfterReportingDate" },
+  descriptionRelatedPartyTransactions: { prefix: "core", name: "DescriptionNatureTransactionsBalancesWithRelatedParties" },
   dividendsPaidOnShares: { prefix: "core", name: "DividendsPaidOnShares" },
 };
 

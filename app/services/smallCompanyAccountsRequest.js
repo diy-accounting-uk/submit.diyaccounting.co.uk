@@ -224,6 +224,24 @@ function readExceptionalItems(values, currentProfitAndLoss, format, errorMessage
   });
 }
 
+// The related party transactions (Schedule 1 paragraph 66(2)): each with the nature of the
+// relationship, a description of the transaction and its amount.
+function readRelatedPartyTransactions(values, errorMessages) {
+  if (values === undefined || values === null) return undefined;
+  if (!Array.isArray(values) || values.length === 0) {
+    errorMessages.push("Invalid smallCompany.relatedPartyTransactions - must be a list of {relationship, description, amount}");
+    return undefined;
+  }
+  return values.map((row, index) => {
+    const label = `smallCompany.relatedPartyTransactions[${index}]`;
+    const relationship = requiredText(row?.relationship, `${label}.relationship`, errorMessages);
+    const description = requiredText(row?.description, `${label}.description`, errorMessages);
+    const amount = readOptionalPounds(row?.amount, `${label}.amount`, errorMessages);
+    if (amount === undefined) errorMessages.push(`Missing ${label}.amount`);
+    return { relationship, description, amount };
+  });
+}
+
 // The debts secured on the company's assets, one row for each creditor line that holds any
 // (Schedule 1 paragraph 55(2)): the line, the amount, which the line's own figure bounds, and the
 // security given.
@@ -280,10 +298,10 @@ function readScheduleOneNotes(section, { currentBalanceSheet, currentProfitAndLo
   if (securedDebts) notes.securedDebts = securedDebts;
   const exceptionalItems = readExceptionalItems(section.exceptionalItems, currentProfitAndLoss, profitAndLossFormat, errorMessages);
   if (exceptionalItems) notes.exceptionalItems = exceptionalItems;
-  for (const field of ["eventsAfterPeriod", "relatedPartyTransactions"]) {
-    const text = readOptionalText(section[field], `smallCompany.${field}`, errorMessages);
-    if (text) notes[field] = text;
-  }
+  const relatedPartyTransactions = readRelatedPartyTransactions(section.relatedPartyTransactions, errorMessages);
+  if (relatedPartyTransactions) notes.relatedPartyTransactions = relatedPartyTransactions;
+  const eventsAfterPeriod = readOptionalText(section.eventsAfterPeriod, "smallCompany.eventsAfterPeriod", errorMessages);
+  if (eventsAfterPeriod) notes.eventsAfterPeriod = eventsAfterPeriod;
   const parent = readObject(section.parentUndertaking, "smallCompany.parentUndertaking", errorMessages);
   if (parent) {
     const name = requiredText(parent.name, "smallCompany.parentUndertaking.name", errorMessages);

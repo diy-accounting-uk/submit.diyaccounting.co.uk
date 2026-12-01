@@ -3099,9 +3099,50 @@ In accordance with your instructions, we have compiled these unaudited financial
               <label for="parentUndertakingOffice">Its registered office, or its principal place of business if it is unincorporated</label>
               <input type="text" id="parentUndertakingOffice" name="parentUndertakingOffice" />
             </div>
-            <div class="form-group">
-              <label for="relatedPartyTransactions">Related party transactions</label>
-              <textarea id="relatedPartyTransactions" name="relatedPartyTransactions" rows="3"></textarea>
+            <div class="form-group" id="relatedPartyTransactionsGroup">
+              <p class="hint" id="relatedPartyTransactionsHint">Related party transactions: one row for each transaction to disclose.</p>
+              <div class="repeated-rows" id="relatedPartyRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label for="relatedPartyRelationship">The related party and the relationship</label>
+                    <input type="text" id="relatedPartyRelationship" name="relatedPartyRelationship" data-row-field="relationship" />
+                  </div>
+                  <div class="form-group">
+                    <label for="relatedPartyTransactions">The transaction</label>
+                    <textarea
+                      id="relatedPartyTransactions"
+                      name="relatedPartyTransactions"
+                      rows="2"
+                      data-row-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Amount of the transaction</th>
+                        <td class="ledger__figure">
+                          <label for="relatedPartyAmount" class="visually-hidden">Amount of the transaction</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="relatedPartyAmount"
+                              name="relatedPartyAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button" data-add-row-to="relatedPartyRows">
+                Add another related party transaction
+              </button>
             </div>
           </section>
           <section class="form-section">
