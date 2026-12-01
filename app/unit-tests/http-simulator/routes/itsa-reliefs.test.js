@@ -128,4 +128,14 @@ describe("http-simulator/routes/itsa-reliefs", () => {
       expect((await request(app).get(`/individuals/reliefs/charitable-giving/X/2025-26`)).body.code).toBe("FORMAT_NINO");
     });
   });
+
+  test.each([
+    [{ giftAidPayments: { nonUkCharities: { totalAmount: 40 } } }, "RULE_GIFT_AID_NON_UK_AMOUNT_WITHOUT_NAMES"],
+    [{ gifts: { nonUkCharities: { totalAmount: 40, charityNames: [] } } }, "RULE_GIFTS_NON_UK_AMOUNT_WITHOUT_NAMES"],
+    [{ gifts: { nonUkCharities: { totalAmount: 40, charityNames: ["Médecins Sans Frontières"] } } }, "FORMAT_STRING"],
+  ])("a 2024-25 Gift Aid body of %j is refused with %s", async (body, code) => {
+    const response = await request(app).put(giving("2024-25")).send(body);
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe(code);
+  });
 });

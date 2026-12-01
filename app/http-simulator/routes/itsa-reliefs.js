@@ -83,7 +83,17 @@ function checkMoneySection(section, allowedFields, extraKeys = []) {
   return verdict;
 }
 
-function checkNonUkCharities(charities) {
+const CHARITY_NAME = /^[A-Za-z0-9 &'()*,\-./@£]{1,75}$/;
+const WITHOUT_NAMES = {
+  giftAidPayments: {
+    code: "RULE_GIFT_AID_NON_UK_AMOUNT_WITHOUT_NAMES",
+    message: "Gift Aid payments to non-UK charities were given without the charities' names",
+  },
+  gifts: { code: "RULE_GIFTS_NON_UK_AMOUNT_WITHOUT_NAMES", message: "Gifts to non-UK charities were given without the charities' names" },
+};
+
+/** "body", "value" or "ok" for the shape and figures, or HMRC's error for the names. */
+function checkNonUkCharities(charities, sectionKey) {
   if (!isObject(charities)) return "body";
   if (typeof charities.totalAmount !== "number") return "body";
   if (
@@ -91,6 +101,10 @@ function checkNonUkCharities(charities) {
     (!Array.isArray(charities.charityNames) || charities.charityNames.some((n) => typeof n !== "string"))
   ) {
     return "body";
+  }
+  if (!charities.charityNames?.length && charities.totalAmount > 0) return WITHOUT_NAMES[sectionKey];
+  if ((charities.charityNames ?? []).some((name) => !CHARITY_NAME.test(name))) {
+    return { code: "FORMAT_STRING", message: "The provided field is not valid", paths: [`/${sectionKey}/nonUkCharities/charityNames`] };
   }
   return checkMoneySection({ totalAmount: charities.totalAmount }, ["totalAmount"]);
 }
@@ -120,7 +134,8 @@ function checkGiftAidBody(body, taxYear) {
     const section = body[key];
     if (isObject(section) && section.nonUkCharities !== undefined) {
       if (!allowNonUk) return incorrectBody;
-      const charityVerdict = checkNonUkCharities(section.nonUkCharities);
+      const charityVerdict = checkNonUkCharities(section.nonUkCharities, key);
+      if (isObject(charityVerdict)) return charityVerdict;
       if (charityVerdict === "body") return incorrectBody;
       if (charityVerdict === "value") verdict = "value";
     }

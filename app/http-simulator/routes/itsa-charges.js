@@ -56,7 +56,7 @@ function validatePathParams(req, res) {
 
 const incorrectBody = { code: "RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED", message: "An empty or non-matching body was submitted" };
 
-function checkBody(body) {
+function checkBody(body, taxYear) {
   if (body === null || typeof body !== "object" || Array.isArray(body)) return incorrectBody;
   const allowed = ["amountOfChildBenefitReceived", "numberOfChildren", "dateCeased"];
   if (Object.keys(body).some((key) => !allowed.includes(key))) return incorrectBody;
@@ -71,6 +71,10 @@ function checkBody(body) {
   }
   if (dateCeased !== undefined && !isValidDate(dateCeased)) {
     return { code: "FORMAT_DATE_CEASED", message: "The provided date ceased is invalid" };
+  }
+  const start = parseInt(taxYear.slice(0, 4), 10);
+  if (dateCeased !== undefined && (dateCeased < `${start}-04-06` || dateCeased > `${start + 1}-04-05`)) {
+    return { code: "RULE_DATE_CEASED", message: "The date Child Benefit ceased must fall within the tax year" };
   }
   return undefined;
 }
@@ -94,7 +98,7 @@ export function apiEndpoint(app) {
     const { nino, taxYear } = req.params;
     console.log(`[http-simulator:itsa-charges] PUT high-income-child-benefit ${nino}/${taxYear}`);
     if (!validatePathParams(req, res)) return;
-    const problem = checkBody(req.body);
+    const problem = checkBody(req.body, req.params.taxYear);
     if (problem) return res.status(400).json(problem);
     storeReliefOrCharge(KIND, nino, taxYear, { submittedOn: new Date().toISOString(), body: req.body });
     res.setHeader("x-correlationid", randomUUID());

@@ -39,7 +39,7 @@ describe("http-simulator/routes/itsa-state-benefits", () => {
     const created = await request(app)
       .post(list())
       .send({ benefitType: "jobSeekersAllowance", startDate: "2025-05-01", endDate: "2025-09-01" });
-    expect(created.status).toBe(201);
+    expect(created.status).toBe(200);
     const { benefitId } = created.body;
     expect(benefitId).toMatch(/^[0-9a-f-]{36}$/);
 
@@ -57,7 +57,7 @@ describe("http-simulator/routes/itsa-state-benefits", () => {
   test("an HMRC benefit cannot be deleted", async () => {
     const { body } = await request(app).get(list());
     const response = await request(app).delete(`${list()}/${body.stateBenefits.statePension.benefitId}`);
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(400);
     expect(response.body.code).toBe("RULE_DELETE_FORBIDDEN");
   });
 
@@ -107,5 +107,30 @@ describe("http-simulator/routes/itsa-state-benefits", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     expect((await request(app).put(`${list()}/${id}/amounts`).send({})).body.code).toBe("RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED");
     expect((await request(app).put(`${list()}/${id}/amounts`).send({ amount: -1 })).body.code).toBe("FORMAT_VALUE");
+  });
+
+  test("a benefit can be added only for a tax year that has ended, unless the sandbox is asked not to", async () => {
+    const now = new Date();
+    const start = now.getTime() >= Date.UTC(now.getUTCFullYear(), 3, 6) ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+    const open = list(`${start}-${String((start + 1) % 100).padStart(2, "0")}`);
+    const body = { benefitType: "jobSeekersAllowance", startDate: `${start}-05-01` };
+    expect((await request(app).post(open).send(body)).body.code).toBe("RULE_TAX_YEAR_NOT_ENDED");
+    expect((await request(app).post(open).set("suspend-temporal-validations", "true").send(body)).status).toBe(200);
+  });
+
+  test.each([
+    [{ benefitType: "statePension", startDate: "2025-05-01" }, "RULE_BENEFIT_TYPE_EXISTS"],
+    [{ benefitType: "jobSeekersAllowance", startDate: "2026-04-06" }, "RULE_START_DATE_AFTER_TAX_YEAR_END"],
+    [{ benefitType: "jobSeekersAllowance", startDate: "2024-05-01", endDate: "2025-04-05" }, "RULE_END_DATE_BEFORE_TAX_YEAR_START"],
+  ])("a create of %j is refused with %s", async (body, code) => {
+    const response = await request(app).post(list()).send(body);
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe(code);
+  });
+
+  test("a benefit's tax paid may be negative, a repayment", async () => {
+    const created = await request(app).post(list()).send({ benefitType: "incapacityBenefit", startDate: "2025-05-01" });
+    const put = await request(app).put(`${list()}/${created.body.benefitId}/amounts`).send({ amount: 300, taxPaid: -12.5 });
+    expect(put.status).toBe(204);
   });
 });

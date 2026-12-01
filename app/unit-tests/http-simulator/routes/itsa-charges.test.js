@@ -76,4 +76,12 @@ describe("http-simulator/routes/itsa-charges", () => {
       .send({ ...body, dateCeased: "2026-02-30" });
     expect(response.body.code).toBe("FORMAT_DATE_CEASED");
   });
+
+  test("a date Child Benefit ceased outside the tax year is RULE_DATE_CEASED", async () => {
+    const response = await request(app)
+      .put(path("2025-26"))
+      .send({ ...body, dateCeased: "2026-04-06" });
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("RULE_DATE_CEASED");
+  });
 });

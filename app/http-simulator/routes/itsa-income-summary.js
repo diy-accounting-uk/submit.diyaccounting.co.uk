@@ -47,7 +47,9 @@ export function incomeSummaryOf(summary) {
   const net = roundToPence(income - expenses);
   return {
     total: { income, expenses, additions: 0, deductions: 0, accountingAdjustments: 0 },
-    ...(net >= 0 ? { profit: { net, taxable: net } } : { loss: { net: -net, taxable: -net } }),
+    // HMRC always returns both, the one that does not apply as nothing.
+    profit: { net: Math.max(net, 0), taxable: Math.max(net, 0) },
+    loss: { net: Math.max(-net, 0), taxable: Math.max(-net, 0) },
   };
 }
 
@@ -80,7 +82,11 @@ export function apiEndpoint(app) {
     }
 
     const summary = getPeriodSummary(periodSummaryKey(nino, businessId, taxYear));
-    if (!summary) return res.status(404).json({ code: "MATCHING_RESOURCE_NOT_FOUND", message: "Matching resource not found" });
+    if (!summary) {
+      return res
+        .status(400)
+        .json({ code: "RULE_NO_INCOME_SUBMISSIONS_EXIST", message: "No income submissions exist for the business and tax year" });
+    }
     return res.status(200).json(incomeSummaryOf(summary));
   });
 }

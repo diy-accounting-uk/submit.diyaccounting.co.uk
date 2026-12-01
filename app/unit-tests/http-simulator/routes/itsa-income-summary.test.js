@@ -23,10 +23,10 @@ describe("http-simulator/routes/itsa-income-summary", () => {
     itsaIncomeSummaryEndpoint(app);
   });
 
-  test("a business with no summary held is 404 MATCHING_RESOURCE_NOT_FOUND", async () => {
+  test("a business with no updates held answers 400 RULE_NO_INCOME_SUBMISSIONS_EXIST", async () => {
     const response = await request(app).get(path("self-employment", "2025-26"));
-    expect(response.status).toBe(404);
-    expect(response.body.code).toBe("MATCHING_RESOURCE_NOT_FOUND");
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe("RULE_NO_INCOME_SUBMISSIONS_EXIST");
   });
 
   test("works the totals from the year's cumulative summary", async () => {
@@ -39,12 +39,13 @@ describe("http-simulator/routes/itsa-income-summary", () => {
     expect(response.status).toBe(200);
     expect(response.body.total).toEqual({ income: 30500.25, expenses: 4750, additions: 0, deductions: 0, accountingAdjustments: 0 });
     expect(response.body.profit).toEqual({ net: 25750.25, taxable: 25750.25 });
-    expect(response.body.loss).toBeUndefined();
+    expect(response.body.loss).toEqual({ net: 0, taxable: 0 });
   });
 
   test("expenses above the income give a loss", () => {
     expect(incomeSummaryOf({ periodIncome: { turnover: 1000 }, periodExpenses: { consolidatedExpenses: 1500 } })).toEqual({
       total: { income: 1000, expenses: 1500, additions: 0, deductions: 0, accountingAdjustments: 0 },
+      profit: { net: 0, taxable: 0 },
       loss: { net: 500, taxable: 500 },
     });
   });

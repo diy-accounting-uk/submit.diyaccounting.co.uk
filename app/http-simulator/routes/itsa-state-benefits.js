@@ -23,8 +23,14 @@ const BENEFIT_TYPES = [
   "bereavementAllowance",
   "otherStateBenefits",
 ];
-// HMRC returns these two types as one object each and every other type as an array.
+// HMRC returns these two types as one object each and every other type as an array, and takes
+// one claim of each a year (RULE_BENEFIT_TYPE_EXISTS).
 const SINGLE_ENTRY_TYPES = ["statePension", "statePensionLumpSum"];
+
+function currentTaxYearStart(now = new Date()) {
+  const year = now.getUTCFullYear();
+  return now.getTime() >= Date.UTC(year, 3, 6) ? year : year - 1;
+}
 
 function isValidNino(nino) {
   const normalized = String(nino).replace(/\s+/g, "").toUpperCase();
@@ -83,9 +89,14 @@ function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function isMoney(value) {
+function isMoney(value, { negative = false } = {}) {
+  const lowest = negative ? -MONEY_MAXIMUM : 0;
   return (
-    typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= MONEY_MAXIMUM && Math.round(value * 100) / 100 === value
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= lowest &&
+    value <= MONEY_MAXIMUM &&
+    Math.round(value * 100) / 100 === value
   );
 }
 
@@ -123,7 +134,7 @@ function groupByType(benefits) {
   return grouped;
 }
 
-function checkCreateBody(body) {
+function checkCreateBody(body, taxYear) {
   if (!isObject(body)) return incorrectBody;
   if (Object.keys(body).some((key) => !["benefitType", "startDate", "endDate"].includes(key))) return incorrectBody;
   const { benefitType, startDate, endDate } = body;
@@ -135,6 +146,13 @@ function checkCreateBody(body) {
   if (endDate !== undefined && endDate < startDate) {
     return { code: "RULE_END_DATE_BEFORE_START_DATE", message: "The end date cannot be earlier than the start date" };
   }
+  const start = parseInt(taxYear.slice(0, 4), 10);
+  if (startDate > `${start + 1}-04-05`) {
+    return { code: "RULE_START_DATE_AFTER_TAX_YEAR_END", message: "The start date cannot be later than the tax year end" };
+  }
+  if (endDate !== undefined && endDate < `${start}-04-06`) {
+    return { code: "RULE_END_DATE_BEFORE_TAX_YEAR_START", message: "The end date cannot be before the tax year starts" };
+  }
   return undefined;
 }
 
@@ -143,8 +161,10 @@ function checkAmountsBody(body) {
   if (Object.keys(body).some((key) => !["amount", "taxPaid"].includes(key))) return incorrectBody;
   const { amount, taxPaid } = body;
   if (typeof amount !== "number" || (taxPaid !== undefined && typeof taxPaid !== "number")) return incorrectBody;
-  if (!isMoney(amount) || (taxPaid !== undefined && !isMoney(taxPaid))) {
-    return { code: "FORMAT_VALUE", message: "The value must be between 0 and 99999999999.99" };
+  if (!isMoney(amount)) return { code: "FORMAT_VALUE", message: "The value must be between 0 and 99999999999.99", paths: ["/amount"] };
+  // A repayment of tax leaves the tax paid below nothing.
+  if (taxPaid !== undefined && !isMoney(taxPaid, { negative: true })) {
+    return { code: "FORMAT_VALUE", message: "The value must be between -99999999999.99 and 99999999999.99", paths: ["/taxPaid"] };
   }
   return undefined;
 }
@@ -169,10 +189,17 @@ export function apiEndpoint(app) {
     const { nino, taxYear } = req.params;
     console.log(`[http-simulator:itsa-state-benefits] POST /individuals/state-benefits/${nino}/${taxYear}`);
     if (!validatePathParams(req, res)) return;
-    const problem = checkCreateBody(req.body);
+    const yearEnded = parseInt(taxYear.slice(0, 4), 10) < currentTaxYearStart();
+    if (!yearEnded && req.headers["suspend-temporal-validations"] !== "true") {
+      return res.status(400).json({ code: "RULE_TAX_YEAR_NOT_ENDED", message: "The tax year provided must have ended" });
+    }
+    const problem = checkCreateBody(req.body, taxYear);
     if (problem) return res.status(400).json(problem);
     const benefits = getStateBenefits(nino, taxYear, makeHmrcBenefits(taxYear));
     const { benefitType, startDate, endDate } = req.body;
+    if (SINGLE_ENTRY_TYPES.includes(benefitType) && benefits.some((benefit) => benefit.benefitType === benefitType)) {
+      return res.status(400).json({ code: "RULE_BENEFIT_TYPE_EXISTS", message: "A benefit of this type already exists for the tax year" });
+    }
     const benefitId = randomUUID();
     benefits.push({
       source: "customer",
@@ -183,7 +210,7 @@ export function apiEndpoint(app) {
       submittedOn: new Date().toISOString(),
     });
     res.setHeader("x-correlationid", randomUUID());
-    res.status(201).json({ benefitId });
+    res.status(200).json({ benefitId });
   });
 
   app.delete("/individuals/state-benefits/:nino/:taxYear/:benefitId", (req, res) => {
@@ -194,7 +221,7 @@ export function apiEndpoint(app) {
     const index = benefits.findIndex((benefit) => benefit.benefitId === benefitId);
     if (index < 0) return res.status(404).json(notFound);
     if (benefits[index].source !== "customer") {
-      return res.status(403).json({ code: "RULE_DELETE_FORBIDDEN", message: "A state benefit provided by HMRC cannot be deleted" });
+      return res.status(400).json({ code: "RULE_DELETE_FORBIDDEN", message: "A state benefit provided by HMRC cannot be deleted" });
     }
     benefits.splice(index, 1);
     res.setHeader("x-correlationid", randomUUID());
