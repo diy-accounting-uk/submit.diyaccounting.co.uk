@@ -684,7 +684,7 @@ describe("the privacy policy's part on the hosted MCP endpoint", () => {
     ];
     categories.push("form bundle number", "payment indicator", "charge reference");
     categories.push("filing deadlines", "Companies House", "company accounts", "Company Tax Return", "accounts filings");
-    categories.push("thirty-nine tools", "trial balance", "registers", "directors and employees", "saved in your account", "Your records");
+    categories.push("forty tools", "trial balance", "registers", "directors and employees", "saved in your account", "Your records");
     for (const phrase of [...categories, "Purpose", "Recipient", "OpenAI", "Anthropic", "Google", "Retention", "24 hours"]) {
       expect(part, phrase).toContain(phrase);
     }
