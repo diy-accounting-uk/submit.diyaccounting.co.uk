@@ -46,7 +46,7 @@ import software.constructs.Construct;
  */
 public class McpStack extends Stack {
 
-    private static final int MCP_HTTP_RESERVED_CONCURRENCY = 10;
+    private static final int MCP_HTTP_RESERVED_CONCURRENCY = 25;
     private static final int MCP_OAUTH_MEMORY_MB = 256;
     private static final int MCP_OAUTH_TIMEOUT_SECONDS = 8;
     private static final int MCP_CODES_ENTRY_RESERVED_CONCURRENCY = 5;
