@@ -3180,7 +3180,7 @@ window.WELSH_TEXT = {
   "itsa-income.reject-outside-amendment-window":
     "Mae’r flwyddyn dreth hon wedi mynd heibio’r amser y mae CThEF yn ei ganiatáu ar gyfer newidiadau. Ni fydd CThEF yn derbyn y newid hwn.",
   "itsa-income.reject-pension-scheme":
-    "Nid yw CThEF yn derbyn manylion y cynllun pensiwn. Gwiriwch gyfeirnodau’r cynllun a’r meysydd cytundeb, yna anfonwch eto.",
+    "Nid yw CThEF yn derbyn y manylion hyn ar gyfer swydd sy’n bensiwn galwedigaethol: dim ond yswiriant meddygol y gall pensiwn ei gario fel budd.",
   "itsa-income.reject-request-cannot-be-fulfilled":
     "Ni allai CThEF weithredu ar y cais hwn. Llwythwch y flwyddyn eto i weld beth sydd gan CThEF, yna rhowch gynnig arall arni.",
   "itsa-income.reject-start-date-after-year-end":

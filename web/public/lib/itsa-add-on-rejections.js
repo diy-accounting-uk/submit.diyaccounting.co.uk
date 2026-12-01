@@ -48,7 +48,7 @@
     RULE_INVALID_SUBMISSION_PENSION_SCHEME: () =>
       siteText(
         "itsa-income.reject-pension-scheme",
-        "HMRC does not accept the pension scheme details. Check the scheme references and the treaty fields, then send again.",
+        "HMRC does not take these details for a job that is an occupational pension: a pension can carry only medical insurance as a benefit.",
       ),
     RULE_REQUEST_CANNOT_BE_FULFILLED: () =>
       siteText(

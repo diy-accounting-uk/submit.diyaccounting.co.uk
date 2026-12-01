@@ -32830,8 +32830,8 @@ hash = "7cca6919e117"
 cy = '''Nid yw CThEF yn gadael i chi ddileu’r swydd hon. Gallwch ddileu swydd yr ydych wedi’i hychwanegu eich hun yn unig.'''
 
 [strings."itsa-income.reject-pension-scheme"]
-hash = "2222673f13fb"
-cy = '''Nid yw CThEF yn derbyn manylion y cynllun pensiwn. Gwiriwch gyfeirnodau’r cynllun a’r meysydd cytundeb, yna anfonwch eto.'''
+hash = "4c925304bd4d"
+cy = '''Nid yw CThEF yn derbyn y manylion hyn ar gyfer swydd sy’n bensiwn galwedigaethol: dim ond yswiriant meddygol y gall pensiwn ei gario fel budd.'''
 
 [strings."itsa-income.reject-request-cannot-be-fulfilled"]
 hash = "6f4ebcce8bc4"
