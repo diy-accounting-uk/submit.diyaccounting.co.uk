@@ -149,6 +149,12 @@
     "ciOnly": true
   },
   {
+    "id": "web-test-itsa-reliefs-synthetic",
+    "suite": "itsaReliefsBehaviour",
+    "scenarios": true,
+    "ciOnly": true
+  },
+  {
     "id": "web-test-itsa-self-employment-period-synthetic",
     "suite": "itsaSelfEmploymentPeriodBehaviour",
     "scenarios": true,
