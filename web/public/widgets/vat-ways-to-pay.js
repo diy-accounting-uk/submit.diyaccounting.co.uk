@@ -12,7 +12,7 @@
 import { DIRECT_DEBIT_SETUP_WORKING_DAYS, HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "../lib/vat-payment-links.js";
 import {
   FIRST_DIRECT_DEBIT_WORKING_DAYS,
-  HMRC_SELF_ASSESSMENT_BANK_DETAILS,
+  HMRC_SELF_ASSESSMENT_BANK_ACCOUNTS,
   SELF_ASSESSMENT_PAYMENT_LINKS,
   selfAssessmentPaymentReference,
 } from "../lib/self-assessment-payment-links.js";
@@ -164,7 +164,8 @@ const REGIMES = {
         "vat-pay.bank-intro",
         "Pay HMRC from a UK bank account by Faster Payments, CHAPS or Bacs. Use your VAT registration number as the reference.",
       ),
-    bankDetails: HMRC_VAT_BANK_DETAILS,
+    bankAccounts: [HMRC_VAT_BANK_DETAILS],
+    bankNotes: () => ({ before: null, after: null }),
     paymentReference: (reference) => reference,
     bankSource: () => [VAT_PAYMENT_LINKS.otherPaymentMethods, siteText("vat-pay.bank-source", "HMRC's bank details on GOV.UK")],
     directDebitSection: vatDirectDebitSection,
@@ -190,7 +191,17 @@ const REGIMES = {
         "sa-pay.bank-intro",
         "Pay HMRC from a UK bank account by Faster Payments, CHAPS or Bacs. Use your Unique Taxpayer Reference followed by the letter K as the reference.",
       ),
-    bankDetails: HMRC_SELF_ASSESSMENT_BANK_DETAILS,
+    bankAccounts: HMRC_SELF_ASSESSMENT_BANK_ACCOUNTS,
+    bankNotes: () => ({
+      before: siteText(
+        "sa-pay.which-account",
+        "Your bill will tell you which bank account to pay into. If you do not have a bill, or you\u2019re not sure, you can pay into either account.",
+      ),
+      after: siteText(
+        "sa-pay.wrong-reference",
+        "If you use the wrong reference number your payment may be delayed or used to pay a different tax bill that you owe.",
+      ),
+    }),
     paymentReference: selfAssessmentPaymentReference,
     bankSource: () => [SELF_ASSESSMENT_PAYMENT_LINKS.bankDetails, siteText("vat-pay.bank-source", "HMRC's bank details on GOV.UK")],
     directDebitSection: selfAssessmentDirectDebitSection,
@@ -319,15 +330,31 @@ function bankTransferSection(regime, { reference }) {
   const section = element("section", "vat-ways-to-pay-bank");
   section.appendChild(element("h3", null, siteText("vat-pay.bank-heading", "Pay by bank transfer")));
   section.appendChild(element("p", null, regime.bankIntro()));
-  const details = element("dl", "vat-ways-to-pay-details");
+  const notes = regime.bankNotes();
+  if (notes.before) section.appendChild(element("p", "vat-ways-to-pay-bank-note", notes.before));
   const digits = (text) => text.replace(/\s/g, "");
-  const { accountName, sortCode, accountNumber } = regime.bankDetails;
   const paymentReference = regime.paymentReference(reference);
-  details.appendChild(copyRow(siteText("vat-pay.account-name", "Account name"), accountName, accountName));
-  details.appendChild(copyRow(siteText("vat-pay.sort-code", "Sort code"), sortCode, digits(sortCode)));
-  details.appendChild(copyRow(siteText("vat-pay.account-number", "Account number"), accountNumber, digits(accountNumber)));
-  details.appendChild(copyRow(siteText("vat-pay.reference", "Payment reference"), paymentReference, digits(paymentReference)));
-  section.appendChild(details);
+  const accountRows = ({ accountName, sortCode, accountNumber }) => [
+    copyRow(siteText("vat-pay.account-name", "Account name"), accountName, accountName),
+    copyRow(siteText("vat-pay.sort-code", "Sort code"), sortCode, digits(sortCode)),
+    copyRow(siteText("vat-pay.account-number", "Account number"), accountNumber, digits(accountNumber)),
+  ];
+  const referenceRow = copyRow(siteText("vat-pay.reference", "Payment reference"), paymentReference, digits(paymentReference));
+  // One account shares its list with the reference; several accounts each have a list, then the reference follows.
+  const lists = regime.bankAccounts.map((account) => {
+    const details = element("dl", "vat-ways-to-pay-details");
+    details.append(...accountRows(account));
+    return details;
+  });
+  if (lists.length === 1) {
+    lists[0].appendChild(referenceRow);
+  } else {
+    const referenceList = element("dl", "vat-ways-to-pay-details");
+    referenceList.appendChild(referenceRow);
+    lists.push(referenceList);
+  }
+  section.append(...lists);
+  if (notes.after) section.appendChild(element("p", "vat-ways-to-pay-bank-note", notes.after));
   const source = element("p", "hint");
   source.appendChild(govUkLink(...regime.bankSource()));
   section.appendChild(source);

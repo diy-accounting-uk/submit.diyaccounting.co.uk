@@ -27,15 +27,14 @@ export const SELF_ASSESSMENT_PAYMENT_LINKS = Object.freeze({
 });
 
 /**
- * HMRC's account for Self Assessment paid from a UK bank account, the first of the two GOV.UK's
- * bank details page gives. The payment reference is the 10-digit UTR followed by the letter K.
+ * HMRC's two accounts for Self Assessment paid from a UK bank account, as GOV.UK's bank details page
+ * gives them. A bill names the account to pay into; without a bill, either takes the payment. The
+ * payment reference is the 10-digit UTR followed by the letter K.
  */
-export const HMRC_SELF_ASSESSMENT_BANK_DETAILS = Object.freeze({
-  accountName: "HMRC Cumbernauld",
-  sortCode: "08 32 10",
-  accountNumber: "12001039",
-  source: SELF_ASSESSMENT_PAYMENT_LINKS.bankDetails.href,
-});
+export const HMRC_SELF_ASSESSMENT_BANK_ACCOUNTS = Object.freeze([
+  Object.freeze({ accountName: "HMRC Cumbernauld", sortCode: "08 32 10", accountNumber: "12001039" }),
+  Object.freeze({ accountName: "HMRC Shipley", sortCode: "08 32 10", accountNumber: "12001020" }),
+]);
 
 /** The payment reference GOV.UK asks for: the UTR followed by K. */
 export function selfAssessmentPaymentReference(utr) {

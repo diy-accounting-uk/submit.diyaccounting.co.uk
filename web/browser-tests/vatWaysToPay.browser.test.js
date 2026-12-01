@@ -15,7 +15,6 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "../public/lib/vat-payment-links.js";
-import { HMRC_SELF_ASSESSMENT_BANK_DETAILS } from "../public/lib/self-assessment-payment-links.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const BASE = "http://localhost:3000";
@@ -382,10 +381,17 @@ test.describe("The Self Assessment ways-to-pay panel", () => {
     await expect(panel.locator(".vat-ways-to-pay-now")).toContainText("Pay £2,500.00 on HMRC's own pages");
     await expect(panel.locator(".vat-ways-to-pay-bank")).toContainText("Unique Taxpayer Reference followed by the letter K");
     await expect(panel.locator(".vat-ways-to-pay-value")).toHaveText([
-      HMRC_SELF_ASSESSMENT_BANK_DETAILS.accountName,
-      HMRC_SELF_ASSESSMENT_BANK_DETAILS.sortCode,
-      HMRC_SELF_ASSESSMENT_BANK_DETAILS.accountNumber,
+      "HMRC Cumbernauld",
+      "08 32 10",
+      "12001039",
+      "HMRC Shipley",
+      "08 32 10",
+      "12001020",
       `${UTR}K`,
+    ]);
+    await expect(panel.locator(".vat-ways-to-pay-bank-note")).toHaveText([
+      "Your bill will tell you which bank account to pay into. If you do not have a bill, or you\u2019re not sure, you can pay into either account.",
+      "If you use the wrong reference number your payment may be delayed or used to pay a different tax bill that you owe.",
     ]);
     await expect(panel.locator(".vat-ways-to-pay-bank a")).toHaveAttribute(
       "href",
