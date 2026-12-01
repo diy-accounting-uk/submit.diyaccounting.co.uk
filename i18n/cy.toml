@@ -32150,3 +32150,8 @@ cy = '''Mae {name} wedi’i enwi ar gyfer gwarant, ond ar gyfrifon micro-endid m
 [strings."ch.notes.guarantee-name-missing"]
 hash = "47f343dd1301"
 cy = '''Enwch y cyfarwyddwr y rhoddwyd pob gwarant ar ei ran.'''
+
+# == The revision's note of what to enter again: guarantees given for directors, id ch.revision.note-directors-guarantees ==
+[strings."ch.revision.note-directors-guarantees"]
+hash = "d99636fba9c8"
+cy = '''gwarantau a roddwyd ar ran cyfarwyddwyr'''
