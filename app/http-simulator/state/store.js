@@ -29,6 +29,8 @@ const state = {
   // CIS deductions a subcontractor submitted, keyed by submissionId
   cisDeductions: new Map(),
   incomeRecords: new Map(),
+  // Test Support vendor-state checkpoints: the NINO and its test-support businesses when taken, keyed by checkpointId
+  vendorStateCheckpoints: new Map(),
 };
 
 /**
@@ -47,6 +49,7 @@ export function reset() {
   state.stateBenefits.clear();
   state.cisDeductions.clear();
   state.incomeRecords.clear();
+  state.vendorStateCheckpoints.clear();
 }
 
 /**
@@ -175,6 +178,37 @@ export function addTestSupportBusiness(nino, business) {
  */
 export function getTestSupportBusinesses(nino) {
   return state.testSupportBusinesses.get(normaliseNino(nino)) || [];
+}
+
+/**
+ * Forget the businesses the Self Assessment Test Support API created for a NINO.
+ * @param {string} nino - National Insurance number
+ * @returns {boolean} whether any were held
+ */
+export function deleteTestSupportBusinesses(nino) {
+  return state.testSupportBusinesses.delete(normaliseNino(nino));
+}
+
+/**
+ * Keep a vendor-state checkpoint of a NINO's test-support businesses.
+ * @param {string} checkpointId
+ * @param {string} nino - National Insurance number
+ */
+export function storeVendorStateCheckpoint(checkpointId, nino) {
+  const key = normaliseNino(nino);
+  state.vendorStateCheckpoints.set(checkpointId, { nino: key, businesses: [...(state.testSupportBusinesses.get(key) || [])] });
+}
+
+/**
+ * Put a NINO's test-support businesses back as a checkpoint kept them.
+ * @param {string} checkpointId
+ * @returns {boolean} whether the checkpoint was held
+ */
+export function restoreVendorStateCheckpoint(checkpointId) {
+  const checkpoint = state.vendorStateCheckpoints.get(checkpointId);
+  if (!checkpoint) return false;
+  state.testSupportBusinesses.set(checkpoint.nino, [...checkpoint.businesses]);
+  return true;
 }
 
 /**
