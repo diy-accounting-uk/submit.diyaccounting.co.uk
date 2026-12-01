@@ -119,6 +119,10 @@ public class SubmitApplication {
         public String stripeTestPriceIdResidentLtdYear;
         public String stripePriceIdResidentLtdMonth;
         public String stripeTestPriceIdResidentLtdMonth;
+        public String stripePriceIdResidentSeYear;
+        public String stripeTestPriceIdResidentSeYear;
+        public String stripePriceIdResidentSeMonth;
+        public String stripeTestPriceIdResidentSeMonth;
         public String stripePriceIdResidentProYear;
         public String stripeTestPriceIdResidentProYear;
         public String stripePriceIdResidentProMonth;
@@ -344,6 +348,22 @@ public class SubmitApplication {
                 "STRIPE_TEST_PRICE_ID_RESIDENT_LTD_MONTH",
                 appProps.stripeTestPriceIdResidentLtdMonth,
                 "(from stripeTestPriceIdResidentLtdMonth in cdk.json)");
+        var stripePriceIdResidentSeYear = envOr(
+                "STRIPE_PRICE_ID_RESIDENT_SE_YEAR",
+                appProps.stripePriceIdResidentSeYear,
+                "(from stripePriceIdResidentSeYear in cdk.json)");
+        var stripeTestPriceIdResidentSeYear = envOr(
+                "STRIPE_TEST_PRICE_ID_RESIDENT_SE_YEAR",
+                appProps.stripeTestPriceIdResidentSeYear,
+                "(from stripeTestPriceIdResidentSeYear in cdk.json)");
+        var stripePriceIdResidentSeMonth = envOr(
+                "STRIPE_PRICE_ID_RESIDENT_SE_MONTH",
+                appProps.stripePriceIdResidentSeMonth,
+                "(from stripePriceIdResidentSeMonth in cdk.json)");
+        var stripeTestPriceIdResidentSeMonth = envOr(
+                "STRIPE_TEST_PRICE_ID_RESIDENT_SE_MONTH",
+                appProps.stripeTestPriceIdResidentSeMonth,
+                "(from stripeTestPriceIdResidentSeMonth in cdk.json)");
         var stripePriceIdResidentProYear = envOr(
                 "STRIPE_PRICE_ID_RESIDENT_PRO_YEAR",
                 appProps.stripePriceIdResidentProYear,
@@ -647,6 +667,14 @@ public class SubmitApplication {
                                 stripePriceIdResidentLtdMonth != null ? stripePriceIdResidentLtdMonth : "")
                         .stripeTestPriceIdResidentLtdMonth(
                                 stripeTestPriceIdResidentLtdMonth != null ? stripeTestPriceIdResidentLtdMonth : "")
+                        .stripePriceIdResidentSeYear(
+                                stripePriceIdResidentSeYear != null ? stripePriceIdResidentSeYear : "")
+                        .stripeTestPriceIdResidentSeYear(
+                                stripeTestPriceIdResidentSeYear != null ? stripeTestPriceIdResidentSeYear : "")
+                        .stripePriceIdResidentSeMonth(
+                                stripePriceIdResidentSeMonth != null ? stripePriceIdResidentSeMonth : "")
+                        .stripeTestPriceIdResidentSeMonth(
+                                stripeTestPriceIdResidentSeMonth != null ? stripeTestPriceIdResidentSeMonth : "")
                         .stripePriceIdResidentProYear(
                                 stripePriceIdResidentProYear != null ? stripePriceIdResidentProYear : "")
                         .stripeTestPriceIdResidentProYear(

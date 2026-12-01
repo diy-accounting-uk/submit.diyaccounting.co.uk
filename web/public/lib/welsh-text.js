@@ -101,6 +101,8 @@ window.WELSH_TEXT = {
     "Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-pro":
     "Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.",
+  "bundles.description-resident-se":
+    "Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-tax-agent":
     "Rheoli cleientiaid practis a ffeilio ar eu rhan, gyda phopeth yn Resident Pro a dim terfyn ar gredyd. £199.99 y flwyddyn / £19.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-vat": "Cyflwyno Ffurflenni TAW i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
@@ -2642,6 +2644,7 @@ window.WELSH_TEXT = {
   "chrome.bundle-resident-guest": "Gwestai Resident",
   "chrome.bundle-resident-ltd-comp": "Resident Ltd (am ddim)",
   "chrome.bundle-resident-pro-comp": "Resident Tax Agent (am ddim)",
+  "chrome.bundle-resident-se-comp": "Resident SE (am ddim)",
   "chrome.bundle-resident-vat-comp": "Resident VAT (am ddim)",
   "chrome.bundle-week-guest": "Tocyn wythnos",
   "chrome.dev-api": "API",

@@ -24,6 +24,11 @@ const BUNDLE_DESCRIPTIONS = {
       "bundles.description-resident-ltd",
       "File accounts and confirmation statements to Companies House. £9.99/yr / £0.99/mo, cancel anytime.",
     ),
+  "Send Income Tax quarterly updates and the year end to HMRC. £9.99/yr / £0.99/mo, cancel anytime.": () =>
+    siteText(
+      "bundles.description-resident-se",
+      "Send Income Tax quarterly updates and the year end to HMRC. £9.99/yr / £0.99/mo, cancel anytime.",
+    ),
   "Submit VAT returns to HMRC and Accounts to Companies House. £39.99/yr / £3.99/mo, cancel anytime.": () =>
     siteText(
       "bundles.description-resident-pro",

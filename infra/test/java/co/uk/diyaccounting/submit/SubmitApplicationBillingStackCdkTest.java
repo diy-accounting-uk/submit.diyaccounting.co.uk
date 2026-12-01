@@ -112,6 +112,32 @@ class SubmitApplicationBillingStackCdkTest extends SubmitApplicationCdkTestEnvir
 
     @Test
     @SetEnvironmentVariable.SetEnvironmentVariables({
+        @SetEnvironmentVariable(key = "STRIPE_PRICE_ID_RESIDENT_SE_YEAR", value = "price_live_resident_se_year"),
+        @SetEnvironmentVariable(key = "STRIPE_PRICE_ID_RESIDENT_SE_MONTH", value = "price_live_resident_se_month"),
+        @SetEnvironmentVariable(key = "STRIPE_TEST_PRICE_ID_RESIDENT_SE_YEAR", value = "price_test_resident_se_year"),
+        @SetEnvironmentVariable(key = "STRIPE_TEST_PRICE_ID_RESIDENT_SE_MONTH", value = "price_test_resident_se_month"),
+    })
+    void residentSeBundlePriceIdsReachTheCheckoutLambdaWhenSet() throws IOException {
+        Path cdkJsonPath = Path.of("cdk-application/cdk.json").toAbsolutePath();
+        Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
+        App app = new App(AppProps.builder().context(ctx).build());
+        SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
+
+        var submitApplication = new SubmitApplication(app, appProps);
+        Template billingStackTemplate = Template.fromStack(submitApplication.billingStack);
+        String checkoutFunctionName =
+                submitApplication.billingStack.billingCheckoutPostLambdaProps.ingestFunctionName();
+
+        assertHasEnvironmentVariable(billingStackTemplate, checkoutFunctionName, "STRIPE_PRICE_ID_RESIDENT_SE_YEAR");
+        assertHasEnvironmentVariable(billingStackTemplate, checkoutFunctionName, "STRIPE_PRICE_ID_RESIDENT_SE_MONTH");
+        assertHasEnvironmentVariable(
+                billingStackTemplate, checkoutFunctionName, "STRIPE_TEST_PRICE_ID_RESIDENT_SE_YEAR");
+        assertHasEnvironmentVariable(
+                billingStackTemplate, checkoutFunctionName, "STRIPE_TEST_PRICE_ID_RESIDENT_SE_MONTH");
+    }
+
+    @Test
+    @SetEnvironmentVariable.SetEnvironmentVariables({
         @SetEnvironmentVariable(
                 key = "STRIPE_PRICE_ID_RESIDENT_TAX_AGENT_YEAR",
                 value = "price_live_resident_tax_agent_year"),
