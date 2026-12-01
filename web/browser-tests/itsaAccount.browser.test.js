@@ -290,6 +290,7 @@ test.describe("Income Tax account page", () => {
       await readAccount(page);
 
       await expect(page.locator("#balanceLead")).toContainText(lead);
+      await expect(page.locator("#accountResults")).not.toContainText("null");
     });
   }
 

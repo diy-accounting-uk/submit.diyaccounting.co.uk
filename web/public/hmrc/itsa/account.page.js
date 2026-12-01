@@ -50,6 +50,11 @@ function element(tag, attributes = {}, ...children) {
   return created;
 }
 
+// replaceChildren writes a null child as the text "null", so the optional parts are left out first.
+function replaceWithParts(container, ...parts) {
+  container.replaceChildren(...parts.filter((part) => part !== null && part !== undefined));
+}
+
 function noData(text) {
   return element("p", { class: "no-data" }, text);
 }
@@ -305,7 +310,8 @@ function renderBalance(balanceDetails, failed) {
         ".",
       )
     : null;
-  container.replaceChildren(
+  replaceWithParts(
+    container,
     element("p", { id: "balanceLead", class: "balance-lead" }, balanceLead(balanceDetails)),
     definitionList([
       [siteText("itsa-account.overdue", "Overdue"), optionalAmount(balanceDetails.overdueAmount)],
@@ -678,7 +684,8 @@ function renderCodingOut(amountCodedOut, taxYear, hmrcHeldResult, userResult, st
     optOut = siteText("itsa-account.opt-out-unknown", "HMRC did not say whether you have opted out.");
   }
   const amountsFailed = codingOutReadFailed(hmrcHeldResult) || codingOutReadFailed(userResult);
-  container.replaceChildren(
+  replaceWithParts(
+    container,
     definitionList([[siteText("itsa-account.amount-coded-out", "Collected through your tax code"), optionalAmount(amountCodedOut)]]),
     element("h3", {}, siteText("itsa-account.coding-out-year", "Coding out for {year}", { year: taxYear })),
     amountsFailed
