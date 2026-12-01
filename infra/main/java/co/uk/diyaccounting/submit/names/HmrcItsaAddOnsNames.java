@@ -114,8 +114,6 @@ public class HmrcItsaAddOnsNames {
                 List.of(
                         new ApiParameter("nino", "body", true, "National Insurance number"),
                         new ApiParameter("taxYear", "body", true, "Tax year in the format YYYY-YY"),
-                        new ApiParameter("fromDate", "body", true, "The start of the tax year, YYYY-MM-DD"),
-                        new ApiParameter("toDate", "body", true, "The end of the tax year, YYYY-MM-DD"),
                         new ApiParameter("contractorName", "body", true, "The contractor's name"),
                         new ApiParameter("employerRef", "body", true, "The contractor's employer reference"),
                         new ApiParameter("periodData", "body", true, "The deductions by tax month"))));

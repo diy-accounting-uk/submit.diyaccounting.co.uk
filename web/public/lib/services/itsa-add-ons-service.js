@@ -83,7 +83,7 @@ export function getCisDeductions(nino, taxYear, context) {
   );
 }
 
-/** Add the deductions one contractor took off: { nino, taxYear, fromDate, toDate, contractorName, employerRef, periodData }. */
+/** Add the deductions one contractor took off for the whole tax year: { nino, taxYear, contractorName, employerRef, periodData }. */
 export function createCisDeductions(deductions, context) {
   return addOnRequest("POST", CIS_PATH, deductions, context, siteText("itsa-cis.service-create", "Could not add the CIS deductions."));
 }

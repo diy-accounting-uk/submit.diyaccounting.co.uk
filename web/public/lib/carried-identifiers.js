@@ -125,7 +125,7 @@
   // Turns a select into the tax year chooser: a blank choice, then the current tax year and the
   // ones before it. Assigning a year the list lacks (from the address bar, a saved request or an
   // imported book) adds that year as a choice, so the assignment always takes.
-  function buildTaxYearSelect(select, today = new Date()) {
+  function buildTaxYearSelect(select, today = new Date(), count = 6) {
     if (!select) return;
     const nativeValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
     const addOption = (year) => {
@@ -139,7 +139,7 @@
     blank.value = "";
     blank.textContent = siteText("itsa.choose-tax-year", "Choose the tax year");
     select.appendChild(blank);
-    for (const year of taxYearOptions(today)) addOption(year);
+    for (const year of taxYearOptions(today, count)) addOption(year);
     Object.defineProperty(select, "value", {
       configurable: true,
       get() {

@@ -2487,22 +2487,6 @@
             "type" : "string"
           }
         }, {
-          "name" : "fromDate",
-          "in" : "body",
-          "required" : true,
-          "description" : "The start of the tax year, YYYY-MM-DD",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "toDate",
-          "in" : "body",
-          "required" : true,
-          "description" : "The end of the tax year, YYYY-MM-DD",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
           "name" : "contractorName",
           "in" : "body",
           "required" : true,

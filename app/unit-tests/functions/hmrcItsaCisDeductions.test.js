@@ -104,8 +104,6 @@ function cisBody(overrides = {}) {
   return {
     nino: NINO,
     taxYear: TAX_YEAR,
-    fromDate: "2025-04-06",
-    toDate: "2026-04-05",
     contractorName: "Hartley Groundworks",
     employerRef: "123/AB56797",
     periodData: [
@@ -174,7 +172,7 @@ describe("the CIS deductions routes", () => {
     expect(response.statusCode).toBe(404);
   });
 
-  test("the add sends HMRC the contractor and each month, rounded to pence and without empty fields, and answers its submission id", async () => {
+  test("the add sends HMRC the whole tax year's dates from the tax year, the contractor and each month, rounded to pence and without empty fields, and answers its submission id", async () => {
     mockHmrcSuccess(mockFetch, { submissionId: SUBMISSION_ID });
 
     const response = await postHandler(writeEvent(cisBody()));
@@ -197,7 +195,9 @@ describe("the CIS deductions routes", () => {
     [{ employerRef: "AB56797" }, "employerRef"],
     [{ contractorName: " " }, "contractorName"],
     [{ periodData: [] }, "periodData"],
-    [{ fromDate: "6 April 2025" }, "fromDate"],
+    [{ employerRef: "123/AB 56797" }, "employerRef"],
+    [{ employerRef: "123/ABCDEFGHIJ" }, "employerRef"],
+    [{ employerRef: "123/" }, "employerRef"],
   ])("the add refuses %j without calling HMRC", async (overrides, field) => {
     const response = await postHandler(writeEvent(cisBody(overrides)));
     expect(response.statusCode).toBe(400);

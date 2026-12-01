@@ -27,7 +27,27 @@ export function taxMonthOf(date) {
 }
 
 /**
- * Each contractor's deductions for one tax year.
+ * The date each invoice was paid, by its documentReference: a debtor receipt in the bank journal
+ * (bank code DR) that carries the invoice's reference links the two. An invoice with no such
+ * receipt is absent.
+ * @param {object[]} lines
+ * @returns {Map<string, string>}
+ */
+export function receiptDatesByReference(lines) {
+  const dates = new Map();
+  for (const line of lines) {
+    if (line?.sourceJournalID !== "bank" || line["diya-gl:bankCode"] !== "DR" || !line.documentReference || !line.postingDate) continue;
+    const held = dates.get(line.documentReference);
+    if (!held || line.postingDate < held) dates.set(line.documentReference, line.postingDate);
+  }
+  return dates;
+}
+
+/**
+ * Each contractor's deductions for one tax year. A deduction falls in the tax month the contractor
+ * paid: the date of the receipt that carries the invoice's reference, else the sale's own date. A
+ * credit note takes its deduction and amount off the month. A month whose deduction or gross comes
+ * to less than nothing is left out, since HMRC takes no negative amount.
  * @param {object[]} lines - the book's lines, as the books import card reads them
  * @param {string} taxYear - e.g. "2025-26"
  * @returns {Array<{contractorName: string, fromDate: string, toDate: string, periodData: object[]}>} one entry per
@@ -35,24 +55,31 @@ export function taxMonthOf(date) {
  */
 export function cisDeductionsFromLines(lines, taxYear) {
   const start = parseInt(taxYear.slice(0, 4), 10);
+  const paidOn = receiptDatesByReference(lines);
   const contractors = new Map();
   for (const line of lines) {
     const deduction = line?.[CIS_DEDUCTION_FIELD];
     if (line?.sourceJournalID !== "sales" || typeof deduction !== "number" || deduction === 0 || !line.postingDate) continue;
-    if (taxYearOf(line.postingDate) !== taxYear) continue;
+    const date = (line.documentReference && paidOn.get(line.documentReference)) || line.postingDate;
+    if (taxYearOf(date) !== taxYear) continue;
+    const sign = line.documentType === "credit-note" ? -1 : 1;
     const contractorName = String(line.detailComment || "").trim();
     const months = contractors.get(contractorName) ?? new Map();
-    const month = taxMonthOf(line.postingDate);
+    const month = taxMonthOf(date);
     const held = months.get(month.deductionFromDate) ?? { ...month, deductionAmount: 0, grossAmountPaid: 0 };
-    held.deductionAmount = pence(held.deductionAmount + deduction);
-    held.grossAmountPaid = pence(held.grossAmountPaid + (typeof line.amount === "number" ? line.amount : 0));
+    held.deductionAmount = pence(held.deductionAmount + sign * deduction);
+    held.grossAmountPaid = pence(held.grossAmountPaid + sign * (typeof line.amount === "number" ? line.amount : 0));
     months.set(month.deductionFromDate, held);
     contractors.set(contractorName, months);
   }
-  return [...contractors.entries()].map(([contractorName, months]) => ({
-    contractorName,
-    fromDate: `${start}-04-06`,
-    toDate: `${start + 1}-04-05`,
-    periodData: [...months.values()].sort((a, b) => a.deductionFromDate.localeCompare(b.deductionFromDate)),
-  }));
+  return [...contractors.entries()]
+    .map(([contractorName, months]) => ({
+      contractorName,
+      fromDate: `${start}-04-06`,
+      toDate: `${start + 1}-04-05`,
+      periodData: [...months.values()]
+        .filter((month) => month.deductionAmount > 0 && month.grossAmountPaid >= 0)
+        .sort((a, b) => a.deductionFromDate.localeCompare(b.deductionFromDate)),
+    }))
+    .filter((contractor) => contractor.periodData.length > 0);
 }
