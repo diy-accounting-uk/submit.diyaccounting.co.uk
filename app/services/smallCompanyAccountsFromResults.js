@@ -287,7 +287,9 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
   if (charges.length > 0) {
     const amount = Math.max(0, (currentYear.creditorsAfterOneYear ?? 0) - (currentYear.amountsOwedToDirectors ?? 0));
     const security = charges
-      .map((charge) => `A charge over ${charge.description}${charge.holder ? ` held by ${charge.holder}` : ""}.`)
+      .map((charge) =>
+        charge.holder ? `A charge over ${charge.description} held by ${charge.holder}.` : `A charge over ${charge.description}.`,
+      )
       .join(" ");
     if (amount > 0) {
       notes.securedDebts = { amount, security };
@@ -295,7 +297,9 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
         "The secured debts note takes its charges from the book's register of charges, and its amount from the creditors due after more than one year less the directors' loans; confirm both.",
       );
     } else {
-      pageNotes.push("The book registers a charge but shows no creditor due after more than one year, so the secured debts note is left to you.");
+      pageNotes.push(
+        "The book registers a charge but shows no creditor due after more than one year, so the secured debts note is left to you.",
+      );
     }
   }
   const declaredInPeriod = (book.dividends ?? []).filter((dividend) => {

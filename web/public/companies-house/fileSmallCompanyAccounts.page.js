@@ -663,10 +663,12 @@ function readScheduleOneNotes() {
   }
   const parentName = text("parentUndertakingName");
   const parentOffice = text("parentUndertakingOffice");
-  if (parentName || parentOffice) notes.parentUndertaking = { name: parentName, ...(parentOffice ? { registeredOffice: parentOffice } : {}) };
+  if (parentName || parentOffice)
+    notes.parentUndertaking = { name: parentName, ...(parentOffice ? { registeredOffice: parentOffice } : {}) };
   const declared = pounds("dividendsDeclared");
   const unpaid = pounds("dividendsUnpaid");
-  if (declared !== undefined || unpaid !== undefined) notes.dividends = { declared, ...(unpaid !== undefined ? { unpaidAtPeriodEnd: unpaid } : {}) };
+  if (declared !== undefined || unpaid !== undefined)
+    notes.dividends = { declared, ...(unpaid !== undefined ? { unpaidAtPeriodEnd: unpaid } : {}) };
   return notes;
 }
 
