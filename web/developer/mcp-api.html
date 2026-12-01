@@ -1494,8 +1494,9 @@
             <tr><td><code>dormantTradingStatus</code></td><td>&quot;neverTraded&quot; | &quot;noLongerTrading&quot;</td><td>no</td><td>Required when dormant. neverTraded prints that the company has not traded during the year or the preceding period and presents no profit and loss account</td></tr>
             <tr><td><code>shareClass</code></td><td>&quot;ordinaryShares&quot; | &quot;preferenceShares&quot; | &quot;deferredShares&quot; | &quot;otherShares&quot;</td><td>no</td><td>Required when dormant: the class of the allotted shares, printed in the share capital note</td></tr>
             <tr><td><code>nominalValue</code></td><td>number</td><td>no</td><td>Required when dormant: pounds per share. Companies House prints the number of shares called up share capital represents, of this nominal value each</td></tr>
-            <tr><td><code>goingConcernBasis</code></td><td>&quot;going-concern&quot; | &quot;material-uncertainty&quot;</td><td>yes</td><td>The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes</td></tr>
-            <tr><td><code>goingConcernStatement</code></td><td>string</td><td>no</td><td>Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any</td></tr>
+            <tr><td><code>goingConcernBasis</code></td><td>&quot;going-concern&quot; | &quot;material-uncertainty&quot; | &quot;not-going-concern&quot;</td><td>yes</td><td>The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes, not-going-concern when the directors do not regard the company as a going concern, with the reason in goingConcernStatement and the basis used in goingConcernPreparationBasis</td></tr>
+            <tr><td><code>goingConcernStatement</code></td><td>string</td><td>no</td><td>Required with material-uncertainty: the uncertainty, in the director's words. Required with not-going-concern: why the company is not regarded as a going concern. Otherwise the judgements made, if any</td></tr>
+            <tr><td><code>goingConcernPreparationBasis</code></td><td>string</td><td>no</td><td>Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words</td></tr>
             <tr><td><code>companyNumber</code></td><td>string</td><td>yes</td><td>The 8-character Companies House company number</td></tr>
             <tr><td><code>companyName</code></td><td>string</td><td>yes</td><td>The registered company name</td></tr>
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
@@ -1665,12 +1666,17 @@
       &quot;type&quot;: &quot;string&quot;,
       &quot;enum&quot;: [
         &quot;going-concern&quot;,
-        &quot;material-uncertainty&quot;
+        &quot;material-uncertainty&quot;,
+        &quot;not-going-concern&quot;
       ],
-      &quot;description&quot;: &quot;The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes&quot;
+      &quot;description&quot;: &quot;The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes, not-going-concern when the directors do not regard the company as a going concern, with the reason in goingConcernStatement and the basis used in goingConcernPreparationBasis&quot;
     },
     &quot;goingConcernStatement&quot;: {
-      &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any&quot;,
+      &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Required with not-going-concern: why the company is not regarded as a going concern. Otherwise the judgements made, if any&quot;,
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;goingConcernPreparationBasis&quot;: {
+      &quot;description&quot;: &quot;Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;companyNumber&quot;: {
@@ -2026,12 +2032,17 @@
           &quot;type&quot;: &quot;string&quot;,
           &quot;enum&quot;: [
             &quot;going-concern&quot;,
-            &quot;material-uncertainty&quot;
+            &quot;material-uncertainty&quot;,
+            &quot;not-going-concern&quot;
           ],
-          &quot;description&quot;: &quot;The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes&quot;
+          &quot;description&quot;: &quot;The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes, not-going-concern when the directors do not regard the company as a going concern, with the reason in goingConcernStatement and the basis used in goingConcernPreparationBasis&quot;
         },
         &quot;goingConcernStatement&quot;: {
-          &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any&quot;,
+          &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Required with not-going-concern: why the company is not regarded as a going concern. Otherwise the judgements made, if any&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;goingConcernPreparationBasis&quot;: {
+          &quot;description&quot;: &quot;Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words&quot;,
           &quot;type&quot;: &quot;string&quot;
         },
         &quot;revenueRecognitionPolicy&quot;: {
@@ -3161,8 +3172,9 @@
             <tr><td><code>dormantTradingStatus</code></td><td>&quot;neverTraded&quot; | &quot;noLongerTrading&quot;</td><td>no</td><td>Required when dormant. neverTraded prints that the company has not traded during the year or the preceding period and presents no profit and loss account</td></tr>
             <tr><td><code>shareClass</code></td><td>&quot;ordinaryShares&quot; | &quot;preferenceShares&quot; | &quot;deferredShares&quot; | &quot;otherShares&quot;</td><td>no</td><td>Required when dormant: the class of the allotted shares, printed in the share capital note</td></tr>
             <tr><td><code>nominalValue</code></td><td>number</td><td>no</td><td>Required when dormant: pounds per share. Companies House prints the number of shares called up share capital represents, of this nominal value each</td></tr>
-            <tr><td><code>goingConcernBasis</code></td><td>&quot;going-concern&quot; | &quot;material-uncertainty&quot;</td><td>yes</td><td>The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes</td></tr>
-            <tr><td><code>goingConcernStatement</code></td><td>string</td><td>no</td><td>Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any</td></tr>
+            <tr><td><code>goingConcernBasis</code></td><td>&quot;going-concern&quot; | &quot;material-uncertainty&quot; | &quot;not-going-concern&quot;</td><td>yes</td><td>The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes, not-going-concern when the directors do not regard the company as a going concern, with the reason in goingConcernStatement and the basis used in goingConcernPreparationBasis</td></tr>
+            <tr><td><code>goingConcernStatement</code></td><td>string</td><td>no</td><td>Required with material-uncertainty: the uncertainty, in the director's words. Required with not-going-concern: why the company is not regarded as a going concern. Otherwise the judgements made, if any</td></tr>
+            <tr><td><code>goingConcernPreparationBasis</code></td><td>string</td><td>no</td><td>Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words</td></tr>
             <tr><td><code>companyNumber</code></td><td>string</td><td>no</td><td>Required unless clientId is given</td></tr>
             <tr><td><code>companyName</code></td><td>string</td><td>yes</td><td>The registered company name</td></tr>
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
@@ -3334,12 +3346,17 @@
       &quot;type&quot;: &quot;string&quot;,
       &quot;enum&quot;: [
         &quot;going-concern&quot;,
-        &quot;material-uncertainty&quot;
+        &quot;material-uncertainty&quot;,
+        &quot;not-going-concern&quot;
       ],
-      &quot;description&quot;: &quot;The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes&quot;
+      &quot;description&quot;: &quot;The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes, not-going-concern when the directors do not regard the company as a going concern, with the reason in goingConcernStatement and the basis used in goingConcernPreparationBasis&quot;
     },
     &quot;goingConcernStatement&quot;: {
-      &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any&quot;,
+      &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Required with not-going-concern: why the company is not regarded as a going concern. Otherwise the judgements made, if any&quot;,
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;goingConcernPreparationBasis&quot;: {
+      &quot;description&quot;: &quot;Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;companyNumber&quot;: {
@@ -3705,12 +3722,17 @@
           &quot;type&quot;: &quot;string&quot;,
           &quot;enum&quot;: [
             &quot;going-concern&quot;,
-            &quot;material-uncertainty&quot;
+            &quot;material-uncertainty&quot;,
+            &quot;not-going-concern&quot;
           ],
-          &quot;description&quot;: &quot;The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes&quot;
+          &quot;description&quot;: &quot;The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes, not-going-concern when the directors do not regard the company as a going concern, with the reason in goingConcernStatement and the basis used in goingConcernPreparationBasis&quot;
         },
         &quot;goingConcernStatement&quot;: {
-          &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Otherwise the judgements made, if any&quot;,
+          &quot;description&quot;: &quot;Required with material-uncertainty: the uncertainty, in the director's words. Required with not-going-concern: why the company is not regarded as a going concern. Otherwise the judgements made, if any&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;goingConcernPreparationBasis&quot;: {
+          &quot;description&quot;: &quot;Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words&quot;,
           &quot;type&quot;: &quot;string&quot;
         },
         &quot;revenueRecognitionPolicy&quot;: {

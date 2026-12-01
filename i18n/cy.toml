@@ -32261,3 +32261,58 @@ cy = '''Ydw, dileu'''
 [strings."itsa-cis.delete-keep"]
 hash = "183f00f483d3"
 cy = '''Cadw'''
+
+[strings."ch.ct.going-concern-heading"]
+hash = "828746f1aab6"
+cy = '''Busnes gweithredol'''
+[strings."ch.ct600.going-concern"]
+hash = "003726910f85"
+cy = '''A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn?'''
+[strings."ch.ct600.going-concern-hint"]
+hash = "75e61742cb28"
+cy = '''Mae’r cyfrifon yn nodi ateb y cyfarwyddwr.'''
+[strings."ch.ct600.going-concern-yes"]
+hash = "286aa7dd5cd6"
+cy = '''Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.'''
+[strings."ch.ct600.going-concern-uncertain"]
+hash = "9f25fd93181f"
+cy = '''Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol, ac yn disgrifio’r ansicrwydd.'''
+[strings."ch.ct600.going-concern-statement"]
+hash = "9ed03f42c30c"
+cy = '''Datganiad busnes gweithredol'''
+[strings."ch.ct600.going-concern-statement-hint"]
+hash = "bd68f79f2d88"
+cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''
+[strings."ch-micro-entity.no-the-directors-do-not-regard-f344b2"]
+hash = "f344b27b74d3"
+cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+[strings."ch-micro-entity.basis-of-preparation-instead-of-going-352a6f"]
+hash = "352a6f7485ef"
+cy = '''Sail paratoi yn lle busnes gweithredol'''
+[strings."ch-micro-entity.only-when-the-company-is-not-63423c"]
+hash = "63423c5bc597"
+cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''
+[strings."ch-small-company.no-the-directors-do-not-regard-f344b2"]
+hash = "f344b27b74d3"
+cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+[strings."ch-small-company.basis-of-preparation-instead-of-going-352a6f"]
+hash = "352a6f7485ef"
+cy = '''Sail paratoi yn lle busnes gweithredol'''
+[strings."ch-small-company.only-when-the-company-is-not-63423c"]
+hash = "63423c5bc597"
+cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''
+[strings."ch.accounts.not-going-concern-reason"]
+hash = "14bc65e4977a"
+cy = '''Dywedwch yn y datganiad busnes gweithredol pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol'''
+[strings."ch.accounts.not-going-concern-basis"]
+hash = "ecf8fe107653"
+cy = '''Dywedwch y sail y mae’r cyfrifon wedi eu paratoi arni yn lle busnes gweithredol'''
+[strings."ch.ct600.going-concern-not"]
+hash = "f344b27b74d3"
+cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+[strings."ch.ct600.going-concern-preparation-basis"]
+hash = "352a6f7485ef"
+cy = '''Sail paratoi yn lle busnes gweithredol'''
+[strings."ch.ct600.going-concern-preparation-basis-hint"]
+hash = "63423c5bc597"
+cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''

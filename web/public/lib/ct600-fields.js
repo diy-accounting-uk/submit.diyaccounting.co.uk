@@ -2216,6 +2216,70 @@ export const ACCOUNTS_TEXT_FIELDS = [
   },
 ];
 
+// The going concern question the accounts forms ask: the accounts state the director's answer in
+// the accounting policies note, so the accounts sent with a return do too.
+export const GOING_CONCERN_QUESTION = {
+  id: "goingConcernBasis",
+  label: siteText(
+    "ch.ct600.going-concern",
+    "Can the company keep going for at least 12 months from the day the directors approve these accounts?",
+  ),
+  hint: siteText("ch.ct600.going-concern-hint", "The accounts state the director's answer."),
+};
+
+export const GOING_CONCERN_ANSWERS = [
+  {
+    value: "going-concern",
+    id: "goingConcernBasisYes",
+    label: siteText("ch.ct600.going-concern-yes", "Yes. The accounts are prepared on the going concern basis."),
+  },
+  {
+    value: "material-uncertainty",
+    id: "goingConcernBasisUncertain",
+    label: siteText(
+      "ch.ct600.going-concern-uncertain",
+      "There is a material uncertainty about whether it can. The accounts are still prepared on the going concern basis, and describe the uncertainty.",
+    ),
+  },
+  {
+    value: "not-going-concern",
+    id: "goingConcernBasisNot",
+    label: siteText(
+      "ch.ct600.going-concern-not",
+      "No. The directors do not regard the company as a going concern, and the accounts are prepared on another basis. Say why in the going concern statement.",
+    ),
+  },
+];
+
+export const GOING_CONCERN_STATEMENT_FIELD = {
+  id: "goingConcernStatement",
+  label: siteText("ch.ct600.going-concern-statement", "Going concern statement"),
+  hint: siteText(
+    "ch.ct600.going-concern-statement-hint",
+    "With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it. Otherwise leave this empty, or add the judgements the directors made.",
+  ),
+};
+
+export const GOING_CONCERN_PREPARATION_BASIS_FIELD = {
+  id: "goingConcernPreparationBasis",
+  label: siteText("ch.ct600.going-concern-preparation-basis", "Basis of preparation instead of going concern"),
+  hint: siteText(
+    "ch.ct600.going-concern-preparation-basis-hint",
+    "Only when the company is not a going concern: the basis the accounts are prepared on, for example assets at what they are expected to sell for and liabilities at what will be paid.",
+  ),
+};
+
+// The going concern answer as the accounts request carries it.
+function goingConcernOf(values) {
+  const statement = String(values.goingConcernStatement ?? "").trim();
+  const preparationBasis = values.goingConcernBasis === "not-going-concern" ? String(values.goingConcernPreparationBasis ?? "").trim() : "";
+  return {
+    ...(values.goingConcernBasis ? { goingConcernBasis: values.goingConcernBasis } : {}),
+    ...(statement ? { goingConcernStatement: statement } : {}),
+    ...(preparationBasis ? { goingConcernPreparationBasis: preparationBasis } : {}),
+  };
+}
+
 // The fields of the note on advances to directors.
 const DIRECTORS_ADVANCE_IDS = [
   "directorsAdvanceName",
@@ -2488,6 +2552,7 @@ export function accountsFromValues(values, dateOfIncorporation) {
         ...(includePrior && hasMicroPriorProfitAndLoss(values) ? { priorYear: microProfitAndLossOf(values, "prior") } : {}),
       },
       ...(microDirectorsAdvances ? { directorsAdvances: microDirectorsAdvances } : {}),
+      ...goingConcernOf(values),
     };
   }
   const note = values.includeFixedAssetNote === true ? fixedAssetNoteOf(values) : undefined;
@@ -2517,6 +2582,7 @@ export function accountsFromValues(values, dateOfIncorporation) {
         ...(includePrior ? { priorYear: profitAndLossOf(values, "prior") } : {}),
       },
       ...(note ? { fixedAssetNote: note } : {}),
+      ...goingConcernOf(values),
     },
   };
 }
@@ -3134,6 +3200,36 @@ function answerProblems(values, problem) {
   for (const [required, message] of REQUIRED_TEXT) {
     if (micro && SMALL_ONLY_TEXT.has(required)) continue;
     if (isBlank(values[required])) problem(required, message);
+  }
+  if (!GOING_CONCERN_ANSWERS.some(({ value }) => value === values.goingConcernBasis)) {
+    problem(
+      "goingConcernBasis",
+      siteText(
+        "ch.accounts.going-concern-required",
+        "Say whether the company can keep going for at least 12 months from the day the directors approve these accounts",
+      ),
+    );
+  } else if (values.goingConcernBasis === "material-uncertainty" && isBlank(values.goingConcernStatement)) {
+    problem(
+      "goingConcernStatement",
+      siteText("ch.accounts.going-concern-describe", "Describe the material uncertainty in the going concern statement"),
+    );
+  } else if (values.goingConcernBasis === "not-going-concern") {
+    if (isBlank(values.goingConcernStatement)) {
+      problem(
+        "goingConcernStatement",
+        siteText(
+          "ch.accounts.not-going-concern-reason",
+          "Say in the going concern statement why the directors do not regard the company as a going concern",
+        ),
+      );
+    }
+    if (isBlank(values.goingConcernPreparationBasis)) {
+      problem(
+        "goingConcernPreparationBasis",
+        siteText("ch.accounts.not-going-concern-basis", "Say the basis the accounts are prepared on instead of going concern"),
+      );
+    }
   }
   if (!/^\d+$/.test(String(values.averageEmployees ?? "").trim())) {
     problem("averageEmployees", siteText("ch.ct600.problem-employees", "Enter the average number of employees as a whole number"));
