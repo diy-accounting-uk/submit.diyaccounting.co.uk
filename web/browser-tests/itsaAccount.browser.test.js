@@ -452,6 +452,30 @@ test.describe("Income Tax account page", () => {
     await expect(creditRows.nth(1)).toContainText("£50.00");
   });
 
+  test("gives every table header a column scope, and names each history button by its charge, which opens and closes the history", async ({
+    page,
+  }) => {
+    await loadAccountPage(page);
+    await readAccount(page);
+
+    const scopes = await page.locator("#accountResults th").evaluateAll((all) => all.map((heading) => heading.getAttribute("scope")));
+    expect(scopes.length).toBeGreaterThan(0);
+    expect(scopes.every((scope) => scope === "col")).toBe(true);
+    const button = page.getByRole("button", { name: "Show the history of First payment on account" });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    const historyRow = page.locator(`#${await button.getAttribute("aria-controls")}`);
+    await button.click();
+    await expect(historyRow).toBeVisible();
+    const hide = page.getByRole("button", { name: "Hide the history of First payment on account" });
+    await expect(hide).toHaveAttribute("aria-expanded", "true");
+    await hide.click();
+    await expect(historyRow).toBeHidden();
+    await expect(page.getByRole("button", { name: "Show the history of First payment on account" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
   test("opens a charge's history from the charge-history route", async ({ page }) => {
     const requests = await loadAccountPage(page);
     await readAccount(page);

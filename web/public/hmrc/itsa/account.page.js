@@ -60,7 +60,11 @@ function readFailed(text) {
 }
 
 function table(headings, rows) {
-  const headerRow = element("tr", {}, ...headings.map(([text, className]) => element("th", className ? { class: className } : {}, text)));
+  const headerRow = element(
+    "tr",
+    {},
+    ...headings.map(([text, className]) => element("th", className ? { scope: "col", class: className } : { scope: "col" }, text)),
+  );
   return HmrcDisplayFormat.scrollable(
     element("table", { class: "results-table" }, element("thead", {}, headerRow), element("tbody", {}, ...rows)),
   );
@@ -358,14 +362,34 @@ async function showChargeHistory(button, holder, documentId, request) {
   }
 }
 
+let historyRowsDrawn = 0;
+
 function chargeRow(charge, request) {
   const historyHolder = element("div", { class: "charge-history" });
+  historyRowsDrawn += 1;
+  const historyRowId = `chargeHistory${historyRowsDrawn}`;
+  const name = charge.documentDescription ? documentDescriptionText(charge.documentDescription) : formatText(charge.documentText);
+  const labels = {
+    show: siteText("itsa-account.show-history-of", "Show the history of {charge}", { charge: name }),
+    hide: siteText("itsa-account.hide-history-of", "Hide the history of {charge}", { charge: name }),
+  };
   const historyButton = element(
     "button",
-    { type: "button", class: "secondary-button charge-history-button" },
-    siteText("itsa-account.show-history", "Show history"),
+    { "type": "button", "class": "secondary-button charge-history-button", "aria-expanded": "false", "aria-controls": historyRowId },
+    labels.show,
   );
-  historyButton.addEventListener("click", () => showChargeHistory(historyButton, historyHolder, charge.documentId, request));
+  historyButton.addEventListener("click", async () => {
+    const row = document.getElementById(historyRowId);
+    if (historyButton.getAttribute("aria-expanded") === "true") {
+      row?.setAttribute("hidden", "");
+      historyButton.setAttribute("aria-expanded", "false");
+      historyButton.textContent = labels.show;
+      return;
+    }
+    historyButton.setAttribute("aria-expanded", "true");
+    historyButton.textContent = labels.hide;
+    await showChargeHistory(historyButton, historyHolder, charge.documentId, request);
+  });
   const description = element(
     "td",
     {},
@@ -399,7 +423,7 @@ function chargeRow(charge, request) {
       moneyCell(charge.latePaymentInterest?.interestOutstandingAmount),
       element("td", {}, charge.documentId ? historyButton : ""),
     ),
-    element("tr", { class: "charge-history-row", hidden: "" }, element("td", { colspan: "7" }, historyHolder)),
+    element("tr", { id: historyRowId, class: "charge-history-row", hidden: "" }, element("td", { colspan: "7" }, historyHolder)),
   ];
 }
 
