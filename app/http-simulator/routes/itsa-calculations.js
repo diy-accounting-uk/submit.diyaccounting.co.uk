@@ -13,7 +13,7 @@ import {
   getCalculationForScenario,
   getFinalDeclarationErrorForScenario,
 } from "../scenarios/itsa-calculations.js";
-import { applyAddOns } from "../scenarios/itsa-calculation-add-ons.js";
+import { ADD_ONS_CALCULATION_SCENARIO, applyAddOns } from "../scenarios/itsa-calculation-add-ons.js";
 
 const TRIGGER_CALCULATION_TYPES = ["in-year", "intent-to-finalise", "intent-to-amend"];
 const FINAL_DECLARATION_CALCULATION_TYPES = ["final-declaration", "confirm-amendment"];
@@ -24,10 +24,10 @@ const FINAL_DECLARATION_CALCULATION_TYPES = ["final-declaration", "confirm-amend
 // only in what the matching trigger call asked for.
 const triggeredCalculationTypes = new Map();
 
-// The scenarios whose calculation is worked from what has been filed: no scenario, STATEFUL and
-// DYNAMIC. The named examples (UK_SE_GIFTAID_EXAMPLE and the rest) stay as HMRC publishes them.
+// Only Submit's own scenario works the calculation from what has been filed. With no scenario,
+// DYNAMIC or a named example the read stays HMRC's published calculation, as the sandbox's does.
 function reflectsHeldAddOns(govTestScenario) {
-  return !govTestScenario || ["STATEFUL", "DYNAMIC"].includes(String(govTestScenario).toUpperCase());
+  return String(govTestScenario ?? "").toUpperCase() === ADD_ONS_CALCULATION_SCENARIO;
 }
 
 /**

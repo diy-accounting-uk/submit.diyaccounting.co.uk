@@ -16,6 +16,7 @@ import { apiEndpoint as reliefsEndpoint } from "@app/http-simulator/routes/itsa-
 import { apiEndpoint as stateBenefitsEndpoint } from "@app/http-simulator/routes/itsa-state-benefits.js";
 import { apiEndpoint as chargesEndpoint } from "@app/http-simulator/routes/itsa-charges.js";
 import { reset as resetState } from "@app/http-simulator/state/store.js";
+import { ADD_ONS_CALCULATION_SCENARIO } from "@app/http-simulator/scenarios/itsa-calculation-add-ons.js";
 
 const NINO = "AA123456A";
 const TAX_YEAR = "2025-26";
@@ -116,16 +117,27 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
   });
 
   test("a year with no add-ons keeps the calculation's own sections", async () => {
-    const response = await retrieveCalculation(app);
+    const response = await retrieveCalculation(app, ADD_ONS_CALCULATION_SCENARIO);
 
     expect(response.status).toBe(200);
     expect(Object.keys(response.body.calculation).sort()).toEqual(["allowancesAndDeductions", "endOfYearEstimate", "taxCalculation"]);
   });
 
-  test.each([[undefined], ["STATEFUL"], ["DYNAMIC"]])("the calculation read with scenario %s shows each add-on held", async (scenario) => {
+  test.each([[undefined], ["STATEFUL"], ["DYNAMIC"]])(
+    "the calculation read with HMRC's scenario %s stays HMRC's example",
+    async (scenario) => {
+      await fileEveryAddOn(app);
+
+      const { body } = await retrieveCalculation(app, scenario);
+
+      expect(Object.keys(body.calculation).sort()).toEqual(["allowancesAndDeductions", "endOfYearEstimate", "taxCalculation"]);
+    },
+  );
+
+  test("the calculation read under Submit's add-ons scenario shows each add-on held", async () => {
     const ids = await fileEveryAddOn(app);
 
-    const { body } = await retrieveCalculation(app, scenario);
+    const { body } = await retrieveCalculation(app, ADD_ONS_CALCULATION_SCENARIO);
     const sections = body.calculation;
 
     // The pay write also brings in the employment HMRC holds, whose tax to date is 1136.
@@ -164,9 +176,9 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
     const listed = await request(app).get(`/individuals/employments-income/${NINO}/${TAX_YEAR}`);
     const hmrcHeld = listed.body.employments[0].employmentId;
 
-    const before = await retrieveCalculation(app);
+    const before = await retrieveCalculation(app, ADD_ONS_CALCULATION_SCENARIO);
     await request(app).post(`/individuals/employments-income/${NINO}/${TAX_YEAR}/${hmrcHeld}/ignore`).set(SUSPEND).expect(200);
-    const after = await retrieveCalculation(app);
+    const after = await retrieveCalculation(app, ADD_ONS_CALCULATION_SCENARIO);
 
     expect(before.body.calculation.employmentAndPensionsIncome.employmentAndPensionsIncomeDetail[0]).toMatchObject({
       incomeSourceId: hmrcHeld,
@@ -188,7 +200,7 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
         },
       });
 
-    const { body } = await retrieveCalculation(app);
+    const { body } = await retrieveCalculation(app, ADD_ONS_CALCULATION_SCENARIO);
 
     expect(body.calculation.pensionContributionReliefs).toEqual({
       totalPensionContributionReliefs: 1500,
@@ -210,7 +222,7 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
       .put(`/individuals/reliefs/charitable-giving/${NINO}/${TAX_YEAR}`)
       .send({ giftAidPayments: { totalAmount: 333.33, amountTreatedAsPreviousTaxYear: 100, amountTreatedAsSpecifiedTaxYear: 50 } });
 
-    const { body } = await retrieveCalculation(app);
+    const { body } = await retrieveCalculation(app, ADD_ONS_CALCULATION_SCENARIO);
 
     // (333.33 - 100 + 50) x 1.25 = 354.16, shown as 354.
     expect(body.calculation.giftAid).toEqual({ grossGiftAidPayments: 354, rate: 20, giftAidTax: 70.8 });
@@ -232,7 +244,7 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
       .send({ amount: 2000, taxPaid: 150 })
       .expect(204);
 
-    const { body } = await retrieveCalculation(app);
+    const { body } = await retrieveCalculation(app, ADD_ONS_CALCULATION_SCENARIO);
 
     expect(body.calculation.savingsAndGainsIncome.ukSavingsAndGainsIncome[0]).toMatchObject({
       grossIncome: 150,
@@ -258,7 +270,7 @@ describe("http-simulator calculation retrieve with add-ons held", () => {
       .put(`/individuals/charges/high-income-child-benefit/${NINO}/${TAX_YEAR}`)
       .send({ amountOfChildBenefitReceived: 1331.2, numberOfChildren: 1 });
 
-    const { body } = await retrieveCalculation(app);
+    const { body } = await retrieveCalculation(app, ADD_ONS_CALCULATION_SCENARIO);
 
     // The example's business income is 15,000. Adjusted net income 65,000 is 5,000 over the
     // threshold: 25 steps of 200, so 25% of 1,331.20, 332 in whole pounds.

@@ -5,6 +5,8 @@
 // Gov-Test-Scenario handlers for the Individual Calculations v8.0 trigger, retrieve and final
 // declaration endpoints
 
+import { ADD_ONS_CALCULATION_SCENARIO } from "./itsa-calculation-add-ons.js";
+
 const triggerErrorScenarios = {
   NO_INCOME_SUBMISSIONS_EXIST: {
     status: 400,
@@ -186,7 +188,9 @@ export function getCalculationForScenario(scenario, nino, taxYear, calculationId
 
   const scenarioUpper = scenario.toUpperCase();
   if (scenarioUpper === "NOT_FOUND") return NOT_FOUND_RESPONSE;
-  if (scenarioUpper === "STATEFUL") return { calculation: ukSeSavingsExample(nino, taxYear, calculationId, calculationType) };
+  if (scenarioUpper === "STATEFUL" || scenarioUpper === ADD_ONS_CALCULATION_SCENARIO) {
+    return { calculation: ukSeSavingsExample(nino, taxYear, calculationId, calculationType) };
+  }
 
   const builder = retrieveScenarioBuilders[scenarioUpper];
   if (builder) return { calculation: builder(nino, taxYear, calculationId, calculationType) };

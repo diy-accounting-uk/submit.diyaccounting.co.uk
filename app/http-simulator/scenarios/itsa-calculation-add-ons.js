@@ -10,6 +10,10 @@
 import { getReliefOrCharge, heldStateBenefits, listCisDeductions, listIncomeRecords, getIncomeRecord } from "../state/store.js";
 import { childBenefitChargeOf, incomeTaxOn } from "./itsa-income-tax.js";
 
+// Submit's own scenario: the calculation read worked from what has been filed. HMRC's sandbox has
+// no such scenario; its DYNAMIC answers its published example with the tax year's dates.
+export const ADD_ONS_CALCULATION_SCENARIO = "SUBMIT_ADD_ONS_CALCULATION";
+
 const BASIC_RATE = 0.2;
 // Gift Aid is paid net of basic rate tax; the calculation shows the payments grossed up.
 const GIFT_AID_GROSS_UP = 1.25;

@@ -771,6 +771,8 @@ async function callHmrc({ step, method, url, headers, body, okStatuses, nino }) 
  * @param {(apiVersion: string, testScenario?: string) => Object} params.hmrcHeaders - the headers of every call, the access token and fraud prevention headers among them
  * @param {string} params.checkpointFile - where the vendor-state checkpoint id and the two business ids are kept between runs
  * @param {number} [params.calculationWaitMs] - the wait between the calculation trigger and its first read
+ * @param {string} [params.calculationRetrieveScenario] - the calculation read's Gov-Test-Scenario: HMRC's DYNAMIC, or the
+ *   simulator's SUBMIT_ADD_ONS_CALCULATION, under which its calculation is worked from what this run filed
  * @returns {Promise<{checkpointId: string, businessId: string, propertyBusinessId: string, finalCalculationId: string, calculation: Object, addOns: {figures: Object, ids: Object}}>}
  */
 export async function fileTaxYear({
@@ -780,6 +782,7 @@ export async function fileTaxYear({
   hmrcHeaders,
   checkpointFile,
   calculationWaitMs = CALCULATION_MIN_WAIT_MS,
+  calculationRetrieveScenario = CALCULATION_RETRIEVE_SCENARIO,
 }) {
   // Phase 3: reset the test user's stateful sandbox data and get both businesses ready to file
   // against. The checkpoint-create call answers 404 MATCHING_RESOURCE_NOT_FOUND against a NINO
@@ -1371,7 +1374,7 @@ export async function fileTaxYear({
       step: "calculation-retrieve-attempt",
       method: "GET",
       url: `${sandboxBase}/individuals/calculations/${nino}/self-assessment/${taxYear}/${finalCalculationId}`,
-      headers: hmrcHeaders("8.0", CALCULATION_RETRIEVE_SCENARIO),
+      headers: hmrcHeaders("8.0", calculationRetrieveScenario),
       okStatuses: [200, 404],
       nino,
     });
