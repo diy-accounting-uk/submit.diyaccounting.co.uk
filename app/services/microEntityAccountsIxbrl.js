@@ -44,6 +44,7 @@ import {
   revisionPage,
   companyInformationNote,
   shareNoun,
+  goingConcernParagraphs,
 } from "./accountsIxbrlCommon.js";
 import { recordFigure, recordTable } from "../lib/submissionRecord.js";
 import { accountsText } from "./accountsLanguage.js";
@@ -184,6 +185,8 @@ function withOptionalHeadings(balanceSheetYears) {
  * @param {"ordinaryShares"|"preferenceShares"|"deferredShares"|"otherShares"} [input.shareClass] - required when dormant
  * @param {number} [input.nominalValue] - pounds per share; required when dormant
  * @param {number} input.averageNumberOfEmployees
+ * @param {"going-concern"|"material-uncertainty"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty; the accounting policies note states it
+ * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, or the judgements made in the assessment
  * @param {string} input.directorName
  * @param {string} input.dateOfApproval - ISO date
  * @param {{originalDateOfApproval: string, nonCompliance: string, amendments: string}} [input.revision] - makes the document revised accounts that replace accounts already filed
@@ -323,6 +326,9 @@ export function buildMicroEntityAccounts(input) {
     columns.push(refs.priorInstant.slice(1));
   }
 
+  const goingConcern = goingConcernParagraphs(input, refs.current);
+  if (goingConcern) hiddenFacts.push(goingConcern.hiddenFact);
+  const goingConcernHtml = goingConcern ? `\n<h4>${accountsText("Going concern")}</h4>\n${goingConcern.html}` : "";
   const notes = [
     companyInformationNote(input, refs, { entityIdentifierXml, periodXml, additionalContexts }),
     {
@@ -333,7 +339,7 @@ export function buildMicroEntityAccounts(input) {
         accountsText(
           "These financial statements have been prepared in accordance with FRS 105 The Financial Reporting Standard applicable to the Micro-entities Regime.",
         ),
-      )}</p>`,
+      )}</p>${goingConcernHtml}`,
     },
     {
       title: accountsText("Employees"),

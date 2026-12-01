@@ -50,7 +50,8 @@
       "pinned": true,
       "note": "Not yet filed with this data. The authentication code is a placeholder, never the real code. The company is a dissolved Welsh company whose public register profile gives jurisdiction wales, and its number, name and registered office are the register entry for 12491160 as read; the test gateway checks no company data and persists nothing, and the endpoint reads the live profile for the Welsh check. All figures are synthetic, including the share capital of £100. The reserve moves from 34 by the year’s profit of 4,698 with no 2026 dividend."
     },
-    "documentLanguage": "cy"
+    "documentLanguage": "cy",
+    "goingConcernBasis": "going-concern"
   },
   {
     "name": "small-company-accounts-welsh",
@@ -82,6 +83,7 @@
       "filleted": false,
       "principalActivity": "cyflenwi meddalwedd busnes",
       "accountingPolicies": "Mae’r datganiadau ariannol wedi eu paratoi o dan y confensiwn cost hanesyddol.",
+      "goingConcernBasis": "going-concern",
       "goingConcernStatement": "Mae’r cyfarwyddwyr yn disgwyl y bydd gan y cwmni ddigon o adnoddau i barhau i weithredu yn y dyfodol rhagweladwy, felly mae’r datganiadau ariannol wedi eu paratoi ar sail busnes gweithredol.",
       "revenueRecognitionPolicy": "Trosiant yw’r swm sy’n dderbyniadwy am feddalwedd a gwasanaethau a ddarparwyd yn y flwyddyn, heb gynnwys TAW.",
       "tangibleFixedAssetsPolicy": "Mae asedau sefydlog diriaethol yn cael eu mesur ar gost llai dibrisiant cronedig. Mae offer cyfrifiadurol yn cael ei ddibrisio ar 33% y flwyddyn ar gost.",

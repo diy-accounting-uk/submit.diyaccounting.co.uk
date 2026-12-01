@@ -66,8 +66,13 @@ test("the small company page's policies, share capital note and advances carry t
     "href",
     "https://www.legislation.gov.uk/uksi/2008/409/schedule/1/paragraph/44",
   );
-  await expect(page.locator('label[for="goingConcernStatement"]')).toHaveText("Going concern (Schedule 1 paragraph 44)");
-  await expect(page.locator("#goingConcernStatement-hint")).toHaveCount(0);
+  await expect(page.locator('label[for="goingConcernStatement"]')).toHaveText("Going concern statement (Schedule 1 paragraph 11)");
+  await expect(page.locator("#goingConcernStatement-hint")).toContainText("With a material uncertainty, describe it");
+  await expect(page.locator("#goingConcernStatement-hint a")).toHaveAttribute(
+    "href",
+    "https://www.legislation.gov.uk/uksi/2008/409/schedule/1/paragraph/11",
+  );
+  await expect(page.locator("#revenueRecognitionPolicy-hint")).toHaveCount(0);
   await expect(page.locator("#morePolicies > p.hint a")).toHaveText("The accounts regulations, Schedule 1, paragraph 44");
   await expect(page.locator("#morePolicies > p.hint")).toContainText("under its own heading");
 
@@ -92,7 +97,7 @@ test("the small company page's policies, share capital note and advances carry t
   );
   await shoot(page, page.locator("#includeShareCapitalNote"), "small-share-capital");
   await page.locator("#morePolicies summary").click();
-  await shoot(page, page.locator("#goingConcernStatement"), "small-policies");
+  await shoot(page, page.locator("#revenueRecognitionPolicy"), "small-policies");
 });
 
 test("an advance row added on the small company page carries the reference and the note with its own ids", async ({ page }) => {

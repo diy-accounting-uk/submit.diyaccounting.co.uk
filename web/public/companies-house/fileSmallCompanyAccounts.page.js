@@ -57,7 +57,6 @@ const BALANCE_SHEET_INPUT_FIELDS = [
   "profitAndLossAccount",
 ];
 const POLICY_BOXES = [
-  "goingConcernStatement",
   "revenueRecognitionPolicy",
   "tangibleFixedAssetsPolicy",
   "propertyPlantEquipmentPolicy",
@@ -558,6 +557,7 @@ function buildAccountsPayload() {
       },
       ...(fixedAssetNote ? { fixedAssetNote } : {}),
       ...(intangibleAssetNote ? { intangibleAssetNote } : {}),
+      ...window.accountsFormSections.readGoingConcern(),
       ...readPolicies(),
       ...(controllingParty ? { controllingParty } : {}),
       ...(directorsAdvances ? { directorsAdvances } : {}),
@@ -679,6 +679,7 @@ async function handleAccountsFormSubmit(event) {
     showStatus(problem, "error");
     return;
   }
+  if (!window.accountsFormSections.requireGoingConcern()) return;
   if (!window.formErrors.requireChecked(STATEMENT_MESSAGES)) return;
 
   showLoading();

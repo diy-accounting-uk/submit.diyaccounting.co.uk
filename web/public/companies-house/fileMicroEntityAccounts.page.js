@@ -297,6 +297,7 @@ function buildAccountsPayload() {
       directorsResponsibilities: document.getElementById("statementDirectorsResponsibilities").checked,
       microEntityProvisions: document.getElementById("statementMicroEntityProvisions").checked,
     },
+    ...window.accountsFormSections.readGoingConcern(),
     ...(directorsAdvances ? { directorsAdvances } : {}),
     ...(revision ? { revision: revision.module.revisionRequest(revisionElements(), revision.source) } : {}),
   };
@@ -369,6 +370,7 @@ async function handleAccountsFormSubmit(event) {
     showStatus(capitalProblem, "error");
     return;
   }
+  if (!window.accountsFormSections.requireGoingConcern()) return;
   if (!window.formErrors.requireChecked(STATEMENT_MESSAGES)) return;
 
   showLoading();

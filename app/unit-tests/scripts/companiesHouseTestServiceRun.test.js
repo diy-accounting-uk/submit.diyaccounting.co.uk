@@ -413,6 +413,7 @@ describe("runCases against the Companies House XML Gateway simulator", () => {
         directorsResponsibilities: true,
         microEntityProvisions: true,
       },
+      goingConcernBasis: "going-concern",
       expectedOutcome: { status: "TERMINAL", pinned: true },
       ...overrides,
     });
