@@ -2880,6 +2880,51 @@ In accordance with your instructions, we have compiled these unaudited financial
               </div>
             </div>
           </section>
+          <section class="form-section" id="scheduleOneNotesSection">
+            <h3>Other notes</h3>
+            <p class="hint">Each note prints in the accounts when you fill it in. Leave a note empty when it does not apply.</p>
+            <div class="form-group">
+              <label for="creditorsAfterFiveYears">Creditors falling due after more than five years (£)</label>
+              <input type="text" id="creditorsAfterFiveYears" name="creditorsAfterFiveYears" inputmode="decimal" data-money="whole-pounds" aria-describedby="creditorsAfterFiveYears-hint" />
+              <p id="creditorsAfterFiveYears-hint" class="hint">The part of the creditors due after more than one year that is due after more than five years.</p>
+            </div>
+            <div class="form-group">
+              <label for="securedDebtsAmount">Debts secured on the company's assets (£)</label>
+              <input type="text" id="securedDebtsAmount" name="securedDebtsAmount" inputmode="decimal" data-money="whole-pounds" />
+            </div>
+            <div class="form-group">
+              <label for="securedDebtsSecurity">The security given for those debts</label>
+              <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="exceptionalItems">Exceptional items</label>
+              <textarea id="exceptionalItems" name="exceptionalItems" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="eventsAfterPeriod">Events after the reporting period</label>
+              <textarea id="eventsAfterPeriod" name="eventsAfterPeriod" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="parentUndertakingName">Name of the parent undertaking</label>
+              <input type="text" id="parentUndertakingName" name="parentUndertakingName" />
+            </div>
+            <div class="form-group">
+              <label for="parentUndertakingOffice">Registered office of the parent undertaking</label>
+              <input type="text" id="parentUndertakingOffice" name="parentUndertakingOffice" />
+            </div>
+            <div class="form-group">
+              <label for="relatedPartyTransactions">Related party transactions</label>
+              <textarea id="relatedPartyTransactions" name="relatedPartyTransactions" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="dividendsDeclared">Dividends declared in the period (£)</label>
+              <input type="text" id="dividendsDeclared" name="dividendsDeclared" inputmode="decimal" data-money="whole-pounds" />
+            </div>
+            <div class="form-group">
+              <label for="dividendsUnpaid">Of those, not yet paid at the balance sheet date (£)</label>
+              <input type="text" id="dividendsUnpaid" name="dividendsUnpaid" inputmode="decimal" data-money="whole-pounds" />
+            </div>
+          </section>
           <section class="form-section">
             <h3>Called up share capital</h3>
             <div class="form-group">

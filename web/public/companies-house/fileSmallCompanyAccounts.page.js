@@ -589,6 +589,7 @@ function buildAccountsPayload() {
       ...commitmentsPayload(),
       ...readPolicies(),
       ...(controllingParty ? { controllingParty } : {}),
+      ...readScheduleOneNotes(),
       ...(directorsAdvances ? { directorsAdvances } : {}),
       ...(directorsGuarantees ? { directorsGuarantees } : {}),
       ...(shareCapital ? { shareCapital } : {}),
@@ -647,6 +648,28 @@ function formProblem() {
 }
 
 // The share capital note, when its box is ticked.
+// The Schedule 1 notes the director typed; a note left empty is left out of the request.
+function readScheduleOneNotes() {
+  const pounds = (id) => window.parseMoneyInput(document.getElementById(id).value, { wholePounds: true }) ?? undefined;
+  const text = (id) => document.getElementById(id).value.trim();
+  const notes = {};
+  const creditorsAfterFiveYears = pounds("creditorsAfterFiveYears");
+  if (creditorsAfterFiveYears !== undefined) notes.creditorsAfterFiveYears = creditorsAfterFiveYears;
+  const securedAmount = pounds("securedDebtsAmount");
+  const security = text("securedDebtsSecurity");
+  if (securedAmount !== undefined || security) notes.securedDebts = { amount: securedAmount, security };
+  for (const field of ["exceptionalItems", "eventsAfterPeriod", "relatedPartyTransactions"]) {
+    if (text(field)) notes[field] = text(field);
+  }
+  const parentName = text("parentUndertakingName");
+  const parentOffice = text("parentUndertakingOffice");
+  if (parentName || parentOffice) notes.parentUndertaking = { name: parentName, ...(parentOffice ? { registeredOffice: parentOffice } : {}) };
+  const declared = pounds("dividendsDeclared");
+  const unpaid = pounds("dividendsUnpaid");
+  if (declared !== undefined || unpaid !== undefined) notes.dividends = { declared, ...(unpaid !== undefined ? { unpaidAtPeriodEnd: unpaid } : {}) };
+  return notes;
+}
+
 function readShareCapitalNote() {
   if (!document.getElementById("includeShareCapitalNote").checked) return undefined;
   return {
