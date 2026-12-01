@@ -5,41 +5,37 @@
 // Retrieves a business's Business Income Source Summary for a tax year from HMRC: the year-to-date
 // income, expenses and resulting profit or loss.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import {
-  API_VERSIONS,
-  INCOME_SUMMARY_ACTIVITY_ID,
-  paths,
-  publishReliefsActivity,
-  validateBusiness,
-  validateNinoAndTaxYear,
-} from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, INCOME_SUMMARY_ACTIVITY_ID, paths, validateBusiness } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  const { typeOfBusiness, businessId } = validateBusiness(fields, errorMessages);
-  return { nino, taxYear, typeOfBusiness, businessId };
+const TABLE_ENV = "HMRC_ITSA_INCOME_SUMMARY_GET_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "get", "/api/v1/hmrc/itsa/income-summary", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  const { typeOfBusiness, businessId } = validateBusiness(event.queryStringParameters || {}, errorMessages);
+  return { ...parameters, typeOfBusiness, businessId };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function getItsaIncomeSummary(payload) {
+  return callAddOnApi(payload, {
     method: "GET",
-    path: paths.incomeSummary(params),
-    acceptVersion: API_VERSIONS.incomeSummary,
-    context: requestContext,
+    path: paths.incomeSummary(payload),
+    version: API_VERSIONS.incomeSummary,
+    event: "itsa-income-summary-queried",
   });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  await publishReliefsActivity({ requestContext, event: "itsa-income-summary-queried", summary: "ITSA income summary queried" });
-  return { hmrcResponse, hmrcResponseBody, data: hmrcResponseBody || {} };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaIncomeSummaryGet.js",
-  method: "get",
-  route: "/api/v1/hmrc/itsa/income-summary",
-  asyncTableEnvName: "HMRC_ITSA_INCOME_SUMMARY_GET_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax income summary retrieve",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: getItsaIncomeSummary,
   activityId: INCOME_SUMMARY_ACTIVITY_ID,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: getItsaIncomeSummary });

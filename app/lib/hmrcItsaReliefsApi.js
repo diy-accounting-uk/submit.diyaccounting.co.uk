@@ -6,10 +6,7 @@
 // contributions and Gift Aid (Individuals Reliefs 3.0), state benefits (Individuals State
 // Benefits 2.0) and the High Income Child Benefit Charge (Individuals Charges 3.0).
 
-import { isValidIsoDate, isValidNino, isValidTaxYear } from "./hmrcValidation.js";
-import { serializeResponseHeaders } from "./httpResponseHelper.js";
-import { recordFiledReceipt } from "../services/filedReceipt.js";
-import { publishActivityEvent, resolveActorClass } from "./activityAlert.js";
+import { isValidIsoDate } from "./hmrcValidation.js";
 
 export const RELIEFS_ACTIVITY_ID = "itsa-reliefs";
 
@@ -100,16 +97,6 @@ function moneySection(section, fields, prefix, errorMessages) {
     .map((field) => [field, moneyField(section[field], `${prefix}.${field}`, errorMessages)])
     .filter(([, amount]) => amount !== undefined);
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
-}
-
-/** The NINO and the tax year every endpoint takes. */
-export function validateNinoAndTaxYear(fields, errorMessages) {
-  const { nino, taxYear } = fields;
-  if (!nino) errorMessages.push("Missing nino parameter");
-  if (nino && !isValidNino(nino)) errorMessages.push("Invalid nino format");
-  if (!taxYear) errorMessages.push("Missing taxYear parameter");
-  if (taxYear && !isValidTaxYear(taxYear)) errorMessages.push("Invalid taxYear format - must be YYYY-YY");
-  return { nino, taxYear };
 }
 
 export function validateBenefitId(fields, errorMessages) {
@@ -216,28 +203,4 @@ export function buildChildBenefitChargeBody(fields, errorMessages) {
   const body = { amountOfChildBenefitReceived, numberOfChildren };
   if (!isBlank(dateCeased)) body.dateCeased = dateCeased;
   return body;
-}
-
-/**
- * After an accepted write: store the receipt, under its kind, and publish the activity event.
- * @returns {Promise<string>} the receipt id
- */
-export async function recordReliefsReceipt({ requestContext, receiptKind, taxYear, receipt, hmrcResponse, event, summary }) {
-  const headers = Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers));
-  const receiptId = `${new Date().toISOString()}-${receiptKind}-${taxYear}`;
-  await recordFiledReceipt({
-    userSub: requestContext.userSub,
-    receiptId,
-    receipt: { taxYear, ...receipt, correlationId: headers["x-correlationid"] },
-    actor: resolveActorClass(),
-    receiptKind,
-    synthetic: requestContext.hmrcAccount === "synthetic",
-  });
-  await publishActivityEvent({ event, summary, userSub: requestContext.userSub });
-  return receiptId;
-}
-
-/** After an accepted read or delete: publish the activity event. */
-export async function publishReliefsActivity({ requestContext, event, summary }) {
-  await publishActivityEvent({ event, summary, userSub: requestContext.userSub });
 }

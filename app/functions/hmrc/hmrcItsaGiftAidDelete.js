@@ -4,33 +4,36 @@
 // app/functions/hmrc/hmrcItsaGiftAidDelete.js
 // Deletes a person's Gift Aid payments and gifts to charity for a tax year at HMRC.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import { API_VERSIONS, paths, publishReliefsActivity, RELIEFS_ACTIVITY_ID, validateNinoAndTaxYear } from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, paths, RELIEFS_ACTIVITY_ID } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  return { nino, taxYear };
+const TABLE_ENV = "HMRC_ITSA_GIFT_AID_DELETE_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "delete", "/api/v1/hmrc/itsa/gift-aid", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  return { ...parameters };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function deleteItsaGiftAid(payload) {
+  return callAddOnApi(payload, {
     method: "DELETE",
-    path: paths.giftAid(params),
-    acceptVersion: API_VERSIONS.reliefs,
-    context: requestContext,
+    path: paths.giftAid(payload),
+    version: API_VERSIONS.reliefs,
+    event: "itsa-gift-aid-deleted",
   });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  await publishReliefsActivity({ requestContext, event: "itsa-gift-aid-deleted", summary: "ITSA Gift Aid deleted" });
-  return { hmrcResponse, hmrcResponseBody, data: { statusCode: 204 } };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaGiftAidDelete.js",
-  method: "delete",
-  route: "/api/v1/hmrc/itsa/gift-aid",
-  asyncTableEnvName: "HMRC_ITSA_GIFT_AID_DELETE_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax Gift Aid delete",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: deleteItsaGiftAid,
   activityId: RELIEFS_ACTIVITY_ID,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: deleteItsaGiftAid });

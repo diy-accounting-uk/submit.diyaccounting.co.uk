@@ -4,41 +4,37 @@
 // app/functions/hmrc/hmrcItsaStateBenefitsDelete.js
 // Deletes a state benefit the person added for a tax year at HMRC.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import {
-  API_VERSIONS,
-  paths,
-  publishReliefsActivity,
-  RELIEFS_ACTIVITY_ID,
-  validateBenefitId,
-  validateNinoAndTaxYear,
-} from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, paths, RELIEFS_ACTIVITY_ID, validateBenefitId } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  const benefitId = validateBenefitId(fields, errorMessages);
-  return { nino, taxYear, benefitId };
+const TABLE_ENV = "HMRC_ITSA_STATE_BENEFITS_DELETE_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "delete", "/api/v1/hmrc/itsa/state-benefits", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  const benefitId = validateBenefitId(event.queryStringParameters || {}, errorMessages);
+  return { ...parameters, benefitId };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function deleteItsaStateBenefits(payload) {
+  return callAddOnApi(payload, {
     method: "DELETE",
-    path: paths.stateBenefit(params),
-    acceptVersion: API_VERSIONS.stateBenefits,
-    context: requestContext,
+    path: paths.stateBenefit(payload),
+    version: API_VERSIONS.stateBenefits,
+    event: "itsa-state-benefits-deleted",
   });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  await publishReliefsActivity({ requestContext, event: "itsa-state-benefits-deleted", summary: "ITSA state benefit deleted" });
-  return { hmrcResponse, hmrcResponseBody, data: { statusCode: 204 } };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaStateBenefitsDelete.js",
-  method: "delete",
-  route: "/api/v1/hmrc/itsa/state-benefits",
-  asyncTableEnvName: "HMRC_ITSA_STATE_BENEFITS_DELETE_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax state benefit delete",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: deleteItsaStateBenefits,
   activityId: RELIEFS_ACTIVITY_ID,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: deleteItsaStateBenefits });

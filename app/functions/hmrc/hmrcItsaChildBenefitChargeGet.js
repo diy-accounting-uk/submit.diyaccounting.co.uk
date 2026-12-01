@@ -4,37 +4,36 @@
 // app/functions/hmrc/hmrcItsaChildBenefitChargeGet.js
 // Retrieves a person's High Income Child Benefit Charge submission for a tax year from HMRC.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import { API_VERSIONS, paths, publishReliefsActivity, RELIEFS_ACTIVITY_ID, validateNinoAndTaxYear } from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, paths, RELIEFS_ACTIVITY_ID } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  return { nino, taxYear };
+const TABLE_ENV = "HMRC_ITSA_CHILD_BENEFIT_CHARGE_GET_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "get", "/api/v1/hmrc/itsa/child-benefit-charge", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  return { ...parameters };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function getItsaChildBenefitCharge(payload) {
+  return callAddOnApi(payload, {
     method: "GET",
-    path: paths.childBenefitCharge(params),
-    acceptVersion: API_VERSIONS.charges,
-    context: requestContext,
-  });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  await publishReliefsActivity({
-    requestContext,
+    path: paths.childBenefitCharge(payload),
+    version: API_VERSIONS.charges,
     event: "itsa-child-benefit-charge-queried",
-    summary: "ITSA Child Benefit charge queried",
   });
-  return { hmrcResponse, hmrcResponseBody, data: hmrcResponseBody || {} };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaChildBenefitChargeGet.js",
-  method: "get",
-  route: "/api/v1/hmrc/itsa/child-benefit-charge",
-  asyncTableEnvName: "HMRC_ITSA_CHILD_BENEFIT_CHARGE_GET_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax Child Benefit charge retrieve",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: getItsaChildBenefitCharge,
   activityId: RELIEFS_ACTIVITY_ID,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: getItsaChildBenefitCharge });

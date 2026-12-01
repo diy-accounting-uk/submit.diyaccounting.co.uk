@@ -4,33 +4,36 @@
 // app/functions/hmrc/hmrcItsaPensionReliefsDelete.js
 // Deletes the pension contributions a person claims relief on for a tax year at HMRC.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import { API_VERSIONS, paths, publishReliefsActivity, RELIEFS_ACTIVITY_ID, validateNinoAndTaxYear } from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, paths, RELIEFS_ACTIVITY_ID } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  return { nino, taxYear };
+const TABLE_ENV = "HMRC_ITSA_PENSION_RELIEFS_DELETE_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "delete", "/api/v1/hmrc/itsa/pension-reliefs", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  return { ...parameters };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function deleteItsaPensionReliefs(payload) {
+  return callAddOnApi(payload, {
     method: "DELETE",
-    path: paths.pensionReliefs(params),
-    acceptVersion: API_VERSIONS.reliefs,
-    context: requestContext,
+    path: paths.pensionReliefs(payload),
+    version: API_VERSIONS.reliefs,
+    event: "itsa-pension-reliefs-deleted",
   });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  await publishReliefsActivity({ requestContext, event: "itsa-pension-reliefs-deleted", summary: "ITSA pension reliefs deleted" });
-  return { hmrcResponse, hmrcResponseBody, data: { statusCode: 204 } };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaPensionReliefsDelete.js",
-  method: "delete",
-  route: "/api/v1/hmrc/itsa/pension-reliefs",
-  asyncTableEnvName: "HMRC_ITSA_PENSION_RELIEFS_DELETE_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax pension reliefs delete",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: deleteItsaPensionReliefs,
   activityId: RELIEFS_ACTIVITY_ID,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: deleteItsaPensionReliefs });

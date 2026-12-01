@@ -11,6 +11,8 @@ import { createLogger, context } from "../lib/logger.js";
 import {
   extractRequest,
   buildValidationError,
+  http200OkResponse,
+  http404NotFoundResponse,
   http401UnauthorizedResponse,
   http500ServerErrorResponse,
   getHeader,
@@ -34,6 +36,7 @@ import {
   buildHmrcHeaders,
 } from "./hmrcApi.js";
 import { enforceBundles } from "./bundleManagement.js";
+import { loadCatalogFromRoot, isActivityListedInEnvironment } from "./productCatalog.js";
 import { isValidNino, isValidTaxYear } from "../lib/hmrcValidation.js";
 import * as asyncApiServices from "./asyncApiServices.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
@@ -185,9 +188,10 @@ function hmrcFailureResponse(request, hmrcAccessToken, hmrcResponse, responseHea
  * @param {(event: object, errorMessages: string[]) => object} route.extractParameters - the route's
  *   parameters, built on addOnParameters
  * @param {(payload: object) => Promise<{hmrcResponse: object, data: object|null}>} route.send - the route's HMRC call
+ * @param {string} [route.activityId] - the catalogue activity that must be listed in this environment; when it is not, the route answers 404
  * @returns {(event: object) => Promise<object>}
  */
-export function addOnIngestHandler({ tableEnv, extractParameters, send }) {
+export function addOnIngestHandler({ tableEnv, extractParameters, send, activityId }) {
   return async function ingestHandler(event) {
     await initializeSalt();
     await detectVendorPublicIp();
@@ -195,12 +199,28 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send }) {
     const { request, requestId, traceparent, correlationId } = extractRequest(event);
     const tableName = process.env[tableEnv];
 
+    if (activityId) {
+      const activity = loadCatalogFromRoot().activities.find((candidate) => candidate.id === activityId);
+      if (!isActivityListedInEnvironment(activity, process.env.ENVIRONMENT_NAME)) {
+        return http404NotFoundResponse({
+          request,
+          message: "Not available in this environment",
+          error: { error: "not-available-in-environment" },
+        });
+      }
+    }
+
     let userSub;
     let bundleIds;
     try {
       ({ userSub, bundleIds } = await enforceBundles(event));
     } catch (error) {
       return http403ForbiddenFromBundleEnforcement(error, request);
+    }
+
+    // The API builds a HEAD route beside each GET route, for a page that warms the Lambda.
+    if (event?.requestContext?.http?.method === "HEAD") {
+      return http200OkResponse({ request, headers: { "Content-Type": "application/json" }, data: {} });
     }
 
     const { govClientHeaders, govClientErrorMessages } = buildFraudHeaders(event, { bundleIds });

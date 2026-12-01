@@ -244,10 +244,13 @@ function receiptPuts() {
 function buildEvent(testCase, { fields = {}, headers = {} } = {}) {
   const all = { nino: NINO, taxYear: TAX_YEAR, ...(testCase.fields || {}), ...fields };
   const params = Object.fromEntries(Object.entries(all).filter(([, value]) => value !== undefined));
-  return buildHmrcEvent({
-    ...(testCase.method === "GET" ? { body: undefined, queryStringParameters: params } : { body: params }),
+  const readsQuery = testCase.method === "GET" || testCase.method === "DELETE";
+  const event = buildHmrcEvent({
+    ...(readsQuery ? { body: undefined, queryStringParameters: params } : { body: params }),
     headers: { ...hmrcGrantHeader(), ...headers },
   });
+  event.requestContext.http.method = testCase.method;
+  return event;
 }
 
 function mockHmrcAnswer(testCase) {
@@ -384,6 +387,14 @@ describe("Income Tax reliefs add-on handlers", () => {
     );
     expect(response.statusCode).toBe(400);
     expect(JSON.parse(response.body).message).toMatch(/typeOfBusiness|businessId/);
+    expect(hmrcCalls()).toHaveLength(0);
+  });
+
+  test("a HEAD request warms the Lambda without calling HMRC", async () => {
+    const event = buildEvent(CASES[0]);
+    event.requestContext.http.method = "HEAD";
+    const response = await pensionReliefsGet.ingestHandler(event);
+    expect(response.statusCode).toBe(200);
     expect(hmrcCalls()).toHaveLength(0);
   });
 });

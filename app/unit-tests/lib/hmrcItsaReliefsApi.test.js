@@ -10,7 +10,6 @@ import {
   buildStateBenefitBody,
   hasNonUkCharities,
   validateBenefitId,
-  validateNinoAndTaxYear,
 } from "@app/lib/hmrcItsaReliefsApi.js";
 
 function build(builder, fields) {
@@ -128,13 +127,5 @@ describe("High Income Child Benefit Charge body", () => {
     ]);
     expect(build(buildChildBenefitChargeBody, { amountOfChildBenefitReceived: 1, numberOfChildren: 1.5 }).errorMessages).toHaveLength(1);
     expect(build(buildChildBenefitChargeBody, { numberOfChildren: 1 }).errorMessages).toEqual(["Missing amountOfChildBenefitReceived"]);
-  });
-});
-
-describe("NINO and tax year", () => {
-  test("names each missing or malformed one", () => {
-    const errorMessages = [];
-    validateNinoAndTaxYear({ nino: "AB1", taxYear: undefined }, errorMessages);
-    expect(errorMessages).toEqual(["Invalid nino format", "Missing taxYear parameter"]);
   });
 });

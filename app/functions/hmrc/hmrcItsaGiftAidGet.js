@@ -4,33 +4,36 @@
 // app/functions/hmrc/hmrcItsaGiftAidGet.js
 // Retrieves a person's Gift Aid payments and gifts to charity for a tax year from HMRC.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import { API_VERSIONS, paths, publishReliefsActivity, RELIEFS_ACTIVITY_ID, validateNinoAndTaxYear } from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, paths, RELIEFS_ACTIVITY_ID } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  return { nino, taxYear };
+const TABLE_ENV = "HMRC_ITSA_GIFT_AID_GET_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "get", "/api/v1/hmrc/itsa/gift-aid", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  return { ...parameters };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function getItsaGiftAid(payload) {
+  return callAddOnApi(payload, {
     method: "GET",
-    path: paths.giftAid(params),
-    acceptVersion: API_VERSIONS.reliefs,
-    context: requestContext,
+    path: paths.giftAid(payload),
+    version: API_VERSIONS.reliefs,
+    event: "itsa-gift-aid-queried",
   });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  await publishReliefsActivity({ requestContext, event: "itsa-gift-aid-queried", summary: "ITSA Gift Aid queried" });
-  return { hmrcResponse, hmrcResponseBody, data: hmrcResponseBody || {} };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaGiftAidGet.js",
-  method: "get",
-  route: "/api/v1/hmrc/itsa/gift-aid",
-  asyncTableEnvName: "HMRC_ITSA_GIFT_AID_GET_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax Gift Aid retrieve",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: getItsaGiftAid,
   activityId: RELIEFS_ACTIVITY_ID,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: getItsaGiftAid });

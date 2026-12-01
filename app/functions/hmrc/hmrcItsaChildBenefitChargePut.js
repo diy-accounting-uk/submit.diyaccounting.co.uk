@@ -4,51 +4,39 @@
 // app/functions/hmrc/hmrcItsaChildBenefitChargePut.js
 // Creates or amends a person's High Income Child Benefit Charge submission for a tax year with HMRC.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import {
-  API_VERSIONS,
-  buildChildBenefitChargeBody,
-  paths,
-  recordReliefsReceipt,
-  RELIEFS_ACTIVITY_ID,
-  validateNinoAndTaxYear,
-} from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, buildChildBenefitChargeBody, paths, RELIEFS_ACTIVITY_ID } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  const body = buildChildBenefitChargeBody({ ...fields, taxYear }, errorMessages);
-  return { nino, taxYear, body };
+const TABLE_ENV = "HMRC_ITSA_CHILD_BENEFIT_CHARGE_PUT_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "put", "/api/v1/hmrc/itsa/child-benefit-charge", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  const hmrcBody = buildChildBenefitChargeBody({ ...parameters.body, taxYear: parameters.taxYear }, errorMessages);
+  return { ...parameters, hmrcBody };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function putItsaChildBenefitCharge(payload) {
+  return callAddOnApi(payload, {
     method: "PUT",
-    path: paths.childBenefitCharge(params),
-    body: params.body,
-    acceptVersion: API_VERSIONS.charges,
-    context: requestContext,
-  });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  const receiptId = await recordReliefsReceipt({
-    requestContext,
+    path: paths.childBenefitCharge(payload),
+    version: API_VERSIONS.charges,
+    body: payload.hmrcBody,
     receiptKind: "itsa-child-benefit-charge",
-    taxYear: params.taxYear,
-    receipt: params.body,
-    hmrcResponse,
     event: "itsa-child-benefit-charge-filed",
-    summary: "ITSA Child Benefit charge filed",
   });
-  return { hmrcResponse, hmrcResponseBody, data: { ...(hmrcResponseBody || {}), receiptId } };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaChildBenefitChargePut.js",
-  method: "put",
-  route: "/api/v1/hmrc/itsa/child-benefit-charge",
-  asyncTableEnvName: "HMRC_ITSA_CHILD_BENEFIT_CHARGE_PUT_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax Child Benefit charge save",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: putItsaChildBenefitCharge,
   activityId: RELIEFS_ACTIVITY_ID,
-  writesReceipt: true,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: putItsaChildBenefitCharge });

@@ -4,37 +4,36 @@
 // app/functions/hmrc/hmrcItsaChildBenefitChargeDelete.js
 // Deletes a person's High Income Child Benefit Charge submission for a tax year at HMRC.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import { API_VERSIONS, paths, publishReliefsActivity, RELIEFS_ACTIVITY_ID, validateNinoAndTaxYear } from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, paths, RELIEFS_ACTIVITY_ID } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  return { nino, taxYear };
+const TABLE_ENV = "HMRC_ITSA_CHILD_BENEFIT_CHARGE_DELETE_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "delete", "/api/v1/hmrc/itsa/child-benefit-charge", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  return { ...parameters };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function deleteItsaChildBenefitCharge(payload) {
+  return callAddOnApi(payload, {
     method: "DELETE",
-    path: paths.childBenefitCharge(params),
-    acceptVersion: API_VERSIONS.charges,
-    context: requestContext,
-  });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  await publishReliefsActivity({
-    requestContext,
+    path: paths.childBenefitCharge(payload),
+    version: API_VERSIONS.charges,
     event: "itsa-child-benefit-charge-deleted",
-    summary: "ITSA Child Benefit charge deleted",
   });
-  return { hmrcResponse, hmrcResponseBody, data: { statusCode: 204 } };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaChildBenefitChargeDelete.js",
-  method: "delete",
-  route: "/api/v1/hmrc/itsa/child-benefit-charge",
-  asyncTableEnvName: "HMRC_ITSA_CHILD_BENEFIT_CHARGE_DELETE_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax Child Benefit charge delete",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: deleteItsaChildBenefitCharge,
   activityId: RELIEFS_ACTIVITY_ID,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: deleteItsaChildBenefitCharge });

@@ -4,51 +4,39 @@
 // app/functions/hmrc/hmrcItsaPensionReliefsPut.js
 // Creates or amends the pension contributions a person claims relief on for a tax year with HMRC.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import {
-  API_VERSIONS,
-  buildPensionReliefsBody,
-  paths,
-  recordReliefsReceipt,
-  RELIEFS_ACTIVITY_ID,
-  validateNinoAndTaxYear,
-} from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, buildPensionReliefsBody, paths, RELIEFS_ACTIVITY_ID } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  const body = buildPensionReliefsBody({ ...fields, taxYear }, errorMessages);
-  return { nino, taxYear, body };
+const TABLE_ENV = "HMRC_ITSA_PENSION_RELIEFS_PUT_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "put", "/api/v1/hmrc/itsa/pension-reliefs", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  const hmrcBody = buildPensionReliefsBody({ ...parameters.body, taxYear: parameters.taxYear }, errorMessages);
+  return { ...parameters, hmrcBody };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function putItsaPensionReliefs(payload) {
+  return callAddOnApi(payload, {
     method: "PUT",
-    path: paths.pensionReliefs(params),
-    body: params.body,
-    acceptVersion: API_VERSIONS.reliefs,
-    context: requestContext,
-  });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  const receiptId = await recordReliefsReceipt({
-    requestContext,
+    path: paths.pensionReliefs(payload),
+    version: API_VERSIONS.reliefs,
+    body: payload.hmrcBody,
     receiptKind: "itsa-pension-reliefs",
-    taxYear: params.taxYear,
-    receipt: params.body,
-    hmrcResponse,
     event: "itsa-pension-reliefs-filed",
-    summary: "ITSA pension reliefs filed",
   });
-  return { hmrcResponse, hmrcResponseBody, data: { ...(hmrcResponseBody || {}), receiptId } };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaPensionReliefsPut.js",
-  method: "put",
-  route: "/api/v1/hmrc/itsa/pension-reliefs",
-  asyncTableEnvName: "HMRC_ITSA_PENSION_RELIEFS_PUT_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax pension reliefs save",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: putItsaPensionReliefs,
   activityId: RELIEFS_ACTIVITY_ID,
-  writesReceipt: true,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: putItsaPensionReliefs });

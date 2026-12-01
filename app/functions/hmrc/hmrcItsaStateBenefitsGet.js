@@ -4,33 +4,36 @@
 // app/functions/hmrc/hmrcItsaStateBenefitsGet.js
 // Lists the state benefits HMRC holds and the person added for a tax year.
 
-import { createItsaAddOnHandlers, callHmrcItsaAddOn } from "../../lib/hmrcItsaAddOnHandler.js";
-import { API_VERSIONS, paths, publishReliefsActivity, RELIEFS_ACTIVITY_ID, validateNinoAndTaxYear } from "../../lib/hmrcItsaReliefsApi.js";
+import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi } from "../../services/itsaAddOnRequest.js";
+import { API_VERSIONS, paths, RELIEFS_ACTIVITY_ID } from "../../lib/hmrcItsaReliefsApi.js";
 
-function validateParams(fields, errorMessages) {
-  const { nino, taxYear } = validateNinoAndTaxYear(fields, errorMessages);
-  return { nino, taxYear };
+const TABLE_ENV = "HMRC_ITSA_STATE_BENEFITS_GET_ASYNC_REQUESTS_TABLE_NAME";
+
+/* v8 ignore start */
+export function apiEndpoint(app) {
+  registerLambdaRoute(app, "get", "/api/v1/hmrc/itsa/state-benefits", ingestHandler);
+}
+/* v8 ignore stop */
+
+export function extractAndValidateParameters(event, errorMessages) {
+  const parameters = addOnParameters(event, errorMessages);
+  return { ...parameters };
 }
 
-async function call(params, requestContext) {
-  const { hmrcResponse, hmrcResponseBody } = await callHmrcItsaAddOn({
+export function getItsaStateBenefits(payload) {
+  return callAddOnApi(payload, {
     method: "GET",
-    path: paths.stateBenefits(params),
-    acceptVersion: API_VERSIONS.stateBenefits,
-    context: requestContext,
+    path: paths.stateBenefits(payload),
+    version: API_VERSIONS.stateBenefits,
+    event: "itsa-state-benefits-queried",
   });
-  if (!hmrcResponse.ok) return { hmrcResponse, hmrcResponseBody, data: null };
-  await publishReliefsActivity({ requestContext, event: "itsa-state-benefits-queried", summary: "ITSA state benefits queried" });
-  return { hmrcResponse, hmrcResponseBody, data: hmrcResponseBody || {} };
 }
 
-export const { apiEndpoint, extractAndValidateParameters, ingestHandler, workerHandler } = createItsaAddOnHandlers({
-  sourceName: "app/functions/hmrc/hmrcItsaStateBenefitsGet.js",
-  method: "get",
-  route: "/api/v1/hmrc/itsa/state-benefits",
-  asyncTableEnvName: "HMRC_ITSA_STATE_BENEFITS_GET_ASYNC_REQUESTS_TABLE_NAME",
-  operationName: "Income Tax state benefits list",
+export const ingestHandler = addOnIngestHandler({
+  tableEnv: TABLE_ENV,
+  extractParameters: extractAndValidateParameters,
+  send: getItsaStateBenefits,
   activityId: RELIEFS_ACTIVITY_ID,
-  validateParams,
-  call,
 });
+export const workerHandler = addOnWorkerHandler({ tableEnv: TABLE_ENV, send: getItsaStateBenefits });
