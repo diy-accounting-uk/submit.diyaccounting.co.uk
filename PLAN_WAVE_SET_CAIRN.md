@@ -225,7 +225,7 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`.
 
-State: pending
+State: building ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305), AL43 (garnet 4969885fe), AL44 (anvil b43089868), HAS1 (bugle f6c1ecc62), the PII12 chain with CT35c (`claude/cairn-qy11-extras3` bf75542ee) and pii12-fix (609a53233). Garnet merges them onto its W4 head (`claude/garnet-integrate-w5`, then `claude/cairn-w05-int`) with the rolling gate; after W4 is gated, that head merges onto it and the laptop signs W5 as one landing.
 
 **W6** (from W5's gated tip; starts when cairn's spreadsheets set is on `main` and its diya-gl release is on npm)
 
