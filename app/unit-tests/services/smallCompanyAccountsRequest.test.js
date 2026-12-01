@@ -70,7 +70,10 @@ describe("services/smallCompanyAccountsRequest profit and loss format", () => {
     const { result, errors } = validate(body);
     expect(errors).toEqual([]);
     expect(result.profitAndLoss.current).toEqual(current);
-    const { errors: wrong } = validate({ ...body, profitAndLoss: { currentYear: { ...current, interestPayable: 1000 }, priorYear: current } });
+    const { errors: wrong } = validate({
+      ...body,
+      profitAndLoss: { currentYear: { ...current, interestPayable: 1000 }, priorYear: current },
+    });
     expect(wrong.join(" ")).toContain("profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable");
   });
 

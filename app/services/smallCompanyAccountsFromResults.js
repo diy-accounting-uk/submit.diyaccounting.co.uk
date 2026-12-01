@@ -337,7 +337,15 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   const prior = smallCompanyLinesFromOpeningBalance(scenario.opening_balance);
   const currentYear = roundSmallCompanyBalanceSheet(current);
   const priorYear = roundSmallCompanyBalanceSheet(prior);
-  const profitAndLoss = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
+  // The Company chart publishes none of the three Format 1 lines on its own: carriage and selling
+  // costs are administrative expenses, other operating income and grants are turnover, and loan and
+  // bank interest are administrative expenses. Each is 0, and the page note says where it sits.
+  const profitAndLoss = {
+    ...smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]),
+    distributionCosts: 0,
+    otherOperatingIncome: 0,
+    interestPayable: 0,
+  };
   const fixedAssetNote = fixedAssetNoteFromPublishedNotes(results.PubNotes);
 
   const scheduleOne = scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd);
@@ -345,6 +353,7 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   const notes = [
     "Whole pounds: capital and reserves is derived from the rounded sub-lines, and the profit and loss account is the remainder after share capital.",
     "The interest line is profit before tax less operating profit, so every profit and loss subtotal holds after rounding.",
+    "Distribution costs, other operating income and interest payable are 0: the book holds its selling and delivery costs and its loan and bank interest in administrative expenses, and its other operating income and grants in turnover. Move an amount onto its own line when the company shows it apart.",
     "The average number of employees is the count of the book's employees table; confirm it before filing.",
     priorYearProfitAndLoss
       ? "The prior year's profit and loss account is the one supplied with the request; the book publishes none."

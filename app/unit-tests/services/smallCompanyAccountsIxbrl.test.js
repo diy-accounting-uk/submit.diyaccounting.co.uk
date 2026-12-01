@@ -1647,7 +1647,11 @@ describe("the Format 1 lines for distribution costs, other operating income and 
   test("a Format 1 year with the three lines adds up and carries their facts", () => {
     expect(profitAndLossProblems(year)).toEqual([]);
     const xhtml = buildSmallCompanyAccounts({ ...WITH_COMPARATIVES, profitAndLoss: { current: year, prior: year } });
-    for (const concept of ["core:DistributionCosts", "core:OtherOperatingIncomeFormat1", "core:InterestPayableSimilarChargesFinanceCosts"]) {
+    for (const concept of [
+      "core:DistributionCosts",
+      "core:OtherOperatingIncomeFormat1",
+      "core:InterestPayableSimilarChargesFinanceCosts",
+    ]) {
       expect(xhtml.match(new RegExp(`name="${concept}"`, "g"))).toHaveLength(2);
     }
     expect(xhtml).toContain("Distribution costs");

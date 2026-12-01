@@ -367,7 +367,10 @@ export function profitAndLossProblems(stated) {
   const figures = withOptionalProfitAndLossLines(stated, 1);
   const problems = [];
   if (figures.grossProfit !== figures.turnover - figures.costOfSales) problems.push("grossProfit must equal turnover less costOfSales");
-  if (figures.operatingProfit !== figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome)
+  if (
+    figures.operatingProfit !==
+    figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome
+  )
     problems.push("operatingProfit must equal grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome");
   if (figures.profitBeforeTax !== figures.operatingProfit + figures.interestReceivable - figures.interestPayable)
     problems.push("profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable");
@@ -491,7 +494,8 @@ const FORMAT_DETAILS = {
 function profitAndLossPage({ heading, refs, current, prior, columns, format }) {
   const details = FORMAT_DETAILS[format];
   const printed = details.lines.filter(
-    (line) => format === 2 || !SMALL_COMPANY_OPTIONAL_PROFIT_AND_LOSS_LINES.includes(line) || current[line] !== 0 || (prior?.[line] ?? 0) !== 0,
+    (line) =>
+      format === 2 || !SMALL_COMPANY_OPTIONAL_PROFIT_AND_LOSS_LINES.includes(line) || current[line] !== 0 || (prior?.[line] ?? 0) !== 0,
   );
   const rows = printed.map((line) => {
     const { deduction, style } = details.rows[line];

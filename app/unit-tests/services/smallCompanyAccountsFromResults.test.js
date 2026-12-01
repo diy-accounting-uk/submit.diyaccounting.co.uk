@@ -348,3 +348,15 @@ describe("the registers of a Company book fill the Schedule 1 notes", () => {
     expect(xhtml).toContain('name="core:DividendsPaidOnShares"');
   });
 });
+
+describe("the Format 1 lines a Company book publishes within others", () => {
+  test("distribution costs, other operating income and interest payable are 0, and the page note says where each sits", async () => {
+    const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
+    const accounts = await deriveSmallCompanyAccounts({ book, lines });
+    expect(accounts.profitAndLoss.currentYear).toMatchObject({ distributionCosts: 0, otherOperatingIncome: 0, interestPayable: 0 });
+    expect(profitAndLossProblems(accounts.profitAndLoss.currentYear)).toEqual([]);
+    const note = accounts.notes.find((text) => text.startsWith("Distribution costs, other operating income and interest payable are 0"));
+    expect(note).toContain("administrative expenses");
+    expect(note).toContain("turnover");
+  });
+});
