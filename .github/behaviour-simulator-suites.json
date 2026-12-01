@@ -166,6 +166,11 @@
     "script": "test:itsaLossesAndClaimsBehaviour-simulator"
   },
   {
+    "id": "behaviour-test-simulator-itsa-reliefs",
+    "suite": "itsaReliefsBehaviour",
+    "script": "test:itsaReliefsBehaviour-simulator"
+  },
+  {
     "id": "behaviour-test-simulator-itsa-final-declaration",
     "suite": "itsaFinalDeclarationBehaviour",
     "script": "test:itsaFinalDeclarationBehaviour-simulator"

@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/public/lib/services/itsa-add-ons-service.js
-// The browser client of the Income Tax add-on routes (CIS deductions, other income, reliefs). Each
+// The browser client of the Income Tax add-on routes (CIS deductions, reliefs and benefits, year to date income). Each
 // call carries the HMRC grant and the fraud prevention headers, and a refusal is thrown as the
 // failure panel of hmrc-service.js reads it.
 
@@ -28,6 +28,13 @@ function failureReason(responseJson) {
  * @param {string} failure - what the person reads when the call fails
  * @returns {Promise<object>} the route's answer
  */
+// The server answers an HMRC refusal flat, {message, hmrcResponseCode, responseBody}; the failure
+// panel reads HMRC's status and codes under body.error, so the refusal carries them there too.
+function panelBodyOf(responseJson) {
+  if (typeof responseJson?.hmrcResponseCode !== "number" || responseJson.error) return responseJson;
+  return { ...responseJson, error: { hmrcResponseCode: responseJson.hmrcResponseCode, responseBody: responseJson.responseBody } };
+}
+
 export async function addOnRequest(method, path, fields, context, failure) {
   const { hmrcGrantId, govClientHeaders = {}, runFraudPreventionHeaderValidation = false, testScenario = null } = context;
   const headers = { "x-mcp-hmrc-grant": hmrcGrantId, "Content-Type": "application/json", ...govClientHeaders, "x-wait-time-ms": "0" };
@@ -58,7 +65,7 @@ export async function addOnRequest(method, path, fields, context, failure) {
         responseJson,
       );
     }
-    throw hmrcRequestFailure(`${failure}${failureReason(responseJson)}`, response, responseJson);
+    throw hmrcRequestFailure(`${failure}${failureReason(responseJson)}`, response, panelBodyOf(responseJson));
   }
   return responseJson;
 }
@@ -97,6 +104,163 @@ export function deleteCisDeductions(nino, taxYear, submissionId, context) {
   );
 }
 
+const RELIEFS_PATH = "/api/v1/hmrc/itsa";
+
+/** A business's year-to-date income, expenses and profit or loss; a business with no updates this year answers a failure whose status is 404. */
+export function getItsaIncomeSummary(nino, taxYear, typeOfBusiness, businessId, context) {
+  return addOnRequest(
+    "GET",
+    `${RELIEFS_PATH}/income-summary`,
+    { nino, taxYear, typeOfBusiness, businessId },
+    context,
+    siteText("itsa-reliefs.service-retrieve-income-summary", "Failed to retrieve the year to date figures."),
+  );
+}
+
+/** The pension contributions HMRC holds for a tax year. */
+export function getPensionReliefs(nino, taxYear, context) {
+  return addOnRequest(
+    "GET",
+    `${RELIEFS_PATH}/pension-reliefs`,
+    { nino, taxYear },
+    context,
+    siteText("itsa-reliefs.service-retrieve-pension", "Failed to retrieve pension contributions."),
+  );
+}
+
+/** Replace the pension contributions: pensionReliefs is HMRC's object of contribution groups. */
+export function putPensionReliefs(nino, taxYear, pensionReliefs, context) {
+  return addOnRequest(
+    "PUT",
+    `${RELIEFS_PATH}/pension-reliefs`,
+    { nino, taxYear, pensionReliefs },
+    context,
+    siteText("itsa-reliefs.service-save-pension", "Failed to save pension contributions."),
+  );
+}
+
+export function deletePensionReliefs(nino, taxYear, context) {
+  return addOnRequest(
+    "DELETE",
+    `${RELIEFS_PATH}/pension-reliefs`,
+    { nino, taxYear },
+    context,
+    siteText("itsa-reliefs.service-delete-pension", "Failed to delete pension contributions."),
+  );
+}
+
+/** The Gift Aid HMRC holds for a tax year. */
+export function getGiftAid(nino, taxYear, context) {
+  return addOnRequest(
+    "GET",
+    `${RELIEFS_PATH}/gift-aid`,
+    { nino, taxYear },
+    context,
+    siteText("itsa-reliefs.service-retrieve-gift-aid", "Failed to retrieve Gift Aid."),
+  );
+}
+
+/** Replace the Gift Aid: { giftAidPayments, gifts }. */
+export function putGiftAid(nino, taxYear, giftAid, context) {
+  return addOnRequest(
+    "PUT",
+    `${RELIEFS_PATH}/gift-aid`,
+    { nino, taxYear, giftAidPayments: giftAid.giftAidPayments, gifts: giftAid.gifts },
+    context,
+    siteText("itsa-reliefs.service-save-gift-aid", "Failed to save Gift Aid."),
+  );
+}
+
+export function deleteGiftAid(nino, taxYear, context) {
+  return addOnRequest(
+    "DELETE",
+    `${RELIEFS_PATH}/gift-aid`,
+    { nino, taxYear },
+    context,
+    siteText("itsa-reliefs.service-delete-gift-aid", "Failed to delete Gift Aid."),
+  );
+}
+
+/** The state benefits HMRC holds for a tax year. */
+export function getStateBenefits(nino, taxYear, context) {
+  return addOnRequest(
+    "GET",
+    `${RELIEFS_PATH}/state-benefits`,
+    { nino, taxYear },
+    context,
+    siteText("itsa-reliefs.service-retrieve-state-benefits", "Failed to retrieve state benefits."),
+  );
+}
+
+/** Add a state benefit: { benefitType, startDate, endDate }. */
+export function postStateBenefit(nino, taxYear, benefit, context) {
+  return addOnRequest(
+    "POST",
+    `${RELIEFS_PATH}/state-benefits`,
+    { nino, taxYear, benefitType: benefit.benefitType, startDate: benefit.startDate, endDate: benefit.endDate },
+    context,
+    siteText("itsa-reliefs.service-add-state-benefit", "Failed to add the state benefit."),
+  );
+}
+
+export function deleteStateBenefit(nino, taxYear, benefitId, context) {
+  return addOnRequest(
+    "DELETE",
+    `${RELIEFS_PATH}/state-benefits`,
+    { nino, taxYear, benefitId },
+    context,
+    siteText("itsa-reliefs.service-delete-state-benefit", "Failed to delete the state benefit."),
+  );
+}
+
+/** Set the amounts of one state benefit: { amount, taxPaid }. */
+export function putStateBenefitAmounts(nino, taxYear, benefitId, amounts, context) {
+  return addOnRequest(
+    "PUT",
+    `${RELIEFS_PATH}/state-benefit-amounts`,
+    { nino, taxYear, benefitId, amount: amounts.amount, taxPaid: amounts.taxPaid },
+    context,
+    siteText("itsa-reliefs.service-save-state-benefit-amounts", "Failed to save the state benefit amounts."),
+  );
+}
+
+/** The High Income Child Benefit Charge HMRC holds for a tax year. */
+export function getChildBenefitCharge(nino, taxYear, context) {
+  return addOnRequest(
+    "GET",
+    `${RELIEFS_PATH}/child-benefit-charge`,
+    { nino, taxYear },
+    context,
+    siteText("itsa-reliefs.service-retrieve-child-benefit-charge", "Failed to retrieve the High Income Child Benefit Charge."),
+  );
+}
+
+/** Replace the charge: { amountOfChildBenefitReceived, numberOfChildren, dateCeased }. */
+export function putChildBenefitCharge(nino, taxYear, charge, context) {
+  return addOnRequest(
+    "PUT",
+    `${RELIEFS_PATH}/child-benefit-charge`,
+    {
+      nino,
+      taxYear,
+      amountOfChildBenefitReceived: charge.amountOfChildBenefitReceived,
+      numberOfChildren: charge.numberOfChildren,
+      dateCeased: charge.dateCeased,
+    },
+    context,
+    siteText("itsa-reliefs.service-save-child-benefit-charge", "Failed to save the High Income Child Benefit Charge."),
+  );
+}
+
+export function deleteChildBenefitCharge(nino, taxYear, context) {
+  return addOnRequest(
+    "DELETE",
+    `${RELIEFS_PATH}/child-benefit-charge`,
+    { nino, taxYear },
+    context,
+    siteText("itsa-reliefs.service-delete-child-benefit-charge", "Failed to delete the High Income Child Benefit Charge."),
+  );
+}
 /** The UK dividends summary for a tax year. */
 export const getDividends = (nino, taxYear, context) =>
   addOnRequest(
@@ -246,6 +410,20 @@ if (typeof window !== "undefined") {
     createCisDeductions,
     amendCisDeductions,
     deleteCisDeductions,
+    getItsaIncomeSummary,
+    getPensionReliefs,
+    putPensionReliefs,
+    deletePensionReliefs,
+    getGiftAid,
+    putGiftAid,
+    deleteGiftAid,
+    getStateBenefits,
+    postStateBenefit,
+    deleteStateBenefit,
+    putStateBenefitAmounts,
+    getChildBenefitCharge,
+    putChildBenefitCharge,
+    deleteChildBenefitCharge,
     getDividends,
     saveDividends,
     deleteDividends,

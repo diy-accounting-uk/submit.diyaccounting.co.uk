@@ -1654,7 +1654,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 - **Use when:** an ITSA behaviour-test spec needs a shared init, fill, submit or verify step.
 - **Does:** behaviour-hmrc-itsa-steps.js exports 46 Playwright step helpers spanning business details, obligations, periods, annual summaries, calculation, final declaration and losses and claims. Eight ITSA behaviour test files share these helpers.
-- **Run:** `npm run test:itsaBusinessDetailsBehaviour-proxy`; `npm run test:itsaObligationsBehaviour-proxy`; `npm run test:itsaSelfEmploymentPeriodBehaviour-proxy`; `npm run test:itsaAnnualSubmissionBehaviour-proxy`; `npm run test:itsaUkPropertyPeriodBehaviour-proxy`; `npm run test:itsaUkPropertyAnnualSubmissionBehaviour-proxy`; `npm run test:itsaLossesAndClaimsBehaviour-proxy`; `npm run test:itsaFinalDeclarationBehaviour-proxy`
+- **Run:** `npm run test:itsaBusinessDetailsBehaviour-proxy`; `npm run test:itsaObligationsBehaviour-proxy`; `npm run test:itsaSelfEmploymentPeriodBehaviour-proxy`; `npm run test:itsaAnnualSubmissionBehaviour-proxy`; `npm run test:itsaUkPropertyPeriodBehaviour-proxy`; `npm run test:itsaUkPropertyAnnualSubmissionBehaviour-proxy`; `npm run test:itsaLossesAndClaimsBehaviour-proxy`; `npm run test:itsaReliefsBehaviour-proxy`; `npm run test:itsaFinalDeclarationBehaviour-proxy`
 - **Entry:** `behaviour-tests/steps/behaviour-hmrc-itsa-steps.js`
 - **Files:** behaviour-tests/steps/behaviour-hmrc-itsa-steps.js
 - **Keywords:** playwright steps, behaviour test helpers, itsa journeys, step definitions, init fill submit verify

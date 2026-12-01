@@ -591,6 +591,20 @@ paths = ["hmrc/itsa/foreignPropertyDetails.html"]
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
+# itsa-reliefs: pension contributions, Gift Aid, state benefits and the High Income Child Benefit
+# Charge for the final declaration. The final declaration carries the year's token, so these
+# writes cost nothing.
+[[activities]]
+id = "itsa-reliefs"
+name = "Income Tax reliefs and benefits (HMRC, preview)"
+display = "never"
+bundles = ["resident-se", "resident-pro"]
+tokenCost = 0
+metered = true
+paths = ["hmrc/itsa/reliefs.html"]
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
 # self-employed-calculation: the tax calculation page. It triggers a calculation at HMRC, which
 # needs write:self-assessment, and files nothing, so it costs nothing.
 [[activities]]

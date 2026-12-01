@@ -292,6 +292,7 @@ jobs:
             "${DEPLOYMENT_NAME}-app-HmrcStack" \
             "${DEPLOYMENT_NAME}-app-HmrcItsaStack" \
             "${DEPLOYMENT_NAME}-app-HmrcItsaPropertyStack" \
+            "${DEPLOYMENT_NAME}-app-HmrcItsaReliefsStack" \
             "${DEPLOYMENT_NAME}-app-HmrcItsaAddOnsStack" \
             "${DEPLOYMENT_NAME}-app-HmrcItsaAccountsStack" \
             "${DEPLOYMENT_NAME}-app-CompaniesHouseStack" \

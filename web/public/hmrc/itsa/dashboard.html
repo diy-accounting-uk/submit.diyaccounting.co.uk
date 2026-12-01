@@ -97,6 +97,21 @@
             >
           </div>
           <p id="yearTokenCost" class="hint"></p>
+          <div id="yearToDate" style="display: none">
+            <h3>Year to date</h3>
+            <p id="yearToDateTaxYear" class="hint"></p>
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th scope="col">Business</th>
+                  <th scope="col" class="money-column">Income</th>
+                  <th scope="col" class="money-column">Expenses</th>
+                  <th scope="col" class="money-column">Profit or loss</th>
+                </tr>
+              </thead>
+              <tbody id="yearToDateRows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -162,7 +177,15 @@
             <a href="income.html" class="secondary-button">Go to other income</a>
           </div>
           <div class="dashboard-step">
-            <h2>11. Losses and claims</h2>
+            <h2>11. Income Tax reliefs and benefits (HMRC, preview)</h2>
+            <p>
+              Record pension contributions, Gift Aid, state benefits and the High Income Child Benefit Charge for the tax year, so HMRC's
+              calculation includes them.
+            </p>
+            <a href="reliefs.html" class="secondary-button">Go to reliefs and benefits</a>
+          </div>
+          <div class="dashboard-step">
+            <h2>12. Losses and claims</h2>
             <p class="applicability">
               Applies if the picked business made a loss this year, or carries one from an earlier year. Every business's loss carries
               forward the same way; a sole trade can also carry sideways or back.
@@ -170,7 +193,7 @@
             <a href="lossesAndClaims.html" class="secondary-button">Go to losses and claims</a>
           </div>
           <div class="dashboard-step">
-            <h2>12. Tax liability adjustments</h2>
+            <h2>13. Tax liability adjustments</h2>
             <p class="applicability">
               Applies only if a carry-back claim was made in Losses and Claims. This is the second half of that claim - it tells HMRC what
               the carry-back saves.
@@ -178,18 +201,18 @@
             <a href="taxLiabilityAdjustments.html" class="secondary-button">Go to tax liability adjustments</a>
           </div>
           <div class="dashboard-step">
-            <h2>13. Tax calculation</h2>
+            <h2>14. Tax calculation</h2>
             <p>Request a calculation and see what the tax year owes, with one row per business.</p>
             <a href="taxCalculation.html" class="secondary-button">Go to tax calculation</a>
           </div>
           <div class="dashboard-step">
-            <h2>14. Final declaration</h2>
+            <h2>15. Final declaration</h2>
             <p>Read the calculation again, confirm it is complete and correct for every business, and file the return.</p>
             <a href="finalDeclaration.html" class="secondary-button">Go to final declaration</a>
           </div>
 
           <div class="dashboard-step">
-            <h2>15. Your Income Tax account</h2>
+            <h2>16. Your Income Tax account</h2>
             <p>See what you owe HMRC and when, your charges by tax year, your payments and how HMRC allocated them, and any penalties.</p>
             <a href="account.html" class="secondary-button">Go to your Income Tax account</a>
           </div>
@@ -210,11 +233,13 @@
     <script src="../../lib/form-errors.js"></script>
     <script src="../../lib/hmrc-scope-check.js"></script>
     <script type="module" src="../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../lib/services/itsa-add-ons-service.js"></script>
     <script src="../../widgets/entitlement-status.js"></script>
     <script src="../../widgets/auth-status.js"></script>
     <script src="../../widgets/status-messages.js"></script>
     <script src="../../widgets/signed-out-panel.js"></script>
     <script src="../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../lib/itsa-add-on-rejections.js"></script>
     <script src="dashboard.page.js"></script>
   </body>
 </html>

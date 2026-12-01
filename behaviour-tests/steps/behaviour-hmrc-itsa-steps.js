@@ -4,7 +4,7 @@
 // @capability HMRC-36 Provide ITSA behaviour-test step helpers
 // - **Use when:** an ITSA behaviour-test spec needs a shared init, fill, submit or verify step.
 // - **Does:** behaviour-hmrc-itsa-steps.js exports 46 Playwright step helpers spanning business details, obligations, periods, annual summaries, calculation, final declaration and losses and claims. Eight ITSA behaviour test files share these helpers.
-// - **Run:** `npm run test:itsaBusinessDetailsBehaviour-proxy`; `npm run test:itsaObligationsBehaviour-proxy`; `npm run test:itsaSelfEmploymentPeriodBehaviour-proxy`; `npm run test:itsaAnnualSubmissionBehaviour-proxy`; `npm run test:itsaUkPropertyPeriodBehaviour-proxy`; `npm run test:itsaUkPropertyAnnualSubmissionBehaviour-proxy`; `npm run test:itsaLossesAndClaimsBehaviour-proxy`; `npm run test:itsaFinalDeclarationBehaviour-proxy`
+// - **Run:** `npm run test:itsaBusinessDetailsBehaviour-proxy`; `npm run test:itsaObligationsBehaviour-proxy`; `npm run test:itsaSelfEmploymentPeriodBehaviour-proxy`; `npm run test:itsaAnnualSubmissionBehaviour-proxy`; `npm run test:itsaUkPropertyPeriodBehaviour-proxy`; `npm run test:itsaUkPropertyAnnualSubmissionBehaviour-proxy`; `npm run test:itsaLossesAndClaimsBehaviour-proxy`; `npm run test:itsaReliefsBehaviour-proxy`; `npm run test:itsaFinalDeclarationBehaviour-proxy`
 // - **Entry:** `behaviour-tests/steps/behaviour-hmrc-itsa-steps.js`
 // - **Files:** behaviour-tests/steps/behaviour-hmrc-itsa-steps.js
 // - **Keywords:** playwright steps, behaviour test helpers, itsa journeys, step definitions, init fill submit verify
@@ -1708,5 +1708,187 @@ export async function verifyItsaForeignPropertyAdjustmentResults(page, screensho
     });
     await expect(page.locator("#adjustmentResults")).toBeVisible();
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-foreign-property-adjustment-submitted.png`, readerView: true });
+  });
+}
+
+// Income Tax reliefs and benefits: pension contributions, Gift Aid, state benefits and the High
+// Income Child Benefit Charge. The dashboard links to the page, so the journey starts there.
+
+const RELIEFS_OUTCOMES = ["#pensionOutcome", "#giftAidOutcome", "#stateBenefitsOutcome", "#childBenefitOutcome"];
+
+export async function initItsaReliefs(page, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user opens the Income Tax reliefs and benefits page from the dashboard and sees the load form", async () => {
+    const origin = new URL(page.url()).origin;
+    await page.goto(`${origin}/hmrc/itsa/dashboard.html`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+    await page.waitForLoadState("networkidle");
+    await loggedClick(page, "a:has-text('Go to reliefs and benefits')", "Going to reliefs and benefits from the dashboard", {
+      screenshotPath,
+    });
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(500);
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-reliefs.png`, readerView: true });
+    await expect(page.locator("#itsaReliefsLoadForm")).toBeVisible();
+  });
+}
+
+export async function fillInItsaReliefsLoad(page, reliefsQuery = {}, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user fills in the reliefs and benefits load form", async () => {
+    const { hmrcNino, taxYear, testScenario, runFraudPreventionHeaderValidation } = reliefsQuery || {};
+    await loggedFill(page, "#nino", hmrcNino, "Entering National Insurance number", { screenshotPath });
+    if (taxYear) await loggedSelectOption(page, "#taxYear", taxYear, "the tax year", { screenshotPath });
+    await page.waitForTimeout(50);
+
+    if (testScenario || runFraudPreventionHeaderValidation) {
+      if (isSyntheticMode()) {
+        await page.waitForFunction(() => sessionStorage.getItem("hmrcAccount") === "synthetic", { timeout: 10000 });
+      }
+      await page.evaluate(() => {
+        sessionStorage.setItem("showDeveloperOptions", "true");
+        document.body.classList.add("developer-mode");
+        window.dispatchEvent(new CustomEvent("developer-mode-changed", { detail: { enabled: true } }));
+      });
+      await expect(page.locator("#developerSection")).toBeVisible({ timeout: 5000 });
+      if (testScenario) {
+        await loggedSelectOption(page, "#testScenario", String(testScenario), "a developer test scenario", { screenshotPath });
+      }
+      if (runFraudPreventionHeaderValidation) {
+        await page.locator("#runFraudPreventionHeaderValidation").check();
+      }
+    }
+
+    await loggedFocus(page, "#loadBtn", "Load button", { screenshotPath });
+    await expect(page.locator("#loadBtn")).toBeVisible();
+  });
+}
+
+export async function submitItsaReliefsLoadForm(page, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user submits the reliefs and benefits load form", async () => {
+    await Promise.all([
+      page.waitForURL(/.*/, { timeout: 15000 }),
+      loggedClick(page, "#loadBtn", "Submitting reliefs and benefits load form", { screenshotPath }),
+    ]);
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(500);
+  });
+}
+
+// What HMRC holds is not predictable, so this checks the four parts are shown and none reports a failed read.
+export async function verifyItsaReliefsLoaded(page, { taxYear } = {}, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user sees the four parts of the reliefs and benefits page, read from HMRC", async () => {
+    await waitForSuccessOrError(page, {
+      successSelector: "#reliefsSections",
+      description: "Reliefs and benefits sections",
+      timeout: 450_000,
+      screenshotPath,
+    });
+    await expect(page.locator("#reliefsSections")).toBeVisible();
+    if (taxYear) await expect(page.locator("#reliefsContext")).toContainText(taxYear);
+    for (const heading of ["Pension contributions", "Gift Aid", "State benefits", "High Income Child Benefit Charge"]) {
+      await expect(page.getByRole("heading", { name: heading, level: 2 })).toBeVisible();
+    }
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1000);
+    for (const outcome of RELIEFS_OUTCOMES) {
+      await expect(page.locator(`${outcome}[role="alert"]`), `${outcome} reports a failed read`).toHaveCount(0);
+    }
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-reliefs-loaded.png`, readerView: true });
+  });
+}
+
+async function expectReliefsOutcome(page, outcomeSelector, text, description, screenshotPath) {
+  await expect(page.locator(outcomeSelector), description).toContainText(text, { timeout: 120_000 });
+  await expect(page.locator("#failureDetail")).toHaveCount(0);
+  await takeScreenshot(page, {
+    path: `${screenshotPath}/${timestamp()}-${description.replace(/\W+/g, "-").toLowerCase()}.png`,
+    readerView: true,
+  });
+}
+
+export async function saveItsaReliefsPension(page, { regularPensionContributions }, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user saves pension contributions", async () => {
+    await loggedFill(page, "#pensionRegular", String(regularPensionContributions), "Entering regular pension contributions", {
+      screenshotPath,
+    });
+    await loggedClick(page, "#savePensionBtn", "Saving pension contributions", { screenshotPath });
+    await expectReliefsOutcome(page, "#pensionOutcome", "Saved to HMRC", "pension contributions saved", screenshotPath);
+    await expect(page.locator("#pensionRegular")).toHaveValue(Number(regularPensionContributions).toFixed(2));
+  });
+}
+
+export async function deleteItsaReliefsPension(page, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user deletes pension contributions", async () => {
+    await loggedClick(page, "#deletePensionBtn", "Deleting pension contributions", { screenshotPath });
+    await loggedClick(page, "#reliefsDeleteConfirm button:has-text('Yes, delete')", "Confirming the delete", { screenshotPath });
+    await expectReliefsOutcome(
+      page,
+      "#pensionOutcome",
+      "Deleted all pension contributions",
+      "pension contributions deleted",
+      screenshotPath,
+    );
+    await expect(page.locator("#pensionRegular")).toHaveValue("");
+  });
+}
+
+export async function saveItsaReliefsGiftAid(page, { totalAmount }, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user saves Gift Aid", async () => {
+    await loggedFill(page, "#giftTotal", String(totalAmount), "Entering total Gift Aid payments", { screenshotPath });
+    await loggedClick(page, "#saveGiftAidBtn", "Saving Gift Aid", { screenshotPath });
+    await expectReliefsOutcome(page, "#giftAidOutcome", "Saved to HMRC", "gift aid saved", screenshotPath);
+    await expect(page.locator("#giftTotal")).toHaveValue(Number(totalAmount).toFixed(2));
+  });
+}
+
+/**
+ * Adds a state benefit, sets its amounts, then deletes it. Returns the new benefit's id.
+ */
+export async function addSetAmountsAndDeleteItsaReliefsStateBenefit(
+  page,
+  { benefitType, startDate, amount },
+  screenshotPath = defaultScreenshotPath,
+) {
+  let benefitId;
+  await test.step("The user adds a state benefit", async () => {
+    await loggedSelectOption(page, "#benefitType", benefitType, "the benefit", { screenshotPath });
+    await loggedFill(page, "#benefitStartDate", startDate, "Entering the benefit start date", { screenshotPath });
+    await loggedClick(page, "#addBenefitBtn", "Adding the state benefit", { screenshotPath });
+    await expectReliefsOutcome(page, "#stateBenefitsOutcome", "State benefit added", "state benefit added", screenshotPath);
+  });
+
+  await test.step("The user sets the amounts of the benefit they added", async () => {
+    const added = page.locator(".benefit-item", { hasText: "Added by you" }).last();
+    await expect(added).toBeVisible();
+    benefitId = await added.getAttribute("data-benefit-id");
+    expect(benefitId, "the added benefit has an id").toBeTruthy();
+    await added.locator('input[data-field="amount"]').fill(String(amount));
+    await added.getByRole("button", { name: "Save amounts" }).click();
+    await expectReliefsOutcome(page, "#stateBenefitsOutcome", "Saved to HMRC", "state benefit amounts saved", screenshotPath);
+    await expect(page.locator(`.benefit-item[data-benefit-id="${benefitId}"] input[data-field="amount"]`)).toHaveValue(
+      Number(amount).toFixed(2),
+    );
+  });
+
+  await test.step("The user deletes the benefit they added", async () => {
+    await page.locator(`.benefit-item[data-benefit-id="${benefitId}"]`).getByRole("button", { name: "Delete this benefit" }).click();
+    await loggedClick(page, "#reliefsDeleteConfirm button:has-text('Yes, delete')", "Confirming the delete", { screenshotPath });
+    await expectReliefsOutcome(page, "#stateBenefitsOutcome", "and its amounts", "state benefit deleted", screenshotPath);
+    await expect(page.locator(`.benefit-item[data-benefit-id="${benefitId}"]`)).toHaveCount(0);
+  });
+  return benefitId;
+}
+
+export async function saveItsaReliefsChildBenefitCharge(
+  page,
+  { amountOfChildBenefitReceived, numberOfChildren },
+  screenshotPath = defaultScreenshotPath,
+) {
+  await test.step("The user saves the High Income Child Benefit Charge", async () => {
+    await loggedFill(page, "#childBenefitAmount", String(amountOfChildBenefitReceived), "Entering the Child Benefit received", {
+      screenshotPath,
+    });
+    await loggedFill(page, "#childBenefitChildren", String(numberOfChildren), "Entering the number of children", { screenshotPath });
+    await loggedClick(page, "#saveChildBenefitBtn", "Saving the High Income Child Benefit Charge", { screenshotPath });
+    await expectReliefsOutcome(page, "#childBenefitOutcome", "Saved to HMRC", "child benefit charge saved", screenshotPath);
+    await expect(page.locator("#childBenefitChildren")).toHaveValue(String(numberOfChildren));
   });
 }
