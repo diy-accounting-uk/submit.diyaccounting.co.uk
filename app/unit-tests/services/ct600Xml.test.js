@@ -581,6 +581,43 @@ async function schemaProblems(xml) {
   return result.valid ? [] : result.errors.map((error) => error.message);
 }
 
+describe("a return of 12 months validated against the schema", () => {
+  const envelopeOf = ({ boxes, ct600a }) =>
+    buildCt600IrEnvelope({ boxes, ct600a, accountsIxbrl: "<html>accounts</html>", computationsIxbrl: "<html>computations</html>" });
+
+  test("a return of 12 months validates against CT-2014-v1-994.xsd", async () => {
+    const result = boxesFor({ results, company: COMPANY });
+    expect(result.ct600a).toBeUndefined();
+    expect(await schemaProblems(envelopeOf(result))).toEqual([]);
+  });
+
+  test("a return with CT600A validates against CT-2014-v1-994.xsd", async () => {
+    const figures = {
+      ...ct600FiguresFromResults(results, {
+        profitAndLoss: { currentYear: smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]) },
+      }),
+      ...COMPANY,
+      directorsLoanOverdrawn: 15000,
+      loansToParticipators: {
+        releasedBeforeEnd: true,
+        loans: [
+          { name: "Carol Smith", amount: 12000 },
+          { name: "Smith & Sons Ltd", amount: 3000 },
+        ],
+        repayments: [
+          { name: "Carol Smith", date: "2026-06-30", repaid: 2000, releasedOrWrittenOff: 500 },
+          { name: "Smith & Sons Ltd", date: "2027-02-01", repaid: 1000, releasedOrWrittenOff: 0 },
+        ],
+      },
+    };
+    const result = deriveCt600FromFigures(figures, ltdTaxDataForPeriodEnd("2026-03-31"), { today: "2028-06-30" });
+    expect(result.ct600a).toBeDefined();
+    const xml = envelopeOf(result);
+    expect(xml).toContain("SupplementaryPages");
+    expect(await schemaProblems(xml)).toEqual([]);
+  });
+});
+
 describe("the two returns of a long period of account", () => {
   const LONG_FIGURES = {
     ...COMPANY,

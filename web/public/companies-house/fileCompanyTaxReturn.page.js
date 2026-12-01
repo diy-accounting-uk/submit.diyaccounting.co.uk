@@ -24,6 +24,7 @@ import {
   CT600_FORM_FIELDS,
   DONATIONS_PAID_FIELD,
   FIRST_PERIOD_START_FIELD,
+  OTHER_PAGES_FIELD,
   FIXED_ASSET_CLASSES,
   FIXED_ASSET_FIELDS,
   LOAN_ROW_FIELDS,
@@ -366,7 +367,34 @@ function checkboxGroup(field, target = field.id) {
   );
 }
 
+// What Submit does not file, with the link to HMRC's list of commercial software: the lists the page's
+// scope text already carries, from its last heading on.
+function notFiledContent() {
+  const heading = [...(document.getElementById("ct600Scope")?.querySelectorAll("h3") ?? [])].at(-1);
+  const nodes = [];
+  for (let node = heading; node; node = node.nextElementSibling) nodes.push(node.cloneNode(true));
+  return nodes;
+}
+
+function otherPagesGroup(field) {
+  const refusal = create("div", { id: "otherPagesRefusal", class: "form-group", role: "alert", hidden: "" });
+  return create("div", {}, choiceGroup(field), refusal);
+}
+
+// A Yes to the supplementary-page question shows what Submit does not file and offers no way on.
+function showOtherPagesRefusal(values) {
+  const refused = values[OTHER_PAGES_FIELD] === "yes";
+  const panel = element("otherPagesRefusal");
+  if (panel) {
+    if (refused && panel.hidden) panel.replaceChildren(...notFiledContent());
+    panel.hidden = !refused;
+  }
+  const preview = element("previewBtn");
+  if (preview) preview.disabled = refused;
+}
+
 function fieldGroup(field) {
+  if (field.id === OTHER_PAGES_FIELD) return otherPagesGroup(field);
   if (field.type === "choice") return choiceGroup(field);
   if (field.type === "dates") return datesGroup(field);
   if (field.type === "checkbox") return checkboxGroup(field);
@@ -2259,6 +2287,7 @@ function refresh() {
   updateLongPeriod(values);
   showLoanDetail(values);
   state.problems = evaluate(values);
+  showOtherPagesRefusal(values);
   renderWorkedTax(values);
   showTouchedErrors();
   updateSummary();

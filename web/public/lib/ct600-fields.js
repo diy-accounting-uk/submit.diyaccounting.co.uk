@@ -828,6 +828,13 @@ export function periodFieldId(id, part) {
 /** The question that confirms the first accounting period starts on the first day of the accounts. */
 export const FIRST_PERIOD_START_FIELD = "firstPeriodStart";
 
+export const OTHER_PAGES_FIELD = "otherPagesNeeded";
+
+export const OTHER_PAGES_REFUSAL = siteText(
+  "ch.ct600.other-pages-refusal",
+  "Submit does not file a return that needs a supplementary page other than CT600A, or a claim, election or statement sent as a PDF.",
+);
+
 export const FIRST_PERIOD_START_REFUSAL = siteText(
   "ch.ct600.first-period-start-refusal",
   "Submit files a long period when the first accounting period starts on the first day of the accounts.",
@@ -888,6 +895,20 @@ export const CT600_FORM_FIELDS = [
       "Box 4 lists co-operatives, community amateur sports clubs, housing associations and similar types. Most companies answer No.",
     ),
     focus: "companyTypeNo",
+  },
+  {
+    id: OTHER_PAGES_FIELD,
+    section: "company",
+    type: "choice",
+    label: siteText(
+      "ch.ct600.other-pages",
+      "Does the return need a supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF?",
+    ),
+    hint: siteText(
+      "ch.ct600.other-pages-hint",
+      "CT600B to CT600P cover, for example, controlled foreign companies, group and consortium relief, and research and development relief. Submit files CT600A only. Most companies answer No.",
+    ),
+    focus: "otherPagesNeededNo",
   },
   {
     id: "associatedCompanies",
@@ -2548,6 +2569,7 @@ export function figuresFromValues(values, company, workingSheet) {
     companyNumber: company.companyNumber,
     utr: String(values.utr ?? "").trim(),
     companyType: values.companyType === "yes" ? 1 : 0,
+    ...(values[OTHER_PAGES_FIELD] === "yes" ? { otherPagesNeeded: true } : {}),
     periodStart: values.periodStart,
     periodEnd: values.periodEnd,
     profitAndLoss: profitAndLoss.priorYear
@@ -3135,6 +3157,7 @@ function answerProblems(values, problem) {
 export function formProblems(values, { today = new Date().toISOString().slice(0, 10) } = {}) {
   const problems = [];
   const problem = (target, message, refusal = false) => problems.push({ target, message, refusal });
+  if (values[OTHER_PAGES_FIELD] === "yes") problem(OTHER_PAGES_FIELD, OTHER_PAGES_REFUSAL, true);
   amountProblems(values, problem);
   if (regimeOf(values) === "micro") {
     microBalanceSheetProblems(values, problem);

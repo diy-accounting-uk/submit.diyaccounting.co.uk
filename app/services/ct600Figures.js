@@ -155,6 +155,20 @@ function validText(value) {
   return typeof value === "string" && value.trim().length >= 2;
 }
 
+function otherPagesProblem(figures, problem) {
+  const answer = figures.otherPagesNeeded;
+  if (answer === undefined || answer === false) return;
+  if (answer !== true) {
+    problem("otherPagesNeeded", "Whether the return needs a supplementary page or a claim sent as a PDF must be yes or no");
+    return;
+  }
+  problem(
+    "otherPagesNeeded",
+    "A supplementary page other than CT600A, or a claim, election or statement sent as a PDF, is not filed here",
+    true,
+  );
+}
+
 /**
  * The checks on the figures themselves, before any tax is worked.
  *
@@ -175,6 +189,7 @@ function figureProblems(figures, { today } = {}) {
   if (companyType !== 0) {
     problem("companyType", `Company type ${companyType} is not filed here; only type 0 (none of the listed types) is`, true);
   }
+  otherPagesProblem(figures, problem);
   const associated = numberOrZero(figures.associatedCompanies);
   if (!Number.isInteger(associated) || associated < 0)
     problem("associatedCompanies", "Associated companies must be a whole number, 0 or more");
