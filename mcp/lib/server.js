@@ -143,7 +143,19 @@ const directorsAdvancesSchema = z
       balanceAtStart: z.number().describe("Whole pounds the director owed at the start of the period"),
       advanced: z.number().describe("Whole pounds advanced to the director in the period"),
       repaid: z.number().describe("Whole pounds the director repaid in the period"),
-      balanceAtEnd: z.number().describe("Whole pounds owed at the end: balanceAtStart plus advanced less repaid"),
+      writtenOff: z.number().optional().describe("Whole pounds the company wrote off in the period, when it wrote any off"),
+      waived: z.number().optional().describe("Whole pounds the company waived in the period, when it waived any"),
+      balanceAtEnd: z.number().describe("Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived"),
+      guarantees: z
+        .array(
+          z.object({
+            terms: z.string().describe("The main terms of a guarantee the company gave for the director"),
+            maximumLiability: z.number().describe("Whole pounds: the company's maximum liability under the guarantee"),
+            amountPaid: z.number().optional().describe("Whole pounds the company paid in fulfilling the guarantee in the period"),
+          }),
+        )
+        .optional()
+        .describe("Each guarantee the company gave for the director, at most ten"),
     }),
   )
   .optional()

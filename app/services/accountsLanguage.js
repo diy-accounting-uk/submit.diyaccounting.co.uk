@@ -152,6 +152,11 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Advanced": "Wedi’i roi ymlaen llaw",
   "Repaid": "Wedi’i ad-dalu",
   "Owed at end": "Yn ddyledus ar y diwedd",
+  "Written off": "Wedi’u dileu",
+  "Waived": "Wedi’u hepgor",
+  "Guarantees given for directors:": "Gwarantau a roddwyd ar ran cyfarwyddwyr:",
+  "{name}: {terms} Maximum liability £{maximum}.": "{name}: {terms} Uchafswm yr atebolrwydd £{maximum}.",
+  "Paid in fulfilling the guarantee in the year: £{paid}.": "Swm a dalwyd i gyflawni’r warant yn y flwyddyn: £{paid}.",
 
   // Small company statements (the TIS phrases "wedi eu paratoi", "yn unol â" and "darpariaethau",
   // with "drefn cwmnïau bach" in place of the micro-entity statement's "micro"; "adran 444(5A) o

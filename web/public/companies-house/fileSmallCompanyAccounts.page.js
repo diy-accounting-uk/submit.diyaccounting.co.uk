@@ -180,6 +180,7 @@ function readDirectorsAdvances() {
         advanced: pounds("advanced"),
         repaid: pounds("repaid"),
         balanceAtEnd: pounds("balanceAtEnd"),
+        ...window.accountsFormSections.readAdvanceWriteOffsAndGuarantee(row),
       };
     })
     .filter(Boolean);

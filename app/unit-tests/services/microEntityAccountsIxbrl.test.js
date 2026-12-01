@@ -778,6 +778,31 @@ describe("the accountants' report of a micro-entity", () => {
     test("a company whose directors owe nothing writes no note", () => {
       expect(buildMicroEntityAccounts(SAMPLE_INPUT)).not.toContain("Advances and credits to directors");
     });
+
+    test("shows an amount written off and a guarantee, the guarantee's terms and maximum liability tagged on the director's context", () => {
+      const xhtml = buildMicroEntityAccounts({
+        ...SAMPLE_INPUT,
+        directorsAdvances: [
+          { ...ADVANCE, repaid: 100, writtenOff: 50, guarantees: [{ terms: "A lease the director signed.", maximumLiability: 12000 }] },
+        ],
+      });
+      expect(xhtml).toContain('<th class="figure">Written off</th>');
+      expect(xhtml).toContain('<td class="figure positive">50</td>');
+      expect(xhtml).toMatch(
+        /name="direp:DescriptionSpecificGuaranteeItsTermsDirectors" contextRef="y2026-director-1-guarantee-1">A lease the director signed\.</,
+      );
+      expect(xhtml).toMatch(
+        /name="direp:MaximumLiabilityUnderSpecificGuaranteeDirectors" contextRef="e2026-director-1-guarantee-1"[^>]*>12,000</,
+      );
+      expect(xhtml).not.toContain("AmountPaidLiabilityIncurredInFulfillingSpecificGuaranteeDirectors");
+      expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+    });
+
+    test("a note with nothing written off, waived or guaranteed is the note it was", () => {
+      expect(buildMicroEntityAccounts({ ...SAMPLE_INPUT, directorsAdvances: [{ ...ADVANCE, waived: 0 }] })).toBe(
+        buildMicroEntityAccounts({ ...SAMPLE_INPUT, directorsAdvances: [ADVANCE] }),
+      );
+    });
   });
 });
 

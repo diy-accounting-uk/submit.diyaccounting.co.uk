@@ -19,6 +19,15 @@ export const MAX_ADVANCE_TERMS_LENGTH = 4000;
 
 export const DIRECTORS_ADVANCE_FIGURES = ["balanceAtStart", "advanced", "repaid", "balanceAtEnd"];
 
+// The amounts written off and waived in the year (section 413(3)(d) and (e)), which a row gives only when there are any.
+export const DIRECTORS_ADVANCE_OPTIONAL_FIGURES = ["writtenOff", "waived"];
+
+// The amounts of a guarantee given for a director (section 413(4)): the maximum liability, and any amount paid in fulfilling it.
+export const DIRECTORS_GUARANTEE_FIGURES = ["maximumLiability", "amountPaid"];
+
+// Each guarantee is a member of the taxonomy's typed specific guarantee dimension; a row gives at most this many.
+export const MAX_DIRECTORS_GUARANTEES = 10;
+
 export const SHARE_CLASSES = ["ordinaryShares", "preferenceShares", "deferredShares", "otherShares"];
 
 /**
@@ -36,14 +45,16 @@ export function sharesIssuedFor(calledUpShareCapital, nominalValue) {
 
 /**
  * What is wrong with the advances to directors rows.
- * @param {Array<{name: string, terms: string, balanceAtStart: number, advanced: number, repaid: number, balanceAtEnd: number}>} rows
+ * @param {Array<{name: string, terms: string, balanceAtStart: number, advanced: number, repaid: number, writtenOff?: number, waived?: number, balanceAtEnd: number, guarantees?: Array<{terms: string, maximumLiability: number, amountPaid?: number}>}>} rows
  * @param {{directorNames?: string[], signerName?: string, amountsOwedByDirectors?: number}} [accounts] -
  *   the directors the accounts name, when each advance must be to one of them; the director who signs
  *   micro-entity accounts, when each advance must be to them; the amounts owed by directors on the
  *   balance sheet, when the rows' closing balances must add up to it
  * @returns {Array<{rule: string, index?: number, name?: string, signer?: string, field?: string, expected?: number, total?: number, owed?: number}>}
  *   rules: "too-many-rows", "name-missing", "name-too-long", "terms-missing", "terms-too-long",
- *   "figure", "arithmetic", "same-director", "not-a-director", "not-the-signer", "sum"
+ *   "figure", "arithmetic", "same-director", "not-a-director", "not-the-signer", "sum",
+ *   "too-many-guarantees", "guarantee-terms-missing", "guarantee-terms-too-long", "guarantee-figure";
+ *   an arithmetic finding on a row with amounts written off or waived carries writtenOffOrWaived
  */
 export function directorsAdvancesFindings(rows, { directorNames, signerName, amountsOwedByDirectors } = {}) {
   const findings = [];
@@ -56,12 +67,20 @@ export function directorsAdvancesFindings(rows, { directorNames, signerName, amo
     for (const field of DIRECTORS_ADVANCE_FIGURES) {
       if (!Number.isInteger(row?.[field]) || row[field] < 0) findings.push({ rule: "figure", index, name, field });
     }
+    const givenOptional = DIRECTORS_ADVANCE_OPTIONAL_FIGURES.filter((field) => row?.[field] !== undefined);
+    for (const field of givenOptional) {
+      if (!Number.isInteger(row[field]) || row[field] < 0) findings.push({ rule: "figure", index, name, field });
+    }
     if (terms.trim() === "") findings.push({ rule: "terms-missing", index, name });
     else if (terms.length > MAX_ADVANCE_TERMS_LENGTH) findings.push({ rule: "terms-too-long", index, name });
-    if (DIRECTORS_ADVANCE_FIGURES.every((field) => Number.isInteger(row?.[field]))) {
-      const expected = row.balanceAtStart + row.advanced - row.repaid;
-      if (expected !== row.balanceAtEnd) findings.push({ rule: "arithmetic", index, name, expected });
+    if ([...DIRECTORS_ADVANCE_FIGURES, ...givenOptional].every((field) => Number.isInteger(row?.[field]))) {
+      const writtenOffOrWaived = givenOptional.reduce((sum, field) => sum + row[field], 0);
+      const expected = row.balanceAtStart + row.advanced - row.repaid - writtenOffOrWaived;
+      if (expected !== row.balanceAtEnd) {
+        findings.push({ rule: "arithmetic", index, name, expected, ...(writtenOffOrWaived > 0 ? { writtenOffOrWaived: true } : {}) });
+      }
     }
+    findings.push(...guaranteeFindings(row?.guarantees, index, name));
     if (name && rows.slice(0, index).some((earlier) => earlier?.name === name)) findings.push({ rule: "same-director", index, name });
     if (directorNames && name && !directorNames.includes(name)) findings.push({ rule: "not-a-director", index, name });
     if (signerName !== undefined && name && name !== signerName) findings.push({ rule: "not-the-signer", index, name, signer: signerName });
@@ -69,6 +88,26 @@ export function directorsAdvancesFindings(rows, { directorNames, signerName, amo
   if (Number.isInteger(amountsOwedByDirectors) && (rows.length > 0 || amountsOwedByDirectors > 0)) {
     const total = rows.reduce((sum, row) => sum + (Number.isInteger(row?.balanceAtEnd) ? row.balanceAtEnd : 0), 0);
     if (total !== amountsOwedByDirectors) findings.push({ rule: "sum", total, owed: amountsOwedByDirectors });
+  }
+  return findings;
+}
+
+// What is wrong with the guarantees a row gives for its director: each with its terms and whole
+// pounds that are not negative, the amount paid only when there is one.
+function guaranteeFindings(guarantees, index, name) {
+  if (guarantees === undefined) return [];
+  if (!Array.isArray(guarantees)) return [{ rule: "guarantee-terms-missing", index, name }];
+  const findings = [];
+  if (guarantees.length > MAX_DIRECTORS_GUARANTEES) findings.push({ rule: "too-many-guarantees", index, name });
+  for (const guarantee of guarantees) {
+    const terms = typeof guarantee?.terms === "string" ? guarantee.terms : "";
+    if (terms.trim() === "") findings.push({ rule: "guarantee-terms-missing", index, name });
+    else if (terms.length > MAX_ADVANCE_TERMS_LENGTH) findings.push({ rule: "guarantee-terms-too-long", index, name });
+    for (const field of DIRECTORS_GUARANTEE_FIGURES) {
+      const value = guarantee?.[field];
+      if (field === "amountPaid" && value === undefined) continue;
+      if (!Number.isInteger(value) || value < 0) findings.push({ rule: "guarantee-figure", index, name, field });
+    }
   }
   return findings;
 }
@@ -135,10 +174,39 @@ export function noteFindingSentence(finding, { calledUpShareCapital } = {}) {
         { name, limit: MAX_ADVANCE_TERMS_LENGTH },
       );
     case "arithmetic":
+      if (finding.writtenOffOrWaived) {
+        return siteText(
+          "ch.notes.arithmetic-written-off",
+          "The advance to {name} does not add up: owed at the start, plus advanced, less repaid, written off and waived is £{expected}, so owed at the end is £{expected}.",
+          { name, expected: finding.expected },
+        );
+      }
       return siteText(
         "ch.notes.arithmetic",
         "The advance to {name} does not add up: owed at the start, plus advanced, less repaid is £{expected}, so owed at the end is £{expected}.",
         { name, expected: finding.expected },
+      );
+    case "too-many-guarantees":
+      return siteText("ch.notes.too-many-guarantees", "The note gives at most {limit} guarantees for {name}.", {
+        limit: MAX_DIRECTORS_GUARANTEES,
+        name,
+      });
+    case "guarantee-terms-missing":
+      return siteText("ch.notes.guarantee-terms-missing", "Give the main terms of the guarantee given for {name}.", { name });
+    case "guarantee-terms-too-long":
+      return siteText(
+        "ch.notes.guarantee-terms-too-long",
+        "The main terms of the guarantee given for {name} are at most {limit} characters.",
+        {
+          name,
+          limit: MAX_ADVANCE_TERMS_LENGTH,
+        },
+      );
+    case "guarantee-figure":
+      return siteText(
+        "ch.notes.guarantee-figure",
+        "The amounts of the guarantee given for {name} are whole pounds, and none is less than nothing.",
+        { name },
       );
     case "same-director":
       return siteText(

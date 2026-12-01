@@ -427,6 +427,47 @@ test.describe("File small company accounts page", () => {
     await expect(removeButtons).toHaveCount(0);
   });
 
+  test("each advance row takes its own amounts written off and waived and its own guarantee, and only a row that has them sends them", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    await expect(page.locator(".advances-from-records")).toContainText("Filling the form from your records leaves the amounts written off");
+    await page.click("#addDirectorsAdvance");
+    const rows = page.locator(".directors-advance-row");
+    await expect(rows.nth(1).locator("#directorsGuaranteeTerms-2")).toHaveCount(1);
+    await expect(rows.nth(1).locator('label[for="directorsAdvanceWaived-2"]')).toHaveCount(1);
+    const fill = async (row, values) => {
+      for (const [field, value] of Object.entries(values)) await row.locator(`[data-advance-field="${field}"]`).fill(value);
+    };
+    await fill(rows.nth(0), {
+      name: "Alex Jones",
+      terms: "Interest free",
+      balanceAtStart: "500",
+      repaid: "100",
+      waived: "150",
+      balanceAtEnd: "250",
+    });
+    await rows.nth(1).locator("summary").click();
+    await fill(rows.nth(1), {
+      name: "Alan James Morgan",
+      terms: "Interest free",
+      advanced: "300",
+      balanceAtEnd: "300",
+      guaranteeTerms: "The director's car finance, to 2028.",
+      guaranteeMaximumLiability: "9,000",
+    });
+    const advances = await page.evaluate(() => readDirectorsAdvances());
+    expect(advances[0]).toMatchObject({ name: "Alex Jones", waived: 150, balanceAtEnd: 250 });
+    expect(advances[0]).not.toHaveProperty("guarantees");
+    expect(advances[0]).not.toHaveProperty("writtenOff");
+    expect(advances[1]).toMatchObject({
+      name: "Alan James Morgan",
+      guarantees: [{ terms: "The director's car finance, to 2028.", maximumLiability: 9000 }],
+    });
+    expect(advances[1].guarantees[0]).not.toHaveProperty("amountPaid");
+    expect(advances[1]).not.toHaveProperty("waived");
+  });
+
   test("a second director's advance takes its own row, reaches the request, and the accounts it builds carry both back", async ({
     page,
   }) => {

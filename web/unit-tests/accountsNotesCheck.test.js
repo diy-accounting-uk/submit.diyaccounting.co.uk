@@ -102,3 +102,48 @@ describe("the note on advances when the balance sheet shows amounts owed by dire
     expect(directorsAdvancesMissing([{ name: "Alex Jones" }], [100])).toBe(false);
   });
 });
+
+describe("the amounts written off or waived, and the guarantees, of an advance", () => {
+  test("take the amounts written off and waived off the closing balance, and name them when it does not add up", () => {
+    expect(directorsAdvancesFindings([{ ...ROW, writtenOff: 100, waived: 50, balanceAtEnd: 350 }])).toEqual([]);
+    expect(directorsAdvancesFindings([{ ...ROW, waived: 50 }])).toEqual([
+      { rule: "arithmetic", index: 0, name: "Alex Jones", expected: 450, writtenOffOrWaived: true },
+    ]);
+    expect(noteFindingSentence({ rule: "arithmetic", name: "Alex Jones", expected: 450, writtenOffOrWaived: true })).toBe(
+      "The advance to Alex Jones does not add up: owed at the start, plus advanced, less repaid, written off and waived is £450, so owed at the end is £450.",
+    );
+    expect(rules(directorsAdvancesFindings([{ ...ROW, writtenOff: -1, balanceAtEnd: 501 }]))).toEqual(["figure"]);
+  });
+
+  test("need each guarantee's terms and whole pounds, the amount paid only when there is one", () => {
+    const guaranteed = (guarantees) => ({ ...ROW, guarantees });
+    expect(directorsAdvancesFindings([guaranteed([{ terms: "A lease", maximumLiability: 1000 }])])).toEqual([]);
+    expect(rules(directorsAdvancesFindings([guaranteed([{ terms: "", maximumLiability: 1000 }])]))).toEqual(["guarantee-terms-missing"]);
+    expect(rules(directorsAdvancesFindings([guaranteed([{ terms: "A lease", maximumLiability: 10.5, amountPaid: -1 }])]))).toEqual([
+      "guarantee-figure",
+      "guarantee-figure",
+    ]);
+    expect(
+      rules(directorsAdvancesFindings([guaranteed(Array.from({ length: 11 }, () => ({ terms: "A lease", maximumLiability: 1 })))])),
+    ).toEqual(["too-many-guarantees"]);
+    expect(noteFindingSentence({ rule: "guarantee-terms-missing", name: "Alex Jones" })).toBe(
+      "Give the main terms of the guarantee given for Alex Jones.",
+    );
+  });
+
+  test("the accounts route reads them trimmed, and leaves a row without them as it was", () => {
+    const errors = [];
+    const [row] = readDirectorsAdvances(
+      [{ ...ROW, waived: "50", balanceAtEnd: 450, guarantees: [{ terms: " A lease ", maximumLiability: "1000" }] }],
+      "directorsAdvances",
+      errors,
+      {},
+    );
+    expect(errors).toEqual([]);
+    expect(row).toEqual({ ...ROW, waived: 50, balanceAtEnd: 450, guarantees: [{ terms: "A lease", maximumLiability: 1000 }] });
+    expect(readDirectorsAdvances([ROW], "directorsAdvances", [], {})).toEqual([ROW]);
+    const refused = [];
+    readDirectorsAdvances([{ ...ROW, guarantees: [{ terms: "", maximumLiability: 1 }] }], "directorsAdvances", refused, {});
+    expect(refused).toEqual(["directorsAdvances[0].guarantees: each guarantee needs its terms"]);
+  });
+});

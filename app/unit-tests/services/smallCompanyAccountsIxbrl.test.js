@@ -1228,6 +1228,51 @@ describe("the advances to directors note of a small company", () => {
     expect(xhtml).not.toContain("Advances and credits to directors");
     expect(xhtml).not.toContain("AmountsOwedByDirectors");
   });
+
+  test("shows an amount waived in its own column, and a guarantee with its terms, maximum liability and amount paid as tagged facts", () => {
+    const xhtml = buildSmallCompanyAccounts(
+      owingInput({
+        directorsAdvances: [
+          {
+            ...ADVANCE,
+            advanced: 1000,
+            waived: 200,
+            guarantees: [{ terms: "The director's bank overdraft, to 31 March 2027.", maximumLiability: 5000, amountPaid: 250 }],
+          },
+        ],
+      }),
+    );
+    expect(xhtml).toContain('<th class="figure">Waived</th>');
+    expect(xhtml).not.toContain('<th class="figure">Written off</th>');
+    expect(xhtml).toContain('<td class="figure positive">200</td>');
+    expect(xhtml).toContain("Guarantees given for directors:");
+    expect(xhtml).toMatch(
+      /name="direp:DescriptionSpecificGuaranteeItsTermsDirectors" contextRef="y2026-director-1-guarantee-1">The director's bank overdraft, to 31 March 2027\.</,
+    );
+    expect(nonFractionValue(xhtml, "direp:MaximumLiabilityUnderSpecificGuaranteeDirectors", "e2026-director-1-guarantee-1")).toBe(5000);
+    expect(
+      nonFractionValue(xhtml, "direp:AmountPaidLiabilityIncurredInFulfillingSpecificGuaranteeDirectors", "y2026-director-1-guarantee-1"),
+    ).toBe(250);
+    expect(xhtml).toContain("SpecificGuaranteeDirectorsGroupingDimension.domain>1<");
+    const concepts = new Set(loadFrcTaxonomyConcepts());
+    for (const name of factNames(xhtml).filter((fact) => /Guarantee/.test(fact))) expect(concepts.has(name), name).toBe(true);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("a note with nothing written off, waived or guaranteed is the note it was", () => {
+    const plain = buildSmallCompanyAccounts(owingInput());
+    expect(buildSmallCompanyAccounts(owingInput({ directorsAdvances: [{ ...ADVANCE, writtenOff: 0, waived: 0, guarantees: [] }] }))).toBe(
+      plain,
+    );
+    expect(plain).not.toContain("Guarantee");
+    expect(plain).not.toContain("Waived");
+  });
+
+  test("refuses an advance whose amount written off does not take it to the closing balance", () => {
+    expect(() => buildSmallCompanyAccounts(owingInput({ directorsAdvances: [{ ...ADVANCE, writtenOff: 100 }] }))).toThrow(
+      /balanceAtEnd must equal balanceAtStart plus advanced less repaid, writtenOff and waived/,
+    );
+  });
 });
 
 describe("the first accounts of a small company", () => {

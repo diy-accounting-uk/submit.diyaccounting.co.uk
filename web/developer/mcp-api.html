@@ -1612,9 +1612,42 @@
             &quot;type&quot;: &quot;number&quot;,
             &quot;description&quot;: &quot;Whole pounds the director repaid in the period&quot;
           },
+          &quot;writtenOff&quot;: {
+            &quot;description&quot;: &quot;Whole pounds the company wrote off in the period, when it wrote any off&quot;,
+            &quot;type&quot;: &quot;number&quot;
+          },
+          &quot;waived&quot;: {
+            &quot;description&quot;: &quot;Whole pounds the company waived in the period, when it waived any&quot;,
+            &quot;type&quot;: &quot;number&quot;
+          },
           &quot;balanceAtEnd&quot;: {
             &quot;type&quot;: &quot;number&quot;,
-            &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid&quot;
+            &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived&quot;
+          },
+          &quot;guarantees&quot;: {
+            &quot;description&quot;: &quot;Each guarantee the company gave for the director, at most ten&quot;,
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;terms&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;description&quot;: &quot;The main terms of a guarantee the company gave for the director&quot;
+                },
+                &quot;maximumLiability&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
+                },
+                &quot;amountPaid&quot;: {
+                  &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;terms&quot;,
+                &quot;maximumLiability&quot;
+              ]
+            }
           }
         },
         &quot;required&quot;: [
@@ -2095,9 +2128,42 @@
                 &quot;type&quot;: &quot;number&quot;,
                 &quot;description&quot;: &quot;Whole pounds the director repaid in the period&quot;
               },
+              &quot;writtenOff&quot;: {
+                &quot;description&quot;: &quot;Whole pounds the company wrote off in the period, when it wrote any off&quot;,
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;waived&quot;: {
+                &quot;description&quot;: &quot;Whole pounds the company waived in the period, when it waived any&quot;,
+                &quot;type&quot;: &quot;number&quot;
+              },
               &quot;balanceAtEnd&quot;: {
                 &quot;type&quot;: &quot;number&quot;,
-                &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid&quot;
+                &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived&quot;
+              },
+              &quot;guarantees&quot;: {
+                &quot;description&quot;: &quot;Each guarantee the company gave for the director, at most ten&quot;,
+                &quot;type&quot;: &quot;array&quot;,
+                &quot;items&quot;: {
+                  &quot;type&quot;: &quot;object&quot;,
+                  &quot;properties&quot;: {
+                    &quot;terms&quot;: {
+                      &quot;type&quot;: &quot;string&quot;,
+                      &quot;description&quot;: &quot;The main terms of a guarantee the company gave for the director&quot;
+                    },
+                    &quot;maximumLiability&quot;: {
+                      &quot;type&quot;: &quot;number&quot;,
+                      &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
+                    },
+                    &quot;amountPaid&quot;: {
+                      &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
+                      &quot;type&quot;: &quot;number&quot;
+                    }
+                  },
+                  &quot;required&quot;: [
+                    &quot;terms&quot;,
+                    &quot;maximumLiability&quot;
+                  ]
+                }
               }
             },
             &quot;required&quot;: [
@@ -3281,9 +3347,42 @@
             &quot;type&quot;: &quot;number&quot;,
             &quot;description&quot;: &quot;Whole pounds the director repaid in the period&quot;
           },
+          &quot;writtenOff&quot;: {
+            &quot;description&quot;: &quot;Whole pounds the company wrote off in the period, when it wrote any off&quot;,
+            &quot;type&quot;: &quot;number&quot;
+          },
+          &quot;waived&quot;: {
+            &quot;description&quot;: &quot;Whole pounds the company waived in the period, when it waived any&quot;,
+            &quot;type&quot;: &quot;number&quot;
+          },
           &quot;balanceAtEnd&quot;: {
             &quot;type&quot;: &quot;number&quot;,
-            &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid&quot;
+            &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived&quot;
+          },
+          &quot;guarantees&quot;: {
+            &quot;description&quot;: &quot;Each guarantee the company gave for the director, at most ten&quot;,
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;terms&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;description&quot;: &quot;The main terms of a guarantee the company gave for the director&quot;
+                },
+                &quot;maximumLiability&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
+                },
+                &quot;amountPaid&quot;: {
+                  &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                }
+              },
+              &quot;required&quot;: [
+                &quot;terms&quot;,
+                &quot;maximumLiability&quot;
+              ]
+            }
           }
         },
         &quot;required&quot;: [
@@ -3774,9 +3873,42 @@
                 &quot;type&quot;: &quot;number&quot;,
                 &quot;description&quot;: &quot;Whole pounds the director repaid in the period&quot;
               },
+              &quot;writtenOff&quot;: {
+                &quot;description&quot;: &quot;Whole pounds the company wrote off in the period, when it wrote any off&quot;,
+                &quot;type&quot;: &quot;number&quot;
+              },
+              &quot;waived&quot;: {
+                &quot;description&quot;: &quot;Whole pounds the company waived in the period, when it waived any&quot;,
+                &quot;type&quot;: &quot;number&quot;
+              },
               &quot;balanceAtEnd&quot;: {
                 &quot;type&quot;: &quot;number&quot;,
-                &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid&quot;
+                &quot;description&quot;: &quot;Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived&quot;
+              },
+              &quot;guarantees&quot;: {
+                &quot;description&quot;: &quot;Each guarantee the company gave for the director, at most ten&quot;,
+                &quot;type&quot;: &quot;array&quot;,
+                &quot;items&quot;: {
+                  &quot;type&quot;: &quot;object&quot;,
+                  &quot;properties&quot;: {
+                    &quot;terms&quot;: {
+                      &quot;type&quot;: &quot;string&quot;,
+                      &quot;description&quot;: &quot;The main terms of a guarantee the company gave for the director&quot;
+                    },
+                    &quot;maximumLiability&quot;: {
+                      &quot;type&quot;: &quot;number&quot;,
+                      &quot;description&quot;: &quot;Whole pounds: the company's maximum liability under the guarantee&quot;
+                    },
+                    &quot;amountPaid&quot;: {
+                      &quot;description&quot;: &quot;Whole pounds the company paid in fulfilling the guarantee in the period&quot;,
+                      &quot;type&quot;: &quot;number&quot;
+                    }
+                  },
+                  &quot;required&quot;: [
+                    &quot;terms&quot;,
+                    &quot;maximumLiability&quot;
+                  ]
+                }
               }
             },
             &quot;required&quot;: [

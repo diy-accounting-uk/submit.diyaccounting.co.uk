@@ -2713,6 +2713,42 @@ In accordance with your instructions, we have compiled these unaudited financial
                       </td>
                     </tr>
                     <tr>
+                      <th scope="row">Written off in the year</th>
+                      <td class="ledger__figure">
+                        <label for="directorsAdvanceWrittenOff" class="visually-hidden">Written off in the year</label>
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            aria-describedby="ledgerHintAdvances"
+                            type="text"
+                            id="directorsAdvanceWrittenOff"
+                            data-advance-field="writtenOff"
+                            name="directorsAdvanceWrittenOff"
+                            inputmode="decimal"
+                            data-money="whole-pounds"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Waived in the year</th>
+                      <td class="ledger__figure">
+                        <label for="directorsAdvanceWaived" class="visually-hidden">Waived in the year</label>
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            aria-describedby="ledgerHintAdvances"
+                            type="text"
+                            id="directorsAdvanceWaived"
+                            data-advance-field="waived"
+                            name="directorsAdvanceWaived"
+                            inputmode="decimal"
+                            data-money="whole-pounds"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
                       <th scope="row">Owed by that director at the end of the year</th>
                       <td class="ledger__figure">
                         <label for="directorsAdvanceAtEnd" class="visually-hidden">Owed by that director at the end of the year</label>
@@ -2732,6 +2768,66 @@ In accordance with your instructions, we have compiled these unaudited financial
                     </tr>
                   </tbody>
                 </table>
+                <p class="hint advances-from-records">
+                  Filling the form from your records leaves the amounts written off or waived and the guarantee empty. Type them when there
+                  are any.
+                </p>
+                <details class="directors-guarantee">
+                  <summary>A guarantee given for that director (optional)</summary>
+                  <p class="hint">
+                    Section 413 asks for the main terms, the maximum liability and any amount the company paid in fulfilling it.
+                  </p>
+                  <div class="form-group">
+                    <label for="directorsGuaranteeTerms">Main terms of the guarantee</label>
+                    <input type="text" id="directorsGuaranteeTerms" data-advance-field="guaranteeTerms" name="directorsGuaranteeTerms" />
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <thead>
+                      <tr>
+                        <th scope="col">Line</th>
+                        <th scope="col" class="ledger__figure">Amount (£)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Maximum liability under the guarantee</th>
+                        <td class="ledger__figure">
+                          <label for="directorsGuaranteeMaximum" class="visually-hidden">Maximum liability under the guarantee</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintAdvances"
+                              type="text"
+                              id="directorsGuaranteeMaximum"
+                              data-advance-field="guaranteeMaximumLiability"
+                              name="directorsGuaranteeMaximum"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Paid in fulfilling the guarantee in the year</th>
+                        <td class="ledger__figure">
+                          <label for="directorsGuaranteePaid" class="visually-hidden">Paid in fulfilling the guarantee in the year</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintAdvances"
+                              type="text"
+                              id="directorsGuaranteePaid"
+                              data-advance-field="guaranteeAmountPaid"
+                              name="directorsGuaranteePaid"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </details>
               </div>
             </div>
             <p class="hint">The amounts owed at the end of the year add up to the amounts owed by directors on the balance sheet.</p>

@@ -249,13 +249,25 @@ function documentLanguagePayload() {
 
 // The advance to the director approving the accounts, when any of its boxes holds something.
 function readDirectorsAdvances() {
+  const row = document.querySelector(".directors-advance-row");
   const terms = document.getElementById("directorsAdvanceTerms").value.trim();
   const boxes = ["directorsAdvanceAtStart", "directorsAdvanceMade", "directorsAdvanceRepaid", "directorsAdvanceAtEnd"];
-  if (!terms && boxes.every((id) => document.getElementById(id).value.trim() === "")) return undefined;
+  const otherBoxes = row.querySelectorAll("[data-advance-field]:not([data-advance-field=terms])");
+  if (!terms && Array.from(otherBoxes).every((box) => box.value.trim() === "")) return undefined;
   const [balanceAtStart, advanced, repaid, balanceAtEnd] = boxes.map(
     (id) => window.parseMoneyInput(document.getElementById(id).value, { wholePounds: true }) ?? 0,
   );
-  return [{ name: document.getElementById("directorName").value.trim(), terms, balanceAtStart, advanced, repaid, balanceAtEnd }];
+  return [
+    {
+      name: document.getElementById("directorName").value.trim(),
+      terms,
+      balanceAtStart,
+      advanced,
+      repaid,
+      balanceAtEnd,
+      ...window.accountsFormSections.readAdvanceWriteOffsAndGuarantee(row),
+    },
+  ];
 }
 
 // The first thing wrong with the advance to the director, by the rules the accounts route applies,

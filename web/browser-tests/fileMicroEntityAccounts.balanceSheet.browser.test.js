@@ -210,6 +210,60 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     expect(notesOf(buildAccountsIxbrl(validated)).directorsAdvances).toEqual([advance]);
   });
 
+  test("an advance with an amount written off and a guarantee reaches the request, and the accounts it builds tag the guarantee", async ({
+    page,
+  }) => {
+    await serveSiteStyles(page);
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.fill("#directorsAdvanceTerms", "Interest free and repayable on demand");
+    await page.fill("#directorsAdvanceAtStart", "1,000");
+    await page.fill("#directorsAdvanceRepaid", "300");
+    await page.fill("#directorsAdvanceWrittenOff", "200");
+    await page.fill("#directorsAdvanceAtEnd", "500");
+    await page.locator(".directors-guarantee summary").click();
+    await page.fill("#directorsGuaranteeTerms", "The director's bank loan, to 31 March 2028.");
+    await page.fill("#directorsGuaranteeMaximum", "15,000");
+    await page.fill("#directorsGuaranteePaid", "0");
+    await page.evaluate(() => {
+      document.getElementById("formCompanyName").textContent = company.companyName;
+      document.getElementById("formCompanyNumber").textContent = company.companyNumber;
+    });
+    await screenshotAtBothWidths(page, "micro-advance-written-off-guarantee");
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+
+    const [accounts] = await page.evaluate(() => window.rendered);
+    expect(accounts.directorsAdvances).toEqual([
+      {
+        name: "Jo Director",
+        terms: "Interest free and repayable on demand",
+        balanceAtStart: 1000,
+        advanced: 0,
+        repaid: 300,
+        writtenOff: 200,
+        balanceAtEnd: 500,
+        guarantees: [{ terms: "The director's bank loan, to 31 March 2028.", maximumLiability: 15000, amountPaid: 0 }],
+      },
+    ]);
+    const errors = [];
+    const validated = extractAndValidateAccountsParameters(
+      {
+        body: JSON.stringify({
+          ...accounts,
+          companyNumber: "00000003",
+          companyAuthCode: "ABC123",
+          registeredOffice: { addressLine1: "14 Castle Street", cityOrTown: "Cardiff", postalCode: "CF10 1BS" },
+        }),
+      },
+      errors,
+    );
+    expect(errors).toEqual([]);
+    const xhtml = buildAccountsIxbrl(validated);
+    expect(xhtml).toContain('<th class="figure">Written off</th>');
+    expect(xhtml).toMatch(/name="direp:MaximumLiabilityUnderSpecificGuaranteeDirectors" contextRef="[^"]+"[^>]*>15,000</);
+  });
+
   test("an advance that does not add up is refused before the preview, in a sentence that names the director", async ({ page }) => {
     await openFormView(page);
     await fillForm(page, CONSISTENT_YEARS);

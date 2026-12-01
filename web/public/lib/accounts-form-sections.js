@@ -3,9 +3,9 @@
 
 // web/public/lib/accounts-form-sections.js
 // The sections the micro-entity and small company accounts pages share: the registered office
-// parts, the accountants' report, the controlling party and the going concern answer. Each reads
-// its boxes into the part of the request body it owns, and sends nothing when the customer left the
-// section empty.
+// parts, the accountants' report, the controlling party, the going concern answer and the amounts
+// written off, waived and guaranteed in an advance row. Each reads its boxes into the part of the
+// request body it owns, and sends nothing when the customer left the section empty.
 
 (function () {
   "use strict";
@@ -120,6 +120,28 @@
     return undefined;
   }
 
+  // The amounts written off and waived in the year, and the guarantee given for the director, from
+  // the boxes of one advance row; each only when the row holds it.
+  function readAdvanceWriteOffsAndGuarantee(row) {
+    const box = (field) => row.querySelector(`[data-advance-field="${field}"]`);
+    const pounds = (field) => window.parseMoneyInput(box(field).value, { wholePounds: true }) ?? 0;
+    const extras = {};
+    for (const field of ["writtenOff", "waived"]) {
+      if (pounds(field)) extras[field] = pounds(field);
+    }
+    const guaranteeFields = ["guaranteeTerms", "guaranteeMaximumLiability", "guaranteeAmountPaid"];
+    if (guaranteeFields.some((field) => box(field).value.trim() !== "")) {
+      extras.guarantees = [
+        {
+          terms: box("guaranteeTerms").value.trim(),
+          maximumLiability: pounds("guaranteeMaximumLiability"),
+          ...(box("guaranteeAmountPaid").value.trim() === "" ? {} : { amountPaid: pounds("guaranteeAmountPaid") }),
+        },
+      ];
+    }
+    return extras;
+  }
+
   function goingConcernBasis() {
     return document.querySelector('input[name="goingConcernBasis"]:checked')?.value;
   }
@@ -195,6 +217,7 @@ table.statement td.positive { padding-right: 1.5mm; }
     showControllingPartyFields,
     readControllingParty,
     readGoingConcern,
+    readAdvanceWriteOffsAndGuarantee,
     requireGoingConcern,
   };
 })();
