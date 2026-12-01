@@ -42,6 +42,7 @@ describe("accountActivity", () => {
     expect(accountActivityKind("book-saved")).toBe("book");
     expect(accountActivityKind("hmrc-token-exchanged")).toBe("hmrc-grant");
     expect(accountActivityKind("hmrc-access-removed")).toBe("hmrc-grant");
+    expect(accountActivityKind("companies-house-token-exchanged")).toBe("companies-house-grant");
   });
 
   test("a refresh, a query and a page view are not account activity", () => {

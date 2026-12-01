@@ -29,6 +29,7 @@ const EVENT_TEXT = {
   "book-saved": () => siteText("account-activity.book-saved", "DIYA-GL book saved"),
   "hmrc-token-exchanged": () => siteText("account-activity.hmrc-access-granted", "HMRC access granted"),
   "hmrc-access-removed": () => siteText("account-activity.hmrc-access-removed", "HMRC access removed"),
+  "companies-house-token-exchanged": () => siteText("account-activity.companies-house-access-granted", "Companies House access granted"),
 };
 
 const PROVIDER_NAMES = { Google: "Google", Microsoft: "Microsoft", COGNITO: null };

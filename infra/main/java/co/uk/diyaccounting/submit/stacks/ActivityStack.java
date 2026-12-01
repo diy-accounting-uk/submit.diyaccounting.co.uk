@@ -79,7 +79,8 @@ public class ActivityStack extends Stack {
             "itsa-final-declaration-submitted",
             "book-saved",
             "hmrc-token-exchanged",
-            "hmrc-access-removed");
+            "hmrc-access-removed",
+            "companies-house-token-exchanged");
 
     public final EventBus activityBus;
     public final Topic feedbackEngagementTopic;

@@ -12,6 +12,7 @@ window.WELSH_TEXT = {
   "account-activity.column-what": "Beth",
   "account-activity.column-when": "Pryd",
   "account-activity.column-where": "Ble",
+  "account-activity.companies-house-access-granted": "Mynediad Tŷ’r Cwmnïau wedi’i roi",
   "account-activity.confirmation-statement-sent": "Datganiad cadarnhau wedi’i anfon at Dŷ’r Cwmnïau",
   "account-activity.ct-return-sent": "Ffurflen Dreth Gorfforaeth wedi’i hanfon at CThEF",
   "account-activity.filing-fee-paid": "Ffi ffeilio wedi’i thalu",

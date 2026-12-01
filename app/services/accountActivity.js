@@ -43,6 +43,7 @@ export const ACCOUNT_ACTIVITY_EVENTS = {
   ],
   "book": ["book-saved"],
   "hmrc-grant": ["hmrc-token-exchanged", "hmrc-access-removed"],
+  "companies-house-grant": ["companies-house-token-exchanged"],
 };
 
 const KIND_OF_EVENT = new Map(Object.entries(ACCOUNT_ACTIVITY_EVENTS).flatMap(([kind, events]) => events.map((event) => [event, kind])));
