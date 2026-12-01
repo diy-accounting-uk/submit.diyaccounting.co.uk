@@ -122,6 +122,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability HMRC-09 -->
 <!-- capability HMRC-10 -->
 <!-- capability HMRC-11 -->
+<!-- capability HMRC-44 -->
 ### ITSA periodic and annual submissions (HMRC)
 
 <!-- generated:group itsa-periodic-and-annual-submissions-hmrc -->
