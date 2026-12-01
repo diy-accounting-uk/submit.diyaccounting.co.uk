@@ -1393,6 +1393,12 @@ window.WELSH_TEXT = {
   "ch.ct600.not-given": "Heb ei roi",
   "ch.ct600.note-label": "{title}: {label}",
   "ch.ct600.other-machinery-and-plant-expenditure-hint": "Gwariant cymhwysol. Nid yw’n newid yr elw masnachu.",
+  "ch.ct600.other-pages":
+    "A oes angen tudalen atodol heblaw CT600A (CT600B i CT600P) ar y ffurflen, neu hawliad, etholiad neu ddatganiad a anfonir fel PDF?",
+  "ch.ct600.other-pages-hint":
+    "Mae CT600B i CT600P yn cwmpasu, er enghraifft, cwmnïau tramor a reolir, rhyddhad grŵp a chonsortiwm, a rhyddhad ymchwil a datblygu. Mae Submit yn ffeilio CT600A yn unig. Mae’r rhan fwyaf o gwmnïau’n ateb Na.",
+  "ch.ct600.other-pages-refusal":
+    "Nid yw Submit yn ffeilio ffurflen y mae angen tudalen atodol arni heblaw CT600A, neu hawliad, etholiad neu ddatganiad a anfonir fel PDF.",
   "ch.ct600.own-corporation-tax": "Treth Gorfforaeth sy’n daladwy",
   "ch.ct600.own-corporation-tax-hint":
     "Eich cyfrifiad eich hun o’r ffigur hwn, fel gwiriad yn unig. Os yw’n wahanol i flwch 440 o fwy na £5, mae’r adolygiad yn stopio ac yn enwi’r ddau ffigur.",

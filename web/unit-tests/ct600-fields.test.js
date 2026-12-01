@@ -28,6 +28,8 @@ import {
   COMPUTATION_SOURCE_FIELD,
   DONATIONS_PAID_FIELD,
   FIRST_PERIOD_START_REFUSAL,
+  OTHER_PAGES_FIELD,
+  OTHER_PAGES_REFUSAL,
   PER_PERIOD_FIELD_IDS,
   boxChangeTarget,
   lineChangeTarget,
@@ -328,6 +330,34 @@ describe("the form's own checks", () => {
     for (const { id } of STATEMENT_FIELDS) values[id] = true;
     return values;
   }
+
+  test("the supplementary page question sits beside the company type question and takes yes or no", () => {
+    const ids = CT600_FORM_FIELDS.map((field) => field.id);
+    expect(ids.indexOf(OTHER_PAGES_FIELD)).toBe(ids.indexOf("companyType") + 1);
+    const field = CT600_FORM_FIELDS.find(({ id }) => id === OTHER_PAGES_FIELD);
+    expect(field).toMatchObject({ section: "company", type: "choice", focus: "otherPagesNeededNo" });
+    expect(field.label).toBe(
+      "Does the return need a supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF?",
+    );
+  });
+
+  test("a No to the supplementary page question files and a Yes is refused beside the question", () => {
+    const answered = { ...complete(), [OTHER_PAGES_FIELD]: "no" };
+    expect(formProblems(answered).filter((problem) => problem.target === OTHER_PAGES_FIELD)).toEqual([]);
+    const refused = formProblems({ ...complete(), [OTHER_PAGES_FIELD]: "yes" });
+    expect(refused).toContainEqual({ target: OTHER_PAGES_FIELD, message: OTHER_PAGES_REFUSAL, refusal: true });
+  });
+
+  test("the figures carry the supplementary page answer only for a Yes, and the server refuses it", () => {
+    const company = { companyName: "Precision Code Ltd", companyNumber: "00000007" };
+    expect(figuresFromValues({ ...complete(), [OTHER_PAGES_FIELD]: "no" }, company)).not.toHaveProperty("otherPagesNeeded");
+    const figures = figuresFromValues({ ...complete(), [OTHER_PAGES_FIELD]: "yes" }, company);
+    expect(figures.otherPagesNeeded).toBe(true);
+    const refusal = validateCt600Figures(figures, { taxDataByYear: ltdTaxDataForPeriodEnd(figures.periodEnd) }).find(
+      (problem) => problem.refusal,
+    );
+    expect(refusal?.field).toBe(OTHER_PAGES_FIELD);
+  });
 
   test("a balance sheet that shows amounts owed by directors asks for the section 413 note's answers", () => {
     const owing = { ...complete(), currentDebtors: "19180", currentAmountsOwedByDirectors: "12000" };
@@ -967,6 +997,7 @@ describe("the label register", () => {
     "form fields: entertaining",
     "form fields: specialRatePoolAnnualInvestmentAllowance",
     "form fields: ownCorporationTax",
+    "form fields: otherPagesNeeded",
     "page questions: sendTo",
     "fixed asset classes: furnitureFittings",
     "fixed asset classes: computerEquipment",

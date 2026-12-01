@@ -47,6 +47,7 @@ const FIGURES_FIELDS = [
   "otherMachineryAndPlantExpenditure",
   "lossesBroughtForward",
   "lossOutsideUk",
+  "otherPagesNeeded",
   "lossAgainstTotalProfits",
   "lossesBroughtForwardAgainstTotalProfits",
   "lossCarriedBack",

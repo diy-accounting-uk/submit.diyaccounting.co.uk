@@ -31826,10 +31826,6 @@ cy = '''Cwmni o un o’r mathau y mae CThEF yn eu rhestru ar y Ffurflen Dreth (m
 hash = "9319f1e6367f"
 cy = '''Busnes nad yw’n gwmni cyfyngedig: dim ond llyfr DIYA-GL Cwmni (ltd) sy’n ffeilio Ffurflen Dreth y Cwmni.'''
 
-[strings."ch-tax-return.a-supplementary-page-other-than-ct600a-78a294"]
-hash = "78a294b0adb2"
-cy = '''Tudalen atodol heblaw CT600A.'''
-
 [strings."ch-tax-return.a-repayment-claim-bank-details-boxes-2898a3"]
 hash = "2898a3bc4af9"
 cy = '''Hawliad am ad-daliad (manylion banc, blychau 920 ymlaen): mwy o dreth wedi’i thalu, neu fwy o Dreth Incwm wedi’i didynnu, nag y mae’r Ffurflen Dreth yn ei chodi.'''
@@ -31910,3 +31906,19 @@ cy = '''<strong>Derbynebau derbyn CThEF</strong>: Ateb CThEF i bob diweddariad c
 [strings."chrome.bundle-resident-se-comp"]
 hash = "a0a1eab90881"
 cy = '''Resident SE (am ddim)'''
+
+[strings."ch-tax-return.a-supplementary-page-other-than-ct600a-f50281"]
+hash = "f50281b0d2f1"
+cy = '''Tudalen atodol heblaw CT600A (CT600B i CT600P), neu hawliad, etholiad neu ddatganiad a anfonir fel PDF.'''
+
+[strings."ch.ct600.other-pages"]
+hash = "eea2998ea24c"
+cy = '''A oes angen tudalen atodol heblaw CT600A (CT600B i CT600P) ar y ffurflen, neu hawliad, etholiad neu ddatganiad a anfonir fel PDF?'''
+
+[strings."ch.ct600.other-pages-hint"]
+hash = "9038dafa054a"
+cy = '''Mae CT600B i CT600P yn cwmpasu, er enghraifft, cwmnïau tramor a reolir, rhyddhad grŵp a chonsortiwm, a rhyddhad ymchwil a datblygu. Mae Submit yn ffeilio CT600A yn unig. Mae’r rhan fwyaf o gwmnïau’n ateb Na.'''
+
+[strings."ch.ct600.other-pages-refusal"]
+hash = "45fbce3a0297"
+cy = '''Nid yw Submit yn ffeilio ffurflen y mae angen tudalen atodol arni heblaw CT600A, neu hawliad, etholiad neu ddatganiad a anfonir fel PDF.'''
