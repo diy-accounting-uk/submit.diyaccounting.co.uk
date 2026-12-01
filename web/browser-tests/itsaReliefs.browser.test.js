@@ -680,6 +680,19 @@ test.describe("ITSA reliefs and benefits", () => {
     await expect(listed).toHaveText(["Something HMRC says (RULE_SOMETHING_NEW)"]);
   });
 
+  test("names what the page leaves out", async ({ page }) => {
+    await loadReliefsPage(page);
+    await loadYear(page, "2024-25");
+
+    const note = page.locator("#notOfferedSection");
+    await expect(note.getByRole("heading", { name: "Not offered here", level: 2 })).toBeVisible();
+    await expect(note.locator("li")).toHaveText([
+      "Changing a state benefit's dates, deleting its amounts, and ignoring or counting again a benefit HMRC holds.",
+      "Investment reliefs, other reliefs, foreign reliefs and pension charges.",
+      "The Winter Fuel Payment.",
+    ]);
+  });
+
   test("a page of figures reads cleanly at desktop and phone width", async ({ page }) => {
     await serveSiteStyles(page);
     await loadReliefsPage(page);
