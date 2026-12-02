@@ -506,6 +506,28 @@ describe("mcpOauth authorize GET", () => {
     expect((await authorize({ client_id: CIMD_ID })).statusCode).toBe(400);
   });
 
+  it("accepts a loopback redirect on any port when the CIMD document lists it without a port", async () => {
+    fetchMock.mockImplementation(async () =>
+      respond(200, { client_id: CIMD_ID, redirect_uris: ["http://localhost/callback", "http://127.0.0.1/callback"] }),
+    );
+    expect((await authorize({ client_id: CIMD_ID, redirect_uri: "http://localhost:51489/callback" })).statusCode).toBe(200);
+    expect((await authorize({ client_id: CIMD_ID, redirect_uri: "http://127.0.0.1:51489/callback" })).statusCode).toBe(200);
+  });
+
+  it.each([
+    ["another path", "http://localhost:51489/other"],
+    ["another loopback host", "http://[::1]:51489/callback"],
+    ["a query the document does not list", "http://localhost:51489/callback?next=1"],
+  ])("refuses a loopback redirect with %s than the CIMD document lists", async (_, redirectUri) => {
+    fetchMock.mockResolvedValue(respond(200, { client_id: CIMD_ID, redirect_uris: ["http://localhost/callback"] }));
+    expect((await authorize({ client_id: CIMD_ID, redirect_uri: redirectUri })).statusCode).toBe(400);
+  });
+
+  it("refuses a loopback redirect when the CIMD document lists only https URIs", async () => {
+    fetchMock.mockResolvedValue(respond(200, { client_id: CIMD_ID, redirect_uris: [CLAUDE_REDIRECT] }));
+    expect((await authorize({ client_id: CIMD_ID, redirect_uri: "http://localhost:51489/callback" })).statusCode).toBe(400);
+  });
+
   it("refuses a CIMD document that redirects, is too large or fails to fetch", async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 302, headers: { location: "http://169.254.169.254/" } }));
     expect((await authorize({ client_id: CIMD_ID })).statusCode).toBe(400);
