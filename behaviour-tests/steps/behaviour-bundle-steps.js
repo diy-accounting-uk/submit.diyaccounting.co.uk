@@ -1159,9 +1159,16 @@ export async function cancelSubscriptionViaPortal(page, returnUrl, screenshotPat
   return await test.step("Cancel subscription via Stripe billing portal", async () => {
     console.log("Looking for 'Cancel plan' in Stripe portal...");
 
-    // Stripe portal shows subscription with a "Cancel plan" link/button
+    // The portal's overview lists each active plan as a link; "Cancel plan" is on the plan's own page.
+    const activePlanLink = page.locator('[data-testid^="overview-active-plan-"]').first();
+    if (await activePlanLink.isVisible({ timeout: 10_000 }).catch(() => false)) {
+      await activePlanLink.click();
+      console.log("Opened the active plan in Stripe portal");
+    }
+
     const cancelPlanLocator = page.locator(
       [
+        '[data-testid="cancel-subscription-button"]',
         'button:has-text("Cancel plan")',
         'a:has-text("Cancel plan")',
         'button:has-text("Cancel subscription")',
@@ -1180,7 +1187,12 @@ export async function cancelSubscriptionViaPortal(page, returnUrl, screenshotPat
     // Stripe shows a confirmation page with a second "Cancel plan" button.
     // Use a submit button or a distinct confirm button — avoid re-matching the same link.
     const confirmCancelLocator = page.locator(
-      ['button[type="submit"]:has-text("Cancel")', 'button:has-text("Cancel plan")', 'button:has-text("Cancel subscription")'].join(", "),
+      [
+        'button[type="submit"]:has-text("Cancel")',
+        'button:has-text("Cancel plan")',
+        'button:has-text("Cancel subscription")',
+        '[role="button"]:has-text("Cancel plan")',
+      ].join(", "),
     );
 
     if (
@@ -1195,8 +1207,13 @@ export async function cancelSubscriptionViaPortal(page, returnUrl, screenshotPat
       await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-portal-05-post-confirm.png`, fullPage: true });
     }
 
-    // Verify cancellation succeeded: look for "Cancels" badge or "Don't cancel" button
+    // Verify cancellation succeeded: "Plan canceled", a "Cancels" badge or a "Don't cancel" button
     const cancellationConfirmed =
+      (await page
+        .locator("text=Plan canceled")
+        .first()
+        .isVisible({ timeout: 5000 })
+        .catch(() => false)) ||
       (await page
         .locator("text=Cancels")
         .first()
