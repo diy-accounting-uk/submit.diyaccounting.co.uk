@@ -44,6 +44,11 @@ Every report and record in `PLAN_DIYA_GL_PRODUCT.md` section "Records and report
 | RG11 | The packs: accountant handover by structure, the compliance check pack (each return figure to ledger accounts, entries and documents), lender, insurer, and buyer due diligence | RR59 to RR63 | RG1, RG3b, RG9 | Opus |
 | RG12 | Payroll year-end outputs (P60, P11D figures) and CIS deducted (monthly return figures, payment and deduction statements), with `PLAN_MICRO_PAYROLL.md` taking any part it owns | RR8, RR9 | — | Sonnet |
 | RG13 | Project tags on lines and a project cost report for grants and R&D claims | RR64 | RG1 | Sonnet |
+| RG14 | Provisional lines: a line state in the schema; lines made from recurring direct debits, known transfers (Stripe and PayPal payouts) and tax payments for the days after the last statement; the import matches each statement line to a provisional line and replaces it; reports and exports show the provisional total | — | RG4 | Opus |
+| RG15 | Source connectors that the customer authorises and the customer keeps the credentials for: Stripe (a restricted key or a Stripe app), PayPal (the customer's own app), bank feeds through an Open Banking provider with the customer's consent, supplier bills from the customer's mailbox or from the supplier's billing service with the customer's own sign-in; each import goes in the import log | RR54 | RG4 | Opus |
+| RG16 | A book as at a date: every report, the trial balance and the workbook export for the lines up to a date, with provisional lines included and marked | — | RG14 | Sonnet |
+
+RG14 to RG16 come from `../PLAN_LOCAL_BOOKS_TOOLKIT.md` (workspace root, operator, 2026-12-03). That plan builds a local stand-in for each one, and for RG3, RG4, RG5 and RG9, in the private repository.
 
 RR10 (auto-enrolment declaration) and RR11 (EC Sales List and Intrastat for Northern Ireland goods) have no task yet; they go here when a customer needs them.
 
@@ -54,7 +59,7 @@ RR10 (auto-enrolment declaration) and RR11 (EC Sales List and Intrastat for Nort
 ## Order
 
 1. RG1, RG3, RG6, RG8, RG10 can start together; RG3 and RG8 are designs that change the schema, so their builds follow their designs.
-2. RG2 follows RG1 and GLP3. RG4 follows GLP6. RG9 follows GLP2. RG5 follows RG3. RG7 follows RG2. RG13 follows RG1.
+2. RG2 follows RG1 and GLP3. RG4 follows GLP6. RG9 follows GLP2. RG5 follows RG3. RG7 follows RG2. RG13 follows RG1. RG14 and RG15 follow RG4. RG16 follows RG14.
 3. RG11 comes last: each pack is a view over the reports and the history that the tasks before it add.
 
 ## Rules for these tasks
