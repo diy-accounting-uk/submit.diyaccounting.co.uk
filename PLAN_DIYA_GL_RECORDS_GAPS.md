@@ -11,6 +11,10 @@
 
 (operator, 2026-12-01)
 
+> For all of these please make sure we are retaining local read and write options including version control options with enough guidance for assistants to use what is available. Write diya-gl gaps to PLAN_DIYA_GL_RECORDS_GAPS.md and plugin gaps to PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md and have the later versions in PLAN_LOCAL_BOOKS_TOOLKIT.md reference these plance as depemdencies
+
+(operator, 2026-12-03, about the backend features that RG15 and RG17 to RG22 hold)
+
 ## Status
 
 Defined 2026-12-01. Held off the board: no task goes on `NEXT.md` or into a wave set until the operator says so. Not reviewed by `/plan-review-loop` yet.
@@ -45,10 +49,16 @@ Every report and record in `PLAN_DIYA_GL_PRODUCT.md` section "Records and report
 | RG12 | Payroll year-end outputs (P60, P11D figures) and CIS deducted (monthly return figures, payment and deduction statements), with `PLAN_MICRO_PAYROLL.md` taking any part it owns | RR8, RR9 | — | Sonnet |
 | RG13 | Project tags on lines and a project cost report for grants and R&D claims | RR64 | RG1 | Sonnet |
 | RG14 | Provisional lines: a line state in the schema; lines made from recurring direct debits, known transfers (Stripe and PayPal payouts) and tax payments for the days after the last statement; the import matches each statement line to a provisional line and replaces it; reports and exports show the provisional total | — | RG4 | Opus |
-| RG15 | Source connectors that the customer authorises and the customer keeps the credentials for: Stripe (a restricted key or a Stripe app), PayPal (the customer's own app), bank feeds through an Open Banking provider with the customer's consent, supplier bills from the customer's mailbox or from the supplier's billing service with the customer's own sign-in; each import goes in the import log | RR54 | RG4 | Opus |
+| RG15 | Source connectors that the customer authorises and the customer keeps the credentials for: Stripe (a restricted key or a Stripe app), PayPal (the customer's own app), bank feeds through an Open Banking provider with the customer's consent, supplier bills from the customer's mailbox or from the supplier's billing service with the customer's own sign-in; each import goes in the import log; each connector also runs on the person's computer with credentials the person holds, and writes the same source files and import log entries beside the book | RR54 | RG4 | Opus |
 | RG16 | A book as at a date: every report, the trial balance and the workbook export for the lines up to a date, with provisional lines included and marked | — | RG14 | Sonnet |
+| RG17 | Statement import: one engine importer for bank CSV exports (a profile per bank), statement PDFs, OFX, QIF, MT940, camt.053 and Excel, to lines and an import log entry; the same function runs on the person's computer and on the server for an upload | RR54 | RG4 | Opus |
+| RG18 | Matching: payouts to bank lines, invoices to payments, provisional lines to statement lines (RG14), duplicates, and a suggested label with a confidence for each unlabelled line from the book's own history; one deterministic engine function, run locally or on the server; the rules it learns are saved in the book as a label file that both read | RR31 | RG4, RG14 | Opus |
+| RG19 | Documents into the book: an inbound email address for each book on the server, and a folder import on the person's computer; each document is attached to its line (RG9), its invoice fields are read, and the document stays a file beside the book (`documents/`) | RR12 to RR14 | RG9, RG17 | Opus |
+| RG20 | Portable history: the account's book versions (RG3) export to and import from a git repository or a `.diya-gl-history/` folder, so a book moves between the account and a local repository with its history | RR49, RR50 | RG3b | Sonnet |
+| RG21 | Scheduled checks: month-end readiness (a statement missing, a reconciliation difference, provisional lines to refresh) as engine functions that run locally, and a server schedule that runs them for a saved book and sends an alert | RR31 to RR33 | RG5, RG14 | Sonnet |
+| RG22 | Book links from Submit: a Submit route serves a saved book at a short-lived signed URL, and diya-gl.co.uk's `link-hosts.js` allows that host; `localhost` stays allowed for a book served from the person's computer, and the `#book=` link stays | — | — | Sonnet |
 
-RG14 to RG16 come from `../PLAN_LOCAL_BOOKS_TOOLKIT.md` (workspace root, operator, 2026-12-03). That plan builds a local stand-in for each one, and for RG3, RG4, RG5 and RG9, in the private repository.
+RG14 to RG22 come from `../PLAN_LOCAL_BOOKS_TOOLKIT.md` (workspace root, operator, 2026-12-03). That plan builds a local stand-in for each one, and for RG3, RG4, RG5 and RG9, in the private repository.
 
 RR10 (auto-enrolment declaration) and RR11 (EC Sales List and Intrastat for Northern Ireland goods) have no task yet; they go here when a customer needs them.
 
@@ -59,7 +69,7 @@ RR10 (auto-enrolment declaration) and RR11 (EC Sales List and Intrastat for Nort
 ## Order
 
 1. RG1, RG3, RG6, RG8, RG10 can start together; RG3 and RG8 are designs that change the schema, so their builds follow their designs.
-2. RG2 follows RG1 and GLP3. RG4 follows GLP6. RG9 follows GLP2. RG5 follows RG3. RG7 follows RG2. RG13 follows RG1. RG14 and RG15 follow RG4. RG16 follows RG14.
+2. RG2 follows RG1 and GLP3. RG4 follows GLP6. RG9 follows GLP2. RG5 follows RG3. RG7 follows RG2. RG13 follows RG1. RG14, RG15 and RG17 follow RG4. RG16 follows RG14. RG18 follows RG4 and RG14. RG19 follows RG9 and RG17. RG20 follows RG3b. RG21 follows RG5 and RG14. RG22 can start at any time.
 3. RG11 comes last: each pack is a view over the reports and the history that the tasks before it add.
 
 ## Rules for these tasks
@@ -67,3 +77,6 @@ RR10 (auto-enrolment declaration) and RR11 (EC Sales List and Intrastat for Nort
 - Each report is a function in the engine with a test against an example book, and it reaches the MCP and the product's pages through the same function.
 - A change to the book schema states its version and migration, as the part II rows do.
 - A report that a regulator receives cites its legal source in the plan row and in the page text.
+- Each feature keeps a local path. The book files (`book.toml`, `lines.jsonl`, the import log, `documents/`) can be read and written on the person's computer, and the engine function behind a server feature also runs there.
+- Each feature keeps a version control path: a git repository or `.diya-gl-history/` on the person's computer, and the account's versions on the server (RG20 moves a book between them).
+- Each feature is described for assistants: `book_format` and `find_help` name, for each client (local MCP server, hosted connector, CLI), which path exists and where the files go.
