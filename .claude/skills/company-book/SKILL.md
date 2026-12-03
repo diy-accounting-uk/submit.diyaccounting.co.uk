@@ -23,6 +23,14 @@ accounts and opening balances) and `lines.jsonl` (every posted line). This skill
 the source documents, proves it, and hands it over. The company's year ends on 31 March, so
 March belongs to the earlier year.
 
+**The book is now built by the diya-books toolkit** in the private repository
+(`../private.diyaccounting.co.uk/tools/books/`, plan `../PLAN_LOCAL_BOOKS_TOOLKIT.md` at the
+workspace root). The book is `../private.diyaccounting.co.uk/finance/books/diya/<year>/`, committed
+after each reconciled month. Use the workspace skills `month-end` (the reconciled month, committed,
+saved to the DIYA-GL account, exported), `snapshot` (the book to today with provisional lines,
+opened in diya-gl.co.uk) and `books-year-end`. The parsers below are the ones the toolkit imports;
+the steps in this file describe the earlier hand build in `staging/<yyyy-yyyy>/book/`.
+
 ## Where things are
 
 Paths are from the workspace root, `/Users/antony/projects/diy-accounting-limited/`.
