@@ -17,7 +17,7 @@
 
 ## Status
 
-Defined 2026-12-02. Held off the board: no task goes on `NEXT.md` or into a wave set until the operator says so. Not reviewed by `/plan-review-loop` yet. Decisions D1 to D4 are open.
+Defined 2026-12-02; refined and added to the cascade wave set on 2026-12-03 (operator). Its tasks stay off `NEXT.md` while cascade is held, and start when the operator starts cascade (`PLAN_WAVE_SET_CASCADE.md`). Not reviewed by `/plan-review-loop` yet. Decisions D1 to D4 are open.
 
 ## The goal
 
@@ -55,7 +55,7 @@ A person searches the Claude or ChatGPT directory for "DIY Accounting Submit", i
 | Sign in | No | `sign_in`: Cognito hosted UI with PKCE, loopback callback, refresh token in `~/.config/diya-submit/credentials.json` (mode 600) | OAuth through the client |
 | Filings | No | `derive_*`, `prepare_*`, and tools that file directly: `submit_vat_return`, `submit_*_accounts_sandbox`, `submit_confirmation_statement_sandbox` | `derive_*`, `prepare_*`; no tool files |
 
-The tool set of the hosted server depends on the environment and the user group (`hostedToolNames`, `mcp/lib/hosted-tools.js:141`), and does not depend on the client.
+The tool set of the hosted server depends on the environment and the user group (`hostedToolNames`, `mcp/lib/hosted-tools.js:139`), and does not depend on the client.
 
 ## The platform facts (checked 2026-12-02)
 
@@ -67,7 +67,12 @@ The tool set of the hosted server depends on the environment and the user group 
 ## What exists already
 
 - The Claude plugin v0.1.1 (commit `6cb1a91` of `diy-accounting-uk/diya-submit-plugin`) waits for an Anthropic reviewer (`NEXT.md` OOS17).
-- Claude Code's sign-in to the plugin's hosted server is refused (`NEXT.md` MCPCC1).
+- Claude Code's sign-in to the plugin's hosted server was refused for its loopback callback port (`NEXT.md` MCPCC1); the fix is on prod by a lean deploy of 2026-12-03, and its branch is `claude/mcp-loopback-port`.
+- diya-gl's `app/lib/mcp/diya-gl-tools.js` (npm `dist/app/lib/mcp/diya-gl-tools.js`) exports `TOOLS` with handlers for `edit_lines` (line 526; the named edits are `EDITS`, line 68: `diya-gl-edits.js`, `LTD_LINE_EDITS`, `LTD_BOOK_EDITS` with `setStatementBalance`, and `recordFiling`), `new_book` (452), `new_book_from_register` (472) and `roll_forward` (502). The hosted server already calls these handlers (`mcp/lib/hosted-write-tools.js` lines 123, 389, 395; `mcp/lib/hosted-register-book.js` line 92), so the local server wraps the same handlers and builds no edit of its own.
+- The local server's `sign_in` (`mcp/lib/auth.js`) reads `DIYA_SUBMIT_AUTH_DOMAIN` and `DIYA_SUBMIT_MCP_CLIENT_ID`, and the filing tools read `DIYA_SUBMIT_BASE_URL`; it listens on 127.0.0.1 ports 49152 to 49159, the callbacks of `mcpUserPoolClient` (`SubmitApplication.java` `mcpUserPoolClientId`). A plugin's stdio entry must supply the prod values.
+- `write_finance_package` (`mcp/lib/server.js` line 499) already writes a book as the spreadsheets package directory. The statement parsers in `mcp/lib/finance/` (`bank-lines.js`, `paypal-lines.js`, `paypal-statement-lines.js`, `stripe-lines.js`, `mail-invoices.js`) are not tools.
+- `mcp/test/plugin.test.js` holds each plugin to the one hosted server (lines 22 and 110) and the Claude skill to the prod connector's tools (line 27).
+- `publish-mcp.yml` publishes `@diy-accounting-uk/diya-submit` from a `diya-submit-mcp-v*` tag; `sync-plugin-repo.yml` copies `plugins/diya-submit/**` to `diy-accounting-uk/diya-submit-plugin` on every push to `main`.
 - Claude clients drop the hosted `add_sale_line`, `add_purchase_line`, `add_bank_line` and `add_payroll_line`, because their property keys contain a colon (`NEXT.md` MKEY1).
 - A local stand-in for the directory installs the reviewed commit: `~/.claude/local-marketplaces/diya-review/.claude-plugin/marketplace.json`, installed as `diya-submit@diya-review`.
 
@@ -84,25 +89,43 @@ The tool set of the hosted server depends on the environment and the user group 
 
 | # | Task | Follows | Model |
 |---|---|---|---|
-| LPL1 | The local server gets `edit_lines`: every named edit in `diya-gl-edits.js` (sale, purchase, bank and payroll lines, changes, `addJournalEntry`, `reverseEntry`, `setStatementBalance`, `recordFiling`, the registers), applied as one batch that refuses whole, with a test in `mcp/test/` per edit | — | Sonnet |
-| LPL2 | The local server gets `new_book`, `roll_forward`, `new_book_from_register` and `undo_book_change`, with the undo history kept beside the book on disk | LPL1 | Sonnet |
-| LPL3 | The plugin mode of the local server: a flag that the plugin's `.mcp.json` sets, and the tool set that D1 chooses; a test holds the tool list of each mode | D1 | Sonnet |
-| LPL4 | `sign_in` from a plugin: prove the loopback sign-in, the stored refresh token and `open_book`/`save_book` with `cloud: true` from Claude Code and Cowork on macOS and Windows; write the result in the plugin README | MCPCC1 | Sonnet |
-| LPL5 | The skill `keep-a-local-book`: start or roll forward a book, read statements and documents, enter the lines, reconcile each statement balance, list the lines the documents do not explain for the person, run the checks, export the `.xlsx`; in both plugins' `skills/` | LPL1, LPL2 | Opus |
-| LPL6 | `file-a-uk-vat-return` and the accounts skill text name both paths: a book on disk (local server) and a book in the account (hosted server) | LPL5 | Haiku |
-| LPL7 | The Claude plugin: `plugins/diya-submit/.mcp.json` gets the stdio entry beside the hosted one, with the npm version pinned; `plugin.json` version and description; the sync to `diy-accounting-uk/diya-submit-plugin` | LPL3, LPL5, D3 | Sonnet |
-| LPL8 | The ChatGPT plugin as D2 chooses: the stdio entry in `mcp.json`, the listing text, the review test cases for the local tools; the application for approved-partner status | LPL3, LPL5, D2 | Sonnet |
-| LPL9 | A plugin install test: install from a local marketplace (as `diya-review`), start a session, and assert the tools of both servers and the skills are listed | LPL7 | Sonnet |
-| LPL10 | The page `web/public/mcp.html`, the plugin READMEs and `mcp/README.md` describe the local server, the Node.js requirement and the files it writes | LPL7, LPL8 | Haiku |
-| LPL11 | Submit the new versions to the Claude directory and the OpenAI directory | LPL9, LPL10, D4 | Haiku |
-| LPL12 | The hosted server gets a journal tool and a statement balance tool, so a person without the local server can make the year-end adjustments and reconcile | MKEY1 | Sonnet |
+| LPL1 | The local server's `edit_lines` | — | Sonnet |
+| LPL2 | The local server's `new_book`, `roll_forward`, `new_book_from_register` and `undo_book_change` | LPL1, cascade PII21 | Sonnet |
+| LPL3 | The plugin mode of the local server | LPL1, D1 | Sonnet |
+| LPL4 | The plugin README's sign-in section, and any fix the operator's sign-in finds | OLPL4 | Sonnet |
+| OLPL4 | The operator signs in from the plugin's local server | LPL7 on npm | Operator |
+| LPL5 | The skill `keep-a-local-book` | LPL2, LPL3 | Opus |
+| LPL6 | `file-a-uk-vat-return` names both paths | LPL5 | Haiku |
+| LPL7 | The Claude plugin carries the stdio server | LPL3, LPL5, D3 | Sonnet |
+| LPL8 | The ChatGPT plugin as D2 chooses | LPL3, LPL5, D2 | Sonnet |
+| OLPL8 | The operator applies for OpenAI's approved-partner status for local MCP | D2 | Operator |
+| LPL9 | A plugin install test | LPL7 | Sonnet |
+| LPL10 | `web/public/mcp.html`, the plugin READMEs and `mcp/README.md` | LPL7, LPL8 | Haiku |
+| OLPL11 | The operator submits the new versions to the Claude and OpenAI directories | LPL9, LPL10, OLPL4, D4 | Operator |
+| LPL12 | The hosted server's journal and statement balance tools | MKEY1 | Sonnet |
+
+## Task briefs
+
+Every Submit brief: `cd` into the worktree in each Bash call; `npm ci` in `mcp/` first (the checkout's `mcp/node_modules` held diya-gl 1.2.78 on 2026-12-03 against the pin of 1.2.107); `cd mcp && npm test`; `npm run linting` and `npx prettier --check` on its own files; commit before a long check; no plan, row or date in a comment or test name.
+
+- **LPL1.** Register `edit_lines` in the local server's `TOOLS` (`mcp/lib/server.js` line 422), in a new module `mcp/lib/local-book-tools.js`, as a wrapper of diya-gl's `TOOLS.edit_lines.handler` on the session that `createSession` (`mcp/lib/book-tools.js`) holds, the way `mcp/lib/hosted-write-tools.js` line 123 calls it. The input schema and the edit enum come from the diya-gl tool, so the two servers keep one name and one input. A refused batch leaves the session's book unchanged. Tests in `mcp/test/local-book-tools.test.js`: a batch of two edits changes the session's book; a batch with one refused edit leaves it whole; the tool's edit enum equals diya-gl's `EDITS` keys. The engine's own tests cover each edit.
+- **LPL2.** In `mcp/lib/local-book-tools.js`, wrap diya-gl's `new_book`, `roll_forward` and `new_book_from_register` handlers on the session, as `hosted-write-tools.js` lines 389 and 395 and `hosted-register-book.js` line 92 do. `undo_book_change` keeps the input of the hosted tool (`toVersion`, `hosted-write-tools.js` line 403): each `save_book` to a diya-gl directory and each `edit_lines` on a book opened from one keeps the earlier `book.toml` and `lines.jsonl` under `<book directory>/.diya-gl-history/<n>/`, and the undo writes the chosen version as the next one. A book opened from a zip, a json or a workbook keeps its history in the session only, and the tool says so. It follows PII21 because both change `mcp/lib/book-tools.js`. Tests: new and rolled books load into the session; an undo restores the earlier lines and is itself undone by a second undo; no history directory for a book opened from a workbook.
+- **LPL3.** `mcp/bin/diya-submit-mcp.js` (line 53, `cliArgs`) takes `--plugin`; `createServer` registers the tool set D1 chooses. In plugin mode the server reads `DIYA_SUBMIT_BASE_URL`, `DIYA_SUBMIT_AUTH_DOMAIN` and `DIYA_SUBMIT_MCP_CLIENT_ID` from the environment as today; LPL7 sets them. A test in `mcp/test/` holds the tool names of each mode.
+- **LPL4.** After OLPL4, write the sign-in section of `plugins/diya-submit/README.md` (and the ChatGPT plugin's when D2 keeps a local server) from what the operator saw: the browser step, `~/.config/diya-submit/credentials.json`, and `open_book`/`save_book` with `cloud: true`. A fault OLPL4 finds is fixed in this task.
+- **OLPL4.** With the new plugin version installed from the local marketplace (`~/.claude/local-marketplaces/diya-review/`, as `diya-review`), the operator runs `sign_in` from the local server in Claude Code and in a Cowork session on macOS, then `open_book` with `cloud: true` on a saved book, and on Windows when a Windows computer is to hand. The result goes into LPL4.
+- **LPL5.** `plugins/diya-submit/skills/keep-a-local-book/SKILL.md` and the same file in `plugins/diya-submit-chatgpt/skills/`: start a book (`new_book`, `roll_forward`, `new_book_from_register`), read the statements and documents the person names, enter the lines with `edit_lines`, set each statement balance (`setStatementBalance`) and reconcile, list the lines the documents do not explain, run `checks`, then `save_book` and `write_finance_package` for the `.xlsx`. Customer wording: "your records", "DIYA-GL book" the first time. `mcp/test/plugin.test.js` line 27 then allows the plugin-mode local tools beside the prod connector's.
+- **LPL6.** `file-a-uk-vat-return` in both plugins names both paths: a DIYA-GL book on disk through the local server, a book in the account through the hosted server. No accounts skill exists today.
+- **LPL7.** `plugins/diya-submit/.mcp.json` gains a stdio entry beside the hosted one: `npx -y @diy-accounting-uk/diya-submit@<pinned version> --plugin`, or the `.mcpb` path D3 chooses, with `env` holding the prod `DIYA_SUBMIT_BASE_URL`, `DIYA_SUBMIT_AUTH_DOMAIN` and `DIYA_SUBMIT_MCP_CLIENT_ID` (read from prod's `IdentityStack` outputs); `mcp/package.json` takes that version; `.claude-plugin/plugin.json` version and description; `mcp/test/plugin.test.js` line 22 holds both entries.
+- **LPL8.** `plugins/diya-submit-chatgpt/mcp.json` as D2 chooses (a stdio entry with `"type": "stdio"`, or a second package for the desktop-only listing), the listing text, the review test cases for the local tools; `mcp/test/plugin.test.js` line 110 follows.
+- **OLPL8.** The operator applies at OpenAI for approved-partner status for a local MCP plugin (https://developers.openai.com/plugins/deploy/desktop-only). Only when D2 keeps a local server in a ChatGPT listing.
+- **LPL9.** A test that installs `plugins/diya-submit` from a local marketplace and asserts: the plugin validates, the skills are listed, the stdio server starts from the `.mcp.json` command and lists the plugin-mode tools (an MCP SDK stdio client), and the hosted entry names `https://submit.diyaccounting.co.uk/mcp`. The hosted tools need a sign-in and are held by `mcp/test/hosted-tools.test.js`.
+- **LPL10.** `web/public/mcp.html`, `plugins/diya-submit/README.md`, `plugins/diya-submit-chatgpt/README.md` and `mcp/README.md` describe the local server, the Node.js requirement and the files it writes (the book directory, `.diya-gl-history/`, `~/.config/diya-submit/credentials.json`). `mcp.html` is a page a person sees: it goes through the set's look wave.
+- **OLPL11.** The operator submits the Claude plugin version in the developer portal and the ChatGPT version in the OpenAI platform, as D4 times it, with the listing text LPL7, LPL8 and LPL10 wrote.
+- **LPL12.** The hosted server gains a journal tool (`addJournalEntry`, `reverseEntry`) and a statement balance tool (`setStatementBalance`) in `mcp/lib/hosted-write-tools.js`, each one save as the other write tools are, listed by `hostedToolNames` (`mcp/lib/hosted-tools.js` line 139). Property keys follow MKEY1's rule (`^[a-zA-Z0-9_.-]{1,64}$`). Tests in `mcp/test/hosted-write-tools.test.js`.
 
 ## Order
 
-1. LPL1 and LPL12 can start now. LPL4 starts when MCPCC1 is on prod.
-2. LPL2 follows LPL1. LPL3 follows D1.
-3. LPL5 and LPL6 follow the tools they describe.
-4. LPL7 and LPL8 package the work, LPL9 tests the Claude package, LPL10 writes the pages, and LPL11 submits.
+The waves are in `PLAN_WAVE_SET_CASCADE.md`. In short: LPL1 then LPL3, and LPL12, in W1; LPL2 in W2 after PII21; LPL5 then LPL6 in W3; LPL7, LPL8, LPL9 and LPL10 in W4; `mcp.html` in the look wave; the `diya-submit-mcp-v*` tag right after the merge; then OLPL4, LPL4 and OLPL11.
 
 ## Rules for these tasks
 
