@@ -76,7 +76,6 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | Row | Test | Why |
 |---|---|---|
 | CT37 | 1 | the release record runs on the release commit, after CT34, CT36 and CT35a to CT35d are on `main` |
-| OCT12 | 4 | the SDST feedback email: a laptop draft, then the operator's send by 2026-12-04 |
 | ISA8, IAX7 | 1 | the application evidence cites the ISA7 and IAX ci runs; they run after the deploy, beside |
 | OCT7, CT25, CT26 | 4 | wait on CT37 and on SDST |
 | OOS17, OPAY1, CHL1, PAY7, ODSC2, CHL2 | 4 | wait on a third party or the operator |
