@@ -591,6 +591,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board: use when the operator asks what is needed from them, or a board render or an iterate cycle reaches its end.
     - [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks: use when a Search Console or Bing Webmaster Tools email names a site, or the operator asks how the sites do in search, what to fix first, or whether a crawl setting, coverage drop or sitemap error is real.
     - [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now: use when the operator asks whether a /clear or a restart of Claude Code is safe, and at the end of every /board render.
+    - [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file: use when a session starts with `claude` or after `/clear`, and the SessionStart hook reports a handover file; or the operator says take over, resume, or read the handover.
     - [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery: use when the operator wants the board delivered as one pull request per repository, built and tested locally first.
     - [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session: use when the coordinator needs a Claude Code cloud session as a worker, or a pool repository must be leased, re-synced, released or watched.
     - [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator: use when a Claude Code cloud session on a submit-cloud-<codename> or spreadsheets-cloud-<codename> work repository starts, or a task message from the coordinator arrives in it.
@@ -5893,7 +5894,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [Local dev environment & secrets](#local-dev-environment--secrets-dev): [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments) Start the proxy and simulator local dev environments · [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets) Fetch and publish proxy-variant secrets · [DEV-60](#dev-60-fetch-the-local-tls-certificate) Fetch the local TLS certificate · [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle) Manage the durable Cognito test-user lifecycle
 - [Test fixtures, reports & DynamoDB export](#test-fixtures-reports--dynamodb-export-dev): [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports) Export and embed DynamoDB test state in reports · [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures) Provide shared unit/system-test fixtures · [DEV-19](#dev-19-provide-shared-behaviour-test-fixtures-and-steps) Provide shared behaviour-test fixtures and steps · [DEV-20](#dev-20-check-spdx-licence-headers) Check SPDX licence headers · [DEV-21](#dev-21-verify-module-wiring-and-repository-shape) Verify module wiring and repository shape
 - [Build hygiene, toolchain & docs](#build-hygiene-toolchain--docs-dev): [DEV-22](#dev-22-clean-and-update-local-build-state) Clean and update local build state · [DEV-23](#dev-23-configure-the-test-and-lint-toolchains) Configure the test and lint toolchains · [DEV-24](#dev-24-document-developer-setup-and-repository-conventions) Document developer setup and repository conventions · [DEV-25](#dev-25-maintain-the-specialist-agent-prompt-library) Maintain the specialist agent prompt library · [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks) Enforce Claude Code conventions via rules and hooks
-- [Claude Code delivery-cycle skills](#claude-code-delivery-cycle-skills-dev): [DEV-27](#dev-27-render-the-open-work-board) Render the open-work board · [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents) Work NEXT.md as dispatched sub-agents · [DEV-29](#dev-29-refine-nextmd-before-a-wave) Refine NEXT.md before a wave · [DEV-30](#dev-30-run-the-delivery-cycle-unattended) Run the delivery cycle unattended · [DEV-31](#dev-31-watch-github-ci-to-green) Watch GitHub CI to green · [DEV-32](#dev-32-merge-every-pr-that-is-ready) Merge every PR that is ready · [DEV-33](#dev-33-preview-what-auto-merge-would-do) Preview what auto-merge would do · [DEV-34](#dev-34-clean-up-stale-deployments-and-branches) Clean up stale deployments and branches · [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts) Find unused and duplicated workflows, scripts and npm scripts · [DEV-35](#dev-35-cool-down-an-overloaded-batch) Cool down an overloaded batch · [DEV-36](#dev-36-resume-normal-work-from-cool-down) Resume normal work from cool-down · [DEV-37](#dev-37-write-the-session-report) Write the session report · [DEV-38](#dev-38-write-plain-human-prose) Write plain, human prose · [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue) Sync Stripe products and prices from the catalogue · [DEV-40](#dev-40-record-a-product-demo-video) Record a product demo video · [DEV-41](#dev-41-publish-videos-to-the-youtube-channel) Publish videos to the YouTube channel · [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer) Look up a VAT submission-failure alarm's customer · [DEV-43](#dev-43-find-existing-tooling-before-building-any) Find existing tooling before building any · [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally) Check a batch against every CI gate locally · [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions) Match donors to submit accounts and their submissions · [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them) Judge screenshots as a reader sees them · [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page) Capture a screenshot of every site page · [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server) Browse the deployed site with a headless browser MCP server · [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server) Mint the signed-in browser state for the MCP server · [DEV-50](#dev-50-explore-the-deployed-site-role-by-role) Explore the deployed site role by role · [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday) Crawl the deployed site blind every Sunday · [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page) Diff two weekly crawls page by page · [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation) Repair a paid Stripe charge that has no activation · [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report) Run a behaviour suite with synthetic account or report · [DEV-55](#dev-55-review-the-operator-dashboard) Review the operator dashboard · [DEV-56](#dev-56-audit-the-workspaces-technical-debt) Audit the workspace's technical debt · [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session) Run a time-boxed marketing campaign session · [DEV-58](#dev-58-search-community-threads-for-the-campaign-skill) Search community threads for the campaign skill · [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board · [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks · [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now · [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery · [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session · [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator · [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute · [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked · [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
+- [Claude Code delivery-cycle skills](#claude-code-delivery-cycle-skills-dev): [DEV-27](#dev-27-render-the-open-work-board) Render the open-work board · [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents) Work NEXT.md as dispatched sub-agents · [DEV-29](#dev-29-refine-nextmd-before-a-wave) Refine NEXT.md before a wave · [DEV-30](#dev-30-run-the-delivery-cycle-unattended) Run the delivery cycle unattended · [DEV-31](#dev-31-watch-github-ci-to-green) Watch GitHub CI to green · [DEV-32](#dev-32-merge-every-pr-that-is-ready) Merge every PR that is ready · [DEV-33](#dev-33-preview-what-auto-merge-would-do) Preview what auto-merge would do · [DEV-34](#dev-34-clean-up-stale-deployments-and-branches) Clean up stale deployments and branches · [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts) Find unused and duplicated workflows, scripts and npm scripts · [DEV-35](#dev-35-cool-down-an-overloaded-batch) Cool down an overloaded batch · [DEV-36](#dev-36-resume-normal-work-from-cool-down) Resume normal work from cool-down · [DEV-37](#dev-37-write-the-session-report) Write the session report · [DEV-38](#dev-38-write-plain-human-prose) Write plain, human prose · [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue) Sync Stripe products and prices from the catalogue · [DEV-40](#dev-40-record-a-product-demo-video) Record a product demo video · [DEV-41](#dev-41-publish-videos-to-the-youtube-channel) Publish videos to the YouTube channel · [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer) Look up a VAT submission-failure alarm's customer · [DEV-43](#dev-43-find-existing-tooling-before-building-any) Find existing tooling before building any · [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally) Check a batch against every CI gate locally · [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions) Match donors to submit accounts and their submissions · [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them) Judge screenshots as a reader sees them · [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page) Capture a screenshot of every site page · [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server) Browse the deployed site with a headless browser MCP server · [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server) Mint the signed-in browser state for the MCP server · [DEV-50](#dev-50-explore-the-deployed-site-role-by-role) Explore the deployed site role by role · [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday) Crawl the deployed site blind every Sunday · [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page) Diff two weekly crawls page by page · [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation) Repair a paid Stripe charge that has no activation · [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report) Run a behaviour suite with synthetic account or report · [DEV-55](#dev-55-review-the-operator-dashboard) Review the operator dashboard · [DEV-56](#dev-56-audit-the-workspaces-technical-debt) Audit the workspace's technical debt · [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session) Run a time-boxed marketing campaign session · [DEV-58](#dev-58-search-community-threads-for-the-campaign-skill) Search community threads for the campaign skill · [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board · [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks · [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now · [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file · [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery · [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session · [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator · [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute · [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked · [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
 <!-- /generated:area DEV -->
 
 ### Simulator server & OAuth mocks (DEV)
@@ -6238,6 +6239,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board
 - [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks
 - [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now
+- [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file
 - [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery
 - [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session
 - [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator
@@ -6602,6 +6604,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** .claude/skills/clear-ready/SKILL.md, .claude/skills/compact-ready/SKILL.md, .claude/skills/board/SKILL.md
 - **Keywords:** clear, restart, session handover, compaction alternative, break, resume, continue, handover file
 - **Related:** DEV-27
+
+#### DEV-70 Take over the session handover file
+
+- **Use when:** a session starts with `claude` or after `/clear`, and the SessionStart hook reports a handover file; or the operator says take over, resume, or read the handover.
+- **Does:** handover reads the handover file and the hook's report, checks each item in the file against evidence, corrects or removes the stale ones, does the file's first actions, and deletes each part it has taken over, in one commit in the private repository.
+- **Run:** `/handover`
+- **Entry:** `.claude/skills/handover/SKILL.md`
+- **Files:** .claude/skills/handover/SKILL.md, .claude/hooks/session-handover.sh, .claude/settings.json
+- **Keywords:** handover, session start, sessionstart hook, clear, resume, staleness, take over, first actions
+- **Related:** DEV-62
 
 #### DEV-64 Define a wave set for local delivery
 
@@ -7819,7 +7831,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - clean skill: [SS-53](#ss-53-clean-up-stale-branches-and-worktrees)
 - clean worktree: [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally)
 - cleanup test users: [OPS-12](#ops-12-clean-up-expired-test-users)
-- clear: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
+- clear: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now), [DEV-70](#dev-70-take-over-the-session-handover-file)
 - clear-out: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - cli: [BILL-11](#bill-11-generate-admin-passes-from-cli-or-workflow)
 - cli cache: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
@@ -8465,6 +8477,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - fire and forget: [DATA-01](#data-01-publish-activity-events-to-the-bus)
 - firehose putrecordbatch: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - firehose transform: [DATA-02](#data-02-transform-activity-events-into-lake-rows), [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows)
+- first actions: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - first paint: [OPS-162](#ops-162-bundle-submitcss-at-publish-time)
 - first sign-in: [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in)
 - fixed asset register: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
@@ -8632,6 +8645,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - gyb mail mirror: [HMRC-26](#hmrc-26-monitor-hmrc-fraud-prevention-header-compliance)
 - halt triage: [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows)
 - hand off: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
+- handover: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - handover file: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - hard failure: [OPS-92](#ops-92-redact-secrets-from-video-artefacts)
 - harness endpoint: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
@@ -9627,7 +9641,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - restore permissions: [OPS-111](#ops-111-provision-cross-account-backup-vaults-and-plans)
 - restore prod: [OPS-109](#ops-109-disaster-recovery-restore-into-a-new-prod-account)
 - restore salt: [OPS-44](#ops-44-hash-and-rotate-the-subject-id-salt)
-- resume: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
+- resume: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now), [DEV-70](#dev-70-take-over-the-session-handover-file)
 - resume work: [DEV-36](#dev-36-resume-normal-work-from-cool-down), [SS-55](#ss-55-resume-normal-work-from-cool-down)
 - retag: [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle)
 - retention: [BILL-17](#bill-17-upload-a-diya-gl-book), [BILL-22](#bill-22-check-diya-gl-retention-entitlement), [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
@@ -9832,10 +9846,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - session handover: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - session profile: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
 - session report: [DEV-24](#dev-24-document-developer-setup-and-repository-conventions), [DEV-37](#dev-37-write-the-session-report)
+- session start: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - session status: [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status)
 - session storage: [CH-01](#ch-01-exchange-a-companies-house-oauth-token)
 - session-report skill: [SS-56](#ss-56-write-the-session-report)
 - sessions by host source: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
+- sessionstart hook: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - set branch: [DEV-64](#dev-64-define-a-wave-set-for-local-delivery)
 - set origins: [OPS-04](#ops-04-update-route53cloudfront-origins-for-a-domain)
 - setownerbooksretention: [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle)
@@ -9948,6 +9964,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - stale passes: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - stale translation: [SITE-30](#site-30-build-the-welsh-pages)
 - stale video: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
+- staleness: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - stall: [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id)
 - standalone cdk app: [DATA-17](#data-17-export-aws-billing-data-in-focus-format)
 - start execution: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
@@ -10066,6 +10083,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - table change: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - table name lookup: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
 - tagging: [BILL-23](#bill-23-store-diya-gl-books-in-s3)
+- take over: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - target/zips: [SS-09](#ss-09-build-package-zips-and-the-catalogue)
 - tax data update: [SS-19](#ss-19-update-annual-hmrc-tax-rate-data)
 - tax liability: [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments), [HMRC-19](#hmrc-19-calculate-itsa-tax-liability)
