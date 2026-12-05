@@ -586,7 +586,7 @@ aws --profile diya-management route53 list-hosted-zones
 | `submit-prod` | 972912397388 | Submit prod deployments |
 | `submit-backup` | 914216784828 | Cross-account backup vault |
 
-SSO credentials last ~8-12 hours across all profiles. When an SSO command fails with an expired token or `UnauthorizedSSOTokenError`, ask the operator to run `aws sso login --sso-session diyaccounting` to refresh the session, then retry.
+The SSO session lasts as long as IAM Identity Center's user interactive session setting (Settings, Authentication, Session duration). When an SSO command fails with `UnauthorizedSSOTokenError` or an expired token, run `aws sso login --sso-session diyaccounting` yourself as its own command, then retry the failed command. It opens the operator's browser and finishes there without a sign-in while the browser session is live; the operator signs in only when the browser asks. Never ask for a login because of a token's `expiresAt`: the CLI renews its one-hour access token without a sign-in.
 
 **For scripts that need AWS env vars** (e.g., Cognito test scripts), export the profile:
 ```bash
@@ -839,7 +839,7 @@ aws --profile diya-management route53 list-hosted-zones
 aws --profile diya-gateway cloudfront list-distributions
 ```
 
-SSO credentials last ~8-12 hours. When an SSO command fails with `UnauthorizedSSOTokenError`, ask the operator to run `aws sso login --sso-session diyaccounting`.
+The SSO session lasts as long as IAM Identity Center's user interactive session setting (Settings, Authentication, Session duration). When an SSO command fails with `UnauthorizedSSOTokenError` or an expired token, run `aws sso login --sso-session diyaccounting` yourself as its own command, then retry the failed command. It opens the operator's browser and finishes there without a sign-in while the browser session is live; the operator signs in only when the browser asks. Never ask for a login because of a token's `expiresAt`: the CLI renews its one-hour access token without a sign-in.
 
 **Read-only AWS operations are always permitted** (describe, get, list, scan, logs, etc.). The credential order above says which credentials a session uses.
 
