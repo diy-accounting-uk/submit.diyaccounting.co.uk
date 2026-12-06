@@ -159,8 +159,6 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 ## Machine-ask
 
-- [ ] **OQY05. The GitHub settings step QY-05.** The private record `../private.diyaccounting.co.uk/engineering/QUALITY_YARDSTICK.md` (QY-05, and section 2.4's change control row) names the settings and the choice. A session prints each `gh api` change with what it does, the operator says go or names the other option, and the session runs it and records the result in the private record. **Source**: PII12, 2026-12-01 (split from OPII12). **Owner**: Claude Code with the operator present. **Needs**: the operator's go on each setting. **Model**: Sonnet. **Size**: 0 files here, 1 in private. **Repository**: private. **Wave set**: cairn beside.
-
 ## Human-driven
 
 - [ ] **OVLONG1. The operator sends the reply to the customer behind alarm #917.** The draft is `../private.diyaccounting.co.uk/support/alarms/DRAFT_917-customer-reply.md` (to the address in its header; the customer did not write in). Prod runs the fix (prod-ec18caf, 2026-12-06), so it can go now: send it from antony@; then rename the file from `DRAFT_` to `EMAIL_` with a `Sent:` line. **Source**: alarm #917, operator, 2026-12-06. **Owner**: the operator. **Model**: operator. **Size**: 0.
@@ -169,7 +167,7 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 - [ ] **OMCPCC1. The operator signs in to the plugin's hosted server from Claude Code.** The loopback callback fix is on `main` (PR #913, `acd803617`). In a Claude Code session with the `diya-submit` plugin, type `/mcp`, choose `plugin:diya-submit:diya-submit` and sign in; the browser ends on Claude Code's own page on `localhost`, and a VAT return question then gets an answer from the connector's tools. A refusal page instead means the fix is not live: read the `authorize` outcome in the `mcpOauth.js` log. **Source**: MCPCC1 (operator, 2026-12-02). **Owner**: Operator. **Wave set**: cairn beside.
 
-- [ ] **OPII12. The operator's QY steps.** By id, from the private record `../private.diyaccounting.co.uk/engineering/QUALITY_YARDSTICK.md`: QY-01, a written record of the controls on the operator's devices (disk encryption, OS updates, malware protection, screen lock, firewall), into the private repository; QY-03a, one person-run test of the filing journeys with a screen reader, keyboard only, 400 percent zoom and 320 px reflow, recorded with the date, tool and version, after which `web/public/accessibility.html` names what was tested; QY-05 is OQY05. **Source**: PII12, 2026-12-01. **Owner**: Operator. **Model**: none. **Size**: 0 files. **Repository**: private. **Wave set**: cairn beside.
+- [ ] **OPII12. The operator's QY steps.** By id, from the private record `../private.diyaccounting.co.uk/engineering/QUALITY_YARDSTICK.md`: QY-01, a written record of the controls on the operator's devices (disk encryption, OS updates, malware protection, screen lock, firewall), into the private repository; QY-03a, one person-run test of the filing journeys with a screen reader, keyboard only, 400 percent zoom and 320 px reflow, recorded with the date, tool and version, after which `web/public/accessibility.html` names what was tested. **Source**: PII12, 2026-12-01. **Owner**: Operator. **Model**: none. **Size**: 0 files. **Repository**: private. **Wave set**: cairn beside.
 
 ## Blocked
 
