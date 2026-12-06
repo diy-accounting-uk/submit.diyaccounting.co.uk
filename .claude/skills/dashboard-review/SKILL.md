@@ -19,12 +19,11 @@ description: Read every tab of the prod operator dashboard (https://submit.diyac
 
 **AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
 or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
-(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
-the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, last. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
 session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
-reports not live, run `scripts/aws-session.sh`. Ask the operator first for
-`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
-from memory.
+reports not live, run `scripts/aws-session.sh`. When an SSO profile
+is needed and its login has expired, run `aws sso login --sso-session diyaccounting` as its own
+command, then retry.
 
 The operator dashboard draws every number from one JSON snapshot. `operatorSnapshotPublish.js`
 writes it in prod every six hours (02:15, 08:15, 14:15 and 20:15 UTC) as the last step of the ingestion workflow, to

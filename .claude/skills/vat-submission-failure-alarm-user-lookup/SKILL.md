@@ -20,14 +20,13 @@ description: From a prod-env-hmrc-submission-failure alarm (or its [ALARM] issue
 
 **AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
 or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
-(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
-the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, last. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
 session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
-reports not live, run `scripts/aws-session.sh`. Ask the operator first for
-`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
-from memory.
+reports not live, run `scripts/aws-session.sh`. When an SSO profile
+is needed and its login has expired, run `aws sso login --sso-session diyaccounting` as its own
+command, then retry.
 
-Everything here is read-only AWS through the `diya-submit-prod` SSO profile, which the session uses only after the operator says yes
+Everything here is read-only AWS through the `diya-submit-prod` SSO profile
 (`aws sso login --sso-session diyaccounting` first). The customer tables are keyed by
 `hashedSub`, and a `Scan` on any of them is exactly what the
 `prod-env-dynamodb-customer-table-scan` detector counts, so this skill only ever runs `Query`

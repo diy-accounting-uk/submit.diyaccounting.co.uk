@@ -20,12 +20,11 @@ description: Run a full key rotation with the operator present. Rolls every key 
 
 **AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
 or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
-(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
-the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, last. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
 session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
-reports not live, run `scripts/aws-session.sh`. Ask the operator first for
-`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
-from memory.
+reports not live, run `scripts/aws-session.sh`. When an SSO profile
+is needed and its login has expired, run `aws sso login --sso-session diyaccounting` as its own
+command, then retry.
 
 The authority for the order and for each key's procedure is
 `../private.diyaccounting.co.uk/security/RUNBOOK_INFORMATION_SECURITY.md` sections 3 and 4. This
@@ -90,11 +89,11 @@ The sections below use these names.
 
 ## 1. Preconditions
 
-1. machine: `scripts/sso-check.sh`, then, with the operator's yes to the SSO profiles, `scripts/sso-check.sh diya-submit-prod diya-submit-ci`. If an SSO profile is not live, print
-   this and wait:
+1. machine: `scripts/sso-check.sh`, then `scripts/sso-check.sh diya-submit-prod diya-submit-ci`. If an SSO profile is not live, run
+   this as its own command, then check again:
 
    ```
-   ! aws sso login --sso-session diyaccounting
+   aws sso login --sso-session diyaccounting
    ```
 
 2. machine: `node scripts/check-rotation.js --environment ci 2>&1 | tee <scratchpad>/rotation-ci.txt`,

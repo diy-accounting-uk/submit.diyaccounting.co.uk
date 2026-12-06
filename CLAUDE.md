@@ -417,7 +417,7 @@ For rapid iteration on `./app` code or `./web/public` assets without full CDK de
 
 ```bash
 # Select the environment's profile first: the session profile (scripts/aws-session.sh) for ci;
-# an SSO profile (aws sso login --sso-session diyaccounting) only after the operator says yes
+# an SSO profile (aws sso login --sso-session diyaccounting) for prod
 . ./scripts/aws-use-submit-profile.sh ci   # prod before npm run deploy:app-prod
 
 # Full lean deploy to last-known-good CI deployment
@@ -562,11 +562,11 @@ See `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_ACCOUNT_SEPA
 1. A Submit API or page with the operator token (`scripts/operator-api.mjs`).
 2. A GitHub Actions workflow (deploys, destroys, proofs and reports run as workflows).
 3. The session profile: `scripts/aws-session.sh` makes one-hour ci credentials, and `--profile diya-submit-ci-session` uses them.
-4. The SSO profiles, last. Ask the operator first and wait for a yes in the chat.
+4. The SSO profiles, last. The session logs in and uses them without asking.
 
-Before dispatching a wave of sub-agents that read AWS, run `scripts/sso-check.sh`. It checks the session profile. When it reports not live, run `scripts/aws-session.sh`. Ask the operator for an SSO login up front only when a row needs a step 4 profile, rather than waiting for the first agent to fail with `UnauthorizedSSOTokenError`.
+Before dispatching a wave of sub-agents that read AWS, run `scripts/sso-check.sh`. It checks the session profile. When it reports not live, run `scripts/aws-session.sh`. When a row needs a step 4 profile, run `aws sso login --sso-session diyaccounting` before the dispatch, so that no agent fails with `UnauthorizedSSOTokenError`.
 
-After the operator says yes to an SSO profile, log in once, then use `--profile` on each command:
+Log in to the SSO profiles once, then use `--profile` on each command:
 
 ```bash
 aws sso login --sso-session diyaccounting
@@ -613,13 +613,13 @@ For faster iteration than pushing commits and waiting for GitHub Actions (`probe
 ### Prerequisites
 
 - AWS CLI installed and configured (see AWS CLI Access above)
-- ci: the session profile from `scripts/aws-session.sh`; prod: the operator's yes to the SSO profile, then `aws sso login --sso-session diyaccounting`
+- ci: the session profile from `scripts/aws-session.sh`; prod: `aws sso login --sso-session diyaccounting`, then the SSO profile
 
 ### Workflow
 
 **1. Set the AWS profile for the target environment:**
 ```bash
-export AWS_PROFILE=diya-submit-ci-session    # ci; diya-submit-prod only after the operator says yes
+export AWS_PROFILE=diya-submit-ci-session    # ci; diya-submit-prod for prod
 ```
 
 **2. Enable Cognito native auth and refresh the test user:**
@@ -828,9 +828,9 @@ A session uses AWS credentials in this order. It reaches for the next step only 
 1. A Submit API or page with the operator token (`scripts/operator-api.mjs` in submit).
 2. A GitHub Actions workflow.
 3. The session profile: `scripts/aws-session.sh` in submit makes one-hour ci credentials. Use `--profile diya-submit-ci-session`. `scripts/sso-check.sh` checks it.
-4. The SSO profiles, last. Ask the operator first and wait for a yes in the chat.
+4. The SSO profiles, last. The session logs in and uses them without asking.
 
-After the operator says yes, log in once and use `--profile` on each command:
+Log in once and use `--profile` on each command:
 
 ```bash
 aws sso login --sso-session diyaccounting

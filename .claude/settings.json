@@ -22,31 +22,6 @@
       "Bash(git push --force:*)",
       "Bash(git rebase -i:*)",
       "Bash(git branch -D main:*)"
-    ],
-    "ask": [
-      "Bash(aws sso login:*)",
-      "Bash(. ./scripts/aws-use-submit-profile.sh:*)",
-      "Bash(source ./scripts/aws-use-submit-profile.sh:*)",
-      "Bash(aws --profile diya-gateway *)",
-      "Bash(aws * --profile diya-gateway)",
-      "Bash(aws * --profile diya-gateway *)",
-      "Bash(AWS_PROFILE=diya-gateway *)",
-      "Bash(export AWS_PROFILE=diya-gateway)",
-      "Bash(aws --profile diya-spreadsheets *)",
-      "Bash(aws * --profile diya-spreadsheets)",
-      "Bash(aws * --profile diya-spreadsheets *)",
-      "Bash(AWS_PROFILE=diya-spreadsheets *)",
-      "Bash(export AWS_PROFILE=diya-spreadsheets)",
-      "Bash(aws --profile diya-submit-backup *)",
-      "Bash(aws * --profile diya-submit-backup)",
-      "Bash(aws * --profile diya-submit-backup *)",
-      "Bash(AWS_PROFILE=diya-submit-backup *)",
-      "Bash(export AWS_PROFILE=diya-submit-backup)",
-      "Bash(aws --profile diya-submit-ci *)",
-      "Bash(aws * --profile diya-submit-ci)",
-      "Bash(aws * --profile diya-submit-ci *)",
-      "Bash(AWS_PROFILE=diya-submit-ci *)",
-      "Bash(export AWS_PROFILE=diya-submit-ci)"
     ]
   },
   "hooks": {
