@@ -255,7 +255,7 @@ State: gated d68a88223. One signed landing on `claude/cairn-w04` (worktree `.cla
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`. The cost and double-submit batches build from `claude/cairn-w05-int` (parked as `claude/park-cairn-w05-int`, 85bdb400f). double-submit-itsa, double-submit-filings and double-submit-practice start from VDUP1's commit, because they use its `guardOnce` helper. GAP15 and GAP16 already changed `fileSmallCompanyAccounts.page.js`, and IP1 changed the bundles page, so VDUP4 and VDUP5 build on those changes.
 
-State: merged ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305), AL43 (garnet 4969885fe), AL44 (anvil b43089868), HAS1 (bugle f6c1ecc62), the PII12 chain with CT35c (`claude/cairn-qy11-extras3` bf75542ee) and pii12-fix (609a53233). Garnet merged them onto its W4 head (`claude/cairn-w05-int` 85bdb400f: no conflicts apart from `i18n/cy.toml` by union; counts from the run, API routes 301 -> 303, Custom::AWS 240 -> 242, Custom::EnsurePitr 110 -> 111; rolling gate passed: npm test 18142, mcp 654, `mvnw verify`, Prettier, Spotless, the ESLint ratchet, the content scan, the Welsh proof, the micro-entity simulator suite 16). After W4 is signed, that head merges onto it and the laptop signs W5 as one landing. COST5, COST6 and VDUP1 to VDUP5 (added 2026-12-04) and COST7 (added 2026-12-06) are not started.
+State: gated b02bccb55. One signed landing on local `claude/cairn-w05` from harbour's 091021373 (rolling gate: batch-check without docker green, maven 711, npm test 18294, browser 3312, Welsh proof 0 findings, all 47 simulator suites; content proof per row). W6's PII5 builds on it with diya-gl 1.2.112.
 
 **W6** (from W5's gated tip; starts when cairn's spreadsheets set is on `main` and its diya-gl release is on npm)
 
@@ -263,7 +263,7 @@ State: merged ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305),
 |---|---|---|---|
 | journals-filed | PII5 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, the iXBRL concepts, `mcp/lib/book-tools.js`; its own commit moves the CT600 readers from PubP&L F50 to CorporationTax K35 (`app/services/ct600Figures.js` line 287, `web/public/lib/ct600-fields.js` lines 1584 and 1750) |
 
-State: building ahead on anvil from `claude/cairn-w05-int`, tested against a diya-gl 1.2.108 tarball packed from the spreadsheets GAP5 chain (`claude/cairn-pii5-pkg`); the lock is regenerated against the published 1.2.108 before W6 lands.
+State: building on anvil (`claude/anvil-pii5-final`) on W5's gated head with diya-gl 1.2.112 pinned (published from spreadsheets c0f24c9be).
 
 **W7, the look wave** (from W6's gated tip)
 
