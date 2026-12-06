@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
 # PLAN_LAKE_ACCOUNT_v1: the analytics lake moves to its own AWS account
 
 ## Operator assertions (verbatim)
