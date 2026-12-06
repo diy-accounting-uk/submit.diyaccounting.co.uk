@@ -19,6 +19,10 @@
 
 (operator, 2026-12-06)
 
+> "Should cascade get a weekly DMARC report check that alerts only when Google or SES mail fails?" - yes. Also yes but explain it too "Should I board a row for the diya-gl engine fault, where a journal line that shares a document reference with a register-owned account drops from the trial balance with no error?"
+
+(operator, 2026-12-06)
+
 The operator decisions recorded in `PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
 
 ## Status
@@ -35,9 +39,9 @@ Its rows are off `NEXT.md` (operator, 2026-12-01). Each row's brief is in "Row b
 
 | Repository | Rows | Count |
 |---|---|---|
-| spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11, WB1, WB2, WB3 | 9 |
+| spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11, WB1, WB2, WB3, ENG1 | 10 |
 | submit | ERA1, PII21, GAP17, GAP18, PII10, LPL1, LPL2, LPL3, LPL4, LPL5, LPL6, LPL7, LPL8, LPL9, LPL10, LPL12 | 16 |
-| root | DMARC1 | 1 |
+| root | DMARC1, DMARC2 (with its submit part) | 2 |
 
 **Beside:** OWB1 (the operator opens the exported workbooks in Excel after WB1 to WB3); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only); OLPL4, OLPL8 and OLPL11, the operator's steps of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md`.
 
@@ -92,7 +96,7 @@ The wave branch lives in `../root.diyaccounting.co.uk` as `claude/cascade-w01`, 
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| dmarc-reject | DMARC1 | Haiku | `infra/main/java/co/uk/diyaccounting/root/stacks/RootDnsStack.java` (the `DmarcDiyaccounting` record, lines 246 to 250), `infra/test/java/co/uk/diyaccounting/root/stacks/RootDnsStackTest.java` (lines 93 to 106), `root-zone/manual-records.json` (lines 36 to 41) |
+| dmarc-reject | DMARC1, then DMARC2 | Haiku for DMARC1, Opus for DMARC2's design then Sonnet | `infra/main/java/co/uk/diyaccounting/root/stacks/RootDnsStack.java` (the `DmarcDiyaccounting` record, lines 246 to 250), `infra/test/java/co/uk/diyaccounting/root/stacks/RootDnsStackTest.java` (lines 93 to 106), `root-zone/manual-records.json` (lines 36 to 41) |
 
 State: pending
 
@@ -204,5 +208,7 @@ Moved from `NEXT.md` on 2026-12-01, as they stood.
 
 - **WB3. External links carry no dead absolute path.** Each `xl/externalLinks/externalLinkN.xml` holds an `xxl21:alternateUrls` entry (relationship `rId2`) pointing at a folder on the template author's machine for the previous year (`/Users/antony/projects/diy-accounting/GB Accounts 2025-26/...`); the relative target `rId1` is right. The entries come from the templates (Financialaccounts 9 links, Vatreturns 3, Fixedassets 3, Purchases 2, Sales, Currentaccount, Savingaccount, Cashaccount and Creditcardaccount 1 each) and the writer passes them through. Do: remove them from the templates and strip any `xxl21:alternateUrls` and its relationship when a package or workbook is written, so a future template cannot bring one back. Test: no written workbook part contains `alternateUrls` or an absolute path. Evidence: the report, section 3.
 
+- **ENG1. A journal line that shares a document reference with a register-owned account's entry is counted in the trial balance, or refused with a named error.** Found by anvil while building cairn's PII5 (reported twice, 2026-12-06): in the diya-gl engine, a journal entry whose `documentReference` equals that of an entry on an account the registers own (the accounts the engine posts from a register, not from the book's lines) is left out of the trial balance, and nothing reports it. Diagnose first: a failing test that builds a book with one register entry and one journal entry on another account under the same `documentReference`, and asserts the journal's lines reach the trial balance; then find where the engine matches lines to register entries by document reference (`app/lib/` and `diya-gl/`) and narrow the match to the register's own account, or refuse the book naming the line if the overlap cannot be resolved. Spreadsheets is stable, so the change stays inside this row (operator approved the row, 2026-12-06). Gate: the router's `npm test` with `PASS`, and the ltd reconciliation.
 - **DMARC1. `diyaccounting.co.uk` rejects mail that fails DMARC.** The record is `v=DMARC1; p=quarantine; rua=mailto:support@diyaccounting.co.uk` (`RootDnsStack.java` lines 246 to 250, the `DmarcDiyaccounting` TxtRecord). The 22 Google aggregate reports from 2026-11-05 to 2026-12-05 show every legitimate sender passing with aligned DKIM and SPF: Google Workspace (40 messages) and Amazon SES through `bounce.diyaccounting.co.uk` (61). Only six spoofed messages from six other addresses failed. Change the value to `v=DMARC1; p=reject; pct=100; fo=1; rua=mailto:support@diyaccounting.co.uk`, keeping the TTL. Change the test in `RootDnsStackTest.java` (lines 93 to 106) to assert the new value, and rename it to what it now checks: the current name, `publishesADmarcRecordThatReportsToSupportAndRejectsNothing`, is wrong already. Change the record in `root-zone/manual-records.json` (lines 36 to 41) to match. The comment above the record says what `p=reject` does. Gates: `./mvnw clean verify`. Proof after the deploy: the `dig` answer and the next report, as "The push" says.
+- **DMARC2. A weekly check of the DMARC reports alerts only when Google Workspace or Amazon SES mail fails.** Today Google and Seznam send the aggregate reports for `diyaccounting.co.uk` to support@ (the record's `rua`), as zipped XML no one reads. Every legitimate sender passes (22 Google reports, 2026-11-05 to 2026-12-05: Google Workspace 40 messages and SES through `bounce.diyaccounting.co.uk` 61, all aligned; six spoofed messages failed). Design first, then build: the likely shape sends the reports to an address on a subdomain whose MX is SES inbound (a new `rua` mailbox in `RootDnsStack.java` with an SES receipt rule in submit's EmailStack writing to S3), and a weekly Lambda parses the week's reports and sends the usual Telegram alert only when a row from Google's or SES's sending ranges fails SPF or DKIM alignment, or when a new sending source passes. Spoofed failures, which `p=reject` blocks, raise nothing. A fixture of real report XML (from the mail mirror) drives its tests. Follows DMARC1. **Repository**: root and submit.
 - **OWB1. The operator opens the six exported workbooks in Excel.** After WB1 to WB3 land and the package release is on npm, a session writes a new export of DIY Accounting Limited's book and the operator opens Sales, Purchases, Currentaccount, Savingaccount, Cashaccount and Creditcardaccount in Excel: each opens with no repair prompt, and changing the VAT rate in Financialaccounts Admin changes Sales. Excel runs only on the operator's Mac.
