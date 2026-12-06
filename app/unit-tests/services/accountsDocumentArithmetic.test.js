@@ -103,7 +103,12 @@ function arithmeticProblems(xhtml) {
         creditorLines.reduce((sum, fact) => sum + fact.value, 0),
       );
     }
-    expectEqual(`net current assets at ${date}`, at("NetCurrentAssetsLiabilities"), at("CurrentAssets") - at("Creditors", WITHIN_ONE_YEAR));
+    // A micro-entity shows prepayments and accruals as headings of their own (Format 1 items D and J).
+    expectEqual(
+      `net current assets at ${date}`,
+      at("NetCurrentAssetsLiabilities"),
+      at("CurrentAssets") + at("PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal") - at("Creditors", WITHIN_ONE_YEAR),
+    );
     expectEqual(
       `total assets less current liabilities at ${date}`,
       at("TotalAssetsLessCurrentLiabilities"),
@@ -112,7 +117,9 @@ function arithmeticProblems(xhtml) {
     expectEqual(
       `net assets at ${date}`,
       at("NetAssetsLiabilities"),
-      at("TotalAssetsLessCurrentLiabilities") - at("Creditors", AFTER_ONE_YEAR),
+      at("TotalAssetsLessCurrentLiabilities") -
+        at("Creditors", AFTER_ONE_YEAR) -
+        at("AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal"),
     );
     expectEqual(`capital and reserves at ${date}`, at("Equity"), at("NetAssetsLiabilities"));
     const equityClasses = facts.classes("Equity", date, EQUITY_CLASS);
@@ -169,7 +176,7 @@ function arithmeticProblems(xhtml) {
 
 describe("the arithmetic of every accounts document this repository builds", () => {
   test("covers the validation samples, the test-service accounts cases and the document cases", () => {
-    expect(DOCUMENTS.filter(([name]) => name.startsWith("validation sample"))).toHaveLength(11);
+    expect(DOCUMENTS.filter(([name]) => name.startsWith("validation sample"))).toHaveLength(13);
     expect(DOCUMENTS.filter(([name]) => name.startsWith("test-service"))).toHaveLength(10);
     expect(DOCUMENTS.filter(([name]) => name.startsWith("document case")).length).toBeGreaterThan(3);
   });

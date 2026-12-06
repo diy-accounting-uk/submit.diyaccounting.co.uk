@@ -106,7 +106,7 @@ describe("mapLastAccounts over the filed documents", () => {
     expect(mapped.profitAndLoss.figures).toMatchObject({ operatingProfit: 6000, interestPayable: 1000, profitBeforeTax: 5100 });
   });
 
-  test("a filed Format 1 document with distribution costs is refused until the diya-gl reader places the line", () => {
+  test("a filed Format 1 document with distribution costs maps the line into the year the next accounts take as prior", () => {
     const document = buildSmallCompanyAccounts({
       ...SMALL_COMPANY_CASE_INPUT,
       profitAndLoss: {
@@ -115,7 +115,9 @@ describe("mapLastAccounts over the filed documents", () => {
       },
     });
     expect(document).toContain('name="core:DistributionCosts"');
-    expect(() => mapLastAccounts(document)).toThrow(/operating profit of 5000 differs from the lines that make it, which give 7000/);
+    const mapped = mapLastAccounts(document);
+    expect(mapped.profitAndLoss.format).toBe(1);
+    expect(mapped.profitAndLoss.figures).toMatchObject({ distributionCosts: 2000, administrativeExpenses: 23000, operatingProfit: 5000 });
   });
 });
 

@@ -74,6 +74,7 @@ describe("server.json for the MCP registry", () => {
       "add_purchase_line",
       "add_bank_line",
       "add_payroll_line",
+      "add_journal_entry",
       "change_line",
       "remove_line",
       "change_payroll_line",

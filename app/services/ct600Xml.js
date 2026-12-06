@@ -16,7 +16,6 @@ import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/ex
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { financialYearNumber } from "@diy-accounting-uk/diya-gl/dist/app/lib/tax/corporation-tax.js";
 import { escapeXmlText } from "../lib/xmlDom.js";
-import { deriveSmallCompanyAccounts } from "./smallCompanyAccounts.js";
 import { ct600FiguresFromResults, deriveCt600FromFigures } from "./ct600Figures.js";
 
 // eslint-disable-next-line sonarjs/no-clear-text-protocols -- XML namespace, compared byte for byte, not fetched
@@ -306,11 +305,13 @@ export function buildCt600IrEnvelope({ boxes, ct600a, accountsIxbrl, computation
  */
 export async function deriveCompanyTaxReturn(session, company, options) {
   if (!session.book || !session.lines) throw new Error("No book is loaded. Call open_book first.");
-  const accounts = await deriveSmallCompanyAccounts(session, options);
   const taxData = await loadTaxDataForBook(session.book);
   const results = calculatedResultsFor(session.book, session.lines, taxData);
+  // The return reads the profit and loss account alone, so a balance sheet line the accounts paths
+  // do not file yet (deferred tax among them) does not stop it.
+  const priorYear = options?.priorYearProfitAndLoss;
   const figures = {
-    ...ct600FiguresFromResults(results, accounts),
+    ...ct600FiguresFromResults(results, { profitAndLoss: priorYear ? { priorYear } : {} }),
     companyName: company.companyName,
     companyNumber: company.companyNumber,
     utr: company.utr,

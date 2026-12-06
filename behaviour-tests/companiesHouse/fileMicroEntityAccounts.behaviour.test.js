@@ -683,6 +683,47 @@ test("Click through: file micro-entity accounts from a book and see the filing a
   await logOutAndExpectToBeLoggedOut(page, screenshotPath);
 });
 
+test("Click through: file micro-entity accounts from a book with a year-end accrual and prepayment and see the filing accepted", async ({
+  page,
+}, testInfo) => {
+  addOnPageLogging(page);
+  fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
+  const bookZipFile = await writeFixtureBookZip("precision-code-ltd-accruals", companyNumber, testInfo.outputPath("books"), bookPeople);
+
+  await signInWithResidentBundle(page, baseUrl);
+  await goToFileMicroEntityAccounts(page, screenshotPath);
+  await enterCompanyNumberAndLookUp(page, companyNumber, screenshotPath);
+  await verifyCompanyLookedUp(page, companyName, companyNumber, screenshotPath);
+  await fillAccountsFormFromBook(
+    page,
+    bookZipFile,
+    "for the period 2025-04-01 to 2026-03-31.",
+    {
+      periodStart: "2025-04-01",
+      periodEnd: "2026-03-31",
+      currentFixedAssets: "208990",
+      currentCurrentAssets: "206175",
+      currentPrepaymentsAccruedIncome: "1500",
+      currentCreditorsWithinOneYear: "49312",
+      currentCreditorsAfterOneYear: "58000",
+      currentAccrualsDeferredIncome: "840",
+      currentCalledUpShareCapital: "100",
+      currentProfitAndLossAccount: "308413",
+      currentCapitalAndReserves: "308513",
+      priorPrepaymentsAccruedIncome: "0",
+      priorAccrualsDeferredIncome: "0",
+      priorCapitalAndReserves: "180802",
+    },
+    screenshotPath,
+  );
+  await completeMicroEntityAnswersTheBookLeaves(page, "2026-04-15", screenshotPath);
+  await previewAccounts(page, screenshotPath);
+  await enterCompanyAuthCodeAndSubmit(page, companyAuthCode, screenshotPath);
+  await verifyFilingAccepted(page, screenshotPath);
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+
 test("Click through: file micro-entity accounts from an iXBRL accounts document and see the filing accepted", async ({
   page,
 }, testInfo) => {

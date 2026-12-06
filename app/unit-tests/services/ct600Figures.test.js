@@ -153,6 +153,61 @@ describe("deriveCt600FromFigures worked from the precision-code-ltd book", () =>
   });
 });
 
+describe("a Company Tax Return from a book with deferred tax", () => {
+  // The accruals example kept under FRS 102 Section 1A: its asset schedule's net book value runs
+  // ahead of its tax pool, so the accounts charge deferred tax on top of the current tax.
+  function bookWithDeferredTax() {
+    const session = loadDiyaGlData(join(process.cwd(), "fixtures", "diya-gl", "precision-code-ltd-accruals"));
+    session.book.entityInformation["diya-gl:accountsFramework"] = "frs102-section-1a";
+    return session;
+  }
+
+  test("takes the tax line from the current tax (CorporationTax K35), not the published charge with deferred tax (PubP&L F50)", async () => {
+    const session = bookWithDeferredTax();
+    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    expect(bookResults["PubP&L"].F50).toBeGreaterThan(bookResults.CorporationTax.K35);
+    const { figures } = await deriveCompanyTaxReturn(session, COMPANY);
+    const currentTax = Math.round(bookResults.CorporationTax.K35);
+    expect(figures.profitAndLoss.current.tax).toBe(currentTax);
+    expect(figures.profitAndLoss.current.profit).toBe(figures.profitAndLoss.current.profitBeforeTax - currentTax);
+  });
+
+  test("the return's tax charge agrees with the current tax", async () => {
+    const session = bookWithDeferredTax();
+    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const { boxes } = await deriveCompanyTaxReturn(session, COMPANY);
+    expect(Math.abs(boxes[440] - bookResults.CorporationTax.K35)).toBeLessThan(5);
+  });
+
+  test("files the return although the accounts carry provisions for liabilities", async () => {
+    const session = bookWithDeferredTax();
+    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    expect(bookResults.PubBalSht.F27).toBeGreaterThan(0);
+    expect(() => ct600FiguresFromResults(bookResults, { profitAndLoss: {} })).not.toThrow();
+  });
+});
+
+describe("a Company Tax Return from results whose published balance sheet does not balance", () => {
+  test("is refused, naming net assets, shareholders' funds and the difference", async () => {
+    const session = loadDiyaGlData(BOOK_DIRECTORY);
+    const results = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const shareholdersFunds = results.PubBalSht.F39;
+    const unbalanced = { ...results, PubBalSht: { ...results.PubBalSht, F39: shareholdersFunds + 2000 } };
+    const refusal = (() => {
+      try {
+        ct600FiguresFromResults(unbalanced, { profitAndLoss: {} });
+      } catch (error) {
+        return error;
+      }
+      throw new Error("the return was not refused");
+    })();
+    expect(refusal).toBeInstanceOf(Ct600RefusedError);
+    expect(refusal.message).toMatch(
+      /^The published balance sheet does not balance: net assets [\d.]+ against shareholders' funds [\d.]+ \(a difference of -2000\)$/,
+    );
+  });
+});
+
 describe("deriveCt600FromFigures worked from typed figures", () => {
   test("charges the tax from the typed figures with no book and no working sheet", () => {
     const { boxes } = derive(TYPED);

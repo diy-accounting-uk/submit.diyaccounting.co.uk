@@ -160,8 +160,9 @@ const PROD_HOSTED_INSTRUCTIONS =
   "range. checks gives every book check with its verdict and the lines that fail it. lines reads the book's lines, " +
   "filtered and grouped, to answer who the best customer is or what was spent on something. chart gives the chart of " +
   "accounts and where each account lands in the accounts. book gives the book's period, business, tax settings and " +
-  "registers. add_sale_line, add_purchase_line, add_bank_line and add_payroll_line record a line; change_line and " +
-  "change_payroll_line correct one; remove_line removes one; set_dividend, set_members and set_charges set a company's " +
+  "registers. add_sale_line, add_purchase_line, add_bank_line and add_payroll_line record a line; add_journal_entry " +
+  "records a journal entry, and one marked as an accrual or a prepayment reverses on the day after the period end; " +
+  "change_line and change_payroll_line correct one; remove_line removes one; set_dividend, set_members and set_charges set a company's " +
   "dividend and registers. Each saves the book as its next version; say what changed, and use undo_book_change when " +
   "the person says a change was wrong. new_book starts an empty " +
   "DIYA-GL book for a new business. roll_forward starts next year's DIYA-GL book from the open one. " +
