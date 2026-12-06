@@ -187,7 +187,7 @@ in Part 2c.
 
 **Part 2c — Plans with every open task on the board.** One line per plan: the plan's name, the
 count of its open tasks and the board labels that carry them
-(`PLAN_HMRC_ASSIST_APPROVAL.md: 8 open, all boarded (HA1 to HA8)`).
+(`PLAN_HMRC_ASSIST_APPROVAL_IN_JAN.md: 8 open, all boarded (HA1 to HA8)`).
 
 **Part 2d — Plans held off the board.** One line per plan that the operator keeps off the board
 (planning only, a draft whose tasks follow a later step), with the reason in a few words

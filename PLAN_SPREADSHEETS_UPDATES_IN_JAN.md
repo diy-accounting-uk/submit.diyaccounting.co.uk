@@ -9,13 +9,13 @@ Status: RF1's ltd half is on spreadsheets main (PR #221, b2df63439, 2026-11-20):
 
 > When we roll to add a new latest of any of the products, that product becomes tested and also all the products that cover a current accounting period or a recent one not filed yet (e.g. year end < 1 year) are regression tested when there are changes. The new packages should automatically be generated as the date rolls over.
 
-> Move RF1 off the board and into a plan with some surrounding context for PLAN_SPREADSHEETS_UPDATES.md also add SC2 to the plan but keep it on the board. Also add a new task to the plan for the tax updates to be a monthly ci job that mimics the spreadsheets skill and also works like the spreadsheets updates to create byte identical output when here are no material changes so there isn't a new commit.
+> Move RF1 off the board and into a plan with some surrounding context for PLAN_SPREADSHEETS_UPDATES_IN_JAN.md also add SC2 to the plan but keep it on the board. Also add a new task to the plan for the tax updates to be a monthly ci job that mimics the spreadsheets skill and also works like the spreadsheets updates to create byte identical output when here are no material changes so there isn't a new commit.
 
 > I want a LLM powered githb action that updates the tax rates and the github action should commit.
 
 For the first ltd refresh the operator chose (2026-11-15): the exact-value checks move to the new pinned package in that refresh's pull request.
 
-> go fot ltd. and I want a plan for this (make an updates section in the doc PLAN_SPREADSHEETS_UPDATES.md including ltd and this )for se can set up a test in prod so we run the tax year updater to get the 2028-04-05 ye tax rules for se/bstand taxi, and run a test with the current pinning, then re-pin and another test, then we wind back and remove the 2028 ye stuff we added when we get a successful test. (operator, 2026-11-20)
+> go fot ltd. and I want a plan for this (make an updates section in the doc PLAN_SPREADSHEETS_UPDATES_IN_JAN.md including ltd and this )for se can set up a test in prod so we run the tax year updater to get the 2028-04-05 ye tax rules for se/bstand taxi, and run a test with the current pinning, then re-pin and another test, then we wind back and remove the 2028 ye stuff we added when we get a successful test. (operator, 2026-11-20)
 
 > put U2 on the board and yes, this is in prod. don't start it yet I shall soon be existing the session so also board U1 and prepare for this session to close (operator, 2026-11-20)
 
