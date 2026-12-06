@@ -263,9 +263,9 @@ State: gated b02bccb55. One signed landing on local `claude/cairn-w05` from harb
 |---|---|---|---|
 | journals-filed | PII5 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, the iXBRL concepts, `mcp/lib/book-tools.js`; its own commit moves the CT600 readers from PubP&L F50 to CorporationTax K35 (`app/services/ct600Figures.js` line 287, `web/public/lib/ct600-fields.js` lines 1584 and 1750) |
 
-State: building on anvil (`claude/anvil-pii5-final`) on W5's gated head with diya-gl 1.2.112 pinned (published from spreadsheets c0f24c9be).
+State: gating 569255ae5 (harbour's integrate-w6-pii5-review: PII5 with flint's review fixes 6e0a83c35, 296f90f4b, 05e0efe18 merged; local `claude/cairn-w6-569255a`). The gate is split across 16 workers (unit, java, browser, lint and the Welsh proof, all 47 simulator suites) and is the set's final gate; the ITSA proxy suites run on the laptop on the same head. Open from flint's review (low): the CT600 prior-year tax reads PubP&L B50, which includes deferred tax, because the DIYA-GL book has no prior-year current-tax cell.
 
-**W7, the look wave** (from W6's gated tip)
+**W7, the look wave** (from W6's gated tip; it records on the set's ci deployment while the ci proofs run, and changes only screenshots, recordings and scene scripts, so W6's gate stands as the set's final gate; a code change in W7 gets its own gate)
 
 The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (CT36's scope text, IP1's bundles page, ISA4's account page, the IAX page sections, ISA6's panel, PII12's security page and the account activity page, both accounts forms with GAP12's question and the GAP13 to GAP16 sections, the CT600 page with CT35's question and dates), and `ui-ux-pro-max` on the guide's screenshots of those journeys. The pages behind UH3 are reviewed on the simulator lane.
 
