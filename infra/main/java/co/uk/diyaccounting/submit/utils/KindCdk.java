@@ -562,7 +562,7 @@ public class KindCdk {
                 stack,
                 List.of(PolicyStatement.Builder.create()
                         .actions(List.of("dynamodb:CreateTable", "dynamodb:DescribeTable"))
-                        .resources(List.of(dynamoTableArn(stack, tableName)))
+                        .resources(List.of(environmentTablesArn(stack, tableName)))
                         .build()));
 
         AwsCustomResource ensureTableResource = AwsCustomResource.Builder.create(stack, id + "-EnsureTable")
@@ -605,7 +605,7 @@ public class KindCdk {
                 stack,
                 List.of(PolicyStatement.Builder.create()
                         .actions(List.of("dynamodb:UpdateContinuousBackups", "dynamodb:DescribeContinuousBackups"))
-                        .resources(List.of(dynamoTableArn(stack, tableName)))
+                        .resources(List.of(environmentTablesArn(stack, tableName)))
                         .build()));
 
         CustomResource ensurePitrResource = CustomResource.Builder.create(stack, id + "-EnsurePITRWait")
@@ -641,7 +641,7 @@ public class KindCdk {
                 stack,
                 List.of(PolicyStatement.Builder.create()
                         .actions(List.of("dynamodb:DescribeTable"))
-                        .resources(List.of(dynamoTableArn(stack, tableName)))
+                        .resources(List.of(environmentTablesArn(stack, tableName)))
                         .build()));
 
         CustomResource activeWait = CustomResource.Builder.create(stack, id + "-EnsureTableActiveWait")
@@ -735,7 +735,7 @@ public class KindCdk {
                 stack,
                 List.of(PolicyStatement.Builder.create()
                         .actions(List.of("dynamodb:UpdateTable", "dynamodb:DescribeTable"))
-                        .resources(List.of(dynamoTableArn(stack, tableName)))
+                        .resources(List.of(environmentTablesArn(stack, tableName)))
                         .build()));
 
         AwsCustomResource ensureGsiResource = AwsCustomResource.Builder.create(stack, id + "-EnsureGSI")
@@ -776,7 +776,7 @@ public class KindCdk {
                 stack,
                 List.of(PolicyStatement.Builder.create()
                         .actions(List.of("dynamodb:UpdateTimeToLive", "dynamodb:DescribeTimeToLive"))
-                        .resources(List.of(dynamoTableArn(stack, tableName)))
+                        .resources(List.of(environmentTablesArn(stack, tableName)))
                         .build()));
 
         AwsCustomResource ensureTtlResource = AwsCustomResource.Builder.create(stack, id + "-EnsureTTL")
@@ -833,7 +833,7 @@ public class KindCdk {
                 stack,
                 List.of(PolicyStatement.Builder.create()
                         .actions(List.of("dynamodb:UpdateTable", "dynamodb:DescribeTable"))
-                        .resources(List.of(dynamoTableArn(stack, tableName)))
+                        .resources(List.of(environmentTablesArn(stack, tableName)))
                         .build()));
 
         AwsCustomResource ensureStreamResource = AwsCustomResource.Builder.create(stack, id + "-EnsureStream")
@@ -864,8 +864,26 @@ public class KindCdk {
         return streamArnResource.getResponseField("Table.LatestStreamArn");
     }
 
-    private static String dynamoTableArn(Stack stack, String tableName) {
-        return "arn:aws:dynamodb:" + stack.getRegion() + ":" + stack.getAccount() + ":table/" + tableName;
+    private static final String ENVIRONMENT_TABLE_NAME_MARK = "-env-";
+
+    /**
+     * The ARN pattern of every table of the environment that {@code tableName} belongs to, the tables
+     * named {@code <env>-env-<purpose>}. The shared provider policies grant each action once over
+     * this pattern, so their size stays the same however many tables the stack ensures; a statement
+     * per table ARN passed IAM's 10,240-byte inline-policy limit.
+     *
+     * @param stack The stack ensuring the table
+     * @param tableName A table named {@code <env>-env-<purpose>}
+     * @return {@code arn:aws:dynamodb:<region>:<account>:table/<env>-env-*}
+     */
+    private static String environmentTablesArn(Stack stack, String tableName) {
+        int mark = tableName.indexOf(ENVIRONMENT_TABLE_NAME_MARK);
+        if (mark <= 0) {
+            throw new IllegalArgumentException("Table " + tableName + " is not named <env>"
+                    + ENVIRONMENT_TABLE_NAME_MARK + "<purpose>, so it has no environment prefix to grant over");
+        }
+        String prefix = tableName.substring(0, mark + ENVIRONMENT_TABLE_NAME_MARK.length());
+        return "arn:aws:dynamodb:" + stack.getRegion() + ":" + stack.getAccount() + ":table/" + prefix + "*";
     }
 
     /**
