@@ -13,11 +13,15 @@
 
 (operator, 2026-12-06)
 
+> This wave set should be boarded now and to start when all of cairn is done, any alarms have been investigated and follow up/fix tasks (if any) added to cinder.
+
+(operator, 2026-12-06)
+
 Scope (operator, 2026-12-06, asked as one question): "Own set, with W7": cinder carries W7's walkthrough frames and two fixes plus LOOK1's nine fixes and its look wave, for one ci set and one prod deploy; IAX7 and ISA8 run beside.
 
 ## Status
 
-defined 2026-12-06
+boarded 2026-12-06; starts when all of cairn is done (the CAIRN row on `NEXT.md`: its COST5 recount after 2026-12-07 23:00Z, its day-three checks from 2026-12-09 and DRV1's nightly run), cairn's alarms are investigated (#924 and #926 closed 2026-12-06 with their evidence) and every follow-up is a cinder row (operator, 2026-12-06). The prod proofs' four faults are cinder's PIPE1, DSF2, DEP3 and CWS4.
 
 ## The goal
 
@@ -27,7 +31,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 
 | Repository | Rows | Count |
 |---|---|---|
-| submit | W7's landing (cairn's look wave, built on cyclone's `claude/cyclone-w7-look`), LOOK1 | 2 |
+| submit | W7's landing (cairn's look wave, built on cyclone's `claude/cyclone-w7-look`), PIPE1, DSF2, DEP3, CWS4, LOOK1 | 6 |
 
 **Beside** (no pull request; notes in `../private.diyaccounting.co.uk/hmrc/itsa/`): IAX7, ISA8. Their evidence is the ITSA `-ci` suites that passed against HMRC's sandbox on ci-set1 on 2026-12-06.
 
@@ -42,6 +46,11 @@ The wave branches live in this checkout as `claude/cinder-w01` and on; the set b
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | w7-land | W7: cyclone's commits a46fa6642 to c31ade397, merged without `docs-out/` | Sonnet | `videos/*.json` (the four Company Tax Return scene scripts), the walkthrough images and `web/public/videos/publish.json`, the account activity page's empty state and the accounts forms' commitment buttons with their browser tests |
+
+| pipeline | PIPE1 | Haiku | `scripts/verify-analytics-pipeline.sh` and its unit test |
+| destroy | DSF2 | Sonnet | the ApiStack delete path: `.github/workflows/destroy-prod.yml`'s delete phase, and `ApiStack.java` if the failing resource is fixed there |
+| deps | DEP3 | Haiku | `cdk-typescript/package.json`, `cdk-typescript/package-lock.json` |
+| trail | CWS4 | Sonnet | the trail log group's retention in `ObservabilityStack.java` and its test |
 
 State: pending
 
@@ -67,9 +76,9 @@ State: pending
 ## The push
 
 1. Read the ci slots, push `claude/cinder-set`, open one pull request listing the rows by wave, `/watch`.
-2. **ci proofs** on the one ci set: the Company Tax Return page's scope disclosure is closed by default and styled like the page's other disclosures; the review shows the due dates in the body and "Corporation Tax chargeable"; the accounts forms' going concern "No" points at the basis box; the account activity page with no activity shows its message and no table header; the security page's inline links sit on the line; the bundles page's day pass expiry shows the time zone in words.
+2. **ci proofs** on the one ci set: cairn's CWS3 (a forced error in one function raises its stack's alarm, and the issue, Telegram text and lake row name the function with its count and request id) and CWS1 (each filter's alarm fires on a test event; an excluded event is in the complete record); PIPE1 (`verify-analytics-pipeline.yml` passes with `environment-name=ci`); the Company Tax Return page's scope disclosure is closed by default and styled like the page's other disclosures; the review shows the due dates in the body and "Corporation Tax chargeable"; the accounts forms' going concern "No" points at the basis box; the account activity page with no activity shows its message and no table header; the security page's inline links sit on the line; the bundles page's day pass expiry shows the time zone in words.
 3. `/auto-merge` with `--merge`; `main`'s deploy is the one prod deploy.
-4. **prod proofs:** the same pages on prod; the guide's Company Tax Return frames show the going concern answer.
+4. **prod proofs:** PIPE1 (`verify-analytics-pipeline.yml` passes with `environment-name=prod`); DSF2 (the outgoing set's destroy logs no ApiStack DELETE_FAILED); DEP3 (alert #207 reads fixed); CWS4 (`describe-log-groups` in each account); the same pages on prod; the guide's Company Tax Return frames show the going concern answer.
 
 ## After the deploy
 
