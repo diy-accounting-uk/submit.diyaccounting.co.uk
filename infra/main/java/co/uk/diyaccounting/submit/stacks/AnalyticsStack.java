@@ -126,6 +126,12 @@ public class AnalyticsStack extends Stack {
         }
 
         @Override
+        @Value.Default
+        default Boolean getSuppressTemplateIndentation() {
+            return null;
+        }
+
+        @Override
         String envName();
 
         @Override
