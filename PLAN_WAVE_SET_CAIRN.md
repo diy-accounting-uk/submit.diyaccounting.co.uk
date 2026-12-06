@@ -132,7 +132,7 @@ State: gated a9ee44764. On spreadsheets `claude/cairn-w03` (worktree `.claude/wo
 
 PII7 and PII20 are one tier (Opus) but separate batches: they share no source file once PII7 keeps its posting to a new function in `posting-rules.js` that PII20 does not touch.
 
-State: building. Wave branch `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04` there, from a9ee44764). Cedar merged PII7, PII20 and PII17 ahead on the earlier W3 tip, then W3 into that chain (ed4f6d8d7), then pii17-rest (f53702649, router GREEN: unit 199, browser 53); then pii3-rest (3de4453df; 339c25c68, no conflicts, router GREEN: unit 201, calc, browser 53, infra), then pii17-rest2 (879b127ab with cis-docs; 1d39a2dc0, no conflicts, router GREEN), now pii14-rest (1b13cc0c8). The router on the last head is W4's gate; the laptop then signs W4 as one landing. Built ahead: PII15, PII4, pii4-rest, GAP2 to GAP5, gap16-reader, rolled-book-export (W5, W6), which blizzard merged ahead on its GAP5 chain (`claude/cairn-w56-int` 8614fdd66: conflicts by union, packages regenerated, five books reconcile, check rules 40 -> 47, router GREEN); cedar merges it onto W4's last head as integrate-w56, whose router is W5 and W6's gate; GAP6 to GAP11 are cascade's, which starts only when the operator asks.
+State: gated 288ea739a. One signed landing on spreadsheets `claude/cairn-w04` from cedar's 0d2f38414 (router GREEN: W4's gate): PII7, PII20, PII17 with pii17-rest and pii17-rest2, pii3-rest, pii14-rest (2026-12-06). Cedar merges blizzard's W5 and W6 chain (`claude/park-cairn-w56-int`, 8614fdd66) onto it as integrate-w56; its router run is W5 and W6's gate.
 
 **W5** (from W4's gated tip)
 
@@ -228,7 +228,7 @@ State: gated ee0d39ac0. One signed landing on `claude/cairn-w03` (worktree `.cla
 
 ISA5 rides after ISA6 in sa-pay: both change `account.page.js`. IAX4 is the only W4 batch that adds tables to `DataStack.java` and `DataNames.java`; the resource counts in `infra/test/java` are a registry (IAX4 and ISA6).
 
-State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0d1): IAX4, IAX5, iax4-rest, iax4-fix, GAP15, GAP16, gap16b, gap15-fix, ISA6, ISA5, ISA7, isa5-fix, IAX6, iax2-fix, ct36-fix and iax6-fix; its rolling gate passed on c04efa773, and on the head npm test 18036 passed and `mvnw verify` passed. Harbour merged it onto its gated W3 head (integrate-w4, 3e4a4153c: two test conflicts settled; batch-check passed apart from docker: npm test 18036, mcp 654, browser 3254, `mvnw verify` with no count change); now gap12-fix and w1-fix2 (integrate-w2-fixes), then isa4-fix, each with gates. The laptop then signs W4 as one landing onto `claude/cairn-w04` (ee0d39ac0), and runs the docker build. IAX5, GAP16, ISA7 and IAX6 ride in W4 because their chains carry them.
+State: gated d68a88223. One signed landing on `claude/cairn-w04` (worktree `.claude/worktrees/cairn-w04`) from harbour's 60a1abeb5: garnet's W4 head e97fdf0d1, gap12-fix, w1-fix and w1-fix2, the browser test stubs the page-load reads need (cd94dac74; the 73 failures were missing stubs, no production change) and isa4-fix. Gates on that tree: content scan, bundle, `mvnw verify` with no count change, npm test 18063, mcp 654, browser 3275, Prettier, Spotless, the ESLint ratchets, the Welsh rebuild, the itsaAccount, itsaCisDeductions, itsaSelfEmploymentPeriod, itsaReliefs and itsaIncome simulator suites; the docker build on the laptop (2026-12-06). Harbour merges garnet's W5 head onto it next (integrate-w5).
 
 **W5** (from W4's gated tip)
 
