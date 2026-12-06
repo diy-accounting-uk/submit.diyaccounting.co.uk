@@ -39,7 +39,7 @@ info() { echo "INFO: $1"; }
 # --- Validation ---
 
 if ! command -v stripe &> /dev/null; then
-  echo "ERROR: Stripe CLI not installed. Install with: brew install stripe/stripe-cli/stripe"
+  echo "ERROR: Stripe CLI not installed. Install the binary from https://github.com/stripe/stripe-cli/releases/latest"
   exit 1
 fi
 

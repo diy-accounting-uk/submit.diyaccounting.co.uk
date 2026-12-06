@@ -57,7 +57,7 @@ if command -v actionlint &> /dev/null; then
 else
     echo "actionlint not found - using basic YAML validation"
     echo "For comprehensive validation, install actionlint:"
-    echo "  brew install actionlint  # macOS"
+    echo "  download actionlint from https://github.com/rhysd/actionlint/releases/latest  # macOS"
     echo "  go install github.com/rhysd/actionlint/cmd/actionlint@latest  # Go"
     echo ""
 

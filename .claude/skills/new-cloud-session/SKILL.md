@@ -93,7 +93,7 @@ The keys:
   `.collab/<codename>.pub` for `creds`. `relay-register <codename>` sends that key to the relay,
   signed by the coordinator.
 
-The coordinator needs `age` and `jq` (`brew install age jq`) and a current session profile (`scripts/aws-session.sh`) or an SSO session for the
+The coordinator needs `age` and `jq` (`age` from https://github.com/FiloSottile/age/releases/latest; `jq` is built into macOS 15 and later) and a current session profile (`scripts/aws-session.sh`) or an SSO session for the
 `diya-submit-ci` profile, because the script reads the relay's two URLs from the stack outputs.
 
 To watch a worker by the relay:

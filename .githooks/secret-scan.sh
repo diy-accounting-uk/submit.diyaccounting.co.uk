@@ -14,7 +14,7 @@
 mode="${1:-staged}"
 
 if ! command -v gitleaks >/dev/null 2>&1; then
-  echo "secret-scan: gitleaks is not installed, so this check did not run (brew install gitleaks). CI scans the content." >&2
+  echo "secret-scan: gitleaks is not installed, so this check did not run (get it from https://github.com/gitleaks/gitleaks/releases/latest). CI scans the content." >&2
   exit 0
 fi
 

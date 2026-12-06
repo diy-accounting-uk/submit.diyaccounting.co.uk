@@ -612,7 +612,7 @@ cmd_relay_key() {
 cmd_relay_url() {
   local ts sig ws
   coordinator_key_ready
-  need_tool jq "brew install jq"
+  need_tool jq "it is built into macOS 15 and later"
   ts=$(date -u +%s)
   sig=$(printf 'connect|coordinator|%s' "$ts" | relay_sign)
   ws=$(relay_output CollabRelayWebSocketUrl)
@@ -632,7 +632,7 @@ cmd_relay_register() {
   [ -n "$cn" ] || usage
   valid_codename "$cn"
   coordinator_key_ready
-  need_tool jq "brew install jq"
+  need_tool jq "it is built into macOS 15 and later"
   key=$(worker_key "$cn")
   echo "worker key: $(printf '%s\n' "$key" | ssh-keygen -l -f -)"
   url=$(relay_output CollabRelayHttpUrl)
@@ -663,8 +663,8 @@ cmd_relay_send() {
   [ -n "$to" ] && [ -n "$file" ] || usage
   [ -f "$file" ] || die "no message file at $file"
   coordinator_key_ready
-  need_tool age "brew install age"
-  need_tool jq "brew install jq"
+  need_tool age "get it from https://github.com/FiloSottile/age/releases/latest"
+  need_tool jq "it is built into macOS 15 and later"
   if [ "$to" = coordinator ]; then
     key=$(awk 'NF { print; exit }' "$COORDINATOR_PUB")
   else
@@ -684,8 +684,8 @@ cmd_relay_send() {
 cmd_relay_open() {
   local frame type
   coordinator_key_ready
-  need_tool age "brew install age"
-  need_tool jq "brew install jq"
+  need_tool age "get it from https://github.com/FiloSottile/age/releases/latest"
+  need_tool jq "it is built into macOS 15 and later"
   frame=$(cat "${1:-/dev/stdin}")
   type=$(jq -r .type <<<"$frame")
   if [ "$type" != message ]; then
@@ -705,7 +705,7 @@ cmd_relay_ack() {
     [[ $id =~ ^[0-9]{16}\.[a-z]+$ ]] || die "'$id' is not a relay message id"
   done
   coordinator_key_ready
-  need_tool jq "brew install jq"
+  need_tool jq "it is built into macOS 15 and later"
   ts=$(date -u +%s)
   ids=$(IFS=,; printf '%s' "$*")
   sig=$(printf 'ack|coordinator|%s|%s' "$ts" "$ids" | relay_sign)
