@@ -15,6 +15,10 @@
 
 (operator, 2026-12-06)
 
+> Board these and add to the cascade wave set: "Move to p=reject now. Every legitimate sender passes, so p=reject costs nothing. It makes receivers refuse spoofed mail outright, where quarantine only sends it to spam. Add pct=100; fo=1. These keep p=reject applied to all mail and ask for reports when either SPF or DKIM fails. Where the change goes: DNS for the domain is code in root.diyaccounting.co.uk (Route53). The change is one TXT record value, through a PR in that repository and its deploy."
+
+(operator, 2026-12-06)
+
 The operator decisions recorded in `PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
 
 ## Status
@@ -33,6 +37,7 @@ Its rows are off `NEXT.md` (operator, 2026-12-01). Each row's brief is in "Row b
 |---|---|---|
 | spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11, WB1, WB2, WB3 | 9 |
 | submit | ERA1, PII21, GAP17, GAP18, PII10, LPL1, LPL2, LPL3, LPL4, LPL5, LPL6, LPL7, LPL8, LPL9, LPL10, LPL12 | 16 |
+| root | DMARC1 | 1 |
 
 **Beside:** OWB1 (the operator opens the exported workbooks in Excel after WB1 to WB3); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only); OLPL4, OLPL8 and OLPL11, the operator's steps of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md`.
 
@@ -78,6 +83,18 @@ State: not started (GAP6 built ahead, blizzard f075c9e91, router GREEN; GAP7 sto
 The rows of W1 and W2 share every engine file, so each wave is one batch in sequence.
 
 State: not started (GAP9 stopped as wip on dynamo)
+
+## Waves: root
+
+The wave branch lives in `../root.diyaccounting.co.uk` as `claude/cascade-w01`, from `origin/main` when the set starts.
+
+**W1** (from `origin/main`)
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| dmarc-reject | DMARC1 | Haiku | `infra/main/java/co/uk/diyaccounting/root/stacks/RootDnsStack.java` (the `DmarcDiyaccounting` record, lines 246 to 250), `infra/test/java/co/uk/diyaccounting/root/stacks/RootDnsStackTest.java` (lines 93 to 106), `root-zone/manual-records.json` (lines 36 to 41) |
+
+State: pending
 
 ## Waves: submit
 
@@ -137,15 +154,17 @@ The four decisions of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` (D1 the local filing to
 - **Each wave branch:** `scripts/batch-check.sh claude/cascade-w<nn>` (submit) in the background, or `npm test` with a `PASS` verdict (spreadsheets); in submit, the simulator behaviour suites the wave's rows reach, in series under `lockf -k /tmp/submit-simulator.lock`.
 - **Spreadsheets set branch:** `npm test` (the router) with `PASS`; the ltd package regeneration and reconciliation.
 - **Submit set branch:** `scripts/batch-check.sh claude/cascade-set`; every simulator behaviour suite; `./mvnw clean verify`; the docker build.
+- **Root set branch:** `./mvnw clean verify` and the root repository's `test.yml` checks.
 
 ## The push
 
 1. **Spreadsheets first.** Push `claude/cascade-set`, one pull request listing the rows by wave, `/watch`, `/auto-merge` with `--merge`; the release workflow publishes diya-gl to npm.
 2. **Submit W2 to W5** build on that release; the submit set branch passes its gates.
-3. **Submit push.** Read the ci slots, push `claude/cascade-set`, one pull request, `/watch`.
-4. **ci proofs** on the one ci set: GAP17 and PII10 (an accounts filing from a book with a provision, a long-term debtor, deferred tax and an intangible asset on the simulator lane, and the claim on ci); GAP18 (a rolled book fills both prior-year columns); PII21 (the amend journey records a revision); ERA1 (`restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent).
-5. **`/auto-merge`** with `--merge`; `main`'s deploy is the prod deploy. At once, push the tag `diya-submit-mcp-v<the version LPL7 pins>` on the merge commit, so `publish-mcp.yml` publishes the version that `sync-plugin-repo.yml` has just copied to `diy-accounting-uk/diya-submit-plugin`.
-6. **prod proofs:** PII10's claim on prod; the accounts pages fill the new lines from a book; OLPL4, the operator's sign-in from the installed plugin, then LPL4; then OLPL11.
+3. **Root push**, beside the spreadsheets push: push `claude/cascade-set` in `../root.diyaccounting.co.uk`, one pull request, `/watch`, `/auto-merge` with `--merge`; its `deploy.yml` updates the record. Proof: `dig +short TXT _dmarc.diyaccounting.co.uk` answers the new value, and the next Google aggregate report shows Google Workspace and Amazon SES still passing.
+4. **Submit push.** Read the ci slots, push `claude/cascade-set`, one pull request, `/watch`.
+5. **ci proofs** on the one ci set: GAP17 and PII10 (an accounts filing from a book with a provision, a long-term debtor, deferred tax and an intangible asset on the simulator lane, and the claim on ci); GAP18 (a rolled book fills both prior-year columns); PII21 (the amend journey records a revision); ERA1 (`restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent).
+6. **`/auto-merge`** with `--merge`; `main`'s deploy is the prod deploy. At once, push the tag `diya-submit-mcp-v<the version LPL7 pins>` on the merge commit, so `publish-mcp.yml` publishes the version that `sync-plugin-repo.yml` has just copied to `diy-accounting-uk/diya-submit-plugin`.
+7. **prod proofs:** PII10's claim on prod; the accounts pages fill the new lines from a book; OLPL4, the operator's sign-in from the installed plugin, then LPL4; then OLPL11.
 
 ## When the set branch fails
 
@@ -185,4 +204,5 @@ Moved from `NEXT.md` on 2026-12-01, as they stood.
 
 - **WB3. External links carry no dead absolute path.** Each `xl/externalLinks/externalLinkN.xml` holds an `xxl21:alternateUrls` entry (relationship `rId2`) pointing at a folder on the template author's machine for the previous year (`/Users/antony/projects/diy-accounting/GB Accounts 2025-26/...`); the relative target `rId1` is right. The entries come from the templates (Financialaccounts 9 links, Vatreturns 3, Fixedassets 3, Purchases 2, Sales, Currentaccount, Savingaccount, Cashaccount and Creditcardaccount 1 each) and the writer passes them through. Do: remove them from the templates and strip any `xxl21:alternateUrls` and its relationship when a package or workbook is written, so a future template cannot bring one back. Test: no written workbook part contains `alternateUrls` or an absolute path. Evidence: the report, section 3.
 
+- **DMARC1. `diyaccounting.co.uk` rejects mail that fails DMARC.** The record is `v=DMARC1; p=quarantine; rua=mailto:support@diyaccounting.co.uk` (`RootDnsStack.java` lines 246 to 250, the `DmarcDiyaccounting` TxtRecord). The 22 Google aggregate reports from 2026-11-05 to 2026-12-05 show every legitimate sender passing with aligned DKIM and SPF: Google Workspace (40 messages) and Amazon SES through `bounce.diyaccounting.co.uk` (61). Only six spoofed messages from six other addresses failed. Change the value to `v=DMARC1; p=reject; pct=100; fo=1; rua=mailto:support@diyaccounting.co.uk`, keeping the TTL. Change the test in `RootDnsStackTest.java` (lines 93 to 106) to assert the new value, and rename it to what it now checks: the current name, `publishesADmarcRecordThatReportsToSupportAndRejectsNothing`, is wrong already. Change the record in `root-zone/manual-records.json` (lines 36 to 41) to match. The comment above the record says what `p=reject` does. Gates: `./mvnw clean verify`. Proof after the deploy: the `dig` answer and the next report, as "The push" says.
 - **OWB1. The operator opens the six exported workbooks in Excel.** After WB1 to WB3 land and the package release is on npm, a session writes a new export of DIY Accounting Limited's book and the operator opens Sales, Purchases, Currentaccount, Savingaccount, Cashaccount and Creditcardaccount in Excel: each opens with no repair prompt, and changing the VAT rate in Financialaccounts Admin changes Sales. Excel runs only on the operator's Mac.
