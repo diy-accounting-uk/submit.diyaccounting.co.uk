@@ -73,7 +73,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | diy-accounting-archive | ARC1 | 1 |
 | submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, COST7, AIR1, AIR2, CWS1, CWS2, CWS3, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 50 |
 
-**Beside**: REG1 (the organization SCP that denies other Regions, its AWS writes approved by the operator on 2026-12-06), PORT2 and OPORT1 (the MacPorts port's upstream pull request, approved ahead by the operator on 2026-12-06, and the operator's install and test), OQY05 (the GitHub settings of QY-05, with the operator present), OMCPCC1 (the operator's sign-in to the plugin's hosted server), OPII12 (the operator's QY-01 and QY-03a). None of them has a pull request; each runs when the operator is there.
+**Beside**: REG1 (the organization SCP that denies other Regions, its AWS writes approved by the operator on 2026-12-06), PORT2 (the MacPorts port's upstream pull request, approved ahead by the operator on 2026-12-06; the operator's install passed the same day). None of them has a pull request; each runs when the operator is there.
 
 **Moved to `PLAN_WAVE_SET_CASCADE.md`** (2026-12-01): GAP6 to GAP11 (spreadsheets W7 and W8, not started), ERA1, PII21, GAP17, GAP18, PII10 and PII12c.
 
@@ -141,11 +141,11 @@ State: gated 288ea739a. One signed landing on spreadsheets `claude/cairn-w04` fr
 | gaap-statements | GAP2 | Sonnet | `app/lib/calculators/ltd.js` (the published balance sheet and its attribution twin), `app/lib/accounts-facts.js`, `app/lib/account-classes.js`, `app/lib/book-checks/ltd.js`, `app/templates/ltd/Financialaccounts.xlsx` (PubBalSht) and the ltd package outputs, the long-term debtor example and the reconciliation tests |
 | payroll-checks | PII15, then PII4, then pii4-rest | Sonnet | `app/lib/book-checks.js` and the payroll check tests; `app/lib/diya-gl-edits.js`, `app/lib/diya-gl-roll-forward.js` and the lines schema (PII4) |
 | reader | gap16-reader (GAP16's spreadsheets part) | Sonnet | `ixbrl-accounts.js` (`profitAndLossAt`, `checkProfitAndLoss`) and its tests |
-| packaging | BREW1, then PORT1 (after RATE1 is on `main`) | Sonnet | `scripts/brew-formula-test.sh`, the publish gate job in `.github/workflows/publish-diya-gl.yml`, `packaging/macports/`; BREW1's Docker proof and all of PORT1 on the laptop |
+| packaging | BREW1, then PORT1 (after RATE1 is on `main`), DEP2 | Sonnet | `scripts/brew-formula-test.sh`, the publish gate job in `.github/workflows/publish-diya-gl.yml`, `packaging/macports/`, `package.json` overrides and `package-lock.json` (DEP2); BREW1's Docker proof and all of PORT1 on the laptop |
 
 PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), which also edits `diya-gl-edits.js`.
 
-State: gated a5cebffa2, W5 and W6 signed together on spreadsheets `claude/cairn-w06` (worktree `.claude/worktrees/cairn-w06` there) from cedar's 1af294263 (router GREEN: unit 13564, calc, browser 605, infra). Not yet parked on origin: the Mac's pre-push smoke test needs `gtimeout`, which PR #236 adds (cd0346307). The packaging batch (BREW1, PORT1) lands after.
+State: merged. Spreadsheets PR #237 merged as c0f24c9be (W1 to W6 and the packaging batch, plus the update bot's dependency bump f9c7f980b); the release it triggers carries PII2 and GAP2 to GAP5, and submit W6's PII5 pins it.
 
 **W6** (from W5's gated tip; GAP1's design is section 8 of the part II plan, on `main`)
 
@@ -255,7 +255,7 @@ State: gated d68a88223. One signed landing on `claude/cairn-w04` (worktree `.cla
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`. The cost and double-submit batches build from `claude/cairn-w05-int` (parked as `claude/park-cairn-w05-int`, 85bdb400f). double-submit-itsa, double-submit-filings and double-submit-practice start from VDUP1's commit, because they use its `guardOnce` helper. GAP15 and GAP16 already changed `fileSmallCompanyAccounts.page.js`, and IP1 changed the bundles page, so VDUP4 and VDUP5 build on those changes.
 
-State: merged ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305), AL43 (garnet 4969885fe), AL44 (anvil b43089868), HAS1 (bugle f6c1ecc62), the PII12 chain with CT35c (`claude/cairn-qy11-extras3` bf75542ee) and pii12-fix (609a53233). Garnet merged them onto its W4 head (`claude/cairn-w05-int` 85bdb400f: no conflicts apart from `i18n/cy.toml` by union; counts from the run, API routes 301 -> 303, Custom::AWS 240 -> 242, Custom::EnsurePitr 110 -> 111; rolling gate passed: npm test 18142, mcp 654, `mvnw verify`, Prettier, Spotless, the ESLint ratchet, the content scan, the Welsh proof, the micro-entity simulator suite 16). After W4 is signed, that head merges onto it and the laptop signs W5 as one landing. COST5, COST6 and VDUP1 to VDUP5 (added 2026-12-04) and COST7 (added 2026-12-06) are not started.
+State: gated b02bccb55. One signed landing on local `claude/cairn-w05` from harbour's 091021373 (rolling gate: batch-check without docker green, maven 711, npm test 18294, browser 3312, Welsh proof 0 findings, all 47 simulator suites; content proof per row). W6's PII5 builds on it with diya-gl 1.2.112.
 
 **W6** (from W5's gated tip; starts when cairn's spreadsheets set is on `main` and its diya-gl release is on npm)
 
@@ -263,9 +263,9 @@ State: merged ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305),
 |---|---|---|---|
 | journals-filed | PII5 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, the iXBRL concepts, `mcp/lib/book-tools.js`; its own commit moves the CT600 readers from PubP&L F50 to CorporationTax K35 (`app/services/ct600Figures.js` line 287, `web/public/lib/ct600-fields.js` lines 1584 and 1750) |
 
-State: building ahead on anvil from `claude/cairn-w05-int`, tested against a diya-gl 1.2.108 tarball packed from the spreadsheets GAP5 chain (`claude/cairn-pii5-pkg`); the lock is regenerated against the published 1.2.108 before W6 lands.
+State: gating 569255ae5 (harbour's integrate-w6-pii5-review: PII5 with flint's review fixes 6e0a83c35, 296f90f4b, 05e0efe18 merged; local `claude/cairn-w6-569255a`). The gate is split across 16 workers (unit, java, browser, lint and the Welsh proof, all 47 simulator suites) and is the set's final gate; the ITSA proxy suites run on the laptop on the same head. Open from flint's review (low): the CT600 prior-year tax reads PubP&L B50, which includes deferred tax, because the DIYA-GL book has no prior-year current-tax cell.
 
-**W7, the look wave** (from W6's gated tip)
+**W7, the look wave** (from W6's gated tip; it records on the set's ci deployment while the ci proofs run, and changes only screenshots, recordings and scene scripts, so W6's gate stands as the set's final gate; a code change in W7 gets its own gate)
 
 The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (CT36's scope text, IP1's bundles page, ISA4's account page, the IAX page sections, ISA6's panel, PII12's security page and the account activity page, both accounts forms with GAP12's question and the GAP13 to GAP16 sections, the CT600 page with CT35's question and dates), and `ui-ux-pro-max` on the guide's screenshots of those journeys. The pages behind UH3 are reviewed on the simulator lane.
 

@@ -11,6 +11,10 @@
 
 (operator, 2026-12-01)
 
+> Please board tasks for these as party of cascade: /Users/antony/projects/diy-accounting-limited/REPORT_WORKBOOK_GENERATION_BREAKS_2026-12-06.md
+
+(operator, 2026-12-06)
+
 The operator decisions recorded in `PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
 
 ## Status
@@ -27,10 +31,10 @@ Its rows are off `NEXT.md` (operator, 2026-12-01). Each row's brief is in "Row b
 
 | Repository | Rows | Count |
 |---|---|---|
-| spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11 | 6 |
+| spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11, WB1, WB2, WB3 | 9 |
 | submit | ERA1, PII21, GAP17, GAP18, PII10, LPL1, LPL2, LPL3, LPL4, LPL5, LPL6, LPL7, LPL8, LPL9, LPL10, LPL12 | 16 |
 
-**Beside:** PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only); OLPL4, OLPL8 and OLPL11, the operator's steps of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md`.
+**Beside:** OWB1 (the operator opens the exported workbooks in Excel after WB1 to WB3); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only); OLPL4, OLPL8 and OLPL11, the operator's steps of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md`.
 
 The LPL rows were added on 2026-12-03 (operator); their briefs are in `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` "Task briefs".
 
@@ -47,6 +51,7 @@ Why each row is here and not in cairn:
 | PII10 | not started; needs every GAP row and GAP17, GAP18 |
 | PII12c | not started; no pull request |
 | LPL1 to LPL12 | added 2026-12-03 (operator); not started |
+| WB1 to WB3, OWB1 | added 2026-12-06 (operator) from `../REPORT_WORKBOOK_GENERATION_BREAKS_2026-12-06.md`; not started |
 
 ## Waves: spreadsheets
 
@@ -57,6 +62,10 @@ The wave branches live in `../spreadsheets.diyaccounting.co.uk` as `claude/casca
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | gaap-assets | GAP6, then GAP7, then GAP8 | Sonnet | `app/lib/account-classes.js`, `app/lib/posting-rules.js`, `app/lib/calculators/ltd.js` (the asset schedule, the stock, the published notes), `app/lib/accounts-facts.js`, `app/lib/book-checks.js`, `app/lib/book-checks/ltd.js`, the book and lines schemas, `app/lib/diya-gl-roll-forward.js`, the Stock, Schedule, TrialBalance, PubBalSht and PubNotes sheets of `app/templates/ltd/Financialaccounts.xlsx` and the ltd package outputs, the example books and reconciliation tests |
+
+| workbook-export | WB1, then WB2, then WB3 | Sonnet | `app/lib/product-workbook.js` (`saveWorkbook`, `savePackageZip`), `app/lib/calc-chain.js`, `app/lib/link-caches.js`, the Sales template's `Apr!G2` and the external link parts of the ltd templates under `app/templates/ltd/`, their tests |
+
+The workbook-export batch owns no engine file, so it runs beside gaap-assets on another worker; a template change in it lands before GAP6 to GAP8 regenerate the ltd packages.
 
 State: not started (GAP6 built ahead, blizzard f075c9e91, router GREEN; GAP7 stopped as wip)
 
@@ -169,3 +178,11 @@ Moved from `NEXT.md` on 2026-12-01, as they stood.
 - **PII10. The product states its UK GAAP claim.** When the GAAP evidence register (the plan's section 6, on `main` 2026-12-01: micro-entity 16 of 34 met, small company 5 of 30 met) shows every requirement met, put the claim on the accounts pages, the guide and the MCP descriptions, in the wording of the plan's section 1, with a link to the evidence; Welsh text in `i18n/cy.toml` and `npm run build:welsh`. Tests: the page tests and the Welsh proof. Brief: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 4.3 PII10. **Blocked on**: the rows that close the register's not-met and met-in-part rows (section 6): PII2, PII3, PII4, PII5, PII6, PII7, PII14, PII19, PII20 and GAP2 to GAP18; S1 is met when every S row is. **Source**: `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII10; operator, 2026-11-30 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: submit. **Wave set**: cascade W3 gaap-claim (submit).
 
 - **PII12c. Confirm the items the private records mark "to confirm".** The Article 30 record (`../private.diyaccounting.co.uk/ico/RECORDS_OF_PROCESSING.md`, rows R1 to R12) and the security governance set (`engineering/security-governance/`, private fc84a35) mark what the code and the privacy notice do not show: the transfer mechanisms of Google, Microsoft, Stripe, GA4 and Microsoft UET; PayPal's role for donations; the lawful basis of the filing-fee card check and of backups; the whole Income Tax (MTD) row; the storage region of saved books and of the submit-backup account; the support mailbox provider, its region and retention; ipify.org and ipapi.co; the domain registrar and renewals; the IAM Identity Center users. Read each from the vendor's published terms, the AWS account (read-only) or the mail mirror, and write it in; a fact only the operator holds goes to OPII12. **Source**: PII12 (QY-02c, QY-04), 2026-12-01. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files here, 2 in private. **Repository**: private. **Wave set**: cascade beside.
+
+- **WB1. A written workbook keeps no calc chain entry for a cell it turned into a value.** `save_workbook` (`saveWorkbook` in `app/lib/product-workbook.js`, called from `app/lib/mcp/diya-gl-tools.js`) replaces template formula cells with values and copies `xl/calcChain.xml` byte for byte, so Excel finds a chain entry with no formula and offers to repair: in the 2026-12-06 export (diya-gl 1.2.107) 1,235 cells across Sales 197, Purchases 349, Currentaccount 96, Savingaccount 11, Cashaccount 187 and Creditcardaccount 395, the six workbooks that did not open cleanly. `app/lib/calc-chain.js` already holds the rule and `removeCalcChain` (used by `app/lib/generator.js` line 1307). Do: when the writer turns a formula cell into a value, remove its entry (moving an `i` attribute to the next entry as `calc-chain.js` says), or remove the whole chain with its `[Content_Types].xml` override and workbook relationship, since `fullCalcOnLoad="1"` is set. Test: a written workbook from each of the six templates has no calc chain entry for a cell without a formula. Evidence: `../REPORT_WORKBOOK_GENERATION_BREAKS_2026-12-06.md` section 1; the export under `../staging/2026-2027/exports/DIY Accounting Limited 2026-2027 as at 2026-12-06/`.
+
+- **WB2. Sales keeps its link to Financialaccounts for the VAT rate.** The export writes the value `0` over Sales `Apr!G2`, which was `=[1]Admin!$M$19` (the standard VAT rate in Financialaccounts Admin, 20); every other month and OpeningDebtors read `Apr!G2` in a chain, so a VAT rate or VAT status change in Financialaccounts no longer reaches Sales. Do: the writer leaves the link formula in place, and a not-VAT-registered book sets that state in Financialaccounts Admin, where the template expects it. Test: a written Sales workbook keeps the formula in `Apr!G2`, and a not-VAT-registered book gives Sales a zero rate through Financialaccounts. Evidence: the report, section 2.
+
+- **WB3. External links carry no dead absolute path.** Each `xl/externalLinks/externalLinkN.xml` holds an `xxl21:alternateUrls` entry (relationship `rId2`) pointing at a folder on the template author's machine for the previous year (`/Users/antony/projects/diy-accounting/GB Accounts 2025-26/...`); the relative target `rId1` is right. The entries come from the templates (Financialaccounts 9 links, Vatreturns 3, Fixedassets 3, Purchases 2, Sales, Currentaccount, Savingaccount, Cashaccount and Creditcardaccount 1 each) and the writer passes them through. Do: remove them from the templates and strip any `xxl21:alternateUrls` and its relationship when a package or workbook is written, so a future template cannot bring one back. Test: no written workbook part contains `alternateUrls` or an absolute path. Evidence: the report, section 3.
+
+- **OWB1. The operator opens the six exported workbooks in Excel.** After WB1 to WB3 land and the package release is on npm, a session writes a new export of DIY Accounting Limited's book and the operator opens Sales, Purchases, Currentaccount, Savingaccount, Cashaccount and Creditcardaccount in Excel: each opens with no repair prompt, and changing the VAT rate in Financialaccounts Admin changes Sales. Excel runs only on the operator's Mac.
