@@ -69,7 +69,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 
 | Repository | Rows | Count |
 |---|---|---|
-| spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP5 | 17 |
+| spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP5, BREW1, PORT1 | 19 |
 | diy-accounting-archive | ARC1 | 1 |
 | submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, COST7, AIR1, AIR2, CWS1, CWS2, CWS3, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 50 |
 
@@ -141,6 +141,7 @@ State: gated 288ea739a. One signed landing on spreadsheets `claude/cairn-w04` fr
 | gaap-statements | GAP2 | Sonnet | `app/lib/calculators/ltd.js` (the published balance sheet and its attribution twin), `app/lib/accounts-facts.js`, `app/lib/account-classes.js`, `app/lib/book-checks/ltd.js`, `app/templates/ltd/Financialaccounts.xlsx` (PubBalSht) and the ltd package outputs, the long-term debtor example and the reconciliation tests |
 | payroll-checks | PII15, then PII4, then pii4-rest | Sonnet | `app/lib/book-checks.js` and the payroll check tests; `app/lib/diya-gl-edits.js`, `app/lib/diya-gl-roll-forward.js` and the lines schema (PII4) |
 | reader | gap16-reader (GAP16's spreadsheets part) | Sonnet | `ixbrl-accounts.js` (`profitAndLossAt`, `checkProfitAndLoss`) and its tests |
+| packaging | BREW1, then PORT1 (after RATE1 is on `main`) | Sonnet | `scripts/brew-formula-test.sh`, the publish gate job in `.github/workflows/publish-diya-gl.yml`, `packaging/macports/`; BREW1's Docker proof and all of PORT1 on the laptop |
 
 PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), which also edits `diya-gl-edits.js`.
 
