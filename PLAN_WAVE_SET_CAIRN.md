@@ -23,6 +23,8 @@
 
 > 2026-12-04: "Include these in cairn": COST5, COST6, VDUP1 to VDUP5 (machine-only); OQY05, OMCPCC1, OPII12 (beside).
 
+> 2026-12-06: "Please add a task to the board and to the cairn wave set to do: Move the lake to its own account": COST7 (machine-only), COST8 (beside).
+
 (operator, 2026-11-30)
 
 ## Operator decisions for the rest of the set (2026-12-01)
@@ -65,9 +67,9 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 |---|---|---|
 | spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP5 | 17 |
 | diy-accounting-archive | ARC1 | 1 |
-| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 44 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, COST7, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 45 |
 
-**Beside**: OQY05 (the GitHub settings of QY-05, with the operator present), OMCPCC1 (the operator's sign-in to the plugin's hosted server), OPII12 (the operator's QY-01 and QY-03a). None of them has a pull request; each runs when the operator is there.
+**Beside**: COST8 (the lake account, each AWS write after the operator's yes), OQY05 (the GitHub settings of QY-05, with the operator present), OMCPCC1 (the operator's sign-in to the plugin's hosted server), OPII12 (the operator's QY-01 and QY-03a). None of them has a pull request; each runs when the operator is there.
 
 **Moved to `PLAN_WAVE_SET_CASCADE.md`** (2026-12-01): GAP6 to GAP11 (spreadsheets W7 and W8, not started), ERA1, PII21, GAP17, GAP18, PII10 and PII12c.
 
@@ -238,7 +240,7 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 | al44-probe | AL44 | Sonnet | `GithubProbeAlarm` in `ObservabilityStack.java`, `ObservabilityStackTest.java` |
 | security | PII12, with CT35c as its own commit | Opus | `web/public/security.html` and the fixes PII11 ranks first: the chain `claude/cairn-qy11-extras3` with indigo's pii12-fix (609a53233) |
 
-| cost | COST5, then COST6 | Sonnet | `infra/main/java/co/uk/diyaccounting/submit/stacks/EcrStack.java` and its test; `NightlyIngestionWorkflow.java` and its test, `scripts/dashboard-review-checks.mjs` and its test, the comment in `app/functions/analytics/operatorSnapshotPublish.js`, the cadence sentence in `web/public/operator/dashboard.html`, the shared-facts sentence in `NEXT.md` |
+| cost | COST5, then COST6 (Sonnet); then COST7's plan and its review loop (Opus), then its build tasks COST7a and on, after COST8 | Sonnet, Opus for COST7 | `infra/main/java/co/uk/diyaccounting/submit/stacks/EcrStack.java` and its test; `NightlyIngestionWorkflow.java` and its test, `scripts/dashboard-review-checks.mjs` and its test, the comment in `app/functions/analytics/operatorSnapshotPublish.js`, the cadence sentence in `web/public/operator/dashboard.html`, the shared-facts sentence in `NEXT.md`; for COST7, `PLAN_LAKE_ACCOUNT_v1.md` and the files its tasks name |
 | double-submit | VDUP1 | Sonnet | the new `guardOnce` helper in `web/public/lib/`, `web/public/widgets/loading-spinner.js`, `web/public/hmrc/vat/submitVat.page.js`, `web/public/activities/submitVatCallback.page.js`, the lock in `app/functions/hmrc/hmrcVatReturnPost.js` (on AL43's change), their unit and browser tests |
 | double-submit-itsa | VDUP2 (two agents: the filings, then the PUTs and the calculation) | Sonnet | the `web/public/hmrc/itsa/*.page.js` files the row names and their browser tests |
 | double-submit-filings | VDUP3, then VDUP4 | Sonnet | `web/public/companies-house/fileCompanyTaxReturn.page.js` and `app/functions/hmrc/hmrcCtReturnPost.js`; the Companies House filing pages, `companiesHouseAccountsPost.js`, `companiesHouseConfirmationStatementPost.js`, `app/services/companiesHouseFormFiling.js`, `app/services/companiesHouseSubmissionInProgress.js`; their tests |
@@ -246,7 +248,7 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 
 IAX5 adds no behaviour suite, so it does not touch `playwright.config.js` or `package.json`. The cost and double-submit batches build from `claude/cairn-w05-int` (parked as `claude/park-cairn-w05-int`, 85bdb400f). double-submit-itsa, double-submit-filings and double-submit-practice start from VDUP1's commit, because they use its `guardOnce` helper. GAP15 and GAP16 already changed `fileSmallCompanyAccounts.page.js`, and IP1 changed the bundles page, so VDUP4 and VDUP5 build on those changes.
 
-State: merged ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305), AL43 (garnet 4969885fe), AL44 (anvil b43089868), HAS1 (bugle f6c1ecc62), the PII12 chain with CT35c (`claude/cairn-qy11-extras3` bf75542ee) and pii12-fix (609a53233). Garnet merged them onto its W4 head (`claude/cairn-w05-int` 85bdb400f: no conflicts apart from `i18n/cy.toml` by union; counts from the run, API routes 301 -> 303, Custom::AWS 240 -> 242, Custom::EnsurePitr 110 -> 111; rolling gate passed: npm test 18142, mcp 654, `mvnw verify`, Prettier, Spotless, the ESLint ratchet, the content scan, the Welsh proof, the micro-entity simulator suite 16). After W4 is signed, that head merges onto it and the laptop signs W5 as one landing. COST5, COST6 and VDUP1 to VDUP5 (added 2026-12-04) are not started.
+State: merged ahead. Every row is built: DEP1 with dep1-rest (garnet 3954ac305), AL43 (garnet 4969885fe), AL44 (anvil b43089868), HAS1 (bugle f6c1ecc62), the PII12 chain with CT35c (`claude/cairn-qy11-extras3` bf75542ee) and pii12-fix (609a53233). Garnet merged them onto its W4 head (`claude/cairn-w05-int` 85bdb400f: no conflicts apart from `i18n/cy.toml` by union; counts from the run, API routes 301 -> 303, Custom::AWS 240 -> 242, Custom::EnsurePitr 110 -> 111; rolling gate passed: npm test 18142, mcp 654, `mvnw verify`, Prettier, Spotless, the ESLint ratchet, the content scan, the Welsh proof, the micro-entity simulator suite 16). After W4 is signed, that head merges onto it and the laptop signs W5 as one landing. COST5, COST6 and VDUP1 to VDUP5 (added 2026-12-04) and COST7 (added 2026-12-06) are not started.
 
 **W6** (from W5's gated tip; starts when cairn's spreadsheets set is on `main` and its diya-gl release is on npm)
 
@@ -275,7 +277,7 @@ State: pending
 3. **Submit push.** Read the ci slots, push `claude/cairn-set`, one pull request listing the rows by wave, `/watch`.
 4. **ci proofs** on the one ci set, inside its self-destruct delay: SYN1 (the ci set's canaries pass on Puppeteer 13.0, and after destroy-ci.yml no cwsyn-<set>-* function or layer remains), DSF1 (the ci set's destroy logs no ApiStack DELETE_FAILED), SES1 (`test:authBehaviour-ci`'s openPageOnExpiredSession: a page opened with expired tokens refreshes and loads with no "You cannot use this yet"), CT36 (the three pages show the scope), IP1 and IP2 (the bundle and the day pass on ci, not on prod), ISA7 (`test:itsaAccountBehaviour-ci`), the IAX suites' `-ci` variants, IAX6 (a sandbox year), PII5 (an accounts filing from a book with an accrual on the simulator lane, and a CT600 from a book with deferred tax reading K35), PII12 (the security page; `verify-analytics-pipeline.yml` on ci, qy11-fix3's pipeline check), COST5 (after the ci environment deploy, each ci ECR repository holds at most the rule's count and the ci set starts), VDUP1 to VDUP5 (a double press on each guarded page sends one request on the ci set).
 5. **`/auto-merge`** with `--merge`. `main`'s deploy is the one prod deploy; `deploy-finish.yml` destroys the outgoing set.
-6. **prod proofs:** SYN1's canaries pass on prod; DRV1's next nightly review passes on `main`; DSF1's destroy of the outgoing prod set sends no DELETE_FAILED alert; SES1 on prod; CT36's pages on prod; IP1 and IP2 not listed on prod (UH3 holds them); the ISA and IAX pages not listed on prod; AL44's two alarms in OK; a book saved by the new diya-gl opens on prod (PII5); each prod ECR repository holds at most COST5's count and the probes pass; the ingestion schedule reads `cron(15 2 * * ? *)` and, from the third day, Cost Explorer shows prod's S3 data events and GET requests a day at about a quarter of 4.3 and 4.1 million (COST6).
+6. **prod proofs:** SYN1's canaries pass on prod; DRV1's next nightly review passes on `main`; DSF1's destroy of the outgoing prod set sends no DELETE_FAILED alert; SES1 on prod; CT36's pages on prod; IP1 and IP2 not listed on prod (UH3 holds them); the ISA and IAX pages not listed on prod; AL44's two alarms in OK; a book saved by the new diya-gl opens on prod (PII5); each prod ECR repository holds at most COST5's count and the probes pass; the ingestion schedule reads `cron(15 2 * * ? *)` and, from the third day, Cost Explorer shows prod's S3 data events and GET requests a day at about a quarter of 4.3 and 4.1 million (COST6); the lake is in its own account, the operator dashboard and `verify-analytics-pipeline.yml` pass, and from the third day prod's `EUW2-PaidS3DataEventsAnalyzed` is near zero (COST7).
 
 ## After the deploy
 
