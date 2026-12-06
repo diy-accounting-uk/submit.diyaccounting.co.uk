@@ -145,7 +145,7 @@ State: gated 288ea739a. One signed landing on spreadsheets `claude/cairn-w04` fr
 
 PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), which also edits `diya-gl-edits.js`.
 
-State: gated 3d590ef04, W5 and W6 signed with `main` merged in and the packaging batch (PORT1, BREW1, DEP2) on spreadsheets `claude/cairn-w06`, from cedar's 3caed0997 (router GREEN: gates, unit 209, calc, browser 53, infra). Pushed as `claude/cairn-set`: spreadsheets PR #237.
+State: merged. Spreadsheets PR #237 merged as c0f24c9be (W1 to W6 and the packaging batch, plus the update bot's dependency bump f9c7f980b); the release it triggers carries PII2 and GAP2 to GAP5, and submit W6's PII5 pins it.
 
 **W6** (from W5's gated tip; GAP1's design is section 8 of the part II plan, on `main`)
 
