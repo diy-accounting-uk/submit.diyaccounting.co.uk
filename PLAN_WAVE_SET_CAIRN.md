@@ -44,22 +44,7 @@
 
 ## Status
 
-Resumed 2026-12-06 (operator: lift cool-down, resume cairn). Paused 2026-12-01 22:35 UTC (operator). Defined 2026-11-30; approved 2026-12-01; trimmed 2026-12-01 (the rest is `PLAN_WAVE_SET_CASCADE.md`). Every worker pushed its work as wip and stopped; every head is on origin as a `claude/park-cairn-*` branch whose tip is an empty commit carrying `[skip ci]`, so the pushes started no workflow.
-
-| Parked branch | Repository | Holds | Resume step |
-|---|---|---|---|
-| `claude/park-cairn-w03-signed` | submit | W1 to W3, signed and gated (ee0d39ac0) | the wave base |
-| `claude/park-cairn-w04-harbour` | submit | W4 on W3 with gap12-fix and w1-fix2 (b2ecbea20) | fix the 73 browser failures (hmrcAssist 33, accountsTokenCost 14, submissionCost 9, bundles subscription 5, the VAT read and 403 pages; w1-fix2's bundle read through `fetchWithIdToken` is the likely cause), then integrate isa4-fix, then sign W4 |
-| `claude/park-cairn-isa4-fix` | submit | ISA4's review fixes (c17b519c5) | harbour merges it after the fix above |
-| `claude/park-cairn-w05-int` | submit | W4 and W5 merged ahead by garnet (85bdb400f, rolling gate green) | merge onto signed W4, sign W5 |
-| `claude/park-cairn-pii5` | submit | PII5 built ahead (f6b67739e) | rerun npm test after the tool count 39 -> 40, run companyTaxReturnBehaviour-simulator, regenerate both locks once diya-gl 1.2.108 is on npm |
-| `claude/park-cairn-w03-signed` | spreadsheets | W1 to W3, signed and gated (a9ee44764) | the wave base |
-| `claude/park-cairn-w04-cedar` | spreadsheets | W4, every row merged (0d2f38414, router GREEN: W4's gate) | sign W4 from this tree after the content proof |
-| `claude/park-cairn-w56-int` | spreadsheets | W5 and W6 merged ahead by blizzard (8614fdd66, router GREEN) | signed as `claude/cairn-w06` a5cebffa2 (local) |
-| `claude/park-cairn-cascade-era1` | submit | cascade's ERA1 chain (fedb2bc5a) | cascade, when the operator starts it |
-| `claude/park-cairn-cascade-gap7`, `-gap9` | spreadsheets | cascade's GAP6 done, GAP7 and GAP9 part-built | cascade, when the operator starts it |
-
-To resume: `/collab-loop cairn`; it reads this table, the workers' branches and the wave state lines below.
+Merged: submit PR #919 as 0f481d0ff (2026-12-06), after every gate on the set head and the ci proofs on ci-set1; spreadsheets PR #237 (c0f24c9be); the archive PR #45. Open: the prod proofs, the day-three cost checks, the two proofs that need the next ci set, and W7's static content, all on `NEXT.md`'s CAIRN row; CT34's three ETS runs; PORT2 (MacPorts review); COST7f.
 
 ## The goal
 
