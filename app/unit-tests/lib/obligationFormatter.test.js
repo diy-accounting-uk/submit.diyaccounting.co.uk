@@ -11,6 +11,8 @@ import {
   getPeriodKeyFromSelection,
   findObligationByDateRange,
   obligationLookupWindow,
+  daysInRange,
+  HMRC_OBLIGATION_RANGE_MAX_DAYS,
   describeObligationPeriod,
   syntheticPeriodKeys,
 } from "@app/lib/obligationFormatter.js";
@@ -180,6 +182,19 @@ describe("obligationFormatter", () => {
 
     test("passes through dates it cannot read", () => {
       expect(obligationLookupWindow("not-a-date", "2026-04-30")).toEqual({ from: "not-a-date", to: "2026-04-30" });
+    });
+
+    test("keeps a period longer than a year inside HMRC's range limit, ending at the period's end", () => {
+      const window = obligationLookupWindow("2023-05-10", "2025-08-31", new Date("2026-12-06T02:15:00Z"));
+      expect(daysInRange(window.from, window.to)).toBeLessThanOrEqual(HMRC_OBLIGATION_RANGE_MAX_DAYS);
+      expect(window.from <= "2025-08-31" && window.to >= "2025-08-31").toBe(true);
+      expect(window).toEqual({ from: "2024-09-07", to: "2025-09-07" });
+    });
+
+    test("leaves a window of exactly HMRC's limit as it is", () => {
+      const window = obligationLookupWindow("2024-01-08", "2024-12-24", new Date("2026-12-06T00:00:00Z"));
+      expect(window).toEqual({ from: "2024-01-01", to: "2024-12-31" });
+      expect(daysInRange(window.from, window.to)).toBe(HMRC_OBLIGATION_RANGE_MAX_DAYS);
     });
   });
 

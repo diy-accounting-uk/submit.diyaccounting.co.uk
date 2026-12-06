@@ -7,6 +7,7 @@
 
 import { randomUUID } from "crypto";
 import { getObligationsForScenario } from "../scenarios/obligations.js";
+import { daysInRange, HMRC_OBLIGATION_RANGE_MAX_DAYS } from "../../lib/obligationFormatter.js";
 
 /**
  * Validate VAT registration number format (9 digits)
@@ -70,6 +71,14 @@ export function apiEndpoint(app) {
       return res.status(400).json({
         code: "INVALID_DATE_TO",
         message: "Invalid date to",
+      });
+    }
+
+    // HMRC refuses a range longer than 366 days, counting both ends.
+    if (from && to && daysInRange(from, to) > HMRC_OBLIGATION_RANGE_MAX_DAYS) {
+      return res.status(400).json({
+        code: "INVALID_DATE_RANGE",
+        message: "Invalid date range, must be 366 days or less",
       });
     }
 
