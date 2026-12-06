@@ -25,6 +25,8 @@
 
 > 2026-12-06: "Please add a task to the board and to the cairn wave set to do: Move the lake to its own account": COST7 (machine-only), COST8 (beside).
 
+> 2026-12-06: "It does sound like the nature of ai-vendor-ranges.json is reference data and \" a scheduled Lambda that reads the vendors' published lists itself\" feels right, the queries and related reports need to be resiliant of sparse (missing) data ... and these schedules should be timed so dependencies are updated before later steps use them (check that too so we don't get 1 day delayed because we are out of step)." AIR1 and AIR2 join W5.
+
 (operator, 2026-11-30)
 
 ## Operator decisions for the rest of the set (2026-12-01)
@@ -67,7 +69,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 |---|---|---|
 | spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP5 | 17 |
 | diy-accounting-archive | ARC1 | 1 |
-| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, COST7, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 45 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, COST7, AIR1, AIR2, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 47 |
 
 **Beside**: COST8 (the lake account; its AWS writes approved ahead by the operator on 2026-12-06), OQY05 (the GitHub settings of QY-05, with the operator present), OMCPCC1 (the operator's sign-in to the plugin's hosted server), OPII12 (the operator's QY-01 and QY-03a). None of them has a pull request; each runs when the operator is there.
 
@@ -241,6 +243,7 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 | security | PII12, with CT35c as its own commit | Opus | `web/public/security.html` and the fixes PII11 ranks first: the chain `claude/cairn-qy11-extras3` with indigo's pii12-fix (609a53233) |
 
 | cost | COST5, then COST6 (Sonnet); then COST7's plan and its review loop (Opus), then its build tasks COST7a and on, after COST8 | Sonnet, Opus for COST7 | `infra/main/java/co/uk/diyaccounting/submit/stacks/EcrStack.java` and its test; `NightlyIngestionWorkflow.java` and its test, `scripts/dashboard-review-checks.mjs` and its test, the comment in `app/functions/analytics/operatorSnapshotPublish.js`, the cadence sentence in `web/public/operator/dashboard.html`, the shared-facts sentence in `NEXT.md`; for COST7, `PLAN_LAKE_ACCOUNT_v1.md` and the files its tasks name |
+| lake-schedules | AIR1, then AIR2 (after COST6) | Sonnet, Opus for AIR2 | the AI ranges Lambda, its table and `v_ai_fetches_daily.sql`, the removal of `ai-vendor-ranges.yml` and its generator; for AIR2 the lake schedules in `NightlyIngestionWorkflow.java`, `CostFocusIngestion.java`, `SecurityLakeStack.java`, `IngestionStack.java`, `dashboard-review-nightly.yml` and an order test |
 | double-submit | VDUP1 | Sonnet | the new `guardOnce` helper in `web/public/lib/`, `web/public/widgets/loading-spinner.js`, `web/public/hmrc/vat/submitVat.page.js`, `web/public/activities/submitVatCallback.page.js`, the lock in `app/functions/hmrc/hmrcVatReturnPost.js` (on AL43's change), their unit and browser tests |
 | double-submit-itsa | VDUP2 (two agents: the filings, then the PUTs and the calculation) | Sonnet | the `web/public/hmrc/itsa/*.page.js` files the row names and their browser tests |
 | double-submit-filings | VDUP3, then VDUP4 | Sonnet | `web/public/companies-house/fileCompanyTaxReturn.page.js` and `app/functions/hmrc/hmrcCtReturnPost.js`; the Companies House filing pages, `companiesHouseAccountsPost.js`, `companiesHouseConfirmationStatementPost.js`, `app/services/companiesHouseFormFiling.js`, `app/services/companiesHouseSubmissionInProgress.js`; their tests |
