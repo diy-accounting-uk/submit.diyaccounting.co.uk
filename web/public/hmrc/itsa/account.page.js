@@ -930,13 +930,13 @@ async function readWholeAccount(pending, hmrcGrantId) {
   const request = { ...pending, clientId: agentClient?.clientId, headers: await requestHeaders(hmrcGrantId) };
   const range = { fromDate: pending.fromDate, toDate: pending.toDate };
   const yearQuery = { taxYear: pending.codingOutTaxYear };
-  const [balance, payments, penalties, hmrcHeld, user, codingOutStatus] = await Promise.allSettled([
-    readAccount("balance", withScenario(range, pending.testScenario), request),
-    readAccount("payments", withScenario(range, pending.testScenario), request),
-    readAccount("penalties", withScenario({}, pending.penaltiesTestScenario), request),
-    readAccount("coding-out", withScenario({ ...yearQuery, source: "hmrcHeld" }, pending.testScenario), request),
-    readAccount("coding-out", withScenario({ ...yearQuery, source: "user" }, pending.testScenario), request),
-    readAccount("coding-out-status", withScenario(yearQuery, pending.testScenario), request),
+  const [balance, payments, penalties, hmrcHeld, user, codingOutStatus] = await window.callsInFlight.settled([
+    () => readAccount("balance", withScenario(range, pending.testScenario), request),
+    () => readAccount("payments", withScenario(range, pending.testScenario), request),
+    () => readAccount("penalties", withScenario({}, pending.penaltiesTestScenario), request),
+    () => readAccount("coding-out", withScenario({ ...yearQuery, source: "hmrcHeld" }, pending.testScenario), request),
+    () => readAccount("coding-out", withScenario({ ...yearQuery, source: "user" }, pending.testScenario), request),
+    () => readAccount("coding-out-status", withScenario(yearQuery, pending.testScenario), request),
   ]);
 
   const balanceAndTransactions = settledValue(balance);

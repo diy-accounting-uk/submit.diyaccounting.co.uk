@@ -35,15 +35,27 @@ const HELD = {
     giftAidPayments: { totalAmount: 450, oneOffAmount: 50, nonUkCharities: { charityNames: ["Water Aid Overseas"], totalAmount: 75 } },
     gifts: { landAndBuildings: 10000, sharesOrSecurities: 2500 },
   },
+  // HMRC's list answers each group as a flat array, each entry naming its own benefit type.
   stateBenefits: {
-    stateBenefits: {
-      statePension: { benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab", startDate: "2024-04-06", amount: 5123.4, taxPaid: 0 },
-    },
-    customerAddedStateBenefits: {
-      jobSeekersAllowance: [
-        { benefitId: "a1b2c3d4-e5f6-4789-8abc-ba9876543210", startDate: "2024-06-01", endDate: "2024-09-30", amount: 800, taxPaid: 40 },
-      ],
-    },
+    stateBenefits: [
+      {
+        benefitType: "statePension",
+        benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab",
+        startDate: "2024-04-06",
+        amount: 5123.4,
+        taxPaid: 0,
+      },
+    ],
+    customerAddedStateBenefits: [
+      {
+        benefitType: "jobSeekersAllowance",
+        benefitId: "a1b2c3d4-e5f6-4789-8abc-ba9876543210",
+        startDate: "2024-06-01",
+        endDate: "2024-09-30",
+        amount: 800,
+        taxPaid: 40,
+      },
+    ],
   },
   childBenefit: { amountOfChildBenefitReceived: 2100.5, numberOfChildren: 2, dateCeased: "2025-01-31" },
 };
@@ -62,7 +74,7 @@ async function stubServer(page, held) {
       return structuredClone(window.held[key]);
     };
     const receipt = { receiptId: "2025-01-01T00:00:00.000Z-receipt", correlationId: "corr-1" };
-    const benefitsOf = () => window.held.stateBenefits?.customerAddedStateBenefits || {};
+    const benefitsOf = () => window.held.stateBenefits?.customerAddedStateBenefits || [];
     window.itsaAddOns = {
       getPensionReliefs: read("get-pension", "pension"),
       getGiftAid: read("get-gift-aid", "giftAid"),
@@ -90,10 +102,13 @@ async function stubServer(page, held) {
       },
       postStateBenefit: async (nino, taxYear, benefit) => {
         record("post-benefit", { nino, taxYear, ...benefit });
-        const customer = benefitsOf();
-        const added = { benefitId: "c0ffee00-0000-4000-8000-000000000001", startDate: benefit.startDate, endDate: benefit.endDate };
-        customer[benefit.benefitType] = [...(customer[benefit.benefitType] || []), added];
-        window.held.stateBenefits = { ...window.held.stateBenefits, customerAddedStateBenefits: customer };
+        const added = {
+          benefitType: benefit.benefitType,
+          benefitId: "c0ffee00-0000-4000-8000-000000000001",
+          startDate: benefit.startDate,
+          endDate: benefit.endDate,
+        };
+        window.held.stateBenefits = { ...window.held.stateBenefits, customerAddedStateBenefits: [...benefitsOf(), added] };
         return { ...receipt, benefitId: added.benefitId };
       },
       putStateBenefitAmounts: async (nino, taxYear, benefitId, amounts) => {
@@ -102,8 +117,10 @@ async function stubServer(page, held) {
       },
       deleteStateBenefit: async (nino, taxYear, benefitId) => {
         record("delete-benefit", { nino, taxYear, benefitId });
-        const customer = benefitsOf();
-        for (const type of Object.keys(customer)) customer[type] = customer[type].filter((b) => b.benefitId !== benefitId);
+        window.held.stateBenefits = {
+          ...window.held.stateBenefits,
+          customerAddedStateBenefits: benefitsOf().filter((b) => b.benefitId !== benefitId),
+        };
         return { receiptId: receipt.receiptId };
       },
       putChildBenefitCharge: async (nino, taxYear, charge) => {

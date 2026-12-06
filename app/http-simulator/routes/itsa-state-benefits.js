@@ -118,20 +118,10 @@ function makeHmrcBenefits(taxYear) {
   ];
 }
 
+/** One entry of HMRC's list: a flat object that names its own benefit type. */
 function publicEntry(benefit) {
-  const { source, benefitType, ...entry } = benefit;
+  const { source, ...entry } = benefit;
   return source === "customer" ? { ...entry, createdBy: "customer" } : entry;
-}
-
-/** Group benefits by type the way HMRC does: an object for the single-entry types, an array otherwise. */
-function groupByType(benefits) {
-  const grouped = {};
-  for (const benefit of benefits) {
-    const { benefitType } = benefit;
-    if (SINGLE_ENTRY_TYPES.includes(benefitType)) grouped[benefitType] = publicEntry(benefit);
-    else (grouped[benefitType] ||= []).push(publicEntry(benefit));
-  }
-  return grouped;
 }
 
 function checkCreateBody(body, taxYear) {
@@ -177,10 +167,10 @@ export function apiEndpoint(app) {
     const benefits = getStateBenefits(nino, taxYear, makeHmrcBenefits(taxYear));
     if (req.headers["gov-test-scenario"] === "NOT_FOUND") return res.status(404).json(notFound);
     const body = {};
-    const hmrcHeld = groupByType(benefits.filter((benefit) => benefit.source === "hmrc"));
-    const customerAdded = groupByType(benefits.filter((benefit) => benefit.source === "customer"));
-    if (Object.keys(hmrcHeld).length > 0) body.stateBenefits = hmrcHeld;
-    if (Object.keys(customerAdded).length > 0) body.customerAddedStateBenefits = customerAdded;
+    const hmrcHeld = benefits.filter((benefit) => benefit.source === "hmrc").map(publicEntry);
+    const customerAdded = benefits.filter((benefit) => benefit.source === "customer").map(publicEntry);
+    if (hmrcHeld.length > 0) body.stateBenefits = hmrcHeld;
+    if (customerAdded.length > 0) body.customerAddedStateBenefits = customerAdded;
     res.setHeader("x-correlationid", randomUUID());
     res.json(body);
   });

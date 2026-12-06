@@ -313,20 +313,20 @@ async function loadYear(hmrcGrantId, savedText = "") {
   const context = await requestContext(hmrcGrantId);
   const { nino, taxYear } = loaded;
   const api = window.itsaAddOns;
-  const [dividends, accountList, employments, pensions] = await Promise.all([
-    orNothing(() => api.getDividends(nino, taxYear, context)),
-    orNothing(() => api.getSavingsAccounts(nino, context)),
-    orNothing(() => api.getEmployments(nino, taxYear, context)),
-    orNothing(() => api.getPensionsIncome(nino, taxYear, context)),
+  const [dividends, accountList, employments, pensions] = await window.callsInFlight.all([
+    () => orNothing(() => api.getDividends(nino, taxYear, context)),
+    () => orNothing(() => api.getSavingsAccounts(nino, context)),
+    () => orNothing(() => api.getEmployments(nino, taxYear, context)),
+    () => orNothing(() => api.getPensionsIncome(nino, taxYear, context)),
   ]);
-  const accounts = await Promise.all(
-    (accountList?.savingsAccounts ?? []).map(async (account) => ({
+  const accounts = await window.callsInFlight.all(
+    (accountList?.savingsAccounts ?? []).map((account) => async () => ({
       ...account,
       interest: await orNothing(() => api.getSavings(nino, taxYear, account.savingsAccountId, context)),
     })),
   );
   const ids = [...(employments?.employments ?? []), ...(employments?.customEmployments ?? [])].map((employment) => employment.employmentId);
-  const pays = await Promise.all(ids.map((id) => orNothing(() => api.getEmploymentPay(nino, taxYear, id, context))));
+  const pays = await window.callsInFlight.all(ids.map((id) => () => orNothing(() => api.getEmploymentPay(nino, taxYear, id, context))));
   renderDividends(dividends);
   renderSavings(accounts);
   renderEmployments(employments, Object.fromEntries(ids.map((id, index) => [id, pays[index]])));

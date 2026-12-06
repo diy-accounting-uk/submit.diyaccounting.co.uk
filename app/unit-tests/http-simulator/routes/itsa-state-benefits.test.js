@@ -22,17 +22,18 @@ describe("http-simulator/routes/itsa-state-benefits", () => {
     itsaStateBenefitsEndpoint(app);
   });
 
-  test("the list is never empty: one HMRC State Pension is held", async () => {
+  test("the list is never empty: one HMRC State Pension is held, as a flat entry that names its type", async () => {
     const response = await request(app).get(list());
     expect(response.status).toBe(200);
-    expect(response.body.stateBenefits.statePension.benefitId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(response.body.stateBenefits).toEqual([expect.objectContaining({ benefitType: "statePension" })]);
+    expect(response.body.stateBenefits[0].benefitId).toMatch(/^[0-9a-f-]{36}$/);
     expect(response.body.customerAddedStateBenefits).toBeUndefined();
   });
 
   test("the HMRC benefit keeps its id between reads", async () => {
     const first = await request(app).get(list());
     const second = await request(app).get(list());
-    expect(second.body.stateBenefits.statePension.benefitId).toBe(first.body.stateBenefits.statePension.benefitId);
+    expect(second.body.stateBenefits[0].benefitId).toBe(first.body.stateBenefits[0].benefitId);
   });
 
   test("a created benefit is listed under customerAddedStateBenefits and deleted again", async () => {
@@ -44,8 +45,14 @@ describe("http-simulator/routes/itsa-state-benefits", () => {
     expect(benefitId).toMatch(/^[0-9a-f-]{36}$/);
 
     const read = await request(app).get(list());
-    expect(read.body.customerAddedStateBenefits.jobSeekersAllowance).toEqual([
-      expect.objectContaining({ benefitId, startDate: "2025-05-01", endDate: "2025-09-01", createdBy: "customer" }),
+    expect(read.body.customerAddedStateBenefits).toEqual([
+      expect.objectContaining({
+        benefitType: "jobSeekersAllowance",
+        benefitId,
+        startDate: "2025-05-01",
+        endDate: "2025-09-01",
+        createdBy: "customer",
+      }),
     ]);
 
     expect((await request(app).delete(`${list()}/${benefitId}`)).status).toBe(204);
@@ -56,7 +63,7 @@ describe("http-simulator/routes/itsa-state-benefits", () => {
 
   test("an HMRC benefit cannot be deleted", async () => {
     const { body } = await request(app).get(list());
-    const response = await request(app).delete(`${list()}/${body.stateBenefits.statePension.benefitId}`);
+    const response = await request(app).delete(`${list()}/${body.stateBenefits[0].benefitId}`);
     expect(response.status).toBe(400);
     expect(response.body.code).toBe("RULE_DELETE_FORBIDDEN");
   });
@@ -67,7 +74,7 @@ describe("http-simulator/routes/itsa-state-benefits", () => {
     const put = await request(app).put(`${list()}/${benefitId}/amounts`).send({ amount: 300.25, taxPaid: 10 });
     expect(put.status).toBe(204);
     const read = await request(app).get(list());
-    expect(read.body.customerAddedStateBenefits.incapacityBenefit[0]).toMatchObject({ amount: 300.25, taxPaid: 10 });
+    expect(read.body.customerAddedStateBenefits[0]).toMatchObject({ benefitType: "incapacityBenefit", amount: 300.25, taxPaid: 10 });
   });
 
   test("amounts for an unknown benefit are 404", async () => {

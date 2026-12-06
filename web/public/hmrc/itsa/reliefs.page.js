@@ -270,17 +270,14 @@ function formatDate(isoDate) {
   });
 }
 
+// HMRC's list answers each group as a flat array whose entries name their own benefit type.
 function benefitsOf(held) {
   const benefits = [];
   for (const [group, source] of [
     ["stateBenefits", "hmrc"],
     ["customerAddedStateBenefits", "customer"],
   ]) {
-    for (const benefitType of BENEFIT_TYPES) {
-      const held_ = held?.[group]?.[benefitType];
-      const entries = Array.isArray(held_) ? held_ : held_ ? [held_] : [];
-      for (const entry of entries) benefits.push({ ...entry, benefitType, source });
-    }
+    for (const entry of held?.[group] || []) benefits.push({ ...entry, source });
   }
   return benefits;
 }

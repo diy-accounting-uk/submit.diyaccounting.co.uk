@@ -87,6 +87,10 @@ const runDynamoDb = getEnvVarAndLog("runDynamoDb", "TEST_DYNAMODB", null);
 const bundleTableName = getEnvVarAndLog("bundleTableName", "BUNDLE_DYNAMODB_TABLE_NAME", null);
 const hmrcApiRequestsTableName = getEnvVarAndLog("hmrcApiRequestsTableName", "HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", null);
 const receiptsTableName = getEnvVarAndLog("receiptsTableName", "RECEIPTS_DYNAMODB_TABLE_NAME", null);
+// The HMRC sandbox rejects the CLIENT_OR_AGENT_NOT_AUTHORISED scenario on the account read, so it
+// runs only against our HTTP simulator, which .env.simulator (and only .env.simulator) starts with
+// TEST_HTTP_SIMULATOR=run.
+const usingHttpSimulator = getEnvVarAndLog("usingHttpSimulator", "TEST_HTTP_SIMULATOR", null) === "run";
 // Enable fraud prevention header validation in synthetic mode (required for HMRC API compliance testing)
 const runFraudPreventionHeaderValidation = isSyntheticMode();
 
@@ -264,9 +268,11 @@ test("Click through: Read the Income Tax account from HMRC", async ({ page }, te
     await verifyItsaAccountError(page, "HMRC holds no account data for this period", screenshotPath);
     await goToHomePageUsingMainNav(page, screenshotPath);
 
-    await readAccount(page, { hmrcNino: testNino, testScenario: "CLIENT_OR_AGENT_NOT_AUTHORISED" });
-    await verifyItsaAccountError(page, "Sign in to HMRC as the person it belongs to, or as their main agent.", screenshotPath);
-    await goToHomePageUsingMainNav(page, screenshotPath);
+    if (usingHttpSimulator) {
+      await readAccount(page, { hmrcNino: testNino, testScenario: "CLIENT_OR_AGENT_NOT_AUTHORISED" });
+      await verifyItsaAccountError(page, "Sign in to HMRC as the person it belongs to, or as their main agent.", screenshotPath);
+      await goToHomePageUsingMainNav(page, screenshotPath);
+    }
 
     await readAccount(page, { hmrcNino: testNino, utr: WAYS_TO_PAY_UTR });
     await verifyItsaAccountWaysToPay(page, { utr: WAYS_TO_PAY_UTR }, screenshotPath);

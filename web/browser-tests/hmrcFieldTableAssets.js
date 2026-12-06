@@ -258,6 +258,7 @@ export async function serveItsaPageScripts(page) {
   });
   await serveFile(page, "**/lib/hmrc-sandbox-status.js", "lib/hmrc-sandbox-status.js", "application/javascript");
   await serveFile(page, "**/lib/guard-once.js", "lib/guard-once.js", "application/javascript");
+  await serveFile(page, "**/lib/calls-in-flight.js", "lib/calls-in-flight.js", "application/javascript");
   await serveFile(page, "**/lib/pending-request.js", "lib/pending-request.js", "application/javascript");
   await serveFile(page, "**/lib/itsa-add-on-rejections.js", "lib/itsa-add-on-rejections.js", "application/javascript");
   await serveFile(page, "**/lib/submission-record.js", "lib/submission-record.js", "application/javascript");

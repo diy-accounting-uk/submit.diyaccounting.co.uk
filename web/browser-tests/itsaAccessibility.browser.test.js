@@ -250,10 +250,12 @@ test.describe("ITSA pages - WCAG 2.1 AA (populated state)", () => {
       window.populatePension({ pensionReliefs: { regularPensionContributions: 1200.5 } });
       window.populateGiftAid({ giftAidPayments: { totalAmount: 450 }, gifts: { landAndBuildings: 10000 } });
       window.populateBenefits({
-        stateBenefits: { statePension: { benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab", startDate: "2024-04-06", amount: 5123.4 } },
-        customerAddedStateBenefits: {
-          jobSeekersAllowance: [{ benefitId: "a1b2c3d4-e5f6-4789-8abc-ba9876543210", startDate: "2024-06-01", amount: 800 }],
-        },
+        stateBenefits: [
+          { benefitType: "statePension", benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab", startDate: "2024-04-06", amount: 5123.4 },
+        ],
+        customerAddedStateBenefits: [
+          { benefitType: "jobSeekersAllowance", benefitId: "a1b2c3d4-e5f6-4789-8abc-ba9876543210", startDate: "2024-06-01", amount: 800 },
+        ],
       });
       window.populateChildBenefit({ amountOfChildBenefitReceived: 2100.5, numberOfChildren: 2 });
     });
