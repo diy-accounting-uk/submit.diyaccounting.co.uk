@@ -27,6 +27,8 @@
 
 > 2026-12-06: "It does sound like the nature of ai-vendor-ranges.json is reference data and \" a scheduled Lambda that reads the vendors' published lists itself\" feels right, the queries and related reports need to be resiliant of sparse (missing) data ... and these schedules should be timed so dependencies are updated before later steps use them (check that too so we don't get 1 day delayed because we are out of step)." AIR1 and AIR2 join W5.
 
+> 2026-12-06: "Board tasks for savings 1, 2 and 3, (don't proceed with 4 or 5) and with any consolidation, I would also like representations in data for the granularity  we lost in the consolidation ..." CWS1 to CWS3 join W5.
+
 (operator, 2026-11-30)
 
 ## Operator decisions for the rest of the set (2026-12-01)
@@ -69,7 +71,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 |---|---|---|
 | spreadsheets | PII6, PII8, PII18, PII19, PII2, PII14, PII16, PII3, PII4, PII7, PII20, PII17, PII15, GAP2 to GAP5 | 17 |
 | diy-accounting-archive | ARC1 | 1 |
-| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, COST7, AIR1, AIR2, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 47 |
+| submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, COST7, AIR1, AIR2, CWS1, CWS2, CWS3, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 50 |
 
 **Beside**: COST8 (the lake account; its AWS writes approved ahead by the operator on 2026-12-06), OQY05 (the GitHub settings of QY-05, with the operator present), OMCPCC1 (the operator's sign-in to the plugin's hosted server), OPII12 (the operator's QY-01 and QY-03a). None of them has a pull request; each runs when the operator is there.
 
@@ -244,6 +246,7 @@ State: building. Garnet's integration is done on `claude/cairn-w04-int` (e97fdf0
 
 | cost | COST5, then COST6 (Sonnet); then COST7's plan and its review loop (Opus), then its build tasks COST7a and on, after COST8 | Sonnet, Opus for COST7 | `infra/main/java/co/uk/diyaccounting/submit/stacks/EcrStack.java` and its test; `NightlyIngestionWorkflow.java` and its test, `scripts/dashboard-review-checks.mjs` and its test, the comment in `app/functions/analytics/operatorSnapshotPublish.js`, the cadence sentence in `web/public/operator/dashboard.html`, the shared-facts sentence in `NEXT.md`; for COST7, `PLAN_LAKE_ACCOUNT_v1.md` and the files its tasks name |
 | lake-schedules | AIR1, then AIR2 (after COST6) | Sonnet, Opus for AIR2 | the AI ranges Lambda, its table and `v_ai_fetches_daily.sql`, the removal of `ai-vendor-ranges.yml` and its generator; for AIR2 the lake schedules in `NightlyIngestionWorkflow.java`, `CostFocusIngestion.java`, `SecurityLakeStack.java`, `IngestionStack.java`, `dashboard-review-nightly.yml` and an order test |
+| cloudwatch | CWS2, then CWS1 (both change the trail in `ObservabilityStack.java`); CWS3 beside them | Sonnet for CWS2, Opus for CWS1 and CWS3 | `ObservabilityStack.java`, `SecurityDetectionStack.java` and their tests (CWS2, CWS1); `constructs/Lambda.java`, the alarm handler and evidence files, the operator snapshot alarm panels and the skills that read alarm names (CWS3) |
 | double-submit | VDUP1 | Sonnet | the new `guardOnce` helper in `web/public/lib/`, `web/public/widgets/loading-spinner.js`, `web/public/hmrc/vat/submitVat.page.js`, `web/public/activities/submitVatCallback.page.js`, the lock in `app/functions/hmrc/hmrcVatReturnPost.js` (on AL43's change), their unit and browser tests |
 | double-submit-itsa | VDUP2 (two agents: the filings, then the PUTs and the calculation) | Sonnet | the `web/public/hmrc/itsa/*.page.js` files the row names and their browser tests |
 | double-submit-filings | VDUP3, then VDUP4 | Sonnet | `web/public/companies-house/fileCompanyTaxReturn.page.js` and `app/functions/hmrc/hmrcCtReturnPost.js`; the Companies House filing pages, `companiesHouseAccountsPost.js`, `companiesHouseConfirmationStatementPost.js`, `app/services/companiesHouseFormFiling.js`, `app/services/companiesHouseSubmissionInProgress.js`; their tests |
