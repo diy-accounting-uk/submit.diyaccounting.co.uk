@@ -312,7 +312,30 @@ class AnalyticsStackTest {
         return dependsOn instanceof String single ? List.of(single) : List.of();
     }
 
+    // CloudFormation refuses a template over 1,000,000 bytes; the margin fails a test before a deploy.
+    private static final long TEMPLATE_SIZE_LIMIT_BYTES = 900_000;
+
+    @Test
+    void synthesisedTemplateStaysWellUnderCloudFormationsSizeLimit() throws IOException {
+        long templateBytes = synthAnalyticsTemplateSize();
+        assertTrue(
+                templateBytes < TEMPLATE_SIZE_LIMIT_BYTES,
+                "AnalyticsStack synthesises to %d bytes, over %d".formatted(templateBytes, TEMPLATE_SIZE_LIMIT_BYTES));
+    }
+
     private static Template synthAnalyticsTemplate() throws IOException {
+        return Template.fromStack(synthEnvironment().analyticsStack);
+    }
+
+    // The size of the template file the synthesis writes, which is the file a deploy uploads.
+    private static long synthAnalyticsTemplateSize() throws IOException {
+        SubmitEnvironment env = synthEnvironment();
+        var assembly = ((App) env.analyticsStack.getNode().getRoot()).synth();
+        return Files.size(Path.of(
+                assembly.getStackByName(env.analyticsStack.getStackName()).getTemplateFullPath()));
+    }
+
+    private static SubmitEnvironment synthEnvironment() throws IOException {
         Path cdkJsonPath = Path.of("cdk-environment/cdk.json").toAbsolutePath();
         Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
         if (ctx.containsKey("apexActiveLabel")) {
@@ -332,8 +355,7 @@ class AnalyticsStackTest {
         SubmitEnvironment.SubmitEnvironmentProps appProps = SubmitEnvironment.loadAppProps(app, "cdk-environment/");
         var env = new SubmitEnvironment(app, appProps);
         app.synth();
-
-        return Template.fromStack(env.analyticsStack);
+        return env;
     }
 
     private static LifecycleRule findRuleById(List<LifecycleRule> rules, String id) {
