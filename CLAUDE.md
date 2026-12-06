@@ -584,6 +584,7 @@ aws --profile diya-management route53 list-hosted-zones
 | `spreadsheets` | 064390746177 | Spreadsheets static site |
 | `submit-ci` | 367191799875 | Submit CI deployments |
 | `submit-prod` | 972912397388 | Submit prod deployments |
+| `submit-lake` | 240256170924 | Analytics lake buckets (prod) |
 | `submit-backup` | 914216784828 | Cross-account backup vault |
 
 The SSO session lasts as long as IAM Identity Center's user interactive session setting (Settings, Authentication, Session duration). When an SSO command fails with `UnauthorizedSSOTokenError` or an expired token, run `aws sso login --sso-session diyaccounting` yourself as its own command, then retry the failed command. It opens the operator's browser and finishes there without a sign-in while the browser session is live; the operator signs in only when the browser asks. Never ask for a login because of a token's `expiresAt`: the CLI renews its one-hour access token without a sign-in.
@@ -809,6 +810,7 @@ AWS Organization Root (887764105431) ── Management
 ├── spreadsheets ────── 064390746177 ── Workloads OU
 ├── submit-ci ──────── 367191799875 ── Workloads OU
 ├── submit-prod ────── 972912397388 ── Workloads OU
+├── submit-lake ────── 240256170924 ── Workloads OU
 └── submit-backup ──── 914216784828 ── Backup OU
 ```
 
@@ -819,6 +821,7 @@ AWS Organization Root (887764105431) ── Management
 | spreadsheets | 064390746177 | `spreadsheets.diyaccounting.co.uk` | `spreadsheets` |
 | submit-ci | 367191799875 | `submit.diyaccounting.co.uk` | `submit-ci` |
 | submit-prod | 972912397388 | `submit.diyaccounting.co.uk` | `submit-prod` |
+| submit-lake | 240256170924 | `submit.diyaccounting.co.uk` | `submit-lake` |
 | submit-backup | 914216784828 | — | `submit-backup` |
 
 ### AWS CLI Access
