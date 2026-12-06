@@ -38,5 +38,6 @@ describe("catalogue-names", () => {
     const TOML = (await import("@iarna/toml")).default;
     const siteCatalogue = TOML.parse(readFileSync("web/public/submit.catalogue.toml", "utf-8"));
     expect(window.catalogueNames.activityName(siteCatalogue, "self-employed-account")).toBe("Self Assessment account (HMRC, sandbox)");
+    expect(window.catalogueNames.activityName(siteCatalogue, "itsa-payment")).toBe("Pay Income Tax on HMRC's pages (sandbox)");
   });
 });

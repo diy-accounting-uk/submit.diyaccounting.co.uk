@@ -591,6 +591,20 @@ paths = ["hmrc/itsa/foreignPropertyDetails.html"]
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
+# itsa-reliefs: pension contributions, Gift Aid, state benefits and the High Income Child Benefit
+# Charge for the final declaration. The final declaration carries the year's token, so these
+# writes cost nothing.
+[[activities]]
+id = "itsa-reliefs"
+name = "Income Tax reliefs and benefits (HMRC, preview)"
+display = "never"
+bundles = ["resident-se", "resident-pro"]
+tokenCost = 0
+metered = true
+paths = ["hmrc/itsa/reliefs.html"]
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
 # self-employed-calculation: the tax calculation page. It triggers a calculation at HMRC, which
 # needs write:self-assessment, and files nothing, so it costs nothing.
 [[activities]]
@@ -1104,6 +1118,21 @@ metered = true
 hmrcScopesRequired = ["read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 paths = ["hmrc/itsa/account.html"]
+
+# itsa-payment: pay Self Assessment on HMRC's own pages, started from the Income Tax account page
+# with the UTR and the amount filled in. Unlocked by: the same bundles as self-employed-account;
+# costs no token. The routes use no customer HMRC token, so no HMRC scope. Off prod until UH3.
+# display: never - it is a panel on the account page
+[[activities]]
+id = "itsa-payment"
+name = "Pay Income Tax on HMRC's pages (sandbox)"
+nameCy = "Talu Treth Incwm ar dudalennau CThEF (amgylchedd prawf)"
+display = "never"
+bundles = ["resident-pro"]
+tokenCost = 0
+metered = false
+paths = ["^/api/v1/hmrc/itsa/payment.*"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
 
 # Passes:
 # Example invite pass record in DynamoDB:

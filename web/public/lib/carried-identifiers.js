@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/public/lib/carried-identifiers.js
-// Identifiers the user has already given (VAT number, National Insurance number, business ID,
+// Identifiers the user has already given (VAT number, National Insurance number, UTR, business ID,
 // tax year, VAT period dates, and the period, submission and calculation IDs a list or a result
 // showed) are remembered for the browser session and filled into the same
 // field on the next page, so nothing is typed twice. A field that already holds a value is
@@ -27,6 +27,7 @@
     calculationId: { storageKey: "carriedCalculationId", pattern: /^[A-Za-z0-9-]{8,60}$/ },
     periodStart: { storageKey: "carriedPeriodStart", pattern: /^\d{4}-\d{2}-\d{2}$/ },
     periodEnd: { storageKey: "carriedPeriodEnd", pattern: /^\d{4}-\d{2}-\d{2}$/ },
+    utr: { storageKey: "carriedUtr", pattern: /^\d{10}$/ },
   };
 
   const TAX_YEAR_START_MONTH_INDEX = 3; // April
@@ -124,7 +125,7 @@
   // Turns a select into the tax year chooser: a blank choice, then the current tax year and the
   // ones before it. Assigning a year the list lacks (from the address bar, a saved request or an
   // imported book) adds that year as a choice, so the assignment always takes.
-  function buildTaxYearSelect(select, today = new Date()) {
+  function buildTaxYearSelect(select, today = new Date(), count = 6) {
     if (!select) return;
     const nativeValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
     const addOption = (year) => {
@@ -138,7 +139,7 @@
     blank.value = "";
     blank.textContent = siteText("itsa.choose-tax-year", "Choose the tax year");
     select.appendChild(blank);
-    for (const year of taxYearOptions(today)) addOption(year);
+    for (const year of taxYearOptions(today, count)) addOption(year);
     Object.defineProperty(select, "value", {
       configurable: true,
       get() {

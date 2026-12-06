@@ -194,7 +194,7 @@ class DataStackTest {
         // Provider-backed custom resource KindCdk.ensurePitrProvider builds - not the plain
         // AwsCustomResource used elsewhere in this file - so its onEvent/isComplete handlers can
         // retry past ContinuousBackupsUnavailableException instead of failing the deployment.
-        String[] tableNames = {
+        String[] fixedTableNames = {
             dataStack.receiptsTable.getTableName(),
             dataStack.bundlesTable.getTableName(),
             dataStack.bundlePostAsyncRequestsTable.getTableName(),
@@ -253,6 +253,20 @@ class DataStackTest {
             dataStack.hmrcItsaCisDeductionsPostAsyncRequestsTable.getTableName(),
             dataStack.hmrcItsaCisDeductionsPutAsyncRequestsTable.getTableName(),
             dataStack.hmrcItsaCisDeductionsDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaPensionReliefsGetAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaPensionReliefsPutAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaPensionReliefsDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaGiftAidGetAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaGiftAidPutAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaGiftAidDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaStateBenefitsGetAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaStateBenefitsPostAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaStateBenefitsDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaStateBenefitAmountsPutAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaChildBenefitChargeGetAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaChildBenefitChargePutAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTable.getTableName(),
+            dataStack.hmrcItsaIncomeSummaryGetAsyncRequestsTable.getTableName(),
             dataStack.hmrcItsaDividendsGetAsyncRequestsTable.getTableName(),
             dataStack.hmrcItsaDividendsPutAsyncRequestsTable.getTableName(),
             dataStack.hmrcItsaDividendsDeleteAsyncRequestsTable.getTableName(),
@@ -293,9 +307,9 @@ class DataStackTest {
             dataStack.integrationCallsTable.getTableName(),
         };
 
-        template.resourceCountIs("Custom::EnsurePitr", tableNames.length);
+        template.resourceCountIs("Custom::EnsurePitr", fixedTableNames.length);
 
-        for (String tableName : tableNames) {
+        for (String tableName : fixedTableNames) {
             var resource =
                     template.findResources("Custom::EnsurePitr", Map.of("Properties", Map.of("TableName", tableName)));
             assertEquals(1, resource.size(), "expected exactly one EnsurePitr custom resource for " + tableName);

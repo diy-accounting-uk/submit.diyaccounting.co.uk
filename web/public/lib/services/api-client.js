@@ -4,7 +4,7 @@
 // API client for making authorized requests
 
 import { fetchWithId } from "../utils/correlation-utils.js";
-import { ensureSession, isSignInRedirectStarted, isSignInRefused, isTokenExpired, sendToSignIn, setSignInRefused } from "./auth-service.js";
+import { ensureSession, isSignInRedirectStarted, isSignInRefused, sendToSignIn, setSignInRefused } from "./auth-service.js";
 import { serviceOfUrl } from "../utils/dom-utils.js";
 import { getJwtExpiryMs } from "../utils/jwt-utils.js";
 
@@ -259,11 +259,11 @@ async function refreshBeforeSending() {
   await ensureSession({ force: true });
 }
 
-// API Gateway answers the custom authorizer's deny as a 403 whose body is only {"message":"Forbidden"}.
-// Sent with a dead token, that deny means the sign-in expired, not that a bundle is missing; a 403
-// from a handler carries a code or a reason.
-async function isExpiredTokenDeny(response, sentTokens) {
-  if (!sentTokens.some((token) => isTokenExpired(token))) return false;
+// API Gateway answers the custom authorizer's deny as a 403 whose body is only {"message":"Forbidden"},
+// and carries no reason with it. The authorizer denies a session, not a bundle: a token that expired,
+// or a session it revoked after a country change (which also signs the person out everywhere, so the
+// refresh fails). A 403 from a handler carries a code or a reason.
+async function isAuthorizerDeny(response) {
   const body = await apiErrorBody(response.clone());
   return Boolean(body) && Object.keys(body).length === 1 && body.message === "Forbidden";
 }
@@ -281,7 +281,6 @@ async function authorizedFetchOnce(input, init) {
   await refreshBeforeSending();
   const headers = new Headers(init.headers || {});
   setSessionTokenHeaders(headers);
-  const sentTokens = [storedToken("cognitoAccessToken"), storedToken("cognitoIdToken")];
   if (init.fireAndForget) headers.set("x-wait-time-ms", "0");
   headers.set("x-initial-request", "true");
 
@@ -294,16 +293,16 @@ async function authorizedFetchOnce(input, init) {
     first = await executeAsyncRequestPolling(first, input, init, headers);
   }
 
-  // A 403 is a missing entitlement, unless it is the authorizer refusing a token that expired in
-  // flight, which takes the 401 path below.
-  const expiredTokenDeny = first.status === 403 && (await isExpiredTokenDeny(first, sentTokens));
-  if (first.status === 403 && !expiredTokenDeny) {
+  // A 403 is a missing entitlement, unless it is the authorizer refusing the session (expired in
+  // flight, or revoked), which takes the 401 path below: one refresh and one retry, or sign in.
+  const authorizerDeny = first.status === 403 && (await isAuthorizerDeny(first));
+  if (first.status === 403 && !authorizerDeny) {
     await handle403Error(first.clone());
     return first; // Return the 403 response with body still readable for caller
   }
 
   // Handle 401 Unauthorized - token expired or invalid
-  if (first.status !== 401 && !expiredTokenDeny) return first;
+  if (first.status !== 401 && !authorizerDeny) return first;
 
   // One-time retry after forcing refresh
   console.log("Received 401, attempting token refresh...");

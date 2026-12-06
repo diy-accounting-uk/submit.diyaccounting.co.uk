@@ -43,6 +43,7 @@ test.describe("Bundles page - Manage Subscription button on mobile", () => {
       window.showStatus = window.showStatus || (() => {});
       window.checkAuthStatus = window.checkAuthStatus || (() => {});
       window.toggleMenu = window.toggleMenu || (() => {});
+      window.fetchWithIdToken = (url, init) => fetch(url, init);
       try {
         localStorage.setItem("cognitoIdToken", "mock-id-token");
         localStorage.setItem("userInfo", JSON.stringify({ sub: "user1" }));

@@ -38,12 +38,17 @@
     return false;
   }
 
-  // Helper to choose the right fetch function
+  // An authorized request goes through fetchWithIdToken, which refreshes an expired session before it
+  // sends. Null when the request needs it and submit.js has not defined it yet.
   function chooseFetch(init) {
-    if (hasAuthHeader(init) && typeof window !== "undefined" && typeof window.fetchWithIdToken === "function") {
-      return window.fetchWithIdToken;
-    }
-    return fetch;
+    if (!hasAuthHeader(init) || typeof window === "undefined") return fetch;
+    return typeof window.fetchWithIdToken === "function" ? window.fetchWithIdToken : null;
+  }
+
+  // A page script that runs before submit.js waits for submit-ready, so no read goes out with a dead token.
+  async function whenFetchWithIdToken() {
+    await new Promise((resolve) => document.addEventListener("submit-ready", resolve, { once: true }));
+    return window.fetchWithIdToken;
   }
 
   // The error for an answer that is not 2xx: its message from the body when the body has one.
@@ -58,7 +63,7 @@
   async function fetchWithETag(url, init, prevEtag) {
     const headers = new Headers((init && init.headers) || {});
     if (prevEtag) headers.set("If-None-Match", prevEtag);
-    const fetchFn = chooseFetch(init);
+    const fetchFn = chooseFetch(init) ?? (await whenFetchWithIdToken());
     const res = await fetchFn(url, { ...init, headers });
     if (res.status === 304) {
       return { status: 304, etag: prevEtag };
@@ -80,7 +85,7 @@
     const k = keyFrom(url, init || { method: "GET" });
     if (!k) {
       // Not a cacheable GET request
-      const fetchFn = chooseFetch(init);
+      const fetchFn = chooseFetch(init) ?? (await whenFetchWithIdToken());
       const res = await fetchFn(url, init);
       if (!res.ok) throw await failedAnswer(res);
       return res.json();
@@ -126,7 +131,7 @@
           }
           return r.data;
         } else {
-          const fetchFn = chooseFetch(init);
+          const fetchFn = chooseFetch(init) ?? (await whenFetchWithIdToken());
           const res = await fetchFn(url, init);
           if (!res.ok) throw await failedAnswer(res);
           const etag = res.headers.get("ETag") || undefined;

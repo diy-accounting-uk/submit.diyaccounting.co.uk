@@ -174,6 +174,7 @@ cy = '''
 
 # HMRC Assist reads a VAT Return, so only the VAT pages and the receipts page carry this line; it
 # follows the first paragraph of shared."hmrc-welsh-services".
+
 [shared."hmrc-welsh-services-vat"]
 cy = '''
 <p>Gallwch weld adborth HMRC Assist ar eich Ffurflen TAW yn Gymraeg.</p>
@@ -181,6 +182,7 @@ cy = '''
 
 # The line under a GOV.UK quote on a generated page; {link} is the GOV.UK title, which stays English, and
 # {date} the day it was checked. Wording follows widget.field-source ("{link} (yn Saesneg), adalwyd {date}").
+
 [shared."source-line"]
 cy = '''Ffynhonnell: {link} (yn Saesneg), gwiriwyd {date}'''
 
@@ -287,6 +289,7 @@ cy = '''Angen'''
 [strings."index.rt-or"]
 hash = "7175517a370b"
 cy = '''neu'''
+
 [strings."index.how-label"]
 hash = "fc2351a8776e"
 cy = '''Sut i ffeilio'''
@@ -464,6 +467,7 @@ hash = "e8493e1fc280"
 cy = '''Am gwestiynau am eich treth eich hun, cysylltwch â CThEF.'''
 
 # == tools.html (LANG9): the build marks this page; ids tools.<first words>-<hash> ==
+
 [strings."tools.title"]
 hash = "694704109570"
 cy = '''Offer am ddim ar gyfer dyddiadau cau treth a ffeilio yn y DU - DIY Accounting Submit'''
@@ -589,6 +593,7 @@ hash = "28f0ec501f5f"
 cy = '''Offer am ddim gan DIY Accounting: gwiriwr MTD Treth Incwm, dyddiadau dyledus TAW a phwyntiau cosb, dyddiadau ffeilio cwmnïau, cyfraddau treth a phrisiau.'''
 
 # == bundles.html (LANG9): the build marks this page; ids bundles.<first words>-<hash> ==
+
 [strings."bundles.title"]
 hash = "b412615118a9"
 cy = '''Bundles - DIY Accounting Submit'''
@@ -1394,6 +1399,7 @@ hash = "2b6c0c78d25e"
 cy = '''Methodd y dilysu: {reason}'''
 
 # == spreadsheets.html (LANG9): the build marks this page; ids spreadsheets.<first words>-<hash> ==
+
 [strings."spreadsheets.title"]
 hash = "b0b685eb311b"
 cy = '''Taenlenni - DIY Accounting Submit'''
@@ -1683,6 +1689,7 @@ hash = "88c29454b65e"
 cy = '''5 allan o 5 seren'''
 
 # == mtd-calendar.html (LANG9): the build marks this page; ids mtd-calendar.<first words>-<hash> ==
+
 [strings."mtd-calendar.title"]
 hash = "efd1aada1618"
 cy = '''Calendr MTD - DIY Accounting Submit'''
@@ -1879,7 +1886,6 @@ cy = '''cynhyrchu (production)'''
 hash = "e737f71674c1"
 cy = '''ddim ar gael'''
 
-
 [strings."mtd-calendar.web-form-guide-video-mcp-2d8aeb"]
 hash = "2d8aeb2c72b7"
 cy = '''<a href="hmrc/vat/submitVat.html" data-activity="submit-vat">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=-MHj2K6BB9E" rel="noopener">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
@@ -1895,8 +1901,6 @@ cy = '''prawf (sandbox) <span class="calendar-date">hunangyflogaeth, eiddo yn y 
 [strings."mtd-calendar.sandbox-b7ad56"]
 hash = "b7ad567477c8"
 cy = '''prawf (sandbox)'''
-
-
 
 [strings."mtd-calendar.hmrc-company-tax-return-ct600-8a1c6e"]
 hash = "8a1c6e669367"
@@ -1918,7 +1922,6 @@ cy = '''<a href="hmrc/vat/submitVat.html" data-activity="vat-assist-check">Ffurf
 hash = "ed0557d967ec"
 cy = '''Cyfrifon Tŷ’r Cwmnïau (micro-endid, cwmni bach, segur)'''
 
-
 [strings."mtd-calendar.web-form-guide-video-mcp-ad8d4e"]
 hash = "ad8d4ecb3ad3"
 cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-micro-entity-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=THVJJwOe3AM" rel="noopener">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
@@ -1926,7 +1929,6 @@ cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="fi
 [strings."mtd-calendar.companies-house-confirmation-statement-afa872"]
 hash = "afa872a4f861"
 cy = '''Datganiad cadarnhau Tŷ’r Cwmnïau'''
-
 
 [strings."mtd-calendar.companies-house-psc-verification-statement-a728e0"]
 hash = "a728e0bd84f5"
@@ -2185,6 +2187,7 @@ hash = "8f36337a7d4f"
 cy = '''Beth gallwch ei ffeilio a sut, a phryd mae Troi Treth yn Ddigidol yn berthnasol: TAW, Treth Incwm, diweddariadau chwarterol a Thŷ’r Cwmnïau, gyda ffynonellau.'''
 
 # == rates.html (LANG9): the build marks this page; ids rates.<first words>-<hash> ==
+
 [strings."rates.title"]
 hash = "92c8a4884158"
 cy = '''Cyfraddau a lwfansau - DIY Accounting Submit'''
@@ -2623,6 +2626,7 @@ cy = '''Cyfrifiannell cyfraddau'''
 
 # == Site chrome (LANG9) ==
 # ids chrome.*: the header, the nav, the footer and the header widgets, through siteText; add entries below this line.
+
 [strings."chrome.language"]
 hash = "a4fe65264ef7"
 cy = '''Iaith'''
@@ -2885,6 +2889,7 @@ cy = '''Am ddim i’w ddefnyddio o dan y {licence}.'''
 
 # == Cookie banner and dialog (LANG9) ==
 # ids consent.*: submit.js, through siteText; add entries below this line.
+
 [strings."consent.region"]
 hash = "8d5e02d16834"
 cy = '''Caniatâd cwcis'''
@@ -3331,6 +3336,7 @@ hash = "9a159fcb24d7"
 cy = '''Mewngofnodwch i gael eich rhwymedigaethau TAW gan CThEF. Maen nhw’n dangos pa Ffurflenni TAW y mae CThEF yn aros amdanynt.'''
 
 # The VAT ways-to-pay panel (web/public/widgets/vat-ways-to-pay.js).
+
 [strings."vat-pay.now-heading"]
 hash = "42a072330040"
 cy = '''Talu nawr drwy CThEF'''
@@ -3911,17 +3917,13 @@ cy = '''Ffeilio gyda Thŷ’r Cwmnïau'''
 hash = "3b6014a2cff4"
 cy = '''rhif cyflwyniad {number}'''
 
-
 [strings."receipts.filing-rejected"]
 hash = "16d9cafed33f"
 cy = '''Gwrthodwyd gan Dŷ’r Cwmnïau'''
 
-
 [strings."receipts.filing-not-received"]
 hash = "9ce2eac27b43"
 cy = '''Ni chafodd Tŷ’r Cwmnïau ef'''
-
-
 
 [strings."receipts.unnamed"]
 hash = "2ad0d52676d4"
@@ -4339,7 +4341,6 @@ cy = '''Yn eich anfon i CThEF i fewngofnodi yn {url}...'''
 hash = "2b6c0c78d25e"
 cy = '''Methodd y mewngofnodi: {reason}'''
 
-
 [strings."vat-submit.could-not-submit"]
 hash = "8cb42615ee2c"
 cy = '''Methu cyflwyno’r Ffurflen TAW'''
@@ -4397,6 +4398,7 @@ hash = "ca90cd7ba19f"
 cy = '''Nid oedd modd darllen rhestr CThEF o gyfnodau TAW agored. Nodwch y dyddiadau isod.'''
 
 # The VAT read pages' sandbox line; built from the submit page's sandbox line above (no HMRC Welsh found).
+
 [strings."vat-read.status-sandbox-text"]
 hash = "95aade93fc68"
 cy = '''Mae hyn yn darllen gwasanaeth prawf CThEF, nid eich cofnodion go iawn.'''
@@ -4678,36 +4680,43 @@ hash = "57870fd03032"
 cy = '''Dyddiad dyledus'''
 
 # HMRC Welsh: https://github.com/hmrc/penalties-frontend/blob/main/conf/messages.cy (status.active)
+
 [strings."vat-penalties.status-active"]
 hash = "92340695899b"
 cy = '''Gweithredol'''
 
 # no HMRC Welsh found
+
 [strings."vat-penalties.status-inactive"]
 hash = "ac7c949f1211"
 cy = '''Anweithredol'''
 
 # no HMRC Welsh found (HMRC shows an accruing penalty as status.estimate, amcangyfrif)
+
 [strings."vat-penalties.status-accruing"]
 hash = "b2b9bc80daea"
 cy = '''Yn cronni'''
 
 # no HMRC Welsh found
+
 [strings."vat-penalties.status-posted"]
 hash = "afd80c5a1b84"
 cy = '''Wedi’i godi'''
 
 # HMRC Welsh: https://github.com/hmrc/penalties-frontend/blob/main/conf/messages.cy (summaryCard.header.adjustedPoint, Pwynt cosb)
+
 [strings."vat-penalties.category-point"]
 hash = "2fc0c524431a"
 cy = '''Pwynt'''
 
 # HMRC Welsh: https://github.com/hmrc/penalties-frontend/blob/main/conf/messages.cy (lsp.onThreshold.p1, y trothwy)
+
 [strings."vat-penalties.category-threshold"]
 hash = "0da627ada476"
 cy = '''Trothwy'''
 
 # no HMRC Welsh found
+
 [strings."vat-penalties.category-charge"]
 hash = "ff9f88ce353a"
 cy = '''Tâl'''
@@ -4945,6 +4954,7 @@ hash = "fad75272126a"
 cy = '''TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill'''
 
 # VAT Notice 700/12 is in English only (no Welsh page found 2026-11-18): the box definitions are our Welsh of its sentences, in the glossary's terms.
+
 [strings."vat.box-1-definition"]
 hash = "63436c4dcf0d"
 cy = '''Rhowch y TAW sy’n ddyledus ar yr holl nwyddau a gwasanaethau a gyflenwyd gennych yn y cyfnod y mae’r Ffurflen TAW yn ei gwmpasu.'''
@@ -5030,6 +5040,7 @@ hash = "71ce9f93259c"
 cy = '''gov.uk: Lwfans Person Dall'''
 
 # The title of GOV.UK's Welsh page, https://www.gov.uk/treth-ar-ddifidendau (read 2026-11-18).
+
 [strings."widget.source-dividends"]
 hash = "342c2a6e85ec"
 cy = '''gov.uk: Treth ar ddifidendau'''
@@ -5039,11 +5050,13 @@ hash = "06bd76496af4"
 cy = '''gov.uk: Rhyddhad treth pan fyddwch yn rhoi i elusen'''
 
 # HMRC's API documentation is in English only: the widget.field-source line adds (yn Saesneg) after the title.
+
 [strings."widget.source-individual-calculations"]
 hash = "467bffcfcfe1"
 cy = '''API Cyfrifiadau Unigol (MTD) 8.0 CThEF'''
 
 # The title of GOV.UK's Welsh page, https://www.gov.uk/lwfans-priodasol (read 2026-11-18).
+
 [strings."widget.source-marriage-allowance"]
 hash = "9b2097b7327b"
 cy = '''gov.uk: Lwfans Priodasol'''
@@ -5521,6 +5534,7 @@ hash = "5ffb123e1dc1"
 cy = '''Lwfans Priodasol a drosglwyddwyd allan'''
 
 # GOV.UK's Welsh, https://www.gov.uk/lwfans-priodasol (read 2026-11-18).
+
 [strings."itsa.definition-marriage-allowance-transferred-out"]
 hash = "824c808e3490"
 cy = '''Mae’r Lwfans Priodasol yn eich galluogi i drosglwyddo £1,260 o’ch Lwfans Personol i’ch gŵr, gwraig neu bartner sifil.'''
@@ -5530,6 +5544,7 @@ hash = "c9cd54de0a75"
 cy = '''Lwfans Person Dall'''
 
 # Lwfans Person Dall: the label's term. GOV.UK has no Welsh page for Blind Person's Allowance (none found 2026-11-18); the sentence is ours.
+
 [strings."itsa.definition-blind-person-s-allowance"]
 hash = "78af30073581"
 cy = '''Mae Lwfans Person Dall yn swm ychwanegol o lwfans di-dreth.'''
@@ -5547,6 +5562,7 @@ hash = "9b2a95daba47"
 cy = '''Rhyddhad Rhodd Cymorth'''
 
 # Rhodd Cymorth: HMRC's Welsh for Gift Aid. GOV.UK has no Welsh page for Gift Aid (none found 2026-11-18); the sentence is ours.
+
 [strings."itsa.definition-gift-aid-relief"]
 hash = "8f43a0540ec9"
 cy = '''Mae rhoi drwy Rodd Cymorth yn golygu bod elusennau a chlybiau chwaraeon amatur cymunedol (CASCs) yn gallu hawlio 25c ychwanegol am bob £1 a roddwch.'''
@@ -5556,6 +5572,7 @@ hash = "add2c8f2ffeb"
 cy = '''Lwfans difidend'''
 
 # GOV.UK's Welsh, https://www.gov.uk/treth-ar-ddifidendau (read 2026-11-18).
+
 [strings."itsa.definition-dividend-allowance"]
 hash = "4b6ccee1354f"
 cy = '''Cewch lwfans difidendau o £500 bob blwyddyn hefyd. Dim ond unrhyw incwm o ddifidendau sydd dros y lwfans o ran difidendau y mae angen i chi dalu treth arno.'''
@@ -6784,9 +6801,9 @@ cy = '''Yn berthnasol os cawsoch ddifidendau yn y DU, llog ar gynilion yn y DU, 
 hash = "ea3e4195b81a"
 cy = '''Ewch i’r incwm arall'''
 
-[strings."itsa-dashboard.11-losses-and-claims-c5aa7e"]
-hash = "c5aa7e461fac"
-cy = '''11. Colledion a hawliadau'''
+[strings."itsa-dashboard.12-losses-and-claims-03617d"]
+hash = "03617de04bde"
+cy = '''12. Colledion a hawliadau'''
 
 [strings."itsa-dashboard.applies-if-the-picked-business-made-9d6ccc"]
 hash = "9d6ccc29ddc5"
@@ -6796,9 +6813,9 @@ cy = '''Yn berthnasol os gwnaeth y busnes a ddewiswyd golled eleni, neu os yw’
 hash = "2fe76f8e7040"
 cy = '''Ewch i’r colledion a’r hawliadau'''
 
-[strings."itsa-dashboard.12-tax-liability-adjustments-9f1573"]
-hash = "9f15733f7cde"
-cy = '''12. Addasiadau i’r rhwymedigaeth dreth'''
+[strings."itsa-dashboard.13-tax-liability-adjustments-9c177f"]
+hash = "9c177feb7db3"
+cy = '''13. Addasiadau i’r rhwymedigaeth dreth'''
 
 [strings."itsa-dashboard.applies-only-if-a-carry-back-8c0ea9"]
 hash = "8c0ea9c078c6"
@@ -6808,9 +6825,9 @@ cy = '''Yn berthnasol dim ond os gwnaed hawliad i gario’n ôl yn Colledion a H
 hash = "6d31c6cbb8ee"
 cy = '''Ewch i’r addasiadau i’r rhwymedigaeth dreth'''
 
-[strings."itsa-dashboard.13-tax-calculation-8669da"]
-hash = "8669dac2b157"
-cy = '''13. Cyfrifiad treth'''
+[strings."itsa-dashboard.14-tax-calculation-193d3c"]
+hash = "193d3c0721cc"
+cy = '''14. Cyfrifiad treth'''
 
 [strings."itsa-dashboard.request-a-calculation-and-see-what-43966a"]
 hash = "43966a244bda"
@@ -6820,9 +6837,9 @@ cy = '''Gofynnwch am gyfrifiad a gweld beth sy’n ddyledus ar gyfer y flwyddyn 
 hash = "47e2ab0103fe"
 cy = '''Ewch i’r cyfrifiad treth'''
 
-[strings."itsa-dashboard.14-final-declaration-d0bced"]
-hash = "d0bced5c56f0"
-cy = '''14. Datganiad terfynol'''
+[strings."itsa-dashboard.15-final-declaration-0060cc"]
+hash = "0060cc7fc593"
+cy = '''15. Datganiad terfynol'''
 
 [strings."itsa-dashboard.read-the-calculation-again-confirm-it-790d63"]
 hash = "790d63ba7b74"
@@ -8231,7 +8248,6 @@ cy = '''Gwirio’ch colledion a’ch hawliadau'''
 [strings."itsa-calculation.messages"]
 hash = "04d7b4833927"
 cy = '''Negeseuon'''
-
 
 [strings."itsa-calculation.failed"]
 hash = "6f4c32482ba7"
@@ -10681,7 +10697,6 @@ cy = '''Wrthi’n adalw’r cyfrifiad...'''
 hash = "98988dc3e461"
 cy = '''Methwyd ag adalw’r cyfrifiad: {reason}'''
 
-
 [strings."itsa-final.submit-failed"]
 hash = "4b7f7608790d"
 cy = '''Methwyd â chyflwyno’r datganiad terfynol: {reason}'''
@@ -10710,7 +10725,6 @@ cy = '''Nid oes hawliad wedi’i nodi eto.'''
 hash = "e0066c4f6d9a"
 cy = '''Wrthi’n llwytho’r colledion a’r hawliadau...'''
 
-
 [strings."itsa-losses.load-failed"]
 hash = "822096d607b1"
 cy = '''Methwyd â llwytho’r colledion a’r hawliadau: {reason}'''
@@ -10730,7 +10744,6 @@ cy = '''Nid oedd modd adalw cyfrifiad CThEF ar gyfer y flwyddyn honno.'''
 [strings."itsa-tla.loading"]
 hash = "e8eaaa2b2658"
 cy = '''Wrthi’n llwytho’r addasiadau i’r rhwymedigaeth dreth...'''
-
 
 [strings."itsa-tla.load-failed"]
 hash = "98104e9627c7"
@@ -15527,1350 +15540,1619 @@ cy = '''Gwirio eto'''
 # HMRC's own words, as the form uses them: cyfraniadau cymhwysol (qualifying donations), costau mantoli (balancing charges).
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-1"]
 hash = "6dfada13d2f4"
 cy = '''Enw’r cwmni'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-1-rule"]
 hash = "899fc470bf73"
 cy = '''Mae chwilio am y cwmni yn rhoi’r enw'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-2"]
 hash = "4cd520c7150d"
 cy = '''Rhif cofrestru’r cwmni'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-2-rule"]
 hash = "6dd1dd3ecb76"
 cy = '''Mae chwilio am y cwmni yn rhoi’r rhif'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-3"]
 hash = "6905dbb2c6ce"
 cy = '''Cyfeirnod treth'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-4"]
 hash = "30b97ccb1e8b"
 cy = '''Math o gwmni'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-30"]
 hash = "a1e77624c772"
 cy = '''Y cyfnod y mae’r Ffurflen Dreth yn ei gwmpasu: o'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-35"]
 hash = "b78a234628d0"
 cy = '''Y cyfnod y mae’r Ffurflen Dreth yn ei gwmpasu: i'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-50"]
 hash = "c8db97d09e6b"
 cy = '''Cyflwyno mwy nag un Ffurflen Dreth ar gyfer y cwmni hwn nawr'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-50-rule"]
 hash = "311f6e3d3568"
 cy = '''Mae blwch 50 wedi’i dicio ar bob Ffurflen Dreth ar gyfer cyfnod cyfrifon sy’n hirach na 12 mis'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-95"]
 hash = "2763f3dbfa1f"
 cy = '''Benthyciadau a threfniadau i gyfranogwyr gan gwmnïau caeedig – ffurflen CT600A'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-95-rule"]
 hash = "4f98818f7255"
 cy = '''Mae blwch 95 wedi’i dicio pan roddodd y cwmni fenthyg i gyfranogwyr a bod tudalen atodol CT600A gyda’r Ffurflen Dreth'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-145"]
 hash = "f25a36432262"
 cy = '''Cyfanswm y trosiant o fasnachu'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-145-rule"]
 hash = "c4ae6172f24d"
 cy = '''Blwch 145 yw’r trosiant yn y cyfrif elw a cholled'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-155"]
 hash = "1bf2d0335bd7"
 cy = '''Elw masnachu'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-155-rule"]
 hash = "2cb65623bd73"
 cy = '''Mae blwch 155 yn hafal i’r elw wedi’i addasu yn y cyfrifiant'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-160"]
 hash = "93c514dd6970"
 cy = '''Colledion masnachu a ddygwyd ymlaen wedi’u gosod yn erbyn elw masnachu'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-275"]
 hash = "a66c78644a4e"
 cy = '''Cyfanswm colledion masnachu’r cyfnod cyfrifyddu hwn neu gyfnod hwyrach'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-280"]
 hash = "998c4a2d6619"
 cy = '''Rhowch ‘X’ ym mlwch 280 os yw symiau a gariwyd yn ôl o gyfnodau cyfrifyddu hwyrach wedi’u cynnwys ym mlwch 275'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-280-rule"]
 hash = "d836e4f06d7b"
 cy = '''Mae blwch 280 wedi’i dicio pan fydd colled y cyfnod cyfrifyddu nesaf yn cael ei chario’n ôl i flwch 275'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-285"]
 hash = "cd8915ee8aa8"
 cy = '''Colledion masnachu a gariwyd ymlaen ac a hawliwyd yn erbyn cyfanswm yr elw'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-295"]
 hash = "89fb0930381f"
 cy = '''Cyfanswm y didyniadau a’r rhyddhadau'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-295-rule"]
 hash = "5ed78d963336"
 cy = '''Blwch 295 yw cyfanswm blychau 275 a 285'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-305"]
 hash = "d7784ff0234f"
 cy = '''Cyfraniadau cymhwysol'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-305-rule"]
 hash = "22bf23e3aebe"
 cy = '''Mae’r rhoddion a adiwyd yn ôl yn cael eu hawlio yma, hyd at yr elw ym mlwch 300'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-780"]
 hash = "f5b2b03b0cde"
 cy = '''Colledion masnach a gynhaliwyd yn gyfan gwbl neu’n rhannol yn y DU: swm sy’n codi'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-780-rule"]
 hash = "bc8f63b21baf"
 cy = '''Blwch 780 yw’r golled wedi’i haddasu yn y cyfrifiant'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-790"]
 hash = "baa8bc530f14"
 cy = '''Colledion masnach a gynhaliwyd yn gyfan gwbl y tu allan i’r DU: swm sy’n codi'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-790-rule"]
 hash = "f8a37120cc44"
 cy = '''Blwch 790 yw’r golled wedi’i haddasu yn y cyfrifiant'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-165"]
 hash = "77ec107f1d05"
 cy = '''Elw masnachu net'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-165-rule"]
 hash = "7d02fde27952"
 cy = '''Blwch 165 yw blwch 155 llai blwch 160'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-170"]
 hash = "86d2d235c866"
 cy = '''Llog banc, cymdeithas adeiladu neu arall, ac elw o gysylltiadau benthyciadau anfasnachol'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-235"]
 hash = "1cd4a3cacea9"
 cy = '''Elw cyn didyniadau a rhyddhadau eraill'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-235-rule"]
 hash = "7e1976fb8022"
 cy = '''Blwch 235 yw blwch 165 adio blwch 170'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-300"]
 hash = "4ed49fdc05b8"
 cy = '''Elw cyn cyfraniadau cymhwysol a rhyddhad grŵp'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-300-rule"]
 hash = "d60b4ba4fcc0"
 cy = '''Blwch 300 yw blwch 235 llai blwch 295'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-315"]
 hash = "b8d2635a13be"
 cy = '''Elw sy’n agored i Dreth Gorfforaeth'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-315-rule"]
 hash = "6433899c9bdf"
 cy = '''Blwch 315 yw blwch 300 llai blwch 305'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-326"]
 hash = "9f6b00d4286a"
 cy = '''Nifer y cwmnïau cysylltiedig yn y cyfnod hwn'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-327"]
 hash = "30d533957ad2"
 cy = '''Nifer y cwmnïau cysylltiedig yn y flwyddyn ariannol gyntaf'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-328"]
 hash = "a572f5edff40"
 cy = '''Nifer y cwmnïau cysylltiedig yn yr ail flwyddyn ariannol'''
 
 # HMRC Welsh Company Tax Return guide
+
 [strings."ch.ct600.box-329"]
 hash = "b1be0d99e8c2"
 cy = '''Rhowch ‘X’ ym mlwch 329 os yw’r cwmni’n agored i’r gyfradd elw bychan neu â hawl i ryddhad ffiniol'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-329-rule"]
 hash = "20218cc0ddf8"
 cy = '''Mae ‘X’ ym mlwch 329 pan fydd cyfran yn agored i’r gyfradd elw bychan neu’n cael rhyddhad ffiniol'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-330"]
 hash = "d23faa16e341"
 cy = '''Blwyddyn ariannol (bbbb), y rhes gyntaf'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-330-rule"]
 hash = "76e8ce4a0e80"
 cy = '''Rheol 9198: mae’r elw yn cael ei rannu rhwng blynyddoedd ariannol yn ôl diwrnodau'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-335"]
 hash = "120a066eeadc"
 cy = '''Swm yr elw, y rhes gyntaf'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-335-rule"]
 hash = "76e8ce4a0e80"
 cy = '''Rheol 9198: mae’r elw yn cael ei rannu rhwng blynyddoedd ariannol yn ôl diwrnodau'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-340"]
 hash = "be292270e139"
 cy = '''Cyfradd treth %, y rhes gyntaf'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-340-rule"]
 hash = "d6ebd08bd2a4"
 cy = '''Rheol 9204: mae pob cyfran yn cael ei threthu ar gyfradd ei blwyddyn'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-345"]
 hash = "51bf52f578d0"
 cy = '''Treth, y rhes gyntaf'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-345-rule"]
 hash = "6714b321b97f"
 cy = '''Rheolau 9204 a 9213: mae pob cyfran yn cael ei threthu ar gyfradd ei blwyddyn, i’r geiniog'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-380"]
 hash = "3eea1eb0d9ef"
 cy = '''Blwyddyn ariannol (bbbb), y bedwaredd rhes'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-380-rule"]
 hash = "76e8ce4a0e80"
 cy = '''Rheol 9198: mae’r elw yn cael ei rannu rhwng blynyddoedd ariannol yn ôl diwrnodau'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-385"]
 hash = "390ee831f5af"
 cy = '''Swm yr elw, y bedwaredd rhes'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-385-rule"]
 hash = "76e8ce4a0e80"
 cy = '''Rheol 9198: mae’r elw yn cael ei rannu rhwng blynyddoedd ariannol yn ôl diwrnodau'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-390"]
 hash = "2a0593329de5"
 cy = '''Cyfradd treth %, y bedwaredd rhes'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-390-rule"]
 hash = "d6ebd08bd2a4"
 cy = '''Rheol 9204: mae pob cyfran yn cael ei threthu ar gyfradd ei blwyddyn'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-395"]
 hash = "b1d06016ac2a"
 cy = '''Treth, y bedwaredd rhes'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-395-rule"]
 hash = "6714b321b97f"
 cy = '''Rheolau 9204 a 9213: mae pob cyfran yn cael ei threthu ar gyfradd ei blwyddyn, i’r geiniog'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-430"]
 hash = "2390d7d778d3"
 cy = '''Treth Gorfforaeth'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-430-rule"]
 hash = "a4e1bd386138"
 cy = '''Blwch 430 yw blwch 345 adio blwch 395'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-435"]
 hash = "7e11b41987ef"
 cy = '''Rhyddhad ffiniol'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-435-rule"]
 hash = "95ce8eb2e410"
 cy = '''Blwch 435 yw’r rhyddhad ffiniol ar flwch 315, ar ôl ystyried cwmnïau cysylltiedig a blwch 620'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-440"]
 hash = "74bdc58dbe5d"
 cy = '''Treth Gorfforaeth sy’n daladwy'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-440-rule"]
 hash = "49e8fd0550f7"
 cy = '''Blwch 440 yw blwch 430 llai blwch 435'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-475"]
 hash = "cc0c6accfcd1"
 cy = '''Rhwymedigaeth net Treth Gorfforaeth'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-475-rule"]
 hash = "d3aa62e08224"
 cy = '''Blwch 475 yw blwch 430 llai blwch 435'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-480"]
 hash = "ab511f4b57c8"
 cy = '''Treth sy’n daladwy ar fenthyciadau a threfniadau i gyfranogwyr'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-480-rule"]
 hash = "316b962d9d27"
 cy = '''Blwch 480 yw’r dreth ym mlwch A80 ar dudalen atodol CT600A'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-485"]
 hash = "4ddec540f872"
 cy = '''Rhowch ‘X’ ym mlwch 485 os gwnaethoch lenwi blwch A70 yn y tudalennau atodol CT600A'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-485-rule"]
 hash = "e6c141d81ea3"
 cy = '''Mae blwch 485 wedi’i dicio pan fydd blwch A70 ar dudalen atodol CT600A wedi’i lenwi'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-510"]
 hash = "ca859c5cd19d"
 cy = '''Y dreth a godir'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-510-rule"]
 hash = "bc18b9347130"
 cy = '''Blwch 510 yw blwch 475 adio blwch 480'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-515"]
 hash = "0ef65dadbc44"
 cy = '''Treth Incwm a ddidynnwyd o incwm gros a gafodd ei gynnwys mewn elw'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-525"]
 hash = "fb9fef2c0293"
 cy = '''Hunanasesiad o’r dreth sy’n daladwy cyn y dreth iawndal a gordaliadau’r cynllun cymorth yn sgil coronafeirws'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-525-rule"]
 hash = "6398a3e6df5c"
 cy = '''Blwch 525 yw blwch 440 llai blwch 515'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-528"]
 hash = "3c844143c06f"
 cy = '''Hunanasesiad o’r dreth sy’n daladwy'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-528-rule"]
 hash = "0b9265742957"
 cy = '''Blwch 528 yw blwch 440 llai blwch 515'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-595"]
 hash = "63aba864fa6c"
 cy = '''Treth sydd eisoes wedi’i thalu (a heb ei had-dalu eisoes)'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-600"]
 hash = "bd5bf61f9148"
 cy = '''Treth sydd heb ei thalu'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-600-rule"]
 hash = "73facfc86efc"
 cy = '''Blwch 600 yw blwch 525 llai blwch 595'''
 
 # HMRC Welsh Company Tax Return guide
+
 [strings."ch.ct600.box-620"]
 hash = "8732bc7b8e90"
 cy = '''Incwm buddsoddiad ffrancedig/Dosbarthiadau ABGH wedi’u hesemptio'''
 
 # HMRC Welsh CT600 form and guide
+
 [strings."ch.ct600.box-690"]
 hash = "4dd31b262780"
 cy = '''Lwfans buddsoddi blynyddol: lwfansau cyfalaf'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-705"]
 hash = "ec571f0b42bb"
 cy = '''Peiriannau ac offer – prif gronfa: lwfansau cyfalaf'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-705-rule"]
 hash = "c071885e635b"
 cy = '''Mae blwch 705 yn cynnwys y lwfans buddsoddi blynyddol ym mlwch 690'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-710"]
 hash = "80817122f575"
 cy = '''Peiriannau ac offer – prif gronfa: taliadau mantoli'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-688"]
 hash = "c5f3409bcad7"
 cy = '''Treuliau llawn: lwfansau cyfalaf'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-689"]
 hash = "3afd13181fb0"
 cy = '''Gwariant llawn: costau mantoli'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-693"]
 hash = "77703ad7b676"
 cy = '''Peiriannau ac offer – lwfans cyfradd arbennig: lwfansau cyfalaf'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-694"]
 hash = "8432a55495e5"
 cy = '''Peiriannau ac offer – lwfans cyfradd arbennig: taliadau mantoli'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-695"]
 hash = "e08b7abc96cf"
 cy = '''Peiriannau ac offer – cronfa cyfradd arbennig: lwfansau cyfalaf'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-695-rule"]
 hash = "1de4abd7989c"
 cy = '''Mae blwch 695 yn cynnwys y lwfans buddsoddi blynyddol a hawliwyd ar y gronfa gyfradd arbennig'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-700"]
 hash = "c67a56586f0c"
 cy = '''Peiriannau ac offer – cronfa cyfradd arbennig: taliadau mantoli'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-735"]
 hash = "61b4c8b1e292"
 cy = '''Lwfans buddsoddi blynyddol (lwfansau heb eu cynnwys wrth gyfrifo elw a cholledion masnachu)'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-760"]
 hash = "eea4c565def6"
 cy = '''Peiriannau ac offer y mae lwfans blwyddyn gyntaf wedi ei hawlio arnynt'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-773"]
 hash = "049dd9763229"
 cy = '''Peiriannau ac offer – lwfans cyfradd arbennig (gwariant cymhwysol)'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.box-775"]
 hash = "fc814f73780d"
 cy = '''Peiriannau ac offer eraill (gwariant cymhwysol)'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-975"]
 hash = "6cdbc42d9cdd"
 cy = '''Enw (datganiad)'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-985"]
 hash = "031c1ef16398"
 cy = '''Statws (datganiad)'''
 
 # as ch.search.column-company
+
 [strings."ch.ct600.section-company"]
 hash = "de4743c87973"
 cy = '''Cwmni'''
 
 # as ch.ct.record-period-column
+
 [strings."ch.ct600.section-period"]
 hash = "6e795d4d3cc2"
 cy = '''Cyfnod'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.section-accounts"]
 hash = "8a7c8b67fe8b"
 cy = '''Cyfrifon'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.section-computation"]
 hash = "e72390b4f750"
 cy = '''Cyfrifiant'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.section-allowances"]
 hash = "0196ffadf67d"
 cy = '''Lwfansau cyfalaf'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.section-reliefs"]
 hash = "e3ddde9637e0"
 cy = '''Incwm a rhyddhadau'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.section-payments"]
 hash = "632e1c583941"
 cy = '''Taliadau'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.section-loans"]
 hash = "b991de5d0141"
 cy = '''Benthyciadau'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.section-declaration"]
 hash = "7609342dc466"
 cy = '''Datganiad'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.money-hint"]
 hash = "838af56cb297"
 cy = '''Er enghraifft, £600 neu £1,200'''
 
 # as ch.ct.box-label
+
 [strings."ch.ct600.box-label"]
 hash = "4a51cfda7e63"
 cy = '''{label} (blwch {box})'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.long-period-donations"]
 hash = "46a6efc6c6cb"
 cy = '''Rhoddion a adiwyd yn ôl (y cyfnod cyfrifon cyfan)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.first-period-start-refusal"]
 hash = "4cf51156edcd"
 cy = '''Mae Submit yn ffeilio cyfnod hir pan fydd y cyfnod cyfrifyddu cyntaf yn dechrau ar ddiwrnod cyntaf y cyfrifon.'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.utr-hint"]
 hash = "79ea6a403a56"
 cy = '''Y 10 digid ar lythyrau Treth Gorfforaeth CThEF y cwmni.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.company-type"]
 hash = "f13f32a6698b"
 cy = '''A yw’r cwmni yn un o’r mathau a restrir ar gyfer blwch 4?'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.company-type-hint"]
 hash = "f09ea69d2683"
 cy = '''Mae blwch 4 yn rhestru cymdeithasau cydweithredol, clybiau chwaraeon amatur cymunedol, cymdeithasau tai a mathau tebyg. Mae’r rhan fwyaf o gwmnïau’n ateb Na.'''
 
 # HMRC Welsh CT600 form
 # no HMRC Welsh found
+
 [strings."ch.ct600.associated-companies-hint"]
 hash = "281d22caadda"
 cy = '''Cwmnïau o dan reolaeth gyffredin gyda’r cwmni hwn. Rhowch 0 os nad oes rhai. Mae cyfnod sy’n pontio 1 Ebrill yn ffeilio’r un nifer ym mlychau 327 a 328.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.period"]
 hash = "3670d03d724b"
 cy = '''Y cyfnod y mae’r Ffurflen Dreth yn ei gwmpasu'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.period-hint"]
 hash = "92ff9a02452f"
 cy = '''Mae’r cyfrifon yn cwmpasu’r cyfnod hwn. Mae’n dechrau ar 1 Ebrill 2015 neu ar ôl hynny, yn dod i ben cyn heddiw ac yn para hyd at 18 mis. Mae cyfnod dros 12 mis yn cael ei ffeilio fel dwy Ffurflen Dreth.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.trade-name"]
 hash = "c40f40f22e50"
 cy = '''Enw’r fasnach'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.trade-name-hint"]
 hash = "2421be476a3f"
 cy = '''Enw’r fasnach, a ddangosir yn y cyfrifiannau. Mae’n dechrau fel y prif weithgarwch.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.non-trading-loan-relationship-credits-hint"]
 hash = "662c2a268cdb"
 cy = '''Mae’n dechrau fel llog derbyniadwy’r cyfrifon.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.depreciation-hint"]
 hash = "a11756a90efe"
 cy = '''Mae’n dechrau fel tâl y nodyn ar gyfer y flwyddyn, pan roddir nodyn.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.entertaining-hint"]
 hash = "0b31c95d8cfa"
 cy = '''Dim mwy na chost gwerthiant adio treuliau gweinyddol.'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.donations"]
 hash = "72cd773d9f8d"
 cy = '''Rhoddion a adiwyd yn ôl ac a hawliwyd (blwch 305)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.donations-hint"]
 hash = "1effae2a642d"
 cy = '''Cyfraniadau cymhwysol i elusennau. Maen nhw’n cael eu hadio’n ôl at yr elw masnachu ac yn cael eu hawlio yn erbyn cyfanswm yr elw. Dim mwy na chost gwerthiant adio treuliau gweinyddol.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.annual-investment-allowance-hint"]
 hash = "0ac2389b43d5"
 cy = '''Yr uchafswm yw £1,000,000 am 12 mis, wedi’i leihau’n gymesur ar gyfer cyfnod byrrach.'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
 # no HMRC Welsh found
+
 [strings."ch.ct600.main-pool-allowances-hint"]
 hash = "a9a8a7363aa6"
 cy = '''Gadewch y lwfans buddsoddi blynyddol allan: mae blwch 705 yn ei gynnwys.'''
 
 # HMRC Welsh CT600 form
 # no HMRC Welsh found
+
 [strings."ch.ct600.full-expensing-allowances-hint"]
 hash = "c1cc0b70fb34"
 cy = '''Lwfansau a hawliwyd yn llawn o dan wariant llawn. Cadwch nhw allan o ffigur y brif gronfa.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.special-rate-allowances-hint"]
 hash = "a8a5551c22ee"
 cy = '''Y lwfans cyfradd arbennig ar asedion cyfradd arbennig newydd.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.special-rate-allowance-expenditure-hint"]
 hash = "20436ef3f3ea"
 cy = '''Mae angen hwn pryd bynnag y caiff blwch 693 ei lenwi.'''
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
 # no HMRC Welsh found
+
 [strings."ch.ct600.special-rate-pool-allowances-hint"]
 hash = "68ee92cbc360"
 cy = '''Gadewch allan y lwfans buddsoddi blynyddol a hawliwyd ar y gronfa hon; rhowch ef isod.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.special-rate-pool-annual-investment-allowance-hint"]
 hash = "465ed259f0c7"
 cy = '''Rhan o’r lwfans buddsoddi blynyddol ym mlwch 690. Mae blwch 695 yn ei gynnwys ac mae blwch 705 yn ei adael allan.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.annual-investment-allowance-outside-trade-hint"]
 hash = "3533a53c3acd"
 cy = '''Lwfans buddsoddi blynyddol a hawliwyd y tu allan i’r cyfrifiad o elw masnachu. Nid yw’n newid yr elw masnachu.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.first-year-allowance-expenditure-hint"]
 hash = "c8ae143646e5"
 cy = '''Gwariant cymhwysol. Nid yw’n newid yr elw masnachu.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.other-machinery-and-plant-expenditure-hint"]
 hash = "c8ae143646e5"
 cy = '''Gwariant cymhwysol. Nid yw’n newid yr elw masnachu.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loss-against-total-profits-hint"]
 hash = "489a1cc1070d"
 cy = '''Colled fasnachu’r cyfnod hwn wedi’i gosod yn erbyn elw arall y cyfnod hwn, fel llog banc. Gadewch ar 0 i gario’r golled gyfan ymlaen.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.losses-brought-forward-against-total-profits-hint"]
 hash = "93c9be5e9896"
 cy = '''Colledion a ddygwyd ymlaen na chymerodd yr elw masnachu, wedi’u hawlio yn erbyn elw arall y cyfnod.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loss-carried-back"]
 hash = "aad1d86ead7b"
 cy = '''Colled fasnachu a gariwyd yn ôl i’r cyfnod blaenorol'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loss-carried-back-hint"]
 hash = "6e3b926c610d"
 cy = '''Hawliad yn erbyn elw’r 12 mis cyn y cyfnod hwn. Mae’n rhoi ad-daliad o Dreth Gorfforaeth, a ddangosir gyda’r dreth a gyfrifwyd. Gadewch ar 0 i gario’r golled ymlaen.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.prior-period-chargeable-profits"]
 hash = "2551afebbedf"
 cy = '''Elw trethadwy’r cyfnod blaenorol (blwch 315 ar ei Ffurflen Dreth)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.prior-period-chargeable-profits-hint"]
 hash = "e98239912e13"
 cy = '''Dim ond ar gyfer hawliad i gario’n ôl y mae angen hwn.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loss-outside-uk"]
 hash = "e104a8807dce"
 cy = '''Mae’r fasnach yn cael ei chynnal yn gyfan gwbl y tu allan i’r DU (mae colled yn mynd ym mlwch 790, nid blwch 780)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.income-tax-deducted-hint"]
 hash = "c60d30d4bd5c"
 cy = '''Er enghraifft, £600 neu £193.54. Dim mwy na’r Dreth Gorfforaeth ym mlwch 440.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.tax-already-paid-hint"]
 hash = "e8503939c072"
 cy = '''Er enghraifft, £600 neu £193.54. Dim mwy na’r dreth sy’n daladwy ym mlwch 525.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.own-corporation-tax-hint"]
 hash = "539787068aaa"
 cy = '''Eich cyfrifiad eich hun o’r ffigur hwn, fel gwiriad yn unig. Os yw’n wahanol i flwch 440 o fwy na £5, mae’r adolygiad yn stopio ac yn enwi’r ddau ffigur.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loans-made"]
 hash = "b6f173c998f1"
 cy = '''A wnaeth y cwmni fenthyg arian i gyfarwyddwr, cyfranddaliwr neu eu cysylltai yn y cyfnod hwn a oedd yn dal yn ddyledus ar ei ddiwedd?'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.released-before-end"]
 hash = "528deb8a525e"
 cy = '''A gafodd unrhyw fenthyciadau a wnaed yn y cyfnod eu had-dalu, eu rhyddhau neu eu dileu cyn diwedd y cyfnod?'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.repaid-since"]
 hash = "e6a96470ca10"
 cy = '''A oes unrhyw ran ohono wedi’i had-dalu, ei rhyddhau neu ei dileu ers diwedd y cyfnod?'''
 
 # HMRC Welsh CT600 form
+
 [strings."ch.ct600.donations-paid"]
 hash = "5baf985b9238"
 cy = '''Cyfraniadau cymhwysol a dalwyd yn y cyfnod cyfrifyddu (blwch 305)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.donations-paid-hint"]
 hash = "891aa53292ff"
 cy = '''Cyfraniadau cymhwysol i elusennau a dalwyd yn y cyfnod cyfrifyddu hwn. Maen nhw’n cael eu hawlio yn erbyn cyfanswm yr elw ym mlwch 305 y Ffurflen Dreth hon.'''
 
 # as ch-small-company.the-company-is-entitled-to-exemption-f30d0a
+
 [strings."ch.ct600.statement-section477-exemption"]
 hash = "f30d0a74f6e2"
 cy = '''Mae gan y cwmni hawl i eithriad rhag archwiliad o dan adran 477 o Ddeddf Cwmnïau 2006 sy’n ymwneud â chwmnïau bach.'''
 
 # as ch-small-company.the-members-have-not-required-the-303cb8
+
 [strings."ch.ct600.statement-members-not-required-audit"]
 hash = "303cb8324c48"
 cy = '''Nid yw’r aelodau wedi ei gwneud yn ofynnol i’r cwmni gael archwiliad ar gyfer y flwyddyn dan sylw.'''
 
 # as ch-small-company.the-directors-acknowledge-their-responsibilities-for-f16963
+
 [strings."ch.ct600.statement-directors-responsibilities"]
 hash = "f16963f3bf9a"
 cy = '''Mae’r cyfarwyddwyr yn cydnabod eu cyfrifoldebau am gydymffurfio â gofynion Deddf Cwmnïau 2006 o ran cofnodion cyfrifyddu a pharatoi cyfrifon.'''
 
 # as ch-small-company.these-accounts-have-been-prepared-in-481edb
+
 [strings."ch.ct600.statement-small-companies-regime"]
 hash = "481edbe99dea"
 cy = '''Paratowyd y cyfrifon hyn yn unol â’r darpariaethau sy’n berthnasol i gwmnïau sy’n ddarostyngedig i’r drefn cwmnïau bach.'''
 
 # as ch-micro-entity.these-accounts-have-been-prepared-in-4b6856
+
 [strings."ch.ct600.statement-micro-entity-provisions"]
 hash = "4b6856bb5834"
 cy = '''Paratowyd y cyfrifon hyn yn unol â’r darpariaethau sy’n berthnasol i gwmnïau sy’n ddarostyngedig i’r drefn cwmnïau bach ac yn unol â’r darpariaethau sydd ar gael i ficro-endidau.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.regime-small"]
 hash = "d28f27f52af8"
 cy = '''Cyfrifon cwmni bach (FRS 102 adran 1A)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.regime-micro"]
 hash = "452bd4da8efe"
 cy = '''Cyfrifon micro-endid (FRS 105)'''
 
 # as ch-small-company.turnover-8ecaf1
+
 [strings."ch.ct600.micro-pl-turnover"]
 hash = "8ecaf1d78b2e"
 cy = '''Trosiant'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.micro-pl-other-income"]
 hash = "fc7b7bd5e266"
 cy = '''Incwm gweithredol arall'''
 
 # as ch-small-company.raw-materials-and-consumables-8471ca
+
 [strings."ch.ct600.micro-pl-raw-materials"]
 hash = "b966e30b5abf"
 cy = '''Cost deunyddiau crai a defnyddiau traul'''
 
 # as ch-small-company.staff-costs-f64e0c
+
 [strings."ch.ct600.micro-pl-staff-costs"]
 hash = "f64e0cbf55e8"
 cy = '''Costau staff'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.micro-pl-depreciation"]
 hash = "5094d90b2fb9"
 cy = '''Dibrisiad, amorteiddiad ac amhariad'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.micro-pl-other-charges"]
 hash = "b7f81d4b7bbd"
 cy = '''Treuliau gweithredol eraill'''
 
 # as rates.tax-47e288
+
 [strings."ch.ct600.micro-pl-tax"]
 hash = "47e2886ee5d3"
 cy = '''Treth'''
 
 # as ch-small-company.fixed-assets-959c37
+
 [strings."ch.ct600.micro-bs-fixed-assets"]
 hash = "959c37b4f9bd"
 cy = '''Asedau sefydlog'''
 
 # as ch-micro-entity.current-assets-ccafff
+
 [strings."ch.ct600.micro-bs-current-assets"]
 hash = "ccafff34606e"
 cy = '''Asedau cyfredol'''
 
 # as ch-micro-entity.creditors-amounts-falling-due-within-one-e33d88
+
 [strings."ch.ct600.micro-bs-creditors-within-one-year"]
 hash = "e33d886e29d8"
 cy = '''Credydwyr: symiau sy’n ddyledus o fewn blwyddyn'''
 
 # as ch-small-company.creditors-amounts-falling-due-after-more-a35994
+
 [strings."ch.ct600.micro-bs-creditors-after-one-year"]
 hash = "a3599428629d"
 cy = '''Credydwyr: symiau sy’n ddyledus ar ôl mwy na blwyddyn'''
 
 # as ch-small-company.called-up-share-capital-4473b4
+
 [strings."ch.ct600.micro-bs-called-up-share-capital"]
 hash = "4473b4128459"
 cy = '''Cyfalaf cyfranddaliadau wedi’i alw'''
 
 # as ch-small-company.profit-and-loss-account-reserve-5ad91d
+
 [strings."ch.ct600.micro-bs-profit-and-loss-account"]
 hash = "dd8ab0040551"
 cy = '''Cyfrif elw a cholled'''
 
 # as ch-small-company.turnover-8ecaf1
+
 [strings."ch.ct600.pl-turnover"]
 hash = "8ecaf1d78b2e"
 cy = '''Trosiant'''
 
 # as ch-small-company.cost-of-sales-9bbf71
+
 [strings."ch.ct600.pl-cost-of-sales"]
 hash = "9bbf71f39d4a"
 cy = '''Cost gwerthiannau'''
 
 # as ch-small-company.administrative-expenses-878a5e
+
 [strings."ch.ct600.pl-administrative-expenses"]
 hash = "878a5ee632f2"
 cy = '''Treuliau gweinyddol'''
 
 # as ch-small-company.interest-receivable-and-similar-income-adb8a3
+
 [strings."ch.ct600.pl-interest-receivable"]
 hash = "7d26c465f5b8"
 cy = '''Llog derbyniadwy arall ac incwm tebyg'''
 
 # as ch-small-company.tax-on-profit-on-ordinary-activities-929b05
+
 [strings."ch.ct600.pl-tax"]
 hash = "6b4219c3f552"
 cy = '''Treth ar elw neu golled'''
 
 # as ch-small-company.fixed-assets-959c37
+
 [strings."ch.ct600.bs-fixed-assets"]
 hash = "959c37b4f9bd"
 cy = '''Asedau sefydlog'''
 
 # as ch-small-company.stocks-df09c2
+
 [strings."ch.ct600.bs-stocks"]
 hash = "df09c2fb2400"
 cy = '''Stociau'''
 
 # as ch-small-company.debtors-ac2230
+
 [strings."ch.ct600.bs-debtors"]
 hash = "ac2230adf999"
 cy = '''Dyledwyr'''
 
 # as ch-small-company.of-which-amounts-owed-by-directors-23911d
+
 [strings."ch.ct600.bs-amounts-owed-by-directors"]
 hash = "23911d152ec9"
 cy = '''O hynny, symiau dyledus gan gyfarwyddwyr'''
 
 # as ch-small-company.cash-at-bank-and-in-hand-658d88
+
 [strings."ch.ct600.bs-cash-at-bank"]
 hash = "658d88d6a8a9"
 cy = '''Arian yn y banc ac mewn llaw'''
 
 # as ch-small-company.bank-loans-and-overdrafts-due-within-1a8457
+
 [strings."ch.ct600.bs-bank-loans-overdrafts"]
 hash = "1a84575d9ee7"
 cy = '''Benthyciadau banc a gorddrafftiau (dyledus o fewn blwyddyn)'''
 
 # as ch-small-company.trade-creditors-due-within-one-year-afe765
+
 [strings."ch.ct600.bs-trade-creditors"]
 hash = "afe7659897ed"
 cy = '''Credydwyr masnach (dyledus o fewn blwyddyn)'''
 
 # as ch-small-company.corporation-tax-due-within-one-year-7f5179
+
 [strings."ch.ct600.bs-corporation-tax"]
 hash = "7f5179f643ae"
 cy = '''Treth gorfforaeth (dyledus o fewn blwyddyn)'''
 
 # as ch-small-company.taxation-and-social-security-due-within-887bab
+
 [strings."ch.ct600.bs-taxation-social-security"]
 hash = "887bab4d1dd3"
 cy = '''Trethiant a nawdd cymdeithasol (dyledus o fewn blwyddyn)'''
 
 # as ch-small-company.other-creditors-due-within-one-year-e25519
+
 [strings."ch.ct600.bs-other-creditors"]
 hash = "e25519e6ab8f"
 cy = '''Credydwyr eraill (dyledus o fewn blwyddyn)'''
 
 # as ch-small-company.creditors-amounts-falling-due-after-more-a35994
+
 [strings."ch.ct600.bs-creditors-after-one-year"]
 hash = "a3599428629d"
 cy = '''Credydwyr: symiau sy’n ddyledus ar ôl mwy na blwyddyn'''
 
 # as ch-small-company.of-which-bank-loans-e4ae3a
+
 [strings."ch.ct600.bs-bank-loans-after-one-year"]
 hash = "e4ae3a542ddb"
 cy = '''O hynny, benthyciadau banc'''
 
 # as ch-small-company.called-up-share-capital-4473b4
+
 [strings."ch.ct600.bs-called-up-share-capital"]
 hash = "4473b4128459"
 cy = '''Cyfalaf cyfranddaliadau wedi’i alw'''
 
 # as ch-small-company.profit-and-loss-account-reserve-5ad91d
+
 [strings."ch.ct600.bs-profit-and-loss-account"]
 hash = "dd8ab0040551"
 cy = '''Cyfrif elw a cholled'''
 
 # as ch-small-company.land-and-buildings-b6a218
+
 [strings."ch.ct600.asset-class-land-buildings"]
 hash = "b6a2189d82fc"
 cy = '''Tir ac adeiladau'''
 
 # as ch-small-company.plant-and-machinery-01c1ed
+
 [strings."ch.ct600.asset-class-plant-machinery"]
 hash = "7a87acc840b8"
 cy = '''Peiriannau ac offer ac ati'''
 
 # as ch-small-company.fixtures-and-fittings-b390a0
+
 [strings."ch.ct600.asset-class-furniture-fittings"]
 hash = "b390a0638b93"
 cy = '''Gosodiadau a ffitiadau'''
 
 # as ch-small-company.computer-equipment-09cc5b
+
 [strings."ch.ct600.asset-class-computer-equipment"]
 hash = "09cc5bb1675b"
 cy = '''Cyfarpar cyfrifiadurol'''
 
 # as ch-small-company.motor-vehicles-602d25
+
 [strings."ch.ct600.asset-class-motor-vehicles"]
 hash = "602d25f25cca"
 cy = '''Cerbydau modur'''
 
 # as ch-small-company.cost-at-the-start-of-the-266a42
+
 [strings."ch.ct600.asset-cost-at-start"]
 hash = "266a426b63ee"
 cy = '''Cost ar ddechrau’r cyfnod'''
 
 # as ch-small-company.additions-966ff9
+
 [strings."ch.ct600.asset-additions"]
 hash = "966ff94170d3"
 cy = '''Ychwanegiadau'''
 
 # as ch-small-company.disposals-cost-c96a28
+
 [strings."ch.ct600.asset-disposals"]
 hash = "c96a2805a97c"
 cy = '''Gwarediadau (cost)'''
 
 # as ch-small-company.depreciation-at-the-start-of-the-813f88
+
 [strings."ch.ct600.asset-depreciation-at-start"]
 hash = "813f8807d93c"
 cy = '''Dibrisiant ar ddechrau’r cyfnod'''
 
 # as ch-small-company.depreciation-charge-for-the-period-3be48f
+
 [strings."ch.ct600.asset-depreciation-charge"]
 hash = "3be48f6f957f"
 cy = '''Tâl dibrisiant ar gyfer y cyfnod'''
 
 # as ch-small-company.depreciation-on-disposals-d10d02
+
 [strings."ch.ct600.asset-depreciation-on-disposals"]
 hash = "d10d025b58fd"
 cy = '''Dibrisiant ar warediadau'''
 
 # as ch-small-company.principal-activity-72e7d9
+
 [strings."ch.ct600.principal-activity"]
 hash = "72e7d9d6851e"
 cy = '''Prif weithgarwch'''
 
 # as ch-small-company.accounting-policies-0d09e1
+
 [strings."ch.ct600.accounting-policies"]
 hash = "0d09e1eeec54"
 cy = '''Polisïau cyfrifyddu'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.directors"]
 hash = "68c49dc6611f"
 cy = '''Cyfarwyddwyr a oedd yn y swydd yn ystod y cyfnod (un enw ar bob llinell)'''
 
 # as ch-small-company.directors-who-held-office-during-the-443f2d
+
 [strings."ch.ct600.directors-review"]
 hash = "443f2dba251c"
 cy = '''Cyfarwyddwyr a oedd yn y swydd yn ystod y cyfnod'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.directors-advance-name"]
 hash = "eb9e146215e1"
 cy = '''Cyfarwyddwr sydd mewn dyled i’r cwmni (pan fydd y fantolen yn dangos symiau dyledus gan gyfarwyddwyr)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.directors-advance-terms"]
 hash = "85f3b645c5fd"
 cy = '''Cyfradd llog a phrif amodau blaenswm y cyfarwyddwr hwnnw'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.directors-advance-at-start"]
 hash = "d71ea3a04fbd"
 cy = '''Yn ddyledus gan y cyfarwyddwr hwnnw ar ddechrau’r cyfnod, mewn punnoedd cyfan'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.directors-advance-made"]
 hash = "06b7edfd89e8"
 cy = '''Wedi’i roi ymlaen llaw i’r cyfarwyddwr hwnnw yn y cyfnod, mewn punnoedd cyfan'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.directors-advance-repaid"]
 hash = "2e6b2c7465c4"
 cy = '''Wedi’i ad-dalu gan y cyfarwyddwr hwnnw yn y cyfnod, mewn punnoedd cyfan'''
 
 # as ch-small-company.average-number-of-employees-during-the-6d5b2b
+
 [strings."ch.ct600.average-employees"]
 hash = "6d5b2b873045"
 cy = '''Nifer cyfartalog y gweithwyr yn ystod y cyfnod'''
 
 # as ch-small-company.director-approving-the-accounts-48329c
+
 [strings."ch.ct600.director-name"]
 hash = "48329ce10573"
 cy = '''Y cyfarwyddwr sy’n cymeradwyo’r cyfrifon'''
 
 # as ch-small-company.date-approved-0410b4
+
 [strings."ch.ct600.director-date-approved"]
 hash = "0410b4536f5f"
 cy = '''Dyddiad cymeradwyo'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-loan-name"]
 hash = "295811f3f970"
 cy = '''Rhowch enw’r cyfranogwr, 2 i 56 nod'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-loan-name-twice"]
 hash = "b19878cd1e17"
 cy = '''Mae {name} yn y rhestr eisoes; rhowch un benthyciad ar gyfer pob cyfranogwr'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-loan-amount"]
 hash = "86fe2d4d04cf"
 cy = '''Rhowch y swm sy’n dal yn ddyledus mewn punnoedd cyfan, uwchlaw 0'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-loan-lent"]
 hash = "96c19fb25613"
 cy = '''Rhowch y rhan a fenthycwyd ar ddyddiad newid y gyfradd neu ar ôl hynny mewn punnoedd cyfan, dim mwy na’r swm sy’n ddyledus'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-loan-rate"]
 hash = "7e45bdb68547"
 cy = '''Rhowch y gyfradd fel canran gydag uchafswm o ddau le degol, fel 33.75'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-repayment-name"]
 hash = "4c45a4ac2db1"
 cy = '''Dewiswch gyfranogwr o’r benthyciadau'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-repayment-date"]
 hash = "f56ac04a88d5"
 cy = '''Rhowch ddyddiad yr ad-daliad'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-repayment-in-period"]
 hash = "43553148dbff"
 cy = '''Mae ad-daliad ar ddiwedd y cyfnod neu cyn hynny yn perthyn i gyfrifon y cyfnod ei hun'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-repayment-future"]
 hash = "87efb28340d7"
 cy = '''Ni all ad-daliad gael ei ddyddio ar ôl heddiw'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-repayment-whole"]
 hash = "7c0462ce78b8"
 cy = '''Rhowch bunnoedd cyfan, neu gadewch hwn yn wag os nad oes dim'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-repayment-none"]
 hash = "4bb292d00091"
 cy = '''Rhowch y swm a ad-dalwyd, neu’r swm a ryddhawyd neu a ddilëwyd'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-amount"]
 hash = "25558beea6d3"
 cy = '''Rhowch swm mewn punnoedd, fel £600 neu £1,200'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.return-2-label"]
 hash = "a235e2809651"
 cy = '''{label} (Ffurflen 2)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-pence"]
 hash = "6f54aa50e4a7"
 cy = '''Rhowch swm mewn punnoedd a cheiniogau, fel £600 neu £193.54'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-labelled"]
 hash = "1a80a7664880"
 cy = '''{label}: {message}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-micro-unbalanced-this"]
 hash = "60de9d448d82"
 cy = '''Nid yw’r fantolen ar gyfer eleni yn mantoli: asedau net {net}, cyfalaf cyfranddaliadau adio cronfa wrth gefn y cyfrif elw a cholled {reserves}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-micro-unbalanced-last"]
 hash = "42297bc50911"
 cy = '''Nid yw’r fantolen ar gyfer y llynedd yn mantoli: asedau net {net}, cyfalaf cyfranddaliadau adio cronfa wrth gefn y cyfrif elw a cholled {reserves}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-unbalanced-current"]
 hash = "ad83f649128d"
 cy = '''Nid yw mantolen y flwyddyn gyfredol yn mantoli: asedau net {net}, cyfalaf cyfranddaliadau adio cronfa wrth gefn y cyfrif elw a cholled {reserves}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-unbalanced-prior"]
 hash = "2bdb9a86b9b7"
 cy = '''Nid yw mantolen y flwyddyn flaenorol yn mantoli: asedau net {net}, cyfalaf cyfranddaliadau adio cronfa wrth gefn y cyfrif elw a cholled {reserves}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-advance-name"]
 hash = "f985f278b1ca"
 cy = '''Enwch y cyfarwyddwr sydd mewn dyled i’r cwmni'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-advance-terms"]
 hash = "f27f2977a48d"
 cy = '''Nodwch y gyfradd llog a phrif amodau’r blaenswm'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-advance-whole"]
 hash = "7af609fa3709"
 cy = '''Rhowch nifer cyfan o bunnoedd, neu gadewch hwn yn wag os nad oes dim'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-advance-micro-signer"]
 hash = "2f9aa4e94611"
 cy = '''Mae cyfrifon micro-endid yn nodi’r blaenswm i’r cyfarwyddwr sy’n eu cymeradwyo: enwch y cyfarwyddwr hwnnw yma'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-advance-micro-below-nothing"]
 hash = "89e0aa78ef86"
 cy = '''Mae’r swm dyledus ar y dechrau {start} adio’r swm a roddwyd ymlaen llaw {advanced} llai’r swm a ad-dalwyd {repaid} yn gadael llai na dim yn ddyledus ar y diwedd'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-advance-sum"]
 hash = "fb509861c712"
 cy = '''Rhaid i’r swm dyledus ar y dechrau {start} adio’r swm a roddwyd ymlaen llaw {advanced} llai’r swm a ad-dalwyd {repaid} fod yn hafal i’r {end} sy’n ddyledus gan gyfarwyddwyr ar y diwedd'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-note-value"]
 hash = "1c3da7044802"
 cy = '''Nid yw gwerth llyfr net y nodyn {value} yn hafal i’r asedau sefydlog {assets}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-required-principal-activity"]
 hash = "b2b5c31ad967"
 cy = '''Rhowch y prif weithgarwch'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-required-accounting-policies"]
 hash = "4c2bfd94c0ed"
 cy = '''Rhowch y polisïau cyfrifyddu'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-required-directors"]
 hash = "e3b788cf66b3"
 cy = '''Rhowch y cyfarwyddwyr'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-required-director-name"]
 hash = "eb2294fc5eb7"
 cy = '''Rhowch y cyfarwyddwr sy’n cymeradwyo’r cyfrifon'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-turnover"]
 hash = "140e7bcafa95"
 cy = '''Rhowch y trosiant o’r cyfrif elw a cholled'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-trade-name"]
 hash = "b4522fc73a06"
 cy = '''Rhowch enw’r fasnach (o leiaf 2 nod)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-employees"]
 hash = "64511c2ec292"
 cy = '''Rhowch nifer cyfartalog y gweithwyr fel rhif cyfan'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-date-approved"]
 hash = "6440196db34e"
 cy = '''Rhowch y dyddiad y cafodd y cyfrifon eu cymeradwyo'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-statements"]
 hash = "84fd9654eaa4"
 cy = '''Derbyniwch y pedwar datganiad cyn i chi weld rhagolwg o’r Ffurflen Dreth'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.problem-declaration"]
 hash = "f34d3e4bb309"
 cy = '''Derbyniwch y datganiad cyn i chi weld rhagolwg o’r Ffurflen Dreth'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.book-loan-note"]
 hash = "ce66f10b5a2d"
 cy = '''Mae eich cofnodion yn dangos cyfrif benthyciad y cyfarwyddwr wedi’i orddrafftio o £{end} ar y diwedd a £{start} ar y dechrau.'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.not-given"]
 hash = "be71c5625260"
 cy = '''Heb ei roi'''
 
 # as ch.ct.yes
+
 [strings."ch.ct600.yes"]
 hash = "85a39ab345d6"
 cy = '''Ie'''
 
 # as ch.ct.no
+
 [strings."ch.ct600.no"]
 hash = "1ea442a134b2"
 cy = '''Na'''
 
 # as ch.ct.this-year
+
 [strings."ch.ct600.this-year"]
 hash = "ee7ca167efc7"
 cy = '''eleni'''
 
 # as ch.ct.last-year
+
 [strings."ch.ct600.last-year"]
 hash = "2793b49185e3"
 cy = '''y llynedd'''
 
 # as ch.ct.cell-label
+
 [strings."ch.ct600.year-label"]
 hash = "2aab6990cbcd"
 cy = '''{label}, {when}'''
 
 # as ch.ct.range
+
 [strings."ch.ct600.dates-answer"]
 hash = "c72e51fdcb01"
 cy = '''{start} i {end}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.review-accounts"]
 hash = "7139ced10927"
 cy = '''Y cyfrifon'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.return-row-label"]
 hash = "156152bb0103"
 cy = '''Ffurflen {part}, {label}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loan-participator"]
 hash = "74cbc03a870c"
 cy = '''Benthyciad {row}: cyfranogwr'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loan-amount"]
 hash = "d68b1697ba92"
 cy = '''Benthyciad {row}: y swm sy’n dal yn ddyledus'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loan-lent"]
 hash = "579582ab249d"
 cy = '''Benthyciad {row}: wedi’i fenthyca ar ddyddiad newid y gyfradd neu ar ôl hynny'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.loan-rate"]
 hash = "68279a5fafbb"
 cy = '''Benthyciad {row}: y gyfradd adran 455 a roesoch'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.repayment-participator"]
 hash = "b45db0260f95"
 cy = '''Ad-daliad {row}: cyfranogwr'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.repayment-date"]
 hash = "bb726320c47d"
 cy = '''Ad-daliad {row}: dyddiad'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.repayment-repaid"]
 hash = "13fc64e67b06"
 cy = '''Ad-daliad {row}: y swm a ad-dalwyd'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.repayment-released"]
 hash = "3c9ca63c0c72"
 cy = '''Ad-daliad {row}: y swm a ryddhawyd neu a ddilëwyd'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.note-label"]
 hash = "a14d302264b5"
 cy = '''{title}: {label}'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.return-1-label"]
 hash = "f346093edd4a"
 cy = '''{label} (Ffurflen 1)'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.first-period-start-question"]
 hash = "4bf4a158956f"
 cy = '''A yw’r cyfnod cyfrifyddu cyntaf yn dechrau ar {start}?'''
@@ -17524,7 +17806,6 @@ cy = '''Beth oedd yn anghywir yn y cyfrifon gwreiddiol?'''
 hash = "ff3c9b4ea7bf"
 cy = '''Beth mae’r cyfrifon diwygiedig yn ei newid?'''
 
-
 [strings."ch.revision.not-small"]
 hash = "9d271c1998af"
 cy = '''Cyfrifon micro-endid yw’r rheini, felly maent yn cael eu diwygio ar dudalen cyfrifon micro-endid.'''
@@ -17699,11 +17980,9 @@ cy = '''Rhagolwg yw cyfrifon diwygiedig yma: nid oes dim rydych yn ei ffeilio yn
 hash = "b0972d1c9c90"
 cy = '''Codau dilysu cwmni ar gyfer ffeilio ar lein'''
 
-
 [strings."ch.edit.source-confirmation-service"]
 hash = "4ae7a6be7c1b"
 cy = '''Ffeilio’ch datganiad cadarnhau (ffurflen flynyddol) gyda Thŷ’r Cwmnïau'''
-
 
 [strings."ch.edit.code-signature"]
 hash = "95843d7d2e03"
@@ -17716,9 +17995,6 @@ cy = '''Bydd angen cod dilysu cwmni arnoch i ffeilio’ch gwybodaeth ar-lein neu
 [strings."ch.edit.confirmation-code"]
 hash = "540f99236317"
 cy = '''Bydd arnoch angen cyfrinair a chod dilysu gan Dŷ’r Cwmnïau.'''
-
-
-
 
 [strings."ch.edit.authority-hmrc"]
 hash = "fd8786b84616"
@@ -17739,7 +18015,6 @@ cy = '''i {label}.'''
 [strings."ch.edit.needs-bundle"]
 hash = "c7a51e685687"
 cy = '''– mae angen y bwndel {bundles} ar gyfer hyn.'''
-
 
 [strings."ch.edit.status-elsewhere"]
 hash = "46006a6c48c4"
@@ -17843,7 +18118,6 @@ cy = '''Statws: ddim mewn cynhyrchu (production) eto.'''
 [strings."ch.revision.status-not-production"]
 hash = "b22dbd338dbb"
 cy = '''Nid yw cyfrifon diwygiedig yn cael eu ffeilio go iawn o’r fan hon eto. Mae’r tabl argaeledd yn dweud beth mae pob ffeilio yn ei wneud.'''
-
 
 [strings."ch.revision.refuse-other-period"]
 hash = "35efb5496484"
@@ -18440,6 +18714,7 @@ cy = '''Fy ffeiliadau fy hun'''
 
 # The Income Tax pages' status line: shipped as production, swapped for the sandbox sentence while
 # their HMRC calls go to HMRC's test service.
+
 [strings."itsa.status-sandbox-text"]
 hash = "54ce889c8f0a"
 cy = '''Mae hyn yn rhedeg yn erbyn amgylchedd prawf (sandbox) CThEF. Nid yw dim byd a anfonwch yn cyrraedd eich cofnod CThEF go iawn. Mae’r gwasanaeth byw (production) yn aros i CThEF gydnabod ein meddalwedd ar ôl ei ddiweddariad yn 2027.'''
@@ -24095,7 +24370,6 @@ cy = '''Ni all y dyddiad y daeth y penodiad i ben fod yn y dyfodol.'''
 hash = "de4743c87973"
 cy = '''Cwmni'''
 
-
 [strings."ch.remove-officer.review-corporate-name"]
 hash = "b5bead73a439"
 cy = '''Enw corfforaethol'''
@@ -24528,15 +24802,9 @@ cy = '''Cwmni <strong id="formCompanyName"></strong> (<span id="formCompanyNumbe
 hash = "8145ac2cba63"
 cy = '''Enw newydd y cwmni'''
 
-
-
-
-
 [strings."ch-change-name.date-the-resolution-was-passed-7d94ca"]
 hash = "7d94ca2e1676"
 cy = '''Dyddiad pasio’r penderfyniad'''
-
-
 
 [strings."ch-change-name.the-name-needs-a-supporting-letter-0eec51"]
 hash = "0eec51147574"
@@ -24614,7 +24882,6 @@ cy = '''Mewngofnodwch i chwilio am eich cwmni a ffeilio gyda Thŷ’r Cwmnïau. 
 hash = "85798bd4b10f"
 cy = '''Methu darllen y cwmni hwn gan Dŷ’r Cwmnïau.'''
 
-
 [strings."ch.name.same-name"]
 hash = "3499feb56176"
 cy = '''Yr enw newydd yw’r enw sydd gan y cwmni eisoes.'''
@@ -24662,8 +24929,6 @@ cy = '''Dyddiad pasio’r penderfyniad'''
 [strings."ch.name.review-service"]
 hash = "de06c21426db"
 cy = '''Y gwasanaeth a ffi Tŷ’r Cwmnïau'''
-
-
 
 [strings."ch.name.review-letter"]
 hash = "ab8d99383fb9"
@@ -25560,7 +25825,6 @@ cy = '''Os rhowch y gofrestr y mae’r endid wedi’i gofnodi ynddi, rhowch ei r
 [strings."ch.notify-psc.control-needed"]
 hash = "38174d7d5e6c"
 cy = '''Dewiswch o leiaf un ffordd y mae’r person yn rheoli’r cwmni.'''
-
 
 [strings."ch.notify-psc.date-too-early"]
 hash = "674bf92f51f3"
@@ -26704,7 +26968,6 @@ cy = '''Y wlad newydd lle maent yn byw fel arfer'''
 hash = "de4743c87973"
 cy = '''Cwmni'''
 
-
 [strings."ch.change-officer.review-date"]
 hash = "23ec80c63dae"
 cy = '''Y dyddiad y newidiodd y manylion'''
@@ -27142,7 +27405,6 @@ cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim on
 hash = "0e69109f389d"
 cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.'''
 
-
 [strings."ch.books-advice-ct"]
 hash = "2882977cf1b6"
 cy = '''Gwiriwch y ffigurau, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.'''
@@ -27521,7 +27783,6 @@ cy = '''penodwyd {date}'''
 [strings."ch-allot-shares.the-capital-before-the-allotment-differs-94851d"]
 hash = "94851d227719"
 cy = '''<strong>Mae’r cyfalaf cyn y clustnodiad yn wahanol i gofrestr Tŷ’r Cwmnïau</strong>'''
-
 
 [strings."ch-allot-shares.the-capital-this-return-states-is-042672"]
 hash = "042672b5ed7e"
@@ -29155,13 +29416,11 @@ hash = "e007f9d11f5a"
 cy = '''Wrthi’n anfon y newid at Dŷ’r Cwmnïau...'''
 # == The Company Tax Return row's MCP cell: the hosted connector works out figures only ==
 
-
 [strings."mtd-calendar.web-form-guide-video-mcp-44bd60"]
 hash = "44bd60696d12"
 cy = '''<a href="companies-house/fileCompanyTaxReturn.html" data-activity="file-company-tax-return">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=2-Em1dKQD0g" rel="noopener">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
 
 # == The privacy policy's hosted MCP part, eleven tools ==
-
 
 [strings."privacy.a-company-s-filing-deadlines-for-eb1851"]
 hash = "eb1851d41830"
@@ -29228,11 +29487,13 @@ cy = '''<strong>Cadw</strong>: nid ydym yn cadw copi o ateb. Tra byddwch wedi cy
 # == Box 85 of the CT600, ids ch.ct600.box-85* ==
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
+
 [strings."ch.ct600.box-85"]
 hash = "a68aba9550b4"
 cy = '''Mae’r cyfrifon atodedig ar gyfer cyfnod gwahanol'''
 
 # no HMRC Welsh found
+
 [strings."ch.ct600.box-85-rule"]
 hash = "c34b4652c707"
 cy = '''Mae blwch 85 wedi’i dicio ar bob Ffurflen Dreth ar gyfer cyfnod cyfrifon sy’n hirach na 12 mis, oherwydd bod y cyfrifon atodedig yn cwmpasu’r cyfnod cyfrifon cyfan'''
@@ -29240,6 +29501,7 @@ cy = '''Mae blwch 85 wedi’i dicio ar bob Ffurflen Dreth ar gyfer cyfnod cyfrif
 # == The CT600 declaration, in HMRC's words, id ch.ct600.declaration-hmrc ==
 
 # no HMRC Welsh found for the declaration on GOV.UK; for a Welsh speaker to check
+
 [strings."ch.ct600.declaration-hmrc"]
 hash = "7663838f4423"
 cy = '''Rwyf yn datgan bod yr wybodaeth a roddais ar y Ffurflen Dreth y Cwmni hon ac ar unrhyw dudalennau atodol yn gywir ac yn gyflawn hyd eithaf fy ngwybodaeth a’m cred.'''
@@ -29247,11 +29509,13 @@ cy = '''Rwyf yn datgan bod yr wybodaeth a roddais ar y Ffurflen Dreth y Cwmni ho
 # == Trading losses brought forward, ids ch.ct600.trading-losses-brought-forward* ==
 
 # HMRC's Welsh CT600 term for box 160, without its box number
+
 [strings."ch.ct600.trading-losses-brought-forward"]
 hash = "6609feaf6cda"
 cy = '''Colledion masnachu a ddygwyd ymlaen'''
 
 # no HMRC Welsh found; for a Welsh speaker to check
+
 [strings."ch.ct600.trading-losses-brought-forward-hint"]
 hash = "8f269c723432"
 cy = '''Y colledion sydd ar gael. Blwch 160 yw’r rhan a osodir yn erbyn elw masnachu; mae’r gweddill yn cael ei gario ymlaen.'''
@@ -29259,16 +29523,19 @@ cy = '''Y colledion sydd ar gael. Blwch 160 yw’r rhan a osodir yn erbyn elw ma
 # == The micro-entity profit and loss lines a book fills, ids ch.ct600.micro-pl-*-hint ==
 
 # no HMRC Welsh found; for a Welsh speaker to check
+
 [strings."ch.ct600.micro-pl-raw-materials-cost-of-sales-hint"]
 hash = "e09a4fb15dc0"
 cy = '''Cost y deunyddiau a’r defnyddiau traul a ddefnyddiwyd. Mae’r llenwi o’ch cofnodion yn rhoi cost gwerthiannau yma.'''
 
 # no HMRC Welsh found; for a Welsh speaker to check
+
 [strings."ch.ct600.micro-pl-staff-costs-wages-hint"]
 hash = "d3ef2a9ebe6a"
 cy = '''Cyflogau, Yswiriant Gwladol y cyflogwr a chyfraniadau pensiwn. Mae’r llenwi o’ch cofnodion yn rhoi’r cyflogau, cyflogau’r cyfarwyddwyr ac Yswiriant Gwladol y cyflogwr yma.'''
 
 # no HMRC Welsh found; for a Welsh speaker to check
+
 [strings."ch.ct600.micro-pl-other-charges-admin-hint"]
 hash = "53a62f776fd8"
 cy = '''Pob cost arall y cyfnod: y treuliau gweinyddol llai’r costau staff a’r dibrisiant.'''
@@ -29276,56 +29543,67 @@ cy = '''Pob cost arall y cyfnod: y treuliau gweinyddol llai’r costau staff a�
 # == The CT computation lines and the fields that fill them, from HMRC's CT computations taxonomy labels, ids ch.ct.line-* and ch.ct600.* ==
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct.line-loan-credits"]
 hash = "2f49a995989f"
 cy = '''Addasiadau, credydau perthnasoedd benthyciadau nad ydynt yn ymwneud â masnachu yn ôl y cyfrifon'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct.line-depreciation"]
 hash = "7566935bc4f1"
 cy = '''Addasiadau, dibrisiant'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct.line-amortisation"]
 hash = "0723ef202b37"
 cy = '''Addasiadau, amorteiddiad'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct.line-entertaining"]
 hash = "b06c05514ca0"
 cy = '''Addasiadau, adloniant'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct.line-donations"]
 hash = "450d8fcdbc6a"
 cy = '''Addasiadau, rhoddion'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct600.depreciation"]
 hash = "7566935bc4f1"
 cy = '''Addasiadau, dibrisiant'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct600.amortisation"]
 hash = "0723ef202b37"
 cy = '''Addasiadau, amorteiddiad'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct600.entertaining"]
 hash = "b06c05514ca0"
 cy = '''Addasiadau, adloniant'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct600.special-rate-pool-annual-investment-allowance"]
 hash = "14310b71ab22"
 cy = '''Cronfa gyfradd arbennig, lwfans buddsoddi blynyddol'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct600.own-corporation-tax"]
 hash = "dc38d836e844"
 cy = '''Treth Gorfforaeth sy’n daladwy'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
+
 [strings."ch.ct600.problem-note-depreciation"]
 hash = "2d7d9e94b9ed"
 cy = '''Rhaid i Addasiadau, dibrisiant fod yn hafal i dâl y nodyn ar gyfer y flwyddyn, {charge}'''
@@ -29374,6 +29652,7 @@ cy = '''Mae eich atebion yn dal ar y dudalen hon. Mae anfon eto yn parhau o’r 
 hash = "dbce1ba39d99"
 cy = '''Dewiswch Dechrau ffeilio newydd a rhowch yr atebion eto gyda’r cywiriad.'''
 # == The confirmation statement's field notes and its failure panel, ids ch.cs.field-* and ch.cs.failure-* ==
+
 [strings."ch.cs.failure-sent-preview"]
 hash = "8f791a3446ab"
 cy = '''Ni anfonwyd dim at Dŷ’r Cwmnïau. Caiff y rhagolwg ei greu cyn i ddim gael ei anfon.'''
@@ -29437,6 +29716,7 @@ cy = '''Yr 11 nod a roddodd Tŷ’r Cwmnïau i’r cyfarwyddwr pan ddilyswyd ei 
 [strings."ch.cs.field-psc-code-hint"]
 hash = "54e84da00853"
 cy = '''Yr 11 nod a roddodd Tŷ’r Cwmnïau i’r unigolyn hwn pan ddilyswyd ei hunaniaeth. Mae gan unigolyn un cod ar gyfer pob rôl.'''
+
 [strings."ch.form.failure-sent-held"]
 hash = "c2b7c00cb77a"
 cy = '''Mae gan Dŷ’r Cwmnïau y ffurflen (cyflwyniad {number}) ac ni allai Submit ddarllen ei benderfyniad.'''
@@ -29471,6 +29751,7 @@ hash = "946a665c8e23"
 cy = '''{label}: {error}'''
 
 # == The Companies House forms' result line and failure panel, ids ch.form.not-filed, ch.form.failure-sent-refused, ct.failure-not-answering, ct.failure-technical ==
+
 [strings."ch.form.not-filed"]
 hash = "e8c1896b677c"
 cy = '''Ni ffeiliwyd y ffurflen. Mae “Beth ddigwyddodd” uchod yn dweud pam a beth i’w wneud nesaf.'''
@@ -30030,11 +30311,13 @@ hash = "45cdcbe97fa4"
 cy = '''Llyfr gwaith pecyn Hunangyflogedig.'''
 
 # == The accounts pages' status line when no token is left, id ch.accounts.no-tokens ==
+
 [strings."ch.accounts.no-tokens"]
 hash = "39319b90b3d0"
 cy = '''Dim credydau (tokens) ar ôl. Mae eich lwfans credydau wedi’i ddefnyddio, felly ni anfonwyd dim at Dŷ’r Cwmnïau. Mae credydau’n adnewyddu ar ddechrau’r cyfnod nesaf. Ewch i’r dudalen Bundles am fwy o ddewisiadau.'''
 
 # == The Company Tax Return page's status line when no token is left, ids ch.ct.no-tokens-* ==
+
 [strings."ch.ct.no-tokens-none"]
 hash = "397cc85c2bb5"
 cy = '''Dim credydau (tokens) ar ôl. Mae eich lwfans credydau wedi’i ddefnyddio, felly ni anfonwyd dim at Dŷ’r Cwmnïau. Ni anfonwyd dim at CThEF chwaith. Mae credydau’n adnewyddu ar ddechrau’r cyfnod nesaf. Ewch i’r dudalen Bundles am fwy o ddewisiadau.'''
@@ -30042,10 +30325,12 @@ cy = '''Dim credydau (tokens) ar ôl. Mae eich lwfans credydau wedi’i ddefnydd
 [strings."ch.ct.no-tokens-hmrc"]
 hash = "3768cf85b53d"
 cy = '''Dim credydau (tokens) ar ôl. Mae eich lwfans credydau wedi’i ddefnyddio, felly ni anfonwyd dim at CThEF. Mae credydau’n adnewyddu ar ddechrau’r cyfnod nesaf. Ewch i’r dudalen Bundles am fwy o ddewisiadau.'''
+
 [strings."widget.books-handoff-company"]
 hash = "541f9e0446ec"
 cy = '''Chwiliwch am y cwmni a bydd y ffigurau o {file} yn llenwi’r ffurflen hon.'''
 # == The records page: uploads and downloads of the account's DIYA-GL books, ids records.* ==
+
 [strings."records.title"]
 hash = "071401ed295a"
 cy = '''Eich cofnodion - DIY Accounting Submit'''
@@ -30171,6 +30456,7 @@ hash = "5c8f7e50bb9e"
 cy = '''Nid oedd modd rhestru eich llyfrau DIYA-GL: {reason}'''
 
 # == The VAT return's pass check before the obligations read and the submit, ids vat-submit.*pass* ==
+
 [strings."vat-submit.pass-needed-title"]
 hash = "a350c1774519"
 cy = '''Mae angen tocyn arnoch i gyflwyno Ffurflen TAW'''
@@ -30187,31 +30473,37 @@ cy = '''Cael tocyn diwrnod'''
 hash = "4a60078c7bc7"
 cy = '''Mae angen tocyn arnoch i ddarllen eich cyfnodau TAW agored gan CThEF ac i gyflwyno Ffurflen TAW.'''
 # the same words as field.reference-notes above
+
 [strings."ch.ct.accounts-notes"]
 hash = "3b39acff6c1b"
 cy = '''Nodiadau i’r cyfrifon'''
 
 # built from the Welsh of the joint filing's existing outcome lines
+
 [strings."ch.ct.return-not-sent"]
 hash = "04ab3b62c523"
 cy = '''Ni anfonwyd Ffurflen Dreth y Cwmni at CThEF'''
 
 # built from the Welsh of the joint filing's existing outcome lines
+
 [strings."ch.ct.return-not-sent-ch-accepted"]
 hash = "9c0aa87912fc"
 cy = '''Mae gan Dŷ’r Cwmnïau y cyfrifon, felly nid ydynt yn cael eu hanfon eto. Gwiriwch y Ffurflen Dreth a’i hanfon at CThEF.'''
 
 # built from the Welsh of the joint filing's existing outcome lines
+
 [strings."ch.ct.return-not-sent-ch-held"]
 hash = "9f676194172b"
 cy = '''Mae gan Dŷ’r Cwmnïau y cyfrifon ac nid yw wedi penderfynu arnynt. Anfonwch y Ffurflen Dreth nawr, neu arhoswch am Dŷ’r Cwmnïau.'''
 
 # == The VAT return's check of stored dates against HMRC's open periods, id vat-submit.period-not-open ==
+
 [strings."vat-submit.period-not-open"]
 hash = "42736d68084a"
 cy = '''Nid oes dim wedi’i anfon at CThEF. Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {requested}. Ei gyfnodau TAW agored yw: {periods}. Dewiswch un a chyflwynwch eto.'''
 
 # == The VAT return's box notes, spreadsheet cells, stages and failure panel, ids vat.*, vat-submit.narrate-*, vat-submit.*-sent*, widget.assist-narrate-* ==
+
 [strings."vat.notice-link"]
 hash = "3b6dc32f5cbe"
 cy = '''Hysbysiad TAW 700/12, blwch {box}'''
@@ -30313,6 +30605,7 @@ hash = "d0b7ee18729e"
 cy = '''Wrthi’n aros am ateb HMRC Assist...'''
 
 # == The pass check on the filing pages, ids widget.*pass* ==
+
 [strings."widget.pass-needed-title"]
 hash = "3e694739e78a"
 cy = '''Mae angen tocyn arnoch ar gyfer hyn'''
@@ -30527,6 +30820,7 @@ cy = '''Cod QR wedi’i gopïo'''
 [strings."bundles.pass-qr-alt"]
 hash = "e74bc87cbeac"
 cy = '''Cod QR ar gyfer tocyn {code}'''
+
 [strings."ch.ct.declaration-again"]
 hash = "cc2f59eaca74"
 cy = '''Ticiwch y datganiad ar y ffurflen, yna gwelwch ragolwg o’r Ffurflen Dreth eto cyn i chi ei hanfon.'''
@@ -30848,6 +31142,7 @@ hash = "a499d39f639b"
 cy = '''Achos {number}: {type}'''
 
 # == The company accounts figures report, ids ch.reports.accounts.* ==
+
 [strings."ch.reports.accounts.type-micro-entity"]
 hash = "b8156d93e1d2"
 cy = '''Cyfrifon micro-endid'''
@@ -30973,6 +31268,7 @@ hash = "4e9274ee3abb"
 cy = '''dosbarth cyfranddaliadau arall {n}'''
 
 # the company lookup: the filings that are due, above the filed ones
+
 [strings."ch.drill.due-overdue-days"]
 hash = "f552fb689866"
 cy = '''{date} ({days} diwrnod yn hwyr)'''
@@ -31082,6 +31378,7 @@ hash = "f74c6ebb7bd5"
 cy = '''Nid yw Submit wedi darllen y cyfranddaliadau o’r cyfrifon diwethaf a ffeiliwyd.'''
 
 # == The company registered office and name history report, ids ch.reports.history.* ==
+
 [strings."ch.reports.history.in-dispute"]
 hash = "1114d5109e18"
 cy = '''Mae Tŷ’r Cwmnïau yn nodi bod anghydfod ynghylch y swyddfa gofrestredig.'''
@@ -31159,6 +31456,7 @@ hash = "62f514992d43"
 cy = '''Cyfrifon diwygiedig wedi’u gwneud hyd at {date}'''
 
 # == The due list page, ids due-list.* ==
+
 [strings."due-list.title"]
 hash = "33fb4c3749e8"
 cy = '''Rhestr dyddiadau dyledus - DIY Accounting Submit'''
@@ -31264,6 +31562,7 @@ hash = "38297f1f973b"
 cy = '''Ychwanegu’r busnes'''
 
 # == The history report's notes for a read that failed, ids ch.reports.history.*-read ==
+
 [strings."ch.reports.history.names-not-read"]
 hash = "2f44c6eceff6"
 cy = '''Ni ddarllenodd Submit enwau blaenorol y cwmni hwn.'''
@@ -31725,6 +32024,7 @@ hash = "8652c561e4f6"
 cy = '''{days} diwrnod ar ôl'''
 
 # the get-started page's entry to the due list
+
 [strings."get-started.due-heading"]
 hash = "144d13a6aa63"
 cy = '''Gweld beth sy’n ddyledus'''
@@ -31734,6 +32034,7 @@ hash = "51407b7b1afc"
 cy = '''Rhowch rif cwmni neu mewngofnodwch i CThEF i weld beth sy’n ddyledus: cyfrifon a datganiad cadarnhau eich cwmni, a’ch rhwymedigaethau TAW a Threth Incwm, mewn un <a href="due.html">rhestr dyddiadau dyledus</a>.'''
 
 # the home page's entry to the due list
+
 [strings."index.due-list"]
 hash = "bf8c76c9f7ef"
 cy = '''<a href="due.html">Gweld popeth sy’n ddyledus</a>: ffeilio eich cwmnïau a’ch rhwymedigaethau CThEF, mewn un rhestr.'''
@@ -31850,10 +32151,6 @@ cy = '''Ffurflen Dreth y Cwmni CT600 (2026) Fersiwn 3 cwmni cyfyngedig yn y DU.'
 hash = "d6e6833257b3"
 cy = '''Gyda chyfrifon micro-endid (FRS 105) neu gyfrifon cwmni bach (FRS 102 adran 1A), a’r cyfrifiad treth, yn iXBRL.'''
 
-[strings."ch-tax-return.the-supplementary-page-ct600a-for-loans-bc8a54"]
-hash = "bc8a548bf659"
-cy = '''Y dudalen atodol CT600A, ar gyfer benthyciadau i gyfranogwyr.'''
-
 [strings."ch-tax-return.a-short-accounting-period-of-less-a84e15"]
 hash = "a84e152ccfd3"
 cy = '''Cyfnod cyfrifyddu byr, o lai na 12 mis.'''
@@ -31919,6 +32216,7 @@ hash = "8d195292cf98"
 cy = '''Ar gyfer Ffurflen Dreth nad yw Submit yn ei ffeilio, defnyddiwch <a href="https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers">feddalwedd o restr CThEF</a>.'''
 
 # == Resident SE: the Income Tax bundle on the bundles page, the terms and the privacy notice ==
+
 [strings."bundles.description-resident-se"]
 hash = "531d6aef2aef"
 cy = '''Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.'''
@@ -31959,6 +32257,597 @@ cy = '''Mae CT600B i CT600P yn cwmpasu, er enghraifft, cwmnïau tramor a reolir,
 hash = "45fbce3a0297"
 cy = '''Nid yw Submit yn ffeilio ffurflen y mae angen tudalen atodol arni heblaw CT600A, neu hawliad, etholiad neu ddatganiad a anfonir fel PDF.'''
 
+[strings."itsa-dashboard.11-income-tax-reliefs-and-benefits-fc8be4"]
+hash = "fc8be4085015"
+cy = '''11. Rhyddhad Treth Incwm a budd-daliadau (CThEF, rhagolwg)'''
+
+[strings."itsa-dashboard.record-pension-contributions-gift-aid-state-40821a"]
+hash = "40821a48442b"
+cy = '''Cofnodwch gyfraniadau pensiwn, Rhodd Cymorth, budd-daliadau’r wladwriaeth a’r Tâl Budd-dal Plant Incwm Uchel ar gyfer y flwyddyn dreth, fel bod cyfrifiad CThEF yn eu cynnwys.'''
+
+[strings."itsa-dashboard.go-to-reliefs-and-benefits-d0fee8"]
+hash = "d0fee8d3d71f"
+cy = '''Ewch i ryddhad a budd-daliadau'''
+
+[strings."itsa-reliefs.title"]
+hash = "d39d11d22c91"
+cy = '''Rhyddhad Treth Incwm a budd-daliadau - DIY Accounting Submit'''
+
+[strings."itsa-reliefs.income-tax-reliefs-and-benefits-85fb1b"]
+hash = "85fb1b203df4"
+cy = '''Rhyddhad Treth Incwm a budd-daliadau'''
+
+[strings."itsa-reliefs.tell-hmrc-about-pension-contributions-gift-2a1d42"]
+hash = "2a1d42ce9e77"
+cy = '''Dywedwch wrth CThEF am gyfraniadau pensiwn, Rhodd Cymorth, budd-daliadau’r wladwriaeth a Budd-dal Plant ar gyfer y flwyddyn dreth'''
+
+[strings."itsa-reliefs.status-production-this-uses-your-real-57175d"]
+hash = "57175db21370"
+cy = '''<strong>Statws: cynhyrchu (production).</strong> Mae hyn yn defnyddio eich cofnod CThEF go iawn.'''
+
+[strings."itsa-reliefs.synthetic-mode-calls-go-to-hmrc-efa44d"]
+hash = "efa44dee9611"
+cy = '''Modd synthetig: mae’r galwadau’n mynd i API amgylchedd prawf (sandbox) CThEF'''
+
+[strings."itsa-reliefs.load-a-year-s-reliefs-and-91ed29"]
+hash = "91ed29be4434"
+cy = '''Llwytho rhyddhad a budd-daliadau blwyddyn'''
+
+[strings."itsa-reliefs.this-reads-what-hmrc-holds-for-8122b5"]
+hash = "8122b5fa6c2e"
+cy = '''Mae hyn yn darllen yr hyn y mae CThEF yn ei ddal ar gyfer y flwyddyn dreth. Yna byddwch yn newid pob rhan ar wahân: cyfraniadau pensiwn, Rhodd Cymorth, budd-daliadau’r wladwriaeth a’r Tâl Budd-dal Plant Incwm Uchel.'''
+
+[strings."itsa-reliefs.national-insurance-number-21829e"]
+hash = "21829e7b7b1b"
+cy = '''Rhif Yswiriant Gwladol'''
+
+[strings."itsa-reliefs.this-is-two-letters-six-numbers-795a8f"]
+hash = "795a8f3f3fdd"
+cy = '''Mae hwn yn ddwy lythyren, chwe rhif a llythyren olaf, er enghraifft QQ 12 34 56 C. Mae i’w weld ar eich cerdyn Yswiriant Gwladol, eich slip cyflog neu’ch P60.'''
+
+[strings."itsa-reliefs.tax-year-09a6de"]
+hash = "09a6de3cf95f"
+cy = '''Blwyddyn dreth'''
+
+[strings."itsa-reliefs.choose-the-tax-year-fae5ed"]
+hash = "fae5edcfdc8d"
+cy = '''Dewiswch y flwyddyn dreth.'''
+
+[strings."itsa-reliefs.test-scenario-developer-sandbox-only-966c72"]
+hash = "966c7252e138"
+cy = '''Senario prawf (Datblygwr/amgylchedd prawf yn unig)'''
+
+[strings."itsa-reliefs.test-different-hmrc-sandbox-scenarios-for-535307"]
+hash = "535307a3f4b0"
+cy = '''Profi gwahanol senarios blwch tywod CThEF ar gyfer llwytho rhyddhad a budd-daliadau'''
+
+[strings."itsa-reliefs.validate-fraud-prevention-headers-ea7c94"]
+hash = "ea7c941445f7"
+cy = '''Dilysu’r penawdau atal twyll'''
+
+[strings."itsa-reliefs.load-reliefs-and-benefits-297285"]
+hash = "2972852bfcc5"
+cy = '''Llwytho rhyddhad a budd-daliadau'''
+
+[strings."itsa-reliefs.pension-contributions-9fbb8e"]
+hash = "9fbb8e8fc32b"
+cy = '''Cyfraniadau pensiwn'''
+
+[strings."itsa-reliefs.leave-a-box-blank-if-it-279464"]
+hash = "279464318989"
+cy = '''Gadewch flwch yn wag os nad yw’n berthnasol. Mae cadw yn disodli’r hyn y mae CThEF yn ei ddal ar gyfer y flwyddyn.'''
+
+[strings."itsa-reliefs.regular-pension-contributions-c97537"]
+hash = "c9753759a60d"
+cy = '''Cyfraniadau pensiwn rheolaidd'''
+
+[strings."itsa-reliefs.one-off-pension-contributions-481575"]
+hash = "48157577c211"
+cy = '''Cyfraniadau pensiwn untro'''
+
+[strings."itsa-reliefs.retirement-annuity-payments-b0c4f7"]
+hash = "b0c4f717f586"
+cy = '''Taliadau blwydd-dal ymddeol'''
+
+[strings."itsa-reliefs.payments-to-an-employer-s-scheme-1b0061"]
+hash = "1b00610724df"
+cy = '''Taliadau i gynllun cyflogwr heb ryddhad treth'''
+
+[strings."itsa-reliefs.overseas-pension-scheme-contributions-60d6f8"]
+hash = "60d6f8374627"
+cy = '''Cyfraniadau i gynllun pensiwn tramor'''
+
+[strings."itsa-reliefs.save-pension-contributions-e06468"]
+hash = "e064682081ca"
+cy = '''Cadw’r cyfraniadau pensiwn'''
+
+[strings."itsa-reliefs.delete-pension-contributions-ebf6b8"]
+hash = "ebf6b891cc71"
+cy = '''Dileu’r cyfraniadau pensiwn'''
+
+[strings."itsa-reliefs.gift-aid-83edbc"]
+hash = "83edbcedd4e0"
+cy = '''Rhodd Cymorth'''
+
+[strings."itsa-reliefs.total-gift-aid-payments-1d4e14"]
+hash = "1d4e149a2d5a"
+cy = '''Cyfanswm taliadau Rhodd Cymorth'''
+
+[strings."itsa-reliefs.one-off-payments-c099c8"]
+hash = "c099c8d97084"
+cy = '''Taliadau untro'''
+
+[strings."itsa-reliefs.treated-as-made-in-the-tax-4e5de5"]
+hash = "4e5de5a89025"
+cy = '''Wedi’u trin fel rhai a wnaed yn y flwyddyn dreth cyn hon'''
+
+[strings."itsa-reliefs.treated-as-made-in-this-tax-7d0bdf"]
+hash = "7d0bdfad3f75"
+cy = '''Wedi’u trin fel rhai a wnaed yn y flwyddyn dreth hon'''
+
+[strings."itsa-reliefs.gifts-of-land-and-buildings-e20b10"]
+hash = "e20b105d981d"
+cy = '''Rhoddion o dir ac adeiladau'''
+
+[strings."itsa-reliefs.gifts-of-shares-or-securities-7f33df"]
+hash = "7f33df7dbee0"
+cy = '''Rhoddion o gyfranddaliadau neu warannau'''
+
+[strings."itsa-reliefs.gifts-to-charities-outside-the-uk-7e7f46"]
+hash = "7e7f46b91472"
+cy = '''Rhoddion i elusennau y tu allan i’r DU'''
+
+[strings."itsa-reliefs.hmrc-takes-these-for-tax-years-d03e88"]
+hash = "d03e8832e7de"
+cy = '''Mae CThEF yn derbyn y rhain ar gyfer blynyddoedd treth hyd at 2024-25. Gadewch nhw’n wag os mai dim ond i elusennau yn y DU y rhoesoch.'''
+
+[strings."itsa-reliefs.charities-paid-by-gift-aid-payments-9f8e7a"]
+hash = "9f8e7aebe8e0"
+cy = '''Elusennau a dalwyd drwy daliadau Rhodd Cymorth'''
+
+[strings."itsa-reliefs.total-paid-to-those-charities-7109a5"]
+hash = "7109a5447757"
+cy = '''Cyfanswm a dalwyd i’r elusennau hynny'''
+
+[strings."itsa-reliefs.for-example-600-or-193-54-59a197"]
+hash = "59a197f1c475"
+cy = '''Er enghraifft, £600 neu £193.54'''
+
+[strings."itsa-reliefs.charities-given-land-buildings-shares-or-c29405"]
+hash = "c294052972bb"
+cy = '''Elusennau a gafodd dir, adeiladau, cyfranddaliadau neu warannau'''
+
+[strings."itsa-reliefs.total-value-given-to-those-charities-3a45c3"]
+hash = "3a45c3e67ea8"
+cy = '''Cyfanswm y gwerth a roddwyd i’r elusennau hynny'''
+
+[strings."itsa-reliefs.save-gift-aid-c01181"]
+hash = "c011810f7c4a"
+cy = '''Cadw Rhodd Cymorth'''
+
+[strings."itsa-reliefs.delete-gift-aid-78bcaa"]
+hash = "78bcaa38dac0"
+cy = '''Dileu Rhodd Cymorth'''
+
+[strings."itsa-reliefs.state-benefits-77c2c4"]
+hash = "77c2c437a07e"
+cy = '''Budd-daliadau’r wladwriaeth'''
+
+[strings."itsa-reliefs.the-benefits-hmrc-holds-and-the-20bb03"]
+hash = "20bb031cc9bd"
+cy = '''Y budd-daliadau y mae CThEF yn eu dal a’r rhai yr ydych wedi’u hychwanegu. Gallwch newid symiau unrhyw fudd-dal, a dileu’r rhai a ychwanegwyd gennych.'''
+
+[strings."itsa-reliefs.add-a-state-benefit-1cbb6b"]
+hash = "1cbb6bf96b44"
+cy = '''Ychwanegu budd-dal y wladwriaeth'''
+
+[strings."itsa-reliefs.benefit-0c0829"]
+hash = "0c0829d3e301"
+cy = '''Budd-dal'''
+
+[strings."itsa-reliefs.state-pension-6a44bb"]
+hash = "6a44bbadd134"
+cy = '''Pensiwn y Wladwriaeth'''
+
+[strings."itsa-reliefs.state-pension-lump-sum-23454e"]
+hash = "23454ef90699"
+cy = '''Cyfandaliad Pensiwn y Wladwriaeth'''
+
+[strings."itsa-reliefs.jobseeker-s-allowance-51b784"]
+hash = "51b78489c43b"
+cy = '''Lwfans Ceisio Gwaith'''
+
+[strings."itsa-reliefs.employment-and-support-allowance-3c4f57"]
+hash = "3c4f57f88316"
+cy = '''Lwfans Cyflogaeth a Chymorth'''
+
+[strings."itsa-reliefs.incapacity-benefit-d912be"]
+hash = "d912beaa58ab"
+cy = '''Budd-dal Analluogrwydd'''
+
+[strings."itsa-reliefs.bereavement-allowance-3d770f"]
+hash = "3d770ff64237"
+cy = '''Lwfans Profedigaeth'''
+
+[strings."itsa-reliefs.other-state-benefits-0c2000"]
+hash = "0c200029d8d0"
+cy = '''Budd-daliadau eraill y wladwriaeth'''
+
+[strings."itsa-reliefs.start-date-816969"]
+hash = "8169693101a4"
+cy = '''Dyddiad dechrau'''
+
+[strings."itsa-reliefs.end-date-14303a"]
+hash = "14303aa0c4a0"
+cy = '''Dyddiad gorffen'''
+
+[strings."itsa-reliefs.add-state-benefit-47f6e6"]
+hash = "47f6e69c1aea"
+cy = '''Ychwanegu budd-dal y wladwriaeth'''
+
+[strings."itsa-reliefs.high-income-child-benefit-charge-36964a"]
+hash = "36964ae213a1"
+cy = '''Tâl Budd-dal Plant Incwm Uchel'''
+
+[strings."itsa-reliefs.applies-if-you-or-your-partner-103532"]
+hash = "1035322ec353"
+cy = '''Mae’n berthnasol os cafodd chi neu’ch partner Fudd-dal Plant ac os oedd gan un ohonoch incwm dros y trothwy. Mae cadw yn disodli’r hyn y mae CThEF yn ei ddal ar gyfer y flwyddyn.'''
+
+[strings."itsa-reliefs.child-benefit-received-f70041"]
+hash = "f7004174b430"
+cy = '''Budd-dal Plant a gafwyd'''
+
+[strings."itsa-reliefs.number-of-children-03678d"]
+hash = "03678d5d4426"
+cy = '''Nifer y plant'''
+
+[strings."itsa-reliefs.date-child-benefit-stopped-8a35ac"]
+hash = "8a35ac9249ea"
+cy = '''Dyddiad y daeth Budd-dal Plant i ben'''
+
+[strings."itsa-reliefs.save-the-charge-ebc390"]
+hash = "ebc390661008"
+cy = '''Cadw’r tâl'''
+
+[strings."itsa-reliefs.delete-the-charge-547265"]
+hash = "5472657bc1bd"
+cy = '''Dileu’r tâl'''
+
+[strings."itsa-reliefs.back-to-income-tax-5042db"]
+hash = "5042db74a211"
+cy = '''Yn ôl i Dreth Incwm'''
+
+[strings."itsa-reliefs.load-another-year-b859d4"]
+hash = "b859d44969b2"
+cy = '''Llwytho blwyddyn arall'''
+
+[strings."itsa-reliefs.sign-in-to-record-reliefs-and-428e3c"]
+hash = "428e3c8603b9"
+cy = '''Mewngofnodwch i gofnodi rhyddhad a budd-daliadau'''
+
+[strings."itsa-reliefs.sign-in-to-tell-hmrc-about-00f058"]
+hash = "00f058b0c237"
+cy = '''Mewngofnodwch i ddweud wrth CThEF am eich cyfraniadau pensiwn, Rhodd Cymorth, budd-daliadau’r wladwriaeth a Budd-dal Plant.'''
+
+[strings."itsa-reliefs.yyyy-mm-dd-6c4858"]
+hash = "6c48580bf8e9"
+cy = '''BBBB-MM-DD'''
+
+[strings."itsa-reliefs.benefit-state-pension"]
+hash = "6a44bbadd134"
+cy = '''Pensiwn y Wladwriaeth'''
+
+[strings."itsa-reliefs.benefit-state-pension-lump-sum"]
+hash = "23454ef90699"
+cy = '''Cyfandaliad Pensiwn y Wladwriaeth'''
+
+[strings."itsa-reliefs.benefit-jobseekers"]
+hash = "51b78489c43b"
+cy = '''Lwfans Ceisio Gwaith'''
+
+[strings."itsa-reliefs.benefit-esa"]
+hash = "3c4f57f88316"
+cy = '''Lwfans Cyflogaeth a Chymorth'''
+
+[strings."itsa-reliefs.benefit-incapacity"]
+hash = "d912beaa58ab"
+cy = '''Budd-dal Analluogrwydd'''
+
+[strings."itsa-reliefs.benefit-bereavement"]
+hash = "3d770ff64237"
+cy = '''Lwfans Profedigaeth'''
+
+[strings."itsa-reliefs.benefit-other"]
+hash = "0c200029d8d0"
+cy = '''Budd-daliadau eraill y wladwriaeth'''
+
+[strings."itsa-reliefs.nothing-saved"]
+hash = "1ad50a0c981c"
+cy = '''Dim wedi’i gadw eto ar gyfer y flwyddyn dreth hon.'''
+
+[strings."itsa-reliefs.saved-with-reference"]
+hash = "0592bec7e175"
+cy = '''Cadwyd gyda CThEF. Cyfeirnod {reference}.'''
+
+[strings."itsa-reliefs.saved"]
+hash = "a738b08a8e0d"
+cy = '''Cadwyd gyda CThEF.'''
+
+[strings."itsa-reliefs.benefit-dates"]
+hash = "c72e51fdcb01"
+cy = '''{start} hyd at {end}'''
+
+[strings."itsa-reliefs.benefit-from"]
+hash = "5de4f40a1ffb"
+cy = '''o {start}'''
+
+[strings."itsa-reliefs.benefit-added-by-you"]
+hash = "f0e826d834f5"
+cy = '''Wedi’i ychwanegu gennych chi.'''
+
+[strings."itsa-reliefs.benefit-held-by-hmrc"]
+hash = "7e487abf3537"
+cy = '''Yn cael ei ddal gan CThEF. Gallwch newid ei symiau ond nid ei ddileu.'''
+
+[strings."itsa-reliefs.benefit-amount"]
+hash = "dc53fc04d3c8"
+cy = '''Swm a gafwyd'''
+
+[strings."itsa-reliefs.benefit-tax-paid"]
+hash = "2edd30c4942f"
+cy = '''Treth a dalwyd eisoes'''
+
+[strings."itsa-reliefs.benefit-save-amounts"]
+hash = "d0fbf8621043"
+cy = '''Cadw’r symiau'''
+
+[strings."itsa-reliefs.benefit-delete"]
+hash = "837123fa8b18"
+cy = '''Dileu’r budd-dal hwn'''
+
+[strings."itsa-reliefs.no-benefits"]
+hash = "744110c6a183"
+cy = '''Dim budd-daliadau’r wladwriaeth ar gyfer y flwyddyn dreth hon.'''
+
+[strings."itsa-reliefs.load-failed-pension"]
+hash = "36290fafb49d"
+cy = '''Methwyd â llwytho’r cyfraniadau pensiwn: {reason}'''
+
+[strings."itsa-reliefs.load-failed-gift-aid"]
+hash = "8fe9bf15e372"
+cy = '''Methwyd â llwytho Rhodd Cymorth: {reason}'''
+
+[strings."itsa-reliefs.load-failed-state-benefits"]
+hash = "77556eea315b"
+cy = '''Methwyd â llwytho budd-daliadau’r wladwriaeth: {reason}'''
+
+[strings."itsa-reliefs.load-failed-child-benefit"]
+hash = "3a477cc2d0cc"
+cy = '''Methwyd â llwytho’r Tâl Budd-dal Plant Incwm Uchel: {reason}'''
+
+[strings."itsa-reliefs.context"]
+hash = "a2d47041c158"
+cy = '''Blwyddyn dreth {year}, rhif Yswiriant Gwladol {nino}.'''
+
+[strings."itsa-reliefs.narrate-saving-pension"]
+hash = "1de7beb9942d"
+cy = '''Wrthi’n anfon y cyfraniadau pensiwn at CThEF...'''
+
+[strings."itsa-reliefs.failure-not-sent-pension"]
+hash = "9642f9132dbd"
+cy = '''Nid yw CThEF wedi cael y cyfraniadau pensiwn.'''
+
+[strings."itsa-reliefs.narrate-deleting-pension"]
+hash = "d382c7380e46"
+cy = '''Wrthi’n gofyn i CThEF ddileu’r cyfraniadau pensiwn...'''
+
+[strings."itsa-reliefs.failure-not-deleted-pension"]
+hash = "6fb6692cd9f8"
+cy = '''Nid yw CThEF wedi dileu’r cyfraniadau pensiwn.'''
+
+[strings."itsa-reliefs.narrate-saving-gift-aid"]
+hash = "fb1b6004578d"
+cy = '''Wrthi’n anfon Rhodd Cymorth at CThEF...'''
+
+[strings."itsa-reliefs.failure-not-sent-gift-aid"]
+hash = "998e4990ef89"
+cy = '''Nid yw CThEF wedi cael Rhodd Cymorth.'''
+
+[strings."itsa-reliefs.narrate-deleting-gift-aid"]
+hash = "c034e4179211"
+cy = '''Wrthi’n gofyn i CThEF ddileu Rhodd Cymorth...'''
+
+[strings."itsa-reliefs.failure-not-deleted-gift-aid"]
+hash = "4d03599746a6"
+cy = '''Nid yw CThEF wedi dileu Rhodd Cymorth.'''
+
+[strings."itsa-reliefs.narrate-adding-benefit"]
+hash = "984e6143e5f9"
+cy = '''Wrthi’n anfon budd-dal y wladwriaeth at CThEF...'''
+
+[strings."itsa-reliefs.failure-not-sent-benefit"]
+hash = "6495ac3a0ab4"
+cy = '''Nid yw CThEF wedi cael budd-dal y wladwriaeth.'''
+
+[strings."itsa-reliefs.benefit-added"]
+hash = "98aef64210fd"
+cy = '''Ychwanegwyd budd-dal y wladwriaeth. Rhowch ei swm isod.'''
+
+[strings."itsa-reliefs.narrate-saving-amounts"]
+hash = "6d88cf55651d"
+cy = '''Wrthi’n anfon y symiau at CThEF...'''
+
+[strings."itsa-reliefs.failure-not-sent-amounts"]
+hash = "279635f33d4f"
+cy = '''Nid yw CThEF wedi cael y symiau.'''
+
+[strings."itsa-reliefs.narrate-deleting-benefit"]
+hash = "bd84deb765df"
+cy = '''Wrthi’n gofyn i CThEF ddileu budd-dal y wladwriaeth...'''
+
+[strings."itsa-reliefs.failure-not-deleted-benefit"]
+hash = "9d5898153725"
+cy = '''Nid yw CThEF wedi dileu budd-dal y wladwriaeth.'''
+
+[strings."itsa-reliefs.narrate-saving-child-benefit"]
+hash = "cd68c94eb903"
+cy = '''Wrthi’n anfon y tâl Budd-dal Plant at CThEF...'''
+
+[strings."itsa-reliefs.failure-not-sent-child-benefit"]
+hash = "3260ad061195"
+cy = '''Nid yw CThEF wedi cael y tâl Budd-dal Plant.'''
+
+[strings."itsa-reliefs.narrate-deleting-child-benefit"]
+hash = "2c49bd879761"
+cy = '''Wrthi’n gofyn i CThEF ddileu’r tâl Budd-dal Plant...'''
+
+[strings."itsa-reliefs.failure-not-deleted-child-benefit"]
+hash = "13a12ee3e96e"
+cy = '''Nid yw CThEF wedi dileu’r tâl Budd-dal Plant.'''
+
+[strings."itsa-reliefs.failure-answers-form"]
+hash = "cf0dbb37e799"
+cy = '''Mae eich ffigurau yn dal yn y ffurflen.'''
+
+[strings."itsa-reliefs.failure-answers-again"]
+hash = "fb5508ee869d"
+cy = '''Ni chadwyd eich ffigurau. Rhowch nhw eto.'''
+
+[strings."itsa-reliefs.action-failed"]
+hash = "7ba32522622c"
+cy = '''Wedi methu: {reason}'''
+
+[strings."itsa-reliefs.enter-pension"]
+hash = "376c639b3e65"
+cy = '''Rhowch o leiaf un cyfraniad pensiwn.'''
+
+[strings."itsa-reliefs.enter-gift-aid"]
+hash = "1bf3557ccf4f"
+cy = '''Rhowch o leiaf un taliad neu rodd Rhodd Cymorth.'''
+
+[strings."itsa-reliefs.enter-amount"]
+hash = "30279142fa01"
+cy = '''Rhowch y swm a gafwyd.'''
+
+[strings."itsa-reliefs.enter-child-benefit"]
+hash = "44614151318d"
+cy = '''Rhowch y Budd-dal Plant a gafwyd a nifer y plant.'''
+
+[strings."itsa-reliefs.children-range"]
+hash = "9d68103209ab"
+cy = '''Rhaid i nifer y plant fod yn rhif cyfan o 1 i 99.'''
+
+[strings."receipts.kind-itsa-pension-reliefs"]
+hash = "eb6784aaeba9"
+cy = '''Cyfraniadau pensiwn Treth Incwm'''
+
+[strings."receipts.kind-itsa-gift-aid"]
+hash = "f627b12dd08c"
+cy = '''Rhodd Cymorth Treth Incwm'''
+
+[strings."receipts.kind-itsa-state-benefits"]
+hash = "6acbb8fe3562"
+cy = '''Budd-daliadau’r wladwriaeth Treth Incwm'''
+
+[strings."receipts.kind-itsa-child-benefit-charge"]
+hash = "96b4f9d2666d"
+cy = '''Tâl Budd-dal Plant Incwm Uchel Treth Incwm'''
+
+[strings."itsa-reliefs.service-retrieve-pension"]
+hash = "d85fa9b829ca"
+cy = '''Methwyd â nôl y cyfraniadau pensiwn.'''
+
+[strings."itsa-reliefs.service-save-pension"]
+hash = "722e6778d4e8"
+cy = '''Methwyd â chadw’r cyfraniadau pensiwn.'''
+
+[strings."itsa-reliefs.service-delete-pension"]
+hash = "e51c91ba0d73"
+cy = '''Methwyd â dileu’r cyfraniadau pensiwn.'''
+
+[strings."itsa-reliefs.service-retrieve-gift-aid"]
+hash = "489ddfee895f"
+cy = '''Methwyd â nôl Rhodd Cymorth.'''
+
+[strings."itsa-reliefs.service-save-gift-aid"]
+hash = "255134f6c718"
+cy = '''Methwyd â chadw Rhodd Cymorth.'''
+
+[strings."itsa-reliefs.service-delete-gift-aid"]
+hash = "a38a489bd07d"
+cy = '''Methwyd â dileu Rhodd Cymorth.'''
+
+[strings."itsa-reliefs.service-retrieve-state-benefits"]
+hash = "4e91e3bc60bb"
+cy = '''Methwyd â nôl budd-daliadau’r wladwriaeth.'''
+
+[strings."itsa-reliefs.service-add-state-benefit"]
+hash = "3dd9bc95b626"
+cy = '''Methwyd ag ychwanegu budd-dal y wladwriaeth.'''
+
+[strings."itsa-reliefs.service-delete-state-benefit"]
+hash = "f98da2a23b9f"
+cy = '''Methwyd â dileu budd-dal y wladwriaeth.'''
+
+[strings."itsa-reliefs.service-save-state-benefit-amounts"]
+hash = "0907b460b113"
+cy = '''Methwyd â chadw symiau budd-dal y wladwriaeth.'''
+
+[strings."itsa-reliefs.service-retrieve-child-benefit-charge"]
+hash = "1673601c6bcb"
+cy = '''Methwyd â nôl y Tâl Budd-dal Plant Incwm Uchel.'''
+
+[strings."itsa-reliefs.service-save-child-benefit-charge"]
+hash = "062252b3aae9"
+cy = '''Methwyd â chadw’r Tâl Budd-dal Plant Incwm Uchel.'''
+
+[strings."itsa-reliefs.service-delete-child-benefit-charge"]
+hash = "0104d27d474a"
+cy = '''Methwyd â dileu’r Tâl Budd-dal Plant Incwm Uchel.'''
+
+[strings."itsa-dashboard.year-to-date-757fd1"]
+hash = "757fd1902294"
+cy = '''Y flwyddyn hyd yn hyn'''
+
+[strings."itsa-dashboard.business-76f68a"]
+hash = "76f68a75f01e"
+cy = '''Busnes'''
+
+[strings."itsa-dashboard.income-51595d"]
+hash = "51595db91914"
+cy = '''Incwm'''
+
+[strings."itsa-dashboard.expenses-d31141"]
+hash = "d311416fa3aa"
+cy = '''Treuliau'''
+
+[strings."itsa-dashboard.profit-or-loss-ef75f9"]
+hash = "ef75f9f28c90"
+cy = '''Elw neu golled'''
+
+[strings."itsa-dashboard.year-to-date-loss"]
+hash = "c979d4dc39d7"
+cy = '''Colled {amount}'''
+
+[strings."itsa-dashboard.year-to-date-profit"]
+hash = "fe7ff0b9e8e6"
+cy = '''Elw {amount}'''
+
+[strings."itsa-dashboard.year-to-date-tax-year"]
+hash = "2aa3934d6e06"
+cy = '''Blwyddyn dreth {year}.'''
+
+[strings."itsa-dashboard.year-to-date-none"]
+hash = "89ffccad04ed"
+cy = '''Dim diweddariadau ar gyfer y flwyddyn hon eto'''
+
+[strings."itsa-dashboard.year-to-date-failed"]
+hash = "67f5d519d21c"
+cy = '''Methwyd â darllen ffigurau’r flwyddyn hyd yn hyn'''
+
+[strings."itsa-reliefs.service-retrieve-income-summary"]
+hash = "c69631b6182c"
+cy = '''Methwyd â nôl ffigurau’r flwyddyn hyd yn hyn.'''
 # == The CIS deductions page and its client, ids itsa-cis.* ==
 
 [strings."itsa-cis.month-legend"]
@@ -32004,10 +32893,6 @@ cy = '''Wedi’u rhoi gennych chi'''
 [strings."itsa-cis.year-heading"]
 hash = "8d2cf2b7d775"
 cy = '''Didyniadau CIS ar gyfer {year}'''
-
-[strings."itsa-cis.totals"]
-hash = "403ee837ab6b"
-cy = '''Treth a dynnwyd {deduction} ar dâl gros o {gross}.'''
 
 [strings."itsa-cis.none-held"]
 hash = "a89a43a6ac58"
@@ -32097,10 +32982,6 @@ cy = '''Rhowch enw’r contractwr'''
 hash = "4e1f895ed904"
 cy = '''Rhowch gyfeirnod y cyflogwr fel tri rhif, blaenslaes a’r gweddill, er enghraifft 123/AB56797'''
 
-[strings."itsa-cis.book-pick"]
-hash = "7a8775d46d77"
-cy = '''Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.'''
-
 [strings."itsa-cis.book-use"]
 hash = "a622e464b086"
 cy = '''Defnyddio {name}'''
@@ -32122,6 +33003,7 @@ hash = "fea1826525dd"
 cy = '''Methu dileu’r didyniadau CIS.'''
 
 # == The accounts forms' going concern question, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.going-concern-* ==
+
 [strings."ch-micro-entity.going-concern-828746"]
 hash = "828746f1aab6"
 cy = '''Busnes gweithredol'''
@@ -32174,6 +33056,97 @@ cy = '''Dywedwch a all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r 
 hash = "2923a0e3fc7b"
 cy = '''Disgrifiwch yr ansicrwydd perthnasol yn y datganiad busnes gweithredol'''
 
+[strings."itsa-reliefs.pension-regular-note"]
+hash = "65e09ba50ea4"
+cy = '''Taliadau i gynllun pensiwn cofrestredig sy’n cael rhyddhad treth wrth y ffynhonnell.'''
+
+[strings."itsa-reliefs.pension-one-off-note"]
+hash = "f77e81697603"
+cy = '''Taliadau sengl i gynllun pensiwn cofrestredig yn ystod y flwyddyn.'''
+
+[strings."itsa-reliefs.pension-retirement-annuity-note"]
+hash = "77b09ad3c52c"
+cy = '''Taliadau i gontract blwydd-dal ymddeol.'''
+
+[strings."itsa-reliefs.pension-employers-scheme-note"]
+hash = "c4b888dc6161"
+cy = '''Taliadau i gynllun eich cyflogwr lle na roddwyd rhyddhad treth.'''
+
+[strings."itsa-reliefs.pension-overseas-note"]
+hash = "a72ce628f33f"
+cy = '''Taliadau i gynllun pensiwn tramor.'''
+
+[strings."itsa-reliefs.gift-total-note"]
+hash = "ae5be68dbb3c"
+cy = '''Popeth a roesoch i elusen drwy Rodd Cymorth yn ystod y flwyddyn.'''
+
+[strings."itsa-reliefs.gift-one-off-note"]
+hash = "975ca97ea1ae"
+cy = '''Y rhan o’r cyfanswm a oedd yn rhoddion sengl.'''
+
+[strings."itsa-reliefs.gift-previous-year-note"]
+hash = "c031ef8b28b0"
+cy = '''Rhoddion a wnaed ar ôl diwedd y flwyddyn yr ydych yn gofyn i CThEF eu trin fel rhai a wnaed yn y flwyddyn dreth cyn hon.'''
+
+[strings."itsa-reliefs.gift-specified-year-note"]
+hash = "5fd2e23ca7d1"
+cy = '''Rhoddion a wnaed yn y flwyddyn dreth ganlynol yr ydych yn gofyn i CThEF eu trin fel rhai a wnaed yn y flwyddyn hon.'''
+
+[strings."itsa-reliefs.gift-land-note"]
+hash = "b23015c32c34"
+cy = '''Gwerth y tir a’r adeiladau a roesoch i elusen.'''
+
+[strings."itsa-reliefs.gift-shares-note"]
+hash = "cce61e08cc8d"
+cy = '''Gwerth y cyfranddaliadau neu’r gwarannau a roesoch i elusen.'''
+
+[strings."itsa-reliefs.gift-non-uk-payment-names-note"]
+hash = "1d74f10caa22"
+cy = '''Yr elusennau y tu allan i’r DU y talwyd taliadau Rhodd Cymorth iddynt. Enwau, wedi’u gwahanu gan atalnodau.'''
+
+[strings."itsa-reliefs.gift-non-uk-payment-total-note"]
+hash = "801e2f28a2dd"
+cy = '''Cyfanswm y taliadau Rhodd Cymorth i’r elusennau hynny.'''
+
+[strings."itsa-reliefs.gift-non-uk-gift-names-note"]
+hash = "fefab93a0124"
+cy = '''Yr elusennau y tu allan i’r DU a gafodd roddion o dir, adeiladau, cyfranddaliadau neu warannau. Enwau, wedi’u gwahanu gan atalnodau.'''
+
+[strings."itsa-reliefs.gift-non-uk-gift-total-note"]
+hash = "a2a8ac0a5770"
+cy = '''Cyfanswm gwerth y rhoddion i’r elusennau hynny.'''
+
+[strings."itsa-reliefs.benefit-type-note"]
+hash = "318e4770e662"
+cy = '''Y math o fudd-dal gwladol rydych yn ei ychwanegu.'''
+
+[strings."itsa-reliefs.benefit-start-date-note"]
+hash = "33b89cc5a38a"
+cy = '''Y diwrnod y dechreuodd y budd-dal. Defnyddiwch y fformat 2024-04-06.'''
+
+[strings."itsa-reliefs.benefit-end-date-note"]
+hash = "3d5aa299b9cf"
+cy = '''Dim ond os yw’r budd-dal wedi dod i ben. Defnyddiwch y fformat 2025-03-31.'''
+
+[strings."itsa-reliefs.child-benefit-amount-note"]
+hash = "23f163c7be5c"
+cy = '''Cyfanswm y Budd-dal Plant a dalwyd i chi neu’ch partner yn y flwyddyn dreth.'''
+
+[strings."itsa-reliefs.child-benefit-children-note"]
+hash = "3fb47ac091fb"
+cy = '''Nifer y plant y talwyd y Budd-dal Plant ar eu cyfer: rhif cyfan o 1 i 99.'''
+
+[strings."itsa-reliefs.child-benefit-date-ceased-note"]
+hash = "b6eea0323af8"
+cy = '''Dim ond os daeth i ben yn ystod y flwyddyn dreth. Defnyddiwch y fformat 2025-01-31.'''
+
+[strings."itsa-reliefs.benefit-amount-note"]
+hash = "1fe3135e2cdb"
+cy = '''Cyfanswm y budd-dal hwn a gawsoch yn ystod y flwyddyn dreth.'''
+
+[strings."itsa-reliefs.benefit-tax-paid-note"]
+hash = "4b5a5483b814"
+cy = '''Y dreth a dynnwyd eisoes oddi ar y budd-dal hwn cyn i chi ei gael.'''
 # == The other income page and its client, ids itsa-income.* ==
 
 [strings."itsa-income.dividends-held"]
@@ -32600,10 +33573,6 @@ cy = '''Mewngofnodwch i roi gwybod i CThEF am y dreth a dynnodd contractwyr o’
 hash = "48e446a292af"
 cy = '''Cadarnhau dileu eich misoedd gan {name}'''
 
-[strings."itsa-cis.delete-confirm"]
-hash = "34791e17aeda"
-cy = '''Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach.'''
-
 [strings."itsa-cis.delete-yes"]
 hash = "7b05a8e35af9"
 cy = '''Ydw, dileu'''
@@ -32615,61 +33584,78 @@ cy = '''Cadw'''
 [strings."ch.ct.going-concern-heading"]
 hash = "828746f1aab6"
 cy = '''Busnes gweithredol'''
+
 [strings."ch.ct600.going-concern"]
 hash = "003726910f85"
 cy = '''A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn?'''
+
 [strings."ch.ct600.going-concern-hint"]
 hash = "75e61742cb28"
 cy = '''Mae’r cyfrifon yn nodi ateb y cyfarwyddwr.'''
+
 [strings."ch.ct600.going-concern-yes"]
 hash = "286aa7dd5cd6"
 cy = '''Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.'''
+
 [strings."ch.ct600.going-concern-uncertain"]
 hash = "9f25fd93181f"
 cy = '''Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol, ac yn disgrifio’r ansicrwydd.'''
+
 [strings."ch.ct600.going-concern-statement"]
 hash = "9ed03f42c30c"
 cy = '''Datganiad busnes gweithredol'''
+
 [strings."ch.ct600.going-concern-statement-hint"]
 hash = "bd68f79f2d88"
 cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''
+
 [strings."ch-micro-entity.no-the-directors-do-not-regard-f344b2"]
 hash = "f344b27b74d3"
 cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+
 [strings."ch-micro-entity.basis-of-preparation-instead-of-going-352a6f"]
 hash = "352a6f7485ef"
 cy = '''Sail paratoi yn lle busnes gweithredol'''
+
 [strings."ch-micro-entity.only-when-the-company-is-not-63423c"]
 hash = "63423c5bc597"
 cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''
+
 [strings."ch-small-company.no-the-directors-do-not-regard-f344b2"]
 hash = "f344b27b74d3"
 cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+
 [strings."ch-small-company.basis-of-preparation-instead-of-going-352a6f"]
 hash = "352a6f7485ef"
 cy = '''Sail paratoi yn lle busnes gweithredol'''
+
 [strings."ch-small-company.only-when-the-company-is-not-63423c"]
 hash = "63423c5bc597"
 cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''
+
 [strings."ch.accounts.not-going-concern-reason"]
 hash = "14bc65e4977a"
 cy = '''Dywedwch yn y datganiad busnes gweithredol pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol'''
+
 [strings."ch.accounts.not-going-concern-basis"]
 hash = "ecf8fe107653"
 cy = '''Dywedwch y sail y mae’r cyfrifon wedi eu paratoi arni yn lle busnes gweithredol'''
+
 [strings."ch.ct600.going-concern-not"]
 hash = "f344b27b74d3"
 cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+
 [strings."ch.ct600.going-concern-preparation-basis"]
 hash = "352a6f7485ef"
 cy = '''Sail paratoi yn lle busnes gweithredol'''
+
 [strings."ch.ct600.going-concern-preparation-basis-hint"]
 hash = "63423c5bc597"
 cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''
 
-[strings."itsa-dashboard.15-your-income-tax-account-b4b806"]
-hash = "b4b8061513fe"
-cy = '''15. Eich cyfrif Treth Incwm'''
+[strings."itsa-dashboard.16-your-income-tax-account-2dd8fe"]
+hash = "2dd8feeb98f6"
+cy = '''16. Eich cyfrif Treth Incwm'''
 
 [strings."itsa-dashboard.see-what-you-owe-hmrc-and-469c65"]
 hash = "469c65b56745"
@@ -32718,10 +33704,6 @@ cy = '''Mae hwn yn ddwy lythyren, chwe rhif a llythyren olaf, er enghraifft QQ 1
 [strings."itsa-account.from-date-3813fd"]
 hash = "3813fd079009"
 cy = '''O ddyddiad'''
-
-[strings."itsa-account.the-start-of-the-current-and-1f50ce"]
-hash = "1f50ceda9293"
-cy = '''Dechrau’r flwyddyn dreth hon a’r llynedd, oni bai eich bod yn ei newid.'''
 
 [strings."itsa-account.to-date-485348"]
 hash = "485348889fed"
@@ -32811,10 +33793,6 @@ cy = '''Nid oes gan CThEF ddata cyfrif ar gyfer y cyfnod hwn'''
 hash = "e8a6a2ed85e4"
 cy = '''Ni roddodd CThEF falans ar gyfer y cyfnod hwn.'''
 
-[strings."itsa-account.refund-requested"]
-hash = "3db9cc5394ac"
-cy = '''Ad-daliad y gwnaethoch ofyn amdano: {amount}. I hawlio ad-daliad, defnyddiwch'''
-
 [strings."itsa-account.hmrc-online-services"]
 hash = "86b501f5971b"
 cy = '''wasanaethau ar-lein CThEF'''
@@ -32862,10 +33840,6 @@ cy = '''Rheswm'''
 [strings."itsa-account.no-history"]
 hash = "693818199eba"
 cy = '''Nid oes gan CThEF unrhyw newidiadau i’r tâl hwn.'''
-
-[strings."itsa-account.show-history"]
-hash = "7dbece317db5"
-cy = '''Dangos yr hanes'''
 
 [strings."itsa-account.collected-through-tax-code"]
 hash = "9417bef36a92"
@@ -33187,7 +34161,6 @@ cy = '''Swm trethadwy'''
 hash = "62ac0896efe7"
 cy = '''Anfon y pensiwn tramor at CThEF'''
 
-
 [strings."itsa-income.sign-in-to-record-your-other-6d90d8"]
 hash = "6d90d80fb5a7"
 cy = '''Mewngofnodwch i gofnodi eich incwm arall'''
@@ -33252,7 +34225,6 @@ cy = '''Cyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU'''
 hash = "a997f6c45bfe"
 cy = '''Cyfeirnod rhyddhad aelod mudol'''
 
-
 [strings."itsa-income.double-taxation-relief-b2a222"]
 hash = "b2a2221870a7"
 cy = '''Rhyddhad trethiant dwbl'''
@@ -33308,7 +34280,6 @@ cy = '''Mae gan CThEF eich cyfraniad pensiwn tramor.'''
 [strings."itsa-income.error-contrib-exempt"]
 hash = "413aaa411bc4"
 cy = '''Rhowch gyfraniadau’r cyflogwr sydd wedi’u heithrio rhag treth y DU'''
-
 
 [strings."itsa-income.error-contrib-dtr"]
 hash = "1bfe68239061"
@@ -33410,10 +34381,6 @@ cy = '''Nid yw CThEF yn derbyn enw’r cyfrif hwn. Defnyddiwch hyd at 32 o lythr
 hash = "a411a2e63205"
 cy = '''Gwnaethoch ychwanegu’r swydd hon eich hun, felly ni all CThEF ei gadael allan o’r flwyddyn na’i chyfrif eto. Dilëwch y swydd yn lle hynny.'''
 
-[strings."itsa-income.reject-delete-forbidden"]
-hash = "7cca6919e117"
-cy = '''Nid yw CThEF yn gadael i chi ddileu’r swydd hon. Gallwch ddileu swydd yr ydych wedi’i hychwanegu eich hun yn unig.'''
-
 [strings."itsa-income.reject-pension-scheme"]
 hash = "4c925304bd4d"
 cy = '''Nid yw CThEF yn derbyn y manylion hyn ar gyfer swydd sy’n bensiwn galwedigaethol: dim ond yswiriant meddygol y gall pensiwn ei gario fel budd.'''
@@ -33430,10 +34397,6 @@ cy = '''Dywedwch a oeddech yn weithiwr oddi ar y gyflogres ar gyfer y swydd hon,
 hash = "ff42e7049cc6"
 cy = '''Dim ond o flwyddyn dreth 2023-24 ymlaen y mae CThEF yn gofyn am waith oddi ar y gyflogres. Anfonwch dâl y flwyddyn hon hebddo.'''
 
-[strings."itsa-income.reject-start-date-after-year-end"]
-hash = "504cfd4c2913"
-cy = '''Mae’r swydd yn dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.'''
-
 [strings."itsa-income.reject-end-date-before-year-start"]
 hash = "94c84c307d77"
 cy = '''Daeth y swydd i ben cyn i’r flwyddyn dreth hon ddechrau. Rhowch ddyddiad gorffen o fewn y flwyddyn neu’n hwyrach, neu dewiswch y flwyddyn dreth gynharach.'''
@@ -33446,15 +34409,12 @@ cy = '''Nid yw CThEF yn adnabod y cod gwlad hwn. Defnyddiwch god tair llythyren 
 hash = "f38d5a1326b6"
 cy = '''Mae cod gwlad yn dair priflythyren, er enghraifft ESP. Cywirwch ef ac anfonwch eto.'''
 
-[strings."itsa-income.reject-tax-year-not-supported"]
-hash = "f9779f427dc4"
-cy = '''Nid yw CThEF yn derbyn y math hwn o incwm ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.'''
-
 [strings."itsa-income.reject-value-format"]
 hash = "a908f4a774d2"
 cy = '''Nid yw CThEF yn derbyn un o’r symiau. Defnyddiwch bunnoedd a cheiniogau heb fwy na dau le degol, o fewn terfynau CThEF.'''
 
 # == The directors' advances note: amounts written off or waived, and guarantees given for a director, ids ch-micro-entity.*, ch-small-company.* and ch.notes.* ==
+
 [strings."ch-micro-entity.written-off-in-the-year-f97287"]
 hash = "f9728733606c"
 cy = '''Wedi’u dileu yn y flwyddyn'''
@@ -33532,6 +34492,7 @@ hash = "75bed0392b65"
 cy = '''Mae symiau’r warant a roddwyd ar ran {name} mewn punnoedd cyfan, ac nid oes yr un yn llai na dim.'''
 
 # == The accounts forms' commitments, guarantees, contingencies and off-balance sheet arrangements, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.commitment-* ==
+
 [strings."ch-micro-entity.commitments-guarantees-and-contingencies-67ff16"]
 hash = "67ff1683b788"
 cy = '''Ymrwymiadau, gwarantau ac atebolrwyddau amodol'''
@@ -33597,6 +34558,7 @@ hash = "8469e28dfdb6"
 cy = '''{item}: disgrifiwch ef'''
 
 # == The guarantees given for directors as a list of their own, ids ch.notes.guarantee-* ==
+
 [strings."ch.notes.guarantee-not-a-director"]
 hash = "e5ae778e6d66"
 cy = '''Mae {name} wedi’i enwi ar gyfer gwarant, ond nid yw ymhlith y cyfarwyddwyr a restrwyd. Ychwanegwch nhw at y cyfarwyddwyr, neu cywirwch yr enw.'''
@@ -33610,11 +34572,13 @@ hash = "47f343dd1301"
 cy = '''Enwch y cyfarwyddwr y rhoddwyd pob gwarant ar ei ran.'''
 
 # == The revision's note of what to enter again: guarantees given for directors, id ch.revision.note-directors-guarantees ==
+
 [strings."ch.revision.note-directors-guarantees"]
 hash = "d99636fba9c8"
 cy = '''gwarantau a roddwyd ar ran cyfarwyddwyr'''
 
 # == The accounts forms' capital commitments, ids ch-micro-entity.* and ch-small-company.* ==
+
 [strings."ch-micro-entity.capital-commitments-not-included-in-the-be740a"]
 hash = "be740a084fad"
 cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
@@ -33624,11 +34588,13 @@ hash = "be740a084fad"
 cy = '''Ymrwymiadau cyfalaf nad ydynt wedi’u cynnwys yn y fantolen'''
 
 # == The revision's note of what to enter again: the commitments note, id ch.revision.note-commitments ==
+
 [strings."ch.revision.note-commitments"]
 hash = "9681e309baeb"
 cy = '''ymrwymiadau ariannol, gwarantau ac atebolrwyddau amodol'''
 
 # == Several guarantees given for a director on the accounts forms, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.remove-guarantee ==
+
 [strings."ch-micro-entity.guarantees-given-for-the-director-optional-602a01"]
 hash = "602a0183d0ba"
 cy = '''Gwarantau a roddwyd ar ran y cyfarwyddwr (dewisol)'''
@@ -33650,6 +34616,7 @@ hash = "ab1d095fc0da"
 cy = '''Dileu’r warant hon'''
 
 # == Several items of each kind of commitment on the accounts forms, ids ch-micro-entity.*, ch-small-company.* and ch.accounts.remove-commitment ==
+
 [strings."ch-micro-entity.financial-commitment-amount-5f69a4"]
 hash = "5f69a4e58130"
 cy = '''Ymrwymiad ariannol, swm'''
@@ -33719,6 +34686,7 @@ hash = "a334dfdbdf1c"
 cy = '''Dileu hwn'''
 
 # == Paragraph 57 on the accounts forms: pension, group and participating interest commitments and the security given, ids ch-micro-entity.* and ch-small-company.* ==
+
 [strings."ch-micro-entity.pension-commitments-not-included-in-the-a982ae"]
 hash = "a982ae13bf82"
 cy = '''Ymrwymiadau pensiwn nad ydynt wedi’u cynnwys yn y fantolen'''
@@ -33806,3 +34774,955 @@ cy = '''Sicrwydd a roddodd y cwmni ar eu cyfer'''
 [strings."ch-small-company.the-nature-and-form-of-any-cfe7f6"]
 hash = "cfe7f661ec05"
 cy = '''Natur a ffurf unrhyw sicrwydd, fel arwystl dros eiddo’r cwmni.'''
+
+[strings."itsa-reliefs.not-offered-here-e86f7e"]
+hash = "e86f7ea13601"
+cy = '''Heb ei gynnig yma'''
+
+[strings."itsa-reliefs.this-page-leaves-these-out-004f17"]
+hash = "004f17ac3832"
+cy = '''Nid yw’r dudalen hon yn cynnwys y rhain:'''
+
+[strings."itsa-reliefs.changing-a-state-benefit-s-dates-ff290b"]
+hash = "ff290b78f5f8"
+cy = '''Newid dyddiadau budd-dal gwladwriaeth, dileu ei symiau, a diystyru neu gyfrif eto fudd-dal y mae CThEF yn ei ddal.'''
+
+[strings."itsa-reliefs.investment-reliefs-other-reliefs-foreign-reliefs-480463"]
+hash = "480463f5c9d4"
+cy = '''Rhyddhad buddsoddi, rhyddhadau eraill, rhyddhadau tramor a thaliadau pensiwn.'''
+
+[strings."itsa-reliefs.the-winter-fuel-payment-72d16a"]
+hash = "72d16aeaecd2"
+cy = '''Taliad Tanwydd Gaeaf.'''
+
+[strings."itsa-reliefs.delete-yes"]
+hash = "7b05a8e35af9"
+cy = '''Ydw, dileu'''
+
+[strings."itsa-reliefs.delete-keep"]
+hash = "183f00f483d3"
+cy = '''Cadw'''
+
+[strings."itsa-reliefs.error-charity-name-missing"]
+hash = "cc5fe3c6d324"
+cy = '''Rhowch o leiaf un enw elusen ar gyfer y cyfanswm a roesoch'''
+
+[strings."itsa-reliefs.error-charity-name-format"]
+hash = "6100f68775c4"
+cy = '''Gall enwau elusennau ddefnyddio hyd at 75 o lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £. Gwiriwch yr enwau'''
+
+[strings."itsa-reliefs.read-failed-blocked"]
+hash = "4b3aa1b99369"
+cy = '''Methwyd â darllen yr hyn y mae CThEF yn ei ddal, felly gallai cadw nawr ei ddisodli. Llwythwch y flwyddyn eto.'''
+
+[strings."itsa-reliefs.deleted-pension"]
+hash = "41202e148b72"
+cy = '''Dilëwyd yr holl gyfraniadau pensiwn ar gyfer {year} o CThEF.'''
+
+[strings."itsa-reliefs.deleted-gift-aid"]
+hash = "03a336da8830"
+cy = '''Dilëwyd yr holl Rodd Cymorth ar gyfer {year} o CThEF.'''
+
+[strings."itsa-reliefs.deleted-benefit"]
+hash = "7f629c58a62e"
+cy = '''Dilëwyd {benefit} a’i symiau ar gyfer {year} o CThEF.'''
+
+[strings."itsa-reliefs.deleted-child-benefit"]
+hash = "adde712e32c1"
+cy = '''Dilëwyd cofnod y Tâl Budd-dal Plant Incwm Uchel ar gyfer {year} o CThEF.'''
+
+[strings."itsa-reliefs.delete-benefit-confirm-label"]
+hash = "adc101fa22a9"
+cy = '''Cadarnhau dileu {benefit}'''
+
+[strings."itsa-reliefs.delete-benefit-confirm"]
+hash = "786036b3b94d"
+cy = '''Dileu {benefit} ar gyfer {year}? Ni fydd CThEF yn dal y budd-dal hwn na’i symiau mwyach.'''
+
+[strings."itsa-reliefs.delete-pension-confirm-label"]
+hash = "86a43f46a134"
+cy = '''Cadarnhau dileu’r cyfraniadau pensiwn'''
+
+[strings."itsa-reliefs.delete-pension-confirm"]
+hash = "e6ddd2c0c8d1"
+cy = '''Dileu eich holl gyfraniadau pensiwn ar gyfer {year}? Ni fydd CThEF yn eu dal mwyach.'''
+
+[strings."itsa-reliefs.delete-gift-aid-confirm-label"]
+hash = "ce1d41137f86"
+cy = '''Cadarnhau dileu Rhodd Cymorth'''
+
+[strings."itsa-reliefs.delete-gift-aid-confirm"]
+hash = "31692510eb04"
+cy = '''Dileu eich holl Rodd Cymorth ar gyfer {year}? Ni fydd CThEF yn ei dal mwyach.'''
+
+[strings."itsa-reliefs.delete-child-benefit-confirm-label"]
+hash = "c38bbca65e37"
+cy = '''Cadarnhau dileu’r tâl Budd-dal Plant'''
+
+[strings."itsa-reliefs.delete-child-benefit-confirm"]
+hash = "e18234eb9ca2"
+cy = '''Dileu cofnod y Tâl Budd-dal Plant Incwm Uchel ar gyfer {year}? Ni fydd CThEF yn ei ddal mwyach.'''
+
+[strings."itsa-income.reject-non-uk-without-names"]
+hash = "6fff11555def"
+cy = '''Rydych wedi rhoi swm i elusennau y tu allan i’r DU ond heb enwi’r un. Ychwanegwch o leiaf un enw elusen.'''
+
+[strings."itsa-income.reject-delete-not-allowed"]
+hash = "2f14ec9c2a17"
+cy = '''Nid yw CThEF yn gadael i chi ddileu hwn. Gallwch ddileu swydd neu fudd-dal gwladwriaeth yr ydych wedi’i ychwanegu eich hun yn unig.'''
+
+[strings."itsa-income.reject-start-after-year-end"]
+hash = "9c36c466d5cd"
+cy = '''Mae’r dyddiad dechrau ar ôl i’r flwyddyn dreth hon ddod i ben. Rhowch ddyddiad dechrau o fewn y flwyddyn neu’n gynharach.'''
+
+[strings."itsa-income.reject-year-not-supported"]
+hash = "a0aac4228c6c"
+cy = '''Nid yw CThEF yn derbyn hyn ar gyfer y flwyddyn dreth hon. Dewiswch flwyddyn dreth y mae’n ei chefnogi.'''
+
+[strings."itsa-income.reject-text-format"]
+hash = "a300d0b0169b"
+cy = '''Nid yw CThEF yn derbyn un o’r cofnodion testun. Defnyddiwch lythrennau, rhifau, bylchau a & ' ( ) * , - . / @ £, o fewn yr hyd y mae CThEF yn ei ganiatáu.'''
+
+[strings."itsa-income.reject-no-income-submissions"]
+hash = "12df01b72031"
+cy = '''Nid oes gan CThEF unrhyw ddiweddariadau ar gyfer y busnes hwn yn y flwyddyn dreth hon eto. Anfonwch ddiweddariad yn gyntaf.'''
+
+[strings."itsa-income.reject-end-before-year-start"]
+hash = "57cf565c6178"
+cy = '''Mae’r dyddiad gorffen cyn i’r flwyddyn dreth hon ddechrau. Rhowch ddyddiad gorffen o fewn y flwyddyn neu’n hwyrach, neu dewiswch y flwyddyn dreth gynharach.'''
+
+[strings."itsa-income.reject-end-before-start"]
+hash = "2ac3ac289bcf"
+cy = '''Mae’r dyddiad gorffen cyn y dyddiad dechrau. Rhowch ddyddiad gorffen ar neu ar ôl y dyddiad dechrau.'''
+
+[strings."itsa-income.reject-date-ceased"]
+hash = "a904a263754d"
+cy = '''Nid yw CThEF yn derbyn y dyddiad y daeth Budd-dal Plant i ben. Rhowch ddyddiad o fewn y flwyddyn dreth hon, neu gadewch ef yn wag.'''
+
+[strings."itsa-income.reject-date-ceased-format"]
+hash = "fd43c3ff7c12"
+cy = '''Rhowch y dyddiad y daeth Budd-dal Plant i ben fel blwyddyn, mis a diwrnod, er enghraifft 2025-01-31.'''
+
+[strings."itsa-income.reject-benefit-type-exists"]
+hash = "7dee03af8476"
+cy = '''Gallwch ychwanegu’r math hwn o fudd-dal unwaith yn unig mewn blwyddyn dreth. Newidiwch yr un yr ydych wedi’i ychwanegu yn lle hynny.'''
+
+[strings."itsa-income.reject-benefit-id-format"]
+hash = "eb0226fc0d9c"
+cy = '''Nid yw CThEF yn adnabod y budd-dal hwn. Llwythwch y flwyddyn eto, yna rhowch gynnig arall arni.'''
+
+[strings."ch-small-company.other-notes-a19714"]
+hash = "a19714bf44b7"
+cy = '''Nodiadau eraill'''
+
+[strings."ch-small-company.each-note-prints-in-the-accounts-fc415b"]
+hash = "fc415b9b61e4"
+cy = '''Mae pob nodyn yn cael ei argraffu yn y cyfrifon pan fyddwch yn ei lenwi. Gadewch nodyn yn wag pan nad yw’n berthnasol.'''
+
+[strings."ch-small-company.events-after-the-reporting-period-094d10"]
+hash = "094d100b59be"
+cy = '''Digwyddiadau ar ôl y cyfnod adrodd'''
+
+[strings."ch-small-company.note-d8da2c"]
+hash = "d8da2c49df39"
+cy = '''Nodyn'''
+
+[strings."ch-small-company.creditors-falling-due-after-more-than-28490b"]
+hash = "28490b302057"
+cy = '''Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd'''
+
+[strings."ch-small-company.dividends-declared-in-the-period-0ca849"]
+hash = "0ca849c1cff6"
+cy = '''Difidendau a ddatganwyd yn y cyfnod'''
+
+[strings."ch-small-company.of-those-dividends-not-yet-paid-0cce91"]
+hash = "0cce919152e5"
+cy = '''O’r difidendau hynny, heb eu talu eto ar ddyddiad y fantolen'''
+
+[strings."ch-small-company.distribution-costs-81daa3"]
+hash = "81daa3b81b4e"
+cy = '''Costau dosbarthu'''
+
+[strings."ch-small-company.distribution-costs-this-year-393ad9"]
+hash = "393ad9a8a90d"
+cy = '''Costau dosbarthu, eleni'''
+
+[strings."ch-small-company.distribution-costs-last-year-48687c"]
+hash = "48687ce5dfeb"
+cy = '''Costau dosbarthu, y llynedd'''
+
+[strings."ch-small-company.enter-distribution-costs-this-year-ffea97"]
+hash = "ffea97794dee"
+cy = '''Rhowch swm eleni ar gyfer costau dosbarthu'''
+
+[strings."ch-small-company.enter-distribution-costs-last-year-5cdea1"]
+hash = "5cdea12f05af"
+cy = '''Rhowch swm y llynedd ar gyfer costau dosbarthu'''
+
+[strings."accounts-line.distribution-costs"]
+hash = "81daa3b81b4e"
+cy = '''Costau dosbarthu'''
+
+[strings."accounts-line.distribution-costs-hint"]
+hash = "ff61a04b9e49"
+cy = '''Costau gwerthu a danfon nwyddau a gwasanaethau’r cwmni, fel cludiant a hysbysebu.'''
+
+# == The small company accounts form's parent undertaking under Schedule 1 paragraph 65, ids ch-small-company.* ==
+
+[strings."ch-small-company.parent-of-the-smallest-group-that-9ce640"]
+hash = "9ce6403b0a70"
+cy = '''Rhiant y grŵp lleiaf sy’n llunio cyfrifon grŵp sy’n cynnwys y cwmni'''
+
+[strings."ch-small-company.its-registered-office-or-its-principal-61537b"]
+hash = "61537b08076b"
+cy = '''Ei swyddfa gofrestredig, neu ei brif fan busnes os yw’n anghorfforedig'''
+
+# == The small company accounts form's secured debts by creditor line, ids ch-small-company.* and ch.accounts.remove-row ==
+
+[strings."ch-small-company.creditor-line-f546d0"]
+hash = "f546d0f90ca7"
+cy = '''Llinell credydwyr'''
+
+[strings."ch-small-company.choose-the-creditor-line-3baa89"]
+hash = "3baa89b61415"
+cy = '''Dewiswch y llinell credydwyr'''
+
+[strings."ch-small-company.bank-loans-and-overdrafts-due-within-07c051"]
+hash = "07c0516bb4d7"
+cy = '''Benthyciadau banc a gorddrafftiau, yn ddyledus o fewn blwyddyn'''
+
+[strings."ch-small-company.trade-creditors-due-within-one-year-b79587"]
+hash = "b795878070df"
+cy = '''Credydwyr masnach, yn ddyledus o fewn blwyddyn'''
+
+[strings."ch-small-company.other-creditors-due-within-one-year-09431a"]
+hash = "09431a448bcb"
+cy = '''Credydwyr eraill, yn ddyledus o fewn blwyddyn'''
+
+[strings."ch-small-company.bank-loans-due-after-more-than-4aed11"]
+hash = "4aed11ed6cfc"
+cy = '''Benthyciadau banc, yn ddyledus ar ôl mwy na blwyddyn'''
+
+[strings."ch-small-company.amounts-owed-to-group-undertakings-due-f73279"]
+hash = "f732798625d1"
+cy = '''Symiau sy’n ddyledus i ymgymeriadau grŵp, yn ddyledus ar ôl mwy na blwyddyn'''
+
+[strings."ch-small-company.creditors-due-after-more-than-one-57f156"]
+hash = "57f156574005"
+cy = '''Credydwyr sy’n ddyledus ar ôl mwy na blwyddyn, lle nad yw’r fantolen yn dangos rhaniad'''
+
+[strings."ch-small-company.amount-secured-52b5b8"]
+hash = "52b5b864a1b0"
+cy = '''Swm wedi’i sicrhau'''
+
+[strings."ch-small-company.the-security-given-1c0a91"]
+hash = "1c0a91e559fa"
+cy = '''Y sicrwydd a roddwyd'''
+
+[strings."ch-small-company.add-another-secured-debt-c78427"]
+hash = "c7842781a356"
+cy = '''Ychwanegu dyled arall wedi’i sicrhau'''
+
+[strings."ch.accounts.remove-row"]
+hash = "a334dfdbdf1c"
+cy = '''Dileu hwn'''
+
+# == The small company accounts form's exceptional items by profit and loss line, ids ch-small-company.* ==
+
+[strings."ch-small-company.profit-and-loss-line-53259c"]
+hash = "53259c45c859"
+cy = '''Llinell elw a cholled'''
+
+[strings."ch-small-company.choose-the-profit-and-loss-line-c24777"]
+hash = "c247772c50d1"
+cy = '''Dewiswch y llinell elw a cholled'''
+
+[strings."ch-small-company.cost-of-sales-format-1-3790fd"]
+hash = "3790fdea558b"
+cy = '''Cost gwerthiannau (fformat 1)'''
+
+[strings."ch-small-company.distribution-costs-format-1-8ba6c3"]
+hash = "8ba6c333efae"
+cy = '''Costau dosbarthu (fformat 1)'''
+
+[strings."ch-small-company.administrative-expenses-format-1-c6e47c"]
+hash = "c6e47ca39bd5"
+cy = '''Treuliau gweinyddol (fformat 1)'''
+
+[strings."ch-small-company.change-in-stocks-format-2-c81b74"]
+hash = "c81b74b9f022"
+cy = '''Newid mewn stociau (fformat 2)'''
+
+[strings."ch-small-company.own-work-capitalised-format-2-d33940"]
+hash = "d33940345b28"
+cy = '''Gwaith eich hun wedi’i gyfalafu (fformat 2)'''
+
+[strings."ch-small-company.raw-materials-and-consumables-format-2-f52703"]
+hash = "f52703b09df0"
+cy = '''Deunyddiau crai a nwyddau traul (fformat 2)'''
+
+[strings."ch-small-company.other-external-charges-format-2-7eedd4"]
+hash = "7eedd49c3d49"
+cy = '''Taliadau allanol eraill (fformat 2)'''
+
+[strings."ch-small-company.staff-costs-format-2-9a8c44"]
+hash = "9a8c448d4cec"
+cy = '''Costau staff (fformat 2)'''
+
+[strings."ch-small-company.depreciation-format-2-defe2f"]
+hash = "defe2f6120b3"
+cy = '''Dibrisiant (fformat 2)'''
+
+[strings."ch-small-company.other-operating-expenses-format-2-184f7a"]
+hash = "184f7a62fb66"
+cy = '''Treuliau gweithredu eraill (fformat 2)'''
+
+[strings."ch-small-company.amount-of-the-exceptional-item-bfddb2"]
+hash = "bfddb22231ae"
+cy = '''Swm yr eitem eithriadol'''
+
+[strings."ch-small-company.what-it-is-1f36be"]
+hash = "1f36becc3aa7"
+cy = '''Beth ydyw'''
+
+[strings."ch-small-company.add-another-exceptional-item-640474"]
+hash = "640474dc14c6"
+cy = '''Ychwanegu eitem eithriadol arall'''
+
+# == The small company accounts form's related party transactions, ids ch-small-company.* ==
+
+[strings."ch-small-company.the-related-party-and-the-relationship-80b37f"]
+hash = "80b37f771b42"
+cy = '''Y parti cysylltiedig a’r berthynas'''
+
+[strings."ch-small-company.the-transaction-f5ea41"]
+hash = "f5ea41841fbf"
+cy = '''Y trafodiad'''
+
+[strings."ch-small-company.amount-of-the-transaction-0c602f"]
+hash = "0c602f3574bb"
+cy = '''Swm y trafodiad'''
+
+[strings."ch-small-company.add-another-related-party-transaction-95f301"]
+hash = "95f301cbf835"
+cy = '''Ychwanegu trafodiad arall â pharti cysylltiedig'''
+
+# == The small company accounts form's Schedule 1 note hints, ids ch.accounts.field-*-hint ==
+
+[strings."ch.accounts.field-secured-debts-hint"]
+hash = "7eca8cff5095"
+cy = '''Un rhes ar gyfer pob llinell credydwyr sy’n dal dyled a sicrhaodd y cwmni, gyda natur a ffurf y sicrwydd.'''
+
+[strings."ch.accounts.field-exceptional-items-hint"]
+hash = "974587d42731"
+cy = '''Swm a natur pob eitem o incwm neu wariant o faint neu achlysur eithriadol.'''
+
+[strings."ch.accounts.field-events-after-period-hint"]
+hash = "8735038abf1c"
+cy = '''Natur ac effaith ariannol digwyddiadau perthnasol ar ôl dyddiad y fantolen nad yw’r cyfrifon yn eu hadlewyrchu.'''
+
+[strings."ch.accounts.field-parent-undertaking-hint"]
+hash = "d71c7149412d"
+cy = '''Llenwch hwn pan fo’r cwmni’n ymgymeriad is-gwmni.'''
+
+[strings."ch.accounts.field-related-parties-hint"]
+hash = "977a8fe2dd39"
+cy = '''Trafodion perthnasol â pherchnogion, â chwmnïau y mae gan y cwmni fuddiant cyfranogol ynddynt, neu â chyfarwyddwyr, na chawsant eu cwblhau o dan amodau arferol y farchnad.'''
+
+[strings."itsa-account.unique-taxpayer-reference-optional-c7a7d0"]
+hash = "c7a7d066dd97"
+cy = '''Cyfeirnod Unigryw y Trethdalwr (dewisol)'''
+
+[strings."itsa-account.the-10-digits-on-your-self-0863f5"]
+hash = "0863f58c84ad"
+cy = '''Y 10 digid ar eich llythyrau Hunanasesiad gan CThEF. Rhowch ef i dalu’r hyn sydd arnoch o’r dudalen hon: mae tudalennau talu CThEF yn ei ddangos eto i chi ei wirio.'''
+
+[strings."itsa-account.utr-to-pay"]
+hash = "9e6bd7a47eae"
+cy = '''Rhowch eich Cyfeirnod Unigryw y Trethdalwr uchod a darllenwch y cyfrif eto i dalu o’r fan hon.'''
+
+[strings."sa-pay.direct-debit-lead"]
+hash = "3a575170e3ae"
+cy = '''Trefnwch y Debyd Uniongyrchol yn eich cyfrif CThEF ar-lein. Gadewch {days} diwrnod gwaith y tro cyntaf y byddwch yn trefnu un. Gallwch hefyd dalu bob wythnos neu bob mis tuag at eich bil nesaf.'''
+
+[strings."sa-pay.direct-debit-link"]
+hash = "78021b1f025c"
+cy = '''Trefnu Debyd Uniongyrchol ar gyfer Hunanasesiad ar GOV.UK'''
+
+[strings."sa-pay.budget-link"]
+hash = "5df42cd69a48"
+cy = '''Talu bob wythnos neu bob mis'''
+
+[strings."sa-pay.collected-by-direct-debit"]
+hash = "25667eac66c2"
+cy = '''Mae CThEF yn casglu’r Hunanasesiad hwn drwy Ddebyd Uniongyrchol, felly nid oes angen i chi ei dalu eto yma.'''
+
+[strings."sa-pay.bank-intro"]
+hash = "a0bcdbbd034d"
+cy = '''Talwch CThEF o gyfrif banc yn y DU drwy Daliadau Cyflymach, CHAPS neu Bacs. Defnyddiwch eich Cyfeirnod Unigryw y Trethdalwr a’r llythyren K ar ei ôl fel y cyfeirnod.'''
+
+[strings."sa-pay.link-pay-bill"]
+hash = "e4387ff90a67"
+cy = '''Talu eich bil treth Hunanasesiad'''
+
+[strings."sa-pay.link-tax-code"]
+hash = "a3360fb78e4f"
+cy = '''Drwy eich cod treth'''
+
+[strings."itsa-account.main-agent-only"]
+hash = "773dd7de7c98"
+cy = '''Dim ond prif asiant eich cleient sy’n gallu gweld ei gyfrif CThEF'''
+
+[strings."itsa-account.connect-on-practice-page"]
+hash = "cccea7f3c41c"
+cy = '''Cysylltwch â CThEF ar dudalen y practis, yna agorwch y cyfrif eto.'''
+
+[strings."itsa-account.agent-client"]
+hash = "cdd557fa7739"
+cy = '''Rydych yn gweld cyfrif {client} fel ei asiant, gyda chysylltiad CThEF eich practis.'''
+
+[strings."itsa-account.agent-client-unnamed"]
+hash = "f4b9fda93c36"
+cy = '''Rydych yn gweld cyfrif eich cleient fel ei asiant, gyda chysylltiad CThEF eich practis.'''
+
+[strings."itsa-account.client-not-authorised"]
+hash = "668f91ef0ef3"
+cy = '''Nid yw eich practis wedi’i awdurdodi i weithredu dros y cleient hwn ar gyfer Treth Incwm. Gwiriwch awdurdodiad y cleient ar dudalen y practis.'''
+
+[strings."itsa-account.client-without-nino"]
+hash = "d5d2fddc3a10"
+cy = '''Nid oes Rhif Yswiriant Gwladol ar gofnod ar gyfer y cleient hwn. Ychwanegwch ef at y cleient ar dudalen y practis, yna agorwch y cyfrif eto.'''
+
+[strings."itsa-account.client-nino-mismatch"]
+hash = "69240f6e385a"
+cy = '''Nid y Rhif Yswiriant Gwladol hwnnw yw rhif y cleient hwn. Agorwch y cyfrif eto o dudalen y practis.'''
+
+[strings."itsa-account.pay-part-overdue-since"]
+hash = "8c50ce01111a"
+cy = '''{amount} yn hwyr ers {date}'''
+
+[strings."itsa-account.pay-part-overdue"]
+hash = "3fbf96035ac0"
+cy = '''{amount} yn hwyr'''
+
+[strings."itsa-account.pay-part-due-by"]
+hash = "cad79c429ea7"
+cy = '''{amount} yn ddyledus erbyn {date}'''
+
+[strings."itsa-account.pay-part-due"]
+hash = "d51dac7c83e6"
+cy = '''{amount} yn ddyledus cyn bo hir'''
+
+[strings."itsa-account.pay-parts-join"]
+hash = "6201111b83a0"
+cy = ''' a '''
+
+[strings."itsa-account.amount-to-pay-now"]
+hash = "510e4916f7c2"
+cy = '''I’w dalu nawr: {amount}. Dyna {parts}.'''
+
+[strings."itsa-account.reject-nino-format"]
+hash = "8e1cc774f585"
+cy = '''Nid yw CThEF yn derbyn y Rhif Yswiriant Gwladol hwn. Gwiriwch ef a darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-from-date-format"]
+hash = "d275a40caf14"
+cy = '''Nid yw’r dyddiad dechrau yn ddyddiad y mae CThEF yn ei dderbyn. Dewiswch ddyddiad o’r dewisydd.'''
+
+[strings."itsa-account.reject-to-date-format"]
+hash = "71762f07165d"
+cy = '''Nid yw’r dyddiad gorffen yn ddyddiad y mae CThEF yn ei dderbyn. Dewiswch ddyddiad o’r dewisydd.'''
+
+[strings."itsa-account.reject-from-date-missing"]
+hash = "a3cc7aa2c39b"
+cy = '''Rhowch ddyddiad dechrau, yna darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-to-date-missing"]
+hash = "f6353180fb74"
+cy = '''Rhowch ddyddiad gorffen, yna darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-range-reversed"]
+hash = "53496c21566a"
+cy = '''Mae’r dyddiad gorffen cyn y dyddiad dechrau. Rhowch y dyddiad gorffen ar ôl y dyddiad dechrau.'''
+
+[strings."itsa-account.reject-date-range"]
+hash = "b3c88175e64f"
+cy = '''Mae CThEF yn darllen 732 diwrnod (dwy flynedd) ar y mwyaf ar y tro. Byrhewch yr ystod dyddiadau a darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-inconsistent-query"]
+hash = "f6fe569d8a59"
+cy = '''Nid yw CThEF yn derbyn y cyfuniad hwn o ddyddiadau a dewisiadau. Cliriwch y dewisiadau nad oes eu hangen arnoch a darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-doc-number-format"]
+hash = "95af38d0b60b"
+cy = '''Nid yw CThEF yn adnabod rhif dogfen y tâl hwn. Darllenwch y cyfrif eto ac agorwch yr hanes o’r rhestr.'''
+
+[strings."itsa-account.reject-payment-lot-format"]
+hash = "57cf021643a4"
+cy = '''Nid yw CThEF yn adnabod rhif lot y taliad hwn. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-payment-lot-item-format"]
+hash = "fc8df550bcb2"
+cy = '''Nid yw CThEF yn adnabod eitem lot y taliad hwn. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-payment-lot-missing"]
+hash = "fa0e2ddbbd93"
+cy = '''Mae CThEF angen rhif lot y taliad ynghyd â’i eitem lot. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-payment-lot-item-missing"]
+hash = "e6f66eb3ec1d"
+cy = '''Mae CThEF angen eitem lot y taliad ynghyd â’i rhif lot. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-tax-year-format"]
+hash = "b857c2b60b71"
+cy = '''Nid yw CThEF yn derbyn y flwyddyn dreth hon. Dewiswch flwyddyn dreth o’r rhestr.'''
+
+[strings."itsa-account.reject-tax-year-not-supported"]
+hash = "6819323449bc"
+cy = '''Mae CThEF yn dal ffigurau codio allan o flwyddyn dreth 2021-22 ymlaen yn unig. Dewiswch 2021-22 neu’n hwyrach.'''
+
+[strings."itsa-account.reject-tax-year-range"]
+hash = "462fd449093b"
+cy = '''Mae blwyddyn dreth yn rhedeg dros ddwy flynedd olynol, fel 2024-25. Dewiswch flwyddyn dreth o’r rhestr.'''
+
+[strings."itsa-account.reject-source-format"]
+hash = "743dd7ebe8b2"
+cy = '''Nid yw CThEF yn derbyn y ffynhonnell hon ar gyfer ffigurau codio allan. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-business-partner"]
+hash = "e7eb7ad3a3d8"
+cy = '''Nid oes gan CThEF gofnod o’r Rhif Yswiriant Gwladol hwn. Gwiriwch y rhif a darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-itsa-contract"]
+hash = "2a8604ef9fe5"
+cy = '''Nid oes gan CThEF gyfrif Treth Incwm ar gyfer y person hwn eto, felly nid oes dim i’w ddarllen.'''
+
+[strings."itsa-account.reject-transaction-id-format"]
+hash = "49b778cbae46"
+cy = '''Nid yw CThEF yn adnabod ID trafodyn y tâl hwn. Darllenwch y cyfrif eto.'''
+
+[strings."itsa-account.reject-not-authorised"]
+hash = "5d68354f65f8"
+cy = '''Nid yw CThEF yn gadael i’r mewngofnodi hwn weld y cyfrif hwn. Mewngofnodwch i CThEF fel y person y mae’n perthyn iddo, neu fel ei brif asiant.'''
+
+[strings."itsa-account.reject-charge-reference-format"]
+hash = "f203d06541c8"
+cy = '''Nid yw CThEF yn adnabod cyfeirnod y tâl hwn. Darllenwch y cyfrif eto.'''
+
+[strings."sa-pay.now-for-utr"]
+hash = "a8e0137adccc"
+cy = '''Mae hyn yn talu bil Hunanasesiad Cyfeirnod Unigryw y Trethdalwr {utr}. Gwiriwch mai cyfeirnod y person y mae’r bil ar ei gyfer ydyw.'''
+
+[strings."sa-pay.which-account"]
+hash = "c9e503a28b11"
+cy = '''Bydd eich bil yn dweud wrthych pa gyfrif banc i dalu iddo. Os nad oes bil gennych, neu os nad ydych yn siŵr, gallwch dalu i’r naill gyfrif neu’r llall.'''
+
+[strings."sa-pay.wrong-reference"]
+hash = "f5ca6739a80b"
+cy = '''Os defnyddiwch y cyfeirnod anghywir, gall eich taliad gael ei oedi neu ei ddefnyddio i dalu bil treth gwahanol sy’n ddyledus gennych.'''
+
+# == The Income Tax account: failed reads, words for HMRC's codes, the balance, credits, interest, penalties, history, dates and unmatched figures ==
+
+[strings."itsa-account.6-april-of-last-tax-year-0fee3c"]
+hash = "0fee3c54d4ba"
+cy = '''6 Ebrill y flwyddyn dreth ddiwethaf oni bai eich bod yn ei newid, fel bod y dudalen yn cwmpasu’r flwyddyn dreth hon a’r un ddiwethaf.'''
+
+[strings."itsa-account.doc-poa1"]
+hash = "63dbf2a1c4db"
+cy = '''Taliad cyntaf ar gyfrif'''
+
+[strings."itsa-account.doc-poa2"]
+hash = "067cec6664cd"
+cy = '''Ail daliad ar gyfrif'''
+
+[strings."itsa-account.doc-balancing"]
+hash = "f4691ec3c05f"
+cy = '''Taliad mantoli'''
+
+[strings."itsa-account.doc-new-charge"]
+hash = "e3efee2d8380"
+cy = '''Tâl newydd'''
+
+[strings."itsa-account.doc-return-charge"]
+hash = "4a95a818431a"
+cy = '''Tâl o’ch Ffurflen Dreth'''
+
+[strings."itsa-account.doc-amended-return-charge"]
+hash = "44583ace25c6"
+cy = '''Tâl o’ch Ffurflen Dreth ddiwygiedig'''
+
+[strings."itsa-account.doc-clearing"]
+hash = "78eb5e2c4602"
+cy = '''Cofnod clirio'''
+
+[strings."itsa-account.doc-payment"]
+hash = "7048f38b33f1"
+cy = '''Taliad'''
+
+[strings."itsa-account.doc-repayment"]
+hash = "4b385e7f9305"
+cy = '''Ad-daliad i chi'''
+
+[strings."itsa-account.method-bacs"]
+hash = "f792b746e7ef"
+cy = '''Trosglwyddiad banc (Bacs)'''
+
+[strings."itsa-account.method-faster-payments"]
+hash = "67beff1f6802"
+cy = '''Trosglwyddiad banc (Taliadau Cyflymach)'''
+
+[strings."itsa-account.method-chaps"]
+hash = "9d86a9afcf4c"
+cy = '''Trosglwyddiad banc (CHAPS)'''
+
+[strings."itsa-account.method-card"]
+hash = "04f636e53e56"
+cy = '''Cerdyn debyd neu gredyd'''
+
+[strings."itsa-account.method-direct-debit"]
+hash = "5a76fea85d2a"
+cy = '''Debyd Uniongyrchol'''
+
+[strings."itsa-account.method-cheque"]
+hash = "71665973a0c1"
+cy = '''Siec'''
+
+[strings."itsa-account.lead-overdue-since"]
+hash = "158e0d41b5c8"
+cy = '''Mae gennych {amount} yn hwyr, ers {date}. Talwch ef cyn gynted ag y gallwch: mae CThEF yn codi llog.'''
+
+[strings."itsa-account.lead-overdue"]
+hash = "ea29b42a8c13"
+cy = '''Mae gennych {amount} yn hwyr. Talwch ef cyn gynted ag y gallwch: mae CThEF yn codi llog.'''
+
+[strings."itsa-account.lead-payable"]
+hash = "beeff51f07b0"
+cy = '''Mae gennych {amount} i’w dalu erbyn {date}.'''
+
+[strings."itsa-account.lead-payable-soon"]
+hash = "f8379c55f634"
+cy = '''Mae gennych {amount} i’w dalu cyn bo hir.'''
+
+[strings."itsa-account.lead-pending"]
+hash = "51b0ccdf5103"
+cy = '''Nid oes dim yn ddyledus eto. Bydd {amount} yn ddyledus ar {date}.'''
+
+[strings."itsa-account.lead-pending-undated"]
+hash = "8164be94c36b"
+cy = '''Nid oes dim yn ddyledus eto. Bydd {amount} yn ddyledus yn nes ymlaen.'''
+
+[strings."itsa-account.lead-credit"]
+hash = "ffb83522efd2"
+cy = '''Nid oes arnoch ddim, ac mae gennych {amount} o gredyd gyda CThEF.'''
+
+[strings."itsa-account.lead-nothing-owed"]
+hash = "57f5cfa72b77"
+cy = '''Nid oes arnoch ddim.'''
+
+[strings."itsa-account.balance-read-failed"]
+hash = "7d2bcbab25b4"
+cy = '''Nid oedd modd darllen eich balans gan CThEF.'''
+
+[strings."itsa-account.refund-in-progress"]
+hash = "b14868000f3f"
+cy = '''Mae CThEF yn delio â’r ad-daliad y gofynnoch amdano: {amount}. Dilynwch ef yn'''
+
+[strings."itsa-account.show-history-of"]
+hash = "554d859bf83b"
+cy = '''Dangos hanes {charge}'''
+
+[strings."itsa-account.hide-history-of"]
+hash = "b8ddab4bf6ea"
+cy = '''Cuddio hanes {charge}'''
+
+[strings."itsa-account.charge-estimate"]
+hash = "caee1251bb99"
+cy = '''amcangyfrif, tan eich Ffurflen Dreth'''
+
+[strings."itsa-account.col-credit"]
+hash = "fb1875d0a5e8"
+cy = '''Credyd'''
+
+[strings."itsa-account.col-date"]
+hash = "99c40ab40592"
+cy = '''Dyddiad'''
+
+[strings."itsa-account.col-not-yet-used"]
+hash = "d9bf764f25e7"
+cy = '''Heb ei ddefnyddio eto'''
+
+[strings."itsa-account.charges-read-failed"]
+hash = "4a86ff1b511b"
+cy = '''Nid oedd modd darllen eich taliadau sy’n ddyledus gan CThEF.'''
+
+[strings."itsa-account.credits"]
+hash = "7e96b5c800df"
+cy = '''Taliadau ac ad-daliadau ar eich cyfrif'''
+
+[strings."itsa-account.col-interest-owed"]
+hash = "6c56e4e2b332"
+cy = '''Llog sy’n ddyledus'''
+
+[strings."itsa-account.payments-read-failed"]
+hash = "9414e696f394"
+cy = '''Nid oedd modd darllen eich taliadau gan CThEF.'''
+
+[strings."itsa-account.payment-reference"]
+hash = "737333f13c3e"
+cy = '''Cyfeirnod {reference}'''
+
+[strings."itsa-account.unmatched-submissions"]
+hash = "6c0ea4594dbf"
+cy = '''Fe anfonoch y ffigurau hyn, ac nid yw CThEF wedi’u paru â swm y mae’n ei gasglu drwy’ch cod treth:'''
+
+[strings."itsa-account.col-sent-on"]
+hash = "40f554a23d6b"
+cy = '''Anfonwyd ar'''
+
+[strings."itsa-account.col-figure"]
+hash = "1f5be66894e5"
+cy = '''Ffigur'''
+
+[strings."itsa-account.opt-out-read-failed"]
+hash = "d5c0e7d7ff83"
+cy = '''Nid oedd modd darllen gan CThEF a ydych wedi optio allan.'''
+
+[strings."itsa-account.coding-out-read-failed"]
+hash = "e20dfaa05d7a"
+cy = '''Nid oedd modd darllen y symiau a gesglir drwy’ch cod treth gan CThEF.'''
+
+[strings."itsa-account.lsp-point"]
+hash = "43acffd61193"
+cy = '''Pwynt cosb'''
+
+[strings."itsa-account.lsp-threshold"]
+hash = "62f90b97975f"
+cy = '''Pwynt cosb ar y trothwy'''
+
+[strings."itsa-account.lsp-charge"]
+hash = "532576c001dd"
+cy = '''Cosb ariannol'''
+
+[strings."itsa-account.lsp-active"]
+hash = "4eae7890b429"
+cy = '''Yn cyfrif tuag at gosb'''
+
+[strings."itsa-account.lsp-inactive"]
+hash = "e013d1206b87"
+cy = '''Nid yw’n cyfrif mwyach'''
+
+[strings."itsa-account.lpp1"]
+hash = "287aa8c06b78"
+cy = '''Cosb gyntaf am dalu’n hwyr'''
+
+[strings."itsa-account.lpp2"]
+hash = "59c3b7059e93"
+cy = '''Ail gosb am dalu’n hwyr'''
+
+[strings."itsa-account.lpp-accruing"]
+hash = "6def835cadea"
+cy = '''Yn dal i dyfu'''
+
+[strings."itsa-account.lpp-posted"]
+hash = "4d640df4f7ce"
+cy = '''Wedi’i chodi'''
+
+[strings."itsa-account.appeal-under"]
+hash = "9bdd5bb0976f"
+cy = '''Dan apêl'''
+
+[strings."itsa-account.appeal-upheld"]
+hash = "91d81baa4e6b"
+cy = '''Apêl wedi’i chadarnhau'''
+
+[strings."itsa-account.appeal-rejected"]
+hash = "0e42f4a5c668"
+cy = '''Apêl wedi’i gwrthod'''
+
+[strings."itsa-account.appeal-not-possible"]
+hash = "90dce79c0683"
+cy = '''Ni ellir apelio'''
+
+[strings."itsa-account.penalty-points-only"]
+hash = "e11619d89e97"
+cy = '''{points} o bwyntiau cosb gweithredol.'''
+
+[strings."itsa-account.penalties-read-failed"]
+hash = "c2a5179054d5"
+cy = '''Nid oedd modd darllen eich cosbau gan CThEF.'''
+
+[strings."itsa-account.col-type"]
+hash = "baaddf70fb5d"
+cy = '''Math'''
+
+[strings."itsa-account.col-periods"]
+hash = "b8ad482fff66"
+cy = '''Diweddariadau hwyr'''
+
+[strings."itsa-account.col-appeal"]
+hash = "b8b66bda14ac"
+cy = '''Apêl'''
+
+[strings."itsa-account.col-penalty-amount"]
+hash = "49e96d7cdf58"
+cy = '''Swm'''
+
+[strings."itsa-account.lpp-charge-for"]
+hash = "d8c9e15f1f94"
+cy = '''Treth ar gyfer {period}'''
+
+[strings."itsa-account.error-from-date"]
+hash = "25ff3a1f1011"
+cy = '''Rhowch y dyddiad o'''
+
+[strings."itsa-account.error-to-date"]
+hash = "52010f5e9d41"
+cy = '''Rhowch y dyddiad hyd at'''
+
+[strings."itsa-account.error-range-reversed"]
+hash = "d2a7c6bcb669"
+cy = '''Rhaid i’r dyddiad hyd at fod yr un fath â’r dyddiad o neu ar ei ôl'''
+
+[strings."itsa-account.error-range-too-long"]
+hash = "48b2ef7880ee"
+cy = '''Mae CThEF yn darllen 732 diwrnod ar y mwyaf ar y tro. Dewch â’r dyddiadau’n agosach at ei gilydd'''
+
+# == CIS deductions: each submission's buttons and HMRC's refusals ==
+
+[strings."itsa-cis.change-sent"]
+hash = "811600b7327e"
+cy = '''Newid eich misoedd a anfonwyd {date}'''
+
+[strings."itsa-cis.delete-sent"]
+hash = "c2e41b9d24a9"
+cy = '''Dileu eich misoedd a anfonwyd {date}'''
+
+[strings."itsa-cis.reject-duplicate-submission"]
+hash = "af45cb70f022"
+cy = '''Rydych eisoes wedi anfon didyniadau’r contractwr hwn ar gyfer y flwyddyn dreth hon. Newidiwch y misoedd a anfonwyd gennych yn lle hynny.'''
+
+[strings."itsa-cis.reject-duplicate-period"]
+hash = "9a73faf44229"
+cy = '''Mae’r un mis treth yn ymddangos fwy nag unwaith. Rhowch bob mis unwaith, yna anfonwch eto.'''
+
+[strings."itsa-cis.reject-unaligned-period"]
+hash = "4c5133e02d7b"
+cy = '''Mae mis y tu allan i’r flwyddyn dreth hon. Dewiswch fisoedd rhwng 6 Ebrill a 5 Ebrill y flwyddyn a lwythwyd gennych.'''
+
+[strings."itsa-cis.reject-deductions-date-range"]
+hash = "8f70b37fb720"
+cy = '''Nid yw mis yn rhedeg o’r 6ed o un mis i’r 5ed o’r nesaf. Dewiswch y mis eto o’r rhestr.'''
+
+[strings."itsa-cis.reject-date-range"]
+hash = "d0a082edface"
+cy = '''Mae CThEF yn cymryd didyniadau ar gyfer blwyddyn dreth gyfan, 6 Ebrill i 5 Ebrill. Llwythwch y flwyddyn eto ac anfonwch.'''
+
+[strings."itsa-cis.reject-deductions-amount"]
+hash = "a565257b389b"
+cy = '''Nid yw CThEF yn derbyn swm treth a dynnwyd. Rhowch bunnoedd a cheiniogau, 0 neu fwy, gyda dim mwy na dau le degol.'''
+
+[strings."itsa-cis.reject-cost-of-materials"]
+hash = "6c1098e4fb33"
+cy = '''Nid yw CThEF yn derbyn cost deunyddiau. Rhowch bunnoedd a cheiniogau, 0 neu fwy, gyda dim mwy na dau le degol.'''
+
+[strings."itsa-cis.reject-gross-amount-paid"]
+hash = "ec05ddc256da"
+cy = '''Nid yw CThEF yn derbyn swm gros a dalwyd. Rhowch bunnoedd a cheiniogau, 0 neu fwy, gyda dim mwy na dau le degol.'''
+
+[strings."itsa-cis.reject-contractor-name"]
+hash = "417f972875be"
+cy = '''Nid yw CThEF yn derbyn enw’r contractwr. Rhowch ef mewn 1 i 105 o nodau.'''
+
+[strings."itsa-cis.reject-employer-reference"]
+hash = "e4d0dc8964b6"
+cy = '''Nid yw CThEF yn derbyn cyfeirnod y cyflogwr. Rhowch dri rhif, slaes a hyd at naw nod arall, er enghraifft 123/AB56797.'''
+
+[strings."itsa-cis.reject-month-date"]
+hash = "6ab3c696f6a0"
+cy = '''Nid yw CThEF yn derbyn dyddiadau mis. Dewiswch y mis eto o’r rhestr.'''
+
+[strings."itsa-cis.reject-submission-id"]
+hash = "112f7985b74a"
+cy = '''Nid yw CThEF yn adnabod y didyniadau hyn. Llwythwch y flwyddyn eto, yna rhowch gynnig arall arni.'''
+
+[strings."itsa-cis.reject-source"]
+hash = "15bfce634cef"
+cy = '''Ni ddeallodd CThEF pa ddidyniadau i’w dangos. Llwythwch y flwyddyn eto.'''
+
+[strings."itsa-income.reject-not-found"]
+hash = "afde55874366"
+cy = '''Nid yw CThEF yn dal dim sy’n cyfateb i’r cais hwn. Llwythwch y flwyddyn eto i weld beth mae CThEF yn ei ddal, yna rhowch gynnig arall arni.'''
+
+[strings."itsa-income.reject-tax-year-format"]
+hash = "f38eb74f4f0d"
+cy = '''Nid yw CThEF yn derbyn y flwyddyn dreth. Dewiswch flwyddyn dreth o’r rhestr, yna anfonwch eto.'''
+
+# == CIS deductions: adding after the year ends, a change, the totals and the book's months ==
+
+[strings."itsa-cis.month-range"]
+hash = "ba318cc195ce"
+cy = '''{from} i {to}'''
+
+[strings."itsa-cis.amend-hint"]
+hash = "d715ad822a31"
+cy = '''Mae CThEF yn rhoi’r misoedd isod yn lle misoedd y cyflwyniad hwn. Bydd mis y byddwch yn ei dynnu yma yn cael ei ddileu yn CThEF pan fyddwch yn anfon.'''
+
+[strings."itsa-cis.add-after-year-end"]
+hash = "2ea595fd31a4"
+cy = '''Mae CThEF yn cymryd didyniadau contractwr ar gyfer {year} pan ddaw’r flwyddyn dreth i ben ar 5 Ebrill {end}. Gallwch eu hychwanegu o 6 Ebrill.'''
+
+[strings."itsa-cis.totals-materials"]
+hash = "b6d546451b97"
+cy = '''Treth a dynnwyd {deduction} ar dâl gros o {gross}, gyda deunyddiau o {materials}.'''
+
+[strings."itsa-cis.error-deduction"]
+hash = "7bd7fcfe0f7c"
+cy = '''Rhowch y dreth a dynnwyd ar gyfer mis {n}, neu 0'''
+
+[strings."itsa-cis.delete-confirm-own"]
+hash = "45b437df0e6b"
+cy = '''Dileu eich misoedd gan {name}? Ni fydd CThEF yn eu dal mwyach. Mae’r misoedd a adroddodd {name} i CThEF yn aros.'''
+
+[strings."itsa-cis.book-pick-paid"]
+hash = "a700d25124a4"
+cy = '''Mae gan eich llyfr ddidyniadau gan y contractwyr hyn. Pob mis yw’r mis y talodd y contractwr, lle mae derbynneb yn eich llyfr yn cario rhif yr anfoneb, neu ddyddiad yr anfoneb fel arall. Dewiswch un i lenwi’r ffurflen, yna ychwanegwch ei gyfeirnod cyflogwr.'''
+
+[strings."ch-tax-return.the-supplementary-page-ct600a-for-loans-cb3287"]
+hash = "cb328720749e"
+cy = '''Y dudalen atodol CT600A, ar gyfer benthyciadau i gyfranogwyr. Caiff benthyciad a wnaed ar neu ar ôl 6 Ebrill 2026 ei ffeilio ar 33.75%, nid y gyfradd ddiweddarach o 35.75%, oherwydd mai dim ond 33.75% y mae rheolau ar-lein CThEF yn eu derbyn nes iddynt symud i RIM V1.995; mae’r ffurflen wedyn yn dangos llai o dreth nag sy’n ddyledus, felly diwygiwch hi pan fydd CThEF yn derbyn 35.75%.'''
+
+[strings."ch-tax-return.an-amended-return-for-a-period-7e8686"]
+hash = "7e8686028157"
+cy = '''Ffurflen ddiwygiedig ar gyfer cyfnod a ffeiliwyd eisoes drwy Submit.'''
+
+[strings."ch-tax-return.income-other-than-trading-profits-and-117a0c"]
+hash = "117a0cec9b07"
+cy = '''Incwm heblaw elw masnachu a llog: incwm busnes eiddo, enillion trethadwy, difidendau gan gwmnïau nad ydynt yn y DU, taliadau blynyddol, enillion anfasnachu ar asedau sefydlog anniriaethol, elw Treth Tunelledd ac incwm arall (blychau 175, 180 a 190 i 230).'''
+
+[strings."ch-tax-return.deductions-other-than-trading-losses-and-36fdbf"]
+hash = "36fdbf242165"
+cy = '''Didyniadau heblaw colledion masnachu a rhoddion cymwys: colledion ar gyfranddaliadau heb eu dyfynnu, treuliau rheoli, colledion busnes eiddo, diffygion a cholledion anfasnachu, lwfansau cyfalaf anfasnachu a rhyddhad grŵp (blychau 240 i 265, 290, 310 a 312).'''
+
+[strings."ch-tax-return.reliefs-and-credits-in-terms-of-7c4e95"]
+hash = "7c4e95b92c1e"
+cy = '''Rhyddhadau a chredydau o ran treth: Rhyddhad Treth Buddsoddi Cymunedol, Rhyddhad Trethiant Dwbl, rhyddhad cyfradd sylfaenol, Treth Gorfforaeth Ymlaen Llaw, a chredydau treth ymchwil a datblygu, creadigol, adfer tir, sicrwydd bywyd a blwyddyn gyntaf, gydag ad-daliadau treth grŵp a chredydau a ildiwyd (blychau 445 i 465, 530 i 580 a 610 i 615).'''
+
+[strings."ch-tax-return.research-and-development-creatives-land-remediation-095fe7"]
+hash = "095fe7e78638"
+cy = '''Gwariant uwch ar ymchwil a datblygu, gwaith creadigol, adfer tir ac ymchwil brechlynnau (blychau 650 i 685).'''
+
+[strings."ch-tax-return.capital-allowances-other-than-the-annual-cfcb94"]
+hash = "cfcb94307f1c"
+cy = '''Lwfansau cyfalaf heblaw’r lwfans buddsoddi blynyddol, treuliau llawn, y prif gronfa a’r gronfa cyfradd arbennig a lwfansau blwyddyn gyntaf: strwythurau ac adeiladau, adnewyddu safleoedd busnes, yr uwch-ddidyniad, ardaloedd menter, mannau gwefru cerbydau trydan a cherbydau allyriadau sero (blychau 691, 692, 711 i 730, 736 i 755, 765 a 770 i 772).'''
+
+[strings."ch-tax-return.a-company-in-a-group-that-374250"]
+hash = "37425042ec32"
+cy = '''Cwmni mewn grŵp nad yw’n fach, gyda chwmnïau grŵp 51%, sy’n talu fesul rhandaliadau chwarterol neu mewn trefniant talu grŵp, neu sy’n ildio colledion fel rhyddhad grŵp (blychau 60, 625 i 635, 785 a 795 i 855).'''
+
+[strings."ch-tax-return.banks-building-societies-and-insurance-companies-da5e7b"]
+hash = "da5e7b03365a"
+cy = '''Banciau, cymdeithasau adeiladu a chwmnïau yswiriant, masnachau ffens gylch, elw a masnachu yng Ngogledd Iwerddon, Cwmnïau Tramor a Reolir, yr ardoll fanc a’r gordal banc, Treth Datblygwyr Eiddo Preswyl, a’r ardollau ynni (blychau 150, 320, 325, 490 i 505, 616 i 618, 986 a 987).'''
+
+[strings."ch-tax-return.estimated-figures-a-notice-of-an-290878"]
+hash = "2908782f46c4"
+cy = '''Ffigurau amcangyfrifedig, hysbysiad am gynllun osgoi, addasiad neu esemptiad prisio trosglwyddo, hawliad sy’n effeithio ar gyfnod cynharach, asedau anniriaethol a ddibrisiwyd neu a werthwyd, breindaliadau trawsffiniol, Bwyta Allan i Helpu Allan a thaliadau cymorth coronafeirws (blychau 45, 55, 65, 70, 75, 471 i 474, 526, 640, 645 a 647).'''

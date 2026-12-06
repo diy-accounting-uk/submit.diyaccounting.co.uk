@@ -119,6 +119,12 @@ export function setOperatorFeaturesOn(on) {
 // gives its own bundle read, so a page waiting on it goes on.
 export const BUNDLE_READ_TIMEOUT_MS = 8000;
 
+// window.fetchWithIdToken once submit.js has defined it; until then a page waits for submit-ready.
+function whenFetchWithIdToken() {
+  if (typeof window.fetchWithIdToken === "function") return Promise.resolve();
+  return new Promise((resolve) => document.addEventListener("submit-ready", resolve, { once: true }));
+}
+
 // The read's answer, or a rejection once the time limit passes without one.
 async function withinBundleReadTimeLimit(read) {
   let timer;
@@ -146,14 +152,18 @@ export async function readBundleResponse() {
     return null;
   }
   if (!idToken) return null;
+  // Both reads go through fetchWithIdToken, which refreshes an expired session before it sends:
+  // request-cache waits for submit.js to define it, and the direct read waits for submit-ready.
   const requestCache = window.requestCache;
   const read =
     requestCache && typeof requestCache.getJSON === "function"
       ? requestCache.getJSON("/api/v1/bundle", { ttlMs: 5000, init: { headers: { Authorization: `Bearer ${idToken}` } } })
-      : window.fetchWithIdToken("/api/v1/bundle", {}).then((response) => {
-          if (!response.ok) throw Object.assign(new Error(`Request failed with status ${response.status}`), { status: response.status });
-          return response.json();
-        });
+      : whenFetchWithIdToken()
+          .then(() => window.fetchWithIdToken("/api/v1/bundle", {}))
+          .then((response) => {
+            if (!response.ok) throw Object.assign(new Error(`Request failed with status ${response.status}`), { status: response.status });
+            return response.json();
+          });
   const response = await withinBundleReadTimeLimit(read);
   rememberAccountSettings(response?.settings);
   return response;

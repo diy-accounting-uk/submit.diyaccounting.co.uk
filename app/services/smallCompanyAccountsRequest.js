@@ -9,6 +9,9 @@
 import {
   SMALL_COMPANY_BALANCE_SHEET_LINES,
   SMALL_COMPANY_OPTIONAL_BALANCE_SHEET_LINES,
+  withOptionalProfitAndLossLines,
+  SECURED_CREDITOR_LINES,
+  exceptionalItemLinesOf,
   SMALL_COMPANY_POLICY_FIELDS,
   balanceSheetBreakdownProblems,
   PROFIT_AND_LOSS_FORMATS,
@@ -94,7 +97,8 @@ function readBalanceSheetYear(values, label, errorMessages) {
 }
 
 function readProfitAndLossYear(values, format, label, errorMessages) {
-  const figures = readFigures(values, profitAndLossLinesOf(format), label, errorMessages);
+  const stated = withOptionalProfitAndLossLines(values && typeof values === "object" ? values : undefined, format);
+  const figures = readFigures(stated, profitAndLossLinesOf(format), label, errorMessages);
   if (allFinite(figures)) {
     for (const problem of profitAndLossProblemsOf(figures, format)) errorMessages.push(`${label}: ${problem}`);
   }
@@ -170,6 +174,151 @@ function readControllingParty(values, errorMessages) {
   const name = readOptionalText(values.name, "smallCompany.controllingParty.name", errorMessages);
   if (values.ultimate === true && !name) errorMessages.push("Missing smallCompany.controllingParty.name");
   return { ultimate: values.ultimate === true, ...(name ? { name } : {}) };
+}
+
+// A whole number of pounds that is not negative, or undefined when the field is absent.
+function readOptionalPounds(raw, label, errorMessages) {
+  if (raw === undefined || raw === null || raw === "") return undefined;
+  const numeric = Number(raw);
+  if (!Number.isInteger(numeric) || numeric < 0) {
+    errorMessages.push(`Invalid ${label} - must be a whole number of pounds, not negative`);
+    return undefined;
+  }
+  return numeric;
+}
+
+function readObject(values, label, errorMessages) {
+  if (values === undefined || values === null) return undefined;
+  if (typeof values !== "object" || Array.isArray(values)) {
+    errorMessages.push(`Invalid ${label} - must be an object`);
+    return undefined;
+  }
+  return values;
+}
+
+// The exceptional items (Schedule 1 paragraph 61(2)), each on a profit and loss line of the format,
+// at most one a line, with an amount the line's own figure bounds and a description of its nature.
+function readExceptionalItems(values, currentProfitAndLoss, format, errorMessages) {
+  if (values === undefined || values === null) return undefined;
+  if (!Array.isArray(values) || values.length === 0) {
+    errorMessages.push("Invalid smallCompany.exceptionalItems - must be a list of {line, description, amount}");
+    return undefined;
+  }
+  const allowed = PROFIT_AND_LOSS_FORMATS.includes(format) ? exceptionalItemLinesOf(format) : [];
+  const lines = new Set();
+  return values.map((row, index) => {
+    const label = `smallCompany.exceptionalItems[${index}]`;
+    const line = row?.line;
+    if (!allowed.includes(line)) errorMessages.push(`Invalid ${label}.line - must be one of ${allowed.join(", ")}`);
+    else if (lines.has(line)) errorMessages.push(`${label}.line names ${line} again: give each profit and loss line one exceptional item`);
+    lines.add(line);
+    const amount = readOptionalPounds(row?.amount, `${label}.amount`, errorMessages);
+    if (amount === undefined) errorMessages.push(`Missing ${label}.amount`);
+    else if (allowed.includes(line) && Number.isFinite(currentProfitAndLoss?.[line]) && amount > currentProfitAndLoss[line]) {
+      errorMessages.push(
+        `${label}.amount (${amount}) must not be more than the profit and loss account's ${line} (${currentProfitAndLoss[line]})`,
+      );
+    }
+    const description = requiredText(row?.description, `${label}.description`, errorMessages);
+    return { line, description, amount };
+  });
+}
+
+// The related party transactions (Schedule 1 paragraph 66(2)): each with the nature of the
+// relationship, a description of the transaction and its amount.
+function readRelatedPartyTransactions(values, errorMessages) {
+  if (values === undefined || values === null) return undefined;
+  if (!Array.isArray(values) || values.length === 0) {
+    errorMessages.push("Invalid smallCompany.relatedPartyTransactions - must be a list of {relationship, description, amount}");
+    return undefined;
+  }
+  return values.map((row, index) => {
+    const label = `smallCompany.relatedPartyTransactions[${index}]`;
+    const relationship = requiredText(row?.relationship, `${label}.relationship`, errorMessages);
+    const description = requiredText(row?.description, `${label}.description`, errorMessages);
+    const amount = readOptionalPounds(row?.amount, `${label}.amount`, errorMessages);
+    if (amount === undefined) errorMessages.push(`Missing ${label}.amount`);
+    return { relationship, description, amount };
+  });
+}
+
+// The debts secured on the company's assets, one row for each creditor line that holds any
+// (Schedule 1 paragraph 55(2)): the line, the amount, which the line's own figure bounds, and the
+// security given.
+function readSecuredDebts(values, currentBalanceSheet, errorMessages) {
+  if (values === undefined || values === null) return undefined;
+  if (!Array.isArray(values) || values.length === 0) {
+    errorMessages.push("Invalid smallCompany.securedDebts - must be a list of {line, amount, security}");
+    return undefined;
+  }
+  const lines = new Set();
+  const rows = values.map((row, index) => {
+    const label = `smallCompany.securedDebts[${index}]`;
+    const line = row?.line;
+    if (!Object.hasOwn(SECURED_CREDITOR_LINES, line)) {
+      errorMessages.push(`Invalid ${label}.line - must be one of ${Object.keys(SECURED_CREDITOR_LINES).join(", ")}`);
+    } else if (lines.has(line)) {
+      errorMessages.push(`${label}.line names ${line} again: give each creditor line one row`);
+    }
+    lines.add(line);
+    const amount = readOptionalPounds(row?.amount, `${label}.amount`, errorMessages);
+    if (amount === undefined) errorMessages.push(`Missing ${label}.amount`);
+    else if (Object.hasOwn(SECURED_CREDITOR_LINES, line) && amount > (currentBalanceSheet[line] ?? 0)) {
+      errorMessages.push(
+        `${label}.amount (${amount}) must not be more than the balance sheet's ${line} (${currentBalanceSheet[line] ?? 0})`,
+      );
+    }
+    const security = requiredText(row?.security, `${label}.security`, errorMessages);
+    return { line, amount, security };
+  });
+  return rows;
+}
+
+/**
+ * The Schedule 1 notes of a small company: creditors due after more than five years, secured debts,
+ * exceptional items, events after the period, the parent undertaking, related party transactions
+ * and dividends. Each is left out when the request leaves it out.
+ */
+function readScheduleOneNotes(section, { currentBalanceSheet, currentProfitAndLoss, profitAndLossFormat }, errorMessages) {
+  const notes = {};
+  const creditorsAfterFiveYears = readOptionalPounds(
+    section.creditorsAfterFiveYears,
+    "smallCompany.creditorsAfterFiveYears",
+    errorMessages,
+  );
+  if (creditorsAfterFiveYears !== undefined) {
+    if (Number.isFinite(currentBalanceSheet.creditorsAfterOneYear) && creditorsAfterFiveYears > currentBalanceSheet.creditorsAfterOneYear) {
+      errorMessages.push(
+        `smallCompany.creditorsAfterFiveYears (${creditorsAfterFiveYears}) must not be more than creditorsAfterOneYear (${currentBalanceSheet.creditorsAfterOneYear})`,
+      );
+    }
+    notes.creditorsAfterFiveYears = creditorsAfterFiveYears;
+  }
+  const securedDebts = readSecuredDebts(section.securedDebts, currentBalanceSheet, errorMessages);
+  if (securedDebts) notes.securedDebts = securedDebts;
+  const exceptionalItems = readExceptionalItems(section.exceptionalItems, currentProfitAndLoss, profitAndLossFormat, errorMessages);
+  if (exceptionalItems) notes.exceptionalItems = exceptionalItems;
+  const relatedPartyTransactions = readRelatedPartyTransactions(section.relatedPartyTransactions, errorMessages);
+  if (relatedPartyTransactions) notes.relatedPartyTransactions = relatedPartyTransactions;
+  const eventsAfterPeriod = readOptionalText(section.eventsAfterPeriod, "smallCompany.eventsAfterPeriod", errorMessages);
+  if (eventsAfterPeriod) notes.eventsAfterPeriod = eventsAfterPeriod;
+  const parent = readObject(section.parentUndertaking, "smallCompany.parentUndertaking", errorMessages);
+  if (parent) {
+    const name = requiredText(parent.name, "smallCompany.parentUndertaking.name", errorMessages);
+    const registeredOffice = requiredText(parent.registeredOffice, "smallCompany.parentUndertaking.registeredOffice", errorMessages);
+    if (name && registeredOffice) notes.parentUndertaking = { name, registeredOffice };
+  }
+  const dividends = readObject(section.dividends, "smallCompany.dividends", errorMessages);
+  if (dividends) {
+    const declared = readOptionalPounds(dividends.declared, "smallCompany.dividends.declared", errorMessages);
+    const unpaidAtPeriodEnd = readOptionalPounds(dividends.unpaidAtPeriodEnd, "smallCompany.dividends.unpaidAtPeriodEnd", errorMessages);
+    if (declared === undefined) errorMessages.push("Missing smallCompany.dividends.declared");
+    if (declared !== undefined && unpaidAtPeriodEnd !== undefined && unpaidAtPeriodEnd > declared) {
+      errorMessages.push(`smallCompany.dividends.unpaidAtPeriodEnd (${unpaidAtPeriodEnd}) must not be more than declared (${declared})`);
+    }
+    if (declared !== undefined) notes.dividends = { declared, ...(unpaidAtPeriodEnd ? { unpaidAtPeriodEnd } : {}) };
+  }
+  return notes;
 }
 
 function readShareCapital(values, calledUpShareCapital, errorMessages) {
@@ -279,6 +428,7 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
     if (text) policies[field] = text;
   }
   const controllingParty = readControllingParty(section.controllingParty, errorMessages);
+  const scheduleOneNotes = readScheduleOneNotes(section, { currentBalanceSheet, currentProfitAndLoss, profitAndLossFormat }, errorMessages);
   const directorsAdvances = readDirectorsAdvances(section.directorsAdvances, "smallCompany.directorsAdvances", errorMessages, {
     directorNames: directors,
     amountsOwedByDirectors: currentBalanceSheet.amountsOwedByDirectors ?? 0,
@@ -314,6 +464,7 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
     ...(commitments ? { commitments } : {}),
     ...policies,
     ...(controllingParty ? { controllingParty } : {}),
+    ...scheduleOneNotes,
     ...(directorsAdvances?.length ? { directorsAdvances } : {}),
     ...(directorsGuarantees?.length ? { directorsGuarantees } : {}),
     statementsAccepted: statements,

@@ -121,8 +121,11 @@ async function servePage(page, target) {
       contentType: "application/javascript",
       body: `
         import "/lib/utils/dom-utils.js";
-        window.authorizedFetch = (url, options) => fetch(url, options);
+        window.fetchWithIdToken = (url, options) => fetch(url, options);
+        window.authorizedFetch = window.fetchWithIdToken;
         window.getGovClientHeaders = async () => ({});
+        window.__submitReady__ = true;
+        document.dispatchEvent(new CustomEvent("submit-ready"));
       `,
     });
   });

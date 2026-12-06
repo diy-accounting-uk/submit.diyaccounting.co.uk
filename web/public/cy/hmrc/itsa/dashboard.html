@@ -114,6 +114,21 @@
             >
           </div>
           <p id="yearTokenCost" class="hint"></p>
+          <div id="yearToDate" style="display: none">
+            <h3 data-i18n="itsa-dashboard.year-to-date-757fd1">Y flwyddyn hyd yn hyn</h3>
+            <p id="yearToDateTaxYear" class="hint"></p>
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th data-i18n="itsa-dashboard.business-76f68a" scope="col">Busnes</th>
+                  <th data-i18n="itsa-dashboard.income-51595d" scope="col" class="money-column">Incwm</th>
+                  <th data-i18n="itsa-dashboard.expenses-d31141" scope="col" class="money-column">Treuliau</th>
+                  <th data-i18n="itsa-dashboard.profit-or-loss-ef75f9" scope="col" class="money-column">Elw neu golled</th>
+                </tr>
+              </thead>
+              <tbody id="yearToDateRows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -233,7 +248,19 @@
             <a data-i18n="itsa-dashboard.go-to-other-income-ea3e41" href="income.html" class="secondary-button">Ewch i’r incwm arall</a>
           </div>
           <div class="dashboard-step">
-            <h2 data-i18n="itsa-dashboard.11-losses-and-claims-c5aa7e">11. Colledion a hawliadau</h2>
+            <h2 data-i18n="itsa-dashboard.11-income-tax-reliefs-and-benefits-fc8be4">
+              11. Rhyddhad Treth Incwm a budd-daliadau (CThEF, rhagolwg)
+            </h2>
+            <p data-i18n="itsa-dashboard.record-pension-contributions-gift-aid-state-40821a">
+              Cofnodwch gyfraniadau pensiwn, Rhodd Cymorth, budd-daliadau’r wladwriaeth a’r Tâl Budd-dal Plant Incwm Uchel ar gyfer y
+              flwyddyn dreth, fel bod cyfrifiad CThEF yn eu cynnwys.
+            </p>
+            <a data-i18n="itsa-dashboard.go-to-reliefs-and-benefits-d0fee8" href="reliefs.html" class="secondary-button"
+              >Ewch i ryddhad a budd-daliadau</a
+            >
+          </div>
+          <div class="dashboard-step">
+            <h2 data-i18n="itsa-dashboard.12-losses-and-claims-03617d">12. Colledion a hawliadau</h2>
             <p data-i18n="itsa-dashboard.applies-if-the-picked-business-made-9d6ccc" class="applicability">
               Yn berthnasol os gwnaeth y busnes a ddewiswyd golled eleni, neu os yw’n cario un o flwyddyn gynharach. Mae colled pob busnes
               yn cael ei chario ymlaen yn yr un ffordd; gall unig fasnachwr hefyd ei chario i’r ochr neu’n ôl.
@@ -243,7 +270,7 @@
             >
           </div>
           <div class="dashboard-step">
-            <h2 data-i18n="itsa-dashboard.12-tax-liability-adjustments-9f1573">12. Addasiadau i’r rhwymedigaeth dreth</h2>
+            <h2 data-i18n="itsa-dashboard.13-tax-liability-adjustments-9c177f">13. Addasiadau i’r rhwymedigaeth dreth</h2>
             <p data-i18n="itsa-dashboard.applies-only-if-a-carry-back-8c0ea9" class="applicability">
               Yn berthnasol dim ond os gwnaed hawliad i gario’n ôl yn Colledion a Hawliadau. Dyma ail hanner yr hawliad hwnnw - mae’n dweud
               wrth CThEF beth mae’r cario’n ôl yn ei arbed.
@@ -256,7 +283,7 @@
             >
           </div>
           <div class="dashboard-step">
-            <h2 data-i18n="itsa-dashboard.13-tax-calculation-8669da">13. Cyfrifiad treth</h2>
+            <h2 data-i18n="itsa-dashboard.14-tax-calculation-193d3c">14. Cyfrifiad treth</h2>
             <p data-i18n="itsa-dashboard.request-a-calculation-and-see-what-43966a">
               Gofynnwch am gyfrifiad a gweld beth sy’n ddyledus ar gyfer y flwyddyn dreth, gydag un rhes ar gyfer pob busnes.
             </p>
@@ -265,7 +292,7 @@
             >
           </div>
           <div class="dashboard-step">
-            <h2 data-i18n="itsa-dashboard.14-final-declaration-d0bced">14. Datganiad terfynol</h2>
+            <h2 data-i18n="itsa-dashboard.15-final-declaration-0060cc">15. Datganiad terfynol</h2>
             <p data-i18n="itsa-dashboard.read-the-calculation-again-confirm-it-790d63">
               Darllenwch y cyfrifiad eto, cadarnhewch ei fod yn gyflawn ac yn gywir ar gyfer pob busnes, a chyflwynwch y Ffurflen Dreth.
             </p>
@@ -275,7 +302,7 @@
           </div>
 
           <div class="dashboard-step">
-            <h2 data-i18n="itsa-dashboard.15-your-income-tax-account-b4b806">15. Eich cyfrif Treth Incwm</h2>
+            <h2 data-i18n="itsa-dashboard.16-your-income-tax-account-2dd8fe">16. Eich cyfrif Treth Incwm</h2>
             <p data-i18n="itsa-dashboard.see-what-you-owe-hmrc-and-469c65">
               Gweld beth sydd arnoch i CThEF a phryd, eich taliadau dyledus fesul blwyddyn dreth, eich taliadau a sut y gwnaeth CThEF eu
               dyrannu, ac unrhyw gosbau.
@@ -322,11 +349,13 @@
     <script src="../../../lib/form-errors.js"></script>
     <script src="../../../lib/hmrc-scope-check.js"></script>
     <script type="module" src="../../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../../lib/services/itsa-add-ons-service.js"></script>
     <script src="../../../widgets/entitlement-status.js"></script>
     <script src="../../../widgets/auth-status.js"></script>
     <script src="../../../widgets/status-messages.js"></script>
     <script src="../../../widgets/signed-out-panel.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../../lib/itsa-add-on-rejections.js"></script>
     <script src="../../../hmrc/itsa/dashboard.page.js"></script>
   </body>
 </html>

@@ -847,7 +847,7 @@ describe("the going concern basis of a micro-entity's accounts", () => {
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 
-  test("states a material uncertainty after the basis, in the director's words tagged as the going concern statement", () => {
+  test("states a material uncertainty after the basis, in the director's words tagged as the uncertainties over going concern status", () => {
     const xhtml = buildMicroEntityAccounts({
       ...SAMPLE_INPUT,
       goingConcernBasis: "material-uncertainty",
@@ -855,10 +855,11 @@ describe("the going concern basis of a micro-entity's accounts", () => {
     });
     expect(xhtml).toContain(BASIS);
     expect(xhtml).toMatch(
-      /may cast significant doubt on the company's ability to continue as a going concern: <ix:nonNumeric name="core:DescriptionGoing-concernStatus" contextRef="[^"]+">The company's one customer ends its contract in March\.<\/ix:nonNumeric>/,
+      /may cast significant doubt on the company's ability to continue as a going concern: <ix:nonNumeric name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="[^"]+">The company's one customer ends its contract in March\.<\/ix:nonNumeric>/,
     );
     expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("true");
-    expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionGoing-concernStatus");
+    expect(factNames(xhtml)).not.toContain("core:DescriptionGoing-concernStatus");
+    expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus");
     expect(ixbrlStructureProblems(xhtml)).toEqual([]);
   });
 

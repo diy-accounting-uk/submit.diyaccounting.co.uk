@@ -60,6 +60,7 @@ test.describe("Submission cost widget", () => {
   async function setupRoutes(page, { loggedIn = true, bundleResponse = null, buttonDisabled = false } = {}) {
     if (loggedIn) {
       await page.addInitScript(() => {
+        window.fetchWithIdToken = (url, init) => fetch(url, init);
         try {
           localStorage.setItem("cognitoIdToken", "mock-id-token");
         } catch {}

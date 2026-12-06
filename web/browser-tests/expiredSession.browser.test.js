@@ -91,3 +91,50 @@ for (const pagePath of ["bundles.html", "index.html"]) {
     expect(stored).toEqual([null, null, null]);
   });
 }
+
+for (const pagePath of ["bundles.html", "index.html"]) {
+  test(`${pagePath} with an expired sign-in and a refresh token refreshes before the bundle reads, so none answers 401`, async ({
+    page,
+  }) => {
+    const freshJwt = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${b64url({ sub: "user1", exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
+    const bundleAnswers = [];
+    await page.addInitScript(
+      ({ jwt, email }) => {
+        try {
+          if (sessionStorage.getItem("expiredSeeded")) return;
+          sessionStorage.setItem("expiredSeeded", "1");
+          localStorage.setItem("cognitoIdToken", jwt);
+          localStorage.setItem("cognitoAccessToken", jwt);
+          localStorage.setItem("cognitoRefreshToken", "refresh-token");
+          localStorage.setItem("userInfo", JSON.stringify({ sub: "user1", email }));
+        } catch {}
+      },
+      { jwt: expiredJwt, email: SIGNED_IN_EMAIL },
+    );
+    await serveRealSite(page);
+    await page.route(`${SITE_ORIGIN}/api/v1/cognito/token`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ accessToken: freshJwt, idToken: freshJwt, refreshToken: "refresh-token-2" }),
+      }),
+    );
+    // As API Gateway's JWT authorizer does: a dead token is answered 401.
+    await page.route(`${SITE_ORIGIN}/api/v1/bundle`, (route) => {
+      const sentDead = (route.request().headers()["authorization"] || "").includes(expiredJwt);
+      bundleAnswers.push(sentDead ? 401 : 200);
+      return route.fulfill({
+        status: sentDead ? 401 : 200,
+        contentType: "application/json",
+        body: JSON.stringify(sentDead ? { message: "Unauthorized" } : { bundles: [], tokensRemaining: 0 }),
+      });
+    });
+
+    await page.goto(`${SITE_ORIGIN}/${pagePath}`, { waitUntil: "domcontentloaded" });
+    await page.waitForLoadState("networkidle");
+
+    expect(bundleAnswers.length).toBeGreaterThan(0);
+    expect(bundleAnswers).not.toContain(401);
+    expect(await page.evaluate(() => localStorage.getItem("cognitoIdToken"))).toBe(freshJwt);
+  });
+}

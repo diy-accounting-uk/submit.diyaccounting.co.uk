@@ -16,6 +16,8 @@ import {
   smallCompanyLinesFromOpeningBalance,
   smallCompanyLinesFromPublishedBalanceSheet,
   roundSmallCompanyBalanceSheet,
+  scheduleOneNotesFromRegisters,
+  smallCompanyFormat1ProfitAndLossFromResults,
 } from "@app/services/smallCompanyAccountsFromResults.js";
 import { smallCompanyProfitAndLossFromPublishedAccount } from "@app/services/ct600Figures.js";
 import { buildSmallCompanyAccounts, format2ProfitAndLossProblems, profitAndLossProblems } from "@app/services/smallCompanyAccountsIxbrl.js";
@@ -285,5 +287,137 @@ describe("an overdrawn directors' loan account in a Company book", () => {
       expect(() => smallCompanyAccountsFromResults(book, results, scenario)).toThrow(/names no director/);
       expect(() => microEntityAccountsFromResults(book, results, scenario)).toThrow(/names no director/);
     });
+  });
+});
+
+describe("the registers of a Company book fill the Schedule 1 notes", () => {
+  const withRegisters = async () => {
+    const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
+    const { periodStart, periodEnd } = await deriveSmallCompanyAccounts({ book, lines });
+    const registered = {
+      ...book,
+      charges: [{ chargeDate: periodStart, description: "the freehold at 1 Test Street", valuation: 250000, holder: "the lending bank" }],
+      dividends: [
+        { boardMeetingDate: periodEnd, amount: 4000.4 },
+        { boardMeetingDate: "2001-01-01", amount: 999 },
+      ],
+    };
+    return { book: registered, lines, periodStart, periodEnd };
+  };
+
+  test("a book with a charge and a dividend fills both notes", async () => {
+    const session = await withRegisters();
+    const accounts = await deriveSmallCompanyAccounts({ book: session.book, lines: session.lines });
+    const security = "A charge over the freehold at 1 Test Street held by the lending bank.";
+    const { bankLoansOverdrafts = 0 } = accounts.balanceSheet.currentYear;
+    expect(accounts.securedDebts).toEqual([
+      ...(bankLoansOverdrafts > 0 ? [{ line: "bankLoansOverdrafts", amount: bankLoansOverdrafts, security }] : []),
+      { line: "creditorsAfterOneYear", amount: 45000, security },
+    ]);
+    expect(accounts.dividends).toEqual({ declared: 4000 });
+    expect(accounts.notes.join(" ")).toContain("register of charges");
+    expect(accounts.notes.join(" ")).toContain("dividends register");
+  });
+
+  test("a charge secures the bank overdraft within one year as well as the creditors after one year", () => {
+    const book = { charges: [{ description: "all the company's assets", holder: "the bank" }] };
+    const { notes } = scheduleOneNotesFromRegisters(
+      book,
+      { bankLoansOverdrafts: 2500, creditorsAfterOneYear: 9000, amountsOwedToDirectors: 1000 },
+      "2025-04-01",
+      "2026-03-31",
+    );
+    const security = "A charge over all the company's assets held by the bank.";
+    expect(notes.securedDebts).toEqual([
+      { line: "bankLoansOverdrafts", amount: 2500, security },
+      { line: "creditorsAfterOneYear", amount: 8000, security },
+    ]);
+  });
+
+  test("the part of the dividends unpaid at the period end is the dividends creditor's closing balance, at most what was declared", () => {
+    const book = { dividends: [{ boardMeetingDate: "2026-03-01", amount: 4000 }] };
+    const unpaid = (dividendsDueAtPeriodEnd) =>
+      scheduleOneNotesFromRegisters(book, {}, "2025-04-01", "2026-03-31", { dividendsDueAtPeriodEnd }).notes.dividends;
+    expect(unpaid(1500)).toEqual({ declared: 4000, unpaidAtPeriodEnd: 1500 });
+    expect(unpaid(9000)).toEqual({ declared: 4000, unpaidAtPeriodEnd: 4000 });
+    expect(unpaid(0)).toEqual({ declared: 4000 });
+  });
+
+  test("a book with neither register leaves both notes to the director", async () => {
+    const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
+    const accounts = await deriveSmallCompanyAccounts({ book: { ...book, charges: [], dividends: [] }, lines });
+    expect(accounts.securedDebts).toBeUndefined();
+    expect(accounts.dividends).toBeUndefined();
+  });
+
+  test("the notes the registers fill print in the accounts with their facts", async () => {
+    const session = await withRegisters();
+    const accounts = await deriveSmallCompanyAccounts({ book: session.book, lines: session.lines });
+    const xhtml = buildSmallCompanyAccounts({
+      companyNumber: accounts.companyNumber,
+      companyName: accounts.companyName,
+      registeredOffice: { addressLine1: "1 Test Street", cityOrTown: "London", postalCode: "EC1A 1AA" },
+      periodStart: accounts.periodStart,
+      periodEnd: accounts.periodEnd,
+      averageNumberOfEmployees: accounts.averageNumberOfEmployees,
+      principalActivity: "Software",
+      accountingPolicies: "Prepared under FRS 102 section 1A.",
+      directors: accounts.directors,
+      directorName: accounts.directorName,
+      dateOfApproval: "2026-09-01",
+      balanceSheet: { current: accounts.balanceSheet.currentYear, prior: accounts.balanceSheet.priorYear },
+      profitAndLoss: { current: accounts.profitAndLoss.currentYear },
+      fixedAssetNote: accounts.fixedAssetNote,
+      directorsAdvances: accounts.directorsAdvances.map((advance) => ({ ...advance, terms: "Interest free" })),
+      securedDebts: accounts.securedDebts,
+      dividends: accounts.dividends,
+    });
+    expect(xhtml).toContain('name="core:LiabilitiesSecuredByAssets"');
+    expect(xhtml).toContain('name="core:DividendsPaidOnShares"');
+  });
+});
+
+describe("the Format 1 lines a Company book publishes within others", () => {
+  // A published account with grants of 2,000 in turnover and bank interest paid of 500 in
+  // administrative expenses, and interest received of 300.
+  const results = {
+    "PubP&L": { F7: 100000, F8: 2000, F9: 102000, F16: 30000, F44: 40000, F46: 32000, F49: 32300, F50: 6000 },
+    "MnthP&L": { B11: 20000, B12: 5000, B13: 5000, B18: 20000, B19: 0, B20: 0, B35: 500, B38: 1000, B40: 0 },
+  };
+
+  test("the grants are other operating income and the bank interest paid interest payable, out of turnover and administrative expenses", () => {
+    const format1 = smallCompanyFormat1ProfitAndLossFromResults(results);
+    expect(format1).toMatchObject({
+      turnover: 100000,
+      otherOperatingIncome: 2000,
+      administrativeExpenses: 39500,
+      interestPayable: 500,
+      distributionCosts: 0,
+      operatingProfit: 32500,
+      interestReceivable: 300,
+      profitBeforeTax: 32300,
+    });
+    expect(profitAndLossProblems(format1)).toEqual([]);
+  });
+
+  test("Format 2 moves them the same way, and its identities hold", () => {
+    const format2 = smallCompanyFormat2ProfitAndLossFromResults(results);
+    expect(format2).toMatchObject({
+      turnover: 100000,
+      otherOperatingIncome: 2000,
+      interestPayable: 500,
+      operatingProfit: 32500,
+      interestReceivable: 300,
+    });
+    expect(format2ProfitAndLossProblems(format2)).toEqual([]);
+  });
+
+  test("a book's page note names what stays 0 and where the grants and bank interest went", async () => {
+    const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
+    const accounts = await deriveSmallCompanyAccounts({ book, lines });
+    expect(accounts.profitAndLoss.currentYear).toMatchObject({ distributionCosts: 0, otherOperatingIncome: 2083 });
+    expect(profitAndLossProblems(accounts.profitAndLoss.currentYear)).toEqual([]);
+    const note = accounts.notes.find((text) => text.startsWith("Other operating income is the book's grants received"));
+    expect(note).toContain("Distribution costs are 0");
   });
 });

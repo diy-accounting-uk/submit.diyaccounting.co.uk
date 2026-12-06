@@ -64,6 +64,7 @@ const PAGES = [
   "/hmrc/itsa/annualSubmission.html",
   "/hmrc/itsa/adjustments.html",
   "/hmrc/itsa/lossesAndClaims.html",
+  "/hmrc/itsa/reliefs.html",
   "/hmrc/itsa/taxLiabilityAdjustments.html",
   "/hmrc/itsa/taxCalculation.html",
   "/hmrc/itsa/finalDeclaration.html",

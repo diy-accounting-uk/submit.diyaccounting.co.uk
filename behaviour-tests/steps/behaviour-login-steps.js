@@ -435,3 +435,56 @@ export async function handleTotpChallenge(page, totpSecret, screenshotPath = def
     }
   });
 }
+
+/**
+ * Opens a page on an expired sign-in: the stored access and ID tokens are given an exp that has
+ * passed, then the page loads. No call made with the expired token may be refused with a 403 (the
+ * answer that showed "You cannot use this yet"), no such message may show, and the page must end
+ * with a refreshed session, still signed in. It needs a Cognito sign-in with a refresh token: the
+ * simulator's mock sign-in has none to refresh with.
+ */
+export async function openPageOnExpiredSession(page, screenshotPath = defaultScreenshotPath, pagePath = "hmrc/receipt/receipts.html") {
+  await test.step("The user opens a page after the sign-in expired and the page refreshes the session", async () => {
+    const expired = await page.evaluate(() => {
+      const withPastExpiry = (jwt) => {
+        const [header, payload, signature] = jwt.split(".");
+        const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+        claims.exp = Math.floor(Date.now() / 1000) - 120;
+        const encoded = btoa(JSON.stringify(claims)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        return `${header}.${encoded}.${signature}`;
+      };
+      const access = withPastExpiry(localStorage.getItem("cognitoAccessToken"));
+      const id = withPastExpiry(localStorage.getItem("cognitoIdToken"));
+      localStorage.setItem("cognitoAccessToken", access);
+      localStorage.setItem("cognitoIdToken", id);
+      return [access, id];
+    });
+    const carriedExpired = (request) => {
+      const headers = request.headers();
+      return [headers["x-authorization"], headers["authorization"]]
+        .filter(Boolean)
+        .some((value) => expired.includes(value.replace(/^Bearer /i, "")));
+    };
+    const sentExpired = [];
+    const refusedExpired = [];
+    const watch = (response) => {
+      const request = response.request();
+      if (!request.url().includes("/api/v1/") || !carriedExpired(request)) return;
+      sentExpired.push(`${response.status()} ${request.url()}`);
+      if (response.status() === 403) refusedExpired.push(request.url());
+    };
+    page.on("response", watch);
+    const base = new URL(page.url());
+    await page.goto(new URL(pagePath, `${base.origin}/`).toString(), { waitUntil: "networkidle" });
+    page.off("response", watch);
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-page-on-expired-session.png`, readerView: true });
+    console.log(`Calls sent with the expired token: ${sentExpired.length ? sentExpired.join(", ") : "none"}`);
+
+    expect(refusedExpired).toEqual([]);
+    await expect(page.getByText("You cannot use this yet")).toHaveCount(0);
+    const refreshed = await page.evaluate(() => localStorage.getItem("cognitoAccessToken"));
+    expect(refreshed, "the page refreshed the session and kept it").toBeTruthy();
+    expect(expired).not.toContain(refreshed);
+    await expect(page.getByRole("group", { name: /^Signed in as / })).toBeVisible({ timeout: 16000 });
+  });
+}

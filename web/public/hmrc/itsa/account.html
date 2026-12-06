@@ -74,8 +74,28 @@
           </div>
 
           <div class="form-group">
+            <label for="utr">Unique Taxpayer Reference (optional)</label>
+            <p id="utr-hint" class="hint">
+              The 10 digits on your Self Assessment letters from HMRC. Give it to pay what you owe from this page: HMRC's payment pages show
+              it again for you to check.
+            </p>
+            <input
+              type="text"
+              id="utr"
+              name="utr"
+              value=""
+              maxlength="13"
+              inputmode="numeric"
+              spellcheck="false"
+              aria-describedby="utr-hint"
+            />
+          </div>
+
+          <div class="form-group">
             <label for="fromDate">From date</label>
-            <p id="fromDate-hint" class="hint">The start of the current and last tax year unless you change it.</p>
+            <p id="fromDate-hint" class="hint">
+              6 April of last tax year unless you change it, so the page covers this tax year and the last.
+            </p>
             <input type="date" id="fromDate" name="fromDate" value="" aria-describedby="fromDate-hint" />
           </div>
 
@@ -129,6 +149,7 @@
         <section id="balanceSection">
           <h2>Balance</h2>
           <div id="balanceContent"></div>
+          <div id="accountWaysToPay"></div>
         </section>
         <section id="chargesSection">
           <h2>Charges by tax year</h2>
@@ -164,6 +185,7 @@
     <script src="../../lib/carried-identifiers.js"></script>
     <script src="../../lib/money-format.js"></script>
     <script src="../../lib/hmrc-display-format.js"></script>
+    <script src="../../lib/itsa-account-rejections.js"></script>
     <script src="../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../lib/toml-parser.js"></script>
     <script src="../../lib/form-errors.js"></script>

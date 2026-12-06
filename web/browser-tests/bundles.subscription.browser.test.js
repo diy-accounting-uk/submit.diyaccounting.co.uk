@@ -36,6 +36,7 @@ test.describe("Bundles page subscription UI", () => {
         window.showStatus = window.showStatus || (() => {});
         window.checkAuthStatus = window.checkAuthStatus || (() => {});
         window.toggleMenu = window.toggleMenu || (() => {});
+        window.fetchWithIdToken = (url, init) => fetch(url, init);
         if (li) {
           try {
             localStorage.setItem("cognitoIdToken", "mock-id-token");

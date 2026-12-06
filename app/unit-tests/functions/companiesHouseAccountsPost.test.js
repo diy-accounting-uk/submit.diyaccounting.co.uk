@@ -1795,7 +1795,9 @@ describe("companiesHouseAccountsPost client-scoped requests", () => {
       await companiesHouseAccountsPostHandler(buildEvent({ body }));
       const [submission] = mockBuildAccountsSubmission.mock.calls[0];
       expect(submission.ixbrl).toContain("may cast significant doubt on the company's ability to continue as a going concern:");
-      expect(submission.ixbrl).toMatch(/name="core:DescriptionGoing-concernStatus" contextRef="[^"]+">The bank facility ends in March\.</);
+      expect(submission.ixbrl).toMatch(
+        /name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="[^"]+">The bank facility ends in March\.</,
+      );
     });
 
     test("a micro-entity filing still goes through the micro-entity builder", async () => {

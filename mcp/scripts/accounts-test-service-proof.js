@@ -302,6 +302,8 @@ async function main() {
         directorsResponsibilities: true,
         microEntityProvisions: true,
       },
+      // The director's going concern answer for the test company, asked of the user before a real filing.
+      goingConcernBasis: "going-concern",
     };
 
     const rendered = await callTool(client, "render_micro_entity_accounts_sandbox", filing);
@@ -328,6 +330,7 @@ async function main() {
       averageEmployees: revisedFixture.averageEmployees,
       director: revisedFixture.director,
       statementsAccepted: revisedFixture.statementsAccepted,
+      goingConcernBasis: revisedFixture.goingConcernBasis,
       revision: revisedFixture.revision,
     };
     const revisedRendered = await callTool(client, "render_micro_entity_accounts_sandbox", revisedFiling);

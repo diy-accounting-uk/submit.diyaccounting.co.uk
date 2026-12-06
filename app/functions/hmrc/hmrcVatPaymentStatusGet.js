@@ -2,7 +2,8 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // app/functions/hmrc/hmrcVatPaymentStatusGet.js
-// How a VAT payment the customer started on HMRC's pages stands. The journey is read by its key,
+// How a VAT payment the customer started on HMRC's pages stands; paymentStatusHandler serves the
+// Self Assessment route too. The journey is read by its key,
 // the customer's hashed sub and HMRC's clientJourneyId, so a customer reads only the journeys they
 // started; HMRC is asked under the account the journey was started with, and its answer is kept.
 
@@ -36,48 +37,63 @@ export function apiEndpoint(app) {
 }
 /* v8 ignore stop */
 
-export async function ingestHandler(event) {
-  await initializeSalt();
-  await detectVendorPublicIp();
-  validateEnv(["HMRC_BASE_URI", "HMRC_SANDBOX_BASE_URI", "BUNDLE_DYNAMODB_TABLE_NAME", "VAT_PAYMENT_JOURNEYS_DYNAMODB_TABLE_NAME"]);
-  const { request } = extractRequest(event);
+/**
+ * The status route of one tax regime's payments: the activity it needs, the regime of the journeys
+ * it reads, and the words of its answers and events.
+ * @param {{activityId: string, taxRegime: "Vat"|"SelfAssessment", eventName: string, noun: string}} regime
+ * @returns {(event: object) => Promise<object>}
+ */
+export function paymentStatusHandler({ activityId, taxRegime, eventName, noun }) {
+  return async function ingestHandler(event) {
+    await initializeSalt();
+    await detectVendorPublicIp();
+    validateEnv(["HMRC_BASE_URI", "HMRC_SANDBOX_BASE_URI", "BUNDLE_DYNAMODB_TABLE_NAME", "VAT_PAYMENT_JOURNEYS_DYNAMODB_TABLE_NAME"]);
+    const { request } = extractRequest(event);
 
-  let userSub;
-  let bundleIds;
-  try {
-    ({ userSub, bundleIds } = await enforceBundles(event, { activityId: VAT_PAYMENT_ACTIVITY }));
-  } catch (error) {
-    return http403ForbiddenFromBundleEnforcement(error, request);
-  }
+    let userSub;
+    let bundleIds;
+    try {
+      ({ userSub, bundleIds } = await enforceBundles(event, { activityId }));
+    } catch (error) {
+      return http403ForbiddenFromBundleEnforcement(error, request);
+    }
 
-  const clientJourneyId = event.pathParameters?.clientJourneyId;
-  if (!JOURNEY_ID.test(clientJourneyId ?? "")) return buildValidationError(request, ["clientJourneyId must be HMRC's journey id"]);
+    const clientJourneyId = event.pathParameters?.clientJourneyId;
+    if (!JOURNEY_ID.test(clientJourneyId ?? "")) return buildValidationError(request, ["clientJourneyId must be HMRC's journey id"]);
 
-  const journey = await getVatPaymentJourney(userSub, clientJourneyId);
-  if (!journey) return http404NotFoundResponse({ request, message: "No VAT payment you started has this id" });
+    const journey = await getVatPaymentJourney(userSub, clientJourneyId, taxRegime);
+    if (!journey) return http404NotFoundResponse({ request, message: `No ${noun} you started has this id` });
 
-  const { govClientHeaders, govClientErrorMessages } = buildFraudHeaders(event, { bundleIds });
-  if (govClientErrorMessages?.length > 0) return buildValidationError(request, govClientErrorMessages);
+    const { govClientHeaders, govClientErrorMessages } = buildFraudHeaders(event, { bundleIds });
+    if (govClientErrorMessages?.length > 0) return buildValidationError(request, govClientErrorMessages);
 
-  let status;
-  try {
-    const testScenario = event.queryStringParameters?.["Gov-Test-Scenario"] || getHeader(event.headers, "Gov-Test-Scenario") || undefined;
-    status = await paymentStatus(clientJourneyId, { hmrcAccount: journey.hmrcAccount, govClientHeaders, testScenario });
-  } catch (error) {
-    if (error instanceof HmrcFraudPreventionHeadersMissingError) return missingHeadersResponse(request, error, govClientHeaders);
-    logger.error({ message: "HMRC payment status failed", error: error.message, status: error.status });
-    return http502BadGatewayResponse({ request, message: "HMRC could not say how the payment stands", error: { status: error.status } });
-  }
-  if (!status) return http404NotFoundResponse({ request, message: "HMRC has no record of this payment" });
+    let status;
+    try {
+      const testScenario = event.queryStringParameters?.["Gov-Test-Scenario"] || getHeader(event.headers, "Gov-Test-Scenario") || undefined;
+      status = await paymentStatus(clientJourneyId, { hmrcAccount: journey.hmrcAccount, govClientHeaders, testScenario });
+    } catch (error) {
+      if (error instanceof HmrcFraudPreventionHeadersMissingError) return missingHeadersResponse(request, error, govClientHeaders);
+      logger.error({ message: "HMRC payment status failed", error: error.message, status: error.status });
+      return http502BadGatewayResponse({ request, message: "HMRC could not say how the payment stands", error: { status: error.status } });
+    }
+    if (!status) return http404NotFoundResponse({ request, message: "HMRC has no record of this payment" });
 
-  await recordVatPaymentStatus(journey, status.paymentStatus);
-  // A page polls the status, so only a change of status is an event.
-  if (status.paymentStatus === journey.lastStatus) return http200OkResponse({ request, data: { clientJourneyId, ...status } });
-  await publishActivityEvent({
-    event: "hmrc-vat-payment-status",
-    summary: `VAT payment ${status.paymentStatus}`,
-    userSub,
-    detail: { paymentStatus: status.paymentStatus, amountBand: amountBand(status.amountInPence ?? journey.amountInPence) },
-  });
-  return http200OkResponse({ request, data: { clientJourneyId, ...status } });
+    await recordVatPaymentStatus(journey, status.paymentStatus);
+    // A page polls the status, so only a change of status is an event.
+    if (status.paymentStatus === journey.lastStatus) return http200OkResponse({ request, data: { clientJourneyId, ...status } });
+    await publishActivityEvent({
+      event: eventName,
+      summary: `${noun.charAt(0).toUpperCase()}${noun.slice(1)} ${status.paymentStatus}`,
+      userSub,
+      detail: { paymentStatus: status.paymentStatus, amountBand: amountBand(status.amountInPence ?? journey.amountInPence) },
+    });
+    return http200OkResponse({ request, data: { clientJourneyId, ...status } });
+  };
 }
+
+export const ingestHandler = paymentStatusHandler({
+  activityId: VAT_PAYMENT_ACTIVITY,
+  taxRegime: "Vat",
+  eventName: "hmrc-vat-payment-status",
+  noun: "VAT payment",
+});

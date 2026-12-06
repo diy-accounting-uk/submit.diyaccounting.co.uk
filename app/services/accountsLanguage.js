@@ -203,6 +203,7 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Cost of sales": "Cost gwerthiannau",
   "Gross profit": "Elw gros",
   "Administrative expenses": "Treuliau gweinyddol",
+  "Distribution costs": "Costau dosbarthu",
   "Operating profit": "Elw gweithredol",
   "Interest receivable and similar income": "Llog derbyniadwy ac incwm tebyg",
   "Interest payable and similar expenses": "Llog taladwy a threuliau tebyg",
@@ -237,11 +238,11 @@ export const WELSH_ACCOUNTS_TEXT = {
   "Basis of preparation": "Sail paratoi",
   "Going concern": "Busnes gweithredol",
   "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.":
-    "Mae'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol. Mae'r cyfarwyddwyr wedi ystyried gwybodaeth am ddyfodol y cwmni sy'n cwmpasu o leiaf 12 mis o'r dyddiad y gwnaethant gymeradwyo'r datganiadau ariannol hyn.",
+    "Mae’r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol. Mae’r cyfarwyddwyr wedi ystyried gwybodaeth am ddyfodol y cwmni sy’n cwmpasu o leiaf 12 mis o’r dyddiad y gwnaethant gymeradwyo’r datganiadau ariannol hyn.",
   "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: {uncertainty}":
-    "Mae'r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol a allai fwrw amheuaeth sylweddol ar allu'r cwmni i barhau fel busnes gweithredol: {uncertainty}",
+    "Mae’r cyfarwyddwyr yn ymwybodol o ansicrwydd perthnasol a allai fwrw amheuaeth sylweddol ar allu’r cwmni i barhau fel busnes gweithredol: {uncertainty}",
   "These financial statements have not been prepared on the going concern basis, because the directors do not regard the company as a going concern: {reason}":
-    "Nid yw'r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol, oherwydd nad yw'r cyfarwyddwyr yn ystyried bod y cwmni'n fusnes gweithredol: {reason}",
+    "Nid yw’r datganiadau ariannol hyn wedi eu paratoi ar sail busnes gweithredol, oherwydd nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol: {reason}",
   "They have been prepared on this basis: {basis}": "Maent wedi eu paratoi ar y sail hon: {basis}",
   "Tangible fixed assets": "Asedau sefydlog diriaethol",
   "Intangible assets": "Asedau anniriaethol",
@@ -283,6 +284,23 @@ export const WELSH_ACCOUNTS_TEXT = {
     "Nid oes gan y cwmni barti sy’n rheoli yn y pen draw. Ei gyfarwyddwyr sy’n berchen arno, ac nid oes un parti sy’n rheoli.",
   "The company's ultimate controlling party is {name}.": "Parti sy’n rheoli’r cwmni yn y pen draw yw {name}.",
   "The company's controlling party is {name}.": "Parti sy’n rheoli’r cwmni yw {name}.",
+  "Creditors": "Credydwyr",
+  "Creditors falling due after more than five years: £{amount}.": "Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd: £{amount}.",
+  "Debts secured on the company's assets: £{amount}.": "Dyledion wedi’u sicrhau ar asedau’r cwmni: £{amount}.",
+  "{line}, falling due within one year: £{amount}. {security}": "{line}, sy’n ddyledus o fewn blwyddyn: £{amount}. {security}",
+  "{line}, falling due after more than one year: £{amount}. {security}":
+    "{line}, sy’n ddyledus ar ôl mwy na blwyddyn: £{amount}. {security}",
+  "Exceptional items": "Eitemau eithriadol",
+  "{line}: £{amount}. {description}": "{line}: £{amount}. {description}",
+  "Events after the reporting period": "Digwyddiadau ar ôl y cyfnod adrodd",
+  "Parent undertaking": "Ymgymeriad rhiant",
+  "The parent undertaking of the smallest group that draws up group accounts including the company is {name}. Its registered office, or its principal place of business if it is unincorporated, is {office}.":
+    "Ymgymeriad rhiant y grŵp lleiaf sy’n llunio cyfrifon grŵp sy’n cynnwys y cwmni yw {name}. Ei swyddfa gofrestredig, neu ei brif fan busnes os yw’n anghorfforedig, yw {office}.",
+  "Related party transactions": "Trafodion â phartïon cysylltiedig",
+  "{relationship}: {description} Amount: £{amount}.": "{relationship}: {description} Swm: £{amount}.",
+  "Dividends declared in the {span}: £{amount}.": "Difidendau a ddatganwyd yn ystod y {span}: £{amount}.",
+  "Of these, £{amount} was not yet paid at the balance sheet date and is included in other creditors.":
+    "O’r rhain, nid oedd £{amount} wedi’i dalu eto ar ddyddiad y fantolen ac mae wedi’i gynnwys mewn credydwyr eraill.",
 };
 
 let documentLanguage = "en";

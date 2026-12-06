@@ -154,13 +154,40 @@ const SMALL_COMPANY_PROFIT_AND_LOSS_LINES = [
   "turnover",
   "costOfSales",
   "grossProfit",
+  "distributionCosts",
   "administrativeExpenses",
+  "otherOperatingIncome",
   "operatingProfit",
   "interestReceivable",
+  "interestPayable",
   "profitBeforeTax",
   "tax",
   "profit",
 ];
+
+// The Format 1 lines a company without them leaves out: absent is 0, and the account prints a line
+// only when a year holds an amount on it.
+export const SMALL_COMPANY_OPTIONAL_PROFIT_AND_LOSS_LINES = ["distributionCosts", "otherOperatingIncome", "interestPayable"];
+
+/**
+ * Format 1 figures with each optional line absent taken as 0; Format 2 figures as given.
+ * @param {object|undefined} figures
+ * @param {1|2} format
+ * @returns {object|undefined}
+ */
+export function withOptionalProfitAndLossLines(figures, format) {
+  if (!figures || format === 2) return figures;
+  const filled = { ...figures };
+  for (const line of SMALL_COMPANY_OPTIONAL_PROFIT_AND_LOSS_LINES) filled[line] ??= 0;
+  return filled;
+}
+
+function profitAndLossWithOptionalLines({ current, prior }, format) {
+  return {
+    current: withOptionalProfitAndLossLines(current, format),
+    ...(prior ? { prior: withOptionalProfitAndLossLines(prior, format) } : {}),
+  };
+}
 
 export const SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LINES = [
   "turnover",
@@ -246,9 +273,12 @@ const PROFIT_AND_LOSS_CONCEPT_KEY = {
   turnover: "turnoverRevenue",
   costOfSales: "costSales",
   grossProfit: "grossProfitLoss",
+  distributionCosts: "distributionCosts",
   administrativeExpenses: "administrativeExpenses",
+  otherOperatingIncome: "otherOperatingIncomeFormat1",
   operatingProfit: "operatingProfitLoss",
   interestReceivable: "otherInterestReceivable",
+  interestPayable: "interestPayable",
   profitBeforeTax: "profitLossBeforeTax",
   tax: "taxOnProfitLoss",
   profit: "profitLoss",
@@ -305,9 +335,12 @@ const PROFIT_AND_LOSS_LABEL = {
   turnover: "Turnover",
   costOfSales: "Cost of sales",
   grossProfit: "Gross profit",
+  distributionCosts: "Distribution costs",
   administrativeExpenses: "Administrative expenses",
+  otherOperatingIncome: "Other operating income",
   operatingProfit: "Operating profit",
   interestReceivable: "Interest receivable and similar income",
+  interestPayable: "Interest payable and similar expenses",
   profitBeforeTax: "Profit on ordinary activities before taxation",
   tax: "Tax on profit on ordinary activities",
   profit: "Profit for the financial year",
@@ -337,13 +370,17 @@ export function withBalanceSheetTotals(figures) {
  * @param {object} figures - the lines of SMALL_COMPANY_PROFIT_AND_LOSS_LINES
  * @returns {string[]}
  */
-export function profitAndLossProblems(figures) {
+export function profitAndLossProblems(stated) {
+  const figures = withOptionalProfitAndLossLines(stated, 1);
   const problems = [];
   if (figures.grossProfit !== figures.turnover - figures.costOfSales) problems.push("grossProfit must equal turnover less costOfSales");
-  if (figures.operatingProfit !== figures.grossProfit - figures.administrativeExpenses)
-    problems.push("operatingProfit must equal grossProfit less administrativeExpenses");
-  if (figures.profitBeforeTax !== figures.operatingProfit + figures.interestReceivable)
-    problems.push("profitBeforeTax must equal operatingProfit plus interestReceivable");
+  if (
+    figures.operatingProfit !==
+    figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome
+  )
+    problems.push("operatingProfit must equal grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome");
+  if (figures.profitBeforeTax !== figures.operatingProfit + figures.interestReceivable - figures.interestPayable)
+    problems.push("profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable");
   if (figures.profit !== figures.profitBeforeTax - figures.tax) problems.push("profit must equal profitBeforeTax less tax");
   return problems;
 }
@@ -417,9 +454,12 @@ const PROFIT_AND_LOSS_ROW = {
   turnover: {},
   costOfSales: { deduction: true },
   grossProfit: { style: "subtotal" },
+  distributionCosts: { deduction: true },
   administrativeExpenses: { deduction: true },
+  otherOperatingIncome: {},
   operatingProfit: { style: "subtotal" },
   interestReceivable: {},
+  interestPayable: { deduction: true },
   profitBeforeTax: { style: "subtotal" },
   tax: { deduction: true },
   profit: { style: "total" },
@@ -460,7 +500,11 @@ const FORMAT_DETAILS = {
 
 function profitAndLossPage({ heading, refs, current, prior, columns, format }) {
   const details = FORMAT_DETAILS[format];
-  const rows = details.lines.map((line) => {
+  const printed = details.lines.filter(
+    (line) =>
+      format === 2 || !SMALL_COMPANY_OPTIONAL_PROFIT_AND_LOSS_LINES.includes(line) || current[line] !== 0 || (prior?.[line] ?? 0) !== 0,
+  );
+  const rows = printed.map((line) => {
     const { deduction, style } = details.rows[line];
     const conceptKey = details.concepts[line];
     const cells = [recordFigure(money(conceptKey, refs.current, current[line]), current[line], { deduction })];
@@ -719,6 +763,154 @@ function debtorsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
   });
 }
 
+/**
+ * The profit and loss lines of a format an exceptional item may sit on: every line but the
+ * subtotals, the total and the tax.
+ * @param {1|2} format
+ * @returns {string[]}
+ */
+export function exceptionalItemLinesOf(format) {
+  const details = FORMAT_DETAILS[format];
+  return details.lines.filter((line) => !details.rows[line].style && line !== "tax");
+}
+
+// The creditor items a debt the company secured may sit under, by the balance sheet line that holds
+// it, with the label the note prints and whether it falls due after more than one year.
+export const SECURED_CREDITOR_LINES = {
+  bankLoansOverdrafts: { label: "Bank loans and overdrafts", afterOneYear: false },
+  tradeCreditors: { label: "Trade creditors", afterOneYear: false },
+  otherCreditors: { label: "Other creditors", afterOneYear: false },
+  bankLoansAfterOneYear: { label: "Bank loans", afterOneYear: true },
+  amountsOwedToGroupUndertakings: { label: "Amounts owed to group undertakings", afterOneYear: true },
+  creditorsAfterOneYear: { label: "Creditors", afterOneYear: true },
+};
+
+/**
+ * The Schedule 1 notes a small company gives when it has something to say: creditors due after more
+ * than five years and secured debts, exceptional items, events after the reporting period, the
+ * parent undertaking, related party transactions and dividends. Each is absent when its input is.
+ * @returns {Array<{title: string, html: string}>}
+ */
+export function scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, additionalContexts }) {
+  const notes = [];
+  const creditorsParagraphs = [];
+  if (input.creditorsAfterFiveYears !== undefined) {
+    const contextRef = buildDimensionedContext({
+      additionalContexts,
+      entityIdentifierXml,
+      periodXml: periodXml[refs.currentInstant],
+      dimensionXml: dimensionMemberXml(DIMENSIONS.maturities, MEMBERS.moreThanFiveYears),
+      id: `${refs.currentInstant}-more-than-five-years`,
+    });
+    creditorsParagraphs.push(
+      `<p>${accountsText("Creditors falling due after more than five years: £{amount}.", {
+        amount: money("creditors", contextRef, input.creditorsAfterFiveYears),
+      })}</p>`,
+    );
+  }
+  if (input.securedDebts?.length) {
+    // Schedule 1 paragraph 55(2): for each creditor item, the debts secured and the security given.
+    // The total is tagged; the items, with their security, are the creditors free-text comment.
+    const total = input.securedDebts.reduce((sum, debt) => sum + debt.amount, 0);
+    const items = input.securedDebts.map((debt) => {
+      const { label, afterOneYear } = SECURED_CREDITOR_LINES[debt.line];
+      const sentence = afterOneYear
+        ? "{line}, falling due after more than one year: £{amount}. {security}"
+        : "{line}, falling due within one year: £{amount}. {security}";
+      return `<li class="secured-debt secured-${debt.line}">${escapeXmlText(
+        accountsText(sentence, { line: accountsText(label), amount: formatMonetary(debt.amount), security: debt.security }),
+      )}</li>`;
+    });
+    creditorsParagraphs.push(
+      `<p>${accountsText("Debts secured on the company's assets: £{amount}.", {
+        amount: money("liabilitiesSecuredByAssets", refs.currentInstant, total),
+      })}</p>`,
+      `<ix:nonNumeric name="${qname(CONCEPTS.creditorsComment)}" contextRef="${refs.current}"><ul class="secured-debts">${items.join("")}</ul></ix:nonNumeric>`,
+    );
+  }
+  if (creditorsParagraphs.length) notes.push({ title: accountsText("Creditors"), html: creditorsParagraphs.join("\n") });
+  if (input.exceptionalItems?.length) {
+    // Schedule 1 paragraph 61(2): the amount and nature of each exceptional item. Each amount is
+    // tagged on its profit and loss line's concept with the exceptional member, and the items are the
+    // exceptional items free-text comment, as a list whose classes name the lines.
+    const details = FORMAT_DETAILS[input.profitAndLossFormat ?? 1];
+    const contextRef = buildDimensionedContext({
+      additionalContexts,
+      entityIdentifierXml,
+      periodXml: periodXml[refs.current],
+      dimensionXml: dimensionMemberXml(DIMENSIONS.exceptionals, MEMBERS.exceptional),
+      id: `${refs.current}-exceptional`,
+    });
+    const items = input.exceptionalItems.map(
+      (item) =>
+        `<li class="exceptional exceptional-${item.line}">${accountsText("{line}: £{amount}. {description}", {
+          line: escapeXmlText(accountsText(details.labels[item.line])),
+          amount: money(details.concepts[item.line], contextRef, item.amount),
+          description: escapeXmlText(item.description),
+        })}</li>`,
+    );
+    notes.push({
+      title: accountsText("Exceptional items"),
+      html: `<ix:nonNumeric name="${qname(CONCEPTS.exceptionalItemsComment)}" contextRef="${refs.current}"><ul class="exceptional-items">${items.join("")}</ul></ix:nonNumeric>`,
+    });
+  }
+  if (input.eventsAfterPeriod) {
+    notes.push({
+      title: accountsText("Events after the reporting period"),
+      html: `<p>${renderTextFact("descriptionEventAfterReportingDate", refs.current, input.eventsAfterPeriod)}</p>`,
+    });
+  }
+  if (input.parentUndertaking) {
+    notes.push({
+      title: accountsText("Parent undertaking"),
+      html: `<p>${accountsText(
+        "The parent undertaking of the smallest group that draws up group accounts including the company is {name}. Its registered office, or its principal place of business if it is unincorporated, is {office}.",
+        {
+          name: renderTextFact("nameParentSmallestGroup", refs.current, input.parentUndertaking.name),
+          office: renderTextFact("addressParentSmallestGroup", refs.current, input.parentUndertaking.registeredOffice),
+        },
+      )}</p>`,
+    });
+  }
+  if (input.relatedPartyTransactions?.length) {
+    // Schedule 1 paragraph 66(2): the amount, the nature of the relationship and other information,
+    // as the related parties description fact holding a list, one transaction an item.
+    const items = input.relatedPartyTransactions.map(
+      (item) =>
+        `<li class="related-party">${accountsText("{relationship}: {description} Amount: £{amount}.", {
+          relationship: `<span class="related-party-relationship">${escapeXmlText(item.relationship)}</span>`,
+          description: `<span class="related-party-description">${escapeXmlText(item.description)}</span>`,
+          amount: formatMonetary(item.amount),
+        })}</li>`,
+    );
+    notes.push({
+      title: accountsText("Related party transactions"),
+      html: `<ix:nonNumeric name="${qname(CONCEPTS.descriptionRelatedPartyTransactions)}" contextRef="${refs.current}"><ul class="related-parties">${items.join("")}</ul></ix:nonNumeric>`,
+    });
+  }
+  if (input.dividends) {
+    const paragraphs = [
+      `<p>${accountsText("Dividends declared in the {span}: £{amount}.", {
+        span: escapeXmlText(periodSpanWord(input.periodStart, input.periodEnd)),
+        amount: money("dividendsPaidOnShares", refs.current, input.dividends.declared),
+      })}</p>`,
+    ];
+    // The FRC taxonomy has no concept for dividends declared and unpaid at the balance sheet date
+    // (DividendsProposedButNotPaid is a dividend not yet recognised), so the sentence prints untagged.
+    if (input.dividends.unpaidAtPeriodEnd) {
+      paragraphs.push(
+        `<p class="dividends-unpaid">${escapeXmlText(
+          accountsText("Of these, £{amount} was not yet paid at the balance sheet date and is included in other creditors.", {
+            amount: formatMonetary(input.dividends.unpaidAtPeriodEnd),
+          }),
+        )}</p>`,
+      );
+    }
+    notes.push({ title: accountsText("Dividends"), html: paragraphs.join("\n") });
+  }
+  return notes;
+}
+
 function accountingPoliciesNote({ input, refs }) {
   const policies = SMALL_COMPANY_POLICY_FIELDS.filter(({ field }) => input[field]);
   const goingConcern = goingConcernParagraphs(input, refs.current);
@@ -817,9 +1009,10 @@ ${principalActivitySentence(input.principalActivity, refs)}
  * @param {{shareClass: string, nominalValue: number}} [input.shareCapital] - adds a share capital note; the shares issued are the called up share capital over the nominal value
  * @returns {string} the XHTML document
  */
-export function buildSmallCompanyAccounts(input) {
-  const profitAndLossFormat = input.profitAndLossFormat ?? 1;
+export function buildSmallCompanyAccounts(request) {
+  const profitAndLossFormat = request.profitAndLossFormat ?? 1;
   if (!PROFIT_AND_LOSS_FORMATS.includes(profitAndLossFormat)) throw new Error("profitAndLossFormat must be 1 or 2");
+  const input = { ...request, profitAndLoss: profitAndLossWithOptionalLines(request.profitAndLoss, profitAndLossFormat) };
   const priorBalanceSheet = input.balanceSheet.prior;
   for (const [label, figures] of [
     ["current", input.balanceSheet.current],
@@ -1060,6 +1253,8 @@ export function buildSmallCompanyAccounts(input) {
     }),
   );
   notes.push(...commitmentsNotes({ commitments: input.commitments, refs, entityIdentifierXml, periodXml, additionalContexts }));
+
+  notes.push(...scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, additionalContexts }));
 
   if (showsTaxNote) {
     const taxYears = [

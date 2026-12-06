@@ -191,6 +191,86 @@ function displayBusinessPicker(businesses) {
   document.getElementById("businessPickerResults").style.display = "block";
 }
 
+const NOTHING_HELD = "\u2013";
+
+function poundsText(amount) {
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(amount);
+}
+
+function figureCell(amount) {
+  return el("td", "money-column", typeof amount === "number" ? poundsText(amount) : NOTHING_HELD);
+}
+
+function profitOrLossText(summary) {
+  const profit = summary?.profit?.net;
+  const loss = summary?.loss?.net;
+  if (typeof loss === "number" && loss > 0)
+    return siteText("itsa-dashboard.year-to-date-loss", "Loss {amount}", { amount: poundsText(loss) });
+  if (typeof profit === "number") return siteText("itsa-dashboard.year-to-date-profit", "Profit {amount}", { amount: poundsText(profit) });
+  return NOTHING_HELD;
+}
+
+// HMRC answers 400 with this code, not 404, for a business that has sent no updates.
+const NO_UPDATES_CODE = "RULE_NO_INCOME_SUBMISSIONS_EXIST";
+
+// The code HMRC gave, from the error the client threw.
+function hmrcCodeOf(error) {
+  return error?.code || error?.body?.error?.responseBody?.code || "";
+}
+
+function yearToDateRow(business, summary, failure) {
+  const row = el("tr");
+  row.append(el("td", "", business.tradingName || business.typeOfBusiness || business.businessId || ""));
+  if (failure) {
+    const cell = el("td", "", failure.text);
+    cell.colSpan = 3;
+    row.setAttribute("data-year-to-date-state", failure.none ? "none" : "failed");
+    row.append(cell);
+    return row;
+  }
+  row.append(figureCell(summary?.total?.income), figureCell(summary?.total?.expenses), el("td", "money-column", profitOrLossText(summary)));
+  return row;
+}
+
+// One read per business HMRC listed, for the current tax year. A business HMRC holds no updates
+// for answers 404, or 400 with RULE_NO_INCOME_SUBMISSIONS_EXIST, and shows as that, not as a failure.
+async function displayYearToDate(businesses, nino, hmrcGrantId) {
+  const panel = document.getElementById("yearToDate");
+  if (!businesses || businesses.length === 0) {
+    panel.style.display = "none";
+    return;
+  }
+  const taxYear = window.CarriedIdentifiers.currentTaxYear();
+  document.getElementById("yearToDateTaxYear").textContent = siteText("itsa-dashboard.year-to-date-tax-year", "Tax year {year}.", {
+    year: taxYear,
+  });
+  const govClientHeaders = await getGovClientHeaders();
+  const rows = await Promise.all(
+    businesses.map(async (business) => {
+      try {
+        const summary = await window.itsaAddOns.getItsaIncomeSummary(nino, taxYear, business.typeOfBusiness, business.businessId, {
+          hmrcGrantId,
+          govClientHeaders,
+        });
+        return yearToDateRow(business, summary);
+      } catch (error) {
+        const code = hmrcCodeOf(error);
+        const none = error.status === 404 || code === NO_UPDATES_CODE;
+        const sentence = none ? null : window.itsaAddOnRejections?.sentenceFor(code);
+        const failedText = siteText("itsa-dashboard.year-to-date-failed", "Could not read the year to date figures");
+        const text = none
+          ? siteText("itsa-dashboard.year-to-date-none", "No updates for this year yet")
+          : sentence
+            ? `${failedText}. ${sentence}`
+            : failedText;
+        return yearToDateRow(business, null, { none, text });
+      }
+    }),
+  );
+  document.getElementById("yearToDateRows").replaceChildren(...rows);
+  panel.style.display = "block";
+}
+
 async function runFindBusinesses(nino, hmrcGrantId) {
   const govClientHeaders = await getGovClientHeaders();
   return await getBusinessDetails(nino, hmrcGrantId, govClientHeaders, false, null);
@@ -234,6 +314,7 @@ async function handleFindBusinessesSubmission(event) {
       const result = await runFindBusinesses(nino, hmrcGrantId);
       displayBusinessPicker(result.listOfBusinesses || []);
       hideStatus();
+      await displayYearToDate(result.listOfBusinesses || [], nino, hmrcGrantId);
     } catch (error) {
       showStatus(siteText("itsa-dashboard.find-failed", "Failed to find your businesses: {reason}", { reason: error.message }), "error");
     } finally {
@@ -254,6 +335,7 @@ async function continueAfterOAuth() {
     const result = await runFindBusinesses(pending.nino, hmrcGrantId);
     displayBusinessPicker(result.listOfBusinesses || []);
     hideStatus();
+    await displayYearToDate(result.listOfBusinesses || [], pending.nino, hmrcGrantId);
     sessionStorage.removeItem("pendingDashboardBusinessPickerRequest");
     sessionStorage.removeItem("currentActivity");
     sessionStorage.removeItem("oauth_state");

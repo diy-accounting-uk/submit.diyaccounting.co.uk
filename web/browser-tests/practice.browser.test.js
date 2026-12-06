@@ -456,6 +456,45 @@ test.describe("Practice page", () => {
     await expect(rowFor("Legacy Ltd").locator(".invite-toggle-btn")).toHaveCount(1);
   });
 
+  test("offers View Income Tax account only for an authorised MTD-IT client while connected, and opens it with the client in session storage", async ({
+    page,
+  }) => {
+    const authorisedItsa = {
+      ...CLIENT_B,
+      clientId: "01AUTHORISEDITSA000000000",
+      displayName: "Sam Sole Trader",
+      identifiers: { vrn: null, nino: "AB123456D", utr: null, companyNumber: null },
+      authorisations: { "MTD-IT": { status: "authorised", invitationId: "inv-3" } },
+    };
+    await setupRoutes(page, { clients: [CLIENT_B, authorisedItsa], grant: CONNECTED_GRANT });
+    await page.route("**/hmrc/itsa/account.html*", async (route) => {
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>account</title>" });
+    });
+    await loadPage(page, { grantId: GRANT_ID });
+
+    const rowFor = (name) => page.locator("#clientsTableBody tr", { hasText: name });
+    await expect(rowFor("Jane Freelancer").locator(".view-itsa-account-link")).toHaveCount(0);
+    const link = rowFor("Sam Sole Trader").locator(".view-itsa-account-link");
+    await expect(link).toHaveText("View Income Tax account");
+    expect(await link.getAttribute("href")).toBe("hmrc/itsa/account.html?as=agent");
+
+    await Promise.all([page.waitForURL("**/hmrc/itsa/account.html?as=agent"), link.click()]);
+    expect(JSON.parse(await page.evaluate(() => sessionStorage.getItem("itsaAccountClient")))).toEqual({
+      clientId: "01AUTHORISEDITSA000000000",
+      nino: "AB123456D",
+      displayName: "Sam Sole Trader",
+    });
+  });
+
+  test("offers no View Income Tax account link before the practice connects to HMRC", async ({ page }) => {
+    const authorisedItsa = { ...CLIENT_B, authorisations: { "MTD-IT": { status: "authorised", invitationId: "inv-3" } } };
+    await setupRoutes(page, { clients: [authorisedItsa] });
+    await loadPage(page);
+
+    await expect(page.locator("#clientsTableBody tr")).toHaveCount(1);
+    await expect(page.locator(".view-itsa-account-link")).toHaveCount(0);
+  });
+
   for (const [label, width, height] of [
     ["phone", 390, 844],
     ["desktop", 1280, 900],

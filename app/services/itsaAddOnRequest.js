@@ -11,7 +11,10 @@ import { createLogger, context } from "../lib/logger.js";
 import {
   extractRequest,
   buildValidationError,
+  http200OkResponse,
+  http404NotFoundResponse,
   http401UnauthorizedResponse,
+  http422UnprocessableEntityResponse,
   http500ServerErrorResponse,
   getHeader,
 } from "../lib/httpResponseHelper.js";
@@ -26,6 +29,7 @@ import {
   hmrcHttpDelete,
   extractHmrcAccessTokenFromLambdaEvent,
   http400BadRequestFromHmrcResponse,
+  buildHmrcRejectionMessage,
   http403ForbiddenFromHmrcResponse,
   http404NotFoundFromHmrcResponse,
   http500ServerErrorFromHmrcResponse,
@@ -34,6 +38,7 @@ import {
   buildHmrcHeaders,
 } from "./hmrcApi.js";
 import { enforceBundles } from "./bundleManagement.js";
+import { loadCatalogFromRoot, isActivityListedInEnvironment } from "./productCatalog.js";
 import { isValidNino, isValidTaxYear } from "../lib/hmrcValidation.js";
 import * as asyncApiServices from "./asyncApiServices.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
@@ -180,6 +185,19 @@ function hmrcFailureResponse(request, hmrcAccessToken, hmrcResponse, responseHea
   if (status === 403) return http403ForbiddenFromHmrcResponse(hmrcAccessToken, hmrcResponse, responseHeaders);
   if (status === 404) return http404NotFoundFromHmrcResponse(request, hmrcResponse, responseHeaders);
   if (status === 400) return http400BadRequestFromHmrcResponse(request, hmrcResponse, responseHeaders);
+  // HMRC answers a business rule it cannot apply (RULE_REQUEST_CANNOT_BE_FULFILLED and its peers)
+  // with 422: the person's request, not a fault, so its code goes back as HMRC gave it.
+  if (status === 422) {
+    return http422UnprocessableEntityResponse({
+      request,
+      headers: { ...responseHeaders },
+      data: {
+        message: buildHmrcRejectionMessage(hmrcResponse.data, "HMRC could not act on the request"),
+        hmrcResponseCode: 422,
+        responseBody: hmrcResponse.data,
+      },
+    });
+  }
   return http500ServerErrorFromHmrcResponse(request, hmrcResponse, responseHeaders);
 }
 
@@ -190,9 +208,10 @@ function hmrcFailureResponse(request, hmrcAccessToken, hmrcResponse, responseHea
  * @param {(event: object, errorMessages: string[]) => object} route.extractParameters - the route's
  *   parameters, built on addOnParameters
  * @param {(payload: object) => Promise<{hmrcResponse: object, data: object|null}>} route.send - the route's HMRC call
+ * @param {string} [route.activityId] - the catalogue activity that must be listed in this environment; when it is not, the route answers 404
  * @returns {(event: object) => Promise<object>}
  */
-export function addOnIngestHandler({ tableEnv, extractParameters, send }) {
+export function addOnIngestHandler({ tableEnv, extractParameters, send, activityId }) {
   return async function ingestHandler(event) {
     await initializeSalt();
     await detectVendorPublicIp();
@@ -200,12 +219,28 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send }) {
     const { request, requestId, traceparent, correlationId } = extractRequest(event);
     const tableName = process.env[tableEnv];
 
+    if (activityId) {
+      const activity = loadCatalogFromRoot().activities.find((candidate) => candidate.id === activityId);
+      if (!isActivityListedInEnvironment(activity, process.env.ENVIRONMENT_NAME)) {
+        return http404NotFoundResponse({
+          request,
+          message: "Not available in this environment",
+          error: { error: "not-available-in-environment" },
+        });
+      }
+    }
+
     let userSub;
     let bundleIds;
     try {
       ({ userSub, bundleIds } = await enforceBundles(event));
     } catch (error) {
       return http403ForbiddenFromBundleEnforcement(error, request);
+    }
+
+    // The API builds a HEAD route beside each GET route, for a page that warms the Lambda.
+    if (event?.requestContext?.http?.method === "HEAD") {
+      return http200OkResponse({ request, headers: { "Content-Type": "application/json" }, data: {} });
     }
 
     const { govClientHeaders, govClientErrorMessages } = buildFraudHeaders(event, { bundleIds });

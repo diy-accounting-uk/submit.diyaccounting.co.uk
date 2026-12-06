@@ -39,6 +39,8 @@ const mockFetchLastFiledAccounts = {
 };
 
 const { mapLastAccounts, readLastAccounts } = await import("@app/services/companiesHouseLastAccounts.js");
+const { buildSmallCompanyAccounts } = await import("@app/services/smallCompanyAccountsIxbrl.js");
+const { SMALL_COMPANY_CASE_INPUT } = await import("@app/test-helpers/accountsDocumentCases.js");
 
 const FIXTURES = "app/unit-tests/fixtures/filed-accounts";
 const expected = JSON.parse(readFileSync(join(FIXTURES, "expected.json"), "utf8"));
@@ -87,6 +89,33 @@ describe("mapLastAccounts over the filed documents", () => {
 
   test("a document that is not accounts throws", () => {
     expect(() => mapLastAccounts("<html><body>Scanned accounts</body></html>")).toThrow();
+  });
+
+  const format1Year = (lines) => ({ ...SMALL_COMPANY_CASE_INPUT.profitAndLoss.current, ...lines });
+
+  test("a filed Format 1 document with interest payable maps it into the year the next accounts take as prior", () => {
+    const document = buildSmallCompanyAccounts({
+      ...SMALL_COMPANY_CASE_INPUT,
+      profitAndLoss: {
+        ...SMALL_COMPANY_CASE_INPUT.profitAndLoss,
+        current: format1Year({ administrativeExpenses: 24000, operatingProfit: 6000, interestPayable: 1000 }),
+      },
+    });
+    const mapped = mapLastAccounts(document);
+    expect(mapped.profitAndLoss.format).toBe(1);
+    expect(mapped.profitAndLoss.figures).toMatchObject({ operatingProfit: 6000, interestPayable: 1000, profitBeforeTax: 5100 });
+  });
+
+  test("a filed Format 1 document with distribution costs is refused until the diya-gl reader places the line", () => {
+    const document = buildSmallCompanyAccounts({
+      ...SMALL_COMPANY_CASE_INPUT,
+      profitAndLoss: {
+        ...SMALL_COMPANY_CASE_INPUT.profitAndLoss,
+        current: format1Year({ distributionCosts: 2000, administrativeExpenses: 23000 }),
+      },
+    });
+    expect(document).toContain('name="core:DistributionCosts"');
+    expect(() => mapLastAccounts(document)).toThrow(/operating profit of 5000 differs from the lines that make it, which give 7000/);
   });
 });
 

@@ -229,44 +229,50 @@ export const NOTE_CONTROLLING_PARTY_FACTS = {
 };
 
 // The going concern answer the accounts builders write: the basis as a hidden true or false fact,
-// the director's statement, and for accounts not prepared on that basis the reason, tagged, and the
-// basis they are prepared on, in the untagged sentence after it.
+// the judgements made on the going concern basis, the material uncertainty or the reason the
+// company is not a going concern, and for accounts not prepared on that basis the basis they are
+// prepared on, in the untagged sentence after the reason.
 export const NOTE_GOING_CONCERN_FACTS = {
   basis: "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse",
   statement: "core:DescriptionGoing-concernStatus",
-  notGoingConcernReason: "core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus",
+  uncertaintyOrNotGoingConcernReason: "core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus",
 };
 
-// The opening of the material uncertainty sentence and of the preparation basis sentence, in each
-// language the builders write.
-const MATERIAL_UNCERTAINTY_OPENING = /(?:The directors are aware of material uncertainties|yn ymwybodol o ansicrwydd perthnasol)/;
+// The opening of the preparation basis sentence, in each language the builders write.
 const PREPARATION_BASIS = /<p>(?:They have been prepared on this basis: |Maent wedi eu paratoi ar y sail hon: )([^<]*)<\/p>/;
 
 /**
- * The director's going concern answer a filed document carries, as the accounts forms ask it: the
- * basis (going-concern, material-uncertainty or not-going-concern), the statement, and for accounts
- * not prepared on that basis the basis used; null when the document states no basis.
- * @param {string} document - the filed iXBRL
+ * The director's going concern answer from the facts that carry it: the basis (going-concern,
+ * material-uncertainty or not-going-concern), the statement, and for accounts not prepared on that
+ * basis the basis used; null when no basis is stated.
+ * @param {(concept: string) => string|null} valueOf - the value of a fact, by its prefixed name, or null
+ * @param {string} document - the filed iXBRL, for the untagged preparation basis sentence
  * @returns {{goingConcernBasis: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}|null}
  */
-export function goingConcernOf(document) {
-  const basis = textFactOf(document, NOTE_GOING_CONCERN_FACTS.basis);
+export function goingConcernAnswerOf(valueOf, document) {
+  const basis = valueOf(NOTE_GOING_CONCERN_FACTS.basis);
+  const uncertaintyOrReason = valueOf(NOTE_GOING_CONCERN_FACTS.uncertaintyOrNotGoingConcernReason);
   if (basis === "false") {
-    const reason = textFactOf(document, NOTE_GOING_CONCERN_FACTS.notGoingConcernReason);
     const preparation = PREPARATION_BASIS.exec(document)?.[1];
     return {
       goingConcernBasis: "not-going-concern",
-      ...(reason ? { goingConcernStatement: reason } : {}),
+      ...(uncertaintyOrReason ? { goingConcernStatement: uncertaintyOrReason } : {}),
       ...(preparation ? { goingConcernPreparationBasis: unescapeXmlText(preparation) } : {}),
     };
   }
   if (basis !== "true") return null;
-  const statement = textFactOf(document, NOTE_GOING_CONCERN_FACTS.statement);
-  const uncertain = Boolean(statement) && MATERIAL_UNCERTAINTY_OPENING.test(document);
-  return {
-    goingConcernBasis: uncertain ? "material-uncertainty" : "going-concern",
-    ...(statement ? { goingConcernStatement: statement } : {}),
-  };
+  if (uncertaintyOrReason) return { goingConcernBasis: "material-uncertainty", goingConcernStatement: uncertaintyOrReason };
+  const statement = valueOf(NOTE_GOING_CONCERN_FACTS.statement);
+  return { goingConcernBasis: "going-concern", ...(statement ? { goingConcernStatement: statement } : {}) };
+}
+
+/**
+ * The going concern answer a document the accounts builders wrote carries, as the accounts forms
+ * ask it.
+ * @param {string} document - the filed iXBRL
+ */
+export function goingConcernOf(document) {
+  return goingConcernAnswerOf((concept) => textFactOf(document, concept), document);
 }
 
 const GOING_CONCERN_BASIS_INPUT = {
@@ -684,6 +690,58 @@ function taxNoteOf(document, periodEnd) {
  * @param {string} document - the filed iXBRL
  * @returns {{policies: Record<string,string>, controllingParty: object|null, debtors: object|null, directorsAdvances: object[], intangibleAssetNote: object|null, shareCapital: object|null, taxNote: {current?: number, prior?: number}|null, unreadable: string[]}}
  */
+// The pounds of a printed amount such as "£1,500", or NaN.
+const poundsOf = (text) => (/^[\d,]+$/.test(text ?? "") ? Number(text.replace(/,/g, "")) : NaN);
+
+// The text of each list item of a class the small company builder prints, by the item's own class.
+function listItemsOf(document, itemPattern) {
+  return Array.from(document.matchAll(new RegExp(`<li class="${itemPattern}">([\\s\\S]*?)</li>`, "g")), (match) => match.slice(1));
+}
+
+/**
+ * The Schedule 1 notes of filed small company accounts (paragraphs 55, 61, 64, 65, 66 and the
+ * dividends), as the request carries them: the tagged facts, and the items of each list by the
+ * class of the line they sit on. A note the document does not carry is left out.
+ * @param {string} document - the filed iXBRL
+ * @returns {object}
+ */
+export function scheduleOneNotesOf(document) {
+  const notes = {};
+  const contextOf = (contextRef) => new RegExp(`<xbrli:context id="${contextRef}">([\\s\\S]*?)</xbrli:context>`).exec(document)?.[1] ?? "";
+  const fiveYears = figuresOf(document, "core:Creditors").find(({ contextRef }) =>
+    contextOf(contextRef).includes("core:MoreThanFiveYears"),
+  );
+  if (fiveYears) notes.creditorsAfterFiveYears = fiveYears.value;
+  const securedDebts = listItemsOf(document, "secured-debt secured-([A-Za-z]+)").map(([line, text]) => {
+    const [, amount, security] = /: £([\d,]+)\. ([\s\S]*)$/.exec(unescapeXmlText(text)) ?? [];
+    return { line, amount: poundsOf(amount), security };
+  });
+  if (securedDebts.length) notes.securedDebts = securedDebts;
+  const exceptionalItems = listItemsOf(document, "exceptional exceptional-([A-Za-z]+)").map(([line, html]) => {
+    const [, amount, description] = /£<ix:nonFraction[^>]*>([\d,]+)<\/ix:nonFraction>\. ([\s\S]*)$/.exec(html) ?? [];
+    return { line, description: unescapeXmlText(description ?? ""), amount: poundsOf(amount) };
+  });
+  if (exceptionalItems.length) notes.exceptionalItems = exceptionalItems;
+  const events = textFactOf(document, "core:DescriptionEventAfterReportingDate");
+  if (events) notes.eventsAfterPeriod = events;
+  const parentName = textFactOf(document, "core:NameParentSmallestGroupInWhichResultsAreConsolidated");
+  if (parentName) {
+    notes.parentUndertaking = { name: parentName, registeredOffice: textFactOf(document, "core:AddressParentSmallestGroup") };
+  }
+  const relatedPartyTransactions = listItemsOf(document, "related-party").map(([html]) => ({
+    relationship: unescapeXmlText(/<span class="related-party-relationship">([^<]*)<\/span>/.exec(html)?.[1] ?? ""),
+    description: unescapeXmlText(/<span class="related-party-description">([^<]*)<\/span>/.exec(html)?.[1] ?? ""),
+    amount: poundsOf(/£([\d,]+)\.$/.exec(html)?.[1]),
+  }));
+  if (relatedPartyTransactions.length) notes.relatedPartyTransactions = relatedPartyTransactions;
+  const declared = figuresOf(document, "core:DividendsPaidOnShares")[0]?.value;
+  if (declared !== undefined) {
+    const unpaid = /<p class="dividends-unpaid">[^<]*?£([\d,]+)/.exec(document)?.[1];
+    notes.dividends = { declared, ...(unpaid ? { unpaidAtPeriodEnd: poundsOf(unpaid) } : {}) };
+  }
+  return notes;
+}
+
 export function notesOf(document) {
   const periodEnd = filedPeriodOf(document)?.periodEnd;
   const policies = policiesOf(document);
@@ -716,6 +774,7 @@ export function notesOf(document) {
     intangibleAssetNote: intangible.intangibleAssetNote,
     shareCapital: shareCapital.shareCapital,
     taxNote: taxNoteOf(document, periodEnd),
+    scheduleOne: scheduleOneNotesOf(document),
     goingConcern: goingConcernOf(document),
     unreadable,
   };
@@ -946,6 +1005,37 @@ function fillDirectorsGuarantees(directorsGuarantees, advanceRows) {
   return taken;
 }
 
+// Fill a repeated list's rows with the items as filed, adding a row for each item past the first.
+function fillRepeatedRows(listId, items) {
+  const list = box(listId);
+  items.forEach((item, index) => {
+    const row = list.querySelectorAll(".repeated-row")[index] ?? window.accountsFormSections.addRepeatedRow(list);
+    for (const [field, value] of Object.entries(item)) {
+      const target = row.querySelector(`[data-row-field="${field}"]`);
+      if (target) target.value = typeof value === "number" ? String(value) : oneLine(value);
+    }
+  });
+}
+
+// Fill the small company form's Other notes boxes with the Schedule 1 notes as filed.
+function fillScheduleOneNotes(scheduleOne) {
+  if (!scheduleOne || !box("scheduleOneNotesSection")) return;
+  if (scheduleOne.creditorsAfterFiveYears !== undefined) box("creditorsAfterFiveYears").value = String(scheduleOne.creditorsAfterFiveYears);
+  if (scheduleOne.securedDebts) fillRepeatedRows("securedDebtRows", scheduleOne.securedDebts);
+  if (scheduleOne.exceptionalItems) fillRepeatedRows("exceptionalItemRows", scheduleOne.exceptionalItems);
+  if (scheduleOne.eventsAfterPeriod) box("eventsAfterPeriod").value = scheduleOne.eventsAfterPeriod;
+  if (scheduleOne.parentUndertaking) {
+    box("parentUndertakingName").value = oneLine(scheduleOne.parentUndertaking.name);
+    box("parentUndertakingOffice").value = oneLine(scheduleOne.parentUndertaking.registeredOffice ?? "");
+  }
+  if (scheduleOne.relatedPartyTransactions) fillRepeatedRows("relatedPartyRows", scheduleOne.relatedPartyTransactions);
+  if (scheduleOne.dividends) {
+    box("dividendsDeclared").value = String(scheduleOne.dividends.declared);
+    box("dividendsUnpaid").value =
+      scheduleOne.dividends.unpaidAtPeriodEnd === undefined ? "" : String(scheduleOne.dividends.unpaidAtPeriodEnd);
+  }
+}
+
 // Fill each note into the form's boxes as filed, and answer the titles of the notes whose facts the
 // document carries and does not give, with the advance rows the document holds and the form took.
 // Each form has the boxes for every note its builder writes.
@@ -1006,6 +1096,8 @@ function fillNotes(notes) {
   if (notes.taxNote && box("currentTax")) {
     for (const [year, value] of Object.entries(notes.taxNote)) box(`${year}Tax`).value = String(value);
   }
+
+  fillScheduleOneNotes(notes.scheduleOne);
 
   // A dormant micro-entity's share capital note comes back through the books mapping, into its own boxes.
   if (notes.shareCapital && box("includeShareCapitalNote")) {

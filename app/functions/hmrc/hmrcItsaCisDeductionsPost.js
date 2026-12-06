@@ -9,7 +9,8 @@ import { addOnIngestHandler, addOnParameters, addOnWorkerHandler, callAddOnApi }
 import { CIS_API_VERSION } from "./hmrcItsaCisDeductionsGet.js";
 
 const TABLE_ENV = "HMRC_ITSA_CIS_DEDUCTIONS_POST_ASYNC_REQUESTS_TABLE_NAME";
-const EMPLOYER_REFERENCE = /^\d{3}\/[^ ].{0,9}$/;
+// HMRC's CIS Deductions API checks [0-9]{3}/[^ ]{0,9}; at least one character follows the slash.
+const EMPLOYER_REFERENCE = /^\d{3}\/[^ ]{1,9}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PERIOD_FIELDS = ["deductionFromDate", "deductionToDate", "deductionAmount", "costOfMaterials", "grossAmountPaid"];
 
@@ -46,15 +47,15 @@ export function cisPeriodData(periodData, errorMessages) {
 
 export function extractAndValidateParameters(event, errorMessages) {
   const parameters = addOnParameters(event, errorMessages);
-  const { fromDate, toDate, contractorName, employerRef, periodData } = parameters.body;
-  if (!ISO_DATE.test(fromDate ?? "")) errorMessages.push("fromDate must be YYYY-MM-DD");
-  if (!ISO_DATE.test(toDate ?? "")) errorMessages.push("toDate must be YYYY-MM-DD");
+  const { contractorName, employerRef, periodData } = parameters.body;
   if (typeof contractorName !== "string" || contractorName.trim() === "") errorMessages.push("Missing contractorName");
   if (!EMPLOYER_REFERENCE.test(employerRef ?? ""))
-    errorMessages.push("employerRef must be three digits, a slash and the reference, e.g. 123/AB56797");
+    errorMessages.push("employerRef must be three digits, a slash and up to nine more characters with no space, e.g. 123/AB56797");
+  // HMRC takes the whole tax year's dates; they come from the tax year, so the record and HMRC agree.
+  const start = parseInt(String(parameters.taxYear ?? "").slice(0, 4), 10);
   const cisDeductions = {
-    fromDate,
-    toDate,
+    fromDate: `${start}-04-06`,
+    toDate: `${start + 1}-04-05`,
     contractorName: contractorName?.trim(),
     employerRef,
     periodData: cisPeriodData(periodData, errorMessages),

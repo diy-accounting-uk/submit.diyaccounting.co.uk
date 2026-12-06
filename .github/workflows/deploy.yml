@@ -915,6 +915,7 @@ jobs:
       && needs.stacks.outputs.deploy-hmrc-result == 'success'
       && needs.stacks.outputs.deploy-hmrc-itsa-result == 'success'
       && needs.stacks.outputs.deploy-hmrc-itsa-property-result == 'success'
+      && needs.stacks.outputs.deploy-hmrc-itsa-reliefs-result == 'success'
       && needs.stacks.outputs.deploy-hmrc-itsa-add-ons-result == 'success'
       && needs.stacks.outputs.deploy-hmrc-itsa-accounts-result == 'success'
       && needs.stacks.outputs.deploy-account-result == 'success'
