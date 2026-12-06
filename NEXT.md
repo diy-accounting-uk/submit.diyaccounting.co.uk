@@ -18,7 +18,7 @@ name, then the wave and the batch that build the row, or `beside` for a row with
 with no such field is in no set. Anything touching code goes through a `claude/*` branch and PR;
 the operator merges.
 
-**Prod runs deployment prod-b17b967** (`deploy.yml` run 47617852600 of `main` at b17b967db, PR #906, 2026-12-06); the environment stacks are at b17b967db.
+**Prod runs deployment prod-0f481d0** (`deploy.yml` run 47711001483 of `main` at 0f481d0ff, PR #919, the cairn set, 2026-12-06); the environment stacks are at 0f481d0ff, and the analytics buckets are in submit-lake (240256170924).
 **ci**: `/submit/ci/last-known-good-deployment` is ci-set1 (PR #919's branch deploy, `deploy.yml` run 47689897826 of 8b00745b9, 2026-12-06), kept by `destroy-ci.yml` because it is the last-known-good set.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
