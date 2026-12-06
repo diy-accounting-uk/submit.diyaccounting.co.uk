@@ -6,6 +6,7 @@
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { startSimulator, resetState } from "../http-simulator/index.js";
+import { findObligationByDateRange, obligationLookupWindow } from "../lib/obligationFormatter.js";
 import { createHash } from "node:crypto";
 
 describe("HTTP Simulator", () => {
@@ -214,6 +215,26 @@ describe("HTTP Simulator", () => {
 
       const data = await response.json();
       expect(data.code).toBe("VRN_INVALID");
+    });
+
+    it("refuses a range longer than 366 days, as HMRC does", async () => {
+      const response = await fetch(`${baseUrl}/organisations/vat/443941738/obligations?from=2023-05-03&to=2025-09-07`);
+      expect(response.status).toBe(400);
+      expect((await response.json()).code).toBe("INVALID_DATE_RANGE");
+    });
+
+    it("finds the period key of a period longer than a year through the lookup window", async () => {
+      const periodStart = "2023-05-10";
+      const periodEnd = "2025-08-31";
+      const { from, to } = obligationLookupWindow(periodStart, periodEnd, new Date("2026-12-06T02:15:00Z"));
+      const response = await fetch(`${baseUrl}/organisations/vat/443941738/obligations?from=${from}&to=${to}`, {
+        headers: { "Gov-Test-Scenario": "LONG_FIRST_PERIOD" },
+      });
+      expect(response.status).toBe(200);
+      const { obligations } = await response.json();
+      const obligation = findObligationByDateRange(obligations, periodStart, periodEnd);
+      expect(obligation).toMatchObject({ start: periodStart, end: periodEnd, status: "O" });
+      expect(obligation.periodKey).toMatch(/^[0-9A-Z#]{4}$/);
     });
 
     it("should respect Gov-Test-Scenario header for NOT_FOUND", async () => {

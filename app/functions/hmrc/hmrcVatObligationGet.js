@@ -43,6 +43,7 @@ import {
 } from "../../services/hmrcApi.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidVrn, isValidIsoDate, isValidDateRange } from "../../lib/hmrcValidation.js";
+import { daysInRange, HMRC_OBLIGATION_RANGE_MAX_DAYS } from "../../lib/obligationFormatter.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
@@ -92,6 +93,11 @@ export function extractAndValidateParameters(event, errorMessages) {
   // Only validate range if both dates are present (either provided or defaulted)
   if (finalFrom && finalTo && !isValidDateRange(finalFrom, finalTo)) {
     errorMessages.push("Invalid date range - from date cannot be after to date");
+  }
+  if (finalFrom && finalTo && isValidDateRange(finalFrom, finalTo) && daysInRange(finalFrom, finalTo) > HMRC_OBLIGATION_RANGE_MAX_DAYS) {
+    errorMessages.push(
+      `Invalid date range - HMRC accepts at most ${HMRC_OBLIGATION_RANGE_MAX_DAYS} days from the from date to the to date`,
+    );
   }
 
   // Extract HMRC account (synthetic/live) from header hmrcAccount

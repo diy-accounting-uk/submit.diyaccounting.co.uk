@@ -79,6 +79,9 @@ function defaultObligations() {
  * Scenario-specific obligation sets
  */
 const scenarioObligations = {
+  // A first period longer than a year, open
+  LONG_FIRST_PERIOD: [{ periodKey: "25A8", start: "2023-05-10", end: "2025-08-31", due: "2025-10-07", status: "O" }],
+
   // Quarterly obligations with none fulfilled
   QUARTERLY_NONE_MET: [
     { periodKey: "18A1", start: "2017-01-01", end: "2017-03-31", due: "2017-05-07", status: "O" },
