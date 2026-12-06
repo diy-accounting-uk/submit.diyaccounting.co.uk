@@ -73,7 +73,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | diy-accounting-archive | ARC1 | 1 |
 | submit | SYN1, DRV1, DSF1, SES1, CT36, CT34, ISA1, IP1, IP2, ISA2, IAX2, AL42, MKEY1, CT35a, CT35d, CT35b, GAP12, ISA3, ISA4, IAX3, GAP13, GAP14, ISA6, ISA5, IAX4, GAP15, ISA7, IAX5, GAP16, IAX6, PII12, CT35c, DEP1, HAS1, AL43, AL44, COST5, COST6, COST7, AIR1, AIR2, CWS1, CWS2, CWS3, VDUP1, VDUP2, VDUP3, VDUP4, VDUP5, PII5 | 50 |
 
-**Beside**: REG1 (the organization SCP that denies other Regions, its AWS writes approved by the operator on 2026-12-06), PORT2 (the MacPorts port's upstream pull request, approved ahead by the operator on 2026-12-06; the operator's install passed the same day), OMCPCC1 (the operator's sign-in to the plugin's hosted server), OPII12 (the operator's QY-01 and QY-03a). None of them has a pull request; each runs when the operator is there.
+**Beside**: REG1 (the organization SCP that denies other Regions, its AWS writes approved by the operator on 2026-12-06), PORT2 (the MacPorts port's upstream pull request, approved ahead by the operator on 2026-12-06; the operator's install passed the same day), OMCPCC1 (the operator's sign-in to the plugin's hosted server). None of them has a pull request; each runs when the operator is there.
 
 **Moved to `PLAN_WAVE_SET_CASCADE.md`** (2026-12-01): GAP6 to GAP11 (spreadsheets W7 and W8, not started), ERA1, PII21, GAP17, GAP18, PII10 and PII12c.
 
