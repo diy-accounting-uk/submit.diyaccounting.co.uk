@@ -9,7 +9,7 @@
 
 # Builder stage: runs natively on the build host (no QEMU emulation)
 # Uses node:22-slim instead of the Lambda image — only needs npm for dependency install.
-FROM --platform=$BUILDPLATFORM node:24-slim AS builder
+FROM --platform=$BUILDPLATFORM node:26-slim AS builder
 
 WORKDIR /build
 
