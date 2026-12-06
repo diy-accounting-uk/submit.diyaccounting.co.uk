@@ -55,7 +55,7 @@ Resumed 2026-12-06 (operator: lift cool-down, resume cairn). Paused 2026-12-01 2
 | `claude/park-cairn-pii5` | submit | PII5 built ahead (f6b67739e) | rerun npm test after the tool count 39 -> 40, run companyTaxReturnBehaviour-simulator, regenerate both locks once diya-gl 1.2.108 is on npm |
 | `claude/park-cairn-w03-signed` | spreadsheets | W1 to W3, signed and gated (a9ee44764) | the wave base |
 | `claude/park-cairn-w04-cedar` | spreadsheets | W4, every row merged (0d2f38414, router GREEN: W4's gate) | sign W4 from this tree after the content proof |
-| `claude/park-cairn-w56-int` | spreadsheets | W5 and W6 merged ahead by blizzard (8614fdd66, router GREEN) | cedar merges it onto W4 (integrate-w56), router, sign W5 and W6 |
+| `claude/park-cairn-w56-int` | spreadsheets | W5 and W6 merged ahead by blizzard (8614fdd66, router GREEN) | signed as `claude/cairn-w06` a5cebffa2 (local) |
 | `claude/park-cairn-cascade-era1` | submit | cascade's ERA1 chain (fedb2bc5a) | cascade, when the operator starts it |
 | `claude/park-cairn-cascade-gap7`, `-gap9` | spreadsheets | cascade's GAP6 done, GAP7 and GAP9 part-built | cascade, when the operator starts it |
 
@@ -145,7 +145,7 @@ State: gated 288ea739a. One signed landing on spreadsheets `claude/cairn-w04` fr
 
 PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), which also edits `diya-gl-edits.js`.
 
-State: pending (every row built ahead: PII15 on dynamo ef65ec673, gap16-reader on dynamo 917a7e805; PII4 72142af1c and pii4-rest 77983274f, GAP2 1e4e6e6c4 on blizzard)
+State: gated a5cebffa2, W5 and W6 signed together on spreadsheets `claude/cairn-w06` (worktree `.claude/worktrees/cairn-w06` there) from cedar's 1af294263 (router GREEN: unit 13564, calc, browser 605, infra). Not yet parked on origin: the Mac's pre-push smoke test needs `gtimeout`, which PR #236 adds (cd0346307). The packaging batch (BREW1, PORT1) lands after.
 
 **W6** (from W5's gated tip; GAP1's design is section 8 of the part II plan, on `main`)
 
