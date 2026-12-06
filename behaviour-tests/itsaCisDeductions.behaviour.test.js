@@ -259,8 +259,10 @@ test("Click through: Add, change and delete ITSA CIS deductions with HMRC", asyn
       if (runFraudPreventionHeaderValidation) await page.locator("#runFraudPreventionHeaderValidation").check();
     }
     // The first load leaves for HMRC's sign-in; wait for that page before the sign-in steps read it.
+    // The simulator's page commits at /oauth/authorize; HMRC's sandbox redirects from there to
+    // /oauth/start, which is the page that loads.
     await Promise.all([
-      page.waitForURL(/\/oauth\/authorize/, { timeout: 30_000 }),
+      page.waitForURL(/\/oauth\/(authorize|start)/, { timeout: 30_000 }),
       loggedClick(page, "#loadBtn", "Loading the CIS deductions", { screenshotPath }),
     ]);
     await page.waitForLoadState("domcontentloaded");

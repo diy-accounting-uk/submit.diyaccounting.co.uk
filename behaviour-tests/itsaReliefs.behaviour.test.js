@@ -224,9 +224,11 @@ test("Click through: Read, save and delete ITSA reliefs and benefits with HMRC",
   /* ******************************************* */
 
   const taxYear = "2025-26";
+  // The sandbox keeps what a test user sends only under STATEFUL; a live account sends no scenario.
+  const testScenario = isSyntheticMode() ? "STATEFUL" : null;
 
   await initItsaReliefs(page, screenshotPath);
-  await fillInItsaReliefsLoad(page, { hmrcNino: testNino, taxYear, runFraudPreventionHeaderValidation }, screenshotPath);
+  await fillInItsaReliefsLoad(page, { hmrcNino: testNino, taxYear, testScenario, runFraudPreventionHeaderValidation }, screenshotPath);
   await submitItsaReliefsLoadForm(page, screenshotPath);
   // Nothing has asked HMRC for a grant yet, and the reliefs page needs write:self-assessment,
   // so the Load click sends the user through HMRC's sign-in and consent.
