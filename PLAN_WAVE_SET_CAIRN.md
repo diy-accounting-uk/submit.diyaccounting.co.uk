@@ -145,7 +145,7 @@ State: gated 288ea739a. One signed landing on spreadsheets `claude/cairn-w04` fr
 
 PII15 and PII4 both add checks to `book-checks.js`; PII4 follows PII20 (W4), which also edits `diya-gl-edits.js`.
 
-State: gated a5cebffa2, W5 and W6 signed together on spreadsheets `claude/cairn-w06` (worktree `.claude/worktrees/cairn-w06` there) from cedar's 1af294263 (router GREEN: unit 13564, calc, browser 605, infra). Not yet parked on origin: the Mac's pre-push smoke test needs `gtimeout`, which PR #236 adds (cd0346307). The packaging batch (BREW1, PORT1) lands after.
+State: gated 3d590ef04, W5 and W6 signed with `main` merged in and the packaging batch (PORT1, BREW1, DEP2) on spreadsheets `claude/cairn-w06`, from cedar's 3caed0997 (router GREEN: gates, unit 209, calc, browser 53, infra). Pushed as `claude/cairn-set`: spreadsheets PR #237.
 
 **W6** (from W5's gated tip; GAP1's design is section 8 of the part II plan, on `main`)
 
