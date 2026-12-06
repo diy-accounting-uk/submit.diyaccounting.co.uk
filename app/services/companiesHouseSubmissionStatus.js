@@ -19,8 +19,13 @@ import {
   isNothingCompletedError,
   isNotYetIndexedError,
 } from "./companiesHouseXmlGateway.js";
-import { putAsyncRequest, getAsyncRequest, recordStatusCheck } from "../data/dynamoDbAsyncRequestRepository.js";
-import { FILING_STATE_RETENTION, claimFinalStatus, releaseFinalStatus } from "../data/dynamoDbCompaniesHouseFilingStateRepository.js";
+import { putAsyncRequest, getAsyncRequest, recordStatusCheck, releaseSubmissionLock } from "../data/dynamoDbAsyncRequestRepository.js";
+import {
+  FILING_STATE_RETENTION,
+  NO_STATUS_AFTER_MS,
+  claimFinalStatus,
+  releaseFinalStatus,
+} from "../data/dynamoDbCompaniesHouseFilingStateRepository.js";
 import { recordFiledReceiptForSubmission, receiptPeriodOf } from "./filedReceipt.js";
 import { markReceiptStepDone, clearReceiptStep } from "../data/dynamoDbReceiptRepository.js";
 import { publishActivityEvent, resolveActorClass } from "../lib/activityAlert.js";
@@ -142,10 +147,8 @@ export async function pollSubmission({ userSub, submissionNumber, govTestScenari
 
 // TIS v5.3 section 1.2.4: Companies House answers a delivered envelope with its receipt in the same
 // connection, so a delivered submission is known to GetSubmissionStatus at once. The TIS gives no
-// time for that, so the margin is 30 minutes. Section 2.5: option 1 also answers "No Transaction
-// Found" 90 days after Companies House finished a submission, so an older filing proves nothing.
+// time for that, so the margin is 30 minutes. A filing older than NO_STATUS_AFTER_MS proves nothing.
 export const NEVER_RECEIVED_MARGIN_MS = 30 * 60 * 1000;
-const NO_STATUS_AFTER_MS = 90 * 24 * 60 * 60 * 1000;
 export const NEVER_RECEIVED_REJECT_CODE = "NOT-RECEIVED";
 const NEVER_RECEIVED_MESSAGE = "Companies House did not receive this filing. Nothing was filed. File it again.";
 
@@ -279,6 +282,12 @@ export async function recordSubmissionStatus({ userSub, submissionNumber, persis
     throw error;
   }
   if (isNeverReceived(status)) await releaseFinalStatus(submissionNumber);
+  // Companies House has decided the filing, or never received it: the next filing of its kind for
+  // the company may go.
+  const { filingLockId } = sentRequestData(persistedRequest);
+  if (filingLockId) {
+    await releaseSubmissionLock(userSub, filingLockId, submissionNumber, process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME);
+  }
   return { data, recorded: true };
 }
 

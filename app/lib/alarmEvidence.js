@@ -17,8 +17,8 @@
 // groups to query, which X-Ray filter to search, which DynamoDB tables are
 // behind it, and any AWS or GitHub console page that carries evidence a
 // log group cannot. Pure: no AWS calls, no I/O. The caller resolves the
-// deployment slug and, for a composite alarm, its child function names,
-// and passes both in.
+// deployment slug and, for a stack error alarm, the stack's function names
+// and the ones that logged the errors, and passes them in.
 //
 // The mapping is an ordered list of rules, not a row per alarm name: most
 // rules key on the metric namespace and read the resource name out of the
@@ -28,16 +28,11 @@
 
 const FAMILY_KEY_PATTERN = /^(ci|prod)-(app|env)-(.+)$/;
 
-// Every "check-" alarm that feeds a "-stack-health" composite is named
-// "check-{name}-{suffix}" (see
-// infra/main/java/co/uk/diyaccounting/submit/constructs/Lambda.java). {name}
-// is one function, or, for the log-errors alarm a REST resource's functions
-// share, the name prefix they have in common, so it is a log group prefix
-// either way. A composite's AlarmRule chains these as
-// ALARM("arn:...:alarm:check-..."). The queue-backed suffixes name a DLQ or
-// queue depth, not a Lambda log group, so they are dropped.
-const COMPOSITE_CHILD_PATTERN = /alarm:check-([A-Za-z0-9-]+?)-(errors|log-errors|not-empty|message-age)"/g;
-const LOG_GROUP_QUEUE_SUFFIXES = new Set(["not-empty", "message-age"]);
+// A stack error alarm is named "<prefix>-<stack>-stack-errors" (see
+// infra/main/java/co/uk/diyaccounting/submit/constructs/Lambda.java). Its metric has no function
+// dimension, so the caller resolves the stack's function names from the metric filters behind it
+// and the functions that logged the errors from the breakdown record (app/lib/alarmBreakdown.js).
+const STACK_ERRORS_SUFFIX = "-stack-errors";
 
 const CUSTOMER_TABLE_SUFFIXES = ["receipts", "bundles", "passes", "subscriptions", "hmrc-api-requests"];
 
@@ -47,34 +42,8 @@ const CLOUDTRAIL_EVENT_NAMES = {
   DynamoDbCustomerTableScan: "Scan",
   DynamoDbCustomerTableGetItem: "GetItem",
   SaltSecretUnexpectedRead: "GetSecretValue",
+  EmailHashSecretUnexpectedRead: "GetSecretValue",
 };
-
-/**
- * Extract the child alarms behind a composite alarm from its raw AlarmRule
- * string (CompositeAlarms[0].AlarmRule from DescribeAlarms): each child's
- * own alarm name alongside the Lambda function name behind it, so a caller
- * can query each child's current state to find which one actually alarmed.
- * A queue or DLQ capture ("-not-empty", "-message-age") is dropped: it names
- * a resource with no Lambda log group.
- */
-export function extractCompositeChildAlarms(alarmRule) {
-  if (!alarmRule) return [];
-  const children = [];
-  for (const match of alarmRule.matchAll(COMPOSITE_CHILD_PATTERN)) {
-    const [, functionName, suffix] = match;
-    if (LOG_GROUP_QUEUE_SUFFIXES.has(suffix)) continue;
-    children.push({ alarmName: `check-${functionName}-${suffix}`, functionName });
-  }
-  return children;
-}
-
-/**
- * The Lambda function names behind a composite alarm's children. See
- * extractCompositeChildAlarms for the child alarm names themselves.
- */
-export function extractCompositeChildFunctionNames(alarmRule) {
-  return extractCompositeChildAlarms(alarmRule).map((child) => child.functionName);
-}
 
 function parseFamilyParts(familyKey) {
   const match = (familyKey || "").match(FAMILY_KEY_PATTERN);
@@ -115,14 +84,15 @@ function wafBlockedRequestsInsightsQuery(logGroupNamePrefixes) {
   ].join("\n");
 }
 
-function cloudTrailInsightsQuery(logGroupNamePrefixes, eventName) {
-  if (!logGroupNamePrefixes.length) return null;
+// The detections log group holds EventBridge copies of the CloudTrail events each security
+// detector counts, with the CloudTrail record under "detail".
+function securityDetectionsInsightsQuery(logGroupNamePrefixes, eventName) {
   const source = logGroupNamePrefixes.map((prefix) => `'${prefix}'`).join(", ");
   const lines = [
     `SOURCE logGroups(namePrefix: [${source}])`,
-    "| fields @timestamp, @logStream, eventName, eventSource, userIdentity.arn, requestParameters.tableName",
+    "| fields @timestamp, detail.eventName, detail.eventSource, detail.errorCode, detail.userIdentity.arn, detail.requestParameters.tableName, detail.requestParameters.secretId",
   ];
-  if (eventName) lines.push(`| filter eventName = "${eventName}"`);
+  if (eventName) lines.push(`| filter detail.eventName = "${eventName}"`);
   lines.push("| sort @timestamp desc", "| limit 200");
   return lines.join("\n");
 }
@@ -160,12 +130,12 @@ const EVIDENCE_RULES = [
     id: 3,
     match: (ctx) => ctx.namespace === "Submit/Security",
     build: (ctx) => {
-      const prefixes = [`/aws/cloudtrail/${ctx.env}-env-cloud-trail`];
+      const prefixes = [`/aws/events/${ctx.env}-env-security-detections`];
       const isCustomerTableMetric = ctx.metricName === "DynamoDbCustomerTableScan" || ctx.metricName === "DynamoDbCustomerTableGetItem";
       return {
         logGroupNamePrefixes: prefixes,
         tableNames: isCustomerTableMetric ? CUSTOMER_TABLE_SUFFIXES.map((suffix) => `${ctx.env}-env-${suffix}`) : [],
-        insightsQuery: cloudTrailInsightsQuery(prefixes, CLOUDTRAIL_EVENT_NAMES[ctx.metricName]),
+        insightsQuery: securityDetectionsInsightsQuery(prefixes, CLOUDTRAIL_EVENT_NAMES[ctx.metricName]),
       };
     },
   },
@@ -320,9 +290,9 @@ const EVIDENCE_RULES = [
   },
   {
     id: 14,
-    match: (ctx) => Boolean(ctx.familyParts?.suffix.endsWith("-stack-health")) && ctx.compositeChildFunctionNames.length > 0,
+    match: (ctx) => Boolean(ctx.familyParts?.suffix.endsWith(STACK_ERRORS_SUFFIX)) && ctx.stackFunctionNames.length > 0,
     build: (ctx) => {
-      const prefixes = ctx.compositeChildFunctionNames.map((name) => `/aws/lambda/${name}`);
+      const prefixes = ctx.stackFunctionNames.map((name) => `/aws/lambda/${name}`);
       return {
         logGroupNamePrefixes: prefixes,
         xrayFilterExpression: "fault = true OR error = true",
@@ -339,8 +309,8 @@ const EVIDENCE_RULES = [
         logGroupNamePrefixes: prefixes,
         xrayFilterExpression: "fault = true OR error = true",
         insightsQuery: genericInsightsQuery(prefixes),
-        noEvidenceReason: ctx.compositeWidened
-          ? "The composite alarm's children could not be resolved; widened to the deployment's Lambda log group prefix."
+        noEvidenceReason: ctx.stackWidened
+          ? "The stack alarm's functions could not be resolved; widened to the deployment's Lambda log group prefix."
           : null,
       };
     },
@@ -354,8 +324,8 @@ const EVIDENCE_RULES = [
         logGroupNamePrefixes: prefixes,
         xrayFilterExpression: "fault = true OR error = true",
         insightsQuery: genericInsightsQuery(prefixes),
-        noEvidenceReason: ctx.compositeWidened
-          ? "The composite alarm's children could not be resolved; widened to the environment's Lambda log group prefix."
+        noEvidenceReason: ctx.stackWidened
+          ? "The stack alarm's functions could not be resolved; widened to the environment's Lambda log group prefix."
           : null,
       };
     },
@@ -370,21 +340,18 @@ export function resolveAlarmEvidence({
   namespace,
   metricName,
   dimensions,
-  compositeChildFunctionNames,
-  triggeringChildFunctionNames,
+  stackFunctionNames,
+  triggeringFunctionNames,
 }) {
   const familyParts = parseFamilyParts(familyKey);
-  const rawChildNames = Array.isArray(compositeChildFunctionNames) ? compositeChildFunctionNames : [];
-  const rawTriggeringNames = Array.isArray(triggeringChildFunctionNames) ? triggeringChildFunctionNames : [];
-  const compositeWidened = Boolean(familyParts?.suffix.endsWith("-stack-health")) && rawChildNames.length === 0;
+  const rawStackNames = Array.isArray(stackFunctionNames) ? stackFunctionNames : [];
+  const rawTriggeringNames = Array.isArray(triggeringFunctionNames) ? triggeringFunctionNames : [];
+  const stackWidened = Boolean(familyParts?.suffix.endsWith(STACK_ERRORS_SUFFIX)) && rawStackNames.length === 0;
 
-  // A composite ORs several "check-" alarms together (one per suffix a function carries, e.g.
-  // both "-errors" and "-log-errors"), so the same function name can appear more than once and
-  // only the child(ren) actually in ALARM caused the composite to fire. Dedupe here, with any
-  // confirmed-triggering name first, so rule 14's log group prefixes and Insights query name the
-  // right function first and never repeat a log group.
-  const triggeringNamesPresent = rawTriggeringNames.filter((name) => rawChildNames.includes(name));
-  const safeChildNames = [...new Set([...triggeringNamesPresent, ...rawChildNames])];
+  // The functions that logged the errors come first, so rule 14's log group prefixes and
+  // Insights query name them first and never repeat a log group.
+  const triggeringNamesPresent = [...new Set(rawTriggeringNames.filter((name) => rawStackNames.includes(name)))];
+  const orderedStackNames = [...new Set([...triggeringNamesPresent, ...rawStackNames])];
 
   const ctx = {
     alarmName,
@@ -395,16 +362,16 @@ export function resolveAlarmEvidence({
     namespace: namespace || null,
     metricName: metricName || null,
     dimensions: dimensions || {},
-    compositeChildFunctionNames: safeChildNames,
-    triggeringChildFunctionNames: [...new Set(triggeringNamesPresent)],
-    compositeWidened,
+    stackFunctionNames: orderedStackNames,
+    triggeringFunctionNames: triggeringNamesPresent,
+    stackWidened,
   };
 
   const rule = EVIDENCE_RULES.find((candidate) => candidate.match(ctx));
   const built = rule.build(ctx);
 
   const logGroupNamePrefixes = built.logGroupNamePrefixes || [];
-  const triggeringLogGroupNamePrefixes = ctx.triggeringChildFunctionNames.map((name) => `/aws/lambda/${name}`);
+  const triggeringLogGroupNamePrefixes = ctx.triggeringFunctionNames.map((name) => `/aws/lambda/${name}`);
   let noEvidenceReason;
   if (built.noEvidenceReason !== undefined) {
     noEvidenceReason = built.noEvidenceReason;

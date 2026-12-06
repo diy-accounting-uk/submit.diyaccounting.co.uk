@@ -11,7 +11,6 @@
 
 const ENV_PREFIX = /^(ci|prod)-/;
 const DEPLOYMENT_SCOPED = /^(ci|prod)-[^-]+-app-(.+)$/;
-const CHECK_PREFIX = /^check-/;
 const DEPLOYMENT_SLUG = /^(ci|prod)-([^-]+)-app-/;
 
 /**
@@ -30,7 +29,7 @@ export function resolveAlarmEnv(name, fallback) {
  * returned unchanged.
  *
  *   prod-a0f41c7-app-api-5xx             -> prod-app-api-5xx
- *   ci-claudeboa-app-hmrc-stack-health    -> ci-app-hmrc-stack-health
+ *   ci-claudeboa-app-hmrc-stack-errors    -> ci-app-hmrc-stack-errors
  *   prod-env-salt-secret-unexpected-read  -> prod-env-salt-secret-unexpected-read
  */
 export function alarmFamilyKey(alarmName) {
@@ -41,17 +40,14 @@ export function alarmFamilyKey(alarmName) {
 }
 
 /**
- * Extract the deployment slug from an alarm name, stripping the `check-`
- * prefix a composite's child alarms carry first so a composite and its
- * children resolve to the same slug. Returns null for an environment-scoped
- * name (no slug) or anything that doesn't parse.
+ * Extract the deployment slug from an alarm name. Returns null for an
+ * environment-scoped name (no slug) or anything that doesn't parse.
  *
- *   prod-a0f41c7-app-api-5xx                        -> a0f41c7
- *   check-ci-claudeboa-app-hmrc-vat-return-post-errors -> claudeboa
- *   prod-env-salt-secret-unexpected-read            -> null
+ *   prod-a0f41c7-app-api-5xx                  -> a0f41c7
+ *   ci-claudeboa-app-hmrc-vat-return-post-errors -> claudeboa
+ *   prod-env-salt-secret-unexpected-read      -> null
  */
 export function alarmDeploymentSlug(alarmName) {
-  const withoutCheckPrefix = (alarmName || "").replace(CHECK_PREFIX, "");
-  const match = withoutCheckPrefix.match(DEPLOYMENT_SLUG);
+  const match = (alarmName || "").match(DEPLOYMENT_SLUG);
   return match ? match[2] : null;
 }

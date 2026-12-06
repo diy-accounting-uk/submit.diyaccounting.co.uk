@@ -306,26 +306,6 @@
                   </td>
                 </tr>
                 <tr data-profit-and-loss-format="2" hidden>
-                  <th scope="row">Other operating income</th>
-                  <td class="ledger__figure">
-                    <label for="currentOtherOperatingIncome" class="visually-hidden">Other operating income, this year</label>
-                    <div class="input-prefix input-prefix--amount">
-                      <span class="prefix" aria-hidden="true">£</span
-                      ><input
-                        aria-describedby="ledgerHint1"
-                        type="text"
-                        id="currentOtherOperatingIncome"
-                        name="currentOtherOperatingIncome"
-                        value="0"
-                        inputmode="decimal"
-                        data-money="whole-pounds"
-                        data-required-message="Enter other operating income this year"
-                        disabled
-                      />
-                    </div>
-                  </td>
-                </tr>
-                <tr data-profit-and-loss-format="2" hidden>
                   <th scope="row">Raw materials and consumables</th>
                   <td class="ledger__figure">
                     <label for="currentRawMaterialsConsumables" class="visually-hidden">Raw materials and consumables, this year</label>
@@ -468,6 +448,25 @@
                   </td>
                 </tr>
                 <tr data-profit-and-loss-format="1">
+                  <th scope="row">Distribution costs</th>
+                  <td class="ledger__figure">
+                    <label for="currentDistributionCosts" class="visually-hidden">Distribution costs, this year</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint1"
+                        type="text"
+                        id="currentDistributionCosts"
+                        name="currentDistributionCosts"
+                        inputmode="decimal"
+                        value="0"
+                        data-money="whole-pounds"
+                        data-required-message="Enter distribution costs this year"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr data-profit-and-loss-format="1">
                   <th scope="row">Administrative expenses</th>
                   <td class="ledger__figure">
                     <label for="currentAdministrativeExpenses" class="visually-hidden">Administrative expenses, this year</label>
@@ -483,6 +482,25 @@
                         value="0"
                         data-money="whole-pounds"
                         data-required-message="Enter administrative expenses this year"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Other operating income</th>
+                  <td class="ledger__figure">
+                    <label for="currentOtherOperatingIncome" class="visually-hidden">Other operating income, this year</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint1"
+                        type="text"
+                        id="currentOtherOperatingIncome"
+                        name="currentOtherOperatingIncome"
+                        value="0"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                        data-required-message="Enter other operating income this year"
                       />
                     </div>
                   </td>
@@ -506,7 +524,7 @@
                     </div>
                   </td>
                 </tr>
-                <tr data-profit-and-loss-format="2" hidden>
+                <tr>
                   <th scope="row">Interest payable and similar expenses</th>
                   <td class="ledger__figure">
                     <label for="currentInterestPayable" class="visually-hidden">Interest payable and similar expenses, this year</label>
@@ -521,7 +539,6 @@
                         inputmode="decimal"
                         data-money="whole-pounds"
                         data-required-message="Enter interest payable and similar expenses this year"
-                        disabled
                       />
                     </div>
                   </td>
@@ -1030,26 +1047,6 @@
                     </td>
                   </tr>
                   <tr data-profit-and-loss-format="2" hidden>
-                    <th scope="row">Other operating income</th>
-                    <td class="ledger__figure">
-                      <label for="priorOtherOperatingIncome" class="visually-hidden">Other operating income, last year</label>
-                      <div class="input-prefix input-prefix--amount">
-                        <span class="prefix" aria-hidden="true">£</span
-                        ><input
-                          aria-describedby="ledgerHint3"
-                          type="text"
-                          id="priorOtherOperatingIncome"
-                          name="priorOtherOperatingIncome"
-                          value="0"
-                          inputmode="decimal"
-                          data-money="whole-pounds"
-                          data-required-message="Enter other operating income last year"
-                          disabled
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                  <tr data-profit-and-loss-format="2" hidden>
                     <th scope="row">Raw materials and consumables</th>
                     <td class="ledger__figure">
                       <label for="priorRawMaterialsConsumables" class="visually-hidden">Raw materials and consumables, last year</label>
@@ -1190,6 +1187,25 @@
                     </td>
                   </tr>
                   <tr data-profit-and-loss-format="1">
+                    <th scope="row">Distribution costs</th>
+                    <td class="ledger__figure">
+                      <label for="priorDistributionCosts" class="visually-hidden">Distribution costs, last year</label>
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint3"
+                          type="text"
+                          id="priorDistributionCosts"
+                          name="priorDistributionCosts"
+                          inputmode="decimal"
+                          value="0"
+                          data-money="whole-pounds"
+                          data-required-message="Enter distribution costs last year"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-profit-and-loss-format="1">
                     <th scope="row">Administrative expenses</th>
                     <td class="ledger__figure">
                       <label for="priorAdministrativeExpenses" class="visually-hidden">Administrative expenses, last year</label>
@@ -1204,6 +1220,25 @@
                           value="0"
                           data-money="whole-pounds"
                           data-required-message="Enter administrative expenses last year"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Other operating income</th>
+                    <td class="ledger__figure">
+                      <label for="priorOtherOperatingIncome" class="visually-hidden">Other operating income, last year</label>
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint3"
+                          type="text"
+                          id="priorOtherOperatingIncome"
+                          name="priorOtherOperatingIncome"
+                          value="0"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                          data-required-message="Enter other operating income last year"
                         />
                       </div>
                     </td>
@@ -1227,7 +1262,7 @@
                       </div>
                     </td>
                   </tr>
-                  <tr data-profit-and-loss-format="2" hidden>
+                  <tr>
                     <th scope="row">Interest payable and similar expenses</th>
                     <td class="ledger__figure">
                       <label for="priorInterestPayable" class="visually-hidden">Interest payable and similar expenses, last year</label>
@@ -1242,7 +1277,6 @@
                           inputmode="decimal"
                           data-money="whole-pounds"
                           data-required-message="Enter interest payable and similar expenses last year"
-                          disabled
                         />
                       </div>
                     </td>
@@ -2496,10 +2530,6 @@
                 Each text appears in the accounting policies note under its own heading. Leave a box empty to leave it out.
               </p>
               <div class="form-group">
-                <label for="goingConcernStatement">Going concern</label>
-                <textarea id="goingConcernStatement" name="goingConcernStatement" rows="3"></textarea>
-              </div>
-              <div class="form-group">
                 <label for="revenueRecognitionPolicy">Turnover</label>
                 <textarea id="revenueRecognitionPolicy" name="revenueRecognitionPolicy" rows="3"></textarea>
               </div>
@@ -2717,6 +2747,42 @@ In accordance with your instructions, we have compiled these unaudited financial
                       </td>
                     </tr>
                     <tr>
+                      <th scope="row">Written off in the year</th>
+                      <td class="ledger__figure">
+                        <label for="directorsAdvanceWrittenOff" class="visually-hidden">Written off in the year</label>
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            aria-describedby="ledgerHintAdvances"
+                            type="text"
+                            id="directorsAdvanceWrittenOff"
+                            data-advance-field="writtenOff"
+                            name="directorsAdvanceWrittenOff"
+                            inputmode="decimal"
+                            data-money="whole-pounds"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Waived in the year</th>
+                      <td class="ledger__figure">
+                        <label for="directorsAdvanceWaived" class="visually-hidden">Waived in the year</label>
+                        <div class="input-prefix input-prefix--amount">
+                          <span class="prefix" aria-hidden="true">£</span
+                          ><input
+                            aria-describedby="ledgerHintAdvances"
+                            type="text"
+                            id="directorsAdvanceWaived"
+                            data-advance-field="waived"
+                            name="directorsAdvanceWaived"
+                            inputmode="decimal"
+                            data-money="whole-pounds"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
                       <th scope="row">Owed by that director at the end of the year</th>
                       <td class="ledger__figure">
                         <label for="directorsAdvanceAtEnd" class="visually-hidden">Owed by that director at the end of the year</label>
@@ -2736,6 +2802,73 @@ In accordance with your instructions, we have compiled these unaudited financial
                     </tr>
                   </tbody>
                 </table>
+                <p class="hint advances-from-records">
+                  Filling the form from your records leaves the amounts written off or waived and the guarantee empty. Type them when there
+                  are any.
+                </p>
+                <details class="directors-guarantee">
+                  <summary>Guarantees given for that director (optional)</summary>
+                  <p class="hint">
+                    Section 413 asks for the main terms, the maximum liability and any amount the company paid in fulfilling it.
+                  </p>
+                  <div class="directors-guarantee-items">
+                    <div class="directors-guarantee-item">
+                      <div class="form-group">
+                        <label for="directorsGuaranteeTerms">Main terms of the guarantee</label>
+                        <input type="text" id="directorsGuaranteeTerms" data-guarantee-field="terms" name="directorsGuaranteeTerms" />
+                      </div>
+                      <table class="ledger ledger--one-year">
+                        <thead>
+                          <tr>
+                            <th scope="col">Line</th>
+                            <th scope="col" class="ledger__figure">Amount (£)</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <th scope="row">Maximum liability under the guarantee</th>
+                            <td class="ledger__figure">
+                              <label for="directorsGuaranteeMaximum" class="visually-hidden">Maximum liability under the guarantee</label>
+                              <div class="input-prefix input-prefix--amount">
+                                <span class="prefix" aria-hidden="true">£</span
+                                ><input
+                                  aria-describedby="ledgerHintAdvances"
+                                  type="text"
+                                  id="directorsGuaranteeMaximum"
+                                  data-guarantee-field="maximumLiability"
+                                  name="directorsGuaranteeMaximum"
+                                  inputmode="decimal"
+                                  data-money="whole-pounds"
+                                />
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Paid in fulfilling the guarantee in the year</th>
+                            <td class="ledger__figure">
+                              <label for="directorsGuaranteePaid" class="visually-hidden"
+                                >Paid in fulfilling the guarantee in the year</label
+                              >
+                              <div class="input-prefix input-prefix--amount">
+                                <span class="prefix" aria-hidden="true">£</span
+                                ><input
+                                  aria-describedby="ledgerHintAdvances"
+                                  type="text"
+                                  id="directorsGuaranteePaid"
+                                  data-guarantee-field="amountPaid"
+                                  name="directorsGuaranteePaid"
+                                  inputmode="decimal"
+                                  data-money="whole-pounds"
+                                />
+                              </div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <button type="button" class="secondary-button directors-guarantee-add">Add another guarantee</button>
+                </details>
               </div>
             </div>
             <p class="hint">The amounts owed at the end of the year add up to the amounts owed by directors on the balance sheet.</p>
@@ -2781,6 +2914,230 @@ In accordance with your instructions, we have compiled these unaudited financial
               </div>
             </div>
           </section>
+          <section class="form-section" id="scheduleOneNotesSection">
+            <h3>Other notes</h3>
+            <p class="hint">Each note prints in the accounts when you fill it in. Leave a note empty when it does not apply.</p>
+            <p id="otherNotesHint" class="hint">Whole pounds. For example, £600 or £1,200.</p>
+            <table class="ledger ledger--one-year">
+              <thead>
+                <tr>
+                  <th scope="col">Note</th>
+                  <th scope="col" class="ledger__figure">Amount (£)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Creditors falling due after more than five years</th>
+                  <td class="ledger__figure">
+                    <label for="creditorsAfterFiveYears" class="visually-hidden">Creditors falling due after more than five years</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="creditorsAfterFiveYears"
+                        name="creditorsAfterFiveYears"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Dividends declared in the period</th>
+                  <td class="ledger__figure">
+                    <label for="dividendsDeclared" class="visually-hidden">Dividends declared in the period</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="dividendsDeclared"
+                        name="dividendsDeclared"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Of those dividends, not yet paid at the balance sheet date</th>
+                  <td class="ledger__figure">
+                    <label for="dividendsUnpaid" class="visually-hidden">Of those dividends, not yet paid at the balance sheet date</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="otherNotesHint"
+                        type="text"
+                        id="dividendsUnpaid"
+                        name="dividendsUnpaid"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="form-group" id="securedDebtsGroup">
+              <div class="repeated-rows" id="securedDebtRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label for="securedDebtsLine">Creditor line</label>
+                    <select id="securedDebtsLine" name="securedDebtsLine" data-row-field="line">
+                      <option value="">Choose the creditor line</option>
+                      <option value="bankLoansOverdrafts">Bank loans and overdrafts, due within one year</option>
+                      <option value="tradeCreditors">Trade creditors, due within one year</option>
+                      <option value="otherCreditors">Other creditors, due within one year</option>
+                      <option value="bankLoansAfterOneYear">Bank loans, due after more than one year</option>
+                      <option value="amountsOwedToGroupUndertakings">
+                        Amounts owed to group undertakings, due after more than one year
+                      </option>
+                      <option value="creditorsAfterOneYear">
+                        Creditors due after more than one year, where the balance sheet shows no split
+                      </option>
+                    </select>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Amount secured</th>
+                        <td class="ledger__figure">
+                          <label for="securedDebtsAmount" class="visually-hidden">Amount secured</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="securedDebtsAmount"
+                              name="securedDebtsAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="form-group">
+                    <label for="securedDebtsSecurity">The security given</label>
+                    <textarea id="securedDebtsSecurity" name="securedDebtsSecurity" rows="2" data-row-field="security"></textarea>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="secondary-button" data-add-row-to="securedDebtRows">Add another secured debt</button>
+            </div>
+            <div class="form-group" id="exceptionalItemsGroup">
+              <div class="repeated-rows" id="exceptionalItemRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label for="exceptionalItemLine">Profit and loss line</label>
+                    <select id="exceptionalItemLine" name="exceptionalItemLine" data-row-field="line">
+                      <option value="">Choose the profit and loss line</option>
+                      <option value="turnover">Turnover</option>
+                      <option value="costOfSales">Cost of sales (format 1)</option>
+                      <option value="distributionCosts">Distribution costs (format 1)</option>
+                      <option value="administrativeExpenses">Administrative expenses (format 1)</option>
+                      <option value="otherOperatingIncome">Other operating income</option>
+                      <option value="changeInStocks">Change in stocks (format 2)</option>
+                      <option value="ownWorkCapitalised">Own work capitalised (format 2)</option>
+                      <option value="rawMaterialsConsumables">Raw materials and consumables (format 2)</option>
+                      <option value="otherExternalCharges">Other external charges (format 2)</option>
+                      <option value="staffCosts">Staff costs (format 2)</option>
+                      <option value="depreciation">Depreciation (format 2)</option>
+                      <option value="otherOperatingExpenses">Other operating expenses (format 2)</option>
+                      <option value="interestReceivable">Interest receivable and similar income</option>
+                      <option value="interestPayable">Interest payable and similar expenses</option>
+                    </select>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Amount of the exceptional item</th>
+                        <td class="ledger__figure">
+                          <label for="exceptionalItemAmount" class="visually-hidden">Amount of the exceptional item</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="exceptionalItemAmount"
+                              name="exceptionalItemAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="form-group">
+                    <label for="exceptionalItems">What it is</label>
+                    <textarea id="exceptionalItems" name="exceptionalItems" rows="2" data-row-field="description"></textarea>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="secondary-button" data-add-row-to="exceptionalItemRows">Add another exceptional item</button>
+            </div>
+            <div class="form-group">
+              <label for="eventsAfterPeriod">Events after the reporting period</label>
+              <textarea id="eventsAfterPeriod" name="eventsAfterPeriod" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="parentUndertakingName">Parent of the smallest group that draws up group accounts including the company</label>
+              <input type="text" id="parentUndertakingName" name="parentUndertakingName" />
+            </div>
+            <div class="form-group">
+              <label for="parentUndertakingOffice">Its registered office, or its principal place of business if it is unincorporated</label>
+              <input type="text" id="parentUndertakingOffice" name="parentUndertakingOffice" />
+            </div>
+            <div class="form-group" id="relatedPartyTransactionsGroup">
+              <div class="repeated-rows" id="relatedPartyRows">
+                <div class="repeated-row">
+                  <div class="form-group">
+                    <label for="relatedPartyRelationship">The related party and the relationship</label>
+                    <input type="text" id="relatedPartyRelationship" name="relatedPartyRelationship" data-row-field="relationship" />
+                  </div>
+                  <div class="form-group">
+                    <label for="relatedPartyTransactions">The transaction</label>
+                    <textarea
+                      id="relatedPartyTransactions"
+                      name="relatedPartyTransactions"
+                      rows="2"
+                      data-row-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Amount of the transaction</th>
+                        <td class="ledger__figure">
+                          <label for="relatedPartyAmount" class="visually-hidden">Amount of the transaction</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="otherNotesHint"
+                              type="text"
+                              id="relatedPartyAmount"
+                              name="relatedPartyAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-row-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button" data-add-row-to="relatedPartyRows">
+                Add another related party transaction
+              </button>
+            </div>
+          </section>
           <section class="form-section">
             <h3>Called up share capital</h3>
             <div class="form-group">
@@ -2821,6 +3178,374 @@ In accordance with your instructions, we have compiled these unaudited financial
                 </div>
                 <p id="shareCapitalNominalValue-hint" class="hint">For example, 1 or 0.01.</p>
               </div>
+            </div>
+          </section>
+          <section class="form-section" id="commitmentsSection">
+            <h3>Commitments, guarantees and contingencies</h3>
+            <p class="hint">
+              Fill in only what the company has, and leave the rest empty. Each is something not in the balance sheet at the end of the
+              year: describe it and give its total.
+            </p>
+            <p id="ledgerHintCommitments" class="hint">Whole pounds. For example, £600 or £1,200.</p>
+            <div class="commitment-kind" data-commitment-kind="financialCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsFinancialDescription">Financial commitments not included in the balance sheet</label>
+                    <textarea
+                      id="commitmentsFinancialDescription"
+                      name="commitmentsFinancialDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Financial commitment, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsFinancialAmount" class="visually-hidden">Financial commitment, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsFinancialAmount"
+                              name="commitmentsFinancialAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another financial commitment</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="capitalCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsCapitalDescription">Capital commitments not included in the balance sheet</label>
+                    <textarea
+                      id="commitmentsCapitalDescription"
+                      name="commitmentsCapitalDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Capital commitment, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsCapitalAmount" class="visually-hidden">Capital commitment, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsCapitalAmount"
+                              name="commitmentsCapitalAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another capital commitment</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="pensionCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsPensionDescription">Pension commitments not included in the balance sheet</label>
+                    <textarea
+                      id="commitmentsPensionDescription"
+                      name="commitmentsPensionDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Pension commitment, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsPensionAmount" class="visually-hidden">Pension commitment, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsPensionAmount"
+                              name="commitmentsPensionAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another pension commitment</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="groupUndertakingCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsGroupDescription">Commitments to group undertakings</label>
+                    <textarea
+                      id="commitmentsGroupDescription"
+                      name="commitmentsGroupDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Commitment to a group undertaking, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsGroupAmount" class="visually-hidden">Commitment to a group undertaking, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsGroupAmount"
+                              name="commitmentsGroupAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another commitment to a group undertaking</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="participatingInterestCommitments">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsParticipatingDescription"
+                      >Commitments to undertakings in which the company has a participating interest</label
+                    >
+                    <textarea
+                      id="commitmentsParticipatingDescription"
+                      name="commitmentsParticipatingDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Commitment to an undertaking with a participating interest, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsParticipatingAmount" class="visually-hidden"
+                            >Commitment to an undertaking with a participating interest, amount</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsParticipatingAmount"
+                              name="commitmentsParticipatingAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">
+                Add another commitment to an undertaking with a participating interest
+              </button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="guarantees">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsGuaranteesDescription">Guarantees given by the company</label>
+                    <textarea
+                      id="commitmentsGuaranteesDescription"
+                      name="commitmentsGuaranteesDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Guarantee, amount</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsGuaranteesAmount" class="visually-hidden">Guarantee, amount</label>
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsGuaranteesAmount"
+                              name="commitmentsGuaranteesAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another guarantee given by the company</button>
+            </div>
+            <div class="commitment-kind" data-commitment-kind="contingencies">
+              <div class="commitment-items">
+                <div class="commitment-item">
+                  <div class="form-group">
+                    <label for="commitmentsContingenciesDescription">Contingent liabilities</label>
+                    <textarea
+                      id="commitmentsContingenciesDescription"
+                      name="commitmentsContingenciesDescription"
+                      rows="2"
+                      data-commitment-field="description"
+                    ></textarea>
+                  </div>
+                  <table class="ledger ledger--one-year">
+                    <tbody>
+                      <tr>
+                        <th scope="row">Contingent liability, amount when it can be estimated</th>
+                        <td class="ledger__figure">
+                          <label for="commitmentsContingenciesAmount" class="visually-hidden"
+                            >Contingent liability, amount when it can be estimated</label
+                          >
+                          <div class="input-prefix input-prefix--amount">
+                            <span class="prefix" aria-hidden="true">£</span
+                            ><input
+                              aria-describedby="ledgerHintCommitments"
+                              type="text"
+                              id="commitmentsContingenciesAmount"
+                              name="commitmentsContingenciesAmount"
+                              inputmode="decimal"
+                              data-money="whole-pounds"
+                              data-commitment-field="amount"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <button type="button" class="secondary-button commitment-add">Add another contingent liability</button>
+            </div>
+            <div class="form-group">
+              <label for="commitmentsSecurityGiven">Security the company gave for them</label>
+              <textarea
+                id="commitmentsSecurityGiven"
+                name="commitmentsSecurityGiven"
+                rows="2"
+                aria-describedby="commitmentsSecurityGiven-hint"
+              ></textarea>
+              <p id="commitmentsSecurityGiven-hint" class="hint">
+                The nature and form of any security, such as a charge over the company's property.
+              </p>
+            </div>
+            <div class="form-group">
+              <label for="commitmentsOffBalanceSheet">Off-balance sheet arrangements</label>
+              <textarea
+                id="commitmentsOffBalanceSheet"
+                name="commitmentsOffBalanceSheet"
+                rows="2"
+                aria-describedby="commitmentsOffBalanceSheet-hint"
+              ></textarea>
+              <p id="commitmentsOffBalanceSheet-hint" class="hint">
+                Arrangements the balance sheet does not show, such as an asset held for the company by another party: their nature and
+                purpose, and their effect on the company.
+              </p>
+            </div>
+          </section>
+          <section class="form-section" id="goingConcernSection">
+            <h3>Going concern</h3>
+            <p id="goingConcernQuestion">
+              Can the company keep going for at least 12 months from the day the directors approve these accounts? The accounts state the
+              director's answer.
+            </p>
+            <div role="radiogroup" aria-labelledby="goingConcernQuestion">
+              <div class="form-group">
+                <div class="choice">
+                  <input type="radio" id="goingConcernBasisYes" name="goingConcernBasis" value="going-concern" /><label
+                    for="goingConcernBasisYes"
+                    >Yes. The accounts are prepared on the going concern basis.</label
+                  >
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="choice">
+                  <input type="radio" id="goingConcernBasisUncertain" name="goingConcernBasis" value="material-uncertainty" /><label
+                    for="goingConcernBasisUncertain"
+                    >There is a material uncertainty about whether it can. The accounts are still prepared on the going concern basis, and
+                    describe the uncertainty.</label
+                  >
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="choice">
+                  <input type="radio" id="goingConcernBasisNot" name="goingConcernBasis" value="not-going-concern" /><label
+                    for="goingConcernBasisNot"
+                    >No. The directors do not regard the company as a going concern, and the accounts are prepared on another basis. Say why
+                    in the going concern statement.</label
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="goingConcernStatement">Going concern statement</label>
+              <textarea
+                id="goingConcernStatement"
+                name="goingConcernStatement"
+                rows="3"
+                aria-describedby="goingConcernStatement-hint"
+              ></textarea>
+              <p id="goingConcernStatement-hint" class="hint">
+                With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it.
+                Otherwise leave this empty, or add the judgements the directors made.
+              </p>
+            </div>
+            <div class="form-group">
+              <label for="goingConcernPreparationBasis">Basis of preparation instead of going concern</label>
+              <textarea
+                id="goingConcernPreparationBasis"
+                name="goingConcernPreparationBasis"
+                rows="3"
+                aria-describedby="goingConcernPreparationBasis-hint"
+              ></textarea>
+              <p id="goingConcernPreparationBasis-hint" class="hint">
+                Only when the company is not a going concern: the basis the accounts are prepared on, for example assets at what they are
+                expected to sell for and liabilities at what will be paid.
+              </p>
             </div>
           </section>
           <section class="form-section">
@@ -2918,6 +3643,7 @@ In accordance with your instructions, we have compiled these unaudited financial
             <label for="govTestScenario">Gov-Test-Scenario</label>
             <input type="text" id="govTestScenario" name="govTestScenario" spellcheck="false" />
           </div>
+          <div id="heldFiling" role="status" aria-live="polite" hidden></div>
           <div id="submissionCost" class="submission-cost" data-submit-button="submitFilingBtn"></div>
           <div class="button-group">
             <button type="button" id="backToFormBtn" class="secondary-button">Back</button>
@@ -2965,6 +3691,7 @@ In accordance with your instructions, we have compiled these unaudited financial
     <script type="module" src="../lib/prior-year-fill.js"></script>
     <script type="module" src="../lib/accounts-line-detail.js"></script>
     <script type="module" src="../lib/accounts-page-fields.js"></script>
+    <script src="../lib/guard-once.js"></script>
     <script src="fileSmallCompanyAccounts.page.js"></script>
   </body>
 </html>

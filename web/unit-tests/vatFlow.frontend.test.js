@@ -116,6 +116,7 @@ describe("VAT Flow Frontend JavaScript", () => {
     eval(fs.readFileSync(path.join(process.cwd(), "web/public/lib/vat-period-choice.js"), "utf-8"));
     eval(fs.readFileSync(path.join(process.cwd(), "web/public/widgets/hmrc-assist-messages.js"), "utf-8"));
     eval(fs.readFileSync(path.join(process.cwd(), "web/public/lib/hmrc-sandbox-status.js"), "utf-8"));
+    eval(fs.readFileSync(path.join(process.cwd(), "web/public/lib/guard-once.js"), "utf-8"));
 
     // Set up global references so inline scripts can find functions
     // These use getters so that when tests replace window.X, the global.X reflects the change

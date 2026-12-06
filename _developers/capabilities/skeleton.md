@@ -122,6 +122,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability HMRC-09 -->
 <!-- capability HMRC-10 -->
 <!-- capability HMRC-11 -->
+<!-- capability HMRC-45 -->
 ### ITSA periodic and annual submissions (HMRC)
 
 <!-- generated:group itsa-periodic-and-annual-submissions-hmrc -->
@@ -144,6 +145,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability HMRC-19 -->
 <!-- capability HMRC-20 -->
 <!-- capability HMRC-21 -->
+<!-- capability HMRC-44 -->
+<!-- capability HMRC-46 -->
 ### Receipts and HMRC authentication (HMRC)
 
 <!-- generated:group receipts-and-hmrc-authentication-hmrc -->
@@ -625,6 +628,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability DATA-15 -->
 <!-- capability DATA-16 -->
 <!-- capability DATA-17 -->
+<!-- capability DATA-79 -->
 ### Nightly publish and orchestration (DATA)
 
 <!-- generated:group nightly-publish-and-orchestration-data -->

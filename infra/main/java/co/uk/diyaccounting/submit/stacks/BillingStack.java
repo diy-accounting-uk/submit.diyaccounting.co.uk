@@ -171,6 +171,26 @@ public class BillingStack extends Stack {
         }
 
         @Value.Default
+        default String stripePriceIdResidentSeYear() {
+            return "";
+        }
+
+        @Value.Default
+        default String stripeTestPriceIdResidentSeYear() {
+            return "";
+        }
+
+        @Value.Default
+        default String stripePriceIdResidentSeMonth() {
+            return "";
+        }
+
+        @Value.Default
+        default String stripeTestPriceIdResidentSeMonth() {
+            return "";
+        }
+
+        @Value.Default
         default String stripePriceIdResidentProYear() {
             return "";
         }
@@ -356,6 +376,25 @@ public class BillingStack extends Stack {
                 && !props.stripeTestPriceIdResidentLtdMonth().isBlank()) {
             billingCheckoutPostLambdaEnv.with(
                     "STRIPE_TEST_PRICE_ID_RESIDENT_LTD_MONTH", props.stripeTestPriceIdResidentLtdMonth());
+        }
+        if (props.stripePriceIdResidentSeYear() != null
+                && !props.stripePriceIdResidentSeYear().isBlank()) {
+            billingCheckoutPostLambdaEnv.with("STRIPE_PRICE_ID_RESIDENT_SE_YEAR", props.stripePriceIdResidentSeYear());
+        }
+        if (props.stripeTestPriceIdResidentSeYear() != null
+                && !props.stripeTestPriceIdResidentSeYear().isBlank()) {
+            billingCheckoutPostLambdaEnv.with(
+                    "STRIPE_TEST_PRICE_ID_RESIDENT_SE_YEAR", props.stripeTestPriceIdResidentSeYear());
+        }
+        if (props.stripePriceIdResidentSeMonth() != null
+                && !props.stripePriceIdResidentSeMonth().isBlank()) {
+            billingCheckoutPostLambdaEnv.with(
+                    "STRIPE_PRICE_ID_RESIDENT_SE_MONTH", props.stripePriceIdResidentSeMonth());
+        }
+        if (props.stripeTestPriceIdResidentSeMonth() != null
+                && !props.stripeTestPriceIdResidentSeMonth().isBlank()) {
+            billingCheckoutPostLambdaEnv.with(
+                    "STRIPE_TEST_PRICE_ID_RESIDENT_SE_MONTH", props.stripeTestPriceIdResidentSeMonth());
         }
         if (props.stripePriceIdResidentProYear() != null
                 && !props.stripePriceIdResidentProYear().isBlank()) {
@@ -821,7 +860,7 @@ public class BillingStack extends Stack {
         // Billing Webhook POST Lambda has been moved to the env-level BillingWebhookStack
         // (always available, independent of app deployments).
 
-        Lambda.appStackHealthAlarm(
+        Lambda.appStackErrorsAlarm(
                 this,
                 props.envName(),
                 props.resourceNamePrefix(),

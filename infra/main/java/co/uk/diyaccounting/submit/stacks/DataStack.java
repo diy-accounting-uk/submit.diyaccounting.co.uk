@@ -86,6 +86,12 @@ public class DataStack extends Stack {
     public ITable hmrcItsaBsasUkPropertyAdjustPostAsyncRequestsTable;
     public ITable hmrcItsaBsasForeignPropertyGetAsyncRequestsTable;
     public ITable hmrcItsaBsasForeignPropertyAdjustPostAsyncRequestsTable;
+    public ITable hmrcItsaAccountBalanceGetAsyncRequestsTable;
+    public ITable hmrcItsaAccountPaymentsGetAsyncRequestsTable;
+    public ITable hmrcItsaAccountChargeHistoryGetAsyncRequestsTable;
+    public ITable hmrcItsaCodingOutAmountsGetAsyncRequestsTable;
+    public ITable hmrcItsaCodingOutStatusGetAsyncRequestsTable;
+    public ITable hmrcItsaPenaltiesGetAsyncRequestsTable;
     public ITable hmrcItsaCalculationTriggerPostAsyncRequestsTable;
     public ITable hmrcItsaCalculationGetAsyncRequestsTable;
     public ITable hmrcItsaFinalDeclarationPostAsyncRequestsTable;
@@ -99,12 +105,47 @@ public class DataStack extends Stack {
     public ITable hmrcItsaTaxLiabilityAdjustmentsGetAsyncRequestsTable;
     public ITable hmrcItsaTaxLiabilityAdjustmentsPutAsyncRequestsTable;
     public ITable hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTable;
+    public ITable hmrcItsaPensionReliefsGetAsyncRequestsTable;
+    public ITable hmrcItsaPensionReliefsPutAsyncRequestsTable;
+    public ITable hmrcItsaPensionReliefsDeleteAsyncRequestsTable;
+    public ITable hmrcItsaGiftAidGetAsyncRequestsTable;
+    public ITable hmrcItsaGiftAidPutAsyncRequestsTable;
+    public ITable hmrcItsaGiftAidDeleteAsyncRequestsTable;
+    public ITable hmrcItsaStateBenefitsGetAsyncRequestsTable;
+    public ITable hmrcItsaStateBenefitsPostAsyncRequestsTable;
+    public ITable hmrcItsaStateBenefitsDeleteAsyncRequestsTable;
+    public ITable hmrcItsaStateBenefitAmountsPutAsyncRequestsTable;
+    public ITable hmrcItsaChildBenefitChargeGetAsyncRequestsTable;
+    public ITable hmrcItsaChildBenefitChargePutAsyncRequestsTable;
+    public ITable hmrcItsaChildBenefitChargeDeleteAsyncRequestsTable;
+    public ITable hmrcItsaIncomeSummaryGetAsyncRequestsTable;
+    public ITable hmrcItsaCisDeductionsGetAsyncRequestsTable;
+    public ITable hmrcItsaCisDeductionsPostAsyncRequestsTable;
+    public ITable hmrcItsaCisDeductionsPutAsyncRequestsTable;
+    public ITable hmrcItsaCisDeductionsDeleteAsyncRequestsTable;
+    public ITable hmrcItsaDividendsGetAsyncRequestsTable;
+    public ITable hmrcItsaDividendsPutAsyncRequestsTable;
+    public ITable hmrcItsaDividendsDeleteAsyncRequestsTable;
+    public ITable hmrcItsaSavingsAccountsGetAsyncRequestsTable;
+    public ITable hmrcItsaSavingsAccountsPostAsyncRequestsTable;
+    public ITable hmrcItsaSavingsGetAsyncRequestsTable;
+    public ITable hmrcItsaSavingsPutAsyncRequestsTable;
+    public ITable hmrcItsaEmploymentsGetAsyncRequestsTable;
+    public ITable hmrcItsaEmploymentsPostAsyncRequestsTable;
+    public ITable hmrcItsaEmploymentsDeleteAsyncRequestsTable;
+    public ITable hmrcItsaEmploymentPayGetAsyncRequestsTable;
+    public ITable hmrcItsaEmploymentPayPutAsyncRequestsTable;
+    public ITable hmrcItsaEmploymentIgnorePostAsyncRequestsTable;
+    public ITable hmrcItsaPensionsIncomeGetAsyncRequestsTable;
+    public ITable hmrcItsaPensionsIncomePutAsyncRequestsTable;
+    public ITable hmrcItsaPensionsIncomeDeleteAsyncRequestsTable;
     public ITable companiesHouseAccountsAsyncRequestsTable;
     public ITable hmrcApiRequestsTable;
     public ITable passesTable;
     public ITable bundleCapacityTable;
     public ITable subscriptionsTable;
     public ITable activityChargesTable;
+    public ITable accountActivityTable;
     public ITable filingFeesTable;
     public ITable practiceClientsTable;
     public ITable dueListTable;
@@ -845,6 +886,102 @@ public class DataStack extends Stack {
                 "Ensured HMRC ITSA BSAS foreign property adjust async requests DynamoDB table with name %s",
                 props.sharedNames().data.hmrcItsaBsasForeignPropertyAdjustPostAsyncRequestsTableName);
 
+        // HMRC ITSA account balance and transactions async request storage
+        this.hmrcItsaAccountBalanceGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountBalanceGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaAccountBalanceGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountBalanceGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaAccountBalanceGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA account balance and transactions async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaAccountBalanceGetAsyncRequestsTableName);
+
+        // HMRC ITSA account payments and allocations async request storage
+        this.hmrcItsaAccountPaymentsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountPaymentsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaAccountPaymentsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountPaymentsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaAccountPaymentsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA account payments and allocations async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaAccountPaymentsGetAsyncRequestsTableName);
+
+        // HMRC ITSA account charge history async request storage
+        this.hmrcItsaAccountChargeHistoryGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountChargeHistoryGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaAccountChargeHistoryGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA account charge history async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName);
+
+        // HMRC ITSA coding-out amounts async request storage
+        this.hmrcItsaCodingOutAmountsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCodingOutAmountsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaCodingOutAmountsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCodingOutAmountsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaCodingOutAmountsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA coding-out amounts async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaCodingOutAmountsGetAsyncRequestsTableName);
+
+        // HMRC ITSA coding-out status async request storage
+        this.hmrcItsaCodingOutStatusGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCodingOutStatusGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaCodingOutStatusGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCodingOutStatusGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaCodingOutStatusGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA coding-out status async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaCodingOutStatusGetAsyncRequestsTableName);
+
+        // HMRC ITSA penalties async request storage
+        this.hmrcItsaPenaltiesGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPenaltiesGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaPenaltiesGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPenaltiesGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaPenaltiesGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA penalties async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaPenaltiesGetAsyncRequestsTableName);
+
         // HMRC ITSA tax calculation trigger async request storage
         this.hmrcItsaCalculationTriggerPostAsyncRequestsTable = ensureTable(
                 this,
@@ -1053,6 +1190,536 @@ public class DataStack extends Stack {
                 "Ensured HMRC ITSA tax liability adjustments DELETE async requests DynamoDB table with name %s",
                 props.sharedNames().data.hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName);
 
+        // Retrieve ITSA pension reliefs async request storage
+        this.hmrcItsaPensionReliefsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionReliefsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaPensionReliefsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionReliefsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaPensionReliefsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaPensionReliefsGet async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaPensionReliefsGetAsyncRequestsTableName);
+        // Create or amend ITSA pension reliefs async request storage
+        this.hmrcItsaPensionReliefsPutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionReliefsPutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaPensionReliefsPutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionReliefsPutAsyncTTL",
+                props.sharedNames().data.hmrcItsaPensionReliefsPutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaPensionReliefsPut async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaPensionReliefsPutAsyncRequestsTableName);
+        // Delete ITSA pension reliefs async request storage
+        this.hmrcItsaPensionReliefsDeleteAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionReliefsDeleteAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaPensionReliefsDeleteAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionReliefsDeleteAsyncTTL",
+                props.sharedNames().data.hmrcItsaPensionReliefsDeleteAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaPensionReliefsDelete async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaPensionReliefsDeleteAsyncRequestsTableName);
+        // Retrieve ITSA Gift Aid async request storage
+        this.hmrcItsaGiftAidGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaGiftAidGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaGiftAidGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaGiftAidGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaGiftAidGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaGiftAidGet async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaGiftAidGetAsyncRequestsTableName);
+        // Create or amend ITSA Gift Aid async request storage
+        this.hmrcItsaGiftAidPutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaGiftAidPutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaGiftAidPutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaGiftAidPutAsyncTTL",
+                props.sharedNames().data.hmrcItsaGiftAidPutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaGiftAidPut async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaGiftAidPutAsyncRequestsTableName);
+        // Delete ITSA Gift Aid async request storage
+        this.hmrcItsaGiftAidDeleteAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaGiftAidDeleteAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaGiftAidDeleteAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaGiftAidDeleteAsyncTTL",
+                props.sharedNames().data.hmrcItsaGiftAidDeleteAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaGiftAidDelete async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaGiftAidDeleteAsyncRequestsTableName);
+        // Retrieve ITSA state benefits async request storage
+        this.hmrcItsaStateBenefitsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaStateBenefitsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaStateBenefitsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaStateBenefitsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaStateBenefitsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaStateBenefitsGet async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaStateBenefitsGetAsyncRequestsTableName);
+        // Add an ITSA state benefit async request storage
+        this.hmrcItsaStateBenefitsPostAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaStateBenefitsPostAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaStateBenefitsPostAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaStateBenefitsPostAsyncTTL",
+                props.sharedNames().data.hmrcItsaStateBenefitsPostAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaStateBenefitsPost async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaStateBenefitsPostAsyncRequestsTableName);
+        // Delete an ITSA state benefit async request storage
+        this.hmrcItsaStateBenefitsDeleteAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaStateBenefitsDeleteAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaStateBenefitsDeleteAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaStateBenefitsDeleteAsyncTTL",
+                props.sharedNames().data.hmrcItsaStateBenefitsDeleteAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaStateBenefitsDelete async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaStateBenefitsDeleteAsyncRequestsTableName);
+        // Set ITSA state benefit amounts async request storage
+        this.hmrcItsaStateBenefitAmountsPutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaStateBenefitAmountsPutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaStateBenefitAmountsPutAsyncTTL",
+                props.sharedNames().data.hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaStateBenefitAmountsPut async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName);
+        // Retrieve the ITSA Child Benefit charge async request storage
+        this.hmrcItsaChildBenefitChargeGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaChildBenefitChargeGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaChildBenefitChargeGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaChildBenefitChargeGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaChildBenefitChargeGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaChildBenefitChargeGet async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaChildBenefitChargeGetAsyncRequestsTableName);
+        // Create or amend the ITSA Child Benefit charge async request storage
+        this.hmrcItsaChildBenefitChargePutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaChildBenefitChargePutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaChildBenefitChargePutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaChildBenefitChargePutAsyncTTL",
+                props.sharedNames().data.hmrcItsaChildBenefitChargePutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaChildBenefitChargePut async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaChildBenefitChargePutAsyncRequestsTableName);
+        // Delete the ITSA Child Benefit charge async request storage
+        this.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaChildBenefitChargeDeleteAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaChildBenefitChargeDeleteAsyncTTL",
+                props.sharedNames().data.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaChildBenefitChargeDelete async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName);
+        // Retrieve an ITSA Business Income Source Summary async request storage
+        this.hmrcItsaIncomeSummaryGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaIncomeSummaryGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaIncomeSummaryGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaIncomeSummaryGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaIncomeSummaryGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured hmrcItsaIncomeSummaryGet async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaIncomeSummaryGetAsyncRequestsTableName);
+        // HMRC ITSA CIS deductions get async request storage
+        this.hmrcItsaCisDeductionsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCisDeductionsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaCisDeductionsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCisDeductionsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaCisDeductionsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA CIS deductions get async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaCisDeductionsGetAsyncRequestsTableName);
+
+        // HMRC ITSA CIS deductions post async request storage
+        this.hmrcItsaCisDeductionsPostAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCisDeductionsPostAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaCisDeductionsPostAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCisDeductionsPostAsyncTTL",
+                props.sharedNames().data.hmrcItsaCisDeductionsPostAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA CIS deductions post async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaCisDeductionsPostAsyncRequestsTableName);
+
+        // HMRC ITSA CIS deductions put async request storage
+        this.hmrcItsaCisDeductionsPutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCisDeductionsPutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaCisDeductionsPutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCisDeductionsPutAsyncTTL",
+                props.sharedNames().data.hmrcItsaCisDeductionsPutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA CIS deductions put async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaCisDeductionsPutAsyncRequestsTableName);
+
+        // HMRC ITSA CIS deductions delete async request storage
+        this.hmrcItsaCisDeductionsDeleteAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCisDeductionsDeleteAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaCisDeductionsDeleteAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaCisDeductionsDeleteAsyncTTL",
+                props.sharedNames().data.hmrcItsaCisDeductionsDeleteAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA CIS deductions delete async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaCisDeductionsDeleteAsyncRequestsTableName);
+
+        // HMRC ITSA dividends get async request storage
+        this.hmrcItsaDividendsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaDividendsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaDividendsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaDividendsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaDividendsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA dividends get async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaDividendsGetAsyncRequestsTableName);
+
+        // HMRC ITSA dividends put async request storage
+        this.hmrcItsaDividendsPutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaDividendsPutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaDividendsPutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaDividendsPutAsyncTTL",
+                props.sharedNames().data.hmrcItsaDividendsPutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA dividends put async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaDividendsPutAsyncRequestsTableName);
+
+        // HMRC ITSA dividends delete async request storage
+        this.hmrcItsaDividendsDeleteAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaDividendsDeleteAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaDividendsDeleteAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaDividendsDeleteAsyncTTL",
+                props.sharedNames().data.hmrcItsaDividendsDeleteAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA dividends delete async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaDividendsDeleteAsyncRequestsTableName);
+
+        // HMRC ITSA savings accounts get async request storage
+        this.hmrcItsaSavingsAccountsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaSavingsAccountsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaSavingsAccountsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaSavingsAccountsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaSavingsAccountsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA savings accounts get async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaSavingsAccountsGetAsyncRequestsTableName);
+
+        // HMRC ITSA savings accounts post async request storage
+        this.hmrcItsaSavingsAccountsPostAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaSavingsAccountsPostAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaSavingsAccountsPostAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaSavingsAccountsPostAsyncTTL",
+                props.sharedNames().data.hmrcItsaSavingsAccountsPostAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA savings accounts post async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaSavingsAccountsPostAsyncRequestsTableName);
+
+        // HMRC ITSA savings get async request storage
+        this.hmrcItsaSavingsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaSavingsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaSavingsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaSavingsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaSavingsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA savings get async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaSavingsGetAsyncRequestsTableName);
+
+        // HMRC ITSA savings put async request storage
+        this.hmrcItsaSavingsPutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaSavingsPutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaSavingsPutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaSavingsPutAsyncTTL",
+                props.sharedNames().data.hmrcItsaSavingsPutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA savings put async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaSavingsPutAsyncRequestsTableName);
+
+        // HMRC ITSA employments get async request storage
+        this.hmrcItsaEmploymentsGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentsGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaEmploymentsGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentsGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaEmploymentsGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA employments get async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaEmploymentsGetAsyncRequestsTableName);
+
+        // HMRC ITSA employments post async request storage
+        this.hmrcItsaEmploymentsPostAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentsPostAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaEmploymentsPostAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentsPostAsyncTTL",
+                props.sharedNames().data.hmrcItsaEmploymentsPostAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA employments post async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaEmploymentsPostAsyncRequestsTableName);
+
+        // HMRC ITSA employments delete async request storage
+        this.hmrcItsaEmploymentsDeleteAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentsDeleteAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaEmploymentsDeleteAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentsDeleteAsyncTTL",
+                props.sharedNames().data.hmrcItsaEmploymentsDeleteAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA employments delete async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaEmploymentsDeleteAsyncRequestsTableName);
+
+        // HMRC ITSA employment pay get async request storage
+        this.hmrcItsaEmploymentPayGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentPayGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaEmploymentPayGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentPayGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaEmploymentPayGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA employment pay get async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaEmploymentPayGetAsyncRequestsTableName);
+
+        // HMRC ITSA employment pay put async request storage
+        this.hmrcItsaEmploymentPayPutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentPayPutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaEmploymentPayPutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentPayPutAsyncTTL",
+                props.sharedNames().data.hmrcItsaEmploymentPayPutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA employment pay put async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaEmploymentPayPutAsyncRequestsTableName);
+
+        // HMRC ITSA employment ignore post async request storage
+        this.hmrcItsaEmploymentIgnorePostAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentIgnorePostAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaEmploymentIgnorePostAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaEmploymentIgnorePostAsyncTTL",
+                props.sharedNames().data.hmrcItsaEmploymentIgnorePostAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA employment ignore post async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaEmploymentIgnorePostAsyncRequestsTableName);
+
+        // HMRC ITSA pensions income get async request storage
+        this.hmrcItsaPensionsIncomeGetAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionsIncomeGetAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaPensionsIncomeGetAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionsIncomeGetAsyncTTL",
+                props.sharedNames().data.hmrcItsaPensionsIncomeGetAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA pensions income get async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaPensionsIncomeGetAsyncRequestsTableName);
+
+        // HMRC ITSA pensions income put async request storage
+        this.hmrcItsaPensionsIncomePutAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionsIncomePutAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaPensionsIncomePutAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionsIncomePutAsyncTTL",
+                props.sharedNames().data.hmrcItsaPensionsIncomePutAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA pensions income put async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaPensionsIncomePutAsyncRequestsTableName);
+
+        // HMRC ITSA pensions income delete async request storage
+        this.hmrcItsaPensionsIncomeDeleteAsyncRequestsTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionsIncomeDeleteAsyncRequestsTable",
+                props.sharedNames().data.hmrcItsaPensionsIncomeDeleteAsyncRequestsTableName,
+                "hashedSub",
+                "requestId");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-HmrcItsaPensionsIncomeDeleteAsyncTTL",
+                props.sharedNames().data.hmrcItsaPensionsIncomeDeleteAsyncRequestsTableName,
+                "ttl");
+        infof(
+                "Ensured HMRC ITSA pensions income delete async requests DynamoDB table with name %s",
+                props.sharedNames().data.hmrcItsaPensionsIncomeDeleteAsyncRequestsTableName);
+
         // Companies House accounts filing async request storage - the submission-number counter
         // allocateSubmissionNumber() increments also lives here, keyed apart from any real
         // request id.
@@ -1169,6 +1836,26 @@ public class DataStack extends Stack {
         infof(
                 "Ensured activity charges DynamoDB table with name %s",
                 props.sharedNames().data.activityChargesTableName);
+
+        // Account activity table: the customer's own history of sign-ins and account actions,
+        // written by the activity bus consumer in ActivityStack and read by
+        // GET /api/v1/account/activity for the caller's partition only. Partition key the
+        // user's hashed sub, sort key "{ISO time}#{event id}" so a query returns the history in
+        // time order. ttl: 13 months; 2 days for a test or synthetic actor (app/lib/recordRetention.js).
+        this.accountActivityTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-AccountActivityTable",
+                props.sharedNames().data.accountActivityTableName,
+                "hashedSub",
+                "activityKey");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-AccountActivityTTL",
+                props.sharedNames().data.accountActivityTableName,
+                "ttl");
+        infof(
+                "Ensured account activity DynamoDB table with name %s",
+                props.sharedNames().data.accountActivityTableName);
 
         // Filing fees table: holds no account hash. pk "unseasoned" with sk a UTC date holds the
         // environment's day total of fees paid by unseasoned subscribers; pk "card#<fingerprint>"
@@ -1702,6 +2389,54 @@ public class DataStack extends Stack {
                 this.hmrcItsaBsasForeignPropertyAdjustPostAsyncRequestsTable.getTableArn());
         cfnOutput(
                 this,
+                "HmrcItsaAccountBalanceGetAsyncRequestsTableName",
+                this.hmrcItsaAccountBalanceGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountBalanceGetAsyncRequestsTableArn",
+                this.hmrcItsaAccountBalanceGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountPaymentsGetAsyncRequestsTableName",
+                this.hmrcItsaAccountPaymentsGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountPaymentsGetAsyncRequestsTableArn",
+                this.hmrcItsaAccountPaymentsGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountChargeHistoryGetAsyncRequestsTableName",
+                this.hmrcItsaAccountChargeHistoryGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaAccountChargeHistoryGetAsyncRequestsTableArn",
+                this.hmrcItsaAccountChargeHistoryGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaCodingOutAmountsGetAsyncRequestsTableName",
+                this.hmrcItsaCodingOutAmountsGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaCodingOutAmountsGetAsyncRequestsTableArn",
+                this.hmrcItsaCodingOutAmountsGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaCodingOutStatusGetAsyncRequestsTableName",
+                this.hmrcItsaCodingOutStatusGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaCodingOutStatusGetAsyncRequestsTableArn",
+                this.hmrcItsaCodingOutStatusGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaPenaltiesGetAsyncRequestsTableName",
+                this.hmrcItsaPenaltiesGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaPenaltiesGetAsyncRequestsTableArn",
+                this.hmrcItsaPenaltiesGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
                 "HmrcItsaCalculationTriggerPostAsyncRequestsTableName",
                 this.hmrcItsaCalculationTriggerPostAsyncRequestsTable.getTableName());
         cfnOutput(
@@ -1806,6 +2541,38 @@ public class DataStack extends Stack {
                 this.hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTable.getTableArn());
         cfnOutput(
                 this,
+                "HmrcItsaCisDeductionsGetAsyncRequestsTableName",
+                this.hmrcItsaCisDeductionsGetAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaCisDeductionsGetAsyncRequestsTableArn",
+                this.hmrcItsaCisDeductionsGetAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaCisDeductionsPostAsyncRequestsTableName",
+                this.hmrcItsaCisDeductionsPostAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaCisDeductionsPostAsyncRequestsTableArn",
+                this.hmrcItsaCisDeductionsPostAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaCisDeductionsPutAsyncRequestsTableName",
+                this.hmrcItsaCisDeductionsPutAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaCisDeductionsPutAsyncRequestsTableArn",
+                this.hmrcItsaCisDeductionsPutAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
+                "HmrcItsaCisDeductionsDeleteAsyncRequestsTableName",
+                this.hmrcItsaCisDeductionsDeleteAsyncRequestsTable.getTableName());
+        cfnOutput(
+                this,
+                "HmrcItsaCisDeductionsDeleteAsyncRequestsTableArn",
+                this.hmrcItsaCisDeductionsDeleteAsyncRequestsTable.getTableArn());
+        cfnOutput(
+                this,
                 "CompaniesHouseAccountsAsyncRequestsTableName",
                 this.companiesHouseAccountsAsyncRequestsTable.getTableName());
         cfnOutput(
@@ -1835,6 +2602,8 @@ public class DataStack extends Stack {
         cfnOutput(this, "SubscriptionsTableStreamArn", subscriptionsStreamArn);
         cfnOutput(this, "ActivityChargesTableName", this.activityChargesTable.getTableName());
         cfnOutput(this, "ActivityChargesTableArn", this.activityChargesTable.getTableArn());
+        cfnOutput(this, "AccountActivityTableName", this.accountActivityTable.getTableName());
+        cfnOutput(this, "AccountActivityTableArn", this.accountActivityTable.getTableArn());
         cfnOutput(this, "FilingFeesTableName", this.filingFeesTable.getTableName());
         cfnOutput(this, "FilingFeesTableArn", this.filingFeesTable.getTableArn());
         cfnOutput(this, "SecurityStateTableName", this.securityStateTable.getTableName());

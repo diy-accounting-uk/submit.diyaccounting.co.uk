@@ -25,6 +25,7 @@ import {
   financialYearRatesFor,
   financialYearsInPeriod,
 } from "@diy-accounting-uk/diya-gl/dist/app/lib/tax/corporation-tax.js";
+import { unbalancedPublishedBalanceSheet } from "./microEntityAccountsFromResults.js";
 
 const EARLIEST_PERIOD_START = "2015-04-01";
 const WORKING_SHEET_TOLERANCE_POUNDS = 5;
@@ -155,6 +156,20 @@ function validText(value) {
   return typeof value === "string" && value.trim().length >= 2;
 }
 
+function otherPagesProblem(figures, problem) {
+  const answer = figures.otherPagesNeeded;
+  if (answer === undefined || answer === false) return;
+  if (answer !== true) {
+    problem("otherPagesNeeded", "Whether the return needs a supplementary page or a claim sent as a PDF must be yes or no");
+    return;
+  }
+  problem(
+    "otherPagesNeeded",
+    "A supplementary page other than CT600A, or a claim, election or statement sent as a PDF, is not filed here",
+    true,
+  );
+}
+
 /**
  * The checks on the figures themselves, before any tax is worked.
  *
@@ -175,6 +190,7 @@ function figureProblems(figures, { today } = {}) {
   if (companyType !== 0) {
     problem("companyType", `Company type ${companyType} is not filed here; only type 0 (none of the listed types) is`, true);
   }
+  otherPagesProblem(figures, problem);
   const associated = numberOrZero(figures.associatedCompanies);
   if (!Number.isInteger(associated) || associated < 0)
     problem("associatedCompanies", "Associated companies must be a whole number, 0 or more");
@@ -301,6 +317,19 @@ export function smallCompanyProfitAndLossFromPublishedAccount(sheet) {
 }
 
 /**
+ * The profit and loss account the Company Tax Return takes, in whole pounds: the published
+ * account's lines with the current tax for the period (CorporationTax K35) as the tax line. The
+ * published tax charge (PubP&L F50) adds deferred tax for an FRS 102 Section 1A book, and the
+ * return files the current tax.
+ * @param {Object} results - calculatedResultsFor output with PubP&L and CorporationTax
+ */
+export function ct600ProfitAndLossFromResults(results) {
+  const published = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
+  const tax = Math.round(results.CorporationTax?.K35 ?? 0);
+  return { ...published, tax, profit: published.profitBeforeTax - tax };
+}
+
+/**
  * The capital allowance classes the computation lists beside the annual investment allowance and
  * the main pool: full expensing, the special rate allowance and the special rate pool. The annual
  * investment allowance claimed on the special rate pool counts with that pool's allowances.
@@ -362,8 +391,8 @@ export function computationLinesFromFigures(figures) {
 /**
  * The figures a Company book's calculated results give, in the model's shape. The typed company
  * facts (name, number, UTR, company type, declarant, tax already paid) are not in a book; the
- * caller adds them. The book carries no prior-year profit and loss account, so the prior year is
- * the accounts' own when they supply one.
+ * caller adds them. The current year's profit and loss is the published account's; the book carries
+ * no prior-year profit and loss account, so the prior year is the accounts' own when they supply one.
  *
  * @param {object} results - diya-gl calculatedResultsFor output for a Company book
  * @param {{profitAndLoss: {currentYear: object, priorYear?: object}}} smallCompanyAccounts - deriveSmallCompanyAccounts output
@@ -381,9 +410,14 @@ export function ct600FiguresFromResults(results, smallCompanyAccounts) {
       "nonTradingLoanRelationshipCredits",
     );
   }
+  const unbalanced = unbalancedPublishedBalanceSheet(results.PubBalSht);
+  if (unbalanced) throw new Ct600RefusedError(unbalanced);
   const positive = (value) => (value > 0 ? Math.round(value) : 0);
   const allowances = workingSheet;
-  const profitAndLoss = { current: smallCompanyAccounts.profitAndLoss.currentYear };
+  // The return takes the published account's lines as the book publishes them, grants in turnover
+  // and bank interest in administrative expenses, whatever lines the accounts show apart, with the
+  // period's current tax.
+  const profitAndLoss = { current: ct600ProfitAndLossFromResults(results) };
   if (smallCompanyAccounts.profitAndLoss.priorYear) profitAndLoss.prior = smallCompanyAccounts.profitAndLoss.priorYear;
   const figures = {
     periodStart: isoFromSerial(ct600.B33),

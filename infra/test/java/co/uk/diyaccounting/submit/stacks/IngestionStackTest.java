@@ -160,17 +160,18 @@ class IngestionStackTest {
         // self-registers yet. Every job's function name is stable across every redeploy of this
         // env-scoped stack, so their log groups go through the idempotent AwsCustomResource path,
         // adding one more Lambda function: the shared create-if-missing/retention singleton
-        // provider.
+        // provider. The AI vendor ranges pull runs on its own rule and adds one more.
         template.resourceCountIs("AWS::S3::Bucket", 0);
-        template.resourceCountIs("AWS::Lambda::Function", 7);
+        template.resourceCountIs("AWS::Lambda::Function", 8);
 
         // No per-job schedule, DLQ or DLQ-depth alarm any more: NightlyIngestionWorkflow's one
         // state machine and one scheduler schedule replace them. The GA4 daily pull Errors alarm
         // plus the state machine's ExecutionsFailed alarm; the ExecutionsMissed alarm is
-        // prod-only, so a non-prod envName ("docs") gives two alarms.
-        template.resourceCountIs("AWS::Events::Rule", 0);
+        // prod-only. The AI vendor ranges pull's errors alarm makes three for a non-prod envName
+        // ("docs"). The one rule is the AI vendor ranges pull's daily schedule.
+        template.resourceCountIs("AWS::Events::Rule", 1);
         template.resourceCountIs("AWS::SQS::Queue", 0);
-        template.resourceCountIs("AWS::CloudWatch::Alarm", 2);
+        template.resourceCountIs("AWS::CloudWatch::Alarm", 3);
         template.resourceCountIs("AWS::StepFunctions::StateMachine", 1);
         template.resourceCountIs("AWS::Scheduler::Schedule", 1);
 
@@ -323,14 +324,16 @@ class IngestionStackTest {
 
         Template template = Template.fromStack(ingestionStack);
 
-        // No DLQ or rule of its own: the nightly state machine invokes every job directly.
+        // No DLQ or rule of its own: the nightly state machine invokes every job directly. The one
+        // rule is the AI vendor ranges pull's.
         template.resourceCountIs("AWS::SQS::Queue", 0);
-        template.resourceCountIs("AWS::Events::Rule", 0);
+        template.resourceCountIs("AWS::Events::Rule", 1);
 
         // The GA4 daily pull's errors alarm (its hourly rule runs outside the state machine) plus
-        // the state machine's ExecutionsFailed alarm plus this test's own job alarm. The jobs
-        // that only the state machine runs have no errors alarm.
-        template.resourceCountIs("AWS::CloudWatch::Alarm", 3);
+        // the state machine's ExecutionsFailed alarm plus the AI vendor ranges pull's errors alarm
+        // plus this test's own job alarm. The jobs that only the state machine runs have no
+        // errors alarm.
+        template.resourceCountIs("AWS::CloudWatch::Alarm", 4);
         var alarms = template.findResources("AWS::CloudWatch::Alarm");
         for (Map<String, Object> alarm : alarms.values()) {
             @SuppressWarnings("unchecked")
@@ -382,7 +385,7 @@ class IngestionStackTest {
         // Same blank property id, non-prod envName: synth succeeds, matching the ci-deploys-fine-
         // before-the-operator-creates-the-service-account guarantee the design calls for.
         Template template = Template.fromStack(synthIngestionStack("docs", null, null, null));
-        template.resourceCountIs("AWS::Lambda::Function", 7);
+        template.resourceCountIs("AWS::Lambda::Function", 8);
     }
 
     @Test
@@ -395,7 +398,7 @@ class IngestionStackTest {
         // Same blank project id, non-prod envName: synth succeeds, matching the ci-deploys-fine-
         // before-the-operator-grants-BigQuery-access guarantee the design calls for.
         Template template = Template.fromStack(synthIngestionStack("docs", null, null, "999000111", null, null, null));
-        template.resourceCountIs("AWS::Lambda::Function", 7);
+        template.resourceCountIs("AWS::Lambda::Function", 8);
     }
 
     @Test
@@ -511,10 +514,45 @@ class IngestionStackTest {
     }
 
     @Test
+    void aiVendorRangesPullRunsDailyBeforeTheNightlyWorkflowWithItsOwnAlarmAndLakePrefix() {
+        Template template = Template.fromStack(synthIngestionStack());
+
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(Map.of(
+                        "Name",
+                        "docs-env-ai-vendor-ranges-pull-schedule",
+                        "ScheduleExpression",
+                        "cron(50 1 * * ? *)",
+                        "Targets",
+                        Match.arrayWith(
+                                List.of(Match.objectLike(Map.of("RetryPolicy", Map.of("MaximumRetryAttempts", 0))))))));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of("AlarmName", "docs-env-ai-vendor-ranges-pull-errors")));
+        assertTrue(
+                actionResources(template, "s3:ListBucket").stream()
+                        .allMatch(resource -> resource.contains("analytics-lake")),
+                "the only list grant in the stack is the ranges job's, on the lake");
+        @SuppressWarnings("unchecked")
+        var readWriteResources = template.findResources("AWS::IAM::Policy").values().stream()
+                .map(policy -> (Map<String, Object>) policy.get("Properties"))
+                .map(properties -> (Map<String, Object>) properties.get("PolicyDocument"))
+                .flatMap(document -> ((List<Map<String, Object>>) document.get("Statement")).stream())
+                .filter(statement -> List.of("s3:GetObject", "s3:PutObject").equals(statement.get("Action")))
+                .map(statement -> resourceAsString(statement.get("Resource")))
+                .toList();
+        assertEquals(1, readWriteResources.size(), "one statement reads and writes the ranges object");
+        assertTrue(
+                readWriteResources.get(0).endsWith("/reference/ai_vendor_ranges/*"),
+                "the ranges job reads and writes only its own reference prefix: " + readWriteResources);
+    }
+
+    @Test
     void hourlyGa4SessionsPullIsScheduledInProdOnly() {
         Template prod = Template.fromStack(synthIngestionStack(
                 "prod", null, null, "523400333", "diyaccounting-ga4", "analytics_523400333", "europe-west2"));
-        prod.resourceCountIs("AWS::Events::Rule", 1);
+        prod.resourceCountIs("AWS::Events::Rule", 2);
         prod.hasResourceProperties(
                 "AWS::Events::Rule",
                 Match.objectLike(Map.of(
@@ -527,7 +565,7 @@ class IngestionStackTest {
 
         Template ci = Template.fromStack(synthIngestionStack(
                 "ci", null, null, "552917343", "diyaccounting-ga4", "analytics_552917343", "europe-west2"));
-        ci.resourceCountIs("AWS::Events::Rule", 0);
+        ci.resourceCountIs("AWS::Events::Rule", 1);
     }
 
     @Test
@@ -627,7 +665,7 @@ class IngestionStackTest {
     void adsCostPullJobExistsOnlyWhenAdsCostPullIsEnabled() {
         Template disabled = Template.fromStack(synthIngestionStackWithAds("disabled", false));
 
-        disabled.resourceCountIs("AWS::Lambda::Function", 7);
+        disabled.resourceCountIs("AWS::Lambda::Function", 8);
         assertEquals(
                 0,
                 disabled.findResources(
@@ -649,7 +687,7 @@ class IngestionStackTest {
 
         Template enabled = Template.fromStack(synthIngestionStackWithAds("enabled", true));
 
-        enabled.resourceCountIs("AWS::Lambda::Function", 9);
+        enabled.resourceCountIs("AWS::Lambda::Function", 10);
         assertEquals(
                 1,
                 enabled.findResources(
@@ -776,7 +814,7 @@ class IngestionStackTest {
     void paypalDonationsPullJobExistsOnlyWhenPaypalPullIsEnabled() {
         Template disabled = Template.fromStack(synthIngestionStackWithPaypal("disabled", false));
 
-        disabled.resourceCountIs("AWS::Lambda::Function", 7);
+        disabled.resourceCountIs("AWS::Lambda::Function", 8);
         assertEquals(
                 0,
                 disabled.findResources(
@@ -789,7 +827,7 @@ class IngestionStackTest {
 
         Template enabled = Template.fromStack(synthIngestionStackWithPaypal("enabled", true));
 
-        enabled.resourceCountIs("AWS::Lambda::Function", 8);
+        enabled.resourceCountIs("AWS::Lambda::Function", 9);
         assertEquals(
                 1,
                 enabled.findResources(
@@ -830,7 +868,7 @@ class IngestionStackTest {
     void companyBookPullJobAndDiyaGlGrantExistOnlyWhenBothValuesAreConfigured() {
         Template unconfigured = Template.fromStack(synthIngestionStackWithCompanyBook("unconfigured", null, null));
 
-        unconfigured.resourceCountIs("AWS::Lambda::Function", 7);
+        unconfigured.resourceCountIs("AWS::Lambda::Function", 8);
         assertEquals(
                 0,
                 unconfigured
@@ -848,7 +886,7 @@ class IngestionStackTest {
         Template configured = Template.fromStack(
                 synthIngestionStackWithCompanyBook("configured", COMPANY_BOOK_ID, COMPANY_BOOK_OWNER_PREFIX));
 
-        configured.resourceCountIs("AWS::Lambda::Function", 8);
+        configured.resourceCountIs("AWS::Lambda::Function", 9);
         assertEquals(
                 1,
                 configured
@@ -883,7 +921,9 @@ class IngestionStackTest {
         Template template = Template.fromStack(
                 synthIngestionStackWithCompanyBook("noextras", COMPANY_BOOK_ID, COMPANY_BOOK_OWNER_PREFIX));
 
-        assertEquals(0, actionResources(template, "s3:ListBucket").size());
+        assertTrue(
+                actionResources(template, "s3:ListBucket").stream().noneMatch(resource -> resource.contains("diya-gl")),
+                "the company book pull job's role should carry no list grant on the DIYA-GL books bucket");
         assertTrue(
                 actionResources(template, "secretsmanager:GetSecretValue").stream()
                         .noneMatch(resource -> resource.contains("diya-gl")),

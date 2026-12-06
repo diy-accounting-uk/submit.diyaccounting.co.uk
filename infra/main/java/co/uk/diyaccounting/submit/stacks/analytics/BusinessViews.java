@@ -204,7 +204,7 @@ public class BusinessViews extends Construct {
                     "v_ai_fetches_daily",
                     "Requests each day by the AI or search agent a user agent names, by path, with whether the"
                             + " address is in the vendor's published ranges",
-                    List.of("cloudfront_requests")),
+                    List.of("cloudfront_requests", "ai_vendor_ranges")),
             new ViewDefinition(
                     "v_search_console_pages_daily",
                     "Search Console clicks, impressions and average position each day, by host and page family",

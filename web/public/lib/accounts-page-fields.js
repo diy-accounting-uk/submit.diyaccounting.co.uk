@@ -39,7 +39,6 @@ const SHARED_IDS = [
 ];
 
 const MORE_POLICY_IDS = [
-  "goingConcernStatement",
   "revenueRecognitionPolicy",
   "tangibleFixedAssetsPolicy",
   "propertyPlantEquipmentPolicy",
@@ -61,6 +60,51 @@ const MORE_POLICY_IDS = [
   "dividendPolicy",
 ];
 
+// The small company's Schedule 1 notes: each box leads with its paragraph and says what it asks.
+function scheduleOneNoteEntries() {
+  const paragraph = (number) => ({ reference: `R${number}`, termSource: regulationsParagraph(number) });
+  return [
+    { id: "creditorsAfterFiveYears", ...paragraph(55) },
+    {
+      id: "securedDebtsLine",
+      ...paragraph(55),
+      hint: siteText(
+        "ch.accounts.field-secured-debts-hint",
+        "One row for each creditor line that holds a debt the company secured, with the nature and form of the security.",
+      ),
+    },
+    {
+      id: "exceptionalItemLine",
+      ...paragraph(61),
+      hint: siteText(
+        "ch.accounts.field-exceptional-items-hint",
+        "The amount and nature of each item of income or expenditure of exceptional size or incidence.",
+      ),
+    },
+    {
+      id: "eventsAfterPeriod",
+      ...paragraph(64),
+      hint: siteText(
+        "ch.accounts.field-events-after-period-hint",
+        "The nature and financial effect of material events after the balance sheet date that the accounts do not reflect.",
+      ),
+    },
+    {
+      id: "parentUndertakingName",
+      ...paragraph(65),
+      hint: siteText("ch.accounts.field-parent-undertaking-hint", "Fill this in when the company is a subsidiary undertaking."),
+    },
+    {
+      id: "relatedPartyRelationship",
+      ...paragraph(66),
+      hint: siteText(
+        "ch.accounts.field-related-parties-hint",
+        "Material transactions with owners, with companies the company has a participating interest in, or with directors, not concluded under normal market conditions.",
+      ),
+    },
+  ];
+}
+
 /** The entries only these pages have, by the id of their input. */
 function ownEntries() {
   const shareClassHint = siteText(
@@ -78,6 +122,8 @@ function ownEntries() {
     { id: "shareCapitalNominalValue", ...nominalValue },
     { id: "includeShareCapitalNote", reference: "R47", termSource: regulationsParagraph(47) },
     { id: "directorsAdvanceAtEnd", reference: "CA 413(3)", termSource: companiesActSection(413) },
+    { id: "goingConcernStatement", reference: "R11", termSource: regulationsParagraph(11) },
+    ...scheduleOneNoteEntries(),
     ...MORE_POLICY_IDS.map((id) => ({ id, ...policy, noteOnSection: true })),
   ];
 }

@@ -149,6 +149,12 @@
     "ciOnly": true
   },
   {
+    "id": "web-test-itsa-reliefs-synthetic",
+    "suite": "itsaReliefsBehaviour",
+    "scenarios": true,
+    "ciOnly": true
+  },
+  {
     "id": "web-test-itsa-self-employment-period-synthetic",
     "suite": "itsaSelfEmploymentPeriodBehaviour",
     "scenarios": true,
@@ -163,6 +169,18 @@
   {
     "id": "web-test-itsa-final-declaration-synthetic",
     "suite": "itsaFinalDeclarationBehaviour",
+    "scenarios": true,
+    "ciOnly": true
+  },
+  {
+    "id": "web-test-itsa-cis-deductions-synthetic",
+    "suite": "itsaCisDeductionsBehaviour",
+    "scenarios": true,
+    "ciOnly": true
+  },
+  {
+    "id": "web-test-itsa-income-synthetic",
+    "suite": "itsaIncomeBehaviour",
     "scenarios": true,
     "ciOnly": true
   },

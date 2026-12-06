@@ -11,15 +11,18 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { escapeXmlText } from "../lib/xmlDom.js";
-import { recordFigure, recordHeading, recordTable } from "../lib/submissionRecord.js";
+import { recordAmount, recordFigure, recordHeading, recordTable } from "../lib/submissionRecord.js";
 import { RECORD_STYLE } from "../lib/submissionRecordStyle.js";
 import { accountsText, buildingWelshAccounts, welshDisplayDate } from "./accountsLanguage.js";
 import {
   DIRECTORS_ADVANCE_FIGURES,
+  DIRECTORS_ADVANCE_OPTIONAL_FIGURES,
+  MAX_DIRECTORS_GUARANTEES,
   MAX_ADVANCE_NAME_LENGTH,
   MAX_ADVANCE_TERMS_LENGTH,
   MAX_DIRECTORS_ADVANCES,
   directorsAdvancesFindings,
+  directorsGuaranteesFindings,
 } from "../../web/public/lib/accounts-notes-check.js";
 
 const FRS_102_ENTRY_POINT = "https://xbrl.frc.org.uk/FRS-102/2026-01-01/FRS-102-2026-01-01.xsd";
@@ -151,6 +154,8 @@ export const CONCEPTS = {
   costSales: { prefix: "core", name: "CostSales" },
   grossProfitLoss: { prefix: "core", name: "GrossProfitLoss" },
   administrativeExpenses: { prefix: "core", name: "AdministrativeExpenses" },
+  distributionCosts: { prefix: "core", name: "DistributionCosts" },
+  otherOperatingIncomeFormat1: { prefix: "core", name: "OtherOperatingIncomeFormat1" },
   operatingProfitLoss: { prefix: "core", name: "OperatingProfitLoss" },
   otherInterestReceivable: { prefix: "core", name: "OtherInterestReceivableSimilarIncomeFinanceIncome" },
   profitLossBeforeTax: { prefix: "core", name: "ProfitLossOnOrdinaryActivitiesBeforeTax" },
@@ -199,6 +204,7 @@ export const CONCEPTS = {
   otherTaxationSocialSecurityPayable: { prefix: "core", name: "OtherTaxationSocialSecurityPayable" },
   descriptionGoingConcernStatus: { prefix: "core", name: "DescriptionGoing-concernStatus" },
   preparedOnGoingConcernBasis: { prefix: "core", name: "FinancialStatementsArePreparedOnGoing-concernBasisTruefalse" },
+  descriptionWhyNotGoingConcern: { prefix: "core", name: "DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" },
   revenueRecognitionPolicy: { prefix: "core", name: "RevenueRecognitionPolicy" },
   propertyPlantEquipmentMeasurementBasis: { prefix: "core", name: "DescriptionMeasurementBasisForPropertyPlantEquipment" },
   impairmentPolicy: { prefix: "core", name: "ImpairmentNon-financialAssetsPolicy" },
@@ -218,6 +224,24 @@ export const CONCEPTS = {
     prefix: "direp",
     name: "DescriptionSpecificAdvanceOrCreditItsConditionsIndicativeInterestRateDirectors",
   },
+  descriptionGuaranteeTermsDirectors: { prefix: "direp", name: "DescriptionSpecificGuaranteeItsTermsDirectors" },
+  financialCommitments: { prefix: "core", name: "FinancialCommitmentsOtherThanCapitalCommitments" },
+  capitalCommitments: { prefix: "core", name: "CapitalCommitments" },
+  descriptionCapitalCommitments: { prefix: "core", name: "DescriptionCapitalCommitments" },
+  descriptionFinancialCommitments: { prefix: "core", name: "DescriptionFinancialCommitmentsOtherThanCapitalCommitments" },
+  contingentLiabilities: { prefix: "core", name: "ContingentLiabilities" },
+  descriptionContingentLiabilities: {
+    prefix: "core",
+    name: "GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement",
+  },
+  descriptionOffBalanceSheetArrangements: {
+    prefix: "core",
+    name: "GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity",
+  },
+  maximumLiabilityGuaranteeDirectors: { prefix: "direp", name: "MaximumLiabilityUnderSpecificGuaranteeDirectors" },
+  maximumLiabilityGuaranteesDirectors: { prefix: "direp", name: "MaximumLiabilityUnderGuaranteesDirectors" },
+  amountPaidGuaranteesDirectors: { prefix: "direp", name: "AmountPaidLiabilityIncurredInFulfillingGuaranteesDirectors" },
+  amountPaidGuaranteeDirectors: { prefix: "direp", name: "AmountPaidLiabilityIncurredInFulfillingSpecificGuaranteeDirectors" },
   amountsOwedToGroupUndertakings: { prefix: "core", name: "AmountsOwedToGroupUndertakings" },
   propertyPlantEquipmentPolicy: { prefix: "core", name: "PropertyPlantEquipmentPolicy" },
   depreciationMethodPolicy: { prefix: "core", name: "DescriptionDepreciationMethodForPropertyPlantEquipment" },
@@ -246,6 +270,15 @@ export const CONCEPTS = {
   accumulatedDepreciationPropertyPlantEquipment: { prefix: "core", name: "AccumulatedDepreciationImpairmentPropertyPlantEquipment" },
   depreciationChargePropertyPlantEquipment: { prefix: "core", name: "IncreaseFromDepreciationChargeForYearPropertyPlantEquipment" },
   depreciationDisposalsPropertyPlantEquipment: { prefix: "core", name: "DisposalsDecreaseInDepreciationImpairmentPropertyPlantEquipment" },
+
+  liabilitiesSecuredByAssets: { prefix: "core", name: "LiabilitiesSecuredByAssets" },
+  creditorsComment: { prefix: "core", name: "CreditorsFree-textComment" },
+  exceptionalItemsComment: { prefix: "core", name: "ExceptionalItemsFree-textComment" },
+  nameParentSmallestGroup: { prefix: "core", name: "NameParentSmallestGroupInWhichResultsAreConsolidated" },
+  addressParentSmallestGroup: { prefix: "core", name: "AddressParentSmallestGroup" },
+  descriptionEventAfterReportingDate: { prefix: "core", name: "DescriptionEventAfterReportingDate" },
+  descriptionRelatedPartyTransactions: { prefix: "core", name: "DescriptionNatureTransactionsBalancesWithRelatedParties" },
+  dividendsPaidOnShares: { prefix: "core", name: "DividendsPaidOnShares" },
 };
 
 export const DIMENSIONS = {
@@ -261,6 +294,7 @@ export const DIMENSIONS = {
   accountsType: { prefix: "bus", name: "AccountsTypeDimension" },
   equityClasses: { prefix: "core", name: "EquityClassesDimension" },
   maturities: { prefix: "core", name: "MaturitiesOrExpirationPeriodsDimension" },
+  exceptionals: { prefix: "core", name: "ExceptionalsDimension" },
   financialInstrumentCurrentNonCurrent: { prefix: "core", name: "FinancialInstrumentCurrentNon-currentDimension" },
   taxJurisdiction: { prefix: "core", name: "TaxJurisdictionDimension" },
   propertyPlantEquipmentClasses: { prefix: "core", name: "PropertyPlantEquipmentClassesDimension" },
@@ -268,9 +302,13 @@ export const DIMENSIONS = {
   currencies: { prefix: "curr", name: "CurrenciesDimension" },
   controllingPartyGrouping: { prefix: "core", name: "X-ParentEntityOrControllingPartyUltimateControllingPartyGroupingDimension" },
   specificAdvanceOrCreditDirectors: { prefix: "direp", name: "X-SpecificAdvanceOrCreditDirectorsGroupingDimension" },
+  specificGuaranteeDirectors: { prefix: "direp", name: "X-SpecificGuaranteeDirectorsGroupingDimension" },
+  contingentLiabilitiesClasses: { prefix: "core", name: "ContingentLiabilitiesClassesDimension" },
 };
 
 const SPECIFIC_ADVANCE_DOMAIN = { prefix: "direp", name: "SpecificAdvanceOrCreditDirectorsGroupingDimension.domain" };
+
+const SPECIFIC_GUARANTEE_DOMAIN = { prefix: "direp", name: "SpecificGuaranteeDirectorsGroupingDimension.domain" };
 
 const CONTROLLING_PARTY_DOMAIN = {
   prefix: "core",
@@ -279,6 +317,8 @@ const CONTROLLING_PARTY_DOMAIN = {
 
 export const MEMBERS = {
   welsh: { prefix: "lang", name: "Welsh" },
+  financialGuarantees: { prefix: "core", name: "FinancialGuarantees" },
+  otherContingentLiabilities: { prefix: "core", name: "OtherProvisionsContingentLiabilities" },
   microEntities: { prefix: "bus", name: "Micro-entities" },
   smallEntities: { prefix: "bus", name: "SmallEntities" },
   privateLimitedCompanyLtd: { prefix: "bus", name: "PrivateLimitedCompanyLtd" },
@@ -300,6 +340,8 @@ export const MEMBERS = {
   retainedEarningsAccumulatedLosses: { prefix: "core", name: "RetainedEarningsAccumulatedLosses" },
   withinOneYear: { prefix: "core", name: "WithinOneYear" },
   afterOneYear: { prefix: "core", name: "AfterOneYear" },
+  moreThanFiveYears: { prefix: "core", name: "MoreThanFiveYears" },
+  exceptional: { prefix: "core", name: "Exceptional" },
   currentFinancialInstruments: { prefix: "core", name: "CurrentFinancialInstruments" },
   ukTax: { prefix: "core", name: "UKTax" },
   landBuildings: { prefix: "core", name: "LandBuildings" },
@@ -514,6 +556,299 @@ export function renderTextFact(conceptKey, contextRef, text) {
   return `<ix:nonNumeric name="${qname(CONCEPTS[conceptKey])}" contextRef="${contextRef}">${escapeXmlText(text)}</ix:nonNumeric>`;
 }
 
+export const GOING_CONCERN_BASES = ["going-concern", "material-uncertainty", "not-going-concern"];
+
+export const GOING_CONCERN_BASIS_TEXT =
+  "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.";
+
+const GOING_CONCERN_UNCERTAINTY_TEXT =
+  "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: {uncertainty}";
+
+const NOT_GOING_CONCERN_TEXT =
+  "These financial statements have not been prepared on the going concern basis, because the directors do not regard the company as a going concern: {reason}";
+
+const NOT_GOING_CONCERN_PREPARATION_BASIS_TEXT = "They have been prepared on this basis: {basis}";
+
+/**
+ * The going concern paragraphs of the accounting policies note, from the director's answer. On the
+ * going concern basis the basis is stated, with the confirmation that the directors looked at least
+ * 12 months ahead (FRS 102 3.8A, which Section 1A requires at 1AC.2C; FRS 105 3.3; Schedule 1
+ * paragraph 11). A material uncertainty follows it in the director's words (FRS 102 3.9, first
+ * sentence), tagged as the uncertainties over going concern status; with no uncertainty the
+ * director's words, when given, are the judgements made in the assessment, tagged as the going
+ * concern statement. The basis is a hidden true fact. Accounts not prepared on the going concern basis say so, with the reason the company is not
+ * a going concern, tagged, and the basis they are prepared on (FRS 102 3.9, second sentence;
+ * FRS 105 3.9), and the basis fact is false.
+ * @param {{goingConcernBasis?: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}} input
+ * @param {string} contextRef - the current period's context
+ * @returns {{html: string, hiddenFact: string}|null} null when the input carries no answer
+ */
+export function goingConcernParagraphs(input, contextRef) {
+  const { goingConcernBasis, goingConcernStatement, goingConcernPreparationBasis } = input;
+  if (!goingConcernBasis) {
+    if (goingConcernStatement) throw new Error("goingConcernStatement needs goingConcernBasis");
+    return null;
+  }
+  if (!GOING_CONCERN_BASES.includes(goingConcernBasis)) {
+    throw new Error(`goingConcernBasis must be one of ${GOING_CONCERN_BASES.join(", ")}`);
+  }
+  if (goingConcernBasis === "material-uncertainty" && !goingConcernStatement) {
+    throw new Error("A material uncertainty needs goingConcernStatement to describe it");
+  }
+  if (goingConcernBasis === "not-going-concern") {
+    if (!goingConcernStatement || !goingConcernPreparationBasis) {
+      throw new Error("Accounts not prepared on the going concern basis need goingConcernStatement and goingConcernPreparationBasis");
+    }
+    const reason = renderTextFact("descriptionWhyNotGoingConcern", contextRef, goingConcernStatement);
+    return {
+      html: [
+        `<p>${escapeXmlText(accountsText(NOT_GOING_CONCERN_TEXT)).replace("{reason}", reason)}</p>`,
+        `<p>${escapeXmlText(accountsText(NOT_GOING_CONCERN_PREPARATION_BASIS_TEXT)).replace("{basis}", escapeXmlText(goingConcernPreparationBasis))}</p>`,
+      ].join("\n"),
+      hiddenFact: renderTextFact("preparedOnGoingConcernBasis", contextRef, "false"),
+    };
+  }
+  if (goingConcernPreparationBasis) throw new Error("goingConcernPreparationBasis is for accounts not prepared on the going concern basis");
+  const paragraphs = [`<p>${escapeXmlText(accountsText(GOING_CONCERN_BASIS_TEXT))}</p>`];
+  if (goingConcernBasis === "material-uncertainty") {
+    const uncertainty = renderTextFact("descriptionWhyNotGoingConcern", contextRef, goingConcernStatement);
+    paragraphs.push(`<p>${escapeXmlText(accountsText(GOING_CONCERN_UNCERTAINTY_TEXT)).replace("{uncertainty}", uncertainty)}</p>`);
+  } else if (goingConcernStatement) {
+    paragraphs.push(`<p>${renderTextFact("descriptionGoingConcernStatus", contextRef, goingConcernStatement)}</p>`);
+  }
+  return { html: paragraphs.join("\n"), hiddenFact: renderTextFact("preparedOnGoingConcernBasis", contextRef, "true") };
+}
+
+/**
+ * The director's going concern answer from an accounts filing request: the accounts are prepared on
+ * the going concern basis, on it with a material uncertainty that the statement describes, or not
+ * on it, with the reason in the statement and the basis used in the preparation basis.
+ * @param {{basis: unknown, statement: unknown, preparationBasis: unknown}} answer - the request's goingConcernBasis, goingConcernStatement and goingConcernPreparationBasis
+ * @param {string} prefix - where the fields sit in the body, "" or "smallCompany."
+ * @param {string[]} errorMessages - validation messages are appended here
+ * @returns {{goingConcernBasis?: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}}
+ */
+export function readGoingConcern({ basis, statement, preparationBasis }, prefix, errorMessages) {
+  if (!GOING_CONCERN_BASES.includes(basis)) {
+    errorMessages.push(
+      `Missing or invalid ${prefix}goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis (going-concern), describe a material uncertainty (material-uncertainty), or say they are not prepared on it (not-going-concern)`,
+    );
+  }
+  const textOf = (value, field) => {
+    if (value !== undefined && value !== null && typeof value !== "string") errorMessages.push(`Invalid ${prefix}${field} - must be text`);
+    return typeof value === "string" ? value.trim() : "";
+  };
+  const text = textOf(statement, "goingConcernStatement");
+  const preparation = textOf(preparationBasis, "goingConcernPreparationBasis");
+  if (basis === "material-uncertainty" && !text) {
+    errorMessages.push(`Missing ${prefix}goingConcernStatement - describe the material uncertainty`);
+  }
+  if (basis === "not-going-concern") {
+    if (!text) errorMessages.push(`Missing ${prefix}goingConcernStatement - say why the company is not regarded as a going concern`);
+    if (!preparation) errorMessages.push(`Missing ${prefix}goingConcernPreparationBasis - say the basis the accounts are prepared on`);
+  } else if (preparation) {
+    errorMessages.push(
+      `Invalid ${prefix}goingConcernPreparationBasis - only accounts not prepared on the going concern basis state another basis`,
+    );
+  }
+  return {
+    ...(GOING_CONCERN_BASES.includes(basis) ? { goingConcernBasis: basis } : {}),
+    ...(text ? { goingConcernStatement: text } : {}),
+    ...(preparation && basis === "not-going-concern" ? { goingConcernPreparationBasis: preparation } : {}),
+  };
+}
+
+// The items of the note on financial commitments, guarantees and contingencies not in the balance
+// sheet (Schedule 1 paragraph 57; FRS 105 6.2): each kind a list of descriptions and amounts, its
+// total tagged with the concepts of the FRC taxonomy where it has one; guarantees and other
+// contingencies are members of the contingent liabilities classes.
+const COMMITMENT_ITEMS = [
+  {
+    field: "financialCommitments",
+    label: "Financial commitments not included in the balance sheet",
+    amountConcept: "financialCommitments",
+    descriptionConcept: "descriptionFinancialCommitments",
+  },
+  {
+    field: "capitalCommitments",
+    label: "Capital commitments not included in the balance sheet",
+    amountConcept: "capitalCommitments",
+    descriptionConcept: "descriptionCapitalCommitments",
+  },
+  // Shown apart (Schedule 1 paragraph 57(3) and (4)); the FRC 2026 taxonomy has no concept for
+  // them, so they print untagged, always as a list, which a revision reads them back by.
+  { field: "pensionCommitments", label: "Pension commitments not included in the balance sheet" },
+  { field: "groupUndertakingCommitments", label: "Commitments to group undertakings" },
+  {
+    field: "participatingInterestCommitments",
+    label: "Commitments to undertakings in which the company has a participating interest",
+  },
+  {
+    field: "guarantees",
+    label: "Guarantees given by the company",
+    amountConcept: "contingentLiabilities",
+    descriptionConcept: "descriptionContingentLiabilities",
+    member: "financialGuarantees",
+  },
+  {
+    field: "contingencies",
+    label: "Contingent liabilities",
+    amountConcept: "contingentLiabilities",
+    descriptionConcept: "descriptionContingentLiabilities",
+    member: "otherContingentLiabilities",
+    amountOptional: true,
+  },
+];
+
+export const COMMITMENT_FIELDS = COMMITMENT_ITEMS.map(({ field }) => field);
+
+/**
+ * The commitments, guarantees, contingencies and off-balance sheet arrangements of an accounts
+ * request: each of financialCommitments, capitalCommitments, pensionCommitments,
+ * groupUndertakingCommitments, participatingInterestCommitments, guarantees and contingencies a list
+ * of {description, amount} in whole pounds, the amount of a contingency optional; securityGiven, the
+ * nature and form of any security the company gave for them; and offBalanceSheetArrangements. Undefined when the request gives none.
+ * @param {unknown} value
+ * @param {string} label - the request path, "commitments" or "smallCompany.commitments"
+ * @param {string[]} errorMessages - validation messages are appended here
+ * @returns {object|undefined}
+ */
+export function readCommitments(value, label, errorMessages) {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "object" || Array.isArray(value)) {
+    errorMessages.push(`Invalid ${label} - must be an object`);
+    return undefined;
+  }
+  const commitments = {};
+  for (const { field, amountOptional } of COMMITMENT_ITEMS) {
+    const list = value[field];
+    if (list === undefined || list === null) continue;
+    if (!Array.isArray(list) || list.length === 0) {
+      errorMessages.push(`Invalid ${label}.${field} - must be a list of at least one {description, amount}`);
+      continue;
+    }
+    commitments[field] = list.map((item, index) => readCommitmentItem(item, `${label}.${field}[${index}]`, amountOptional, errorMessages));
+  }
+  for (const field of ["securityGiven"]) {
+    if (value[field] === undefined || value[field] === null) continue;
+    const text = typeof value[field] === "string" ? value[field].trim() : "";
+    if (!text) errorMessages.push(`${label}.${field} must be text`);
+    else if (text.length > MAX_ADVANCE_TERMS_LENGTH)
+      errorMessages.push(`${label}.${field} must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
+    commitments[field] = text;
+  }
+  if (value.offBalanceSheetArrangements !== undefined && value.offBalanceSheetArrangements !== null) {
+    const arrangements = typeof value.offBalanceSheetArrangements === "string" ? value.offBalanceSheetArrangements.trim() : "";
+    if (!arrangements) errorMessages.push(`${label}.offBalanceSheetArrangements must be text`);
+    else if (arrangements.length > MAX_ADVANCE_TERMS_LENGTH) {
+      errorMessages.push(`${label}.offBalanceSheetArrangements must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
+    }
+    commitments.offBalanceSheetArrangements = arrangements;
+  }
+  return Object.keys(commitments).length ? commitments : undefined;
+}
+
+// One item of a kind of commitment: its description, and its amount in whole pounds, which a
+// contingency may leave out.
+function readCommitmentItem(item, path, amountOptional, errorMessages) {
+  const description = typeof item?.description === "string" ? item.description.trim() : "";
+  const amount = Number(item?.amount);
+  const noAmount = item?.amount === undefined || item?.amount === null;
+  if (!description) errorMessages.push(`Missing ${path}.description`);
+  else if (description.length > MAX_ADVANCE_TERMS_LENGTH) {
+    errorMessages.push(`${path}.description must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`);
+  }
+  if (noAmount ? !amountOptional : !Number.isInteger(amount) || amount < 0) {
+    errorMessages.push(`${path}.amount must be a whole number of pounds, not negative`);
+  }
+  return noAmount && amountOptional ? { description } : { description, amount };
+}
+
+// The items of a kind given more than one, each with its own amount, as a list after the tagged
+// total and descriptions; the class names the kind, which a revision reads them back by.
+function commitmentItemsList(field, list) {
+  const items = list.map((item) =>
+    item.amount === undefined
+      ? `<li>${escapeXmlText(item.description)}</li>`
+      : `<li>${escapeXmlText(item.description)}: £${formatMonetary(item.amount)}</li>`,
+  );
+  return `\n<ul class="commitment-items commitment-${field}">\n${items.join("\n")}\n</ul>`;
+}
+
+/**
+ * The note on financial commitments, guarantees and contingencies not in the balance sheet
+ * (Schedule 1 paragraph 57; FRS 105 6.2), and the note on off-balance sheet arrangements (Companies
+ * Act 2006 section 410A; FRS 105 6.2), each only when the director gives an item for it. Each
+ * kind's total is tagged at the balance sheet date and its descriptions over the period; a kind with
+ * several items lists each with its amount.
+ * @param {object} note
+ * @param {object} [note.commitments] - readCommitments' answer
+ * @returns {Array<{title: string, html: string}>}
+ */
+export function commitmentsNotes({ commitments, refs, entityIdentifierXml, periodXml, additionalContexts }) {
+  if (!commitments) return [];
+  const notes = [];
+  const items = COMMITMENT_ITEMS.filter(({ field }) => commitments[field]);
+  if (items.length || commitments.securityGiven) {
+    const contextFor = (periodKey, member) =>
+      member
+        ? buildDimensionedContext({
+            additionalContexts,
+            entityIdentifierXml,
+            periodXml: periodXml[periodKey],
+            dimensionXml: dimensionMemberXml(DIMENSIONS.contingentLiabilitiesClasses, MEMBERS[member]),
+            id: `${periodKey}-${member}`,
+          })
+        : periodKey;
+    const totalOf = (list) => list.reduce((sum, item) => sum + (item.amount ?? 0), 0);
+    const paragraphs = items.map(({ field, label, amountConcept, descriptionConcept, member }) => {
+      const list = commitments[field];
+      const amountGiven = list.some((item) => item.amount !== undefined);
+      const labelText = escapeXmlText(accountsText(label));
+      if (!amountConcept) {
+        const total = amountGiven
+          ? accountsText("{label}: £{amount}.", { label: labelText, amount: formatMonetary(totalOf(list)) })
+          : `${labelText}:`;
+        return `<p>${total}</p>${commitmentItemsList(field, list)}`;
+      }
+      const descriptionFact = renderTextFact(
+        descriptionConcept,
+        contextFor(refs.current, member),
+        list.map((item) => item.description).join(" "),
+      );
+      const summary = amountGiven
+        ? accountsText("{label}: £{amount}. {description}", {
+            label: labelText,
+            amount: renderMonetaryFact(amountConcept, contextFor(refs.currentInstant, member), "GBP", totalOf(list)),
+            description: descriptionFact,
+          })
+        : accountsText("{label}: {description}", { label: labelText, description: descriptionFact });
+      return `<p>${summary}</p>${list.length > 1 ? commitmentItemsList(field, list) : ""}`;
+    });
+    // The total of them all (Schedule 1 paragraph 57(1)) when two or more kinds are given; no concept of the taxonomy holds it.
+    const kindsWithAmounts = items.filter(({ field }) => commitments[field].some((item) => item.amount !== undefined));
+    if (kindsWithAmounts.length >= 2) {
+      const total = kindsWithAmounts.reduce((sum, { field }) => sum + totalOf(commitments[field]), 0);
+      paragraphs.push(
+        `<p class="commitments-total">${accountsText("Total of the financial commitments, guarantees and contingencies not included in the balance sheet: £{amount}.", { amount: formatMonetary(total) })}</p>`,
+      );
+    }
+    if (commitments.securityGiven) {
+      paragraphs.push(
+        `<p class="commitments-security">${accountsText("Security given for them: {security}", { security: escapeXmlText(commitments.securityGiven) })}</p>`,
+      );
+    }
+    notes.push({ title: accountsText("Financial commitments, guarantees and contingencies"), html: paragraphs.join("\n") });
+  }
+  if (commitments.offBalanceSheetArrangements) {
+    notes.push({
+      title: accountsText("Off-balance sheet arrangements"),
+      html: `<p>${renderTextFact("descriptionOffBalanceSheetArrangements", refs.current, commitments.offBalanceSheetArrangements)}</p>`,
+    });
+  }
+  return notes;
+}
+
 export const PRODUCTION_SOFTWARE_NAME = "DIY Accounting Submit";
 
 let cachedPackageVersion;
@@ -661,7 +996,10 @@ function advanceFindingMessage(finding, label) {
     case "terms-too-long":
       return `${row}.terms must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`;
     case "arithmetic":
-      return `${row}.balanceAtEnd must equal balanceAtStart plus advanced less repaid`;
+      return finding.writtenOffOrWaived
+        ? `${row}.balanceAtEnd must equal balanceAtStart plus advanced less repaid, writtenOff and waived`
+        : `${row}.balanceAtEnd must equal balanceAtStart plus advanced less repaid`;
+
     case "same-director":
       return `${row}.name names ${finding.name} again: give each director one row, with the amounts of all their advances added together`;
     case "not-a-director":
@@ -671,6 +1009,64 @@ function advanceFindingMessage(finding, label) {
     default:
       return `${label} balanceAtEnd (${finding.total}) must equal balanceSheet.currentYear.amountsOwedByDirectors`;
   }
+}
+
+// The message the accounts route gives for each finding of the shared guarantees rules, under the
+// request path of the list.
+function guaranteeFindingMessage(finding, label) {
+  const row = `${label}[${finding.index}]`;
+  switch (finding.rule) {
+    case "guarantee-name-missing":
+      return `${row}.name is required`;
+    case "guarantee-terms-missing":
+      return `${row}.terms is required: state the main terms of the guarantee`;
+    case "guarantee-terms-too-long":
+      return `${row}.terms must be at most ${MAX_ADVANCE_TERMS_LENGTH} characters`;
+    case "guarantee-figure":
+      return `${row}.${finding.field} must be a whole number of pounds, not negative`;
+    case "too-many-guarantees":
+      return `${label} lists more than ${MAX_DIRECTORS_GUARANTEES} guarantees for ${finding.name}`;
+    case "guarantee-not-a-director":
+      return `${row} names ${finding.name}, who is not among the directors of these accounts: add them to the directors`;
+    default:
+      return `${row} names ${finding.name}: on micro-entity accounts a guarantee names the director who signs the accounts, ${finding.signer}`;
+  }
+}
+
+/**
+ * The problems in the guarantees given for directors, by the rules the accounts forms share.
+ * @param {Array<{name: string, terms: string, maximumLiability: number, amountPaid?: number}>} directorsGuarantees
+ * @param {{directorNames?: string[], signerName?: string}} [accounts]
+ * @returns {string[]}
+ */
+export function directorsGuaranteesProblems(directorsGuarantees, accounts) {
+  return directorsGuaranteesFindings(directorsGuarantees, accounts).map((finding) =>
+    guaranteeFindingMessage(finding, "directorsGuarantees"),
+  );
+}
+
+/**
+ * The guarantees given for directors of a request body, trimmed, or undefined when the body carries
+ * none. Pushes what is wrong with them to errorMessages.
+ * @param {unknown} values
+ * @param {string} label - the request path, e.g. "smallCompany.directorsGuarantees"
+ * @param {string[]} errorMessages
+ * @param {{directorNames?: string[], signerName?: string}} accounts - the directors each guarantee is for one of, or the director who signs micro-entity accounts
+ */
+export function readDirectorsGuarantees(values, label, errorMessages, accounts) {
+  if (values === undefined || values === null) return undefined;
+  if (!Array.isArray(values)) {
+    errorMessages.push(`${label} must be a list`);
+    return undefined;
+  }
+  const rows = values.map((row) => ({
+    name: typeof row?.name === "string" ? row.name.trim() : "",
+    terms: typeof row?.terms === "string" ? row.terms.trim() : "",
+    maximumLiability: Number(row?.maximumLiability),
+    ...(row?.amountPaid === undefined || row.amountPaid === null ? {} : { amountPaid: Number(row.amountPaid) }),
+  }));
+  for (const finding of directorsGuaranteesFindings(rows, accounts)) errorMessages.push(guaranteeFindingMessage(finding, label));
+  return rows;
 }
 
 /**
@@ -706,6 +1102,12 @@ export function readDirectorsAdvances(values, label, errorMessages, accounts) {
     name: typeof row?.name === "string" ? row.name.trim() : "",
     terms: typeof row?.terms === "string" ? row.terms.trim() : "",
     ...Object.fromEntries(DIRECTORS_ADVANCE_FIGURES.map((field) => [field, Number(row?.[field])])),
+    ...Object.fromEntries(
+      DIRECTORS_ADVANCE_OPTIONAL_FIGURES.filter((field) => row?.[field] !== undefined && row[field] !== null).map((field) => [
+        field,
+        Number(row[field]),
+      ]),
+    ),
   }));
   for (const finding of directorsAdvancesFindings(rows, accounts)) {
     errorMessages.push(advanceFindingMessage(finding, label));
@@ -713,18 +1115,26 @@ export function readDirectorsAdvances(values, label, errorMessages, accounts) {
   return rows;
 }
 
+const OPTIONAL_ADVANCE_COLUMNS = { writtenOff: "Written off", waived: "Waived" };
+
 /**
- * The note on advances and credits to directors (Companies Act 2006 section 413): per director the
- * balance owed at the start and the end of the year, and the amounts advanced and repaid in it.
- * Each amount is a tagged fact on the context of the director's officer position.
+ * The note on advances, credits and guarantees to directors (Companies Act 2006 section 413): per
+ * director the balance owed at the start and the end of the year, the amounts advanced and repaid
+ * in it, and, when there are any, the amounts written off and waived; then each guarantee given for
+ * a director, with its terms, its maximum liability and any amount paid in fulfilling it. A
+ * director with a guarantee and no advance has the guarantee alone. Each amount is a tagged fact on
+ * the context of the director's officer position, but for the amounts written off and waived,
+ * which the FRC 2026 taxonomy has no concept for and the note prints untagged.
  * @param {object} note
- * @param {Array<{name: string, balanceAtStart: number, advanced: number, repaid: number, balanceAtEnd: number}>} note.directorsAdvances
+ * @param {Array<{name: string, balanceAtStart: number, advanced: number, repaid: number, writtenOff?: number, waived?: number, balanceAtEnd: number}>} [note.directorsAdvances]
+ * @param {Array<{name: string, terms: string, maximumLiability: number, amountPaid?: number}>} [note.directorsGuarantees]
  * @param {string[]} note.directorNames - the directors in position order: a director's position names the officer context
  * @param {{periodStart: string, priorBalanceSheetDate?: string}} note.input
- * @returns {Array<{title: string, html: string}>} the one note, or none when no director owes the company money
+ * @returns {Array<{title: string, html: string}>} the one note, or none when no director owes the company money or has a guarantee
  */
 export function directorsAdvancesNotes({
   directorsAdvances = [],
+  directorsGuarantees = [],
   directorNames,
   input,
   refs,
@@ -732,12 +1142,10 @@ export function directorsAdvancesNotes({
   periodXml,
   additionalContexts,
 }) {
-  if (directorsAdvances.length === 0) return [];
-  const startInstantXml = `<xbrli:period><xbrli:instant>${input.priorBalanceSheetDate || previousDay(input.periodStart)}</xbrli:instant></xbrli:period>`;
-  const termsHtml = [];
-  const rows = directorsAdvances.map((advance) => {
-    const position = directorNames.indexOf(advance.name) + 1;
-    if (position === 0) throw new Error(`directorsAdvances names ${advance.name}, who is not one of the directors`);
+  if (directorsAdvances.length === 0 && directorsGuarantees.length === 0) return [];
+  const officer = (name, label) => {
+    const position = directorNames.indexOf(name) + 1;
+    if (position === 0) throw new Error(`${label} names ${name}, who is not one of the directors`);
     const dimensionXml = dimensionMemberXml(DIMENSIONS.entityOfficers, { prefix: "bus", name: `Director${position}` });
     const contextIn = (period, id, extraDimensionXml = "") =>
       buildDimensionedContext({
@@ -747,6 +1155,32 @@ export function directorsAdvancesNotes({
         dimensionXml: dimensionXml + extraDimensionXml,
         id,
       });
+    return { position, contextIn };
+  };
+  // A context with no dimension for a period, for the totals section 413(5) asks for: the
+  // document's own context for that period when it has one, else a new one.
+  const plainContext = (periodXmlValue, id) => {
+    const own = Object.entries(periodXml).find(([, value]) => value === periodXmlValue)?.[0];
+    if (own) return own;
+    if (!additionalContexts.some((context) => context.startsWith(`<xbrli:context id="${id}">`))) {
+      additionalContexts.push(
+        `<xbrli:context id="${id}"><xbrli:entity>${entityIdentifierXml}</xbrli:entity>${periodXmlValue}</xbrli:context>`,
+      );
+    }
+    return id;
+  };
+  const guaranteesHtml = [
+    ...directorsGuaranteesHtml({ directorsGuarantees, officer, refs, periodXml }),
+    ...guaranteesTotalsHtml({ directorsGuarantees, refs, periodXml, plainContext }),
+  ];
+  if (directorsAdvances.length === 0) {
+    return [{ title: accountsText("Guarantees given for directors"), html: guaranteesHtml.join("\n") }];
+  }
+  const startInstantXml = `<xbrli:period><xbrli:instant>${input.priorBalanceSheetDate || previousDay(input.periodStart)}</xbrli:instant></xbrli:period>`;
+  const shownOptional = DIRECTORS_ADVANCE_OPTIONAL_FIGURES.filter((field) => directorsAdvances.some((advance) => advance[field] > 0));
+  const termsHtml = [];
+  const rows = directorsAdvances.map((advance) => {
+    const { position, contextIn } = officer(advance.name, "directorsAdvances");
     const cell = (conceptKey, contextRef, value) => recordFigure(renderMonetaryFact(conceptKey, contextRef, "GBP", value), value);
     const duringYear = buildOfficerContext({ additionalContexts, entityIdentifierXml, periodXml, refs, position });
     // The terms describe one specific advance, so their context adds the typed advance dimension to the officer's.
@@ -768,6 +1202,7 @@ export function directorsAdvancesNotes({
         ),
         cell("advancesCreditsMadeDirectors", duringYear, advance.advanced),
         cell("advancesCreditsRepaidDirectors", duringYear, advance.repaid),
+        ...shownOptional.map((field) => recordAmount(advance[field] ?? 0)),
         cell(
           "advancesCreditsDirectors",
           contextIn(periodXml[refs.currentInstant], `${refs.currentInstant}-director-${position}`),
@@ -776,17 +1211,90 @@ export function directorsAdvancesNotes({
       ],
     };
   });
+  if (directorsAdvances.length >= 2) {
+    const total = (field) => directorsAdvances.reduce((sum, advance) => sum + (advance[field] ?? 0), 0);
+    const totalCell = (conceptKey, contextRef, field) =>
+      recordFigure(renderMonetaryFact(conceptKey, contextRef, "GBP", total(field)), total(field));
+    rows.push({
+      label: accountsText("Total"),
+      style: "total",
+      cells: [
+        totalCell("advancesCreditsDirectors", plainContext(startInstantXml, `start-${refs.currentInstant}`), "balanceAtStart"),
+        totalCell("advancesCreditsMadeDirectors", refs.current, "advanced"),
+        totalCell("advancesCreditsRepaidDirectors", refs.current, "repaid"),
+        ...shownOptional.map((field) => recordAmount(total(field))),
+        totalCell("advancesCreditsDirectors", refs.currentInstant, "balanceAtEnd"),
+      ],
+    });
+  }
+  const guaranteesHeading = `<p>${escapeXmlText(accountsText("Guarantees given for directors:"))}</p>`;
+  const guaranteesSection = guaranteesHtml.length ? ["", guaranteesHeading, ...guaranteesHtml].join("\n") : "";
   return [
     {
       title: accountsText("Advances and credits to directors"),
       html: `<p>${escapeXmlText(accountsText("Amounts owed to the company by its directors:"))}</p>
 ${recordTable({
-  columns: [accountsText("Owed at start"), accountsText("Advanced"), accountsText("Repaid"), accountsText("Owed at end")],
+  columns: [
+    accountsText("Owed at start"),
+    accountsText("Advanced"),
+    accountsText("Repaid"),
+    ...shownOptional.map((field) => accountsText(OPTIONAL_ADVANCE_COLUMNS[field])),
+    accountsText("Owed at end"),
+  ],
   rows,
 })}
-${termsHtml.join("\n")}`,
+${termsHtml.join("\n")}${guaranteesSection}`,
     },
   ];
+}
+
+// The totals of the guarantees given for directors (section 413(5)(c) and (d)) when there are two or
+// more: the maximum liability, and the amount paid when any guarantee states one, tagged without the
+// officer dimension.
+function guaranteesTotalsHtml({ directorsGuarantees, refs, periodXml, plainContext }) {
+  if (directorsGuarantees.length < 2) return [];
+  const maximum = directorsGuarantees.reduce((sum, guarantee) => sum + guarantee.maximumLiability, 0);
+  const paidGiven = directorsGuarantees.some((guarantee) => guarantee.amountPaid !== undefined);
+  const paid = directorsGuarantees.reduce((sum, guarantee) => sum + (guarantee.amountPaid ?? 0), 0);
+  const amount = (conceptKey, contextRef, value) => renderMonetaryFact(conceptKey, contextRef, "GBP", value);
+  const paidSentence = paidGiven
+    ? ` ${accountsText("Total paid in fulfilling them in the year: £{paid}.", {
+        paid: amount("amountPaidGuaranteesDirectors", plainContext(periodXml[refs.current], refs.current), paid),
+      })}`
+    : "";
+  return [
+    `<p>${accountsText("Total maximum liability under the guarantees given for directors: £{maximum}.", {
+      maximum: amount("maximumLiabilityGuaranteesDirectors", refs.currentInstant, maximum),
+    })}${paidSentence}</p>`,
+  ];
+}
+
+// One paragraph for each guarantee given for a director: its terms, maximum liability and any amount
+// paid, on the director's officer context with the guarantee's number among that director's as the
+// typed specific guarantee member.
+function directorsGuaranteesHtml({ directorsGuarantees, officer, refs, periodXml }) {
+  const numberOfDirector = new Map();
+  return directorsGuarantees.map((guarantee) => {
+    const { position, contextIn } = officer(guarantee.name, "directorsGuarantees");
+    const number = (numberOfDirector.get(position) ?? 0) + 1;
+    numberOfDirector.set(position, number);
+    const guaranteeMember = typedMemberXml(DIMENSIONS.specificGuaranteeDirectors, SPECIFIC_GUARANTEE_DOMAIN, number);
+    const guaranteeId = `director-${position}-guarantee-${number}`;
+    const during = contextIn(periodXml[refs.current], `${refs.current}-${guaranteeId}`, guaranteeMember);
+    const atEnd = contextIn(periodXml[refs.currentInstant], `${refs.currentInstant}-${guaranteeId}`, guaranteeMember);
+    const amount = (conceptKey, contextRef, value) => renderMonetaryFact(conceptKey, contextRef, "GBP", value);
+    const paid =
+      guarantee.amountPaid === undefined
+        ? ""
+        : ` ${accountsText("Paid in fulfilling the guarantee in the year: £{paid}.", {
+            paid: amount("amountPaidGuaranteeDirectors", during, guarantee.amountPaid),
+          })}`;
+    return `<p>${accountsText("{name}: {terms} Maximum liability £{maximum}.", {
+      name: escapeXmlText(guarantee.name),
+      terms: renderTextFact("descriptionGuaranteeTermsDirectors", during, guarantee.terms),
+      maximum: amount("maximumLiabilityGuaranteeDirectors", atEnd, guarantee.maximumLiability),
+    })}${paid}</p>`;
+  });
 }
 
 /**

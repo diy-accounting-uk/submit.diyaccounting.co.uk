@@ -23,7 +23,8 @@ import { getActivityPrices, getBundlePrices, isActivityListedInEnvironment, pars
 import { AREA_PAGES } from "../web/public/widgets/video-pages.js";
 import { AVAILABILITY, QUARTERLY_FACT, availabilityStatus } from "./build-mtd-calendar.mjs";
 import { FREQUENCIES } from "../web/public/lib/vat/penalty-rules.js";
-import { escapeHtml } from "./page-markers.mjs";
+import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
+import { CT600_FILES, CT600_NOT_FILED, CT600_NOT_FILED_ELSEWHERE, HMRC_CT_SOFTWARE_LIST } from "../app/services/ct600Scope.js";
 import { alternateLinksHtml } from "./build-welsh-pages.mjs";
 import { formatIsoDate, loadSources, sourceQuoteHtml, sourcesQuoteHtml } from "./tax-sources.mjs";
 
@@ -311,8 +312,7 @@ export function renderFilingPage(page, pages, catalog, manifest, sources, compar
 const HMRC_SOFTWARE_LISTS = {
   "submit-vat": "https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-vat",
   "self-employed": "https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax",
-  "file-company-tax-return":
-    "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers",
+  "file-company-tax-return": HMRC_CT_SOFTWARE_LIST,
 };
 
 /** The words that say what Submit offers for a filing, from its state in the availability table. */
@@ -325,6 +325,37 @@ export function filingStatusText(activity, label) {
   const until = list ? ` Until then, use [software from HMRC's list](${list}).` : "";
   if (status === "preview") return `You can try the screens for ${label} on Submit, and nothing is sent. ${cannot}${until}`;
   return `${cannot}${until}`;
+}
+
+/** The Company Tax Returns Submit files and those it does not, from app/services/ct600Scope.js. */
+export function ct600ScopeListsHtml() {
+  const list = (lines) => `<ul>${lines.map((line) => `<li>${inlineHtml(line)}</li>`).join("")}</ul>`;
+  return (
+    `<h3>Submit files</h3>${list(CT600_FILES)}` +
+    `<h3>Submit does not file</h3>${list(CT600_NOT_FILED.map((line) => line.text))}` +
+    `<p>${inlineHtml(CT600_NOT_FILED_ELSEWHERE)}</p>`
+  );
+}
+
+const CT600_SCOPE_HEADING = "Which Company Tax Returns Submit files";
+
+const CT600_SCOPE_BLOCKS = {
+  "guide.html": () =>
+    `<section class="guide-group" id="company-tax-return-scope"><h2>${CT600_SCOPE_HEADING}</h2>${ct600ScopeListsHtml()}</section>`,
+  "companies-house/fileCompanyTaxReturn.html": () =>
+    `<details id="ct600Scope" class="form-container" open><summary>${CT600_SCOPE_HEADING}</summary>${ct600ScopeListsHtml()}</details>`,
+};
+
+/** The static pages that carry the scope lists between their ct600-scope markers, rendered. */
+export async function renderCt600ScopePages() {
+  const rendered = new Map();
+  for (const [file, block] of Object.entries(CT600_SCOPE_BLOCKS)) {
+    const path = join(PUBLIC_DIRECTORY, file);
+    const config = (await prettier.resolveConfig(path)) ?? {};
+    const html = replaceBetweenMarkers(readFileSync(path, "utf8"), "ct600-scope", block());
+    rendered.set(file, await prettier.format(html, { ...config, filepath: path }));
+  }
+  return rendered;
 }
 
 /** Escape text, then turn [label](href) into a link. */
@@ -413,6 +444,7 @@ function articleSectionHtml(section, sources, id, closingHtml = "") {
   for (const name of section.status ?? []) {
     parts.push(`<p>${inlineHtml(filingStatusText(name.activity, name.label))}</p>`);
   }
+  if (section.scope === "ct600") parts.push(ct600ScopeListsHtml());
   if (section.sources?.length) {
     const cited = section.sources.map((name) => {
       const source = sources.find((candidate) => candidate.name === name);
@@ -637,6 +669,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...(await renderArticlePages()),
     ...(await renderComparisonPages()),
     ...(await renderToolsPageFile()),
+    ...(await renderCt600ScopePages()),
   ]) {
     writeFileSync(join(PUBLIC_DIRECTORY, file), html);
     console.log(`wrote ${file}`);

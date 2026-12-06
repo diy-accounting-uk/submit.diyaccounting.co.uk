@@ -6,6 +6,7 @@
 package co.uk.diyaccounting.submit.names;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import java.util.List;
 
 public class DataNames {
 
@@ -64,12 +65,53 @@ public class DataNames {
     public String hmrcItsaTaxLiabilityAdjustmentsGetAsyncRequestsTableName;
     public String hmrcItsaTaxLiabilityAdjustmentsPutAsyncRequestsTableName;
     public String hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName;
+    public String hmrcItsaPensionReliefsGetAsyncRequestsTableName;
+    public String hmrcItsaPensionReliefsPutAsyncRequestsTableName;
+    public String hmrcItsaPensionReliefsDeleteAsyncRequestsTableName;
+    public String hmrcItsaGiftAidGetAsyncRequestsTableName;
+    public String hmrcItsaGiftAidPutAsyncRequestsTableName;
+    public String hmrcItsaGiftAidDeleteAsyncRequestsTableName;
+    public String hmrcItsaStateBenefitsGetAsyncRequestsTableName;
+    public String hmrcItsaStateBenefitsPostAsyncRequestsTableName;
+    public String hmrcItsaStateBenefitsDeleteAsyncRequestsTableName;
+    public String hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName;
+    public String hmrcItsaChildBenefitChargeGetAsyncRequestsTableName;
+    public String hmrcItsaChildBenefitChargePutAsyncRequestsTableName;
+    public String hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName;
+    public String hmrcItsaIncomeSummaryGetAsyncRequestsTableName;
+    public String hmrcItsaCisDeductionsGetAsyncRequestsTableName;
+    public String hmrcItsaCisDeductionsPostAsyncRequestsTableName;
+    public String hmrcItsaCisDeductionsPutAsyncRequestsTableName;
+    public String hmrcItsaCisDeductionsDeleteAsyncRequestsTableName;
+    public String hmrcItsaDividendsGetAsyncRequestsTableName;
+    public String hmrcItsaDividendsPutAsyncRequestsTableName;
+    public String hmrcItsaDividendsDeleteAsyncRequestsTableName;
+    public String hmrcItsaSavingsAccountsGetAsyncRequestsTableName;
+    public String hmrcItsaSavingsAccountsPostAsyncRequestsTableName;
+    public String hmrcItsaSavingsGetAsyncRequestsTableName;
+    public String hmrcItsaSavingsPutAsyncRequestsTableName;
+    public String hmrcItsaEmploymentsGetAsyncRequestsTableName;
+    public String hmrcItsaEmploymentsPostAsyncRequestsTableName;
+    public String hmrcItsaEmploymentsDeleteAsyncRequestsTableName;
+    public String hmrcItsaEmploymentPayGetAsyncRequestsTableName;
+    public String hmrcItsaEmploymentPayPutAsyncRequestsTableName;
+    public String hmrcItsaEmploymentIgnorePostAsyncRequestsTableName;
+    public String hmrcItsaPensionsIncomeGetAsyncRequestsTableName;
+    public String hmrcItsaPensionsIncomePutAsyncRequestsTableName;
+    public String hmrcItsaPensionsIncomeDeleteAsyncRequestsTableName;
     public String companiesHouseAccountsAsyncRequestsTableName;
+    public String hmrcItsaAccountBalanceGetAsyncRequestsTableName;
+    public String hmrcItsaAccountPaymentsGetAsyncRequestsTableName;
+    public String hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName;
+    public String hmrcItsaCodingOutAmountsGetAsyncRequestsTableName;
+    public String hmrcItsaCodingOutStatusGetAsyncRequestsTableName;
+    public String hmrcItsaPenaltiesGetAsyncRequestsTableName;
     public String hmrcApiRequestsTableName;
     public String passesTableName;
     public String bundleCapacityTableName;
     public String subscriptionsTableName;
     public String activityChargesTableName;
+    public String accountActivityTableName;
     public String filingFeesTableName;
     public String practiceClientsTableName;
     public String dueListTableName;
@@ -82,6 +124,12 @@ public class DataNames {
     public String mcpSessionsTableName;
     public String integrationCallsTableName;
     public String diyaGlBucketName;
+
+    /**
+     * The tables that hold customer records, in scope for data-theft detection. The async-request
+     * and bundle-capacity tables hold operational state and are left out.
+     */
+    public List<String> customerTableNames;
 
     public DataNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
 
@@ -190,13 +238,94 @@ public class DataNames {
                 "%s-hmrc-itsa-tax-liability-adjustments-put-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcItsaTaxLiabilityAdjustmentsDeleteAsyncRequestsTableName =
                 "%s-hmrc-itsa-tax-liability-adjustments-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionReliefsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-pension-reliefs-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionReliefsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-pension-reliefs-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionReliefsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-pension-reliefs-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaGiftAidGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-gift-aid-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaGiftAidPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-gift-aid-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaGiftAidDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-gift-aid-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaStateBenefitsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-state-benefits-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaStateBenefitsPostAsyncRequestsTableName =
+                "%s-hmrc-itsa-state-benefits-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaStateBenefitsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-state-benefits-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaStateBenefitAmountsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-state-benefit-amounts-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaChildBenefitChargeGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-child-benefit-charge-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaChildBenefitChargePutAsyncRequestsTableName =
+                "%s-hmrc-itsa-child-benefit-charge-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaChildBenefitChargeDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-child-benefit-charge-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaIncomeSummaryGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-income-summary-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCisDeductionsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-cis-deductions-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCisDeductionsPostAsyncRequestsTableName =
+                "%s-hmrc-itsa-cis-deductions-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCisDeductionsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-cis-deductions-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCisDeductionsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-cis-deductions-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaDividendsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-dividends-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaDividendsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-dividends-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaDividendsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-dividends-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaSavingsAccountsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-savings-accounts-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaSavingsAccountsPostAsyncRequestsTableName =
+                "%s-hmrc-itsa-savings-accounts-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaSavingsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-savings-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaSavingsPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-savings-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-employments-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentsPostAsyncRequestsTableName =
+                "%s-hmrc-itsa-employments-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentsDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-employments-delete-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentPayGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-employment-pay-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentPayPutAsyncRequestsTableName =
+                "%s-hmrc-itsa-employment-pay-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaEmploymentIgnorePostAsyncRequestsTableName =
+                "%s-hmrc-itsa-employment-ignore-post-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionsIncomeGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-pensions-income-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionsIncomePutAsyncRequestsTableName =
+                "%s-hmrc-itsa-pensions-income-put-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPensionsIncomeDeleteAsyncRequestsTableName =
+                "%s-hmrc-itsa-pensions-income-delete-async-requests".formatted(root.envResourceNamePrefix);
         this.companiesHouseAccountsAsyncRequestsTableName =
                 "%s-companies-house-accounts-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaAccountBalanceGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-account-balance-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaAccountPaymentsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-account-payments-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaAccountChargeHistoryGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-account-charge-history-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCodingOutAmountsGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-coding-out-amounts-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaCodingOutStatusGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-coding-out-status-get-async-requests".formatted(root.envResourceNamePrefix);
+        this.hmrcItsaPenaltiesGetAsyncRequestsTableName =
+                "%s-hmrc-itsa-penalties-get-async-requests".formatted(root.envResourceNamePrefix);
         this.hmrcApiRequestsTableName = "%s-hmrc-api-requests".formatted(root.envResourceNamePrefix);
         this.passesTableName = "%s-passes".formatted(root.envResourceNamePrefix);
         this.bundleCapacityTableName = "%s-bundle-capacity".formatted(root.envResourceNamePrefix);
         this.subscriptionsTableName = "%s-subscriptions".formatted(root.envResourceNamePrefix);
         this.activityChargesTableName = "%s-activity-charges".formatted(root.envResourceNamePrefix);
+        this.accountActivityTableName = "%s-account-activity".formatted(root.envResourceNamePrefix);
         this.filingFeesTableName = "%s-filing-fees".formatted(root.envResourceNamePrefix);
         this.practiceClientsTableName = "%s-practice-clients".formatted(root.envResourceNamePrefix);
         this.dueListTableName = "%s-due-list".formatted(root.envResourceNamePrefix);
@@ -209,5 +338,7 @@ public class DataNames {
         this.mcpSessionsTableName = "%s-mcp-sessions".formatted(root.envResourceNamePrefix);
         this.integrationCallsTableName = "%s-integration-calls".formatted(root.envResourceNamePrefix);
         this.diyaGlBucketName = "%s-diya-gl-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
+        this.customerTableNames = List.of(
+                receiptsTableName, bundlesTableName, passesTableName, subscriptionsTableName, hmrcApiRequestsTableName);
     }
 }

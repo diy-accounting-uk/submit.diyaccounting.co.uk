@@ -305,8 +305,8 @@ function getCloudWatchClient() {
 }
 
 /**
- * Yesterday's date in UTC, as "YYYY-MM-DD". The default reporting day: a run that fires at
- * 05:00 UTC reports the day that just ended.
+ * Yesterday's date in UTC, as "YYYY-MM-DD". The default reporting day: the nightly ingestion run
+ * after midnight reports the day that just ended.
  *
  * @returns {string}
  */

@@ -3,6 +3,7 @@
 
 // app/unit-tests/services/smallCompanyAccountsIxbrl.test.js
 
+import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import { readFileSync } from "node:fs";
 import { describe, test, expect } from "vitest";
 import {
@@ -20,6 +21,7 @@ import {
 import { CONCEPTS, loadFrcTaxonomyConcepts } from "@app/services/accountsIxbrlCommon.js";
 import { parseXmlDocument } from "@app/lib/xmlDom.js";
 import { ixbrlStructureProblems } from "@app/lib/ixbrlStructure.js";
+import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import {
   SMALL_COMPANY_FORMAT_2_CASE_INPUT,
   SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LABELS,
@@ -942,6 +944,7 @@ describe("the creditor lines, policies, accountants' report and controlling part
   test("tags each policy under its subheading in the order of the note, and the going concern basis true", () => {
     const xhtml = buildSmallCompanyAccounts({
       ...SAMPLE_INPUT,
+      goingConcernBasis: "going-concern",
       goingConcernStatement: "Going on.",
       revenueRecognitionPolicy: "Turnover policy.",
       tangibleFixedAssetsPolicy: "Fixed asset policy.",
@@ -1227,6 +1230,105 @@ describe("the advances to directors note of a small company", () => {
     expect(xhtml).not.toContain("Advances and credits to directors");
     expect(xhtml).not.toContain("AmountsOwedByDirectors");
   });
+
+  test("shows an amount waived in its own column, and a guarantee with its terms, maximum liability and amount paid as tagged facts", () => {
+    const xhtml = buildSmallCompanyAccounts(
+      owingInput({
+        directorsAdvances: [{ ...ADVANCE, advanced: 1000, waived: 200 }],
+        directorsGuarantees: [
+          { name: "Jo Smith", terms: "The director's bank overdraft, to 31 March 2027.", maximumLiability: 5000, amountPaid: 250 },
+        ],
+      }),
+    );
+    expect(xhtml).toContain('<th class="figure">Waived</th>');
+    expect(xhtml).not.toContain('<th class="figure">Written off</th>');
+    expect(xhtml).toContain('<td class="figure positive">200</td>');
+    expect(xhtml).toContain("Guarantees given for directors:");
+    expect(xhtml).toMatch(
+      /name="direp:DescriptionSpecificGuaranteeItsTermsDirectors" contextRef="y2026-director-1-guarantee-1">The director's bank overdraft, to 31 March 2027\.</,
+    );
+    expect(nonFractionValue(xhtml, "direp:MaximumLiabilityUnderSpecificGuaranteeDirectors", "e2026-director-1-guarantee-1")).toBe(5000);
+    expect(
+      nonFractionValue(xhtml, "direp:AmountPaidLiabilityIncurredInFulfillingSpecificGuaranteeDirectors", "y2026-director-1-guarantee-1"),
+    ).toBe(250);
+    expect(xhtml).toContain("SpecificGuaranteeDirectorsGroupingDimension.domain>1<");
+    const concepts = new Set(loadFrcTaxonomyConcepts());
+    for (const name of factNames(xhtml).filter((fact) => /Guarantee/.test(fact))) expect(concepts.has(name), name).toBe(true);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("a note with nothing written off, waived or guaranteed is the note it was", () => {
+    const plain = buildSmallCompanyAccounts(owingInput());
+    expect(
+      buildSmallCompanyAccounts(owingInput({ directorsAdvances: [{ ...ADVANCE, writtenOff: 0, waived: 0 }], directorsGuarantees: [] })),
+    ).toBe(plain);
+    expect(plain).not.toContain("Guarantee");
+    expect(plain).not.toContain("Waived");
+  });
+
+  test("with two directors gives a totals row of the advances and totals of the guarantees, tagged without the officer dimension", () => {
+    const xhtml = buildSmallCompanyAccounts(
+      owingInput({
+        balanceSheet: { current: { ...CURRENT_BALANCE_SHEET, tradeDebtors: 1700, amountsOwedByDirectors: 800 } },
+        directorsAdvances: [
+          { ...ADVANCE, advanced: 600, balanceAtEnd: 500, waived: 100 },
+          { ...ADVANCE, name: "Alex Jones", advanced: 300, balanceAtEnd: 300 },
+        ],
+        directorsGuarantees: [
+          { name: "Jo Smith", terms: "The director's overdraft.", maximumLiability: 5000, amountPaid: 250 },
+          { name: "Alex Jones", terms: "The director's car finance.", maximumLiability: 9000 },
+        ],
+      }),
+    );
+    expect(xhtml).toMatch(/<tr class="total"><td class="label">Total<\/td>/);
+    expect(nonFractionValue(xhtml, "direp:AdvancesCreditsMadeInPeriodDirectors", "y2026")).toBe(900);
+    expect(nonFractionValue(xhtml, "direp:AdvancesCreditsDirectors", "e2026")).toBe(800);
+    expect(xhtml).toMatch(/<tr class="total">.*<td class="figure positive">100<\/td>/);
+    expect(nonFractionValue(xhtml, "direp:MaximumLiabilityUnderGuaranteesDirectors", "e2026")).toBe(14000);
+    expect(nonFractionValue(xhtml, "direp:AmountPaidLiabilityIncurredInFulfillingGuaranteesDirectors", "y2026")).toBe(250);
+    expect(xhtml).toContain("Total maximum liability under the guarantees given for directors: £");
+    const concepts = new Set(loadFrcTaxonomyConcepts());
+    for (const name of [
+      "direp:MaximumLiabilityUnderGuaranteesDirectors",
+      "direp:AmountPaidLiabilityIncurredInFulfillingGuaranteesDirectors",
+    ]) {
+      expect(concepts.has(name), name).toBe(true);
+    }
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("with one director and one guarantee gives no totals", () => {
+    const xhtml = buildSmallCompanyAccounts(
+      owingInput({ directorsGuarantees: [{ name: "Jo Smith", terms: "The director's overdraft.", maximumLiability: 5000 }] }),
+    );
+    expect(xhtml).not.toContain('<tr class="total"><td class="label">Total</td>');
+    expect(xhtml).not.toContain("MaximumLiabilityUnderGuaranteesDirectors");
+  });
+
+  test("a guarantee for a director with no advance stands on its own note, on that director's context", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      directors: ["Jo Smith", "Alex Jones"],
+      directorsGuarantees: [{ name: "Alex Jones", terms: "The director's car finance, to 2028.", maximumLiability: 9000 }],
+    });
+    expect(xhtml).toMatch(/<h3>\d+\. Guarantees given for directors<\/h3>/);
+    expect(xhtml).not.toContain("Advances and credits to directors");
+    expect(xhtml).not.toContain("AdvancesCreditsDirectors");
+    expect(nonFractionValue(xhtml, "direp:MaximumLiabilityUnderSpecificGuaranteeDirectors", "e2026-director-2-guarantee-1")).toBe(9000);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("refuses a guarantee for someone who is not a director", () => {
+    expect(() =>
+      buildSmallCompanyAccounts({ ...SAMPLE_INPUT, directorsGuarantees: [{ name: "Sam Lender", terms: "A loan", maximumLiability: 1 }] }),
+    ).toThrow(/directorsGuarantees\[0\] names Sam Lender, who is not among the directors/);
+  });
+
+  test("refuses an advance whose amount written off does not take it to the closing balance", () => {
+    expect(() => buildSmallCompanyAccounts(owingInput({ directorsAdvances: [{ ...ADVANCE, writtenOff: 100 }] }))).toThrow(
+      /balanceAtEnd must equal balanceAtStart plus advanced less repaid, writtenOff and waived/,
+    );
+  });
 });
 
 describe("the first accounts of a small company", () => {
@@ -1248,5 +1350,350 @@ describe("the first accounts of a small company", () => {
 
   test("accounts that are not the first carry no date of incorporation", () => {
     expect(buildSmallCompanyAccounts(SAMPLE_INPUT)).not.toContain("DateFormationOrIncorporation");
+  });
+});
+
+describe("the going concern basis of a small company's accounts", () => {
+  const BASIS =
+    "These financial statements have been prepared on the going concern basis. The directors have considered information about the company's future covering at least 12 months from the date they approved these financial statements.";
+
+  test("states the basis under its own heading in the accounting policies note, with the basis fact true", () => {
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "going-concern" });
+    const note = xhtml.slice(xhtml.indexOf("<h4>Going concern</h4>"));
+    expect(xhtml.indexOf("<h4>Basis of preparation</h4>")).toBeLessThan(xhtml.indexOf("<h4>Going concern</h4>"));
+    expect(note).toContain(`<p>${BASIS}</p>`);
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("true");
+    expect(factNames(xhtml)).not.toContain("core:DescriptionGoing-concernStatus");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("states a material uncertainty after the basis, in the director's words tagged as the uncertainties over going concern status", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The bank facility ends in March & is not yet renewed.",
+    });
+    expect(xhtml).toContain(BASIS);
+    expect(xhtml).toContain(
+      'The directors are aware of material uncertainties that may cast significant doubt on the company\'s ability to continue as a going concern: <ix:nonNumeric name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="y2026">The bank facility ends in March &amp; is not yet renewed.</ix:nonNumeric>',
+    );
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("true");
+    expect(factNames(xhtml)).not.toContain("core:DescriptionGoing-concernStatus");
+    expect(loadFrcTaxonomyConcepts()).toContain("core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus");
+    expect(loadFrcTaxonomyConcepts()).toContain("core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("states accounts not prepared on the going concern basis in Welsh too, the reason tagged and the basis fact false", () => {
+    const input = {
+      ...SAMPLE_INPUT,
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "The company sold its trade & will be wound up.",
+      goingConcernPreparationBasis: "Assets at what they will realise & liabilities at what will be paid.",
+    };
+    const xhtml = buildSmallCompanyAccounts(input);
+    const note = xhtml.slice(xhtml.indexOf("<h4>Going concern</h4>"));
+    expect(note).not.toContain(BASIS);
+    expect(note).toContain(
+      'because the directors do not regard the company as a going concern: <ix:nonNumeric name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="y2026">The company sold its trade &amp; will be wound up.</ix:nonNumeric>',
+    );
+    expect(note).toContain(
+      "<p>They have been prepared on this basis: Assets at what they will realise &amp; liabilities at what will be paid.</p>",
+    );
+    expect(hiddenText(xhtml, "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse")).toBe("false");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+    const welsh = inAccountsLanguage("cy", () => buildSmallCompanyAccounts(input));
+    expect(welsh).toContain("oherwydd nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol: <ix:nonNumeric");
+    expect(welsh).toContain("Maent wedi eu paratoi ar y sail hon: Assets at what they will realise");
+  });
+
+  test("refuses another basis with a going concern answer", () => {
+    expect(() =>
+      buildSmallCompanyAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "going-concern", goingConcernPreparationBasis: "Break-up." }),
+    ).toThrow("goingConcernPreparationBasis is for accounts not prepared on the going concern basis");
+  });
+
+  test("refuses a material uncertainty with nothing to describe it", () => {
+    expect(() => buildSmallCompanyAccounts({ ...SAMPLE_INPUT, goingConcernBasis: "material-uncertainty" })).toThrow(
+      "A material uncertainty needs goingConcernStatement to describe it",
+    );
+  });
+});
+
+describe("the commitments and off-balance sheet notes of a small company", () => {
+  const COMMITMENTS = {
+    financialCommitments: [{ description: "A five-year lease of the workshop & yard.", amount: 24000 }],
+    offBalanceSheetArrangements: "Stock held for the company by its distributor, which the company pays for when it is sold.",
+  };
+
+  test("print a financial commitment with its tagged total and description, and the arrangement, as two notes", () => {
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, commitments: COMMITMENTS });
+    expect(xhtml).toMatch(/<h3>\d+\. Financial commitments, guarantees and contingencies<\/h3>/);
+    expect(xhtml).toMatch(/<h3>\d+\. Off-balance sheet arrangements<\/h3>/);
+    expect(nonFractionValue(xhtml, "core:FinancialCommitmentsOtherThanCapitalCommitments", "e2026")).toBe(24000);
+    expect(xhtml).toContain(
+      '<ix:nonNumeric name="core:DescriptionFinancialCommitmentsOtherThanCapitalCommitments" contextRef="y2026">A five-year lease of the workshop &amp; yard.</ix:nonNumeric>',
+    );
+    expect(xhtml).toMatch(
+      /name="core:GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity" contextRef="y2026">Stock held/,
+    );
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("tag a guarantee and a contingency as members of the contingent liabilities classes", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: {
+        guarantees: [{ description: "The bank loan of a company the director owns.", amount: 10000 }],
+        contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
+      },
+    });
+    expect(nonFractionValue(xhtml, "core:ContingentLiabilities", "e2026-financialGuarantees")).toBe(10000);
+    expect(nonFractionValue(xhtml, "core:ContingentLiabilities", "e2026-otherContingentLiabilities")).toBe(2500);
+    expect(xhtml).toContain(
+      '<xbrldi:explicitMember dimension="core:ContingentLiabilitiesClassesDimension">core:FinancialGuarantees</xbrldi:explicitMember>',
+    );
+    expect(xhtml).not.toContain("Off-balance sheet arrangements");
+    const concepts = new Set(loadFrcTaxonomyConcepts());
+    for (const name of factNames(xhtml).filter((fact) => /Contingent|Commitment|Off-balance/.test(fact)))
+      expect(concepts.has(name), name).toBe(true);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("print a capital commitment tagged CapitalCommitments at the balance sheet date, after the financial commitments", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: { ...COMMITMENTS, capitalCommitments: [{ description: "A new delivery van, ordered in March.", amount: 32000 }] },
+    });
+    expect(nonFractionValue(xhtml, "core:CapitalCommitments", "e2026")).toBe(32000);
+    expect(xhtml).toContain(
+      '<ix:nonNumeric name="core:DescriptionCapitalCommitments" contextRef="y2026">A new delivery van, ordered in March.</ix:nonNumeric>',
+    );
+    expect(xhtml.indexOf("Capital commitments not included")).toBeGreaterThan(xhtml.indexOf("Financial commitments not included"));
+    expect(loadFrcTaxonomyConcepts()).toContain("core:CapitalCommitments");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("print several commitments of one kind as their tagged total and descriptions, then each with its amount", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: {
+        financialCommitments: [
+          { description: "A five-year lease of the workshop.", amount: 24000 },
+          { description: "A three-year software licence.", amount: 3600 },
+        ],
+      },
+    });
+    expect(nonFractionValue(xhtml, "core:FinancialCommitmentsOtherThanCapitalCommitments", "e2026")).toBe(27600);
+    expect(xhtml).toContain(">A five-year lease of the workshop. A three-year software licence.</ix:nonNumeric>");
+    expect(xhtml).toContain(
+      '<ul class="commitment-items commitment-financialCommitments">\n<li>A five-year lease of the workshop.: £24,000</li>\n<li>A three-year software licence.: £3,600</li>\n</ul>',
+    );
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("show pension, group and participating interest commitments apart, a total of them all, and the security given", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: {
+        financialCommitments: [{ description: "A lease.", amount: 24000 }],
+        pensionCommitments: [{ description: "Past service contributions due.", amount: 6000 }],
+        groupUndertakingCommitments: [{ description: "A loan facility for the subsidiary.", amount: 50000 }],
+        participatingInterestCommitments: [{ description: "Capital due to a joint venture.", amount: 8000 }],
+        securityGiven: "A fixed charge over the company's freehold.",
+      },
+    });
+    expect(xhtml).toContain(
+      '<p>Pension commitments not included in the balance sheet: £6,000.</p>\n<ul class="commitment-items commitment-pensionCommitments">\n<li>Past service contributions due.: £6,000</li>\n</ul>',
+    );
+    expect(xhtml).toContain("Commitments to group undertakings: £50,000.");
+    expect(xhtml).toContain("Commitments to undertakings in which the company has a participating interest: £8,000.");
+    expect(xhtml).toContain(
+      '<p class="commitments-total">Total of the financial commitments, guarantees and contingencies not included in the balance sheet: £88,000.</p>',
+    );
+    expect(xhtml).toContain('<p class="commitments-security">Security given for them: A fixed charge over the company\'s freehold.</p>');
+    expect(nonFractionValue(xhtml, "core:FinancialCommitmentsOtherThanCapitalCommitments", "e2026")).toBe(24000);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("give no total of them all for a single kind", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: { capitalCommitments: [{ description: "A van.", amount: 32000 }] },
+    });
+    expect(xhtml).not.toContain("commitments-total");
+  });
+
+  test("print a contingent liability with no amount as its description alone", () => {
+    const xhtml = buildSmallCompanyAccounts({
+      ...SAMPLE_INPUT,
+      commitments: { contingencies: [{ description: "A customer's claim whose outcome cannot be estimated." }] },
+    });
+    expect(xhtml).toMatch(
+      /<p>Contingent liabilities: <ix:nonNumeric name="core:GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement" contextRef="y2026-otherContingentLiabilities">A customer's claim whose outcome cannot be estimated\.<\/ix:nonNumeric><\/p>/,
+    );
+    expect(factNames(xhtml)).not.toContain("core:ContingentLiabilities");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("print no note when the director gives none", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    expect(xhtml).not.toContain("Financial commitments, guarantees and contingencies");
+    expect(xhtml).not.toContain("Off-balance sheet arrangements");
+    expect(xhtml).not.toContain("ContingentLiabilities");
+  });
+});
+
+describe("the Schedule 1 notes of a small company", () => {
+  const ALL_NOTES = {
+    ...SAMPLE_INPUT,
+    creditorsAfterFiveYears: 1200,
+    securedDebts: [
+      { line: "bankLoansOverdrafts", amount: 400, security: "The overdraft is secured by a debenture over all the company's assets." },
+      { line: "creditorsAfterOneYear", amount: 1100, security: "The bank loan is secured by a fixed charge over the company's van." },
+    ],
+    exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
+    eventsAfterPeriod: "After the year end the company signed a three-year lease on new premises.",
+    parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
+    relatedPartyTransactions: [
+      { relationship: "Jo Smith, a director", description: "Rent the company paid for the office.", amount: 6000 },
+    ],
+    dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+  };
+
+  test("prints each note with its facts when given", () => {
+    const xhtml = buildSmallCompanyAccounts(ALL_NOTES);
+    for (const heading of [
+      "Creditors",
+      "Exceptional items",
+      "Events after the reporting period",
+      "Parent undertaking",
+      "Related party transactions",
+      "Dividends",
+    ]) {
+      expect(xhtml, heading).toMatch(new RegExp(`<h3>\\d+\\. ${heading}</h3>`));
+    }
+    expect(xhtml).toContain(
+      '<xbrldi:explicitMember dimension="core:MaturitiesOrExpirationPeriodsDimension">core:MoreThanFiveYears</xbrldi:explicitMember>',
+    );
+    expect(nonFractionValue(xhtml, "core:Creditors", "e2026-more-than-five-years")).toBe(1200);
+    expect(nonFractionValue(xhtml, "core:LiabilitiesSecuredByAssets", "e2026")).toBe(1500);
+    const securityFact = visibleFacts(xhtml, "core:CreditorsFree-textComment")[0];
+    expect(securityFact.getAttribute("contextRef")).toBe("y2026");
+    expect(securityFact.textContent).toBe(
+      "Bank loans and overdrafts, falling due within one year: £400. The overdraft is secured by a debenture over all the company's assets." +
+        "Creditors, falling due after more than one year: £1,100. The bank loan is secured by a fixed charge over the company's van.",
+    );
+    expect(xhtml).toContain('<li class="secured-debt secured-bankLoansOverdrafts">');
+    expect(visibleFacts(xhtml, "core:ExceptionalItemsFree-textComment")[0].textContent).toBe(
+      "Administrative expenses: £3,000. The one-off cost of moving premises.",
+    );
+    expect(xhtml).toContain('<xbrldi:explicitMember dimension="core:ExceptionalsDimension">core:Exceptional</xbrldi:explicitMember>');
+    expect(nonFractionValue(xhtml, "core:AdministrativeExpenses", "y2026-exceptional")).toBe(3000);
+    expect(visibleFacts(xhtml, "core:NameParentSmallestGroupInWhichResultsAreConsolidated")[0].textContent).toBe("Holdco Limited");
+    expect(visibleFacts(xhtml, "core:AddressParentSmallestGroup")[0].textContent).toBe("2 High Street, Leeds LS1 1AA");
+    expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].textContent).toBe(ALL_NOTES.eventsAfterPeriod);
+    expect(visibleFacts(xhtml, "core:DescriptionEventAfterReportingDate")[0].getAttribute("contextRef")).toBe("y2026");
+    expect(visibleFacts(xhtml, "core:DescriptionNatureTransactionsBalancesWithRelatedParties")[0].textContent).toBe(
+      "Jo Smith, a director: Rent the company paid for the office. Amount: £6,000.",
+    );
+    expect(nonFractionValue(xhtml, "core:DividendsPaidOnShares", "y2026")).toBe(4000);
+    expect(xhtml).toContain(
+      '<p class="dividends-unpaid">Of these, £1,000 was not yet paid at the balance sheet date and is included in other creditors.</p>',
+    );
+    expect(factNames(xhtml)).not.toContain("core:DividendsFree-textComment");
+    const known = new Set(loadFrcTaxonomyConcepts());
+    expect(factNames(xhtml).filter((name) => !known.has(name))).toEqual([]);
+    expect(
+      dimensionNames(xhtml)
+        .filter(inFrcBusinessOrCoreTaxonomy)
+        .filter(({ dimension, member }) => !known.has(dimension) || !known.has(member)),
+    ).toEqual([]);
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("leaves each note out when it is not given", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    for (const heading of ["Exceptional items", "Events after the reporting period", "Parent undertaking", "Related party transactions"]) {
+      expect(xhtml, heading).not.toMatch(new RegExp(`<h3>\\d+\\. ${heading}</h3>`));
+    }
+    for (const name of [
+      "core:LiabilitiesSecuredByAssets",
+      "core:CreditorsFree-textComment",
+      "core:ExceptionalItemsFree-textComment",
+      "core:NameParentSmallestGroupInWhichResultsAreConsolidated",
+      "core:AddressParentSmallestGroup",
+      "core:DescriptionEventAfterReportingDate",
+      "core:DividendsPaidOnShares",
+    ]) {
+      expect(factNames(xhtml), name).not.toContain(name);
+    }
+    expect(xhtml).not.toContain("core:MoreThanFiveYears");
+  });
+
+  test("prints dividends all paid without the unpaid sentence", () => {
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, dividends: { declared: 4000 } });
+    expect(xhtml).not.toContain("dividends-unpaid");
+  });
+
+  test("writes every note in a Welsh document", () => {
+    const xhtml = inAccountsLanguage("cy", () => buildSmallCompanyAccounts(ALL_NOTES));
+    expect(xhtml).toMatch(/<h3>\d+\. Ymgymeriad rhiant<\/h3>/);
+    expect(xhtml).toContain("Credydwyr sy’n ddyledus ar ôl mwy na phum mlynedd");
+  });
+});
+
+describe("the Format 1 lines for distribution costs, other operating income and interest payable", () => {
+  const year = {
+    turnover: 100000,
+    costOfSales: 40000,
+    grossProfit: 60000,
+    distributionCosts: 5000,
+    administrativeExpenses: 20000,
+    otherOperatingIncome: 3000,
+    operatingProfit: 38000,
+    interestReceivable: 100,
+    interestPayable: 1100,
+    profitBeforeTax: 37000,
+    tax: 7000,
+    profit: 30000,
+  };
+
+  test("a Format 1 year with the three lines adds up and carries their facts", () => {
+    expect(profitAndLossProblems(year)).toEqual([]);
+    const xhtml = buildSmallCompanyAccounts({ ...WITH_COMPARATIVES, profitAndLoss: { current: year, prior: year } });
+    for (const concept of [
+      "core:DistributionCosts",
+      "core:OtherOperatingIncomeFormat1",
+      "core:InterestPayableSimilarChargesFinanceCosts",
+    ]) {
+      expect(xhtml.match(new RegExp(`name="${concept}"`, "g"))).toHaveLength(2);
+    }
+    expect(xhtml).toContain("Distribution costs");
+    expect(xhtml).toContain("Other operating income");
+    expect(xhtml).toContain("Interest payable and similar expenses");
+  });
+
+  test("a year that does not add up through the three lines is refused", () => {
+    expect(profitAndLossProblems({ ...year, distributionCosts: 4000 })).toContain(
+      "operatingProfit must equal grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome",
+    );
+    expect(profitAndLossProblems({ ...year, interestPayable: 0 })).toContain(
+      "profitBeforeTax must equal operatingProfit plus interestReceivable less interestPayable",
+    );
+  });
+
+  test("a company with none of the three lines prints none of them", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    expect(xhtml).not.toContain('name="core:DistributionCosts"');
+    expect(xhtml).not.toContain('name="core:OtherOperatingIncomeFormat1"');
+    expect(xhtml).not.toContain('name="core:InterestPayableSimilarChargesFinanceCosts"');
+  });
+
+  test("the three concepts are in the FRC taxonomy", () => {
+    const known = new Set(loadFrcTaxonomyConcepts());
+    for (const key of ["distributionCosts", "otherOperatingIncomeFormat1", "interestPayable"]) {
+      expect(known).toContain(`${CONCEPTS[key].prefix}:${CONCEPTS[key].name}`);
+    }
   });
 });

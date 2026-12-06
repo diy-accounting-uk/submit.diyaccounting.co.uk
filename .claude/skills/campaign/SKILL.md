@@ -91,7 +91,7 @@ Run it in the first session of each calendar month, when `../private.diyaccounti
 
 The month is the last full calendar month. Name it `<yyyy-mm>`. Run every command from the repository root with the SSO check above done first.
 
-**Two floors to state in the file.** GA4 counts only visitors who accept the cookie banner, about 13% of visits, so every `sessions` figure is a floor. An agent's name in a user agent is not proof of who fetched; `verified` is true only when the address is inside the ranges the vendor publishes (`infra/analytics/ai-vendor-ranges.json`).
+**Two floors to state in the file.** GA4 counts only visitors who accept the cookie banner, about 13% of visits, so every `sessions` figure is a floor. An agent's name in a user agent is not proof of who fetched; `verified` is true only when the address is inside the ranges the vendor publishes (the lake table `ai_vendor_ranges`, refreshed daily at 01:50 UTC).
 
 **A. Athena queries (prod).** Set the profile, workgroup and database once, run one query at a time, and write each result into the table.
 
@@ -128,7 +128,9 @@ run() {
    run "SELECT agent, verified, sum(requests) AS requests FROM v_ai_fetches_daily WHERE $M GROUP BY agent, verified ORDER BY requests DESC"
    ```
 
-4. The 20 paths that verified agents fetched most.
+4. The 20 paths that verified agents fetched most. `verified` reads the vendors' ranges in
+   `ai_vendor_ranges`, which a daily job fills; before its first run in an environment every row
+   is unverified, query 3 shows only `false` and this query returns no rows. Say so in the file.
 
    ```bash
    run "SELECT agent, path, sum(requests) AS requests FROM v_ai_fetches_daily WHERE $M AND verified GROUP BY agent, path ORDER BY requests DESC LIMIT 20"

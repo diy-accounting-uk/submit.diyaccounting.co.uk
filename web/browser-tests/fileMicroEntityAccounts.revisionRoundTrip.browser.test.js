@@ -113,6 +113,7 @@ async function openAmend(page, receipt) {
 async function fileUnchanged(page) {
   await page.evaluate(() => {
     for (const box of document.querySelectorAll('input[type="checkbox"][id^="statement"]')) box.checked = true;
+    document.getElementById("goingConcernBasisYes").checked = true;
   });
   await page.fill("#revisionNonCompliance", "Nothing changes in the notes.");
   await page.fill("#revisionAmendments", "Nothing changes.");
@@ -185,6 +186,48 @@ test.describe("Revising micro-entity accounts without a change", () => {
       expect(registeredOfficeOf(revised)).toEqual(registeredOfficeOf(original));
     });
   }
+
+  for (const [label, options] of [
+    ["in English", {}],
+    ["in Welsh", { language: "cy" }],
+  ]) {
+    test(`refiles both guarantees given for the director, with no advance, as filed, ${label}`, async ({ page }) => {
+      const base = microInput("micro-entity-accounts");
+      const input = {
+        ...base,
+        directorsGuarantees: [
+          { name: base.directorName, terms: "A lease the director signed.", maximumLiability: 12000, amountPaid: 0 },
+          { name: base.directorName, terms: "The director's car finance.", maximumLiability: 9000 },
+        ],
+      };
+      const { original, revised } = await refileUnchanged(page, input, options);
+      expect(notesOf(original).directorsGuarantees).toEqual(input.directorsGuarantees);
+      expect(notesOf(revised).directorsGuarantees).toEqual(input.directorsGuarantees);
+      expect(notesOf(revised).directorsAdvances).toEqual([]);
+    });
+  }
+
+  test("refiles the commitments and off-balance sheet notes as filed", async ({ page }) => {
+    const input = {
+      ...microInput("micro-entity-accounts"),
+      commitments: {
+        financialCommitments: [{ description: "A five-year lease of the workshop.", amount: 24000 }],
+        capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
+        guarantees: [{ description: "The bank loan of a company the director owns.", amount: 10000 }],
+        contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
+        pensionCommitments: [{ description: "Contributions due.", amount: 6000 }],
+        participatingInterestCommitments: [
+          { description: "Capital due.", amount: 8000 },
+          { description: "A loan to a joint venture.", amount: 2000 },
+        ],
+        securityGiven: "A fixed charge over the freehold.",
+        offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+      },
+    };
+    const { original, revised } = await refileUnchanged(page, input);
+    expect(notesOf(original).commitments).toEqual(input.commitments);
+    expect(notesOf(revised).commitments).toEqual(input.commitments);
+  });
 
   test("opens accounts that hold two advance rows with the first in the form's one row, and says the second is not filled", async ({
     page,

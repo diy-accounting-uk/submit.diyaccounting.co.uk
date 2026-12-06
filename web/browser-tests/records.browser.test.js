@@ -150,6 +150,31 @@ test.describe("the records page", () => {
     await expect(page.locator("#bookList .record-versions li")).toHaveText(["2026-11-28 Uploaded on this page"]);
   });
 
+  test("a second change of the file while the first is saving saves no second DIYA-GL book", async ({ page }) => {
+    const calls = await serveSite(page, { books: [] });
+    let releaseSave;
+    const saving = new Promise((resolve) => {
+      releaseSave = resolve;
+    });
+    await page.route("**/api/v1/books/*", async (route) => {
+      if (route.request().method() !== "PUT") return route.fallback();
+      await saving;
+      return route.fallback();
+    });
+    await page.goto(RECORDS_URL, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#bookList")).toContainText("No DIYA-GL book is saved in your account yet.");
+
+    const upload = page.locator("#uploadFile");
+    await upload.setInputFiles({ name: "precision.zip", mimeType: "application/zip", buffer: await zippedBook("precision-code-ltd-full") });
+    await expect(upload).toBeDisabled();
+    await upload.dispatchEvent("change");
+    releaseSave();
+
+    await expect(page.locator("#uploadResult")).toContainText("as a new DIYA-GL book with 736 lines.");
+    await expect(upload).toBeEnabled();
+    expect(calls.puts).toHaveLength(1);
+  });
+
   test("a download button follows the download route's link for that book and format", async ({ page }) => {
     const calls = await serveSite(page);
     await page.goto(RECORDS_URL, { waitUntil: "domcontentloaded" });

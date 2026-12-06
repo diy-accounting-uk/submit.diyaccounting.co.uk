@@ -50,7 +50,8 @@
       "pinned": true,
       "note": "Not yet filed with this data. The authentication code is a placeholder, never the real code. The company is a dissolved Welsh company whose public register profile gives jurisdiction wales, and its number, name and registered office are the register entry for 12491160 as read; the test gateway checks no company data and persists nothing, and the endpoint reads the live profile for the Welsh check. All figures are synthetic, including the share capital of £100. The reserve moves from 34 by the year’s profit of 4,698 with no 2026 dividend."
     },
-    "documentLanguage": "cy"
+    "documentLanguage": "cy",
+    "goingConcernBasis": "going-concern"
   },
   {
     "name": "small-company-accounts-welsh",
@@ -82,6 +83,7 @@
       "filleted": false,
       "principalActivity": "cyflenwi meddalwedd busnes",
       "accountingPolicies": "Mae’r datganiadau ariannol wedi eu paratoi o dan y confensiwn cost hanesyddol.",
+      "goingConcernBasis": "going-concern",
       "goingConcernStatement": "Mae’r cyfarwyddwyr yn disgwyl y bydd gan y cwmni ddigon o adnoddau i barhau i weithredu yn y dyfodol rhagweladwy, felly mae’r datganiadau ariannol wedi eu paratoi ar sail busnes gweithredol.",
       "revenueRecognitionPolicy": "Trosiant yw’r swm sy’n dderbyniadwy am feddalwedd a gwasanaethau a ddarparwyd yn y flwyddyn, heb gynnwys TAW.",
       "tangibleFixedAssetsPolicy": "Mae asedau sefydlog diriaethol yn cael eu mesur ar gost llai dibrisiant cronedig. Mae offer cyfrifiadurol yn cael ei ddibrisio ar 33% y flwyddyn ar gost.",
@@ -167,5 +169,180 @@
       "note": "Not yet filed with this data. The full small company case of companies-house-test-service-cases.json written in Welsh (documentLanguage cy). The authentication code is a placeholder, never the real code. The company is a dissolved Welsh company whose public register profile gives jurisdiction wales, and its number, name and registered office are the register entry for 12491160 as read; the test gateway checks no company data and persists nothing, and the endpoint reads the live profile for the Welsh check. the figures are those of small-company-accounts-full."
     },
     "documentLanguage": "cy"
+  },
+  {
+    "name": "micro-entity-accounts-material-uncertainty-welsh",
+    "type": "accounts",
+    "companyNumber": "12491160",
+    "companyName": "CXO INSIGHT LIMITED",
+    "registeredOffice": {
+      "addressLine1": "Unit 10 Waterside Court",
+      "addressLine2": "Albany Street",
+      "cityOrTown": "Newport",
+      "postalCode": "NP20 5NT",
+      "country": "Wales"
+    },
+    "companyAuthCode": "AUTH09",
+    "periodStart": "2025-04-01",
+    "periodEnd": "2026-03-31",
+    "balanceSheet": {
+      "currentYear": {
+        "fixedAssets": 800,
+        "currentAssets": 6000,
+        "creditorsWithinOneYear": 1968,
+        "creditorsAfterOneYear": 0,
+        "calledUpShareCapital": 100,
+        "profitAndLossAccount": 4732,
+        "capitalAndReserves": 4832
+      },
+      "priorYear": {
+        "fixedAssets": 0,
+        "currentAssets": 3353,
+        "creditorsWithinOneYear": 3219,
+        "creditorsAfterOneYear": 0,
+        "calledUpShareCapital": 100,
+        "profitAndLossAccount": 34,
+        "capitalAndReserves": 134
+      }
+    },
+    "averageEmployees": 0,
+    "director": {
+      "name": "Rhian Davies",
+      "dateApproved": "2026-09-15"
+    },
+    "statementsAccepted": {
+      "section477Exemption": true,
+      "membersNotRequiredAudit": true,
+      "directorsResponsibilities": true,
+      "microEntityProvisions": true
+    },
+    "expectedOutcome": {
+      "status": "POLL_TIMEOUT",
+      "pinned": true,
+      "note": "Not yet filed with this data. The authentication code is a placeholder, never the real code. The company is a dissolved Welsh company whose public register profile gives jurisdiction wales, and its number, name and registered office are the register entry for 12491160 as read; the test gateway checks no company data and persists nothing, and the endpoint reads the live profile for the Welsh check. All figures are synthetic, including the share capital of £100. The reserve moves from 34 by the year’s profit of 4,698 with no 2026 dividend."
+    },
+    "documentLanguage": "cy",
+    "goingConcernBasis": "material-uncertainty",
+    "goingConcernStatement": "Mae unig gwsmer y cwmni yn dod â’i gontract i ben ym mis Mawrth 2026, ac mae’r cyfarwyddwyr yn chwilio am gwsmeriaid newydd.",
+    "note": "Not yet filed. micro-entity-accounts-welsh with a material uncertainty about going concern, in the director's words in Welsh."
+  },
+  {
+    "name": "small-company-accounts-not-going-concern-welsh",
+    "type": "accounts",
+    "companyNumber": "12491160",
+    "companyName": "CXO INSIGHT LIMITED",
+    "registeredOffice": {
+      "addressLine1": "Unit 10 Waterside Court",
+      "addressLine2": "Albany Street",
+      "cityOrTown": "Newport",
+      "postalCode": "NP20 5NT",
+      "country": "Wales"
+    },
+    "companyAuthCode": "AUTH09",
+    "periodStart": "2025-04-01",
+    "periodEnd": "2026-03-31",
+    "averageEmployees": 0,
+    "director": {
+      "name": "Rhian Davies",
+      "dateApproved": "2026-09-15"
+    },
+    "statementsAccepted": {
+      "section477Exemption": true,
+      "membersNotRequiredAudit": true,
+      "directorsResponsibilities": true,
+      "smallCompaniesRegime": true
+    },
+    "smallCompany": {
+      "filleted": false,
+      "principalActivity": "cyflenwi meddalwedd busnes",
+      "accountingPolicies": "Mae’r datganiadau ariannol wedi eu paratoi o dan y confensiwn cost hanesyddol.",
+      "revenueRecognitionPolicy": "Trosiant yw’r swm sy’n dderbyniadwy am feddalwedd a gwasanaethau a ddarparwyd yn y flwyddyn, heb gynnwys TAW.",
+      "tangibleFixedAssetsPolicy": "Mae asedau sefydlog diriaethol yn cael eu mesur ar gost llai dibrisiant cronedig. Mae offer cyfrifiadurol yn cael ei ddibrisio ar 33% y flwyddyn ar gost.",
+      "impairmentPolicy": "Ar bob dyddiad adrodd, mae’r cwmni’n adolygu ei asedau am arwyddion o amhariad. Mae ased y mae ei werth cario yn fwy na’i swm adenilladwy yn cael ei leihau i’r swm hwnnw.",
+      "financialInstrumentsPolicy": "Dim ond offerynnau ariannol sylfaenol sydd gan y cwmni. Mae dyledwyr, arian parod a chredydwyr yn cael eu mesur ar y swm heb ei ddisgowntio o arian parod y mae’r cwmni’n disgwyl ei dderbyn neu ei dalu.",
+      "directors": ["Rhian Davies", "Owen Thomas Hughes", "Carys Mair Evans"],
+      "balanceSheet": {
+        "currentYear": {
+          "fixedAssets": 800,
+          "stocks": 0,
+          "debtors": 800,
+          "cashAtBank": 5200,
+          "tradeCreditors": 500,
+          "corporationTax": 1102,
+          "otherCreditors": 366,
+          "creditorsAfterOneYear": 0,
+          "calledUpShareCapital": 100,
+          "profitAndLossAccount": 4732,
+          "capitalAndReserves": 4832
+        },
+        "priorYear": {
+          "fixedAssets": 0,
+          "stocks": 0,
+          "debtors": 1200,
+          "cashAtBank": 2153,
+          "tradeCreditors": 500,
+          "corporationTax": 984,
+          "otherCreditors": 1735,
+          "creditorsAfterOneYear": 0,
+          "calledUpShareCapital": 100,
+          "profitAndLossAccount": 34,
+          "capitalAndReserves": 134
+        }
+      },
+      "profitAndLoss": {
+        "currentYear": {
+          "turnover": 8500,
+          "costOfSales": 0,
+          "grossProfit": 8500,
+          "administrativeExpenses": 2700,
+          "operatingProfit": 5800,
+          "interestReceivable": 0,
+          "profitBeforeTax": 5800,
+          "tax": 1102,
+          "profit": 4698
+        },
+        "priorYear": {
+          "turnover": 7639,
+          "costOfSales": 0,
+          "grossProfit": 7639,
+          "administrativeExpenses": 2482,
+          "operatingProfit": 5157,
+          "interestReceivable": 22,
+          "profitBeforeTax": 5179,
+          "tax": 984,
+          "profit": 4195
+        }
+      },
+      "fixedAssetNote": {
+        "computerEquipment": {
+          "costAtStart": 0,
+          "additions": 1200,
+          "disposals": 0,
+          "depreciationAtStart": 0,
+          "depreciationCharge": 400,
+          "depreciationOnDisposals": 0
+        }
+      },
+      "taxPolicy": "Mae’r gost treth am y flwyddyn yn cynnwys treth gyfredol, a gydnabyddir yn yr elw neu’r golled.",
+      "currentIncomeTaxPolicy": "Mae’r tâl treth incwm cyfredol yn cael ei gyfrifo ar y cyfraddau treth a’r cyfreithiau a ddeddfwyd, neu a ddeddfwyd yn sylweddol, erbyn y dyddiad adrodd.",
+      "dividendPolicy": "Mae difidendau yn cael eu cydnabod fel rhwymedigaeth yn y cyfnod y maent yn cael eu datgan ynddo.",
+      "shareCapital": {
+        "shareClass": "ordinaryShares",
+        "nominalValue": 0.2
+      },
+      "controllingParty": {
+        "ultimate": false
+      },
+      "goingConcernBasis": "not-going-concern",
+      "goingConcernStatement": "Mae’r cyfarwyddwyr yn bwriadu dirwyn y cwmni i ben o fewn deuddeg mis i gymeradwyo’r cyfrifon hyn.",
+      "goingConcernPreparationBasis": "Mae’r asedau wedi eu datgan ar y symiau y disgwylir eu gwireddu, a’r rhwymedigaethau ar y symiau y disgwylir eu talu."
+    },
+    "expectedOutcome": {
+      "status": "POLL_TIMEOUT",
+      "pinned": true,
+      "note": "Not yet filed with this data. The full small company case of companies-house-test-service-cases.json written in Welsh (documentLanguage cy). The authentication code is a placeholder, never the real code. The company is a dissolved Welsh company whose public register profile gives jurisdiction wales, and its number, name and registered office are the register entry for 12491160 as read; the test gateway checks no company data and persists nothing, and the endpoint reads the live profile for the Welsh check. the figures are those of small-company-accounts-full."
+    },
+    "documentLanguage": "cy",
+    "note": "Not yet filed. small-company-accounts-welsh not prepared on the going concern basis, with the reason and the basis used in Welsh."
   }
 ]

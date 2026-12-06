@@ -26,6 +26,7 @@ import { decodeJwtToken } from "../../lib/jwtHelper.js";
 import { isSyntheticTestUserEmail } from "../../lib/syntheticTestUser.js";
 import { initializeSalt, hashSub } from "../../services/subHasher.js";
 import { getStripeClient } from "../../lib/stripeClient.js";
+import { checkoutIdempotencyKey } from "../../lib/stripeIdempotency.js";
 import { getUserBundles } from "../../data/dynamoDbBundleRepository.js";
 import { hasPaidCharge } from "../../services/activityCharges.js";
 import { publishActivityEvent, classifyActor, maskEmail } from "../../lib/activityAlert.js";
@@ -215,7 +216,7 @@ export async function ingestHandler(event) {
 
     logger.info({ message: "Creating activity checkout session", isSynthetic, activityId, priceId: priceId.substring(0, 20) + "..." });
 
-    const session = await stripe.checkout.sessions.create({
+    const sessionParams = {
       mode: "payment",
       customer_email: userEmail,
       client_reference_id: hashedSub,
@@ -227,6 +228,9 @@ export async function ingestHandler(event) {
         ? `${returnTo}?checkout=success&session_id={CHECKOUT_SESSION_ID}`
         : `${baseUrl}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: returnTo ? `${returnTo}?checkout=canceled` : `${baseUrl}?checkout=canceled`,
+    };
+    const session = await stripe.checkout.sessions.create(sessionParams, {
+      idempotencyKey: checkoutIdempotencyKey({ params: sessionParams }),
     });
 
     logger.info({ message: "Activity checkout session created", sessionId: session.id, hashedSub, activityId, isSynthetic });

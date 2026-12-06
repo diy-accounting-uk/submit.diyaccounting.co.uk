@@ -20,6 +20,7 @@ import {
   clickLogIn,
   loginWithCognitoOrMockAuth,
   logOutAndExpectToBeLoggedOut,
+  openPageOnExpiredSession,
   verifyLoggedInStatus,
 } from "./steps/behaviour-login-steps.js";
 import { goToReceiptsPageUsingMainNav } from "./steps/behaviour-hmrc-receipts-steps.js";
@@ -186,6 +187,16 @@ test("Click through: Cognito Auth", async ({ page }, testInfo) => {
   await goToBundlesPage(page, screenshotPath);
   //await clearBundles(page, screenshotPath);
   await goToHomePageUsingMainNav(page, screenshotPath);
+
+  /* ********************************* */
+  /*  A PAGE OPENED ON AN EXPIRED SIGN-IN */
+  /* ********************************* */
+
+  // Only a Cognito sign-in carries a refresh token; the simulator's mock sign-in has none.
+  if (String(testAuthProvider).startsWith("cognito")) {
+    await openPageOnExpiredSession(page, screenshotPath);
+    await goToHomePageUsingMainNav(page, screenshotPath);
+  }
 
   /* ****************** */
   /*  Extract user sub  */

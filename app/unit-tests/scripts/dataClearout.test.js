@@ -571,6 +571,7 @@ function createFakeContext({ envName = "ci", rows = seededRows(), ...overrides }
   }
   const context = {
     envName,
+    lakeAccount: "222222222222",
     resultsBucket: "results",
     tableArn: (table) => `arn:table/${table}`,
     now: () => NOW,
@@ -807,7 +808,7 @@ describe("runClearout apply", () => {
 });
 
 describe("exports", () => {
-  test("one point-in-time export for each table, into the results bucket", async () => {
+  test("one point-in-time export for each table, into the results bucket, naming the lake account as its owner", async () => {
     const { context } = createFakeContext();
     const records = await exportTables(context, "100");
     expect(records.map(({ table }) => table)).toEqual(["passes", "subscriptions", "bundles", "receipts", "commissions"]);
@@ -816,6 +817,7 @@ describe("exports", () => {
     expect(started[0].input).toMatchObject({
       TableArn: "arn:table/passes",
       S3Bucket: "results",
+      S3BucketOwner: "222222222222",
       S3Prefix: "data1-clearout/100/export/passes",
       ExportFormat: "DYNAMODB_JSON",
     });

@@ -531,6 +531,7 @@ function languageAndAdvancesFields(params) {
   return {
     ...(params.documentLanguage ? { documentLanguage: params.documentLanguage } : {}),
     ...(params.directorsAdvances ? { directorsAdvances: params.directorsAdvances } : {}),
+    ...(params.directorsGuarantees ? { directorsGuarantees: params.directorsGuarantees } : {}),
   };
 }
 
@@ -570,6 +571,10 @@ function accountsFilingBody(toolName, params, { allowClientId = false } = {}) {
     averageEmployees: Number(averageEmployees),
     director,
     statementsAccepted,
+    goingConcernBasis: requireField(toolName, params, "goingConcernBasis"),
+    ...(params.goingConcernStatement ? { goingConcernStatement: params.goingConcernStatement } : {}),
+    ...(params.goingConcernPreparationBasis ? { goingConcernPreparationBasis: params.goingConcernPreparationBasis } : {}),
+    ...(params.commitments ? { commitments: params.commitments } : {}),
     ...(params.registeredOffice ? { registeredOffice: params.registeredOffice } : {}),
     ...(params.accountantsReport ? { accountantsReport: params.accountantsReport } : {}),
     ...(params.revision ? { revision: params.revision } : {}),
@@ -639,6 +644,7 @@ function smallCompanyFilingBody(toolName, params, { allowClientId = false } = {}
   const smallCompany = requireField(toolName, params, "smallCompany");
   if (!smallCompany.balanceSheet?.currentYear) throw new Error(`${toolName} requires smallCompany.balanceSheet.currentYear`);
   if (!smallCompany.profitAndLoss?.currentYear) throw new Error(`${toolName} requires smallCompany.profitAndLoss.currentYear`);
+  if (!smallCompany.goingConcernBasis) throw new Error(`${toolName} requires smallCompany.goingConcernBasis`);
   for (const field of SMALL_COMPANY_STATEMENT_FIELDS) {
     if (statementsAccepted?.[field] !== true) throw new Error(`${toolName} requires statementsAccepted.${field} to be accepted`);
   }

@@ -41,7 +41,7 @@ describe("dashboard-review-nightly.yml", () => {
 
   it("runs on one schedule and on dispatch with a proof input", () => {
     const on = text.slice(text.indexOf("\non:\n"), text.indexOf("\npermissions:"));
-    expect(on).toMatch(/cron: '43 3 \* \* \*'/);
+    expect(on).toMatch(/cron: '43 6 \* \* \*'/);
     expect(on.match(/cron:/g)).toHaveLength(1);
     expect(on).toMatch(/workflow_dispatch:/);
     expect(on).toMatch(/proof:\n(?: {8}.+\n)*? {8}type: choice/);
@@ -50,10 +50,10 @@ describe("dashboard-review-nightly.yml", () => {
     expect(on).not.toMatch(/issues:|issue_comment:|pull_request|push:/);
   });
 
-  it("is the only workflow that runs at 03:43", () => {
+  it("is the only workflow that runs at 06:43", () => {
     const others = readdirSync(WORKFLOW_DIR)
       .filter((name) => name.endsWith(".yml") && name !== FILE)
-      .filter((name) => /cron:\s*["']43 3 /.test(readFileSync(resolve(WORKFLOW_DIR, name), "utf8")));
+      .filter((name) => /cron:\s*["']43 6 /.test(readFileSync(resolve(WORKFLOW_DIR, name), "utf8")));
     expect(others).toEqual([]);
   });
 

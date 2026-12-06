@@ -67,13 +67,13 @@ test.describe("ITSA Dashboard", () => {
     await delay(200);
   }
 
-  // Twelve steps, not ten: T15 adds Losses and Claims and Tax Liability Adjustments as their
-  // own numbered steps between the property/self-employment year-end pages and the tax
-  // calculation, matching the year-end sequence the plan requires (annual submission,
-  // adjustable summary, losses and claims, tax liability adjustments, calculation, final
-  // declaration). Nothing merges into an existing step - a customer with a loss must see the
-  // claim step, not guess that it lives inside Year-End Adjustments.
-  test("links to the twelve ITSA pages in the order a user follows them", async ({ page }) => {
+  // Sixteen steps: CIS deductions, other income, reliefs, Losses and Claims and Tax Liability
+  // Adjustments are their own numbered steps between the year-end pages and the tax calculation, in
+  // the order a year end runs (annual submission, adjustable summary, CIS deductions, other income,
+  // reliefs, losses and claims, tax liability adjustments, calculation, final declaration). Nothing
+  // merges into an existing step: a customer with a loss must see the claim step, not guess that it
+  // lives inside Year-End Adjustments. The account view follows the year end.
+  test("links to the sixteen ITSA pages in the order a user follows them", async ({ page }) => {
     page.on("pageerror", (err) => {
       console.log("[PAGE_ERROR]", err?.message || String(err));
     });
@@ -82,7 +82,7 @@ test.describe("ITSA Dashboard", () => {
     await loadDashboard(page);
 
     const links = page.locator(".dashboard-step a.secondary-button");
-    await expect(links).toHaveCount(12);
+    await expect(links).toHaveCount(16);
     await expect(links.nth(0)).toHaveAttribute("href", "businessDetails.html");
     await expect(links.nth(1)).toHaveAttribute("href", "obligations.html");
     await expect(links.nth(2)).toHaveAttribute("href", "selfEmploymentPeriod.html");
@@ -91,10 +91,14 @@ test.describe("ITSA Dashboard", () => {
     await expect(links.nth(5)).toHaveAttribute("href", "selfEmploymentPeriodAmend.html");
     await expect(links.nth(6)).toHaveAttribute("href", "annualSubmission.html");
     await expect(links.nth(7)).toHaveAttribute("href", "adjustments.html");
-    await expect(links.nth(8)).toHaveAttribute("href", "lossesAndClaims.html");
-    await expect(links.nth(9)).toHaveAttribute("href", "taxLiabilityAdjustments.html");
-    await expect(links.nth(10)).toHaveAttribute("href", "taxCalculation.html");
-    await expect(links.nth(11)).toHaveAttribute("href", "finalDeclaration.html");
+    await expect(links.nth(8)).toHaveAttribute("href", "cisDeductions.html");
+    await expect(links.nth(9)).toHaveAttribute("href", "income.html");
+    await expect(links.nth(10)).toHaveAttribute("href", "reliefs.html");
+    await expect(links.nth(11)).toHaveAttribute("href", "lossesAndClaims.html");
+    await expect(links.nth(12)).toHaveAttribute("href", "taxLiabilityAdjustments.html");
+    await expect(links.nth(13)).toHaveAttribute("href", "taxCalculation.html");
+    await expect(links.nth(14)).toHaveAttribute("href", "finalDeclaration.html");
+    await expect(links.nth(15)).toHaveAttribute("href", "account.html");
   });
 
   // Losses and Claims and Tax Liability Adjustments stay on the page even when they do not
@@ -299,5 +303,118 @@ test.describe("ITSA Dashboard", () => {
 
     await expect(page.locator("#businessPickerResults")).toBeVisible();
     await expect(page.locator("#businessPickerList")).toContainText("No businesses found");
+  });
+
+  const YEAR_TO_DATE_BUSINESSES = [
+    { businessId: "XAIS12345678901", typeOfBusiness: "self-employment", tradingName: "A Sole Trade" },
+    { businessId: "XAIS12345678902", typeOfBusiness: "uk-property", tradingName: "A Rental" },
+  ];
+
+  async function showYearToDate(page, summaryFor) {
+    await page.evaluate(
+      ({ businesses, answers }) => {
+        window.itsaAddOns = window.itsaAddOns || {};
+        window.itsaAddOns.getItsaIncomeSummary = async (nino, taxYear, typeOfBusiness, businessId) => {
+          const answer = answers[businessId];
+          if (answer.status) throw Object.assign(new Error("HMRC holds no updates"), { status: answer.status, code: answer.code });
+          return answer.body;
+        };
+        window.displayBusinessPicker(businesses);
+        return window.displayYearToDate(businesses, "QQ123456C", "grant-1");
+      },
+      { businesses: YEAR_TO_DATE_BUSINESSES, answers: summaryFor },
+    );
+  }
+
+  test("shows each business's income, expenses and net profit under Year to date", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { body: { total: { income: 12000, expenses: 4000.5 }, profit: { net: 7999.5, taxable: 7999.5 } } },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    await expect(page.locator("#yearToDate h3")).toHaveText("Year to date");
+    const rows = page.locator("#yearToDateRows tr");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText("A Sole Trade");
+    await expect(rows.nth(0)).toContainText("£12,000.00");
+    await expect(rows.nth(0)).toContainText("£4,000.50");
+    await expect(rows.nth(0)).toContainText("Profit £7,999.50");
+    await expect(rows.nth(1)).toContainText("A Rental");
+    await expect(rows.nth(1)).toContainText("Profit £8,000.00");
+  });
+
+  test("shows a business's net loss as a loss", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { body: { total: { income: 1000, expenses: 3500 }, loss: { net: 2500, taxable: 2500 } } },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("Loss £2,500.00");
+    await expect(firstRow).not.toContainText("Profit");
+  });
+
+  test("shows no updates for this year yet when HMRC holds none for a business", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { status: 404 },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("A Sole Trade");
+    await expect(firstRow).toContainText("No updates for this year yet");
+    await expect(page.locator("#yearToDateRows tr").nth(1)).toContainText("Profit £8,000.00");
+  });
+
+  test("shows no updates for this year yet when HMRC answers that the business has no income submissions", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { status: 400, code: "RULE_NO_INCOME_SUBMISSIONS_EXIST" },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("No updates for this year yet");
+    await expect(firstRow).toHaveAttribute("data-year-to-date-state", "none");
+    await expect(firstRow).not.toContainText("Could not read");
+  });
+
+  test("shows a failed read as a failure, not as no updates", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { status: 500 },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("Could not read the year to date figures");
+    await expect(firstRow).not.toContainText("No updates");
+  });
+
+  test("says what HMRC's code means when a year to date read is refused with a code that has a sentence", async ({ page }) => {
+    await setupRoutes(page);
+    await loadDashboard(page);
+
+    await showYearToDate(page, {
+      XAIS12345678901: { status: 422, code: "RULE_TAX_YEAR_NOT_SUPPORTED" },
+      XAIS12345678902: { body: { total: { income: 9000, expenses: 1000 }, profit: { net: 8000 } } },
+    });
+
+    const firstRow = page.locator("#yearToDateRows tr").nth(0);
+    await expect(firstRow).toContainText("Could not read the year to date figures. HMRC does not take this for this tax year.");
+    await expect(firstRow).toHaveAttribute("data-year-to-date-state", "failed");
   });
 });

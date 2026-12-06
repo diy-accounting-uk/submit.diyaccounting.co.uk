@@ -3,7 +3,7 @@
 
 # @capability OPS-193 Review the operator dashboard each night
 # - **Use when:** the prod operator dashboard needs a nightly review with a report in the private repository, or the review needs a dispatched run.
-# - **Does:** dashboard-review-nightly.yml runs at 03:43 UTC, after the 02:15 prod snapshot and console capture. The `review` job reads the snapshot, the console images and the held passes under the dashboard review role, renders every tab in Chromium, runs the code checks, and has a model with no tools judge each tab. A guardrail screens each answer. The job hands one encrypted bundle on as a job output. The `write` job checks the answers again and commits one report and a few JPEGs to the private repository. The `notify` job opens or updates one private issue when a job fails, and closes it on the next committed run. The `ledger` job writes one agent-run row. The kill switch and a budget of two committed reports a day stop the run. The `proof` input `leading-keys` runs one query that the role's LeadingKeys condition must deny, and stops.
+# - **Does:** dashboard-review-nightly.yml runs at 06:43 UTC, after the 02:15 prod ingestion run has had the time its timeouts allow to publish the snapshot and console capture. The `review` job reads the snapshot, the console images and the held passes under the dashboard review role, renders every tab in Chromium, runs the code checks, and has a model with no tools judge each tab. A guardrail screens each answer. The job hands one encrypted bundle on as a job output. The `write` job checks the answers again and commits one report and a few JPEGs to the private repository. The `notify` job opens or updates one private issue when a job fails, and closes it on the next committed run. The `ledger` job writes one agent-run row. The kill switch and a budget of two committed reports a day stop the run. The `proof` input `leading-keys` runs one query that the role's LeadingKeys condition must deny, and stops.
 # - **Run:** `gh workflow run dashboard-review-nightly.yml --repo diy-accounting-uk/submit.diyaccounting.co.uk`; add `-f proof=leading-keys` for the permission proof
 # - **Entry:** `.github/workflows/dashboard-review-nightly.yml`; `scripts/dashboard-review-nightly.mjs:runNightly`
 # - **Files:** .github/workflows/dashboard-review-nightly.yml, app/unit-tests/dashboardReviewNightlyWorkflow.test.js
@@ -29,7 +29,7 @@ run-name: nightly dashboard review
 
 on:
   schedule:
-    - cron: '43 3 * * *'
+    - cron: '43 6 * * *'
   workflow_dispatch:
     inputs:
       proof:
@@ -202,7 +202,7 @@ jobs:
         env:
           TRANSIT_KEY: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           LIVE_SET: ${{ steps.live-set.outputs.live-set }}
-          ANALYTICS_LAKE_BUCKET_NAME: prod-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}
+          ANALYTICS_LAKE_BUCKET_NAME: prod-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}
           ENVIRONMENT_NAME: prod
           PASSES_DYNAMODB_TABLE_NAME: prod-env-passes
         run: |
@@ -413,6 +413,6 @@ jobs:
       - name: Write the agent-run row to the lake
         uses: ./.github/actions/dora-row
         with:
-          bucket: 'prod-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}'
+          bucket: 'prod-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}'
           key: ${{ steps.agent-run-row.outputs.key }}
           row: ${{ steps.agent-run-row.outputs.row }}

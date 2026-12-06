@@ -46,7 +46,7 @@ import software.constructs.Construct;
  */
 public class McpStack extends Stack {
 
-    private static final int MCP_HTTP_RESERVED_CONCURRENCY = 10;
+    private static final int MCP_HTTP_RESERVED_CONCURRENCY = 25;
     private static final int MCP_OAUTH_MEMORY_MB = 256;
     private static final int MCP_OAUTH_TIMEOUT_SECONDS = 8;
     private static final int MCP_CODES_ENTRY_RESERVED_CONCURRENCY = 5;
@@ -404,6 +404,7 @@ public class McpStack extends Stack {
                 .with("MCP_SESSIONS_DYNAMODB_TABLE_NAME", mcpSessionsTable.getTableName())
                 .with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", this.oauthBlobKeySecret.getSecretArn())
                 .with("HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", hmrcApiRequestsTable.getTableName())
+                .with("ACTIVITY_BUS_NAME", sharedNames.activity.activityBusName)
                 .with("HMRC_BASE_URI", props.hmrcBaseUri())
                 .with("HMRC_CLIENT_ID", props.hmrcClientId())
                 .with("HMRC_SANDBOX_BASE_URI", props.hmrcSandboxBaseUri())
@@ -457,6 +458,14 @@ public class McpStack extends Stack {
         hmrcApiRequestsTable.grant(this.mcpHmrcGrantLambda, "dynamodb:PutItem");
         this.oauthBlobKeySecret.grantRead(this.mcpHmrcGrantLambda);
         SubHashSaltHelper.grantSaltAccess(this.mcpHmrcGrantLambda, region, account, props.envName());
+        // Ending a grant publishes hmrc-access-removed to the activity bus, for the customer's
+        // account activity history.
+        this.mcpHmrcGrantLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of("arn:aws:events:%s:%s:event-bus/%s"
+                        .formatted(region, account, sharedNames.activity.activityBusName)))
+                .build());
         for (var hmrcSecretArn : List.of(props.hmrcClientSecretArn(), props.hmrcSandboxClientSecretArn())) {
             if (StringUtils.isBlank(hmrcSecretArn)) {
                 continue;
@@ -471,7 +480,7 @@ public class McpStack extends Stack {
                 "Created MCP HMRC grant Lambda %s",
                 this.mcpHmrcGrantLambda.getNode().getId());
 
-        Lambda.appStackHealthAlarm(
+        Lambda.appStackErrorsAlarm(
                 this,
                 props.envName(),
                 props.resourceNamePrefix(),

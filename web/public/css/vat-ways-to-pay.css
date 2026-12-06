@@ -11,3 +11,7 @@
   align-items: center;
   gap: 0.75rem;
 }
+
+.vat-ways-to-pay-details + .vat-ways-to-pay-details {
+  margin-top: 1rem;
+}

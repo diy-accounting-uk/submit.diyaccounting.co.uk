@@ -11,32 +11,85 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.cfnOutput;
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
+import co.uk.diyaccounting.submit.utils.AlarmBreakdownAccess;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
 import java.util.List;
+import java.util.Map;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
+import software.amazon.awscdk.services.cloudwatch.Alarm;
+import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
+import software.amazon.awscdk.services.cloudwatch.MetricOptions;
+import software.amazon.awscdk.services.cloudwatch.TreatMissingData;
 import software.amazon.awscdk.services.dynamodb.ITable;
 import software.amazon.awscdk.services.dynamodb.Table;
 import software.amazon.awscdk.services.events.EventBus;
 import software.amazon.awscdk.services.events.EventPattern;
 import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.events.targets.LambdaFunction;
+import software.amazon.awscdk.services.iam.AnyPrincipal;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
+import software.amazon.awscdk.services.lambda.EventInvokeConfigOptions;
+import software.amazon.awscdk.services.lambda.destinations.SqsDestination;
 import software.amazon.awscdk.services.sns.Topic;
 import software.amazon.awscdk.services.sns.subscriptions.EmailSubscription;
+import software.amazon.awscdk.services.sqs.Queue;
+import software.amazon.awscdk.services.sqs.QueueEncryption;
 import software.constructs.Construct;
 
 public class ActivityStack extends Stack {
+
+    // The sources the history's events are published from: publishActivityEvent sets
+    // "diy.<site>" (app/lib/activityAlert.js), and every history event is the submit site's.
+    public static final List<String> ACCOUNT_ACTIVITY_SOURCES = List.of("diy.submit");
+
+    // EventBridge's retries of an event it could not deliver to the writer, before the dead letter queue.
+    public static final int ACCOUNT_ACTIVITY_DELIVERY_RETRIES = 8;
+
+    // The activity events the customer's account activity history records; the same list, by
+    // kind, is ACCOUNT_ACTIVITY_EVENTS in app/services/accountActivity.js.
+    public static final List<String> ACCOUNT_ACTIVITY_EVENTS = List.of(
+            "login",
+            "site-sign-in",
+            "bundle-granted",
+            "subscription-activated",
+            "pass-redeemed",
+            "activity-charge-paid",
+            "vat-return-submitted",
+            "hmrc-ct-return-submitted",
+            "companies-house-accounts-submitted",
+            "companies-house-confirmation-statement-submitted",
+            "companies-house-filing-submitted",
+            "companies-house-registered-email-address-filed",
+            "companies-house-registered-office-address-filed",
+            "itsa-self-employment-period-created",
+            "itsa-self-employment-period-amended",
+            "itsa-uk-property-period-created",
+            "itsa-uk-property-period-amended",
+            "itsa-foreign-property-period-created",
+            "itsa-foreign-property-period-amended",
+            "itsa-annual-submission-filed",
+            "itsa-uk-property-annual-submission-filed",
+            "itsa-foreign-property-annual-submission-filed",
+            "itsa-losses-and-claims-filed",
+            "itsa-tax-liability-adjustments-filed",
+            "itsa-final-declaration-submitted",
+            "book-saved",
+            "hmrc-token-exchanged",
+            "hmrc-access-removed",
+            "companies-house-token-exchanged");
 
     public final EventBus activityBus;
     public final Topic feedbackEngagementTopic;
     public final Lambda telegramForwarderLambda;
     public final Lambda signInActivityPublishLambda;
+    public final Lambda accountActivityRecordLambda;
+    public final Queue accountActivityDeadLetterQueue;
 
     @Value.Immutable
     public interface ActivityStackProps extends StackProps, SubmitStackProps {
@@ -88,6 +141,11 @@ public class ActivityStack extends Stack {
         }
     }
 
+    /** The ARN pattern of the roles that may publish to an environment's activity bus. */
+    public static String publisherRoleArnPattern(String account, String envName) {
+        return "arn:aws:iam::%s:role/%s-*".formatted(account, envName);
+    }
+
     public ActivityStack(final Construct scope, final String id, final ActivityStackProps props) {
         super(scope, id, props);
 
@@ -97,6 +155,23 @@ public class ActivityStack extends Stack {
         this.activityBus = EventBus.Builder.create(this, props.resourceNamePrefix() + "-ActivityBus")
                 .eventBusName(props.sharedNames().activity.activityBusName)
                 .build();
+
+        // Only this environment's own roles may put a diy.submit event on the bus. Every publisher
+        // is a Lambda role CDK names after its stack, and every stack of the environment is named
+        // "{env}-env-..." or "{deployment}-app-..." with a deployment name that starts "{env}-", so
+        // a role of another principal, or of another environment, is refused.
+        this.activityBus.addToResourcePolicy(PolicyStatement.Builder.create()
+                .sid("OnlyThisEnvironmentsRolesPublishSubmitEvents")
+                .effect(Effect.DENY)
+                .principals(List.of(new AnyPrincipal()))
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(this.activityBus.getEventBusArn()))
+                .conditions(Map.of(
+                        "StringEquals",
+                        Map.of("events:source", ACCOUNT_ACTIVITY_SOURCES),
+                        "ArnNotLike",
+                        Map.of("aws:PrincipalArn", publisherRoleArnPattern(this.getAccount(), props.envName()))))
+                .build());
 
         cfnOutput(this, "ActivityBusName", this.activityBus.getEventBusName());
         cfnOutput(this, "ActivityBusArn", this.activityBus.getEventBusArn());
@@ -146,7 +221,7 @@ public class ActivityStack extends Stack {
                                 .activity
                                 .activityTelegramForwarderProvisionedConcurrencyLambdaAliasArn)
                         .ingestProvisionedConcurrency(0)
-                        .ingestLambdaTimeout(Duration.seconds(10))
+                        .ingestLambdaTimeout(Duration.seconds(45))
                         .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
                         .environment(telegramForwarderEnv)
                         // Every deployment's OpsStack still fires its own alarm-state-change rule at
@@ -169,6 +244,10 @@ public class ActivityStack extends Stack {
                 .targets(List.of(LambdaFunction.Builder.create(this.telegramForwarderLambda.ingestLambda)
                         .build()))
                 .build();
+
+        // A stack error alarm's message names each function that logged the errors.
+        AlarmBreakdownAccess.grant(
+                this.telegramForwarderLambda.ingestLambda, this.getRegion(), this.getAccount(), props.envName());
 
         if (props.telegramBotTokenArn() != null && !props.telegramBotTokenArn().isBlank()) {
             var telegramSecretArnWithWildcard = props.telegramBotTokenArn().endsWith("*")
@@ -258,11 +337,96 @@ public class ActivityStack extends Stack {
         cfnOutput(
                 this, "SignInActivityPublishLambdaArn", this.signInActivityPublishLambda.ingestLambda.getFunctionArn());
 
-        Lambda.stackHealthAlarm(
+        // ============================================================================
+        // Account Activity Record Lambda + EventBridge Rule
+        // ============================================================================
+        // The customer's own history of sign-ins and account actions. Every event it records is
+        // already published to this bus where it starts, so one rule here, filtered to the
+        // events app/services/accountActivity.js lists, feeds one writer.
+        var accountActivityRecordEnv = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("ACCOUNT_ACTIVITY_DYNAMODB_TABLE_NAME", props.sharedNames().data.accountActivityTableName);
+        this.accountActivityRecordLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(props.sharedNames().activity.accountActivityRecordLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().activity.accountActivityRecordLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().activity.accountActivityRecordLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().activity.accountActivityRecordLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().activity.accountActivityRecordProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.seconds(10))
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(accountActivityRecordEnv)
+                        .errorsAlarmEvaluationPeriods(3)
+                        .errorsAlarmDatapointsToAlarm(2)
+                        .build());
+
+        // An event the writer cannot take ends in this queue: EventBridge puts an event there when
+        // its delivery fails after its retries, and the function's async invoke config puts one
+        // there when the write itself throws after Lambda's retries. A message in it is a history
+        // row lost, so it raises the stack's health alarm.
+        this.accountActivityDeadLetterQueue = Queue.Builder.create(
+                        this, props.resourceNamePrefix() + "-AccountActivityDeadLetterQueue")
+                .queueName(props.sharedNames().activity.accountActivityRecordDeadLetterQueueName)
+                .encryption(QueueEncryption.SQS_MANAGED)
+                .enforceSsl(true)
+                .retentionPeriod(Duration.days(14))
+                .build();
+        this.accountActivityRecordLambda.ingestLambda.configureAsyncInvoke(EventInvokeConfigOptions.builder()
+                .retryAttempts(2)
+                .maxEventAge(Duration.hours(6))
+                .onFailure(new SqsDestination(this.accountActivityDeadLetterQueue))
+                .build());
+
+        Rule.Builder.create(this, "AccountActivityRule")
+                .ruleName(props.resourceNamePrefix() + "-account-activity")
+                .eventBus(this.activityBus)
+                .eventPattern(EventPattern.builder()
+                        .source(ACCOUNT_ACTIVITY_SOURCES)
+                        .detailType(List.of("ActivityEvent"))
+                        .detail(Map.of("event", ACCOUNT_ACTIVITY_EVENTS))
+                        .build())
+                .targets(List.of(LambdaFunction.Builder.create(this.accountActivityRecordLambda.ingestLambda)
+                        .deadLetterQueue(this.accountActivityDeadLetterQueue)
+                        .retryAttempts(ACCOUNT_ACTIVITY_DELIVERY_RETRIES)
+                        .maxEventAge(Duration.hours(6))
+                        .build()))
+                .build();
+
+        Alarm.Builder.create(this, props.resourceNamePrefix() + "-AccountActivityDeadLetterAlarm")
+                .alarmName(props.resourceNamePrefix() + "-account-activity-dlq-not-empty")
+                .alarmDescription("An account activity event was not written and sits in the dead letter queue")
+                .metric(this.accountActivityDeadLetterQueue.metricApproximateNumberOfMessagesVisible(
+                        MetricOptions.builder()
+                                .period(Duration.minutes(5))
+                                .statistic("Maximum")
+                                .build()))
+                .threshold(1)
+                .evaluationPeriods(1)
+                .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
+
+        ITable accountActivityTable = Table.fromTableName(
+                this, "ImportedAccountActivityTable", props.sharedNames().data.accountActivityTableName);
+        accountActivityTable.grant(this.accountActivityRecordLambda.ingestLambda, "dynamodb:PutItem");
+
+        cfnOutput(
+                this, "AccountActivityRecordLambdaArn", this.accountActivityRecordLambda.ingestLambda.getFunctionArn());
+
+        Lambda.stackAlarms(
                 this,
                 props.resourceNamePrefix(),
                 "activity",
-                List.of(this.telegramForwarderLambda, this.signInActivityPublishLambda));
+                List.of(
+                        this.telegramForwarderLambda,
+                        this.signInActivityPublishLambda,
+                        this.accountActivityRecordLambda));
 
         infof("ActivityStack %s created successfully for %s", this.getNode().getId(), props.resourceNamePrefix());
     }

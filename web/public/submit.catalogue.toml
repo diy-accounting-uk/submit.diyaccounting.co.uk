@@ -14,6 +14,8 @@ version = "1.1.0"
 # resident-pro-comp  → resident-pro-comp (includes resident-tax-agent)                → No (admin-issued, email-restricted)
 # resident-vat       → self-service, no pass needed (enable = "always")               → £9.99/year or £0.99/month via Stripe Checkout
 # resident-ltd       → self-service, no pass needed (enable = "always")               → £9.99/year or £0.99/month via Stripe Checkout
+# resident-se        → self-service, no pass needed (enable = "always")               → £9.99/year or £0.99/month via Stripe Checkout
+# resident-se-comp   → campaign pass (includes resident-se)                           → No
 # resident-pro       → self-service, includes resident-vat and resident-ltd           → £39.99/year or £3.99/month via Stripe Checkout
 # resident-tax-agent → self-service, includes resident-pro                            → £199.99/year or £19.99/month via Stripe Checkout
 #
@@ -55,6 +57,8 @@ hidden = false
 # Show this bundle on the bundles page
 allocation = "on-request"
 cap = 100
+# 100 is set from the peaks on the 7th of the month, when VAT returns and Income Tax quarterly
+# updates fall due together; the day pass unlocks both.
 # cap (GLOBAL capacity limit)
 # ===========================
 # Maximum number of active (non-expired) allocations of this bundle across ALL users.
@@ -199,7 +203,37 @@ interval = "month"
 amount = 99
 currency = "gbp"
 
-# resident-pro: Resident VAT and Resident Ltd, plus Income Tax and diya-gl book storage
+# resident-se: the Income Tax (Making Tax Digital) activities for a sole trader or landlord: the
+# reads, the quarterly updates, the tax calculation, the year end and the property details
+# Payment: £9.99/year (default) or £0.99/month via Stripe Checkout
+# Tokens: 100 granted, refreshing monthly
+# listedInEnvironments leaves out prod until the Income Tax activities are listed there
+[[bundles]]
+id = "resident-se"
+name = "Resident SE"
+description = "Send Income Tax quarterly updates and the year end to HMRC. £9.99/yr / £0.99/mo, cancel anytime."
+levelName = "Resident"
+enable = "always"
+hidden = false
+allocation = "on-subscription"
+listedInEnvironments = ["local", "test", "simulator", "proxy", "ci"]
+tokensGranted = 100
+tokenRefreshInterval = "P1M"
+
+[[bundles.prices]]
+interval = "year"
+amount = 999
+currency = "gbp"
+default = true
+
+[[bundles.prices]]
+interval = "month"
+amount = 99
+currency = "gbp"
+
+# resident-pro: Resident VAT, Resident Ltd and the Income Tax activities, plus diya-gl book storage.
+# The Income Tax activities name resident-pro beside resident-se: an aggregate listed on prod may
+# include only parts listed there, and resident-se is not listed on prod yet
 # Payment: £39.99/year (default) or £3.99/month via Stripe Checkout
 # Tokens: 100 granted, refreshing monthly
 [[bundles]]
@@ -335,6 +369,27 @@ enable = "on-pass"
 hidden = true
 allocation = "on-pass"
 listedInEnvironments = ["local", "test", "simulator", "proxy", "ci", "prod"]
+timeout = "P1Y"
+tokensGranted = 100
+tokenRefreshInterval = "P1M"
+
+# resident-se-comp: Complimentary Resident SE, granted only through a campaign pass, so a pass
+# never grants the on-subscription resident-se bundle itself
+# Unlocked by: a custom campaign pass that the operator creates on operator/campaign-passes.html
+# Payment: None
+# Tokens: 100, refreshing monthly, as resident-se; a campaign pass may set its own duration and tokens
+[[bundles]]
+id = "resident-se-comp"
+name = "Resident SE (Complimentary)"
+nameCy = "Resident SE (am ddim)"
+passSummary = "send Income Tax quarterly updates and the year end to HMRC"
+passSummaryCy = "anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF"
+includes = ["resident-se"]
+levelName = "Resident"
+enable = "on-pass"
+hidden = true
+allocation = "on-pass"
+listedInEnvironments = ["local", "test", "simulator", "proxy", "ci"]
 timeout = "P1Y"
 tokensGranted = 100
 tokenRefreshInterval = "P1M"
@@ -488,17 +543,18 @@ id = "self-employed"
 name = "Self Assessment (HMRC, sandbox)"
 nameCy = "Hunanasesiad (CThEF, amgylchedd prawf)"
 display = "always-with-upsell"
-bundles = ["resident-pro"]
+bundles = ["day-guest", "resident-se", "resident-pro"]
 tokenCost = 1
 metered = true
-# tokenCost covers the writes that spend a token: a quarterly update, its amendment, and the
-# final declaration. The read-only pages (business details, obligations, calculations, and the
+# tokenCost covers the writes that spend a token: a quarterly update and its amendment. The final
+# declaration is "self-employed-final-declaration", which also spends a token. The read-only pages (business details, obligations, calculations, and the
 # period lists/views) are the free "self-employed-read" activity below. The annual submission,
 # its adjustments, losses and claims, and tax liability adjustments are "self-employed-year-end",
 # which also spends a token. A page's own activity tells the truth about what it costs.
-# The catch-all API regex stays on this activity so every ITSA API call is gated to
-# resident/resident-pro regardless of which page-level activity governs the calling page.
-paths = ["hmrc/itsa/dashboard.html", "hmrc/itsa/selfEmploymentPeriod.html", "hmrc/itsa/selfEmploymentPeriodAmend.html", "hmrc/itsa/ukPropertyPeriod.html", "hmrc/itsa/ukPropertyPeriodAmend.html", "hmrc/itsa/foreignPropertyPeriod.html", "hmrc/itsa/foreignPropertyPeriodAmend.html", "hmrc/itsa/finalDeclaration.html", "^/api/v1/hmrc/itsa.*"]
+# The day pass reaches the quarterly updates only: their pages, the period routes they call, and the
+# foreign property details read the foreign property update needs. Every other Income Tax API route
+# falls to the catch-all on "self-employed-read", which the day pass does not grant.
+paths = ["hmrc/itsa/dashboard.html", "hmrc/itsa/selfEmploymentPeriod.html", "hmrc/itsa/selfEmploymentPeriodAmend.html", "hmrc/itsa/ukPropertyPeriod.html", "hmrc/itsa/ukPropertyPeriodAmend.html", "hmrc/itsa/foreignPropertyPeriod.html", "hmrc/itsa/foreignPropertyPeriodAmend.html", "^/api/v1/hmrc/itsa/(self-employment|uk-property|foreign-property)/period$", "^/api/v1/hmrc/itsa/foreign-property/details$"]
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment", "read:self-assessment-assist", "write:self-assessment-assist"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
@@ -511,10 +567,12 @@ environments = ["local", "test", "simulator", "proxy", "ci"]
 id = "self-employed-read"
 name = "Self Assessment reads (HMRC, sandbox)"
 display = "never"
-bundles = ["resident-pro"]
+bundles = ["resident-se", "resident-pro"]
 tokenCost = 0
 metered = true
-paths = ["hmrc/itsa/businessDetails.html", "hmrc/itsa/obligations.html", "hmrc/itsa/selfEmploymentPeriods.html", "hmrc/itsa/selfEmploymentPeriodView.html", "hmrc/itsa/ukPropertyPeriods.html", "hmrc/itsa/ukPropertyPeriodView.html", "hmrc/itsa/foreignPropertyPeriods.html", "hmrc/itsa/foreignPropertyPeriodView.html"]
+# The catch-all gates every Income Tax API route to Resident SE and the bundles that include it,
+# whichever page calls it; "self-employed" adds the day pass for the quarterly update routes alone.
+paths = ["hmrc/itsa/businessDetails.html", "hmrc/itsa/obligations.html", "hmrc/itsa/selfEmploymentPeriods.html", "hmrc/itsa/selfEmploymentPeriodView.html", "hmrc/itsa/ukPropertyPeriods.html", "hmrc/itsa/ukPropertyPeriodView.html", "hmrc/itsa/foreignPropertyPeriods.html", "hmrc/itsa/foreignPropertyPeriodView.html", "^/api/v1/hmrc/itsa.*"]
 hmrcScopesRequired = ["read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
@@ -526,10 +584,24 @@ environments = ["local", "test", "simulator", "proxy", "ci"]
 id = "self-employed-property-details"
 name = "Self Assessment property details (HMRC, sandbox)"
 display = "never"
-bundles = ["resident-pro"]
+bundles = ["resident-se", "resident-pro"]
 tokenCost = 0
 metered = true
 paths = ["hmrc/itsa/foreignPropertyDetails.html"]
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
+# itsa-reliefs: pension contributions, Gift Aid, state benefits and the High Income Child Benefit
+# Charge for the final declaration. The final declaration carries the year's token, so these
+# writes cost nothing.
+[[activities]]
+id = "itsa-reliefs"
+name = "Income Tax reliefs and benefits (HMRC, preview)"
+display = "never"
+bundles = ["resident-se", "resident-pro"]
+tokenCost = 0
+metered = true
+paths = ["hmrc/itsa/reliefs.html"]
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
@@ -539,7 +611,7 @@ environments = ["local", "test", "simulator", "proxy", "ci"]
 id = "self-employed-calculation"
 name = "Self Assessment tax calculation (HMRC, sandbox)"
 display = "never"
-bundles = ["resident-pro"]
+bundles = ["resident-se", "resident-pro"]
 tokenCost = 0
 metered = true
 paths = ["hmrc/itsa/taxCalculation.html"]
@@ -551,11 +623,22 @@ environments = ["local", "test", "simulator", "proxy", "ci"]
 # Payment: 1 token, like a VAT return — the annual submission, its adjustments, losses and
 # claims, and tax liability adjustments all submit to HMRC.
 [[activities]]
+id = "self-employed-final-declaration"
+name = "Self Assessment final declaration (HMRC, sandbox)"
+display = "never"
+bundles = ["resident-se", "resident-pro"]
+tokenCost = 1
+metered = true
+paths = ["hmrc/itsa/finalDeclaration.html", "^/api/v1/hmrc/itsa/final-declaration$"]
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment", "read:self-assessment-assist", "write:self-assessment-assist"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
+[[activities]]
 id = "self-employed-year-end"
 name = "Self Assessment year-end submissions (HMRC, sandbox)"
 display = "never"
 # display: never - reached from the self-employed dashboard, not its own home page entry
-bundles = ["resident-pro"]
+bundles = ["resident-se", "resident-pro"]
 tokenCost = 1
 metered = true
 paths = ["hmrc/itsa/annualSubmission.html", "hmrc/itsa/adjustments.html", "hmrc/itsa/ukPropertyAnnualSubmission.html", "hmrc/itsa/ukPropertyAdjustments.html", "hmrc/itsa/foreignPropertyAnnualSubmission.html", "hmrc/itsa/foreignPropertyAdjustments.html", "hmrc/itsa/lossesAndClaims.html", "hmrc/itsa/taxLiabilityAdjustments.html"]
@@ -574,9 +657,35 @@ environments = ["local", "test", "simulator", "proxy", "ci"]
 id = "self-employed-year-end-delete"
 name = "Self Assessment year-end deletions (HMRC, sandbox)"
 display = "never"
-bundles = ["resident-pro"]
+bundles = ["resident-se", "resident-pro"]
 tokenCost = 0
 metered = true
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
+# itsa-cis: the CIS deductions page. It reads and changes the deductions HMRC holds for a tax
+# year, which the final declaration then counts; it files no return of its own, so it costs nothing.
+[[activities]]
+id = "itsa-cis"
+name = "Self Assessment CIS deductions (HMRC, preview)"
+display = "never"
+bundles = ["resident-se", "resident-pro"]
+tokenCost = 0
+metered = true
+paths = ["hmrc/itsa/cisDeductions.html"]
+hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
+# itsa-income: the other income page (UK dividends, UK savings interest, employments and foreign
+# pensions). The final declaration counts what it holds; it files no return of its own, so it costs nothing.
+[[activities]]
+id = "itsa-income"
+name = "Self Assessment other income (HMRC, preview)"
+display = "never"
+bundles = ["resident-se", "resident-pro"]
+tokenCost = 0
+metered = true
+paths = ["hmrc/itsa/income.html"]
 hmrcScopesRequired = ["write:self-assessment", "read:self-assessment"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
@@ -904,6 +1013,15 @@ metered = false
 paths = ["hmrc/receipt/receipts.html", "companies-house/filings.html", "^/api/v1/hmrc/receipt.*"]
 
 [[activities]]
+id = "account-activity"
+name = "View your account activity"
+nameCy = "Gweld gweithgarwch eich cyfrif"
+display = "on-entitlement"
+bundles = ["default"]
+metered = false
+paths = ["account-activity.html", "^/api/v1/account/activity$"]
+
+[[activities]]
 id = "generate-pass-digital"
 name = "Generate Digital Pass"
 nameCy = "Creu tocyn digidol"
@@ -992,6 +1110,37 @@ bundles = ["resident-ltd"]
 metered = false
 # Not listed for prod: the XML team has not approved the OfficerChangeDetails form type for this presenter.
 paths = ["companies-house/changeOfficer.html", "^/api/v1/companies-house/officer-change.*", "^/api/v1/companies-house/forms/officer-change/.*"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+
+# self-employed-account: the Income Tax (MTD) account view - the balance and charges, the payments
+# and their allocations, a charge's history, the coding-out amounts and status, and the penalties,
+# read from HMRC's Self Assessment Accounts API. Reads only, so it costs nothing. Its API calls
+# are gated by self-employed-read's ^/api/v1/hmrc/itsa.* pattern.
+[[activities]]
+id = "self-employed-account"
+name = "Self Assessment account (HMRC, sandbox)"
+nameCy = "Cyfrif Hunanasesiad (CThEF, amgylchedd prawf)"
+display = "never"
+bundles = ["resident-pro"]
+tokenCost = 0
+metered = true
+hmrcScopesRequired = ["read:self-assessment"]
+environments = ["local", "test", "simulator", "proxy", "ci"]
+paths = ["hmrc/itsa/account.html"]
+
+# itsa-payment: pay Self Assessment on HMRC's own pages, started from the Income Tax account page
+# with the UTR and the amount filled in. Unlocked by: the same bundles as self-employed-account;
+# costs no token. The routes use no customer HMRC token, so no HMRC scope. Off prod until UH3.
+# display: never - it is a panel on the account page
+[[activities]]
+id = "itsa-payment"
+name = "Pay Income Tax on HMRC's pages (sandbox)"
+nameCy = "Talu Treth Incwm ar dudalennau CThEF (amgylchedd prawf)"
+display = "never"
+bundles = ["resident-pro"]
+tokenCost = 0
+metered = false
+paths = ["^/api/v1/hmrc/itsa/payment.*"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
 # Passes:

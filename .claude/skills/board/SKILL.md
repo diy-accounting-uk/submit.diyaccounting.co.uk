@@ -214,7 +214,12 @@ family, deployment-scoped and environment-scoped kept apart:
 - `Recommended action`: exactly one of `close as stale` (deployment gone or alarm type deleted),
   `close as superseded` (renamed or moved by landed work; name the new alarm), `fix` (name the
   file), `tune` (name the threshold or filter), `keep open and watch` (real signal, action
-  pending elsewhere), `investigate` (needs logs or CloudTrail; say what).
+  pending elsewhere), `investigate` (needs logs or CloudTrail; say what). CloudTrail is in
+  two places: `/aws/events/<env>-env-security-detections` holds only the events a security
+  detector counts, as EventBridge copies with the CloudTrail record under `detail`; every
+  event, a denied read or a root read included, is in the trail `<env>-env-trail`, in S3
+  (the `TrailBucketName` output of `<env>-env-ObservabilityStack`, read with Athena or
+  `aws s3 cp`).
 - `NEXT.md item`: the label of the item that carries the action, or `new` when this render
   creates one.
 

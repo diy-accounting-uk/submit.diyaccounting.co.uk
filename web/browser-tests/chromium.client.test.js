@@ -96,6 +96,7 @@ test.describe("Client System Test - VAT Flow in Browser", () => {
     await page.addScriptTag({ content: viewSourceLinkJsContent });
     await page.addScriptTag({ content: submitJsContent });
     await page.addScriptTag({ content: hmrcDisplayFormatJsContent });
+    await page.addScriptTag({ path: "web/public/lib/guard-once.js" });
     await page.addScriptTag({ content: submitVatPageJsContent });
   });
 

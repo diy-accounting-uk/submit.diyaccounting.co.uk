@@ -30,7 +30,10 @@ import co.uk.diyaccounting.submit.stacks.BillingStack;
 import co.uk.diyaccounting.submit.stacks.CompaniesHouseStack;
 import co.uk.diyaccounting.submit.stacks.DiyaGlStack;
 import co.uk.diyaccounting.submit.stacks.EdgeStack;
+import co.uk.diyaccounting.submit.stacks.HmrcItsaAccountsStack;
+import co.uk.diyaccounting.submit.stacks.HmrcItsaAddOnsStack;
 import co.uk.diyaccounting.submit.stacks.HmrcItsaPropertyStack;
+import co.uk.diyaccounting.submit.stacks.HmrcItsaReliefsStack;
 import co.uk.diyaccounting.submit.stacks.HmrcItsaStack;
 import co.uk.diyaccounting.submit.stacks.HmrcStack;
 import co.uk.diyaccounting.submit.stacks.McpStack;
@@ -53,6 +56,9 @@ public class SubmitApplication {
     public final HmrcStack hmrcStack;
     public final HmrcItsaStack hmrcItsaStack;
     public final HmrcItsaPropertyStack hmrcItsaPropertyStack;
+    public final HmrcItsaReliefsStack hmrcItsaReliefsStack;
+    public final HmrcItsaAddOnsStack hmrcItsaAddOnsStack;
+    public final HmrcItsaAccountsStack hmrcItsaAccountsStack;
     public final CompaniesHouseStack companiesHouseStack;
     public final AccountStack accountStack;
     public final BillingStack billingStack;
@@ -119,6 +125,10 @@ public class SubmitApplication {
         public String stripeTestPriceIdResidentLtdYear;
         public String stripePriceIdResidentLtdMonth;
         public String stripeTestPriceIdResidentLtdMonth;
+        public String stripePriceIdResidentSeYear;
+        public String stripeTestPriceIdResidentSeYear;
+        public String stripePriceIdResidentSeMonth;
+        public String stripeTestPriceIdResidentSeMonth;
         public String stripePriceIdResidentProYear;
         public String stripeTestPriceIdResidentProYear;
         public String stripePriceIdResidentProMonth;
@@ -199,6 +209,7 @@ public class SubmitApplication {
         nameProps.subDomainName = appProps.subDomainName;
         nameProps.regionName = primaryEnv.getRegion();
         nameProps.awsAccount = primaryEnv.getAccount();
+        nameProps.lakeAccount = SubmitSharedNames.lakeAccountFromEnvironment();
         var sharedNames = new SubmitSharedNames(nameProps);
 
         // Allow environment variables to override some appProps values
@@ -344,6 +355,22 @@ public class SubmitApplication {
                 "STRIPE_TEST_PRICE_ID_RESIDENT_LTD_MONTH",
                 appProps.stripeTestPriceIdResidentLtdMonth,
                 "(from stripeTestPriceIdResidentLtdMonth in cdk.json)");
+        var stripePriceIdResidentSeYear = envOr(
+                "STRIPE_PRICE_ID_RESIDENT_SE_YEAR",
+                appProps.stripePriceIdResidentSeYear,
+                "(from stripePriceIdResidentSeYear in cdk.json)");
+        var stripeTestPriceIdResidentSeYear = envOr(
+                "STRIPE_TEST_PRICE_ID_RESIDENT_SE_YEAR",
+                appProps.stripeTestPriceIdResidentSeYear,
+                "(from stripeTestPriceIdResidentSeYear in cdk.json)");
+        var stripePriceIdResidentSeMonth = envOr(
+                "STRIPE_PRICE_ID_RESIDENT_SE_MONTH",
+                appProps.stripePriceIdResidentSeMonth,
+                "(from stripePriceIdResidentSeMonth in cdk.json)");
+        var stripeTestPriceIdResidentSeMonth = envOr(
+                "STRIPE_TEST_PRICE_ID_RESIDENT_SE_MONTH",
+                appProps.stripeTestPriceIdResidentSeMonth,
+                "(from stripeTestPriceIdResidentSeMonth in cdk.json)");
         var stripePriceIdResidentProYear = envOr(
                 "STRIPE_PRICE_ID_RESIDENT_PRO_YEAR",
                 appProps.stripePriceIdResidentProYear,
@@ -533,6 +560,83 @@ public class SubmitApplication {
                         .mcpUserPoolClientId(cognitoMcpUserPoolClientId)
                         .build());
 
+        // Create the HmrcItsaReliefsStack - the Income Tax pension reliefs, Gift Aid, state benefits
+        // and Child Benefit charge Lambdas
+        infof(
+                "Synthesizing stack %s for deployment %s to environment %s",
+                sharedNames.hmrcItsaReliefsStackId, deploymentName, envName);
+        this.hmrcItsaReliefsStack = new HmrcItsaReliefsStack(
+                app,
+                sharedNames.hmrcItsaReliefsStackId,
+                HmrcItsaReliefsStack.HmrcItsaReliefsStackProps.builder()
+                        .env(primaryEnv)
+                        .crossRegionReferences(false)
+                        .envName(envName)
+                        .deploymentName(deploymentName)
+                        .resourceNamePrefix(sharedNames.appResourceNamePrefix)
+                        .cloudTrailEnabled(cloudTrailEnabled)
+                        .sharedNames(sharedNames)
+                        .baseImageTag(baseImageTag)
+                        .hmrcBaseUri(hmrcBaseUri)
+                        .hmrcClientId(hmrcClientId)
+                        .hmrcClientSecretArn(hmrcClientSecretArn)
+                        .hmrcSandboxBaseUri(appProps.hmrcSandboxBaseUri)
+                        .hmrcSandboxClientId(appProps.hmrcSandboxClientId)
+                        .hmrcSandboxClientSecretArn(hmrcSandboxClientSecretArn)
+                        .mcpUserPoolClientId(cognitoMcpUserPoolClientId)
+                        .build());
+
+        // Create the HmrcItsaAddOnsStack - the Income Tax add-on Lambdas (CIS deductions)
+        infof(
+                "Synthesizing stack %s for deployment %s to environment %s",
+                sharedNames.hmrcItsaAddOnsStackId, deploymentName, envName);
+        this.hmrcItsaAddOnsStack = new HmrcItsaAddOnsStack(
+                app,
+                sharedNames.hmrcItsaAddOnsStackId,
+                HmrcItsaAddOnsStack.HmrcItsaAddOnsStackProps.builder()
+                        .env(primaryEnv)
+                        .crossRegionReferences(false)
+                        .envName(envName)
+                        .deploymentName(deploymentName)
+                        .resourceNamePrefix(sharedNames.appResourceNamePrefix)
+                        .cloudTrailEnabled(cloudTrailEnabled)
+                        .sharedNames(sharedNames)
+                        .baseImageTag(baseImageTag)
+                        .hmrcBaseUri(hmrcBaseUri)
+                        .hmrcClientId(hmrcClientId)
+                        .hmrcClientSecretArn(hmrcClientSecretArn)
+                        .hmrcSandboxBaseUri(appProps.hmrcSandboxBaseUri)
+                        .hmrcSandboxClientId(appProps.hmrcSandboxClientId)
+                        .hmrcSandboxClientSecretArn(hmrcSandboxClientSecretArn)
+                        .mcpUserPoolClientId(cognitoMcpUserPoolClientId)
+                        .build());
+
+        // Create the HmrcItsaAccountsStack - the Income Tax account reads, in their own stack
+        // because HmrcItsaStack is at CloudFormation's per-stack resource ceiling
+        infof(
+                "Synthesizing stack %s for deployment %s to environment %s",
+                sharedNames.hmrcItsaAccountsStackId, deploymentName, envName);
+        this.hmrcItsaAccountsStack = new HmrcItsaAccountsStack(
+                app,
+                sharedNames.hmrcItsaAccountsStackId,
+                HmrcItsaAccountsStack.HmrcItsaAccountsStackProps.builder()
+                        .env(primaryEnv)
+                        .crossRegionReferences(false)
+                        .envName(envName)
+                        .deploymentName(deploymentName)
+                        .resourceNamePrefix(sharedNames.appResourceNamePrefix)
+                        .cloudTrailEnabled(cloudTrailEnabled)
+                        .sharedNames(sharedNames)
+                        .baseImageTag(baseImageTag)
+                        .hmrcBaseUri(hmrcBaseUri)
+                        .hmrcClientId(hmrcClientId)
+                        .hmrcClientSecretArn(hmrcClientSecretArn)
+                        .hmrcSandboxBaseUri(appProps.hmrcSandboxBaseUri)
+                        .hmrcSandboxClientId(appProps.hmrcSandboxClientId)
+                        .hmrcSandboxClientSecretArn(hmrcSandboxClientSecretArn)
+                        .mcpUserPoolClientId(cognitoMcpUserPoolClientId)
+                        .build());
+
         // Create the CompaniesHouseStack
         infof(
                 "Synthesizing stack %s for deployment %s to environment %s",
@@ -647,6 +751,14 @@ public class SubmitApplication {
                                 stripePriceIdResidentLtdMonth != null ? stripePriceIdResidentLtdMonth : "")
                         .stripeTestPriceIdResidentLtdMonth(
                                 stripeTestPriceIdResidentLtdMonth != null ? stripeTestPriceIdResidentLtdMonth : "")
+                        .stripePriceIdResidentSeYear(
+                                stripePriceIdResidentSeYear != null ? stripePriceIdResidentSeYear : "")
+                        .stripeTestPriceIdResidentSeYear(
+                                stripeTestPriceIdResidentSeYear != null ? stripeTestPriceIdResidentSeYear : "")
+                        .stripePriceIdResidentSeMonth(
+                                stripePriceIdResidentSeMonth != null ? stripePriceIdResidentSeMonth : "")
+                        .stripeTestPriceIdResidentSeMonth(
+                                stripeTestPriceIdResidentSeMonth != null ? stripeTestPriceIdResidentSeMonth : "")
                         .stripePriceIdResidentProYear(
                                 stripePriceIdResidentProYear != null ? stripePriceIdResidentProYear : "")
                         .stripeTestPriceIdResidentProYear(
@@ -774,9 +886,12 @@ public class SubmitApplication {
         lambdaFunctions.addAll(this.hmrcStack.lambdaFunctionProps);
         lambdaFunctions.addAll(this.accountStack.lambdaFunctionProps);
         lambdaFunctions.addAll(this.billingStack.lambdaFunctionProps);
+        lambdaFunctions.addAll(this.hmrcItsaReliefsStack.lambdaFunctionProps);
         List<AbstractApiLambdaProps> routesStackLambdaFunctions = new java.util.ArrayList<>();
         routesStackLambdaFunctions.addAll(this.hmrcItsaStack.lambdaFunctionProps);
         routesStackLambdaFunctions.addAll(this.hmrcItsaPropertyStack.lambdaFunctionProps);
+        routesStackLambdaFunctions.addAll(this.hmrcItsaAddOnsStack.lambdaFunctionProps);
+        routesStackLambdaFunctions.addAll(this.hmrcItsaAccountsStack.lambdaFunctionProps);
         routesStackLambdaFunctions.addAll(this.companiesHouseStack.lambdaFunctionProps);
         routesStackLambdaFunctions.addAll(this.diyaGlStack.lambdaFunctionProps);
         if (this.mcpStack != null) routesStackLambdaFunctions.addAll(this.mcpStack.lambdaFunctionProps);
@@ -810,6 +925,7 @@ public class SubmitApplication {
         this.apiStack.addStackDependency(companiesHouseStack);
         this.apiStack.addStackDependency(authStack);
         this.apiStack.addStackDependency(billingStack);
+        this.apiStack.addStackDependency(hmrcItsaReliefsStack);
         this.apiStack.addStackDependency(diyaGlStack);
 
         infof(
@@ -838,6 +954,8 @@ public class SubmitApplication {
         this.apiRoutesStack.addStackDependency(apiStack);
         this.apiRoutesStack.addStackDependency(hmrcItsaStack);
         this.apiRoutesStack.addStackDependency(hmrcItsaPropertyStack);
+        this.apiRoutesStack.addStackDependency(hmrcItsaAddOnsStack);
+        this.apiRoutesStack.addStackDependency(hmrcItsaAccountsStack);
         this.apiRoutesStack.addStackDependency(companiesHouseStack);
         this.apiRoutesStack.addStackDependency(diyaGlStack);
         if (this.mcpStack != null) this.apiRoutesStack.addStackDependency(mcpStack);
@@ -888,6 +1006,7 @@ public class SubmitApplication {
                         .edgeFunctionAssetPath(edgeFunctionAssetPath)
                         .originVerifySecretVersionId(envOr("ORIGIN_VERIFY_SECRET_VERSION_ID", ""))
                         .baseImageTag(baseImageTag)
+                        .lakeAccount(nameProps.lakeAccount)
                         .wafManualBlockIps(appProps.wafManualBlockIps != null ? appProps.wafManualBlockIps : "")
                         .build());
 

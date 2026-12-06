@@ -18,6 +18,11 @@ vi.mock("@app/lib/dynamoDbClient.js", () => ({
   getResourceName: () => "test-mcp-sessions",
 }));
 vi.mock("@app/data/dynamoDbHmrcApiRequestRepository.js", () => ({ putHmrcApiRequest: vi.fn() }));
+const mockPublish = vi.fn().mockResolvedValue({ published: true });
+vi.mock("@app/lib/activityAlert.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  publishActivityEvent: (...args) => mockPublish(...args),
+}));
 vi.mock("@app/services/subHasher.js", async (importOriginal) => ({ ...(await importOriginal()), initializeSalt: async () => {} }));
 
 const { ingestHandler } = await import("@app/functions/mcp/mcpHmrcGrant.js");
@@ -316,6 +321,37 @@ describe("mcpHmrcGrant", () => {
       expect(response.statusCode).toBe(204);
       expect(response.body).toBe("");
       expect(table.items.has(`hmrc-grant:${grant.grantId}`)).toBe(false);
+    });
+
+    test("tells the account activity history that HMRC access was granted through an assistant", async () => {
+      const { body: grant } = await requestGrant();
+      mockPublish.mockClear();
+
+      await postCallback({ code: "auth-code-1", state: stateOf(grant.url) });
+
+      expect(mockPublish).toHaveBeenCalledWith(
+        expect.objectContaining({ event: "hmrc-token-exchanged", detail: { hashedSub: expect.any(String) } }),
+      );
+    });
+
+    test("tells the account activity history that HMRC access was removed", async () => {
+      const { body: grant } = await requestGrant();
+      await postCallback({ code: "auth-code-1", state: stateOf(grant.url) });
+      mockPublish.mockClear();
+
+      await deleteGrant(grant.grantId);
+
+      expect(mockPublish).toHaveBeenCalledWith(expect.objectContaining({ event: "hmrc-access-removed", userSub: "user-sub-1" }));
+    });
+
+    test("publishes nothing when the grant is not the caller's", async () => {
+      const { body: grant } = await requestGrant();
+      await postCallback({ code: "auth-code-1", state: stateOf(grant.url) });
+      mockPublish.mockClear();
+
+      await deleteGrant(grant.grantId, "user-sub-2");
+
+      expect(mockPublish).not.toHaveBeenCalledWith(expect.objectContaining({ event: "hmrc-access-removed" }));
     });
 
     test("refuses another user, leaves the grant in place, and answers 404 for an unknown grant", async () => {

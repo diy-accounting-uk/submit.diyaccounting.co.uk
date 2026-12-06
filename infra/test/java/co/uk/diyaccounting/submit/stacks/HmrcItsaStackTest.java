@@ -91,7 +91,7 @@ class HmrcItsaStackTest {
     void stackResourceCountStaysAtItsMeasuredSizeBelowTheCloudFormationLimit() {
         @SuppressWarnings("unchecked")
         int resourceCount = ((Map<String, Object>) TEMPLATE.toJSON().get("Resources")).size();
-        assertEquals(486, resourceCount, "HmrcItsaStack resource count changed");
+        assertEquals(463, resourceCount, "HmrcItsaStack resource count changed");
         assertTrue(resourceCount < 500, "HmrcItsaStack has " + resourceCount + " resources; the limit is 500");
     }
 

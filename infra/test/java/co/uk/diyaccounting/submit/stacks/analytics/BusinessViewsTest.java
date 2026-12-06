@@ -545,7 +545,7 @@ class BusinessViewsTest {
 
         assertTrue(code.contains("c_ip"), "expected the view to read c_ip for the range test");
         assertTrue(
-                code.contains("contains(v.cidr, try_cast(n.c_ip AS ipaddress))"),
+                code.contains("contains(r.cidr, try_cast(n.c_ip AS IPADDRESS))"),
                 "expected c_ip to be used only as the address in the range test");
         String finalSelect = code.substring(code.lastIndexOf("SELECT CAST(date_parse"));
         assertFalse(finalSelect.contains("c_ip"), "the final select must not carry c_ip");

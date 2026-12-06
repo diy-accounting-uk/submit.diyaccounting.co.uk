@@ -20,6 +20,7 @@ vi.mock("@app/services/companiesHouseXmlGateway.js", async (importOriginal) => (
 
 vi.mock("@app/data/dynamoDbCompaniesHouseFilingStateRepository.js", () => ({
   FILING_STATE_RETENTION: { days: 100 },
+  NO_STATUS_AFTER_MS: 90 * 24 * 60 * 60 * 1000,
   claimPresenterPollSlot: async () => true,
   deferPresenterPoll: vi.fn(),
   recordPresenterPollAsked: vi.fn(),

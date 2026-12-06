@@ -17,7 +17,16 @@ const amendReceiptName = new URLSearchParams(window.location.search).get("amend"
 if (!amendReceiptName) document.querySelector("[data-feature-status]").hidden = false;
 
 const PROFIT_AND_LOSS_INPUT_FIELDS = {
-  1: ["turnover", "costOfSales", "administrativeExpenses", "interestReceivable", "tax"],
+  1: [
+    "turnover",
+    "costOfSales",
+    "distributionCosts",
+    "administrativeExpenses",
+    "otherOperatingIncome",
+    "interestReceivable",
+    "interestPayable",
+    "tax",
+  ],
   2: [
     "turnover",
     "changeInStocks",
@@ -57,7 +66,6 @@ const BALANCE_SHEET_INPUT_FIELDS = [
   "profitAndLossAccount",
 ];
 const POLICY_BOXES = [
-  "goingConcernStatement",
   "revenueRecognitionPolicy",
   "tangibleFixedAssetsPolicy",
   "propertyPlantEquipmentPolicy",
@@ -149,8 +157,9 @@ function readProfitAndLoss(prefix) {
     figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable - figures.interestPayable;
   } else {
     figures.grossProfit = figures.turnover - figures.costOfSales;
-    figures.operatingProfit = figures.grossProfit - figures.administrativeExpenses;
-    figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable;
+    figures.operatingProfit =
+      figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome;
+    figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable - figures.interestPayable;
   }
   figures.profit = figures.profitBeforeTax - figures.tax;
   return figures;
@@ -167,12 +176,12 @@ function applyProfitAndLossFormat() {
   });
 }
 
-// One advance for each row that holds something: a director owing the company money in the year.
+// One advance for each row that holds one: a director owing the company money in the year.
 function readDirectorsAdvances() {
   const advances = Array.from(document.querySelectorAll(".directors-advance-row"))
+    .filter((row) => window.accountsFormSections.advanceRowHoldsAdvance(row))
     .map((row) => {
       const boxes = Object.fromEntries(Array.from(row.querySelectorAll("[data-advance-field]"), (box) => [box.dataset.advanceField, box]));
-      if (Object.values(boxes).every((box) => box.value.trim() === "")) return null;
       const pounds = (field) => window.parseMoneyInput(boxes[field].value, { wholePounds: true }) ?? 0;
       return {
         name: boxes.name.value.trim(),
@@ -181,10 +190,18 @@ function readDirectorsAdvances() {
         advanced: pounds("advanced"),
         repaid: pounds("repaid"),
         balanceAtEnd: pounds("balanceAtEnd"),
+        ...window.accountsFormSections.readAdvanceWriteOffs(row),
       };
-    })
-    .filter(Boolean);
+    });
   return advances.length ? advances : undefined;
+}
+
+// The guarantees each advance row gives, for the director the row names, with or without an advance.
+function readDirectorsGuarantees() {
+  const guarantees = Array.from(document.querySelectorAll(".directors-advance-row")).flatMap((row) =>
+    window.accountsFormSections.readRowGuarantees(row, row.querySelector('[data-advance-field="name"]').value.trim()),
+  );
+  return guarantees.length ? guarantees : undefined;
 }
 
 let directorsAdvanceRowsAdded = 0;
@@ -214,6 +231,16 @@ function removeDirectorsAdvanceRow(row) {
       box.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
+  // A row's guarantees move up with it: the guarantee items of each later row change places with the
+  // row above's, so the removed row's end up in the last row, which goes.
+  for (let index = rows.indexOf(row); index < rows.length - 1; index++) {
+    const upper = rows[index].querySelector(".directors-guarantee-items");
+    const lower = rows[index + 1].querySelector(".directors-guarantee-items");
+    const marker = document.createComment("");
+    upper.replaceWith(marker);
+    lower.replaceWith(upper);
+    marker.replaceWith(lower);
+  }
   rows.at(-1).remove();
   numberDirectorsAdvanceRows();
 }
@@ -236,6 +263,10 @@ function addDirectorsAdvanceRow() {
   const rows = document.getElementById("directorsAdvanceRows");
   const row = rows.querySelector(".directors-advance-row").cloneNode(true);
   row.querySelectorAll(".directors-advance-row__title, .directors-advance-row__remove").forEach((element) => element.remove());
+  row.querySelectorAll(".directors-guarantee-item ~ .directors-guarantee-item").forEach((item) => item.remove());
+  row.querySelectorAll("details").forEach((disclosure) => {
+    disclosure.open = false;
+  });
   directorsAdvanceRowsAdded += 1;
   const suffix = `-${directorsAdvanceRowsAdded + 1}`;
   row.querySelectorAll("[id]").forEach((element) => {
@@ -508,6 +539,11 @@ function documentLanguagePayload() {
   return welsh ? { documentLanguage: "cy" } : {};
 }
 
+function commitmentsPayload() {
+  const commitments = window.accountsFormSections.readCommitments();
+  return commitments ? { commitments } : {};
+}
+
 function buildAccountsPayload() {
   const includeComparatives = comparativesIncluded();
   const dateOfIncorporation = firstAccountsDate();
@@ -517,6 +553,7 @@ function buildAccountsPayload() {
   const accountantsReport = window.accountsFormSections.readAccountantsReport();
   const controllingParty = window.accountsFormSections.readControllingParty();
   const directorsAdvances = readDirectorsAdvances();
+  const directorsGuarantees = readDirectorsGuarantees();
   const shareCapital = readShareCapitalNote();
   return {
     ...documentLanguagePayload(),
@@ -558,9 +595,13 @@ function buildAccountsPayload() {
       },
       ...(fixedAssetNote ? { fixedAssetNote } : {}),
       ...(intangibleAssetNote ? { intangibleAssetNote } : {}),
+      ...window.accountsFormSections.readGoingConcern(),
+      ...commitmentsPayload(),
       ...readPolicies(),
       ...(controllingParty ? { controllingParty } : {}),
+      ...readScheduleOneNotes(),
       ...(directorsAdvances ? { directorsAdvances } : {}),
+      ...(directorsGuarantees ? { directorsGuarantees } : {}),
       ...(shareCapital ? { shareCapital } : {}),
     },
     ...(revision ? { revision: revision.module.revisionRequest(revisionElements(), revision.source) } : {}),
@@ -616,6 +657,43 @@ function formProblem() {
   return null;
 }
 
+// The Schedule 1 notes the director typed; a note left empty is left out of the request.
+function readScheduleOneNotes() {
+  const pounds = (id) => window.parseMoneyInput(document.getElementById(id).value, { wholePounds: true }) ?? undefined;
+  const text = (id) => document.getElementById(id).value.trim();
+  const notes = {};
+  const creditorsAfterFiveYears = pounds("creditorsAfterFiveYears");
+  if (creditorsAfterFiveYears !== undefined) notes.creditorsAfterFiveYears = creditorsAfterFiveYears;
+  const securedDebts = window.accountsFormSections.readRepeatedRows("securedDebtRows").map((row) => ({
+    line: row.line,
+    amount: window.parseMoneyInput(row.amount, { wholePounds: true }) ?? undefined,
+    security: row.security,
+  }));
+  if (securedDebts.length) notes.securedDebts = securedDebts;
+  const exceptionalItems = window.accountsFormSections.readRepeatedRows("exceptionalItemRows").map((row) => ({
+    line: row.line,
+    description: row.description,
+    amount: window.parseMoneyInput(row.amount, { wholePounds: true }) ?? undefined,
+  }));
+  if (exceptionalItems.length) notes.exceptionalItems = exceptionalItems;
+  if (text("eventsAfterPeriod")) notes.eventsAfterPeriod = text("eventsAfterPeriod");
+  const relatedPartyTransactions = window.accountsFormSections.readRepeatedRows("relatedPartyRows").map((row) => ({
+    relationship: row.relationship,
+    description: row.description,
+    amount: window.parseMoneyInput(row.amount, { wholePounds: true }) ?? undefined,
+  }));
+  if (relatedPartyTransactions.length) notes.relatedPartyTransactions = relatedPartyTransactions;
+  const parentName = text("parentUndertakingName");
+  const parentOffice = text("parentUndertakingOffice");
+  if (parentName || parentOffice)
+    notes.parentUndertaking = { name: parentName, ...(parentOffice ? { registeredOffice: parentOffice } : {}) };
+  const declared = pounds("dividendsDeclared");
+  const unpaid = pounds("dividendsUnpaid");
+  if (declared !== undefined || unpaid !== undefined)
+    notes.dividends = { declared, ...(unpaid !== undefined ? { unpaidAtPeriodEnd: unpaid } : {}) };
+  return notes;
+}
+
 // The share capital note, when its box is ticked.
 function readShareCapitalNote() {
   if (!document.getElementById("includeShareCapitalNote").checked) return undefined;
@@ -645,6 +723,7 @@ async function notesProblem() {
       directorNames,
       amountsOwedByDirectors: readBalanceSheet("current").amountsOwedByDirectors,
     }),
+    ...check.directorsGuaranteesFindings(readDirectorsGuarantees() || [], { directorNames }),
     ...(shareCapital ? check.shareCapitalFindings(shareCapital, calledUpShareCapital) : []),
   ];
   return findings.length ? check.noteFindingSentence(findings[0], { calledUpShareCapital }) : null;
@@ -679,6 +758,8 @@ async function handleAccountsFormSubmit(event) {
     showStatus(problem, "error");
     return;
   }
+  if (!window.accountsFormSections.requireCommitments()) return;
+  if (!window.accountsFormSections.requireGoingConcern()) return;
   if (!window.formErrors.requireChecked(STATEMENT_MESSAGES)) return;
 
   showLoading();
@@ -864,11 +945,13 @@ async function handleSubmitFiling() {
   hideStatus();
   const accountsFailure = await import("../lib/accounts-filing-failure.js");
   accountsFailure.clearAccountsFailure(document);
+  const heldFiling = await import("../lib/companies-house-held-filing.js");
+  document.getElementById("heldFiling").hidden = true;
+  const govTestScenario = document.getElementById("govTestScenario").value.trim();
+  const govTestScenarioHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
   try {
     const filedAccounts = buildAccountsPayload();
     const accounts = { ...filedAccounts, companyAuthCode };
-    const govTestScenario = document.getElementById("govTestScenario").value.trim();
-    const govTestScenarioHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
     window.narrateStage(window.siteText("ct.narrate-sending-accounts", "Sending the accounts to Companies House..."));
     const submission = await window.submitMicroEntityAccounts(accounts, { ...govTestScenarioHeaders, ...languageHeaders() });
     document
@@ -890,6 +973,16 @@ async function handleSubmitFiling() {
     if (window.EntitlementStatus?.isBundleRefusal(error)) {
       window.EntitlementStatus.showPassNeeded("companiesHouse");
       hideLoading();
+      return;
+    }
+    if (heldFiling.isFilingInProgress(error)) {
+      const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+        window.pollMicroEntityAccounts(submissionNumber, govTestScenarioHeaders),
+      );
+      hideStatus();
+      heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
+        document.getElementById("submitFilingBtn").click(),
+      );
       return;
     }
     const tokensExhausted = error.status === 403 && error.reason === "tokens_exhausted";
@@ -946,7 +1039,8 @@ document.getElementById("includeAccountantsReport").addEventListener("change", t
 document.querySelectorAll('input[name="controllingParty"]').forEach((radio) => radio.addEventListener("change", toggleSections));
 document.querySelectorAll('input[name="profitAndLossFormat"]').forEach((radio) => radio.addEventListener("change", toggleSections));
 document.getElementById("backToFormBtn").addEventListener("click", () => showView("formView"));
-document.getElementById("submitFilingBtn").addEventListener("click", handleSubmitFiling);
+// One filing at a time: a second press while it is on its way does nothing.
+document.getElementById("submitFilingBtn").addEventListener("click", window.guardOnce(handleSubmitFiling, "submitFilingBtn"));
 document.getElementById("startAgainBtn").addEventListener("click", startAgain);
 document.getElementById("changeCompanyLink").addEventListener("click", (event) => {
   event.preventDefault();

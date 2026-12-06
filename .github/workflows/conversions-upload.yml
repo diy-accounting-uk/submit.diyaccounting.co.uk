@@ -20,8 +20,8 @@ defaults:
 
 on:
   schedule:
-    - cron: '0 5 * * *'
-    - cron: '20 5 * * *'
+    - cron: '5 6 * * *'
+    - cron: '25 6 * * *'
   workflow_dispatch:
     inputs:
       vendor:
@@ -68,8 +68,8 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "schedule" ]; then
             case "$SCHEDULE" in
-              '0 5 * * *') vendors='["google"]' ;;
-              '20 5 * * *') vendors='["microsoft"]' ;;
+              '5 6 * * *') vendors='["google"]' ;;
+              '25 6 * * *') vendors='["microsoft"]' ;;
               *) echo "No vendor for the schedule '$SCHEDULE'" >&2; exit 1 ;;
             esac
           else

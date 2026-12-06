@@ -154,6 +154,24 @@ describe("hmrcVatReturnPost workerHandler", () => {
     );
   });
 
+  test("gives back the lock of the VAT number and period once HMRC refuses the return, and keeps it once HMRC files it", async () => {
+    const lib = await import("@aws-sdk/lib-dynamodb");
+    const lockReleases = () =>
+      mockSend.mock.calls
+        .filter((call) => call[0] instanceof lib.UpdateCommand && call[0].input.Key.requestId === "lock#111222333#18A2")
+        .map((call) => call[0].input);
+
+    mockHmrcSuccess(mockFetch, { formBundleNumber: "123456789012", processingDate: "2023-01-01T12:00:00.000Z" });
+    await hmrcVatReturnPostWorker({ Records: [buildSubmissionRecord({ requestId: "worker-test-filed" })] });
+    expect(lockReleases()).toEqual([]);
+
+    mockHmrcError(mockFetch, 400, { code: "INVALID_REQUEST", message: "Invalid request" });
+    await hmrcVatReturnPostWorker({ Records: [buildSubmissionRecord({ requestId: "worker-test-refused" })] });
+    expect(lockReleases()).toEqual([
+      expect.objectContaining({ ExpressionAttributeValues: { ":released": "1970-01-01T00:00:00.000Z", ":owner": "worker-test-refused" } }),
+    ]);
+  });
+
   test("asks for the receipt email as synthetic when the filing used the synthetic HMRC account", async () => {
     mockHmrcSuccess(mockFetch, { formBundleNumber: "123456789012", processingDate: "2023-01-01T12:00:00.000Z" });
 

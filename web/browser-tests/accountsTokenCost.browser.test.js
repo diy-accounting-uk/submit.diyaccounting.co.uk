@@ -40,7 +40,10 @@ function serveFromDisk(page, pattern, relativePath, contentType) {
 async function openPreviewView(page, pagePath, { balance, accountsAnswer = null, viewport = null } = {}) {
   if (viewport) await page.setViewportSize(viewport);
   const url = `http://localhost:3000/${pagePath}`;
-  await page.addInitScript(() => localStorage.setItem("cognitoIdToken", "mock-id-token"));
+  await page.addInitScript(() => {
+    localStorage.setItem("cognitoIdToken", "mock-id-token");
+    window.fetchWithIdToken = (url, init) => fetch(url, init);
+  });
   await page.route("**/*.js", async (route) => {
     if (route.request().resourceType() === "script") {
       await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
@@ -62,6 +65,7 @@ async function openPreviewView(page, pagePath, { balance, accountsAnswer = null,
     "application/javascript",
   );
   await serveFromDisk(page, "**/lib/services/json-answer.js", "lib/services/json-answer.js", "application/javascript");
+  await serveFromDisk(page, "**/lib/companies-house-held-filing.js", "lib/companies-house-held-filing.js", "application/javascript");
   await page.route("**/lib/services/api-client.js", async (route) => {
     await route.fulfill({
       status: 200,

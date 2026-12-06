@@ -68,6 +68,7 @@ export async function fillInAccountsForm(page, accounts, screenshotPath = defaul
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
     await page.check("#statementMicroEntityProvisions");
+    await page.check("#goingConcernBasisYes");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-accounts-form-filled.png`, readerView: true });
   });
 }
@@ -253,6 +254,7 @@ export async function fillInSmallCompanyAccountsForm(
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
     await page.check("#statementSmallCompaniesRegime");
+    await page.check("#goingConcernBasisYes");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-accounts-form-filled.png`, readerView: true });
   });
 }
@@ -356,6 +358,7 @@ export async function completeMicroEntityAnswersTheBookLeaves(page, dateApproved
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
     await page.check("#statementMicroEntityProvisions");
+    await page.check("#goingConcernBasisYes");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-accounts-form-completed.png`, readerView: true });
   });
 }
@@ -373,6 +376,7 @@ export async function completeSmallCompanyAnswersTheBookLeaves(page, answers, sc
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
     await page.check("#statementSmallCompaniesRegime");
+    await page.check("#goingConcernBasisYes");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-accounts-form-completed.png`, readerView: true });
   });
 }
@@ -430,6 +434,7 @@ export async function describeTheRevision(
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
     await page.check("#statementMicroEntityProvisions");
+    await page.check("#goingConcernBasisYes");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-revision-described.png`, readerView: true });
   });
 }
@@ -510,6 +515,7 @@ export async function describeTheSmallCompanyRevision(
     await page.check("#statementMembersNotRequiredAudit");
     await page.check("#statementDirectorsResponsibilities");
     await page.check("#statementSmallCompaniesRegime");
+    await page.check("#goingConcernBasisYes");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-small-revision-described.png`, readerView: true });
   });
 }

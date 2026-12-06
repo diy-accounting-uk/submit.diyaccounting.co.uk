@@ -342,6 +342,34 @@ describe("lib/activityAlert", () => {
       expect(JSON.parse(rawDetail).hashedSub).toBe(hashSub("explicit-sub-123"));
     });
 
+    test("a publisher's detail cannot replace the event, the actor, the site or the hashed sub", async () => {
+      process.env.USER_SUB_HASH_SALT = '{"current":"v1","versions":{"v1":"test-salt-for-unit-tests"}}';
+      await initializeSalt();
+      process.env.ACTIVITY_BUS_NAME = "test-bus";
+
+      await publishActivityEvent({
+        event: "book-saved",
+        summary: "Book saved",
+        actor: "customer",
+        userSub: "owner-sub",
+        detail: { event: "login", actor: "operator", site: "elsewhere", hashedSub: "someone-else", product: "ltd" },
+      });
+
+      const detail = JSON.parse(mockSend.mock.calls[0][0].input.Entries[0].Detail);
+      expect(detail.event).toBe("book-saved");
+      expect(detail.actor).toBe("customer");
+      expect(detail.site).toBe("submit");
+      expect(detail.hashedSub).toBe(hashSub("owner-sub"));
+      expect(detail.product).toBe("ltd");
+    });
+
+    test("a detail's hashed sub stands when the publisher knows no user sub", async () => {
+      process.env.ACTIVITY_BUS_NAME = "test-bus";
+      await publishActivityEvent({ event: "dispute-created", summary: "Dispute", actor: "customer", detail: { hashedSub: "payer-hash" } });
+      const detail = JSON.parse(mockSend.mock.calls[0][0].input.Entries[0].Detail);
+      expect(detail.hashedSub).toBe("payer-hash");
+    });
+
     test("falls back to the userSub in context when no explicit userSub is passed", async () => {
       process.env.USER_SUB_HASH_SALT = '{"current":"v1","versions":{"v1":"test-salt-for-unit-tests"}}';
       await initializeSalt();

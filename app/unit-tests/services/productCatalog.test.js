@@ -22,6 +22,9 @@ import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
+// The bundles that grant the Income Tax activities: Resident SE, Resident Pro, and the bundles that include them.
+const RESIDENT_SE_BUNDLES = ["resident-se", "resident-pro", "resident-tax-agent", "resident-pro-comp", "resident-se-comp"];
+
 describe("productCatalogHelper", () => {
   const tomlPath = path.join(process.cwd(), "web/public/submit.catalogue.toml");
   const tomlText = fs.readFileSync(tomlPath, "utf-8");
@@ -68,11 +71,59 @@ describe("productCatalogHelper", () => {
     expect(isActivityAvailable(catalog, "submit-vat", "default")).toBe(false);
   });
 
-  it("self-employed activity should be granted by resident-pro and the bundles that include it", () => {
+  it("self-employed activity should be granted by the day pass, resident-se and the bundles that include it", () => {
     const catalog = parseCatalog(tomlText);
-    expect(bundlesForActivity(catalog, "self-employed")).toEqual(["resident-pro", "resident-tax-agent", "resident-pro-comp"]);
+    expect(bundlesForActivity(catalog, "self-employed")).toEqual(["day-guest", ...RESIDENT_SE_BUNDLES]);
+    expect(isActivityAvailable(catalog, "self-employed", "day-guest")).toBe(true);
+    expect(isActivityAvailable(catalog, "self-employed", "resident-se")).toBe(true);
     expect(isActivityAvailable(catalog, "self-employed", "resident-pro")).toBe(true);
+    expect(isActivityAvailable(catalog, "self-employed", "resident-se-comp")).toBe(true);
     expect(isActivityAvailable(catalog, "self-employed", "resident-vat")).toBe(false);
+    expect(isActivityAvailable(catalog, "self-employed", "resident-ltd")).toBe(false);
+  });
+
+  it("every other Income Tax activity is granted by resident-se and the bundles that include it, and not by the day pass", () => {
+    const catalog = parseCatalog(tomlText);
+    for (const id of [
+      "self-employed-read",
+      "self-employed-property-details",
+      "self-employed-calculation",
+      "self-employed-year-end",
+      "self-employed-year-end-delete",
+      "self-employed-final-declaration",
+    ]) {
+      expect(bundlesForActivity(catalog, id), id).toEqual(RESIDENT_SE_BUNDLES);
+      expect(isActivityAvailable(catalog, id, "day-guest"), id).toBe(false);
+    }
+  });
+
+  it("itsa-payment starts a Self Assessment payment for the account page's bundles, unmetered, with no HMRC scope and off prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const payment = catalog.activities.find((a) => a.id === "itsa-payment");
+    const account = catalog.activities.find((a) => a.id === "self-employed-account");
+    expect(payment.bundles).toEqual(account.bundles);
+    expect(payment.tokenCost).toBe(0);
+    expect(payment.metered).toBe(false);
+    expect(payment.hmrcScopesRequired).toBeUndefined();
+    expect(payment.paths).toEqual(["^/api/v1/hmrc/itsa/payment.*"]);
+    expect(payment.nameCy).toBe("Talu Treth Incwm ar dudalennau CThEF (amgylchedd prawf)");
+    expect(payment.environments).toContain("ci");
+    expect(payment.environments).not.toContain("prod");
+  });
+
+  it("self-employed-account reads the Income Tax account for Resident Pro at no token cost with the read scope only", () => {
+    const catalog = parseCatalog(tomlText);
+    const activity = catalog.activities.find((a) => a.id === "self-employed-account");
+    expect(activity.paths).toEqual(["hmrc/itsa/account.html"]);
+    expect(activity.tokenCost).toBe(0);
+    expect(activity.metered).toBe(true);
+    expect(activity.hmrcScopesRequired).toEqual(["read:self-assessment"]);
+    expect(activity.nameCy).toBe("Cyfrif Hunanasesiad (CThEF, amgylchedd prawf)");
+    expect(bundlesForActivity(catalog, "self-employed-account")).toEqual(["resident-pro", "resident-tax-agent", "resident-pro-comp"]);
+    expect(isActivityAvailable(catalog, "self-employed-account", "resident-se")).toBe(false);
+    expect(isActivityAvailable(catalog, "self-employed-account", "day-guest")).toBe(false);
+    const gate = catalog.activities.find((a) => a.id === "self-employed-read");
+    expect(gate.paths.some((pattern) => new RegExp(pattern).test("/api/v1/hmrc/itsa/account/balance"))).toBe(true);
   });
 
   it("self-employed carries the foreign property quarterly update and its amendment, and not the list or the view", () => {
@@ -111,10 +162,11 @@ describe("productCatalogHelper", () => {
       "hmrc/itsa/ukPropertyPeriodView.html",
       "hmrc/itsa/foreignPropertyPeriods.html",
       "hmrc/itsa/foreignPropertyPeriodView.html",
+      "^/api/v1/hmrc/itsa.*",
     ]);
     // Same entitlement rules as self-employed - a read is still gated on an ITSA bundle, it
     // just spends nothing from it.
-    expect(bundlesForActivity(catalog, "self-employed-read")).toEqual(bundlesForActivity(catalog, "self-employed"));
+    expect(bundlesForActivity(catalog, "self-employed-read")).toEqual(RESIDENT_SE_BUNDLES);
     expect(activity.hmrcScopesRequired).toEqual(["read:self-assessment"]);
   });
 
@@ -125,7 +177,7 @@ describe("productCatalogHelper", () => {
     expect(activity.tokenCost).toBe(0);
     expect(activity.metered).toBe(true);
     expect(activity.paths).toEqual(["hmrc/itsa/foreignPropertyDetails.html"]);
-    expect(bundlesForActivity(catalog, "self-employed-property-details")).toEqual(bundlesForActivity(catalog, "self-employed"));
+    expect(bundlesForActivity(catalog, "self-employed-property-details")).toEqual(RESIDENT_SE_BUNDLES);
     expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
     const selfEmployed = catalog.activities.find((a) => a.id === "self-employed");
     expect(activity.environments).toEqual(selfEmployed.environments);
@@ -149,7 +201,7 @@ describe("productCatalogHelper", () => {
       "hmrc/itsa/taxLiabilityAdjustments.html",
     ]);
     // Same entitlement and access rules as self-employed.
-    expect(bundlesForActivity(catalog, "self-employed-year-end")).toEqual(bundlesForActivity(catalog, "self-employed"));
+    expect(bundlesForActivity(catalog, "self-employed-year-end")).toEqual(RESIDENT_SE_BUNDLES);
     const selfEmployed = catalog.activities.find((a) => a.id === "self-employed");
     expect(activity.environments).toEqual(selfEmployed.environments);
     expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
@@ -160,7 +212,7 @@ describe("productCatalogHelper", () => {
     const activity = catalog.activities.find((a) => a.id === "self-employed-calculation");
     expect(activity.tokenCost).toBe(0);
     expect(activity.paths).toEqual(["hmrc/itsa/taxCalculation.html"]);
-    expect(bundlesForActivity(catalog, "self-employed-calculation")).toEqual(bundlesForActivity(catalog, "self-employed"));
+    expect(bundlesForActivity(catalog, "self-employed-calculation")).toEqual(RESIDENT_SE_BUNDLES);
     expect(activity.hmrcScopesRequired).toEqual([
       "write:self-assessment",
       "read:self-assessment",
@@ -169,16 +221,41 @@ describe("productCatalogHelper", () => {
     ]);
   });
 
-  it("self-employed, which carries the final declaration page, requests the Self Assessment Assist scopes", () => {
+  it("the final declaration has its own activity, not granted by the day pass, which requests the Self Assessment Assist scopes and costs a token", () => {
     const catalog = parseCatalog(tomlText);
-    const activity = catalog.activities.find((a) => a.id === "self-employed");
-    expect(activity.paths).toContain("hmrc/itsa/finalDeclaration.html");
+    const activity = catalog.activities.find((a) => a.id === "self-employed-final-declaration");
+    expect(activity.paths).toEqual(["hmrc/itsa/finalDeclaration.html", "^/api/v1/hmrc/itsa/final-declaration$"]);
+    expect(activity.tokenCost).toBe(1);
+    expect(bundlesForActivity(catalog, "self-employed-final-declaration")).toEqual(RESIDENT_SE_BUNDLES);
+    expect(catalog.activities.find((a) => a.id === "self-employed").paths).not.toContain("hmrc/itsa/finalDeclaration.html");
     expect(activity.hmrcScopesRequired).toEqual([
       "write:self-assessment",
       "read:self-assessment",
       "read:self-assessment-assist",
       "write:self-assessment-assist",
     ]);
+  });
+
+  it("itsa-cis carries the CIS deductions page at no token cost with write scope, outside prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const activity = catalog.activities.find((a) => a.id === "itsa-cis");
+    expect(activity).toBeTruthy();
+    expect(activity.tokenCost).toBe(0);
+    expect(activity.metered).toBe(true);
+    expect(activity.paths).toEqual(["hmrc/itsa/cisDeductions.html"]);
+    expect(bundlesForActivity(catalog, "itsa-cis")).toEqual(bundlesForActivity(catalog, "self-employed-year-end"));
+    expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
+    expect(activity.environments).not.toContain("prod");
+  });
+
+  it("itsa-income carries the other income page at no token cost with write scope, outside prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const activity = catalog.activities.find((a) => a.id === "itsa-income");
+    expect(activity.tokenCost).toBe(0);
+    expect(activity.paths).toEqual(["hmrc/itsa/income.html"]);
+    expect(bundlesForActivity(catalog, "itsa-income")).toEqual(bundlesForActivity(catalog, "itsa-cis"));
+    expect(activity.hmrcScopesRequired).toEqual(["write:self-assessment", "read:self-assessment"]);
+    expect(activity.environments).not.toContain("prod");
   });
 
   it("self-employed-year-end-delete removes a loss claim or a tax liability adjustment at no token cost", () => {
@@ -383,12 +460,39 @@ describe("productCatalogHelper", () => {
     expect(isUnlimitedTokenGrant("Unlimited")).toBe(false);
   });
 
-  it("getStripeSubscriptionBundles should return exactly the four Stripe-priced bundles", () => {
+  it("getStripeSubscriptionBundles should return exactly the five Stripe-priced bundles", () => {
     const catalog = parseCatalog(tomlText);
     const bundleIds = getStripeSubscriptionBundles(catalog)
       .map((b) => b.id)
       .sort();
-    expect(bundleIds).toEqual(["resident-ltd", "resident-pro", "resident-tax-agent", "resident-vat"]);
+    expect(bundleIds).toEqual(["resident-ltd", "resident-pro", "resident-se", "resident-tax-agent", "resident-vat"]);
+  });
+
+  it("resident-se is sold by subscription at Resident Ltd's prices, carries 100 tokens monthly, and is not listed on prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const residentSe = getCatalogBundleById(catalog, "resident-se");
+    expect(residentSe).toMatchObject({
+      enable: "always",
+      hidden: false,
+      allocation: "on-subscription",
+      tokensGranted: 100,
+      tokenRefreshInterval: "P1M",
+    });
+    expect(getBundlePrices(residentSe)).toEqual(getBundlePrices(getCatalogBundleById(catalog, "resident-ltd")));
+    expect(residentSe.listedInEnvironments).not.toContain("prod");
+  });
+
+  it("resident-se-comp is a hidden pass-only Resident SE for a year, built as resident-ltd-comp, and not listed on prod", () => {
+    const catalog = parseCatalog(tomlText);
+    const comp = getCatalogBundleById(catalog, "resident-se-comp");
+    const ltdComp = getCatalogBundleById(catalog, "resident-ltd-comp");
+    expect(comp).toMatchObject({ includes: ["resident-se"], enable: "on-pass", allocation: "on-pass", hidden: true, timeout: "P1Y" });
+    expect(comp.tokensGranted).toBe(ltdComp.tokensGranted);
+    expect(comp.tokenRefreshInterval).toBe(ltdComp.tokenRefreshInterval);
+    expect(comp.nameCy).toBeTruthy();
+    expect(comp.passSummaryCy).toBeTruthy();
+    expect(comp.listedInEnvironments).not.toContain("prod");
+    expect(getBundlePrices(comp)).toEqual([]);
   });
 
   it("getBundlePrices returns nothing for a bundle with no price fields", () => {

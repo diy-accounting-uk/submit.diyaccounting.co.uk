@@ -169,7 +169,7 @@
             <li>Google asks you to link your Google Account and the Diyaccounting account. Choose Continue.</li>
             <li>Sign in to your account on the DIY Accounting Submit page.</li>
             <li>
-              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the thirty-nine tools under
+              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the forty tools under
               Available actions. Choose Connect.
             </li>
           </ol>
@@ -178,7 +178,7 @@
             2025.&rdquo; Gemini asks which DIYA-GL book to use, then shows the nine boxes.
           </p>
           <h3>Tools</h3>
-          <p>The connector has thirty-nine tools. It does not reach HMRC and it files nothing.</p>
+          <p>The connector has forty tools. It does not reach HMRC and it files nothing.</p>
           <dl>
             <dt><code>list_books</code></dt>
             <dd>List the DIYA-GL books saved in your account, most recently updated first.</dd>
@@ -222,6 +222,11 @@
             <dd>
               Record a sale, a purchase, a bank line or a payslip in the open DIYA-GL book, correct a line or a payslip, or remove a line.
               Each change is saved in your account as a new version of the book.
+            </dd>
+            <dt><code>add_journal_entry</code></dt>
+            <dd>
+              Record a balanced journal entry in the open DIYA-GL book. An entry marked as an accrual or a prepayment reverses on the day
+              after the period end, so the next year's invoice is counted in full.
             </dd>
             <dt><code>set_dividend</code>, <code>set_members</code>, <code>set_charges</code></dt>
             <dd>Set a company's dividend, its register of members or its register of charges, each saved as a new version of the book.</dd>

@@ -29,6 +29,7 @@ class EmailStackTest {
         sharedNamesProps.deploymentName = envName + "-emailtest";
         sharedNamesProps.regionName = "eu-west-2";
         sharedNamesProps.awsAccount = "111111111111";
+        sharedNamesProps.lakeAccount = "111111111111";
         SubmitSharedNames sharedNames = new SubmitSharedNames(sharedNamesProps);
 
         var props = EmailStack.EmailStackProps.builder()
@@ -214,17 +215,17 @@ class EmailStackTest {
     }
 
     @Test
-    void deadLetterQueueAlarmJoinsTheStackHealthAlarm() {
+    void deadLetterQueueAlarmIsRoutedBesideTheStackErrorAlarm() {
         Template template = Template.fromStack(synthEmailStack("ci", ""));
 
         template.hasResourceProperties(
-                "AWS::CloudWatch::Alarm",
-                Match.objectLike(Map.of("AlarmName", "check-ci-env-customer-email-dlq-not-empty")));
+                "AWS::CloudWatch::Alarm", Match.objectLike(Map.of("AlarmName", "ci-env-customer-email-dlq-not-empty")));
         template.hasResourceProperties(
-                "AWS::CloudWatch::CompositeAlarm",
+                "AWS::CloudWatch::Alarm",
                 Match.objectLike(Map.of(
                         "AlarmName",
-                        "ci-env-email" + co.uk.diyaccounting.submit.constructs.Lambda.HEALTH_ALARM_NAME_SUFFIX)));
+                        "ci-env-email" + co.uk.diyaccounting.submit.constructs.Lambda.STACK_ERRORS_SUFFIX)));
+        template.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
     }
 
     @Test

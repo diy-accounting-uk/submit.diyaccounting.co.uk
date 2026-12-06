@@ -255,7 +255,7 @@ jobs:
       - name: Write the DORA row to the lake
         uses: './.github/actions/dora-row'
         with:
-          bucket: '${{ inputs.environment-name }}-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}'
+          bucket: '${{ inputs.environment-name }}-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}'
           key: ${{ steps.dora-row.outputs.key }}
           row: ${{ steps.dora-row.outputs.row }}
 

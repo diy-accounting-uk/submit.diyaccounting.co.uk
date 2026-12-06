@@ -13,6 +13,9 @@
 //   kind "itsa-annual"    fills allowances and adjustments through the page's own hooks:
 //                         { taxYear: () => string, fill: (figures) => { imported, unmapped } }
 //   kind "uk-property-period"  fills the rental income and expense fields for the period dates on the form
+//   kind "itsa-cis"       gives the page's fill each contractor's CIS deductions for the page's tax year,
+//                         by tax month, from the book's sales lines (lib/cis-from-book.js):
+//                         { taxYear: () => string, fill: (contractors) => void }
 //   kind "uk-property-annual"  fills the adjustments and the itemised allowances through the page's own
 //                         hooks: { taxYear: () => string, fill: (figures) => { imported, unmapped } }.
 //                         The elections and the landlord facts stay with the customer.
@@ -423,6 +426,16 @@
     return `Imported ${plural(imported, "figure")} from ${fileName} for ${figures.taxYear}.${left}`;
   }
 
+  async function fillItsaCis({ source, fileName, hooks }) {
+    const taxYear = hooks.taxYear();
+    if (!taxYear) throw new Refusal(`Load a tax year's CIS deductions and the form fills from ${fileName}.`);
+    const { cisDeductionsFromLines } = await import("../lib/cis-from-book.js");
+    const contractors = cisDeductionsFromLines(source.lines, taxYear);
+    if (contractors.length === 0) throw new Refusal(`${fileName} holds no CIS deductions for ${taxYear}. Nothing filled.`);
+    hooks.fill(contractors);
+    return `Filled the CIS deductions of ${plural(contractors.length, "contractor")} from ${fileName} for ${taxYear}.`;
+  }
+
   async function fillItsaAnnual({ bundle, source, fileName, hooks }) {
     const derived = await bundle.deriveItsaAnnualSubmission(source.book, source.lines, {});
     const figures = { taxYear: derived.taxYear, allowances: derived.allowances || {}, adjustments: derived.adjustments || {} };
@@ -515,8 +528,10 @@
   const MICRO_BALANCE_SHEET_LINES = [
     "fixedAssets",
     "currentAssets",
+    "prepaymentsAccruedIncome",
     "creditorsWithinOneYear",
     "creditorsAfterOneYear",
+    "accrualsDeferredIncome",
     "calledUpShareCapital",
     "profitAndLossAccount",
     "capitalAndReserves",
@@ -570,6 +585,26 @@
     return filled;
   }
 
+  // The director's going concern answer, from the facts the books mapping read and left unplaced
+  // (so another product's attribute order or boolean format reads too), put into the form's
+  // question. Answers how many fields it filled and the facts it placed.
+  async function fillGoingConcernFromIxbrl(input, mapped) {
+    const { goingConcernAnswerOf, fillGoingConcern, NOTE_GOING_CONCERN_FACTS } = await import("/lib/accounts-revision.js");
+    const decoder = new TextDecoder();
+    const text = Array.isArray(input) ? input.map((part) => decoder.decode(part.bytes)).join("\n") : decoder.decode(input);
+    const localName = (concept) => concept.slice(concept.indexOf(":") + 1);
+    const valueOf = (concept) =>
+      mapped.unmapped.find((fact) => fact.concept === localName(concept) && Object.keys(fact.dimensions ?? {}).length === 0)?.value ?? null;
+    const answer = goingConcernAnswerOf(valueOf, text);
+    if (!answer) return { filled: 0, placed: [] };
+    return {
+      filled: fillGoingConcern(answer),
+      placed: Object.values(NOTE_GOING_CONCERN_FACTS)
+        .filter((concept) => valueOf(concept) !== null)
+        .map(localName),
+    };
+  }
+
   // A set that cannot be read shows one failure message (title, cause, next step) and the card's status line.
   function refusedSet(error) {
     const cause = `${withoutFinalStop(error.message)}.`;
@@ -596,8 +631,10 @@
 
   // The notes on the document and the profit and loss account a form does not take, as text, and the
   // names of the other facts the form has no field for.
-  function ixbrlLeftOut(mapped, formTakesProfitAndLoss) {
-    const unplaced = [...new Set(mapped.unmapped.map((fact) => fact.concept))].filter((name) => !FORM_STATEMENT_CONCEPTS.has(name));
+  function ixbrlLeftOut(mapped, formTakesProfitAndLoss, placed) {
+    const unplaced = [...new Set(mapped.unmapped.map((fact) => fact.concept))].filter(
+      (name) => !FORM_STATEMENT_CONCEPTS.has(name) && !placed.includes(name),
+    );
     const notes = mapped.notes.map((note) => ` ${withoutFinalStop(note)}.`).join("");
     const profitAndLoss =
       mapped.profitAndLoss && !formTakesProfitAndLoss
@@ -612,8 +649,9 @@
     return { text: notes + profitAndLoss + count, unplaced };
   }
 
-  function ixbrlStatus(filled, fileName, mapped, advice, formTakesProfitAndLoss) {
-    const leftOut = ixbrlLeftOut(mapped, formTakesProfitAndLoss);
+  // placed names the facts the form took from the document itself, outside the books mapping.
+  function ixbrlStatus(filled, fileName, mapped, advice, formTakesProfitAndLoss, placed = []) {
+    const leftOut = ixbrlLeftOut(mapped, formTakesProfitAndLoss, placed);
     return {
       text:
         siteText("widget.books-filled-ixbrl", "Filled {fields} from {file} ({taxonomy}) for the period {start} to {end}.", {
@@ -662,12 +700,13 @@
   async function fillMicroEntityAccountsFromIxbrl({ bundle, source, fileName }) {
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "micro");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
-    const filled = fillMicroEntityFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl));
+    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
+    const filled = fillMicroEntityFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl)) + goingConcern.filled;
     let advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
     if (mapped.dormant) {
       advice = `${siteText("ch.books-advice-dormant", "The document is for a dormant company, so the dormant box is ticked: confirm the trading history, share class and nominal value.")} ${advice}`;
     }
-    return ixbrlStatus(filled, fileName, mapped, advice, false);
+    return ixbrlStatus(filled, fileName, mapped, advice, false, goingConcern.placed);
   }
 
   // Fills the micro-entity form from mapped iXBRL accounts: the period, both years' balance sheets,
@@ -740,7 +779,16 @@
   }
 
   const SMALL_PROFIT_AND_LOSS_LINES = {
-    1: ["turnover", "costOfSales", "administrativeExpenses", "interestReceivable", "tax"],
+    1: [
+      "turnover",
+      "costOfSales",
+      "distributionCosts",
+      "administrativeExpenses",
+      "otherOperatingIncome",
+      "interestReceivable",
+      "interestPayable",
+      "tax",
+    ],
     2: [
       "turnover",
       "changeInStocks",
@@ -794,7 +842,8 @@
   async function fillSmallCompanyAccountsFromIxbrl({ bundle, source, fileName }) {
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "small");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
-    const filled = fillSmallCompanyFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl));
+    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
+    const filled = fillSmallCompanyFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl)) + goingConcern.filled;
     return ixbrlStatus(
       filled,
       fileName,
@@ -804,6 +853,7 @@
         "Check the figures, add the accounting policies, the date approved and the statements, then preview.",
       ),
       true,
+      goingConcern.placed,
     );
   }
 
@@ -888,6 +938,30 @@
       noteClasses.forEach(([className, figures]) => {
         filled += setFigures("note" + upperFirst(className), figures, FIXED_ASSET_NOTE_LINES);
       });
+    }
+    if (accounts.securedDebts?.length) {
+      const list = document.getElementById("securedDebtRows");
+      accounts.securedDebts.forEach((debt, index) => {
+        const row = list.querySelectorAll(".repeated-row")[index] ?? window.accountsFormSections.addRepeatedRow(list);
+        for (const [field, value] of [
+          ["line", debt.line],
+          ["amount", String(debt.amount)],
+          ["security", debt.security],
+        ]) {
+          const box = row.querySelector(`[data-row-field="${field}"]`);
+          box.value = value;
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        filled += 3;
+      });
+    }
+    if (accounts.dividends) {
+      setField("dividendsDeclared", String(accounts.dividends.declared));
+      filled += 1;
+      if (accounts.dividends.unpaidAtPeriodEnd) {
+        setField("dividendsUnpaid", String(accounts.dividends.unpaidAtPeriodEnd));
+        filled += 1;
+      }
     }
     setField("averageEmployees", String(accounts.averageNumberOfEmployees));
     filled += 1;
@@ -1192,6 +1266,7 @@
     "itsa-annual": { fill: fillItsaAnnual, applyHandoff: applyAnnualHandoff, watched: [] },
     "uk-property-period": { fill: fillUkPropertyPeriod, watched: ["fromDate", "toDate"] },
     "uk-property-annual": { fill: fillUkPropertyAnnual, watched: [] },
+    "itsa-cis": { fill: fillItsaCis, watched: [] },
     "ct600": {
       fill: fillCt600,
       applyHandoff: (handoff, hooks) => applyCt600Figures({ figures: handoff.figures }, handoff.sourceFileName, hooks),

@@ -174,23 +174,17 @@ public class SelfDestructStack extends Stack {
                                                                         this.getAccount(),
                                                                         props.envName())))
                                                 .build(),
-                                        // Disable actions on this deployment's own alarms and their check-
-                                        // prefixed composite children as part of silencing them.
+                                        // Disable actions on this deployment's own alarms as part of
+                                        // silencing them.
                                         PolicyStatement.Builder.create()
                                                 .sid("DisableDeploymentAlarmActions")
                                                 .effect(Effect.ALLOW)
                                                 .actions(List.of("cloudwatch:DisableAlarmActions"))
-                                                .resources(List.of(
-                                                        "arn:aws:cloudwatch:%s:%s:alarm:%s-*"
-                                                                .formatted(
-                                                                        this.getRegion(),
-                                                                        this.getAccount(),
-                                                                        props.deploymentName()),
-                                                        "arn:aws:cloudwatch:%s:%s:alarm:check-%s-*"
-                                                                .formatted(
-                                                                        this.getRegion(),
-                                                                        this.getAccount(),
-                                                                        props.deploymentName())))
+                                                .resources(List.of("arn:aws:cloudwatch:%s:%s:alarm:%s-*"
+                                                        .formatted(
+                                                                this.getRegion(),
+                                                                this.getAccount(),
+                                                                props.deploymentName())))
                                                 .build(),
                                         // Read this deployment's own ci slot claim before deleting anything
                                         // (so a set an unfinished deploy just claimed is left alone), write
@@ -241,6 +235,10 @@ public class SelfDestructStack extends Stack {
         putIfNotNull(selfDestructLambdaEnv, "HMRC_ITSA_STACK_NAME", props.sharedNames().hmrcItsaStackId);
         putIfNotNull(
                 selfDestructLambdaEnv, "HMRC_ITSA_PROPERTY_STACK_NAME", props.sharedNames().hmrcItsaPropertyStackId);
+        putIfNotNull(selfDestructLambdaEnv, "HMRC_ITSA_RELIEFS_STACK_NAME", props.sharedNames().hmrcItsaReliefsStackId);
+        putIfNotNull(selfDestructLambdaEnv, "HMRC_ITSA_ADD_ONS_STACK_NAME", props.sharedNames().hmrcItsaAddOnsStackId);
+        putIfNotNull(
+                selfDestructLambdaEnv, "HMRC_ITSA_ACCOUNTS_STACK_NAME", props.sharedNames().hmrcItsaAccountsStackId);
         putIfNotNull(selfDestructLambdaEnv, "COMPANIES_HOUSE_STACK_NAME", props.sharedNames().companiesHouseStackId);
         putIfNotNull(selfDestructLambdaEnv, "ACCOUNT_STACK_NAME", props.sharedNames().accountStackId);
         putIfNotNull(selfDestructLambdaEnv, "BILLING_STACK_NAME", props.sharedNames().billingStackId);
@@ -301,7 +299,7 @@ public class SelfDestructStack extends Stack {
                         .build());
         this.selfDestructFunction = lambda.ingestLambda;
 
-        Lambda.appStackHealthAlarm(this, props.envName(), props.resourceNamePrefix(), "self-destruct", List.of(lambda));
+        Lambda.appStackErrorsAlarm(this, props.envName(), props.resourceNamePrefix(), "self-destruct", List.of(lambda));
 
         // Create EventBridge rule to trigger self-destruct every delayHours starting at a specific instant.
         // Suggested type for selfDestructStartDatetime: java.time.ZonedDateTime (ensure it is defined earlier).

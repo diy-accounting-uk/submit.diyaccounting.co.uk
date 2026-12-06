@@ -589,6 +589,7 @@ test("a chat client files revised micro-entity accounts through the hosted conne
         averageEmployees: REVISED_ACCOUNTS_CASE.averageEmployees,
         director: REVISED_ACCOUNTS_CASE.director,
         statementsAccepted: REVISED_ACCOUNTS_CASE.statementsAccepted,
+        goingConcernBasis: REVISED_ACCOUNTS_CASE.goingConcernBasis,
         revision: REVISED_ACCOUNTS_CASE.revision,
         codesEntryId: codes.structuredContent.entryId,
       },

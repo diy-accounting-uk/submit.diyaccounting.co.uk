@@ -34,6 +34,7 @@ class SelfDestructStackTest {
         sharedNamesProps.deploymentName = "ci-selfdestructtest";
         sharedNamesProps.regionName = "eu-west-2";
         sharedNamesProps.awsAccount = "111111111111";
+        sharedNamesProps.lakeAccount = "111111111111";
         SubmitSharedNames sharedNames = new SubmitSharedNames(sharedNamesProps);
 
         var props = SelfDestructStack.SelfDestructStackProps.builder()

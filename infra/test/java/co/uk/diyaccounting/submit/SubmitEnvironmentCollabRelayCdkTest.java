@@ -63,6 +63,7 @@ class SubmitEnvironmentCollabRelayCdkTest {
                 value = "arn:aws:secretsmanager:eu-west-2:111111111111:secret:relay-microsoft-secret"),
         @SetEnvironmentVariable(key = "HOLDING_DOC_ROOT_PATH", value = "./web/holding"),
         @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
+        @SetEnvironmentVariable(key = "LAKE_ACCOUNT_ID", value = "111111111111"),
         @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "eu-west-2"),
     })
     void ciSynthesisesTheRelayStack() throws IOException {
@@ -84,6 +85,7 @@ class SubmitEnvironmentCollabRelayCdkTest {
                 value = "arn:aws:secretsmanager:eu-west-2:111111111111:secret:relay-microsoft-secret"),
         @SetEnvironmentVariable(key = "HOLDING_DOC_ROOT_PATH", value = "./web/holding"),
         @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
+        @SetEnvironmentVariable(key = "LAKE_ACCOUNT_ID", value = "111111111111"),
         @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "eu-west-2"),
     })
     void prodHasNoRelayStackAndNoRelayResource() throws IOException {

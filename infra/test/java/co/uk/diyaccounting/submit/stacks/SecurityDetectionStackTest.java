@@ -43,7 +43,6 @@ class SecurityDetectionStackTest {
                         .resourceNamePrefix(sharedNames.envResourceNamePrefix)
                         .cloudTrailEnabled(cloudTrailEnabled)
                         .sharedNames(sharedNames)
-                        .cloudTrailLogGroupPrefix("")
                         .build());
     }
 
@@ -90,9 +89,11 @@ class SecurityDetectionStackTest {
                     alarmActions != null && alarmActions.size() == 1, "expected exactly one SNS action: " + properties);
         }
 
-        // Both metric filters read the same CloudTrail log group ObservabilityStack writes to.
-        template.hasResourceProperties(
-                "AWS::Logs::MetricFilter", Match.objectLike(Map.of("LogGroupName", "docs-env-cloud-trail")));
+        // Every metric filter reads the detections log group its EventBridge rules write to.
+        template.allResourcesProperties(
+                "AWS::Logs::MetricFilter",
+                Match.objectLike(Map.of("LogGroupName", "/aws/events/docs-env-security-detections")));
+        template.resourceCountIs("AWS::Events::Rule", 18);
 
         // The Scan filter pattern is scoped to the five customer data tables, not every DynamoDB
         // table in the account.
@@ -211,14 +212,15 @@ class SecurityDetectionStackTest {
         assertEquals(1, saltReadPatterns.size(), "expected one SaltSecretUnexpectedRead metric filter");
         String pattern = saltReadPatterns.get(0);
         assertTrue(
-                pattern.contains("$.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-proof-role\""),
+                pattern.contains(
+                        "$.detail.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-proof-role\""),
                 "expected the proof role left out by name, pattern: " + pattern);
         assertTrue(
                 pattern.contains(
-                        "$.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-deployment-role\""),
+                        "$.detail.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-deployment-role\""),
                 "expected the deployment role left out by name, pattern: " + pattern);
         assertTrue(
-                pattern.contains("$.userIdentity.sessionContext.sessionIssuer.userName != \"docs-*\""),
+                pattern.contains("$.detail.userIdentity.sessionContext.sessionIssuer.userName != \"docs-*\""),
                 "expected every role outside the environment's own names to count, pattern: " + pattern);
     }
 
@@ -233,7 +235,7 @@ class SecurityDetectionStackTest {
             var properties = (Map<String, Object>) resource.get("Properties");
             var filterPattern = (String) properties.get("FilterPattern");
             return filterPattern.contains("PutBucketPolicy")
-                    && filterPattern.contains("$.userIdentity.type != \"AssumedRole\"")
+                    && filterPattern.contains("$.detail.userIdentity.type != \"AssumedRole\"")
                     && filterPattern.contains("cdk-hnb659fds-*")
                     && filterPattern.contains("submit-docs-deployment-role")
                     && filterPattern.contains("submit-docs-github-actions-role");
@@ -335,7 +337,7 @@ class SecurityDetectionStackTest {
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("no metric filter pattern found for RouteTableChanges"));
         assertTrue(
-                pattern.contains("$.eventSource = ec2.amazonaws.com"),
+                pattern.contains("$.detail.eventSource = ec2.amazonaws.com"),
                 "expected the RouteTableChanges filter pattern to scope to eventSource ec2.amazonaws.com, was: "
                         + pattern);
     }
@@ -397,10 +399,11 @@ class SecurityDetectionStackTest {
                 .orElseThrow(() -> new AssertionError("no metric filter pattern found for UnauthorizedApiCalls"));
 
         assertTrue(
-                pattern.contains("($.eventSource != \"uxc.amazonaws.com\")"),
+                pattern.contains("($.detail.eventSource != \"uxc.amazonaws.com\")"),
                 "UnauthorizedApiCalls pattern must exclude the console's uxc.amazonaws.com lookups, was: " + pattern);
         assertTrue(
-                pattern.contains("(($.errorCode = \"*UnauthorizedAccess*\") || ($.errorCode = \"AccessDenied*\"))"),
+                pattern.contains(
+                        "(($.detail.errorCode = \"*UnauthorizedAccess*\") || ($.detail.errorCode = \"AccessDenied*\"))"),
                 "UnauthorizedApiCalls pattern must keep the error-code chain in its own parentheses, was: " + pattern);
         assertTrue(
                 pattern.contains("cdk-hnb659fds-*"),
@@ -422,7 +425,7 @@ class SecurityDetectionStackTest {
             var properties = (Map<String, Object>) resource.get("Properties");
             var filterPattern = (String) properties.get("FilterPattern");
             return filterPattern.equals(
-                    "{ ($.eventName = \"ConsoleLogin\") && ($.additionalEventData.MFAUsed != \"Yes\") && ($.userIdentity.type = \"IAMUser\") }");
+                    "{ ($.detail.eventName = \"ConsoleLogin\") && ($.detail.additionalEventData.MFAUsed != \"Yes\") && ($.detail.userIdentity.type = \"IAMUser\") }");
         });
         assertTrue(
                 consoleSigninFilterScoped,
@@ -446,12 +449,14 @@ class SecurityDetectionStackTest {
                 .toList();
 
         assertEquals(
-                List.of("{ ($.eventSource = \"secretsmanager.amazonaws.com\") && ($.eventName = \"GetSecretValue\")"
-                        + " && ($.requestParameters.secretId = \"*user-sub-hash-salt*\")"
-                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"docs-*\")"
-                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-deployment-role\")"
-                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-proof-role\")"
-                        + " && ($.userAgent != \"*app/submit-test-user-purge*\") }"),
+                List.of("{ ($.detail.eventSource = \"secretsmanager.amazonaws.com\")"
+                        + " && ($.detail.eventName = \"GetSecretValue\")"
+                        + " && ($.detail.requestParameters.secretId = \"*user-sub-hash-salt*\")"
+                        + " && ($.detail.userIdentity.sessionContext.sessionIssuer.userName != \"docs-*\")"
+                        + " && ($.detail.userIdentity.sessionContext.sessionIssuer.userName"
+                        + " != \"submit-docs-deployment-role\")"
+                        + " && ($.detail.userIdentity.sessionContext.sessionIssuer.userName != \"submit-docs-proof-role\")"
+                        + " && ($.detail.userAgent != \"*app/submit-test-user-purge*\") }"),
                 saltPatterns);
 
         String purgeScript = Files.readString(Path.of("scripts/delete-user-data.js"));

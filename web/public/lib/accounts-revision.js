@@ -228,11 +228,127 @@ export const NOTE_CONTROLLING_PARTY_FACTS = {
   name: "core:NameControllingParty",
 };
 
+// The going concern answer the accounts builders write: the basis as a hidden true or false fact,
+// the judgements made on the going concern basis, the material uncertainty or the reason the
+// company is not a going concern, and for accounts not prepared on that basis the basis they are
+// prepared on, in the untagged sentence after the reason.
+export const NOTE_GOING_CONCERN_FACTS = {
+  basis: "core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse",
+  statement: "core:DescriptionGoing-concernStatus",
+  uncertaintyOrNotGoingConcernReason: "core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus",
+};
+
+// The opening of the preparation basis sentence, in each language the builders write.
+const PREPARATION_BASIS = /<p>(?:They have been prepared on this basis: |Maent wedi eu paratoi ar y sail hon: )([^<]*)<\/p>/;
+
+/**
+ * The director's going concern answer from the facts that carry it: the basis (going-concern,
+ * material-uncertainty or not-going-concern), the statement, and for accounts not prepared on that
+ * basis the basis used; null when no basis is stated.
+ * @param {(concept: string) => string|null} valueOf - the value of a fact, by its prefixed name, or null
+ * @param {string} document - the filed iXBRL, for the untagged preparation basis sentence
+ * @returns {{goingConcernBasis: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}|null}
+ */
+export function goingConcernAnswerOf(valueOf, document) {
+  const basis = valueOf(NOTE_GOING_CONCERN_FACTS.basis);
+  const uncertaintyOrReason = valueOf(NOTE_GOING_CONCERN_FACTS.uncertaintyOrNotGoingConcernReason);
+  if (basis === "false") {
+    const preparation = PREPARATION_BASIS.exec(document)?.[1];
+    return {
+      goingConcernBasis: "not-going-concern",
+      ...(uncertaintyOrReason ? { goingConcernStatement: uncertaintyOrReason } : {}),
+      ...(preparation ? { goingConcernPreparationBasis: unescapeXmlText(preparation) } : {}),
+    };
+  }
+  if (basis !== "true") return null;
+  if (uncertaintyOrReason) return { goingConcernBasis: "material-uncertainty", goingConcernStatement: uncertaintyOrReason };
+  const statement = valueOf(NOTE_GOING_CONCERN_FACTS.statement);
+  return { goingConcernBasis: "going-concern", ...(statement ? { goingConcernStatement: statement } : {}) };
+}
+
+/**
+ * The going concern answer a document the accounts builders wrote carries, as the accounts forms
+ * ask it.
+ * @param {string} document - the filed iXBRL
+ */
+export function goingConcernOf(document) {
+  return goingConcernAnswerOf((concept) => textFactOf(document, concept), document);
+}
+
+const GOING_CONCERN_BASIS_INPUT = {
+  "going-concern": "goingConcernBasisYes",
+  "material-uncertainty": "goingConcernBasisUncertain",
+  "not-going-concern": "goingConcernBasisNot",
+};
+
+/**
+ * Put a going concern answer into the accounts form's question and its two boxes; answers how many
+ * of them it filled.
+ * @param {{goingConcernBasis: string, goingConcernStatement?: string, goingConcernPreparationBasis?: string}|null} answer
+ */
+export function fillGoingConcern(answer) {
+  if (!answer) return 0;
+  let filled = 0;
+  const fill = (element, apply) => {
+    if (!element) return;
+    apply(element);
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+    filled += 1;
+  };
+  fill(document.getElementById(GOING_CONCERN_BASIS_INPUT[answer.goingConcernBasis]), (radio) => {
+    radio.checked = true;
+  });
+  if (answer.goingConcernStatement) {
+    fill(document.getElementById("goingConcernStatement"), (statementBox) => {
+      statementBox.value = answer.goingConcernStatement;
+    });
+  }
+  if (answer.goingConcernPreparationBasis) {
+    fill(document.getElementById("goingConcernPreparationBasis"), (basisBox) => {
+      basisBox.value = answer.goingConcernPreparationBasis;
+    });
+  }
+  return filled;
+}
+
 export const NOTE_ADVANCE_FACTS = {
   terms: "direp:DescriptionSpecificAdvanceOrCreditItsConditionsIndicativeInterestRateDirectors",
   balance: "direp:AdvancesCreditsDirectors",
   advanced: "direp:AdvancesCreditsMadeInPeriodDirectors",
   repaid: "direp:AdvancesCreditsRepaidInPeriodDirectors",
+};
+
+// The items of the commitments note, by the concepts of the amount and the description and the
+// contingent liabilities class member of their context, or none.
+export const NOTE_COMMITMENT_FACTS = {
+  financialCommitments: {
+    amount: "core:FinancialCommitmentsOtherThanCapitalCommitments",
+    description: "core:DescriptionFinancialCommitmentsOtherThanCapitalCommitments",
+  },
+  capitalCommitments: { amount: "core:CapitalCommitments", description: "core:DescriptionCapitalCommitments" },
+  guarantees: {
+    amount: "core:ContingentLiabilities",
+    description: "core:GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement",
+    member: "core:FinancialGuarantees",
+  },
+  contingencies: {
+    amount: "core:ContingentLiabilities",
+    description: "core:GeneralDescriptionContingentLiabilitiesIncludingFinancialEffectUncertaintiesPossibleReimbursement",
+    member: "core:OtherProvisionsContingentLiabilities",
+  },
+};
+
+// The kinds the note shows apart and the taxonomy has no concept for, which it always lists item by item.
+const LISTED_COMMITMENT_KINDS = ["pensionCommitments", "groupUndertakingCommitments", "participatingInterestCommitments"];
+
+export const NOTE_OFF_BALANCE_SHEET_FACT =
+  "core:GeneralDescriptionAnyOff-balanceSheetArrangementsIncludingNaturePurposeFinancialImpactOnEntity";
+
+export const NOTE_GUARANTEE_FACTS = {
+  terms: "direp:DescriptionSpecificGuaranteeItsTermsDirectors",
+  maximumLiability: "direp:MaximumLiabilityUnderSpecificGuaranteeDirectors",
+  amountPaid: "direp:AmountPaidLiabilityIncurredInFulfillingSpecificGuaranteeDirectors",
 };
 
 export const NOTE_INTANGIBLE_FACTS = {
@@ -347,6 +463,91 @@ function directorsAdvancesOf(document, periodEnd) {
   });
   const complete = directorsAdvances.every((row) => Object.values(row).every((value) => value !== undefined && !Number.isNaN(value)));
   return complete && directorsAdvances.length > 0 ? { directorsAdvances, unreadable: false } : { directorsAdvances: [], unreadable: true };
+}
+
+// The contingent liabilities class member of a context, or null when it has none.
+function contingentClassOf(document, contextRef) {
+  const context = new RegExp(`<xbrli:context id="${contextRef}">([\\s\\S]*?)</xbrli:context>`).exec(document)?.[1] ?? "";
+  return /<xbrldi:explicitMember dimension="core:ContingentLiabilitiesClassesDimension">([^<]+)</.exec(context)?.[1] ?? null;
+}
+
+// The items of a kind of commitment the note lists one by one, each with its amount in whole pounds
+// when it has one; null when the note gives the kind as one item.
+function listedCommitmentsOf(document, field) {
+  const list = new RegExp(`<ul class="commitment-items commitment-${field}">([\\s\\S]*?)</ul>`).exec(document)?.[1];
+  if (!list) return null;
+  return Array.from(list.matchAll(/<li>([^<]*)<\/li>/g), ([, text]) => {
+    const withAmount = /^([\s\S]*): £([\d,]+)$/.exec(text);
+    return withAmount
+      ? { description: unescapeXmlText(withAmount[1]), amount: Number(withAmount[2].replace(/,/g, "")) }
+      : { description: unescapeXmlText(text) };
+  });
+}
+
+// The commitments note and the off-balance sheet arrangements note, item by item: the amount at the
+// balance sheet date and the description of each, told apart by the class member of their context.
+function commitmentsOf(document) {
+  const names = [...new Set(Object.values(NOTE_COMMITMENT_FACTS).flatMap(({ amount, description }) => [amount, description]))];
+  const untaggedParts = document.includes('<ul class="commitment-items') || document.includes('<p class="commitments-security">');
+  if (!untaggedParts && ![...names, NOTE_OFF_BALANCE_SHEET_FACT].some((name) => carriesFact(document, name))) {
+    return { commitments: null, unreadable: false };
+  }
+  const descriptionsOf = (name) =>
+    Array.from(
+      document.matchAll(new RegExp(`<ix:nonNumeric name="${name}" contextRef="([^"]+)">([^<]*)</ix:nonNumeric>`, "g")),
+      ([, contextRef, text]) => ({ contextRef, text: unescapeXmlText(text) }),
+    );
+  const commitments = {};
+  let unreadable = false;
+  for (const [field, { amount, description, member }] of Object.entries(NOTE_COMMITMENT_FACTS)) {
+    const listed = listedCommitmentsOf(document, field);
+    if (listed) {
+      commitments[field] = listed;
+      continue;
+    }
+    const ofItem = ({ contextRef }) => contingentClassOf(document, contextRef) === (member ?? null);
+    const figure = figuresOf(document, amount).find(ofItem);
+    const text = descriptionsOf(description).find(ofItem);
+    if (!figure && !text) continue;
+    if (!figure && text && field === "contingencies") commitments[field] = [{ description: text.text }];
+    else if (!figure || !text || Number.isNaN(figure.value)) unreadable = true;
+    else commitments[field] = [{ description: text.text, amount: figure.value }];
+  }
+  for (const field of LISTED_COMMITMENT_KINDS) {
+    const listed = listedCommitmentsOf(document, field);
+    if (listed) commitments[field] = listed;
+  }
+  const security = /<p class="commitments-security">[^<]*?: ([^<]*)<\/p>/.exec(document)?.[1];
+  if (security) commitments.securityGiven = unescapeXmlText(security);
+  const arrangements = textFactOf(document, NOTE_OFF_BALANCE_SHEET_FACT);
+  if (arrangements) commitments.offBalanceSheetArrangements = arrangements;
+  return { commitments: Object.keys(commitments).length ? commitments : null, unreadable };
+}
+
+// The guarantees given for directors, each by the director the paragraph names and the three
+// specific guarantee facts on that director's officer context and guarantee member. The amounts
+// written off or waived of an advance carry no tag, so they do not come back.
+function directorsGuaranteesOf(document) {
+  if (!carriesFact(document, NOTE_GUARANTEE_FACTS.terms)) return { directorsGuarantees: [], unreadable: false };
+  const termsPattern = new RegExp(
+    `<p>([^<]*): <ix:nonNumeric name="${NOTE_GUARANTEE_FACTS.terms}" contextRef="[^"]*(-director-\\d+-guarantee-\\d+)">([^<]*)</ix:nonNumeric>`,
+    "g",
+  );
+  const maximum = figuresOf(document, NOTE_GUARANTEE_FACTS.maximumLiability);
+  const paid = figuresOf(document, NOTE_GUARANTEE_FACTS.amountPaid);
+  const directorsGuarantees = Array.from(document.matchAll(termsPattern), ([, name, member, terms]) => {
+    const amountPaid = paid.find(({ contextRef }) => contextRef.endsWith(member))?.value;
+    return {
+      name: unescapeXmlText(name),
+      terms: unescapeXmlText(terms),
+      maximumLiability: maximum.find(({ contextRef }) => contextRef.endsWith(member))?.value,
+      ...(amountPaid === undefined ? {} : { amountPaid }),
+    };
+  });
+  const complete = directorsGuarantees.every((row) => Object.values(row).every((value) => value !== undefined && !Number.isNaN(value)));
+  return complete && directorsGuarantees.length > 0
+    ? { directorsGuarantees, unreadable: false }
+    : { directorsGuarantees: [], unreadable: true };
 }
 
 // The figures of the intangible assets note: the opening cost and amortisation are the facts at the
@@ -489,12 +690,66 @@ function taxNoteOf(document, periodEnd) {
  * @param {string} document - the filed iXBRL
  * @returns {{policies: Record<string,string>, controllingParty: object|null, debtors: object|null, directorsAdvances: object[], intangibleAssetNote: object|null, shareCapital: object|null, taxNote: {current?: number, prior?: number}|null, unreadable: string[]}}
  */
+// The pounds of a printed amount such as "£1,500", or NaN.
+const poundsOf = (text) => (/^[\d,]+$/.test(text ?? "") ? Number(text.replace(/,/g, "")) : NaN);
+
+// The text of each list item of a class the small company builder prints, by the item's own class.
+function listItemsOf(document, itemPattern) {
+  return Array.from(document.matchAll(new RegExp(`<li class="${itemPattern}">([\\s\\S]*?)</li>`, "g")), (match) => match.slice(1));
+}
+
+/**
+ * The Schedule 1 notes of filed small company accounts (paragraphs 55, 61, 64, 65, 66 and the
+ * dividends), as the request carries them: the tagged facts, and the items of each list by the
+ * class of the line they sit on. A note the document does not carry is left out.
+ * @param {string} document - the filed iXBRL
+ * @returns {object}
+ */
+export function scheduleOneNotesOf(document) {
+  const notes = {};
+  const contextOf = (contextRef) => new RegExp(`<xbrli:context id="${contextRef}">([\\s\\S]*?)</xbrli:context>`).exec(document)?.[1] ?? "";
+  const fiveYears = figuresOf(document, "core:Creditors").find(({ contextRef }) =>
+    contextOf(contextRef).includes("core:MoreThanFiveYears"),
+  );
+  if (fiveYears) notes.creditorsAfterFiveYears = fiveYears.value;
+  const securedDebts = listItemsOf(document, "secured-debt secured-([A-Za-z]+)").map(([line, text]) => {
+    const [, amount, security] = /: £([\d,]+)\. ([\s\S]*)$/.exec(unescapeXmlText(text)) ?? [];
+    return { line, amount: poundsOf(amount), security };
+  });
+  if (securedDebts.length) notes.securedDebts = securedDebts;
+  const exceptionalItems = listItemsOf(document, "exceptional exceptional-([A-Za-z]+)").map(([line, html]) => {
+    const [, amount, description] = /£<ix:nonFraction[^>]*>([\d,]+)<\/ix:nonFraction>\. ([\s\S]*)$/.exec(html) ?? [];
+    return { line, description: unescapeXmlText(description ?? ""), amount: poundsOf(amount) };
+  });
+  if (exceptionalItems.length) notes.exceptionalItems = exceptionalItems;
+  const events = textFactOf(document, "core:DescriptionEventAfterReportingDate");
+  if (events) notes.eventsAfterPeriod = events;
+  const parentName = textFactOf(document, "core:NameParentSmallestGroupInWhichResultsAreConsolidated");
+  if (parentName) {
+    notes.parentUndertaking = { name: parentName, registeredOffice: textFactOf(document, "core:AddressParentSmallestGroup") };
+  }
+  const relatedPartyTransactions = listItemsOf(document, "related-party").map(([html]) => ({
+    relationship: unescapeXmlText(/<span class="related-party-relationship">([^<]*)<\/span>/.exec(html)?.[1] ?? ""),
+    description: unescapeXmlText(/<span class="related-party-description">([^<]*)<\/span>/.exec(html)?.[1] ?? ""),
+    amount: poundsOf(/£([\d,]+)\.$/.exec(html)?.[1]),
+  }));
+  if (relatedPartyTransactions.length) notes.relatedPartyTransactions = relatedPartyTransactions;
+  const declared = figuresOf(document, "core:DividendsPaidOnShares")[0]?.value;
+  if (declared !== undefined) {
+    const unpaid = /<p class="dividends-unpaid">[^<]*?£([\d,]+)/.exec(document)?.[1];
+    notes.dividends = { declared, ...(unpaid ? { unpaidAtPeriodEnd: poundsOf(unpaid) } : {}) };
+  }
+  return notes;
+}
+
 export function notesOf(document) {
   const periodEnd = filedPeriodOf(document)?.periodEnd;
   const policies = policiesOf(document);
   const controllingParty = controllingPartyOf(document);
   const debtors = debtorsOf(document, periodEnd);
   const advances = directorsAdvancesOf(document, periodEnd);
+  const guarantees = directorsGuaranteesOf(document);
+  const commitments = commitmentsOf(document);
   const intangible = intangibleAssetNoteOf(document, periodEnd);
   const shareCapital = shareCapitalOf(document);
   const unreadable = [
@@ -502,6 +757,8 @@ export function notesOf(document) {
     ["controllingParty", controllingParty.unreadable],
     ["debtors", debtors.unreadable],
     ["directorsAdvances", advances.unreadable],
+    ["directorsGuarantees", guarantees.unreadable],
+    ["commitments", commitments.unreadable],
     ["intangibleAssetNote", intangible.unreadable],
     ["shareCapital", shareCapital.unreadable],
   ]
@@ -512,9 +769,13 @@ export function notesOf(document) {
     controllingParty: controllingParty.controllingParty,
     debtors: debtors.debtors,
     directorsAdvances: advances.directorsAdvances,
+    directorsGuarantees: guarantees.directorsGuarantees,
+    commitments: commitments.commitments,
     intangibleAssetNote: intangible.intangibleAssetNote,
     shareCapital: shareCapital.shareCapital,
     taxNote: taxNoteOf(document, periodEnd),
+    scheduleOne: scheduleOneNotesOf(document),
+    goingConcern: goingConcernOf(document),
     unreadable,
   };
 }
@@ -630,6 +891,8 @@ const NOTE_TITLE = {
   controllingParty: () => siteText("ch.revision.note-controlling-party", "controlling party"),
   debtors: () => siteText("ch.revision.note-debtors", "debtors"),
   directorsAdvances: () => siteText("ch.revision.note-directors-advances", "advances and credits to directors"),
+  directorsGuarantees: () => siteText("ch.revision.note-directors-guarantees", "guarantees given for directors"),
+  commitments: () => siteText("ch.revision.note-commitments", "financial commitments, guarantees and contingencies"),
   intangibleAssetNote: () => siteText("ch.revision.note-intangible-assets", "intangible assets"),
   shareCapital: () => siteText("ch.revision.note-share-capital", "called up share capital"),
 };
@@ -678,13 +941,110 @@ const oneLine = (text) =>
     .map((part) => part.trim())
     .join(" ");
 
+const COMMITMENT_KINDS = [
+  "financialCommitments",
+  "capitalCommitments",
+  "pensionCommitments",
+  "groupUndertakingCommitments",
+  "participatingInterestCommitments",
+  "guarantees",
+  "contingencies",
+];
+
+// Fill each item of the commitments and off-balance sheet notes into its boxes, as filed: a kind
+// takes another item on the form for each item past its first.
+function fillCommitments(commitments) {
+  if (!commitments || !box("commitmentsSection")) return;
+  for (const field of COMMITMENT_KINDS) {
+    const kind = document.querySelector(`[data-commitment-kind="${field}"]`);
+    (commitments[field] ?? []).forEach((item, index) => {
+      const target = kind.querySelectorAll(".commitment-item")[index] ?? window.accountsFormSections.addCommitmentItem(kind);
+      target.querySelector('[data-commitment-field="description"]').value = item.description;
+      target.querySelector('[data-commitment-field="amount"]').value = item.amount === undefined ? "" : String(item.amount);
+    });
+  }
+  if (commitments.securityGiven) box("commitmentsSecurityGiven").value = commitments.securityGiven;
+  if (commitments.offBalanceSheetArrangements) box("commitmentsOffBalanceSheet").value = commitments.offBalanceSheetArrangements;
+}
+
+// Fill each guarantee into a guarantee item of the advance row of its director: the one row of the
+// micro-entity form, or on the small company form the row that names the director, else an empty
+// row, else a new one; a row takes another item for each further guarantee of its director.
+// Answers the guarantees taken.
+function fillDirectorsGuarantees(directorsGuarantees, advanceRows) {
+  const taken = [];
+  const nameBox = (row) => row.querySelector('[data-advance-field="name"]');
+  const rowEmpty = (row) =>
+    Array.from(row.querySelectorAll("[data-advance-field], [data-guarantee-field]")).every((input) => input.value.trim() === "");
+  const itemEmpty = (item) => Array.from(item.querySelectorAll("[data-guarantee-field]")).every((input) => input.value.trim() === "");
+  for (const guarantee of directorsGuarantees) {
+    let row;
+    if (!box("addDirectorsAdvance")) {
+      row = advanceRows()[0];
+    } else {
+      const rows = Array.from(advanceRows());
+      row = rows.find((candidate) => nameBox(candidate).value.trim() === guarantee.name) ?? rows.find(rowEmpty);
+      if (!row && rows.length < MAX_DIRECTORS_ADVANCES) {
+        box("addDirectorsAdvance").click();
+        row = Array.from(advanceRows()).at(-1);
+      }
+    }
+    if (!row) continue;
+    if (nameBox(row)) nameBox(row).value = oneLine(guarantee.name);
+    const disclosure = row.querySelector(".directors-guarantee");
+    const item =
+      Array.from(row.querySelectorAll(".directors-guarantee-item")).find(itemEmpty) ??
+      window.accountsFormSections.addGuaranteeItem(disclosure);
+    const field = (name) => item.querySelector(`[data-guarantee-field="${name}"]`);
+    field("terms").value = oneLine(guarantee.terms);
+    field("maximumLiability").value = String(guarantee.maximumLiability);
+    field("amountPaid").value = guarantee.amountPaid === undefined ? "" : String(guarantee.amountPaid);
+    disclosure.open = true;
+    taken.push(guarantee);
+  }
+  return taken;
+}
+
+// Fill a repeated list's rows with the items as filed, adding a row for each item past the first.
+function fillRepeatedRows(listId, items) {
+  const list = box(listId);
+  items.forEach((item, index) => {
+    const row = list.querySelectorAll(".repeated-row")[index] ?? window.accountsFormSections.addRepeatedRow(list);
+    for (const [field, value] of Object.entries(item)) {
+      const target = row.querySelector(`[data-row-field="${field}"]`);
+      if (target) target.value = typeof value === "number" ? String(value) : oneLine(value);
+    }
+  });
+}
+
+// Fill the small company form's Other notes boxes with the Schedule 1 notes as filed.
+function fillScheduleOneNotes(scheduleOne) {
+  if (!scheduleOne || !box("scheduleOneNotesSection")) return;
+  if (scheduleOne.creditorsAfterFiveYears !== undefined) box("creditorsAfterFiveYears").value = String(scheduleOne.creditorsAfterFiveYears);
+  if (scheduleOne.securedDebts) fillRepeatedRows("securedDebtRows", scheduleOne.securedDebts);
+  if (scheduleOne.exceptionalItems) fillRepeatedRows("exceptionalItemRows", scheduleOne.exceptionalItems);
+  if (scheduleOne.eventsAfterPeriod) box("eventsAfterPeriod").value = scheduleOne.eventsAfterPeriod;
+  if (scheduleOne.parentUndertaking) {
+    box("parentUndertakingName").value = oneLine(scheduleOne.parentUndertaking.name);
+    box("parentUndertakingOffice").value = oneLine(scheduleOne.parentUndertaking.registeredOffice ?? "");
+  }
+  if (scheduleOne.relatedPartyTransactions) fillRepeatedRows("relatedPartyRows", scheduleOne.relatedPartyTransactions);
+  if (scheduleOne.dividends) {
+    box("dividendsDeclared").value = String(scheduleOne.dividends.declared);
+    box("dividendsUnpaid").value =
+      scheduleOne.dividends.unpaidAtPeriodEnd === undefined ? "" : String(scheduleOne.dividends.unpaidAtPeriodEnd);
+  }
+}
+
 // Fill each note into the form's boxes as filed, and answer the titles of the notes whose facts the
 // document carries and does not give, with the advance rows the document holds and the form took.
 // Each form has the boxes for every note its builder writes.
 function fillNotes(notes) {
   const policyFields = Object.keys(notes.policies);
   for (const field of policyFields) box(field).value = notes.policies[field];
-  if (policyFields.some((field) => field !== "accountingPolicies") && box("morePolicies")) box("morePolicies").open = true;
+  const morePolicies = policyFields.filter((field) => field !== "accountingPolicies" && field !== "goingConcernStatement");
+  if (morePolicies.length && box("morePolicies")) box("morePolicies").open = true;
+  fillGoingConcern(notes.goingConcern);
 
   if (notes.controllingParty?.name) {
     box("controllingPartyNamed").checked = true;
@@ -712,15 +1072,19 @@ function fillNotes(notes) {
       if (advanceBox) advanceBox.value = typeof value === "string" ? oneLine(value) : String(value);
     }
   });
-  // A filleted copy has no directors' report, so a director an advance names may be missing from the list.
-  if (box("directors") && advancesFilled.length) {
+  const guaranteesTaken = fillDirectorsGuarantees(notes.directorsGuarantees, advanceRows);
+  // A filleted copy has no directors' report, so a director an advance or a guarantee names may be missing from the list.
+  const namedDirectors = [...advancesFilled, ...guaranteesTaken].map((row) => row.name);
+  if (box("directors") && namedDirectors.length) {
     const directors = box("directors")
       .value.split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
-    const missing = advancesFilled.map((advance) => advance.name).filter((name) => !directors.includes(name));
+    const missing = namedDirectors.filter((name) => !directors.includes(name));
     if (missing.length) box("directors").value = [...directors, ...new Set(missing)].join("\n");
   }
+
+  fillCommitments(notes.commitments);
 
   if (notes.intangibleAssetNote) {
     box("includeIntangibleAssetNote").checked = true;
@@ -733,15 +1097,18 @@ function fillNotes(notes) {
     for (const [year, value] of Object.entries(notes.taxNote)) box(`${year}Tax`).value = String(value);
   }
 
+  fillScheduleOneNotes(notes.scheduleOne);
+
   // A dormant micro-entity's share capital note comes back through the books mapping, into its own boxes.
   if (notes.shareCapital && box("includeShareCapitalNote")) {
     box("includeShareCapitalNote").checked = true;
     box("shareCapitalClass").value = notes.shareCapital.shareClass;
     box("shareCapitalNominalValue").value = String(notes.shareCapital.nominalValue);
   }
+  const guaranteesLeft = guaranteesTaken.length < notes.directorsGuarantees.length;
   return {
     toEnter: Object.keys(NOTE_TITLE)
-      .filter((note) => notes.unreadable.includes(note))
+      .filter((note) => notes.unreadable.includes(note) || (note === "directorsGuarantees" && guaranteesLeft))
       .map((note) => NOTE_TITLE[note]()),
     advanceRows: { filed: notes.directorsAdvances.length, taken: rowsTaken },
   };

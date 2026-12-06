@@ -119,6 +119,14 @@ describe("billingActivityCheckoutPost", () => {
     expect(body.checkoutUrl).toBe("https://checkout.stripe.com/c/pay/cs_test_activity_123");
   });
 
+  test("asks Stripe with an idempotency key of the session's parameters, which name the filing, and the minute", async () => {
+    await ingestHandler(buildEventWithToken(validToken, buildBody()));
+
+    const [params, options] = mockCheckoutSessionsCreate.mock.calls[0];
+    expect(params.metadata).toMatchObject({ activityId: "file-confirmation-statement" });
+    expect(options.idempotencyKey).toMatch(/^checkout:[0-9a-f]{40}:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+  });
+
   test("creates a payment-mode checkout session carrying activityId, subjectKey and the hashed sub", async () => {
     const event = buildEventWithToken(validToken, buildBody());
     await ingestHandler(event);

@@ -208,10 +208,12 @@ export default Ajv2020Stub;`,
         if (!stubbed.has(args.path)) return null;
         return { path: args.path, namespace: "ajv-absent" };
       });
+      // The precompiled validators require ajv's runtime helpers (ucs2length for a string length
+      // limit), which only the ajv that diya-gl depends on carries; the repository's own ajv is v6.
       pluginBuild.onLoad({ filter: /.*/, namespace: "ajv-absent" }, (args) => ({
         contents: stubSources[args.path],
         loader: "js",
-        resolveDir: ROOT,
+        resolveDir: PACKAGE_DIR,
       }));
     },
   };
@@ -242,7 +244,7 @@ import { readFileSync } from "node:fs";
 import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { calculateFromDiyaGl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js";
 import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
-import { ct600FiguresFromResults, smallCompanyProfitAndLossFromPublishedAccount } from "./app/services/ct600Figures.js";
+import { ct600FiguresFromResults } from "./app/services/ct600Figures.js";
 import { smallCompanyAccountsFromResults } from "./app/services/smallCompanyAccountsFromResults.js";
 import { microEntityAccountsFromResults } from "./app/services/microEntityAccountsFromResults.js";
 export { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
@@ -263,8 +265,7 @@ function calculatedResultsFor(book, lines, taxData) {
 }
 export async function ct600FiguresFromBook(book, lines) {
   const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));
-  const profitAndLoss = { currentYear: smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]) };
-  return ct600FiguresFromResults(results, { profitAndLoss });
+  return ct600FiguresFromResults(results, { profitAndLoss: {} });
 }
 export async function smallCompanyAccountsFromBook(book, lines) {
   const results = calculatedResultsFor(book, lines, await loadTaxDataForBook(book));

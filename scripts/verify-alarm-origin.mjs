@@ -117,8 +117,8 @@ export function evaluateAlarmHistory({ alarmName, startIso, endIso, historyItems
 
 /**
  * Pages through DescribeAlarmHistory for the exact alarm name and window
- * claimed. AlarmTypes covers both a metric alarm and a composite
- * ("-stack-health") alarm, since either can be the one an issue names.
+ * claimed. AlarmTypes covers both a metric alarm and a composite alarm,
+ * since an open issue can name either.
  */
 export async function fetchAlarmHistory({ alarmName, region, startIso, endIso }) {
   const client = new CloudWatchClient({ region });

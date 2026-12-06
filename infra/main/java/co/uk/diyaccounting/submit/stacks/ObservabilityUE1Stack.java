@@ -35,6 +35,7 @@ import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
 import software.amazon.awscdk.services.budgets.CfnBudget;
 import software.amazon.awscdk.services.budgets.CfnBudgetsAction;
+import software.amazon.awscdk.services.events.CfnRule;
 import software.amazon.awscdk.services.events.EventBus;
 import software.amazon.awscdk.services.events.EventPattern;
 import software.amazon.awscdk.services.events.IEventBus;
@@ -329,7 +330,7 @@ public class ObservabilityUE1Stack extends Stack {
 
         bedrockBudgetAlertsTopic.addSubscription(new LambdaSubscription(budgetAlertForwardLambda.ingestLambda));
 
-        Lambda.stackHealthAlarm(this, props.resourceNamePrefix(), "obs-ue1", List.of(budgetAlertForwardLambda));
+        Lambda.stackAlarms(this, props.resourceNamePrefix(), "obs-ue1", List.of(budgetAlertForwardLambda));
 
         cfnOutput(this, "BedrockBudgetAlertForwardLambdaArn", budgetAlertForwardLambda.ingestLambda.getFunctionArn());
         infof(
@@ -366,6 +367,45 @@ public class ObservabilityUE1Stack extends Stack {
                     .targets(List.of(
                             new software.amazon.awscdk.services.events.targets.EventBus(trustedEventDefaultBus)))
                     .build();
+        }
+
+        // ============================================================================
+        // Security detections: global-service CloudTrail events
+        // ============================================================================
+        // EventBridge receives a CloudTrail event only in the Region of the call, and global
+        // services (IAM, console sign-in) deliver theirs here. Each CIS detector's rule is repeated
+        // in this Region and forwards its matches to the eu-west-2 default bus, where
+        // SecurityDetectionStack's rule of the same name writes them to the detections log group.
+        // One role puts events on that bus for every rule.
+        if (Boolean.parseBoolean(props.cloudTrailEnabled())) {
+            IEventBus detectionsDefaultBus = EventBus.fromEventBusArn(
+                    this,
+                    props.resourceNamePrefix() + "-DetectionsDefaultBus",
+                    "arn:aws:events:eu-west-2:" + this.getAccount() + ":event-bus/default");
+            Role detectionsForwardRole = Role.Builder.create(
+                            this, props.resourceNamePrefix() + "-DetectionsForwardRole")
+                    .assumedBy(new ServicePrincipal("events.amazonaws.com"))
+                    .build();
+            for (SecurityDetectionStack.CisControl control : SecurityDetectionStack.CIS_CONTROLS) {
+                Rule forwardRule = Rule.Builder.create(
+                                this, props.resourceNamePrefix() + "-DetectForward-" + control.slug())
+                        .ruleName(SecurityDetectionStack.detectionRuleName(
+                                props.resourceNamePrefix(), "cis-" + control.slug()))
+                        .description("Forward the CloudTrail events the cis-" + control.slug()
+                                + " security metric filter counts to the eu-west-2 default event bus")
+                        .eventPattern(
+                                EventPattern.builder().detail(control.detail()).build())
+                        .targets(List.of(new software.amazon.awscdk.services.events.targets.EventBus(
+                                detectionsDefaultBus,
+                                software.amazon.awscdk.services.events.targets.EventBusProps.builder()
+                                        .role(detectionsForwardRole)
+                                        .build())))
+                        .build();
+                if (control.countsReads()) {
+                    ((CfnRule) forwardRule.getNode().getDefaultChild())
+                            .setState("ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS");
+                }
+            }
         }
 
         // ============================================================================

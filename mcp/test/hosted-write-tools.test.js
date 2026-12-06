@@ -99,6 +99,7 @@ describe("the hosted write tools", () => {
       "add_purchase_line",
       "add_bank_line",
       "add_payroll_line",
+      "add_journal_entry",
       "change_line",
       "remove_line",
       "change_payroll_line",
@@ -134,6 +135,12 @@ describe("the hosted write tools", () => {
     expect(listed.add_sale_line.properties.amount.type).toBe("number");
     expect(listed.add_sale_line.properties.taxCode.enum).toEqual(LINE_SCHEMA.properties.taxCode.enum);
     expect(listed.add_sale_line.required.sort()).toEqual(["accountMainID", "amount", "postingDate"]);
+    expect(listed.add_bank_line.required).toEqual(expect.arrayContaining(["debitCreditCode", "bankAccountID", "bankCode"]));
+    expect(listed.add_bank_line.properties.bankCode.enum).toEqual(LINE_SCHEMA.properties["diya-gl:bankCode"].enum);
+    expect(listed.add_payroll_line.required.sort()).toEqual(
+      ["accountMainID", "employeeID", "employeeNI", "grossPay", "incomeTax", "postingDate"].sort(),
+    );
+    expect(Object.keys(listed.add_payroll_line.properties)).not.toContain("netPay");
     expect(listed.remove_line.required).toEqual(["entryNumber"]);
     expect(listed.set_members.properties.members.items.required.sort()).toEqual(["memberID", "name", "shares"]);
   });
@@ -155,6 +162,26 @@ describe("the hosted write tools", () => {
     expect(answer).not.toHaveProperty("lines");
     expect(answer).not.toHaveProperty("book");
     expect(session.cloud.etag).toBe("etag-1111-2");
+  });
+
+  it("add_bank_line takes the bank code and account without the format's prefix and stores them under the format's names", async () => {
+    const session = await openSavedBook(store);
+
+    await HOSTED_WRITE_OVERRIDES.add_bank_line.handler(session, {
+      entryNumber: "TXN-9002",
+      postingDate: "2025-06-20",
+      accountMainID: "1200",
+      amount: 300,
+      debitCreditCode: "D",
+      bankAccountID: "1200",
+      bankCode: "DR",
+      detailComment: "Acme Ltd",
+    });
+
+    const added = session.lines.find((line) => line.entryNumber === "TXN-9002");
+    expect(added).toMatchObject({ "sourceJournalID": "bank", "diya-gl:bankCode": "DR", "diya-gl:bankAccountID": "1200" });
+    expect(added).not.toHaveProperty("bankCode");
+    expect(added).not.toHaveProperty("bankAccountID");
   });
 
   it("a line edit leaves the session as it was when the book changed in the account meanwhile", async () => {
@@ -224,6 +251,70 @@ describe("the hosted write tools", () => {
 
     expect(session.lines).toHaveLength(before - 1);
     expect(store.calls.find((call) => call.method === "PUT").body.change).toEqual({ tool: "remove_line", editCount: 1 });
+  });
+
+  const ACCRUAL = {
+    documentReference: "JNL-101",
+    reason: "March rent, invoiced in April",
+    entryType: "adjusting",
+    postingDate: "2026-03-31",
+    lines: [
+      { entryNumber: "TXN-9101", accountMainID: "5700", debitCreditCode: "D", amount: 600 },
+      { entryNumber: "TXN-9102", accountMainID: "2350", debitCreditCode: "C", amount: 600 },
+    ],
+  };
+
+  async function openSavedBookWithAccrualsAccount() {
+    const session = await openSavedBook(store);
+    session.book.accounts.liabilities["2350"] = { accountMainDescription: "Accruals and deferred income" };
+    return session;
+  }
+
+  it("add_journal_entry marked as an accrual reverses every line on the day after the period end, saved under its own name", async () => {
+    const session = await openSavedBookWithAccrualsAccount();
+
+    const answer = await HOSTED_WRITE_OVERRIDES.add_journal_entry.handler(session, { ...ACCRUAL, accrual: true });
+
+    const entry = session.lines.filter((line) => line.documentReference === "JNL-101");
+    expect(entry.map((line) => line["diya-gl:reverseOn"])).toEqual(["2026-04-01", "2026-04-01"]);
+    expect(entry.map((line) => [line.sourceJournalID, line.entryType, line.detailComment])).toEqual([
+      ["journal", "adjusting", "March rent, invoiced in April"],
+      ["journal", "adjusting", "March rent, invoiced in April"],
+    ]);
+    const puts = store.calls.filter((call) => call.method === "PUT");
+    expect(puts).toHaveLength(1);
+    expect(puts[0].body.change).toEqual({ tool: "add_journal_entry", editCount: 1 });
+    expect(answer.movedFigures.length).toBeGreaterThan(0);
+  });
+
+  it("add_journal_entry not marked as an accrual writes no reversal date", async () => {
+    const session = await openSavedBookWithAccrualsAccount();
+
+    await HOSTED_WRITE_OVERRIDES.add_journal_entry.handler(session, ACCRUAL);
+
+    const entry = session.lines.filter((line) => line.documentReference === "JNL-101");
+    expect(entry).toHaveLength(2);
+    expect(entry.some((line) => "diya-gl:reverseOn" in line)).toBe(false);
+  });
+
+  it("add_journal_entry refuses an entry on an account a register gives its figure, and saves nothing", async () => {
+    const session = await openSavedBookWithAccrualsAccount();
+    const lines = session.lines;
+
+    await expect(
+      HOSTED_WRITE_OVERRIDES.add_journal_entry.handler(session, {
+        ...ACCRUAL,
+        lines: [ACCRUAL.lines[0], { ...ACCRUAL.lines[1], accountMainID: "1200" }],
+      }),
+    ).rejects.toThrow(/the bank workbook gives that account its figure/);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+    expect(session.lines).toBe(lines);
+  });
+
+  it("add_journal_entry takes two or more lines", () => {
+    expect(inputOf("add_journal_entry").safeParse({ ...ACCRUAL, accrual: true }).success).toBe(true);
+    expect(inputOf("add_journal_entry").safeParse({ ...ACCRUAL, lines: [ACCRUAL.lines[0]] }).success).toBe(false);
+    expect(inputOf("add_journal_entry").safeParse({ ...ACCRUAL, entryType: "accrual" }).success).toBe(false);
   });
 
   it("set_dividend sets the company's dividend and saves the book under its own name", async () => {

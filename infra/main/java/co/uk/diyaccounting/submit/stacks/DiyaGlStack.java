@@ -475,7 +475,7 @@ public class DiyaGlStack extends Stack {
                 diyaGlDownloadGetApiLambda,
                 practiceClientBookMovePostApiLambda));
 
-        Lambda.appStackHealthAlarm(this, props.envName(), props.resourceNamePrefix(), "diya-gl", healthCheckedLambdas);
+        Lambda.appStackErrorsAlarm(this, props.envName(), props.resourceNamePrefix(), "diya-gl", healthCheckedLambdas);
 
         cfnOutput(this, "DiyaGlListGetLambdaArn", this.diyaGlListGetLambda.getFunctionArn());
         cfnOutput(this, "DiyaGlVersionGetLambdaArn", this.diyaGlVersionGetLambda.getFunctionArn());

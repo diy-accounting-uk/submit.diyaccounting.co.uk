@@ -112,6 +112,7 @@ const ACCOUNTS_PARAMS = {
     directorsResponsibilities: true,
     microEntityProvisions: true,
   },
+  goingConcernBasis: "going-concern",
 };
 
 const CONFIRMATION_STATEMENT_PARAMS = {
@@ -891,6 +892,42 @@ describe("submit-tools", () => {
       await expect(renderMicroEntityAccounts(session, params)).rejects.toThrow("microEntityProvisions");
     });
 
+    it("refuses without the director's going concern answer, and sends a material uncertainty in the director's words", async () => {
+      const { goingConcernBasis, ...unanswered } = ACCOUNTS_PARAMS;
+      expect(goingConcernBasis).toBe("going-concern");
+      await expect(renderMicroEntityAccounts(session, unanswered)).rejects.toThrow(
+        "render_micro_entity_accounts_sandbox requires goingConcernBasis",
+      );
+
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, RENDER_MICRO_ENTITY_ACCOUNTS_RESPONSE));
+      vi.stubGlobal("fetch", mockFetch);
+      await renderMicroEntityAccounts(session, {
+        ...ACCOUNTS_PARAMS,
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "The only customer ends its contract in March.",
+      });
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toMatchObject({
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "The only customer ends its contract in March.",
+      });
+    });
+
+    it("sends accounts not prepared on the going concern basis with the reason and the basis used", async () => {
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, RENDER_MICRO_ENTITY_ACCOUNTS_RESPONSE));
+      vi.stubGlobal("fetch", mockFetch);
+      await renderMicroEntityAccounts(session, {
+        ...ACCOUNTS_PARAMS,
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The company is to be wound up.",
+        goingConcernPreparationBasis: "A break-up basis.",
+      });
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toMatchObject({
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The company is to be wound up.",
+        goingConcernPreparationBasis: "A break-up basis.",
+      });
+    });
+
     it("still requires companyNumber when clientId is given, since the preview route never reads it", async () => {
       const withoutCompanyNumber = { ...ACCOUNTS_PARAMS };
       delete withoutCompanyNumber.companyNumber;
@@ -962,6 +999,7 @@ describe("submit-tools", () => {
       smallCompany: {
         principalActivity: "Building",
         accountingPolicies: "Cost",
+        goingConcernBasis: "going-concern",
         directors: ["A Director"],
         balanceSheet: { currentYear: { fixedAssets: 1 } },
         profitAndLoss: { currentYear: { turnover: 1 } },
@@ -1049,7 +1087,18 @@ describe("submit-tools", () => {
       ],
     };
     const DORMANT = { dormant: true, dormantTradingStatus: "neverTraded", shareClass: "ordinaryShares", nominalValue: 1 };
-    const MICRO_OPTIONAL = { ...OPTIONAL_FIELDS, ...LANGUAGE_AND_ADVANCES, ...DORMANT };
+    const MICRO_OPTIONAL = {
+      ...OPTIONAL_FIELDS,
+      ...LANGUAGE_AND_ADVANCES,
+      ...DORMANT,
+      goingConcernStatement: "The judgements the directors made.",
+      goingConcernPreparationBasis: "A break-up basis.",
+      commitments: {
+        financialCommitments: [{ description: "A three-year software licence.", amount: 3600 }],
+        capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
+      },
+      directorsGuarantees: [{ name: "A Director", terms: "A lease the director signed.", maximumLiability: 12000 }],
+    };
     const SMALL_OPTIONAL = { ...OPTIONAL_FIELDS, documentLanguage: LANGUAGE_AND_ADVANCES.documentLanguage };
     const SMALL = {
       ...ACCOUNTS_PARAMS,
@@ -1063,6 +1112,7 @@ describe("submit-tools", () => {
       smallCompany: {
         principalActivity: "Building",
         accountingPolicies: "Cost",
+        goingConcernBasis: "going-concern",
         directors: ["A Director"],
         balanceSheet: { currentYear: { fixedAssets: 1 } },
         profitAndLoss: { currentYear: { turnover: 1 } },
@@ -1156,6 +1206,69 @@ describe("submit-tools", () => {
         const body = await bodyOf(handler, parsed);
         expect(body.smallCompany.directorsAdvances).toEqual(LANGUAGE_AND_ADVANCES.directorsAdvances);
         expect(body).not.toHaveProperty("directorsAdvances");
+      },
+    );
+
+    it.each(["render_small_company_accounts_sandbox", "submit_small_company_accounts_sandbox"])(
+      "%s takes the Schedule 1 notes and the three Format 1 lines, and sends them in a body the render route accepts",
+      async (name) => {
+        const { extractAndValidateAccountsParameters } = await import("../../app/functions/companies-house/companiesHouseAccountsPost.js");
+        const zeroBalanceSheet = Object.fromEntries(
+          Object.keys(TOOLS[name].inputSchema.smallCompany.shape.balanceSheet.shape.currentYear.shape).map((line) => [line, 0]),
+        );
+        const notes = {
+          creditorsAfterFiveYears: 200,
+          securedDebts: [{ line: "creditorsAfterOneYear", amount: 300, security: "A fixed charge over the van" }],
+          exceptionalItems: [{ line: "administrativeExpenses", description: "A one-off cost of moving premises", amount: 300 }],
+          eventsAfterPeriod: "The company signed a lease on new premises",
+          parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds" },
+          relatedPartyTransactions: [{ relationship: "A director", description: "Rent paid at market rate", amount: 6000 }],
+          dividends: { declared: 400, unpaidAtPeriodEnd: 100 },
+        };
+        const currentYear = {
+          turnover: 1000,
+          costOfSales: 0,
+          grossProfit: 1000,
+          distributionCosts: 100,
+          administrativeExpenses: 300,
+          otherOperatingIncome: 50,
+          operatingProfit: 650,
+          interestReceivable: 0,
+          interestPayable: 50,
+          profitBeforeTax: 600,
+          tax: 0,
+          profit: 600,
+        };
+        const closingBalanceSheet = {
+          ...zeroBalanceSheet,
+          creditorsAfterOneYear: 500,
+          profitAndLossAccount: -500,
+          capitalAndReserves: -500,
+        };
+        const smallCompany = {
+          ...SMALL.smallCompany,
+          ...notes,
+          balanceSheet: { currentYear: closingBalanceSheet, priorYear: closingBalanceSheet },
+          profitAndLoss: { currentYear },
+        };
+        const parsed = z.object(TOOLS[name].inputSchema).parse({ ...SMALL, ...FILING, smallCompany });
+        expect(parsed.smallCompany).toMatchObject(notes);
+        expect(parsed.smallCompany.profitAndLoss.currentYear).toEqual(currentYear);
+        const handler = name.startsWith("render") ? renderSmallCompanyAccounts : submitSmallCompanyAccounts;
+        const body = await bodyOf(handler, parsed);
+        expect(body.smallCompany).toMatchObject({ ...notes, profitAndLoss: { currentYear } });
+        const { clientId, codesEntryId, ...routeBody } = body;
+        expect([clientId, codesEntryId].filter(Boolean)).toHaveLength(name.startsWith("submit") ? 2 : 0);
+        const errors = [];
+        const accounts = extractAndValidateAccountsParameters(
+          { body: JSON.stringify({ ...routeBody, companyNumber: ACCOUNTS_PARAMS.companyNumber }) },
+          errors,
+          { requireCompanyAuthCode: false },
+        );
+        expect(errors).toEqual([]);
+        expect(accounts.creditorsAfterFiveYears).toBe(200);
+        expect(accounts.dividends).toEqual({ declared: 400, unpaidAtPeriodEnd: 100 });
+        expect(accounts.profitAndLoss.current).toMatchObject({ distributionCosts: 100, otherOperatingIncome: 50, interestPayable: 50 });
       },
     );
 
@@ -1423,6 +1536,7 @@ describe("submit-tools", () => {
       smallCompany: {
         principalActivity: "Building",
         accountingPolicies: "Cost",
+        goingConcernBasis: "going-concern",
         directors: ["A Director"],
         balanceSheet: { currentYear: { fixedAssets: 1 } },
         profitAndLoss: { currentYear: { turnover: 1 } },
@@ -1446,6 +1560,14 @@ describe("submit-tools", () => {
     it("refuses a render without a small-company statement accepted", async () => {
       const params = { ...SMALL_PARAMS, statementsAccepted: { ...SMALL_PARAMS.statementsAccepted, smallCompaniesRegime: false } };
       await expect(renderSmallCompanyAccounts(session, params)).rejects.toThrow("smallCompaniesRegime");
+    });
+
+    it("refuses a render without the director's going concern answer", async () => {
+      const { goingConcernBasis, ...unanswered } = SMALL_PARAMS.smallCompany;
+      expect(goingConcernBasis).toBe("going-concern");
+      await expect(renderSmallCompanyAccounts(session, { ...SMALL_PARAMS, smallCompany: unanswered })).rejects.toThrow(
+        "render_small_company_accounts_sandbox requires smallCompany.goingConcernBasis",
+      );
     });
 
     it("submits with the codes entry id and a clientId in place of companyNumber", async () => {

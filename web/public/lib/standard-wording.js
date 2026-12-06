@@ -33,12 +33,6 @@ export const STANDARD_WORDINGS = {
       text: "These financial statements have been prepared under the historical cost convention and in accordance with FRS 102 section 1A, the small entities regime.",
     },
   ],
-  goingConcernStatement: [
-    {
-      label: useStandard,
-      text: "The directors have assessed the company's ability to continue as a going concern and consider the going concern basis appropriate.",
-    },
-  ],
   revenueRecognitionPolicy: [
     { label: useStandard, text: "Turnover is the value of goods and services supplied in the period, excluding VAT and trade discounts." },
   ],

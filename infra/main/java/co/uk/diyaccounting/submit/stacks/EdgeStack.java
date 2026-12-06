@@ -230,6 +230,9 @@ public class EdgeStack extends Stack {
         // a silent default would deploy the scan detector on a stale image without anyone asking.
         String baseImageTag();
 
+        /** The account that holds the analytics lake and the CloudFront access logs destination. */
+        String lakeAccount();
+
         // Comma-separated IPv4/IPv6 addresses for the manual WAF block list (phase 9.3), read from
         // cdk-application/cdk.json's wafManualBlockIps context key. Defaults to empty: no address is
         // blocked until an operator adds one following
@@ -434,55 +437,79 @@ public class EdgeStack extends Stack {
                         .override(true)
                         .build());
 
+        // The CORS and security headers of the web pages, shared by the web policy and the
+        // policy of the test reports and developer docs.
+        ResponseHeadersCorsBehavior webCors = ResponseHeadersCorsBehavior.builder()
+                .accessControlAllowCredentials(false)
+                .accessControlAllowHeaders(List.of("*"))
+                .accessControlAllowMethods(List.of("GET", "HEAD", "OPTIONS"))
+                .accessControlAllowOrigins(
+                        List.of(props.sharedNames().publicBaseUrl.replaceAll("/$", "")))
+                .accessControlExposeHeaders(List.of())
+                .accessControlMaxAge(software.amazon.awscdk.Duration.seconds(600))
+                .originOverride(true)
+                .build();
+        ResponseSecurityHeadersBehavior webSecurityHeaders = ResponseSecurityHeadersBehavior.builder()
+                .contentSecurityPolicy(ResponseHeadersContentSecurityPolicy.builder()
+                        .contentSecurityPolicy(webContentSecurityPolicyUntilFrameAncestors
+                                + "frame-ancestors 'none'; "
+                                + "form-action 'self';")
+                        .override(true)
+                        .build())
+                .strictTransportSecurity(ResponseHeadersStrictTransportSecurity.builder()
+                        .accessControlMaxAge(software.amazon.awscdk.Duration.days(365))
+                        .includeSubdomains(true)
+                        .override(true)
+                        .build())
+                .contentTypeOptions(ResponseHeadersContentTypeOptions.builder()
+                        .override(true)
+                        .build())
+                .frameOptions(ResponseHeadersFrameOptions.builder()
+                        .frameOption(HeadersFrameOption.DENY)
+                        .override(true)
+                        .build())
+                .referrerPolicy(ResponseHeadersReferrerPolicy.builder()
+                        .referrerPolicy(
+                                software.amazon.awscdk.services.cloudfront.HeadersReferrerPolicy
+                                        .STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
+                        .override(true)
+                        .build())
+                .xssProtection(ResponseHeadersXSSProtection.builder()
+                        .protection(true)
+                        .modeBlock(true)
+                        .override(true)
+                        .build())
+                .build();
+
         // Define a custom Response Headers Policy with CSP that allows AWS RUM client + dataplane
         ResponseHeadersPolicy webResponseHeadersPolicy = ResponseHeadersPolicy.Builder.create(
                         this, props.resourceNamePrefix() + "-WHP")
                 .responseHeadersPolicyName(props.resourceNamePrefix() + "-whp")
                 .comment("CORS + security headers with CSP allowing CloudWatch RUM client & dataplane")
-                .corsBehavior(ResponseHeadersCorsBehavior.builder()
-                        .accessControlAllowCredentials(false)
-                        .accessControlAllowHeaders(List.of("*"))
-                        .accessControlAllowMethods(List.of("GET", "HEAD", "OPTIONS"))
-                        .accessControlAllowOrigins(
-                                List.of(props.sharedNames().publicBaseUrl.replaceAll("/$", "")))
-                        .accessControlExposeHeaders(List.of())
-                        .accessControlMaxAge(software.amazon.awscdk.Duration.seconds(600))
-                        .originOverride(true)
-                        .build())
-                .securityHeadersBehavior(ResponseSecurityHeadersBehavior.builder()
-                        .contentSecurityPolicy(ResponseHeadersContentSecurityPolicy.builder()
-                                .contentSecurityPolicy(webContentSecurityPolicyUntilFrameAncestors
-                                        + "frame-ancestors 'none'; "
-                                        + "form-action 'self';")
-                                .override(true)
-                                .build())
-                        .strictTransportSecurity(ResponseHeadersStrictTransportSecurity.builder()
-                                .accessControlMaxAge(software.amazon.awscdk.Duration.days(365))
-                                .includeSubdomains(true)
-                                .override(true)
-                                .build())
-                        .contentTypeOptions(ResponseHeadersContentTypeOptions.builder()
-                                .override(true)
-                                .build())
-                        .frameOptions(ResponseHeadersFrameOptions.builder()
-                                .frameOption(HeadersFrameOption.DENY)
-                                .override(true)
-                                .build())
-                        .referrerPolicy(ResponseHeadersReferrerPolicy.builder()
-                                .referrerPolicy(
-                                        software.amazon.awscdk.services.cloudfront.HeadersReferrerPolicy
-                                                .STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
-                                .override(true)
-                                .build())
-                        .xssProtection(ResponseHeadersXSSProtection.builder()
-                                .protection(true)
-                                .modeBlock(true)
-                                .override(true)
-                                .build())
-                        .build())
+                .corsBehavior(webCors)
+                .securityHeadersBehavior(webSecurityHeaders)
                 // Custom headers for security policies not covered by securityHeadersBehavior
                 .customHeadersBehavior(ResponseCustomHeadersBehavior.builder()
                         .customHeaders(webCustomHeaders)
+                        .build())
+                .build();
+
+        // The test reports under /tests/ and the developer docs under /docs/ stay public; X-Robots-Tag
+        // keeps a search engine from indexing them.
+        List<ResponseCustomHeader> testsAndDocsCustomHeaders = new ArrayList<>(webCustomHeaders);
+        testsAndDocsCustomHeaders.add(ResponseCustomHeader.builder()
+                .header("X-Robots-Tag")
+                .value("noindex")
+                .override(true)
+                .build());
+        ResponseHeadersPolicy testsAndDocsResponseHeadersPolicy = ResponseHeadersPolicy.Builder.create(
+                        this, props.resourceNamePrefix() + "-TestsDocsWHP")
+                .responseHeadersPolicyName(props.resourceNamePrefix() + "-tests-docs-headers")
+                .comment("Security headers as the web pages, noindex, for /tests/ and /docs/")
+                .corsBehavior(webCors)
+                .securityHeadersBehavior(webSecurityHeaders)
+                .customHeadersBehavior(ResponseCustomHeadersBehavior.builder()
+                        .customHeaders(testsAndDocsCustomHeaders)
                         .build())
                 .build();
 
@@ -864,7 +891,7 @@ public class EdgeStack extends Stack {
                 .allowedMethods(AllowedMethods.ALLOW_GET_HEAD_OPTIONS)
                 .originRequestPolicy(OriginRequestPolicy.CORS_S3_ORIGIN)
                 .viewerProtocolPolicy(ViewerProtocolPolicy.REDIRECT_TO_HTTPS)
-                .responseHeadersPolicy(webResponseHeadersPolicy)
+                .responseHeadersPolicy(testsAndDocsResponseHeadersPolicy)
                 .cachePolicy(testsAndDocsCachePolicy)
                 .compress(true)
                 .build();
@@ -1036,22 +1063,31 @@ public class EdgeStack extends Stack {
         // every deployment's distribution. The suffix path below carries no distribution
         // identifier, so every deployment's delivery writes into the same date-partitioned tree
         // and a release doesn't start history over (see CloudFrontAccessLogs' class comment).
-        IBucket analyticsLakeBucket = Bucket.fromBucketName(
-                this,
-                props.resourceNamePrefix() + "-AnalyticsLakeBucketRef",
-                props.sharedNames().analytics.analyticsLakeBucketName);
+        // When the lake is in its own account, that account's LakeLogsStack holds the delivery
+        // destination and its policy, and this delivery names it.
+        String cfAccessLogsDestinationArn;
+        if (props.lakeAccount().equals(this.getAccount())) {
+            IBucket analyticsLakeBucket = Bucket.fromBucketName(
+                    this,
+                    props.resourceNamePrefix() + "-AnalyticsLakeBucketRef",
+                    props.sharedNames().analytics.analyticsLakeBucketName);
 
-        CfnDeliveryDestination cfAccessLogsDestination = new CfnDeliveryDestination(
-                this,
-                props.resourceNamePrefix() + "-CfAccessLogsDestination",
-                CfnDeliveryDestinationProps.builder()
-                        .name(props.resourceNamePrefix() + "-cf-access-logs-dest")
-                        .deliveryDestinationType("S3")
-                        // A bare bucket ARN makes the service prepend AWSLogs/<account>/CloudFront/ to
-                        // every key; the prefix on the ARN keeps the objects under the lake's own path.
-                        .destinationResourceArn(analyticsLakeBucket.getBucketArn() + "/raw/cloudfront")
-                        .outputFormat("parquet")
-                        .build());
+            CfnDeliveryDestination cfAccessLogsDestination = new CfnDeliveryDestination(
+                    this,
+                    props.resourceNamePrefix() + "-CfAccessLogsDestination",
+                    CfnDeliveryDestinationProps.builder()
+                            .name(props.resourceNamePrefix() + "-cf-access-logs-dest")
+                            .deliveryDestinationType("S3")
+                            // A bare bucket ARN makes the service prepend AWSLogs/<account>/CloudFront/ to
+                            // every key; the prefix on the ARN keeps the objects under the lake's own path.
+                            .destinationResourceArn(analyticsLakeBucket.getBucketArn() + "/raw/cloudfront")
+                            .outputFormat("parquet")
+                            .build());
+            cfAccessLogsDestinationArn = cfAccessLogsDestination.getAttrArn();
+        } else {
+            cfAccessLogsDestinationArn = "arn:aws:logs:us-east-1:%s:delivery-destination:%s"
+                    .formatted(props.lakeAccount(), props.sharedNames().analytics.cfAccessLogsDeliveryDestinationName);
+        }
 
         String cfAccessLogsSourceName = props.resourceNamePrefix() + "-cf-access-logs-src";
         CfnDeliverySource cfAccessLogsSource = new CfnDeliverySource(
@@ -1069,7 +1105,7 @@ public class EdgeStack extends Stack {
                 CfnDeliveryProps.builder()
                         // *** must exactly match the Name above ***
                         .deliverySourceName(cfAccessLogsSourceName)
-                        .deliveryDestinationArn(cfAccessLogsDestination.getAttrArn())
+                        .deliveryDestinationArn(cfAccessLogsDestinationArn)
                         // Date only, deliberately no {distributionid}: AWS supports any subset of
                         // its partitioning variables (a distribution ID is not mandatory), and
                         // every deployment's distribution writing to the same date tree is what
@@ -2099,7 +2135,7 @@ public class EdgeStack extends Stack {
                 "Created WAF logging (blocks only), scan-detect Lambda %s subscribed to it, and its burst table %s",
                 wafScanDetectLambda.ingestLambda.getNode().getId(), wafScanBurstsTableName);
 
-        Lambda.appStackHealthAlarm(
+        Lambda.appStackErrorsAlarm(
                 this, props.envName(), props.resourceNamePrefix(), "edge", List.of(wafScanDetectLambda));
 
         cfnOutput(this, "WebAclId", webAcl.getAttrArn());

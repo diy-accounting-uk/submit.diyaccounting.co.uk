@@ -184,7 +184,7 @@ env:
   # app stack reads. Add a job when an app stack starts to read a new env resource. A rename in
   # deploy-environment.yml needs the same change here; a prefix that matches no job waits for the
   # whole run. "deploy observability /" does not match "deploy observability us-east-1 /".
-  ENV_JOBS_READ_BY_APP_STACKS: 'create secrets,verify certificate,deploy identity,deploy activity /,deploy data /,deploy ecr /,deploy ecr us-east-1 /,deploy observability /'
+  ENV_JOBS_READ_BY_APP_STACKS: 'create secrets,verify certificate,deploy identity,deploy activity /,deploy data /,deploy ecr /,deploy ecr us-east-1 /,deploy observability /,deploy lake,copy lake'
 
 jobs:
 
@@ -288,6 +288,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Every role a deployment creates is named after its stacks, "{deployment}-app-...", and the
+      # activity bus takes a diy.submit event only from a role named "{env}-*". A deployment-name
+      # that does not start with the environment's name and a hyphen would publish nothing.
+      - name: Stop a dispatch whose deployment-name is outside its environment
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deployment-name != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_ENVIRONMENT: ${{ needs.params.outputs.github-environment }}
+          DEPLOYMENT_NAME: ${{ needs.params.outputs.deployment-name }}
+        run: |
+          case "$DEPLOYMENT_NAME" in
+            "${TARGET_ENVIRONMENT}-"?*) ;;
+            *)
+              echo "::error::deployment-name '$DEPLOYMENT_NAME' must start with '${TARGET_ENVIRONMENT}-': the activity bus takes events only from roles named ${TARGET_ENVIRONMENT}-*"
+              gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
+              exit 1
+              ;;
+          esac
       # Only ci-set1, ci-set2 and the apex are Cognito callback hosts, so a ci dispatch naming
       # any other set builds stacks whose signed-in probes cannot pass. The whole run is
       # cancelled, because failing one job still lets the probe jobs start.
@@ -915,6 +934,9 @@ jobs:
       && needs.stacks.outputs.deploy-hmrc-result == 'success'
       && needs.stacks.outputs.deploy-hmrc-itsa-result == 'success'
       && needs.stacks.outputs.deploy-hmrc-itsa-property-result == 'success'
+      && needs.stacks.outputs.deploy-hmrc-itsa-reliefs-result == 'success'
+      && needs.stacks.outputs.deploy-hmrc-itsa-add-ons-result == 'success'
+      && needs.stacks.outputs.deploy-hmrc-itsa-accounts-result == 'success'
       && needs.stacks.outputs.deploy-account-result == 'success'
       && needs.stacks.outputs.deploy-edge-result == 'success'
       && needs.stacks.outputs.deploy-publish-result == 'success'

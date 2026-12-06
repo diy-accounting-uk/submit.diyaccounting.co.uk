@@ -67,19 +67,21 @@ export async function deriveMicroEntityAccounts(session) {
  * company's profit and loss lines. The cost of sales (PubP&L!F16) is the raw materials and
  * consumables, the staff costs (MnthP&L!B18+B19+B20) and the depreciation come out of the
  * administrative expenses, and what is left of them is other charges. Interest receivable is other
- * income. Turnover, profit before tax, tax and profit are the small company's own.
+ * income. Other operating income counts in turnover, and the distribution costs and interest payable
+ * in other charges, as the Company Tax Return's accounts section holds them. Profit before tax, tax
+ * and profit are the small company's own.
  * @param {{turnover: number, costOfSales: number, administrativeExpenses: number, interestReceivable: number, profitBeforeTax: number, tax: number, profit: number}} year
  * @param {number} depreciation - the depreciation charge within the costs, whole pounds
  * @param {number} staffCosts - the staff costs within the administrative expenses, whole pounds
  */
 export function microProfitAndLossYear(year, depreciation, staffCosts) {
   return {
-    turnover: year.turnover,
+    turnover: year.turnover + (year.otherOperatingIncome ?? 0),
     otherIncome: year.interestReceivable,
     rawMaterials: year.costOfSales,
     staffCosts,
     depreciation,
-    otherCharges: year.administrativeExpenses - staffCosts - depreciation,
+    otherCharges: year.administrativeExpenses + (year.distributionCosts ?? 0) + (year.interestPayable ?? 0) - staffCosts - depreciation,
     profitBeforeTax: year.profitBeforeTax,
     tax: year.tax,
     profit: year.profit,

@@ -32,6 +32,7 @@ class BackupStackCdkResourceTest {
         nameProps.subDomainName = "submit";
         nameProps.regionName = "eu-west-2";
         nameProps.awsAccount = "972912397388";
+        nameProps.lakeAccount = "972912397388";
         var sharedNames = new SubmitSharedNames(nameProps);
 
         var stack = new BackupStack(
@@ -191,6 +192,7 @@ class BackupStackCdkResourceTest {
         nameProps.subDomainName = "submit";
         nameProps.regionName = "eu-west-2";
         nameProps.awsAccount = "367191799875";
+        nameProps.lakeAccount = "367191799875";
         var sharedNames = new SubmitSharedNames(nameProps);
 
         var stack = new BackupStack(

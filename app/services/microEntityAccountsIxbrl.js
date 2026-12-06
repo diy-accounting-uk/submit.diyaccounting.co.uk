@@ -38,12 +38,15 @@ import {
   renderSigningDirectorFact,
   directorsAdvancesNotes,
   directorsAdvancesProblems,
+  directorsGuaranteesProblems,
   accountsStatusMember,
   accountantsReportPage,
   renderCompanyDescriptionFacts,
   revisionPage,
   companyInformationNote,
   shareNoun,
+  goingConcernParagraphs,
+  commitmentsNotes,
 } from "./accountsIxbrlCommon.js";
 import { recordFigure, recordTable } from "../lib/submissionRecord.js";
 import { accountsText } from "./accountsLanguage.js";
@@ -184,6 +187,11 @@ function withOptionalHeadings(balanceSheetYears) {
  * @param {"ordinaryShares"|"preferenceShares"|"deferredShares"|"otherShares"} [input.shareClass] - required when dormant
  * @param {number} [input.nominalValue] - pounds per share; required when dormant
  * @param {number} input.averageNumberOfEmployees
+ * @param {"going-concern"|"material-uncertainty"|"not-going-concern"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty, or not on it; the accounting policies note states it
+ * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, the reason the company is not a going concern, or the judgements made in the assessment
+ * @param {string} [input.goingConcernPreparationBasis] - the basis accounts not prepared on the going concern basis are prepared on
+ * @param {Array<{name: string, terms: string, maximumLiability: number, amountPaid?: number}>} [input.directorsGuarantees] - each guarantee the company gave for the director who signs, printed with the section 413 note
+ * @param {object} [input.commitments] - financialCommitments, capitalCommitments, guarantees and contingencies, each {description, amount}, and offBalanceSheetArrangements: the notes print the items given
  * @param {string} input.directorName
  * @param {string} input.dateOfApproval - ISO date
  * @param {{originalDateOfApproval: string, nonCompliance: string, amendments: string}} [input.revision] - makes the document revised accounts that replace accounts already filed
@@ -212,7 +220,10 @@ export function buildMicroEntityAccounts(input) {
   const additionalContexts = [];
   const hiddenFacts = [];
 
-  const advancesProblems = directorsAdvancesProblems(input.directorsAdvances ?? []);
+  const advancesProblems = [
+    ...directorsAdvancesProblems(input.directorsAdvances ?? []),
+    ...directorsGuaranteesProblems(input.directorsGuarantees ?? [], { signerName: input.directorName }),
+  ];
   if (advancesProblems.length > 0) throw new Error(advancesProblems.join("; "));
 
   if (profitAndLoss) {
@@ -323,6 +334,9 @@ export function buildMicroEntityAccounts(input) {
     columns.push(refs.priorInstant.slice(1));
   }
 
+  const goingConcern = goingConcernParagraphs(input, refs.current);
+  if (goingConcern) hiddenFacts.push(goingConcern.hiddenFact);
+  const goingConcernHtml = goingConcern ? `\n<h4>${accountsText("Going concern")}</h4>\n${goingConcern.html}` : "";
   const notes = [
     companyInformationNote(input, refs, { entityIdentifierXml, periodXml, additionalContexts }),
     {
@@ -333,7 +347,7 @@ export function buildMicroEntityAccounts(input) {
         accountsText(
           "These financial statements have been prepared in accordance with FRS 105 The Financial Reporting Standard applicable to the Micro-entities Regime.",
         ),
-      )}</p>`,
+      )}</p>${goingConcernHtml}`,
     },
     {
       title: accountsText("Employees"),
@@ -348,6 +362,7 @@ export function buildMicroEntityAccounts(input) {
     ...directorsAdvancesNotes({
       directorNames: [input.directorName],
       directorsAdvances: input.directorsAdvances,
+      directorsGuarantees: input.directorsGuarantees,
       input,
       refs,
       entityIdentifierXml,
@@ -355,6 +370,7 @@ export function buildMicroEntityAccounts(input) {
       additionalContexts,
     }),
   );
+  notes.push(...commitmentsNotes({ commitments: input.commitments, refs, entityIdentifierXml, periodXml, additionalContexts }));
 
   let shareCapitalNote;
   if (input.dormant) {

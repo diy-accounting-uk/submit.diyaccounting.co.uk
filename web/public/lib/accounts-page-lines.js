@@ -101,7 +101,7 @@ export const SMALL_PAGE_LINES = {
       "accounts-line.other-operating-income-hint",
       "Income from the company's operations other than its sales, such as rent received or grants.",
     ),
-    "PL2 4",
+    "PL1 6",
     { thisYear: sheetCell("PubP&L!F8"), lastYear: sheetCell("PubP&L!B8"), workbookLabel: "Investment Grants received" },
   ),
   rawMaterialsConsumables: line(
@@ -145,8 +145,17 @@ export const SMALL_PAGE_LINES = {
     "interestPayable",
     siteText("accounts-line.interest-payable", "Interest payable and similar expenses"),
     siteText("accounts-line.interest-payable-hint", "Interest the company paid on loans and overdrafts."),
-    "PL2 14",
+    "PL1 12",
     { thisYear: sheetCell("PubP&L!E38"), lastYear: sheetCell("PubP&L!A38"), workbookLabel: "Bank Interest Paid" },
+  ),
+  distributionCosts: line(
+    "distributionCosts",
+    siteText("accounts-line.distribution-costs", "Distribution costs"),
+    siteText(
+      "accounts-line.distribution-costs-hint",
+      "The costs of selling and delivering the company's goods and services, such as carriage and advertising.",
+    ),
+    "PL1 4",
   ),
   tradeDebtors: line(
     "tradeDebtors",
@@ -207,3 +216,7 @@ export const SMALL_PAGE_LINES = {
     "BS1 I",
   ),
 };
+
+// Other operating income and interest payable are lines of both formats, numbered by each.
+SMALL_PAGE_LINES.otherOperatingIncome.referenceInFormat2 = "PL2 4";
+SMALL_PAGE_LINES.interestPayable.referenceInFormat2 = "PL2 14";

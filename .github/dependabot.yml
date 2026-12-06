@@ -44,3 +44,9 @@ updates:
         update-types:
           - "minor"
           - "patch"
+  - package-ecosystem: docker
+    directories:
+      - "/"
+      - "/mcp"
+    schedule:
+      interval: "monthly"

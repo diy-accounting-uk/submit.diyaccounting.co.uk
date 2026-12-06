@@ -449,7 +449,7 @@ async function continueAfterOAuth() {
   await runRequest(pending, hmrcGrantId);
 }
 
-async function handleTriggerFormSubmission(event) {
+async function requestYearEndSummary(event) {
   event.preventDefault();
   const required = ["nino", "businessId", "taxYear", "accountingPeriodStartDate", "accountingPeriodEndDate"];
   if (!window.formErrors.requireFields(required)) return;
@@ -482,6 +482,9 @@ async function handleTriggerFormSubmission(event) {
 
   await ensureAuthorizedThen({ action: "trigger", criteria });
 }
+
+// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
+const handleTriggerFormSubmission = window.guardOnce(requestYearEndSummary, "triggerBtn");
 
 // One entry's figures as { income, expenses }, leaving out a field that is blank.
 function readEntryFigures(prefix, incomeFields = INCOME_FIELDS, itemisedExpenseFields = ITEMISED_EXPENSE_FIELDS) {
@@ -536,7 +539,7 @@ function buildForeignProperty(figuresByEntry) {
     .filter((entry) => entry.income || entry.expenses);
 }
 
-async function handleAdjustmentSubmit(zeroAdjustments) {
+async function fileAdjustment(zeroAdjustments) {
   const adjustDetails = { nino: triggered.nino, calculationId: triggered.calculationId, taxYear: triggered.taxYear, zeroAdjustments };
   if (!zeroAdjustments) {
     if (window.formErrors.reportMoneyProblems()) return;
@@ -576,9 +579,21 @@ async function handleAdjustmentSubmit(zeroAdjustments) {
   });
 }
 
+// One adjustment at a time: a press of either button while one is in flight does nothing, and both buttons are disabled until it settles.
+const adjustmentButtons = {
+  get disabled() {
+    return document.getElementById("submitAdjustmentBtn").disabled;
+  },
+  set disabled(value) {
+    document.getElementById("submitAdjustmentBtn").disabled = value;
+    document.getElementById("zeroAdjustmentsBtn").disabled = value;
+  },
+};
+const fileAdjustmentOnce = window.guardOnce((zeroAdjustments) => fileAdjustment(zeroAdjustments), adjustmentButtons);
+
 document.getElementById("itsaForeignBsasTriggerForm").addEventListener("submit", handleTriggerFormSubmission);
-document.getElementById("submitAdjustmentBtn").addEventListener("click", () => handleAdjustmentSubmit(false));
-document.getElementById("zeroAdjustmentsBtn").addEventListener("click", () => handleAdjustmentSubmit(true));
+document.getElementById("submitAdjustmentBtn").addEventListener("click", () => fileAdjustmentOnce(false));
+document.getElementById("zeroAdjustmentsBtn").addEventListener("click", () => fileAdjustmentOnce(true));
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("adjustmentResults").style.display = "none";

@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { buildLambdaEvent } from "@app/test-helpers/eventBuilders.js";
 import { setupTestEnv } from "@app/test-helpers/mockHelpers.js";
+import { submissionLockTable } from "@app/test-helpers/submissionLockTable.js";
 
 const mockSend = vi.fn();
 
@@ -485,6 +486,52 @@ describe("the filing route every Companies House form shares", () => {
       "change-of-name",
     );
     expect(response.statusCode).toBe(201);
+  });
+
+  describe("the same filing once at a time", () => {
+    let table;
+
+    beforeEach(() => {
+      table = submissionLockTable();
+      mockSend.mockImplementation(async (command) => {
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        const lockAnswer = table.answer(command, lib);
+        if (lockAnswer) return lockAnswer;
+        if (command instanceof lib.QueryCommand) return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active" }], Count: 1 };
+        return {};
+      });
+    });
+
+    test.each(SHARED_ROUTE_KINDS)(
+      "%s: a second press of the same filing while the first is with Companies House is refused with 409",
+      async (kind) => {
+        expect((await fileCompaniesHouseForm(buildEvent(kind), kind)).statusCode).toBe(201);
+        const second = await fileCompaniesHouseForm(buildEvent(kind), kind);
+        expect(second.statusCode).toBe(409);
+        expect(JSON.parse(second.body)).toMatchObject({ code: "COMPANIES_HOUSE_FILING_IN_PROGRESS" });
+        expect(mockPostToGateway).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    test("a different filing of the same form for the same company goes at once", async () => {
+      expect((await fileCompaniesHouseForm(buildEvent("officer-change"), "officer-change")).statusCode).toBe(201);
+      const another = buildEvent("officer-change", { surname: "MORGAN", dateOfBirth: "1975-02-11" });
+      expect((await fileCompaniesHouseForm(another, "officer-change")).statusCode).toBe(201);
+      expect(mockPostToGateway).toHaveBeenCalledTimes(2);
+    });
+
+    test("the company authentication code is no part of what makes a filing its own", async () => {
+      expect((await fileCompaniesHouseForm(buildEvent("officer-change"), "officer-change")).statusCode).toBe(201);
+      const retyped = buildEvent("officer-change", { companyAuthCode: "ZZ9ZZ9" });
+      expect((await fileCompaniesHouseForm(retyped, "officer-change")).statusCode).toBe(409);
+    });
+
+    test("an envelope the gateway refuses gives the lock back", async () => {
+      mockParseGatewayResponse.mockReturnValueOnce({ errors: [{ code: "9999", text: "Envelope refused" }], statuses: [] });
+      await fileCompaniesHouseForm(buildEvent("officer-change"), "officer-change");
+      expect([...table.locks.values()][0].lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+      expect((await fileCompaniesHouseForm(buildEvent("officer-change"), "officer-change")).statusCode).toBe(201);
+    });
   });
 
   test("every form on the route has a request this test files", () => {

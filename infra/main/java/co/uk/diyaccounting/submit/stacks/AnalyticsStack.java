@@ -25,6 +25,7 @@ import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
 import co.uk.diyaccounting.submit.stacks.analytics.ActivityEventsCompaction;
 import co.uk.diyaccounting.submit.stacks.analytics.AdsCostTables;
+import co.uk.diyaccounting.submit.stacks.analytics.AiVendorRangesTables;
 import co.uk.diyaccounting.submit.stacks.analytics.AlarmStateChangeDelivery;
 import co.uk.diyaccounting.submit.stacks.analytics.AnalyticsDashboard;
 import co.uk.diyaccounting.submit.stacks.analytics.BusinessViews;
@@ -74,6 +75,7 @@ import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.events.targets.FirehoseDeliveryStream;
 import software.amazon.awscdk.services.glue.CfnDatabase;
 import software.amazon.awscdk.services.glue.CfnTable;
+import software.amazon.awscdk.services.iam.ArnPrincipal;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.iam.Role;
@@ -85,6 +87,7 @@ import software.amazon.awscdk.services.logs.RetentionDays;
 import software.amazon.awscdk.services.s3.BlockPublicAccess;
 import software.amazon.awscdk.services.s3.Bucket;
 import software.amazon.awscdk.services.s3.BucketEncryption;
+import software.amazon.awscdk.services.s3.IBucket;
 import software.amazon.awscdk.services.s3.LifecycleRule;
 import software.amazon.awscdk.services.s3.StorageClass;
 import software.amazon.awscdk.services.s3.Transition;
@@ -107,11 +110,12 @@ public class AnalyticsStack extends Stack {
     private static final String ACTIVITY_EVENTS_COMPACTED_PREFIX = "compacted/activity-events/data/";
     private static final String SBOM_ARCHIVE_PREFIX = "archive/security/sbom/";
 
-    public final Bucket lakeBucket;
-    public final Bucket resultsBucket;
+    public final IBucket lakeBucket;
+    public final IBucket resultsBucket;
     public final CfnDeliveryStream activityEventsStream;
     public final CfnDatabase glueDatabase;
     public final CfnWorkGroup workGroup;
+    public final Role pipelineVerifyRole;
 
     @Value.Immutable
     public interface AnalyticsStackProps extends StackProps, SubmitStackProps {
@@ -175,8 +179,19 @@ public class AnalyticsStack extends Stack {
         // The lake holds derived data only. Activity events stay on the EventBridge bus,
         // receipts and bundles stay in DynamoDB with PITR, so nothing here is a system of
         // record and everything can be destroyed with the stack.
-        this.lakeBucket = Bucket.Builder.create(this, prefix + "-AnalyticsLake")
-                .bucketName(sharedNames.analytics.analyticsLakeBucketName)
+        //
+        // The lake bucket's name carries the lake account and the retired name carries this one, so
+        // they are equal when the lake is in this account. When the lake account differs, both
+        // buckets are in its LakeStack and are imported here by name; the bucket under the lake's
+        // construct id keeps that id and the retired name, with no writers, because a change to
+        // either deletes it.
+        var lakeIsInThisAccount =
+                sharedNames.analytics.analyticsLakeBucketName.equals(sharedNames.analytics.retiredLakeBucketName);
+        var lakeBucketHere = Bucket.Builder.create(this, prefix + "-AnalyticsLake")
+                .bucketName(
+                        lakeIsInThisAccount
+                                ? sharedNames.analytics.analyticsLakeBucketName
+                                : sharedNames.analytics.retiredLakeBucketName)
                 .encryption(BucketEncryption.S3_MANAGED)
                 .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
                 .enforceSsl(true)
@@ -185,18 +200,26 @@ public class AnalyticsStack extends Stack {
                 .lifecycleRules(buildLakeLifecycleRules(isProd))
                 .build();
 
-        this.resultsBucket = Bucket.Builder.create(this, prefix + "-AnalyticsResults")
-                .bucketName(sharedNames.analytics.analyticsResultsBucketName)
-                .encryption(BucketEncryption.S3_MANAGED)
-                .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
-                .enforceSsl(true)
-                .removalPolicy(RemovalPolicy.DESTROY)
-                .autoDeleteObjects(true)
-                .lifecycleRules(List.of(LifecycleRule.builder()
-                        .id("expire-query-results")
-                        .expiration(Duration.days(1))
-                        .build()))
-                .build();
+        if (lakeIsInThisAccount) {
+            this.lakeBucket = lakeBucketHere;
+            this.resultsBucket = Bucket.Builder.create(this, prefix + "-AnalyticsResults")
+                    .bucketName(sharedNames.analytics.analyticsResultsBucketName)
+                    .encryption(BucketEncryption.S3_MANAGED)
+                    .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
+                    .enforceSsl(true)
+                    .removalPolicy(RemovalPolicy.DESTROY)
+                    .autoDeleteObjects(true)
+                    .lifecycleRules(List.of(LifecycleRule.builder()
+                            .id("expire-query-results")
+                            .expiration(Duration.days(1))
+                            .build()))
+                    .build();
+        } else {
+            this.lakeBucket = Bucket.fromBucketName(
+                    this, prefix + "-LakeAccountAnalyticsLake", sharedNames.analytics.analyticsLakeBucketName);
+            this.resultsBucket = Bucket.fromBucketName(
+                    this, prefix + "-LakeAccountAnalyticsResults", sharedNames.analytics.analyticsResultsBucketName);
+        }
 
         // ============================================================================
         // Firehose transform Lambda
@@ -235,6 +258,8 @@ public class AnalyticsStack extends Stack {
                 .assumedBy(new ServicePrincipal("firehose.amazonaws.com"))
                 .build();
 
+        // PutObjectAcl: Firehose sets x-amz-acl to bucket-owner-full-control when the lake bucket is
+        // in another account.
         firehoseRole.addToPolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
                 .actions(List.of(
@@ -242,7 +267,8 @@ public class AnalyticsStack extends Stack {
                         "s3:GetBucketLocation",
                         "s3:ListBucket",
                         "s3:ListBucketMultipartUploads",
-                        "s3:PutObject"))
+                        "s3:PutObject",
+                        "s3:PutObjectAcl"))
                 .resources(List.of(this.lakeBucket.getBucketArn(), this.lakeBucket.getBucketArn() + "/*"))
                 .build());
 
@@ -387,7 +413,7 @@ public class AnalyticsStack extends Stack {
                 CloudFrontAccessLogs.CloudFrontAccessLogsProps.builder()
                         .envResourceNamePrefix(prefix)
                         .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
-                        .lakeBucket(this.lakeBucket)
+                        .lakeBucket(lakeIsInThisAccount ? Optional.of(lakeBucketHere) : Optional.empty())
                         .glueDatabaseName(sharedNames.analytics.glueDatabaseName)
                         .glueDatabase(this.glueDatabase)
                         .build());
@@ -422,7 +448,7 @@ public class AnalyticsStack extends Stack {
                         .ecrRepositoryName(sharedNames.ecr.ecrRepositoryName)
                         .build());
 
-        Lambda.stackHealthAlarm(
+        Lambda.stackAlarms(
                 this,
                 prefix,
                 "analytics",
@@ -472,6 +498,15 @@ public class AnalyticsStack extends Stack {
                         .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
                         .build());
         fxRateTables.ratesTable.addResourceDependency(this.glueDatabase);
+
+        var aiVendorRangesTables = new AiVendorRangesTables(
+                this,
+                AiVendorRangesTables.AiVendorRangesTablesProps.builder()
+                        .idPrefix(prefix)
+                        .databaseName(sharedNames.analytics.glueDatabaseName)
+                        .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
+                        .build());
+        aiVendorRangesTables.rangesTable.addResourceDependency(this.glueDatabase);
 
         var ga4Tables = new Ga4Tables(
                 this,
@@ -786,10 +821,14 @@ public class AnalyticsStack extends Stack {
                                 sharedNames.data.mcpSessionsTableName,
                                 sharedNames.data.securityStateTableName,
                                 sharedNames.data.alarmIssueLockTableName))
-                        .dataBucketNames(List.of(
-                                sharedNames.analytics.analyticsLakeBucketName,
-                                sharedNames.analytics.analyticsResultsBucketName,
-                                sharedNames.data.diyaGlBucketName))
+                        // The AWS/S3 object count metric exists only in the bucket's own account.
+                        .dataBucketNames(
+                                lakeIsInThisAccount
+                                        ? List.of(
+                                                sharedNames.analytics.analyticsLakeBucketName,
+                                                sharedNames.analytics.analyticsResultsBucketName,
+                                                sharedNames.data.diyaGlBucketName)
+                                        : List.of(sharedNames.data.diyaGlBucketName))
                         .diyaGlBucketName(sharedNames.data.diyaGlBucketName)
                         .glueDatabaseName(sharedNames.analytics.glueDatabaseName)
                         .athenaWorkGroupName(sharedNames.analytics.athenaWorkGroupName)
@@ -917,9 +956,64 @@ public class AnalyticsStack extends Stack {
                 .build();
 
         // ============================================================================
+        // Pipeline verification: the role verify-analytics-pipeline.yml chains into
+        // ============================================================================
+        // The activity bus takes a diy.submit event only from a role named {env}-* (ActivityStack),
+        // so the end-to-end check publishes its one event as this role. It can put events on the
+        // bus, list and read the lake, and run Athena queries in this stack's workgroup; nothing else.
+        String githubActionsRoleArn =
+                "arn:aws:iam::%s:role/submit-%s-github-actions-role".formatted(this.getAccount(), props.envName());
+        String activityBusArn = "arn:aws:events:%s:%s:event-bus/%s"
+                .formatted(this.getRegion(), this.getAccount(), sharedNames.activity.activityBusName);
+        this.pipelineVerifyRole = Role.Builder.create(this, prefix + "-PipelineVerifyRole")
+                .roleName(sharedNames.analytics.pipelineVerifyRoleName)
+                .maxSessionDuration(Duration.hours(1))
+                .description("Role the analytics pipeline check chains into to publish one probe event and"
+                        + " query it back through Athena")
+                .assumedBy(new ArnPrincipal(githubActionsRoleArn))
+                .build();
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("PutProbeEvent")
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(activityBusArn))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("RunAthenaQueries")
+                .actions(List.of("athena:StartQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults"))
+                .resources(List.of("arn:aws:athena:%s:%s:workgroup/%s"
+                        .formatted(this.getRegion(), this.getAccount(), sharedNames.analytics.athenaWorkGroupName)))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("ReadCatalogue")
+                .actions(List.of("glue:GetDatabase", "glue:GetTable", "glue:GetPartitions"))
+                .resources(List.of(
+                        glueCatalogArn(),
+                        glueDatabaseArn(sharedNames.analytics.glueDatabaseName),
+                        "arn:aws:glue:%s:%s:table/%s/*"
+                                .formatted(
+                                        this.getRegion(), this.getAccount(), sharedNames.analytics.glueDatabaseName)))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("ReadLake")
+                .actions(List.of("s3:GetObject"))
+                .resources(List.of(this.lakeBucket.getBucketArn() + "/*"))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("ListLakeAndResults")
+                .actions(List.of("s3:GetBucketLocation", "s3:ListBucket"))
+                .resources(List.of(this.lakeBucket.getBucketArn(), this.resultsBucket.getBucketArn()))
+                .build());
+        this.pipelineVerifyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("WriteAndReadQueryResults")
+                .actions(List.of("s3:GetObject", "s3:PutObject"))
+                .resources(List.of(this.resultsBucket.getBucketArn() + "/*"))
+                .build());
+
+        // ============================================================================
         // Outputs
         // ============================================================================
         cfnOutput(this, "AnalyticsLakeBucketName", this.lakeBucket.getBucketName());
+        cfnOutput(this, "PipelineVerifyRoleArn", this.pipelineVerifyRole.getRoleArn());
         cfnOutput(this, "AnalyticsResultsBucketName", this.resultsBucket.getBucketName());
         cfnOutput(this, "ActivityEventsDeliveryStreamName", sharedNames.analytics.activityEventsDeliveryStreamName);
         cfnOutput(this, "GlueDatabaseName", sharedNames.analytics.glueDatabaseName);

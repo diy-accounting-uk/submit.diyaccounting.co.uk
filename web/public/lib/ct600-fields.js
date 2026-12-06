@@ -828,6 +828,13 @@ export function periodFieldId(id, part) {
 /** The question that confirms the first accounting period starts on the first day of the accounts. */
 export const FIRST_PERIOD_START_FIELD = "firstPeriodStart";
 
+export const OTHER_PAGES_FIELD = "otherPagesNeeded";
+
+export const OTHER_PAGES_REFUSAL = siteText(
+  "ch.ct600.other-pages-refusal",
+  "Submit does not file a return that needs a supplementary page other than CT600A, or a claim, election or statement sent as a PDF.",
+);
+
 export const FIRST_PERIOD_START_REFUSAL = siteText(
   "ch.ct600.first-period-start-refusal",
   "Submit files a long period when the first accounting period starts on the first day of the accounts.",
@@ -888,6 +895,20 @@ export const CT600_FORM_FIELDS = [
       "Box 4 lists co-operatives, community amateur sports clubs, housing associations and similar types. Most companies answer No.",
     ),
     focus: "companyTypeNo",
+  },
+  {
+    id: OTHER_PAGES_FIELD,
+    section: "company",
+    type: "choice",
+    label: siteText(
+      "ch.ct600.other-pages",
+      "Does the return need a supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF?",
+    ),
+    hint: siteText(
+      "ch.ct600.other-pages-hint",
+      "CT600B to CT600P cover, for example, controlled foreign companies, group and consortium relief, and research and development relief. Submit files CT600A only. Most companies answer No.",
+    ),
+    focus: "otherPagesNeededNo",
   },
   {
     id: "associatedCompanies",
@@ -1581,10 +1602,11 @@ export const MICRO_PROFIT_AND_LOSS_FIELDS = [
     reference: "μPL G",
     termSource: REGULATIONS_URL,
     source: {
-      thisYear: sheetCell("PubP&L!F50"),
+      thisYear: sheetCell("CorporationTax!K35"),
       lastYear: sheetCell("PubP&L!B50"),
-      workbookLabel: "Corporation tax",
-      differenceNote: 'The spreadsheet calls this "Corporation tax". The format calls it "Tax".',
+      workbookLabel: "Corporation Tax chargeable",
+      differenceNote:
+        'The return takes the Corporation Tax chargeable on this period\'s profit (CorporationTax!K35). The profit and loss account\'s "Corporation tax" (PubP&L!F50) adds any deferred tax. The format calls it "Tax".',
     },
   },
 ];
@@ -1747,10 +1769,11 @@ export const PROFIT_AND_LOSS_FIELDS = [
     reference: "PL1 13",
     termSource: REGULATIONS_URL,
     source: {
-      thisYear: sheetCell("PubP&L!F50"),
+      thisYear: sheetCell("CorporationTax!K35"),
       lastYear: sheetCell("PubP&L!B50"),
-      workbookLabel: "Corporation tax",
-      differenceNote: 'The spreadsheet calls this "Corporation tax". The format calls it "Tax on profit or loss".',
+      workbookLabel: "Corporation Tax chargeable",
+      differenceNote:
+        'The return takes the Corporation Tax chargeable on this period\'s profit (CorporationTax!K35). The profit and loss account\'s "Corporation tax" (PubP&L!F50) adds any deferred tax. The format calls it "Tax on profit or loss".',
     },
   },
 ];
@@ -2195,6 +2218,70 @@ export const ACCOUNTS_TEXT_FIELDS = [
   },
 ];
 
+// The going concern question the accounts forms ask: the accounts state the director's answer in
+// the accounting policies note, so the accounts sent with a return do too.
+export const GOING_CONCERN_QUESTION = {
+  id: "goingConcernBasis",
+  label: siteText(
+    "ch.ct600.going-concern",
+    "Can the company keep going for at least 12 months from the day the directors approve these accounts?",
+  ),
+  hint: siteText("ch.ct600.going-concern-hint", "The accounts state the director's answer."),
+};
+
+export const GOING_CONCERN_ANSWERS = [
+  {
+    value: "going-concern",
+    id: "goingConcernBasisYes",
+    label: siteText("ch.ct600.going-concern-yes", "Yes. The accounts are prepared on the going concern basis."),
+  },
+  {
+    value: "material-uncertainty",
+    id: "goingConcernBasisUncertain",
+    label: siteText(
+      "ch.ct600.going-concern-uncertain",
+      "There is a material uncertainty about whether it can. The accounts are still prepared on the going concern basis, and describe the uncertainty.",
+    ),
+  },
+  {
+    value: "not-going-concern",
+    id: "goingConcernBasisNot",
+    label: siteText(
+      "ch.ct600.going-concern-not",
+      "No. The directors do not regard the company as a going concern, and the accounts are prepared on another basis. Say why in the going concern statement.",
+    ),
+  },
+];
+
+export const GOING_CONCERN_STATEMENT_FIELD = {
+  id: "goingConcernStatement",
+  label: siteText("ch.ct600.going-concern-statement", "Going concern statement"),
+  hint: siteText(
+    "ch.ct600.going-concern-statement-hint",
+    "With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it. Otherwise leave this empty, or add the judgements the directors made.",
+  ),
+};
+
+export const GOING_CONCERN_PREPARATION_BASIS_FIELD = {
+  id: "goingConcernPreparationBasis",
+  label: siteText("ch.ct600.going-concern-preparation-basis", "Basis of preparation instead of going concern"),
+  hint: siteText(
+    "ch.ct600.going-concern-preparation-basis-hint",
+    "Only when the company is not a going concern: the basis the accounts are prepared on, for example assets at what they are expected to sell for and liabilities at what will be paid.",
+  ),
+};
+
+// The going concern answer as the accounts request carries it.
+function goingConcernOf(values) {
+  const statement = String(values.goingConcernStatement ?? "").trim();
+  const preparationBasis = values.goingConcernBasis === "not-going-concern" ? String(values.goingConcernPreparationBasis ?? "").trim() : "";
+  return {
+    ...(values.goingConcernBasis ? { goingConcernBasis: values.goingConcernBasis } : {}),
+    ...(statement ? { goingConcernStatement: statement } : {}),
+    ...(preparationBasis ? { goingConcernPreparationBasis: preparationBasis } : {}),
+  };
+}
+
 // The fields of the note on advances to directors.
 const DIRECTORS_ADVANCE_IDS = [
   "directorsAdvanceName",
@@ -2384,14 +2471,30 @@ export function microNetAssetsOf(sheet) {
 }
 
 /**
+ * The small company profit and loss lines in the shape the Company Tax Return's accounts section
+ * holds: other operating income, such as grants, counts in turnover as trading income, and the
+ * distribution costs and interest payable count in administrative expenses, so the profit before tax
+ * is the same.
+ * @param {object} year - the small company profit and loss lines
+ */
+export function ct600ProfitAndLossFromSmall(year) {
+  const { distributionCosts = 0, otherOperatingIncome = 0, interestPayable = 0, ...lines } = year;
+  const turnover = year.turnover + otherOperatingIncome;
+  const administrativeExpenses = year.administrativeExpenses + distributionCosts + interestPayable;
+  const grossProfit = turnover - year.costOfSales;
+  return { ...lines, turnover, grossProfit, administrativeExpenses, operatingProfit: grossProfit - administrativeExpenses };
+}
+
+/**
  * A micro-entity's profit and loss account from a small company's: interest receivable is other
  * income, the cost of sales is the raw materials and consumables, and the administrative expenses
- * less the staff costs and the depreciation are other charges.
- * @param {object} year - the small company profit and loss lines
+ * less the staff costs and the depreciation are other charges, after ct600ProfitAndLossFromSmall.
+ * @param {object} smallYear - the small company profit and loss lines
  * @param {number} depreciation - the depreciation written off in the year
  * @param {number} staffCosts - the staff costs within the administrative expenses
  */
-export function microProfitAndLossFromSmall(year, depreciation, staffCosts) {
+export function microProfitAndLossFromSmall(smallYear, depreciation, staffCosts) {
+  const year = ct600ProfitAndLossFromSmall(smallYear);
   return {
     turnover: year.turnover,
     otherIncome: year.interestReceivable,
@@ -2467,6 +2570,7 @@ export function accountsFromValues(values, dateOfIncorporation) {
         ...(includePrior && hasMicroPriorProfitAndLoss(values) ? { priorYear: microProfitAndLossOf(values, "prior") } : {}),
       },
       ...(microDirectorsAdvances ? { directorsAdvances: microDirectorsAdvances } : {}),
+      ...goingConcernOf(values),
     };
   }
   const note = values.includeFixedAssetNote === true ? fixedAssetNoteOf(values) : undefined;
@@ -2496,6 +2600,7 @@ export function accountsFromValues(values, dateOfIncorporation) {
         ...(includePrior ? { priorYear: profitAndLossOf(values, "prior") } : {}),
       },
       ...(note ? { fixedAssetNote: note } : {}),
+      ...goingConcernOf(values),
     },
   };
 }
@@ -2548,6 +2653,7 @@ export function figuresFromValues(values, company, workingSheet) {
     companyNumber: company.companyNumber,
     utr: String(values.utr ?? "").trim(),
     companyType: values.companyType === "yes" ? 1 : 0,
+    ...(values[OTHER_PAGES_FIELD] === "yes" ? { otherPagesNeeded: true } : {}),
     periodStart: values.periodStart,
     periodEnd: values.periodEnd,
     profitAndLoss: profitAndLoss.priorYear
@@ -3113,6 +3219,36 @@ function answerProblems(values, problem) {
     if (micro && SMALL_ONLY_TEXT.has(required)) continue;
     if (isBlank(values[required])) problem(required, message);
   }
+  if (!GOING_CONCERN_ANSWERS.some(({ value }) => value === values.goingConcernBasis)) {
+    problem(
+      "goingConcernBasis",
+      siteText(
+        "ch.accounts.going-concern-required",
+        "Say whether the company can keep going for at least 12 months from the day the directors approve these accounts",
+      ),
+    );
+  } else if (values.goingConcernBasis === "material-uncertainty" && isBlank(values.goingConcernStatement)) {
+    problem(
+      "goingConcernStatement",
+      siteText("ch.accounts.going-concern-describe", "Describe the material uncertainty in the going concern statement"),
+    );
+  } else if (values.goingConcernBasis === "not-going-concern") {
+    if (isBlank(values.goingConcernStatement)) {
+      problem(
+        "goingConcernStatement",
+        siteText(
+          "ch.accounts.not-going-concern-reason",
+          "Say in the going concern statement why the directors do not regard the company as a going concern",
+        ),
+      );
+    }
+    if (isBlank(values.goingConcernPreparationBasis)) {
+      problem(
+        "goingConcernPreparationBasis",
+        siteText("ch.accounts.not-going-concern-basis", "Say the basis the accounts are prepared on instead of going concern"),
+      );
+    }
+  }
   if (!/^\d+$/.test(String(values.averageEmployees ?? "").trim())) {
     problem("averageEmployees", siteText("ch.ct600.problem-employees", "Enter the average number of employees as a whole number"));
   }
@@ -3135,6 +3271,7 @@ function answerProblems(values, problem) {
 export function formProblems(values, { today = new Date().toISOString().slice(0, 10) } = {}) {
   const problems = [];
   const problem = (target, message, refusal = false) => problems.push({ target, message, refusal });
+  if (values[OTHER_PAGES_FIELD] === "yes") problem(OTHER_PAGES_FIELD, OTHER_PAGES_REFUSAL, true);
   amountProblems(values, problem);
   if (regimeOf(values) === "micro") {
     microBalanceSheetProblems(values, problem);
@@ -3263,7 +3400,7 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
         directors: accounts.directors?.length ? accounts.directors : [accounts.directorName].filter(Boolean),
         balanceSheet: accounts.balanceSheet,
         directorsAdvances: accounts.directorsAdvances,
-        profitAndLoss: { currentYear: accounts.profitAndLoss.currentYear },
+        profitAndLoss: { currentYear: ct600ProfitAndLossFromSmall(accounts.profitAndLoss.currentYear) },
         fixedAssetNote: Object.keys(accounts.fixedAssetNote ?? {}).length > 0 ? accounts.fixedAssetNote : undefined,
       },
     }),
@@ -3316,7 +3453,7 @@ function microEntries(figures, accounts, microAccounts) {
   }
   const current = microAccounts.balanceSheet?.currentYear ?? {};
   const micro = qualifiesAsMicroEntity({
-    turnover: accounts.profitAndLoss.currentYear.turnover,
+    turnover: ct600ProfitAndLossFromSmall(accounts.profitAndLoss.currentYear).turnover,
     balanceSheetTotal: (current.fixedAssets ?? 0) + (current.currentAssets ?? 0),
     employees: microAccounts.averageNumberOfEmployees ?? accounts.averageNumberOfEmployees ?? 0,
   });

@@ -455,7 +455,8 @@ function updateGovTestScenarioVisibility() {
 document.getElementById("companyForm").addEventListener("submit", handleCompanySubmit);
 document.getElementById("changeForm").addEventListener("submit", handleChangeSubmit);
 document.getElementById("needsLetter").addEventListener("change", updateLetter);
-document.getElementById("submitFilingBtn").addEventListener("click", handleFile);
+// One filing at a time: a second press while it is on its way does nothing.
+document.getElementById("submitFilingBtn").addEventListener("click", window.guardOnce(handleFile, "submitFilingBtn"));
 document.getElementById("changeBtn").addEventListener("click", () => showView("formView"));
 document.getElementById("startAgainBtn").addEventListener("click", startAgain);
 updateGovTestScenarioVisibility();

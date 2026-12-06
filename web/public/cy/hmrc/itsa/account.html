@@ -1,0 +1,262 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<!-- Built by scripts/build-welsh-pages.mjs from hmrc/itsa/account.html and i18n/cy.toml: edit those and run npm run build:welsh. -->
+<html lang="cy">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Eich cyfrif Treth Incwm - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/account.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/hmrc/itsa/account.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/account.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/hmrc/itsa/account.html" />
+    <link rel="stylesheet" href="../../../submit.css" />
+    <link rel="stylesheet" href="../../../lib/hmrc-field-table.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="../../../lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Neidio i’r prif gynnwys</a>
+    <header>
+      <p class="chrome-fallback"><a href="../../index.html">DIY Accounting Submit</a></p>
+      <h1 data-i18n="itsa-account.your-income-tax-account-0f631a">Eich cyfrif Treth Incwm</h1>
+      <p data-i18n="itsa-account.what-you-owe-hmrc-what-you-70569e" class="subtitle">
+        Beth sydd arnoch i CThEF, beth rydych wedi’i dalu, a sut y defnyddiodd CThEF eich taliadau
+      </p>
+    </header>
+
+    <main id="mainContent">
+      <p
+        data-i18n="itsa-account.status-production-this-reads-your-real-a6b91d"
+        class="hint"
+        data-feature-status="production"
+        role="status"
+        hidden
+      >
+        <strong>Statws: cynhyrchu.</strong> Mae hyn yn darllen eich cofnod go iawn gyda CThEF.
+      </p>
+      <div id="syntheticIndicator" class="synthetic-indicator">
+        <span data-i18n="itsa-account.synthetic-mode-calls-go-to-hmrc-efa44d"
+          >Modd synthetig: mae’r galwadau’n mynd i API amgylchedd prawf (sandbox) CThEF</span
+        >
+      </div>
+
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div id="loadingSpinner" class="spinner" style="display: none"></div>
+
+      <div
+        id="accountForm"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Mewngofnodwch i weld eich cyfrif Treth Incwm"
+        data-sign-in-text="Mewngofnodwch i ddarllen eich cyfrif Treth Incwm gan CThEF: y balans, y taliadau dyledus, y taliadau a’r cosbau."
+        data-i18n-data-sign-in-title="itsa-account.sign-in-to-see-your-income-3d51c8"
+        data-i18n-data-sign-in-text="itsa-account.sign-in-to-read-your-income-97fe48"
+      >
+        <h2 data-i18n="itsa-account.read-your-account-from-hmrc-09acce">Darllen eich cyfrif gan CThEF</h2>
+        <p data-i18n="itsa-account.this-page-covers-only-the-tax-4247bd" id="mtdYearsOnly" class="hint">
+          Dim ond y blynyddoedd treth ers i chi ymuno â’r cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm y mae’r dudalen hon yn eu
+          cwmpasu. Ar gyfer blynyddoedd cynharach, mewngofnodwch i
+          <a href="https://www.gov.uk/log-in-file-self-assessment-tax-return" target="_blank" rel="noopener">wasanaethau ar-lein CThEF</a>.
+        </p>
+        <form id="itsaAccountForm" novalidate>
+          <div class="form-group">
+            <label data-i18n="itsa-account.national-insurance-number-21829e" for="nino">Rhif Yswiriant Gwladol</label>
+            <p data-i18n="itsa-account.this-is-two-letters-six-numbers-795a8f" id="nino-hint" class="hint">
+              Mae hwn yn ddwy lythyren, chwe rhif a llythyren olaf, er enghraifft QQ 12 34 56 C. Mae i’w weld ar eich cerdyn Yswiriant
+              Gwladol, eich slip cyflog neu’ch P60.
+            </p>
+            <input
+              type="text"
+              id="nino"
+              name="nino"
+              required
+              value=""
+              maxlength="13"
+              spellcheck="false"
+              autocapitalize="characters"
+              aria-describedby="nino-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="itsa-account.unique-taxpayer-reference-optional-c7a7d0" for="utr"
+              >Cyfeirnod Unigryw y Trethdalwr (dewisol)</label
+            >
+            <p data-i18n="itsa-account.the-10-digits-on-your-self-0863f5" id="utr-hint" class="hint">
+              Y 10 digid ar eich llythyrau Hunanasesiad gan CThEF. Rhowch ef i dalu’r hyn sydd arnoch o’r dudalen hon: mae tudalennau talu
+              CThEF yn ei ddangos eto i chi ei wirio.
+            </p>
+            <input
+              type="text"
+              id="utr"
+              name="utr"
+              value=""
+              maxlength="13"
+              inputmode="numeric"
+              spellcheck="false"
+              aria-describedby="utr-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="itsa-account.from-date-3813fd" for="fromDate">O ddyddiad</label>
+            <p data-i18n="itsa-account.6-april-of-last-tax-year-0fee3c" id="fromDate-hint" class="hint">
+              6 Ebrill y flwyddyn dreth ddiwethaf oni bai eich bod yn ei newid, fel bod y dudalen yn cwmpasu’r flwyddyn dreth hon a’r un
+              ddiwethaf.
+            </p>
+            <input type="date" id="fromDate" name="fromDate" value="" aria-describedby="fromDate-hint" />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="itsa-account.to-date-485348" for="toDate">Dyddiad gorffen</label>
+            <p data-i18n="itsa-account.today-unless-you-change-it-hmrc-6332a9" id="toDate-hint" class="hint">
+              Heddiw, oni bai eich bod yn ei newid. Mae CThEF yn darllen 732 diwrnod ar y mwyaf ar y tro.
+            </p>
+            <input type="date" id="toDate" name="toDate" value="" aria-describedby="toDate-hint" />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="itsa-account.tax-year-for-coding-out-1b0af3" for="codingOutTaxYear"
+              >Blwyddyn dreth ar gyfer casglu drwy’r cod treth</label
+            >
+            <p data-i18n="itsa-account.the-tax-year-whose-amounts-hmrc-0369a7" id="codingOutTaxYear-hint" class="hint">
+              Y flwyddyn dreth y mae CThEF yn casglu ei symiau drwy’ch cod treth. Y flwyddyn dreth ddiwethaf, oni bai eich bod yn ei newid.
+            </p>
+            <select id="codingOutTaxYear" name="codingOutTaxYear" aria-describedby="codingOutTaxYear-hint"></select>
+          </div>
+
+          <!-- Developer Test Scenario Section -->
+          <div id="developerSection" class="form-group" style="display: none">
+            <label data-i18n="itsa-account.test-scenario-developer-sandbox-only-966c72" for="testScenario"
+              >Senario prawf (Datblygwr/amgylchedd prawf yn unig)</label
+            >
+            <p data-i18n="itsa-account.test-different-hmrc-sandbox-scenarios-for-7f1b1d" id="testScenario-hint" class="hint">
+              Profi gwahanol senarios amgylchedd prawf CThEF ar gyfer darllen y cyfrif
+            </p>
+            <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
+              <option value="">Default (HMRC's example account)</option>
+              <option value="NOT_FOUND">Not Found</option>
+              <option value="CLIENT_OR_AGENT_NOT_AUTHORISED">Client or agent not authorised</option>
+            </select>
+            <label data-i18n="itsa-account.penalties-test-scenario-developer-sandbox-only-2fb39e" for="penaltiesTestScenario"
+              >Senario prawf cosbau (Datblygwr/Amgylchedd prawf yn unig)</label
+            >
+            <p data-i18n="itsa-account.test-different-hmrc-sandbox-scenarios-for-76371f" id="penaltiesTestScenario-hint" class="hint">
+              Profi gwahanol senarios amgylchedd prawf CThEF ar gyfer darllen y cosbau
+            </p>
+            <select id="penaltiesTestScenario" name="penaltiesTestScenario" aria-describedby="penaltiesTestScenario-hint" translate="no">
+              <option value="">Default (HMRC's example penalties)</option>
+              <option value="NO_PENALTIES">No penalties</option>
+              <option value="LATE_SUBMISSION">Late submission</option>
+              <option value="LATE_PAYMENT">Late payment</option>
+              <option value="MULTIPLE_PENALTIES">Multiple penalties</option>
+              <option value="THRESHOLD_LATE_SUBMISSION_PENALTIES">Late submission threshold reached</option>
+              <option value="CHARGE_LATE_SUBMISSION_PENALTIES">Late submission penalty charged</option>
+            </select>
+            <div class="choice">
+              <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
+                data-i18n="itsa-account.validate-fraud-prevention-headers-ea7c94"
+                for="runFraudPreventionHeaderValidation"
+                >Dilysu’r penawdau atal twyll</label
+              >
+            </div>
+          </div>
+
+          <button
+            data-i18n="itsa-account.read-my-account-8af943"
+            type="submit"
+            id="readAccountBtn"
+            class="btn"
+            data-activity-start="self-employed-account"
+          >
+            Darllen fy nghyfrif
+          </button>
+        </form>
+      </div>
+
+      <div id="accountResults" class="results-container" style="display: none">
+        <section id="balanceSection">
+          <h2 data-i18n="itsa-account.balance-d05e07">Balans</h2>
+          <div id="balanceContent"></div>
+          <div id="accountWaysToPay"></div>
+        </section>
+        <section id="chargesSection">
+          <h2 data-i18n="itsa-account.charges-by-tax-year-57ff60">Taliadau dyledus fesul blwyddyn dreth</h2>
+          <div id="chargesContent"></div>
+        </section>
+        <section id="paymentsSection">
+          <h2 data-i18n="itsa-account.payments-and-how-hmrc-allocated-them-d16f79">Taliadau a sut y gwnaeth CThEF eu dyrannu</h2>
+          <div id="paymentsContent"></div>
+        </section>
+        <section id="codingOutSection">
+          <h2 data-i18n="itsa-account.coding-out-86f295">Casglu drwy’r cod treth</h2>
+          <div id="codingOutContent"></div>
+        </section>
+        <section id="penaltiesSection">
+          <h2 data-i18n="itsa-account.penalties-in-the-last-24-months-f91975">Cosbau yn y 24 mis diwethaf</h2>
+          <div id="penaltiesContent"></div>
+        </section>
+        <div class="button-group">
+          <button data-i18n="itsa-account.read-again-d8cb92" type="button" id="newSearchBtn" class="secondary-button">Darllen eto</button>
+          <a data-i18n="itsa-account.back-to-income-tax-5042db" href="dashboard.html" class="secondary-button">Yn ôl i Dreth Incwm</a>
+        </div>
+      </div>
+      <aside class="welsh-services" aria-labelledby="welshServicesHeading" data-welsh-services>
+        <h2 id="welshServicesHeading">Gwasanaethau Cymraeg CThEF</h2>
+        <p>
+          Mae sgriniau a negeseuon ar-lein CThEF ar gael yn Gymraeg. Pan fydd Submit yn eich anfon i CThEF i fewngofnodi, dewiswch ‘Cymraeg’
+          ar dudalen CThEF.
+        </p>
+        <p>
+          Llinell gymorth Gymraeg CThEF ar gyfer Treth Incwm, Hunanasesiad, Yswiriant Gwladol a TWE:
+          <a href="tel:+443002001900">0300 200 1900</a>. Ar gyfer TAW, tollau ac ecséis: <a href="tel:+443002003705">0300 200 3705</a>.
+          Mae’r ddwy linell ar agor o ddydd Llun i ddydd Gwener, 8:30am i 5pm, ac ar gau ar wyliau banc.
+        </p>
+        <p>
+          <a href="https://www.gov.uk/government/organisations/hm-revenue-customs/contact/welsh-language-helplines"
+            >Llinellau cymorth Cymraeg CThEF ar GOV.UK</a
+          >
+        </p>
+        <p class="welsh-services-note">
+          Cyfieithiad o’n tudalen Saesneg yw’r dudalen hon. Mae rhannau o Submit, a’r testun y mae CThEF yn ei anfon yn ôl, yn Saesneg.
+        </p>
+      </aside>
+    </main>
+
+    <footer></footer>
+
+    <script src="../../../lib/welsh-text.js"></script>
+    <script src="../../../widgets/page-chrome.js"></script>
+    <script src="../../../lib/env-loader.js"></script>
+    <script src="../../../lib/auth-url-builder.js"></script>
+    <script type="module" src="../../../submit.js"></script>
+    <script src="../../../developer-mode.js"></script>
+    <script src="../../../lib/request-cache.js"></script>
+    <script src="../../../lib/carried-identifiers.js"></script>
+    <script src="../../../lib/money-format.js"></script>
+    <script src="../../../lib/hmrc-display-format.js"></script>
+    <script src="../../../lib/itsa-account-rejections.js"></script>
+    <script src="../../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../../lib/toml-parser.js"></script>
+    <script src="../../../lib/form-errors.js"></script>
+    <script src="../../../lib/hmrc-scope-check.js"></script>
+    <script src="../../../widgets/entitlement-status.js"></script>
+    <script src="../../../widgets/auth-status.js"></script>
+    <script src="../../../widgets/status-messages.js"></script>
+    <script src="../../../widgets/signed-out-panel.js"></script>
+    <script src="../../../widgets/pass-redeemer.js"></script>
+    <script src="../../../lib/calls-in-flight.js"></script>
+    <script src="../../../hmrc/itsa/account.page.js"></script>
+  </body>
+</html>

@@ -28,6 +28,15 @@ vi.mock("@app/lib/httpResponseHelper.js", async (importOriginal) => {
 
 const { ingestHandler, exchangeCodeForToken } = await import("@app/functions/auth/cognitoTokenPost.js");
 
+function idTokenFor(claims) {
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  return `${part({ alg: "none" })}.${part(claims)}.sig`;
+}
+
+function publishedDetail() {
+  return JSON.parse(mockSend.mock.calls[0][0].input.Entries[0].Detail);
+}
+
 const APEX_REDIRECT = "https://ci-submit.diyaccounting.co.uk/auth/loginWithCognitoCallback.html";
 
 function buildTokenRequestEvent({
@@ -53,14 +62,51 @@ describe("cognitoTokenPost", () => {
       mockBuildTokenExchangeResponse.mockReset();
     });
 
-    it("publishes no activity event: sign-in and refresh events come from the Pre Token Generation trigger instead", async () => {
+    it("publishes the website's sign-in with its provider and the viewer country, for the account activity history", async () => {
+      process.env.ACTIVITY_BUS_NAME = "test-bus";
+      const identities = JSON.stringify([{ providerName: "Google" }]);
       mockBuildTokenExchangeResponse.mockResolvedValue({
         statusCode: 200,
-        body: JSON.stringify({ idToken: "header.body.sig", accessToken: "at", refreshToken: "rt" }),
+        body: JSON.stringify({ idToken: idTokenFor({ sub: "user-sub-1", identities }), accessToken: "at", refreshToken: "rt" }),
       });
+      const event = buildTokenRequestEvent();
+      event.headers = { "CloudFront-Viewer-Country": "GB" };
 
+      await ingestHandler(event);
+
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(publishedDetail()).toMatchObject({ event: "site-sign-in", appClient: "submit", provider: "Google", country: "GB" });
+      expect(JSON.stringify(publishedDetail())).not.toContain("user-sub-1");
+    });
+
+    it("leaves out a country header that is not a two-letter code", async () => {
+      process.env.ACTIVITY_BUS_NAME = "test-bus";
+      mockBuildTokenExchangeResponse.mockResolvedValue({
+        statusCode: 200,
+        body: JSON.stringify({ idToken: idTokenFor({ sub: "user-sub-1" }) }),
+      });
+      const event = buildTokenRequestEvent();
+      event.headers = { "cloudfront-viewer-country": "<script>" };
+
+      await ingestHandler(event);
+
+      expect(publishedDetail()).not.toHaveProperty("country");
+    });
+
+    it("marks a test user's sign-in as a test actor's", async () => {
+      process.env.ACTIVITY_BUS_NAME = "test-bus";
+      mockBuildTokenExchangeResponse.mockResolvedValue({
+        statusCode: 200,
+        body: JSON.stringify({ idToken: idTokenFor({ sub: "user-sub-1", email: "synthetic-local@test.diyaccounting.co.uk" }) }),
+      });
       await ingestHandler(buildTokenRequestEvent());
+      expect(publishedDetail().actor).toBe("test-user");
+    });
 
+    it("publishes nothing when the exchange is refused", async () => {
+      process.env.ACTIVITY_BUS_NAME = "test-bus";
+      mockBuildTokenExchangeResponse.mockResolvedValue({ statusCode: 400, body: "{}" });
+      await ingestHandler(buildTokenRequestEvent());
       expect(mockSend).not.toHaveBeenCalled();
     });
 

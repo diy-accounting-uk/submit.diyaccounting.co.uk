@@ -170,7 +170,12 @@ describe("buildCtReturnDocuments", () => {
     const occurrences = (document) => document.split(turnover).length - 1;
     const withoutPrior = buildCtReturnDocuments(extract().request).accountsIxbrl;
     expect(occurrences(buildCtReturnDocuments(withPrior.request).accountsIxbrl)).toBe(occurrences(withoutPrior) + 1);
-    expect(withPrior.request.accounts.profitAndLoss.prior).toEqual(prior);
+    expect(withPrior.request.accounts.profitAndLoss.prior).toEqual({
+      ...prior,
+      distributionCosts: 0,
+      otherOperatingIncome: 0,
+      interestPayable: 0,
+    });
     expect(extract().request.accounts.profitAndLoss.prior).toBeUndefined();
   });
 });

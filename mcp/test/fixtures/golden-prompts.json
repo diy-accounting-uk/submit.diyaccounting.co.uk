@@ -343,6 +343,16 @@
     },
     {
       "kind": "direct",
+      "prompt": "Add a journal entry: debit electricity £840, credit accruals £840 on 31 March, and mark it as an accrual",
+      "expected": "add_journal_entry"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "We used £840 of electricity in March but the bill only comes in April; put it in this year's figures",
+      "expected": "add_journal_entry"
+    },
+    {
+      "kind": "direct",
       "prompt": "Change the amount of entry 42 to £1,250",
       "expected": "change_line"
     },

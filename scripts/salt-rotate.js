@@ -53,7 +53,8 @@ import { generatePassphrase } from "../app/lib/passphrase.js";
 import { SALT_CACHE_TTL_MS } from "../app/services/subHasher.js";
 import { COUNT_SETTLE_MS } from "../app/lib/dueListCount.js";
 
-const MANIFEST_PATH = join(dirname(fileURLToPath(import.meta.url)), "salt-rotation-tables.json");
+const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
+const MANIFEST_PATH = join(SCRIPTS_DIR, "salt-rotation-tables.json");
 export const HASH_PATTERN = /\b[0-9a-f]{64}\b/g;
 const SALT_SECRET_SUFFIX = "submit/user-sub-hash-salt";
 const CANARY_INPUT = "salt-canary-verification-string";
@@ -80,6 +81,13 @@ export function parseArgs(argv) {
   if (opts.mode === "retire" && !/^v\d+$/.test(opts.version ?? "")) throw new Error("Mode retire needs --version <vN>");
   if (opts.mode !== "retire" && opts.version !== undefined) throw new Error("--version applies to mode retire only");
   return opts;
+}
+
+/** The account that owns the environment's lake buckets, from LAKE_ACCOUNT_ID in `.env.<envName>`. */
+export function readLakeAccountId(envName) {
+  const [, lakeAccount] = /^LAKE_ACCOUNT_ID=(\d{12})\s*$/m.exec(readFileSync(join(SCRIPTS_DIR, "..", `.env.${envName}`), "utf-8")) ?? [];
+  if (!lakeAccount) throw new Error(`.env.${envName} sets no LAKE_ACCOUNT_ID`);
+  return lakeAccount;
 }
 
 export function loadManifest() {
@@ -786,7 +794,7 @@ export async function createContext(envName) {
     doc: DynamoDBDocumentClient.from(new DynamoDBClient({ region }), { marshallOptions: { removeUndefinedValues: true } }),
     s3: new S3Client({ region }),
     booksBucket: `${envName}-env-diya-gl-${account}`,
-    lakeBucket: `${envName}-env-analytics-lake-${account}`,
+    lakeBucket: `${envName}-env-analytics-lake-${readLakeAccountId(envName)}`,
     now: () => new Date().toISOString(),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     log: (line) => console.log(line),

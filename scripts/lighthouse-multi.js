@@ -200,6 +200,20 @@ function runLighthouseCli(targetUrl, outputBase) {
   });
 }
 
+const NOINDEX_META = '<meta name="robots" content="noindex">';
+
+/**
+ * Puts a robots noindex meta tag at the start of a report's head, so the reports published under
+ * /tests/ stay out of search indexes. A report that already has one is returned unchanged.
+ *
+ * @param {string} html
+ * @returns {string}
+ */
+export function withNoindexMeta(html) {
+  if (/<meta\s+name=["']robots["']/i.test(html)) return html;
+  return html.replace(/<head(\s[^>]*)?>/i, (head) => `${head}\n${NOINDEX_META}`);
+}
+
 const NAVSTART_ATTEMPTS = 3;
 
 /**
@@ -258,6 +272,8 @@ async function main() {
       };
     }
 
+    const htmlReport = `${outputBase}.report.html`;
+    writeFileSync(htmlReport, withNoindexMeta(readFileSync(htmlReport, "utf8")));
     const lhr = JSON.parse(readFileSync(`${outputBase}.report.json`, "utf8"));
     const scores = scoresFromLhr(lhr);
     const failures = evaluateGates(scores, thresholds);

@@ -12,6 +12,7 @@ import co.uk.diyaccounting.submit.SubmitSharedNames;
 public class ObservabilityNames {
 
     public String trailName;
+    public String securityDetectionsLogGroupName;
     public String originBucketName;
     public String originAccessLogBucketName;
     public String distributionAccessLogGroupName;
@@ -52,6 +53,9 @@ public class ObservabilityNames {
         this.apiAccessLogGroupName = "/aws/apigw/%s/access".formatted(root.envResourceNamePrefix);
 
         this.trailName = "%s-trail".formatted(root.envResourceNamePrefix);
+        // EventBridge writes only to log groups under /aws/events/.
+        this.securityDetectionsLogGroupName =
+                "/aws/events/%s-security-detections".formatted(root.envResourceNamePrefix);
         this.originBucketName =
                 convertDotSeparatedToDashSeparated("%s-origin-us-east-1".formatted(root.appResourceNamePrefix));
         this.originAccessLogBucketName = "%s-origin-access-logs".formatted(root.appResourceNamePrefix);

@@ -158,6 +158,7 @@ public class SubmitEnvironment {
         nameProps.subDomainName = appProps.subDomainName;
         nameProps.regionName = primaryEnv.getRegion();
         nameProps.awsAccount = primaryEnv.getAccount();
+        nameProps.lakeAccount = SubmitSharedNames.lakeAccountFromEnvironment();
         var sharedNames = new SubmitSharedNames(nameProps);
 
         // Load configuration from environment variables not defaulted in the cdk.json
@@ -313,7 +314,6 @@ public class SubmitEnvironment {
                         .resourceNamePrefix(sharedNames.envResourceNamePrefix)
                         .cloudTrailEnabled(cloudTrailEnabled)
                         .sharedNames(sharedNames)
-                        .cloudTrailLogGroupPrefix(appProps.cloudTrailLogGroupPrefix)
                         .build());
         this.securityDetectionStack.addStackDependency(this.observabilityStack);
 

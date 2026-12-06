@@ -45,12 +45,13 @@ retired or self-destructed) and the log group prefix given is a best guess, not 
 source — triage from the alarm facts above and whatever log lines you can still find under that
 prefix, and say plainly in your answer that the alarm itself is gone.
 
-If this alarm is a composite (a "-stack-health" family), `logGroupNamePrefixes` can list more than
-one function: it is every child the composite's rule ORs together, not all of them necessarily
-broken. When `triggeringLogGroupNamePrefixes` is non-empty, it names the function(s) actually in
-ALARM right now — start your investigation there, and only look at the other log groups if that
-one turns up nothing. When it is empty, no child could be confirmed ALARM at evidence time (it may
-have cleared), so treat every log group in `logGroupNamePrefixes` as equally worth checking.
+If this alarm is a stack error alarm (a "-stack-errors" family), `logGroupNamePrefixes` lists every
+function whose error lines count into the stack's one metric, not all of them necessarily broken.
+`triggeringLogGroupNamePrefixes` names the function(s) that logged an error line in the alarm's
+window, and `breakdown` gives each one's count and first and last error time — start your
+investigation there, and only look at the other log groups if that turns up nothing. When it is
+empty, no error line was found in the window (`breakdown.error` says why when the query failed),
+so treat every log group in `logGroupNamePrefixes` as equally worth checking.
 
 `deploymentLive` and `liveDeployment` in the evidence file say whether the deployment named above
 (`${DEPLOYMENT_NAME}`) is still the one live in this environment, read straight from SSM at the

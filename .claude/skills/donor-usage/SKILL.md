@@ -80,7 +80,7 @@ the file's Coverage section. Nothing unclassified is dropped; it is listed for t
 From 2026-02-21, when the current prod account, user pool and receipts table were created.
 Payments are fetched from 2026-02-21 too (the operator's window); a payment before it is not listed, so the donor count is the same from run to run. The
 activity lake starts on its first `dt` partition
-(`aws s3 ls s3://prod-env-analytics-lake-972912397388/curated/activity-events/`), 2026-08-29 at
+(`aws s3 ls s3://prod-env-analytics-lake-240256170924/curated/activity-events/`), 2026-08-29 at
 the first run; earlier use shows only through the receipts table, which carries VAT returns.
 
 ## The file

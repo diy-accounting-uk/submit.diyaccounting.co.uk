@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 import { touchesOnlyAllowedPaths, loadRemedyRow, evaluate } from "../../../scripts/verify-draft-pr-scope.mjs";
 
-const FAMILY = "prod-env-activity-stack-health";
+const FAMILY = "prod-env-activity-stack-errors";
 const ALLOWED_PATHS = ["app/functions/ops/activityTelegramForwarder.js", "app/unit-tests/functions/activityTelegramForwarder.test.js"];
 
 describe("touchesOnlyAllowedPaths", () => {

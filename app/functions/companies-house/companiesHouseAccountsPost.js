@@ -42,7 +42,13 @@ import { buildMicroEntityAccounts, DORMANT_TRADING_STATUSES } from "../../servic
 import { SHARE_CLASSES, sharesIssuedFor } from "../../../web/public/lib/accounts-notes-check.js";
 import { comparativesFinding, endsWithinFirstFinancialYear, isFirstAccountsPeriod } from "../../../web/public/lib/first-accounts.js";
 import { buildSmallCompanyAccounts } from "../../services/smallCompanyAccountsIxbrl.js";
-import { REGISTERED_OFFICE_FIELDS, readDirectorsAdvances } from "../../services/accountsIxbrlCommon.js";
+import {
+  REGISTERED_OFFICE_FIELDS,
+  readCommitments,
+  readDirectorsAdvances,
+  readDirectorsGuarantees,
+  readGoingConcern,
+} from "../../services/accountsIxbrlCommon.js";
 import { fillRegisteredOffice } from "../../services/registeredOfficeFill.js";
 import { checkWelshCompany, inAccountsLanguage, readDocumentLanguage } from "../../services/accountsLanguage.js";
 import { getCompanyProfile } from "./companiesHouseCompanyGet.js";
@@ -57,7 +63,13 @@ import {
 } from "../../services/companiesHouseXmlGateway.js";
 import { withoutRequestValues } from "../../services/companiesHouseErrorText.js";
 import { putAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
-import { recordSubmissionInProgress, recordOutcomeUnknown } from "../../services/companiesHouseSubmissionInProgress.js";
+import {
+  recordSubmissionInProgress,
+  recordOutcomeUnknown,
+  companiesHouseFilingLockId,
+  refuseWhileFilingInProgress,
+  releaseFilingLock,
+} from "../../services/companiesHouseSubmissionInProgress.js";
 import { echoedValuesOf } from "../../services/companiesHouseEchoedValues.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
 import { initializeSalt } from "../../services/subHasher.js";
@@ -164,8 +176,20 @@ export function readAccountantsReport(value, errorMessages) {
   return report;
 }
 
-// Extracts and validates the accounts filing request. Shared with the render Lambda, which
-// never needs the company authentication code because it never reaches the gateway.
+// The micro-entity notes a request may carry beyond the figures: the commitments, guarantees,
+// contingencies and off-balance sheet arrangements, and the guarantees given for the director who signs.
+function readMicroEntityNotes({ commitments, directorsGuarantees }, directorName, errorMessages) {
+  const validCommitments = readCommitments(commitments, "commitments", errorMessages);
+  const validGuarantees = readDirectorsGuarantees(directorsGuarantees, "directorsGuarantees", errorMessages, { signerName: directorName });
+  return {
+    ...(validCommitments ? { commitments: validCommitments } : {}),
+    ...(validGuarantees?.length ? { directorsGuarantees: validGuarantees } : {}),
+  };
+}
+
+// Extracts and validates the accounts filing request. Shared with the render Lambda and the
+// Company Tax Return request, which never need the company authentication code because they never
+// reach the gateway.
 export function extractAndValidateAccountsParameters(event, errorMessages, { requireCompanyAuthCode = true, clientId } = {}) {
   const parsedBody = parseRequestBody(event) || {};
   const {
@@ -188,6 +212,11 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     directorsAdvances,
     documentLanguage,
     dateOfIncorporation,
+    goingConcernBasis,
+    goingConcernStatement,
+    goingConcernPreparationBasis,
+    commitments,
+    directorsGuarantees,
   } = parsedBody;
 
   // A client-scoped request resolves its company number from the client row instead, so the
@@ -296,6 +325,12 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
       errorMessages.push(`The user must accept the ${statementKey} statement`);
     }
   }
+  const goingConcern = readGoingConcern(
+    { basis: goingConcernBasis, statement: goingConcernStatement, preparationBasis: goingConcernPreparationBasis },
+    "",
+    errorMessages,
+  );
+  const microNotes = readMicroEntityNotes({ commitments, directorsGuarantees }, directorName, errorMessages);
 
   return {
     regime: "micro-entity",
@@ -315,6 +350,8 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     ...revisionField,
     ...languageField,
     statementsAccepted: statements,
+    ...goingConcern,
+    ...microNotes,
     ...(validDirectorsAdvances?.length ? { directorsAdvances: validDirectorsAdvances } : {}),
     ...(isDormant ? { dormant: true, dormantTradingStatus, shareClass, nominalValue: numericNominalValue } : {}),
   };
@@ -452,8 +489,9 @@ function validateBalanceSheetAddsUp(year, yearLabel, errorMessages) {
 
 // The envelope left, so Companies House may have it. The filing stays pending with its request
 // data, the page polls it by number, and a late ACCEPT still gets its receipt, email and charge.
-async function submittedWithOutcomeUnknown({ request, responseHeaders, submissionNumber, userSub, clientId, error, data }) {
-  await recordOutcomeUnknown({ userSub, submissionNumber, kind: "accounts", data });
+async function submittedWithOutcomeUnknown({ request, responseHeaders, submissionNumber, userSub, clientId, error, data, lock }) {
+  await recordOutcomeUnknown({ userSub, submissionNumber, kind: "accounts", data, lock });
+  lock.kept = true;
   await recordSubmissionFailure({
     failure: "gateway-outcome-unknown",
     summary: "Companies House accounts sent with no answer from the gateway; kept pending",
@@ -563,11 +601,22 @@ async function refuseClientNotAuthorised({ request, responseHeaders, userSub, cl
 }
 
 // HTTP request/response, aware Lambda ingestHandler function
+// A lock the filing claimed and did not keep, because nothing reached Companies House or the
+// gateway refused the envelope, is given back.
 export async function ingestHandler(event) {
+  const lock = { claimed: false, kept: false };
+  try {
+    return await fileAccounts(event, lock);
+  } finally {
+    if (!lock.kept) await releaseFilingLock(lock);
+  }
+}
+
+async function fileAccounts(event, lock) {
   await initializeSalt();
   validateEnv(["COMPANIES_HOUSE_XMLGW_URI", "COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME", "COMPANIES_HOUSE_PACKAGE_REFERENCE"]);
 
-  const { request } = extractRequest(event);
+  const { request, requestId } = extractRequest(event);
   const responseHeaders = { "Content-Type": "application/json" };
 
   // A practice acting for a client names the client instead of a company number; read early
@@ -630,6 +679,15 @@ export async function ingestHandler(event) {
   }
   const registerRefusal = await refuseAgainstTheRegister({ request, responseHeaders, userSub, accounts, errorMessages });
   if (registerRefusal) return registerRefusal;
+
+  // One accounts filing for a company and period at a time, before its tokens are checked.
+  Object.assign(lock, {
+    userSub,
+    requestId,
+    lockId: companiesHouseFilingLockId({ kind: "accounts", companyNumber: accounts.companyNumber, period: accounts.periodEnd }),
+  });
+  const inProgress = await refuseWhileFilingInProgress(lock, { request, responseHeaders });
+  if (inProgress) return inProgress;
 
   const asyncRequestsTableName = process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME;
   // Forwarded to the gateway call so the simulator's Gov-Test-Scenario handling can be driven
@@ -695,6 +753,7 @@ export async function ingestHandler(event) {
       kind: "accounts",
       underOwnPresenter: Boolean(ownPresenter),
       data: inProgressData,
+      lock,
     });
 
     const submissionXml = buildAccountsSubmission({
@@ -748,6 +807,7 @@ export async function ingestHandler(event) {
       });
     }
 
+    lock.kept = true;
     await publishActivityEvent({
       event: "companies-house-accounts-submitted",
       summary: "Companies House micro-entity accounts submitted",
@@ -767,7 +827,16 @@ export async function ingestHandler(event) {
   } catch (error) {
     logger.error({ message: "Unexpected error submitting Companies House accounts", error: error.message, stack: error.stack });
     if (envelopeSent && !gatewayRequestNotDelivered(error))
-      return submittedWithOutcomeUnknown({ request, responseHeaders, submissionNumber, userSub, clientId, error, data: inProgressData });
+      return submittedWithOutcomeUnknown({
+        request,
+        responseHeaders,
+        submissionNumber,
+        userSub,
+        clientId,
+        error,
+        data: inProgressData,
+        lock,
+      });
     if (submissionNumber) {
       await putAsyncRequest(userSub, submissionNumber, "failed", { message: error.message }, asyncRequestsTableName);
     }

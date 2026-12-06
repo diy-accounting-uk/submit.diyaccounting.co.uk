@@ -28,6 +28,8 @@ import {
   COMPUTATION_SOURCE_FIELD,
   DONATIONS_PAID_FIELD,
   FIRST_PERIOD_START_REFUSAL,
+  OTHER_PAGES_FIELD,
+  OTHER_PAGES_REFUSAL,
   PER_PERIOD_FIELD_IDS,
   boxChangeTarget,
   lineChangeTarget,
@@ -215,6 +217,7 @@ describe("the precision-code-ltd book filling the form", () => {
     values.declarantStatus = "Director";
     values.directorDateApproved = "2026-09-15";
     values.declarationAccepted = true;
+    values.goingConcernBasis = "going-concern";
     for (const { id } of STATEMENT_FIELDS) values[id] = true;
     return values;
   }
@@ -324,10 +327,74 @@ describe("the form's own checks", () => {
       loansMade: "no",
       declarantStatus: "Director",
       declarationAccepted: true,
+      goingConcernBasis: "going-concern",
     });
     for (const { id } of STATEMENT_FIELDS) values[id] = true;
     return values;
   }
+
+  test("asks the going concern question, and the statement a material uncertainty needs", () => {
+    const targets = (values) => formProblems(values).map(({ target }) => target);
+    expect(targets({ ...complete(), goingConcernBasis: undefined })).toContain("goingConcernBasis");
+    expect(targets({ ...complete(), goingConcernBasis: "material-uncertainty" })).toContain("goingConcernStatement");
+    expect(targets({ ...complete(), goingConcernBasis: "material-uncertainty", goingConcernStatement: "The bank loan is due." })).toEqual(
+      [],
+    );
+  });
+
+  test("asks the reason and the basis used of accounts not prepared on the going concern basis, and sends both", () => {
+    const targets = (values) => formProblems(values).map(({ target }) => target);
+    const notGoingConcern = { ...complete(), goingConcernBasis: "not-going-concern" };
+    expect(targets(notGoingConcern)).toEqual(expect.arrayContaining(["goingConcernStatement", "goingConcernPreparationBasis"]));
+    const answered = { ...notGoingConcern, goingConcernStatement: "Winding up.", goingConcernPreparationBasis: "Break-up basis." };
+    expect(targets(answered)).toEqual([]);
+    expect(ct600RequestFromValues(answered, COMPANY).smallCompany).toMatchObject({
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "Winding up.",
+      goingConcernPreparationBasis: "Break-up basis.",
+    });
+    expect(ct600RequestFromValues({ ...answered, goingConcernBasis: "going-concern" }, COMPANY).smallCompany).not.toHaveProperty(
+      "goingConcernPreparationBasis",
+    );
+  });
+
+  test("the request carries the going concern answer with the accounts", () => {
+    const values = { ...complete(), goingConcernBasis: "material-uncertainty", goingConcernStatement: " The bank loan is due. " };
+    expect(ct600RequestFromValues(values, COMPANY).smallCompany).toMatchObject({
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The bank loan is due.",
+    });
+    const micro = ct600RequestFromValues({ ...values, accountsRegime: "micro" }, COMPANY);
+    expect(micro).toMatchObject({ goingConcernBasis: "material-uncertainty", goingConcernStatement: "The bank loan is due." });
+  });
+
+  test("the supplementary page question sits beside the company type question and takes yes or no", () => {
+    const ids = CT600_FORM_FIELDS.map((field) => field.id);
+    expect(ids.indexOf(OTHER_PAGES_FIELD)).toBe(ids.indexOf("companyType") + 1);
+    const field = CT600_FORM_FIELDS.find(({ id }) => id === OTHER_PAGES_FIELD);
+    expect(field).toMatchObject({ section: "company", type: "choice", focus: "otherPagesNeededNo" });
+    expect(field.label).toBe(
+      "Does the return need a supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF?",
+    );
+  });
+
+  test("a No to the supplementary page question files and a Yes is refused beside the question", () => {
+    const answered = { ...complete(), [OTHER_PAGES_FIELD]: "no" };
+    expect(formProblems(answered).filter((problem) => problem.target === OTHER_PAGES_FIELD)).toEqual([]);
+    const refused = formProblems({ ...complete(), [OTHER_PAGES_FIELD]: "yes" });
+    expect(refused).toContainEqual({ target: OTHER_PAGES_FIELD, message: OTHER_PAGES_REFUSAL, refusal: true });
+  });
+
+  test("the figures carry the supplementary page answer only for a Yes, and the server refuses it", () => {
+    const company = { companyName: "Precision Code Ltd", companyNumber: "00000007" };
+    expect(figuresFromValues({ ...complete(), [OTHER_PAGES_FIELD]: "no" }, company)).not.toHaveProperty("otherPagesNeeded");
+    const figures = figuresFromValues({ ...complete(), [OTHER_PAGES_FIELD]: "yes" }, company);
+    expect(figures.otherPagesNeeded).toBe(true);
+    const refusal = validateCt600Figures(figures, { taxDataByYear: ltdTaxDataForPeriodEnd(figures.periodEnd) }).find(
+      (problem) => problem.refusal,
+    );
+    expect(refusal?.field).toBe(OTHER_PAGES_FIELD);
+  });
 
   test("a balance sheet that shows amounts owed by directors asks for the section 413 note's answers", () => {
     const owing = { ...complete(), currentDebtors: "19180", currentAmountsOwedByDirectors: "12000" };
@@ -586,6 +653,7 @@ describe("a micro-entity's accounts", () => {
       loansMade: "no",
       declarantStatus: "Director",
       declarationAccepted: true,
+      goingConcernBasis: "going-concern",
       statementSection477Exemption: true,
       statementMembersNotRequiredAudit: true,
       statementDirectorsResponsibilities: true,
@@ -811,6 +879,7 @@ describe("a period of account longer than 12 months", () => {
       loanAmount1Ap2: "15000",
       declarantStatus: "Director",
       declarationAccepted: true,
+      goingConcernBasis: "going-concern",
       ...extra,
     });
     for (const { id } of STATEMENT_FIELDS) values[id] = true;
@@ -967,6 +1036,7 @@ describe("the label register", () => {
     "form fields: entertaining",
     "form fields: specialRatePoolAnnualInvestmentAllowance",
     "form fields: ownCorporationTax",
+    "form fields: otherPagesNeeded",
     "page questions: sendTo",
     "fixed asset classes: furnitureFittings",
     "fixed asset classes: computerEquipment",

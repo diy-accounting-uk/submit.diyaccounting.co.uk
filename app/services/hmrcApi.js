@@ -163,13 +163,34 @@ function classifyHmrcTarget(url) {
   return { kind: "other" };
 }
 
+// HMRC's 429 refuses a request without acting on it, so the send waits and makes it once more:
+// for the Retry-After HMRC gives when it is short enough, else for a short backoff.
+export const HMRC_RATE_LIMIT_BACKOFF_MS = 1000;
+export const HMRC_RATE_LIMIT_LONGEST_WAIT_MS = 5000;
+
+/**
+ * How long to wait before the one retry of a 429, from its Retry-After (seconds or an HTTP date),
+ * or null when HMRC asks for a longer wait than a request can hold.
+ * @param {string|null|undefined} retryAfter
+ * @param {number} [now]
+ * @returns {number|null}
+ */
+export function rateLimitWaitMs(retryAfter, now = Date.now()) {
+  const value = String(retryAfter ?? "").trim();
+  if (!value) return HMRC_RATE_LIMIT_BACKOFF_MS;
+  const waitMs = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - now;
+  if (Number.isNaN(waitMs)) return HMRC_RATE_LIMIT_BACKOFF_MS;
+  if (waitMs > HMRC_RATE_LIMIT_LONGEST_WAIT_MS) return null;
+  return Math.max(waitMs, 0);
+}
+
 /**
  * The one place the service sends a request to HMRC. A request to the HMRC production API with
  * no Gov-Client-Connection-Method is refused before it leaves. A request that lacks another
  * required fraud-prevention header is sent and counted, so a browser that withholds one header
  * never stops a filing. HMRC production and sandbox sends are counted; other hosts (the
  * simulator) and the OAuth token path are sent without a metric. Every attempt, a refusal
- * included, writes one outbound call record.
+ * included, writes one outbound call record. A 429 is sent once more after rateLimitWaitMs.
  */
 export async function sendToHmrc(url, init = {}) {
   const target = classifyHmrcTarget(url);
@@ -195,7 +216,14 @@ export async function sendToHmrc(url, init = {}) {
     // failed queue never delays or fails the customer's request.
     void enqueueFraudPreventionHeaderCheck({ api: call.api, headers: init.headers });
   }
-  return recordedFetch(url, init, call);
+  for (let attempt = 1; ; attempt++) {
+    const response = await recordedFetch(url, init, call);
+    if (response.status !== 429 || attempt === 2) return response;
+    const waitMs = rateLimitWaitMs(getHeader(response.headers, "Retry-After"));
+    if (waitMs === null) return response;
+    logger.warn({ message: "HMRC answered 429; sending once more after a wait", api: call.api, waitMs });
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+  }
 }
 
 function checkFraudPreventionHeaders(target, init) {

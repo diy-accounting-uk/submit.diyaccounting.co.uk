@@ -44,6 +44,7 @@ import software.amazon.awscdk.assertions.Template;
     @SetEnvironmentVariable(key = "DYNAMODB_RETAIN_RECEIPTS_TABLE", value = "false"),
     @SetEnvironmentVariable(key = "HOLDING_DOC_ROOT_PATH", value = "./web/holding"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
+    @SetEnvironmentVariable(key = "LAKE_ACCOUNT_ID", value = "111111111111"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "us-east-1"),
 })
 @WithFilingFeeSettings
@@ -74,8 +75,9 @@ class SubmitEnvironmentUE1CdkResourceTest {
 
         Template observabilityUE1 = Template.fromStack(env.observabilityUE1Stack);
 
-        // Only prod forwards Health and ACM events, so this environment has no rule at all.
-        observabilityUE1.resourceCountIs("AWS::Events::Rule", 0);
+        // Only prod forwards Health and ACM events, so this environment's rules are the fourteen
+        // CIS detection forward rules.
+        observabilityUE1.resourceCountIs("AWS::Events::Rule", 14);
 
         // 6) Two budgets, not one: AWS Budgets Actions reject a DAILY budget, so the deny action
         // sits on a MONTHLY budget at USD 150 (30 days of the operator's USD 5/day figure). A
@@ -228,12 +230,11 @@ class SubmitEnvironmentUE1CdkResourceTest {
         });
         assertTrue(grantsPutEventsOnActivityBus, "No IAM policy grants events:PutEvents on the activity bus");
 
-        // The stack's own composite health alarm, named with the env-wide prefix so it reaches
-        // Telegram via any live deployment's EdgeStack forwarding rule, same as the WAF and
-        // certificate alarms.
+        // The stack's error alarm, named with the env-wide prefix so it reaches Telegram via any
+        // live deployment's EdgeStack forwarding rule, same as the WAF and certificate alarms.
         observabilityUE1.hasResourceProperties(
-                "AWS::CloudWatch::CompositeAlarm",
-                Match.objectLike(Map.of("AlarmName", "test-env-obs-ue1-stack-health")));
+                "AWS::CloudWatch::Alarm", Match.objectLike(Map.of("AlarmName", "test-env-obs-ue1-stack-errors")));
+        observabilityUE1.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
     }
 
     private static @NotNull Map<String, Object> buildContextPropertyMapFromCdkJsonPath(Path cdkJsonPath)

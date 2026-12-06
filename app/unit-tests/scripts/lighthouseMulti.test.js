@@ -13,6 +13,7 @@ import {
   scoresFromLhr,
   evaluateGates,
   runLighthouseWithRetry,
+  withNoindexMeta,
 } from "../../../scripts/lighthouse-multi.js";
 
 describe("lighthouse-multi", () => {
@@ -133,5 +134,12 @@ describe("lighthouse.config.json coverage", () => {
     };
     await expect(runLighthouseWithRetry("https://example.test/", "out", run)).rejects.toThrow("exited 1");
     expect(calls).toBe(1);
+  });
+
+  test("withNoindexMeta adds a robots noindex tag to a report's head once", () => {
+    const html = '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>';
+    const marked = withNoindexMeta(html);
+    expect(marked).toContain('<head>\n<meta name="robots" content="noindex">');
+    expect(withNoindexMeta(marked)).toBe(marked);
   });
 });

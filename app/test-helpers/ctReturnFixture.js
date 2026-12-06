@@ -12,6 +12,7 @@ import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-
 import { deriveSmallCompanyAccounts } from "../services/smallCompanyAccounts.js";
 import { deriveMicroEntityAccounts, microProfitAndLossYear } from "../services/microEntityAccounts.js";
 import { deriveCompanyTaxReturn } from "../services/ct600Xml.js";
+import { ct600ProfitAndLossFromSmall } from "../../web/public/lib/ct600-fields.js";
 
 export const FIXTURE_BOOK_DIRECTORY = "fixtures/diya-gl/precision-code-ltd";
 export const LOANS_FIXTURE_BOOK_DIRECTORY = "fixtures/diya-gl/precision-code-ltd-loan";
@@ -61,7 +62,7 @@ export async function buildCtReturnExportFromBook({ bookDirectory = FIXTURE_BOOK
       accountingPolicies: "The accounts are prepared under FRS 102 section 1A.",
       directors: accounts.directors.length > 0 ? accounts.directors : [directorName],
       balanceSheet: accounts.balanceSheet,
-      profitAndLoss: { currentYear: accounts.profitAndLoss.currentYear },
+      profitAndLoss: { currentYear: ct600ProfitAndLossFromSmall(accounts.profitAndLoss.currentYear) },
       fixedAssetNote: accounts.fixedAssetNote,
       ...(accounts.directorsAdvances
         ? { directorsAdvances: accounts.directorsAdvances.map((advance) => ({ ...advance, terms: DIRECTORS_ADVANCE_TERMS })) }
@@ -82,6 +83,7 @@ export async function buildCtReturnBodyFromBook({ bookDirectory = FIXTURE_BOOK_D
   const exported = await buildCtReturnExportFromBook({ bookDirectory, loansToParticipators });
   return {
     ...exported,
+    smallCompany: { ...exported.smallCompany, goingConcernBasis: "going-concern" },
     statementsAccepted: {
       section477Exemption: true,
       membersNotRequiredAudit: true,
@@ -113,6 +115,7 @@ export async function buildMicroCtReturnBodyFromBook({ bookDirectory = FIXTURE_B
     ...rest,
     balanceSheet: micro.balanceSheet,
     profitAndLoss: { currentYear: microProfitAndLossYear(smallCompany.profitAndLoss.currentYear, depreciation, staffCosts) },
+    goingConcernBasis: smallCompany.goingConcernBasis,
     statementsAccepted: {
       section477Exemption: true,
       membersNotRequiredAudit: true,

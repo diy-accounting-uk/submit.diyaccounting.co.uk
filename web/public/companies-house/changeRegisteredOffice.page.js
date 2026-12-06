@@ -291,7 +291,7 @@ function redirectToAuthorise(scope) {
   });
 }
 
-async function runFilingSequence() {
+async function sendFilingSequence() {
   const scope = window.companiesHouseScope(filing.companyNumber, RESOURCE);
 
   if (!window.hasUsableCompaniesHouseToken(scope)) {
@@ -350,6 +350,10 @@ async function runFilingSequence() {
     hideLoading();
   }
 }
+
+// One filing at a time, from the button or from the resume after the Companies House sign-in: a
+// second start while the transaction is being opened, changed and closed does nothing.
+const runFilingSequence = window.guardOnce(sendFilingSequence, "submitFilingBtn");
 
 function startAgain() {
   clearPendingFiling();

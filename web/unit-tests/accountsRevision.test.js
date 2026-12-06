@@ -12,6 +12,7 @@ import {
   checkRevision,
   filedPeriodOf,
   notesOf,
+  scheduleOneNotesOf,
   refusalNextStep,
   revisionSourceOf,
   balanceSheetLinesOf,
@@ -22,9 +23,10 @@ import {
   NOTE_INTANGIBLE_FACTS,
   NOTE_DEBTOR_FACTS,
   NOTE_SHARE_CAPITAL_FACTS,
+  goingConcernOf,
 } from "../public/lib/accounts-revision.js";
 import { buildMicroEntityAccounts } from "../../app/services/microEntityAccountsIxbrl.js";
-import { inAccountsLanguage } from "../../app/services/accountsLanguage.js";
+import { inAccountsLanguage, WELSH_ACCOUNTS_TEXT } from "../../app/services/accountsLanguage.js";
 import {
   microInputFromTestServiceCase,
   SMALL_COMPANY_CASE_INPUT,
@@ -197,12 +199,13 @@ describe("the period a filed document is for", () => {
 
 describe("the notes a filed document carries over to its revision", () => {
   const qname = (conceptKey) => `${CONCEPTS[conceptKey].prefix}:${CONCEPTS[conceptKey].name}`;
-  const POLICY_FIELDS = ["accountingPolicies", ...SMALL_COMPANY_POLICY_FIELDS.map(({ field }) => field)];
+  const POLICY_FIELDS = ["accountingPolicies", "goingConcernStatement", ...SMALL_COMPANY_POLICY_FIELDS.map(({ field }) => field)];
 
   test("are read by the facts the builders tag them with", () => {
     expect(NOTE_POLICY_FACTS).toEqual(
       Object.fromEntries([
         ["accountingPolicies", qname("generalDescriptionBasisMeasurement")],
+        ["goingConcernStatement", qname("descriptionGoingConcernStatus")],
         ...SMALL_COMPANY_POLICY_FIELDS.map(({ field, conceptKey }) => [field, qname(conceptKey)]),
       ]),
     );
@@ -462,5 +465,204 @@ describe("the next step of a refusal", () => {
     const from = (page) => new URL(href, `https://submit.diyaccounting.co.uk${page}`).pathname;
     expect(from("/companies-house/fileMicroEntityAccounts.html")).toBe("/hmrc/receipt/receipts.html");
     expect(from("/cy/companies-house/fileSmallCompanyAccounts.html")).toBe("/cy/hmrc/receipt/receipts.html");
+  });
+});
+
+describe("the guarantees given for directors a filed document carries over to its revision", () => {
+  const GUARANTEES = [
+    { name: "Alex Jones", terms: "The director's bank overdraft & card.", maximumLiability: 5000, amountPaid: 250 },
+    { name: "Alan James Morgan", terms: "A lease the director signed.", maximumLiability: 12000 },
+  ];
+  for (const language of ["en", "cy"]) {
+    test(`come back as filed, in ${language}, with an advance and without one`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_NOTES_CASE_INPUT, directorsGuarantees: GUARANTEES }),
+      );
+      const notes = notesOf(document);
+      expect(notes.directorsGuarantees).toEqual(GUARANTEES);
+      expect(notes.unreadable).toEqual([]);
+    });
+  }
+
+  test("a document without guarantees gives none back", () => {
+    expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_NOTES_CASE_INPUT)).directorsGuarantees).toEqual([]);
+  });
+});
+
+describe("the commitments and off-balance sheet notes a filed document carries over to its revision", () => {
+  const COMMITMENTS = {
+    financialCommitments: [{ description: "A five-year lease of the workshop & yard.", amount: 24000 }],
+    capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
+    guarantees: [{ description: "The bank loan of a company the director owns.", amount: 10000 }],
+    contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
+    offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+  };
+  for (const language of ["en", "cy"]) {
+    test(`come back item by item, in ${language}, the guarantee and the contingency told apart by their class`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments: COMMITMENTS }),
+      );
+      const notes = notesOf(document);
+      expect(notes.commitments).toEqual(COMMITMENTS);
+      expect(notes.unreadable).toEqual([]);
+    });
+  }
+
+  test("several items of a kind come back item by item, a contingency without its amount among them", () => {
+    const commitments = {
+      guarantees: [
+        { description: "A lease guarantee & indemnity.", amount: 10000 },
+        { description: "A bank guarantee.", amount: 4000 },
+      ],
+      contingencies: [{ description: "A disputed claim." }, { description: "A tax enquiry.", amount: 1500 }],
+    };
+    const notes = notesOf(buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments }));
+    expect(notes.commitments).toEqual(commitments);
+    expect(notes.unreadable).toEqual([]);
+  });
+
+  for (const language of ["en", "cy"]) {
+    test(`the commitments shown apart and the security given come back as filed, in ${language}`, () => {
+      const commitments = {
+        pensionCommitments: [{ description: "Contributions due & unpaid.", amount: 6000 }],
+        groupUndertakingCommitments: [
+          { description: "A facility.", amount: 50000 },
+          { description: "A guarantee fee.", amount: 1000 },
+        ],
+        participatingInterestCommitments: [{ description: "Capital due.", amount: 8000 }],
+        securityGiven: "A fixed charge over the freehold: first ranking.",
+      };
+      const document = inAccountsLanguage(language, () => buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, commitments }));
+      expect(notesOf(document).commitments).toEqual(commitments);
+    });
+  }
+
+  test("a contingency filed without an amount comes back as its description alone", () => {
+    const document = buildSmallCompanyAccounts({
+      ...SMALL_COMPANY_CASE_INPUT,
+      commitments: { contingencies: [{ description: "A disputed claim." }] },
+    });
+    expect(notesOf(document).commitments).toEqual({ contingencies: [{ description: "A disputed claim." }] });
+    expect(notesOf(document).unreadable).toEqual([]);
+  });
+
+  test("a micro-entity document gives back the items it carries, and one without the notes gives none", () => {
+    const micro = buildMicroEntityAccounts({
+      ...microInputFromTestServiceCase(MICRO_CASE),
+      commitments: { capitalCommitments: COMMITMENTS.capitalCommitments },
+    });
+    expect(notesOf(micro).commitments).toEqual({ capitalCommitments: COMMITMENTS.capitalCommitments });
+    expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT)).commitments).toBeNull();
+  });
+});
+
+describe("the Schedule 1 notes a filed small company document carries over to its revision", () => {
+  const SCHEDULE_ONE_NOTES = {
+    creditorsAfterFiveYears: 1200,
+    securedDebts: [
+      { line: "bankLoansOverdrafts", amount: 100, security: "A debenture over all the company's assets & stock." },
+      { line: "creditorsAfterOneYear", amount: 1100, security: "A fixed charge over the van: first ranking." },
+    ],
+    exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
+    eventsAfterPeriod: "After the year end the company signed a three-year lease.",
+    parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
+    relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid for the office.", amount: 6000 }],
+    dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+  };
+  for (const language of ["en", "cy"]) {
+    test(`every note comes back as filed, in ${language}`, () => {
+      const document = inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, ...SCHEDULE_ONE_NOTES }),
+      );
+      expect(scheduleOneNotesOf(document)).toEqual(SCHEDULE_ONE_NOTES);
+      expect(notesOf(document).scheduleOne).toEqual(SCHEDULE_ONE_NOTES);
+    });
+  }
+
+  test("a document without them gives none back", () => {
+    expect(scheduleOneNotesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT))).toEqual({});
+  });
+});
+
+describe("the going concern answer of a filed document", () => {
+  const ANSWERS = [
+    ["on the going concern basis", { goingConcernBasis: "going-concern" }],
+    [
+      "on the going concern basis, with the judgements the director gives",
+      { goingConcernBasis: "going-concern", goingConcernStatement: "The directors expect the bank to renew the overdraft in March." },
+    ],
+    [
+      "with a material uncertainty",
+      {
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "The main customer's contract ends in June & is not yet renewed.",
+      },
+    ],
+    [
+      "not on the going concern basis",
+      {
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The directors intend to wind the company up within the year.",
+        goingConcernPreparationBasis: "Assets at what they will realise & liabilities at what will be paid.",
+      },
+    ],
+  ];
+  const builders = {
+    "micro-entity": (answer, language) =>
+      inAccountsLanguage(language, () =>
+        buildMicroEntityAccounts({ ...microInputFromTestServiceCase(MICRO_CASE), goingConcernStatement: undefined, ...answer }),
+      ),
+    "small company": (answer, language) =>
+      inAccountsLanguage(language, () =>
+        buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, goingConcernStatement: undefined, ...answer }),
+      ),
+  };
+
+  for (const [form, build] of Object.entries(builders)) {
+    for (const language of ["en", "cy"]) {
+      for (const [name, answer] of ANSWERS) {
+        test(`reads ${form} accounts in ${language} filed ${name} as the question asks it`, () => {
+          expect(goingConcernOf(build(answer, language))).toEqual(answer);
+        });
+      }
+    }
+  }
+
+  test("reads a material uncertainty by its fact, whatever the sentence around it says", () => {
+    const document = builders["small company"](ANSWERS[2][1], "en").replace(
+      "The directors are aware of material uncertainties that may cast significant doubt on the company's ability to continue as a going concern: ",
+      "",
+    );
+    expect(goingConcernOf(document)).toEqual(ANSWERS[2][1]);
+  });
+
+  test.each(["en", "cy"])(
+    "reads the untagged preparation basis from the sentence the %s accounts write, and from nothing else",
+    (language) => {
+      const answer = ANSWERS[3][1];
+      const document = builders["small company"](answer, language);
+      const englishSentence = "They have been prepared on this basis: {basis}";
+      const sentence = (language === "cy" ? WELSH_ACCOUNTS_TEXT[englishSentence] : englishSentence).replace("{basis}", "");
+      expect(document).toContain(`<p>${sentence}`);
+      expect(goingConcernOf(document).goingConcernPreparationBasis).toBe(answer.goingConcernPreparationBasis);
+      const reworded = document.replace(`<p>${sentence}`, `<p>${sentence.replace(/: $/, " - ")}`);
+      expect(goingConcernOf(reworded)).toEqual({
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: answer.goingConcernStatement,
+      });
+    },
+  );
+
+  test("is null for a document that states no going concern basis", () => {
+    const document = filedDocument().replace(
+      /<ix:nonNumeric name="core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse"[^>]*>[^<]*<\/ix:nonNumeric>/,
+      "",
+    );
+    expect(goingConcernOf(document)).toBeNull();
+  });
+
+  test("comes with the notes a revision carries over", () => {
+    const document = builders["small company"](ANSWERS[2][1], "en");
+    expect(notesOf(document).goingConcern).toEqual(ANSWERS[2][1]);
   });
 });

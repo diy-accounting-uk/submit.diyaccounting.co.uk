@@ -113,6 +113,25 @@ test.describe("File Company Tax Return page", () => {
     expect(widths.password).toBe(widths.text);
   });
 
+  test("states which Company Tax Returns Submit files and does not file, outside the sign-in view, and links HMRC's software list", async ({
+    page,
+  }) => {
+    await loadReviewView(page);
+    const scope = page.locator("#ct600Scope");
+    await expect(scope).toBeVisible();
+    expect(await scope.evaluate((element) => element.closest("[data-requires-sign-in]"))).toBeNull();
+    await expect(scope).toHaveAttribute("open", "");
+    await expect(scope.getByRole("heading", { name: "Submit files", exact: true })).toBeVisible();
+    await expect(scope.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
+    await expect(
+      scope.getByText("A supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF."),
+    ).toBeVisible();
+    await expect(scope.getByRole("link", { name: "software from HMRC's list" })).toHaveAttribute(
+      "href",
+      "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers",
+    );
+  });
+
   test("links the Company Tax Return guide and the CT600 form in a new tab", async ({ page }) => {
     await loadReviewView(page);
     for (const id of ["companyTaxReturnGuideLink", "ct600FormLink"]) {
@@ -296,6 +315,7 @@ test.describe("File Company Tax Return entry form", () => {
       "statementMembersNotRequiredAudit",
       "statementDirectorsResponsibilities",
       regime === "micro" ? "statementMicroEntityProvisions" : "statementSmallCompaniesRegime",
+      "goingConcernBasisYes",
       "declarationAccepted",
     ]) {
       await page.locator(`#${id}`).check();
@@ -321,6 +341,88 @@ test.describe("File Company Tax Return entry form", () => {
     const result = page.locator("#returnResult");
     await expect(result).toContainText("Return CORRPEND is waiting to be checked. Checking again...", { timeout: 30_000 });
     await expect(result).not.toContainText("PENDING");
+  });
+
+  test("a double press of Send files one Company Tax Return", async ({ page }) => {
+    const submission = {
+      requests: [],
+      status: 200,
+      body: { correlationId: "CORRONCE", irmark: "IRMARK", pollIntervalSeconds: 0 },
+      pollBody: { statusCode: "PENDING", correlationId: "CORRONCE", pollIntervalSeconds: 0 },
+    };
+    await openForm(page, [], submission);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await page.locator("#gatewayUserId").fill("gateway-user");
+    await page.locator("#gatewayPassword").fill("gateway-password");
+
+    const disabledOnPress = await page.evaluate(() => {
+      const send = document.getElementById("submitReturnBtn");
+      send.click();
+      const disabled = send.disabled;
+      send.click();
+      return disabled;
+    });
+
+    expect(disabledOnPress).toBe(true);
+    await expect(page.locator("#returnResult")).toContainText("Return CORRONCE is waiting to be checked", { timeout: 30_000 });
+    expect(submission.requests).toHaveLength(1);
+  });
+
+  test("a double press of Send with the accounts files the accounts once, and either follow-on button sends one return", async ({
+    page,
+  }) => {
+    const submission = {
+      requests: [],
+      status: 200,
+      body: { correlationId: "CORRFOLLOW", irmark: "IRMARK", pollIntervalSeconds: 0 },
+      pollBody: { statusCode: "PENDING", correlationId: "CORRFOLLOW", pollIntervalSeconds: 0 },
+    };
+    await openForm(page, [], submission);
+    const accountsFilings = [];
+    await page.route("**/api/v1/companies-house/accounts", async (route) => {
+      accountsFilings.push(route.request().method());
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ submissionNumber: "00001A", pollIntervalSeconds: 0 }),
+      });
+    });
+    await page.route("**/api/v1/companies-house/accounts/00001A", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ statusCode: "PENDING", submissionNumber: "00001A", rejections: [] }),
+      }),
+    );
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.locator("#sendToBoth").check();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await page.locator("#companyAuthCode").fill("ABC123");
+    await page.locator("#gatewayUserId").fill("gateway-user");
+    await page.locator("#gatewayPassword").fill("gateway-password");
+
+    await page.evaluate(() => {
+      const send = document.getElementById("submitReturnBtn");
+      send.click();
+      send.click();
+    });
+    await expect(page.locator("#sendCtNowBtn")).toBeVisible({ timeout: 30_000 });
+    expect(accountsFilings).toEqual(["POST"]);
+
+    await page.evaluate(() => {
+      document.getElementById("sendCtNowBtn").click();
+      document.getElementById("waitForCompaniesHouseBtn").click();
+      document.getElementById("sendCtNowBtn").click();
+    });
+    await expect(page.locator("#returnResult")).toContainText("Return CORRFOLLOW is waiting to be checked", { timeout: 30_000 });
+    expect(submission.requests).toHaveLength(1);
+    expect(accountsFilings).toEqual(["POST"]);
   });
 
   async function fileAndFail(page, reply) {
@@ -1051,6 +1153,48 @@ test.describe("File Company Tax Return entry form", () => {
     await page.locator("#review-box-3 a.review-change").click();
     await expect(page.locator("#formView")).toBeVisible();
     await expect(page.locator("#utr")).toBeFocused();
+  });
+
+  test("asks the going concern question the accounts forms ask, and sends the answer with the accounts", async ({ page }) => {
+    const previewRequests = [];
+    await openForm(page, previewRequests);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.evaluate(() => {
+      for (const radio of document.querySelectorAll('input[name="goingConcernBasis"]')) radio.checked = false;
+    });
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#ct600-error-summary")).toContainText(
+      "Say whether the company can keep going for at least 12 months from the day the directors approve these accounts",
+    );
+    await page.locator("#goingConcernBasisUncertain").check();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#ct600-error-summary")).toContainText("Describe the material uncertainty in the going concern statement");
+    await page.locator("#goingConcernStatement").fill("The company's bank loan falls due in March and is not yet renewed.");
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    expect(previewRequests.at(-1).smallCompany).toMatchObject({
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The company's bank loan falls due in March and is not yet renewed.",
+    });
+  });
+
+  test("groups the three going concern answers under the question, and the error link focuses it", async ({ page }) => {
+    const previewRequests = [];
+    await openForm(page, previewRequests);
+    const group = page.getByRole("group", {
+      name: "Can the company keep going for at least 12 months from the day the directors approve these accounts?",
+    });
+    await expect(group.getByRole("radio")).toHaveCount(3);
+    await expect(group).toHaveCSS("border-top-width", "0px");
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.evaluate(() => {
+      for (const radio of document.querySelectorAll('input[name="goingConcernBasis"]')) radio.checked = false;
+    });
+    await page.locator("#previewBtn").click();
+    await page.locator('#ct600-error-summary a[href="#goingConcernBasis"]').click();
+    await expect(page.locator("#goingConcernBasis")).toBeFocused();
   });
 
   test("the filled form previews the return with the figures it holds", async ({ page }) => {
@@ -1840,6 +1984,7 @@ test.describe("File Company Tax Return entry form", () => {
       "statementMembersNotRequiredAudit",
       "statementDirectorsResponsibilities",
       "statementSmallCompaniesRegime",
+      "goingConcernBasisYes",
       "declarationAccepted",
     ]) {
       await page.locator(`#${id}`).check();
@@ -2650,6 +2795,47 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#previewView")).toBeVisible();
   }
 
+  test("a Yes to the supplementary page question shows the refusal, what Submit does not file and HMRC's software list, and offers no way on", async ({
+    page,
+  }) => {
+    const previewRequests = [];
+    await openForm(page, previewRequests);
+    await expect(page.locator("#otherPagesNeeded")).toHaveText(
+      "Does the return need a supplementary page other than CT600A (CT600B to CT600P), or a claim, election or statement sent as a PDF?",
+    );
+    await expect(page.locator("#otherPagesNeededNo")).toBeChecked();
+    await expect(page.locator("#otherPagesRefusal")).toBeHidden();
+    await page.locator("#otherPagesNeededYes").check();
+    await expect(page.locator("#otherPagesNeeded-error")).toContainText(
+      "Submit does not file a return that needs a supplementary page other than CT600A, or a claim, election or statement sent as a PDF.",
+    );
+    const refusal = page.locator("#otherPagesRefusal");
+    await expect(refusal).toBeVisible();
+    await expect(refusal.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
+    await expect(refusal.getByText("A repayment claim (bank details, boxes 920 onward)", { exact: false })).toBeVisible();
+    await expect(refusal.getByText("A period of account longer than 18 months.")).toBeVisible();
+    await expect(refusal.getByRole("link", { name: "software from HMRC's list" })).toHaveAttribute(
+      "href",
+      "https://www.gov.uk/government/publications/corporation-tax-commercial-software-suppliers/corporation-tax-commercial-software-suppliers",
+    );
+    await expect(page.locator("#previewBtn")).toBeDisabled();
+    expect(previewRequests).toEqual([]);
+    await page.locator("#otherPagesNeededNo").check();
+    await expect(refusal).toBeHidden();
+    await expect(page.locator("#previewBtn")).toBeEnabled();
+  });
+
+  test("a No to the supplementary page question continues to the review", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.locator("#otherPagesNeededNo").check();
+    await expect(page.locator("#otherPagesRefusal")).toBeHidden();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await expect(page.locator("#review-row-otherPagesNeeded")).toContainText("No");
+  });
+
   test("the review lists every answer with a Change link whose hidden text names the row", async ({ page }) => {
     await reachReview(page);
     const row = page.locator("#review-row-annualInvestmentAllowance");
@@ -2888,11 +3074,39 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#ownCorporationTax")).toBeFocused();
   });
 
+  test("a 12 month return shows when tax and the return fall due, in the worked tax and the review", async ({ page }) => {
+    await reachReview(page);
+    await expect(page.locator("#singleReviewDue")).toHaveText("Tax is due on 1 January 2027. The return is due on 31 March 2027.");
+    const taxDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Tax due" });
+    const returnDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Return due" });
+    await expect(taxDue.locator("dd").first()).toHaveText("1 January 2027");
+    await expect(taxDue).toContainText("The day after nine months from the end of this accounting period");
+    await expect(returnDue.locator("dd").first()).toHaveText("31 March 2027");
+    await expect(returnDue).toContainText("12 months after the end of the accounting period");
+  });
+
+  test("a period ending on a day that is not a month end, and a short accounting period, show their own due dates", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    const taxDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Tax due" }).locator("dd").first();
+    const returnDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Return due" }).locator("dd").first();
+
+    await page.locator("#periodStart").fill("2024-07-01");
+    await page.locator("#periodEnd").fill("2025-06-14");
+    await expect(taxDue).toHaveText("15 March 2026");
+    await expect(returnDue).toHaveText("14 June 2026");
+
+    await page.locator("#periodStart").fill("2025-10-01");
+    await page.locator("#periodEnd").fill("2026-02-28");
+    await expect(taxDue).toHaveText("1 December 2026");
+    await expect(returnDue).toHaveText("28 February 2027");
+  });
+
   test("the worked tax shows boxes 155, 315, 440 and 600 and folds the other rows under How these are worked out", async ({ page }) => {
     await openForm(page);
     await dropBook(page);
     const boxes = await page.locator("#workedTaxRows .worked-tax__row dt").allTextContents();
-    expect(boxes.map((text) => text.match(/^Box (\d+):/)?.[1])).toEqual(["155", "315", "440", "600"]);
+    expect(boxes.map((text) => text.match(/^Box (\d+):/)?.[1]).filter(Boolean)).toEqual(["155", "315", "440", "600"]);
     const steps = page.locator("#workedTaxSteps details.worked-tax__steps");
     await expect(steps.locator("summary")).toHaveText("How these are worked out");
     await expect(steps).not.toHaveAttribute("open", "");
@@ -3541,13 +3755,19 @@ test.describe("File Company Tax Return entry form", () => {
       "statementMembersNotRequiredAudit",
       "statementDirectorsResponsibilities",
       "statementSmallCompaniesRegime",
+      "goingConcernBasisYes",
       "declarationAccepted",
     ]) {
       await page.locator(`#${id}`).check();
     }
     await page.locator("#previewBtn").click();
-    await expect(page.locator("#statusMessagesContainer")).toContainText("Confirm that the company has authorised the practice");
+    await expect(page.locator("#statusMessagesContainer")).toContainText(
+      "that the practice keeps a copy of this return, and that the company's proper officer has confirmed in writing that the return is correct and complete",
+    );
     expect(previewRequests).toHaveLength(0);
+    await expect(page.locator('label[for="agentAuthorised"]')).toContainText(
+      "The practice keeps a copy of this return, and the company's proper officer has confirmed in writing that the return is correct and complete.",
+    );
 
     await page.locator("#agentAuthorised").check();
     await page.locator("#previewBtn").click();

@@ -146,6 +146,10 @@ test.describe("Practice page", () => {
     await page.route("**/widgets/signed-out-panel.js*", async (route) => {
       await route.fulfill({ status: 200, contentType: "application/javascript", body: signedOutPanelJsContent });
     });
+    await page.route("**/lib/guard-once.js*", async (route) => {
+      const content = fs.readFileSync(path.join(process.cwd(), "web/public/lib/guard-once.js"), "utf-8");
+      await route.fulfill({ status: 200, contentType: "application/javascript", body: content });
+    });
     // practice.js itself is the page under test - never stubbed.
     await page.route("**/practice.js*", async (route) => {
       const content = fs.readFileSync(path.join(process.cwd(), "web/public/practice.js"), "utf-8");
@@ -385,6 +389,48 @@ test.describe("Practice page", () => {
     expect(JSON.parse(request.postData()).accessToken).toBeUndefined();
   });
 
+  test("a second press of Send while an invitation is on its way sends no second invitation", async ({ page }) => {
+    await setupRoutes(page, { clients: [CLIENT_A], grant: CONNECTED_GRANT });
+    const invitations = [];
+    let answerInvitation;
+    await page.route("**/authorisation/invitations", async (route) => {
+      invitations.push(route.request().postData());
+      await new Promise((resolve) => {
+        answerInvitation = resolve;
+      });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ client: { ...CLIENT_A, authorisations: {} }, status: "pending" }),
+      });
+    });
+    await loadPage(page, { grantId: GRANT_ID });
+
+    await page.locator(".invite-toggle-btn").first().click();
+    await page.locator(".invite-known-fact").first().fill("01 02 2020");
+    const send = page.locator(".invite-send-btn").first();
+    await send.click();
+    await expect.poll(() => invitations.length).toBe(1);
+    await expect(send).toBeDisabled();
+    await send.dispatchEvent("click");
+    answerInvitation();
+    await expect(page.locator("#practiceNotification, .status-message").first()).toContainText("Invitation sent");
+    expect(invitations).toHaveLength(1);
+  });
+
+  test("a second press of Connect to HMRC while the first is starting asks HMRC for one grant", async ({ page }) => {
+    await setupRoutes(page, { clients: [CLIENT_A] });
+    await loadPage(page);
+
+    const connect = page.locator("#connectHmrcBtn");
+    await connect.evaluate((button) => {
+      button.click();
+      button.click();
+    });
+    await page.waitForURL("**/hmrc-consent.html");
+    expect(grantRequests).toHaveLength(1);
+  });
+
   test("shows not connected and clears the stored grant id when the grant has expired", async ({ page }) => {
     await setupRoutes(page, { clients: [CLIENT_A], grant: null });
     await loadPage(page, { grantId: GRANT_ID });
@@ -454,6 +500,45 @@ test.describe("Practice page", () => {
     await expect(rowFor("Invited Ltd").locator(".check-status-btn")).toBeEnabled();
     await expect(rowFor("Legacy Ltd").locator(".check-status-btn")).toHaveCount(0);
     await expect(rowFor("Legacy Ltd").locator(".invite-toggle-btn")).toHaveCount(1);
+  });
+
+  test("offers View Income Tax account only for an authorised MTD-IT client while connected, and opens it with the client in session storage", async ({
+    page,
+  }) => {
+    const authorisedItsa = {
+      ...CLIENT_B,
+      clientId: "01AUTHORISEDITSA000000000",
+      displayName: "Sam Sole Trader",
+      identifiers: { vrn: null, nino: "AB123456D", utr: null, companyNumber: null },
+      authorisations: { "MTD-IT": { status: "authorised", invitationId: "inv-3" } },
+    };
+    await setupRoutes(page, { clients: [CLIENT_B, authorisedItsa], grant: CONNECTED_GRANT });
+    await page.route("**/hmrc/itsa/account.html*", async (route) => {
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>account</title>" });
+    });
+    await loadPage(page, { grantId: GRANT_ID });
+
+    const rowFor = (name) => page.locator("#clientsTableBody tr", { hasText: name });
+    await expect(rowFor("Jane Freelancer").locator(".view-itsa-account-link")).toHaveCount(0);
+    const link = rowFor("Sam Sole Trader").locator(".view-itsa-account-link");
+    await expect(link).toHaveText("View Income Tax account");
+    expect(await link.getAttribute("href")).toBe("hmrc/itsa/account.html?as=agent");
+
+    await Promise.all([page.waitForURL("**/hmrc/itsa/account.html?as=agent"), link.click()]);
+    expect(JSON.parse(await page.evaluate(() => sessionStorage.getItem("itsaAccountClient")))).toEqual({
+      clientId: "01AUTHORISEDITSA000000000",
+      nino: "AB123456D",
+      displayName: "Sam Sole Trader",
+    });
+  });
+
+  test("offers no View Income Tax account link before the practice connects to HMRC", async ({ page }) => {
+    const authorisedItsa = { ...CLIENT_B, authorisations: { "MTD-IT": { status: "authorised", invitationId: "inv-3" } } };
+    await setupRoutes(page, { clients: [authorisedItsa] });
+    await loadPage(page);
+
+    await expect(page.locator("#clientsTableBody tr")).toHaveCount(1);
+    await expect(page.locator(".view-itsa-account-link")).toHaveCount(0);
   });
 
   for (const [label, width, height] of [

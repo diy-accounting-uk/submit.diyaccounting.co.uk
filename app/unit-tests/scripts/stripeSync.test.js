@@ -25,16 +25,17 @@ dotenvConfigIfNotBlank({ path: ".env.test" });
 describe("buildStripeProductsFromCatalog", () => {
   const catalog = loadCatalogFromRoot();
 
-  test("returns the nine Stripe prices with the correct amounts, each subscription bundle carrying two", () => {
+  test("returns the Stripe prices with the correct amounts, each subscription bundle carrying two", () => {
     const products = buildStripeProductsFromCatalog(catalog);
     const pricesOf = (bundleId) => products.filter((p) => p.bundleId === bundleId);
     const confirmationStatementPrices = pricesOf("file-confirmation-statement");
 
-    expect(products).toHaveLength(11);
+    expect(products).toHaveLength(13);
 
     const expected = {
       "resident-vat": ["Resident VAT", 999, 99],
       "resident-ltd": ["Resident Ltd", 999, 99],
+      "resident-se": ["Resident SE", 999, 99],
       "resident-pro": ["Resident Pro", 3999, 399],
       "resident-tax-agent": ["Resident Tax Agent", 19999, 1999],
     };

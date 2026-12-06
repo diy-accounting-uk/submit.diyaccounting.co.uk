@@ -319,7 +319,7 @@ async function handleSaveClick() {
 import("../../lib/itsa-year-end-fields.js").then(({ showYearEndFields }) => showYearEndFields(document, "taxLiabilityAdjustments"));
 
 document.getElementById("itsaAdjustmentsLoadForm").addEventListener("submit", handleLoadFormSubmission);
-document.getElementById("saveBtn").addEventListener("click", handleSaveClick);
+document.getElementById("saveBtn").addEventListener("click", window.guardOnce(handleSaveClick, "saveBtn"));
 document.getElementById("showEarlierYearBtn").addEventListener("click", showEarlierYearFigure);
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {

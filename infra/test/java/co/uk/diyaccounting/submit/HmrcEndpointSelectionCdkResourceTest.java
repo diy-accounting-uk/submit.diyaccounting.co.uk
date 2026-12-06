@@ -50,6 +50,7 @@ import software.amazon.awscdk.assertions.Template;
     @SetEnvironmentVariable(key = "DOC_ROOT_PATH", value = "web/public"),
     @SetEnvironmentVariable(key = "EDGE_FUNCTION_ASSET_PATH", value = "app/functions/edge"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
+    @SetEnvironmentVariable(key = "LAKE_ACCOUNT_ID", value = "111111111111"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "eu-west-2"),
 })
 @WithFilingFeeSettings
@@ -75,6 +76,9 @@ class HmrcEndpointSelectionCdkResourceTest {
         var baseUris = new HashSet<>(lambdaEnvValues(application.hmrcStack, "HMRC_BASE_URI"));
         baseUris.addAll(lambdaEnvValues(application.hmrcItsaStack, "HMRC_BASE_URI"));
         baseUris.addAll(lambdaEnvValues(application.hmrcItsaPropertyStack, "HMRC_BASE_URI"));
+        baseUris.addAll(lambdaEnvValues(application.hmrcItsaReliefsStack, "HMRC_BASE_URI"));
+        baseUris.addAll(lambdaEnvValues(application.hmrcItsaAddOnsStack, "HMRC_BASE_URI"));
+        baseUris.addAll(lambdaEnvValues(application.hmrcItsaAccountsStack, "HMRC_BASE_URI"));
         var agentBaseUris = lambdaEnvValues(application.accountStack, "HMRC_AGENT_AUTHORISATION_BASE_URI");
 
         assertEquals(Set.of(SANDBOX_CLIENT_ID), clientIds);
@@ -94,6 +98,9 @@ class HmrcEndpointSelectionCdkResourceTest {
         var baseUris = new HashSet<>(lambdaEnvValues(application.hmrcStack, "HMRC_BASE_URI"));
         baseUris.addAll(lambdaEnvValues(application.hmrcItsaStack, "HMRC_BASE_URI"));
         baseUris.addAll(lambdaEnvValues(application.hmrcItsaPropertyStack, "HMRC_BASE_URI"));
+        baseUris.addAll(lambdaEnvValues(application.hmrcItsaReliefsStack, "HMRC_BASE_URI"));
+        baseUris.addAll(lambdaEnvValues(application.hmrcItsaAddOnsStack, "HMRC_BASE_URI"));
+        baseUris.addAll(lambdaEnvValues(application.hmrcItsaAccountsStack, "HMRC_BASE_URI"));
 
         assertEquals(Set.of(PRODUCTION_CLIENT_ID), clientIds);
         assertEquals(Set.of(PRODUCTION_BASE_URI), baseUris);

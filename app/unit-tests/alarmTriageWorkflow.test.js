@@ -138,7 +138,7 @@ describe("alarm-triage.yml", () => {
   it("reads the evidence only after the alarm window closes, with CloudTrail's delivery lag", () => {
     const runTriage = jobBlock("run-triage");
     const wait = stepBlock(runTriage, "Wait for the alarm window to close");
-    expect(wait).toContain(`/aws/cloudtrail*) DELIVERY_LAG_SECONDS=600`);
+    expect(wait).toContain(`/aws/cloudtrail* | /aws/events/*-security-detections) DELIVERY_LAG_SECONDS=600`);
     expect(wait).toContain(`sleep "$WAIT_SECONDS"`);
     expect(runTriage.indexOf("- name: Resolve the evidence links for this alarm")).toBeLessThan(
       runTriage.indexOf("- name: Wait for the alarm window to close"),

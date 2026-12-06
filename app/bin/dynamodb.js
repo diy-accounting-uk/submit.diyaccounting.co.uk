@@ -234,6 +234,48 @@ export async function ensureActivityChargesTableExists(tableName, endpoint) {
   }
 }
 
+// Create the account activity table if it does not exist - one item per event, matching
+// dynamoDbAccountActivityRepository.js (hashedSub, activityKey).
+export async function ensureAccountActivityTableExists(tableName, endpoint) {
+  logger.info(`[dynamodb]: Ensuring account activity table: '${tableName}' exists on endpoint '${endpoint}'`);
+
+  const clientConfig = {
+    endpoint,
+    region: "us-east-1",
+    credentials: {
+      accessKeyId: "dummy",
+      secretAccessKey: "dummy",
+    },
+  };
+  const dynamodb = new DynamoDBClient(clientConfig);
+
+  try {
+    await dynamodb.send(new DescribeTableCommand({ TableName: tableName }));
+    logger.info(`[dynamodb]: ✅ Table '${tableName}' already exists on endpoint '${endpoint}'`);
+  } catch (err) {
+    if (err.name === "ResourceNotFoundException") {
+      logger.info(`[dynamodb]: ℹ️ Table '${tableName}' not found on endpoint '${endpoint}', creating...`);
+      await dynamodb.send(
+        new CreateTableCommand({
+          TableName: tableName,
+          KeySchema: [
+            { AttributeName: "hashedSub", KeyType: "HASH" },
+            { AttributeName: "activityKey", KeyType: "RANGE" },
+          ],
+          AttributeDefinitions: [
+            { AttributeName: "hashedSub", AttributeType: "S" },
+            { AttributeName: "activityKey", AttributeType: "S" },
+          ],
+          BillingMode: "PAY_PER_REQUEST",
+        }),
+      );
+      logger.info(`[dynamodb]: ✅ Created table '${tableName}' on endpoint '${endpoint}'`);
+    } else {
+      throw new Error(`[dynamodb]: Failed to check/create table: ${err.message} on endpoint '${endpoint}'`, { cause: err });
+    }
+  }
+}
+
 // Create the security state table if it doesn't exist - one item per stateKey, matching
 // dynamoDbSecurityStateRepository.js (rate limits, mid-session geo, sign-in sessions).
 export async function ensureSecurityStateTableExists(tableName, endpoint) {
@@ -813,10 +855,51 @@ const CONFIGURED_TABLES = [
   ["HMRC_ITSA_LOSSES_AND_CLAIMS_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
   ["HMRC_ITSA_LOSSES_AND_CLAIMS_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
   ["HMRC_ITSA_TAX_LIABILITY_ADJUSTMENTS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_ACCOUNT_BALANCE_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_ACCOUNT_PAYMENTS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_ACCOUNT_CHARGE_HISTORY_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CODING_OUT_AMOUNTS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CODING_OUT_STATUS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_PENALTIES_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
   ["HMRC_ITSA_TAX_LIABILITY_ADJUSTMENTS_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
   ["HMRC_ITSA_TAX_LIABILITY_ADJUSTMENTS_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_PENSION_RELIEFS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_PENSION_RELIEFS_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_PENSION_RELIEFS_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_GIFT_AID_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_GIFT_AID_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_GIFT_AID_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_STATE_BENEFITS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_STATE_BENEFITS_POST_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_STATE_BENEFITS_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_STATE_BENEFIT_AMOUNTS_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CHILD_BENEFIT_CHARGE_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CHILD_BENEFIT_CHARGE_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CHILD_BENEFIT_CHARGE_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_INCOME_SUMMARY_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CIS_DEDUCTIONS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CIS_DEDUCTIONS_POST_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CIS_DEDUCTIONS_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_CIS_DEDUCTIONS_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_DIVIDENDS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_DIVIDENDS_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_DIVIDENDS_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_SAVINGS_ACCOUNTS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_SAVINGS_ACCOUNTS_POST_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_SAVINGS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_SAVINGS_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_EMPLOYMENTS_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_EMPLOYMENTS_POST_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_EMPLOYMENTS_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_EMPLOYMENT_PAY_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_EMPLOYMENT_PAY_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_EMPLOYMENT_IGNORE_POST_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_PENSIONS_INCOME_GET_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_PENSIONS_INCOME_PUT_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
+  ["HMRC_ITSA_PENSIONS_INCOME_DELETE_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
   ["COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME", ensureAsyncRequestsTableExists],
   ["ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME", ensureActivityChargesTableExists],
+  ["ACCOUNT_ACTIVITY_DYNAMODB_TABLE_NAME", ensureAccountActivityTableExists],
   ["FILING_FEES_DYNAMODB_TABLE_NAME", ensureFilingFeesTableExists],
   ["SECURITY_STATE_DYNAMODB_TABLE_NAME", ensureSecurityStateTableExists],
 ];

@@ -252,7 +252,9 @@ function handleOAuthCallback() {
   if (hmrcGrantId) continueAfterOAuth();
 }
 
-document.getElementById("itsaCalculationTriggerForm").addEventListener("submit", handleTriggerFormSubmission);
+document
+  .getElementById("itsaCalculationTriggerForm")
+  .addEventListener("submit", window.guardOnce(handleTriggerFormSubmission, "triggerBtn"));
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("calculationResults").style.display = "none";

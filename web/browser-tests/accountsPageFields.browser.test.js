@@ -66,8 +66,13 @@ test("the small company page's policies, share capital note and advances carry t
     "href",
     "https://www.legislation.gov.uk/uksi/2008/409/schedule/1/paragraph/44",
   );
-  await expect(page.locator('label[for="goingConcernStatement"]')).toHaveText("Going concern (Schedule 1 paragraph 44)");
-  await expect(page.locator("#goingConcernStatement-hint")).toHaveCount(0);
+  await expect(page.locator('label[for="goingConcernStatement"]')).toHaveText("Going concern statement (Schedule 1 paragraph 11)");
+  await expect(page.locator("#goingConcernStatement-hint")).toContainText("With a material uncertainty, describe it");
+  await expect(page.locator("#goingConcernStatement-hint a")).toHaveAttribute(
+    "href",
+    "https://www.legislation.gov.uk/uksi/2008/409/schedule/1/paragraph/11",
+  );
+  await expect(page.locator("#revenueRecognitionPolicy-hint")).toHaveCount(0);
   await expect(page.locator("#morePolicies > p.hint a")).toHaveText("The accounts regulations, Schedule 1, paragraph 44");
   await expect(page.locator("#morePolicies > p.hint")).toContainText("under its own heading");
 
@@ -92,7 +97,7 @@ test("the small company page's policies, share capital note and advances carry t
   );
   await shoot(page, page.locator("#includeShareCapitalNote"), "small-share-capital");
   await page.locator("#morePolicies summary").click();
-  await shoot(page, page.locator("#goingConcernStatement"), "small-policies");
+  await shoot(page, page.locator("#revenueRecognitionPolicy"), "small-policies");
 });
 
 test("an advance row added on the small company page carries the reference and the note with its own ids", async ({ page }) => {
@@ -115,4 +120,26 @@ test("the Welsh pages put the reference in Welsh after the label and mark the li
   await page.locator("#dormant").check();
   await expect(page.locator("#shareClass-hint")).toContainText("yr un fath ym mhob ffordd");
   await shoot(page, page.locator("#dormant"), "micro-dormant-cy");
+});
+
+test("the small company page's Schedule 1 notes lead with their paragraph and say what each asks", async ({ page }) => {
+  await openPage(page, "fileSmallCompanyAccounts");
+  for (const [id, paragraph] of [
+    ["securedDebtsLine", 55],
+    ["exceptionalItemLine", 61],
+    ["eventsAfterPeriod", 64],
+    ["parentUndertakingName", 65],
+    ["relatedPartyRelationship", 66],
+  ]) {
+    await expect(page.locator(`label[for="${id}"]`), id).toContainText(`(Schedule 1 paragraph ${paragraph})`);
+    await expect(page.locator(`#${id}-hint a`), id).toHaveAttribute(
+      "href",
+      `https://www.legislation.gov.uk/uksi/2008/409/schedule/1/paragraph/${paragraph}`,
+    );
+  }
+  await expect(page.locator('label[for="creditorsAfterFiveYears"]')).toContainText("Schedule 1 paragraph 55");
+  await expect(page.locator("#exceptionalItemLine-hint")).toContainText("amount and nature of each item");
+  await expect(page.locator("#eventsAfterPeriod-hint")).toContainText("nature and financial effect");
+  await expect(page.locator("#relatedPartyRelationship-hint")).toContainText("not concluded under normal market conditions");
+  await shoot(page, page.locator("#scheduleOneNotesSection"), "small-schedule-one-notes");
 });

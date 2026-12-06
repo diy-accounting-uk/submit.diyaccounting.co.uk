@@ -104,9 +104,12 @@ async function openForm(
       contentType: "application/javascript",
       body: `
         import "/lib/services/catalog-service.js";
-        window.authorizedFetch = (url, options) => fetch(url, options);
+        window.fetchWithIdToken = (url, options) => fetch(url, options);
+        window.authorizedFetch = window.fetchWithIdToken;
         window.getGovClientHeaders = async () => ({});
         window.generateRandomState = () => "state-for-the-test";
+        window.__submitReady__ = true;
+        document.dispatchEvent(new CustomEvent("submit-ready"));
       `,
     });
   });
@@ -722,7 +725,7 @@ test.describe("HMRC Assist check on the VAT return", () => {
   test("keeps the preview note in the sandbox status line when the control is mounted", async ({ page }) => {
     await page.addInitScript(() => sessionStorage.setItem("hmrcAccount", "synthetic"));
     await page.route("**/api/v1/bundle", async (route) => {
-      const bundles = [{ bundleId: "day-guest", qualifiers: { synthetic: true } }];
+      const bundles = [{ bundleId: "day-guest", allocated: true, qualifiers: { synthetic: true } }];
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ bundles }) });
     });
     await openForm(page);

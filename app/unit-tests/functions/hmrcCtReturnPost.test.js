@@ -8,6 +8,7 @@ import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { buildLambdaEvent } from "@app/test-helpers/eventBuilders.js";
 import { setupTestEnv, parseResponseBody } from "@app/test-helpers/mockHelpers.js";
 import { buildCtReturnBodyFromBook, buildLongPeriodRequestBody } from "@app/test-helpers/ctReturnFixture.js";
+import { submissionLockTable } from "@app/test-helpers/submissionLockTable.js";
 import { hashSub } from "@app/services/subHasher.js";
 import { extractAndValidateCtReturnParameters, buildCtReturnDocuments } from "@app/services/hmrcCtReturnRequest.js";
 import { TRANSACTION_ENGINE_TEST_SUBMISSION_URL, CT_MESSAGE_MAX_BYTES } from "@app/services/hmrcTransactionEngine.js";
@@ -42,6 +43,13 @@ vi.mock("@aws-sdk/lib-dynamodb", () => {
     },
   };
 });
+
+// The writes of the request and its marker, leaving out the lock a filing takes on its company and period.
+function requestUpdates(lib) {
+  return mockSend.mock.calls
+    .map(([cmd]) => cmd)
+    .filter((cmd) => cmd instanceof lib.UpdateCommand && !String(cmd.input.Key?.requestId).startsWith("lock#"));
+}
 
 const mockSealFor = vi.fn(async (purpose, value, boundTo) => `sealed(${purpose}|${boundTo}|${value.userSub})`);
 vi.mock("@app/lib/codesSeal.js", () => ({ sealFor: (...args) => mockSealFor(...args), openFor: vi.fn() }));
@@ -147,6 +155,10 @@ const submittedActivityDetails = () =>
     .map((entry) => JSON.parse(entry.Detail))
     .filter((detail) => detail.event === "hmrc-ct-return-submitted");
 
+// A DATA_RESPONSE from the Transaction Engine listing the submissions it holds.
+const dataResponseXml = (records = "") =>
+  `<?xml version="1.0"?><GovTalkMessage xmlns="http://www.govtalk.gov.uk/CM/envelope"><EnvelopeVersion>2.0</EnvelopeVersion><Header><MessageDetails><Class>HMRC-CT-CT600</Class><Qualifier>response</Qualifier><Function>list</Function><CorrelationID></CorrelationID></MessageDetails><SenderDetails/></Header><GovTalkDetails><Keys/></GovTalkDetails><Body><StatusReport><SenderID/><StartTimeStamp/><EndTimeStamp/>${records}</StatusReport></Body></GovTalkMessage>`;
+
 describe("hmrcCtReturnPost ingestHandler", () => {
   beforeAll(async () => {
     const body = await buildCtReturnBodyFromBook();
@@ -204,7 +216,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     expect(xml).toMatch(/<IRmark Type="generic">[A-Za-z0-9+/]{27}=<\/IRmark>/);
 
     const lib = await import("@aws-sdk/lib-dynamodb");
-    const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+    const update = requestUpdates(lib)[0];
     expect(update.input.Key.requestId).toBe(CORRELATION_ID);
     expect(update.input.ExpressionAttributeValues[":status"]).toBe("pending");
     expect(update.input.ExpressionAttributeValues[":data"]).toMatchObject({
@@ -223,7 +235,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     const response = await hmrcCtReturnPostHandler(buildEvent());
     expect(response.statusCode).toBe(201);
     const lib = await import("@aws-sdk/lib-dynamodb");
-    const [pending, marker] = mockSend.mock.calls.map(([cmd]) => cmd).filter((cmd) => cmd instanceof lib.UpdateCommand);
+    const [pending, marker] = requestUpdates(lib);
     const ttl = pending.input.ExpressionAttributeValues[":ttl"];
     expect(ttl).toBeGreaterThanOrEqual(before + 31 * 86400);
     expect(ttl).toBeLessThanOrEqual(Math.floor(Date.now() / 1000) + 31 * 86400);
@@ -272,8 +284,19 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     expect(mockPostToTransactionEngine.mock.calls[0][2]).toEqual({ "Gov-Test-Scenario": "CT600_REJECT_IRMARK" });
 
     const lib = await import("@aws-sdk/lib-dynamodb");
-    const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+    const update = requestUpdates(lib)[0];
     expect(update.input.ExpressionAttributeValues[":data"].pollUrl).toBe("http://localhost:9000/hmrc-transaction-engine/poll");
+  });
+
+  test("refuses a return whose accounts carry no going concern answer, as the accounts routes do", async () => {
+    const errors = [];
+    const { goingConcernBasis, ...smallCompany } = baseBody.smallCompany;
+    expect(goingConcernBasis).toBe("going-concern");
+    extractAndValidateCtReturnParameters({ body: JSON.stringify({ ...baseBody, smallCompany }) }, errors, {
+      requireGatewayCredentials: false,
+      requireReviewedBoxes: false,
+    });
+    expect(errors).toEqual([expect.stringContaining("Missing or invalid smallCompany.goingConcernBasis")]);
   });
 
   describe("the message size limit", () => {
@@ -299,7 +322,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(parseResponseBody(response).message).toContain("Nothing was sent");
       expect(mockPostToTransactionEngine).not.toHaveBeenCalled();
       const lib = await import("@aws-sdk/lib-dynamodb");
-      expect(mockSend.mock.calls.some(([cmd]) => cmd instanceof lib.UpdateCommand)).toBe(false);
+      expect(requestUpdates(lib).length > 0).toBe(false);
     });
   });
 
@@ -370,12 +393,10 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     expect(response.statusCode).toBe(502);
     expect(parseResponseBody(response).errors[0]).toMatchObject({ number: "1046", text: "Authentication Failure" });
     const lib = await import("@aws-sdk/lib-dynamodb");
-    expect(mockSend.mock.calls.some(([cmd]) => cmd instanceof lib.UpdateCommand)).toBe(false);
+    expect(requestUpdates(lib).length > 0).toBe(false);
   });
 
   describe("when the submission reply never comes", () => {
-    const dataResponseXml = (records = "") =>
-      `<?xml version="1.0"?><GovTalkMessage xmlns="http://www.govtalk.gov.uk/CM/envelope"><EnvelopeVersion>2.0</EnvelopeVersion><Header><MessageDetails><Class>HMRC-CT-CT600</Class><Qualifier>response</Qualifier><Function>list</Function><CorrelationID></CorrelationID></MessageDetails><SenderDetails/></Header><GovTalkDetails><Keys/></GovTalkDetails><Body><StatusReport><SenderID/><StartTimeStamp/><EndTimeStamp/>${records}</StatusReport></Body></GovTalkMessage>`;
     const sentTransactionId = () => mockPostToTransactionEngine.mock.calls[0][1].match(/<TransactionID>([0-9A-F]+)<\/TransactionID>/)[1];
     const heldRecord = () =>
       `<StatusRecord><TimeStamp>03/11/2026 10:00:01</TimeStamp><CorrelationID>${CORRELATION_ID}</CorrelationID><TransactionID>${sentTransactionId()}</TransactionID><Status>SUBMISSION_ACKNOWLEDGE</Status></StatusRecord>`;
@@ -395,7 +416,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(dataRequestXml).toContain("<Function>list</Function>");
       expect(dataRequestXml).toContain(`<SenderID>${USER_ID}</SenderID>`);
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       expect(update.input.Key.requestId).toBe(CORRELATION_ID);
       expect(update.input.ExpressionAttributeValues[":status"]).toBe("pending");
       expect(update.input.ExpressionAttributeValues[":data"]).toMatchObject({
@@ -433,7 +454,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(body.message).toContain("you can file it again");
       expect(body.transactionId).toBe(sentTransactionId());
       const lib = await import("@aws-sdk/lib-dynamodb");
-      expect(mockSend.mock.calls.some(([cmd]) => cmd instanceof lib.UpdateCommand)).toBe(false);
+      expect(requestUpdates(lib).length > 0).toBe(false);
     });
 
     test("answers 502 unconfirmed and never invites a second filing when the Transaction Engine does not answer", async () => {
@@ -498,7 +519,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       );
       expect(response.statusCode).toBe(201);
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       const data = update.input.ExpressionAttributeValues[":data"];
       expect(data.formRequest.values).toEqual({ turnover: "1000", declarationAccepted: true });
       expect(JSON.stringify(data)).not.toContain("leaked");
@@ -509,7 +530,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     test("stores no form request when the page sent no answers", async () => {
       await hmrcCtReturnPostHandler(buildEvent());
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       expect(update.input.ExpressionAttributeValues[":data"]).not.toHaveProperty("formRequest");
     });
   });
@@ -523,7 +544,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       );
       expect(response.statusCode).toBe(201);
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       expect(update.input.ExpressionAttributeValues[":data"]).toMatchObject({ jointFilingId: JOINT_FILING_ID });
     });
 
@@ -567,7 +588,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     test("stores no jointFilingId for a return sent alone", async () => {
       await hmrcCtReturnPostHandler(buildEvent());
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       expect(update.input.ExpressionAttributeValues[":data"]).not.toHaveProperty("jointFilingId");
     });
 
@@ -663,7 +684,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
 
     async function storedData() {
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       return update?.input.ExpressionAttributeValues[":data"];
     }
 
@@ -728,6 +749,29 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(xml).toContain("<From>2026-01-01</From>");
     });
 
+    test("each return takes the lock of its own accounting period, so return 1 pending does not refuse return 2", async () => {
+      const table = submissionLockTable();
+      mockSend.mockImplementation(async (cmd) => {
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        const lockAnswer = table.answer(cmd, lib);
+        if (lockAnswer) return lockAnswer;
+        if (cmd instanceof lib.QueryCommand) {
+          if (cmd.input.TableName === "test-receipts-table") return { Items: receiptItems, Count: receiptItems.length };
+          return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active", tokensGranted: 100, tokensConsumed: 0 }], Count: 1 };
+        }
+        return {};
+      });
+
+      expect((await hmrcCtReturnPostHandler(buildEvent({ body: longPeriodBody(1) }))).statusCode).toBe(201);
+      receiptItems = [firstReturnReceipt()];
+      expect((await hmrcCtReturnPostHandler(buildEvent({ body: longPeriodBody(2) }))).statusCode).toBe(201);
+
+      const lockIds = [...table.locks.values()].map((lock) => lock.requestId).sort();
+      expect(lockIds).toHaveLength(2);
+      expect(lockIds[0]).toMatch(/#2025-01-01#2025-12-31$/);
+      expect(lockIds[1]).toMatch(/#2026-01-01#2026-03-31$/);
+    });
+
     test("refuses part 2 when part 1 was filed by another user", async () => {
       receiptItems = [firstReturnReceipt({}, hashSub("another-user"))];
       const response = await hmrcCtReturnPostHandler(buildEvent({ body: longPeriodBody(2) }));
@@ -783,6 +827,142 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     });
   });
 
+  describe("one return per company and period", () => {
+    // The lock items of the async requests table as DynamoDB keeps them, conditional writes included.
+    let locks;
+    const conditionFailed = () => Object.assign(new Error("The conditional request failed"), { name: "ConditionalCheckFailedException" });
+    const lockOf = () => [...locks.values()][0];
+
+    beforeEach(() => {
+      locks = new Map();
+      mockSend.mockImplementation(async (cmd) => {
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        const key = cmd.input?.Key;
+        if (key?.requestId?.startsWith("lock#")) {
+          const id = `${key.hashedSub}|${key.requestId}`;
+          const held = locks.get(id);
+          const values = cmd.input.ExpressionAttributeValues ?? {};
+          if (cmd instanceof lib.GetCommand) return { Item: held };
+          if (values[":until"] && values[":now"]) {
+            if (held && !(held.lockedUntil < values[":now"])) throw conditionFailed();
+            locks.set(id, { requestId: key.requestId, ownerRequestId: values[":owner"], lockedUntil: values[":until"] });
+            return {};
+          }
+          if (!held || held.ownerRequestId !== values[":owner"]) throw conditionFailed();
+          locks.set(id, {
+            ...held,
+            ownerRequestId: values[":holder"] ?? held.ownerRequestId,
+            lockedUntil: values[":until"] ?? values[":released"],
+          });
+          return {};
+        }
+        if (cmd instanceof lib.QueryCommand) {
+          return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active", tokensGranted: 100, tokensConsumed: 0 }], Count: 1 };
+        }
+        return {};
+      });
+    });
+
+    test("a second request while the first is being sent is refused with 409 and never reaches HMRC", async () => {
+      let answer;
+      mockPostToTransactionEngine.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answer = () => resolve({ ok: true, status: 200, data: acknowledgementXml(), headers: {}, duration: 1 });
+          }),
+      );
+
+      const first = hmrcCtReturnPostHandler(buildEvent({ headers: { "x-request-id": "first-request" } }));
+      await vi.waitFor(() => expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1));
+      const second = await hmrcCtReturnPostHandler(buildEvent({ headers: { "x-request-id": "second-request" } }));
+      answer();
+
+      expect(second.statusCode).toBe(409);
+      expect(parseResponseBody(second)).toMatchObject({ code: "CT_RETURN_IN_PROGRESS" });
+      expect((await first).statusCode).toBe(201);
+      expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
+    });
+
+    test("a return HMRC has acknowledged holds the lock under its correlation ID while its answer is pending", async () => {
+      const sentAt = Date.now();
+      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(201);
+
+      expect(lockOf().ownerRequestId).toBe(CORRELATION_ID);
+      expect(Date.parse(lockOf().lockedUntil) - sentAt).toBeGreaterThan(30 * 24 * 60 * 60 * 1000);
+      const again = await hmrcCtReturnPostHandler(buildEvent());
+      expect(again.statusCode).toBe(409);
+      expect(parseResponseBody(again)).toMatchObject({ code: "CT_RETURN_IN_PROGRESS", reference: CORRELATION_ID });
+      expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
+    });
+
+    test("a failure after HMRC acknowledged the return keeps the lock, so a resend never reaches HMRC while the first is pending", async () => {
+      const recordPending = mockSend.getMockImplementation();
+      mockSend.mockImplementation(async (cmd) => {
+        if (cmd.input?.ExpressionAttributeValues?.[":status"] === "pending") throw new Error("The table could not be written");
+        return recordPending(cmd);
+      });
+
+      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(500);
+      expect(lockOf().ownerRequestId).toBe(CORRELATION_ID);
+
+      mockSend.mockImplementation(recordPending);
+      const again = await hmrcCtReturnPostHandler(buildEvent());
+      expect(again.statusCode).toBe(409);
+      expect(parseResponseBody(again)).toMatchObject({ code: "CT_RETURN_IN_PROGRESS", reference: CORRELATION_ID });
+      expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
+    });
+
+    test("a send whose outcome HMRC cannot confirm keeps the lock, so a resend does not follow while HMRC may hold the return", async () => {
+      // The submission and both questions to the Transaction Engine about what it holds go unanswered.
+      mockPostToTransactionEngine
+        .mockRejectedValueOnce(new Error("socket hang up"))
+        .mockRejectedValueOnce(new Error("socket hang up"))
+        .mockRejectedValueOnce(new Error("socket hang up"));
+      const first = await hmrcCtReturnPostHandler(buildEvent({ headers: { "x-request-id": "first-request" } }));
+      expect(parseResponseBody(first).submissionStatus).toBe("unknown");
+      expect(lockOf().ownerRequestId).toBe("first-request");
+
+      const again = await hmrcCtReturnPostHandler(buildEvent({ headers: { "x-request-id": "second-request" } }));
+      expect(again.statusCode).toBe(409);
+      expect(parseResponseBody(again)).toMatchObject({ code: "CT_RETURN_IN_PROGRESS" });
+      expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(3);
+    });
+
+    test("a send the Transaction Engine never received gives the lock back, so the return can go again", async () => {
+      mockPostToTransactionEngine
+        .mockRejectedValueOnce(new Error("timed out"))
+        .mockResolvedValueOnce({ ok: true, status: 200, data: dataResponseXml(), headers: {}, duration: 1 });
+      expect(parseResponseBody(await hmrcCtReturnPostHandler(buildEvent())).submissionStatus).toBe("not-received");
+      expect(lockOf().lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+
+      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(201);
+    });
+
+    test("a send HMRC does not acknowledge gives the lock back, so the corrected return can go", async () => {
+      mockPostToTransactionEngine.mockResolvedValueOnce({ ok: true, status: 200, data: GATEWAY_ERROR_XML, headers: {}, duration: 1 });
+      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(502);
+      expect(lockOf().lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+
+      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(201);
+      expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(2);
+    });
+
+    test("an amended return takes a lock of its own and gives it back once sent", async () => {
+      const { jointFilingId, ...amended } = {
+        ...baseBody,
+        gatewayUserId: USER_ID,
+        gatewayPassword: PASSWORD,
+        jointFilingId: "x",
+        amended: true,
+      };
+      expect(jointFilingId).toBe("x");
+      expect((await hmrcCtReturnPostHandler(buildEvent({ body: amended }))).statusCode).toBe(201);
+
+      expect(lockOf().requestId).toMatch(/^lock#ct600-amended#/);
+      expect(lockOf().lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+    });
+  });
+
   describe("an amended return", () => {
     const JOINT_FILING_ID = "7d1c0f0e-5a3b-4c8e-9f21-0a6b3c9d4e11";
     const amendedBody = () => ({
@@ -798,7 +978,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(response.statusCode).toBe(201);
       expect(mockPostToTransactionEngine.mock.calls[0][1]).toContain('ReturnType="amended"');
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       expect(update.input.ExpressionAttributeValues[":data"]).toMatchObject({ jointFilingId: JOINT_FILING_ID, amended: true });
     });
 
@@ -806,7 +986,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       await hmrcCtReturnPostHandler(buildEvent());
       expect(mockPostToTransactionEngine.mock.calls[0][1]).toContain('ReturnType="new"');
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       expect(update.input.ExpressionAttributeValues[":data"]).not.toHaveProperty("amended");
     });
 
@@ -826,8 +1006,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
         String(baseBody.averageEmployees + 4),
       );
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const commands = mockSend.mock.calls.map(([cmd]) => cmd);
-      const update = commands.find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       expect(update.input.ExpressionAttributeValues[":data"]).toMatchObject({ amended: true });
       expect(update.input.ExpressionAttributeValues[":data"]).not.toHaveProperty("jointFilingId");
       expect(update.input.ExpressionAttributeValues[":data"]).not.toHaveProperty("revision");
@@ -892,7 +1071,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(xml).toContain("<Agent><AgentID>client-1</AgentID><Company>Example Practice LLP</Company></Agent>");
       expect(xml).toContain("<Role>principal</Role>");
       const lib = await import("@aws-sdk/lib-dynamodb");
-      const update = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.UpdateCommand);
+      const update = requestUpdates(lib)[0];
       expect(update.input.ExpressionAttributeValues[":data"]).toMatchObject({ clientId: "client-1", utr: CLIENT_UTR });
     });
 

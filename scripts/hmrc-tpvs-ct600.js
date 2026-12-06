@@ -41,6 +41,18 @@
  * With --ets --tamper-irmark the IRmark is changed after it is computed; the case passes (exit 0)
  * only when HMRC answers business error 2021 and the delete succeeds.
  *
+ * With --ets --break-rule box 440 is raised by one pound before the IRmark is computed, so the return
+ * breaks one business rule and stays valid against the schema; with --ets --break-schema box 440 holds
+ * text where the schema asks for an amount. Each passes (exit 0) only when HMRC answers an error and
+ * the delete succeeds.
+ *
+ * With --ets --data-request no return is built: ETS gets one DATA_REQUEST, which lists the submissions
+ * it holds for the sender since yesterday, and the DATA_REQUEST and its DATA_RESPONSE are written with
+ * credentials blanked. It passes (exit 0) when ETS answers a list response with no error.
+ *
+ * At most one of --tamper-irmark, --break-rule, --break-schema and --data-request runs at a time, each
+ * only with --ets, and none with --scenario.
+ *
  * With --scenario <file> the return is built from one scenario file (fixtures/ct-scenarios/marginal-relief-small.json
  * shows the format): the typed figures the typed-entry page posts, worked by the product's own request
  * code. It writes <out>/<scenario name>/ with request.xml, each response, result.json and, when the
@@ -48,7 +60,8 @@
  * --ets, which reads the ETS credentials from the environment, and with --utr for TPVS.
  *
  * Usage: node scripts/hmrc-tpvs-ct600.js --scenario <file> [--out <dir>] [--utr <10 digits>] [--ets]
- *        node scripts/hmrc-tpvs-ct600.js [--book <dir>] [--out <dir>] [--utr <10 digits>] [--prior <file>] [--micro] [--amended] [--loans [<file>]] [--agent <practice name>] [--ets [--tamper-irmark]]
+ *        node scripts/hmrc-tpvs-ct600.js [--book <dir>] [--out <dir>] [--utr <10 digits>] [--prior <file>] [--micro] [--amended] [--loans [<file>]] [--agent <practice name>] [--ets [--tamper-irmark|--break-rule|--break-schema]]
+ *        node scripts/hmrc-tpvs-ct600.js --ets --data-request [--out <dir>]
  *        node scripts/hmrc-tpvs-ct600.js --til --book <dir> --utr <10 digits> --registered-office-line1 <line> --registered-office-town <town> --registered-office-postcode <postcode> [--out <dir>] [--prior <file>] [--micro] [--amended] [--loans [<file>]]
  *   --book defaults to fixtures/diya-gl/precision-code-ltd; --out to target/hmrc-tpvs;
  *   --utr to 8596148860, the UTR HMRC's own CT600 samples use; --prior names a JSON file of the
@@ -72,7 +85,19 @@ import {
   postToTransactionEngine,
   TPVS_CT600_URL,
 } from "../app/services/hmrcTransactionEngine.js";
-import { readEtsInputs, runEtsExchange, runTestInLiveExchange, tamperCasePassed, tamperIrmark } from "./lib/etsCt600.js";
+import { randomBytes } from "node:crypto";
+import {
+  breakBusinessRule,
+  breakSchema,
+  ETS_REJECTION_FLAGS,
+  etsOptionRefusals,
+  readEtsInputs,
+  rejectionCasePassed,
+  runEtsDataRequest,
+  runEtsExchange,
+  runTestInLiveExchange,
+  tamperIrmark,
+} from "./lib/etsCt600.js";
 import { promptGatewayCredentials, testInLiveRefusals } from "./lib/testInLiveCt600.js";
 
 function argument(name, fallback) {
@@ -86,6 +111,9 @@ const KNOWN_FLAGS = [
   "--agent",
   "--amended",
   "--book",
+  "--break-rule",
+  "--break-schema",
+  "--data-request",
   "--ets",
   "--loans",
   "--micro",
@@ -104,12 +132,34 @@ if (unknownFlags.length > 0) {
   console.error(`Unknown option ${unknownFlags.join(", ")}. Nothing was sent to HMRC.`);
   console.error("Usage: node scripts/hmrc-tpvs-ct600.js --scenario <file> [--out <dir>] [--utr <10 digits>] [--ets]");
   console.error(
-    "       node scripts/hmrc-tpvs-ct600.js [--book <dir>] [--out <dir>] [--utr <10 digits>] [--prior <file>] [--micro] [--amended] [--loans [<file>]] [--agent <practice name>] [--ets [--tamper-irmark]]",
+    "       node scripts/hmrc-tpvs-ct600.js [--book <dir>] [--out <dir>] [--utr <10 digits>] [--prior <file>] [--micro] [--amended] [--loans [<file>]] [--agent <practice name>] [--ets [--tamper-irmark|--break-rule|--break-schema]]",
   );
+  console.error("       node scripts/hmrc-tpvs-ct600.js --ets --data-request [--out <dir>]");
   console.error(
     "       node scripts/hmrc-tpvs-ct600.js --til --book <dir> --utr <10 digits> --registered-office-line1 <line> --registered-office-town <town> --registered-office-postcode <postcode> [--out <dir>] [--prior <file>] [--micro] [--amended] [--loans [<file>]]",
   );
   process.exit(2);
+}
+
+const etsRefusals = etsOptionRefusals(process.argv.slice(2));
+if (etsRefusals.length > 0) {
+  etsRefusals.forEach((reason) => console.error(reason));
+  console.error("Nothing was sent to HMRC.");
+  process.exit(2);
+}
+
+if (process.argv.includes("--data-request")) {
+  const { senderId, password } = readEtsInputs(process.env);
+  const outputDirectory = argument("--out", "target/hmrc-tpvs");
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const transactionId = randomBytes(16).toString("hex").toUpperCase();
+  const { transcript, final, ok } = await runEtsDataRequest({ senderId, password, transactionId, since });
+  mkdirSync(outputDirectory, { recursive: true });
+  transcript.forEach(({ label, xml: message }, index) =>
+    writeFileSync(join(outputDirectory, `ct600-ets-${String(index + 1).padStart(2, "0")}-${label}.xml`), message),
+  );
+  console.log(JSON.stringify({ transactionId, response: final }, null, 2));
+  process.exit(ok ? 0 : 1);
 }
 
 const til = process.argv.includes("--til");
@@ -237,7 +287,14 @@ const computationsIxbrl = buildCtComputations({
   carryBack,
   tradeOutsideUk: figures.lossOutsideUk === true,
 });
-const irEnvelopeXml = buildCt600IrEnvelope({ boxes, ct600a, accountsIxbrl, computationsIxbrl, amended, agent });
+const rejection = ets ? Object.entries(ETS_REJECTION_FLAGS).find(([flag]) => process.argv.includes(flag))?.[1] : undefined;
+const builtIrEnvelopeXml = buildCt600IrEnvelope({ boxes, ct600a, accountsIxbrl, computationsIxbrl, amended, agent });
+function brokenIrEnvelope(xml) {
+  if (rejection?.name === "break-rule") return breakBusinessRule(xml);
+  if (rejection?.name === "break-schema") return breakSchema(xml);
+  return xml;
+}
+const irEnvelopeXml = brokenIrEnvelope(builtIrEnvelopeXml);
 const credentials = etsInputs ?? gatewayCredentials ?? { senderId: "tpvs", password: "tpvs" };
 function submissionVendorId() {
   if (etsInputs) return etsInputs.vendorId;
@@ -258,8 +315,8 @@ const { xml, irmark } = buildCt600SubmissionRequest({
 });
 
 mkdirSync(outputDirectory, { recursive: true });
-const tamper = ets && process.argv.includes("--tamper-irmark");
-const outputPrefix = (agent ? "ct600-agent" : amended ? "ct600-amended" : "ct600") + (tamper ? "-tamper" : "");
+const tamper = rejection?.name === "tamper";
+const outputPrefix = (agent ? "ct600-agent" : amended ? "ct600-amended" : "ct600") + (rejection ? `-${rejection.name}` : "");
 if (ets || til) {
   const { transcript, final, ok } = til
     ? await runTestInLiveExchange({ submissionXml: xml })
@@ -272,7 +329,8 @@ if (ets || til) {
     ),
   );
   console.log(JSON.stringify({ irmark, boxes, response: final }, null, 2));
-  process.exit(tamper ? (tamperCasePassed(exchange) ? 0 : 1) : ok ? 0 : 1);
+  const passed = rejection ? rejectionCasePassed(exchange, { errorNumber: rejection.errorNumber }) : ok;
+  process.exit(passed ? 0 : 1);
 }
 writeFileSync(join(outputDirectory, `${outputPrefix}-submission.xml`), xml);
 const result = await postToTransactionEngine(TPVS_CT600_URL, xml);

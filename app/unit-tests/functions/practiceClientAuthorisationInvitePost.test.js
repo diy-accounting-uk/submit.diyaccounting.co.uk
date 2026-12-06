@@ -23,12 +23,13 @@ vi.mock("@app/data/dynamoDbPracticeClientRepository.js", () => ({
 
 vi.mock("@app/lib/hmrcAgentAuthorisation.js", () => ({
   createInvitation: vi.fn(),
+  getInvitationStatus: vi.fn(),
   agentAuthorisationErrorResponse: vi.fn(() => ({ statusCode: 500, body: JSON.stringify({ message: "mapped error" }) })),
 }));
 
 const { getClient, getPracticeArn, setPracticeArn, setClientAuthorisation } = await import("@app/data/dynamoDbPracticeClientRepository.js");
-const { createInvitation, agentAuthorisationErrorResponse } = await import("@app/lib/hmrcAgentAuthorisation.js");
-const { ingestHandler } = await import("../../functions/practice/practiceClientAuthorisationInvitePost.js");
+const { createInvitation, getInvitationStatus, agentAuthorisationErrorResponse } = await import("@app/lib/hmrcAgentAuthorisation.js");
+const { ingestHandler, openInvitation } = await import("../../functions/practice/practiceClientAuthorisationInvitePost.js");
 const { _setTestSalt } = await import("../../services/subHasher.js");
 
 function buildAuthenticatedEvent({ sub = "practice-sub", clientId = "c1", body, accessToken = "hmrc-token" } = {}) {
@@ -51,6 +52,7 @@ describe("practiceClientAuthorisationInvitePost", () => {
     setPracticeArn.mockReset();
     setClientAuthorisation.mockReset();
     createInvitation.mockReset();
+    getInvitationStatus.mockReset();
     agentAuthorisationErrorResponse.mockClear();
     _setTestSalt("test-salt");
   });
@@ -122,6 +124,81 @@ describe("practiceClientAuthorisationInvitePost", () => {
 
     expect(result.statusCode).toBe(400);
     expect(createInvitation).not.toHaveBeenCalled();
+  });
+
+  const waitingClient = () => ({
+    clientId: "c1",
+    identifiers: { vrn: "123456789" },
+    archivedAt: null,
+    authorisations: {
+      "MTD-VAT": { status: "pending", invitationId: "inv-1", knownFact: "2020-01-01", checkedAt: new Date().toISOString() },
+    },
+  });
+
+  test("refuses a second invitation while HMRC says the first for the same client and service still waits", async () => {
+    getClient.mockResolvedValue(waitingClient());
+    getPracticeArn.mockResolvedValue("TARN0000001");
+    getInvitationStatus.mockResolvedValue({ ok: true, status: 200, data: { status: "Pending" } });
+
+    const result = await ingestHandler(buildAuthenticatedEvent({ body: { service: "MTD-VAT", knownFact: "2020-01-01" } }));
+
+    expect(result.statusCode).toBe(409);
+    expect(JSON.parse(result.body)).toMatchObject({
+      message: "An invitation for MTD-VAT is already waiting for the client to answer",
+      invitationId: "inv-1",
+    });
+    expect(getInvitationStatus).toHaveBeenCalledWith(expect.objectContaining({ arn: "TARN0000001", invitationId: "inv-1" }));
+    expect(createInvitation).not.toHaveBeenCalled();
+    expect(setClientAuthorisation).not.toHaveBeenCalled();
+  });
+
+  for (const answer of ["Rejected", "Expired", "Cancelled"]) {
+    test(`invites again when the stored invitation still reads pending but HMRC answers ${answer}`, async () => {
+      getClient.mockResolvedValue(waitingClient());
+      getPracticeArn.mockResolvedValue("TARN0000001");
+      getInvitationStatus.mockResolvedValue({ ok: true, status: 200, data: { status: answer } });
+      createInvitation.mockResolvedValue({ ok: true, status: 204, invitationId: "inv-2" });
+      setClientAuthorisation.mockResolvedValue({ clientId: "c1" });
+
+      const result = await ingestHandler(buildAuthenticatedEvent({ body: { service: "MTD-VAT", knownFact: "2020-01-01" } }));
+
+      expect(result.statusCode).toBe(201);
+      expect(createInvitation).toHaveBeenCalledTimes(1);
+      expect(setClientAuthorisation).toHaveBeenNthCalledWith(1, "practice-sub", "c1", "MTD-VAT", {
+        status: answer.toLowerCase(),
+        invitationId: "inv-1",
+        knownFact: "2020-01-01",
+      });
+      expect(setClientAuthorisation).toHaveBeenLastCalledWith(
+        "practice-sub",
+        "c1",
+        "MTD-VAT",
+        expect.objectContaining({ status: "pending", invitationId: "inv-2" }),
+      );
+    });
+  }
+
+  test("sends no invitation when HMRC cannot say whether the earlier one still waits", async () => {
+    getClient.mockResolvedValue(waitingClient());
+    getPracticeArn.mockResolvedValue("TARN0000001");
+    getInvitationStatus.mockResolvedValue({ ok: false, status: 503, data: {} });
+
+    const result = await ingestHandler(buildAuthenticatedEvent({ body: { service: "MTD-VAT", knownFact: "2020-01-01" } }));
+
+    expect(result.statusCode).toBe(500);
+    expect(agentAuthorisationErrorResponse).toHaveBeenCalled();
+    expect(createInvitation).not.toHaveBeenCalled();
+  });
+
+  test("an invitation stands in the way only while it waits for an answer and HMRC still holds it open", () => {
+    const now = new Date("2026-12-06T12:00:00.000Z");
+    const withVat = (authorisation) => ({ authorisations: { "MTD-VAT": authorisation } });
+    const pending = { status: "pending", invitationId: "inv-1", checkedAt: "2026-12-01T12:00:00.000Z" };
+    expect(openInvitation(withVat(pending), "MTD-VAT", now)).toEqual(pending);
+    expect(openInvitation(withVat(pending), "MTD-IT", now)).toBeNull();
+    expect(openInvitation(withVat({ ...pending, status: "authorised" }), "MTD-VAT", now)).toBeNull();
+    expect(openInvitation(withVat({ ...pending, checkedAt: "2026-11-15T12:00:00.000Z" }), "MTD-VAT", now)).toBeNull();
+    expect(openInvitation({}, "MTD-VAT", now)).toBeNull();
   });
 
   test("answers 404 for a client that does not belong to this practice", async () => {

@@ -6,6 +6,7 @@ import { describe, test, beforeEach, afterEach, expect, vi } from "vitest";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { buildLambdaEvent } from "@app/test-helpers/eventBuilders.js";
 import { setupTestEnv, parseResponseBody } from "@app/test-helpers/mockHelpers.js";
+import { submissionLockTable } from "@app/test-helpers/submissionLockTable.js";
 import {
   INVALID_COMPANY_AUTHENTICATION_CODE_MESSAGE,
   INVALID_COMPANY_AUTHENTICATION_CODE_REASON,
@@ -176,6 +177,7 @@ function buildAccountsBody(overrides = {}) {
       directorsResponsibilities: true,
       microEntityProvisions: true,
     },
+    goingConcernBasis: "going-concern",
     ...overrides,
   };
 }
@@ -205,9 +207,11 @@ function buildSmallCompanyBody(overrides = {}, smallOverrides = {}) {
       directorsResponsibilities: true,
       smallCompaniesRegime: true,
     },
+    goingConcernBasis: undefined,
     smallCompany: {
       principalActivity: "Software consultancy",
       accountingPolicies: "Historical cost convention.",
+      goingConcernBasis: "going-concern",
       directors: ["Jo Director"],
       // The company's first accounts, so they have no prior year.
       dateOfIncorporation: "2025-01-01",
@@ -287,6 +291,57 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
     mockPostToGateway.mockResolvedValue({ ok: true, status: 200, data: "<GovTalkMessage>ack</GovTalkMessage>", headers: {}, duration: 1 });
     mockParseGatewayResponse.mockReturnValue({ errors: [], statuses: [], gatewayTimestamp: "2026-01-15T10:00:00Z", pollInterval: 1 });
     mockFilingHistory.mockResolvedValue(accountsHistory("2025-12-31", "2024-12-31"));
+  });
+
+  describe("one accounts filing for a company and period at a time", () => {
+    let table;
+
+    beforeEach(() => {
+      table = submissionLockTable();
+      mockSend.mockImplementation(async (cmd) => {
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        const lockAnswer = table.answer(cmd, lib);
+        if (lockAnswer) return lockAnswer;
+        if (cmd instanceof lib.QueryCommand) {
+          return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active", tokensGranted: 100, tokensConsumed: 0 }], Count: 1 };
+        }
+        return {};
+      });
+    });
+
+    test("a second filing while the first is with Companies House is refused with 409 and sends nothing", async () => {
+      expect((await companiesHouseAccountsPostHandler(buildEvent())).statusCode).toBe(201);
+      const second = await companiesHouseAccountsPostHandler(buildEvent());
+
+      expect(second.statusCode).toBe(409);
+      expect(parseResponseBody(second)).toMatchObject({ code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "00001A" });
+      expect(mockPostToGateway).toHaveBeenCalledTimes(1);
+      expect(mockAllocateSubmissionNumber).toHaveBeenCalledTimes(1);
+    });
+
+    test("the pending request names the lock, so the final status gives it back", async () => {
+      await companiesHouseAccountsPostHandler(buildEvent());
+      const lib = await import("@aws-sdk/lib-dynamodb");
+      const pending = mockSend.mock.calls
+        .map(([cmd]) => cmd)
+        .find((cmd) => cmd instanceof lib.UpdateCommand && cmd.input.Key.requestId === "00001A");
+      expect(pending.input.ExpressionAttributeValues[":data"].filingLockId).toBe("lock#ch#accounts#00000001#2025-12-31");
+    });
+
+    test("an envelope the gateway refuses gives the lock back, so the corrected filing can go", async () => {
+      mockParseGatewayResponse.mockReturnValueOnce({ errors: [{ code: "9999", text: "Envelope refused" }], statuses: [] });
+      expect((await companiesHouseAccountsPostHandler(buildEvent())).statusCode).toBe(500);
+      expect([...table.locks.values()][0].lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+
+      expect((await companiesHouseAccountsPostHandler(buildEvent())).statusCode).toBe(201);
+    });
+
+    test("accounts for another period are not refused", async () => {
+      expect((await companiesHouseAccountsPostHandler(buildEvent())).statusCode).toBe(201);
+      mockAllocateSubmissionNumber.mockResolvedValueOnce("00002B");
+      const other = buildAccountsBody({ periodStart: "2024-01-01", periodEnd: "2024-12-31" });
+      expect((await companiesHouseAccountsPostHandler(buildEvent({ body: other }))).statusCode).not.toBe(409);
+    });
   });
 
   test("generates the iXBRL, submits the envelope and returns the submission number", async () => {
@@ -1228,6 +1283,80 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
     expect(response.statusCode).toBe(200);
     expect(parseResponseBody(response)).toEqual({});
   });
+
+  describe("the going concern answer of a micro-entity filing", () => {
+    test("refuses a filing with no answer, and sends nothing", async () => {
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ goingConcernBasis: undefined }) }));
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain(
+        "Missing or invalid goingConcernBasis - the director must confirm the accounts are prepared on the going concern basis",
+      );
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("refuses a material uncertainty with no description, and sends nothing", async () => {
+      const body = buildAccountsBody({ goingConcernBasis: "material-uncertainty", goingConcernStatement: "  " });
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain("Missing goingConcernStatement - describe the material uncertainty");
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("passes accounts not prepared on the going concern basis to the builder with the reason and the basis used", async () => {
+      const body = buildAccountsBody({
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The company is to be wound up.",
+        goingConcernPreparationBasis: "A break-up basis.",
+      });
+      await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The company is to be wound up.",
+        goingConcernPreparationBasis: "A break-up basis.",
+      });
+    });
+
+    test("refuses accounts not prepared on the going concern basis with no basis used, and sends nothing", async () => {
+      const body = buildAccountsBody({ goingConcernBasis: "not-going-concern", goingConcernStatement: "The company is to be wound up." });
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain(
+        "Missing goingConcernPreparationBasis - say the basis the accounts are prepared on",
+      );
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("passes the commitments to the micro-entity builder, and refuses one without its description", async () => {
+      const commitments = { financialCommitments: [{ description: "A lease", amount: 1200 }] };
+      await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ commitments }) }));
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ commitments });
+      const response = await companiesHouseAccountsPostHandler(
+        buildEvent({ body: buildAccountsBody({ commitments: { financialCommitments: [{ description: "", amount: 1200 }] } }) }),
+      );
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain("Missing commitments.financialCommitments[0].description");
+    });
+
+    test("passes a guarantee for the signing director with no advance, and refuses one for anyone else", async () => {
+      const directorsGuarantees = [{ name: "Jo Director", terms: "A lease the director signed.", maximumLiability: 12000 }];
+      await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ directorsGuarantees }) }));
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ directorsGuarantees });
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).not.toHaveProperty("directorsAdvances");
+      const response = await companiesHouseAccountsPostHandler(
+        buildEvent({ body: buildAccountsBody({ directorsGuarantees: [{ ...directorsGuarantees[0], name: "Sam Lender" }] }) }),
+      );
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain(
+        "directorsGuarantees[0] names Sam Lender: on micro-entity accounts a guarantee names the director who signs the accounts, Jo Director",
+      );
+    });
+
+    test("passes the basis to the micro-entity builder", async () => {
+      await companiesHouseAccountsPostHandler(buildEvent());
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).toMatchObject({ goingConcernBasis: "going-concern" });
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).not.toHaveProperty("goingConcernStatement");
+    });
+  });
 });
 
 describe("companiesHouseAccountsPost client-scoped requests", () => {
@@ -1700,6 +1829,27 @@ describe("companiesHouseAccountsPost client-scoped requests", () => {
       const response = await companiesHouseAccountsPostHandler(buildEvent({ body: buildSmallCompanyBody({ dormant: true }) }));
       expect(response.statusCode).toBe(400);
       expect(parseResponseBody(response).message).toContain("dormant cannot be combined with smallCompany");
+    });
+
+    test("refuses a small company filing with no going concern answer, and sends nothing", async () => {
+      const body = buildSmallCompanyBody({}, {});
+      delete body.smallCompany.goingConcernBasis;
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain("Missing or invalid smallCompany.goingConcernBasis");
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("files small company accounts that state the material uncertainty in the director's words", async () => {
+      const body = buildSmallCompanyBody();
+      body.smallCompany.goingConcernBasis = "material-uncertainty";
+      body.smallCompany.goingConcernStatement = " The bank facility ends in March. ";
+      await companiesHouseAccountsPostHandler(buildEvent({ body }));
+      const [submission] = mockBuildAccountsSubmission.mock.calls[0];
+      expect(submission.ixbrl).toContain("may cast significant doubt on the company's ability to continue as a going concern:");
+      expect(submission.ixbrl).toMatch(
+        /name="core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus" contextRef="[^"]+">The bank facility ends in March\.</,
+      );
     });
 
     test("a micro-entity filing still goes through the micro-entity builder", async () => {

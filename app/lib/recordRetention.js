@@ -13,6 +13,7 @@ import { calculateTtl, TTL_PRESETS } from "./dateUtils.js";
 //   hmrc-api-requests   test actor 2 days; any other caller 28 days
 //   integration-calls   test actor 2 days; any other caller 90 days
 //   due-list rows       90 days after the row's due date
+//   account-activity    test actor 2 days; any other account 13 months
 // commissions, activity-charges, practice-clients and bundle-capacity keep their items; DataStack.java says why.
 
 // A short ttl deletes the record later. A record gets one only when the code proves that a test or a
@@ -151,4 +152,15 @@ export function figuresRetention(computedAt) {
  */
 export function dueListRowRetention(dueDate) {
   return calculateTtl(new Date(`${dueDate}T00:00:00Z`), TTL_PRESETS.NINETY_DAYS);
+}
+
+/**
+ * Retention of an account activity event (a sign-in or an account action in the customer's own
+ * history): two days for a test or synthetic actor, otherwise thirteen months from the event.
+ * @param {string|undefined} actor
+ * @param {Date} occurredAt
+ * @returns {{ttl: number, ttl_datestamp: string}}
+ */
+export function accountActivityRetention(actor, occurredAt) {
+  return calculateTtl(occurredAt, isTestActor(actor) ? TTL_PRESETS.TWO_DAYS : TTL_PRESETS.THIRTEEN_MONTHS);
 }

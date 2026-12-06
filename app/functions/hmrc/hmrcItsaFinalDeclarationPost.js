@@ -51,6 +51,9 @@ import { emitMetric } from "../../lib/emfMetrics.js";
 
 const logger = createLogger({ source: "app/functions/hmrc/hmrcItsaFinalDeclarationPost.js" });
 
+// The final declaration is a year-end filing: Resident SE and the bundles that include it, not the day pass.
+const FINAL_DECLARATION_ACTIVITY_ID = "self-employed-final-declaration";
+
 const MAX_WAIT_MS = 25000;
 const DEFAULT_WAIT_MS = 0;
 
@@ -183,7 +186,7 @@ export async function ingestHandler(event) {
   let userSub;
   let bundleIds;
   try {
-    ({ userSub, bundleIds } = await enforceBundles(event));
+    ({ userSub, bundleIds } = await enforceBundles(event, { activityId: FINAL_DECLARATION_ACTIVITY_ID }));
   } catch (error) {
     await recordSubmissionFailure({
       failure: "access-denied",
@@ -273,7 +276,7 @@ export async function ingestHandler(event) {
   // only once HMRC confirms success (see submitItsaFinalDeclaration), so a rejected submission
   // costs nothing.
   if (isInitialRequest) {
-    const activityId = "self-employed";
+    const activityId = FINAL_DECLARATION_ACTIVITY_ID;
     try {
       const { hasTokensForActivity } = await import("../../services/tokenEnforcement.js");
       const { loadCatalogFromRoot } = await import("../../services/productCatalog.js");
@@ -629,6 +632,6 @@ export async function submitItsaFinalDeclaration(
     userSub: auditForUserSub,
   });
   const { chargeTokenOnSuccess } = await import("../../services/tokenEnforcement.js");
-  await chargeTokenOnSuccess(auditForUserSub, "self-employed");
+  await chargeTokenOnSuccess(auditForUserSub, FINAL_DECLARATION_ACTIVITY_ID);
   return { hmrcResponse, hmrcResponseBody, finalDeclaration: hmrcResponseBody, receiptBody, hmrcRequestUrl };
 }

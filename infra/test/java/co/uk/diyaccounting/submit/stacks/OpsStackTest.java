@@ -31,6 +31,7 @@ class OpsStackTest {
         sharedNamesProps.deploymentName = envName;
         sharedNamesProps.regionName = "eu-west-2";
         sharedNamesProps.awsAccount = "111111111111";
+        sharedNamesProps.lakeAccount = "111111111111";
         SubmitSharedNames sharedNames = new SubmitSharedNames(sharedNamesProps);
 
         var builder = OpsStack.OpsStackProps.builder()
@@ -157,6 +158,21 @@ class OpsStackTest {
     }
 
     @Test
+    void eachCanaryNamesItsRuntimeAndDeletesItsLambdaWithTheStack() {
+        OpsStack opsStack = synthOpsStack("prod", null, "https://submit.diyaccounting.co.uk/");
+        Template template = Template.fromStack(opsStack);
+
+        var canaries = template.findResources("AWS::Synthetics::Canary");
+        assertEquals(2, canaries.size());
+        for (var canary : canaries.values()) {
+            @SuppressWarnings("unchecked")
+            var properties = (Map<String, Object>) canary.get("Properties");
+            assertEquals("syn-nodejs-puppeteer-13.0", properties.get("RuntimeVersion"));
+            assertEquals("AUTOMATIC", properties.get("ProvisionedResourceCleanup"));
+        }
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void canariesWaitForTheRolePropagationWhichWaitsForTheRoleAndItsPolicy() {
         OpsStack opsStack = synthOpsStack("prod", null, "https://submit.diyaccounting.co.uk/");
@@ -234,24 +250,31 @@ class OpsStackTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void alarmToGithubIssueLambdaCanDescribeACompositeAlarmsChildAlarms() {
-        // resolveCompositeChildAlarmState (app/functions/ops/alarmToGithubIssue.js) makes two
-        // DescribeAlarms calls for a "-stack-health" composite: the composite's own AlarmRule,
-        // then each child's current state to find which one actually fired. DescribeAlarms
-        // supports no resource-level permission (see the grant's own comment in OpsStack), so one
-        // wildcard statement covers both calls; this test guards that it is not narrowed to
-        // something DescribeAlarms would then always deny.
+    void alarmToGithubIssueLambdaCanQueryTheStackErrorBreakdown() {
+        // A stack error alarm's issue names the functions behind it (app/lib/alarmBreakdown.js):
+        // DescribeMetricFilters by metric name, then a Logs Insights query over the environment's
+        // Lambda log groups. The metric filter and query-result calls take no log group ARN, so
+        // they stay on "*"; StartQuery is held to the environment's Lambda log groups.
         OpsStack opsStack = synthOpsStack("prod", TEST_GITHUB_APP_ID, null);
         Template template = Template.fromStack(opsStack);
 
-        List<Map<String, Object>> statements = findPolicyStatementsContainingSid(template, "ReadCompositeAlarmRules");
-        Map<String, Object> statement = statements.stream()
-                .filter(s -> "ReadCompositeAlarmRules".equals(s.get("Sid")))
+        Map<String, Object> read =
+                findPolicyStatementsContainingSid(template, "ReadAlarmMetricFiltersAndQueryResults").stream()
+                        .filter(s -> "ReadAlarmMetricFiltersAndQueryResults".equals(s.get("Sid")))
+                        .findFirst()
+                        .orElseThrow();
+        assertEquals(
+                List.of("logs:DescribeMetricFilters", "logs:GetQueryResults", "logs:StopQuery"), read.get("Action"));
+        assertEquals("*", read.get("Resource"));
+
+        Map<String, Object> query = findPolicyStatementsContainingSid(template, "QueryEnvironmentLambdaLogs").stream()
+                .filter(s -> "QueryEnvironmentLambdaLogs".equals(s.get("Sid")))
                 .findFirst()
                 .orElseThrow();
-
-        assertEquals("cloudwatch:DescribeAlarms", statement.get("Action"));
-        assertEquals("*", statement.get("Resource"));
+        assertEquals("logs:StartQuery", query.get("Action"));
+        assertTrue(String.valueOf(query.get("Resource")).contains("log-group:/aws/lambda/prod-*"));
+        // EdgeStack's alarm events arrive from us-east-1, where its functions log.
+        assertTrue(String.valueOf(query.get("Resource")).contains("arn:aws:logs:us-east-1:"));
     }
 
     @Test

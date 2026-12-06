@@ -18,9 +18,9 @@
 //     --dimensions '{"Actor":"customer"}' --start 2026-09-03T21:25:00.000Z \
 //     --end 2026-09-03T21:50:23.618Z --region eu-west-2
 //
-// From the live alarm (one DescribeAlarms call reads the current metric or
-// composite configuration and state; the window is derived the same way
-// the Lambda derives it):
+// From the live alarm (one DescribeAlarms call reads the current metric
+// configuration and state; the window is derived the same way the Lambda
+// derives it; a stack error alarm also reads its functions' breakdown):
 //   node scripts/resolve-alarm-evidence.mjs --alarm-name prod-env-hmrc-submission-failure \
 //     --region eu-west-2 --from-alarm
 
@@ -28,8 +28,8 @@ import { fileURLToPath } from "node:url";
 import { CloudWatchClient, DescribeAlarmsCommand } from "@aws-sdk/client-cloudwatch";
 
 import { alarmFamilyKey, resolveAlarmEnv } from "../app/lib/alarmName.js";
-import { resolveAlarmEvidence, extractCompositeChildAlarms } from "../app/lib/alarmEvidence.js";
-import { resolveTriggeringChildFunctionNames } from "../app/lib/alarmCompositeState.js";
+import { resolveAlarmEvidence } from "../app/lib/alarmEvidence.js";
+import { isStackErrorsAlarm, queryStackErrorBreakdown, stackFunctionNames } from "../app/lib/alarmBreakdown.js";
 import { resolveAlarmWindow } from "../app/lib/alarmWindow.js";
 import { buildLogsInsightsLink, buildXRayTraceSearchLink } from "../app/lib/consoleLinks.js";
 import { resolveDeploymentSlug } from "../app/functions/ops/alarmToGithubIssue.js";
@@ -90,9 +90,10 @@ export function parseArgs(argv) {
 /**
  * Reads the alarm's current configuration and state with one DescribeAlarms
  * call and derives the same window a live ALARM event would have produced.
- * A composite alarm (a "-stack-health" family) carries no metric of its
- * own, so its window falls back to the default period against its own
- * state transition timestamp.
+ * For a stack error alarm it also reads which functions logged the errors
+ * (app/lib/alarmBreakdown.js), keeping each function's count and times and
+ * leaving out its request ids and messages, because the evidence file lands
+ * in a public workflow run.
  *
  * Returns `{ found: false }` when DescribeAlarms has nothing by that name
  * rather than throwing: a deployment-scoped alarm on a retired set (every
@@ -101,35 +102,11 @@ export function parseArgs(argv) {
  */
 async function resolveFromLiveAlarm({ alarmName, region }) {
   const cloudwatchClient = new CloudWatchClient({ region });
-  // DescribeAlarms defaults to MetricAlarm only when AlarmTypes is omitted, so a composite
-  // ("-stack-health") alarm name would otherwise come back empty even when it exists.
-  const result = await cloudwatchClient.send(
-    new DescribeAlarmsCommand({ AlarmNames: [alarmName], AlarmTypes: ["CompositeAlarm", "MetricAlarm"] }),
-  );
+  const result = await cloudwatchClient.send(new DescribeAlarmsCommand({ AlarmNames: [alarmName], AlarmTypes: ["MetricAlarm"] }));
 
   const metricAlarm = result.MetricAlarms?.[0];
-  const compositeAlarm = result.CompositeAlarms?.[0];
-  if (!metricAlarm && !compositeAlarm) {
+  if (!metricAlarm) {
     return { found: false };
-  }
-
-  if (compositeAlarm) {
-    const window = resolveAlarmWindow({
-      reasonData: null,
-      timestamp: (compositeAlarm.StateTransitionTimestamp || new Date()).toISOString(),
-      periodSeconds: null,
-    });
-    const children = extractCompositeChildAlarms(compositeAlarm.AlarmRule);
-    const triggeringChildFunctionNames = await resolveTriggeringChildFunctionNames({ children, region });
-    return {
-      found: true,
-      namespace: null,
-      metricName: null,
-      dimensions: {},
-      compositeChildFunctionNames: children.map((child) => child.functionName),
-      triggeringChildFunctionNames,
-      window,
-    };
   }
 
   const metric = metricAlarm.Metrics?.[0]?.MetricStat?.Metric;
@@ -153,14 +130,36 @@ async function resolveFromLiveAlarm({ alarmName, region }) {
     periodSeconds: metricAlarm.Period || null,
   });
 
-  return { found: true, namespace, metricName, dimensions, compositeChildFunctionNames: [], triggeringChildFunctionNames: [], window };
+  if (!isStackErrorsAlarm(alarmName)) {
+    return { found: true, namespace, metricName, dimensions, stackFunctionNames: [], triggeringFunctionNames: [], breakdown: null, window };
+  }
+  const breakdown = await queryStackErrorBreakdown({ region, metricName, namespace, startIso: window.startIso, endIso: window.endIso });
+  return {
+    found: true,
+    namespace,
+    metricName,
+    dimensions,
+    stackFunctionNames: stackFunctionNames(breakdown.logGroupNames),
+    triggeringFunctionNames: breakdown.functions.map((entry) => entry.functionName),
+    breakdown: {
+      complete: breakdown.complete,
+      functions: breakdown.functions.map(({ functionName, errorCount, firstErrorAt, lastErrorAt }) => ({
+        functionName,
+        errorCount,
+        firstErrorAt,
+        lastErrorAt,
+      })),
+      ...(breakdown.error ? { error: breakdown.error } : {}),
+    },
+    window,
+  };
 }
 
 /**
  * Builds the evidence object for an alarm DescribeAlarms no longer returns.
  * Runs the same resolveAlarmEvidence rules a live alarm would, with no
  * namespace or metric to key on, so a family key alone (e.g. a
- * "-stack-health" or app-scoped alarm name) still resolves to the
+ * "-stack-errors" or app-scoped alarm name) still resolves to the
  * deployment's Lambda log group prefix rather than an empty answer.
  */
 function buildNotFoundEvidence({ alarmName, familyKey, env, deployment, region }) {
@@ -172,7 +171,7 @@ function buildNotFoundEvidence({ alarmName, familyKey, env, deployment, region }
     namespace: null,
     metricName: null,
     dimensions: {},
-    compositeChildFunctionNames: [],
+    stackFunctionNames: [],
   });
 
   const rawWindow = process.env.ALARM_WINDOW;
@@ -203,8 +202,9 @@ export async function main(argv) {
   let namespace;
   let metricName;
   let dimensions;
-  let compositeChildFunctionNames;
-  let triggeringChildFunctionNames;
+  let stackFunctionNamesOfAlarm;
+  let triggeringFunctionNames;
+  let breakdown = null;
   let window;
   let deploymentLive = null;
   let liveDeployment = null;
@@ -235,13 +235,14 @@ export async function main(argv) {
       console.log(JSON.stringify(output, null, 2));
       return output;
     }
-    ({ namespace, metricName, dimensions, compositeChildFunctionNames, triggeringChildFunctionNames, window } = liveAlarm);
+    ({ namespace, metricName, dimensions, triggeringFunctionNames, breakdown, window } = liveAlarm);
+    stackFunctionNamesOfAlarm = liveAlarm.stackFunctionNames;
   } else {
     namespace = opts.namespace || null;
     metricName = opts.metricName || null;
     dimensions = JSON.parse(opts.dimensions);
-    compositeChildFunctionNames = [];
-    triggeringChildFunctionNames = [];
+    stackFunctionNamesOfAlarm = [];
+    triggeringFunctionNames = [];
     window = { startIso: opts.start, endIso: opts.end };
   }
 
@@ -253,8 +254,8 @@ export async function main(argv) {
     namespace,
     metricName,
     dimensions,
-    compositeChildFunctionNames,
-    triggeringChildFunctionNames,
+    stackFunctionNames: stackFunctionNamesOfAlarm,
+    triggeringFunctionNames,
   });
 
   const logsInsightsUrl = buildLogsInsightsLink({
@@ -270,7 +271,7 @@ export async function main(argv) {
     filterExpression: evidence.xrayFilterExpression,
   });
 
-  const output = { ...evidence, logsInsightsUrl, xrayUrl, alarmFound: true, deploymentLive, liveDeployment };
+  const output = { ...evidence, logsInsightsUrl, xrayUrl, alarmFound: true, deploymentLive, liveDeployment, breakdown };
   console.log(JSON.stringify(output, null, 2));
   return output;
 }

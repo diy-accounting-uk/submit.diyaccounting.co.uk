@@ -141,12 +141,12 @@ jobs:
             "s3://${LAKE_BUCKET}/archive/security/sbom/dt=${SBOM_DT}/${GITHUB_RUN_ID}-java-cyclonedx.json" \
             --content-type application/json
         env:
-          LAKE_BUCKET: 'prod-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}'
+          LAKE_BUCKET: 'prod-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}'
           SBOM_DT: ${{ steps.sbom-date.outputs.dt }}
 
       - name: Write the SBOM metadata row to the lake
         uses: './.github/actions/dora-row'
         with:
-          bucket: 'prod-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}'
+          bucket: 'prod-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}'
           key: ${{ steps.sbom-info.outputs.key }}
           row: ${{ steps.sbom-info.outputs.row }}

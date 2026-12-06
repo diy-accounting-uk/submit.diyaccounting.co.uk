@@ -30,6 +30,11 @@ public class ActivityNames {
     public String signInActivityPublishLambdaFunctionName;
     public String signInActivityPublishLambdaArn;
     public String signInActivityPublishProvisionedConcurrencyLambdaAliasArn;
+    public String accountActivityRecordLambdaHandler;
+    public String accountActivityRecordLambdaFunctionName;
+    public String accountActivityRecordLambdaArn;
+    public String accountActivityRecordProvisionedConcurrencyLambdaAliasArn;
+    public String accountActivityRecordDeadLetterQueueName;
 
     public ActivityNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
 
@@ -52,6 +57,16 @@ public class ActivityNames {
                 .formatted(props.regionName, props.awsAccount, this.signInActivityPublishLambdaFunctionName);
         this.signInActivityPublishProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.signInActivityPublishLambdaArn, root.provisionedConcurrencyAliasName);
+        // Env-level account activity record Lambda: writes the customer's own history of sign-ins
+        // and account actions from the activity bus.
+        this.accountActivityRecordLambdaFunctionName =
+                "%s-account-activity-record".formatted(root.envResourceNamePrefix);
+        this.accountActivityRecordLambdaHandler = "app/functions/account/accountActivityRecord.handler";
+        this.accountActivityRecordLambdaArn = "arn:aws:lambda:%s:%s:function:%s"
+                .formatted(props.regionName, props.awsAccount, this.accountActivityRecordLambdaFunctionName);
+        this.accountActivityRecordProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.accountActivityRecordLambdaArn, root.provisionedConcurrencyAliasName);
+        this.accountActivityRecordDeadLetterQueueName = "%s-account-activity-dlq".formatted(root.envResourceNamePrefix);
         this.activityBusName = "%s-activity-bus".formatted(root.envResourceNamePrefix);
         this.feedbackEngagementTopicName = "%s-feedback-engagement".formatted(root.envResourceNamePrefix);
         this.feedbackEngagementTopicArn =

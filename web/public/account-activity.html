@@ -1,0 +1,77 @@
+<!-- account-activity.html -->
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Your account activity - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/account-activity.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/account-activity.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/account-activity.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/account-activity.html" />
+    <link rel="stylesheet" href="submit.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="./lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="./">DIY Accounting Submit</a></p>
+      <h1>Your account activity</h1>
+      <p class="subtitle">When you signed in and what you did with your account</p>
+    </header>
+
+    <main id="mainContent">
+      <div
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Sign in to see your account activity"
+        data-sign-in-text="Sign in to see when you signed in and the account actions you took."
+      >
+        <p class="hint">
+          We keep each entry for 13 months. If you see a sign-in or an action you do not recognise, write to
+          <a href="mailto:support@diyaccounting.co.uk">support@diyaccounting.co.uk</a>.
+        </p>
+        <div class="table-scroll">
+          <table id="activityTable" class="results-table" hidden>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>What</th>
+                <th>Where</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="activityEmpty" class="hint" hidden>No account activity yet.</p>
+        <p class="hint" id="hmrcAccessLifetime">
+          Access you give an assistant ends by itself after 24 hours and that is not listed. HMRC access you give on this website also ends
+          by itself after 24 hours, which is not listed either; signing out ends it at once, and that shows as HMRC access removed.
+        </p>
+        <button type="button" class="btn-small" id="activityOlder" hidden>Show older activity</button>
+      </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="widgets/page-chrome.js"></script>
+    <script src="lib/env-loader.js"></script>
+    <script type="module" src="submit.js"></script>
+    <script src="developer-mode.js"></script>
+    <script src="widgets/auth-status.js"></script>
+    <script src="widgets/signed-out-panel.js"></script>
+    <script type="module" src="widgets/view-source-link.js"></script>
+    <script src="account-activity.page.js"></script>
+  </body>
+</html>

@@ -11,6 +11,11 @@
 # infra/hmrc/hmrc-assert.js turns a subscription that disappears into a red build rather than a
 # failed customer submission.
 #
+# A subscription is restriction = "user" unless it says "application". infra/hmrc/hmrc-assert.js
+# probes only the application-restricted ones: HMRC answers a client-credentials token 401
+# INVALID_CREDENTIALS on a user-restricted endpoint before it checks the subscription, so each
+# user-restricted subscription is reported as unknown.
+#
 # The redirect URI is never stored: web/public/lib/auth-url-builder.js rebuilds it at runtime
 # as "<DIY_SUBMIT_BASE_URL>/activities/submitVatCallback.html". The values below are that same
 # rule applied to each host this application runs from.
@@ -40,7 +45,7 @@ redirect_uris = [
   api = "self-assessment-test-support"
   version = "1.0"
   method = "POST"
-  probe = "/organisations/self-assessment/test-support/business/income-source"
+  probe = "/individuals/self-assessment-test-support/business/AA000003A"
 
   [[application.sandbox.subscription]]
   api = "obligations"
@@ -75,14 +80,65 @@ redirect_uris = [
   [[application.sandbox.subscription]]
   api = "test-fraud-prevention-headers"
   version = "1.0"
-  method = "POST"
+  restriction = "application"
   probe = "/test/fraud-prevention-headers/validate"
 
   [[application.sandbox.subscription]]
   api = "create-test-user"
   version = "1.0"
+  restriction = "application"
   method = "POST"
   probe = "/create-test-user/individuals"
+
+  [[application.sandbox.subscription]]
+  api = "cis-deductions"
+  version = "3.0"
+  probe = "/individuals/deductions/cis/AA000003A/current-position/2024-25/customer"
+
+  [[application.sandbox.subscription]]
+  api = "individuals-dividends-income"
+  version = "2.0"
+  probe = "/individuals/dividends-income/uk/AA000003A/2024-25"
+
+  [[application.sandbox.subscription]]
+  api = "individuals-savings-income"
+  version = "2.0"
+  probe = "/individuals/savings-income/uk-accounts/AA000003A"
+
+  [[application.sandbox.subscription]]
+  api = "individuals-employments-income"
+  version = "2.0"
+  probe = "/individuals/employments-income/AA000003A/2024-25"
+
+  [[application.sandbox.subscription]]
+  api = "individuals-pensions-income"
+  version = "2.0"
+  probe = "/individuals/pensions-income/AA000003A/2024-25"
+
+  [[application.sandbox.subscription]]
+  api = "individuals-reliefs"
+  version = "3.0"
+  probe = "/individuals/reliefs/pensions/AA000003A/2024-25"
+
+  [[application.sandbox.subscription]]
+  api = "individuals-state-benefits"
+  version = "2.0"
+  probe = "/individuals/state-benefits/AA000003A/2024-25"
+
+  [[application.sandbox.subscription]]
+  api = "individuals-charges"
+  version = "3.0"
+  probe = "/individuals/charges/high-income-child-benefit/AA000003A/2024-25"
+
+  [[application.sandbox.subscription]]
+  api = "self-assessment-accounts"
+  version = "4.0"
+  probe = "/accounts/self-assessment/AA000003A/balance-and-transactions"
+
+  [[application.sandbox.subscription]]
+  api = "business-income-source-summary"
+  version = "3.0"
+  probe = "/individuals/self-assessment/income-summary/AA000003A/self-employment/2024-25/XAIS12345678910"
 
 [application.production]
 client_id = "hKCOeWXZ6ji7H3ep3nMwHrP5ycev"

@@ -36,7 +36,16 @@ describe("receiptKindTitle", () => {
     ["itsa-final-declaration", "Income Tax final declaration"],
     ["itsa-losses-and-claims", "Income Tax losses and claims"],
     ["itsa-tax-liability-adjustments", "Income Tax liability adjustments"],
+    ["itsa-pension-reliefs", "Income Tax pension contributions"],
+    ["itsa-gift-aid", "Income Tax Gift Aid"],
+    ["itsa-state-benefits", "Income Tax state benefits"],
+    ["itsa-child-benefit-charge", "Income Tax High Income Child Benefit Charge"],
     ["itsa-update", "Income Tax update"],
+    ["itsa-cis-deductions", "Income Tax CIS deductions"],
+    ["itsa-dividends", "Income Tax dividends"],
+    ["itsa-savings", "Income Tax savings interest"],
+    ["itsa-employments", "Income Tax employments"],
+    ["itsa-pensions-income", "Income Tax foreign pensions"],
   ];
 
   for (const [receiptKind, title] of titles) {

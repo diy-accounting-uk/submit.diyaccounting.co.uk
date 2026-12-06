@@ -1,7 +1,29 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
-import { describe, test, expect, beforeEach, afterEach } from "vitest";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+
+const mockLogsSend = vi.fn();
+vi.mock("@aws-sdk/client-cloudwatch-logs", () => {
+  const command = (name) =>
+    class {
+      constructor(input) {
+        this.input = input;
+        this.name = name;
+      }
+    };
+  return {
+    CloudWatchLogsClient: class {
+      send(...args) {
+        return mockLogsSend(...args);
+      }
+    },
+    DescribeMetricFiltersCommand: command("DescribeMetricFilters"),
+    StartQueryCommand: command("StartQuery"),
+    GetQueryResultsCommand: command("GetQueryResults"),
+    StopQueryCommand: command("StopQuery"),
+  };
+});
 
 import { handler, flattenEnvelope } from "../../functions/analytics/alarmStateChangeTransform.js";
 
@@ -120,5 +142,58 @@ describe("alarmStateChangeTransform", () => {
     const row = JSON.parse(decode(result.records[0].data));
 
     expect(JSON.parse(row.detail_json)).toEqual(envelope.detail);
+  });
+
+  test("a row carries no breakdown for an alarm that is not a stack error alarm", async () => {
+    mockLogsSend.mockReset();
+    const result = await handler({ records: [{ recordId: "r1", data: encode(alarmStateChangeEnvelope()) }] });
+    const row = JSON.parse(decode(result.records[0].data));
+
+    expect(row.breakdown_json).toBeNull();
+    expect(mockLogsSend).not.toHaveBeenCalled();
+  });
+
+  test("a stack error alarm's row carries each function's count, request ids and first message", async () => {
+    mockLogsSend.mockReset();
+    mockLogsSend.mockImplementation((command) => {
+      if (command.name === "DescribeMetricFilters") {
+        return Promise.resolve({ metricFilters: [{ logGroupName: "/aws/lambda/prod-a0f41c7-app-hmrc-vat-return-post" }] });
+      }
+      if (command.name === "StartQuery") return Promise.resolve({ queryId: "q-1" });
+      return Promise.resolve({
+        status: "Complete",
+        results: [
+          [
+            { field: "@timestamp", value: "2026-09-08 09:12:01.000" },
+            { field: "@log", value: "367191799875:/aws/lambda/prod-a0f41c7-app-hmrc-vat-return-post" },
+            { field: "requestId", value: "req-1" },
+            { field: "errorMessage", value: "HMRC VAT return POST failed" },
+          ],
+        ],
+      });
+    });
+    const envelope = alarmStateChangeEnvelope();
+    envelope.detail.alarmName = "prod-a0f41c7-app-hmrc-stack-errors";
+    envelope.detail.configuration.metrics[0].metricStat.metric = {
+      namespace: "Submit/LambdaLogs",
+      name: "prod-a0f41c7-app-hmrc-stack-errors",
+    };
+
+    const result = await handler({ records: [{ recordId: "r1", data: encode(envelope) }] });
+    const row = JSON.parse(decode(result.records[0].data));
+    const breakdown = JSON.parse(row.breakdown_json);
+
+    expect(row.family).toBe("prod-app-hmrc-stack-errors");
+    expect(breakdown.complete).toBe(true);
+    expect(breakdown.functions).toEqual([
+      {
+        functionName: "prod-a0f41c7-app-hmrc-vat-return-post",
+        errorCount: 1,
+        firstErrorAt: "2026-09-08T09:12:01.000Z",
+        lastErrorAt: "2026-09-08T09:12:01.000Z",
+        requestIds: ["req-1"],
+        firstErrorMessage: "HMRC VAT return POST failed",
+      },
+    ]);
   });
 });

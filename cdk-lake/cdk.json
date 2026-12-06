@@ -1,0 +1,12 @@
+{
+  "app": "java -jar ../target/submit-lake.jar",
+  "output": "../cdk-submit-lake.out",
+  "context": {
+    "@aws-cdk/customresources:installLatestAwsSdkDefault": false,
+    "@aws-cdk/core:newStyleStackSynthesis": true,
+    "@aws-cdk/core:stackRelativeExports": true,
+    "envName": "",
+    "subDomainName": "submit",
+    "hostedZoneName": "diyaccounting.co.uk"
+  }
+}

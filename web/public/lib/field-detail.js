@@ -249,12 +249,12 @@ export function sourceDisclosure(field, { id = field.id, rows } = {}) {
   }
   if (source.workbookLabel) {
     const labelCell = source.labelCell ? parseSheetCells(source.labelCell)[0] : null;
+    // The label is the spreadsheet's own English words, quoted as they stand on a Welsh page too.
+    const label = create("span", { lang: "en" }, source.workbookLabel);
     term(
       list,
       siteText("field.source-workbook-label", "The spreadsheet's label"),
-      labelCell
-        ? siteText("field.source-workbook-label-in", "{label} (in {cell})", { label: source.workbookLabel, cell: labelCell.cell })
-        : source.workbookLabel,
+      ...(labelCell ? [label, " ", siteText("field.source-workbook-label-cell", "(in {cell})", { cell: labelCell.cell })] : [label]),
     );
   }
   details.append(list);

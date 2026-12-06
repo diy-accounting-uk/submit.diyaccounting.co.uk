@@ -243,6 +243,25 @@ test.describe("ITSA pages - WCAG 2.1 AA (populated state)", () => {
     expectNoViolations(await runAxe(page), "lossesAndClaims.html");
   });
 
+  test("reliefs.html: the four parts loaded with figures", async ({ page }) => {
+    await loadItsaPage(page, "reliefs.html");
+    await showContainer(page, "reliefsSections");
+    await page.evaluate(() => {
+      window.populatePension({ pensionReliefs: { regularPensionContributions: 1200.5 } });
+      window.populateGiftAid({ giftAidPayments: { totalAmount: 450 }, gifts: { landAndBuildings: 10000 } });
+      window.populateBenefits({
+        stateBenefits: [
+          { benefitType: "statePension", benefitId: "f1d2e3c4-b5a6-4789-8abc-0123456789ab", startDate: "2024-04-06", amount: 5123.4 },
+        ],
+        customerAddedStateBenefits: [
+          { benefitType: "jobSeekersAllowance", benefitId: "a1b2c3d4-e5f6-4789-8abc-ba9876543210", startDate: "2024-06-01", amount: 800 },
+        ],
+      });
+      window.populateChildBenefit({ amountOfChildBenefitReceived: 2100.5, numberOfChildren: 2 });
+    });
+    expectNoViolations(await runAxe(page), "reliefs.html");
+  });
+
   test("taxLiabilityAdjustments.html: a loaded adjustment in the edit form", async ({ page }) => {
     await loadItsaPage(page, "taxLiabilityAdjustments.html");
     await showContainer(page, "adjustmentsEditForm");

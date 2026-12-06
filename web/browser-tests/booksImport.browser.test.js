@@ -1050,7 +1050,8 @@ test.describe("books import on the small company accounts page", () => {
       "from precision-code.diya-gl.zip for the period 2025-04-01 to 2026-03-31.",
       { timeout: 60_000 },
     );
-    await expect(page.locator("#currentTurnover")).toHaveValue("341283");
+    await expect(page.locator("#currentTurnover")).toHaveValue("339200");
+    await expect(page.locator("#currentOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#currentCostOfSales")).toHaveValue("18787");
     await expect(page.locator("#currentAdministrativeExpenses")).toHaveValue("151548");
     await expect(page.locator("#currentInterestReceivable")).toHaveValue("340");
@@ -1154,6 +1155,86 @@ function builtAccountsDocument(caseName, overrides = {}) {
   );
   return Buffer.from(buildAccountsIxbrl(accounts), "utf8");
 }
+
+test.describe("books import of the going concern answer in an iXBRL accounts document", () => {
+  const ANSWERS = [
+    ["on the going concern basis", { goingConcernBasis: "going-concern" }, "#goingConcernBasisYes"],
+    [
+      "with a material uncertainty",
+      {
+        goingConcernBasis: "material-uncertainty",
+        goingConcernStatement: "The main customer's contract ends in June and is not yet renewed.",
+      },
+      "#goingConcernBasisUncertain",
+    ],
+    [
+      "not on the going concern basis",
+      {
+        goingConcernBasis: "not-going-concern",
+        goingConcernStatement: "The directors intend to wind the company up within the year.",
+        goingConcernPreparationBasis: "Assets at what they will realise and liabilities at what will be paid.",
+      },
+      "#goingConcernBasisNot",
+    ],
+  ];
+  const SMALL_CASE = ACCOUNTS_CASES.find((testCase) => testCase.name === "small-company-accounts-full");
+  const FORMS = [
+    [
+      "micro-entity",
+      MICRO_URL,
+      (answer) => builtAccountsDocument("micro-entity-accounts", { goingConcernStatement: undefined, ...answer }),
+    ],
+    [
+      "small company",
+      SMALL_URL,
+      (answer) =>
+        builtAccountsDocument("small-company-accounts-full", {
+          smallCompany: { ...SMALL_CASE.smallCompany, goingConcernStatement: undefined, ...answer },
+        }),
+    ],
+  ];
+
+  for (const [form, url, documentWith] of FORMS) {
+    for (const [name, answer, radio] of ANSWERS) {
+      test(`a ${form} document filed ${name} fills the going concern question`, async ({ page }) => {
+        await openAccountsPage(page, url, PRECISION.number);
+        await chooseFile(page, "accounts.xhtml", documentWith(answer), "application/xhtml+xml");
+
+        await expect(page.locator("#booksImportStatus")).toContainText("from accounts.xhtml", { timeout: 60_000 });
+        await expect(page.locator(radio)).toBeChecked();
+        await expect(page.locator("#goingConcernStatement")).toHaveValue(answer.goingConcernStatement ?? "");
+        await expect(page.locator("#goingConcernPreparationBasis")).toHaveValue(answer.goingConcernPreparationBasis ?? "");
+        await expect(page.locator("#booksImportUnplaced li", { hasText: "Going-concern" })).toHaveCount(0);
+      });
+    }
+  }
+
+  test("a document written as another product writes it, the basis a fixed-true fact with its name after the context, fills the question", async ({
+    page,
+  }) => {
+    const answer = ANSWERS[1][1];
+    const ours = FORMS[0][2](answer).toString("utf8");
+    const theirs = ours
+      .replace("<html ", '<html xmlns:ixt4="http://www.xbrl.org/inlineXBRL/transformation/2020-02-12" ')
+      .replace(
+        /<ix:nonNumeric name="core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse" contextRef="([^"]+)">true<\/ix:nonNumeric>/,
+        '<ix:nonNumeric contextRef="$1" format="ixt4:fixed-true" name="core:FinancialStatementsArePreparedOnGoing-concernBasisTruefalse">Yes</ix:nonNumeric>',
+      )
+      .replace(
+        /<ix:nonNumeric name="(core:DescriptionWhyEntityNotGoing-concernOrUncertaintiesOverGoing-concernStatus)" contextRef="([^"]+)">/,
+        '<ix:nonNumeric id="gc1" contextRef="$2" name="$1">',
+      );
+    expect(theirs).toContain('format="ixt4:fixed-true"');
+    expect(theirs).toContain('id="gc1"');
+    await openAccountsPage(page, MICRO_URL, PRECISION.number);
+    await chooseFile(page, "accounts.xhtml", Buffer.from(theirs, "utf8"), "application/xhtml+xml");
+
+    await expect(page.locator("#booksImportStatus")).toContainText("from accounts.xhtml", { timeout: 60_000 });
+    await expect(page.locator("#goingConcernBasisUncertain")).toBeChecked();
+    await expect(page.locator("#goingConcernStatement")).toHaveValue(answer.goingConcernStatement);
+    await expect(page.locator("#booksImportUnplaced li", { hasText: "Going-concern" })).toHaveCount(0);
+  });
+});
 
 test.describe("books import of an iXBRL accounts document", () => {
   test("a micro-entity document fills the micro-entity form", async ({ page }) => {
@@ -1519,7 +1600,8 @@ test.describe("books import of a Company book's package on the accounts forms", 
     await chooseFile(page, filename, buffer);
 
     await expect(page.locator("#booksImportStatus")).toContainText("for the period 2025-04-01 to 2026-03-31.", { timeout: 120_000 });
-    await expect(page.locator("#currentTurnover")).toHaveValue("341283");
+    await expect(page.locator("#currentTurnover")).toHaveValue("339200");
+    await expect(page.locator("#currentOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
   });
 

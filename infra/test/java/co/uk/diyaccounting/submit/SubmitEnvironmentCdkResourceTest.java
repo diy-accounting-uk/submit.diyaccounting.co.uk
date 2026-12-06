@@ -42,6 +42,7 @@ import software.amazon.awscdk.assertions.Template;
     @SetEnvironmentVariable(key = "DEVELOPER_DOC_ROOT_PATH", value = "./web/developer"),
     @SetEnvironmentVariable(key = "MARKETING_DOC_ROOT_PATH", value = "./web/marketing"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
+    @SetEnvironmentVariable(key = "LAKE_ACCOUNT_ID", value = "111111111111"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "us-east-1"),
 })
 @WithFilingFeeSettings
@@ -143,8 +144,8 @@ class SubmitEnvironmentCdkResourceTest {
         //      (one UpdateTable to enable, one DescribeTable to read the stream ARN)
         // TTL: passes, subscriptions, the due list and the Companies House cache join the tables that
         //      already had it; the cache has no PITR
-        Template.fromStack(env.dataStack).resourceCountIs("Custom::AWS", 160);
-        Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsurePitr", 70);
+        Template.fromStack(env.dataStack).resourceCountIs("Custom::AWS", 242);
+        Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsurePitr", 111);
         // The Companies House cache has no PITR, so a wait holds its TTL until the table is ACTIVE.
         Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsureTableActive", 1);
 
@@ -194,21 +195,22 @@ class SubmitEnvironmentCdkResourceTest {
         securityLake.resourceCountIs("AWS::Lambda::Function", 1);
         securityLake.resourceCountIs("AWS::Events::Rule", 1);
         securityLake.resourceCountIs("AWS::CloudWatch::Alarm", 3);
-        securityLake.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 1);
+        securityLake.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
 
-        // One alarm per environment for the GitHub Actions probe test, not one per deployment:
-        // it lives here instead of in the per-deployment OpsStack so a new deployment doesn't
-        // create a fresh alarm (and a fresh GitHub issue) against this environment-wide metric.
+        // Two alarms per environment for the GitHub Actions probe test (failed and stale), not one
+        // pair per deployment: they live here instead of in the per-deployment OpsStack so a new
+        // deployment doesn't create fresh alarms (and fresh GitHub issues) against this
+        // environment-wide metric.
         // Alongside RumLcpP75Alarm, RumClsP75Alarm, RumJsErrorAlarm, BundleCapReachedAlarm,
         // HmrcSubmissionFailureAlarm, ItsaSubmissionFailureAlarm, TokenChargeUnpaidAlarm,
         // CompaniesHouseLookupBudgetRefusedAlarm, PublicCompaniesHouseBudgetSpentAlarm and
         // HmrcFraudHeaderViolationAlarm, HmrcFraudHeaderRuleFailureAlarm, IntegrationCallRecordFailedAlarm,
-        // CustomerEmailFailureAlarm and HmrcFphCheckFailedAlarm, that's 15 alarms, and the trusted
-        // event function's two checks make 17 (its composite is the one composite).
-        observability.resourceCountIs("AWS::CloudWatch::Alarm", 17);
-        observability.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 1);
+        // CustomerEmailFailureAlarm and HmrcFphCheckFailedAlarm, that's 16 alarms, and the trusted
+        // event function's Errors alarm and the stack error alarm make 18.
+        observability.resourceCountIs("AWS::CloudWatch::Alarm", 18);
+        observability.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
         observability.resourceCountIs("AWS::Lambda::Function", 3);
-        observability.resourceCountIs("AWS::IAM::Role", 8);
+        observability.resourceCountIs("AWS::IAM::Role", 7);
         observability.resourceCountIs("AWS::Cognito::IdentityPool", 0);
         // Only prod opens issues for Health and ACM events, so this environment has the function
         // and no rule for it: the six rules are the security rules.
@@ -262,6 +264,16 @@ class SubmitEnvironmentCdkResourceTest {
                         "Period", 18000,
                         "EvaluationPeriods", 1,
                         "ComparisonOperator", "GreaterThanOrEqualToThreshold",
+                        "TreatMissingData", "notBreaching")));
+        observability.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName", "test-env-github-probe-stale",
+                        "Namespace", "test-submit.diyaccounting.co.uk",
+                        "MetricName", "behaviour-test",
+                        "Period", 86400,
+                        "EvaluationPeriods", 1,
+                        "ComparisonOperator", "LessThanThreshold",
                         "TreatMissingData", "breaching")));
 
         // Any request to the HMRC production API without a required fraud prevention header in a
@@ -335,7 +347,7 @@ class SubmitEnvironmentCdkResourceTest {
         // 8c) No CloudWatch dashboard: the operator dashboard page shows the figures.
         observability.resourceCountIs("AWS::CloudWatch::Dashboard", 0);
 
-        // The stack's composite health alarm routes through OpsStack's AlarmStateChangeRule, which matches
+        // Each stack's alarms route through OpsStack's AlarmStateChangeRule, which matches
         // this environment's shared-alarm prefix `{envName}-env-` (OpsStack itself is an app-level
         // stack and isn't synthesized here, so this mirrors SubmitSharedNames.envResourceNamePrefix
         // for the fixed ENVIRONMENT_NAME=test config above, the same way "test-env-activity-bus" is
@@ -347,10 +359,11 @@ class SubmitEnvironmentCdkResourceTest {
         // deployment (each deployment's own alarm-state-change and stack-status rules still
         // target this same imported Lambda; that stays covered by OpsStackTest since OpsStack
         // isn't synthesized here), plus the sign-in activity publish Lambda the Pre Token
-        // Generation trigger invokes directly (no EventBridge rule of its own).
+        // Generation trigger invokes directly (no EventBridge rule of its own), plus the account
+        // activity record Lambda and its rule filtered to the history events.
         Template activity = Template.fromStack(env.activityStack);
-        activity.resourceCountIs("AWS::Lambda::Function", 2);
-        activity.resourceCountIs("AWS::Events::Rule", 1);
+        activity.resourceCountIs("AWS::Lambda::Function", 3);
+        activity.resourceCountIs("AWS::Events::Rule", 2);
         activity.hasResourceProperties(
                 "AWS::Events::Rule",
                 Match.objectLike(Map.of(
@@ -358,16 +371,19 @@ class SubmitEnvironmentCdkResourceTest {
                         "test-env-activity-telegram",
                         "EventPattern",
                         Match.objectLike(Map.of("detail-type", List.of("ActivityEvent"))))));
-        SubmitApplicationCdkSupport.assertStackHealthAlarm(activity, 2, 0, envRoutedPrefixes);
+        // The account activity dead letter queue's alarm sits beside the Lambda Errors alarms,
+        // which are not counted here, as for the email stack.
+        activity.resourceCountIs("AWS::SQS::Queue", 1);
+        SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(activity, null, envRoutedPrefixes);
 
         // 8d) Email stack: the SES sender, the request queue, the worker and the event handler.
         Template email = Template.fromStack(env.emailStack);
         email.resourceCountIs("AWS::SES::EmailIdentity", 1);
         email.resourceCountIs("AWS::SQS::Queue", 2);
         email.resourceCountIs("AWS::Events::Rule", 1);
-        // Two Lambda constructs carry two checks each, plus the dead letter queue check.
-        email.resourceCountIs("AWS::CloudWatch::Alarm", 5);
-        SubmitApplicationCdkSupport.assertStackHealthAlarm(email, null, 0, envRoutedPrefixes);
+        // The stack error alarm, each Lambda construct's Errors alarm and the dead letter queue check.
+        email.resourceCountIs("AWS::CloudWatch::Alarm", 4);
+        SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(email, null, envRoutedPrefixes);
 
         // The Telegram forwarder reads a deployment's alarm-silence marker so a deployment
         // mid-teardown's ALARM events are dropped instead of forwarded.
@@ -389,7 +405,7 @@ class SubmitEnvironmentCdkResourceTest {
         analytics.resourceCountIs("AWS::Glue::Database", 1);
         analytics.resourceCountIs("AWS::Glue::DataQualityRuleset", 6);
         analytics.resourceCountIs("AWS::CloudWatch::Dashboard", 0);
-        analytics.resourceCountIs("AWS::Glue::Table", 43);
+        analytics.resourceCountIs("AWS::Glue::Table", 44);
         analytics.resourceCountIs("AWS::Athena::WorkGroup", 1);
         analytics.resourceCountIs("AWS::Athena::NamedQuery", 84);
         // The lake and the Athena results bucket
@@ -418,22 +434,25 @@ class SubmitEnvironmentCdkResourceTest {
 
         assertNoUnscopedIamResources(analytics);
 
-        SubmitApplicationCdkSupport.assertStackHealthAlarm(analytics, 3, 0, envRoutedPrefixes);
+        // Three Lambda constructs, plus the compaction, console capture and cost ingestion functions,
+        // which each carry an Errors alarm of their own.
+        SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(analytics, 6, envRoutedPrefixes);
 
         // 10) Ingestion stack: the Stripe reconciliation, GA4 report pull, GA4 BigQuery event
         // export pull and GA4 daily aggregate pull jobs, invoked by the NightlyIngestionWorkflow
         // state machine (one Step Functions state machine, one EventBridge Scheduler schedule,
-        // one ExecutionsFailed alarm - ExecutionsMissed is prod-only, so not here). Only the GA4
-        // daily pull has an Errors alarm, since its hourly rule runs it outside the state machine. Importing the
+        // one ExecutionsFailed alarm - ExecutionsMissed is prod-only, so not here). The GA4 daily
+        // pull and the AI vendor ranges pull have an Errors alarm, since a rule of their own runs
+        // them outside the state machine. Importing the
         // lake bucket by name creates no bucket of its own. Every job's name is stable across
         // redeploys, so their log groups go through the idempotent AwsCustomResource path,
         // adding the shared singleton provider.
         Template ingestion = Template.fromStack(env.ingestionStack);
         ingestion.resourceCountIs("AWS::S3::Bucket", 0);
-        ingestion.resourceCountIs("AWS::Lambda::Function", 7);
-        ingestion.resourceCountIs("AWS::Events::Rule", 0);
+        ingestion.resourceCountIs("AWS::Lambda::Function", 8);
+        ingestion.resourceCountIs("AWS::Events::Rule", 1);
         ingestion.resourceCountIs("AWS::SQS::Queue", 0);
-        ingestion.resourceCountIs("AWS::CloudWatch::Alarm", 2);
+        ingestion.resourceCountIs("AWS::CloudWatch::Alarm", 3);
         ingestion.resourceCountIs("AWS::StepFunctions::StateMachine", 1);
         ingestion.resourceCountIs("AWS::Scheduler::Schedule", 1);
         assertNoUnscopedIamResources(ingestion);
@@ -442,7 +461,7 @@ class SubmitEnvironmentCdkResourceTest {
         // certificate is configured; this test's config doesn't set one.
         if (env.billingWebhookStack != null) {
             Template billingWebhook = Template.fromStack(env.billingWebhookStack);
-            SubmitApplicationCdkSupport.assertStackHealthAlarm(billingWebhook, 1, 0, envRoutedPrefixes);
+            SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(billingWebhook, 1, envRoutedPrefixes);
         }
 
         // Every Lambda function across the environment stacks must route its logs to an explicit,
@@ -544,6 +563,11 @@ class SubmitEnvironmentCdkResourceTest {
         Map<String, Object> properties =
                 (Map<String, Object>) trails.values().iterator().next().get("Properties");
         assertFalse(properties.containsKey("EventSelectors"), "basic EventSelectors must be absent");
+        assertTrailLogsDynamoDbDataEventsExceptGetRecords(properties);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void assertTrailLogsDynamoDbDataEventsExceptGetRecords(Map<String, Object> properties) {
         List<Map<String, Object>> selectors = (List<Map<String, Object>>) properties.get("AdvancedEventSelectors");
         assertEquals(2, selectors.size());
         List<Map<String, Object>> dataFields = selectors.stream()
@@ -977,6 +1001,7 @@ class SubmitEnvironmentCdkResourceTest {
                                 || "cloudformation:ListStacks".equals(String.valueOf(a))
                                 || "logs:GetQueryResults".equals(String.valueOf(a))
                                 || "logs:StopQuery".equals(String.valueOf(a))
+                                || "logs:DescribeMetricFilters".equals(String.valueOf(a))
                                 || LOG_DELIVERY_ACTIONS.contains(String.valueOf(a)));
     }
 

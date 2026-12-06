@@ -17,8 +17,11 @@ import co.uk.diyaccounting.submit.names.DataNames;
 import co.uk.diyaccounting.submit.names.DiyaGlNames;
 import co.uk.diyaccounting.submit.names.EcrNames;
 import co.uk.diyaccounting.submit.names.EmailNames;
+import co.uk.diyaccounting.submit.names.HmrcItsaAccountsNames;
+import co.uk.diyaccounting.submit.names.HmrcItsaAddOnsNames;
 import co.uk.diyaccounting.submit.names.HmrcItsaNames;
 import co.uk.diyaccounting.submit.names.HmrcItsaPropertyNames;
+import co.uk.diyaccounting.submit.names.HmrcItsaReliefsNames;
 import co.uk.diyaccounting.submit.names.HmrcNames;
 import co.uk.diyaccounting.submit.names.McpNames;
 import co.uk.diyaccounting.submit.names.ObservabilityNames;
@@ -119,6 +122,9 @@ public class SubmitSharedNames {
     public String hmrcStackId;
     public String hmrcItsaStackId;
     public String hmrcItsaPropertyStackId;
+    public String hmrcItsaReliefsStackId;
+    public String hmrcItsaAddOnsStackId;
+    public String hmrcItsaAccountsStackId;
     public String companiesHouseStackId;
     public String accountStackId;
     public String apiStackId;
@@ -146,6 +152,9 @@ public class SubmitSharedNames {
     public final AccountNames account;
     public final CompaniesHouseNames companiesHouse;
     public final HmrcItsaPropertyNames hmrcItsaProperty;
+    public final HmrcItsaReliefsNames hmrcItsaReliefs;
+    public final HmrcItsaAddOnsNames hmrcItsaAddOns;
+    public final HmrcItsaAccountsNames hmrcItsaAccounts;
     public final HmrcNames hmrc;
     public final HmrcItsaNames hmrcItsa;
     public final DataNames data;
@@ -162,6 +171,9 @@ public class SubmitSharedNames {
         public String deploymentName;
         public String regionName;
         public String awsAccount;
+        // The account that holds the analytics lake and results buckets: the primary account
+        // outside prod, its own account in prod.
+        public String lakeAccount;
     }
 
     // Common HTTP response codes to be referenced across infra generators and stacks
@@ -174,6 +186,22 @@ public class SubmitSharedNames {
         public static final String SERVER_ERROR = "500";
     }
 
+    /** The variable each environment's .env file sets to the lake account's id. */
+    public static final String LAKE_ACCOUNT_ID_VARIABLE = "LAKE_ACCOUNT_ID";
+
+    /**
+     * The lake account's id from {@code LAKE_ACCOUNT_ID}. There is no fallback: without it every
+     * lake bucket name would silently name the primary account.
+     */
+    public static String lakeAccountFromEnvironment() {
+        String lakeAccount = System.getenv(LAKE_ACCOUNT_ID_VARIABLE);
+        if (lakeAccount == null || lakeAccount.isBlank()) {
+            throw new IllegalStateException(LAKE_ACCOUNT_ID_VARIABLE
+                    + " is not set: each .env.<environment> names the account that holds the analytics lake");
+        }
+        return lakeAccount.trim();
+    }
+
     public static SubmitSharedNames forDocs() {
         SubmitSharedNamesProps p = new SubmitSharedNamesProps();
         p.hostedZoneName = "example.com";
@@ -182,6 +210,7 @@ public class SubmitSharedNames {
         p.deploymentName = "docs";
         p.regionName = "eu-west-2";
         p.awsAccount = "111111111111";
+        p.lakeAccount = "111111111111";
         return new SubmitSharedNames(p);
     }
 
@@ -242,6 +271,9 @@ public class SubmitSharedNames {
         this.hmrcStackId = "%s-app-HmrcStack".formatted(props.deploymentName);
         this.hmrcItsaStackId = "%s-app-HmrcItsaStack".formatted(props.deploymentName);
         this.hmrcItsaPropertyStackId = "%s-app-HmrcItsaPropertyStack".formatted(props.deploymentName);
+        this.hmrcItsaReliefsStackId = "%s-app-HmrcItsaReliefsStack".formatted(props.deploymentName);
+        this.hmrcItsaAddOnsStackId = "%s-app-HmrcItsaAddOnsStack".formatted(props.deploymentName);
+        this.hmrcItsaAccountsStackId = "%s-app-HmrcItsaAccountsStack".formatted(props.deploymentName);
         this.companiesHouseStackId = "%s-app-CompaniesHouseStack".formatted(props.deploymentName);
         this.accountStackId = "%s-app-AccountStack".formatted(props.deploymentName);
         this.billingStackId = "%s-app-BillingStack".formatted(props.deploymentName);
@@ -267,6 +299,9 @@ public class SubmitSharedNames {
         this.account = new AccountNames(props, this);
         this.companiesHouse = new CompaniesHouseNames(props, this);
         this.hmrcItsaProperty = new HmrcItsaPropertyNames(props, this);
+        this.hmrcItsaReliefs = new HmrcItsaReliefsNames(props, this);
+        this.hmrcItsaAddOns = new HmrcItsaAddOnsNames(props, this);
+        this.hmrcItsaAccounts = new HmrcItsaAccountsNames(props, this);
         this.hmrc = new HmrcNames(props, this);
         this.hmrcItsa = new HmrcItsaNames(props, this);
         this.data = new DataNames(props, this);

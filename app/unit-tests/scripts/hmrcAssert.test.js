@@ -7,11 +7,20 @@ import { describe, test, expect } from "vitest";
 
 import {
   parseConfig,
+  loadConfigFromRoot,
   applicationsForEnvironment,
   probeRequest,
   classifySubscriptionResponse,
   subscriptionsToProbe,
+  USER_RESTRICTED_REASON,
+  PRODUCTION_REASON,
 } from "../../../infra/hmrc/hmrc-assert.js";
+import { CIS_API_VERSION } from "../../functions/hmrc/hmrcItsaCisDeductionsGet.js";
+import { DIVIDENDS_API_VERSION } from "../../functions/hmrc/hmrcItsaDividendsGet.js";
+import { SAVINGS_API_VERSION } from "../../functions/hmrc/hmrcItsaSavingsAccountsGet.js";
+import { EMPLOYMENTS_API_VERSION } from "../../functions/hmrc/hmrcItsaEmploymentsGet.js";
+import { PENSIONS_API_VERSION } from "../../functions/hmrc/hmrcItsaPensionsIncomeGet.js";
+import { API_VERSIONS as RELIEFS_API_VERSIONS } from "../../lib/hmrcItsaReliefsApi.js";
 
 const SAMPLE_TOML = `
 [application.sandbox]
@@ -31,6 +40,7 @@ redirect_uris = ["https://ci-submit.diyaccounting.co.uk/activities/submitVatCall
   [[application.sandbox.subscription]]
   api = "create-test-user"
   version = "1.0"
+  restriction = "application"
   method = "POST"
   probe = "/create-test-user/individuals"
 
@@ -59,8 +69,14 @@ describe("parseConfig", () => {
       prod: "prod/submit/hmrc/sandbox_client_secret",
     });
     expect(applications.sandbox.subscriptions).toEqual([
-      { api: "business-details", version: "2.0", probe: "/individuals/business/details/AA000003A/list", method: "GET" },
-      { api: "create-test-user", version: "1.0", probe: "/create-test-user/individuals", method: "POST" },
+      {
+        api: "business-details",
+        version: "2.0",
+        probe: "/individuals/business/details/AA000003A/list",
+        method: "GET",
+        restriction: "user",
+      },
+      { api: "create-test-user", version: "1.0", probe: "/create-test-user/individuals", method: "POST", restriction: "application" },
     ]);
 
     expect(applications.production.secretByEnvironment).toEqual({ prod: "prod/submit/hmrc/client_secret" });
@@ -83,6 +99,37 @@ client_id = "y"
 host = "h2"
 `;
     expect(() => parseConfig(toml)).toThrow(/version|probe/);
+  });
+
+  test("throws for a restriction other than user or application", () => {
+    expect(() => parseConfig(SAMPLE_TOML.replace('restriction = "application"', 'restriction = "open"'))).toThrow(/open/);
+  });
+});
+
+describe("infra/hmrc/hmrc.toml", () => {
+  const { applications } = loadConfigFromRoot();
+  const versionOf = (api) => applications.sandbox.subscriptions.find((subscription) => subscription.api === api)?.version;
+
+  test.each([
+    ["cis-deductions", CIS_API_VERSION],
+    ["individuals-dividends-income", DIVIDENDS_API_VERSION],
+    ["individuals-savings-income", SAVINGS_API_VERSION],
+    ["individuals-employments-income", EMPLOYMENTS_API_VERSION],
+    ["individuals-pensions-income", PENSIONS_API_VERSION],
+    ["individuals-reliefs", RELIEFS_API_VERSIONS.reliefs],
+    ["individuals-state-benefits", RELIEFS_API_VERSIONS.stateBenefits],
+    ["individuals-charges", RELIEFS_API_VERSIONS.charges],
+    ["business-income-source-summary", RELIEFS_API_VERSIONS.incomeSummary],
+    ["self-assessment-accounts", "4.0"],
+  ])("the sandbox application subscribes to %s at the version the client calls, %s", (api, version) => {
+    expect(versionOf(api)).toBe(version);
+  });
+
+  test("only the APIs whose endpoints take a client-credentials token are probed", () => {
+    expect(subscriptionsToProbe("sandbox", applications.sandbox).probed.map((subscription) => subscription.api)).toEqual([
+      "test-fraud-prevention-headers",
+      "create-test-user",
+    ]);
   });
 });
 
@@ -127,8 +174,14 @@ describe("classifySubscriptionResponse", () => {
     expect(classifySubscriptionResponse(405, undefined)).toBe("subscribed");
   });
 
-  test.each([200, 400, 401, 404])("%i means subscribed", (status) => {
+  test.each([200, 400, 404])("%i means subscribed", (status) => {
     expect(classifySubscriptionResponse(status, { code: "SOMETHING_ELSE" })).toBe("subscribed");
+  });
+
+  test("401 INVALID_CREDENTIALS is unknown, since a user-restricted endpoint refuses an application token before it checks the subscription", () => {
+    expect(classifySubscriptionResponse(401, { code: "INVALID_CREDENTIALS", message: "Invalid Authentication information provided" })).toBe(
+      "unknown",
+    );
   });
 
   test("a 403 with a different code is not classified as subscription evidence", () => {
@@ -141,13 +194,26 @@ describe("classifySubscriptionResponse", () => {
 });
 
 describe("subscriptionsToProbe", () => {
-  const application = { subscriptions: [{ api: "vat-mtd", version: "1.0", probe: "/organisations/vat/1/obligations" }] };
+  const userRestricted = { api: "vat-mtd", version: "1.0", probe: "/organisations/vat/1/obligations", restriction: "user" };
+  const applicationRestricted = {
+    api: "create-test-user",
+    version: "1.0",
+    probe: "/create-test-user/individuals",
+    restriction: "application",
+  };
+  const application = { subscriptions: [userRestricted, applicationRestricted] };
 
-  test("probes every sandbox subscription", () => {
-    expect(subscriptionsToProbe("sandbox", application)).toEqual(application.subscriptions);
+  test("probes a sandbox application-restricted subscription and reports a user-restricted one as unknown, with the reason", () => {
+    expect(subscriptionsToProbe("sandbox", application)).toEqual({
+      probed: [applicationRestricted],
+      unknown: [{ subscription: userRestricted, reason: USER_RESTRICTED_REASON }],
+    });
   });
 
   test("probes no production subscription, because a probe carries no fraud prevention headers", () => {
-    expect(subscriptionsToProbe("production", application)).toEqual([]);
+    expect(subscriptionsToProbe("production", application)).toEqual({
+      probed: [],
+      unknown: application.subscriptions.map((subscription) => ({ subscription, reason: PRODUCTION_REASON })),
+    });
   });
 });

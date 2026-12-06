@@ -6,6 +6,7 @@
 // which sends it to the live service as a test-in-live message that files nothing.
 
 import {
+  buildDataRequest,
   buildDeleteRequest,
   buildPollRequest,
   CT600_CLASS,
@@ -149,14 +150,92 @@ export function tamperIrmark(xml) {
   return xml.replace(pattern, (_, open, value, close) => `${open}${value.startsWith("A") ? "B" : "A"}${value.slice(1)}${close}`);
 }
 
+// Box 440, the net Corporation Tax chargeable, which HMRC's rules tie to box 430 less the reliefs and
+// to box 510.
+const NET_CORPORATION_TAX_CHARGEABLE = /(<NetCorporationTaxChargeable>)([^<]*)(<\/NetCorporationTaxChargeable>)/;
+
 /**
- * Whether the tampered-IRmark case passed: HMRC answered business error 2021 and the delete went through.
+ * Break one business rule in a built IRenvelope before its IRmark is computed: box 440 is raised by
+ * one pound, so it no longer equals box 430 less the reliefs. The return stays valid against the
+ * schema, so HMRC answers with a business rule error and not a schema error.
+ * @param {string} irEnvelopeXml
+ * @returns {string}
+ */
+export function breakBusinessRule(irEnvelopeXml) {
+  if (!NET_CORPORATION_TAX_CHARGEABLE.test(irEnvelopeXml)) throw new Error("The return carries no box 440 to change");
+  return irEnvelopeXml.replace(
+    NET_CORPORATION_TAX_CHARGEABLE,
+    (_, open, value, close) => `${open}${(Number(value) + 1).toFixed(2)}${close}`,
+  );
+}
+
+/**
+ * Break the schema in a built IRenvelope before its IRmark is computed: box 440 holds text where the
+ * schema asks for an amount.
+ * @param {string} irEnvelopeXml
+ * @returns {string}
+ */
+export function breakSchema(irEnvelopeXml) {
+  if (!NET_CORPORATION_TAX_CHARGEABLE.test(irEnvelopeXml)) throw new Error("The return carries no box 440 to change");
+  return irEnvelopeXml.replace(NET_CORPORATION_TAX_CHARGEABLE, (_, open, __, close) => `${open}not-an-amount${close}`);
+}
+
+/**
+ * Whether a case that HMRC should refuse passed: HMRC answered an error (the given error number, when
+ * one is named) and the delete went through.
  * @param {{final?: object, transcript: {label: string}[]}} result - from runEtsExchange
+ * @param {{errorNumber?: string}} [expected]
  * @returns {boolean}
  */
-export function tamperCasePassed({ final, transcript }) {
+export function rejectionCasePassed({ final, transcript }, { errorNumber } = {}) {
   const numbers = [...(final?.errors ?? []), ...(final?.businessErrors ?? [])].map((error) => error.number);
+  const refused = errorNumber ? numbers.includes(errorNumber) : numbers.length > 0;
   const deleted =
     transcript.some((entry) => entry.label === "delete-response") && !transcript.some((entry) => entry.label === "delete-error");
-  return numbers.includes("2021") && deleted;
+  return refused && deleted;
+}
+
+/** The cases that ETS should refuse, by their flag, each with the error number HMRC answers when it is known. */
+export const ETS_REJECTION_FLAGS = {
+  "--tamper-irmark": { name: "tamper", errorNumber: "2021" },
+  "--break-rule": { name: "break-rule" },
+  "--break-schema": { name: "break-schema" },
+};
+
+/**
+ * The reasons the ETS options cannot run together, before anything is built or sent: a rejection flag
+ * or --data-request needs --ets, at most one of them runs at a time, and a scenario takes none of them.
+ * @param {string[]} args - the command line after the script name
+ * @returns {string[]}
+ */
+export function etsOptionRefusals(args) {
+  const refusals = [];
+  const chosen = [...Object.keys(ETS_REJECTION_FLAGS), "--data-request"].filter((flag) => args.includes(flag));
+  if (chosen.length > 0 && !args.includes("--ets")) refusals.push(`${chosen.join(", ")} works only with --ets.`);
+  if (chosen.length > 1) refusals.push(`${chosen.join(" and ")} cannot run together; give one of them.`);
+  if (chosen.length > 0 && args.includes("--scenario")) refusals.push(`--scenario takes none of ${chosen.join(", ")}.`);
+  return refusals;
+}
+
+/**
+ * Send ETS one DATA_REQUEST, which lists the submissions it holds for the sender, and read its
+ * DATA_RESPONSE. The request and the answer are appended to the transcript with credentials blanked.
+ * @param {object} input
+ * @param {string} input.senderId
+ * @param {string} input.password
+ * @param {string} [input.transactionId] - upper-case hex that the DATA_RESPONSE reflects, as the product sends it
+ * @param {Date} [input.since] - list only submissions received on or after this day (UTC)
+ * @param {(url: string, xml: string) => Promise<{status: number, data: string}>} [input.post]
+ * @returns {Promise<{transcript: {label: string, xml: string}[], final: object, ok: boolean}>}
+ */
+export async function runEtsDataRequest({ senderId, password, transactionId, since, post = postToTransactionEngine }) {
+  const transcript = [];
+  const request = buildDataRequest({ senderId, password, gatewayTest: true, messageClass: CT600_CLASS, transactionId, since });
+  transcript.push({ label: "data-request", xml: redactGatewayCredentials(request) });
+  const result = await post(TRANSACTION_ENGINE_TEST_SUBMISSION_URL, request);
+  transcript.push({ label: "data-response", xml: redactGatewayCredentials(result.data) });
+  if (result.status !== 200) throw new Error(`ETS answered HTTP ${result.status} to the DATA_REQUEST`);
+  const final = parseTransactionEngineResponse(result.data);
+  const ok = final.qualifier === "response" && final.messageFunction === "list" && final.errors.length === 0;
+  return { transcript, final, ok };
 }

@@ -69,7 +69,7 @@ describe("entitlement widget requires status", () => {
     );
 
     catalogue.bundles.forEach((bundle, index) => {
-      if (/^Resident (VAT|Ltd|Pro|Tax Agent)$/.test(bundle.name)) expect(welshNames[index], bundle.id).toBe(bundle.name);
+      if (/^Resident (VAT|Ltd|SE|Pro|Tax Agent)$/.test(bundle.name)) expect(welshNames[index], bundle.id).toBe(bundle.name);
       else expect(welshNames[index], bundle.id).not.toBe(bundle.name);
     });
   });

@@ -3,9 +3,10 @@
 
 // app/data/dynamoDbVatPaymentJourneyRepository.js
 //
-// The VAT payment journeys a customer started on HMRC's pages: partition key is the customer's
-// hashed sub, sort key is HMRC's clientJourneyId. A journey is read by its key only, so the status
-// of a journey answers to the customer who started it and to no one else.
+// The payment journeys a customer started on HMRC's pages, VAT and Self Assessment alike: partition
+// key is the customer's hashed sub, sort key is HMRC's clientJourneyId. Each record holds its tax
+// regime and reference (the VAT registration number or the UTR). A journey is read by its key only,
+// so the status of a journey answers to the customer who started it and to no one else.
 
 import { getSaltVersion, hashSub, subHashCandidates } from "../services/subHasher.js";
 import { executeDynamoDbCommand, getResourceName } from "../lib/dynamoDbClient.js";
@@ -13,18 +14,27 @@ import { calculateTtl, TTL_PRESETS } from "../lib/dateUtils.js";
 
 const TABLE_ENV = "VAT_PAYMENT_JOURNEYS_DYNAMODB_TABLE_NAME";
 
+// A record stored before records held a regime is a VAT journey.
+const REGIME_OF_A_RECORD_WITHOUT_ONE = "Vat";
+
 /**
  * Store a journey the customer has just started.
  * @param {string} userSub
- * @param {{clientJourneyId: string, vrn: string, amountInPence: number, hmrcAccount: string}} journey
+ * @param {{clientJourneyId: string, taxRegime: "Vat"|"SelfAssessment", reference: string, amountInPence: number,
+ *   hmrcAccount: string}} journey
  * @param {Date} [now]
  * @returns {Promise<object>} the stored item
  */
-export async function putVatPaymentJourney(userSub, { clientJourneyId, vrn, amountInPence, hmrcAccount }, now = new Date()) {
+export async function putVatPaymentJourney(
+  userSub,
+  { clientJourneyId, taxRegime, reference, amountInPence, hmrcAccount },
+  now = new Date(),
+) {
   const item = {
     hashedSub: hashSub(userSub),
     clientJourneyId,
-    vrn,
+    taxRegime,
+    reference,
     amountInPence,
     hmrcAccount,
     saltVersion: getSaltVersion(),
@@ -37,17 +47,19 @@ export async function putVatPaymentJourney(userSub, { clientJourneyId, vrn, amou
 }
 
 /**
- * The customer's journey with this id, under any salt version of the customer's hash, or null.
+ * The customer's journey of this tax regime with this id, under any salt version of the customer's
+ * hash, or null; a journey of another regime is null too.
  * @param {string} userSub
  * @param {string} clientJourneyId
+ * @param {"Vat"|"SelfAssessment"} taxRegime
  * @returns {Promise<object|null>}
  */
-export async function getVatPaymentJourney(userSub, clientJourneyId) {
+export async function getVatPaymentJourney(userSub, clientJourneyId, taxRegime) {
   for (const { hashedSub } of subHashCandidates(userSub)) {
     const result = await executeDynamoDbCommand(
       (module) => new module.GetCommand({ TableName: getResourceName(TABLE_ENV), Key: { hashedSub, clientJourneyId } }),
     );
-    if (result.Item) return result.Item;
+    if (result.Item) return (result.Item.taxRegime ?? REGIME_OF_A_RECORD_WITHOUT_ONE) === taxRegime ? result.Item : null;
   }
   return null;
 }

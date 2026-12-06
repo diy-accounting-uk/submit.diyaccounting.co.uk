@@ -140,6 +140,23 @@ function lineField(name) {
   return field.describe(property.description);
 }
 
+// The line format names its own fields with a "diya-gl:" prefix. A tool's input property key must
+// match ^[a-zA-Z0-9_.-]{1,64}$ for the Anthropic API to accept the tool, so the tools take each such
+// field by its name without the prefix, and the line is built with the format's own names.
+const FORMAT_PREFIX = "diya-gl:";
+
+/** The input property key of a field of the line format. */
+export function inputKeyOf(name) {
+  return name.startsWith(FORMAT_PREFIX) ? name.slice(FORMAT_PREFIX.length) : name;
+}
+
+const FIELD_OF_INPUT_KEY = new Map(Object.keys(LINE_SCHEMA.properties).map((name) => [inputKeyOf(name), name]));
+
+/** A tool's input as a line of the format: each input key back to the field it stands for. */
+export function lineOfInput(fields) {
+  return Object.fromEntries(Object.entries(fields).map(([key, value]) => [FIELD_OF_INPUT_KEY.get(key) ?? key, value]));
+}
+
 const PAYROLL_FIELDS = [
   "diya-gl:employeeID",
   "diya-gl:grossPay",
@@ -152,13 +169,14 @@ const PAYROLL_FIELDS = [
 /**
  * The typed input of a tool that adds a line to one journal: every field of the line format except
  * the journal, which the tool sets, and the fields the tool leaves out; the required ones required.
- * @param {{required: string[], leaveOut: string[]}} fields
+ * Each property is keyed by inputKeyOf its field.
+ * @param {{required: string[], leaveOut: string[]}} fields - named as the line format names them
  */
 export function lineInputSchema({ required, leaveOut }) {
   const shape = {};
   for (const name of Object.keys(LINE_SCHEMA.properties)) {
     if (name === "sourceJournalID" || leaveOut.includes(name)) continue;
-    shape[name] = required.includes(name) ? lineField(name) : lineField(name).optional();
+    shape[inputKeyOf(name)] = required.includes(name) ? lineField(name) : lineField(name).optional();
   }
   return shape;
 }
@@ -172,7 +190,8 @@ function addLineTool({ journal, edit, tool, title, description, required = LINE_
     annotations: CHANGES_OUTSIDE_UNDOABLE,
     description,
     inputSchema: lineInputSchema({ required, leaveOut }),
-    handler: (session, fields = {}) => applyEdits(session, tool, [{ edit, params: { line: { ...fields, sourceJournalID: journal } } }]),
+    handler: (session, fields = {}) =>
+      applyEdits(session, tool, [{ edit, params: { line: { ...lineOfInput(fields), sourceJournalID: journal } } }]),
   };
 }
 
@@ -211,6 +230,34 @@ async function changeLine(session, fields = {}) {
     "change_line",
     chosen.map(({ edit, params }) => ({ edit, params: { entryNumber, ...params(fields) } })),
   );
+}
+
+/** The day after an ISO date, YYYY-MM-DD. */
+export function dayAfter(isoDay) {
+  return new Date(Date.parse(`${isoDay}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+}
+
+// add_journal_entry: one balanced journal entry, its lines sharing the reference, the reason, the
+// kind and the date. A marked accrual or prepayment reverses on the day after the period end.
+async function addJournalEntry(session, { documentReference, reason, entryType, postingDate, accrual = false, lines = [] } = {}) {
+  const periodCoveredEnd = session.book?.documentInfo?.periodCoveredEnd;
+  if (accrual && !periodCoveredEnd) throw new Error("add_journal_entry needs the DIYA-GL book's period end to mark an accrual");
+  const periodEnd = periodCoveredEnd ? new Date(periodCoveredEnd).toISOString().slice(0, 10) : null;
+  const params = {
+    documentReference,
+    reason,
+    entryType,
+    lines: lines.map(({ entryNumber, accountMainID, debitCreditCode, amount, lineItemComment }) => ({
+      entryNumber,
+      postingDate,
+      accountMainID,
+      debitCreditCode,
+      amount,
+      ...(lineItemComment ? { lineItemComment } : {}),
+    })),
+    ...(accrual ? { reverseOn: dayAfter(periodEnd) } : {}),
+  };
+  return applyEdits(session, "add_journal_entry", [{ edit: "addJournalEntry", params }]);
 }
 
 // A tool that applies one named edit with its typed parameters.
@@ -264,6 +311,45 @@ const LINE_EDIT_TOOLS = {
     required: ["postingDate", "accountMainID", "diya-gl:employeeID", "diya-gl:grossPay", "diya-gl:incomeTax", "diya-gl:employeeNI"],
     leaveOut: ["amount", "diya-gl:netPay", "diya-gl:bankCode", "diya-gl:bankAccountID"],
   }),
+  add_journal_entry: {
+    title: "Add a journal entry to a DIYA-GL book",
+    annotations: CHANGES_OUTSIDE_UNDOABLE,
+    description:
+      "Adds one balanced journal entry to the open DIYA-GL book: two or more lines on accounts the book's chart " +
+      "declares, the debits equal to the credits, with one reference, date and reason. Mark it as an accrual when it " +
+      "is an accrual or a prepayment: a marked entry reverses on the day after the period end, so the next year's " +
+      "invoice is counted in full. A company's year-end accrual credits accruals and deferred income (2350), and a " +
+      "prepayment debits prepayments and accrued income (1350). A journal cannot post to an account a register gives " +
+      "its figure: the fixed assets, stock, the bank accounts, corporation tax or share capital. Use this when the " +
+      `person records an accrual, a prepayment or another adjustment. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      documentReference: z
+        .string()
+        .describe("The entry's reference, shared by its lines, such as JNL-101; one no other entry of the book uses, and not OB-"),
+      reason: z.string().describe("Why the entry is made, such as March electricity, invoiced in April"),
+      entryType: z
+        .enum(["standard", "adjusting", "recurring", "reclassifying", "other"])
+        .describe("The kind of entry: adjusting for an accrual or a prepayment"),
+      postingDate: z.string().describe("The entry's date, YYYY-MM-DD; a year-end accrual is dated the period end"),
+      accrual: z
+        .boolean()
+        .optional()
+        .describe("true marks the entry as an accrual or a prepayment, which reverses on the day after the period end"),
+      lines: z
+        .array(
+          z.object({
+            entryNumber: entryNumberSchema.describe("The line's entryNumber, one no other line of the book uses"),
+            accountMainID: z.string().describe("The account code, which the book's chart declares"),
+            debitCreditCode: z.enum(["D", "C"]).describe("D for a debit, C for a credit"),
+            amount: z.number().positive().describe("The amount, positive, to the penny"),
+            lineItemComment: z.string().optional().describe("A note for this line"),
+          }),
+        )
+        .min(2)
+        .describe("The entry's lines; the debits equal the credits"),
+    },
+    handler: addJournalEntry,
+  },
   change_line: {
     title: "Change a line in a DIYA-GL book",
     annotations: CHANGES_OUTSIDE_UNDOABLE,

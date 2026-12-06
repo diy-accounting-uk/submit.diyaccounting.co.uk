@@ -157,6 +157,7 @@ async function openAmend(
   await serveFile(page, "**/lib/accounts-revision.js", "lib/accounts-revision.js");
   await serveFile(page, "**/lib/revision-downloads.js", "lib/revision-downloads.js");
   await serveFile(page, "**/lib/diya-gl-link.js", "lib/diya-gl-link.js");
+  await serveFile(page, "**/lib/companies-house-held-filing.js", "lib/companies-house-held-filing.js");
   await page.route("**/lib/companies-house-gateway-poll.js", (route) =>
     route.fulfill({
       status: 200,
@@ -652,6 +653,7 @@ test.describe("File micro-entity accounts page - revising accounts from a receip
     await serveFile(page, "**/lib/accounts-notes-check.js", "lib/accounts-notes-check.js");
     await expect(page.locator("#revisionSection")).toBeVisible();
     for (const statement of await page.locator('input[type="checkbox"][id^="statement"]').all()) await statement.check();
+    await page.check("#goingConcernBasisYes");
     await page.evaluate(() => {
       window.renderMicroEntityAccounts = async (accounts) => ({ ixbrl: await window.buildPreviewIxbrl(accounts) });
     });

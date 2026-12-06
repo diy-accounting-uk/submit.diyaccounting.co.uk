@@ -6,7 +6,7 @@ import { resolveAlarmEnv, alarmFamilyKey, alarmDeploymentSlug } from "@app/lib/a
 
 describe("resolveAlarmEnv", () => {
   test("extracts ci from a ci-prefixed name", () => {
-    expect(resolveAlarmEnv("ci-claudeboa-app-hmrc-stack-health", "unknown")).toBe("ci");
+    expect(resolveAlarmEnv("ci-claudeboa-app-hmrc-stack-errors", "unknown")).toBe("ci");
   });
 
   test("extracts prod from a prod-prefixed name", () => {
@@ -23,8 +23,8 @@ describe("alarmFamilyKey", () => {
     expect(alarmFamilyKey("prod-a0f41c7-app-api-5xx")).toBe("prod-app-api-5xx");
   });
 
-  test("drops a word-slug deployment name from a stack-health alarm", () => {
-    expect(alarmFamilyKey("ci-claudeboa-app-hmrc-stack-health")).toBe("ci-app-hmrc-stack-health");
+  test("drops a word-slug deployment name from a stack error alarm", () => {
+    expect(alarmFamilyKey("ci-claudeboa-app-hmrc-stack-errors")).toBe("ci-app-hmrc-stack-errors");
   });
 
   test("drops the deployment slug regardless of which check fired", () => {
@@ -51,17 +51,17 @@ describe("alarmFamilyKey on grouped queue checks", () => {
 });
 
 describe("alarmDeploymentSlug", () => {
-  test("extracts the slug from a deployment-scoped composite alarm", () => {
-    expect(alarmDeploymentSlug("prod-a0f41c7-app-hmrc-stack-health")).toBe("a0f41c7");
+  test("extracts the slug from a deployment-scoped stack error alarm", () => {
+    expect(alarmDeploymentSlug("prod-a0f41c7-app-hmrc-stack-errors")).toBe("a0f41c7");
   });
 
-  test("strips the check- prefix from a composite's child alarm", () => {
-    expect(alarmDeploymentSlug("check-ci-claudeboa-app-hmrc-vat-return-post-errors")).toBe("claudeboa");
+  test("extracts the slug from a worker's errors alarm", () => {
+    expect(alarmDeploymentSlug("ci-claudeboa-app-hmrc-vat-return-post-errors")).toBe("claudeboa");
   });
 
   test("extracts the slug from a grouped queue check", () => {
-    expect(alarmDeploymentSlug("check-prod-11af06b-app-hmrc-itsa-group2-dlq-not-empty")).toBe("11af06b");
-    expect(alarmDeploymentSlug("check-prod-11af06b-app-account-queue-message-age")).toBe("11af06b");
+    expect(alarmDeploymentSlug("prod-11af06b-app-hmrc-itsa-group2-dlq-not-empty")).toBe("11af06b");
+    expect(alarmDeploymentSlug("prod-11af06b-app-account-queue-message-age")).toBe("11af06b");
   });
 
   test("returns null for an environment-scoped alarm with no slug", () => {

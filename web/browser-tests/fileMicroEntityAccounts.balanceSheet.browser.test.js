@@ -115,6 +115,7 @@ async function fillForm(page, years) {
     "statementMembersNotRequiredAudit",
     "statementDirectorsResponsibilities",
     "statementMicroEntityProvisions",
+    "goingConcernBasisYes",
   ]) {
     await page.check(`#${id}`);
   }
@@ -209,6 +210,118 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     expect(notesOf(buildAccountsIxbrl(validated)).directorsAdvances).toEqual([advance]);
   });
 
+  test("an advance with an amount written off and a guarantee reaches the request, and the accounts it builds tag the guarantee", async ({
+    page,
+  }) => {
+    await serveSiteStyles(page);
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.fill("#directorsAdvanceTerms", "Interest free and repayable on demand");
+    await page.fill("#directorsAdvanceAtStart", "1,000");
+    await page.fill("#directorsAdvanceRepaid", "300");
+    await page.fill("#directorsAdvanceWrittenOff", "200");
+    await page.fill("#directorsAdvanceAtEnd", "500");
+    await page.locator(".directors-guarantee summary").click();
+    await page.fill("#directorsGuaranteeTerms", "The director's bank loan, to 31 March 2028.");
+    await page.fill("#directorsGuaranteeMaximum", "15,000");
+    await page.fill("#directorsGuaranteePaid", "0");
+    await page.evaluate(() => {
+      document.getElementById("formCompanyName").textContent = company.companyName;
+      document.getElementById("formCompanyNumber").textContent = company.companyNumber;
+    });
+    await screenshotAtBothWidths(page, "micro-advance-written-off-guarantee");
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+
+    const [accounts] = await page.evaluate(() => window.rendered);
+    expect(accounts.directorsAdvances).toEqual([
+      {
+        name: "Jo Director",
+        terms: "Interest free and repayable on demand",
+        balanceAtStart: 1000,
+        advanced: 0,
+        repaid: 300,
+        writtenOff: 200,
+        balanceAtEnd: 500,
+      },
+    ]);
+    expect(accounts.directorsGuarantees).toEqual([
+      { name: "Jo Director", terms: "The director's bank loan, to 31 March 2028.", maximumLiability: 15000, amountPaid: 0 },
+    ]);
+    const errors = [];
+    const validated = extractAndValidateAccountsParameters(
+      {
+        body: JSON.stringify({
+          ...accounts,
+          companyNumber: "00000003",
+          companyAuthCode: "ABC123",
+          registeredOffice: { addressLine1: "14 Castle Street", cityOrTown: "Cardiff", postalCode: "CF10 1BS" },
+        }),
+      },
+      errors,
+    );
+    expect(errors).toEqual([]);
+    const xhtml = buildAccountsIxbrl(validated);
+    expect(xhtml).toContain('<th class="figure">Written off</th>');
+    expect(xhtml).toMatch(/name="direp:MaximumLiabilityUnderSpecificGuaranteeDirectors" contextRef="[^"]+"[^>]*>15,000</);
+  });
+
+  test("two guarantees for the director with the advance boxes left empty send both guarantees and no advance", async ({ page }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.locator(".directors-guarantee summary").click();
+    await page.fill("#directorsGuaranteeTerms", "A lease the director signed.");
+    await page.fill("#directorsGuaranteeMaximum", "12,000");
+    await page.getByRole("button", { name: "Add another guarantee", exact: true }).click();
+    const second = page.locator(".directors-guarantee-item").nth(1);
+    await second.locator('[data-guarantee-field="terms"]').fill("The director's car finance.");
+    await second.locator('[data-guarantee-field="maximumLiability"]').fill("9,000");
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    const [accounts] = await page.evaluate(() => window.rendered);
+    expect(accounts).not.toHaveProperty("directorsAdvances");
+    expect(accounts.directorsGuarantees).toEqual([
+      { name: "Jo Director", terms: "A lease the director signed.", maximumLiability: 12000 },
+      { name: "Jo Director", terms: "The director's car finance.", maximumLiability: 9000 },
+    ]);
+  });
+
+  test("a commitment needs its total before the preview, and the commitment and the arrangement reach the request", async ({ page }) => {
+    await serveSiteStyles(page);
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.fill("#commitmentsFinancialDescription", "A five-year lease of the workshop.");
+    await page.click("#previewBtn");
+    await expect(page.locator(".error-summary")).toContainText("Financial commitments not included in the balance sheet: give the total");
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.fill("#commitmentsFinancialAmount", "24,000");
+    await page.fill("#commitmentsCapitalDescription", "A new delivery van.");
+    await page.fill("#commitmentsCapitalAmount", "32,000");
+    await page.fill("#commitmentsOffBalanceSheet", "Stock held for the company by its distributor.");
+    await page.evaluate(() => {
+      document.getElementById("formCompanyName").textContent = company.companyName;
+      document.getElementById("formCompanyNumber").textContent = company.companyNumber;
+    });
+    await screenshotAtBothWidths(page, "micro-commitments");
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    const [accounts] = await page.evaluate(() => window.rendered);
+    expect(accounts.commitments).toEqual({
+      financialCommitments: [{ description: "A five-year lease of the workshop.", amount: 24000 }],
+      capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
+      offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+    });
+  });
+
+  test("an empty commitments section sends nothing", async ({ page }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    expect(await page.evaluate(() => window.rendered[0])).not.toHaveProperty("commitments");
+  });
+
   test("an advance that does not add up is refused before the preview, in a sentence that names the director", async ({ page }) => {
     await openFormView(page);
     await fillForm(page, CONSISTENT_YEARS);
@@ -293,5 +406,59 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     await page.click("#previewBtn");
     await expect(page.locator("#previewView")).toBeVisible();
     expect(await page.evaluate(() => window.rendered.length)).toBe(1);
+  });
+
+  test("renders nothing until the director answers the going concern question, and sends a material uncertainty in their words", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.evaluate(() => {
+      document.getElementById("goingConcernBasisYes").checked = false;
+    });
+    await page.click("#previewBtn");
+    await expect(page.locator(".error-summary")).toContainText(
+      "Say whether the company can keep going for at least 12 months from the day the directors approve these accounts",
+    );
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.check("#goingConcernBasisUncertain");
+    await page.click("#previewBtn");
+    await expect(page.locator(".error-summary")).toContainText("Describe the material uncertainty in the going concern statement");
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.fill("#goingConcernStatement", "The company's only customer ends its contract in March.");
+    await page.locator("#goingConcernSection").screenshot({ path: "target/browser-test-results/going-concern/micro-entity.png" });
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    expect(await page.evaluate(() => window.rendered[0])).toMatchObject({
+      goingConcernBasis: "material-uncertainty",
+      goingConcernStatement: "The company's only customer ends its contract in March.",
+    });
+  });
+
+  test("sends accounts not prepared on the going concern basis only with the reason and the basis used", async ({ page }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.check("#goingConcernBasisNot");
+    await page.click("#previewBtn");
+    await expect(page.locator(".error-summary")).toContainText(
+      "Say in the going concern statement why the directors do not regard the company as a going concern",
+    );
+    await expect(page.locator(".error-summary")).toContainText("Say the basis the accounts are prepared on instead of going concern");
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.fill("#goingConcernStatement", "The directors intend to wind the company up.");
+    await page.fill("#goingConcernPreparationBasis", "Assets at the amounts they are expected to realise.");
+    await page
+      .locator("#goingConcernSection")
+      .screenshot({ path: "target/browser-test-results/going-concern/micro-entity-not-going-concern.png" });
+    await page.click("#previewBtn");
+    await expect(page.locator("#previewView")).toBeVisible();
+    expect(await page.evaluate(() => window.rendered[0])).toMatchObject({
+      goingConcernBasis: "not-going-concern",
+      goingConcernStatement: "The directors intend to wind the company up.",
+      goingConcernPreparationBasis: "Assets at the amounts they are expected to realise.",
+    });
   });
 });

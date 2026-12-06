@@ -67,9 +67,10 @@ vi.mock("@app/data/dynamoDbCompaniesHousePendingFilerRepository.js", () => ({
   },
 }));
 vi.mock("@app/data/dynamoDbCompaniesHouseFilingStateRepository.js", async (importOriginal) => {
-  const { FINAL_STATUS_CLAIM_STALE_MINUTES } = await importOriginal();
+  const { FINAL_STATUS_CLAIM_STALE_MINUTES, NO_STATUS_AFTER_MS } = await importOriginal();
   return {
     FILING_STATE_RETENTION: { days: 100 },
+    NO_STATUS_AFTER_MS,
     claimFinalStatus: async (submissionNumber, { now = new Date() } = {}) => {
       const state = filingStates.get(submissionNumber) ?? {};
       const staleBefore = now.getTime() - FINAL_STATUS_CLAIM_STALE_MINUTES * 60 * 1000;

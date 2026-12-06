@@ -12,6 +12,7 @@ import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
 import co.uk.diyaccounting.submit.stacks.SubmitStackProps;
+import co.uk.diyaccounting.submit.stacks.analytics.LakeSchedules;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import java.util.List;
 import org.immutables.value.Value;
@@ -279,15 +280,15 @@ public class SecurityLakeStack extends Stack {
                 .build());
 
         // ============================================================================
-        // Nightly schedule: 03:20 UTC, after the analytics ingestion chain's usual small hours
-        // and off the top-of-hour queue.
+        // Nightly schedule: 01:20 UTC, off the top-of-hour queue and before the 02:15 ingestion run,
+        // whose operator snapshot reads the findings this pull writes.
         // ============================================================================
         this.nightlySchedule = Rule.Builder.create(this, prefix + "-SecurityLakeNightlySchedule")
                 .ruleName(prefix + "-security-lake-nightly")
                 .description("Nightly Security Hub, GuardDuty, GitHub alert, lifecycle, WAF and rotation pull")
                 .schedule(Schedule.cron(CronOptions.builder()
-                        .minute("20")
-                        .hour("3")
+                        .minute(LakeSchedules.SECURITY_LAKE_NIGHTLY.cronMinute())
+                        .hour(LakeSchedules.SECURITY_LAKE_NIGHTLY.cronHour())
                         .day("*")
                         .month("*")
                         .year("*")
@@ -296,14 +297,14 @@ public class SecurityLakeStack extends Stack {
                 .build();
 
         // ============================================================================
-        // Alarms: the Lambda construct's own health checks (Errors and log-error-line detection)
-        // fanned into one composite and wired to the security-findings topic, the same shape
-        // ObservabilityUE1Stack uses for its budget alert forward Lambda; plus a dedicated alarm
+        // Alarms: the stack's error alarm and the function's Errors alarm, each wired to the
+        // security-findings topic; plus a dedicated alarm
         // on the lifecycle metric (days remaining minus each item's alarm_days, 60 by default) for when
         // any tracked item is inside its alarm window.
         // ============================================================================
-        var healthAlarm = Lambda.stackHealthAlarm(this, prefix, "security-lake", List.of(this.nightlyLambdaConstruct));
-        healthAlarm.addAlarmAction(new SnsAction(securityFindingsTopic));
+        for (var alarm : Lambda.stackAlarms(this, prefix, "security-lake", List.of(this.nightlyLambdaConstruct))) {
+            alarm.addAlarmAction(new SnsAction(securityFindingsTopic));
+        }
 
         this.lifecycleDaysRemainingAlarm = Alarm.Builder.create(this, prefix + "-LifecycleDaysRemainingAlarm")
                 .alarmName(prefix + "-lifecycle-days-remaining")

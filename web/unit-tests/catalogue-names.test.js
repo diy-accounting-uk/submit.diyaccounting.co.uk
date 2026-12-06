@@ -33,4 +33,11 @@ describe("catalogue-names", () => {
     expect(window.catalogueNames.bundleName(null, "day-guest")).toBe("day-guest");
     expect(window.catalogueNames.activityName(null, "submit-vat")).toBe("submit-vat");
   });
+  it("names the Income Tax account activity from the site's catalogue", async () => {
+    const { readFileSync } = await import("node:fs");
+    const TOML = (await import("@iarna/toml")).default;
+    const siteCatalogue = TOML.parse(readFileSync("web/public/submit.catalogue.toml", "utf-8"));
+    expect(window.catalogueNames.activityName(siteCatalogue, "self-employed-account")).toBe("Self Assessment account (HMRC, sandbox)");
+    expect(window.catalogueNames.activityName(siteCatalogue, "itsa-payment")).toBe("Pay Income Tax on HMRC's pages (sandbox)");
+  });
 });

@@ -1,0 +1,201 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Your Income Tax account - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/hmrc/itsa/account.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/hmrc/itsa/account.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/account.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/hmrc/itsa/account.html" />
+    <link rel="stylesheet" href="../../submit.css" />
+    <link rel="stylesheet" href="../../lib/hmrc-field-table.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="../../lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="../../">DIY Accounting Submit</a></p>
+      <h1>Your Income Tax account</h1>
+      <p class="subtitle">What you owe HMRC, what you have paid, and how HMRC used your payments</p>
+    </header>
+
+    <main id="mainContent">
+      <p class="hint" data-feature-status="production" role="status" hidden>
+        <strong>Status: production.</strong> This reads your real HMRC record.
+      </p>
+      <div id="syntheticIndicator" class="synthetic-indicator"><span>Synthetic mode - calls go to HMRC's sandbox API</span></div>
+
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div id="loadingSpinner" class="spinner" style="display: none"></div>
+
+      <div
+        id="accountForm"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Sign in to see your Income Tax account"
+        data-sign-in-text="Sign in to read your Income Tax account from HMRC: the balance, the charges, the payments and the penalties."
+      >
+        <h2>Read your account from HMRC</h2>
+        <p id="mtdYearsOnly" class="hint">
+          This page covers only the tax years since you joined Making Tax Digital for Income Tax. For earlier years, sign in to
+          <a href="https://www.gov.uk/log-in-file-self-assessment-tax-return" target="_blank" rel="noopener">HMRC online services</a>.
+        </p>
+        <form id="itsaAccountForm" novalidate>
+          <div class="form-group">
+            <label for="nino">National Insurance number</label>
+            <p id="nino-hint" class="hint">
+              This is two letters, six numbers and a final letter, for example QQ 12 34 56 C. You can find it on your National Insurance
+              card, payslip or P60.
+            </p>
+            <input
+              type="text"
+              id="nino"
+              name="nino"
+              required
+              value=""
+              maxlength="13"
+              spellcheck="false"
+              autocapitalize="characters"
+              aria-describedby="nino-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="utr">Unique Taxpayer Reference (optional)</label>
+            <p id="utr-hint" class="hint">
+              The 10 digits on your Self Assessment letters from HMRC. Give it to pay what you owe from this page: HMRC's payment pages show
+              it again for you to check.
+            </p>
+            <input
+              type="text"
+              id="utr"
+              name="utr"
+              value=""
+              maxlength="13"
+              inputmode="numeric"
+              spellcheck="false"
+              aria-describedby="utr-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="fromDate">From date</label>
+            <p id="fromDate-hint" class="hint">
+              6 April of last tax year unless you change it, so the page covers this tax year and the last.
+            </p>
+            <input type="date" id="fromDate" name="fromDate" value="" aria-describedby="fromDate-hint" />
+          </div>
+
+          <div class="form-group">
+            <label for="toDate">To date</label>
+            <p id="toDate-hint" class="hint">Today unless you change it. HMRC reads at most 732 days at a time.</p>
+            <input type="date" id="toDate" name="toDate" value="" aria-describedby="toDate-hint" />
+          </div>
+
+          <div class="form-group">
+            <label for="codingOutTaxYear">Tax year for coding out</label>
+            <p id="codingOutTaxYear-hint" class="hint">
+              The tax year whose amounts HMRC collects through your tax code. Last tax year unless you change it.
+            </p>
+            <select id="codingOutTaxYear" name="codingOutTaxYear" aria-describedby="codingOutTaxYear-hint"></select>
+          </div>
+
+          <!-- Developer Test Scenario Section -->
+          <div id="developerSection" class="form-group" style="display: none">
+            <label for="testScenario">Test scenario (Developer/Sandbox only)</label>
+            <p id="testScenario-hint" class="hint">Test different HMRC sandbox scenarios for the account reads</p>
+            <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
+              <option value="">Default (HMRC's example account)</option>
+              <option value="NOT_FOUND">Not Found</option>
+              <option value="CLIENT_OR_AGENT_NOT_AUTHORISED">Client or agent not authorised</option>
+            </select>
+            <label for="penaltiesTestScenario">Penalties test scenario (Developer/Sandbox only)</label>
+            <p id="penaltiesTestScenario-hint" class="hint">Test different HMRC sandbox scenarios for the penalties read</p>
+            <select id="penaltiesTestScenario" name="penaltiesTestScenario" aria-describedby="penaltiesTestScenario-hint" translate="no">
+              <option value="">Default (HMRC's example penalties)</option>
+              <option value="NO_PENALTIES">No penalties</option>
+              <option value="LATE_SUBMISSION">Late submission</option>
+              <option value="LATE_PAYMENT">Late payment</option>
+              <option value="MULTIPLE_PENALTIES">Multiple penalties</option>
+              <option value="THRESHOLD_LATE_SUBMISSION_PENALTIES">Late submission threshold reached</option>
+              <option value="CHARGE_LATE_SUBMISSION_PENALTIES">Late submission penalty charged</option>
+            </select>
+            <div class="choice">
+              <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
+                for="runFraudPreventionHeaderValidation"
+                >Validate fraud prevention headers</label
+              >
+            </div>
+          </div>
+
+          <button type="submit" id="readAccountBtn" class="btn" data-activity-start="self-employed-account">Read my account</button>
+        </form>
+      </div>
+
+      <div id="accountResults" class="results-container" style="display: none">
+        <section id="balanceSection">
+          <h2>Balance</h2>
+          <div id="balanceContent"></div>
+          <div id="accountWaysToPay"></div>
+        </section>
+        <section id="chargesSection">
+          <h2>Charges by tax year</h2>
+          <div id="chargesContent"></div>
+        </section>
+        <section id="paymentsSection">
+          <h2>Payments and how HMRC allocated them</h2>
+          <div id="paymentsContent"></div>
+        </section>
+        <section id="codingOutSection">
+          <h2>Coding out</h2>
+          <div id="codingOutContent"></div>
+        </section>
+        <section id="penaltiesSection">
+          <h2>Penalties in the last 24 months</h2>
+          <div id="penaltiesContent"></div>
+        </section>
+        <div class="button-group">
+          <button type="button" id="newSearchBtn" class="secondary-button">Read again</button>
+          <a href="dashboard.html" class="secondary-button">Back to Income Tax</a>
+        </div>
+      </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="../../widgets/page-chrome.js"></script>
+    <script src="../../lib/env-loader.js"></script>
+    <script src="../../lib/auth-url-builder.js"></script>
+    <script type="module" src="../../submit.js"></script>
+    <script src="../../developer-mode.js"></script>
+    <script src="../../lib/request-cache.js"></script>
+    <script src="../../lib/carried-identifiers.js"></script>
+    <script src="../../lib/money-format.js"></script>
+    <script src="../../lib/hmrc-display-format.js"></script>
+    <script src="../../lib/itsa-account-rejections.js"></script>
+    <script src="../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../lib/toml-parser.js"></script>
+    <script src="../../lib/form-errors.js"></script>
+    <script src="../../lib/hmrc-scope-check.js"></script>
+    <script src="../../widgets/entitlement-status.js"></script>
+    <script src="../../widgets/auth-status.js"></script>
+    <script src="../../widgets/status-messages.js"></script>
+    <script src="../../widgets/signed-out-panel.js"></script>
+    <script src="../../widgets/pass-redeemer.js"></script>
+    <script src="../../lib/calls-in-flight.js"></script>
+    <script src="account.page.js"></script>
+  </body>
+</html>

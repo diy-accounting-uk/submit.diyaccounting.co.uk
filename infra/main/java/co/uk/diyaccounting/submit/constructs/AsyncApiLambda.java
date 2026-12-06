@@ -39,9 +39,6 @@ import software.constructs.Construct;
 
 public class AsyncApiLambda extends ApiLambda {
 
-    /** How many checks this construct adds under {@link Lambda#stackHealthAlarm}. */
-    public static final int ASYNC_HEALTH_CHECK_COUNT = 3;
-
     public final Function workerLambda;
     public final Version workerLambdaVersion;
     public final Alias workerLambdaAlias;
@@ -125,28 +122,28 @@ public class AsyncApiLambda extends ApiLambda {
         this.workerLambda.addEnvironment("SQS_QUEUE_URL", this.queue.getQueueUrl());
     }
 
+    /**
+     * The function's own Errors alarm, then the pair's DLQ, worker Errors and message-age alarms.
+     * The names take their queue and function names from props, not from the L2 getters, because
+     * the getters render as unresolved tokens and the name prefix has to be a synth-time literal.
+     */
     @Override
-    protected void addFunctionChecks() {
-        super.addFunctionChecks();
-        // The queue, DLQ and worker checks below are named like the per-function checks in
-        // Lambda, and for the same reason: they are terms of the owning stack's composite health
-        // alarm, so they carry the "check-" prefix that keeps them out of OpsStack's routing rule
-        // and the composite raises one alert for the pair. The alarm names take their queue and
-        // function names from props, not from the L2 getters, because the getters render as
-        // unresolved tokens and the name prefix has to be a synth-time literal.
+    protected List<Alarm> addFunctionChecks() {
+        var alarms = new ArrayList<Alarm>(super.addFunctionChecks());
         Alarm dlqNotEmptyAlarm = dlqNotEmptyAlarm();
         Alarm workerErrorsAlarm =
                 AlarmChain.chained(Alarm.Builder.create(this.scope, this.asyncProps.idPrefix() + "-WorkerErrorsAlarm")
-                        .alarmName(CHECK_ALARM_NAME_PREFIX + this.asyncProps.workerFunctionName() + "-errors")
+                        .alarmName(this.asyncProps.workerFunctionName() + "-errors")
                         .metric(this.workerLambda.metricErrors())
                         .threshold(1)
                         .evaluationPeriods(1)
                         .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
                         .treatMissingData(TreatMissingData.NOT_BREACHING)
-                        .alarmDescription("Worker Lambda errors for " + this.workerLambda.getFunctionName())
+                        .alarmDescription("Worker Lambda errors for " + this.asyncProps.workerFunctionName())
                         .build());
         Alarm queueMessageAgeAlarm = queueMessageAgeAlarm();
-        this.healthChecks.addAll(List.of(dlqNotEmptyAlarm, workerErrorsAlarm, queueMessageAgeAlarm));
+        alarms.addAll(List.of(dlqNotEmptyAlarm, workerErrorsAlarm, queueMessageAgeAlarm));
+        return alarms;
     }
 
     /**
@@ -169,8 +166,8 @@ public class AsyncApiLambda extends ApiLambda {
      * Queue checks for async functions that share an alarm: per group of up to
      * {@value #QUEUE_GROUP_MAX_METRICS} functions in name order, one alarm on the sum of the
      * DLQs' visible messages and one on the maximum age of the work queues' oldest message.
-     * A stack with a single group names its alarms {@code check-<prefix>-<stack>-dlq-not-empty}
-     * and {@code check-<prefix>-<stack>-queue-message-age}; with several the names carry
+     * A stack with a single group names its alarms {@code <prefix>-<stack>-dlq-not-empty}
+     * and {@code <prefix>-<stack>-queue-message-age}; with several the names carry
      * {@code -group<n>} after the stack name.
      */
     static List<IAlarm> groupedQueueChecks(
@@ -183,7 +180,7 @@ public class AsyncApiLambda extends ApiLambda {
             var groupMembers = sorted.subList(
                     group * QUEUE_GROUP_MAX_METRICS, Math.min(sorted.size(), (group + 1) * QUEUE_GROUP_MAX_METRICS));
             String groupLabel = groupCount == 1 ? "" : "-group" + (group + 1);
-            String namePrefix = CHECK_ALARM_NAME_PREFIX + resourceNamePrefix + "-" + stackShortName + groupLabel;
+            String namePrefix = resourceNamePrefix + "-" + stackShortName + groupLabel;
             String idSuffix = "-" + stackShortName + groupLabel;
             var dlqMetrics = new HashMap<String, IMetric>();
             var ageMetrics = new HashMap<String, IMetric>();
@@ -226,7 +223,7 @@ public class AsyncApiLambda extends ApiLambda {
 
     private Alarm dlqNotEmptyAlarm() {
         return AlarmChain.chained(Alarm.Builder.create(this.scope, this.asyncProps.idPrefix() + "-DlqAlarm")
-                .alarmName(CHECK_ALARM_NAME_PREFIX + this.asyncProps.workerDeadLetterQueueName() + "-not-empty")
+                .alarmName(this.asyncProps.workerDeadLetterQueueName() + "-not-empty")
                 .metric(this.dlq.metricApproximateNumberOfMessagesVisible())
                 .threshold(1)
                 .evaluationPeriods(1)
@@ -239,7 +236,7 @@ public class AsyncApiLambda extends ApiLambda {
     // A message stuck in the queue for >= 30 minutes indicates the worker is stalled or backed up.
     private Alarm queueMessageAgeAlarm() {
         return AlarmChain.chained(Alarm.Builder.create(this.scope, this.asyncProps.idPrefix() + "-QueueMessageAgeAlarm")
-                .alarmName(CHECK_ALARM_NAME_PREFIX + this.asyncProps.workerQueueName() + "-message-age")
+                .alarmName(this.asyncProps.workerQueueName() + "-message-age")
                 .metric(this.queue.metricApproximateAgeOfOldestMessage())
                 .threshold(Duration.minutes(30).toSeconds())
                 .evaluationPeriods(1)

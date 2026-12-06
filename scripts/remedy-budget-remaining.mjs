@@ -26,7 +26,7 @@
 // events in the last 24 hours gets its full budgetPerDay back, never more.
 //
 // Usage:
-//   node scripts/remedy-budget-remaining.mjs --family prod-env-activity-stack-health --budget 2 --repo owner/name
+//   node scripts/remedy-budget-remaining.mjs --family prod-env-activity-stack-errors --budget 2 --repo owner/name
 
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";

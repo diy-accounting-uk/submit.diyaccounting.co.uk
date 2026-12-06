@@ -32,6 +32,7 @@
     "smallCompany": {
       "principalActivity": "Software consultancy",
       "accountingPolicies": "The accounts are prepared under FRS 102 section 1A.",
+      "goingConcernBasis": "going-concern",
       "directors": ["Alex Example"],
       "balanceSheet": {
         "currentYear": {

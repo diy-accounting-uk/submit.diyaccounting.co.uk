@@ -392,7 +392,7 @@ async function handleRetrieveFormSubmission(event) {
   );
 }
 
-async function handleSubmitDeclaration() {
+async function fileFinalDeclaration() {
   const testScenario = document.getElementById("testScenario")?.value;
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
   const totalIncomeTaxAndNicsDue = retrievedCalculation?.calculation?.taxCalculation?.totalIncomeTaxAndNicsDue;
@@ -451,6 +451,9 @@ async function handleSubmitDeclaration() {
     },
   );
 }
+
+// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
+const handleSubmitDeclaration = window.guardOnce(fileFinalDeclaration, "submitDeclarationBtn");
 
 async function continueAfterOAuth() {
   try {

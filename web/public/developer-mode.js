@@ -27,18 +27,23 @@
   // read that answered, false for a signed-out reader, and null when the read got no answer, a
   // server error or a request to slow down.
 
+  function whenFetchWithIdToken() {
+    if (typeof window.fetchWithIdToken === "function") return Promise.resolve();
+    return new Promise((resolve) => document.addEventListener("submit-ready", resolve, { once: true }));
+  }
+
   async function userHasSyntheticBundle() {
     try {
       const idToken = localStorage.getItem("cognitoIdToken");
       if (!idToken) return false;
 
+      // Through fetchWithIdToken, which refreshes an expired session before it sends and sets the
+      // Authorization header itself; submit.js defines it, so the read waits for submit-ready.
+      await whenFetchWithIdToken();
       const bundleRead = new AbortController();
       const timeLimit = setTimeout(() => bundleRead.abort(), BUNDLE_READ_TIMEOUT_MS);
       try {
-        const response = await fetch("/api/v1/bundle", {
-          headers: { Authorization: `Bearer ${idToken}` },
-          signal: bundleRead.signal,
-        });
+        const response = await window.fetchWithIdToken("/api/v1/bundle", { signal: bundleRead.signal });
         // A read the server could not answer decides nothing. A refusal (the sign-in is not accepted)
         // is an answer: the server refuses every HMRC request made with that sign-in too.
         if (response.status >= 500 || response.status === 429) return null;

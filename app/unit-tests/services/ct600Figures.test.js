@@ -63,6 +63,15 @@ const TYPED = {
 let results;
 let figuresFromBook;
 
+function catchError(action) {
+  try {
+    action();
+  } catch (error) {
+    return error;
+  }
+  throw new Error("expected the call to throw");
+}
+
 function derive(figures) {
   return deriveCt600FromFigures(figures, ltdTaxDataForPeriodEnd(figures.periodEnd));
 }
@@ -141,6 +150,61 @@ describe("deriveCt600FromFigures worked from the precision-code-ltd book", () =>
   test("the book and the model through the MCP derivation give the same boxes", async () => {
     const { boxes } = await deriveCompanyTaxReturn(loadDiyaGlData(BOOK_DIRECTORY), COMPANY);
     expect(boxes).toEqual(derive(figuresFromBook).boxes);
+  });
+});
+
+describe("a Company Tax Return from a book with deferred tax", () => {
+  // The accruals example kept under FRS 102 Section 1A: its asset schedule's net book value runs
+  // ahead of its tax pool, so the accounts charge deferred tax on top of the current tax.
+  function bookWithDeferredTax() {
+    const session = loadDiyaGlData(join(process.cwd(), "fixtures", "diya-gl", "precision-code-ltd-accruals"));
+    session.book.entityInformation["diya-gl:accountsFramework"] = "frs102-section-1a";
+    return session;
+  }
+
+  test("takes the tax line from the current tax (CorporationTax K35), not the published charge with deferred tax (PubP&L F50)", async () => {
+    const session = bookWithDeferredTax();
+    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    expect(bookResults["PubP&L"].F50).toBeGreaterThan(bookResults.CorporationTax.K35);
+    const { figures } = await deriveCompanyTaxReturn(session, COMPANY);
+    const currentTax = Math.round(bookResults.CorporationTax.K35);
+    expect(figures.profitAndLoss.current.tax).toBe(currentTax);
+    expect(figures.profitAndLoss.current.profit).toBe(figures.profitAndLoss.current.profitBeforeTax - currentTax);
+  });
+
+  test("the return's tax charge agrees with the current tax", async () => {
+    const session = bookWithDeferredTax();
+    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const { boxes } = await deriveCompanyTaxReturn(session, COMPANY);
+    expect(Math.abs(boxes[440] - bookResults.CorporationTax.K35)).toBeLessThan(5);
+  });
+
+  test("files the return although the accounts carry provisions for liabilities", async () => {
+    const session = bookWithDeferredTax();
+    const bookResults = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    expect(bookResults.PubBalSht.F27).toBeGreaterThan(0);
+    expect(() => ct600FiguresFromResults(bookResults, { profitAndLoss: {} })).not.toThrow();
+  });
+});
+
+describe("a Company Tax Return from results whose published balance sheet does not balance", () => {
+  test("is refused, naming net assets, shareholders' funds and the difference", async () => {
+    const session = loadDiyaGlData(BOOK_DIRECTORY);
+    const results = calculatedResultsFor(session.book, session.lines, await loadTaxDataForBook(session.book));
+    const shareholdersFunds = results.PubBalSht.F39;
+    const unbalanced = { ...results, PubBalSht: { ...results.PubBalSht, F39: shareholdersFunds + 2000 } };
+    const refusal = (() => {
+      try {
+        ct600FiguresFromResults(unbalanced, { profitAndLoss: {} });
+      } catch (error) {
+        return error;
+      }
+      throw new Error("the return was not refused");
+    })();
+    expect(refusal).toBeInstanceOf(Ct600RefusedError);
+    expect(refusal.message).toMatch(
+      /^The published balance sheet does not balance: net assets [\d.]+ against shareholders' funds [\d.]+ \(a difference of -2000\)$/,
+    );
   });
 });
 
@@ -419,6 +483,36 @@ describe("the figures refusals", () => {
     expect(() => derive({ ...TYPED, ...changes })).toThrow(Ct600RefusedError);
   });
 
+  test("a return with chargeable profits and no tax data for its financial year", () => {
+    const refusal = catchError(() => deriveCt600FromFigures(TYPED, {}));
+    expect(refusal).toBeInstanceOf(Ct600RefusedError);
+    expect(refusal.message).toBe("No tax data is held for the financial year 2025");
+    expect(refusal.field).toBe("period");
+  });
+
+  test("a return that needs a supplementary page other than CT600A or a claim sent as a PDF", () => {
+    const figures = { ...TYPED, otherPagesNeeded: true };
+    const refusal = catchError(() => derive(figures));
+    expect(refusal).toBeInstanceOf(Ct600RefusedError);
+    expect(refusal.message).toMatch(/^A supplementary page other than CT600A, or a claim, election or statement sent as a PDF/);
+    expect(refusal.field).toBe("otherPagesNeeded");
+    const problems = validateCt600Figures(figures, { taxDataByYear: ltdTaxDataForPeriodEnd(TYPED.periodEnd) });
+    expect(problems.find((entry) => entry.refusal)?.field).toBe("otherPagesNeeded");
+  });
+
+  test("a return that needs nothing beyond CT600A is filed", () => {
+    expect(derive({ ...TYPED, otherPagesNeeded: false }).boxes[440]).toBeGreaterThan(0);
+  });
+
+  test("an answer to the supplementary page question that is not yes or no is a problem, not a refusal", () => {
+    const problems = validateCt600Figures(
+      { ...TYPED, otherPagesNeeded: "yes" },
+      { taxDataByYear: ltdTaxDataForPeriodEnd(TYPED.periodEnd) },
+    );
+    const problem = problems.find((entry) => entry.field === "otherPagesNeeded");
+    expect(problem).toMatchObject({ refusal: false });
+  });
+
   test("accepts Income Tax deducted equal to the Corporation Tax charged", () => {
     const { boxes } = derive({ ...TYPED, incomeTaxDeducted: 29062.3 });
     expect(boxes[515]).toBe(29062.3);
@@ -609,6 +703,24 @@ describe("a trading loss from the computation", () => {
     ["more than the loss left", { lossCarriedBack: 60000, priorPeriodChargeableProfits: 90000 }, /more than the trading loss left/],
   ])("refuses a carry-back %s", (_label, changes, message) => {
     expect(() => derive({ ...LOSS, ...changes })).toThrow(message);
+  });
+
+  test("refuses a carry-back when no tax data is held for the financial year of the period", () => {
+    const figures = { ...LOSS, lossCarriedBack: 30000, priorPeriodChargeableProfits: 80000 };
+    const refusal = catchError(() => deriveCt600FromFigures(figures, {}));
+    expect(refusal).toBeInstanceOf(Ct600RefusedError);
+    expect(refusal.message).toBe("No tax data is held for the financial year 2025");
+    expect(refusal.field).toBe("period");
+  });
+
+  test("refuses a carry-back whose previous period's tax cannot be worked from the tax data held", () => {
+    const figures = { ...LOSS, lossCarriedBack: 30000, priorPeriodChargeableProfits: 80000 };
+    const held = ltdTaxDataForPeriodEnd(figures.periodEnd)[2025];
+    const withoutPreviousYear = { 2025: { ...held, corporation_tax_previous_financial_year: undefined } };
+    const refusal = catchError(() => deriveCt600FromFigures(figures, withoutPreviousYear));
+    expect(refusal).toBeInstanceOf(Ct600RefusedError);
+    expect(refusal.message).toMatch(/^The previous period's tax cannot be worked for the claim: /);
+    expect(refusal.field).toBe("lossCarriedBack");
   });
 
   test("makes no carry-back repayment when no claim is made", () => {

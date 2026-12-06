@@ -143,13 +143,27 @@ const directorsAdvancesSchema = z
       balanceAtStart: z.number().describe("Whole pounds the director owed at the start of the period"),
       advanced: z.number().describe("Whole pounds advanced to the director in the period"),
       repaid: z.number().describe("Whole pounds the director repaid in the period"),
-      balanceAtEnd: z.number().describe("Whole pounds owed at the end: balanceAtStart plus advanced less repaid"),
+      writtenOff: z.number().optional().describe("Whole pounds the company wrote off in the period, when it wrote any off"),
+      waived: z.number().optional().describe("Whole pounds the company waived in the period, when it waived any"),
+      balanceAtEnd: z.number().describe("Whole pounds owed at the end: balanceAtStart plus advanced less repaid, writtenOff and waived"),
     }),
   )
   .optional()
   .describe(
     "One row per director who owed the company money in the period; Companies House prints them in the note on advances and credits to directors (section 413)",
   );
+
+const directorsGuaranteesSchema = z
+  .array(
+    z.object({
+      name: z.string().describe("The director the guarantee was given for, one of the directors the accounts name"),
+      terms: z.string().describe("The main terms of the guarantee"),
+      maximumLiability: z.number().describe("Whole pounds: the company's maximum liability under the guarantee"),
+      amountPaid: z.number().optional().describe("Whole pounds the company paid in fulfilling the guarantee in the period"),
+    }),
+  )
+  .optional()
+  .describe("Each guarantee the company gave for a director, with or without an advance (section 413); at most ten for a director");
 
 const documentLanguageSchema = z
   .enum(["en", "cy"])
@@ -158,11 +172,61 @@ const documentLanguageSchema = z
     "cy files the accounts in Welsh, which only a company registered in Wales may do: Companies House prints every statement, heading and label in Welsh. en, the default, files them in English",
   );
 
+const goingConcernBasisSchema = z
+  .enum(["going-concern", "material-uncertainty", "not-going-concern"])
+  .describe(
+    "The director's answer, asked of the user before filing: going-concern when the company can continue for at least 12 months from approval, material-uncertainty when there is a material uncertainty about that, which goingConcernStatement then describes, not-going-concern when the directors do not regard the company as a going concern, with the reason in goingConcernStatement and the basis used in goingConcernPreparationBasis",
+  );
+const goingConcernStatementSchema = z
+  .string()
+  .optional()
+  .describe(
+    "Required with material-uncertainty: the uncertainty, in the director's words. Required with not-going-concern: why the company is not regarded as a going concern. Otherwise the judgements made, if any",
+  );
+const goingConcernPreparationBasisSchema = z
+  .string()
+  .optional()
+  .describe("Required with not-going-concern, and only then: the basis the accounts are prepared on, in the director's words");
+
+const commitmentItemSchema = z.object({
+  description: z.string().describe("What it is, in the director's words"),
+  amount: z.number().describe("Whole pounds: its amount, not in the balance sheet, at the end of the period"),
+});
+const contingencyItemSchema = z.object({
+  description: z.string().describe("What it is, in the director's words"),
+  amount: z.number().optional().describe("Whole pounds, when the amount can be estimated"),
+});
+const commitmentsSchema = z
+  .object({
+    financialCommitments: z.array(commitmentItemSchema).optional().describe("Each financial commitment"),
+    capitalCommitments: z.array(commitmentItemSchema).optional().describe("Each commitment to buy fixed assets"),
+    pensionCommitments: z.array(commitmentItemSchema).optional().describe("Each pension commitment, shown apart"),
+    groupUndertakingCommitments: z.array(commitmentItemSchema).optional().describe("Each commitment to a group undertaking, shown apart"),
+    participatingInterestCommitments: z
+      .array(commitmentItemSchema)
+      .optional()
+      .describe("Each commitment to an undertaking in which the company has a participating interest, shown apart"),
+    securityGiven: z.string().optional().describe("The nature and form of any security the company gave for these"),
+    guarantees: z.array(commitmentItemSchema).optional().describe("Each guarantee the company gave"),
+    contingencies: z.array(contingencyItemSchema).optional().describe("Each other contingent liability"),
+    offBalanceSheetArrangements: z
+      .string()
+      .optional()
+      .describe("Arrangements the balance sheet does not show: their nature, purpose and effect on the company"),
+  })
+  .optional()
+  .describe(
+    "Only what the company has: the accounts print a note of financial commitments, guarantees and contingencies, and one of off-balance sheet arrangements, for the items given",
+  );
+
 const accountsFilingInputSchema = {
   registeredOffice: registeredOfficeSchema,
   accountantsReport: accountantsReportSchema,
   revision: revisionSchema,
   directorsAdvances: directorsAdvancesSchema,
+  directorsGuarantees: directorsGuaranteesSchema.describe(
+    "Each guarantee the company gave for the director who signs, with or without an advance (section 413); at most ten",
+  ),
   documentLanguage: documentLanguageSchema,
   dormant: z
     .boolean()
@@ -186,6 +250,10 @@ const accountsFilingInputSchema = {
     .describe(
       "Required when dormant: pounds per share. Companies House prints the number of shares called up share capital represents, of this nominal value each",
     ),
+  goingConcernBasis: goingConcernBasisSchema,
+  goingConcernStatement: goingConcernStatementSchema,
+  goingConcernPreparationBasis: goingConcernPreparationBasisSchema,
+  commitments: commitmentsSchema,
   companyNumber: z.string().describe("The 8-character Companies House company number"),
   companyName: z.string().describe("The registered company name"),
   periodStart: z.string().describe("The accounting period's start date, YYYY-MM-DD"),
@@ -250,13 +318,80 @@ const smallCompanyProfitAndLossYearSchema = z.object({
   turnover: z.number(),
   costOfSales: z.number(),
   grossProfit: z.number(),
+  distributionCosts: z.number().optional().describe("Format 1 line 4; 0 when left out"),
   administrativeExpenses: z.number(),
-  operatingProfit: z.number(),
+  otherOperatingIncome: z.number().optional().describe("Format 1 line 6; 0 when left out"),
+  operatingProfit: z.number().describe("grossProfit less distributionCosts and administrativeExpenses, plus otherOperatingIncome"),
   interestReceivable: z.number(),
-  profitBeforeTax: z.number(),
+  interestPayable: z.number().optional().describe("Format 1 line 12; 0 when left out"),
+  profitBeforeTax: z.number().describe("operatingProfit plus interestReceivable less interestPayable"),
   tax: z.number(),
   profit: z.number(),
 });
+
+// The Schedule 1 notes of a small company; each prints in the accounts only when given.
+const smallCompanyScheduleOneNotesSchema = {
+  creditorsAfterFiveYears: z
+    .number()
+    .optional()
+    .describe("Whole pounds of creditorsAfterOneYear falling due after more than five years; not more than creditorsAfterOneYear"),
+  securedDebts: z
+    .array(
+      z.object({
+        line: z
+          .enum([
+            "bankLoansOverdrafts",
+            "tradeCreditors",
+            "otherCreditors",
+            "bankLoansAfterOneYear",
+            "amountsOwedToGroupUndertakings",
+            "creditorsAfterOneYear",
+          ])
+          .describe("The balance sheet creditor line the secured debt sits under"),
+        amount: z.number().describe("Whole pounds secured, not more than the line"),
+        security: z.string().describe("The nature and form of the security the company gave"),
+      }),
+    )
+    .optional()
+    .describe("Schedule 1 paragraph 55(2): one row for each creditor line holding debts the company secured"),
+  exceptionalItems: z
+    .array(
+      z.object({
+        line: z
+          .string()
+          .describe("The profit and loss line of the chosen format the item sits on, such as administrativeExpenses; one item a line"),
+        description: z.string().describe("Its nature"),
+        amount: z.number().describe("Whole pounds, not more than the line"),
+      }),
+    )
+    .optional()
+    .describe("Schedule 1 paragraph 61(2): each item of income or expenditure of exceptional size or incidence"),
+  eventsAfterPeriod: z.string().optional().describe("Events after the reporting period: their nature and financial effect"),
+  parentUndertaking: z
+    .object({
+      name: z.string().describe("The parent of the smallest group that draws up group accounts including the company"),
+      registeredOffice: z.string().describe("Its registered office, or its principal place of business if it is unincorporated"),
+    })
+    .optional()
+    .describe("Schedule 1 paragraph 65, for a company that is a subsidiary undertaking"),
+  relatedPartyTransactions: z
+    .array(
+      z.object({
+        relationship: z.string().describe("The related party and the nature of the relationship"),
+        description: z.string().describe("The transaction and anything needed to understand it"),
+        amount: z.number().describe("Whole pounds"),
+      }),
+    )
+    .optional()
+    .describe("Schedule 1 paragraph 66: material related party transactions not concluded under normal market conditions"),
+  dividends: z
+    .object({
+      declared: z.number().describe("Whole pounds declared in the period"),
+      unpaidAtPeriodEnd: z.number().optional().describe("Whole pounds of declared not yet paid at the balance sheet date"),
+    })
+    .optional()
+    .describe("Dividends declared in the period"),
+};
 
 const fixedAssetClassSchema = z.object({
   costAtStart: z.number(),
@@ -296,7 +431,10 @@ const smallCompanyFilingInputSchema = {
       taxPolicy: z.string().optional(),
       currentIncomeTaxPolicy: z.string().optional().describe("How current tax is calculated"),
       dividendPolicy: z.string().optional(),
-      goingConcernStatement: z.string().optional(),
+      goingConcernBasis: goingConcernBasisSchema,
+      goingConcernStatement: goingConcernStatementSchema,
+      goingConcernPreparationBasis: goingConcernPreparationBasisSchema,
+      commitments: commitmentsSchema,
       revenueRecognitionPolicy: z.string().optional(),
       tangibleFixedAssetsPolicy: z.string().optional(),
       impairmentPolicy: z.string().optional(),
@@ -305,9 +443,13 @@ const smallCompanyFilingInputSchema = {
         .object({ ultimate: z.boolean(), name: z.string().optional().describe("Required when the party is ultimate") })
         .optional()
         .describe("Without a name, states that the company has no ultimate controlling party"),
+      ...smallCompanyScheduleOneNotesSchema,
       directors: z.array(z.string()).describe("Every director's name, at least one"),
       directorsAdvances: directorsAdvancesSchema.describe(
         "Inside smallCompany: one row per director who owed the company money in the period, each named as in directors; Companies House prints them in the note on advances and credits to directors (section 413)",
+      ),
+      directorsGuarantees: directorsGuaranteesSchema.describe(
+        "Inside smallCompany: each guarantee the company gave for a director named in directors, with or without an advance (section 413)",
       ),
       balanceSheet: z.object({
         currentYear: smallCompanyBalanceSheetYearSchema,

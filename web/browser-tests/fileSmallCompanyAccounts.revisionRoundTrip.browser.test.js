@@ -14,7 +14,7 @@ import { SMALL_COMPANY_NOTES_CASE_INPUT } from "@app/test-helpers/accountsDocume
 import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxbrl.js";
 import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
-import { notesOf, registeredOfficeOf, accountantsReportOf } from "../public/lib/accounts-revision.js";
+import { scheduleOneNotesOf, notesOf, registeredOfficeOf, accountantsReportOf } from "../public/lib/accounts-revision.js";
 import { serveMoneyInput, servePageScripts, serveSiteStyles } from "./hmrcFieldTableAssets.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -110,6 +110,7 @@ async function fileUnchanged(page, input, reviseAs) {
   }
   await page.evaluate(() => {
     for (const box of document.querySelectorAll('input[type="checkbox"][id^="statement"]')) box.checked = true;
+    document.getElementById("goingConcernBasisYes").checked = true;
   });
   await page.fill("#revisionNonCompliance", "Nothing changes in the notes.");
   await page.fill("#revisionAmendments", "Nothing changes.");
@@ -274,6 +275,7 @@ test.describe("Revising small company accounts without a change", () => {
       }
       await page.evaluate(() => {
         for (const box of document.querySelectorAll('input[type="checkbox"][id^="statement"]')) box.checked = true;
+        document.getElementById("goingConcernBasisYes").checked = true;
       });
       await page.fill("#revisionNonCompliance", "The profit and loss account was left out.");
       await page.fill("#revisionAmendments", "The full copy is filed.");
@@ -309,6 +311,7 @@ test.describe("Revising small company accounts without a change", () => {
     await page.evaluate((ixbrl) => {
       window.renderMicroEntityAccounts = async () => ({ ixbrl });
       for (const box of document.querySelectorAll('input[type="checkbox"][id^="statement"]')) box.checked = true;
+      document.getElementById("goingConcernBasisYes").checked = true;
     }, original);
     await page.fill("#revisionNonCompliance", "The interest rate of an advance was stated wrongly.");
     await page.fill("#revisionAmendments", "The advances note states the rate charged.");
@@ -325,6 +328,64 @@ test.describe("Revising small company accounts without a change", () => {
     const [name, closing] = [await row.locator("td.label").boundingBox(), await row.locator("td.figure").last().boundingBox()];
     expect(name.x).toBeGreaterThanOrEqual(frame.x);
     expect(closing.x + closing.width).toBeLessThanOrEqual(frame.x + frame.width);
+  });
+
+  test("refiles the commitments and off-balance sheet notes as filed, two guarantees among them", async ({ page }) => {
+    const input = {
+      ...SMALL_COMPANY_NOTES_CASE_INPUT,
+      commitments: {
+        financialCommitments: [{ description: "A five-year lease of the workshop.", amount: 24000 }],
+        capitalCommitments: [{ description: "A new delivery van.", amount: 32000 }],
+        guarantees: [
+          { description: "A bank guarantee.", amount: 4000 },
+          { description: "The bank loan of a company the director owns.", amount: 10000 },
+        ],
+        contingencies: [{ description: "A customer's claim the company disputes.", amount: 2500 }],
+        offBalanceSheetArrangements: "Stock held for the company by its distributor.",
+      },
+    };
+    const { original, sent, revised } = await refileUnchanged(page, input);
+    expect(notesOf(original).commitments).toEqual(input.commitments);
+    expect(sent.smallCompany.commitments).toEqual(input.commitments);
+    expect(notesOf(revised).commitments).toEqual(input.commitments);
+  });
+
+  test("refiles the guarantees given for a director with an advance, two of them, and for one without, as filed", async ({ page }) => {
+    const [advance] = SMALL_COMPANY_NOTES_CASE_INPUT.directorsAdvances;
+    const otherDirector = SMALL_COMPANY_NOTES_CASE_INPUT.directors.find((name) => name !== advance.name);
+    const input = {
+      ...SMALL_COMPANY_NOTES_CASE_INPUT,
+      directorsGuarantees: [
+        { name: otherDirector, terms: "The director's car finance, to 2028.", maximumLiability: 9000 },
+        { name: advance.name, terms: "The director's bank overdraft.", maximumLiability: 5000, amountPaid: 250 },
+        { name: advance.name, terms: "A lease the director signed.", maximumLiability: 12000 },
+      ],
+    };
+    const { original, sent, revised } = await refileUnchanged(page, input);
+    const byName = (rows) => [...rows].sort((a, b) => a.name.localeCompare(b.name) || a.terms.localeCompare(b.terms));
+    expect(byName(notesOf(original).directorsGuarantees)).toEqual(byName(input.directorsGuarantees));
+    expect(sent.smallCompany.directorsAdvances).toEqual(SMALL_COMPANY_NOTES_CASE_INPUT.directorsAdvances);
+    expect(byName(notesOf(revised).directorsGuarantees)).toEqual(byName(input.directorsGuarantees));
+  });
+
+  test("refiles every Schedule 1 note as filed", async ({ page }) => {
+    const scheduleOne = {
+      creditorsAfterFiveYears: 1200,
+      securedDebts: [
+        { line: "tradeCreditors", amount: 100, security: "A debenture over all the company's assets & stock." },
+        { line: "creditorsAfterOneYear", amount: 1100, security: "A fixed charge over the van: first ranking." },
+      ],
+      exceptionalItems: [{ line: "administrativeExpenses", description: "The one-off cost of moving premises.", amount: 3000 }],
+      eventsAfterPeriod: "After the year end the company signed a three-year lease.",
+      parentUndertaking: { name: "Holdco Limited", registeredOffice: "2 High Street, Leeds LS1 1AA" },
+      relatedPartyTransactions: [{ relationship: "Jo Smith, a director", description: "Rent paid for the office.", amount: 6000 }],
+      dividends: { declared: 4000, unpaidAtPeriodEnd: 1000 },
+    };
+    const input = { ...SMALL_COMPANY_NOTES_CASE_INPUT, ...scheduleOne };
+    const { original, sent, revised } = await refileUnchanged(page, input);
+    expect(scheduleOneNotesOf(original)).toEqual(scheduleOne);
+    expect(sent.smallCompany).toMatchObject(scheduleOne);
+    expect(scheduleOneNotesOf(revised)).toEqual(scheduleOne);
   });
 
   test("a line break in a filed name or the advance's terms comes back as a space in its one-line box", async ({ page }) => {

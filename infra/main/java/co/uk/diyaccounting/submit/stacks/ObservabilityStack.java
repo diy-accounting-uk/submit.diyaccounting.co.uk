@@ -46,6 +46,7 @@ import software.amazon.awscdk.customresources.AwsSdkCall;
 import software.amazon.awscdk.customresources.PhysicalResourceId;
 import software.amazon.awscdk.services.bedrock.CfnGuardrail;
 import software.amazon.awscdk.services.bedrock.CfnGuardrailVersion;
+import software.amazon.awscdk.services.cloudtrail.CfnTrail;
 import software.amazon.awscdk.services.cloudtrail.Trail;
 import software.amazon.awscdk.services.cloudwatch.Alarm;
 import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
@@ -61,9 +62,12 @@ import software.amazon.awscdk.services.events.targets.SnsTopic;
 import software.amazon.awscdk.services.guardduty.CfnDetector;
 import software.amazon.awscdk.services.iam.ArnPrincipal;
 import software.amazon.awscdk.services.iam.Effect;
+import software.amazon.awscdk.services.iam.PolicyDocument;
+import software.amazon.awscdk.services.iam.PolicyDocumentProps;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.iam.Role;
 import software.amazon.awscdk.services.iam.ServicePrincipal;
+import software.amazon.awscdk.services.logs.CfnResourcePolicy;
 import software.amazon.awscdk.services.logs.ILogGroup;
 import software.amazon.awscdk.services.logs.LogGroup;
 import software.amazon.awscdk.services.logs.RetentionDays;
@@ -90,7 +94,6 @@ public class ObservabilityStack extends Stack {
 
     // public Bucket trailBucket;
     public Trail trail;
-    public ILogGroup cloudTrailLogGroup;
     public ILogGroup selfDestructLogGroup;
     public ILogGroup apiAccessLogGroup;
 
@@ -201,16 +204,13 @@ public class ObservabilityStack extends Stack {
         RetentionDays cloudTrailLogGroupRetentionPeriod =
                 RetentionDaysConverter.daysToRetentionDays(cloudTrailLogGroupRetentionPeriodDays);
         if (cloudTrailEnabled) {
-            // Use AwsCustomResource to idempotently ensure the LogGroup exists before creating the Trail.
-            // This prevents CloudFormation drift failures when the LogGroup is deleted externally.
-            // The createLogGroup API is idempotent when ignoring ResourceAlreadyExistsException.
+            // The trail's former CloudWatch Logs group receives nothing now; it is kept, with the
+            // configured retention, so the events already in it expire. Both onCreate and onUpdate
+            // call createLogGroup ignoring ResourceAlreadyExistsException, so a deploy works
+            // whether the group exists or was deleted externally.
             String cloudTrailLogGroupName =
                     "%s%s-cloud-trail".formatted(props.cloudTrailLogGroupPrefix(), props.resourceNamePrefix());
 
-            // Use AwsCustomResource to idempotently ensure the LogGroup exists.
-            // Both onCreate and onUpdate call createLogGroup with ignoreErrorCodesMatching
-            // so deployments work whether the log group exists or was deleted externally.
-            // Then import it with fromLogGroupName (not create, which would fail if it exists).
             AwsCustomResource ensureLogGroup = AwsCustomResource.Builder.create(
                             this, props.resourceNamePrefix() + "-EnsureCloudTrailLogGroup")
                     .onCreate(AwsSdkCall.builder()
@@ -230,19 +230,50 @@ public class ObservabilityStack extends Stack {
                     .logGroup(ensureAwsCustomResourceProviderLogGroup(this))
                     .role(KindCdk.ensureAwsCustomResourceProviderRole(this))
                     .build();
-            ensureLogGroup
-                    .getNode()
-                    .addDependency(KindCdk.grantToAwsCustomResourceProvider(
-                            this,
-                            List.of(PolicyStatement.Builder.create()
+            if (!KindCdk.VALID_LOG_RETENTION_DAYS.contains(cloudTrailLogGroupRetentionPeriodDays)) {
+                throw new IllegalArgumentException("Log group " + cloudTrailLogGroupName + " retention "
+                        + cloudTrailLogGroupRetentionPeriodDays + " is not a CloudWatch Logs retention period; valid"
+                        + " values are " + KindCdk.VALID_LOG_RETENTION_DAYS);
+            }
+            // Both actions are granted before either call runs, because IAM propagation is slower than
+            // the second of a deploy between the grant and the retention call. PutRetentionPolicy
+            // authorises against the bare log-group ARN, not the ":*" form CreateLogGroup uses.
+            String cloudTrailLogGroupArn = "arn:aws:logs:" + this.getRegion() + ":" + this.getAccount() + ":log-group:"
+                    + cloudTrailLogGroupName;
+            var cloudTrailLogGroupGrant = KindCdk.grantToAwsCustomResourceProvider(
+                    this,
+                    List.of(
+                            PolicyStatement.Builder.create()
                                     .actions(List.of("logs:CreateLogGroup"))
-                                    .resources(List.of("arn:aws:logs:" + this.getRegion() + ":" + this.getAccount()
-                                            + ":log-group:" + cloudTrailLogGroupName + ":*"))
-                                    .build())));
+                                    .resources(List.of(cloudTrailLogGroupArn + ":*"))
+                                    .build(),
+                            PolicyStatement.Builder.create()
+                                    .actions(List.of("logs:PutRetentionPolicy"))
+                                    .resources(List.of(cloudTrailLogGroupArn, cloudTrailLogGroupArn + ":*"))
+                                    .build()));
+            ensureLogGroup.getNode().addDependency(cloudTrailLogGroupGrant);
 
-            // Import the LogGroup created by AwsCustomResource (don't use Builder.create which fails if it exists)
-            this.cloudTrailLogGroup = LogGroup.fromLogGroupName(
-                    this, props.resourceNamePrefix() + "-CloudTrailGroup", cloudTrailLogGroupName);
+            // CreateLogGroup takes no retention, and an existing group ignores the create call, so the
+            // configured retention is a second call on every create and update.
+            AwsSdkCall putCloudTrailLogGroupRetention = AwsSdkCall.builder()
+                    .service("CloudWatchLogs")
+                    .action("putRetentionPolicy")
+                    .parameters(Map.of(
+                            "logGroupName",
+                            cloudTrailLogGroupName,
+                            "retentionInDays",
+                            cloudTrailLogGroupRetentionPeriodDays))
+                    .physicalResourceId(PhysicalResourceId.of(cloudTrailLogGroupName + "-retention"))
+                    .build();
+            AwsCustomResource ensureLogGroupRetention = AwsCustomResource.Builder.create(
+                            this, props.resourceNamePrefix() + "-EnsureCloudTrailLogGroupRetention")
+                    .onCreate(putCloudTrailLogGroupRetention)
+                    .onUpdate(putCloudTrailLogGroupRetention)
+                    .logGroup(ensureAwsCustomResourceProviderLogGroup(this))
+                    .role(KindCdk.ensureAwsCustomResourceProviderRole(this))
+                    .build();
+            ensureLogGroupRetention.getNode().addDependency(cloudTrailLogGroupGrant);
+            ensureLogGroupRetention.getNode().addDependency(ensureLogGroup);
 
             // S3 bucket for CloudTrail logs — no explicit bucketName (globally unique; collisions during account
             // migration)
@@ -253,74 +284,69 @@ public class ObservabilityStack extends Stack {
                     .autoDeleteObjects(true)
                     .build();
 
+            // One trail, the complete record: every management event, read and write, and every
+            // DynamoDB data event but the stream poller's GetRecords, to S3 only. It is the
+            // multi-Region read-and-write trail Security Hub's CloudTrail.1 control looks for. The
+            // security detectors read EventBridge copies of the events they count (below), so no
+            // event goes to CloudWatch Logs unless a detector counts it.
             this.trail = Trail.Builder.create(this, props.resourceNamePrefix() + "-Trail")
                     .trailName(props.sharedNames().observability.trailName)
                     .bucket(trailBucket)
-                    .cloudWatchLogGroup(this.cloudTrailLogGroup)
-                    .sendToCloudWatchLogs(true)
-                    // Retention is set via AwsCustomResource above, not here
+                    .sendToCloudWatchLogs(false)
                     .includeGlobalServiceEvents(true)
                     // Multi-region so the trail also covers the WAF, the RUM monitor and the
                     // canaries' us-east-1 activity, not only eu-west-2.
                     .isMultiRegionTrail(true)
                     .build();
+            // GetRecords is excluded: the analytics Lambda's DynamoDB Streams event-source mapping
+            // polls GetRecords constantly (around 1.3 million events/day), no detector reads it, and
+            // it dwarfs every other DynamoDB call combined. Advanced event selectors replace basic
+            // ones entirely, so management events must be declared here or they are lost.
+            setAdvancedEventSelectors(
+                    this.trail,
+                    List.of(
+                            eventSelector("Management events", field("eventCategory", List.of("Management"), null)),
+                            eventSelector(
+                                    "DynamoDB data events excluding GetRecords",
+                                    field("eventCategory", List.of("Data"), null),
+                                    field("resources.type", List.of("AWS::DynamoDB::Table"), null),
+                                    field("eventName", null, List.of("GetRecords")))));
 
-            // Ensure the LogGroup is created before the Trail tries to use it
-            this.trail.getNode().addDependency(ensureLogGroup);
-
-            // DynamoDB Data Event Logging via L1 construct.
-            // Add event selectors for DynamoDB data plane operations (GetItem, PutItem, DeleteItem, Query, Scan)
-            // so the security detection metric filters (SecurityDetectionStack) can see them.
-            // GetRecords is excluded: the analytics Lambda's DynamoDB Streams event-source mapping polls
-            // GetRecords constantly (around 1.3 million events/day), no detector reads it, and it dwarfs
-            // every other DynamoDB call combined. Advanced event selectors replace basic ones entirely,
-            // so management events must be re-declared here or they are lost.
-            software.amazon.awscdk.services.cloudtrail.CfnTrail cfnTrail =
-                    (software.amazon.awscdk.services.cloudtrail.CfnTrail)
-                            this.trail.getNode().getDefaultChild();
-
-            cfnTrail.setAdvancedEventSelectors(List.of(
-                    software.amazon.awscdk.services.cloudtrail.CfnTrail.AdvancedEventSelectorProperty.builder()
-                            .name("Management events")
-                            .fieldSelectors(List.of(
-                                    software.amazon.awscdk.services.cloudtrail.CfnTrail.AdvancedFieldSelectorProperty
-                                            .builder()
-                                            .field("eventCategory")
-                                            .equalTo(List.of("Management"))
+            // The detections log group: SecurityDetectionStack's EventBridge rules write the events
+            // each detector counts here, and its metric filters read them. One resource policy lets
+            // EventBridge write to it for every rule; the account allows ten per Region, and CDK's
+            // log group target would add one per rule.
+            String detectionsLogGroupName = props.sharedNames().observability.securityDetectionsLogGroupName;
+            KindCdk.ensureLogGroupWithDependency(
+                    this,
+                    props.resourceNamePrefix() + "-SecurityDetections",
+                    detectionsLogGroupName,
+                    cloudTrailLogGroupRetentionPeriodDays);
+            String detectionsLogGroupArn = "arn:aws:logs:%s:%s:log-group:%s"
+                    .formatted(this.getRegion(), this.getAccount(), detectionsLogGroupName);
+            CfnResourcePolicy.Builder.create(this, props.resourceNamePrefix() + "-SecurityDetectionsPolicy")
+                    .policyName(props.resourceNamePrefix() + "-security-detections-events")
+                    .policyDocument(this.toJsonString(new PolicyDocument(PolicyDocumentProps.builder()
+                                    .statements(List.of(PolicyStatement.Builder.create()
+                                            .sid("EventBridgeWritesSecurityDetections")
+                                            .principals(List.of(
+                                                    new ServicePrincipal("events.amazonaws.com"),
+                                                    new ServicePrincipal("delivery.logs.amazonaws.com")))
+                                            .actions(List.of("logs:CreateLogStream", "logs:PutLogEvents"))
+                                            .resources(List.of(detectionsLogGroupArn + ":*"))
+                                            .conditions(Map.of(
+                                                    "StringEquals", Map.of("aws:SourceAccount", this.getAccount())))
                                             .build()))
-                            .build(),
-                    software.amazon.awscdk.services.cloudtrail.CfnTrail.AdvancedEventSelectorProperty.builder()
-                            .name("DynamoDB data events excluding GetRecords")
-                            .fieldSelectors(List.of(
-                                    software.amazon.awscdk.services.cloudtrail.CfnTrail.AdvancedFieldSelectorProperty
-                                            .builder()
-                                            .field("eventCategory")
-                                            .equalTo(List.of("Data"))
-                                            .build(),
-                                    software.amazon.awscdk.services.cloudtrail.CfnTrail.AdvancedFieldSelectorProperty
-                                            .builder()
-                                            .field("resources.type")
-                                            .equalTo(List.of("AWS::DynamoDB::Table"))
-                                            .build(),
-                                    software.amazon.awscdk.services.cloudtrail.CfnTrail.AdvancedFieldSelectorProperty
-                                            .builder()
-                                            .field("eventName")
-                                            .notEquals(List.of("GetRecords"))
-                                            .build()))
-                            .build()));
-            // The L2 Trail always renders its (empty) basic EventSelectors list, and CloudTrail
-            // rejects a trail that carries both kinds of selector.
-            cfnTrail.addPropertyDeletionOverride("EventSelectors");
+                                    .build())
+                            .toJSON()))
+                    .build();
 
-            infof("Configured CloudTrail DynamoDB data event logging for all tables in account, excluding GetRecords");
-
-            // CloudWatch Logs Insights query for detecting bulk data access:
-            // filter eventSource = "dynamodb.amazonaws.com" and eventName = "Scan"
-            // | stats count(*) by bin(5m)
+            infof("Configured the CloudTrail trail to S3 and the detections log group %s", detectionsLogGroupName);
 
             // Outputs for Observability resources
             // cfnOutput(this, "TrailBucketArn", this.trailBucket.getBucketArn());
             cfnOutput(this, "TrailArn", this.trail.getTrailArn());
+            cfnOutput(this, "TrailBucketName", trailBucket.getBucketName());
         }
 
         // Log group for self-destruct operations (idempotent creation). Shared across every
@@ -927,33 +953,53 @@ public class ObservabilityStack extends Stack {
                 .treatMissingData(TreatMissingData.NOT_BREACHING)
                 .build();
 
-        // GitHub Actions probe-test alarm, one per environment rather than one per deployment.
+        // GitHub Actions probe-test alarms, one pair per environment rather than one per deployment.
         // Living in OpsStack (per deployment) meant every new deployment created a fresh alarm
         // against this same environment-wide behaviour-test metric, each opening its own GitHub
-        // issue. Here it survives deployments, so alarmToGithubIssue's per-alarm-name dedupe
-        // (see findOpenIssueByAlarmName) keeps one open issue per environment instead of one per
-        // deployment. Period is 5 hours, not 2: probe-test.yml runs on a 4-hour cron
-        // (`57 */4 * * *`), and a 2-hour period sat on one side of a datapoint or the other
-        // depending on clock alignment, so roughly half of all windows held nothing and the
-        // alarm fired with no test having failed. A period longer than the cron interval is
-        // guaranteed to contain a datapoint regardless of alignment; 5 hours is the smallest
-        // whole-hour value greater than 4. treatMissingData stays BREACHING so a genuinely
-        // stalled schedule is still caught. No SnsAction: the alarm-state-change rule in every
-        // deployment's OpsStack matches this environment's shared-alarm prefix and routes it to
-        // Telegram and the GitHub-issue Lambda, same as BundleCapReachedAlarm above.
+        // issue. Here they survive deployments, so alarmToGithubIssue's per-alarm-name dedupe
+        // (see findOpenIssueByAlarmName) keeps one open issue per environment and alarm.
+        //
+        // probe-test.yml asks for a 4-hour cron (`57 */4 * * *`), but GitHub starts scheduled runs
+        // late or drops them: eight consecutive scheduled runs started 8h14, 8h43, 8h29, 12h08, 9h05,
+        // 10h12 and 18h10 apart. One alarm that read a missing datapoint as a failure over a
+        // 5-hour period therefore fired with no test having failed. The two causes are split:
+        // the failure alarm reads only datapoints the probe published (1 = a suite failed) and
+        // treats an empty window as OK; the staleness alarm counts datapoints over 24 hours, longer
+        // than the widest measured gap, and treats an empty day as a breach, so a schedule that
+        // has stopped is still caught.
+        //
+        // No SnsAction: the alarm-state-change rule in every deployment's OpsStack matches this
+        // environment's shared-alarm prefix and routes both to Telegram and the GitHub-issue
+        // Lambda, same as BundleCapReachedAlarm above.
         Alarm.Builder.create(this, props.resourceNamePrefix() + "-GithubProbeAlarm")
                 .alarmName(props.resourceNamePrefix() + "-github-probe-failed")
-                .alarmDescription("GitHub Actions probe test has not succeeded in 5 hours")
+                .alarmDescription("A GitHub Actions probe test run failed in the last 5 hours")
                 .metric(Metric.Builder.create()
                         .namespace(apexDomain)
                         .metricName("behaviour-test")
                         .dimensionsMap(Map.of("test", "submitVatBehaviour"))
-                        .statistic("Minimum")
+                        .statistic("Maximum")
                         .period(Duration.hours(5))
                         .build())
                 .threshold(1)
                 .evaluationPeriods(1)
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
+
+        Alarm.Builder.create(this, props.resourceNamePrefix() + "-GithubProbeStaleAlarm")
+                .alarmName(props.resourceNamePrefix() + "-github-probe-stale")
+                .alarmDescription("No GitHub Actions probe test result in 24 hours: the probe schedule has stopped")
+                .metric(Metric.Builder.create()
+                        .namespace(apexDomain)
+                        .metricName("behaviour-test")
+                        .dimensionsMap(Map.of("test", "submitVatBehaviour"))
+                        .statistic("SampleCount")
+                        .period(Duration.hours(24))
+                        .build())
+                .threshold(1)
+                .evaluationPeriods(1)
+                .comparisonOperator(ComparisonOperator.LESS_THAN_THRESHOLD)
                 .treatMissingData(TreatMissingData.BREACHING)
                 .build();
 
@@ -1383,8 +1429,8 @@ public class ObservabilityStack extends Stack {
         }
 
         // A failure reaches Telegram, and in prod an [ALARM] issue, through OpsStack's rule on
-        // this composite's name.
-        Lambda.stackHealthAlarm(this, props.resourceNamePrefix(), "obs", List.of(trustedEventLambdaConstruct));
+        // the alarms' names.
+        Lambda.stackAlarms(this, props.resourceNamePrefix(), "obs", List.of(trustedEventLambdaConstruct));
 
         if (props.trustedEventRulesEnabled()) {
             // The us-east-1 rule in ObservabilityUE1Stack forwards global events onto this bus.
@@ -1528,5 +1574,29 @@ public class ObservabilityStack extends Stack {
                                 .build())
                         .build()))
                 .build();
+    }
+
+    private static void setAdvancedEventSelectors(Trail trail, List<Object> selectors) {
+        CfnTrail cfnTrail = (CfnTrail) trail.getNode().getDefaultChild();
+        cfnTrail.setAdvancedEventSelectors(selectors);
+        // The L2 Trail always renders its (empty) basic EventSelectors list, and CloudTrail
+        // rejects a trail that carries both kinds of selector.
+        cfnTrail.addPropertyDeletionOverride("EventSelectors");
+    }
+
+    private static CfnTrail.AdvancedEventSelectorProperty eventSelector(
+            String name, CfnTrail.AdvancedFieldSelectorProperty... fields) {
+        return CfnTrail.AdvancedEventSelectorProperty.builder()
+                .name(name)
+                .fieldSelectors(List.of(fields))
+                .build();
+    }
+
+    private static CfnTrail.AdvancedFieldSelectorProperty field(
+            String field, List<String> equalTo, List<String> notEquals) {
+        var builder = CfnTrail.AdvancedFieldSelectorProperty.builder().field(field);
+        if (equalTo != null) builder.equalTo(equalTo);
+        if (notEquals != null) builder.notEquals(notEquals);
+        return builder.build();
     }
 }

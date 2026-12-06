@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.services.glue.CfnDatabase;
@@ -115,8 +116,12 @@ public class CloudFrontAccessLogs {
         /** The lake bucket's literal physical name, e.g. {@code sharedNames.analytics.analyticsLakeBucketName}. */
         String lakeBucketName();
 
-        /** The real lake bucket construct, so a resource-policy statement can be attached to it. */
-        Bucket lakeBucket();
+        /**
+         * The lake bucket construct when this account holds the lake, so a resource-policy statement
+         * can be attached to it. Empty when the lake is in its own account, whose LakeStack carries
+         * the statements.
+         */
+        Optional<Bucket> lakeBucket();
 
         String glueDatabaseName();
 
@@ -141,33 +146,29 @@ public class CloudFrontAccessLogs {
         // lake bucket; the delivery service needs this resource policy on the target bucket before
         // any of those deliveries can write to it. Scoped to the raw/cloudfront/ prefix, not the
         // whole bucket, and to this account's CloudWatch Logs delivery sources.
-        props.lakeBucket()
-                .addToResourcePolicy(PolicyStatement.Builder.create()
-                        .sid("AllowCloudFrontAccessLogDeliveryWrite")
-                        .effect(Effect.ALLOW)
-                        .principals(List.of(new ServicePrincipal("delivery.logs.amazonaws.com")))
-                        .actions(List.of("s3:PutObject"))
-                        .resources(List.of(props.lakeBucket().getBucketArn() + "/" + RAW_PREFIX + "*"))
-                        .conditions(Map.of(
-                                "StringEquals",
-                                        Map.of(
-                                                "aws:SourceAccount",
-                                                account,
-                                                "s3:x-amz-acl",
-                                                "bucket-owner-full-control"),
-                                "ArnLike", Map.of("aws:SourceArn", "arn:aws:logs:us-east-1:%s:*".formatted(account))))
-                        .build());
-        props.lakeBucket()
-                .addToResourcePolicy(PolicyStatement.Builder.create()
-                        .sid("AllowCloudFrontAccessLogDeliveryAclCheck")
-                        .effect(Effect.ALLOW)
-                        .principals(List.of(new ServicePrincipal("delivery.logs.amazonaws.com")))
-                        .actions(List.of("s3:GetBucketAcl"))
-                        .resources(List.of(props.lakeBucket().getBucketArn()))
-                        .conditions(Map.of(
-                                "StringEquals", Map.of("aws:SourceAccount", account),
-                                "ArnLike", Map.of("aws:SourceArn", "arn:aws:logs:us-east-1:%s:*".formatted(account))))
-                        .build());
+        props.lakeBucket().ifPresent(lakeBucket -> {
+            lakeBucket.addToResourcePolicy(PolicyStatement.Builder.create()
+                    .sid("AllowCloudFrontAccessLogDeliveryWrite")
+                    .effect(Effect.ALLOW)
+                    .principals(List.of(new ServicePrincipal("delivery.logs.amazonaws.com")))
+                    .actions(List.of("s3:PutObject"))
+                    .resources(List.of(lakeBucket.getBucketArn() + "/" + RAW_PREFIX + "*"))
+                    .conditions(Map.of(
+                            "StringEquals",
+                                    Map.of("aws:SourceAccount", account, "s3:x-amz-acl", "bucket-owner-full-control"),
+                            "ArnLike", Map.of("aws:SourceArn", "arn:aws:logs:us-east-1:%s:*".formatted(account))))
+                    .build());
+            lakeBucket.addToResourcePolicy(PolicyStatement.Builder.create()
+                    .sid("AllowCloudFrontAccessLogDeliveryAclCheck")
+                    .effect(Effect.ALLOW)
+                    .principals(List.of(new ServicePrincipal("delivery.logs.amazonaws.com")))
+                    .actions(List.of("s3:GetBucketAcl"))
+                    .resources(List.of(lakeBucket.getBucketArn()))
+                    .conditions(Map.of(
+                            "StringEquals", Map.of("aws:SourceAccount", account),
+                            "ArnLike", Map.of("aws:SourceArn", "arn:aws:logs:us-east-1:%s:*".formatted(account))))
+                    .build());
+        });
 
         // ============================================================================
         // Glue catalog: cloudfront_requests over raw/cloudfront/, partition projection

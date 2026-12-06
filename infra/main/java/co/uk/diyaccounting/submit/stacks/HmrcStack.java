@@ -2842,7 +2842,7 @@ public class HmrcStack extends Stack {
         FphCheckAccess.wireSenders(
                 this, props.sharedNames().hmrc.hmrcFphCheckQueueName, Set.of(fphCheckWorker.workerLambda));
 
-        Lambda.appStackHealthAlarm(
+        Lambda.appStackErrorsAlarm(
                 this,
                 props.envName(),
                 props.resourceNamePrefix(),

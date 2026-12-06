@@ -34,6 +34,10 @@ import {
   getAsyncRequest,
   claimRecording,
   releaseRecording,
+  holdSubmissionLock,
+  releaseSubmissionLock,
+  ctReturnLockId,
+  LOCK_HELD_FOR_GOOD,
   RECORDING_CLAIM_STALE_MINUTES,
 } from "../data/dynamoDbAsyncRequestRepository.js";
 import { recordFiledReceipt } from "./filedReceipt.js";
@@ -128,6 +132,41 @@ const CT_NO_ANSWER_RETENTION = { days: CT_ANSWER_WAIT_DAYS };
  */
 export function ctPendingRetention(sentAt) {
   return { days: CT_PENDING_RETENTION_DAYS, from: new Date(sentAt) };
+}
+
+/**
+ * Until when a sent return's lock holds while HMRC's answer is pending: as long as the pending
+ * return is kept, so no second return for the company and period goes while the first waits.
+ * @param {Date|string} sentAt
+ * @returns {string}
+ */
+export function ctPendingLockUntil(sentAt) {
+  return new Date(new Date(sentAt).getTime() + CT_PENDING_RETENTION_DAYS * DAY_MS).toISOString();
+}
+
+/**
+ * Settle the lock a pending return holds once HMRC's answer is final: an accepted return keeps it
+ * for good, so no second return for the company and period follows it (one sent to the test
+ * gateway gives it back, so the test company can file again); a refused or unanswered return gives
+ * it back, so the corrected return can go. A return sent before the lock existed, or an amendment,
+ * holds none, and nothing changes.
+ * @param {{userSub: string, correlationId: string, pending: object, accepted: boolean, asyncRequestsTableName: string}} params
+ */
+async function settleReturnLock({ userSub, correlationId, pending, accepted, asyncRequestsTableName }) {
+  const boxes = pending.filed?.boxes;
+  if (pending.amended || !pending.utr || !boxes?.[30] || !boxes?.[35]) return;
+  const lockId = ctReturnLockId({ utr: pending.utr, periodStart: boxes[30], periodEnd: boxes[35] });
+  if (accepted && pending.gatewayTest !== true) {
+    await holdSubmissionLock(
+      userSub,
+      lockId,
+      correlationId,
+      { holder: correlationId, lockedUntil: LOCK_HELD_FOR_GOOD },
+      asyncRequestsTableName,
+    );
+  } else {
+    await releaseSubmissionLock(userSub, lockId, correlationId, asyncRequestsTableName);
+  }
 }
 
 /**
@@ -237,6 +276,7 @@ async function recordNoAnswer({ userSub, correlationId, pending, jointFiling, se
     sentAt,
   });
   await putAsyncRequest(userSub, correlationId, "failed", noAnswer, asyncRequestsTableName, CT_NO_ANSWER_RETENTION);
+  await settleReturnLock({ userSub, correlationId, pending, accepted: false, asyncRequestsTableName });
   return { data: noAnswer };
 }
 
@@ -331,6 +371,7 @@ export async function pollCtSubmission({ userSub, correlationId, govTestScenario
       businessErrors: parsed.businessErrors,
     };
     await putAsyncRequest(userSub, correlationId, "failed", failure, asyncRequestsTableName);
+    await settleReturnLock({ userSub, correlationId, pending, accepted: false, asyncRequestsTableName });
     await settleDelete({
       userSub,
       correlationId,
@@ -450,6 +491,7 @@ async function recordAcceptance({
   });
   const data = { ...accepted, receiptId };
   await putAsyncRequest(userSub, correlationId, "completed", data, asyncRequestsTableName);
+  await settleReturnLock({ userSub, correlationId, pending, accepted: true, asyncRequestsTableName });
   await settleDelete({
     userSub,
     correlationId,

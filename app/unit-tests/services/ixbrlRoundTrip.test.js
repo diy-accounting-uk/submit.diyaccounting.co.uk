@@ -34,7 +34,7 @@ function figuresOf(mapped, lines) {
 }
 
 describe("the builders' accounts read back through the diya-gl reader", () => {
-  test("the fixture holds the four accounts cases and a revision of each", () => {
+  test("the fixture holds the four accounts cases, a revision of each, and two going concern answers", () => {
     expect(cases.map((testCase) => testCase.name)).toEqual([
       "micro-entity-accounts",
       "micro-entity-accounts-dormant",
@@ -44,6 +44,8 @@ describe("the builders' accounts read back through the diya-gl reader", () => {
       "micro-entity-accounts-dormant-revised",
       "small-company-accounts-full-revised",
       "small-company-accounts-filleted-revised",
+      "micro-entity-accounts-not-going-concern",
+      "small-company-accounts-full-material-uncertainty",
     ]);
   });
 

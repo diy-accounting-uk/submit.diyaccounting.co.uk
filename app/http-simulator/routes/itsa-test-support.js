@@ -5,9 +5,19 @@
 // HMRC Self Assessment Test Support API
 // Handles: POST /individuals/self-assessment-test-support/business/{nino}
 //          POST /individuals/self-assessment-test-support/itsa-status/{nino}/{taxYear}
+//          DELETE /individuals/self-assessment-test-support/vendor-state?nino={nino}
+//          POST /individuals/self-assessment-test-support/vendor-state/checkpoints?nino={nino}
+//          POST /individuals/self-assessment-test-support/vendor-state/checkpoints/{checkpointId}/restore
 
+import { randomUUID } from "crypto";
 import { generateBusinessId } from "../scenarios/business-details.js";
-import { addTestSupportBusiness } from "../state/store.js";
+import {
+  addTestSupportBusiness,
+  deleteTestSupportBusinesses,
+  getTestSupportBusinesses,
+  restoreVendorStateCheckpoint,
+  storeVendorStateCheckpoint,
+} from "../state/store.js";
 
 /**
  * Validate National Insurance number format (two letters, six digits, one suffix letter).
@@ -20,6 +30,7 @@ function isValidNino(nino) {
 }
 
 const TAX_YEAR_PATTERN = /^\d{4}-\d{2}$/;
+const MATCHING_RESOURCE_NOT_FOUND = { code: "MATCHING_RESOURCE_NOT_FOUND", message: "Matching resource not found" };
 
 export function apiEndpoint(app) {
   // POST /individuals/self-assessment-test-support/business/{nino}
@@ -63,6 +74,47 @@ export function apiEndpoint(app) {
       return res.status(400).json({ code: "FORMAT_TAX_YEAR", message: "The taxYear format is invalid" });
     }
 
+    res.status(204).send();
+  });
+
+  // DELETE /individuals/self-assessment-test-support/vendor-state?nino={nino}
+  app.delete("/individuals/self-assessment-test-support/vendor-state", (req, res) => {
+    const { nino } = req.query;
+    console.log("[http-simulator:itsa-test-support] DELETE /individuals/self-assessment-test-support/vendor-state");
+    if (nino !== undefined && !isValidNino(nino)) {
+      return res.status(400).json({ code: "FORMAT_NINO", message: "The provided NINO is invalid" });
+    }
+    if (nino === undefined || !deleteTestSupportBusinesses(nino)) {
+      return res.status(404).json(MATCHING_RESOURCE_NOT_FOUND);
+    }
+    res.status(204).send();
+  });
+
+  // POST /individuals/self-assessment-test-support/vendor-state/checkpoints?nino={nino}
+  // A NINO with no test-support data yet has nothing to checkpoint (404), as in HMRC's sandbox.
+  app.post("/individuals/self-assessment-test-support/vendor-state/checkpoints", (req, res) => {
+    const { nino } = req.query;
+    console.log("[http-simulator:itsa-test-support] POST /individuals/self-assessment-test-support/vendor-state/checkpoints");
+    if (!isValidNino(nino ?? "")) {
+      return res.status(400).json({ code: "FORMAT_NINO", message: "The provided NINO is invalid" });
+    }
+    if (getTestSupportBusinesses(nino).length === 0) {
+      return res.status(404).json(MATCHING_RESOURCE_NOT_FOUND);
+    }
+    const checkpointId = randomUUID();
+    storeVendorStateCheckpoint(checkpointId, nino);
+    res.status(201).json({ checkpointId });
+  });
+
+  // POST /individuals/self-assessment-test-support/vendor-state/checkpoints/{checkpointId}/restore
+  app.post("/individuals/self-assessment-test-support/vendor-state/checkpoints/:checkpointId/restore", (req, res) => {
+    const { checkpointId } = req.params;
+    console.log(
+      `[http-simulator:itsa-test-support] POST /individuals/self-assessment-test-support/vendor-state/checkpoints/${checkpointId}/restore`,
+    );
+    if (!restoreVendorStateCheckpoint(checkpointId)) {
+      return res.status(404).json(MATCHING_RESOURCE_NOT_FOUND);
+    }
     res.status(204).send();
   });
 }

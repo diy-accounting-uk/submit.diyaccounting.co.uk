@@ -15,7 +15,7 @@ import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/ex
 import { packageVersion } from "@diy-accounting-uk/diya-gl/dist/app/lib/package-version.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 
-import { ct600FiguresFromResults, smallCompanyProfitAndLossFromPublishedAccount } from "../../app/services/ct600Figures.js";
+import { ct600FiguresFromResults } from "../../app/services/ct600Figures.js";
 
 export {
   BALANCE_SHEET_LINES,
@@ -43,8 +43,7 @@ export async function deriveCompanyTaxReturn(session, { path } = {}) {
   const { book, lines } = session;
   const taxData = await loadTaxDataForBook(book);
   const results = calculatedResultsFor(book, lines, taxData);
-  const profitAndLoss = { currentYear: smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]) };
-  const figures = ct600FiguresFromResults(results, { profitAndLoss });
+  const figures = ct600FiguresFromResults(results, { profitAndLoss: {} });
   const answer = {
     kind: "ct600",
     sourceFileName: session.sourcePath ? basename(session.sourcePath) : book.entityInformation?.organizationDescription || "book",

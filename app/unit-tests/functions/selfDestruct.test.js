@@ -15,6 +15,9 @@ const describedStackNames = [];
 const deleteStackCalls = [];
 let stackStatusScript = {};
 let stackUpdateTimes = {};
+// A stack's Outputs, by name, and the delete-stack and delete-api calls in the order they ran.
+let stackOutputs = {};
+const deleteOrder = [];
 class MockCFClient {
   async send(cmd) {
     const name = cmd.input?.StackName || "";
@@ -25,10 +28,13 @@ class MockCFClient {
       if (status === "gone") {
         throw new Error(`Stack with id ${name} does not exist`);
       }
-      return { Stacks: [{ StackStatus: status, Outputs: [], LastUpdatedTime: stackUpdateTimes[name] ?? new Date() }] };
+      return {
+        Stacks: [{ StackStatus: status, Outputs: stackOutputs[name] ?? [], LastUpdatedTime: stackUpdateTimes[name] ?? new Date() }],
+      };
     }
     if (cmd.constructor.name === "DeleteStackCommand") {
       deleteStackCalls.push(cmd.input);
+      deleteOrder.push(`stack:${name}`);
     }
     return {};
   }
@@ -49,6 +55,37 @@ vi.mock("@aws-sdk/client-cloudformation", () => {
     CloudFormationClient: MockCFClient,
     DescribeStacksCommand,
     DeleteStackCommand,
+  };
+});
+
+let deleteApiError = null;
+class MockApiGatewayV2Client {
+  async send(cmd) {
+    if (cmd.constructor.name === "GetDomainNamesCommand") return { Items: [] };
+    if (cmd.constructor.name === "DeleteApiCommand") {
+      deleteOrder.push(`api:${cmd.input.ApiId}`);
+      if (deleteApiError) throw deleteApiError;
+    }
+    return {};
+  }
+}
+
+vi.mock("@aws-sdk/client-apigatewayv2", () => {
+  const command = (name) =>
+    ({
+      [name]: class {
+        constructor(input) {
+          this.input = input;
+        }
+      },
+    })[name];
+  return {
+    ApiGatewayV2Client: MockApiGatewayV2Client,
+    GetDomainNamesCommand: command("GetDomainNamesCommand"),
+    GetApiMappingsCommand: command("GetApiMappingsCommand"),
+    DeleteApiMappingCommand: command("DeleteApiMappingCommand"),
+    DeleteDomainNameCommand: command("DeleteDomainNameCommand"),
+    DeleteApiCommand: command("DeleteApiCommand"),
   };
 });
 
@@ -223,6 +260,9 @@ describe("functions/infra/selfDestruct", () => {
     deleteStackCalls.length = 0;
     stackStatusScript = {};
     stackUpdateTimes = {};
+    stackOutputs = {};
+    deleteOrder.length = 0;
+    deleteApiError = null;
     listObjectsV2Error = makeNoSuchBucketError();
     slotParameterValue = null;
     vi.useRealTimers();
@@ -239,6 +279,8 @@ describe("functions/infra/selfDestruct", () => {
       HMRC_STACK_NAME: "hmrc",
       HMRC_ITSA_STACK_NAME: "hmrc-itsa",
       HMRC_ITSA_PROPERTY_STACK_NAME: "hmrc-itsa-property",
+      HMRC_ITSA_ADD_ONS_STACK_NAME: "hmrc-itsa-add-ons",
+      HMRC_ITSA_ACCOUNTS_STACK_NAME: "hmrc-itsa-accounts",
       COMPANIES_HOUSE_STACK_NAME: "companies-house",
       BILLING_STACK_NAME: "billing",
       DIYA_GL_STACK_NAME: "diya-gl",
@@ -247,6 +289,14 @@ describe("functions/infra/selfDestruct", () => {
       SLOT_PARAMETER_NAME: "/submit/ci/slots/ci-set1",
       AWS_REGION: "eu-west-2",
     });
+  });
+
+  it("takes the Income Tax account stack down with the other app stacks", async () => {
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    const stackNames = JSON.parse(res.body).results.map((r) => r.stackName);
+    expect(stackNames).toContain("hmrc-itsa-accounts");
+    expect(stackNames.indexOf("hmrc-itsa-accounts")).toBeLessThan(stackNames.indexOf("companies-house"));
   });
 
   it("returns 200 and skips deletions when stacks do not exist", async () => {
@@ -684,6 +734,8 @@ describe("functions/infra/selfDestruct", () => {
       "hmrc",
       "hmrc-itsa",
       "hmrc-itsa-property",
+      "hmrc-itsa-add-ons",
+      "hmrc-itsa-accounts",
       "companies-house",
       "billing",
       "diya-gl",
@@ -692,6 +744,42 @@ describe("functions/infra/selfDestruct", () => {
     ]);
     // ApiRoutesStack imports ApiStack's API id, so the deletion loop reaches it first.
     expect(describedStackNames.lastIndexOf("api-routes")).toBeLessThan(describedStackNames.lastIndexOf("api"));
+  });
+
+  it("deletes the API stack's HTTP API after the routes stack and before the API stack", async () => {
+    stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
+    stackStatusScript = {
+      "api": ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"],
+      "api-routes": ["CREATE_COMPLETE", "gone"],
+    };
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    expect(res.statusCode).toBe(200);
+    expect(deleteOrder).toEqual(["stack:api-routes", "api:abc123api", "stack:api"]);
+  });
+
+  it("deletes no HTTP API when the API stack names no HttpApiId, and still deletes the stack", async () => {
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"] };
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    expect(deleteOrder).toEqual(["stack:api"]);
+  });
+
+  it("still deletes the API stack, with its forced retry, when the HTTP API delete fails", async () => {
+    stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
+    deleteApiError = new Error("Internal failure");
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "DELETE_FAILED", "gone"] };
+    vi.useFakeTimers();
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const pending = ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    await vi.runAllTimersAsync();
+    const res = await pending;
+    expect(res.statusCode).toBe(200);
+    expect(deleteOrder).toEqual(["api:abc123api", "stack:api", "stack:api"]);
+    expect(deleteStackCalls.filter((call) => call.StackName === "api").map((call) => call.DeletionMode ?? null)).toEqual([
+      null,
+      "FORCE_DELETE_STACK",
+    ]);
   });
 
   it("calls the silencer before any CloudFormation call, and still deletes stacks when the silencer rejects", async () => {
@@ -723,6 +811,8 @@ describe("functions/infra/selfDestruct", () => {
       "hmrc",
       "hmrc-itsa",
       "hmrc-itsa-property",
+      "hmrc-itsa-add-ons",
+      "hmrc-itsa-accounts",
       "companies-house",
       "billing",
       "diya-gl",

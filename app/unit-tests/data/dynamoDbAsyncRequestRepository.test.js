@@ -21,10 +21,16 @@ vi.mock("@aws-sdk/lib-dynamodb", () => {
       this.input = input;
     }
   }
+  class GetCommand {
+    constructor(input) {
+      this.input = input;
+    }
+  }
   return {
     DynamoDBDocumentClient: { from: () => ({ send: mockSend }) },
     PutCommand,
     UpdateCommand,
+    GetCommand,
   };
 });
 
@@ -199,5 +205,129 @@ describe("dynamoDbAsyncRequestRepository", () => {
 
     mockSend.mockRejectedValueOnce(Object.assign(new Error("The conditional request failed"), { name: "ConditionalCheckFailedException" }));
     await expect(releaseRecording("user-123", "CORR1", "test-async-requests")).resolves.toBeUndefined();
+  });
+
+  describe("the lock one filing takes", () => {
+    const conditionFailed = () => Object.assign(new Error("The conditional request failed"), { name: "ConditionalCheckFailedException" });
+
+    test("names the lock by VAT number and period", async () => {
+      const { vatSubmissionLockId } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      expect(vatSubmissionLockId("193054661", "18A2")).toBe("lock#193054661#18A2");
+    });
+
+    test("claims with a conditional update that only a missing or expired lock passes", async () => {
+      const { claimSubmissionLock, SUBMISSION_LOCK_HOLD_MS } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      mockSend.mockResolvedValueOnce({});
+      const now = new Date("2026-12-03T17:33:00.000Z");
+
+      await expect(claimSubmissionLock("user-123", "lock#193054661#18A2", "req-1", "test-async-requests", { now })).resolves.toEqual({
+        claimed: true,
+      });
+
+      const command = mockSend.mock.calls[0][0];
+      const { UpdateCommand } = await import("@aws-sdk/lib-dynamodb");
+      expect(command).toBeInstanceOf(UpdateCommand);
+      const { input } = command;
+      expect(input.TableName).toBe("test-async-requests");
+      expect(input.Key).toEqual({ hashedSub: expect.any(String), requestId: "lock#193054661#18A2" });
+      expect(input.ExpressionAttributeValues).toMatchObject({
+        ":owner": "req-1",
+        ":until": new Date(now.getTime() + SUBMISSION_LOCK_HOLD_MS).toISOString(),
+        ":now": "2026-12-03T17:33:00.000Z",
+      });
+      expect(input.ConditionExpression).toBe("attribute_not_exists(#requestId) OR #lockedUntil < :now");
+    });
+
+    test("a second claim loses, and answers the request that holds the lock", async () => {
+      const { claimSubmissionLock } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      mockSend.mockRejectedValueOnce(conditionFailed()).mockResolvedValueOnce({ Item: { ownerRequestId: "req-1" } });
+
+      await expect(claimSubmissionLock("user-123", "lock#193054661#18A2", "req-2", "test-async-requests")).resolves.toEqual({
+        claimed: false,
+        heldBy: "req-1",
+      });
+      expect(mockSend.mock.calls[1][0].input).toMatchObject({ Key: { requestId: "lock#193054661#18A2" }, ConsistentRead: true });
+    });
+
+    test("any other failure of the claim throws", async () => {
+      const { claimSubmissionLock } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      mockSend.mockRejectedValueOnce(Object.assign(new Error("throttled"), { name: "ProvisionedThroughputExceededException" }));
+      await expect(claimSubmissionLock("user-123", "lock#1#2", "req-1", "test-async-requests")).rejects.toThrow("throttled");
+    });
+
+    test("release ends the hold at once, only for the request that holds the lock", async () => {
+      const { releaseSubmissionLock } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      mockSend.mockResolvedValueOnce({});
+      await releaseSubmissionLock("user-123", "lock#193054661#18A2", "req-1", "test-async-requests");
+      const { input } = mockSend.mock.calls[0][0];
+      expect(input.Key).toEqual({ hashedSub: expect.any(String), requestId: "lock#193054661#18A2" });
+      expect(input.UpdateExpression).toBe("SET #lockedUntil = :released");
+      expect(input.ConditionExpression).toBe("#ownerRequestId = :owner");
+      expect(input.ExpressionAttributeValues).toEqual({ ":released": "1970-01-01T00:00:00.000Z", ":owner": "req-1" });
+
+      mockSend.mockRejectedValueOnce(conditionFailed());
+      await expect(releaseSubmissionLock("user-123", "lock#193054661#18A2", "req-1", "test-async-requests")).resolves.toBeUndefined();
+    });
+
+    test("a take-over moves the lock to the new request only while the named holder still holds it", async () => {
+      const { takeOverSubmissionLock, SUBMISSION_LOCK_HOLD_MS } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      const now = new Date("2026-12-03T17:40:00.000Z");
+      mockSend.mockResolvedValueOnce({});
+
+      await expect(
+        takeOverSubmissionLock("user-123", "lock#193054661#18A2", "req-1", "req-2", "test-async-requests", { now }),
+      ).resolves.toBe(true);
+      const { input } = mockSend.mock.calls[0][0];
+      expect(input.Key).toEqual({ hashedSub: expect.any(String), requestId: "lock#193054661#18A2" });
+      expect(input.ConditionExpression).toBe("#ownerRequestId = :from");
+      expect(input.ExpressionAttributeValues).toMatchObject({
+        ":owner": "req-2",
+        ":from": "req-1",
+        ":until": new Date(now.getTime() + SUBMISSION_LOCK_HOLD_MS).toISOString(),
+      });
+
+      mockSend.mockRejectedValueOnce(conditionFailed());
+      await expect(takeOverSubmissionLock("user-123", "lock#193054661#18A2", "req-1", "req-3", "test-async-requests")).resolves.toBe(false);
+    });
+
+    test("names a Company Tax Return's lock by UTR and period, an amendment's apart", async () => {
+      const { ctReturnLockId } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      expect(ctReturnLockId({ utr: "8596148860", periodStart: "2025-04-01", periodEnd: "2026-03-31" })).toBe(
+        "lock#ct600#8596148860#2025-04-01#2026-03-31",
+      );
+      expect(ctReturnLockId({ utr: "8596148860", periodStart: "2025-04-01", periodEnd: "2026-03-31", amended: true })).toBe(
+        "lock#ct600-amended#8596148860#2025-04-01#2026-03-31",
+      );
+    });
+
+    test("a hold passes the lock to a new holder until a time, only from the request that holds it", async () => {
+      const { holdSubmissionLock } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      mockSend.mockResolvedValueOnce({});
+      await expect(
+        holdSubmissionLock("user-123", "lock#ct600#1#2#3", "req-1", { holder: "CORR1", lockedUntil: "2027-01-01T00:00:00.000Z" }, "t"),
+      ).resolves.toBe(true);
+      const { input } = mockSend.mock.calls[0][0];
+      expect(input.ConditionExpression).toBe("#ownerRequestId = :owner");
+      expect(input.ExpressionAttributeValues).toMatchObject({
+        ":holder": "CORR1",
+        ":until": "2027-01-01T00:00:00.000Z",
+        ":owner": "req-1",
+      });
+      expect(input.UpdateExpression).toContain("#ttl = :ttl");
+
+      mockSend.mockRejectedValueOnce(conditionFailed());
+      await expect(
+        holdSubmissionLock("user-123", "lock#ct600#1#2#3", "req-9", { holder: "CORR1", lockedUntil: "2027-01-01T00:00:00.000Z" }, "t"),
+      ).resolves.toBe(false);
+    });
+
+    test("a lock held for good carries no time to live, so DynamoDB never deletes it", async () => {
+      const { holdSubmissionLock, LOCK_HELD_FOR_GOOD } = await import("../../../app/data/dynamoDbAsyncRequestRepository.js");
+      mockSend.mockResolvedValueOnce({});
+      await holdSubmissionLock("user-123", "lock#ct600#1#2#3", "CORR1", { holder: "CORR1", lockedUntil: LOCK_HELD_FOR_GOOD }, "t");
+      const { input } = mockSend.mock.calls[0][0];
+      expect(input.UpdateExpression).toContain("REMOVE #ttl, #ttl_datestamp");
+      expect(input.ExpressionAttributeValues).not.toHaveProperty(":ttl");
+    });
   });
 });

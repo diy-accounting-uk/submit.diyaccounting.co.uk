@@ -146,7 +146,7 @@ Not in the run: the Drive Picker API key (runbook 3.4.18) rolls on abuse only.
    `AGENT_APP_PRIVATE_KEY`.
 4. machine after go (Ops App only): Store `github/ops_app_private_key` ci, then prod.
 5. machine (Ops App only): Spread.
-6. machine: proof, Ops App. Read the next 03:20 UTC run of `/aws/lambda/<env>-env-security-lake-nightly`
+6. machine: proof, Ops App. Read the next 01:20 UTC run of `/aws/lambda/<env>-env-security-lake-nightly`
    for no GitHub error. Retire waits for this read. Put it on the deferred list (Close, step 2).
 7. machine after go: proof, Agent App. Read the next `alarm-triage.yml` run for no GitHub App
    token error.

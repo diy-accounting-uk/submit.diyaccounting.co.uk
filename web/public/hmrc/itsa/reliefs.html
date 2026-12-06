@@ -1,0 +1,489 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Income Tax reliefs and benefits - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/hmrc/itsa/reliefs.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/hmrc/itsa/reliefs.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/hmrc/itsa/reliefs.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/hmrc/itsa/reliefs.html" />
+    <link rel="stylesheet" href="../../submit.css" />
+    <link rel="stylesheet" href="../../submission-record.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="../../lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="../../">DIY Accounting Submit</a></p>
+      <h1>Income Tax reliefs and benefits</h1>
+      <p class="subtitle">Tell HMRC about pension contributions, Gift Aid, state benefits and Child Benefit for the tax year</p>
+    </header>
+
+    <main id="mainContent">
+      <p class="hint" data-feature-status="production" role="status" hidden>
+        <strong>Status: production.</strong> This uses your real HMRC record.
+      </p>
+      <div id="syntheticIndicator" class="synthetic-indicator"><span>Synthetic mode - calls go to HMRC's sandbox API</span></div>
+
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div id="loadingSpinner" class="spinner" style="display: none"></div>
+
+      <div
+        id="loadCriteriaForm"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Sign in to record reliefs and benefits"
+        data-sign-in-text="Sign in to tell HMRC about your pension contributions, Gift Aid, state benefits and Child Benefit."
+      >
+        <h2>Load a year's reliefs and benefits</h2>
+        <p class="hint">
+          This reads what HMRC holds for the tax year. You then change each part on its own: pension contributions, Gift Aid, state benefits
+          and the High Income Child Benefit Charge.
+        </p>
+        <form id="itsaReliefsLoadForm" novalidate>
+          <div class="form-group">
+            <label for="nino">National Insurance number</label>
+            <p id="nino-hint" class="hint">
+              This is two letters, six numbers and a final letter, for example QQ 12 34 56 C. You can find it on your National Insurance
+              card, payslip or P60.
+            </p>
+            <input
+              type="text"
+              id="nino"
+              name="nino"
+              required
+              value=""
+              maxlength="13"
+              spellcheck="false"
+              autocapitalize="characters"
+              aria-describedby="nino-hint"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="taxYear">Tax year</label>
+            <p id="taxYear-hint" class="hint">Choose the tax year.</p>
+            <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
+          </div>
+
+          <!-- Developer Test Scenario Section -->
+          <div id="developerSection" class="form-group" style="display: none">
+            <label for="testScenario">Test scenario (Developer/Sandbox only)</label>
+            <p id="testScenario-hint" class="hint">Test different HMRC sandbox scenarios for loading reliefs and benefits</p>
+            <select id="testScenario" name="testScenario" aria-describedby="testScenario-hint" translate="no">
+              <option value="">Default (loads what the sandbox holds)</option>
+              <option value="STATEFUL">Stateful (keeps what you send)</option>
+              <option value="NOT_FOUND">Not Found</option>
+            </select>
+            <div class="choice">
+              <input type="checkbox" id="runFraudPreventionHeaderValidation" name="runFraudPreventionHeaderValidation" /><label
+                for="runFraudPreventionHeaderValidation"
+                >Validate fraud prevention headers</label
+              >
+            </div>
+          </div>
+
+          <button type="submit" id="loadBtn" class="btn">Load reliefs and benefits</button>
+        </form>
+      </div>
+
+      <div id="reliefsSections" style="display: none">
+        <p class="hint" id="reliefsContext"></p>
+
+        <section id="pensionSection" class="form-container" aria-labelledby="pensionHeading">
+          <h2 id="pensionHeading">Pension contributions</h2>
+          <p class="hint">Leave a box blank if it does not apply. Saving replaces what HMRC holds for the year.</p>
+          <div class="form-group">
+            <label for="pensionRegular">Regular pension contributions</label>
+            <p id="pensionRegular-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionRegular"
+                name="pensionRegular"
+                aria-describedby="pensionRegular-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pensionOneOff">One-off pension contributions</label>
+            <p id="pensionOneOff-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionOneOff"
+                name="pensionOneOff"
+                aria-describedby="pensionOneOff-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pensionRetirementAnnuity">Retirement annuity payments</label>
+            <p id="pensionRetirementAnnuity-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionRetirementAnnuity"
+                name="pensionRetirementAnnuity"
+                aria-describedby="pensionRetirementAnnuity-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pensionEmployersScheme">Payments to an employer's scheme with no tax relief</label>
+            <p id="pensionEmployersScheme-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionEmployersScheme"
+                name="pensionEmployersScheme"
+                aria-describedby="pensionEmployersScheme-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pensionOverseas">Overseas pension scheme contributions</label>
+            <p id="pensionOverseas-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="pensionOverseas"
+                name="pensionOverseas"
+                aria-describedby="pensionOverseas-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <p id="pensionOutcome" class="hint" role="status" aria-live="polite"></p>
+          <div class="button-group">
+            <button type="button" id="savePensionBtn" class="btn">Save pension contributions</button>
+            <button type="button" id="deletePensionBtn" class="secondary-button">Delete pension contributions</button>
+          </div>
+        </section>
+
+        <section id="giftAidSection" class="form-container" aria-labelledby="giftAidHeading">
+          <h2 id="giftAidHeading">Gift Aid</h2>
+          <p class="hint">Leave a box blank if it does not apply. Saving replaces what HMRC holds for the year.</p>
+          <div class="form-group">
+            <label for="giftTotal">Total Gift Aid payments</label>
+            <p id="giftTotal-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftTotal"
+                name="giftTotal"
+                aria-describedby="giftTotal-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="giftOneOff">One-off payments</label>
+            <p id="giftOneOff-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftOneOff"
+                name="giftOneOff"
+                aria-describedby="giftOneOff-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="giftPreviousYear">Treated as made in the tax year before</label>
+            <p id="giftPreviousYear-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftPreviousYear"
+                name="giftPreviousYear"
+                aria-describedby="giftPreviousYear-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="giftSpecifiedYear">Treated as made in this tax year</label>
+            <p id="giftSpecifiedYear-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftSpecifiedYear"
+                name="giftSpecifiedYear"
+                aria-describedby="giftSpecifiedYear-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="giftLand">Gifts of land and buildings</label>
+            <p id="giftLand-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftLand"
+                name="giftLand"
+                aria-describedby="giftLand-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="giftShares">Gifts of shares or securities</label>
+            <p id="giftShares-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="giftShares"
+                name="giftShares"
+                aria-describedby="giftShares-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div id="nonUkCharitiesSection">
+            <h3>Gifts to charities outside the UK</h3>
+            <p class="hint">HMRC takes these for tax years up to 2024-25. Leave them blank if you gave to UK charities only.</p>
+            <div class="form-group">
+              <label for="giftNonUkPaymentNames">Charities paid by Gift Aid payments</label>
+              <input type="text" id="giftNonUkPaymentNames" name="giftNonUkPaymentNames" aria-describedby="giftNonUkPaymentNames-hint" />
+            </div>
+            <div class="form-group">
+              <label for="giftNonUkPaymentTotal">Total paid to those charities</label>
+              <p id="giftNonUkPaymentTotal-money-hint" class="hint">For example, £600 or £193.54</p>
+              <div class="input-prefix input-prefix--amount">
+                <span class="prefix">£</span>
+                <input
+                  type="text"
+                  id="giftNonUkPaymentTotal"
+                  name="giftNonUkPaymentTotal"
+                  aria-describedby="giftNonUkPaymentTotal-money-hint"
+                  inputmode="decimal"
+                  data-money="pounds-and-pence"
+                  data-money-min="0"
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="giftNonUkGiftNames">Charities given land, buildings, shares or securities</label>
+              <input type="text" id="giftNonUkGiftNames" name="giftNonUkGiftNames" aria-describedby="giftNonUkGiftNames-hint" />
+            </div>
+            <div class="form-group">
+              <label for="giftNonUkGiftTotal">Total value given to those charities</label>
+              <p id="giftNonUkGiftTotal-money-hint" class="hint">For example, £600 or £193.54</p>
+              <div class="input-prefix input-prefix--amount">
+                <span class="prefix">£</span>
+                <input
+                  type="text"
+                  id="giftNonUkGiftTotal"
+                  name="giftNonUkGiftTotal"
+                  aria-describedby="giftNonUkGiftTotal-money-hint"
+                  inputmode="decimal"
+                  data-money="pounds-and-pence"
+                  data-money-min="0"
+                />
+              </div>
+            </div>
+          </div>
+          <p id="giftAidOutcome" class="hint" role="status" aria-live="polite"></p>
+          <div class="button-group">
+            <button type="button" id="saveGiftAidBtn" class="btn">Save Gift Aid</button>
+            <button type="button" id="deleteGiftAidBtn" class="secondary-button">Delete Gift Aid</button>
+          </div>
+        </section>
+
+        <section id="stateBenefitsSection" class="form-container" aria-labelledby="stateBenefitsHeading">
+          <h2 id="stateBenefitsHeading">State benefits</h2>
+          <p class="hint">
+            The benefits HMRC holds and the ones you have added. You can change the amounts of any benefit, and delete the ones you added.
+          </p>
+          <div id="benefitList" aria-live="polite"></div>
+
+          <h3>Add a state benefit</h3>
+          <div class="form-group">
+            <label for="benefitType">Benefit</label>
+            <select id="benefitType" name="benefitType">
+              <option value="statePension">State Pension</option>
+              <option value="statePensionLumpSum">State Pension lump sum</option>
+              <option value="jobSeekersAllowance">Jobseeker's Allowance</option>
+              <option value="employmentSupportAllowance">Employment and Support Allowance</option>
+              <option value="incapacityBenefit">Incapacity Benefit</option>
+              <option value="bereavementAllowance">Bereavement Allowance</option>
+              <option value="otherStateBenefits">Other state benefits</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="benefitStartDate">Start date</label>
+            <input
+              type="text"
+              id="benefitStartDate"
+              name="benefitStartDate"
+              aria-describedby="benefitStartDate-hint"
+              placeholder="YYYY-MM-DD"
+              maxlength="10"
+              spellcheck="false"
+            />
+          </div>
+          <div class="form-group">
+            <label for="benefitEndDate">End date</label>
+            <input
+              type="text"
+              id="benefitEndDate"
+              name="benefitEndDate"
+              aria-describedby="benefitEndDate-hint"
+              placeholder="YYYY-MM-DD"
+              maxlength="10"
+              spellcheck="false"
+            />
+          </div>
+          <p id="stateBenefitsOutcome" class="hint" role="status" aria-live="polite"></p>
+          <div class="button-group">
+            <button type="button" id="addBenefitBtn" class="btn">Add state benefit</button>
+          </div>
+        </section>
+
+        <section id="childBenefitSection" class="form-container" aria-labelledby="childBenefitHeading">
+          <h2 id="childBenefitHeading">High Income Child Benefit Charge</h2>
+          <p class="hint">
+            Applies if you or your partner received Child Benefit and one of you had an income over the threshold. Saving replaces what HMRC
+            holds for the year.
+          </p>
+          <div class="form-group">
+            <label for="childBenefitAmount">Child Benefit received</label>
+            <p id="childBenefitAmount-money-hint" class="hint">For example, £600 or £193.54</p>
+            <div class="input-prefix input-prefix--amount">
+              <span class="prefix">£</span>
+              <input
+                type="text"
+                id="childBenefitAmount"
+                name="childBenefitAmount"
+                aria-describedby="childBenefitAmount-money-hint"
+                inputmode="decimal"
+                data-money="pounds-and-pence"
+                data-money-min="0"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="childBenefitChildren">Number of children</label>
+            <input
+              type="text"
+              id="childBenefitChildren"
+              name="childBenefitChildren"
+              aria-describedby="childBenefitChildren-hint"
+              inputmode="numeric"
+              maxlength="2"
+            />
+          </div>
+          <div class="form-group">
+            <label for="childBenefitDateCeased">Date Child Benefit stopped</label>
+            <input
+              type="text"
+              id="childBenefitDateCeased"
+              name="childBenefitDateCeased"
+              aria-describedby="childBenefitDateCeased-hint"
+              placeholder="YYYY-MM-DD"
+              maxlength="10"
+              spellcheck="false"
+            />
+          </div>
+          <p id="childBenefitOutcome" class="hint" role="status" aria-live="polite"></p>
+          <div class="button-group">
+            <button type="button" id="saveChildBenefitBtn" class="btn">Save the charge</button>
+            <button type="button" id="deleteChildBenefitBtn" class="secondary-button">Delete the charge</button>
+          </div>
+        </section>
+
+        <section id="notOfferedSection" class="form-container" aria-labelledby="notOfferedHeading">
+          <h2 id="notOfferedHeading">Not offered here</h2>
+          <p class="hint">This page leaves these out:</p>
+          <ul>
+            <li>Changing a state benefit's dates, deleting its amounts, and ignoring or counting again a benefit HMRC holds.</li>
+            <li>Investment reliefs, other reliefs, foreign reliefs and pension charges.</li>
+            <li>The Winter Fuel Payment.</li>
+          </ul>
+        </section>
+
+        <div class="button-group">
+          <a href="dashboard.html" class="secondary-button">Back to Income Tax</a>
+          <button type="button" id="newSearchBtn" class="secondary-button">Load another year</button>
+        </div>
+      </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="../../widgets/page-chrome.js"></script>
+    <script src="../../lib/env-loader.js"></script>
+    <script src="../../lib/auth-url-builder.js"></script>
+    <script type="module" src="../../submit.js"></script>
+    <script src="../../developer-mode.js"></script>
+    <script src="../../lib/request-cache.js"></script>
+    <script src="../../lib/carried-identifiers.js"></script>
+    <script src="../../lib/toml-parser.js"></script>
+    <script src="../../lib/money-input.js"></script>
+    <script src="../../lib/form-errors.js"></script>
+    <script src="../../lib/hmrc-scope-check.js"></script>
+    <script type="module" src="../../lib/services/hmrc-service.js"></script>
+    <script type="module" src="../../lib/services/itsa-add-ons-service.js"></script>
+    <script src="../../widgets/entitlement-status.js"></script>
+    <script src="../../widgets/auth-status.js"></script>
+    <script src="../../widgets/status-messages.js"></script>
+    <script src="../../widgets/signed-out-panel.js"></script>
+    <script src="../../widgets/pass-redeemer.js"></script>
+    <script src="../../lib/hmrc-sandbox-status.js"></script>
+    <script src="../../lib/itsa-add-on-rejections.js"></script>
+    <script src="reliefs.page.js"></script>
+  </body>
+</html>

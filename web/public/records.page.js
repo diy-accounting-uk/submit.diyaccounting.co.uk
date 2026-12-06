@@ -54,6 +54,7 @@ export function changeText(change) {
     case "add_purchase_line":
     case "add_bank_line":
     case "add_payroll_line":
+    case "add_journal_entry":
     case "change_line":
     case "remove_line":
     case "change_payroll_line":
@@ -216,13 +217,16 @@ function signedIn() {
   }
 }
 
+// One upload at a time: a second choice while a file is saving saves nothing, so one file makes one book.
+const uploadFileOnce = window.guardOnce(uploadFile, "uploadFile");
+
 async function init() {
   if (!signedIn()) return;
   const params = new URLSearchParams(window.location.search);
   const clientId = params.get("clientId") || undefined;
   byId("uploadFile").addEventListener("change", (event) => {
     const [file] = event.target.files;
-    if (file) uploadFile(file, clientId, () => listBooks(clientId));
+    if (file) uploadFileOnce(file, clientId, () => listBooks(clientId));
   });
   const bookId = params.get("bookId");
   const format = params.get("format");
