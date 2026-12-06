@@ -18,7 +18,7 @@ name, then the wave and the batch that build the row, or `beside` for a row with
 with no such field is in no set. Anything touching code goes through a `claude/*` branch and PR;
 the operator merges.
 
-**Prod runs deployment prod-acd8036** (`deploy.yml` run 47220720825 of `main` at acd803617, PR #913, 2026-12-03).
+**Prod runs deployment prod-d45d7c4** (`deploy.yml` run 47589991433 of `main` at d45d7c4a0, PR #910, 2026-12-06); the environment stacks are still those of acd803617, because TPL1 stops `deploy-environment.yml`.
 **ci**: no ci set is deployed; ci-set1 (PR #913's branch deploy) self-destructed on 2026-12-04 at 17:51 UTC, and `/submit/ci/last-known-good-deployment` is None until the next ci deploy.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
