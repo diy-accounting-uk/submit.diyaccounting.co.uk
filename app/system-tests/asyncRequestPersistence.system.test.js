@@ -194,4 +194,59 @@ describe("System: async request persistence with dynalite", () => {
       process.env.ASYNC_REQUESTS_DYNAMODB_TABLE_NAME = originalTableName;
     }
   });
+
+  it("one filing's lock: a second claim loses to the holder, takes over once released, and a stale lock is taken over", async () => {
+    const { claimSubmissionLock, releaseSubmissionLock, vatSubmissionLockId, SUBMISSION_LOCK_HOLD_MS } =
+      await import("@app/data/dynamoDbAsyncRequestRepository.js");
+    const lockId = vatSubmissionLockId("193054661", "18A2");
+    const now = new Date("2026-12-03T17:33:00.000Z");
+
+    expect(await claimSubmissionLock("test-lock-user", lockId, "req-1", asyncRequestsTableName, { now })).toEqual({ claimed: true });
+    expect(await claimSubmissionLock("test-lock-user", lockId, "req-2", asyncRequestsTableName, { now })).toEqual({
+      claimed: false,
+      heldBy: "req-1",
+    });
+
+    await releaseSubmissionLock("test-lock-user", lockId, "req-2", asyncRequestsTableName);
+    expect(await claimSubmissionLock("test-lock-user", lockId, "req-2", asyncRequestsTableName, { now })).toMatchObject({ claimed: false });
+
+    await releaseSubmissionLock("test-lock-user", lockId, "req-1", asyncRequestsTableName);
+    expect(await claimSubmissionLock("test-lock-user", lockId, "req-2", asyncRequestsTableName, { now })).toEqual({ claimed: true });
+
+    const later = new Date(now.getTime() + SUBMISSION_LOCK_HOLD_MS + 1000);
+    expect(await claimSubmissionLock("test-lock-user", lockId, "req-3", asyncRequestsTableName, { now: later })).toEqual({ claimed: true });
+  });
+
+  it("a Company Tax Return's lock passes to its correlation ID while pending, holds for good once accepted, and no other request takes it", async () => {
+    const { claimSubmissionLock, holdSubmissionLock, releaseSubmissionLock, ctReturnLockId, LOCK_HELD_FOR_GOOD } =
+      await import("@app/data/dynamoDbAsyncRequestRepository.js");
+    const lockId = ctReturnLockId({ utr: "8596148860", periodStart: "2025-04-01", periodEnd: "2026-03-31" });
+    const now = new Date();
+
+    expect(await claimSubmissionLock("test-ct-user", lockId, "req-1", asyncRequestsTableName, { now })).toEqual({ claimed: true });
+    const pendingUntil = new Date(now.getTime() + 31 * 24 * 60 * 60 * 1000).toISOString();
+    expect(
+      await holdSubmissionLock("test-ct-user", lockId, "req-1", { holder: "CORR1", lockedUntil: pendingUntil }, asyncRequestsTableName),
+    ).toBe(true);
+    expect(await claimSubmissionLock("test-ct-user", lockId, "req-2", asyncRequestsTableName, { now })).toEqual({
+      claimed: false,
+      heldBy: "CORR1",
+    });
+
+    expect(
+      await holdSubmissionLock(
+        "test-ct-user",
+        lockId,
+        "CORR1",
+        { holder: "CORR1", lockedUntil: LOCK_HELD_FOR_GOOD },
+        asyncRequestsTableName,
+      ),
+    ).toBe(true);
+    await releaseSubmissionLock("test-ct-user", lockId, "req-2", asyncRequestsTableName);
+    const muchLater = new Date(now.getTime() + 400 * 24 * 60 * 60 * 1000);
+    expect(await claimSubmissionLock("test-ct-user", lockId, "req-3", asyncRequestsTableName, { now: muchLater })).toEqual({
+      claimed: false,
+      heldBy: "CORR1",
+    });
+  });
 });

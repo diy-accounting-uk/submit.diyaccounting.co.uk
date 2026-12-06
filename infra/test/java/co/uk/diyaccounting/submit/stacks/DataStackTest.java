@@ -305,6 +305,7 @@ class DataStackTest {
             dataStack.trustedEventLedgerTable.getTableName(),
             dataStack.mcpSessionsTable.getTableName(),
             dataStack.integrationCallsTable.getTableName(),
+            dataStack.accountActivityTable.getTableName(),
         };
 
         template.resourceCountIs("Custom::EnsurePitr", fixedTableNames.length);

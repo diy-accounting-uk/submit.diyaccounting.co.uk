@@ -114,7 +114,7 @@ describe("evaluateAlarmHistory", () => {
       alarmName: ALARM_NAME,
       startIso,
       endIso,
-      historyItems: [stateUpdateItem({ alarmName: "prod-a0f41c7-app-hmrc-stack-health" })],
+      historyItems: [stateUpdateItem({ alarmName: "prod-a0f41c7-app-hmrc-stack-errors" })],
     });
     expect(result.verified).toBe(false);
   });

@@ -21,6 +21,7 @@ import {
   extractUserFromAuthorizerContext,
   http201CreatedResponse,
   http400BadRequestResponse,
+  http409ConflictResponse,
   http401UnauthorizedResponse,
   http404NotFoundResponse,
   http500ServerErrorResponse,
@@ -30,7 +31,7 @@ import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { practiceEnforcementResponse } from "../../lib/practiceEnforcement.js";
 import { buildFraudHeaders } from "../../lib/buildFraudHeaders.js";
-import { createInvitation, agentAuthorisationErrorResponse } from "../../lib/hmrcAgentAuthorisation.js";
+import { createInvitation, getInvitationStatus, agentAuthorisationErrorResponse } from "../../lib/hmrcAgentAuthorisation.js";
 import { getClient, getPracticeArn, setPracticeArn, setClientAuthorisation } from "../../data/dynamoDbPracticeClientRepository.js";
 import { corsOriginHeaders } from "../../lib/corsOrigins.js";
 
@@ -41,6 +42,19 @@ export function apiEndpoint(app) {
   registerLambdaRoute(app, "post", "/api/v1/practice/clients/:clientId/authorisation/invitations", ingestHandler);
 }
 /* v8 ignore stop */
+
+// HMRC's Agent Authorisation API expires an invitation the client has not answered 21 days after it
+// was made, so a pending invitation older than that no longer stands in the way of a new one.
+const INVITATION_LIFE_MS = 21 * 24 * 60 * 60 * 1000;
+
+/** The client's invitation for a service that HMRC still holds open, or null. */
+export function openInvitation(client, service, now = new Date()) {
+  const authorisation = client.authorisations?.[service];
+  if (authorisation?.status !== "pending" || !authorisation.invitationId) return null;
+  const madeAt = Date.parse(authorisation.checkedAt);
+  if (Number.isFinite(madeAt) && now.getTime() - madeAt >= INVITATION_LIFE_MS) return null;
+  return authorisation;
+}
 
 const SERVICE_IDENTIFIER = {
   "MTD-VAT": { clientIdType: "vrn", field: "vrn" },
@@ -128,6 +142,36 @@ export async function ingestHandler(event) {
         headers: responseHeaders,
         message: "Agent reference number not set for this practice",
         error: {},
+      });
+    }
+
+    // The stored status is only as fresh as its last check: a client may have declined, or let the
+    // invitation lapse, since. HMRC's own answer decides whether the earlier invitation still waits.
+    const pending = openInvitation(client, service);
+    if (pending) {
+      const current = await getInvitationStatus({
+        arn,
+        invitationId: pending.invitationId,
+        accessToken,
+        govClientHeaders,
+        auditForUserSub: user.sub,
+      });
+      if (!current.ok) {
+        return agentAuthorisationErrorResponse(request, current, responseHeaders);
+      }
+      const status = String(current.data?.status || "").toLowerCase() || "pending";
+      if (status === "pending") {
+        return http409ConflictResponse({
+          request,
+          headers: responseHeaders,
+          message: `An invitation for ${service} is already waiting for the client to answer`,
+          error: { invitationId: pending.invitationId },
+        });
+      }
+      await setClientAuthorisation(user.sub, clientId, service, {
+        status,
+        invitationId: pending.invitationId,
+        knownFact: pending.knownFact,
       });
     }
 

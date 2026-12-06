@@ -299,7 +299,7 @@ async function handleLoadCurrentTotal() {
   await ensureAuthorizedThen({ action: "loadTotal", criteria: readCriteria() });
 }
 
-async function handleFormSubmission(event) {
+async function fileQuarterlyUpdate(event) {
   event.preventDefault();
   if (!window.formErrors.requireFields(["nino", "businessId", "taxYear"])) return;
   const criteria = readCriteria();
@@ -326,6 +326,9 @@ async function handleFormSubmission(event) {
   }
   await ensureAuthorizedThen({ action: "submit", criteria, period });
 }
+
+// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
+const handleFormSubmission = window.guardOnce(fileQuarterlyUpdate, "submitBtn");
 
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", showSearchCriteria);
 

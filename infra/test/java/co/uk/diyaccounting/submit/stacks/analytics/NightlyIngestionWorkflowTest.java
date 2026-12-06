@@ -299,14 +299,14 @@ class NightlyIngestionWorkflowTest {
     }
 
     @Test
-    void scheduleRunsEverySixHoursInProdAndWeeklyElsewhere() {
+    void scheduleRunsOnceADayInProdAndWeeklyElsewhere() {
         Template ciTemplate = synthWorkflow("docs");
         ciTemplate.hasResourceProperties(
                 "AWS::Scheduler::Schedule", Match.objectLike(Map.of("ScheduleExpression", "cron(15 2 ? * MON *)")));
 
         Template prodTemplate = synthWorkflow("prod");
         prodTemplate.hasResourceProperties(
-                "AWS::Scheduler::Schedule", Match.objectLike(Map.of("ScheduleExpression", "cron(15 2/6 * * ? *)")));
+                "AWS::Scheduler::Schedule", Match.objectLike(Map.of("ScheduleExpression", "cron(15 2 * * ? *)")));
     }
 
     @Test
@@ -363,7 +363,11 @@ class NightlyIngestionWorkflowTest {
                         "ComparisonOperator",
                         "LessThanThreshold",
                         "Period",
-                        25200,
+                        3600,
+                        "EvaluationPeriods",
+                        26,
+                        "DatapointsToAlarm",
+                        26,
                         "Threshold",
                         1,
                         "TreatMissingData",

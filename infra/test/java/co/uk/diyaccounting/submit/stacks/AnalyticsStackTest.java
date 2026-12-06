@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.SetEnvironmentVariable;
 import software.amazon.awscdk.App;
@@ -51,6 +52,7 @@ import software.amazon.awscdk.services.s3.StorageClass;
     @SetEnvironmentVariable(key = "DYNAMODB_RETAIN_RECEIPTS_TABLE", value = "false"),
     @SetEnvironmentVariable(key = "HOLDING_DOC_ROOT_PATH", value = "./web/holding"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_ACCOUNT", value = "111111111111"),
+    @SetEnvironmentVariable(key = "LAKE_ACCOUNT_ID", value = "111111111111"),
     @SetEnvironmentVariable(key = "CDK_DEFAULT_REGION", value = "us-east-1"),
 })
 @WithFilingFeeSettings
@@ -76,7 +78,7 @@ class AnalyticsStackTest {
                                 "DataFormatConversionConfiguration",
                                 Match.objectLike(Map.of("Enabled", true)))))));
 
-        analytics.resourceCountIs("AWS::Glue::Table", 43);
+        analytics.resourceCountIs("AWS::Glue::Table", 44);
         analytics.hasResourceProperties(
                 "AWS::Glue::Table",
                 Match.objectLike(Map.of(
@@ -186,6 +188,50 @@ class AnalyticsStackTest {
     }
 
     @Test
+    void thePipelineCheckRoleIsNamedForTheBusPolicyAndMayOnlyPublishAndQuery() throws IOException {
+        Template template = synthAnalyticsTemplate();
+        template.hasResourceProperties(
+                "AWS::IAM::Role",
+                Match.objectLike(Map.of("RoleName", Match.stringLikeRegexp("^[a-z0-9]+-env-pipeline-verify-role$"))));
+
+        Map<String, List<String>> actionsBySid = Map.of(
+                "PutProbeEvent", List.of("events:PutEvents"),
+                "RunAthenaQueries",
+                        List.of("athena:StartQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults"),
+                "ReadCatalogue", List.of("glue:GetDatabase", "glue:GetTable", "glue:GetPartitions"),
+                "ReadLake", List.of("s3:GetObject"),
+                "ListLakeAndResults", List.of("s3:GetBucketLocation", "s3:ListBucket"),
+                "WriteAndReadQueryResults", List.of("s3:GetObject", "s3:PutObject"));
+        Map<String, Map<String, Object>> policies = template.findResources(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "Properties",
+                        Match.objectLike(Map.of(
+                                "PolicyDocument",
+                                Match.objectLike(Map.of(
+                                        "Statement",
+                                        Match.arrayWith(
+                                                List.of(Match.objectLike(Map.of("Sid", "PutProbeEvent")))))))))));
+        assertEquals(1, policies.size());
+        Map<String, Object> document = (Map<String, Object>)
+                ((Map<String, Object>) policies.values().iterator().next().get("Properties")).get("PolicyDocument");
+        List<Map<String, Object>> statements = (List<Map<String, Object>>) document.get("Statement");
+        assertEquals(
+                actionsBySid.keySet(),
+                new java.util.HashSet<>(statements.stream()
+                        .map(statement -> String.valueOf(statement.get("Sid")))
+                        .toList()));
+        for (Map<String, Object> statement : statements) {
+            Object action = statement.get("Action");
+            List<String> actions = action instanceof List<?> list
+                    ? list.stream().map(String::valueOf).toList()
+                    : List.of(String.valueOf(action));
+            assertEquals(actionsBySid.get(String.valueOf(statement.get("Sid"))), actions);
+            assertEquals("Allow", statement.get("Effect"));
+        }
+    }
+
+    @Test
     void sbomArchivePrefixOutlivesTheCuratedRuleThatWouldOtherwiseCatchIt() {
         List<LifecycleRule> rules = AnalyticsStack.buildLakeLifecycleRules(true);
 
@@ -274,6 +320,129 @@ class AnalyticsStackTest {
         assertTrue(missing.isEmpty(), "views missing a dependency on a table they read: " + missing);
     }
 
+    @Test
+    void theLakeAndResultsBucketsAndTheCloudFrontLogStatementsStayHereWhenTheLakeIsInThisAccount() throws IOException {
+        Template analytics = synthAnalyticsTemplate();
+
+        var bucketIdsByName = analyticsBucketLogicalIdsByName(analytics);
+        assertEquals(
+                java.util.Set.of("test-env-analytics-lake-111111111111", "test-env-analytics-results-111111111111"),
+                bucketIdsByName.keySet());
+        assertTrue(
+                bucketIdsByName
+                        .get("test-env-analytics-lake-111111111111")
+                        .matches("^testenvAnalyticsLake[0-9A-F]{8}$"),
+                "the lake bucket keeps its construct id: " + bucketIdsByName);
+        assertTrue(
+                String.valueOf(analytics.findResources("AWS::S3::BucketPolicy"))
+                        .contains("delivery.logs.amazonaws.com"),
+                "the lake bucket policy lets CloudFront log delivery write when the lake is in this account");
+        assertEquals(
+                List.of(
+                        "test-env-analytics-lake-111111111111",
+                        "test-env-analytics-results-111111111111",
+                        "test-env-diya-gl-111111111111"),
+                dataBucketNames(analytics));
+    }
+
+    @Nested
+    @SetEnvironmentVariable.SetEnvironmentVariables({
+        @SetEnvironmentVariable(key = "ENVIRONMENT_NAME", value = "prod"),
+        @SetEnvironmentVariable(key = "LAKE_ACCOUNT_ID", value = "240256170924"),
+    })
+    class WhenTheLakeIsInItsOwnAccount {
+
+        @Test
+        void theOnlyLakeBucketHereIsTheRetiredOneAndTheFirehoseRolesCanSetTheObjectAcl() throws IOException {
+            Template analytics = synthAnalyticsTemplate();
+
+            var bucketNames = analytics.findResources("AWS::S3::Bucket").values().stream()
+                    .map(resource -> String.valueOf(((Map<?, ?>) resource.get("Properties")).get("BucketName")))
+                    .filter(name -> name.contains("-analytics-"))
+                    .toList();
+            assertEquals(List.of("prod-env-analytics-lake-111111111111"), bucketNames);
+            var retiredLakeBucketId =
+                    analyticsBucketLogicalIdsByName(analytics).get("prod-env-analytics-lake-111111111111");
+            assertTrue(
+                    retiredLakeBucketId.matches("^prodenvAnalyticsLake[0-9A-F]{8}$"),
+                    "the retired lake bucket keeps the lake's construct id, or the deploy deletes it: "
+                            + retiredLakeBucketId);
+            assertEquals(List.of("prod-env-diya-gl-111111111111"), dataBucketNames(analytics));
+
+            var firehoseLakeStatements = firehoseRoleStatementsWithAction(analytics, "s3:PutObject");
+            assertTrue(firehoseLakeStatements.size() >= 3, "every Firehose role writes to the lake");
+            for (var statement : firehoseLakeStatements) {
+                assertTrue(
+                        actionsOf(statement).contains("s3:PutObjectAcl"),
+                        "Firehose role without s3:PutObjectAcl: " + statement);
+                assertTrue(
+                        String.valueOf(statement.get("Resource")).contains("prod-env-analytics-lake-240256170924"),
+                        "Firehose role names the lake account's bucket: " + statement);
+            }
+
+            analytics.resourceCountIs("AWS::S3::BucketPolicy", 1);
+            assertFalse(
+                    String.valueOf(analytics.findResources("AWS::S3::BucketPolicy"))
+                            .contains("delivery.logs.amazonaws.com"),
+                    "the CloudFront log delivery statements belong to the lake account's bucket policy");
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> firehoseRoleStatementsWithAction(Template template, String action) {
+        var roles = template.findResources("AWS::IAM::Role");
+        var statements = new java.util.ArrayList<Map<String, Object>>();
+        template.findResources("AWS::IAM::Policy").values().forEach(resource -> {
+            var properties = (Map<String, Object>) resource.get("Properties");
+            var assumedByFirehose = ((List<Map<String, Object>>) properties.get("Roles"))
+                    .stream()
+                            .map(ref -> roles.get(String.valueOf(ref.get("Ref"))))
+                            .anyMatch(role -> role != null
+                                    && String.valueOf(role.get("Properties")).contains("firehose.amazonaws.com"));
+            if (!assumedByFirehose) {
+                return;
+            }
+            var document = (Map<String, Object>) properties.get("PolicyDocument");
+            for (var statement : (List<Map<String, Object>>) document.get("Statement")) {
+                if (actionsOf(statement).contains(action)) {
+                    statements.add(statement);
+                }
+            }
+        });
+        return statements;
+    }
+
+    private static Map<String, String> analyticsBucketLogicalIdsByName(Template template) {
+        var ids = new HashMap<String, String>();
+        template.findResources("AWS::S3::Bucket").forEach((logicalId, resource) -> {
+            var name = String.valueOf(((Map<?, ?>) resource.get("Properties")).get("BucketName"));
+            if (name.contains("-analytics-")) {
+                ids.put(name, logicalId);
+            }
+        });
+        return ids;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> dataBucketNames(Template template) {
+        var values = template.findResources("AWS::Lambda::Function").values().stream()
+                .map(resource ->
+                        (Map<String, Object>) ((Map<String, Object>) resource.get("Properties")).get("Environment"))
+                .filter(environment -> environment != null)
+                .map(environment -> (Map<String, Object>) environment.get("Variables"))
+                .filter(variables -> variables != null && variables.containsKey("DATA_BUCKET_NAMES"))
+                .map(variables -> String.valueOf(variables.get("DATA_BUCKET_NAMES")))
+                .toList();
+        assertEquals(1, values.size(), "one function reads DATA_BUCKET_NAMES");
+        return List.of(values.get(0).split(","));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> actionsOf(Map<String, Object> statement) {
+        var action = statement.get("Action");
+        return action instanceof List<?> list ? (List<String>) list : List.of(String.valueOf(action));
+    }
+
     @SuppressWarnings("unchecked")
     private static Map<String, String> glueTableLogicalIdsByName(Template template) {
         var ids = new HashMap<String, String>();
@@ -312,7 +481,30 @@ class AnalyticsStackTest {
         return dependsOn instanceof String single ? List.of(single) : List.of();
     }
 
+    // CloudFormation refuses a template over 1,000,000 bytes; the margin fails a test before a deploy.
+    private static final long TEMPLATE_SIZE_LIMIT_BYTES = 900_000;
+
+    @Test
+    void synthesisedTemplateStaysWellUnderCloudFormationsSizeLimit() throws IOException {
+        long templateBytes = synthAnalyticsTemplateSize();
+        assertTrue(
+                templateBytes < TEMPLATE_SIZE_LIMIT_BYTES,
+                "AnalyticsStack synthesises to %d bytes, over %d".formatted(templateBytes, TEMPLATE_SIZE_LIMIT_BYTES));
+    }
+
     private static Template synthAnalyticsTemplate() throws IOException {
+        return Template.fromStack(synthEnvironment().analyticsStack);
+    }
+
+    // The size of the template file the synthesis writes, which is the file a deploy uploads.
+    private static long synthAnalyticsTemplateSize() throws IOException {
+        SubmitEnvironment env = synthEnvironment();
+        var assembly = ((App) env.analyticsStack.getNode().getRoot()).synth();
+        return Files.size(Path.of(
+                assembly.getStackByName(env.analyticsStack.getStackName()).getTemplateFullPath()));
+    }
+
+    private static SubmitEnvironment synthEnvironment() throws IOException {
         Path cdkJsonPath = Path.of("cdk-environment/cdk.json").toAbsolutePath();
         Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
         if (ctx.containsKey("apexActiveLabel")) {
@@ -332,8 +524,7 @@ class AnalyticsStackTest {
         SubmitEnvironment.SubmitEnvironmentProps appProps = SubmitEnvironment.loadAppProps(app, "cdk-environment/");
         var env = new SubmitEnvironment(app, appProps);
         app.synth();
-
-        return Template.fromStack(env.analyticsStack);
+        return env;
     }
 
     private static LifecycleRule findRuleById(List<LifecycleRule> rules, String id) {

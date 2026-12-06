@@ -131,7 +131,7 @@ Your HMRC Government Gateway credentials are never stored by this application. A
 ## npm scripts
 
 <!-- scripts-table:start -->
-396 scripts in package.json. A group is the text before the first colon; a name below follows it.
+394 scripts in package.json. A group is the text before the first colon; a name below follows it.
 
 | Group | Scripts | Names |
 |-------|---------|-------|
@@ -148,7 +148,6 @@ Your HMRC Government Gateway credentials are never stored by this application. A
 | `npm run deploy:` | 3 | `app` `app-ci` `app-prod` |
 | `npm run start:` | 3 | `start` `simulator` `proxy` |
 | `npm run stripe:` | 3 | `cancel` `trigger-lifecycle` `configure-policies` |
-| `npm run ai-ranges:` | 2 | `refresh` `check` |
 | `npm run bing:` | 2 | `report` `report-prod` |
 | `npm run bundle:` | 2 | `bundle` `books` |
 | `npm run capabilities:` | 2 | `generate` `check` |
@@ -211,8 +210,8 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 
 | Name | Kind | Purpose | Read by |
 |------|------|---------|---------|
-| `AGENT_APP_ID` | variable | Id of the agent GitHub App. | 8 workflows |
-| `AGENT_APP_PRIVATE_KEY` | secret | Private key of the GitHub App that runs agent workflows. | 8 workflows |
+| `AGENT_APP_ID` | variable | Id of the agent GitHub App. | 7 workflows |
+| `AGENT_APP_PRIVATE_KEY` | secret | Private key of the GitHub App that runs agent workflows. | 7 workflows |
 | `FAMILY_AFFILIATE_EMAILS` | secret | Family affiliate email addresses for the deployed environment. | `deploy-env-secrets.yml` |
 | `GOOGLE_DRIVE_PICKER_API_KEY` | variable | Public browser key for the Google Drive file picker. | `deploy-stacks.yml` |
 | `OPERATOR_EMAILS` | secret | Operator email addresses for the deployed environment. | `deploy-env-secrets.yml` |
@@ -221,7 +220,7 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 | `OPS_APP_PRIVATE_KEY` | secret | Private key of the GitHub App that raises alarm issues. | `alarm-customer-lookup.yml` `deploy-env-secrets.yml` `infra-apply.yml` |
 | `PLUGIN_REPO_DEPLOY_KEY` | secret | SSH deploy key that pushes the plugin repository. | `sync-plugin-repo.yml` |
 
-**Environment ci and prod** (28)
+**Environment ci and prod** (29)
 
 | Name | Kind | Purpose | Read by |
 |------|------|---------|---------|
@@ -242,13 +241,14 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 | `STRIPE_TEST_SECRET_KEY` | secret | Stripe test-mode secret API key. | `deploy-env-secrets.yml` |
 | `STRIPE_TEST_WEBHOOK_SECRET` | secret | Stripe test-mode webhook signing secret. | `deploy-env-secrets.yml` |
 | `STRIPE_WEBHOOK_SECRET` | secret | Stripe live-mode webhook signing secret. | `deploy-env-secrets.yml` |
-| `SUBMIT_ACCOUNT_ID` | variable | AWS account id of the environment. | 15 workflows |
-| `SUBMIT_ACTIONS_ROLE_ARN` | variable | AWS role that workflows assume for read and run tasks. | 54 workflows |
+| `SUBMIT_ACCOUNT_ID` | variable | AWS account id of the environment. | 10 workflows |
+| `SUBMIT_ACTIONS_ROLE_ARN` | variable | AWS role that workflows assume for read and run tasks. | 55 workflows |
 | `SUBMIT_ALARM_TRIAGE_ROLE_ARN` | variable | AWS role for alarm triage reads. | `alarm-remedy-close.yml` `alarm-replay.yml` `alarm-triage.yml` `dashboard-review-nightly.yml` |
 | `SUBMIT_CERTIFICATE_ARN` | variable | ACM certificate for the site. | `deploy-environment.yml` |
 | `SUBMIT_DEPLOY_ROLE_ARN` | variable | AWS role that deploys stacks. | 50 workflows |
 | `SUBMIT_DEVELOPER_CERTIFICATE_ARN` | variable | ACM certificate for the developer site. | `deploy-cdk-stack.yml` `deploy-environment.yml` |
 | `SUBMIT_HOLDING_CERTIFICATE_ARN` | variable | ACM certificate for the holding page. | `deploy-cdk-stack.yml` `deploy-environment.yml` |
+| `SUBMIT_LAKE_ACCOUNT_ID` | variable | AWS account id that owns the analytics lake buckets. | 10 workflows |
 | `SUBMIT_MARKETING_CERTIFICATE_ARN` | variable | ACM certificate for the marketing site. | `deploy-cdk-stack.yml` `deploy-environment.yml` |
 | `SUBMIT_OPERATOR_NOTIFY_EMAIL` | variable | Address that receives operator notifications. | `deploy-env-image-stack.yml` |
 | `SUBMIT_REGIONAL_CERTIFICATE_ARN` | variable | ACM certificate for the API. | `deploy-env-image-stack.yml` `deploy.yml` `promote-ci-apex.yml` `set-origins.yml` |

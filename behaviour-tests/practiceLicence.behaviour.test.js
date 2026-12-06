@@ -10,9 +10,11 @@
 // calls that follow run as plain Node fetches through the MCP library, not page.evaluate calls,
 // so this proves the MCP's own contract rather than the UI's.
 //
-// The two clients share the sandbox's pre-authorised VRN (app/http-simulator/routes/
+// On the simulator the two clients take the two pre-authorised VRNs (app/http-simulator/routes/
 // agent-authorisation.js's PRE_AUTHORISED_CLIENT_IDS) so GET .../authorisation resolves each
-// straight to "authorised" from HMRC's relationships endpoint. Reaching that endpoint at all
+// straight to "authorised" from HMRC's relationships endpoint. They must differ: a VAT return
+// locks its VRN and period, so a second return for one VRN and period is refused. On HMRC's
+// sandbox each client is its own new VAT test organisation, so their VRNs differ there too. Reaching that endpoint at all
 // needs the practice's own agent reference number on file, which only the invitation endpoint
 // ever sets - so a third, throwaway client is invited once purely to record the ARN, then
 // archived before the two real clients are listed, so it never appears in run_for_clients' rows.
@@ -74,10 +76,11 @@ let practiceArn = getEnvVarAndLog("practiceArn", "TEST_HMRC_AGENT_ARN", "XARN000
 const synthetic = isSyntheticMode();
 const usesHmrcSandbox = String(process.env.HMRC_AGENT_AUTHORISATION_BASE_URI || "").includes("service.hmrc.gov.uk");
 
-// The client identifier the simulator's agent-authorisation stand-in always answers "already
+// The client identifiers the simulator's agent-authorisation stand-in always answers "already
 // authorised" for (app/http-simulator/routes/agent-authorisation.js's PRE_AUTHORISED_CLIENT_IDS),
-// so both clients' GET .../authorisation calls resolve without a client-side acceptance step.
+// so each client's GET .../authorisation call resolves without a client-side acceptance step.
 const PRE_AUTHORISED_VRN = "999999999";
+const SECOND_PRE_AUTHORISED_VRN = "999999998";
 const SIMULATOR_KNOWN_FACT = "2015-01-01";
 
 // The simulator's default obligations (app/http-simulator/scenarios/obligations.js) always carry
@@ -243,8 +246,8 @@ test("A practice adds two clients and submits a VAT return for each through run_
 
   // HMRC's sandbox refuses a second invitation for an organisation while the first is pending, so
   // each invited client on the sandbox is its own VAT test organisation.
-  async function clientIdentity() {
-    if (!usesHmrcSandbox) return { vrn: hmrcClientVrn, knownFact: hmrcClientKnownFact };
+  async function clientIdentity(simulatorVrn = hmrcClientVrn) {
+    if (!usesHmrcSandbox) return { vrn: simulatorVrn, knownFact: hmrcClientKnownFact };
     const hmrcClientId = process.env.HMRC_SANDBOX_CLIENT_ID || process.env.HMRC_CLIENT_ID;
     const hmrcClientSecret = process.env.HMRC_SANDBOX_CLIENT_SECRET || process.env.HMRC_CLIENT_SECRET;
     const organisation = await createHmrcTestUser(hmrcClientId, hmrcClientSecret, { serviceNames: ["mtd-vat"] });
@@ -267,8 +270,8 @@ test("A practice adds two clients and submits a VAT return for each through run_
   // The simulator's relationship check needs the known fact given with an invitation, so each
   // client is invited and the invitation cancelled; the stored known fact then lets the check run.
   // On the sandbox the invitation is accepted instead, and the status check reads it as accepted.
-  async function addClientWithRelationshipCheckable(displayName) {
-    const identity = await clientIdentity();
+  async function addClientWithRelationshipCheckable(displayName, simulatorVrn) {
+    const identity = await clientIdentity(simulatorVrn);
     const added = await addClient(session, { displayName, vrn: identity.vrn });
     const invited = await inviteClient(session, { clientId: added.client.clientId, service: "MTD-VAT", knownFact: identity.knownFact });
     if (usesHmrcSandbox) {
@@ -283,8 +286,8 @@ test("A practice adds two clients and submits a VAT return for each through run_
     );
     return added;
   }
-  const clientA = await addClientWithRelationshipCheckable("Practice Client A");
-  const clientB = await addClientWithRelationshipCheckable("Practice Client B");
+  const clientA = await addClientWithRelationshipCheckable("Practice Client A", PRE_AUTHORISED_VRN);
+  const clientB = await addClientWithRelationshipCheckable("Practice Client B", SECOND_PRE_AUTHORISED_VRN);
 
   const statusA = await clientAuthorisationStatus(session, { clientId: clientA.client.clientId, service: "MTD-VAT" });
   const statusB = await clientAuthorisationStatus(session, { clientId: clientB.client.clientId, service: "MTD-VAT" });

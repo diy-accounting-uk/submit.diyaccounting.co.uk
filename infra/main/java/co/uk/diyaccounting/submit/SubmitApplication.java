@@ -209,6 +209,7 @@ public class SubmitApplication {
         nameProps.subDomainName = appProps.subDomainName;
         nameProps.regionName = primaryEnv.getRegion();
         nameProps.awsAccount = primaryEnv.getAccount();
+        nameProps.lakeAccount = SubmitSharedNames.lakeAccountFromEnvironment();
         var sharedNames = new SubmitSharedNames(nameProps);
 
         // Allow environment variables to override some appProps values
@@ -1005,6 +1006,7 @@ public class SubmitApplication {
                         .edgeFunctionAssetPath(edgeFunctionAssetPath)
                         .originVerifySecretVersionId(envOr("ORIGIN_VERIFY_SECRET_VERSION_ID", ""))
                         .baseImageTag(baseImageTag)
+                        .lakeAccount(nameProps.lakeAccount)
                         .wafManualBlockIps(appProps.wafManualBlockIps != null ? appProps.wafManualBlockIps : "")
                         .build());
 

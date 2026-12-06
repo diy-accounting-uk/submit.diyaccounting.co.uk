@@ -226,6 +226,62 @@ describe("pollSubmission", () => {
     expect(mockEventBridgeSend).toHaveBeenCalled();
   });
 
+  describe("the lock the filing holds on its company and kind", () => {
+    const LOCK_ID = "lock#ch#confirmation-statement#00000004";
+
+    beforeEach(() => {
+      mockSend.mockImplementation(async (cmd) => {
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        if (cmd instanceof lib.GetCommand) {
+          return {
+            Item: {
+              requestId: cmd.input.Key.requestId,
+              status: "pending",
+              data: { kind: "confirmation-statement", filingLockId: LOCK_ID },
+            },
+          };
+        }
+        return {};
+      });
+    });
+
+    const lockReleases = async () => {
+      const lib = await import("@aws-sdk/lib-dynamodb");
+      return mockSend.mock.calls
+        .map(([cmd]) => cmd)
+        .filter((cmd) => cmd instanceof lib.UpdateCommand && cmd.input.Key.requestId === LOCK_ID)
+        .map((cmd) => cmd.input.ExpressionAttributeValues);
+    };
+
+    test.each(["ACCEPT", "REJECT"])(
+      "is given back once Companies House answers %s, so the next filing of its kind can go",
+      async (statusCode) => {
+        mockParseGatewayResponse.mockReturnValue({
+          errors: [],
+          statuses: [
+            {
+              statusCode,
+              submissionNumber: "00001A",
+              companyNumber: "00000004",
+              rejections: statusCode === "REJECT" ? [{ code: "1" }] : [],
+            },
+          ],
+        });
+        await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "confirmation-statement" });
+        expect(await lockReleases()).toEqual([{ ":released": "1970-01-01T00:00:00.000Z", ":owner": "00001A" }]);
+      },
+    );
+
+    test("is kept while Companies House has not decided", async () => {
+      mockParseGatewayResponse.mockReturnValue({
+        errors: [],
+        statuses: [{ statusCode: "PENDING", submissionNumber: "00001A", companyNumber: "00000004", rejections: [] }],
+      });
+      await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "confirmation-statement" });
+      expect(await lockReleases()).toEqual([]);
+    });
+  });
+
   test("drops the cached register answers of the company Companies House names when it accepts a filing", async () => {
     mockParseGatewayResponse.mockReturnValue({
       errors: [],

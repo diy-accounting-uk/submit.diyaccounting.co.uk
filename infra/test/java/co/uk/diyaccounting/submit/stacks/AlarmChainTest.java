@@ -8,7 +8,6 @@ package co.uk.diyaccounting.submit.stacks;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.AlarmChain;
 import java.util.List;
 import java.util.Map;
@@ -16,32 +15,29 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import software.amazon.awscdk.App;
-import software.amazon.awscdk.Environment;
+import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.assertions.Template;
+import software.amazon.awscdk.services.cloudwatch.Alarm;
+import software.amazon.awscdk.services.cloudwatch.Metric;
 
 class AlarmChainTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void accountStackAlarmsAfterTheTenthDependOnAnotherAlarm() {
-        var sharedNames = SubmitSharedNames.forDocs();
-        var props = AccountStack.AccountStackProps.builder()
-                .env(Environment.builder()
-                        .account("111111111111")
-                        .region("eu-west-2")
-                        .build())
-                .crossRegionReferences(false)
-                .envName("docs")
-                .deploymentName("docs")
-                .resourceNamePrefix(sharedNames.appResourceNamePrefix)
-                .cloudTrailEnabled("false")
-                .sharedNames(sharedNames)
-                .baseImageTag("latest")
-                .cognitoUserPoolArn("arn:aws:cognito-idp:eu-west-2:111111111111:userpool/eu-west-2_TestPool")
-                .hmrcAgentAuthorisationBaseUri("https://test-api.service.hmrc.gov.uk")
-                .booksAllowedOrigins("https://ci.diya-gl.co.uk")
-                .build();
-        var template = Template.fromStack(new AccountStack(new App(), "ChainAccountStack", props));
+    void alarmsAfterTheTenthDependOnAnotherAlarm() {
+        var stack = new Stack(new App(), "ChainStack");
+        for (int index = 0; index < AlarmChain.MAX_IN_FLIGHT + 2; index++) {
+            AlarmChain.chained(Alarm.Builder.create(stack, "Alarm" + index)
+                    .alarmName("chain-" + index)
+                    .metric(Metric.Builder.create()
+                            .namespace("Test")
+                            .metricName("m" + index)
+                            .build())
+                    .threshold(1)
+                    .evaluationPeriods(1)
+                    .build());
+        }
+        var template = Template.fromStack(stack);
 
         Map<String, Map<String, Object>> alarms = template.findResources("AWS::CloudWatch::Alarm");
         Set<String> alarmIds = alarms.keySet();

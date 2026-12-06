@@ -45,6 +45,7 @@ class IdentityStackTest {
         sharedNamesProps.deploymentName = envName + "-identitytest";
         sharedNamesProps.regionName = "eu-west-2";
         sharedNamesProps.awsAccount = "111111111111";
+        sharedNamesProps.lakeAccount = "111111111111";
         SubmitSharedNames sharedNames = new SubmitSharedNames(sharedNamesProps);
 
         var props = IdentityStack.IdentityStackProps.builder()

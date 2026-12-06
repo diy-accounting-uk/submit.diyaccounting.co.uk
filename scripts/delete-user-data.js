@@ -212,6 +212,7 @@ export const TABLE_DEFS = [
   { suffix: "practice-clients", sortKey: "clientId", action: "delete" },
   { suffix: "due-list", sortKey: "sk", action: "delete" },
   { suffix: "vat-payment-journeys", sortKey: "clientJourneyId", action: "delete" },
+  { suffix: "account-activity", sortKey: "activityKey", action: "delete" },
 ];
 
 /**

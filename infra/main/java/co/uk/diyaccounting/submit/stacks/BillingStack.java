@@ -860,7 +860,7 @@ public class BillingStack extends Stack {
         // Billing Webhook POST Lambda has been moved to the env-level BillingWebhookStack
         // (always available, independent of app deployments).
 
-        Lambda.appStackHealthAlarm(
+        Lambda.appStackErrorsAlarm(
                 this,
                 props.envName(),
                 props.resourceNamePrefix(),

@@ -51,16 +51,15 @@ class SecurityLakeStackTest {
         template.resourceCountIs("AWS::Glue::Table", 7);
         template.resourceCountIs("AWS::Lambda::Function", 1);
         template.resourceCountIs("AWS::Events::Rule", 1);
-        // The Lambda construct's two built-in health checks (Errors, log-error-line detection)
-        // plus the dedicated lifecycle-days-remaining alarm; the composite fanning the two health
-        // checks together is a separate resource type.
+        // The stack error alarm, the function's Errors alarm and the lifecycle-days-remaining
+        // alarm.
         template.resourceCountIs("AWS::CloudWatch::Alarm", 3);
-        template.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 1);
+        template.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
         // No SNS topic of its own - the security-findings topic is imported by ARN.
         template.resourceCountIs("AWS::SNS::Topic", 0);
 
         template.hasResourceProperties(
-                "AWS::Events::Rule", Match.objectLike(Map.of("ScheduleExpression", "cron(20 3 * * ? *)")));
+                "AWS::Events::Rule", Match.objectLike(Map.of("ScheduleExpression", "cron(20 1 * * ? *)")));
 
         // logs:DescribeLogGroups names no log group in its request, so IAM evaluates it against
         // the account's fixed log-group::log-stream: resource, never a group-name prefix.

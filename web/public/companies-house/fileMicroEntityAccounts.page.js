@@ -615,6 +615,9 @@ async function handleSubmitFiling() {
   hideStatus();
   const accountsFailure = await import("../lib/accounts-filing-failure.js");
   accountsFailure.clearAccountsFailure(document);
+  const heldFiling = await import("../lib/companies-house-held-filing.js");
+  document.getElementById("heldFiling").hidden = true;
+  const presenterHeaders = ownPresenter ? { "X-Presenter-Id": ownPresenter.id, "X-Presenter-Code": ownPresenter.code } : {};
   let submission;
   let govTestScenarioHeaders;
   try {
@@ -627,6 +630,17 @@ async function handleSubmitFiling() {
     console.error("Companies House accounts filing failed:", error);
     if (window.EntitlementStatus?.isBundleRefusal(error)) {
       window.EntitlementStatus.showPassNeeded("companiesHouse");
+      hideLoading();
+      return;
+    }
+    if (heldFiling.isFilingInProgress(error)) {
+      const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+        window.pollMicroEntityAccounts(submissionNumber, { ...govTestScenarioHeaders, ...presenterHeaders }),
+      );
+      hideStatus();
+      heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
+        document.getElementById("submitFilingBtn").click(),
+      );
       hideLoading();
       return;
     }
@@ -661,7 +675,6 @@ async function handleSubmitFiling() {
   );
   showView("resultView");
   try {
-    const presenterHeaders = ownPresenter ? { "X-Presenter-Id": ownPresenter.id, "X-Presenter-Code": ownPresenter.code } : {};
     await checkOutcome(submission, { ...govTestScenarioHeaders, ...presenterHeaders });
   } finally {
     hideLoading();
@@ -700,7 +713,8 @@ document.getElementById("dormant").addEventListener("change", toggleDormantField
 document.getElementById("includeAccountantsReport").addEventListener("change", window.accountsFormSections.showAccountantsReportFields);
 document.getElementById("useOwnPresenter").addEventListener("change", syncOwnPresenterFields);
 document.getElementById("backToFormBtn").addEventListener("click", () => showView("formView"));
-document.getElementById("submitFilingBtn").addEventListener("click", handleSubmitFiling);
+// One filing at a time: a second press while it is on its way does nothing.
+document.getElementById("submitFilingBtn").addEventListener("click", window.guardOnce(handleSubmitFiling, "submitFilingBtn"));
 document.getElementById("startAgainBtn").addEventListener("click", startAgain);
 document.getElementById("changeCompanyLink").addEventListener("click", (event) => {
   event.preventDefault();

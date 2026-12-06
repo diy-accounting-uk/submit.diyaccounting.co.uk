@@ -20,12 +20,11 @@ description: Check everything the business exposes publicly for keys in the rota
 
 **AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
 or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
-(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
-the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, last. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
 session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
-reports not live, run `scripts/aws-session.sh`. Ask the operator first for
-`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
-from memory.
+reports not live, run `scripts/aws-session.sh`. When an SSO profile
+is needed and its login has expired, run `aws sso login --sso-session diyaccounting` as its own
+command, then retry.
 
 This skill answers one question: does a key in the rotation set appear on a public surface? The
 inventory is section 2.1 and the formats are section 3.5 of
@@ -50,7 +49,7 @@ inventory is section 2.1 and the formats are section 3.5 of
 
 ## Steps
 
-1. Check the session profile: `scripts/sso-check.sh`. Prod reads go through the operator API and workflows. Ask the operator first before the `diya-submit-prod` SSO profile: `scripts/sso-check.sh diya-submit-prod`.
+1. Check the session profile: `scripts/sso-check.sh`. Prod reads go through the operator API and workflows. Then check the `diya-submit-prod` SSO profile: `scripts/sso-check.sh diya-submit-prod`.
 2. Prove a script change with `--no-values --limit 3`. This run reads no secret.
 3. Start the full run in the background. It takes about two and a half hours. Add `--with-hash-keys` only as
    the Rules say.

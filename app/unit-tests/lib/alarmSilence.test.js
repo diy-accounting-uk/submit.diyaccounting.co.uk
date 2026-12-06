@@ -161,7 +161,7 @@ describe("silenceDeployment", () => {
     expect(result.expiresAt).toBe("2026-09-06T12:00:00.000Z");
   });
 
-  test("disables actions on every alarm and composite alarm found under the deployment and check- prefixes", async () => {
+  test("disables actions on every alarm found under the deployment prefix", async () => {
     mockSsmSend.mockImplementation((command) => {
       if (command.constructor.name === "GetParameterCommand") return Promise.reject(parameterNotFound());
       return Promise.resolve({});
@@ -169,12 +169,13 @@ describe("silenceDeployment", () => {
     mockCloudWatchSend.mockImplementation((command) => {
       if (command.constructor.name === "DescribeAlarmsCommand") {
         if (command.input.AlarmNamePrefix === "claudeboa-") {
-          return Promise.resolve({ MetricAlarms: [{ AlarmName: "claudeboa-app-api-5xx" }], CompositeAlarms: [] });
-        }
-        if (command.input.AlarmNamePrefix === "check-claudeboa-") {
           return Promise.resolve({
-            MetricAlarms: [{ AlarmName: "check-claudeboa-app-hmrc-vat-return-post-errors" }],
-            CompositeAlarms: [{ AlarmName: "claudeboa-app-hmrc-stack-health" }],
+            MetricAlarms: [
+              { AlarmName: "claudeboa-app-api-5xx" },
+              { AlarmName: "claudeboa-app-hmrc-vat-return-post-errors" },
+              { AlarmName: "claudeboa-app-hmrc-stack-errors" },
+            ],
+            CompositeAlarms: [],
           });
         }
         return Promise.resolve({ MetricAlarms: [], CompositeAlarms: [] });
@@ -195,7 +196,7 @@ describe("silenceDeployment", () => {
       .filter((cmd) => cmd.constructor.name === "DisableAlarmActionsCommand");
     const disabledNames = disableCalls.flatMap((cmd) => cmd.input.AlarmNames);
     expect(disabledNames.sort()).toEqual(
-      ["check-claudeboa-app-hmrc-vat-return-post-errors", "claudeboa-app-api-5xx", "claudeboa-app-hmrc-stack-health"].sort(),
+      ["claudeboa-app-hmrc-vat-return-post-errors", "claudeboa-app-api-5xx", "claudeboa-app-hmrc-stack-errors"].sort(),
     );
   });
 

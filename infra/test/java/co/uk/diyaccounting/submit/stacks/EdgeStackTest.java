@@ -31,6 +31,11 @@ class EdgeStackTest {
     }
 
     private static EdgeStack synthEdgeStack(final String envName, final String originVerifySecretVersionId) {
+        return synthEdgeStack(envName, originVerifySecretVersionId, "111111111111");
+    }
+
+    private static EdgeStack synthEdgeStack(
+            final String envName, final String originVerifySecretVersionId, final String lakeAccount) {
         App app = new App();
         SubmitSharedNames sharedNames = SubmitSharedNames.forDocs();
 
@@ -57,7 +62,32 @@ class EdgeStackTest {
                         .edgeFunctionAssetPath("app/functions/edge")
                         .originVerifySecretVersionId(originVerifySecretVersionId)
                         .baseImageTag("latest")
+                        .lakeAccount(lakeAccount)
                         .build());
+    }
+
+    @Test
+    void accessLogsDeliveryWritesToItsOwnDestinationWhenTheLakeIsInThisAccount() {
+        Template template = Template.fromStack(synthEdgeStack("ci"));
+
+        template.resourceCountIs("AWS::Logs::DeliveryDestination", 1);
+        template.hasResourceProperties(
+                "AWS::Logs::Delivery",
+                Match.objectLike(
+                        Map.of("DeliveryDestinationArn", Match.objectLike(Map.of("Fn::GetAtt", Match.anyValue())))));
+    }
+
+    @Test
+    void accessLogsDeliveryNamesTheLakeAccountsDestinationWhenTheLakeIsInItsOwnAccount() {
+        Template template = Template.fromStack(synthEdgeStack("prod", "", "240256170924"));
+
+        template.resourceCountIs("AWS::Logs::DeliveryDestination", 0);
+        template.hasResourceProperties(
+                "AWS::Logs::Delivery",
+                Match.objectLike(Map.of(
+                        "DeliveryDestinationArn",
+                        "arn:aws:logs:us-east-1:240256170924:delivery-destination:"
+                                + SubmitSharedNames.forDocs().analytics.cfAccessLogsDeliveryDestinationName)));
     }
 
     @Test
@@ -442,8 +472,8 @@ class EdgeStackTest {
     void publicDeadlinesPathAnswersCorsForTheSpreadsheetsAndDiyaGlSitesWithTheApiSecurityHeaders() {
         Template template = Template.fromStack(synthEdgeStack());
         var policies = template.findResources("AWS::CloudFront::ResponseHeadersPolicy");
-        assertEquals(6, policies.size(), "custom response headers policies of one deployment");
-        template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 6);
+        assertEquals(7, policies.size(), "custom response headers policies of one deployment");
+        template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 7);
 
         String deadlinesPolicyId = null;
         Map<String, Object> deadlinesConfig = null;
@@ -559,7 +589,7 @@ class EdgeStackTest {
                                         Map.of("HeaderBehavior", "none"))))))));
         assertEquals(3600, EdgeStack.PUBLIC_REGISTER_CACHE_MAX_TTL_SECONDS);
         template.resourceCountIs("AWS::CloudFront::CachePolicy", 4);
-        template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 6);
+        template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 7);
 
         String deadlinesPolicyId = template.findResources("AWS::CloudFront::ResponseHeadersPolicy").entrySet().stream()
                 .filter(entry -> String.valueOf(((Map<String, Object>)
@@ -753,6 +783,46 @@ class EdgeStackTest {
                 Map.of("CacheBehaviors", Match.arrayWith(List.of(Match.objectLike(embedBehaviour))));
         template.hasResourceProperties(
                 "AWS::CloudFront::Distribution", Match.objectLike(Map.of("DistributionConfig", distribution)));
+    }
+
+    @Test
+    void testReportsAndDeveloperDocsAreServedWithNoindexAndTheWebSecurityHeaders() {
+        Template template = Template.fromStack(synthEdgeStack());
+        Map<String, Object> noindex = Map.of("Header", "X-Robots-Tag", "Value", "noindex", "Override", true);
+        Map<String, Object> config = Map.of(
+                "Name",
+                Match.stringLikeRegexp("-tests-docs-headers$"),
+                "CustomHeadersConfig",
+                Match.objectLike(Map.of("Items", Match.arrayWith(List.of(Match.objectLike(noindex))))),
+                "SecurityHeadersConfig",
+                Match.objectLike(Map.of(
+                        "ContentSecurityPolicy",
+                        Match.objectLike(Map.of(
+                                "ContentSecurityPolicy", Match.stringLikeRegexp(".*frame-ancestors 'none'; .*"))),
+                        "StrictTransportSecurity",
+                        Match.anyValue())));
+        template.hasResourceProperties(
+                "AWS::CloudFront::ResponseHeadersPolicy",
+                Match.objectLike(Map.of("ResponseHeadersPolicyConfig", Match.objectLike(config))));
+        String policyId = template.findResources(
+                        "AWS::CloudFront::ResponseHeadersPolicy",
+                        Match.objectLike(Map.of(
+                                "Properties",
+                                Map.of(
+                                        "ResponseHeadersPolicyConfig",
+                                        Match.objectLike(
+                                                Map.of("Name", Match.stringLikeRegexp("-tests-docs-headers$")))))))
+                .keySet()
+                .iterator()
+                .next();
+        for (String pathPattern : List.of("/tests/*", "/docs/*")) {
+            Map<String, Object> behaviour =
+                    Map.of("PathPattern", pathPattern, "ResponseHeadersPolicyId", Map.of("Ref", policyId));
+            Map<String, Object> distribution =
+                    Map.of("CacheBehaviors", Match.arrayWith(List.of(Match.objectLike(behaviour))));
+            template.hasResourceProperties(
+                    "AWS::CloudFront::Distribution", Match.objectLike(Map.of("DistributionConfig", distribution)));
+        }
     }
 
     @Test

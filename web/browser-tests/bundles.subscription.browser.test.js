@@ -274,6 +274,34 @@ test.describe("Bundles page trips to Stripe", () => {
   const recordedStages = async (page) => JSON.parse((await page.evaluate(() => sessionStorage.getItem("test.stages"))) || "[]");
   const SUBSCRIBED = [{ bundleId: "resident-vat", allocated: true, stripeSubscriptionId: "sub_test_1", stripeCustomerId: "cus_test_1" }];
 
+  test("a second press of Subscribe before the session check settles asks Stripe for one checkout", async ({ page }) => {
+    const holds = { checkout: hold() };
+    const requests = [];
+    await openBundles(page, "bundles.html", { holds, requests });
+    const subscribe = page.locator('button[data-subscribe][data-bundle-id="resident-vat"]').first();
+    await subscribe.evaluate((button) => {
+      button.click();
+      button.click();
+    });
+    await expect(subscribe).toBeDisabled();
+    await holds.checkout.arrived;
+    holds.checkout.open();
+    await page.waitForURL("**/stripe-stub.html");
+    expect(requests.filter(({ path }) => path === "/api/v1/billing/checkout")).toHaveLength(1);
+  });
+
+  test("Subscribe is given back, and no checkout asked for, when the checkout script cannot load", async ({ page }) => {
+    const requests = [];
+    await openBundles(page, "bundles.html", { requests });
+    await page.route("**/lib/stripe-checkout.js", (route) => route.abort());
+    const subscribe = page.locator('button[data-subscribe][data-bundle-id="resident-vat"]').first();
+
+    await subscribe.click();
+
+    await expect(subscribe).toBeEnabled();
+    expect(requests.filter(({ path }) => path === "/api/v1/billing/checkout")).toHaveLength(0);
+  });
+
   for (const [language, pagePath, words] of [
     [
       "English",

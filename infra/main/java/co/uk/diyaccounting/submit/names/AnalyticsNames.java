@@ -9,11 +9,17 @@ import co.uk.diyaccounting.submit.SubmitSharedNames;
 
 public class AnalyticsNames {
 
-    // Analytics lake, catalog and query resources
+    // Analytics lake, catalog and query resources. The two buckets are in the lake account, which
+    // is the primary account outside prod.
     public String analyticsLakeBucketName;
     public String analyticsResultsBucketName;
+    // The lake bucket in the primary account, which keeps its name until it is retired.
+    public String retiredLakeBucketName;
+    // The CloudFront standard logs delivery destination in the lake account's us-east-1.
+    public String cfAccessLogsDeliveryDestinationName;
     public String glueDatabaseName;
     public String athenaWorkGroupName;
+    public String pipelineVerifyRoleName;
     public String stateMachineName;
     public String activityEventsDeliveryStreamName;
     public String activityEventsDeliveryStreamLogGroupName;
@@ -35,11 +41,14 @@ public class AnalyticsNames {
 
     public AnalyticsNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
         this.envResourceNamePrefix = root.envResourceNamePrefix;
-        this.analyticsLakeBucketName = "%s-analytics-lake-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
+        this.analyticsLakeBucketName = "%s-analytics-lake-%s".formatted(root.envResourceNamePrefix, props.lakeAccount);
         this.analyticsResultsBucketName =
-                "%s-analytics-results-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
+                "%s-analytics-results-%s".formatted(root.envResourceNamePrefix, props.lakeAccount);
+        this.retiredLakeBucketName = "%s-analytics-lake-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
+        this.cfAccessLogsDeliveryDestinationName = "%s-cf-access-logs-dest".formatted(root.envResourceNamePrefix);
         this.glueDatabaseName = "%s_env_analytics".formatted(props.envName);
         this.athenaWorkGroupName = "%s-analytics".formatted(root.envResourceNamePrefix);
+        this.pipelineVerifyRoleName = "%s-pipeline-verify-role".formatted(root.envResourceNamePrefix);
         this.stateMachineName = "%s-analytics-nightly".formatted(root.envResourceNamePrefix);
         this.activityEventsDeliveryStreamName = "%s-activity-events".formatted(root.envResourceNamePrefix);
         this.activityEventsDeliveryStreamLogGroupName =

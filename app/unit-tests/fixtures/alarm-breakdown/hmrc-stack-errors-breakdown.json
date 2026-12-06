@@ -1,0 +1,16 @@
+{
+  "complete": true,
+  "windowStart": "2026-09-03T21:40:00.000Z",
+  "windowEnd": "2026-09-03T21:50:23.618Z",
+  "logGroupNames": ["/aws/lambda/prod-0f68ed8-app-hmrc-vat-return-get", "/aws/lambda/prod-0f68ed8-app-hmrc-vat-return-post"],
+  "functions": [
+    {
+      "functionName": "prod-0f68ed8-app-hmrc-vat-return-post",
+      "errorCount": 3,
+      "firstErrorAt": "2026-09-03T21:42:11.000Z",
+      "lastErrorAt": "2026-09-03T21:44:40.000Z",
+      "requestIds": ["8c1e2f4a-0d3b-4c5e-9f61-2a7b8c9d0e1f"],
+      "firstErrorMessage": "HMRC VAT return POST failed"
+    }
+  ]
+}

@@ -41,7 +41,7 @@ import { DeleteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { unmarshall } from "@aws-sdk/util-dynamodb";
 import { classifyActor } from "../app/lib/activityAlert.js";
 import { loadOperators } from "../app/lib/operators.js";
-import { HASH_PATTERN, buildIdentityMap, createContext, hashValue, mapLimit, rewriteHashes } from "./salt-rotate.js";
+import { HASH_PATTERN, buildIdentityMap, createContext, hashValue, mapLimit, readLakeAccountId, rewriteHashes } from "./salt-rotate.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WRITE_CONCURRENCY = 8;
@@ -626,6 +626,7 @@ export async function exportTables(context, runId) {
         new ExportTableToPointInTimeCommand({
           TableArn: context.tableArn(table),
           S3Bucket: context.resultsBucket,
+          S3BucketOwner: context.lakeAccount,
           S3Prefix: prefix,
           S3SseAlgorithm: "AES256",
           ExportFormat: "DYNAMODB_JSON",
@@ -695,11 +696,13 @@ async function createClearoutContext(envName) {
   };
   const liveStripe = envName === "prod" ? await readStripeClient("secret_key", "live") : null;
   const testStripe = await readStripeClient("test_secret_key", "test");
+  const lakeAccount = readLakeAccountId(envName);
 
   return {
     ...(await createContext(envName)),
     dynamo: new DynamoDBClient({ region }),
-    resultsBucket: `${envName}-env-analytics-results-${account}`,
+    lakeAccount,
+    resultsBucket: `${envName}-env-analytics-results-${lakeAccount}`,
     tableArn: (table) => `arn:aws:dynamodb:${region}:${account}:table/${envName}-env-${table}`,
     listOperatorEmails: () => loadOperators(),
     listLiveSubscriptions: async () => (liveStripe ? listSubscriptions(liveStripe) : []),

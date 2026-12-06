@@ -458,7 +458,7 @@ async function continuePeriodSubmission() {
   }
 }
 
-async function handleFormSubmission(event) {
+async function fileQuarterlyUpdate(event) {
   event.preventDefault();
 
   if (window.formErrors.reportMoneyProblems()) return;
@@ -577,6 +577,9 @@ async function handleFormSubmission(event) {
     }
   }
 }
+
+// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
+const handleFormSubmission = window.guardOnce(fileQuarterlyUpdate, "submitBtn");
 
 function displayResult(result) {
   const periodIdResult = document.getElementById("periodIdResult");

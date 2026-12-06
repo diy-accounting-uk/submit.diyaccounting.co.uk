@@ -10,6 +10,26 @@ import { buildHmrcEvent } from "@app/test-helpers/eventBuilders.js";
 import { setupTestEnv, parseResponseBody, setupFetchMock, mockHmrcSuccess, mockHmrcError } from "@app/test-helpers/mockHelpers.js";
 import { hmrcGrantHeader } from "@app/test-helpers/hmrcGrantTestDouble.js";
 
+// Each logger the handler creates records its calls, so a test can read the level a line went out at.
+const loggedCalls = vi.hoisted(() => []);
+vi.mock("@app/lib/logger.js", async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    createLogger: (bindings) => {
+      const real = original.createLogger(bindings);
+      const recorded = Object.create(real);
+      for (const level of ["debug", "info", "warn", "error", "fatal"]) {
+        recorded[level] = (entry, ...rest) => {
+          loggedCalls.push({ level, message: entry?.message });
+          return real[level](entry, ...rest);
+        };
+      }
+      return recorded;
+    },
+  };
+});
+
 vi.mock("@app/lib/mcpHmrcGrantAccess.js", async (importOriginal) =>
   (await import("@app/test-helpers/hmrcGrantTestDouble.js")).hmrcGrantAccessDouble(await importOriginal()),
 );
@@ -264,6 +284,20 @@ describe("hmrcVatReturnGet ingestHandler", () => {
     event.requestContext.http.path = "/api/v1/hmrc/vat/return";
     const response = await hmrcVatReturnGetHandler(event);
     expect(response.statusCode).toBe(200);
+  });
+
+  test("logs a period with no matching obligation at warn, which the log errors alarm does not count", async () => {
+    mockObligationsNotFound();
+    loggedCalls.length = 0;
+
+    const event = buildHmrcEvent({
+      queryStringParameters: { vrn: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END },
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcVatReturnGetHandler(event);
+    expect(response.statusCode).toBe(400);
+    const noObligation = loggedCalls.filter((call) => call.message === "No matching obligation found for date range");
+    expect(noObligation.map((call) => call.level)).toEqual(["warn"]);
   });
 
   test("returns 400 when no matching obligation found for period dates", async () => {

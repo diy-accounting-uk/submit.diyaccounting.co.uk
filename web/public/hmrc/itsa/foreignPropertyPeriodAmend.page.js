@@ -261,7 +261,7 @@ async function handleLoad() {
   await ensureAuthorizedThen({ action: "load", criteria: readCriteria() });
 }
 
-async function handleFormSubmission(event) {
+async function fileAmendment(event) {
   event.preventDefault();
   if (!window.formErrors.requireFields(requiredFields())) return;
   if (window.formErrors.reportMoneyProblems()) return;
@@ -281,6 +281,9 @@ async function handleFormSubmission(event) {
   }
   await ensureAuthorizedThen({ action: "submit", criteria, period });
 }
+
+// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
+const handleFormSubmission = window.guardOnce(fileAmendment, "submitBtn");
 
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", showSearchCriteria);
 

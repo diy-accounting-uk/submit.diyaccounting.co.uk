@@ -17,6 +17,29 @@ vi.mock("@aws-sdk/client-ssm", () => ({
   },
 }));
 
+const mockLogsSend = vi.fn();
+vi.mock("@aws-sdk/client-cloudwatch-logs", () => {
+  const command = (name) =>
+    class {
+      constructor(input) {
+        this.input = input;
+        this.name = name;
+      }
+    };
+  return {
+    CloudWatchLogsClient: class {
+      send(...args) {
+        return mockLogsSend(...args);
+      }
+    },
+    DescribeMetricFiltersCommand: command("DescribeMetricFilters"),
+    StartQueryCommand: command("StartQuery"),
+    GetQueryResultsCommand: command("GetQueryResults"),
+    StopQueryCommand: command("StopQuery"),
+  };
+});
+
+import { readFileSync } from "node:fs";
 import {
   escapeTelegramMarkdown,
   formatMessage,
@@ -263,6 +286,47 @@ describe("activityTelegramForwarder", () => {
       process.env = { ...originalEnv };
       vi.useRealTimers();
       vi.restoreAllMocks();
+    });
+
+    test("a stack error alarm's message names each function with its count, request id and message", async () => {
+      process.env.ENVIRONMENT_NAME = "prod";
+      const breakdown = JSON.parse(readFileSync("app/unit-tests/fixtures/alarm-breakdown/hmrc-stack-errors-breakdown.json", "utf8"));
+      const [entry] = breakdown.functions;
+      mockLogsSend.mockReset();
+      mockLogsSend.mockImplementation((command) => {
+        if (command.name === "DescribeMetricFilters") {
+          return Promise.resolve({ metricFilters: breakdown.logGroupNames.map((logGroupName) => ({ logGroupName })) });
+        }
+        if (command.name === "StartQuery") return Promise.resolve({ queryId: "q-1" });
+        const row = (at) => [
+          { field: "@timestamp", value: at.replace("T", " ").replace("Z", "") },
+          { field: "@log", value: `972912397388:/aws/lambda/${entry.functionName}` },
+          { field: "requestId", value: entry.requestIds[0] },
+          { field: "errorMessage", value: entry.firstErrorMessage },
+        ];
+        return Promise.resolve({
+          status: "Complete",
+          results: [row(entry.firstErrorAt), row("2026-09-03T21:43:00.000Z"), row(entry.lastErrorAt)],
+        });
+      });
+
+      await handler({
+        source: "aws.cloudwatch",
+        region: "eu-west-2",
+        detail: {
+          alarmName: "prod-0f68ed8-app-hmrc-stack-errors",
+          state: { value: "ALARM", timestamp: "2026-09-03T21:45:23.618+0000" },
+          previousState: { value: "OK" },
+          configuration: {
+            metrics: [
+              { metricStat: { period: 300, metric: { namespace: "Submit/LambdaLogs", name: "prod-0f68ed8-app-hmrc-stack-errors" } } },
+            ],
+          },
+        },
+      });
+
+      const expected = readFileSync("app/unit-tests/fixtures/alarm-breakdown/hmrc-stack-errors-telegram.txt", "utf8").trimEnd();
+      expect(JSON.parse(global.fetch.mock.calls[0][1].body).text).toBe(expected);
     });
 
     test("sends message to live channel for customer event", async () => {

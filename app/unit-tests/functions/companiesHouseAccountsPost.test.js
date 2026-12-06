@@ -6,6 +6,7 @@ import { describe, test, beforeEach, afterEach, expect, vi } from "vitest";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { buildLambdaEvent } from "@app/test-helpers/eventBuilders.js";
 import { setupTestEnv, parseResponseBody } from "@app/test-helpers/mockHelpers.js";
+import { submissionLockTable } from "@app/test-helpers/submissionLockTable.js";
 import {
   INVALID_COMPANY_AUTHENTICATION_CODE_MESSAGE,
   INVALID_COMPANY_AUTHENTICATION_CODE_REASON,
@@ -290,6 +291,57 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
     mockPostToGateway.mockResolvedValue({ ok: true, status: 200, data: "<GovTalkMessage>ack</GovTalkMessage>", headers: {}, duration: 1 });
     mockParseGatewayResponse.mockReturnValue({ errors: [], statuses: [], gatewayTimestamp: "2026-01-15T10:00:00Z", pollInterval: 1 });
     mockFilingHistory.mockResolvedValue(accountsHistory("2025-12-31", "2024-12-31"));
+  });
+
+  describe("one accounts filing for a company and period at a time", () => {
+    let table;
+
+    beforeEach(() => {
+      table = submissionLockTable();
+      mockSend.mockImplementation(async (cmd) => {
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        const lockAnswer = table.answer(cmd, lib);
+        if (lockAnswer) return lockAnswer;
+        if (cmd instanceof lib.QueryCommand) {
+          return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active", tokensGranted: 100, tokensConsumed: 0 }], Count: 1 };
+        }
+        return {};
+      });
+    });
+
+    test("a second filing while the first is with Companies House is refused with 409 and sends nothing", async () => {
+      expect((await companiesHouseAccountsPostHandler(buildEvent())).statusCode).toBe(201);
+      const second = await companiesHouseAccountsPostHandler(buildEvent());
+
+      expect(second.statusCode).toBe(409);
+      expect(parseResponseBody(second)).toMatchObject({ code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "00001A" });
+      expect(mockPostToGateway).toHaveBeenCalledTimes(1);
+      expect(mockAllocateSubmissionNumber).toHaveBeenCalledTimes(1);
+    });
+
+    test("the pending request names the lock, so the final status gives it back", async () => {
+      await companiesHouseAccountsPostHandler(buildEvent());
+      const lib = await import("@aws-sdk/lib-dynamodb");
+      const pending = mockSend.mock.calls
+        .map(([cmd]) => cmd)
+        .find((cmd) => cmd instanceof lib.UpdateCommand && cmd.input.Key.requestId === "00001A");
+      expect(pending.input.ExpressionAttributeValues[":data"].filingLockId).toBe("lock#ch#accounts#00000001#2025-12-31");
+    });
+
+    test("an envelope the gateway refuses gives the lock back, so the corrected filing can go", async () => {
+      mockParseGatewayResponse.mockReturnValueOnce({ errors: [{ code: "9999", text: "Envelope refused" }], statuses: [] });
+      expect((await companiesHouseAccountsPostHandler(buildEvent())).statusCode).toBe(500);
+      expect([...table.locks.values()][0].lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+
+      expect((await companiesHouseAccountsPostHandler(buildEvent())).statusCode).toBe(201);
+    });
+
+    test("accounts for another period are not refused", async () => {
+      expect((await companiesHouseAccountsPostHandler(buildEvent())).statusCode).toBe(201);
+      mockAllocateSubmissionNumber.mockResolvedValueOnce("00002B");
+      const other = buildAccountsBody({ periodStart: "2024-01-01", periodEnd: "2024-12-31" });
+      expect((await companiesHouseAccountsPostHandler(buildEvent({ body: other }))).statusCode).not.toBe(409);
+    });
   });
 
   test("generates the iXBRL, submits the envelope and returns the submission number", async () => {

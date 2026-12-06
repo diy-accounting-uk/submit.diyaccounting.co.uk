@@ -25,6 +25,7 @@ import { createLogger } from "../../lib/logger.js";
 import { alarmDeploymentSlug, resolveAlarmEnv } from "../../lib/alarmName.js";
 import { isDeploymentSilenced } from "../../lib/alarmSilence.js";
 import { readSecret, refreshAfterAuthFailure } from "../../lib/cachedSecret.js";
+import { breakdownForAlarmEvent, renderBreakdownForTelegram } from "../../lib/alarmBreakdown.js";
 
 const logger = createLogger({ source: "app/functions/ops/activityTelegramForwarder.js" });
 
@@ -281,6 +282,10 @@ export async function handler(event) {
   }
 
   const detail = resolveEventDetail(event);
+  if (event.source === "aws.cloudwatch") {
+    const breakdownLines = renderBreakdownForTelegram(await breakdownForAlarmEvent(event));
+    if (breakdownLines.length > 0) detail.summary = [detail.summary, ...breakdownLines].join("\n");
+  }
 
   logger.info({
     message: "Processing activity event for Telegram",

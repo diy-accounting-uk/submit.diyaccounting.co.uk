@@ -76,6 +76,29 @@ test("a refused presenter account says Companies House refused Submit's own cred
   );
 });
 
+test("a double press of Submit sends one filing, and the button is disabled from the press", async ({ page }) => {
+  await openPage(page);
+  const disabledOnPress = await page.evaluate(() => {
+    document.getElementById("companyAuthCode").value = "ABC123";
+    window.buildAccountsPayload = () => ({});
+    window.filingsSent = 0;
+    // Companies House is still taking the first filing when the second press lands.
+    window.submitMicroEntityAccounts = () => {
+      window.filingsSent += 1;
+      return new Promise(() => {});
+    };
+    const submit = document.getElementById("submitFilingBtn");
+    submit.click();
+    const disabled = submit.disabled;
+    submit.click();
+    return disabled;
+  });
+  expect(disabledOnPress).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.filingsSent)).toBe(1);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.filingsSent)).toBe(1);
+});
+
 test("a fault in Submit offers Help and the reference to quote", async ({ page }) => {
   await openPage(page);
   await page.evaluate(() => {

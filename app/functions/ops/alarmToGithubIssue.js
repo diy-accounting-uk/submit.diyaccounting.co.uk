@@ -32,7 +32,10 @@
 // itself, a CloudWatch Logs Insights query and an X-Ray trace search, both
 // pre-scoped to the alarm's evaluation window) rather than any log text,
 // metric value or table contents, because this repository is public and
-// only a signed-in operator can follow those links. See
+// only a signed-in operator can follow those links. A stack error alarm also
+// lists each function that logged the errors with its count and times (see
+// app/lib/alarmBreakdown.js); its request ids and messages go to the lake
+// and Telegram, never here. See
 // app/lib/alarmEvidence.js for the mapping from alarm to evidence and
 // app/lib/alarmWindow.js for the window calculation.
 //
@@ -43,14 +46,13 @@
 // comment or open, and a family issue is closed by a human, never by this
 // Lambda.
 
-import { CloudWatchClient, DescribeAlarmsCommand } from "@aws-sdk/client-cloudwatch";
 import { SSMClient, GetParameterCommand } from "@aws-sdk/client-ssm";
 import { createLogger } from "../../lib/logger.js";
 import { alarmFamilyKey, alarmDeploymentSlug, resolveAlarmEnv } from "../../lib/alarmName.js";
 import { isDeploymentSilenced } from "../../lib/alarmSilence.js";
 import { claimAlarmStateChange } from "../../data/dynamoDbAlarmIssueLockRepository.js";
-import { resolveAlarmEvidence, extractCompositeChildAlarms } from "../../lib/alarmEvidence.js";
-import { resolveTriggeringChildFunctionNames } from "../../lib/alarmCompositeState.js";
+import { resolveAlarmEvidence } from "../../lib/alarmEvidence.js";
+import { isStackErrorsAlarm, queryStackErrorBreakdown, renderBreakdownForIssue, stackFunctionNames } from "../../lib/alarmBreakdown.js";
 import { resolveAlarmWindow } from "../../lib/alarmWindow.js";
 import { buildAlarmConsoleLink, buildLogsInsightsLink, buildXRayTraceSearchLink } from "../../lib/consoleLinks.js";
 import { appendAutomationDisclosure } from "../../lib/gitHubHelpers.js";
@@ -159,36 +161,6 @@ export async function resolveDeploymentSlug({ alarmName, env }) {
   return slug;
 }
 
-/**
- * A "-stack-health" alarm is a composite with no metric of its own; its
- * children are named in its AlarmRule, and only the one(s) actually in
- * ALARM caused it to fire. Two DescribeAlarms calls: the composite's own
- * AlarmRule, then each child's current state (resolveTriggeringChildFunctionNames
- * in app/lib/alarmCompositeState.js, shared with scripts/resolve-alarm-evidence.mjs's
- * triage evidence so the two paths cannot disagree about which function fired).
- * Returns empty arrays and logs a warning rather than throwing, so a
- * DescribeAlarms failure widens the evidence to the deployment or
- * environment prefix (see alarmEvidence.js rules 15/16) instead of failing
- * issue creation.
- */
-export async function resolveCompositeChildAlarmState({ region, alarmName }) {
-  try {
-    const cloudwatchClient = new CloudWatchClient({ region });
-    const result = await cloudwatchClient.send(new DescribeAlarmsCommand({ AlarmNames: [alarmName], AlarmTypes: ["CompositeAlarm"] }));
-    const alarmRule = result.CompositeAlarms?.[0]?.AlarmRule;
-    const children = extractCompositeChildAlarms(alarmRule);
-    const triggeringChildFunctionNames = await resolveTriggeringChildFunctionNames({ children, region });
-    return { childFunctionNames: children.map((child) => child.functionName), triggeringChildFunctionNames };
-  } catch (error) {
-    logger.warn({
-      message: "Failed to resolve composite alarm's child function names, widening evidence links",
-      alarmName,
-      error: error.message,
-    });
-    return { childFunctionNames: [], triggeringChildFunctionNames: [] };
-  }
-}
-
 export function buildIssueTitle(alarmName) {
   return `[ALARM] ${alarmName}`;
 }
@@ -196,6 +168,11 @@ export function buildIssueTitle(alarmName) {
 function renderLogGroupList(evidence) {
   const triggering = new Set(evidence.triggeringLogGroupNamePrefixes || []);
   return evidence.logGroupNamePrefixes.map((name) => (triggering.has(name) ? `\`${name}\` (triggering)` : `\`${name}\``)).join(", ");
+}
+
+function withBreakdownSection(text, breakdown) {
+  const section = renderBreakdownForIssue(breakdown);
+  return section ? `${text}\n\n${section}` : text;
 }
 
 function renderEvidenceSection({ alarmConsoleLink, logsInsightsLink, xrayLink, evidence }) {
@@ -250,6 +227,7 @@ export function buildIssueBody({
   liveDeployment,
   window,
   evidence,
+  breakdown,
   links,
 }) {
   const headerLines = ["## CloudWatch alarm state change", "", `**Alarm:** ${alarmName}`];
@@ -270,11 +248,11 @@ export function buildIssueBody({
     evidence,
   });
 
-  const body = `${headerLines.join("\n")}
+  const body = `${withBreakdownSection(headerLines.join("\n"), breakdown)}
 
 ${evidenceSection}
 
-Every link needs a signed-in AWS session. Nothing from the logs is copied here.`;
+Every link needs a signed-in AWS session. No log line is copied here.`;
 
   return appendAutomationDisclosure(body);
 }
@@ -290,6 +268,7 @@ export function buildCommentBody({
   liveDeployment,
   window,
   evidence,
+  breakdown,
   links,
 }) {
   const reasonSuffix = reason ? ` (${reason})` : "";
@@ -310,7 +289,7 @@ export function buildCommentBody({
     evidence,
   });
 
-  const body = `${headerLines.join("\n")}
+  const body = `${withBreakdownSection(headerLines.join("\n"), breakdown)}
 
 ${evidenceSection}`;
 
@@ -434,16 +413,24 @@ export async function handler(event) {
   const liveDeployment = await resolveDeploymentSlug({ alarmName: undefined, env });
   const deploymentLive = Boolean(deployment) && liveDeployment === deployment;
 
-  const compositeChildAlarmState = familyKey.endsWith("-stack-health")
-    ? await resolveCompositeChildAlarmState({ region: alarm.region, alarmName: alarm.alarmName })
-    : { childFunctionNames: [], triggeringChildFunctionNames: [] };
-  const { childFunctionNames: compositeChildFunctionNames, triggeringChildFunctionNames } = compositeChildAlarmState;
-
   const window = resolveAlarmWindow({
     reasonData: alarm.reasonData,
     timestamp: alarm.timestamp,
     periodSeconds: alarm.periodSeconds,
   });
+
+  const breakdown = isStackErrorsAlarm(alarm.alarmName)
+    ? await queryStackErrorBreakdown({
+        region: alarm.region,
+        metricName: alarm.metricName || alarm.alarmName,
+        ...(alarm.namespace ? { namespace: alarm.namespace } : {}),
+        startIso: window.startIso,
+        endIso: window.endIso,
+      })
+    : null;
+  if (breakdown?.error) {
+    logger.warn({ message: "Stack error alarm breakdown incomplete", alarmName: alarm.alarmName, error: breakdown.error });
+  }
 
   const evidence = resolveAlarmEvidence({
     alarmName: alarm.alarmName,
@@ -453,8 +440,8 @@ export async function handler(event) {
     namespace: alarm.namespace,
     metricName: alarm.metricName,
     dimensions: alarm.dimensions,
-    compositeChildFunctionNames,
-    triggeringChildFunctionNames,
+    stackFunctionNames: breakdown ? stackFunctionNames(breakdown.logGroupNames) : [],
+    triggeringFunctionNames: breakdown ? breakdown.functions.map((entry) => entry.functionName) : [],
   });
 
   const links = {
@@ -486,6 +473,7 @@ export async function handler(event) {
     liveDeployment,
     window,
     evidence,
+    breakdown,
     links,
   };
 

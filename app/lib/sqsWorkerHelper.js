@@ -67,7 +67,7 @@ class SqsRecordParseError extends Error {}
  *   name) the extracted user id is stored under; some callers read it back as "userId"
  * @param {(payload: any, ids: {userId: string, requestId: string, traceparent: string, correlationId: string}) => Promise<void>} options.processRecord
  *   - the caller's business logic for one record, including any success/failure persistence
- * @param {(error: Error, ids: {userId: string, requestId: string, traceparent: string, correlationId: string}) => Promise<void>} [options.onTerminalError]
+ * @param {(error: Error, ids: {userId: string, requestId: string, traceparent: string, correlationId: string, payload: any}) => Promise<void>} [options.onTerminalError]
  *   - called for a terminal error under the "classify" policy, after logging; required when errorPolicy is "classify"
  */
 export async function processSqsRecords(
@@ -84,6 +84,7 @@ export async function processSqsRecords(
     let requestId;
     let traceparent;
     let correlationId;
+    let payload;
     try {
       let body;
       try {
@@ -95,6 +96,7 @@ export async function processSqsRecords(
       requestId = body.requestId;
       traceparent = body.traceparent;
       correlationId = body.correlationId;
+      payload = body.payload;
 
       if (!requestId || !userId) {
         logger.error({
@@ -156,7 +158,7 @@ export async function processSqsRecords(
         [userContextKey]: userId,
         requestId,
       });
-      await onTerminalError(error, { userId, requestId, traceparent, correlationId });
+      await onTerminalError(error, { userId, requestId, traceparent, correlationId, payload });
       // Do not re-throw terminal errors to avoid infinite SQS retry loops
     }
   }

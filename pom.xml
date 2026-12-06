@@ -18,7 +18,7 @@
 
     <properties>
         <baseUrl>/</baseUrl>
-        <cdk.version>2.275.0</cdk.version>
+        <cdk.version>2.278.0</cdk.version>
         <immutables.version>2.12.3</immutables.version>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
@@ -30,7 +30,7 @@
             <dependency>
                 <groupId>com.fasterxml.jackson</groupId>
                 <artifactId>jackson-bom</artifactId>
-                <version>2.22.4</version>
+                <version>2.23.0</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -52,14 +52,14 @@
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>bom</artifactId>
-                <version>2.57.6</version>
+                <version>2.59.11</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>org.apache.httpcomponents.core5</groupId>
                 <artifactId>httpcore5</artifactId>
-                <version>5.4.4</version>
+                <version>5.5</version>
             </dependency>
             <dependency>
                 <groupId>org.immutables</groupId>
@@ -79,12 +79,12 @@
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>lambda</artifactId>
-                <version>2.57.6</version>
+                <version>2.59.11</version>
             </dependency>
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>s3</artifactId>
-                <version>2.57.6</version>
+                <version>2.59.11</version>
             </dependency>
             <dependency>
                 <groupId>software.constructs</groupId>
@@ -156,7 +156,7 @@
         <dependency>
             <groupId>io.github.cdklabs</groupId>
             <artifactId>cdknag</artifactId>
-            <version>3.0.2</version>
+            <version>3.1.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -202,7 +202,7 @@
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
-                <version>3.10.4</version>
+                <version>3.12.0</version>
                 <configuration>
                     <java>
                         <includes>
@@ -408,7 +408,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
-                <version>3.6.4</version>
+                <version>3.7.0</version>
                 <executions>
                     <execution>
                         <id>generate-swagger-docs</id>
@@ -427,7 +427,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>versions-maven-plugin</artifactId>
-                <version>2.23.0</version>
+                <version>2.25.3</version>
             </plugin>
             <!-- Not bound to a lifecycle phase, so a plain build is unaffected: the sbom workflow
                  invokes it explicitly with ./mvnw org.cyclonedx:cyclonedx-maven-plugin:makeBom -->
@@ -507,7 +507,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>3.6.2</version>
+                        <version>3.8.0</version>
                         <executions>
                             <execution>
                                 <id>attach-variants</id>
@@ -576,7 +576,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>3.6.2</version>
+                        <version>3.8.0</version>
                         <executions>
                             <execution>
                                 <id>attach-application</id>
@@ -630,7 +630,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>3.6.2</version>
+                        <version>3.8.0</version>
                         <executions>
                             <execution>
                                 <id>attach-environment</id>
@@ -684,7 +684,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>3.6.2</version>
+                        <version>3.8.0</version>
                         <executions>
                             <execution>
                                 <id>attach-backup</id>
@@ -738,7 +738,7 @@
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>3.6.2</version>
+                        <version>3.8.0</version>
                         <executions>
                             <execution>
                                 <id>attach-cost</id>
@@ -752,6 +752,60 @@
                                             <file>${project.build.directory}/submit-cost.jar</file>
                                             <type>jar</type>
                                             <classifier>submit-cost</classifier>
+                                        </artifact>
+                                    </artifacts>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>cdk-lake</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.2.0</version>
+                        <executions>
+                            <execution>
+                                <id>retag-lake</id>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <phase>verify</phase>
+                                <configuration>
+                                    <target>
+                                        <copy file="${project.build.directory}/${project.build.finalName}-dist.jar" tofile="${project.build.directory}/submit-lake.jar"></copy>
+                                        <jar jarfile="${project.build.directory}/submit-lake.jar" update="true" zip64Mode="as-needed">
+                                            <manifest>
+                                                <attribute name="Main-Class" value="co.uk.diyaccounting.submit.SubmitLake"></attribute>
+                                            </manifest>
+                                        </jar>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.2</version>
+                        <executions>
+                            <execution>
+                                <id>attach-lake</id>
+                                <goals>
+                                    <goal>attach-artifact</goal>
+                                </goals>
+                                <phase>verify</phase>
+                                <configuration>
+                                    <artifacts>
+                                        <artifact>
+                                            <file>${project.build.directory}/submit-lake.jar</file>
+                                            <type>jar</type>
+                                            <classifier>submit-lake</classifier>
                                         </artifact>
                                     </artifacts>
                                 </configuration>

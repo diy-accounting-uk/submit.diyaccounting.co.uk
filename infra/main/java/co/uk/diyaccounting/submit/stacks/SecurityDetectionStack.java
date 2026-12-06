@@ -6,11 +6,11 @@
 // spotless:off
 // @capability OPS-122 Provision the Security Detection stack
 // - **Use when:** environment-level CloudWatch alarms for scan detection and data-theft detection need synthesizing.
-// - **Does:** SecurityDetectionStack creates environment-level CloudWatch alarms for scan detection and data-theft detection, built on the CloudTrail DynamoDB data events ObservabilityStack already collects. It imports, rather than creates, that stack's CloudTrail log group and security-findings SNS topic by naming convention, so it deploys and destroys independently.
+// - **Does:** SecurityDetectionStack creates environment-level CloudWatch alarms for scan detection, data-theft detection and the CIS CloudWatch controls. Each detector is an EventBridge rule on the default bus that writes the CloudTrail events it counts to one detections log group, and a metric filter and alarm on that group. It imports the log group and the security-findings SNS topic ObservabilityStack creates by naming convention, so it deploys and destroys independently.
 // - **Run:** `npm run cdk:synth-environment`
 // - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStack.java`
-// - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStackTest.java
-// - **Keywords:** security detection stack, scan detection alarm, data theft alarm, cloudtrail data events
+// - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStackTest.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CloudTrailDetectionCoverageTest.java
+// - **Keywords:** security detection stack, scan detection alarm, data theft alarm, cloudtrail data events, eventbridge detection rules
 // - **Related:** OPS-117, OPS-121, OPS-73
 // @end-capability
 // spotless:on
@@ -21,6 +21,7 @@ import static co.uk.diyaccounting.submit.utils.Kind.infof;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.immutables.value.Value;
@@ -33,7 +34,11 @@ import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
 import software.amazon.awscdk.services.cloudwatch.Metric;
 import software.amazon.awscdk.services.cloudwatch.TreatMissingData;
 import software.amazon.awscdk.services.cloudwatch.actions.SnsAction;
+import software.amazon.awscdk.services.events.CfnRule;
+import software.amazon.awscdk.services.events.EventPattern;
+import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.logs.FilterPattern;
+import software.amazon.awscdk.services.logs.IFilterPattern;
 import software.amazon.awscdk.services.logs.ILogGroup;
 import software.amazon.awscdk.services.logs.LogGroup;
 import software.amazon.awscdk.services.logs.MetricFilter;
@@ -42,13 +47,15 @@ import software.amazon.awscdk.services.sns.Topic;
 import software.constructs.Construct;
 
 /**
- * Environment-level detection alarms for issue #9 (scan detection) and issue #10 (data theft
- * detection), built on the CloudTrail DynamoDB data events ObservabilityStack already collects.
+ * Environment-level detection alarms: scan and data-theft detection on the customer tables, the
+ * secret unexpected-read alarms, and the CIS CloudWatch controls, built on the CloudTrail events
+ * ObservabilityStack's trail records.
  *
- * <p>This stack does not create its own CloudTrail trail or SNS topic: it imports the trail's
- * CloudWatch Logs group and the security-findings topic ObservabilityStack creates, by the same
- * deterministic naming convention ObservabilityStack uses, so it can be deployed and destroyed
- * independently of that stack while still depending on it for deployment ordering.
+ * <p>Each detector is an EventBridge rule whose pattern selects the CloudTrail events its metric
+ * filter counts, writing them to the detections log group, and a metric filter and alarm on that
+ * group. This stack does not create the log group or the SNS topic: it imports both by the
+ * deterministic names ObservabilityStack uses, so it can be deployed and destroyed independently
+ * of that stack while still depending on it for deployment ordering.
  */
 public class SecurityDetectionStack extends Stack {
 
@@ -82,10 +89,6 @@ public class SecurityDetectionStack extends Stack {
         @Override
         SubmitSharedNames sharedNames();
 
-        // Must match the value passed to ObservabilityStack so the CloudTrail log group name
-        // this stack imports resolves to the same log group ObservabilityStack's trail writes to.
-        String cloudTrailLogGroupPrefix();
-
         static ImmutableSecurityDetectionStackProps.Builder builder() {
             return ImmutableSecurityDetectionStackProps.builder();
         }
@@ -107,12 +110,17 @@ public class SecurityDetectionStack extends Stack {
             return;
         }
 
-        // Import the CloudTrail log group ObservabilityStack creates. Naming must match
-        // ObservabilityStack's cloudTrailLogGroupName exactly: "%s%s-cloud-trail".
-        String cloudTrailLogGroupName =
-                "%s%s-cloud-trail".formatted(props.cloudTrailLogGroupPrefix(), props.resourceNamePrefix());
-        ILogGroup cloudTrailLogGroup = LogGroup.fromLogGroupName(
-                this, props.resourceNamePrefix() + "-DetectionCloudTrailGroup", cloudTrailLogGroupName);
+        // Every detector reads one log group, which only EventBridge writes to: each detector has
+        // a rule on the default bus whose pattern selects the CloudTrail events its metric filter
+        // counts, so the group holds matched events and nothing else. Each event arrives as an
+        // EventBridge envelope with the CloudTrail record under "detail", which is why every
+        // filter pattern below is rewritten onto $.detail by detailFilterPattern. ObservabilityStack creates
+        // the group and the one resource policy that lets EventBridge write to it.
+        String detectionsLogGroupName = props.sharedNames().observability.securityDetectionsLogGroupName;
+        ILogGroup detectionsLogGroup = LogGroup.fromLogGroupName(
+                this, props.resourceNamePrefix() + "-DetectionsGroup", detectionsLogGroupName);
+        String detectionsLogGroupArn = "arn:aws:logs:%s:%s:log-group:%s"
+                .formatted(this.getRegion(), this.getAccount(), detectionsLogGroupName);
 
         // Import the security-findings SNS topic ObservabilityStack creates. Naming must match
         // ObservabilityStack's securityFindingsTopic topicName exactly: "%s-security-findings".
@@ -121,16 +129,7 @@ public class SecurityDetectionStack extends Stack {
         ITopic securityFindingsTopic = Topic.fromTopicArn(
                 this, props.resourceNamePrefix() + "-DetectionSecurityFindingsTopic", securityFindingsTopicArn);
 
-        // Customer data tables in scope for data-theft detection (PLAN_ISSUE_10 acceptance
-        // criterion 1): receipts, bundles, passes, subscriptions, hmrc-api-requests. Excludes
-        // the async-request and bundle-capacity tables, which hold operational state rather than
-        // customer records.
-        List<String> customerTableNames = List.of(
-                props.sharedNames().data.receiptsTableName,
-                props.sharedNames().data.bundlesTableName,
-                props.sharedNames().data.passesTableName,
-                props.sharedNames().data.subscriptionsTableName,
-                props.sharedNames().data.hmrcApiRequestsTableName);
+        List<String> customerTableNames = props.sharedNames().data.customerTableNames;
 
         String tableNameClause = customerTableNames.stream()
                 .map(tableName -> "$.requestParameters.tableName = \"%s\"".formatted(tableName))
@@ -146,8 +145,8 @@ public class SecurityDetectionStack extends Stack {
         // ----------------------------------------------------------------------------------
         String scanMetricName = "DynamoDbCustomerTableScan";
         MetricFilter.Builder.create(this, props.resourceNamePrefix() + "-DynamoDbScanMetricFilter")
-                .logGroup(cloudTrailLogGroup)
-                .filterPattern(FilterPattern.literal(
+                .logGroup(detectionsLogGroup)
+                .filterPattern(detailFilterPattern(
                         "{ ($.eventSource = \"dynamodb.amazonaws.com\") && ($.eventName = \"Scan\") && (%s) }"
                                 .formatted(tableNameClause)))
                 .metricNamespace("Submit/Security")
@@ -180,8 +179,8 @@ public class SecurityDetectionStack extends Stack {
         // ----------------------------------------------------------------------------------
         String getItemMetricName = "DynamoDbCustomerTableGetItem";
         MetricFilter.Builder.create(this, props.resourceNamePrefix() + "-DynamoDbGetItemMetricFilter")
-                .logGroup(cloudTrailLogGroup)
-                .filterPattern(FilterPattern.literal(
+                .logGroup(detectionsLogGroup)
+                .filterPattern(detailFilterPattern(
                         "{ ($.eventSource = \"dynamodb.amazonaws.com\") && ($.eventName = \"GetItem\") && (%s) }"
                                 .formatted(tableNameClause)))
                 .metricNamespace("Submit/Security")
@@ -241,15 +240,15 @@ public class SecurityDetectionStack extends Stack {
         String proofRoleName = "submit-%s-proof-role".formatted(props.envName());
         String saltReadMetricName = "SaltSecretUnexpectedRead";
         MetricFilter.Builder.create(this, props.resourceNamePrefix() + "-SaltSecretReadMetricFilter")
-                .logGroup(cloudTrailLogGroup)
-                .filterPattern(FilterPattern.literal(
-                        ("{ ($.eventSource = \"secretsmanager.amazonaws.com\") && ($.eventName = \"GetSecretValue\")"
-                                        + " && ($.requestParameters.secretId = \"*user-sub-hash-salt*\")"
-                                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s-*\")"
-                                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\")"
-                                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\")"
-                                        + " && ($.userAgent != \"*app/%s*\") }")
-                                .formatted(props.envName(), deploymentRoleName, proofRoleName, TEST_USER_PURGE_APP_ID)))
+                .logGroup(detectionsLogGroup)
+                .filterPattern(detailFilterPattern(("{ ($.eventSource = \"secretsmanager.amazonaws.com\")"
+                                + " && ($.eventName = \"GetSecretValue\")"
+                                + " && ($.requestParameters.secretId = \"*user-sub-hash-salt*\")"
+                                + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s-*\")"
+                                + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\")"
+                                + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\")"
+                                + " && ($.userAgent != \"*app/%s*\") }")
+                        .formatted(props.envName(), deploymentRoleName, proofRoleName, TEST_USER_PURGE_APP_ID)))
                 .metricNamespace("Submit/Security")
                 .metricName(saltReadMetricName)
                 .metricValue("1")
@@ -284,13 +283,13 @@ public class SecurityDetectionStack extends Stack {
         // ----------------------------------------------------------------------------------
         String emailHashReadMetricName = "EmailHashSecretUnexpectedRead";
         MetricFilter.Builder.create(this, props.resourceNamePrefix() + "-EmailHashSecretReadMetricFilter")
-                .logGroup(cloudTrailLogGroup)
-                .filterPattern(FilterPattern.literal(
-                        ("{ ($.eventSource = \"secretsmanager.amazonaws.com\") && ($.eventName = \"GetSecretValue\")"
-                                        + " && ($.requestParameters.secretId = \"*email-hash-secret*\")"
-                                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s-*\")"
-                                        + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\") }")
-                                .formatted(props.envName(), deploymentRoleName)))
+                .logGroup(detectionsLogGroup)
+                .filterPattern(detailFilterPattern(("{ ($.eventSource = \"secretsmanager.amazonaws.com\")"
+                                + " && ($.eventName = \"GetSecretValue\")"
+                                + " && ($.requestParameters.secretId = \"*email-hash-secret*\")"
+                                + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s-*\")"
+                                + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\") }")
+                        .formatted(props.envName(), deploymentRoleName)))
                 .metricNamespace("Submit/Security")
                 .metricName(emailHashReadMetricName)
                 .metricValue("1")
@@ -316,12 +315,53 @@ public class SecurityDetectionStack extends Stack {
                 .build();
         emailHashSecretUnexpectedReadAlarm.addAlarmAction(new SnsAction(securityFindingsTopic));
 
+        // The rules that feed the four filters above. The DynamoDB calls are data events, which
+        // reach a rule in the ENABLED state when the trail logs them; GetSecretValue is a
+        // read-only management event.
+        Map<String, Object> customerTables = Map.of("tableName", customerTableNames);
+        detectionRule(
+                props.resourceNamePrefix(),
+                "customer-table-scan",
+                Map.of(
+                        "eventSource",
+                        List.of("dynamodb.amazonaws.com"),
+                        "eventName",
+                        List.of("Scan"),
+                        "requestParameters",
+                        customerTables),
+                false,
+                detectionsLogGroupArn);
+        detectionRule(
+                props.resourceNamePrefix(),
+                "customer-table-getitem",
+                Map.of(
+                        "eventSource",
+                        List.of("dynamodb.amazonaws.com"),
+                        "eventName",
+                        List.of("GetItem"),
+                        "requestParameters",
+                        customerTables),
+                false,
+                detectionsLogGroupArn);
+        detectionRule(
+                props.resourceNamePrefix(),
+                "salt-secret-read",
+                secretReadDetail("*user-sub-hash-salt*"),
+                true,
+                detectionsLogGroupArn);
+        detectionRule(
+                props.resourceNamePrefix(),
+                "email-hash-secret-read",
+                secretReadDetail("*email-hash-secret*"),
+                true,
+                detectionsLogGroupArn);
+
         // ----------------------------------------------------------------------------------
         // The fourteen CIS AWS Foundations Benchmark CloudWatch log metric filter controls
         // (CIS CloudWatch.1 through .14), each a metric filter plus an any-occurrence alarm on
-        // the same CloudTrail log group, following the shape above. The trail already records
-        // global service events, so IAM, and other global-service activity is visible here even
-        // though the trail itself is single-region.
+        // the detections log group, following the shape above. Global services (IAM, console
+        // sign-in) deliver their events to EventBridge in us-east-1, where ObservabilityUE1Stack
+        // repeats each CIS rule and forwards its matches to this Region's default bus.
         // ----------------------------------------------------------------------------------
         String cisDeploymentRoleName = "submit-%s-deployment-role".formatted(props.envName());
         String cisGithubActionsRoleName = "submit-%s-github-actions-role".formatted(props.envName());
@@ -396,8 +436,8 @@ public class SecurityDetectionStack extends Stack {
             }
 
             MetricFilter.Builder.create(this, props.resourceNamePrefix() + "-Cis" + control.name() + "MetricFilter")
-                    .logGroup(cloudTrailLogGroup)
-                    .filterPattern(FilterPattern.literal(filterPatternStr))
+                    .logGroup(detectionsLogGroup)
+                    .filterPattern(detailFilterPattern(filterPatternStr))
                     .metricNamespace("Submit/Security")
                     .metricName(metricName)
                     .metricValue("1")
@@ -419,6 +459,12 @@ public class SecurityDetectionStack extends Stack {
                     .treatMissingData(TreatMissingData.NOT_BREACHING)
                     .build();
             cisAlarm.addAlarmAction(new SnsAction(securityFindingsTopic));
+            detectionRule(
+                    props.resourceNamePrefix(),
+                    "cis-" + control.slug(),
+                    control.detail(),
+                    control.countsReads(),
+                    detectionsLogGroupArn);
         }
 
         infof(
@@ -426,6 +472,49 @@ public class SecurityDetectionStack extends Stack {
                         + " and email hash secret unexpected-read alarms, and the fourteen CIS CloudWatch metric"
                         + " filter controls, all wired to the security-findings topic",
                 this.getNode().getId());
+    }
+
+    /** The EventBridge rule name for a detector: {@code <prefix>-detect-<slug>}. */
+    public static String detectionRuleName(String resourceNamePrefix, String slug) {
+        return "%s-detect-%s".formatted(resourceNamePrefix, slug);
+    }
+
+    private static Map<String, Object> secretReadDetail(String secretIdWildcard) {
+        return Map.of(
+                "eventSource",
+                List.of("secretsmanager.amazonaws.com"),
+                "eventName",
+                List.of("GetSecretValue"),
+                "requestParameters",
+                Map.of("secretId", List.of(Map.of("wildcard", secretIdWildcard))));
+    }
+
+    // A rule on the default bus whose matched events go to the detections log group. The target
+    // is set on the L1 rule so that CDK adds no log group resource policy per rule: the account
+    // has ten per Region, and ObservabilityStack's one policy covers every rule.
+    private void detectionRule(
+            String resourceNamePrefix,
+            String slug,
+            Map<String, Object> detail,
+            boolean countsReads,
+            String detectionsLogGroupArn) {
+        Rule rule = Rule.Builder.create(this, resourceNamePrefix + "-Detect-" + slug)
+                .ruleName(detectionRuleName(resourceNamePrefix, slug))
+                .description("CloudTrail events the " + slug + " security metric filter counts")
+                .eventPattern(EventPattern.builder().detail(detail).build())
+                .build();
+        CfnRule cfnRule = (CfnRule) rule.getNode().getDefaultChild();
+        cfnRule.setTargets(List.of(CfnRule.TargetProperty.builder()
+                .id("detections-log-group")
+                .arn(detectionsLogGroupArn)
+                .build()));
+        if (countsReads) {
+            cfnRule.setState("ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS");
+        }
+    }
+
+    private static IFilterPattern detailFilterPattern(String cloudTrailRecordPattern) {
+        return FilterPattern.literal(cloudTrailRecordPattern.replace("$.", "$.detail."));
     }
 
     // Builds the "exclude these role name patterns, unless the event isn't an AssumedRole at
@@ -438,10 +527,22 @@ public class SecurityDetectionStack extends Stack {
         return " && (($.userIdentity.type != \"AssumedRole\") || (%s))".formatted(negatedPatterns);
     }
 
-    /** One CIS AWS Foundations Benchmark CloudWatch log metric filter control. */
-    private record CisControl(String name, String slug, String description, String filterPattern) {}
+    /**
+     * One CIS AWS Foundations Benchmark CloudWatch log metric filter control. {@code detail} is the
+     * EventBridge pattern on the CloudTrail record that selects every event the filter can count;
+     * the filter keeps its exclusions. {@code countsReads} marks a control whose events include
+     * read-only management events, which reach a rule only in the
+     * ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS state.
+     */
+    public record CisControl(
+            String name,
+            String slug,
+            String description,
+            String filterPattern,
+            Map<String, Object> detail,
+            boolean countsReads) {}
 
-    private static final List<CisControl> CIS_CONTROLS = List.of(
+    public static final List<CisControl> CIS_CONTROLS = List.of(
             new CisControl(
                     "UnauthorizedApiCalls",
                     "unauthorized-api-calls",
@@ -453,18 +554,26 @@ public class SecurityDetectionStack extends Stack {
                     // account does not use, so they are excluded too.
                     "{ (($.errorCode = \"*UnauthorizedAccess*\") || ($.errorCode = \"AccessDenied*\"))"
                             + " && ($.eventSource != \"uxc.amazonaws.com\")"
-                            + " && (($.userIdentity.type != \"AssumedRole\") || ($.userIdentity.sessionContext.sessionIssuer.userName != \"AWSServiceRoleFor*\")) }"),
+                            + " && (($.userIdentity.type != \"AssumedRole\") || ($.userIdentity.sessionContext.sessionIssuer.userName != \"AWSServiceRoleFor*\")) }",
+                    Map.of(
+                            "errorCode",
+                            List.of(Map.of("wildcard", "*UnauthorizedAccess*"), Map.of("prefix", "AccessDenied"))),
+                    true),
             new CisControl(
                     "ConsoleSigninWithoutMfa",
                     "console-signin-without-mfa",
                     "CIS CloudWatch.2: a console sign-in was made without MFA",
-                    "{ ($.eventName = \"ConsoleLogin\") && ($.additionalEventData.MFAUsed != \"Yes\") && ($.userIdentity.type = \"IAMUser\") }"),
+                    "{ ($.eventName = \"ConsoleLogin\") && ($.additionalEventData.MFAUsed != \"Yes\") && ($.userIdentity.type = \"IAMUser\") }",
+                    Map.of("eventName", List.of("ConsoleLogin"), "userIdentity", Map.of("type", List.of("IAMUser"))),
+                    false),
             new CisControl(
                     "RootAccountUsage",
                     "root-account-usage",
                     "CIS CloudWatch.3: the root account was used",
                     "{ $.userIdentity.type = \"Root\" && $.userIdentity.invokedBy NOT EXISTS &&"
-                            + " $.eventType != \"AwsServiceEvent\" }"),
+                            + " $.eventType != \"AwsServiceEvent\" }",
+                    Map.of("userIdentity", Map.of("type", List.of("Root"))),
+                    true),
             new CisControl(
                     "IamPolicyChanges",
                     "iam-policy-changes",
@@ -476,24 +585,56 @@ public class SecurityDetectionStack extends Stack {
                             + " ($.eventName = CreatePolicyVersion) || ($.eventName = DeletePolicyVersion) ||"
                             + " ($.eventName = AttachRolePolicy) || ($.eventName = DetachRolePolicy) ||"
                             + " ($.eventName = AttachUserPolicy) || ($.eventName = DetachUserPolicy) ||"
-                            + " ($.eventName = AttachGroupPolicy) || ($.eventName = DetachGroupPolicy) }"),
+                            + " ($.eventName = AttachGroupPolicy) || ($.eventName = DetachGroupPolicy) }",
+                    Map.of(
+                            "eventName",
+                            List.of(
+                                    "DeleteGroupPolicy",
+                                    "DeleteRolePolicy",
+                                    "DeleteUserPolicy",
+                                    "PutGroupPolicy",
+                                    "PutRolePolicy",
+                                    "PutUserPolicy",
+                                    "CreatePolicy",
+                                    "DeletePolicy",
+                                    "CreatePolicyVersion",
+                                    "DeletePolicyVersion",
+                                    "AttachRolePolicy",
+                                    "DetachRolePolicy",
+                                    "AttachUserPolicy",
+                                    "DetachUserPolicy",
+                                    "AttachGroupPolicy",
+                                    "DetachGroupPolicy")),
+                    false),
             new CisControl(
                     "CloudTrailConfigurationChanges",
                     "cloudtrail-configuration-changes",
                     "CIS CloudWatch.5: CloudTrail's own configuration was changed",
                     "{ ($.eventName = CreateTrail) || ($.eventName = UpdateTrail) || ($.eventName = DeleteTrail) ||"
-                            + " ($.eventName = StartLogging) || ($.eventName = StopLogging) }"),
+                            + " ($.eventName = StartLogging) || ($.eventName = StopLogging) }",
+                    Map.of(
+                            "eventName",
+                            List.of("CreateTrail", "UpdateTrail", "DeleteTrail", "StartLogging", "StopLogging")),
+                    false),
             new CisControl(
                     "ConsoleAuthenticationFailures",
                     "console-authentication-failures",
                     "CIS CloudWatch.6: a console sign-in authentication attempt failed",
-                    "{ ($.eventName = ConsoleLogin) && ($.errorMessage = \"Failed authentication\") }"),
+                    "{ ($.eventName = ConsoleLogin) && ($.errorMessage = \"Failed authentication\") }",
+                    Map.of("eventName", List.of("ConsoleLogin"), "errorMessage", List.of("Failed authentication")),
+                    false),
             new CisControl(
                     "CmkDeletion",
                     "cmk-deletion",
                     "CIS CloudWatch.7: a customer managed KMS key was disabled or scheduled for deletion",
                     "{ ($.eventSource = kms.amazonaws.com) && (($.eventName = DisableKey) ||"
-                            + " ($.eventName = ScheduleKeyDeletion)) }"),
+                            + " ($.eventName = ScheduleKeyDeletion)) }",
+                    Map.of(
+                            "eventSource",
+                            List.of("kms.amazonaws.com"),
+                            "eventName",
+                            List.of("DisableKey", "ScheduleKeyDeletion")),
+                    false),
             new CisControl(
                     "S3BucketPolicyChanges",
                     "s3-bucket-policy-changes",
@@ -502,35 +643,90 @@ public class SecurityDetectionStack extends Stack {
                             + " ($.eventName = PutBucketPolicy) || ($.eventName = PutBucketCors) ||"
                             + " ($.eventName = PutBucketLifecycle) || ($.eventName = PutBucketReplication) ||"
                             + " ($.eventName = DeleteBucketPolicy) || ($.eventName = DeleteBucketCors) ||"
-                            + " ($.eventName = DeleteBucketLifecycle) || ($.eventName = DeleteBucketReplication)) }"),
+                            + " ($.eventName = DeleteBucketLifecycle) || ($.eventName = DeleteBucketReplication)) }",
+                    Map.of(
+                            "eventSource",
+                            List.of("s3.amazonaws.com"),
+                            "eventName",
+                            List.of(
+                                    "PutBucketAcl",
+                                    "PutBucketPolicy",
+                                    "PutBucketCors",
+                                    "PutBucketLifecycle",
+                                    "PutBucketReplication",
+                                    "DeleteBucketPolicy",
+                                    "DeleteBucketCors",
+                                    "DeleteBucketLifecycle",
+                                    "DeleteBucketReplication")),
+                    false),
             new CisControl(
                     "AwsConfigChanges",
                     "aws-config-changes",
                     "CIS CloudWatch.9: AWS Config's own configuration was changed",
                     "{ ($.eventSource = config.amazonaws.com) && (($.eventName = StopConfigurationRecorder) ||"
                             + " ($.eventName = DeleteDeliveryChannel) || ($.eventName = PutDeliveryChannel) ||"
-                            + " ($.eventName = PutConfigurationRecorder)) }"),
+                            + " ($.eventName = PutConfigurationRecorder)) }",
+                    Map.of(
+                            "eventSource",
+                            List.of("config.amazonaws.com"),
+                            "eventName",
+                            List.of(
+                                    "StopConfigurationRecorder",
+                                    "DeleteDeliveryChannel",
+                                    "PutDeliveryChannel",
+                                    "PutConfigurationRecorder")),
+                    false),
             new CisControl(
                     "SecurityGroupChanges",
                     "security-group-changes",
                     "CIS CloudWatch.10: a security group was changed",
                     "{ ($.eventName = AuthorizeSecurityGroupIngress) || ($.eventName = AuthorizeSecurityGroupEgress) ||"
                             + " ($.eventName = RevokeSecurityGroupIngress) || ($.eventName = RevokeSecurityGroupEgress) ||"
-                            + " ($.eventName = CreateSecurityGroup) || ($.eventName = DeleteSecurityGroup) }"),
+                            + " ($.eventName = CreateSecurityGroup) || ($.eventName = DeleteSecurityGroup) }",
+                    Map.of(
+                            "eventName",
+                            List.of(
+                                    "AuthorizeSecurityGroupIngress",
+                                    "AuthorizeSecurityGroupEgress",
+                                    "RevokeSecurityGroupIngress",
+                                    "RevokeSecurityGroupEgress",
+                                    "CreateSecurityGroup",
+                                    "DeleteSecurityGroup")),
+                    false),
             new CisControl(
                     "NaclChanges",
                     "nacl-changes",
                     "CIS CloudWatch.11: a network ACL was changed",
                     "{ ($.eventName = CreateNetworkAcl) || ($.eventName = CreateNetworkAclEntry) ||"
                             + " ($.eventName = DeleteNetworkAcl) || ($.eventName = DeleteNetworkAclEntry) ||"
-                            + " ($.eventName = ReplaceNetworkAclEntry) || ($.eventName = ReplaceNetworkAclAssociation) }"),
+                            + " ($.eventName = ReplaceNetworkAclEntry) || ($.eventName = ReplaceNetworkAclAssociation) }",
+                    Map.of(
+                            "eventName",
+                            List.of(
+                                    "CreateNetworkAcl",
+                                    "CreateNetworkAclEntry",
+                                    "DeleteNetworkAcl",
+                                    "DeleteNetworkAclEntry",
+                                    "ReplaceNetworkAclEntry",
+                                    "ReplaceNetworkAclAssociation")),
+                    false),
             new CisControl(
                     "NetworkGatewayChanges",
                     "network-gateway-changes",
                     "CIS CloudWatch.12: a network gateway was changed",
                     "{ ($.eventName = CreateCustomerGateway) || ($.eventName = DeleteCustomerGateway) ||"
                             + " ($.eventName = AttachInternetGateway) || ($.eventName = CreateInternetGateway) ||"
-                            + " ($.eventName = DeleteInternetGateway) || ($.eventName = DetachInternetGateway) }"),
+                            + " ($.eventName = DeleteInternetGateway) || ($.eventName = DetachInternetGateway) }",
+                    Map.of(
+                            "eventName",
+                            List.of(
+                                    "CreateCustomerGateway",
+                                    "DeleteCustomerGateway",
+                                    "AttachInternetGateway",
+                                    "CreateInternetGateway",
+                                    "DeleteInternetGateway",
+                                    "DetachInternetGateway")),
+                    false),
             new CisControl(
                     "RouteTableChanges",
                     "route-table-changes",
@@ -542,7 +738,20 @@ public class SecurityDetectionStack extends Stack {
                     "{ ($.eventSource = ec2.amazonaws.com) && (($.eventName = CreateRoute) ||"
                             + " ($.eventName = CreateRouteTable) || ($.eventName = ReplaceRoute) ||"
                             + " ($.eventName = ReplaceRouteTableAssociation) || ($.eventName = DeleteRouteTable) ||"
-                            + " ($.eventName = DeleteRoute) || ($.eventName = DisassociateRouteTable)) }"),
+                            + " ($.eventName = DeleteRoute) || ($.eventName = DisassociateRouteTable)) }",
+                    Map.of(
+                            "eventSource",
+                            List.of("ec2.amazonaws.com"),
+                            "eventName",
+                            List.of(
+                                    "CreateRoute",
+                                    "CreateRouteTable",
+                                    "ReplaceRoute",
+                                    "ReplaceRouteTableAssociation",
+                                    "DeleteRouteTable",
+                                    "DeleteRoute",
+                                    "DisassociateRouteTable")),
+                    false),
             new CisControl(
                     "VpcChanges",
                     "vpc-changes",
@@ -551,5 +760,20 @@ public class SecurityDetectionStack extends Stack {
                             + " ($.eventName = AcceptVpcPeeringConnection) || ($.eventName = CreateVpcPeeringConnection) ||"
                             + " ($.eventName = DeleteVpcPeeringConnection) || ($.eventName = RejectVpcPeeringConnection) ||"
                             + " ($.eventName = AttachClassicLinkVpc) || ($.eventName = DetachClassicLinkVpc) ||"
-                            + " ($.eventName = DisableVpcClassicLink) || ($.eventName = EnableVpcClassicLink) }"));
+                            + " ($.eventName = DisableVpcClassicLink) || ($.eventName = EnableVpcClassicLink) }",
+                    Map.of(
+                            "eventName",
+                            List.of(
+                                    "CreateVpc",
+                                    "DeleteVpc",
+                                    "ModifyVpcAttribute",
+                                    "AcceptVpcPeeringConnection",
+                                    "CreateVpcPeeringConnection",
+                                    "DeleteVpcPeeringConnection",
+                                    "RejectVpcPeeringConnection",
+                                    "AttachClassicLinkVpc",
+                                    "DetachClassicLinkVpc",
+                                    "DisableVpcClassicLink",
+                                    "EnableVpcClassicLink")),
+                    false));
 }

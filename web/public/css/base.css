@@ -152,6 +152,11 @@ button {
   text-decoration: none;
 }
 
+/* A link inside a sentence keeps its underline, even in a nav, so it does not rely on colour alone. */
+nav p a {
+  text-decoration: underline;
+}
+
 /* External link icon (new tab). An inline word joiner, not an inline-block, so the icon stays with the
    link's last word and the punctuation after it stays on the same line. */
 a[target="_blank"]::after,

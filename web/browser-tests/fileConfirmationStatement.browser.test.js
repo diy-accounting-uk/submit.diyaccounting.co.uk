@@ -41,7 +41,7 @@ const PSCS_RESULT = {
   ],
 };
 
-// The field register and the failure panel the page imports, with the modules they read.
+// The field register, the failure panel and the held-filing panel the page imports, with the modules they read.
 async function serveFieldDetailAndFailurePanel(page) {
   for (const library of [
     "confirmation-statement-fields.js",
@@ -50,6 +50,7 @@ async function serveFieldDetailAndFailurePanel(page) {
     "accounts-page-lines.js",
     "filing-failure.js",
     "filing-fee-gate.js",
+    "companies-house-held-filing.js",
   ]) {
     await page.route(`**/lib/${library}`, async (route) => {
       await route.fulfill({
@@ -680,6 +681,33 @@ test.describe("File Confirmation Statement page", () => {
 
     await expect(page.locator("#previewFeeMessage")).toBeHidden();
     await expect(page.locator("#submitFilingBtn")).toHaveText("Submit to Companies House");
+  });
+
+  test("a double press of Submit sends one confirmation statement", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page, { filingData: { ...FILING_DATA, paymentPeriodPaid: true } });
+    await loadPage(page);
+
+    await lookUpCompany(page);
+    await enterAuthCode(page);
+    await acceptLawfulPurposeStatement(page);
+    await page.fill("#directorOtherForenames-0", "ELIZABETH");
+    await page.fill("#directorPersonalCode-0", "CWMPS832223");
+    await page.click("#previewBtn");
+    await delay(200);
+
+    const disabledOnPress = await page.evaluate(() => {
+      const submit = document.getElementById("submitFilingBtn");
+      submit.click();
+      const disabled = submit.disabled;
+      submit.click();
+      return disabled;
+    });
+
+    expect(disabledOnPress).toBe(true);
+    await expect.poll(() => page.evaluate(() => window.__submitCalls.length)).toBe(1);
+    await delay(500);
+    expect(await page.evaluate(() => window.__submitCalls.length)).toBe(1);
   });
 
   test("starts a checkout when the submit route refuses a fee-due filing", async ({ page }) => {

@@ -189,6 +189,23 @@ export function buildRegistrationResponse(metadata, { now } = {}) {
   };
 }
 
+/**
+ * True when the redirect is listed exactly, or when both are loopback URIs that differ only in
+ * port: a native client picks its port at run time (RFC 8252 section 7.3).
+ */
+function isListedRedirectUri(listed, redirectUri) {
+  if (listed.includes(redirectUri)) return true;
+  if (!isLoopbackRedirectUri(redirectUri)) return false;
+  const requested = new URL(redirectUri);
+  return listed.some((entry) => {
+    if (!isLoopbackRedirectUri(entry)) return false;
+    const registered = new URL(entry);
+    return (
+      registered.hostname === requested.hostname && registered.pathname === requested.pathname && registered.search === requested.search
+    );
+  });
+}
+
 function cacheSecondsFrom(cacheControl) {
   if (typeof cacheControl !== "string") return 0;
   if (/(^|,)\s*(no-store|no-cache)\s*(,|$)/i.test(cacheControl)) return 0;
@@ -293,7 +310,7 @@ export async function acceptClient({ clientId, redirectUri, now }) {
   if (!isCimdClientId(clientId)) return { ok: false, reason: "client_id_unknown" };
   const fetched = await fetchClientMetadataDocument(clientId, { now });
   if (!fetched.ok) return fetched;
-  if (!fetched.document.redirect_uris.includes(redirectUri)) return { ok: false, reason: "redirect_uri_not_in_metadata" };
+  if (!isListedRedirectUri(fetched.document.redirect_uris, redirectUri)) return { ok: false, reason: "redirect_uri_not_in_metadata" };
   const { client_name: clientName } = fetched.document;
   return {
     ok: true,

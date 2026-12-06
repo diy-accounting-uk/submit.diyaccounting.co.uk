@@ -207,6 +207,18 @@
         window.EntitlementStatus.showPassNeeded("companiesHouse");
         return null;
       }
+      // filing-failure.js's note on import() applies: this classic script loads the module beside it.
+      const heldFiling = await import("./companies-house-held-filing.js");
+      if (heldFiling.isFilingInProgress(error)) {
+        window.endStage();
+        const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+          window.pollCompaniesHouseForm(kind, submissionNumber, headers),
+        );
+        heldFiling.showHeldFiling(result, held, error, () =>
+          fileAndShowOutcome({ kind, form, result, headers, onRefusal, onPaymentRequired, onSettled }),
+        );
+        return null;
+      }
       if (onRefusal && onRefusal(error)) return null;
       result.replaceChildren(paragraph(notSentText(error), "error-message"));
       await showFailurePanel(

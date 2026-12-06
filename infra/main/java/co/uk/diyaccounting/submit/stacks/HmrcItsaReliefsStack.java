@@ -299,7 +299,7 @@ public class HmrcItsaReliefsStack extends Stack {
 
         FphCheckAccess.wireSenders(this, props.sharedNames().hmrc.hmrcFphCheckQueueName, Set.of());
 
-        Lambda.appStackHealthAlarm(
+        Lambda.appStackErrorsAlarm(
                 this, props.envName(), props.resourceNamePrefix(), "hmrc-itsa-reliefs", List.copyOf(this.asyncLambdas));
 
         infof("HmrcItsaReliefsStack %s created successfully for %s", id, props.deploymentName());

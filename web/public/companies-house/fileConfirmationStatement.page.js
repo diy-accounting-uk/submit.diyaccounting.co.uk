@@ -1381,12 +1381,14 @@ async function handleSubmitFiling() {
 
   showLoading();
   hideStatus();
+  const heldFiling = await import("../lib/companies-house-held-filing.js");
+  document.getElementById("heldFiling").hidden = true;
+  const govTestScenario = document.getElementById("govTestScenario").value.trim();
+  const govTestScenarioHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
   let payload;
   let submission;
   try {
     payload = { ...buildStatementPayload(), companyAuthCode };
-    const govTestScenario = document.getElementById("govTestScenario").value.trim();
-    const govTestScenarioHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
     // The own presenter rides in the submit request alone. The record rendered afterwards is built from payload,
     // so it is kept off payload and sent separately.
     window.narrateStage(window.siteText("ch.narrate-sending-statement", "Sending the confirmation statement to Companies House..."));
@@ -1422,6 +1424,16 @@ async function handleSubmitFiling() {
     }
     if (window.EntitlementStatus?.isBundleRefusal(error)) {
       window.EntitlementStatus.showPassNeeded("companiesHouse");
+      return;
+    }
+    if (heldFiling.isFilingInProgress(error)) {
+      const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+        window.pollConfirmationStatement(submissionNumber, { ...govTestScenarioHeaders, ...ownPresenterHeaders() }),
+      );
+      hideStatus();
+      heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
+        document.getElementById("submitFilingBtn").click(),
+      );
       return;
     }
     console.error("Companies House confirmation statement filing failed:", error);
@@ -1596,7 +1608,8 @@ document.getElementById("shareholdingsContainer").addEventListener("click", (eve
 });
 document.getElementById("shareCurrency").addEventListener("input", syncShareCurrencyPrefixes);
 document.getElementById("backToReviewBtn").addEventListener("click", () => showView("reviewView"));
-document.getElementById("submitFilingBtn").addEventListener("click", handleSubmitFiling);
+// One filing at a time: a second press while it is on its way does nothing.
+document.getElementById("submitFilingBtn").addEventListener("click", window.guardOnce(handleSubmitFiling, "submitFilingBtn"));
 document.getElementById("startAgainBtn").addEventListener("click", startAgain);
 document.getElementById("changeCompanyLink").addEventListener("click", (event) => {
   event.preventDefault();

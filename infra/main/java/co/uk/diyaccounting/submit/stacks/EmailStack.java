@@ -344,10 +344,8 @@ public class EmailStack extends Stack {
         // ============================================================================
         // Health: a message in the dead letter queue is a request that failed five times
         // ============================================================================
-        // Named like the per-function checks in Lambda: a term of this stack's composite health
-        // alarm, outside OpsStack's routing rule.
-        Alarm deadLetterAlarm = Alarm.Builder.create(this, prefix + "-CustomerEmailDeadLetterAlarm")
-                .alarmName("check-" + prefix + "-customer-email-dlq-not-empty")
+        Alarm.Builder.create(this, prefix + "-CustomerEmailDeadLetterAlarm")
+                .alarmName(prefix + "-customer-email-dlq-not-empty")
                 .alarmDescription("A customer email request failed five times and sits in the dead letter queue")
                 .metric(this.deadLetterQueue.metricApproximateNumberOfMessagesVisible(
                         software.amazon.awscdk.services.cloudwatch.MetricOptions.builder()
@@ -359,8 +357,7 @@ public class EmailStack extends Stack {
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
                 .treatMissingData(TreatMissingData.NOT_BREACHING)
                 .build();
-        this.sendLambda.healthChecks.add(deadLetterAlarm);
-        Lambda.stackHealthAlarm(this, prefix, "email", List.of(this.sendLambda, this.eventLambda));
+        Lambda.stackAlarms(this, prefix, "email", List.of(this.sendLambda, this.eventLambda));
 
         cfnOutput(this, "CustomerEmailQueueUrl", this.queue.getQueueUrl());
         cfnOutput(this, "CustomerEmailIdentityArn", this.identity.getEmailIdentityArn());

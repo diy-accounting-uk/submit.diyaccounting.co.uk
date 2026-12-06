@@ -239,9 +239,9 @@ if [[ -n "${EXISTING_ACTIONS_ROLE}" ]]; then
 else
   echo -n "  Creating ${ACTIONS_ROLE_NAME}..."
 
-  # Trust policy: GitHub Actions OIDC, scoped to this repo. The prod account accepts only jobs
-  # that declare the prod GitHub environment; every other account accepts any job of the repo.
-  if [[ "${ACCOUNT_NAME}" == "submit-prod" ]]; then
+  # Trust policy: GitHub Actions OIDC, scoped to this repo. The prod and lake accounts accept only
+  # jobs that declare the prod GitHub environment; every other account accepts any job of the repo.
+  if [[ "${ACCOUNT_NAME}" == "submit-prod" || "${ACCOUNT_NAME}" == "submit-lake" ]]; then
     OIDC_SUBJECT="repo:${GITHUB_REPO}:environment:prod"
   else
     OIDC_SUBJECT="repo:${GITHUB_REPO}:*"

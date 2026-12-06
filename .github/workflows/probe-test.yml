@@ -879,7 +879,7 @@ jobs:
         if: ${{ !cancelled() && steps.assume-deploy-role.outcome == 'success' }}
         uses: './.github/actions/dora-row'
         with:
-          bucket: '${{ needs.names.outputs.environment-name }}-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}'
+          bucket: '${{ needs.names.outputs.environment-name }}-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}'
           key: 'curated/probe/dt=${{ steps.probe-row.outputs.dt }}/${{ github.run_id }}-${{ matrix.suite }}.json'
           row: ${{ steps.probe-row.outputs.row }}
 

@@ -329,8 +329,9 @@ jobs:
             --region "$ALARM_REGION" --from-alarm \
             2>&1 | tee /tmp/evidence.json
 
-      # The issue opens when the alarm fires, before its window has closed, and CloudTrail
-      # reaches CloudWatch Logs up to about ten minutes after the call. A triage that read the
+      # The issue opens when the alarm fires, before its window has closed, and a CloudTrail
+      # event reaches its log group (the trail's own, or the security detections group that
+      # EventBridge writes) up to about ten minutes after the call. A triage that read the
       # logs at once found no event for the denied call behind #607, which was in the log by
       # then. So the evidence waits until the window ends, and ten minutes more when the
       # alarm's logs come from CloudTrail.
@@ -340,7 +341,7 @@ jobs:
           WINDOW_END=$(printf '%s' "$ALARM_WINDOW" | sed -E 's/^[^ ]+ to ([^ ]+).*/\1/')
           LOG_GROUP_PREFIX=$(jq -r '.logGroupNamePrefixes[0] // empty' /tmp/evidence.json)
           DELIVERY_LAG_SECONDS=0
-          case "$LOG_GROUP_PREFIX" in /aws/cloudtrail*) DELIVERY_LAG_SECONDS=600 ;; esac
+          case "$LOG_GROUP_PREFIX" in /aws/cloudtrail* | /aws/events/*-security-detections) DELIVERY_LAG_SECONDS=600 ;; esac
           READY_AT=$(( $(date -u -d "$WINDOW_END" +%s) + DELIVERY_LAG_SECONDS ))
           WAIT_SECONDS=$(( READY_AT - $(date -u +%s) ))
           # The window's margin after the alarm grows to 3600s for a daily alarm, which is longer
@@ -949,7 +950,7 @@ jobs:
         if: always() && !cancelled() && steps.role.outputs.configured == 'true' && steps.assume-triage-role.outcome == 'success'
         uses: ./.github/actions/dora-row
         with:
-          bucket: '${{ env.ENV_NAME }}-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}'
+          bucket: '${{ env.ENV_NAME }}-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}'
           key: ${{ steps.agent-run-row.outputs.key }}
           row: ${{ steps.agent-run-row.outputs.row }}
 

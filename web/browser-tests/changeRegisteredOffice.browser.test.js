@@ -301,6 +301,30 @@ test.describe("Change Registered Office Address page", () => {
     expect(openCalls[0].companyNumber).toBe(TEIFI.number);
   });
 
+  test("a double press of Submit opens one transaction", async ({ page }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadPage(page);
+
+    await lookUpCompany(page);
+    await fillInAddress(page);
+    await page.check("#acceptOfficeStatement");
+    await page.click("#continueBtn");
+    await delay(200);
+
+    const disabledOnPress = await page.evaluate(() => {
+      const submit = document.getElementById("submitFilingBtn");
+      submit.click();
+      const disabled = submit.disabled;
+      submit.click();
+      return disabled;
+    });
+
+    expect(disabledOnPress).toBe(true);
+    await expect(page.locator("#resultView")).toBeVisible();
+    expect(await page.evaluate(() => window.__openTransactionCalls)).toHaveLength(1);
+  });
+
   test("shows the filing result as a submission record with the new address", async ({ page }) => {
     setupPage(page);
     await setupRoutes(page);

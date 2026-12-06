@@ -20,12 +20,11 @@ description: Spend a bounded block of time (default one hour) campaigning for on
 
 **AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
 or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
-(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
-the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, last. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
 session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
-reports not live, run `scripts/aws-session.sh`. Ask the operator first for
-`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
-from memory.
+reports not live, run `scripts/aws-session.sh`. When an SSO profile
+is needed and its login has expired, run `aws sso login --sso-session diyaccounting` as its own
+command, then retry.
 
 `/campaign <goal> [minutes]`. One session, one goal, one review queue, one PR, one report. The
 default is 60 minutes. The goal names the outcome and the pass it counts through, for example
@@ -92,7 +91,7 @@ Run it in the first session of each calendar month, when `../private.diyaccounti
 
 The month is the last full calendar month. Name it `<yyyy-mm>`. Run every command from the repository root with the SSO check above done first.
 
-**Two floors to state in the file.** GA4 counts only visitors who accept the cookie banner, about 13% of visits, so every `sessions` figure is a floor. An agent's name in a user agent is not proof of who fetched; `verified` is true only when the address is inside the ranges the vendor publishes (`infra/analytics/ai-vendor-ranges.json`).
+**Two floors to state in the file.** GA4 counts only visitors who accept the cookie banner, about 13% of visits, so every `sessions` figure is a floor. An agent's name in a user agent is not proof of who fetched; `verified` is true only when the address is inside the ranges the vendor publishes (the lake table `ai_vendor_ranges`, refreshed daily at 01:50 UTC).
 
 **A. Athena queries (prod).** Set the profile, workgroup and database once, run one query at a time, and write each result into the table.
 
@@ -129,7 +128,9 @@ run() {
    run "SELECT agent, verified, sum(requests) AS requests FROM v_ai_fetches_daily WHERE $M GROUP BY agent, verified ORDER BY requests DESC"
    ```
 
-4. The 20 paths that verified agents fetched most.
+4. The 20 paths that verified agents fetched most. `verified` reads the vendors' ranges in
+   `ai_vendor_ranges`, which a daily job fills; before its first run in an environment every row
+   is unverified, query 3 shows only `false` and this query returns no rows. Say so in the file.
 
    ```bash
    run "SELECT agent, path, sum(requests) AS requests FROM v_ai_fetches_daily WHERE $M AND verified GROUP BY agent, path ORDER BY requests DESC LIMIT 20"
@@ -294,4 +295,4 @@ when the operator pastes the reply into the chat.
 - OMAT1 done: the poster's account is on the family list, holds Resident Pro, is approved as a
   Family affiliate, and has a digital pass; the Gmail filter labels newsletters "Reading".
 - COM25 on prod before any draft or brief states 25% of an annual purchase.
-- The session profile (`scripts/aws-session.sh`) for ci reads; for the prod ledger and lake reads, the operator API first, then an SSO session (`aws sso login --sso-session diyaccounting`) after the operator says yes.
+- The session profile (`scripts/aws-session.sh`) for ci reads; for the prod ledger and lake reads, the operator API first, then an SSO session (`aws sso login --sso-session diyaccounting`).

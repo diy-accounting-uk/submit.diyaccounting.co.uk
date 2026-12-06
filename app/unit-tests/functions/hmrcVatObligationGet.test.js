@@ -313,6 +313,27 @@ describe("hmrcVatObligationGet ingestHandler", () => {
     expect(body.message).toContain("date format");
   });
 
+  test("returns 400 without calling HMRC for a range longer than HMRC's 366 days", async () => {
+    const event = buildHmrcEvent({
+      queryStringParameters: { vrn: "111222333", from: "2023-05-03", to: "2025-09-07" },
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcVatObligationGetHandler(event);
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response).message).toContain("at most 366 days");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  test("accepts a range of exactly 366 days", async () => {
+    mockHmrcSuccess(mockFetch, { obligations: [] });
+    const event = buildHmrcEvent({
+      queryStringParameters: { vrn: "111222333", from: "2024-01-01", to: "2024-12-31" },
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcVatObligationGetHandler(event);
+    expect(response.statusCode).toBe(200);
+  });
+
   test("returns 403 JSON when the authenticated user holds no bundle entitled to VAT obligations", async () => {
     // QueryCommand (bundle lookup) resolves to no items via the default beforeEach mock,
     // so the user has only the automatic "default" bundle, which vat-obligations does not accept.

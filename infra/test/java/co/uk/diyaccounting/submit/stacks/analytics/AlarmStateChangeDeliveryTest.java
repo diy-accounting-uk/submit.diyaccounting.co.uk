@@ -184,7 +184,8 @@ class AlarmStateChangeDeliveryTest {
      * Mirrors the check {@code SubmitEnvironmentCdkResourceTest.assertNoUnscopedIamResources}
      * runs over the whole environment: no inline policy statement in this construct grants on
      * every resource, except the X-Ray actions the shared {@code Lambda} construct always adds,
-     * which carry no resource-level permissions at all in IAM.
+     * and the metric filter lookup by metric name and the query result reads of the alarm
+     * breakdown, none of which names a log group.
      */
     @Test
     void noIamPolicyStatementGrantsOnEveryResource() {
@@ -214,6 +215,9 @@ class AlarmStateChangeDeliveryTest {
     private static boolean isResourceLevelExemptAction(Object action) {
         List<?> actions = action instanceof List<?> list ? list : List.of(String.valueOf(action));
         return !actions.isEmpty()
-                && actions.stream().allMatch(a -> String.valueOf(a).startsWith("xray:"));
+                && actions.stream()
+                        .allMatch(a -> String.valueOf(a).startsWith("xray:")
+                                || List.of("logs:DescribeMetricFilters", "logs:GetQueryResults", "logs:StopQuery")
+                                        .contains(String.valueOf(a)));
     }
 }

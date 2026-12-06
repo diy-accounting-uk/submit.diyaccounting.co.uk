@@ -11,6 +11,17 @@
     "why": "The alarm reads the probe's own metric, so one more scheduled-suite run that passes returns it to OK."
   },
   {
+    "family": "prod-env-github-probe-stale",
+    "remedy": "dispatch",
+    "workflow": "probe-test.yml",
+    "inputs": {
+      "environment-name": "prod",
+      "behaviour-test-suite": "submitVatBehaviour"
+    },
+    "budgetPerDay": 1,
+    "why": "The alarm counts the probe's results over a day, so one run that publishes a result returns it to OK; a schedule GitHub keeps dropping needs a person."
+  },
+  {
     "family": "ci-app-activity-telegram-forwarder-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
@@ -47,7 +58,19 @@
     "why": "ci alarms reach Telegram only (the issue Lambda is a prod target), so no new issue arrives; the ci set self-destructs and takes the alarm with it."
   },
   {
+    "family": "ci-app-hmrc-stack-errors",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "ci alarms reach Telegram only (the issue Lambda is a prod target), so no new issue arrives; the ci set self-destructs and takes the alarm with it."
+  },
+  {
     "family": "ci-app-ops-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "ci alarms reach Telegram only (the issue Lambda is a prod target), so no new issue arrives; the ci set self-destructs and takes the alarm with it."
+  },
+  {
+    "family": "ci-app-ops-stack-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
     "why": "ci alarms reach Telegram only (the issue Lambda is a prod target), so no new issue arrives; the ci set self-destructs and takes the alarm with it."
@@ -59,7 +82,19 @@
     "why": "ci alarms reach Telegram only (the issue Lambda is a prod target), so no new issue arrives; the ci set self-destructs and takes the alarm with it."
   },
   {
+    "family": "ci-app-self-destruct-stack-errors",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "ci alarms reach Telegram only (the issue Lambda is a prod target), so no new issue arrives; the ci set self-destructs and takes the alarm with it."
+  },
+  {
     "family": "prod-app-account-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
+    "family": "prod-app-account-stack-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
@@ -95,7 +130,19 @@
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
   },
   {
+    "family": "prod-app-auth-stack-errors",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
     "family": "prod-app-billing-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
+    "family": "prod-app-billing-stack-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
@@ -125,13 +172,31 @@
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
   },
   {
+    "family": "prod-app-companies-house-stack-errors",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
     "family": "prod-app-diya-gl-stack-health",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
   },
   {
+    "family": "prod-app-diya-gl-stack-errors",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
     "family": "prod-app-edge-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
+    "family": "prod-app-edge-stack-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
@@ -167,7 +232,19 @@
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
   },
   {
+    "family": "prod-app-hmrc-itsa-stack-errors",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
     "family": "prod-app-hmrc-itsa-property-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
+    "family": "prod-app-hmrc-itsa-property-stack-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
@@ -179,7 +256,19 @@
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
   },
   {
+    "family": "prod-app-hmrc-itsa-add-ons-stack-errors",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
     "family": "prod-app-hmrc-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
+    "family": "prod-app-hmrc-stack-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
@@ -192,6 +281,12 @@
   },
   {
     "family": "prod-app-ops-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
+  },
+  {
+    "family": "prod-app-ops-stack-errors",
     "remedy": "close-when-gone",
     "budgetPerDay": 2,
     "why": "Deployment-scoped; the alarm is deleted with its set, so no OK transition will ever arrive for an issue about a retired set."
@@ -222,10 +317,16 @@
   },
   {
     "family": "prod-env-activity-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "No live alarm of this name; the check was renamed or moved, so only the historical issues carry it."
+  },
+  {
+    "family": "prod-env-activity-stack-errors",
     "remedy": "draft-pr",
     "paths": ["app/functions/ops/activityTelegramForwarder.js", "app/unit-tests/functions/activityTelegramForwarder.test.js"],
     "budgetPerDay": 2,
-    "why": "One Lambda feeds this composite, the Telegram forwarder; the GitHub issue path is a separate Lambda, so a wrong fix still raises an issue."
+    "why": "One Lambda feeds this alarm, the Telegram forwarder; the GitHub issue path is a separate Lambda, so a wrong fix still raises an issue."
   },
   {
     "family": "prod-env-analytics-nightly-failed",
@@ -261,6 +362,12 @@
   },
   {
     "family": "prod-env-analytics-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "No live alarm of this name; the check was renamed or moved, so only the historical issues carry it."
+  },
+  {
+    "family": "prod-env-analytics-stack-errors",
     "remedy": "draft-pr",
     "paths": [
       "app/functions/analytics/activityEventTransform.js",
@@ -271,7 +378,7 @@
       "app/unit-tests/analytics/alarmStateChangeTransform.test.js"
     ],
     "budgetPerDay": 2,
-    "why": "Three stream transforms feed this composite; they shape lake rows and serve no customer request."
+    "why": "Three stream transforms feed this alarm; they shape lake rows and serve no customer request."
   },
   {
     "family": "prod-env-cost-focus-copy-errors",
@@ -289,10 +396,16 @@
   },
   {
     "family": "prod-env-obs-ue1-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "No live alarm of this name; the check was renamed or moved, so only the historical issues carry it."
+  },
+  {
+    "family": "prod-env-obs-ue1-stack-errors",
     "remedy": "draft-pr",
     "paths": ["app/functions/ops/bedrockBudgetAlertForward.js", "app/unit-tests/functions/bedrockBudgetAlertForward.test.js"],
     "budgetPerDay": 2,
-    "why": "One Lambda feeds this composite, the budget alert forwarder; it serves no customer request."
+    "why": "One Lambda feeds this alarm, the budget alert forwarder; it serves no customer request."
   },
   {
     "family": "prod-env-activity-events-compact-errors",
@@ -310,10 +423,16 @@
   },
   {
     "family": "prod-env-security-lake-stack-health",
+    "remedy": "close-when-gone",
+    "budgetPerDay": 2,
+    "why": "No live alarm of this name; the check was renamed or moved, so only the historical issues carry it."
+  },
+  {
+    "family": "prod-env-security-lake-stack-errors",
     "remedy": "draft-pr",
     "paths": ["app/functions/security/securityLakeNightly.js", "app/unit-tests/functions/security/securityLakeNightly.test.js"],
     "budgetPerDay": 2,
-    "why": "One Lambda feeds this composite; it reads findings and writes to the lake, so a wrong fix re-fires this same alarm and nothing else."
+    "why": "One Lambda feeds this alarm; it reads findings and writes to the lake, so a wrong fix re-fires this same alarm and nothing else."
   },
   {
     "family": "ci-env-dynamodb-customer-table-scan",
@@ -352,6 +471,12 @@
   },
   {
     "family": "prod-env-billing-webhook-stack-health",
+    "remedy": "none",
+    "budgetPerDay": 0,
+    "why": "The Stripe webhook is a money path; a person reviews every change to it."
+  },
+  {
+    "family": "prod-env-billing-webhook-stack-errors",
     "remedy": "none",
     "budgetPerDay": 0,
     "why": "The Stripe webhook is a money path; a person reviews every change to it."

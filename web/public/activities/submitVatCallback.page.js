@@ -80,7 +80,7 @@ async function handleMcpGrantCallback(state) {
   }
 }
 
-async function handleOAuthCallback() {
+async function exchangeCodeAndResume() {
   const mcpState = mcpGrantState();
   if (mcpState) {
     await handleMcpGrantCallback(mcpState);
@@ -269,6 +269,9 @@ function checkCurrentActivityAndRedirect() {
     console.log("No current activity found, staying on current page");
   }
 }
+
+// One exchange of the code at a time: a second run while the first is in flight does nothing.
+const handleOAuthCallback = window.guardOnce(exchangeCodeAndResume);
 
 // Wait for submit.js module to be ready before running the callback handler
 if (window.__submitReady__) {

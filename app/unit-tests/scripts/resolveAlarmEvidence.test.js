@@ -19,6 +19,28 @@ vi.mock("@aws-sdk/client-cloudwatch", () => ({
   },
 }));
 
+const mockLogsSend = vi.fn();
+vi.mock("@aws-sdk/client-cloudwatch-logs", () => {
+  const command = (name) =>
+    class {
+      constructor(input) {
+        this.input = input;
+        this.name = name;
+      }
+    };
+  return {
+    CloudWatchLogsClient: class {
+      send(...args) {
+        return mockLogsSend(...args);
+      }
+    },
+    DescribeMetricFiltersCommand: command("DescribeMetricFilters"),
+    StartQueryCommand: command("StartQuery"),
+    GetQueryResultsCommand: command("GetQueryResults"),
+    StopQueryCommand: command("StopQuery"),
+  };
+});
+
 // Backs resolveDeploymentSlug's SSM lookup, which --from-alarm mode now always makes once to
 // learn the environment's live deployment. "prod-d9ef3c9" is the default so every existing
 // "prod-…" test below resolves the same cached value regardless of call order (resolveDeploymentSlug
@@ -95,45 +117,50 @@ describe("resolve-alarm-evidence.mjs main --from-alarm", () => {
     expect(output.xrayUrl).toBeTruthy();
     expect(logSpy).toHaveBeenCalledTimes(1);
 
-    // DescribeAlarms defaults to MetricAlarm only when AlarmTypes is omitted, so a composite
-    // ("-stack-health") alarm would come back empty even when it exists unless both are asked for.
     const [describeAlarmsCommand] = mockCloudWatchSend.mock.calls[0];
-    expect(describeAlarmsCommand.input.AlarmTypes).toEqual(expect.arrayContaining(["CompositeAlarm", "MetricAlarm"]));
+    expect(describeAlarmsCommand.input.AlarmTypes).toEqual(["MetricAlarm"]);
+    expect(output.breakdown).toBeNull();
   });
 
-  test("composite alarm: names the triggering child's log group first, dedupes the rest, and confirms the named deployment is live", async () => {
-    // Reproduces prod-env-activity-stack-health (issue #355, run 36109684922): a composite whose
-    // AlarmRule carries both an "-errors" and a "-log-errors" child for two functions, where only
-    // check-prod-env-sign-in-activity-publish-log-errors was actually in ALARM.
-    const alarmRule =
-      'ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-env-activity-telegram-forwarder-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-env-activity-telegram-forwarder-log-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-env-sign-in-activity-publish-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-env-sign-in-activity-publish-log-errors")';
-
-    mockCloudWatchSend.mockImplementation((command) => {
-      const alarmNames = command.input.AlarmNames || [];
-      if (alarmNames.includes("prod-env-activity-stack-health")) {
+  test("stack error alarm: names the logging function's log group first, keeps its count, and leaves out request ids and messages", async () => {
+    mockCloudWatchSend.mockResolvedValue({
+      MetricAlarms: [
+        {
+          Namespace: "Submit/LambdaLogs",
+          MetricName: "prod-env-activity-stack-errors",
+          Dimensions: [],
+          StateUpdatedTimestamp: new Date("2026-09-25T07:50:04.058Z"),
+          Period: 300,
+        },
+      ],
+    });
+    mockLogsSend.mockReset();
+    mockLogsSend.mockImplementation((command) => {
+      if (command.name === "DescribeMetricFilters") {
         return Promise.resolve({
-          MetricAlarms: [],
-          CompositeAlarms: [{ AlarmRule: alarmRule, StateTransitionTimestamp: new Date("2026-09-25T07:50:04.058Z") }],
+          metricFilters: [
+            { logGroupName: "/aws/lambda/prod-env-activity-telegram-forwarder" },
+            { logGroupName: "/aws/lambda/prod-env-sign-in-activity-publish" },
+          ],
         });
       }
-      // The per-child DescribeAlarms call this fix adds: only the sign-in-activity-publish
-      // log-errors check is ALARM, the other three are OK.
+      if (command.name === "StartQuery") return Promise.resolve({ queryId: "q-1" });
       return Promise.resolve({
-        MetricAlarms: [
-          { AlarmName: "check-prod-env-activity-telegram-forwarder-errors", StateValue: "OK" },
-          { AlarmName: "check-prod-env-activity-telegram-forwarder-log-errors", StateValue: "OK" },
-          { AlarmName: "check-prod-env-sign-in-activity-publish-errors", StateValue: "OK" },
-          { AlarmName: "check-prod-env-sign-in-activity-publish-log-errors", StateValue: "ALARM" },
+        status: "Complete",
+        results: [
+          [
+            { field: "@timestamp", value: "2026-09-25 07:46:12.000" },
+            { field: "@log", value: "972912397388:/aws/lambda/prod-env-sign-in-activity-publish" },
+            { field: "requestId", value: "req-1" },
+            { field: "errorMessage", value: "Failed to publish sign-in activity" },
+          ],
         ],
       });
     });
 
     const output = await main([
       "--alarm-name",
-      "prod-env-activity-stack-health",
+      "prod-env-activity-stack-errors",
       "--deployment",
       "prod-d9ef3c9",
       "--region",
@@ -147,6 +174,17 @@ describe("resolve-alarm-evidence.mjs main --from-alarm", () => {
       "/aws/lambda/prod-env-activity-telegram-forwarder",
     ]);
     expect(output.triggeringLogGroupNamePrefixes).toEqual(["/aws/lambda/prod-env-sign-in-activity-publish"]);
+    expect(output.breakdown).toEqual({
+      complete: true,
+      functions: [
+        {
+          functionName: "prod-env-sign-in-activity-publish",
+          errorCount: 1,
+          firstErrorAt: "2026-09-25T07:46:12.000Z",
+          lastErrorAt: "2026-09-25T07:46:12.000Z",
+        },
+      ],
+    });
     expect(output.deploymentLive).toBe(true);
     expect(output.liveDeployment).toBe("prod-d9ef3c9");
   });
@@ -186,7 +224,7 @@ describe("resolve-alarm-evidence.mjs main --from-alarm", () => {
 
     const output = await main([
       "--alarm-name",
-      "prod-0967fab-app-account-stack-health",
+      "prod-0967fab-app-account-stack-errors",
       "--deployment",
       "0967fab",
       "--region",
@@ -195,7 +233,7 @@ describe("resolve-alarm-evidence.mjs main --from-alarm", () => {
     ]);
 
     expect(output.alarmFound).toBe(false);
-    expect(output.alarmName).toBe("prod-0967fab-app-account-stack-health");
+    expect(output.alarmName).toBe("prod-0967fab-app-account-stack-errors");
     expect(output.deployment).toBe("0967fab");
     expect(output.region).toBe("eu-west-2");
     expect(output.logGroupNamePrefixes).toEqual(["/aws/lambda/0967fab-app-"]);
@@ -212,7 +250,7 @@ describe("resolve-alarm-evidence.mjs main --from-alarm", () => {
 
     const output = await main([
       "--alarm-name",
-      "prod-0967fab-app-account-stack-health",
+      "prod-0967fab-app-account-stack-errors",
       "--deployment",
       "0967fab",
       "--region",
@@ -228,7 +266,7 @@ describe("resolve-alarm-evidence.mjs main --from-alarm", () => {
     mockCloudWatchSend.mockRejectedValue(new Error("AccessDenied: user is not authorized to perform this action"));
 
     await expect(
-      main(["--alarm-name", "prod-cfb43ee-app-account-stack-health", "--deployment", "cfb43ee", "--region", "eu-west-2", "--from-alarm"]),
+      main(["--alarm-name", "prod-cfb43ee-app-account-stack-errors", "--deployment", "cfb43ee", "--region", "eu-west-2", "--from-alarm"]),
     ).rejects.toThrow("AccessDenied");
   });
 });

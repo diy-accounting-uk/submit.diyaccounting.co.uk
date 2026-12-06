@@ -502,6 +502,8 @@ public class TableChangeDelivery extends Construct {
                 .assumedBy(new ServicePrincipal("firehose.amazonaws.com"))
                 .build();
 
+        // PutObjectAcl: Firehose sets x-amz-acl to bucket-owner-full-control when the lake bucket is
+        // in another account.
         firehoseRole.addToPolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
                 .actions(List.of(
@@ -509,7 +511,8 @@ public class TableChangeDelivery extends Construct {
                         "s3:GetBucketLocation",
                         "s3:ListBucket",
                         "s3:ListBucketMultipartUploads",
-                        "s3:PutObject"))
+                        "s3:PutObject",
+                        "s3:PutObjectAcl"))
                 .resources(List.of(lakeBucket.getBucketArn(), lakeBucket.getBucketArn() + "/*"))
                 .build());
 

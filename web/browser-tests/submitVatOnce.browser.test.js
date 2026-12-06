@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/browser-tests/submitVatOnce.browser.test.js
+//
+// A VAT return goes to HMRC once however many times Submit is pressed while it is being sent, and
+// the receipt stands alone: no refusal panel beside it.
+
+import { test, expect } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+
+const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
+const GRANT_ID = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
+const FILED = {
+  status: 200,
+  body: { formBundleNumber: "123456789012", chargeRefNumber: "XM002610011594", processingDate: "2026-11-27T12:00:01.000Z" },
+};
+
+const CONTENT_TYPES = {
+  ".html": "text/html",
+  ".js": "application/javascript",
+  ".css": "text/css",
+  ".toml": "text/x-toml",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+};
+
+const HELD_DAY_PASS = [{ bundleId: "day-guest", allocated: true, tokensGranted: 3, tokensRemaining: 3 }];
+const STORED_RETURN = {
+  vatNumber: "123456789",
+  periodStart: "2026-07-01",
+  periodEnd: "2026-09-30",
+  vatDueSales: 100,
+  vatDueAcquisitions: 0,
+  totalVatDue: 100,
+  vatReclaimedCurrPeriod: 20,
+  netVatDue: 80,
+  totalValueSalesExVAT: 500,
+  totalValuePurchasesExVAT: 100,
+  totalValueGoodsSuppliedExVAT: 0,
+  totalAcquisitionsExVAT: 0,
+  finalised: true,
+};
+
+// The real page with the API answered here. Returns the requests that would reach HMRC.
+async function openSubmitVat(page, { bundles = [], obligation, returnAnswer, session = {} } = {}) {
+  const hmrcRequests = [];
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== "localhost") {
+      await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+      return;
+    }
+    if (url.pathname.startsWith("/api/")) {
+      let answer = { status: 200, body: {} };
+      if (url.pathname === "/api/v1/bundle") answer = { status: 200, body: { bundles } };
+      if (url.pathname === "/api/v1/hmrc/vat/obligation") {
+        hmrcRequests.push(`GET ${url.pathname}`);
+        answer = obligation || answer;
+      }
+      if (url.pathname === "/api/v1/hmrc/vat/return") {
+        hmrcRequests.push(`${route.request().method()} ${url.pathname}`);
+        answer = returnAnswer || answer;
+        // HMRC takes a moment to file, which is when a second press lands.
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      }
+      await route.fulfill({ status: answer.status, contentType: "application/json", body: JSON.stringify(answer.body) });
+      return;
+    }
+    const filePath = path.join(PUBLIC_ROOT, decodeURIComponent(url.pathname));
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      await route.fulfill({
+        status: 200,
+        contentType: CONTENT_TYPES[path.extname(filePath)] || "application/octet-stream",
+        body: fs.readFileSync(filePath),
+      });
+    } else {
+      await route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
+    }
+  });
+  await page.addInitScript((stored) => {
+    localStorage.setItem("siteLanguage", "en");
+    localStorage.setItem("cognitoIdToken", "test-id-token");
+    for (const [key, value] of Object.entries(stored)) sessionStorage.setItem(key, value);
+  }, session);
+  await page.goto("http://localhost:3000/hmrc/vat/submitVat.html", { waitUntil: "load" });
+  return hmrcRequests;
+}
+
+const grantSession = (extra = {}) => ({ hmrcGrantId: GRANT_ID, hmrcTokenScope: "write:vat read:vat", ...extra });
+
+async function fillReturn(page) {
+  await page.fill("#vatNumber", STORED_RETURN.vatNumber);
+  await page.fill("#periodStart", STORED_RETURN.periodStart);
+  await page.fill("#periodEnd", STORED_RETURN.periodEnd);
+  await page.fill("#vatDueSales", "100");
+  await page.fill("#vatDueAcquisitions", "0");
+  await page.fill("#vatReclaimedCurrPeriod", "20");
+  await page.fill("#totalValueSalesExVAT", "500");
+  await page.fill("#totalValuePurchasesExVAT", "100");
+  await page.fill("#totalValueGoodsSuppliedExVAT", "0");
+  await page.fill("#totalAcquisitionsExVAT", "0");
+  await page.check("#declaration");
+}
+
+test.describe("VAT return sent once", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-27T12:00:00Z"));
+  });
+
+  test("a double press of Submit sends one return and shows one receipt with no refusal panel", async ({ page }) => {
+    const hmrcRequests = await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
+    await fillReturn(page);
+
+    await page.locator("#submitBtn").dblclick();
+
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+    await expect(page.locator("#receiptDisplay")).toContainText("123456789012");
+    expect(hmrcRequests.filter((request) => request === "POST /api/v1/hmrc/vat/return")).toEqual(["POST /api/v1/hmrc/vat/return"]);
+    await expect(page.locator("#failureDetail")).toHaveCount(0);
+  });
+
+  test("Submit is disabled from the press until the return has been sent", async ({ page }) => {
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
+    await fillReturn(page);
+
+    const disabledOnPress = await page.evaluate(() => {
+      document.getElementById("vatSubmissionForm").requestSubmit();
+      return document.getElementById("submitBtn").disabled;
+    });
+
+    expect(disabledOnPress).toBe(true);
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+  });
+
+  test("two submissions started in the same moment send one return", async ({ page }) => {
+    const hmrcRequests = await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
+    await fillReturn(page);
+
+    await page.evaluate(() => {
+      const form = document.getElementById("vatSubmissionForm");
+      form.requestSubmit();
+      form.requestSubmit();
+    });
+
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+    expect(hmrcRequests.filter((request) => request === "POST /api/v1/hmrc/vat/return")).toHaveLength(1);
+  });
+
+  test("the receipt takes the place of a refusal panel already on the page", async ({ page }) => {
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, session: grantSession() });
+    await page.evaluate((filed) => {
+      const panel = document.createElement("div");
+      panel.id = "failureDetail";
+      panel.textContent = "HMRC refused this return: DUPLICATE_SUBMISSION";
+      document.getElementById("receiptDisplay").before(panel);
+      window.displayReceipt(filed, { vatNumber: "123456789", periodStart: "2026-07-01", periodEnd: "2026-09-30" });
+    }, FILED.body);
+
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+    await expect(page.locator("#failureDetail")).toHaveCount(0);
+  });
+});

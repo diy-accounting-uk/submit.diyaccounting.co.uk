@@ -328,7 +328,7 @@ public class AuthStack extends Stack {
                 "Granted Security State Table read/write and AdminUserGlobalSignOut to %s",
                 this.customAuthorizerLambda.getFunctionName());
 
-        Lambda.appStackHealthAlarm(
+        Lambda.appStackErrorsAlarm(
                 this,
                 props.envName(),
                 props.resourceNamePrefix(),

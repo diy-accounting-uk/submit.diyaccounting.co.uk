@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# Copyright (C) 2006-2026 DIY Accounting Limited
+
+name: Verify the analytics pipeline
+run-name: 'Verify the analytics pipeline in ${{ inputs.environment-name }}'
+
+# Publishes one probe activity event and follows it through Firehose, S3 and Athena
+# (scripts/verify-analytics-pipeline.sh). The activity bus takes a diy.submit event only from a
+# role named {env}-*, so the check runs as {env}-env-pipeline-verify-role (AnalyticsStack).
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment-name:
+        description: 'Environment name'
+        required: true
+        type: choice
+        options:
+          - ci
+          - prod
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: 'eu-west-2'
+
+jobs:
+  verify-analytics-pipeline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.environment-name }}
+    env:
+      ENV_NAME: ${{ inputs.environment-name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Configure AWS role via GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        with:
+          role-to-assume: ${{ vars.SUBMIT_ACTIONS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-chaining: false
+          audience: sts.amazonaws.com
+          role-skip-session-tagging: true
+          output-credentials: true
+          retry-max-attempts: 3
+
+      - name: Assume the pipeline verify role
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.SUBMIT_ACCOUNT_ID }}:role/${{ env.ENV_NAME }}-env-pipeline-verify-role
+          aws-region: ${{ env.AWS_REGION }}
+          role-chaining: true
+          audience: sts.amazonaws.com
+          role-skip-session-tagging: true
+          output-credentials: true
+          retry-max-attempts: 3
+
+      - name: Publish the probe event and follow it to Athena
+        run: scripts/verify-analytics-pipeline.sh "${ENV_NAME}"

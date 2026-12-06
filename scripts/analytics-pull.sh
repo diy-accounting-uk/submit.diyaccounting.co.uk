@@ -15,11 +15,15 @@
 set -euo pipefail
 
 ENV_NAME="${1:-ci}"
-HERE="$(cd "$(dirname "$0")/.." && pwd)"
-DEST="$HERE/../analytics/${ENV_NAME}"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DEST="$REPO_ROOT/../analytics/${ENV_NAME}"
 
-ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
-LAKE="${ENV_NAME}-env-analytics-lake-${ACCOUNT}"
+LAKE_ACCOUNT="$(sed -n 's/^LAKE_ACCOUNT_ID=\([0-9]\{12\}\)[[:space:]]*$/\1/p' "${REPO_ROOT}/.env.${ENV_NAME}")"
+if [ -z "${LAKE_ACCOUNT}" ]; then
+  echo ".env.${ENV_NAME} sets no LAKE_ACCOUNT_ID, the account that owns the lake bucket."
+  exit 1
+fi
+LAKE="${ENV_NAME}-env-analytics-lake-${LAKE_ACCOUNT}"
 
 mkdir -p "$DEST"
 

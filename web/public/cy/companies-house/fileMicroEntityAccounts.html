@@ -1816,6 +1816,7 @@ In accordance with your instructions, we have compiled these unaudited financial
             <label data-i18n="ch-micro-entity.gov-test-scenario-dab532" for="govTestScenario">Gov-Test-Scenario</label>
             <input type="text" id="govTestScenario" name="govTestScenario" spellcheck="false" />
           </div>
+          <div id="heldFiling" role="status" aria-live="polite" hidden></div>
           <div id="submissionCost" class="submission-cost" data-submit-button="submitFilingBtn"></div>
           <div class="button-group">
             <button data-i18n="ch-micro-entity.back-76900f" type="button" id="backToFormBtn" class="secondary-button">Yn ôl</button>
@@ -1890,6 +1891,7 @@ In accordance with your instructions, we have compiled these unaudited financial
     <script type="module" src="../../lib/prior-year-fill.js"></script>
     <script type="module" src="../../lib/accounts-line-detail.js"></script>
     <script type="module" src="../../lib/accounts-page-fields.js"></script>
+    <script src="../../lib/guard-once.js"></script>
     <script src="../../companies-house/fileMicroEntityAccounts.page.js"></script>
   </body>
 </html>

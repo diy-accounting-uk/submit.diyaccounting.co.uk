@@ -216,7 +216,7 @@ describe("System Journey: HMRC VAT Obligation-Based Flow", () => {
       queryStringParameters: {
         vrn: "123456789",
         from: "2024-01-01",
-        to: "2025-12-31",
+        to: "2024-12-31",
       },
       headers: {
         ...buildGovClientHeaders(),

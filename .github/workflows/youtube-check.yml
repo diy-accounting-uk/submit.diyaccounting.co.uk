@@ -21,7 +21,7 @@ on:
   workflow_dispatch: {}
   schedule:
     # Weekly on Monday, off the top-of-hour queue and after compliance/certificate-check/
-    # stack-drift (06:06/06:17/06:36). Only reads the stored refresh token and the channel it
+    # stack-drift (00:06/06:17/06:36). Only reads the stored refresh token and the channel it
     # resolves to; never uploads anything.
     - cron: '46 6 * * 1'
 

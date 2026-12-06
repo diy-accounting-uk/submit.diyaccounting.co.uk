@@ -6,8 +6,8 @@
 import { describe, test, expect } from "vitest";
 import { remainingBudget, alarmNameFromIssueTitle, issueFamily } from "../../../scripts/remedy-budget-remaining.mjs";
 
-const FAMILY = "prod-env-activity-stack-health";
-const OTHER_FAMILY = "prod-env-analytics-stack-health";
+const FAMILY = "prod-env-activity-stack-errors";
+const OTHER_FAMILY = "prod-env-analytics-stack-errors";
 const NOW = new Date("2026-09-21T12:00:00.000Z");
 
 function labeledAt(isoTimestamp, name = "remedy:draft-pr") {
@@ -24,11 +24,11 @@ function row(title, labelEvents) {
 
 describe("alarmNameFromIssueTitle", () => {
   test("strips the fixed issue-title prefix", () => {
-    expect(alarmNameFromIssueTitle("[ALARM] prod-env-activity-stack-health")).toBe("prod-env-activity-stack-health");
+    expect(alarmNameFromIssueTitle("[ALARM] prod-env-activity-stack-errors")).toBe("prod-env-activity-stack-errors");
   });
 
   test("leaves a title without the prefix unchanged", () => {
-    expect(alarmNameFromIssueTitle("prod-env-activity-stack-health")).toBe("prod-env-activity-stack-health");
+    expect(alarmNameFromIssueTitle("prod-env-activity-stack-errors")).toBe("prod-env-activity-stack-errors");
   });
 });
 

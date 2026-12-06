@@ -333,7 +333,7 @@ function propertyFormProblems() {
   return problems;
 }
 
-async function handlePropertySubmission(event) {
+async function submitPropertyForm(event) {
   event.preventDefault();
   const problems = propertyFormProblems();
   if (problems.length > 0) {
@@ -352,6 +352,9 @@ async function handlePropertySubmission(event) {
   const criteria = { ...readCriteria(), ...loaded };
   await ensureAuthorizedThen({ action: "save", criteria, propertyId: editingPropertyId, property });
 }
+
+// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
+const handlePropertySubmission = window.guardOnce(submitPropertyForm, "savePropertyBtn");
 
 document.getElementById("foreignPropertyLoadForm").addEventListener("submit", handleLoadSubmission);
 document.getElementById("propertyForm").addEventListener("submit", handlePropertySubmission);

@@ -184,7 +184,7 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
       document.getElementById("summaryContainer").style.display = "block";
       document.getElementById("adjustTotalRentsReceived").value = "100.5";
       document.getElementById("adjustRepairsAndMaintenance").value = "25";
-      await window.handleAdjustmentSubmit(false);
+      await window.fileAdjustment(false);
       return sent;
     });
 

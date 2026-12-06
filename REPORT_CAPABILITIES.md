@@ -401,7 +401,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [OPS-122](#ops-122-provision-the-security-detection-stack) Provision the Security Detection stack: use when environment-level CloudWatch alarms for scan detection and data-theft detection need synthesizing.
   - [CDK shared constructs and naming](#cdk-shared-constructs-and-naming-ops)
     - [OPS-123](#ops-123-wire-cdk-application-entrypoints-per-account) Wire CDK application entrypoints per account: use when deciding which stacks synthesize for which account and environment combination.
-    - [OPS-124](#ops-124-define-shared-lambda-cdk-constructs) Define shared Lambda CDK constructs: use when a new Lambda-backed stack needs the common function, alias and health-alarm wiring instead of rebuilding it.
+    - [OPS-124](#ops-124-define-shared-lambda-cdk-constructs) Define shared Lambda CDK constructs: use when a new Lambda-backed stack needs the common function, alias and error-alarm wiring instead of rebuilding it.
     - [OPS-125](#ops-125-name-and-tag-cdk-resources-consistently) Name and tag CDK resources consistently: use when a stack needs an IAM-safe resource name derived from a deployment identifier, or consistent cost-allocation tags.
     - [OPS-126](#ops-126-provide-config-composition-helpers-for-cdk-code) Provide config-composition helpers for CDK code: use when Java CDK config code needs order-preserving maps or null-tolerant merges instead of double-brace hacks.
     - [OPS-127](#ops-127-upsert-route53-alias-and-plain-records-via-custom-resource) Upsert Route53 alias and plain records via custom resource: use when a Route53 alias record, or a CNAME, MX or TXT record set, needs an idempotent UPSERT that CDK's L2 constructs don't provide.
@@ -425,13 +425,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views: use when a new or changed Athena view under infra/main/resources/analytics/views must deploy with the stack.
     - [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks: use when new lake partitions must be registered and a Glue Data Quality ruleset run must be started.
     - [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events: use when Athena reads too many small activity_events objects, or a day's compacted copy must be checked or written again.
-    - [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month) Refresh the AI vendors' published address ranges each month: use when `v_ai_fetches_daily` must mark a fetch as verified against the ranges that OpenAI, Perplexity and Anthropic publish, or those ranges changed.
+    - [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day) Refresh the AI vendors' published address ranges in the lake each day: use when `v_ai_fetches_daily` must mark a fetch as verified against the ranges that OpenAI, Perplexity and Anthropic publish, or those ranges changed.
     - [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup: use when a new analytics construct needs the shared lake bucket, Glue database or Athena workgroup.
     - [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena: use when CloudFront access logs must be queryable by Athena for the traffic views.
     - [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard: use when accessibility or fraud-header check output must be queryable for the compliance panel.
     - [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data: use when a new DORA, probe or agent-run view must read GitHub Actions data the dora-row action writes.
     - [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds: use when a new environment needs a monthly cost budget alarm or, in prod, anomaly detection.
     - [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format: use when the management account's billing export must be created or changed for downstream cost copy.
+    - [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once: use when an environment's analytics lake bucket has moved to the lake account and the objects of the old bucket in the primary account must reach the new one, once.
   - [Nightly publish and orchestration](#nightly-publish-and-orchestration-data)
     - [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot: use when the eight one-stop objectives must be precomputed so the dashboard route never queries Athena directly.
     - [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API: use when the operator dashboard page needs its snapshot data over HTTP.
@@ -594,6 +595,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board: use when the operator asks what is needed from them, or a board render or an iterate cycle reaches its end.
     - [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks: use when a Search Console or Bing Webmaster Tools email names a site, or the operator asks how the sites do in search, what to fix first, or whether a crawl setting, coverage drop or sitemap error is real.
     - [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now: use when the operator asks whether a /clear or a restart of Claude Code is safe, and at the end of every /board render.
+    - [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file: use when a session starts with `claude` or after `/clear`, and the SessionStart hook reports a handover file; or the operator says take over, resume, or read the handover.
     - [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery: use when the operator wants the board delivered as one pull request per repository, built and tested locally first.
     - [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session: use when the coordinator needs a Claude Code cloud session as a worker, or a pool repository must be leased, re-synced, released or watched.
     - [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator: use when a Claude Code cloud session on a submit-cloud-<codename> or spreadsheets-cloud-<codename> work repository starts, or a task message from the coordinator arrives in it.
@@ -1623,7 +1625,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### HMRC-32 Register and verify HMRC Developer Hub application config
 
 - **Use when:** the sandbox or production HMRC Developer Hub app's API subscriptions must be checked.
-- **Does:** hmrc.toml declares the sandbox and production HMRC Developer Hub applications as code: client ids, hosts, redirect URIs and API subscriptions. hmrc-assert.js probes each subscription and treats a 403 RESOURCE_FORBIDDEN as a build failure.
+- **Does:** hmrc.toml declares the sandbox and production HMRC Developer Hub applications as code: client ids, hosts, redirect URIs and API subscriptions. hmrc-assert.js probes each application-restricted subscription with a client-credentials token and treats a 403 RESOURCE_FORBIDDEN as a build failure; a user-restricted subscription it reports as unknown with the reason, since HMRC refuses an application token there before it checks the subscription.
 - **Run:** `node infra/hmrc/hmrc-assert.js --environment ci`; `node infra/hmrc/hmrc-assert.js --environment prod`
 - **Entry:** `infra/hmrc/hmrc-assert.js:main`; `infra/hmrc/hmrc.toml`
 - **Files:** infra/hmrc/hmrc.toml, infra/hmrc/hmrc-assert.js, app/unit-tests/scripts/hmrcAssert.test.js
@@ -3483,7 +3485,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-193 Review the operator dashboard each night
 
 - **Use when:** the prod operator dashboard needs a nightly review with a report in the private repository, or the review needs a dispatched run.
-- **Does:** dashboard-review-nightly.yml runs at 03:43 UTC, after the 02:15 prod snapshot and console capture. The `review` job reads the snapshot, the console images and the held passes under the dashboard review role, renders every tab in Chromium, runs the code checks, and has a model with no tools judge each tab. A guardrail screens each answer. The job hands one encrypted bundle on as a job output. The `write` job checks the answers again and commits one report and a few JPEGs to the private repository. The `notify` job opens or updates one private issue when a job fails, and closes it on the next committed run. The `ledger` job writes one agent-run row. The kill switch and a budget of two committed reports a day stop the run. The `proof` input `leading-keys` runs one query that the role's LeadingKeys condition must deny, and stops.
+- **Does:** dashboard-review-nightly.yml runs at 06:43 UTC, after the 02:15 prod ingestion run has had the time its timeouts allow to publish the snapshot and console capture. The `review` job reads the snapshot, the console images and the held passes under the dashboard review role, renders every tab in Chromium, runs the code checks, and has a model with no tools judge each tab. A guardrail screens each answer. The job hands one encrypted bundle on as a job output. The `write` job checks the answers again and commits one report and a few JPEGs to the private repository. The `notify` job opens or updates one private issue when a job fails, and closes it on the next committed run. The `ledger` job writes one agent-run row. The kill switch and a budget of two committed reports a day stop the run. The `proof` input `leading-keys` runs one query that the role's LeadingKeys condition must deny, and stops.
 - **Run:** `gh workflow run dashboard-review-nightly.yml --repo diy-accounting-uk/submit.diyaccounting.co.uk`; add `-f proof=leading-keys` for the permission proof
 - **Entry:** `.github/workflows/dashboard-review-nightly.yml`; `scripts/dashboard-review-nightly.mjs:runNightly`
 - **Files:** .github/workflows/dashboard-review-nightly.yml, app/unit-tests/dashboardReviewNightlyWorkflow.test.js
@@ -4621,11 +4623,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-122 Provision the Security Detection stack
 
 - **Use when:** environment-level CloudWatch alarms for scan detection and data-theft detection need synthesizing.
-- **Does:** SecurityDetectionStack creates environment-level CloudWatch alarms for scan detection and data-theft detection, built on the CloudTrail DynamoDB data events ObservabilityStack already collects. It imports, rather than creates, that stack's CloudTrail log group and security-findings SNS topic by naming convention, so it deploys and destroys independently.
+- **Does:** SecurityDetectionStack creates environment-level CloudWatch alarms for scan detection, data-theft detection and the CIS CloudWatch controls. Each detector is an EventBridge rule on the default bus that writes the CloudTrail events it counts to one detections log group, and a metric filter and alarm on that group. It imports the log group and the security-findings SNS topic ObservabilityStack creates by naming convention, so it deploys and destroys independently.
 - **Run:** `npm run cdk:synth-environment`
 - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStack.java`
-- **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStackTest.java
-- **Keywords:** security detection stack, scan detection alarm, data theft alarm, cloudtrail data events
+- **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/SecurityDetectionStackTest.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CloudTrailDetectionCoverageTest.java
+- **Keywords:** security detection stack, scan detection alarm, data theft alarm, cloudtrail data events, eventbridge detection rules
 - **Related:** OPS-117, OPS-121, OPS-73
 
 ### CDK shared constructs and naming (OPS)
@@ -4653,12 +4655,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### OPS-124 Define shared Lambda CDK constructs
 
-- **Use when:** a new Lambda-backed stack needs the common function, alias and health-alarm wiring instead of rebuilding it.
-- **Does:** Lambda and LambdaProps, with their AbstractLambdaProps and AbstractApiLambdaProps base, wrap the common CDK wiring every Lambda-backed stack reuses: function, alias and health alarm. ApiLambda and AsyncApiLambda specialize it for synchronous and async API integrations.
+- **Use when:** a new Lambda-backed stack needs the common function, alias and error-alarm wiring instead of rebuilding it.
+- **Does:** Lambda and LambdaProps, with their AbstractLambdaProps and AbstractApiLambdaProps base, wrap the common CDK wiring every Lambda-backed stack reuses: function, alias and stack error alarm. ApiLambda and AsyncApiLambda specialize it for synchronous and async API integrations.
 - **Run:** no command; see Does and Entry
 - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/constructs/Lambda.java`; `infra/main/java/co/uk/diyaccounting/submit/constructs/ApiLambda.java`
 - **Files:** infra/main/java/co/uk/diyaccounting/submit/constructs/AbstractApiLambdaProps.java, infra/main/java/co/uk/diyaccounting/submit/constructs/AbstractLambdaProps.java, infra/main/java/co/uk/diyaccounting/submit/constructs/ApiLambda.java, infra/main/java/co/uk/diyaccounting/submit/constructs/ApiLambdaProps.java, infra/main/java/co/uk/diyaccounting/submit/constructs/AsyncApiLambda.java, infra/main/java/co/uk/diyaccounting/submit/constructs/AsyncApiLambdaProps.java, infra/main/java/co/uk/diyaccounting/submit/constructs/Lambda.java, infra/main/java/co/uk/diyaccounting/submit/constructs/LambdaProps.java
-- **Keywords:** cdk lambda construct, health alarm, api lambda, shared construct
+- **Keywords:** cdk lambda construct, stack error alarm, api lambda, shared construct
 - **Related:** OPS-123
 
 #### OPS-125 Name and tag CDK resources consistently
@@ -4723,7 +4725,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area DATA -->
 - [Lake ingestion](#lake-ingestion-data): [DATA-01](#data-01-publish-activity-events-to-the-bus) Publish activity events to the bus · [DATA-02](#data-02-transform-activity-events-into-lake-rows) Transform activity events into lake rows · [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows) Transform alarm state changes into lake rows · [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake) Stream DynamoDB table changes into the lake · [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables) Pull GA4 daily BigQuery aggregate tables · [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export) Pull GA4 reports and BigQuery event export · [DATA-07](#data-07-pull-github-operator-effort-data) Pull GitHub operator-effort data · [DATA-08](#data-08-copy-the-aws-focus-cost-export) Copy the AWS FOCUS cost export · [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake · [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake · [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake
-- [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data): [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views · [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks · [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events · [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month) Refresh the AI vendors' published address ranges each month · [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup · [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena · [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard · [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data · [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds · [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format
+- [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data): [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views · [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks · [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events · [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day) Refresh the AI vendors' published address ranges in the lake each day · [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup · [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena · [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard · [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data · [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds · [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format · [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once
 - [Nightly publish and orchestration](#nightly-publish-and-orchestration-data): [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot · [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API · [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard) Capture AWS console figures as images for the operator dashboard · [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators) Serve a captured AWS console image to operators · [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator) Read one receipt or bundle record by key for the operator · [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing) Publish the nightly raw export for indexing · [DATA-21](#data-21-publish-nightly-business-metrics-to-cloudwatch) Publish nightly business metrics to CloudWatch · [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow) Orchestrate the nightly ingestion workflow · [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch) Replay one analytics nightly by dispatch
 - [Site-side analytics and RUM](#site-side-analytics-and-rum-data): [DATA-23](#data-23-classify-visitor-kind-as-human-bot-or-synthetic) Classify visitor kind as human, bot or synthetic · [DATA-24](#data-24-load-ga4-analytics-on-site-pages) Load GA4 analytics on site pages · [DATA-25](#data-25-configure-and-gate-cloudwatch-rum) Configure and gate CloudWatch RUM · [DATA-26](#data-26-render-the-operator-objectives-dashboard) Render the operator objectives dashboard
 - [SQL views](#sql-views-data): [DATA-27](#data-27-sql-views-activity-and-traffic) SQL views: activity and traffic · [DATA-68](#data-68-sql-view-campaign-results-by-place) SQL view: campaign results by place · [DATA-28](#data-28-sql-views-revenue-and-subscription) SQL views: revenue and subscription · [DATA-29](#data-29-sql-views-submission-and-compliance) SQL views: submission and compliance · [DATA-30](#data-30-sql-views-cost) SQL views: cost · [DATA-31](#data-31-sql-views-dora-and-operations) SQL views: DORA and operations
@@ -4772,7 +4774,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### DATA-03 Transform alarm state changes into lake rows
 
 - **Use when:** CloudWatch alarm state changes must be flattened into lake rows for the DORA/alarms views.
-- **Does:** alarmStateChangeTransform.js is the Firehose transformation Lambda for the alarm-state-change delivery stream. Its handler flattens each CloudWatch Alarm State Change envelope into one row: name, family, slug, state, reason. AlarmStateChangeDelivery.java provisions the EventBridge rule, delivery stream and Glue table.
+- **Does:** alarmStateChangeTransform.js is the Firehose transformation Lambda for the alarm-state-change delivery stream. Its handler flattens each CloudWatch Alarm State Change envelope into one row: name, family, slug, state, reason, and for a stack error alarm entering ALARM the breakdown of which functions logged the errors (breakdown_json). AlarmStateChangeDelivery.java provisions the EventBridge rule, delivery stream and Glue table.
 - **Run:** no command; see Does and Entry
 - **Entry:** `app/functions/analytics/alarmStateChangeTransform.js:handler`
 - **Files:** app/functions/analytics/alarmStateChangeTransform.js, app/unit-tests/analytics/alarmStateChangeTransform.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/AlarmStateChangeDelivery.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/AlarmStateChangeDeliveryTest.java
@@ -4864,13 +4866,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views
 - [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks
 - [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events
-- [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month) Refresh the AI vendors' published address ranges each month
+- [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day) Refresh the AI vendors' published address ranges in the lake each day
 - [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup
 - [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena
 - [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard
 - [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data
 - [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds
 - [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format
+- [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once
 <!-- /generated:group lake-infrastructure-quality-and-cost-data -->
 
 #### DATA-10 Create or replace Athena business views
@@ -4903,14 +4906,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Keywords:** compaction, small files, activity_events_lake, activity_events_compacted, unload, s3 get requests, guardduty s3 events, generation
 - **Related:** DATA-10, DATA-12, DATA-22, DATA-27
 
-#### DATA-75 Refresh the AI vendors' published address ranges each month
+#### DATA-75 Refresh the AI vendors' published address ranges in the lake each day
 
 - **Use when:** `v_ai_fetches_daily` must mark a fetch as verified against the ranges that OpenAI, Perplexity and Anthropic publish, or those ranges changed.
-- **Does:** ai-vendor-ranges.yml runs monthly and on dispatch. It runs scripts/ai-vendor-ranges.mjs refresh, which fetches each vendor list, rewrites infra/analytics/ai-vendor-ranges.json and generates the VALUES list in v_ai_fetches_daily.sql. A fetch error or an empty list fails the run. When the files changed, the job commits them to a branch through the GitHub API as the agent App and opens a pull request. The unit test web/unit-tests/ai-vendor-ranges.test.js fails when the view is stale against the JSON.
-- **Run:** `gh workflow run ai-vendor-ranges.yml`; `npm run ai-ranges:refresh`; `npm run ai-ranges:check`
-- **Entry:** `.github/workflows/ai-vendor-ranges.yml`; `scripts/ai-vendor-ranges.mjs:refreshRanges`; `scripts/ai-vendor-ranges.mjs:renderViewSql`
-- **Files:** .github/workflows/ai-vendor-ranges.yml, scripts/ai-vendor-ranges.mjs, infra/analytics/ai-vendor-ranges.json, infra/main/resources/analytics/views/v_ai_fetches_daily.sql, web/unit-tests/ai-vendor-ranges.test.js
-- **Keywords:** ai crawler ranges, chatgpt-user, gptbot, oai-searchbot, perplexitybot, claude-user, claudebot, verified fetch, vendor ip ranges, ai fetches
+- **Does:** aiVendorRangesPull.js runs daily at 01:50 UTC on an EventBridge rule in IngestionStack. It fetches each vendor's published list and writes one gzipped NDJSON object, reference/ai_vendor_ranges/ai_vendor_ranges.json.gz, with agent, cidr, source and fetched_at. The Glue table ai_vendor_ranges reads it and v_ai_fetches_daily joins it. A vendor whose list fails keeps its rows from the last good run and the run throws after writing, which raises the {env}-env-ai-vendor-ranges-pull-errors alarm. Before the first run the table is empty and the view answers verified false.
+- **Run:** `aws lambda invoke --function-name <env>-env-ai-vendor-ranges-pull /dev/stdout`
+- **Entry:** `app/functions/analytics/aiVendorRangesPull.js:handler`; `app/functions/analytics/aiVendorRangesPull.js:refreshRows`
+- **Files:** app/functions/analytics/aiVendorRangesPull.js, app/unit-tests/analytics/aiVendorRangesPull.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/AiVendorRangesTables.java, infra/main/java/co/uk/diyaccounting/submit/stacks/IngestionStack.java, infra/main/resources/analytics/views/v_ai_fetches_daily.sql
+- **Keywords:** ai crawler ranges, chatgpt-user, gptbot, oai-searchbot, perplexitybot, claude-user, claudebot, verified fetch, vendor ip ranges, ai fetches, reference data
 - **Related:** DATA-05
 
 #### DATA-12 Provision the analytics lake and Athena workgroup
@@ -4971,6 +4974,15 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** infra/main/java/co/uk/diyaccounting/submit/SubmitCostReporting.java, infra/test/java/co/uk/diyaccounting/submit/SubmitCostReportingTest.java, infra/main/java/co/uk/diyaccounting/submit/stacks/CostExportStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CostExportStackTest.java
 - **Keywords:** focus format, bcmdataexports, management account, standalone cdk app, cost export bucket, cost-copy role
 - **Related:** DATA-08
+
+#### DATA-79 Copy the analytics lake into the lake account once
+
+- **Use when:** an environment's analytics lake bucket has moved to the lake account and the objects of the old bucket in the primary account must reach the new one, once.
+- **Does:** copy-lake.sh copies every object of the old lake bucket to the new one with `aws s3 sync`, compacted/ included, since no rule re-creates it. It counts the old bucket's objects before the copy and the new bucket's after it, and fails when the new count is lower. Then it writes `copy-lake/done` to the new bucket. A later run that finds that object, or finds no old bucket, copies nothing, so a second sync never puts an old snapshot or compaction state over a newer one.
+- **Run:** `scripts/copy-lake.sh <old-bucket> <new-bucket>`; called by the `copy lake` job of `deploy-environment.yml`
+- **Entry:** `scripts/copy-lake.sh`
+- **Files:** scripts/copy-lake.sh, app/unit-tests/scripts/copyLake.test.js, .github/workflows/deploy-environment.yml
+- **Keywords:** lake account, copy lake, s3 sync, one-time copy, analytics lake, done marker, object count
 
 ### Nightly publish and orchestration (DATA)
 
@@ -5060,9 +5072,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 - **Use when:** a new ingestion job must join the nightly chain, or the chain's failure behaviour must be checked.
 - **Does:** NightlyIngestionWorkflow.java builds a Step Functions state machine; IngestionStack.java owns its EventBridge Scheduler schedule and alarms. A Parallel branch runs the ingestion jobs; the 02:15 UTC run then runs data quality, metrics publish and raw export publish, then outside prod the activity events compaction, whose failure is recorded and does not fail the night; every run ends with the operator snapshot and pass figures publish, then the console capture (once a day in prod, on every run in ci). Each task is retried twice. A failure of a required job fails the execution, which raises the state machine alarm; a failure of an optional job (the company book, PayPal, Ads, Microsoft Ads, the compaction, the console capture) is caught and raises that job's own errors alarm.
-- **Run:** `scripts/verify-analytics-pipeline.sh`; `scripts/verify-ingestion-jobs.sh`
+- **Run:** `gh workflow run verify-analytics-pipeline.yml -f environment-name=<ci|prod>` (runs scripts/verify-analytics-pipeline.sh as {env}-env-pipeline-verify-role); `scripts/verify-ingestion-jobs.sh`
 - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflow.java:NightlyIngestionWorkflow`; `infra/main/java/co/uk/diyaccounting/submit/stacks/IngestionStack.java:IngestionStack`
-- **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflow.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflowTest.java, infra/main/java/co/uk/diyaccounting/submit/stacks/IngestionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/IngestionStackTest.java, scripts/verify-ingestion-jobs.sh, scripts/verify-analytics-pipeline.sh
+- **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflow.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflowTest.java, infra/main/java/co/uk/diyaccounting/submit/stacks/IngestionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/IngestionStackTest.java, scripts/verify-ingestion-jobs.sh, scripts/verify-analytics-pipeline.sh, .github/workflows/verify-analytics-pipeline.yml
 - **Keywords:** step functions, nightly ingestion, parallel branch, eventbridge scheduler, lambda errors alarm, verify pipeline, verify ingestion jobs
 - **Related:** DATA-05, DATA-06, DATA-07, DATA-09, DATA-11, DATA-21
 
@@ -5929,7 +5941,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [Local dev environment & secrets](#local-dev-environment--secrets-dev): [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments) Start the proxy and simulator local dev environments · [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets) Fetch and publish proxy-variant secrets · [DEV-60](#dev-60-fetch-the-local-tls-certificate) Fetch the local TLS certificate · [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle) Manage the durable Cognito test-user lifecycle
 - [Test fixtures, reports & DynamoDB export](#test-fixtures-reports--dynamodb-export-dev): [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports) Export and embed DynamoDB test state in reports · [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures) Provide shared unit/system-test fixtures · [DEV-19](#dev-19-provide-shared-behaviour-test-fixtures-and-steps) Provide shared behaviour-test fixtures and steps · [DEV-20](#dev-20-check-spdx-licence-headers) Check SPDX licence headers · [DEV-21](#dev-21-verify-module-wiring-and-repository-shape) Verify module wiring and repository shape
 - [Build hygiene, toolchain & docs](#build-hygiene-toolchain--docs-dev): [DEV-22](#dev-22-clean-and-update-local-build-state) Clean and update local build state · [DEV-23](#dev-23-configure-the-test-and-lint-toolchains) Configure the test and lint toolchains · [DEV-24](#dev-24-document-developer-setup-and-repository-conventions) Document developer setup and repository conventions · [DEV-25](#dev-25-maintain-the-specialist-agent-prompt-library) Maintain the specialist agent prompt library · [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks) Enforce Claude Code conventions via rules and hooks
-- [Claude Code delivery-cycle skills](#claude-code-delivery-cycle-skills-dev): [DEV-27](#dev-27-render-the-open-work-board) Render the open-work board · [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents) Work NEXT.md as dispatched sub-agents · [DEV-29](#dev-29-refine-nextmd-before-a-wave) Refine NEXT.md before a wave · [DEV-30](#dev-30-run-the-delivery-cycle-unattended) Run the delivery cycle unattended · [DEV-31](#dev-31-watch-github-ci-to-green) Watch GitHub CI to green · [DEV-32](#dev-32-merge-every-pr-that-is-ready) Merge every PR that is ready · [DEV-33](#dev-33-preview-what-auto-merge-would-do) Preview what auto-merge would do · [DEV-34](#dev-34-clean-up-stale-deployments-and-branches) Clean up stale deployments and branches · [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts) Find unused and duplicated workflows, scripts and npm scripts · [DEV-35](#dev-35-cool-down-an-overloaded-batch) Cool down an overloaded batch · [DEV-36](#dev-36-resume-normal-work-from-cool-down) Resume normal work from cool-down · [DEV-37](#dev-37-write-the-session-report) Write the session report · [DEV-38](#dev-38-write-plain-human-prose) Write plain, human prose · [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue) Sync Stripe products and prices from the catalogue · [DEV-40](#dev-40-record-a-product-demo-video) Record a product demo video · [DEV-41](#dev-41-publish-videos-to-the-youtube-channel) Publish videos to the YouTube channel · [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer) Look up a VAT submission-failure alarm's customer · [DEV-43](#dev-43-find-existing-tooling-before-building-any) Find existing tooling before building any · [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally) Check a batch against every CI gate locally · [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions) Match donors to submit accounts and their submissions · [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them) Judge screenshots as a reader sees them · [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page) Capture a screenshot of every site page · [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server) Browse the deployed site with a headless browser MCP server · [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server) Mint the signed-in browser state for the MCP server · [DEV-50](#dev-50-explore-the-deployed-site-role-by-role) Explore the deployed site role by role · [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday) Crawl the deployed site blind every Sunday · [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page) Diff two weekly crawls page by page · [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation) Repair a paid Stripe charge that has no activation · [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report) Run a behaviour suite with synthetic account or report · [DEV-55](#dev-55-review-the-operator-dashboard) Review the operator dashboard · [DEV-56](#dev-56-audit-the-workspaces-technical-debt) Audit the workspace's technical debt · [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session) Run a time-boxed marketing campaign session · [DEV-58](#dev-58-search-community-threads-for-the-campaign-skill) Search community threads for the campaign skill · [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board · [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks · [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now · [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery · [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session · [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator · [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute · [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked · [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
+- [Claude Code delivery-cycle skills](#claude-code-delivery-cycle-skills-dev): [DEV-27](#dev-27-render-the-open-work-board) Render the open-work board · [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents) Work NEXT.md as dispatched sub-agents · [DEV-29](#dev-29-refine-nextmd-before-a-wave) Refine NEXT.md before a wave · [DEV-30](#dev-30-run-the-delivery-cycle-unattended) Run the delivery cycle unattended · [DEV-31](#dev-31-watch-github-ci-to-green) Watch GitHub CI to green · [DEV-32](#dev-32-merge-every-pr-that-is-ready) Merge every PR that is ready · [DEV-33](#dev-33-preview-what-auto-merge-would-do) Preview what auto-merge would do · [DEV-34](#dev-34-clean-up-stale-deployments-and-branches) Clean up stale deployments and branches · [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts) Find unused and duplicated workflows, scripts and npm scripts · [DEV-35](#dev-35-cool-down-an-overloaded-batch) Cool down an overloaded batch · [DEV-36](#dev-36-resume-normal-work-from-cool-down) Resume normal work from cool-down · [DEV-37](#dev-37-write-the-session-report) Write the session report · [DEV-38](#dev-38-write-plain-human-prose) Write plain, human prose · [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue) Sync Stripe products and prices from the catalogue · [DEV-40](#dev-40-record-a-product-demo-video) Record a product demo video · [DEV-41](#dev-41-publish-videos-to-the-youtube-channel) Publish videos to the YouTube channel · [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer) Look up a VAT submission-failure alarm's customer · [DEV-43](#dev-43-find-existing-tooling-before-building-any) Find existing tooling before building any · [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally) Check a batch against every CI gate locally · [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions) Match donors to submit accounts and their submissions · [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them) Judge screenshots as a reader sees them · [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page) Capture a screenshot of every site page · [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server) Browse the deployed site with a headless browser MCP server · [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server) Mint the signed-in browser state for the MCP server · [DEV-50](#dev-50-explore-the-deployed-site-role-by-role) Explore the deployed site role by role · [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday) Crawl the deployed site blind every Sunday · [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page) Diff two weekly crawls page by page · [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation) Repair a paid Stripe charge that has no activation · [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report) Run a behaviour suite with synthetic account or report · [DEV-55](#dev-55-review-the-operator-dashboard) Review the operator dashboard · [DEV-56](#dev-56-audit-the-workspaces-technical-debt) Audit the workspace's technical debt · [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session) Run a time-boxed marketing campaign session · [DEV-58](#dev-58-search-community-threads-for-the-campaign-skill) Search community threads for the campaign skill · [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board · [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks · [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now · [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file · [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery · [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session · [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator · [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute · [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked · [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
 <!-- /generated:area DEV -->
 
 ### Simulator server & OAuth mocks (DEV)
@@ -6274,6 +6286,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board
 - [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks
 - [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now
+- [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file
 - [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery
 - [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session
 - [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator
@@ -6638,6 +6651,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** .claude/skills/clear-ready/SKILL.md, .claude/skills/compact-ready/SKILL.md, .claude/skills/board/SKILL.md
 - **Keywords:** clear, restart, session handover, compaction alternative, break, resume, continue, handover file
 - **Related:** DEV-27
+
+#### DEV-70 Take over the session handover file
+
+- **Use when:** a session starts with `claude` or after `/clear`, and the SessionStart hook reports a handover file; or the operator says take over, resume, or read the handover.
+- **Does:** handover reads the handover file and the hook's report, checks each item in the file against evidence, corrects or removes the stale ones, does the file's first actions, and deletes each part it has taken over, in one commit in the private repository.
+- **Run:** `/handover`
+- **Entry:** `.claude/skills/handover/SKILL.md`
+- **Files:** .claude/skills/handover/SKILL.md, .claude/hooks/session-handover.sh, .claude/settings.json
+- **Keywords:** handover, session start, sessionstart hook, clear, resume, staleness, take over, first actions
+- **Related:** DEV-62
 
 #### DEV-64 Define a wave set for local delivery
 
@@ -7462,8 +7485,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - aggregate tables: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - ai agent: [SITE-04](#site-04-track-visits-via-session-beacon)
 - ai assistant vat return: [MCP-15](#mcp-15-explain-the-mcp-connector-and-servers-on-the-public-site)
-- ai crawler ranges: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
-- ai fetches: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
+- ai crawler ranges: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
+- ai fetches: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - ai-agent crawler: [DATA-23](#data-23-classify-visitor-kind-as-human-bot-or-synthetic)
 - alarm evidence: [OPS-76](#ops-76-gather-alarm-evidence-for-investigation)
 - alarm family: [OPS-21](#ops-21-auto-close-resolved-alarm-issues), [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope), [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms), [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget), [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows)
@@ -7500,7 +7523,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - amended accounts: [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house)
 - amount owed: [HMRC-04](#hmrc-04-retrieve-vat-liabilities)
 - analytics event: [SITE-04](#site-04-track-visits-via-session-beacon)
-- analytics lake: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
+- analytics lake: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup), [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - analytics nightly missed: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
 - analytics-pull: [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing)
 - analytics_storage: [SITE-15](#site-15-show-and-persist-cookie-consent)
@@ -7820,7 +7843,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - chat harness: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
 - chat harness on prod: [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - chat routing: [OPS-70](#ops-70-forward-operational-activity-events-to-telegram)
-- chatgpt-user: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
+- chatgpt-user: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - check pass: [BILL-08](#bill-08-check-a-passs-validity)
 - checkip: [HMRC-25](#hmrc-25-build-hmrc-fraud-prevention-headers)
 - checkout: [BILL-24](#bill-24-create-a-stripe-checkout-session)
@@ -7854,14 +7877,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - claude code on the web: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - claude marketplace: [MCP-28](#mcp-28-record-where-claudes-connector-directory-shows-us-for-each-search-term)
 - claude rules: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
-- claude-user: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
-- claudebot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
+- claude-user: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
+- claudebot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - clean: [DEV-34](#dev-34-clean-up-stale-deployments-and-branches)
 - clean build: [DEV-22](#dev-22-clean-and-update-local-build-state)
 - clean skill: [SS-53](#ss-53-clean-up-stale-branches-and-worktrees)
 - clean worktree: [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally)
 - cleanup test users: [OPS-12](#ops-12-clean-up-expired-test-users)
-- clear: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
+- clear: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now), [DEV-70](#dev-70-take-over-the-session-handover-file)
 - clear-out: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - cli: [BILL-11](#bill-11-generate-admin-passes-from-cli-or-workflow)
 - cli cache: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
@@ -8035,6 +8058,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - copilot instructions: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
 - copilot review: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
 - copilot workspace setup: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
+- copy lake: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - copyright header: [DEV-20](#dev-20-check-spdx-licence-headers)
 - corporation tax: [SITE-22](#site-22-source-and-publish-sourced-tax-facts), [CH-15](#ch-15-file-a-company-tax-return-with-hmrc), [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets), [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live), [SS-04](#ss-04-apply-book-edits-and-derivations)
 - corporation tax payment date: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
@@ -8307,6 +8331,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - donate template: [SS-22](#ss-22-take-stripe-and-paypal-donations)
 - donation: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - donation_prompt: [SS-33](#ss-33-send-diya-gl-ga4-events)
+- done marker: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - donor: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - donors who submit: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - dora: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
@@ -8419,6 +8444,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - event builders: [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures)
 - event export: [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export)
 - eventbridge: [OPS-13](#ops-13-auto-destroy-stale-ci-deployments), [OPS-70](#ops-70-forward-operational-activity-events-to-telegram), [DATA-01](#data-01-publish-activity-events-to-the-bus)
+- eventbridge detection rules: [OPS-122](#ops-122-provision-the-security-detection-stack)
 - eventbridge scheduler: [DATA-08](#data-08-copy-the-aws-focus-cost-export), [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow)
 - events_* export: [DATA-39](#data-39-sync-ga4-in-bigquery-scheduled-queries)
 - evidence: [HMRC-38](#hmrc-38-check-readiness-for-the-itsa-recognition-email)
@@ -8512,6 +8538,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - fire and forget: [DATA-01](#data-01-publish-activity-events-to-the-bus)
 - firehose putrecordbatch: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - firehose transform: [DATA-02](#data-02-transform-activity-events-into-lake-rows), [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows)
+- first actions: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - first paint: [OPS-162](#ops-162-bundle-submitcss-at-publish-time)
 - first sign-in: [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in)
 - fixed asset register: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
@@ -8658,7 +8685,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - government gateway: [CH-15](#ch-15-file-a-company-tax-return-with-hmrc), [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live)
 - govtalk: [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house), [CH-11](#ch-11-parse-xml-safely), [DEV-04](#dev-04-simulate-companies-house-identity-and-filing)
 - gpg signing: [OPS-29](#ops-29-verify-commit-signatures-on-pull-requests)
-- gptbot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
+- gptbot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - grant: [BILL-01](#bill-01-grant-a-bundle-to-a-user)
 - grant flow: [DEV-03](#dev-03-simulate-hmrc-oauth)
 - grantbundle: [BILL-01](#bill-01-grant-a-bundle-to-a-user)
@@ -8680,6 +8707,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - gyb mail mirror: [HMRC-26](#hmrc-26-monitor-hmrc-fraud-prevention-header-compliance)
 - halt triage: [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows)
 - hand off: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
+- handover: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - handover file: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - hard failure: [OPS-92](#ops-92-redact-secrets-from-video-artefacts)
 - harness endpoint: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
@@ -8700,7 +8728,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - headless browser: [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server)
 - headline indicators: [SS-12](#ss-12-judge-reconciliation-reports-with-an-llm)
 - headlines strip: [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell)
-- health alarm: [OPS-124](#ops-124-define-shared-lambda-cdk-constructs)
 - health canary: [OPS-119](#ops-119-provision-the-ops-stack)
 - held: [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals)
 - held for review: [BILL-45](#bill-45-release-a-pass-held-for-review), [BILL-50](#bill-50-list-the-passes-held-for-review)
@@ -8915,6 +8942,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - knowledge base: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector), [SS-23](#ss-23-serve-knowledge-base-article-and-community-content)
 - kpi review: [DEV-55](#dev-55-review-the-operator-dashboard)
 - kyc: [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect)
+- lake account: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - lake bucket: [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
 - lake keys: [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds)
 - lambda: [CH-14](#ch-14-provision-the-companies-house-cdk-stack)
@@ -9203,7 +9231,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - npx diya-gl: [SS-05](#ss-05-run-the-diya-gl-cli)
 - null-tolerant map: [OPS-126](#ops-126-provide-config-composition-helpers-for-cdk-code)
 - oac: [SS-35](#ss-35-cdk-spreadsheetsstack)
-- oai-searchbot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
+- oai-searchbot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - oauth: [SITE-01](#site-01-sign-customers-in-via-cognito), [HMRC-23](#hmrc-23-exchange-an-hmrc-oauth-code-for-a-token), [CH-01](#ch-01-exchange-a-companies-house-oauth-token), [CH-02](#ch-02-verify-the-companies-house-oauth-app-configuration), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito), [DEV-02](#dev-02-simulate-local-app-oauth)
 - oauth authorize: [HMRC-33](#hmrc-33-drive-hmrcs-sandbox-authorisation-flow-for-test-scripts)
 - oauth blob: [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data)
@@ -9213,6 +9241,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - oauth facade: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
 - oauth state: [SITE-17](#site-17-trace-and-secure-client-requests)
 - oauth.toml: [DATA-44](#data-44-assert-google-oauth-client-configuration)
+- object count: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - object expiration: [OPS-128](#ops-128-generate-s3-lifecycle-rules-for-storage-tiering)
 - objectives report: [DEV-55](#dev-55-review-the-operator-dashboard)
 - obligation formatting: [HMRC-28](#hmrc-28-format-and-match-hmrc-obligations)
@@ -9238,6 +9267,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - one pull request: [DEV-64](#dev-64-define-a-wave-set-for-local-delivery)
 - one-stop dashboard: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - one-stop objectives: [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot), [DATA-26](#data-26-render-the-operator-objectives-dashboard)
+- one-time copy: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - open work: [DEV-27](#dev-27-render-the-open-work-board), [SS-46](#ss-46-render-the-spreadsheets-work-board)
 - open_book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - openapi 3.0.3: [DEV-13](#dev-13-generate-the-openapi-spec-from-cdk-route-definitions)
@@ -9372,7 +9402,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - period key hidden: [HMRC-28](#hmrc-28-format-and-match-hmrc-obligations)
 - period of account split: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
 - permission grant: [OPS-33](#ops-33-enforce-workflow-to-workflow-permission-grants)
-- perplexitybot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
+- perplexitybot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - personal allowance: [SS-19](#ss-19-update-annual-hmrc-tax-rate-data)
 - personal code: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - personal data package: [OPS-41](#ops-41-export-a-customers-gdpr-subject-access-data)
@@ -9605,6 +9635,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - redirects.toml: [SS-24](#ss-24-compile-the-redirect-engine)
 - ref: [DATA-68](#data-68-sql-view-campaign-results-by-place)
 - reference check: [DEV-29](#dev-29-refine-nextmd-before-a-wave)
+- reference data: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - reference example: [CH-18](#ch-18-judge-a-companies-house-review-as-the-xml-team-would)
 - references page: [SS-23](#ss-23-serve-knowledge-base-article-and-community-content)
 - referral: [BILL-46](#bill-46-accrue-and-reverse-referral-commission-lines), [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit), [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events)
@@ -9687,7 +9718,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - restore permissions: [OPS-111](#ops-111-provision-cross-account-backup-vaults-and-plans)
 - restore prod: [OPS-109](#ops-109-disaster-recovery-restore-into-a-new-prod-account)
 - restore salt: [OPS-44](#ops-44-hash-and-rotate-the-subject-id-salt)
-- resume: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
+- resume: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now), [DEV-70](#dev-70-take-over-the-session-handover-file)
 - resume work: [DEV-36](#dev-36-resume-normal-work-from-cool-down), [SS-55](#ss-55-resume-normal-work-from-cool-down)
 - retag: [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle)
 - retention: [BILL-17](#bill-17-upload-a-diya-gl-book), [BILL-22](#bill-22-check-diya-gl-retention-entitlement), [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
@@ -9765,7 +9796,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - s3 listing: [BILL-19](#bill-19-list-a-users-diya-gl-books)
 - s3 repository: [BILL-23](#bill-23-store-diya-gl-books-in-s3)
 - s3 retrieval: [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book)
-- s3 sync: [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3), [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing), [SS-09](#ss-09-build-package-zips-and-the-catalogue)
+- s3 sync: [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3), [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once), [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing), [SS-09](#ss-09-build-package-zips-and-the-catalogue)
 - sa103: [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures)
 - sa103 mapping: [SS-07](#ss-07-publish-the-diya-gl-format-specification-page)
 - safe logger: [OPS-86](#ops-86-provide-structured-pii-redacting-logging)
@@ -9896,10 +9927,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - session handover: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - session profile: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
 - session report: [DEV-24](#dev-24-document-developer-setup-and-repository-conventions), [DEV-37](#dev-37-write-the-session-report)
+- session start: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - session status: [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status)
 - session storage: [CH-01](#ch-01-exchange-a-companies-house-oauth-token)
 - session-report skill: [SS-56](#ss-56-write-the-session-report)
 - sessions by host source: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
+- sessionstart hook: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - set branch: [DEV-64](#dev-64-define-a-wave-set-for-local-delivery)
 - set origins: [OPS-04](#ops-04-update-route53cloudfront-origins-for-a-domain)
 - setownerbooksretention: [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle)
@@ -9997,6 +10030,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - sso session: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - sso window: [DEV-30](#dev-30-run-the-delivery-cycle-unattended)
 - stack: [CH-14](#ch-14-provision-the-companies-house-cdk-stack)
+- stack error alarm: [OPS-124](#ops-124-define-shared-lambda-cdk-constructs)
 - stack job: [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys)
 - stack order: [OPS-147](#ops-147-deploy-the-application-stacks-of-a-deployment)
 - stack output: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
@@ -10012,6 +10046,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - stale passes: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - stale translation: [SITE-30](#site-30-build-the-welsh-pages)
 - stale video: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
+- staleness: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - stall: [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id)
 - standalone cdk app: [DATA-17](#data-17-export-aws-billing-data-in-focus-format)
 - start execution: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
@@ -10132,6 +10167,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - table change: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - table name lookup: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
 - tagging: [BILL-23](#bill-23-store-diya-gl-books-in-s3)
+- take over: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - target/zips: [SS-09](#ss-09-build-package-zips-and-the-catalogue)
 - tax data update: [SS-19](#ss-19-update-annual-hmrc-tax-rate-data)
 - tax liability: [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments), [HMRC-19](#hmrc-19-calculate-itsa-tax-liability)
@@ -10343,14 +10379,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - vendor assert: [OPS-166](#ops-166-roll-one-secret-without-an-environment-deploy)
 - vendor console: [OPS-184](#ops-184-run-a-full-key-rotation-with-the-operator)
 - vendor ip: [HMRC-25](#hmrc-25-build-hmrc-fraud-prevention-headers)
-- vendor ip ranges: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
+- vendor ip ranges: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - vendor price: [SITE-34](#site-34-check-the-compared-prices-each-month)
 - vendored library: [SITE-19](#site-19-generate-qr-codes)
 - verdict: [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator), [SS-12](#ss-12-judge-reconciliation-reports-with-an-llm)
 - verdict line: [SS-42](#ss-42-route-tests-by-blast-radius)
 - verification: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - verification field: [OPS-29](#ops-29-verify-commit-signatures-on-pull-requests)
-- verified fetch: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-each-month)
+- verified fetch: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - verified owner: [DATA-67](#data-67-sync-search-console-domain-properties-and-their-verification)
 - verify ingestion jobs: [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow)
 - verify issue: [OPS-186](#ops-186-verify-a-trusted-event-issue-against-its-source-record), [OPS-187](#ops-187-check-a-trusted-event-issue-against-its-source-and-label-the-result)

@@ -41,7 +41,14 @@ import {
   parseGatewayResponse,
 } from "./companiesHouseXmlGateway.js";
 import { putAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
-import { recordSubmissionInProgress, recordOutcomeUnknown } from "./companiesHouseSubmissionInProgress.js";
+import { createHash } from "node:crypto";
+import {
+  recordSubmissionInProgress,
+  recordOutcomeUnknown,
+  companiesHouseFilingLockId,
+  refuseWhileFilingInProgress,
+  releaseFilingLock,
+} from "./companiesHouseSubmissionInProgress.js";
 import { echoedValuesOf } from "./companiesHouseEchoedValues.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../lib/activityAlert.js";
 import { initializeSalt } from "./subHasher.js";
@@ -125,13 +132,35 @@ async function recordSubmissionFailure({ kind, failure, summary, userSub, detail
  * @param {object} event - the Lambda event
  * @param {string} kind - a kind of GATEWAY_FORM_BUILDERS and of COMPANIES_HOUSE_FORMS
  */
+// What makes one filing of a form its own: its fields, less the authentication code. Two presses
+// send the same fields; a second officer, PSC or allotment sends others, and files at once.
+function formFingerprint(form) {
+  const fields = Object.fromEntries(Object.entries(form).filter(([name]) => name !== "companyAuthCode"));
+  return createHash("sha256").update(JSON.stringify(fields)).digest("hex").slice(0, 16);
+}
+
+/**
+ * File a Companies House form through the gateway. A lock the filing claimed and did not keep,
+ * because nothing reached Companies House or the gateway refused the envelope, is given back.
+ * @param {object} event
+ * @param {string} kind - a key of COMPANIES_HOUSE_FORMS
+ */
 export async function fileCompaniesHouseForm(event, kind) {
+  const lock = { claimed: false, kept: false };
+  try {
+    return await fileForm(event, kind, lock);
+  } finally {
+    if (!lock.kept) await releaseFilingLock(lock);
+  }
+}
+
+async function fileForm(event, kind, lock) {
   const { label, gatewayClass, formIdentifier, fee } = COMPANIES_HOUSE_FORMS[kind];
   const { buildFormXml, buildDocument, checkCompany } = GATEWAY_FORM_BUILDERS[kind];
   await initializeSalt();
   validateEnv(["COMPANIES_HOUSE_XMLGW_URI", "COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME", "COMPANIES_HOUSE_PACKAGE_REFERENCE"]);
 
-  const { request } = extractRequest(event);
+  const { request, requestId } = extractRequest(event);
   const responseHeaders = { "Content-Type": "application/json" };
 
   let userSub;
@@ -174,6 +203,16 @@ export async function fileCompaniesHouseForm(event, kind) {
     }
     if (checked.errors.length > 0) return validationRefusal(request, checked.errors, responseHeaders);
   }
+
+  // The same filing once at a time, before its fee is checked: a twin would pass the fee check,
+  // which marks the fee used only once the gateway takes the filing.
+  Object.assign(lock, {
+    userSub,
+    requestId,
+    lockId: companiesHouseFilingLockId({ kind, companyNumber: form.companyNumber, period: formFingerprint(form) }),
+  });
+  const inProgress = await refuseWhileFilingInProgress(lock, { request, responseHeaders });
+  if (inProgress) return inProgress;
 
   const asyncRequestsTableName = process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME;
   const gatewayTest = process.env.COMPANIES_HOUSE_GATEWAY_TEST === "true";
@@ -239,6 +278,7 @@ export async function fileCompaniesHouseForm(event, kind) {
       kind,
       underOwnPresenter: Boolean(ownPresenter),
       data: { companyNumber: form.companyNumber, ...inProgressData, ...(feeCharge ? { feeCharge } : {}) },
+      lock,
     });
 
     const submissionXml = buildFormSubmission({
@@ -288,6 +328,7 @@ export async function fileCompaniesHouseForm(event, kind) {
       });
     }
 
+    lock.kept = true;
     // The gateway took the filing, so the payment is spent on it; a rejection refunds it.
     if (feeCharge) await markChargeUsed(userSub, feeCharge.activityId, feeCharge.subjectKey);
 
@@ -312,7 +353,9 @@ export async function fileCompaniesHouseForm(event, kind) {
         submissionNumber,
         kind,
         data: { companyNumber: form.companyNumber, ...inProgressData, ...(feeCharge ? { feeCharge } : {}) },
+        lock,
       });
+      lock.kept = true;
       await recordSubmissionFailure({
         kind,
         failure: "gateway-outcome-unknown",

@@ -9,6 +9,7 @@ import static co.uk.diyaccounting.submit.utils.Kind.infof;
 import static co.uk.diyaccounting.submit.utils.KindCdk.ensureLogGroupWithDependency;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import co.uk.diyaccounting.submit.stacks.analytics.LakeSchedules;
 import co.uk.diyaccounting.submit.stacks.analytics.NightlyIngestionWorkflow;
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
@@ -536,8 +537,8 @@ public class IngestionStack extends Stack {
 
         // Hourly mode: prod only, because only prod's GA4 property streams an intraday export
         // (ci's stays daily-only, so its hourly visitor columns read null). Minute 20 lands after
-        // GA4's streaming inserts for the previous hour and before the operator snapshot's
-        // activity-only refresh at minute 45, which reads what this run wrote. Each run queries
+        // GA4's streaming inserts for the previous hour, and the 01:20 run has finished before the
+        // 02:15 ingestion run, whose operator snapshot reads what it wrote. Each run queries
         // the last three days' export tables, one bounded query per table; BigQuery bills a
         // 10 MB minimum per table, so about 30 MB an hour, roughly 22 GB a month, inside the
         // free 1 TB monthly query allowance.
@@ -545,7 +546,9 @@ public class IngestionStack extends Stack {
             Rule.Builder.create(this, prefix + "-Ga4HourlySessionsPullSchedule")
                     .ruleName(ga4DailyPullFunctionName + "-hourly-schedule")
                     .description("Pull sessions by hour and visitor kind from GA4's streaming export into the lake")
-                    .schedule(Schedule.cron(CronOptions.builder().minute("20").build()))
+                    .schedule(Schedule.cron(CronOptions.builder()
+                            .minute(LakeSchedules.GA4_HOURLY_SESSIONS_PULL.cronMinute())
+                            .build()))
                     .targets(List.of(LambdaFunction.Builder.create(ga4DailyPullLambda)
                             .event(RuleTargetInput.fromObject(Map.of("mode", "hourly")))
                             .build()))
@@ -972,6 +975,77 @@ public class IngestionStack extends Stack {
                 .actions(List.of("s3:PutObject"))
                 .resources(List.of(this.lakeBucket.getBucketArn() + "/curated/fx/*"))
                 .build());
+
+        // ============================================================================
+        // AI vendor ranges pull job: the address ranges OpenAI, Perplexity and Anthropic publish
+        // for their agents, as one reference object that v_ai_fetches_daily joins. The lists are
+        // public, so the job exists in every environment. LakeSchedules.AI_VENDOR_RANGES_PULL holds
+        // its time, ahead of the nightly workflow, so any later reader sees the day's ranges; until
+        // its first run the table is empty and the view answers verified false.
+        // ============================================================================
+        var aiVendorRangesPullFunctionName = prefix + "-ai-vendor-ranges-pull";
+        var aiVendorRangesPullEnv = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("ANALYTICS_LAKE_BUCKET_NAME", sharedNames.analytics.analyticsLakeBucketName);
+
+        IRepository aiVendorRangesPullRepository = Repository.fromRepositoryAttributes(
+                this,
+                prefix + "-AiVendorRangesPull-EcrRepo",
+                RepositoryAttributes.builder()
+                        .repositoryArn(sharedNames.ecr.ecrRepositoryArn)
+                        .repositoryName(sharedNames.ecr.ecrRepositoryName)
+                        .build());
+
+        var aiVendorRangesPullLogGroup = ensureLogGroupWithDependency(
+                this, prefix + "-AiVendorRangesPullLogGroup", "/aws/lambda/" + aiVendorRangesPullFunctionName);
+
+        Function aiVendorRangesPullLambda = DockerImageFunction.Builder.create(this, prefix + "-AiVendorRangesPullFn")
+                .functionName(aiVendorRangesPullFunctionName)
+                .code(DockerImageCode.fromEcr(
+                        aiVendorRangesPullRepository,
+                        EcrImageCodeProps.builder()
+                                .tagOrDigest(props.baseImageTag())
+                                .cmd(List.of("app/functions/analytics/aiVendorRangesPull.handler"))
+                                .build()))
+                .timeout(Duration.minutes(2))
+                .memorySize(256)
+                .architecture(Architecture.ARM_64)
+                .environment(aiVendorRangesPullEnv)
+                .logGroup(aiVendorRangesPullLogGroup.logGroup())
+                .build();
+        aiVendorRangesPullLambda.getNode().addDependency(aiVendorRangesPullLogGroup.ensureResource());
+
+        // Own prefix only. ListBucket on that prefix lets a first run read "no such key" for the
+        // object it has not written yet, where S3 would otherwise answer access denied.
+        aiVendorRangesPullLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject", "s3:PutObject"))
+                .resources(List.of(this.lakeBucket.getBucketArn() + "/reference/ai_vendor_ranges/*"))
+                .build());
+        aiVendorRangesPullLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(this.lakeBucket.getBucketArn()))
+                .conditions(Map.of("StringLike", Map.of("s3:prefix", "reference/ai_vendor_ranges/*")))
+                .build());
+
+        Rule.Builder.create(this, prefix + "-AiVendorRangesPullSchedule")
+                .ruleName(aiVendorRangesPullFunctionName + "-schedule")
+                .description("Refresh the AI vendors' published address ranges in the analytics lake")
+                .schedule(Schedule.cron(CronOptions.builder()
+                        .minute(LakeSchedules.AI_VENDOR_RANGES_PULL.cronMinute())
+                        .hour(LakeSchedules.AI_VENDOR_RANGES_PULL.cronHour())
+                        .build()))
+                .targets(List.of(LambdaFunction.Builder.create(aiVendorRangesPullLambda)
+                        .retryAttempts(0)
+                        .build()))
+                .build();
+
+        registerIngestionJob(
+                "AiVendorRangesPull",
+                aiVendorRangesPullFunctionName,
+                aiVendorRangesPullLambda,
+                "Refresh the AI vendors' published address ranges in the analytics lake");
 
         // ============================================================================
         // Nightly orchestration: one Step Functions state machine, one EventBridge Scheduler

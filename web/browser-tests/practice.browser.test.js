@@ -146,6 +146,10 @@ test.describe("Practice page", () => {
     await page.route("**/widgets/signed-out-panel.js*", async (route) => {
       await route.fulfill({ status: 200, contentType: "application/javascript", body: signedOutPanelJsContent });
     });
+    await page.route("**/lib/guard-once.js*", async (route) => {
+      const content = fs.readFileSync(path.join(process.cwd(), "web/public/lib/guard-once.js"), "utf-8");
+      await route.fulfill({ status: 200, contentType: "application/javascript", body: content });
+    });
     // practice.js itself is the page under test - never stubbed.
     await page.route("**/practice.js*", async (route) => {
       const content = fs.readFileSync(path.join(process.cwd(), "web/public/practice.js"), "utf-8");
@@ -383,6 +387,48 @@ test.describe("Practice page", () => {
 
     expect(request.headers()["x-mcp-hmrc-grant"]).toBe(GRANT_ID);
     expect(JSON.parse(request.postData()).accessToken).toBeUndefined();
+  });
+
+  test("a second press of Send while an invitation is on its way sends no second invitation", async ({ page }) => {
+    await setupRoutes(page, { clients: [CLIENT_A], grant: CONNECTED_GRANT });
+    const invitations = [];
+    let answerInvitation;
+    await page.route("**/authorisation/invitations", async (route) => {
+      invitations.push(route.request().postData());
+      await new Promise((resolve) => {
+        answerInvitation = resolve;
+      });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ client: { ...CLIENT_A, authorisations: {} }, status: "pending" }),
+      });
+    });
+    await loadPage(page, { grantId: GRANT_ID });
+
+    await page.locator(".invite-toggle-btn").first().click();
+    await page.locator(".invite-known-fact").first().fill("01 02 2020");
+    const send = page.locator(".invite-send-btn").first();
+    await send.click();
+    await expect.poll(() => invitations.length).toBe(1);
+    await expect(send).toBeDisabled();
+    await send.dispatchEvent("click");
+    answerInvitation();
+    await expect(page.locator("#practiceNotification, .status-message").first()).toContainText("Invitation sent");
+    expect(invitations).toHaveLength(1);
+  });
+
+  test("a second press of Connect to HMRC while the first is starting asks HMRC for one grant", async ({ page }) => {
+    await setupRoutes(page, { clients: [CLIENT_A] });
+    await loadPage(page);
+
+    const connect = page.locator("#connectHmrcBtn");
+    await connect.evaluate((button) => {
+      button.click();
+      button.click();
+    });
+    await page.waitForURL("**/hmrc-consent.html");
+    expect(grantRequests).toHaveLength(1);
   });
 
   test("shows not connected and clears the stored grant id when the grant has expired", async ({ page }) => {

@@ -14,7 +14,7 @@ import { executeDynamoDbCommand, getResourceName } from "../lib/dynamoDbClient.j
 import { calculateTtl } from "../lib/dateUtils.js";
 
 const PENDING_LIFETIME = { minutes: 10 };
-const GRANTED_LIFETIME = { hours: 24 };
+export const GRANTED_LIFETIME = { hours: 24 };
 const REFRESH_CLAIM_SECONDS = 30;
 
 function tableName() {

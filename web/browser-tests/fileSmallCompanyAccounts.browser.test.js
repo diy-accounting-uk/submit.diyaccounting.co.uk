@@ -973,6 +973,7 @@ async function openAmend(
   await serveFile(page, "**/lib/revision-downloads.js", "lib/revision-downloads.js");
   await serveFile(page, "**/lib/diya-gl-link.js", "lib/diya-gl-link.js");
   await serveFile(page, "**/lib/approval-date-check.js", "lib/approval-date-check.js");
+  await serveFile(page, "**/lib/companies-house-held-filing.js", "lib/companies-house-held-filing.js");
   await page.route("**/lib/companies-house-gateway-poll.js", (route) =>
     route.fulfill({
       status: 200,

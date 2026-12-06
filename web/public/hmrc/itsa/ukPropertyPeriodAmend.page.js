@@ -411,7 +411,7 @@ async function continuePeriodAmend() {
   }
 }
 
-async function handleFormSubmission(event) {
+async function fileAmendment(event) {
   event.preventDefault();
 
   if (window.formErrors.reportMoneyProblems()) return;
@@ -509,6 +509,9 @@ async function handleFormSubmission(event) {
     }
   }
 }
+
+// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
+const handleFormSubmission = window.guardOnce(fileAmendment, "submitBtn");
 
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", () => {
   showSearchCriteria();

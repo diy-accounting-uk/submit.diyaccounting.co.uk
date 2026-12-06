@@ -4,7 +4,14 @@
 import fs from "node:fs";
 import { describe, test, expect } from "vitest";
 import { readCriteria } from "../../../scripts/dashboard-review-criteria.mjs";
-import { runCodeChecks, readHeadlines, readPath, HEADLINE_PATHS, CODE_CHECK_NUMBERS } from "../../../scripts/dashboard-review-checks.mjs";
+import {
+  runCodeChecks,
+  readHeadlines,
+  readPath,
+  HEADLINE_PATHS,
+  CODE_CHECK_NUMBERS,
+  STALE_SNAPSHOT_HOURS,
+} from "../../../scripts/dashboard-review-checks.mjs";
 
 const NOW = Date.parse("2026-11-03T10:00:00.000Z");
 
@@ -83,11 +90,17 @@ describe("dashboard review code checks", () => {
     expect(run()).toEqual([]);
   });
 
-  test("a snapshot 8 hours old is stale", () => {
-    const found = run({ snapshot: snapshot({ generatedAt: "2026-11-03T02:00:00.000Z" }) });
+  test("a snapshot 27 hours old is stale", () => {
+    const found = run({ snapshot: snapshot({ generatedAt: "2026-11-02T07:00:00.000Z" }) });
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({ check: CODE_CHECK_NUMBERS.freshness, tag: "stale", list: "improvement", source: "code" });
-    expect(found[0].finding).toContain("8 hours");
+    expect(found[0].finding).toContain("27 hours");
+    expect(found[0].finding).toContain("once a day");
+  });
+
+  test("a snapshot 26 hours old, a day's run and the time to publish it, is not stale", () => {
+    expect(STALE_SNAPSHOT_HOURS).toBe(26);
+    expect(run({ snapshot: snapshot({ generatedAt: "2026-11-02T08:00:00.000Z" }) })).toEqual([]);
   });
 
   test("a missing snapshot is a fault", () => {

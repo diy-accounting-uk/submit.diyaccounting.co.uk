@@ -8,6 +8,7 @@ package co.uk.diyaccounting.submit.stacks.analytics;
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
+import co.uk.diyaccounting.submit.utils.AlarmBreakdownAccess;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,8 +45,7 @@ import software.constructs.IDependable;
  * AlarmStateChangeRule} is built once per live deployment, so copying that shape here would
  * double every environment-scoped row while two deployments are up. The {@code {envName}-}
  * prefix on {@code detail.alarmName} covers both {@code {env}-env-} and {@code
- * {env}-<slug>-app-} names and excludes the {@code check-} alarms, matching what {@code
- * alarmToGithubIssue.js} already sees.
+ * {env}-<slug>-app-} names, matching what {@code alarmToGithubIssue.js} already sees.
  */
 public class AlarmStateChangeDelivery extends Construct {
 
@@ -129,6 +129,8 @@ public class AlarmStateChangeDelivery extends Construct {
                         .environment(new PopulatedMap<String, String>().with("ENVIRONMENT_NAME", props.envName()))
                         .build());
         var transformLambda = this.transformLambdaConstruct.ingestLambda;
+        // A stack error alarm's row carries each function that logged the errors.
+        AlarmBreakdownAccess.grant(transformLambda, stack.getRegion(), stack.getAccount(), props.envName());
 
         // ============================================================================
         // Delivery stream
@@ -144,6 +146,8 @@ public class AlarmStateChangeDelivery extends Construct {
                 .assumedBy(new ServicePrincipal("firehose.amazonaws.com"))
                 .build();
 
+        // PutObjectAcl: Firehose sets x-amz-acl to bucket-owner-full-control when the lake bucket is
+        // in another account.
         firehoseRole.addToPolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
                 .actions(List.of(
@@ -151,7 +155,8 @@ public class AlarmStateChangeDelivery extends Construct {
                         "s3:GetBucketLocation",
                         "s3:ListBucket",
                         "s3:ListBucketMultipartUploads",
-                        "s3:PutObject"))
+                        "s3:PutObject",
+                        "s3:PutObjectAcl"))
                 .resources(List.of(lakeBucket.getBucketArn(), lakeBucket.getBucketArn() + "/*"))
                 .build());
 
@@ -349,7 +354,8 @@ public class AlarmStateChangeDelivery extends Construct {
                 column("period_seconds", "bigint"),
                 column("threshold", "double"),
                 column("env", "string"),
-                column("detail_json", "string"));
+                column("detail_json", "string"),
+                column("breakdown_json", "string"));
     }
 
     private static CfnTable.ColumnProperty column(String name, String type) {

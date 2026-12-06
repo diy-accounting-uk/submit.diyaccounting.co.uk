@@ -945,11 +945,13 @@ async function handleSubmitFiling() {
   hideStatus();
   const accountsFailure = await import("../lib/accounts-filing-failure.js");
   accountsFailure.clearAccountsFailure(document);
+  const heldFiling = await import("../lib/companies-house-held-filing.js");
+  document.getElementById("heldFiling").hidden = true;
+  const govTestScenario = document.getElementById("govTestScenario").value.trim();
+  const govTestScenarioHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
   try {
     const filedAccounts = buildAccountsPayload();
     const accounts = { ...filedAccounts, companyAuthCode };
-    const govTestScenario = document.getElementById("govTestScenario").value.trim();
-    const govTestScenarioHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
     window.narrateStage(window.siteText("ct.narrate-sending-accounts", "Sending the accounts to Companies House..."));
     const submission = await window.submitMicroEntityAccounts(accounts, { ...govTestScenarioHeaders, ...languageHeaders() });
     document
@@ -971,6 +973,16 @@ async function handleSubmitFiling() {
     if (window.EntitlementStatus?.isBundleRefusal(error)) {
       window.EntitlementStatus.showPassNeeded("companiesHouse");
       hideLoading();
+      return;
+    }
+    if (heldFiling.isFilingInProgress(error)) {
+      const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+        window.pollMicroEntityAccounts(submissionNumber, govTestScenarioHeaders),
+      );
+      hideStatus();
+      heldFiling.showHeldFiling(document.getElementById("heldFiling"), held, error, () =>
+        document.getElementById("submitFilingBtn").click(),
+      );
       return;
     }
     const tokensExhausted = error.status === 403 && error.reason === "tokens_exhausted";
@@ -1027,7 +1039,8 @@ document.getElementById("includeAccountantsReport").addEventListener("change", t
 document.querySelectorAll('input[name="controllingParty"]').forEach((radio) => radio.addEventListener("change", toggleSections));
 document.querySelectorAll('input[name="profitAndLossFormat"]').forEach((radio) => radio.addEventListener("change", toggleSections));
 document.getElementById("backToFormBtn").addEventListener("click", () => showView("formView"));
-document.getElementById("submitFilingBtn").addEventListener("click", handleSubmitFiling);
+// One filing at a time: a second press while it is on its way does nothing.
+document.getElementById("submitFilingBtn").addEventListener("click", window.guardOnce(handleSubmitFiling, "submitFilingBtn"));
 document.getElementById("startAgainBtn").addEventListener("click", startAgain);
 document.getElementById("changeCompanyLink").addEventListener("click", (event) => {
   event.preventDefault();

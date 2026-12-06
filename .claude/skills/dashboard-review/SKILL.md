@@ -19,16 +19,15 @@ description: Read every tab of the prod operator dashboard (https://submit.diyac
 
 **AWS credentials.** Reach for the next step only when the one before cannot answer: (1) a Submit API
 or page with the operator token, (2) a GitHub Actions workflow, (3) the session profile
-(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, only after
-the operator says yes in the chat. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
+(`scripts/aws-session.sh`, then `--profile diya-submit-ci-session`), (4) the SSO profiles, last. Before the first AWS call, run `scripts/sso-check.sh`. It checks the
 session profile through the CLI and a Node SDK client and prints one line: live or not live. When it
-reports not live, run `scripts/aws-session.sh`. Ask the operator first for
-`aws sso login --sso-session diyaccounting`, name the step 1 to 3 attempt that failed, and never ask
-from memory.
+reports not live, run `scripts/aws-session.sh`. When an SSO profile
+is needed and its login has expired, run `aws sso login --sso-session diyaccounting` as its own
+command, then retry.
 
 The operator dashboard draws every number from one JSON snapshot. `operatorSnapshotPublish.js`
-writes it in prod every six hours (02:15, 08:15, 14:15 and 20:15 UTC) as the last step of the ingestion workflow, to
-`s3://prod-env-analytics-lake-972912397388/snapshots/prod/latest.json`.
+writes it in prod once a day (02:15 UTC) as the last step of the ingestion workflow, to
+`s3://prod-env-analytics-lake-240256170924/snapshots/prod/latest.json`.
 `GET /api/v1/operator/snapshot` returns the same file to the page, with one extra key:
 `console`, the index of the captured AWS console images. The S3 file has no `console` key.
 This skill reads the snapshot for the figures and every tab of the page in Chrome for what the
@@ -46,7 +45,7 @@ Run these in one turn, in parallel.
 goes to the scratchpad, never into the public repository.
 
 ```bash
-aws --profile diya-submit-prod s3 cp s3://prod-env-analytics-lake-972912397388/snapshots/prod/latest.json <scratchpad>/dashboard-snapshot.json
+aws --profile diya-submit-prod s3 cp s3://prod-env-analytics-lake-240256170924/snapshots/prod/latest.json <scratchpad>/dashboard-snapshot.json
 ```
 
 When the operator API and the session profile fail and the operator has said yes to SSO, and the SSO session is expired, print `aws sso login --sso-session diyaccounting` once, and
@@ -157,7 +156,7 @@ A finding falls in one of two lists. Each row of a list carries a tag for its ki
 | Tag | What it is | List it goes in | Example |
 |---|---|---|---|
 | fault | A figure is wrong, missing when its source has data, or the page and the snapshot differ | Dashboard improvements | `revenue-net-gbp` null while `revenue-gbp` has a value |
-| stale | The snapshot is older than 7 hours (prod publishes every six hours), or a source has stopped | Dashboard improvements | `generatedAt` 9 hours old |
+| stale | The snapshot is older than 26 hours (prod publishes once a day), or a source has stopped | Dashboard improvements | `generatedAt` 27 hours old |
 | gap | Something the operator would need that the panel does not show | Dashboard improvements | No cost per paid customer by channel |
 | movement | A figure that moved more than 25% between `last30` and the previous 30 days, or against the last report | Changes the observations call for | Paid subscribers 12 to 9 |
 | target | A figure on the wrong side of its target, where the observation or the plan names one | Changes the observations call for | AWS cost above `v_cost_vs_target_monthly`'s target |

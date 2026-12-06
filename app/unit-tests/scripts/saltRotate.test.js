@@ -16,6 +16,7 @@ import {
   nextVersionLabel,
   parseArgs,
   planRow,
+  readLakeAccountId,
   rewriteHashes,
   runRotation,
   stageRegistry,
@@ -697,5 +698,16 @@ describe("the stream consumer during a rotation", () => {
     expect(isSaltRotationWrite("MODIFY", { ...moved, status: "active" }, moved)).toBe(false);
     expect(isSaltRotationWrite("REMOVE", null, moved)).toBe(false);
     expect(isSaltRotationWrite("INSERT", { status: "active" }, null)).toBe(false);
+  });
+});
+
+describe("readLakeAccountId", () => {
+  test("ci keeps the lake in its own account and prod's lake is in the lake account", () => {
+    expect(readLakeAccountId("ci")).toBe("367191799875");
+    expect(readLakeAccountId("prod")).toBe("240256170924");
+  });
+
+  test("an environment without a .env file has no lake account", () => {
+    expect(() => readLakeAccountId("nowhere")).toThrow();
   });
 });

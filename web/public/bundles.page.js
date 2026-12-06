@@ -533,14 +533,34 @@ document.addEventListener("click", async (e) => {
 });
 
 // --- Subscribe click handler
-document.addEventListener("click", async (e) => {
+// One checkout at a time per button: the button is disabled before the session check, and stays
+// disabled while the browser goes to Stripe.
+const subscribeOnce = new WeakMap();
+
+document.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-subscribe]");
   if (!btn || btn.disabled) return;
+  if (!subscribeOnce.has(btn))
+    subscribeOnce.set(
+      btn,
+      window.guardOnce(() => startCheckout(btn)),
+    );
+  subscribeOnce.get(btn)();
+});
 
-  if (!(await window.requireSession())) return;
-
+async function startCheckout(btn) {
   btn.disabled = true;
+  let going = false;
+  // The button stays disabled only while the browser goes to Stripe: a sign-in that cannot be
+  // made, a refused checkout or a checkout script that fails to load gives it back.
+  try {
+    if (await window.requireSession()) going = await askStripeForCheckout(btn);
+  } finally {
+    if (!going) btn.disabled = false;
+  }
+}
 
+async function askStripeForCheckout(btn) {
   const bundleId = btn.getAttribute("data-bundle-id");
   const interval = btn.getAttribute("data-interval");
 
@@ -554,12 +574,11 @@ document.addEventListener("click", async (e) => {
   }
 
   const { goToStripe } = await import("/lib/stripe-checkout.js");
-  const going = await goToStripe("bundleCheckout", {
+  return goToStripe("bundleCheckout", {
     headers: window.siteLanguage && window.siteLanguage.current() === "cy" ? { "X-Site-Language": "cy" } : {},
     body: { bundleId, ...(interval && { interval }), acquisition: readStoredLandingAttribution() },
   });
-  if (!going) btn.disabled = false;
-});
+}
 
 // --- Manage Subscription click handler
 document.addEventListener("click", async (e) => {

@@ -22,6 +22,7 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.cfnOutput;
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
+import co.uk.diyaccounting.submit.utils.AlarmBreakdownAccess;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -218,9 +219,9 @@ public class OpsStack extends Stack {
                         .sameEnvironment(true)
                         .build());
 
-        // Every Lambda construct this stack builds, fanned into one composite health alarm below.
+        // Every Lambda construct this stack builds, feeding the stack error alarm below.
         // The Telegram forwarder is not one of them: it belongs to ActivityStack now, which
-        // carries its own health alarm.
+        // carries its own error alarm.
         var healthCheckedFunctions = new ArrayList<Lambda>();
 
         // ============================================================================
@@ -262,7 +263,7 @@ public class OpsStack extends Stack {
                             .ingestProvisionedConcurrencyAliasArn(
                                     props.sharedNames().ops.alarmToGithubIssueProvisionedConcurrencyLambdaAliasArn)
                             .ingestProvisionedConcurrency(0)
-                            .ingestLambdaTimeout(Duration.seconds(10))
+                            .ingestLambdaTimeout(Duration.seconds(45))
                             .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
                             .environment(alarmToGithubIssueEnv)
                             // Two invocations of the same alarm's state change can run back to
@@ -317,16 +318,7 @@ public class OpsStack extends Stack {
                             .formatted(this.getRegion(), this.getAccount(), props.envName())))
                     .build());
 
-            // Reads a "-stack-health" composite alarm's own AlarmRule so its evidence links
-            // can name the child functions behind it instead of widening to a broad prefix.
-            // cloudwatch:DescribeAlarms does not support resource-level permissions, so an
-            // alarm ARN resource here is never matched and the call is denied; it must be "*".
-            alarmToGithubIssueLambda.addToRolePolicy(PolicyStatement.Builder.create()
-                    .sid("ReadCompositeAlarmRules")
-                    .effect(Effect.ALLOW)
-                    .actions(List.of("cloudwatch:DescribeAlarms"))
-                    .resources(List.of("*"))
-                    .build());
+            AlarmBreakdownAccess.grant(alarmToGithubIssueLambda, this.getRegion(), this.getAccount(), props.envName());
 
             cfnOutput(this, "AlarmToGithubIssueLambdaArn", alarmToGithubIssueLambda.getFunctionArn());
             infof(
@@ -428,7 +420,7 @@ public class OpsStack extends Stack {
         // Lambda is optional (needs a GitHub token ARN), and the Telegram forwarder moved to
         // ActivityStack, so this stack can have none.
         if (!healthCheckedFunctions.isEmpty()) {
-            Lambda.appStackHealthAlarm(
+            Lambda.appStackErrorsAlarm(
                     this, props.envName(), props.resourceNamePrefix(), "ops", healthCheckedFunctions);
         }
         Lambda.deploymentErrorsAlarm(this, props.envName(), props.resourceNamePrefix());
@@ -467,13 +459,9 @@ public class OpsStack extends Stack {
         // alarms this deployment owns plus this environment's shared alarms, which no single
         // deployment owns.
         //
-        // Alarm names beginning `check-` are deliberately outside both prefixes. They are the
-        // four per-function checks in `Lambda.java`, which exist as the terms of the owning
-        // stack's `{stack}-health` composite alarm. The composite carries the prefix and
-        // notifies; its children do not, so a stack raises one message however many of its
-        // functions are broken, and the alarm state reason names the check that tripped.
-        // EventBridge cannot AND a prefix match with a suffix exclusion on one field, so the
-        // split is carried by the names. `SubmitApplicationCdkResourceTest` enforces it.
+        // A stack's error-like log lines raise one alarm, `{prefix}-{stack}-stack-errors`, however
+        // many of its functions log them; the targets query the log groups behind it for each
+        // function's count, request ids and first message (app/lib/alarmBreakdown.js).
         // The GitHub issue target is prod-only: ci alarms already reach Telegram through this
         // same rule, and a ci set self-destructs within hours, so an issue opened for it is
         // stale before anyone can act on it.

@@ -22,10 +22,16 @@
 set -euo pipefail
 
 ENV_NAME="${1:-ci}"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REGION="${AWS_REGION:-eu-west-2}"
 
 ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
-LAKE="${ENV_NAME}-env-analytics-lake-${ACCOUNT}"
+LAKE_ACCOUNT="$(sed -n 's/^LAKE_ACCOUNT_ID=\([0-9]\{12\}\)[[:space:]]*$/\1/p' "${REPO_ROOT}/.env.${ENV_NAME}")"
+if [ -z "${LAKE_ACCOUNT}" ]; then
+  echo ".env.${ENV_NAME} sets no LAKE_ACCOUNT_ID, the account that owns the lake bucket."
+  exit 1
+fi
+LAKE="${ENV_NAME}-env-analytics-lake-${LAKE_ACCOUNT}"
 WORKGROUP="${ENV_NAME}-env-analytics"
 DATABASE="${ENV_NAME}_env_analytics"
 

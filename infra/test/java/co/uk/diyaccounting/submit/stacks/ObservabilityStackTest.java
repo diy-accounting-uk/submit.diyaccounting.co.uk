@@ -162,6 +162,57 @@ class ObservabilityStackTest {
     }
 
     @Test
+    void probeFailureAlarmReadsOnlyPublishedResultsOverFiveHours() {
+        Template template = Template.fromStack(synthObservabilityStack());
+
+        assertProbeAlarm(
+                template,
+                "docs-env-github-probe-failed",
+                "Maximum",
+                18000,
+                "GreaterThanOrEqualToThreshold",
+                "notBreaching");
+    }
+
+    @Test
+    void probeStalenessAlarmBreachesOnADayWithNoResult() {
+        Template template = Template.fromStack(synthObservabilityStack());
+
+        assertProbeAlarm(
+                template, "docs-env-github-probe-stale", "SampleCount", 86400, "LessThanThreshold", "breaching");
+    }
+
+    private static void assertProbeAlarm(
+            Template template,
+            String alarmName,
+            String statistic,
+            int periodSeconds,
+            String comparisonOperator,
+            String treatMissingData) {
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        alarmName,
+                        "MetricName",
+                        "behaviour-test",
+                        "Dimensions",
+                        List.of(Map.of("Name", "test", "Value", "submitVatBehaviour")),
+                        "Statistic",
+                        statistic,
+                        "Period",
+                        periodSeconds,
+                        "Threshold",
+                        1,
+                        "EvaluationPeriods",
+                        1,
+                        "ComparisonOperator",
+                        comparisonOperator,
+                        "TreatMissingData",
+                        treatMissingData)));
+    }
+
+    @Test
     void createsNoCloudWatchDashboard() {
         Template template = Template.fromStack(synthObservabilityStack());
 
@@ -186,8 +237,9 @@ class ObservabilityStackTest {
         template.hasResourceProperties(
                 "AWS::IAM::Role", Match.objectLike(Map.of("RoleName", "docs-env-trusted-event-issue")));
         template.hasResourceProperties(
-                "AWS::CloudWatch::CompositeAlarm",
-                Match.objectLike(Map.of("AlarmName", Match.stringLikeRegexp(".*-obs-.*health.*"))));
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of("AlarmName", Match.stringLikeRegexp(".*-obs-stack-errors$"))));
+        template.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
     }
 
     @Test
@@ -360,6 +412,41 @@ class ObservabilityStackTest {
                                 "AWS::Events::Rule",
                                 Map.of("Properties", Map.of("Name", "docs-env-trusted-deadline-read")))
                         .size());
+    }
+
+    @Test
+    void cloudTrailLogGroupGetsItsConfiguredRetentionAfterItIsEnsured() {
+        Template template = Template.fromStack(synthObservabilityStack());
+        String logGroupName = SubmitSharedNames.forDocs().envResourceNamePrefix + "-cloud-trail";
+
+        Map<String, Map<String, Object>> customResources = template.findResources("Custom::AWS");
+        List<String> retentionResourceIds = new ArrayList<>();
+        String ensureResourceId = null;
+        for (var entry : customResources.entrySet()) {
+            Object create = ((Map<?, ?>) entry.getValue().get("Properties")).get("Create");
+            if (!(create instanceof String createCall) || !createCall.contains("\"" + logGroupName + "\"")) {
+                continue;
+            }
+            if (createCall.contains("\"action\":\"createLogGroup\"")) {
+                ensureResourceId = entry.getKey();
+            }
+            if (createCall.contains("\"action\":\"putRetentionPolicy\"")) {
+                assertTrue(createCall.contains("\"retentionInDays\":1"), "retention call: " + createCall);
+                Object update = ((Map<?, ?>) entry.getValue().get("Properties")).get("Update");
+                assertEquals(createCall, update, "the retention call must also run on update");
+                retentionResourceIds.add(entry.getKey());
+            }
+        }
+        assertEquals(1, retentionResourceIds.size(), "expected one putRetentionPolicy call for " + logGroupName);
+        Object dependsOn = customResources.get(retentionResourceIds.get(0)).get("DependsOn");
+        assertTrue(
+                dependsOn instanceof List<?> ids && ids.contains(ensureResourceId),
+                "the retention call must run after the log group is ensured; DependsOn: " + dependsOn);
+
+        boolean retentionGranted = template.findResources("AWS::IAM::Policy").values().stream()
+                .map(Object::toString)
+                .anyMatch(policy -> policy.contains("logs:PutRetentionPolicy") && policy.contains(logGroupName));
+        assertTrue(retentionGranted, "the custom resource provider must be granted logs:PutRetentionPolicy");
     }
 
     @Test

@@ -45,6 +45,28 @@ vi.mock("@aws-sdk/client-cloudwatch", () => ({
   },
 }));
 
+const mockLogsSend = vi.fn();
+vi.mock("@aws-sdk/client-cloudwatch-logs", () => {
+  const command = (name) =>
+    class {
+      constructor(input) {
+        this.input = input;
+        this.name = name;
+      }
+    };
+  return {
+    CloudWatchLogsClient: class {
+      send(...args) {
+        return mockLogsSend(...args);
+      }
+    },
+    DescribeMetricFiltersCommand: command("DescribeMetricFilters"),
+    StartQueryCommand: command("StartQuery"),
+    GetQueryResultsCommand: command("GetQueryResults"),
+    StopQueryCommand: command("StopQuery"),
+  };
+});
+
 // Backs claimAlarmStateChange (app/data/dynamoDbAlarmIssueLockRepository.js), which the
 // handler calls to dedupe an alarm transition across deployments before any GitHub call.
 // Mocked at the client boundary, not the repository, so the handler tests exercise the real
@@ -74,10 +96,12 @@ import {
   buildCommentBody,
   findOpenIssueByAlarmFamily,
   resolveDeploymentSlug,
-  resolveCompositeChildAlarmState,
   handler,
 } from "@app/functions/ops/alarmToGithubIssue.js";
 import { alarmFamilyKey } from "@app/lib/alarmName.js";
+import { resolveAlarmEvidence } from "@app/lib/alarmEvidence.js";
+import { stackFunctionNames } from "@app/lib/alarmBreakdown.js";
+import { readFileSync } from "node:fs";
 
 const ALARM_EVENT = {
   "source": "aws.cloudwatch",
@@ -185,7 +209,7 @@ describe("alarmToGithubIssue", () => {
 
   describe("alarmFamilyKey via buildIssueTitle", () => {
     test("a deployment-scoped name maps to the family title", () => {
-      expect(buildIssueTitle(alarmFamilyKey("ci-claudeboa-app-hmrc-stack-health"))).toBe("[ALARM] ci-app-hmrc-stack-health");
+      expect(buildIssueTitle(alarmFamilyKey("ci-claudeboa-app-hmrc-stack-errors"))).toBe("[ALARM] ci-app-hmrc-stack-errors");
     });
 
     test("an env-scoped name is unchanged", () => {
@@ -224,6 +248,50 @@ describe("alarmToGithubIssue", () => {
   };
 
   describe("buildIssueBody / buildCommentBody", () => {
+    test("a stack error alarm's issue body, rendered from the alarm and its breakdown record, equals the fixture", () => {
+      const breakdown = JSON.parse(readFileSync("app/unit-tests/fixtures/alarm-breakdown/hmrc-stack-errors-breakdown.json", "utf8"));
+      const alarmName = "prod-0f68ed8-app-hmrc-stack-errors";
+      const evidence = resolveAlarmEvidence({
+        alarmName,
+        familyKey: alarmFamilyKey(alarmName),
+        env: "prod",
+        deployment: "prod-0f68ed8",
+        namespace: "Submit/LambdaLogs",
+        metricName: alarmName,
+        dimensions: {},
+        stackFunctionNames: stackFunctionNames(breakdown.logGroupNames),
+        triggeringFunctionNames: breakdown.functions.map((entry) => entry.functionName),
+      });
+      const body = buildIssueBody({
+        alarmName,
+        familyKey: alarmFamilyKey(alarmName),
+        state: "ALARM",
+        previousState: "OK",
+        reason: "Threshold Crossed: 1 datapoint [3.0 (03/09/26 21:40:00)] was greater than or equal to the threshold (1.0).",
+        timestamp: "2026-09-03T21:45:23.618+0000",
+        region: "eu-west-2",
+        deployment: "prod-0f68ed8",
+        deploymentLive: true,
+        liveDeployment: "prod-0f68ed8",
+        window: {
+          startIso: "2026-09-03T21:40:00.000Z",
+          endIso: "2026-09-03T21:50:23.618Z",
+          periodSeconds: 300,
+          evaluatedPeriods: 1,
+          marginSeconds: 300,
+        },
+        evidence,
+        breakdown,
+        links: {
+          alarmConsole: "https://console.example/alarm",
+          logsInsights: "https://console.example/insights",
+          xray: "https://console.example/xray",
+        },
+      });
+
+      expect(body).toBe(readFileSync("app/unit-tests/fixtures/alarm-breakdown/hmrc-stack-errors-issue-body.txt", "utf8"));
+    });
+
     test("issue body includes state transition, reason, timestamp, window, region, deployment, and evidence links", () => {
       const body = buildIssueBody({
         alarmName: "prod-env-hmrc-submission-failure",
@@ -371,71 +439,6 @@ describe("alarmToGithubIssue", () => {
       const slug = await resolveDeploymentSlug({ alarmName: "prod-env-hmrc-submission-failure", env: "prod-test-missing" });
 
       expect(slug).toBeNull();
-    });
-  });
-
-  describe("resolveCompositeChildAlarmState", () => {
-    afterEach(() => {
-      mockCloudWatchSend.mockReset();
-    });
-
-    test("parses a real AlarmRule string into function names when no child is currently ALARM", async () => {
-      mockCloudWatchSend.mockImplementation((command) => {
-        if (command.input.AlarmTypes?.includes("CompositeAlarm")) {
-          return Promise.resolve({
-            CompositeAlarms: [
-              {
-                AlarmRule: 'ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-errors")',
-              },
-            ],
-          });
-        }
-        return Promise.resolve({ MetricAlarms: [{ AlarmName: "check-prod-0f68ed8-app-hmrc-vat-return-post-errors", StateValue: "OK" }] });
-      });
-
-      const state = await resolveCompositeChildAlarmState({
-        region: "eu-west-2",
-        alarmName: "prod-0f68ed8-app-hmrc-stack-health",
-      });
-
-      expect(state.childFunctionNames).toEqual(["prod-0f68ed8-app-hmrc-vat-return-post"]);
-      expect(state.triggeringChildFunctionNames).toEqual([]);
-    });
-
-    test("names the child actually in ALARM among several the AlarmRule lists", async () => {
-      const alarmRule =
-        'ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-env-activity-telegram-forwarder-errors") ' +
-        'OR ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-env-sign-in-activity-publish-log-errors")';
-      mockCloudWatchSend.mockImplementation((command) => {
-        if (command.input.AlarmTypes?.includes("CompositeAlarm")) {
-          return Promise.resolve({ CompositeAlarms: [{ AlarmRule: alarmRule }] });
-        }
-        return Promise.resolve({
-          MetricAlarms: [
-            { AlarmName: "check-prod-env-activity-telegram-forwarder-errors", StateValue: "OK" },
-            { AlarmName: "check-prod-env-sign-in-activity-publish-log-errors", StateValue: "ALARM" },
-          ],
-        });
-      });
-
-      const state = await resolveCompositeChildAlarmState({
-        region: "eu-west-2",
-        alarmName: "prod-env-activity-stack-health",
-      });
-
-      expect(state.childFunctionNames).toEqual(["prod-env-activity-telegram-forwarder", "prod-env-sign-in-activity-publish"]);
-      expect(state.triggeringChildFunctionNames).toEqual(["prod-env-sign-in-activity-publish"]);
-    });
-
-    test("returns empty arrays and logs a warning when DescribeAlarms rejects", async () => {
-      mockCloudWatchSend.mockRejectedValue(new Error("boom"));
-
-      const state = await resolveCompositeChildAlarmState({
-        region: "eu-west-2",
-        alarmName: "prod-0f68ed8-app-hmrc-stack-health",
-      });
-
-      expect(state).toEqual({ childFunctionNames: [], triggeringChildFunctionNames: [] });
     });
   });
 
@@ -718,6 +721,64 @@ describe("alarmToGithubIssue", () => {
 
       expect(global.fetch).not.toHaveBeenCalled();
       expect(mockSecretsSend).not.toHaveBeenCalled();
+    });
+
+    test("a stack error alarm's issue names each function that logged the errors, with no request id or message", async () => {
+      mockLogsSend.mockReset();
+      mockLogsSend.mockImplementation((command) => {
+        if (command.name === "DescribeMetricFilters") {
+          return Promise.resolve({
+            metricFilters: [
+              { logGroupName: "/aws/lambda/prod-0f68ed8-app-hmrc-vat-return-post" },
+              { logGroupName: "/aws/lambda/prod-0f68ed8-app-hmrc-vat-return-get" },
+            ],
+          });
+        }
+        if (command.name === "StartQuery") return Promise.resolve({ queryId: "q-1" });
+        return Promise.resolve({
+          status: "Complete",
+          results: [
+            [
+              { field: "@timestamp", value: "2026-08-31 11:56:01.000" },
+              { field: "@log", value: "367191799875:/aws/lambda/prod-0f68ed8-app-hmrc-vat-return-post" },
+              { field: "requestId", value: "req-secret-1" },
+              { field: "errorMessage", value: "HMRC VAT return POST failed" },
+            ],
+            [
+              { field: "@timestamp", value: "2026-08-31 11:58:30.000" },
+              { field: "@log", value: "367191799875:/aws/lambda/prod-0f68ed8-app-hmrc-vat-return-post" },
+              { field: "requestId", value: "req-secret-2" },
+              { field: "errorMessage", value: "HMRC VAT return POST failed" },
+            ],
+          ],
+        });
+      });
+      global.fetch = vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve([]) })
+        .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ number: 300, html_url: "https://example.test/300" }) });
+
+      const event = deploymentAlarmEvent("prod-0f68ed8-app-hmrc-stack-errors");
+      event.detail.configuration = {
+        metrics: [{ metricStat: { period: 300, metric: { namespace: "Submit/LambdaLogs", name: "prod-0f68ed8-app-hmrc-stack-errors" } } }],
+      };
+      await handler(event);
+
+      const createBody = JSON.parse(global.fetch.mock.calls[1][1].body);
+      expect(createBody.title).toBe("[ALARM] prod-app-hmrc-stack-errors");
+      expect(createBody.body).toContain(
+        "### Functions\n\n- `prod-0f68ed8-app-hmrc-vat-return-post`: 2 error lines, 2026-08-31T11:56:01.000Z to 2026-08-31T11:58:30.000Z",
+      );
+      expect(createBody.body).toContain(
+        "`/aws/lambda/prod-0f68ed8-app-hmrc-vat-return-post` (triggering), `/aws/lambda/prod-0f68ed8-app-hmrc-vat-return-get`",
+      );
+      expect(createBody.body).not.toContain("req-secret");
+      expect(createBody.body).not.toContain("HMRC VAT return POST failed");
+      const metricFilterCall = mockLogsSend.mock.calls.find(([command]) => command.name === "DescribeMetricFilters")[0];
+      expect(metricFilterCall.input).toMatchObject({
+        metricName: "prod-0f68ed8-app-hmrc-stack-errors",
+        metricNamespace: "Submit/LambdaLogs",
+      });
     });
 
     test("posts an issue body containing both the Logs Insights and the X-Ray URL for a submission-failure alarm", async () => {

@@ -96,6 +96,17 @@ const OBLIGATION_DATE_TOLERANCE_DAYS = 3;
  */
 const OBLIGATION_WINDOW_PADDING_DAYS = 7;
 
+/**
+ * The most days, counting both ends, that HMRC accepts between an obligations request's from and
+ * to. A longer range is refused with 400 INVALID_DATE_RANGE.
+ */
+export const HMRC_OBLIGATION_RANGE_MAX_DAYS = 366;
+
+/** The days from one date to another, counting both ends. */
+export function daysInRange(fromIsoDay, toIsoDay) {
+  return Math.round((Date.parse(`${toIsoDay}T00:00:00Z`) - Date.parse(`${fromIsoDay}T00:00:00Z`)) / MS_PER_DAY) + 1;
+}
+
 function toIsoDay(value) {
   if (typeof value !== "string") {
     return null;
@@ -162,7 +173,10 @@ function openFirst(one, other) {
 /**
  * Build the date window to ask HMRC for obligations around a requested period.
  * Padded either side so a boundary the user typed a day or two out still returns its obligation,
- * without pushing the end of the window needlessly into the future.
+ * without pushing the end of the window needlessly into the future. A period longer than HMRC's
+ * range limit gets a window that ends at the period's end and reaches back only as far as the
+ * limit allows: HMRC answers every obligation that overlaps the window, with its own start and
+ * end, so the long obligation still comes back and is matched on its own dates.
  *
  * @param {string} periodStart - Start date in ISO format (YYYY-MM-DD)
  * @param {string} periodEnd - End date in ISO format (YYYY-MM-DD)
@@ -177,10 +191,10 @@ export function obligationLookupWindow(periodStart, periodEnd, now = new Date())
   }
   const today = now.toISOString().slice(0, 10);
   const paddedTo = shiftIsoDay(end, OBLIGATION_WINDOW_PADDING_DAYS);
-  return {
-    from: shiftIsoDay(start, -OBLIGATION_WINDOW_PADDING_DAYS),
-    to: paddedTo > today && end < today ? today : paddedTo,
-  };
+  const to = paddedTo > today && end < today ? today : paddedTo;
+  const paddedFrom = shiftIsoDay(start, -OBLIGATION_WINDOW_PADDING_DAYS);
+  const earliestFrom = shiftIsoDay(to, -(HMRC_OBLIGATION_RANGE_MAX_DAYS - 1));
+  return { from: paddedFrom < earliestFrom ? earliestFrom : paddedFrom, to };
 }
 
 /**

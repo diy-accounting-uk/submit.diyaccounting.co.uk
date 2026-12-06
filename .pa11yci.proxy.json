@@ -1,6 +1,9 @@
 {
   "defaults": {
     "standard": "WCAG2AA",
+    "runners": ["axe"],
+    "rules": ["target-size"],
+    "levelCapWhenNeedsReview": "warning",
     "timeout": 30000,
     "wait": 2000,
     "chromeLaunchConfig": {
@@ -64,6 +67,25 @@
     "https://local.submit.diyaccounting.co.uk:3443/hmrc/itsa/foreignPropertyPeriodView.html",
     "https://local.submit.diyaccounting.co.uk:3443/companies-house/fileCompanyTaxReturn.html",
     "https://local.submit.diyaccounting.co.uk:3443/companies-house/fileMicroEntityAccounts.html",
-    "https://local.submit.diyaccounting.co.uk:3443/companies-house/fileSmallCompanyAccounts.html"
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/fileSmallCompanyAccounts.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/allotShares.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/appointOfficer.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/ceasePsc.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/changeAccountingRefDate.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/changeCompanyName.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/changeOfficer.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/changePscDetails.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/changeRegisteredEmail.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/changeRegisteredOffice.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/companySearch.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/fileConfirmationStatement.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/filingCallback.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/filings.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/mcpCodes.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/notifyPsc.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/pscStatements.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/recordsLocation.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/removeOfficer.html",
+    "https://local.submit.diyaccounting.co.uk:3443/companies-house/watchList.html"
   ]
 }

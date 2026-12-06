@@ -1262,15 +1262,17 @@ class CompaniesHouseStackTest {
     }
 
     @Test
-    void stackHealthAlarmCoversTheCompaniesHouseLambdas() {
+    void oneStackErrorAlarmCoversTheCompaniesHouseLambdas() {
         CompaniesHouseStack stack = synthCompaniesHouseStack();
         Template template = Template.fromStack(stack);
 
-        // One composite health alarm plus one CloudWatch alarm per Lambda's own error/duration
-        // checks feeds it; the exact per-function alarm count is asserted at the full-application
-        // level (SubmitApplicationCdkResourceTest), this test only guards that the composite
-        // alarm itself exists for this stack.
-        template.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 1);
+        // The queue checks are asserted at the full-application level
+        // (SubmitApplicationCdkResourceTest); this test guards the stack's one error alarm.
+        template.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
+        var stackErrorAlarms = template.findResources(
+                "AWS::CloudWatch::Alarm",
+                Map.of("Properties", Map.of("AlarmName", Match.stringLikeRegexp("^.*-companies-house-stack-errors$"))));
+        assertEquals(1, stackErrorAlarms.size());
     }
 
     @Test

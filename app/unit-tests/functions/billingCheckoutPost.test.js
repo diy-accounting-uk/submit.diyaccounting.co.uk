@@ -101,6 +101,39 @@ describe("billingCheckoutPost", () => {
     expect(body.checkoutUrl).toBe("https://checkout.stripe.com/c/pay/cs_test_123");
   });
 
+  test("asks Stripe with an idempotency key of the session's parameters and the minute, so a second press within it makes no second session", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-06T10:15:05.000Z"));
+    try {
+      await ingestHandler(buildEventWithToken(validToken));
+      vi.setSystemTime(new Date("2026-12-06T10:15:55.000Z"));
+      await ingestHandler(buildEventWithToken(validToken));
+    } finally {
+      vi.useRealTimers();
+    }
+
+    const [first, second] = mockCheckoutSessionsCreate.mock.calls;
+    expect(first[1].idempotencyKey).toMatch(/^checkout:[0-9a-f]{40}:2026-12-06T10:15$/);
+    expect(second[1].idempotencyKey).toBe(first[1].idempotencyKey);
+  });
+
+  test("gives a checkout from another language its own idempotency key within the same minute", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-06T10:15:05.000Z"));
+    try {
+      await ingestHandler(buildEventWithToken(validToken));
+      const welsh = buildEventWithToken(validToken);
+      welsh.headers = { ...welsh.headers, "X-Site-Language": "cy" };
+      await ingestHandler(welsh);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    const [english, cymraeg] = mockCheckoutSessionsCreate.mock.calls;
+    expect(cymraeg[0].metadata.language).toBe("cy");
+    expect(cymraeg[1].idempotencyKey).not.toBe(english[1].idempotencyKey);
+  });
+
   test("creates checkout session with correct parameters", async () => {
     const event = buildEventWithToken(validToken);
     await ingestHandler(event);

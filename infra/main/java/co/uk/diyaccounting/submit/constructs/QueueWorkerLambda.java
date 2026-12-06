@@ -5,8 +5,6 @@
 
 package co.uk.diyaccounting.submit.constructs;
 
-import static co.uk.diyaccounting.submit.constructs.Lambda.CHECK_ALARM_NAME_PREFIX;
-
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
 import java.util.List;
 import java.util.Map;
@@ -40,8 +38,7 @@ import software.constructs.Construct;
  *
  * <p>Both queues use SQS-managed encryption and refuse requests that do not use TLS. The
  * consumer retries a message {@link #maxReceiveCount} times and then moves it to the dead letter
- * queue. The two queue alarms join the owning stack's health alarm through
- * {@link #addQueueChecks()}.
+ * queue. The owning stack creates the two queue alarms through {@link #addQueueChecks()}.
  */
 public class QueueWorkerLambda {
 
@@ -131,13 +128,12 @@ public class QueueWorkerLambda {
     }
 
     /**
-     * The queue checks for the owning stack's health alarm: the dead letter queue holds a message,
-     * and the oldest message in the queue is 30 minutes old. Named like the checks of an
-     * {@link AsyncApiLambda}, so the composite alarm raises one alert for the stack.
+     * The queue checks: the dead letter queue holds a message, and the oldest message in the queue
+     * is 30 minutes old. Named like the checks of an {@link AsyncApiLambda}.
      */
     public List<IAlarm> addQueueChecks() {
         Alarm dlqNotEmpty = AlarmChain.chained(Alarm.Builder.create(this.scope, this.idPrefix + "-DlqAlarm")
-                .alarmName(CHECK_ALARM_NAME_PREFIX + this.deadLetterQueueName + "-not-empty")
+                .alarmName(this.deadLetterQueueName + "-not-empty")
                 .metric(this.dlq.metricApproximateNumberOfMessagesVisible())
                 .threshold(1)
                 .evaluationPeriods(1)
@@ -147,7 +143,7 @@ public class QueueWorkerLambda {
                         "SQS DLQ " + this.deadLetterQueueName + " has items: HMRC's validator gave no verdict")
                 .build());
         Alarm messageAge = AlarmChain.chained(Alarm.Builder.create(this.scope, this.idPrefix + "-QueueMessageAgeAlarm")
-                .alarmName(CHECK_ALARM_NAME_PREFIX + this.queueName + "-message-age")
+                .alarmName(this.queueName + "-message-age")
                 .metric(this.queue.metricApproximateAgeOfOldestMessage())
                 .threshold(Duration.minutes(30).toSeconds())
                 .evaluationPeriods(1)

@@ -417,7 +417,7 @@ test.describe("Settings page", () => {
       );
       await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
 
-      await page.locator("#dueRemindersSwitch").check();
+      await page.locator("#dueRemindersSwitch").click();
       await expect(page.locator("#dueRemindersSwitch")).not.toBeChecked();
       await expect(page.locator("#statusMessagesContainer")).toContainText("The setting was not saved. Try again.");
     });

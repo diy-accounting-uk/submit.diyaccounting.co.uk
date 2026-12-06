@@ -11,7 +11,7 @@
 1. Read all `PLAN_*.md` files in the project root — these are the active goals
 2. Run `TaskList` to see tracked tasks with status
 3. Do NOT start new work without checking these first
-4. If `../private.diyaccounting.co.uk/sessions/HANDOVER_SUBMIT.md` exists, read it, do its first actions, and delete each part you take over in a commit there
+4. Run `/handover`. On a new `claude` and after `/clear`, the SessionStart hook (`.claude/hooks/session-handover.sh`) checks `../private.diyaccounting.co.uk/sessions/HANDOVER_SUBMIT.md` and asks for it; in any other start, run it when that file exists
 
 **During work:**
 - When the user gives a new requirement, add it to the relevant `PLAN_*.md` or create a new one
@@ -85,6 +85,7 @@ Skills live at `.claude/skills/<name>/SKILL.md`.
 - `.claude/skills/itsa-readiness/SKILL.md` — say whether the Income Tax (MTD) recognition email can go to HMRC, check by check with the evidence; invoke as `/itsa-readiness`
 - `.claude/skills/fast-deploy/SKILL.md` — put a candidate fix live on a ci set in minutes from the local tree (`npm run deploy:app-ci`, or a single-stack `deploy-cdk-stack.yml` dispatch) when a ci `test.yml` or `deploy.yml` failed and confidence in the fix is short of high; prod only on the operator's direct instruction; invoke as `/fast-deploy`
 - `.claude/skills/clear-ready/SKILL.md` — before a `/clear` or a restart of Claude Code: commit every agent's and worktree's work, write `NEXT.md` and chat decisions to files, write the running work into `../private.diyaccounting.co.uk/sessions/HANDOVER_SUBMIT.md`, then say yes or not yet for each (ready now, never conditional); runs at the end of every `/board` before `/compact-ready`; invoke as `/clear-ready`
+- `.claude/skills/handover/SKILL.md` — take over the handover file at the start of a session: check each item against evidence, remove or correct what is stale, do its first actions, and delete each part taken over in a commit in the private repository; the SessionStart hook asks for it on a new `claude` and after `/clear`; invoke as `/handover`
 - `.claude/skills/compact-ready/SKILL.md` — before a compaction: land or commit every agent's and worktree's work, write `NEXT.md` and chat decisions to files, keep monitors, then say yes or not yet (ready now, never conditional) and list what the summary must keep; invoke as `/compact-ready`
 - `.claude/skills/company-book/SKILL.md` — build, verify and hand over DIY Accounting Limited's own diya-gl book from its bank, Stripe, PayPal and supplier sources, and tell Cowork how to read it with the spreadsheets MCP; invoke as `/company-book`
 - `.claude/skills/campaign/SKILL.md` — spend a time box (default an hour) campaigning for one goal: figures against the stop rule, a scan of newsletters and threads, five drafted answers in a review queue for a person to post, one site improvement as a PR, a three-line report; posts nothing to third-party sites and spends nothing; invoke as `/campaign <goal>`
@@ -416,7 +417,7 @@ For rapid iteration on `./app` code or `./web/public` assets without full CDK de
 
 ```bash
 # Select the environment's profile first: the session profile (scripts/aws-session.sh) for ci;
-# an SSO profile (aws sso login --sso-session diyaccounting) only after the operator says yes
+# an SSO profile (aws sso login --sso-session diyaccounting) for prod
 . ./scripts/aws-use-submit-profile.sh ci   # prod before npm run deploy:app-prod
 
 # Full lean deploy to last-known-good CI deployment
@@ -561,11 +562,11 @@ See `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_ACCOUNT_SEPA
 1. A Submit API or page with the operator token (`scripts/operator-api.mjs`).
 2. A GitHub Actions workflow (deploys, destroys, proofs and reports run as workflows).
 3. The session profile: `scripts/aws-session.sh` makes one-hour ci credentials, and `--profile diya-submit-ci-session` uses them.
-4. The SSO profiles, last. Ask the operator first and wait for a yes in the chat.
+4. The SSO profiles, last. The session logs in and uses them without asking.
 
-Before dispatching a wave of sub-agents that read AWS, run `scripts/sso-check.sh`. It checks the session profile. When it reports not live, run `scripts/aws-session.sh`. Ask the operator for an SSO login up front only when a row needs a step 4 profile, rather than waiting for the first agent to fail with `UnauthorizedSSOTokenError`.
+Before dispatching a wave of sub-agents that read AWS, run `scripts/sso-check.sh`. It checks the session profile. When it reports not live, run `scripts/aws-session.sh`. When a row needs a step 4 profile, run `aws sso login --sso-session diyaccounting` before the dispatch, so that no agent fails with `UnauthorizedSSOTokenError`.
 
-After the operator says yes to an SSO profile, log in once, then use `--profile` on each command:
+Log in to the SSO profiles once, then use `--profile` on each command:
 
 ```bash
 aws sso login --sso-session diyaccounting
@@ -583,9 +584,10 @@ aws --profile diya-management route53 list-hosted-zones
 | `spreadsheets` | 064390746177 | Spreadsheets static site |
 | `submit-ci` | 367191799875 | Submit CI deployments |
 | `submit-prod` | 972912397388 | Submit prod deployments |
+| `submit-lake` | 240256170924 | Analytics lake buckets (prod) |
 | `submit-backup` | 914216784828 | Cross-account backup vault |
 
-SSO credentials last ~8-12 hours across all profiles. When an SSO command fails with an expired token or `UnauthorizedSSOTokenError`, ask the operator to run `aws sso login --sso-session diyaccounting` to refresh the session, then retry.
+The SSO session lasts as long as IAM Identity Center's user interactive session setting (Settings, Authentication, Session duration). When an SSO command fails with `UnauthorizedSSOTokenError` or an expired token, run `aws sso login --sso-session diyaccounting` yourself as its own command, then retry the failed command. It opens the operator's browser and finishes there without a sign-in while the browser session is live; the operator signs in only when the browser asks. Never ask for a login because of a token's `expiresAt`: the CLI renews its one-hour access token without a sign-in.
 
 **For scripts that need AWS env vars** (e.g., Cognito test scripts), export the profile:
 ```bash
@@ -612,13 +614,13 @@ For faster iteration than pushing commits and waiting for GitHub Actions (`probe
 ### Prerequisites
 
 - AWS CLI installed and configured (see AWS CLI Access above)
-- ci: the session profile from `scripts/aws-session.sh`; prod: the operator's yes to the SSO profile, then `aws sso login --sso-session diyaccounting`
+- ci: the session profile from `scripts/aws-session.sh`; prod: `aws sso login --sso-session diyaccounting`, then the SSO profile
 
 ### Workflow
 
 **1. Set the AWS profile for the target environment:**
 ```bash
-export AWS_PROFILE=diya-submit-ci-session    # ci; diya-submit-prod only after the operator says yes
+export AWS_PROFILE=diya-submit-ci-session    # ci; diya-submit-prod for prod
 ```
 
 **2. Enable Cognito native auth and refresh the test user:**
@@ -808,6 +810,7 @@ AWS Organization Root (887764105431) ── Management
 ├── spreadsheets ────── 064390746177 ── Workloads OU
 ├── submit-ci ──────── 367191799875 ── Workloads OU
 ├── submit-prod ────── 972912397388 ── Workloads OU
+├── submit-lake ────── 240256170924 ── Workloads OU
 └── submit-backup ──── 914216784828 ── Backup OU
 ```
 
@@ -818,6 +821,7 @@ AWS Organization Root (887764105431) ── Management
 | spreadsheets | 064390746177 | `spreadsheets.diyaccounting.co.uk` | `spreadsheets` |
 | submit-ci | 367191799875 | `submit.diyaccounting.co.uk` | `submit-ci` |
 | submit-prod | 972912397388 | `submit.diyaccounting.co.uk` | `submit-prod` |
+| submit-lake | 240256170924 | `submit.diyaccounting.co.uk` | `submit-lake` |
 | submit-backup | 914216784828 | — | `submit-backup` |
 
 ### AWS CLI Access
@@ -827,9 +831,9 @@ A session uses AWS credentials in this order. It reaches for the next step only 
 1. A Submit API or page with the operator token (`scripts/operator-api.mjs` in submit).
 2. A GitHub Actions workflow.
 3. The session profile: `scripts/aws-session.sh` in submit makes one-hour ci credentials. Use `--profile diya-submit-ci-session`. `scripts/sso-check.sh` checks it.
-4. The SSO profiles, last. Ask the operator first and wait for a yes in the chat.
+4. The SSO profiles, last. The session logs in and uses them without asking.
 
-After the operator says yes, log in once and use `--profile` on each command:
+Log in once and use `--profile` on each command:
 
 ```bash
 aws sso login --sso-session diyaccounting
@@ -838,7 +842,7 @@ aws --profile diya-management route53 list-hosted-zones
 aws --profile diya-gateway cloudfront list-distributions
 ```
 
-SSO credentials last ~8-12 hours. When an SSO command fails with `UnauthorizedSSOTokenError`, ask the operator to run `aws sso login --sso-session diyaccounting`.
+The SSO session lasts as long as IAM Identity Center's user interactive session setting (Settings, Authentication, Session duration). When an SSO command fails with `UnauthorizedSSOTokenError` or an expired token, run `aws sso login --sso-session diyaccounting` yourself as its own command, then retry the failed command. It opens the operator's browser and finishes there without a sign-in while the browser session is live; the operator signs in only when the browser asks. Never ask for a login because of a token's `expiresAt`: the CLI renews its one-hour access token without a sign-in.
 
 **Read-only AWS operations are always permitted** (describe, get, list, scan, logs, etc.). The credential order above says which credentials a session uses.
 

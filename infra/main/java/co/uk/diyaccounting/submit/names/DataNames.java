@@ -6,6 +6,7 @@
 package co.uk.diyaccounting.submit.names;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import java.util.List;
 
 public class DataNames {
 
@@ -110,6 +111,7 @@ public class DataNames {
     public String bundleCapacityTableName;
     public String subscriptionsTableName;
     public String activityChargesTableName;
+    public String accountActivityTableName;
     public String filingFeesTableName;
     public String practiceClientsTableName;
     public String dueListTableName;
@@ -122,6 +124,12 @@ public class DataNames {
     public String mcpSessionsTableName;
     public String integrationCallsTableName;
     public String diyaGlBucketName;
+
+    /**
+     * The tables that hold customer records, in scope for data-theft detection. The async-request
+     * and bundle-capacity tables hold operational state and are left out.
+     */
+    public List<String> customerTableNames;
 
     public DataNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
 
@@ -317,6 +325,7 @@ public class DataNames {
         this.bundleCapacityTableName = "%s-bundle-capacity".formatted(root.envResourceNamePrefix);
         this.subscriptionsTableName = "%s-subscriptions".formatted(root.envResourceNamePrefix);
         this.activityChargesTableName = "%s-activity-charges".formatted(root.envResourceNamePrefix);
+        this.accountActivityTableName = "%s-account-activity".formatted(root.envResourceNamePrefix);
         this.filingFeesTableName = "%s-filing-fees".formatted(root.envResourceNamePrefix);
         this.practiceClientsTableName = "%s-practice-clients".formatted(root.envResourceNamePrefix);
         this.dueListTableName = "%s-due-list".formatted(root.envResourceNamePrefix);
@@ -329,5 +338,7 @@ public class DataNames {
         this.mcpSessionsTableName = "%s-mcp-sessions".formatted(root.envResourceNamePrefix);
         this.integrationCallsTableName = "%s-integration-calls".formatted(root.envResourceNamePrefix);
         this.diyaGlBucketName = "%s-diya-gl-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
+        this.customerTableNames = List.of(
+                receiptsTableName, bundlesTableName, passesTableName, subscriptionsTableName, hmrcApiRequestsTableName);
     }
 }

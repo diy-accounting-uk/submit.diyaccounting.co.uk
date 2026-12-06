@@ -17,6 +17,7 @@ test.describe("VAT submission OAuth callback error persistence", () => {
   let callbackHtmlContent;
   let statusMessagesJs;
   let loadingSpinnerJs;
+  let guardOnceJs;
   let tokenRequestBodies;
 
   test.beforeEach(() => {
@@ -27,6 +28,7 @@ test.describe("VAT submission OAuth callback error persistence", () => {
     callbackHtmlContent = fs.readFileSync(path.join(process.cwd(), "web/public/activities/submitVatCallback.html"), "utf-8");
     statusMessagesJs = fs.readFileSync(path.join(process.cwd(), "web/public/widgets/status-messages.js"), "utf-8");
     loadingSpinnerJs = fs.readFileSync(path.join(process.cwd(), "web/public/widgets/loading-spinner.js"), "utf-8");
+    guardOnceJs = fs.readFileSync(path.join(process.cwd(), "web/public/lib/guard-once.js"), "utf-8");
   });
 
   async function setupRoutes(page, { tokenResponseStatus = 200, tokenResponseBody = { accessToken: "test-access-token" } } = {}) {
@@ -48,6 +50,8 @@ test.describe("VAT submission OAuth callback error persistence", () => {
         await route.fulfill({ status: 200, contentType: "application/javascript", body: statusMessagesJs });
       } else if (url.includes("/widgets/loading-spinner.js")) {
         await route.fulfill({ status: 200, contentType: "application/javascript", body: loadingSpinnerJs });
+      } else if (url.includes("/lib/guard-once.js")) {
+        await route.fulfill({ status: 200, contentType: "application/javascript", body: guardOnceJs });
       } else if (url.includes("/lib/auth-url-builder.js")) {
         await route.fulfill({
           status: 200,

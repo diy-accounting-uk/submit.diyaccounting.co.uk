@@ -74,8 +74,8 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         app.synth();
         infof("CDK synth complete");
 
-        // One composite health alarm per stack routes to Telegram/GitHub through OpsStack's
-        // AlarmStateChangeRule; the "check-" children of each function deliberately do not.
+        // One error alarm per stack routes to Telegram/GitHub through OpsStack's
+        // AlarmStateChangeRule, and so does each queue check.
         // The rule's own alarmName prefix matchers are the ground truth for what "routed" means,
         // so read them from the synthesized template rather than hardcoding them here.
         Template opsStackTemplateForRouting = Template.fromStack(submitApplication.opsStack);
@@ -84,47 +84,16 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         infof("Created stack:", submitApplication.authStack.getStackName());
         Template authStackTemplate = Template.fromStack(submitApplication.authStack);
         authStackTemplate.resourceCountIs("AWS::Lambda::Function", 3);
-        assertGroupedStackHealthAlarm(
-                authStackTemplate,
-                List.of("cognito-token-post", "operator-token-post", "custom-authorizer"),
-                List.of(),
-                routedPrefixes);
+        assertStackErrorsAlarm(authStackTemplate, List.of(), routedPrefixes);
 
         infof("Created stack:", submitApplication.hmrcStack.getStackName());
         Template hmrcStackTemplate = Template.fromStack(submitApplication.hmrcStack);
         hmrcStackTemplate.resourceCountIs("AWS::Lambda::Function", 49);
         assertFunctionsNameHeaderCheckQueue(hmrcStackTemplate, "hmrc-fph-check-queue");
-        // Every HMRC caller keeps a log-errors alarm of its own; the receipt read is the only
+        // Every HMRC caller keeps a queue check pair of its own; the receipt read is the only
         // function under /api/v1/hmrc here that does not call HMRC.
-        assertGroupedStackHealthAlarm(
+        assertStackErrorsAlarm(
                 hmrcStackTemplate,
-                List.of(
-                        "hmrc-itsa-bsas-se-adjust-post",
-                        "hmrc-itsa-bsas-se-get",
-                        "hmrc-itsa-bsas-trigger-post",
-                        "hmrc-itsa-business-details-get",
-                        "hmrc-itsa-calculation-get",
-                        "hmrc-itsa-calculation-trigger-post",
-                        "hmrc-itsa-crystallisation-get",
-                        "hmrc-itsa-final-declaration-post",
-                        "hmrc-itsa-obligations-get",
-                        "hmrc-itsa-se-annual-get",
-                        "hmrc-itsa-se-annual-put",
-                        "hmrc-itsa-se-period-get",
-                        "hmrc-itsa-se-period-post",
-                        "hmrc-itsa-se-period-put",
-                        "hmrc-itsa-se-periods-get",
-                        "hmrc-itsa-status-get",
-                        "hmrc-receipt-get",
-                        "hmrc-token-post",
-                        "hmrc-vat-liabilities-get",
-                        "hmrc-vat-obligation-get",
-                        "hmrc-vat-payment-start-post",
-                        "hmrc-vat-payment-status-get",
-                        "hmrc-vat-payments-get",
-                        "hmrc-vat-penalties-get",
-                        "hmrc-vat-return-get",
-                        "hmrc-vat-return-post"),
                 outsideCallerQueueChecks(
                         "hmrc-fph-check",
                         "hmrc-itsa-bsas-se-adjust-post",
@@ -156,32 +125,8 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         hmrcItsaStackTemplate.resourceCountIs("AWS::Lambda::Function", 52);
         assertFunctionsNameHeaderCheckQueue(hmrcItsaStackTemplate, "hmrc-fph-check-queue");
         // The four assist functions call no external API and share the /api/v1/hmrc alarm.
-        assertGroupedStackHealthAlarm(
+        assertStackErrorsAlarm(
                 hmrcItsaStackTemplate,
-                List.of(
-                        "hmrc",
-                        "hmrc-itsa-bsas-uk-property-adjust-post",
-                        "hmrc-itsa-bsas-uk-property-get",
-                        "hmrc-itsa-foreign-property-annual-get",
-                        "hmrc-itsa-foreign-property-annual-put",
-                        "hmrc-itsa-foreign-property-details-get",
-                        "hmrc-itsa-foreign-property-details-post",
-                        "hmrc-itsa-foreign-property-details-put",
-                        "hmrc-itsa-foreign-property-period-get",
-                        "hmrc-itsa-foreign-property-period-post",
-                        "hmrc-itsa-foreign-property-period-put",
-                        "hmrc-itsa-losses-and-claims-delete",
-                        "hmrc-itsa-losses-and-claims-get",
-                        "hmrc-itsa-losses-and-claims-put",
-                        "hmrc-itsa-tax-liability-adjust-delete",
-                        "hmrc-itsa-tax-liability-adjust-get",
-                        "hmrc-itsa-tax-liability-adjust-put",
-                        "hmrc-itsa-uk-property-annual-get",
-                        "hmrc-itsa-uk-property-annual-put",
-                        "hmrc-itsa-uk-property-period-get",
-                        "hmrc-itsa-uk-property-period-post",
-                        "hmrc-itsa-uk-property-period-put",
-                        "hmrc-itsa-uk-property-periods-get"),
                 joined(
                         outsideCallerQueueChecks(
                                 "hmrc-itsa-bsas-uk-property-adjust-post",
@@ -214,9 +159,8 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         Template hmrcItsaPropertyStackTemplate = Template.fromStack(submitApplication.hmrcItsaPropertyStack);
         hmrcItsaPropertyStackTemplate.resourceCountIs("AWS::Lambda::Function", 4);
         assertFunctionsNameHeaderCheckQueue(hmrcItsaPropertyStackTemplate, "hmrc-fph-check-queue");
-        assertGroupedStackHealthAlarm(
+        assertStackErrorsAlarm(
                 hmrcItsaPropertyStackTemplate,
-                List.of("hmrc-itsa-bsas-foreign-property-adjust", "hmrc-itsa-bsas-foreign-property-get"),
                 outsideCallerQueueChecks(
                         "hmrc-itsa-bsas-foreign-property-adjust", "hmrc-itsa-bsas-foreign-property-get"),
                 routedPrefixes);
@@ -232,15 +176,8 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         Template hmrcItsaAccountsStackTemplate = Template.fromStack(submitApplication.hmrcItsaAccountsStack);
         hmrcItsaAccountsStackTemplate.resourceCountIs("AWS::Lambda::Function", 14);
         assertFunctionsNameHeaderCheckQueue(hmrcItsaAccountsStackTemplate, "hmrc-fph-check-queue");
-        assertGroupedStackHealthAlarm(
+        assertStackErrorsAlarm(
                 hmrcItsaAccountsStackTemplate,
-                List.of(
-                        "hmrc-itsa-account-balance-get",
-                        "hmrc-itsa-account-charge-history-get",
-                        "hmrc-itsa-account-payments-get",
-                        "hmrc-itsa-coding-out-amounts-get",
-                        "hmrc-itsa-coding-out-status-get",
-                        "hmrc-itsa-penalties-get"),
                 outsideCallerQueueChecks(
                         "hmrc-itsa-account-balance-get",
                         "hmrc-itsa-account-charge-history-get",
@@ -254,57 +191,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         Template companiesHouseStackTemplate = Template.fromStack(submitApplication.companiesHouseStack);
         companiesHouseStackTemplate.resourceCountIs("AWS::Lambda::Function", 47);
         // The two previews call no external API and share the /api/v1/companies-house alarm.
-        assertGroupedStackHealthAlarm(
-                companiesHouseStackTemplate,
-                List.of(
-                        "companies-house",
-                        "companies-house-accounting-reference-date-post",
-                        "companies-house-accounts-get",
-                        "companies-house-accounts-post",
-                        "companies-house-allotment-of-shares-post",
-                        "companies-house-change-of-name-post",
-                        "companies-house-company-get",
-                        "companies-house-company-report-get",
-                        "companies-house-confirmation-statement-get",
-                        "companies-house-confirmation-statement-post",
-                        "companies-house-email-address-post",
-                        "companies-house-email-eligibility-get",
-                        "companies-house-filed-accounts-get",
-                        "companies-house-filed-document-get",
-                        "companies-house-filing-data-post",
-                        "companies-house-filing-history-get",
-                        "companies-house-form-status-get",
-                        "companies-house-last-accounts-get",
-                        "companies-house-office-address-get",
-                        "companies-house-office-address-post",
-                        "companies-house-officer-appointment-post",
-                        "companies-house-officer-change-post",
-                        "companies-house-officer-resignation-post",
-                        "companies-house-officers-get",
-                        "companies-house-psc-cessation-post",
-                        "companies-house-psc-change-details-post",
-                        "companies-house-psc-statement-notification-post",
-                        "companies-house-psc-statement-withdrawal-post",
-                        "companies-house-psc-get",
-                        "companies-house-psc-notification-post",
-                        "companies-house-psc-verification-statement-get",
-                        "companies-house-psc-verification-statement-post",
-                        "companies-house-public-deadlines-get",
-                        "companies-house-public-register-get",
-                        "companies-house-record-location-post",
-                        "companies-house-sail-address-post",
-                        "companies-house-search-get",
-                        "companies-house-submission-status-poll",
-                        "companies-house-token-post",
-                        "companies-house-transaction-get",
-                        "companies-house-transaction-post",
-                        "companies-house-transaction-put",
-                        "hmrc-ct-return-get",
-                        "hmrc-ct-return-post",
-                        "hmrc-ct-return-preview-post",
-                        "hmrc-ct-return-status-check"),
-                List.of(),
-                routedPrefixes);
+        assertStackErrorsAlarm(companiesHouseStackTemplate, List.of(), routedPrefixes);
 
         // Every route that can carry a clientId resolves it via enforceBundles -> getClient(),
         // which needs the practice clients table name on the Lambda's own environment. Regression
@@ -338,35 +225,11 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // sessionBeaconPost(1),
         // sessionSignOutPost(1), activityStartedPost(1), accountAcquisitionPost(1), accountSettingsPut(1),
         // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1), dueListRefresh(1), dueListReminders(1),
-        // dueListUserRowPut(1), dueListCalendarFeedPost(1), dueListCalendarGet(1)
+        // dueListUserRowPut(1), dueListCalendarFeedPost(1), dueListCalendarGet(1), accountActivityGet(1)
         Template accountStackTemplate = Template.fromStack(submitApplication.accountStack);
-        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 47);
-        assertGroupedStackHealthAlarm(
-                accountStackTemplate,
-                List.of(
-                        "account",
-                        "activity-started-post",
-                        "affiliate",
-                        "bundle",
-                        "bundle-capacity-reconcile",
-                        "commission-cash-payout",
-                        "commission-credit-payout",
-                        "commission-mine-get",
-                        "commission-release",
-                        "due-list",
-                        "due-list-calendar-get",
-                        "due-list-refresh",
-                        "due-list-reminders",
-                        "interest-post",
-                        "operator",
-                        "pass",
-                        "practice",
-                        "practice-client-authorisation-get",
-                        "practice-client-authorisation-invite-delete",
-                        "practice-client-authorisation-invite-post",
-                        "session"),
-                List.of("account-dlq-not-empty", "account-queue-message-age"),
-                routedPrefixes);
+        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 48);
+        assertStackErrorsAlarm(
+                accountStackTemplate, List.of("account-dlq-not-empty", "account-queue-message-age"), routedPrefixes);
 
         // Regression guard: bundleGet performs lazy token refresh via dynamodb:UpdateItem on the
         // bundles table (see app/functions/account/bundleGet.js resetTokens). Its grant on
@@ -420,22 +283,9 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // billingWebhookPost moved to env-level BillingWebhookStack
         Template billingStackTemplate = Template.fromStack(submitApplication.billingStack);
         billingStackTemplate.resourceCountIs("AWS::Lambda::Function", 5);
-        assertGroupedStackHealthAlarm(
-                billingStackTemplate,
-                List.of(
-                        "billing-activity-checkout-post",
-                        "billing-checkout-post",
-                        "billing-checkout-session-get",
-                        "billing-portal-get",
-                        "billing-recover-post"),
-                List.of(),
-                routedPrefixes);
+        assertStackErrorsAlarm(billingStackTemplate, List.of(), routedPrefixes);
 
-        assertGroupedStackHealthAlarm(
-                Template.fromStack(submitApplication.diyaGlStack),
-                List.of("diya-gl", "diya-gl-download-get", "practice-client-book-move-post"),
-                List.of(),
-                routedPrefixes);
+        assertStackErrorsAlarm(Template.fromStack(submitApplication.diyaGlStack), List.of(), routedPrefixes);
 
         // One invocation-errors alarm covers the whole deployment set and is routed directly.
         opsStackTemplateForRouting.hasResourceProperties(
@@ -631,7 +481,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                301,
+                303,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")
@@ -658,7 +508,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         edgeStackTemplate.resourceCountIs("AWS::CloudFront::Function", 1);
         assertFalse(edgeStackTemplate.toJSON().toString().contains("LambdaFunctionAssociations"));
         // The WAF scan-detect Lambda is this stack's only Lambda construct.
-        assertGroupedStackHealthAlarm(edgeStackTemplate, List.of("waf-scan-detect"), List.of(), routedPrefixes);
+        assertStackErrorsAlarm(edgeStackTemplate, List.of(), routedPrefixes);
 
         // Access logs reach the analytics lake only through the v2 Parquet delivery below; the
         // distribution itself must carry no classic standard-logging configuration.
@@ -778,8 +628,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
             // Only the self-destruct function: its log group belongs to the environment stack.
             Template selfDestructStackTemplate = Template.fromStack(submitApplication.selfDestructStack);
             selfDestructStackTemplate.resourceCountIs("AWS::Lambda::Function", 1);
-            assertGroupedStackHealthAlarm(
-                    selfDestructStackTemplate, List.of("self-destruct"), List.of(), routedPrefixes);
+            assertStackErrorsAlarm(selfDestructStackTemplate, List.of(), routedPrefixes);
         }
 
         // Every Lambda function in every app stack must route its logs to an explicit, retained log
@@ -957,7 +806,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
             template.resourcePropertiesCountIs(
                     "AWS::CloudWatch::Alarm",
                     Match.objectLike(
-                            Map.of("AlarmName", Match.stringLikeRegexp("^" + Lambda.CHECK_ALARM_NAME_PREFIX + ".*"))),
+                            Map.of("AlarmName", Match.stringLikeRegexp("^.*" + Lambda.STACK_ERRORS_SUFFIX + "$"))),
                     0);
             template.resourcePropertiesCountIs(
                     "AWS::Logs::MetricFilter",

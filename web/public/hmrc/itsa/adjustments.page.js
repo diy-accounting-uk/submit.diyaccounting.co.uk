@@ -175,7 +175,7 @@ async function runTriggerAndRetrieve(triggerDetails, testScenario, runFraudPreve
   hideStatus();
 }
 
-async function handleTriggerFormSubmission(event) {
+async function requestYearEndSummary(event) {
   event.preventDefault();
   const nino = document.getElementById("nino").value.replace(/\s+/g, "").toUpperCase();
   const businessId = document.getElementById("businessId").value.trim();
@@ -240,6 +240,9 @@ async function handleTriggerFormSubmission(event) {
   );
 }
 
+// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
+const handleTriggerFormSubmission = window.guardOnce(requestYearEndSummary, "triggerBtn");
+
 async function continueAfterOAuth() {
   try {
     const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
@@ -298,7 +301,7 @@ function handleOAuthCallback() {
   if (hmrcGrantId) continueAfterOAuth();
 }
 
-async function handleAdjustmentSubmit(zeroAdjustments) {
+async function fileAdjustment(zeroAdjustments) {
   if (!zeroAdjustments) {
     if (window.formErrors.reportMoneyProblems()) return;
   }
@@ -345,9 +348,21 @@ async function handleAdjustmentSubmit(zeroAdjustments) {
   );
 }
 
+// One adjustment at a time: a press of either button while one is in flight does nothing, and both buttons are disabled until it settles.
+const adjustmentButtons = {
+  get disabled() {
+    return document.getElementById("submitAdjustmentBtn").disabled;
+  },
+  set disabled(value) {
+    document.getElementById("submitAdjustmentBtn").disabled = value;
+    document.getElementById("zeroAdjustmentsBtn").disabled = value;
+  },
+};
+const fileAdjustmentOnce = window.guardOnce((zeroAdjustments) => fileAdjustment(zeroAdjustments), adjustmentButtons);
+
 document.getElementById("itsaBsasTriggerForm").addEventListener("submit", handleTriggerFormSubmission);
-document.getElementById("submitAdjustmentBtn").addEventListener("click", () => handleAdjustmentSubmit(false));
-document.getElementById("zeroAdjustmentsBtn").addEventListener("click", () => handleAdjustmentSubmit(true));
+document.getElementById("submitAdjustmentBtn").addEventListener("click", () => fileAdjustmentOnce(false));
+document.getElementById("zeroAdjustmentsBtn").addEventListener("click", () => fileAdjustmentOnce(true));
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("adjustmentResults").style.display = "none";

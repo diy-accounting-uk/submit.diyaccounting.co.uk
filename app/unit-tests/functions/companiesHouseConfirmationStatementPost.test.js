@@ -6,6 +6,7 @@ import { describe, test, beforeEach, afterEach, expect, vi } from "vitest";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { buildLambdaEvent } from "@app/test-helpers/eventBuilders.js";
 import { setupTestEnv, parseResponseBody } from "@app/test-helpers/mockHelpers.js";
+import { submissionLockTable } from "@app/test-helpers/submissionLockTable.js";
 import {
   INVALID_COMPANY_AUTHENTICATION_CODE_MESSAGE,
   INVALID_COMPANY_AUTHENTICATION_CODE_REASON,
@@ -182,6 +183,39 @@ describe("companiesHouseConfirmationStatementPost ingestHandler", () => {
     mockParseGatewayResponse.mockReturnValue({ errors: [], statuses: [], gatewayTimestamp: "2026-09-24T10:00:00Z", pollInterval: 1 });
     mockHasPaidCharge.mockResolvedValue(true);
     mockMarkChargeUsed.mockResolvedValue(true);
+  });
+
+  describe("one confirmation statement for a company at a time", () => {
+    let table;
+
+    beforeEach(() => {
+      table = submissionLockTable();
+      mockSend.mockImplementation(async (cmd) => {
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        const lockAnswer = table.answer(cmd, lib);
+        if (lockAnswer) return lockAnswer;
+        if (cmd instanceof lib.QueryCommand) return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active" }], Count: 1 };
+        return {};
+      });
+    });
+
+    test("a second statement while the first is with Companies House is refused with 409 before its fee is checked", async () => {
+      expect((await companiesHouseConfirmationStatementPostHandler(buildEvent())).statusCode).toBe(201);
+      mockBuildPaymentPeriodsRequest.mockClear();
+      const second = await companiesHouseConfirmationStatementPostHandler(buildEvent());
+
+      expect(second.statusCode).toBe(409);
+      expect(parseResponseBody(second)).toMatchObject({ code: "COMPANIES_HOUSE_FILING_IN_PROGRESS", submissionNumber: "00001A" });
+      expect(mockBuildPaymentPeriodsRequest).not.toHaveBeenCalled();
+      expect(mockAllocateSubmissionNumber).toHaveBeenCalledTimes(1);
+    });
+
+    test("an envelope the gateway refuses gives the lock back", async () => {
+      mockParseGatewayResponse.mockReturnValueOnce({ errors: [{ code: "9999", text: "Envelope refused" }], statuses: [] });
+      await companiesHouseConfirmationStatementPostHandler(buildEvent());
+      expect([...table.locks.values()][0].lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+      expect((await companiesHouseConfirmationStatementPostHandler(buildEvent())).statusCode).toBe(201);
+    });
   });
 
   test("builds the statement body, submits the envelope and returns the submission number", async () => {

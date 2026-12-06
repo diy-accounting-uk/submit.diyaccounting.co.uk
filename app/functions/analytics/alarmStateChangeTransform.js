@@ -3,7 +3,7 @@
 
 // @capability DATA-03 Transform alarm state changes into lake rows
 // - **Use when:** CloudWatch alarm state changes must be flattened into lake rows for the DORA/alarms views.
-// - **Does:** alarmStateChangeTransform.js is the Firehose transformation Lambda for the alarm-state-change delivery stream. Its handler flattens each CloudWatch Alarm State Change envelope into one row: name, family, slug, state, reason. AlarmStateChangeDelivery.java provisions the EventBridge rule, delivery stream and Glue table.
+// - **Does:** alarmStateChangeTransform.js is the Firehose transformation Lambda for the alarm-state-change delivery stream. Its handler flattens each CloudWatch Alarm State Change envelope into one row: name, family, slug, state, reason, and for a stack error alarm entering ALARM the breakdown of which functions logged the errors (breakdown_json). AlarmStateChangeDelivery.java provisions the EventBridge rule, delivery stream and Glue table.
 // - **Run:** no command; see Does and Entry
 // - **Entry:** `app/functions/analytics/alarmStateChangeTransform.js:handler`
 // - **Files:** app/functions/analytics/alarmStateChangeTransform.js, app/unit-tests/analytics/alarmStateChangeTransform.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/AlarmStateChangeDelivery.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/AlarmStateChangeDeliveryTest.java
@@ -22,12 +22,15 @@
 // OpenX deserializer needs a space-separated timestamp, so this reuses activityEventTransform's
 // toParquetTimestamp. The field extraction reuses resolveAlarmDetail from alarmToGithubIssue.js
 // and the family/deployment-slug parsing from alarmName.js, so the issue chain and the lake read
-// one definition of what an alarm name means.
+// one definition of what an alarm name means. A stack error alarm entering ALARM also carries
+// the breakdown record (app/lib/alarmBreakdown.js): each function that logged the errors, its
+// count, request ids and first message.
 
 import { createLogger } from "../../lib/logger.js";
 import { resolveAlarmDetail } from "../ops/alarmToGithubIssue.js";
 import { alarmFamilyKey, alarmDeploymentSlug } from "../../lib/alarmName.js";
 import { toParquetTimestamp } from "./activityEventTransform.js";
+import { breakdownForAlarmEvent } from "../../lib/alarmBreakdown.js";
 
 const logger = createLogger({ source: "app/functions/analytics/alarmStateChangeTransform.js" });
 
@@ -36,9 +39,10 @@ const logger = createLogger({ source: "app/functions/analytics/alarmStateChangeT
  * alarm_state_changes table declares.
  *
  * @param {Object} envelope - Decoded EventBridge event
+ * @param {Object|null} breakdown - The stack error alarm's breakdown record, or null
  * @returns {Object} one flat row
  */
-export function flattenEnvelope(envelope) {
+export function flattenEnvelope(envelope, breakdown = null) {
   const alarm = resolveAlarmDetail(envelope);
   return {
     event_id: envelope.id ?? null,
@@ -58,6 +62,7 @@ export function flattenEnvelope(envelope) {
     threshold: alarm.reasonData?.threshold ?? null,
     env: process.env.ENVIRONMENT_NAME ?? null,
     detail_json: JSON.stringify(envelope.detail ?? {}),
+    breakdown_json: breakdown ? JSON.stringify(breakdown) : null,
   };
 }
 
@@ -71,25 +76,28 @@ export function flattenEnvelope(envelope) {
  * @returns {Promise<Object>} {records: [{recordId, result, data}]}
  */
 export async function handler(event) {
-  const records = (event?.records ?? []).map((record) => {
-    try {
-      const decoded = Buffer.from(record.data, "base64").toString("utf8");
-      const envelope = JSON.parse(decoded);
-      const row = JSON.stringify(flattenEnvelope(envelope)) + "\n";
-      return {
-        recordId: record.recordId,
-        result: "Ok",
-        data: Buffer.from(row, "utf8").toString("base64"),
-      };
-    } catch (err) {
-      logger.warn({
-        message: "Alarm state change record could not be transformed",
-        recordId: record?.recordId,
-        error: err.message,
-      });
-      return { recordId: record?.recordId, result: "ProcessingFailed" };
-    }
-  });
+  const records = await Promise.all(
+    (event?.records ?? []).map(async (record) => {
+      try {
+        const decoded = Buffer.from(record.data, "base64").toString("utf8");
+        const envelope = JSON.parse(decoded);
+        const breakdown = await breakdownForAlarmEvent(envelope);
+        const row = JSON.stringify(flattenEnvelope(envelope, breakdown)) + "\n";
+        return {
+          recordId: record.recordId,
+          result: "Ok",
+          data: Buffer.from(row, "utf8").toString("base64"),
+        };
+      } catch (err) {
+        logger.warn({
+          message: "Alarm state change record could not be transformed",
+          recordId: record?.recordId,
+          error: err.message,
+        });
+        return { recordId: record?.recordId, result: "ProcessingFailed" };
+      }
+    }),
+  );
 
   const failed = records.filter((r) => r.result === "ProcessingFailed").length;
   logger.info({ message: "Transformed alarm state change records", count: records.length, failed });

@@ -189,6 +189,6 @@ jobs:
         if: always() && !cancelled() && steps.assume-triage-role.outcome == 'success'
         uses: ./.github/actions/dora-row
         with:
-          bucket: 'prod-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}'
+          bucket: 'prod-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}'
           key: ${{ steps.agent-run-row.outputs.key }}
           row: ${{ steps.agent-run-row.outputs.row }}

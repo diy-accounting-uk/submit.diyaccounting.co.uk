@@ -42,8 +42,19 @@ import {
   CT600_CLASS,
 } from "../../services/hmrcTransactionEngine.js";
 import { CT_RETURN_KIND } from "../../services/ctReturnKind.js";
-import { findHeldCtSubmission, ctPendingRetention, CT_RETURN_ACTIVITY_ID } from "../../services/hmrcCtSubmissionStatus.js";
-import { putAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
+import {
+  findHeldCtSubmission,
+  ctPendingRetention,
+  ctPendingLockUntil,
+  CT_RETURN_ACTIVITY_ID,
+} from "../../services/hmrcCtSubmissionStatus.js";
+import {
+  putAsyncRequest,
+  claimSubmissionLock,
+  holdSubmissionLock,
+  releaseSubmissionLock,
+  ctReturnLockId,
+} from "../../data/dynamoDbAsyncRequestRepository.js";
 import { putPendingCtReturn } from "../../data/dynamoDbCtPendingReturnRepository.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
 import { initializeSalt } from "../../services/subHasher.js";
@@ -109,12 +120,64 @@ async function firstReturnAccepted({ userSub, clientId, longPeriod, periodStart,
   );
 }
 
-// HTTP request/response, aware Lambda ingestHandler function
+// Return 2 of a long period of account files only after return 1 is accepted. Answers the refusal,
+// or null when the return may go on.
+async function refuseSecondReturnBeforeFirst({ userSub, clientId, returnRequest, request, responseHeaders }) {
+  const { longPeriod } = returnRequest;
+  if (longPeriod?.part !== 2) return null;
+  const accepted = await firstReturnAccepted({
+    userSub,
+    clientId,
+    longPeriod,
+    periodStart: returnRequest.figures.periodStart,
+    periodEnd: returnRequest.figures.periodEnd,
+  });
+  if (accepted) return null;
+  return http409ConflictResponse({
+    request,
+    headers: { ...responseHeaders },
+    message: "Return 2 of 2 files after return 1 of 2 is accepted. Send return 1 first.",
+    error: { code: "LONG_PERIOD_FIRST_RETURN_NOT_ACCEPTED", filingId: longPeriod.filingId },
+  });
+}
+
+// One Company Tax Return per company and period at a time: a second request while one is being
+// sent, is pending at HMRC or has been accepted is refused with 409 before it takes a token, so
+// HMRC never gets the twin. Answers the refusal, or null when this request now holds the lock.
+async function refuseWhileReturnInProgress({ lock, request, responseHeaders }) {
+  const claim = await claimSubmissionLock(lock.userSub, lock.lockId, lock.requestId, lock.tableName);
+  if (claim.claimed) {
+    lock.claimed = true;
+    return null;
+  }
+  return http409ConflictResponse({
+    request,
+    headers: { ...responseHeaders },
+    message: "A Company Tax Return for this company and period is already with HMRC, or on its way. Nothing more has been sent.",
+    error: { code: "CT_RETURN_IN_PROGRESS", reference: claim.heldBy },
+  });
+}
+
+// HTTP request/response, aware Lambda ingestHandler function. A lock the filing claimed and did
+// not keep is given back when nothing reached HMRC, or the return is an amendment HMRC has. A send
+// whose outcome is unknown keeps its claim until the claim's hold runs out, so a resend cannot
+// follow at once a return HMRC may hold.
 export async function ingestHandler(event) {
+  const lock = { claimed: false, kept: false, outcomeUnknown: false };
+  try {
+    return await fileCtReturn(event, lock);
+  } finally {
+    if (lock.claimed && !lock.kept && !lock.outcomeUnknown) {
+      await releaseSubmissionLock(lock.userSub, lock.lockId, lock.requestId, lock.tableName);
+    }
+  }
+}
+
+async function fileCtReturn(event, lock) {
   await initializeSalt();
   validateEnv(["COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME", "HMRC_CT_VENDOR_ID"]);
 
-  const { request } = extractRequest(event);
+  const { request, requestId } = extractRequest(event);
   const responseHeaders = { "Content-Type": "application/json" };
 
   const clientId = parseRequestBody(event)?.clientId || undefined;
@@ -143,23 +206,8 @@ export async function ingestHandler(event) {
   }
 
   const { longPeriod } = returnRequest;
-  if (longPeriod?.part === 2) {
-    const accepted = await firstReturnAccepted({
-      userSub,
-      clientId,
-      longPeriod,
-      periodStart: returnRequest.figures.periodStart,
-      periodEnd: returnRequest.figures.periodEnd,
-    });
-    if (!accepted) {
-      return http409ConflictResponse({
-        request,
-        headers: { ...responseHeaders },
-        message: "Return 2 of 2 files after return 1 of 2 is accepted. Send return 1 first.",
-        error: { code: "LONG_PERIOD_FIRST_RETURN_NOT_ACCEPTED", filingId: longPeriod.filingId },
-      });
-    }
-  }
+  const secondBeforeFirst = await refuseSecondReturnBeforeFirst({ userSub, clientId, returnRequest, request, responseHeaders });
+  if (secondBeforeFirst) return secondBeforeFirst;
 
   let documents;
   try {
@@ -178,6 +226,22 @@ export async function ingestHandler(event) {
       error: { differingBoxes },
     });
   }
+
+  Object.assign(lock, {
+    userSub,
+    requestId,
+    tableName: process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME,
+    // The return's own accounting period (boxes 30 and 35), as its settled lock is named: the two
+    // returns of a period of account over 12 months hold different locks.
+    lockId: ctReturnLockId({
+      utr: returnRequest.utr,
+      periodStart: documents.boxes[30],
+      periodEnd: documents.boxes[35],
+      amended: Boolean(returnRequest.amended),
+    }),
+  });
+  const inProgress = await refuseWhileReturnInProgress({ lock, request, responseHeaders });
+  if (inProgress) return inProgress;
 
   // Return 2 of a long period of account costs no token: return 1 took the one token for the pair.
   if (longPeriod?.part !== 2) {
@@ -226,6 +290,7 @@ export async function ingestHandler(event) {
     const extraHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
     const attemptedAt = new Date();
     let parsed;
+    lock.outcomeUnknown = true;
     try {
       const engineResponse = await postToTransactionEngine(submissionUrl, xml, extraHeaders);
       if (engineResponse.status >= 500) throw new Error(`HTTP ${engineResponse.status}`);
@@ -257,6 +322,7 @@ export async function ingestHandler(event) {
       });
       if (held.state !== "held") {
         const notReceived = held.state === "not-received";
+        lock.outcomeUnknown = !notReceived;
         await recordSubmissionFailure({
           failure: notReceived ? "transaction-engine-submission-not-received" : "transaction-engine-submission-unconfirmed",
           summary: notReceived
@@ -279,6 +345,7 @@ export async function ingestHandler(event) {
       // The DATA_RESPONSE names no poll end point, so the follow-on messages go to the submission end point.
       pollUrl = submissionUrl;
     } else if (!acknowledged) {
+      lock.outcomeUnknown = false;
       const errors = [...parsed.errors, ...parsed.businessErrors];
       await recordSubmissionFailure({
         failure: "transaction-engine-rejected-submission",
@@ -297,6 +364,19 @@ export async function ingestHandler(event) {
 
     context.set("hmrcCorrelationId", correlationId);
     const sentAt = new Date();
+    // HMRC has the return: the lock holds while its answer is pending, under the reference the status
+    // checks know, before anything below can fail and give it back. An amendment's lock covers only
+    // its send.
+    lock.outcomeUnknown = false;
+    if (!returnRequest.amended) {
+      lock.kept = await holdSubmissionLock(
+        userSub,
+        lock.lockId,
+        requestId,
+        { holder: correlationId, lockedUntil: ctPendingLockUntil(sentAt) },
+        asyncRequestsTableName,
+      );
+    }
     await putAsyncRequest(
       userSub,
       correlationId,

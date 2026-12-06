@@ -7,9 +7,9 @@
 // @capability DATA-22 Orchestrate the nightly ingestion workflow
 // - **Use when:** a new ingestion job must join the nightly chain, or the chain's failure behaviour must be checked.
 // - **Does:** NightlyIngestionWorkflow.java builds a Step Functions state machine; IngestionStack.java owns its EventBridge Scheduler schedule and alarms. A Parallel branch runs the ingestion jobs; the 02:15 UTC run then runs data quality, metrics publish and raw export publish, then outside prod the activity events compaction, whose failure is recorded and does not fail the night; every run ends with the operator snapshot and pass figures publish, then the console capture (once a day in prod, on every run in ci). Each task is retried twice. A failure of a required job fails the execution, which raises the state machine alarm; a failure of an optional job (the company book, PayPal, Ads, Microsoft Ads, the compaction, the console capture) is caught and raises that job's own errors alarm.
-// - **Run:** `scripts/verify-analytics-pipeline.sh`; `scripts/verify-ingestion-jobs.sh`
+// - **Run:** `gh workflow run verify-analytics-pipeline.yml -f environment-name=<ci|prod>` (runs scripts/verify-analytics-pipeline.sh as {env}-env-pipeline-verify-role); `scripts/verify-ingestion-jobs.sh`
 // - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflow.java:NightlyIngestionWorkflow`; `infra/main/java/co/uk/diyaccounting/submit/stacks/IngestionStack.java:IngestionStack`
-// - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflow.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflowTest.java, infra/main/java/co/uk/diyaccounting/submit/stacks/IngestionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/IngestionStackTest.java, scripts/verify-ingestion-jobs.sh, scripts/verify-analytics-pipeline.sh
+// - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflow.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/NightlyIngestionWorkflowTest.java, infra/main/java/co/uk/diyaccounting/submit/stacks/IngestionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/IngestionStackTest.java, scripts/verify-ingestion-jobs.sh, scripts/verify-analytics-pipeline.sh, .github/workflows/verify-analytics-pipeline.yml
 // - **Keywords:** step functions, nightly ingestion, parallel branch, eventbridge scheduler, lambda errors alarm, verify pipeline, verify ingestion jobs
 // - **Related:** DATA-05, DATA-06, DATA-07, DATA-09, DATA-11, DATA-21
 // @end-capability
@@ -69,7 +69,7 @@ import software.constructs.Construct;
  * the activity events compaction; then the operator snapshot publish; then the pass figures publish; then, in ci always and in prod on the 02:15
  * UTC run only, the console capture publish; then {@code Succeed}. The capture is an optional task: a
  * failure is recorded under {@code $.failures.consoleCapture} and does not fail the night. In prod it runs
- * every six hours, in ci every Monday. Every task retries twice on {@code States.TaskFailed}
+ * once a day at 02:15 UTC, in ci every Monday. Every task retries twice on {@code States.TaskFailed}
  * with a 60-second interval and a backoff rate of 2, on top of {@code retryOnServiceExceptions}.
  * A failure in a core task ends the execution in {@code Failed} and stops the metrics publish
  * and raw export, which is the entire reason for this phase.
@@ -96,6 +96,9 @@ import software.constructs.Construct;
  * owned by a sibling stack.
  */
 public class NightlyIngestionWorkflow {
+
+    /** The daily run and two hours of margin for its start time. */
+    public static final int EXECUTIONS_MISSED_HOURS = 26;
 
     /**
      * The execution start times that also run the data quality run, the metrics publish and the
@@ -349,14 +352,13 @@ public class NightlyIngestionWorkflow {
         // ============================================================================
         // Schedule
         // ============================================================================
-        // prod: at minute 15 of every sixth hour from 02:00 UTC, so the 02:15 run stays the whole-day
-        // run and the operator dashboard's Today column is at most six hours old. Each run costs S3
-        // requests and GuardDuty events over the lake's small files. ci: 02:15 every Monday,
-        // keeping the weekly cadence the third-party calls have today.
+        // prod: 02:15 UTC once a day, the whole-day run. Each run costs S3 requests and GuardDuty
+        // events over the lake's small files, so the operator dashboard's figures are up to a day
+        // old. ci: 02:15 every Monday, keeping the weekly cadence the third-party calls have today.
         var cronOptions = isProd
                 ? CronOptionsWithTimezone.builder()
-                        .minute("15")
-                        .hour("2/6")
+                        .minute(LakeSchedules.NIGHTLY_INGESTION.cronMinute())
+                        .hour(LakeSchedules.NIGHTLY_INGESTION.cronHour())
                         .timeZone(TimeZone.ETC_UTC)
                         .build()
                 : CronOptionsWithTimezone.builder()
@@ -397,16 +399,20 @@ public class NightlyIngestionWorkflow {
         // Catches the schedule silently not firing, which no per-job DLQ or errors alarm could
         // ever see: no execution means no Lambda ever ran, so nothing errors. ci's cadence is
         // weekly, so this alarm would false-positive there and is skipped.
+        // The alarm's window slides: a 24-hour window would breach for the minute in which a run
+        // starts later than the one the day before, so it spans 26 hourly periods, all breaching.
         if (isProd) {
             this.executionsMissedAlarm = Alarm.Builder.create(scope, prefix + "-NightlyExecutionsMissedAlarm")
                     .alarmName(props.stateMachineName() + "-missed")
-                    .alarmDescription("The analytics ingestion state machine has not started an execution in 7 hours")
+                    .alarmDescription("The analytics ingestion state machine has not started an execution in "
+                            + EXECUTIONS_MISSED_HOURS + " hours")
                     .metric(this.stateMachine.metricStarted(MetricOptions.builder()
-                            .period(Duration.hours(7))
+                            .period(Duration.hours(1))
                             .statistic("Sum")
                             .build()))
                     .threshold(1)
-                    .evaluationPeriods(1)
+                    .evaluationPeriods(EXECUTIONS_MISSED_HOURS)
+                    .datapointsToAlarm(EXECUTIONS_MISSED_HOURS)
                     .comparisonOperator(ComparisonOperator.LESS_THAN_THRESHOLD)
                     .treatMissingData(TreatMissingData.BREACHING)
                     .build();

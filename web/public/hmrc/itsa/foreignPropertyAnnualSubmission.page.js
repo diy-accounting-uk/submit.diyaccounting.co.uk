@@ -577,7 +577,7 @@ async function handleSave() {
 }
 
 document.getElementById("itsaForeignAnnualLoadForm").addEventListener("submit", handleLoadSubmission);
-document.getElementById("saveBtn").addEventListener("click", handleSave);
+document.getElementById("saveBtn").addEventListener("click", window.guardOnce(handleSave, "saveBtn"));
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("annualSubmissionResults").style.display = "none";

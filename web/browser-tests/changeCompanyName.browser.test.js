@@ -547,6 +547,29 @@ test("a resolution passed today in the United Kingdom is taken between midnight 
   expect(filings[0]).toMatchObject({ meetingDate: "2026-07-02", dateSigned: "2026-07-02" });
 });
 
+test("a double press of File sends one change of name", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-07-01T23:30:00Z"));
+  const filings = [];
+  await serveSite(page, { filings });
+  await page.goto(`${SITE}/companies-house/changeCompanyName.html`, { waitUntil: "networkidle" });
+  await lookUpAndFill(page, { lookUp: "Look up the company", proposedName: "BRAMWELL TENNANT TRADING LIMITED", meetingDate: "2026-07-02" });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#reviewView")).toBeVisible();
+
+  const disabledOnPress = await page.evaluate(() => {
+    const file = document.getElementById("submitFilingBtn");
+    file.click();
+    const disabled = file.disabled;
+    file.click();
+    return disabled;
+  });
+
+  expect(disabledOnPress).toBe(true);
+  await expect.poll(() => filings.length).toBe(1);
+  await page.waitForTimeout(500);
+  expect(filings).toHaveLength(1);
+});
+
 test("a name ending in neither LIMITED nor LTD is filed with a warning, and nothing is refused", async ({ page }) => {
   const filings = [];
   await serveSite(page, { filings });

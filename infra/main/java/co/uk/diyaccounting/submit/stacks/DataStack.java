@@ -145,6 +145,7 @@ public class DataStack extends Stack {
     public ITable bundleCapacityTable;
     public ITable subscriptionsTable;
     public ITable activityChargesTable;
+    public ITable accountActivityTable;
     public ITable filingFeesTable;
     public ITable practiceClientsTable;
     public ITable dueListTable;
@@ -1836,6 +1837,26 @@ public class DataStack extends Stack {
                 "Ensured activity charges DynamoDB table with name %s",
                 props.sharedNames().data.activityChargesTableName);
 
+        // Account activity table: the customer's own history of sign-ins and account actions,
+        // written by the activity bus consumer in ActivityStack and read by
+        // GET /api/v1/account/activity for the caller's partition only. Partition key the
+        // user's hashed sub, sort key "{ISO time}#{event id}" so a query returns the history in
+        // time order. ttl: 13 months; 2 days for a test or synthetic actor (app/lib/recordRetention.js).
+        this.accountActivityTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-AccountActivityTable",
+                props.sharedNames().data.accountActivityTableName,
+                "hashedSub",
+                "activityKey");
+        ensureTimeToLive(
+                this,
+                props.resourceNamePrefix() + "-AccountActivityTTL",
+                props.sharedNames().data.accountActivityTableName,
+                "ttl");
+        infof(
+                "Ensured account activity DynamoDB table with name %s",
+                props.sharedNames().data.accountActivityTableName);
+
         // Filing fees table: holds no account hash. pk "unseasoned" with sk a UTC date holds the
         // environment's day total of fees paid by unseasoned subscribers; pk "card#<fingerprint>"
         // with sk a Stripe subscription id is the card index of live payments.
@@ -2581,6 +2602,8 @@ public class DataStack extends Stack {
         cfnOutput(this, "SubscriptionsTableStreamArn", subscriptionsStreamArn);
         cfnOutput(this, "ActivityChargesTableName", this.activityChargesTable.getTableName());
         cfnOutput(this, "ActivityChargesTableArn", this.activityChargesTable.getTableArn());
+        cfnOutput(this, "AccountActivityTableName", this.accountActivityTable.getTableName());
+        cfnOutput(this, "AccountActivityTableArn", this.accountActivityTable.getTableArn());
         cfnOutput(this, "FilingFeesTableName", this.filingFeesTable.getTableName());
         cfnOutput(this, "FilingFeesTableArn", this.filingFeesTable.getTableArn());
         cfnOutput(this, "SecurityStateTableName", this.securityStateTable.getTableName());

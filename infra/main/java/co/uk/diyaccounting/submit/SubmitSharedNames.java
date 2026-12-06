@@ -171,6 +171,9 @@ public class SubmitSharedNames {
         public String deploymentName;
         public String regionName;
         public String awsAccount;
+        // The account that holds the analytics lake and results buckets: the primary account
+        // outside prod, its own account in prod.
+        public String lakeAccount;
     }
 
     // Common HTTP response codes to be referenced across infra generators and stacks
@@ -183,6 +186,22 @@ public class SubmitSharedNames {
         public static final String SERVER_ERROR = "500";
     }
 
+    /** The variable each environment's .env file sets to the lake account's id. */
+    public static final String LAKE_ACCOUNT_ID_VARIABLE = "LAKE_ACCOUNT_ID";
+
+    /**
+     * The lake account's id from {@code LAKE_ACCOUNT_ID}. There is no fallback: without it every
+     * lake bucket name would silently name the primary account.
+     */
+    public static String lakeAccountFromEnvironment() {
+        String lakeAccount = System.getenv(LAKE_ACCOUNT_ID_VARIABLE);
+        if (lakeAccount == null || lakeAccount.isBlank()) {
+            throw new IllegalStateException(LAKE_ACCOUNT_ID_VARIABLE
+                    + " is not set: each .env.<environment> names the account that holds the analytics lake");
+        }
+        return lakeAccount.trim();
+    }
+
     public static SubmitSharedNames forDocs() {
         SubmitSharedNamesProps p = new SubmitSharedNamesProps();
         p.hostedZoneName = "example.com";
@@ -191,6 +210,7 @@ public class SubmitSharedNames {
         p.deploymentName = "docs";
         p.regionName = "eu-west-2";
         p.awsAccount = "111111111111";
+        p.lakeAccount = "111111111111";
         return new SubmitSharedNames(p);
     }
 

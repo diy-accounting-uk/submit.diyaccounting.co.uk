@@ -343,6 +343,88 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(result).not.toContainText("PENDING");
   });
 
+  test("a double press of Send files one Company Tax Return", async ({ page }) => {
+    const submission = {
+      requests: [],
+      status: 200,
+      body: { correlationId: "CORRONCE", irmark: "IRMARK", pollIntervalSeconds: 0 },
+      pollBody: { statusCode: "PENDING", correlationId: "CORRONCE", pollIntervalSeconds: 0 },
+    };
+    await openForm(page, [], submission);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await page.locator("#gatewayUserId").fill("gateway-user");
+    await page.locator("#gatewayPassword").fill("gateway-password");
+
+    const disabledOnPress = await page.evaluate(() => {
+      const send = document.getElementById("submitReturnBtn");
+      send.click();
+      const disabled = send.disabled;
+      send.click();
+      return disabled;
+    });
+
+    expect(disabledOnPress).toBe(true);
+    await expect(page.locator("#returnResult")).toContainText("Return CORRONCE is waiting to be checked", { timeout: 30_000 });
+    expect(submission.requests).toHaveLength(1);
+  });
+
+  test("a double press of Send with the accounts files the accounts once, and either follow-on button sends one return", async ({
+    page,
+  }) => {
+    const submission = {
+      requests: [],
+      status: 200,
+      body: { correlationId: "CORRFOLLOW", irmark: "IRMARK", pollIntervalSeconds: 0 },
+      pollBody: { statusCode: "PENDING", correlationId: "CORRFOLLOW", pollIntervalSeconds: 0 },
+    };
+    await openForm(page, [], submission);
+    const accountsFilings = [];
+    await page.route("**/api/v1/companies-house/accounts", async (route) => {
+      accountsFilings.push(route.request().method());
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ submissionNumber: "00001A", pollIntervalSeconds: 0 }),
+      });
+    });
+    await page.route("**/api/v1/companies-house/accounts/00001A", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ statusCode: "PENDING", submissionNumber: "00001A", rejections: [] }),
+      }),
+    );
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.locator("#sendToBoth").check();
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await page.locator("#companyAuthCode").fill("ABC123");
+    await page.locator("#gatewayUserId").fill("gateway-user");
+    await page.locator("#gatewayPassword").fill("gateway-password");
+
+    await page.evaluate(() => {
+      const send = document.getElementById("submitReturnBtn");
+      send.click();
+      send.click();
+    });
+    await expect(page.locator("#sendCtNowBtn")).toBeVisible({ timeout: 30_000 });
+    expect(accountsFilings).toEqual(["POST"]);
+
+    await page.evaluate(() => {
+      document.getElementById("sendCtNowBtn").click();
+      document.getElementById("waitForCompaniesHouseBtn").click();
+      document.getElementById("sendCtNowBtn").click();
+    });
+    await expect(page.locator("#returnResult")).toContainText("Return CORRFOLLOW is waiting to be checked", { timeout: 30_000 });
+    expect(submission.requests).toHaveLength(1);
+    expect(accountsFilings).toEqual(["POST"]);
+  });
+
   async function fileAndFail(page, reply) {
     const submission = { requests: [], reply: () => reply };
     await openForm(page, [], submission);

@@ -32,8 +32,8 @@ import {
   main,
 } from "../../../scripts/close-alarm-issue-when-ok.mjs";
 
-const ALARM_NAME = "prod-env-activity-stack-health";
-const FAMILY = "prod-env-activity-stack-health";
+const ALARM_NAME = "prod-env-activity-stack-errors";
+const FAMILY = "prod-env-activity-stack-errors";
 const WINDOW = "2026-09-20T11:41:00.000Z to 2026-09-20T11:56:19.021Z (period 300s x 1, margin 300s)";
 
 function issueBody({ alarmName = ALARM_NAME, window = WINDOW, region = "eu-west-2" } = {}) {

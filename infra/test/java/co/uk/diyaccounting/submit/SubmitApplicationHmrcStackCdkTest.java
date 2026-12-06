@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import co.uk.diyaccounting.submit.constructs.Lambda;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -70,22 +71,22 @@ class SubmitApplicationHmrcStackCdkTest extends SubmitApplicationCdkTestEnvironm
 
     @Test
     @SuppressWarnings("unchecked")
-    void logErrorsFilterCountsAnErrorLevelLineAndNotTheHmrcErrorKeyOfAWarnLine() throws IOException {
+    void stackErrorsFiltersCountAnErrorLevelLineAndNotTheHmrcErrorKeyOfAWarnLine() throws IOException {
         Path cdkJsonPath = Path.of("cdk-application/cdk.json").toAbsolutePath();
         Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
         App app = new App(AppProps.builder().context(ctx).build());
         SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
         var submitApplication = new SubmitApplication(app, appProps);
         Template template = Template.fromStack(submitApplication.hmrcStack);
-        String functionName = submitApplication.hmrcStack.hmrcVatReturnGetLambdaProps.ingestFunctionName();
 
         List<String> patterns = template.findResources("AWS::Logs::MetricFilter").values().stream()
                 .map(resource -> (Map<String, Object>) resource.get("Properties"))
                 .filter(props -> {
                     var transformation = ((List<Map<String, Object>>) props.get("MetricTransformations")).get(0);
-                    return String.valueOf(transformation.get("MetricName")).endsWith(functionName + "-log-errors");
+                    return String.valueOf(transformation.get("MetricName")).endsWith(Lambda.STACK_ERRORS_SUFFIX);
                 })
                 .map(props -> String.valueOf(props.get("FilterPattern")))
+                .distinct()
                 .toList();
 
         assertEquals(List.of("{ $.level >= 50 }"), patterns);

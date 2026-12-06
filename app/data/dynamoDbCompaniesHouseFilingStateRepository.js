@@ -29,8 +29,10 @@ const GATEWAY_PARTITION = "companies-house-xmlgw";
 const PENDING_PREFIX = "pending#";
 const PRESENTER_POLL_STATE_KEY = { hashedSub: GATEWAY_PARTITION, requestId: "presenter-poll-state" };
 
-// Companies House answers a status poll for 90 days after it accepts or rejects a submission. A
-// filing still in progress, or rejected, is kept a little longer than that.
+// Companies House answers a status poll for 90 days after it accepts or rejects a submission
+// (TIS v5.3 section 2.5: option 1 answers "No Transaction Found" after that). A filing still in
+// progress, or rejected, is kept a little longer than that.
+export const NO_STATUS_AFTER_MS = 90 * 24 * 60 * 60 * 1000;
 export const FILING_STATE_RETENTION = { days: 100 };
 
 export function filingStateTableName() {

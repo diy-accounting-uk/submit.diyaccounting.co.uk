@@ -94,6 +94,37 @@ test.describe("Change Registered Email Address page", () => {
     await delay(200);
   }
 
+  test("a double press of Submit opens one transaction", async ({ page }) => {
+    await setupRoutes(page);
+    await loadPage(page);
+
+    await page.fill("#companyNumber", "1");
+    await page.click("#companyLookupBtn");
+    await delay(300);
+    await page.fill("#registeredEmailAddress", NEW_EMAIL);
+    await page.check("#acceptEmailStatement");
+    await page.click("#continueBtn");
+    await delay(200);
+
+    const disabledOnPress = await page.evaluate(() => {
+      const opened = window.openCompaniesHouseTransaction;
+      window.transactionsOpened = 0;
+      window.openCompaniesHouseTransaction = (...args) => {
+        window.transactionsOpened += 1;
+        return opened(...args);
+      };
+      const submit = document.getElementById("submitFilingBtn");
+      submit.click();
+      const disabled = submit.disabled;
+      submit.click();
+      return disabled;
+    });
+
+    expect(disabledOnPress).toBe(true);
+    await expect(page.locator("#filingRecord .customer-copy")).toBeVisible();
+    expect(await page.evaluate(() => window.transactionsOpened)).toBe(1);
+  });
+
   test("shows the filing result as a submission record with the new email address", async ({ page }) => {
     await setupRoutes(page);
     await loadPage(page);

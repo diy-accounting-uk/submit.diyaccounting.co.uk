@@ -44,6 +44,21 @@ import software.constructs.Construct;
 
 public class EcrStack extends Stack {
 
+    /** deploy-env-image-stack.yml tags each environment image env-, then its name and commit. */
+    public static final String ENVIRONMENT_IMAGE_TAG_PREFIX = "env-";
+
+    /**
+     * An environment deploy pushes up to nine environment images to one repository; fifty keeps
+     * five such deploys and a spare.
+     */
+    public static final int ENVIRONMENT_IMAGES_KEPT = 50;
+
+    /**
+     * An application deploy pushes one image to each repository, tagged with its commit and with
+     * latest; sixty keeps the fifty environment images above and the last ten application deploys.
+     */
+    public static final int IMAGES_KEPT = 60;
+
     public final IRepository ecrRepository;
     public final ILogGroup ecrLogGroup;
     public final Role ecrPublishRole;
@@ -111,11 +126,27 @@ public class EcrStack extends Stack {
                 .imageScanOnPush(true) // Enable vulnerability scanning
                 .imageTagMutability(TagMutability.MUTABLE)
                 .lifecycleRules(List.of(
-                        // Remove untagged images after 1 day
                         LifecycleRule.builder()
+                                .rulePriority(1)
                                 .description("Remove untagged images after 1 day")
                                 .tagStatus(TagStatus.UNTAGGED)
                                 .maxImageAge(Duration.days(1))
+                                .build(),
+                        // An environment stack's image can be older than every application image
+                        // pushed since, so environment images are kept by their own count; a rule
+                        // that selects an image keeps lower-priority rules from expiring it.
+                        LifecycleRule.builder()
+                                .rulePriority(2)
+                                .description("Keep the newest " + ENVIRONMENT_IMAGES_KEPT + " environment images")
+                                .tagStatus(TagStatus.TAGGED)
+                                .tagPrefixList(List.of(ENVIRONMENT_IMAGE_TAG_PREFIX))
+                                .maxImageCount(ENVIRONMENT_IMAGES_KEPT)
+                                .build(),
+                        LifecycleRule.builder()
+                                .rulePriority(3)
+                                .description("Keep the newest " + IMAGES_KEPT + " images")
+                                .tagStatus(TagStatus.ANY)
+                                .maxImageCount(IMAGES_KEPT)
                                 .build()))
                 .emptyOnDelete(true)
                 .removalPolicy(RemovalPolicy.DESTROY)

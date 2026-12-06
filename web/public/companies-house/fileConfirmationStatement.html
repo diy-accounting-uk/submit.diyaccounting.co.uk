@@ -326,6 +326,7 @@
           <label for="govTestScenario">Gov-Test-Scenario</label>
           <input type="text" id="govTestScenario" name="govTestScenario" spellcheck="false" />
         </div>
+        <div id="heldFiling" role="status" aria-live="polite" hidden></div>
         <div class="button-group">
           <button type="button" id="backToReviewBtn" class="secondary-button">Back</button>
           <button type="button" id="submitFilingBtn" class="btn">Submit to Companies House</button>
@@ -368,6 +369,7 @@
     <script src="../widgets/status-messages.js"></script>
     <script src="../widgets/signed-out-panel.js"></script>
     <script src="../lib/company-number-from-address.js"></script>
+    <script src="../lib/guard-once.js"></script>
     <script src="fileConfirmationStatement.page.js"></script>
   </body>
 </html>

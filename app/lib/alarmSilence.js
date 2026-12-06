@@ -95,12 +95,10 @@ export async function silenceDeployment({ ssmClient, cloudWatchClient, env, depl
       }),
     );
 
-    for (const prefix of [`${deployment}-`, `check-${deployment}-`]) {
-      const alarmNames = await describeAlarmNamesByPrefix(cloudWatchClient, prefix);
-      for (const namesBatch of batch(alarmNames, DESCRIBE_ALARMS_BATCH_SIZE)) {
-        if (namesBatch.length === 0) continue;
-        await cloudWatchClient.send(new DisableAlarmActionsCommand({ AlarmNames: namesBatch }));
-      }
+    const alarmNames = await describeAlarmNamesByPrefix(cloudWatchClient, `${deployment}-`);
+    for (const namesBatch of batch(alarmNames, DESCRIBE_ALARMS_BATCH_SIZE)) {
+      if (namesBatch.length === 0) continue;
+      await cloudWatchClient.send(new DisableAlarmActionsCommand({ AlarmNames: namesBatch }));
     }
 
     logger.info({ message: "Silenced deployment's alarms", parameterName, expiresAt });

@@ -62,7 +62,7 @@
     <header>
       <p class="chrome-fallback"><a href="./">DIY Accounting Submit</a></p>
       <h1>Privacy policy</h1>
-      <p class="legal-meta">Last updated: 26 November 2026</p>
+      <p class="legal-meta">Last updated: 1 December 2026</p>
       <p class="legal-language">
         <a href="cy/privacy.html" hreflang="cy">The Welsh copy of this policy</a> is a translation. If the Welsh and the English texts
         differ, the English text applies.
@@ -630,6 +630,15 @@
               <td>Answering a payment dispute and checking for an early cancellation</td>
             </tr>
             <tr>
+              <td>
+                Your account activity (each sign-in with its provider and the country it came from, and each bundle, filing, DIYA-GL book
+                save, HMRC access grant or removal and Companies House access grant), shown to you on the account activity page. The country
+                is the two-letter code of the country your connection came from; no IP address is kept.
+              </td>
+              <td>13 months</td>
+              <td>Letting you check your own sign-ins and account actions</td>
+            </tr>
+            <tr>
               <td>Records made by our own tests</td>
               <td>2 days</td>
               <td>Checking that the service works</td>
@@ -839,6 +848,12 @@
           data, and audit logs within 30 days. HMRC submission receipts will be retained for 7 years per UK tax record-keeping requirements,
           but will be anonymised where possible.
         </p>
+        <p>
+          Deletion removes your data from the live service. Copies made before it stay in our encrypted backups until each backup ages out:
+          daily backups after 35 days, weekly backups after 90 days and monthly backups after 7 years. Nobody reads a backup in the
+          meantime. We restore from a backup only to recover the service after a failure. A restore brings back what that backup holds,
+          including data deleted after it was made; if your data comes back that way, ask us and we delete it again.
+        </p>
       </section>
 
       <section id="data-recipients">
@@ -870,7 +885,7 @@
         <p>
           We use Amazon Web Services (AWS) to host and operate the website, API, and monitoring services. AWS acts as a data processor on
           our behalf under a Data Processing Agreement. All data is processed in the <strong>EU West (London) region</strong> unless
-          otherwise noted.
+          otherwise noted. The backup copies are held in a second AWS account of ours, in the same London region (eu-west-2).
         </p>
         <p>AWS services we use include:</p>
         <ul>
@@ -950,6 +965,82 @@
             public IP if WebRTC detection fails. Only your IP address is sent to these services.
           </li>
         </ul>
+        <p>
+          These organisations also receive personal data from the service. Each says where it processes it and how it protects a transfer:
+        </p>
+        <table class="data-table table-words">
+          <thead>
+            <tr>
+              <th>Organisation</th>
+              <th>What it receives</th>
+              <th>Where</th>
+              <th>Transfer safeguard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Stripe</td>
+              <td>Your email and payment details, for subscriptions and filing fees</td>
+              <td>The United States, India and Stripe's other locations</td>
+              <td>
+                The UK Extension to the EU-US Data Privacy Framework, and the EU standard contractual clauses with the UK International Data
+                Transfer Addendum, as Stripe's <a href="https://stripe.com/gb/privacy" target="_blank" rel="noopener">privacy policy</a> and
+                <a href="https://stripe.com/legal/dpa" target="_blank" rel="noopener">data processing agreement</a> state
+              </td>
+            </tr>
+            <tr>
+              <td>Google</td>
+              <td>
+                Your sign-in with Google; with your consent, pseudonymous Google Analytics and Google Ads measurement data; and, when you
+                open a guide video, your IP address and browser details for YouTube
+              </td>
+              <td>The European Union and the United States</td>
+              <td>
+                The UK Extension to the EU-US Data Privacy Framework, and Google's standard contractual clauses, as Google's
+                <a href="https://policies.google.com/privacy/frameworks" target="_blank" rel="noopener">privacy frameworks</a> and
+                <a href="https://business.safety.google/adsprocessorterms/" target="_blank" rel="noopener">Ads Data Processing Terms</a>
+                state
+              </td>
+            </tr>
+            <tr>
+              <td>Microsoft</td>
+              <td>Your sign-in with Microsoft and, with your consent, the page views and events the Microsoft Advertising UET tag sends</td>
+              <td>The European Union and the United States</td>
+              <td>
+                The UK Extension to the EU-US Data Privacy Framework, and standard contractual clauses, as Microsoft's
+                <a href="https://privacy.microsoft.com/en-gb/privacystatement" target="_blank" rel="noopener">privacy statement</a> states
+              </td>
+            </tr>
+            <tr>
+              <td>Telegram</td>
+              <td>Operational alerts with masked email addresses and hashed account references</td>
+              <td>The Netherlands, for users in the UK and the EEA</td>
+              <td>UK adequacy regulations for the EEA</td>
+            </tr>
+            <tr>
+              <td>PayPal</td>
+              <td>Your name, email and the amount when you donate through PayPal</td>
+              <td>Where PayPal's privacy statement says</td>
+              <td>
+                PayPal is its own controller for the payment; its
+                <a href="https://www.paypal.com/uk/legalhub/paypal/privacy-full" target="_blank" rel="noopener">privacy statement</a> says
+                how it protects a transfer
+              </td>
+            </tr>
+            <tr>
+              <td>Companies House</td>
+              <td>The company filings you make, with the details they hold</td>
+              <td>The United Kingdom</td>
+              <td>No transfer: Companies House is a UK government body</td>
+            </tr>
+            <tr>
+              <td>GitHub</td>
+              <td>What you write in a support request, and alerts with masked account references</td>
+              <td>The United States</td>
+              <td>The UK Extension to the EU-US Data Privacy Framework, and standard contractual clauses</td>
+            </tr>
+          </tbody>
+        </table>
         <p>All AWS data processing is covered by AWS's Standard Contractual Clauses for international transfers where applicable.</p>
       </section>
 

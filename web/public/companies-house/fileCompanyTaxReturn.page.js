@@ -70,6 +70,7 @@ import {
   reviewAnswers,
   targetOfModelProblem,
 } from "../lib/ct600-fields.js";
+import "../lib/guard-once.js";
 import { applyComparativesRule, companyFromProfile } from "../lib/first-accounts.js";
 import { hasRegisterEntry, labelWithReference, noteOf, sourceDisclosure } from "../lib/field-detail.js";
 import { ct600RecordHtml } from "../lib/filing-record.js";
@@ -4319,6 +4320,7 @@ function showReturnNotSent() {
 }
 
 async function handleSubmitReturn() {
+  element("heldFiling").hidden = true;
   if (declarationMissing()) return;
   if (!element("gatewayUserId").value.trim() || !element("gatewayPassword").value) {
     window.showStatus(siteText("ch.ct.enter-gateway", "Enter the Government Gateway user ID and password."), "error");
@@ -4360,6 +4362,14 @@ async function handleSubmitReturn() {
             return;
           }
           showView("previewView");
+          const heldFiling = await import("../lib/companies-house-held-filing.js");
+          if (heldFiling.isFilingInProgress(error)) {
+            const held = await heldFiling.askAboutHeldFiling(error, (submissionNumber) =>
+              window.pollMicroEntityAccounts(submissionNumber, headers),
+            );
+            heldFiling.showHeldFiling(element("heldFiling"), held, error, () => element("submitReturnBtn").click());
+            return;
+          }
           window.showStatus(companiesHouseErrorText(error), "error");
           showFilingFailure(error, "companiesHouse");
           return;
@@ -4601,13 +4611,22 @@ element("previewView").addEventListener("click", handleChangeClick);
 window.addEventListener("popstate", () => showView(viewForHistory(location.hash), { push: false }));
 history.replaceState({ view: currentView }, "", `#${VIEW_HASH[currentView]}`);
 element("backToFormBtn").addEventListener("click", () => showView("formView"));
-element("submitReturnBtn").addEventListener("click", handleSubmitReturn);
+element("submitReturnBtn").addEventListener("click", window.guardOnce(handleSubmitReturn, "submitReturnBtn"));
 element("tryAgainBtn").addEventListener("click", () => {
   configureSendStep();
   showView("previewView");
 });
-element("sendCtNowBtn").addEventListener("click", handleSendCtNow);
-element("waitForCompaniesHouseBtn").addEventListener("click", handleWaitForCompaniesHouse);
+// Either of the two buttons offered while Companies House holds the accounts can send the return,
+// so one press of either at a time; each disables its own button from the press.
+const followOnSend = window.guardOnce((handler) => handler());
+element("sendCtNowBtn").addEventListener(
+  "click",
+  window.guardOnce(() => followOnSend(handleSendCtNow), "sendCtNowBtn"),
+);
+element("waitForCompaniesHouseBtn").addEventListener(
+  "click",
+  window.guardOnce(() => followOnSend(handleWaitForCompaniesHouse), "waitForCompaniesHouseBtn"),
+);
 element("startAgainBtn").addEventListener("click", startAgain);
 element("amendAccountsBtn").addEventListener("click", () => startAmendment({ accounts: true }));
 element("amendReturnBtn").addEventListener("click", () => startAmendment({ accounts: false }));

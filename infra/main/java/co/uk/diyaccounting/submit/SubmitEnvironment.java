@@ -158,6 +158,7 @@ public class SubmitEnvironment {
         nameProps.subDomainName = appProps.subDomainName;
         nameProps.regionName = primaryEnv.getRegion();
         nameProps.awsAccount = primaryEnv.getAccount();
+        nameProps.lakeAccount = SubmitSharedNames.lakeAccountFromEnvironment();
         var sharedNames = new SubmitSharedNames(nameProps);
 
         // Load configuration from environment variables not defaulted in the cdk.json
@@ -313,7 +314,6 @@ public class SubmitEnvironment {
                         .resourceNamePrefix(sharedNames.envResourceNamePrefix)
                         .cloudTrailEnabled(cloudTrailEnabled)
                         .sharedNames(sharedNames)
-                        .cloudTrailLogGroupPrefix(appProps.cloudTrailLogGroupPrefix)
                         .build());
         this.securityDetectionStack.addStackDependency(this.observabilityStack);
 
@@ -438,6 +438,8 @@ public class SubmitEnvironment {
                         .baseImageTag(baseImageTag)
                         .securityServicesEnabled(securityServicesEnabled)
                         .filingFeeSettings(BillingStack.filingFeeSettingsFromEnvironment())
+                        // The view SQL makes the template large; CloudFormation refuses one over 1,000,000 bytes.
+                        .suppressTemplateIndentation(true)
                         .build());
         this.analyticsStack.addStackDependency(this.activityStack);
         this.analyticsStack.addStackDependency(this.dataStack);

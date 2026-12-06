@@ -65,6 +65,7 @@ async function openPreviewView(page, pagePath, { balance, accountsAnswer = null,
     "application/javascript",
   );
   await serveFromDisk(page, "**/lib/services/json-answer.js", "lib/services/json-answer.js", "application/javascript");
+  await serveFromDisk(page, "**/lib/companies-house-held-filing.js", "lib/companies-house-held-filing.js", "application/javascript");
   await page.route("**/lib/services/api-client.js", async (route) => {
     await route.fulfill({
       status: 200,

@@ -32,7 +32,7 @@ writes nothing to Google or Bing.
 
 ## Steps
 
-1. Run the AWS credentials check from the `campaign` skill. Ask the operator first for `aws sso login --sso-session diyaccounting`, and only when the session profile and the operator API cannot answer.
+1. Run the AWS credentials check from the `campaign` skill. When the session profile and the operator API cannot answer, run `aws sso login --sso-session diyaccounting` as its own command.
 2. Run the Search Console report from the table. It takes some minutes, because it inspects each sitemap URL.
 3. Run `npm run bing:report-prod -- --out target/bing-webmaster-report.json` after the SSO check of step 1. When it cannot run, write "Bing report not run" with the reason at the top of the report and use the Bing console for the questions in "What a webmaster email means". The wrapper reads the key from AWS Secrets Manager when the variable is unset. A session never creates the key.
 4. Run `npm run search:health`. It makes one request at a time per host and takes about three minutes. Read the summary it prints. The full findings are in `target/search-health-check.json`.

@@ -407,7 +407,7 @@ async function handleSaveClick() {
 import("../../lib/itsa-year-end-fields.js").then(({ showYearEndFields }) => showYearEndFields(document, "lossesAndClaims"));
 
 document.getElementById("itsaLossesLoadForm").addEventListener("submit", handleLoadFormSubmission);
-document.getElementById("saveBtn").addEventListener("click", handleSaveClick);
+document.getElementById("saveBtn").addEventListener("click", window.guardOnce(handleSaveClick, "saveBtn"));
 document.getElementById("typeOfBusiness").addEventListener("change", updateCarryBackVisibility);
 
 ["broughtForwardLosses", "currentYearLosses", "previousYearsLosses", "currentYearGeneralIncome"].forEach((id) => {

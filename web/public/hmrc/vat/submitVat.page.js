@@ -298,7 +298,7 @@ function collect9BoxData() {
 }
 
 // Form submission handler
-async function handleFormSubmission(event) {
+async function validateAndSubmitForm(event) {
   event.preventDefault();
 
   const formData = new FormData(form);
@@ -390,7 +390,7 @@ async function handleFormSubmission(event) {
   if (scopeSufficient) {
     // Token available with correct scope - submit directly without OAuth redirect
     console.log("HMRC access token found with sufficient scope, submitting directly");
-    continueVatSubmission();
+    await continueVatSubmission();
   } else {
     // No token or insufficient scope - redirect to HMRC OAuth
     if (hmrcGrantId) {
@@ -489,7 +489,7 @@ function handleOAuthCallback() {
   }
 }
 
-async function continueVatSubmission() {
+async function sendPendingReturn() {
   try {
     const hmrcGrantId = sessionStorage.getItem("hmrcGrantId");
     const submissionData = JSON.parse(sessionStorage.getItem("submission_data") || "null");
@@ -596,6 +596,11 @@ async function continueVatSubmission() {
     hideLoading();
   }
 }
+
+// One return at a time: a second press, or the resume after the HMRC sign-in racing a press, does
+// nothing while a submission is in flight, and the Submit button is disabled from the first line.
+const handleFormSubmission = window.guardOnce(validateAndSubmitForm, "submitBtn");
+const continueVatSubmission = window.guardOnce(sendPendingReturn, "submitBtn");
 
 async function submitVatWithCalculatedHeaders(vatNumber, vatData, hmrcGrantId) {
   const storedData = JSON.parse(sessionStorage.getItem("submission_data") || "null");
@@ -723,6 +728,8 @@ function displayReceipt(response, filed) {
   console.log("Page display transition: Displaying receipt and hiding form", response);
   // Hide the form
   vatFormContainer.style.display = "none";
+  // A refusal shown before this filing is not about the return the receipt records.
+  document.getElementById("failureDetail")?.remove();
 
   // Handle both direct receipt object and wrapped response (from module's submitVat)
   const receipt = response.receipt ?? response;

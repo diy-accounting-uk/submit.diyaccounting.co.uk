@@ -272,7 +272,7 @@ edits its `@capability` header and its slot line in `_developers/capabilities/sk
   failover (`deploy-holding.yml` in root and spreadsheets), account setup
   (`setup-backup-account.yml`, `scripts/aws-accounts/*`), HMRC and Companies House approval runs
   (`hmrc-ets-ct600*.yml`). An old last run is expected.
-- **Scheduled monthly or quarterly.** `ai-vendor-ranges.yml`, `compare-prices-check.yml`,
+- **Scheduled monthly or quarterly.** `compare-prices-check.yml`,
   `listings-check.yml`, `email-hash-rotate.yml`, `mcp-blob-key-rotate.yml`, `restore-drill.yml`.
   New ones show no run yet.
 - **Required checks with no code reference.** `merge-gate.yml` and `content-scan.yml` in submit.

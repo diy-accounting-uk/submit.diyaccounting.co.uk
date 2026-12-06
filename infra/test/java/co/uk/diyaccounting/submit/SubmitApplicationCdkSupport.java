@@ -8,7 +8,6 @@ package co.uk.diyaccounting.submit;
 import static co.uk.diyaccounting.submit.utils.Kind.infof;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import co.uk.diyaccounting.submit.constructs.AsyncApiLambda;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -221,14 +220,6 @@ final class SubmitApplicationCdkSupport {
                 found, "expected " + functionName + " to have the " + variableName + " environment variable");
     }
 
-    /**
-     * Asserts a deployment-set stack's grouped health-alarm shape: its {@code check-} alarms are
-     * exactly one {@code -log-errors} alarm per name in {@code expectedLogErrorsNames} (after the
-     * {@code tt-witheight-app-} prefix) plus the queue checks: a DLQ and a message-age alarm for each async function that
-     * calls an external API, and grouped DLQ and message-age alarms for the others;
-     * every function's log group feeds the deployment's shared invocation-errors metric; and the
-     * composite covers every check.
-     */
     /** The DLQ and message-age checks of async functions that keep a pair of their own. */
     static List<String> outsideCallerQueueChecks(String... functionNames) {
         var checks = new ArrayList<String>();
@@ -263,32 +254,30 @@ final class SubmitApplicationCdkSupport {
         return all;
     }
 
+    /**
+     * Asserts a deployment-set stack's alarm shape: one {@code -stack-errors} alarm on the
+     * stack's one log error metric, routed by OpsStack's rule; the queue checks (after the
+     * {@code tt-witheight-app-} prefix) are exactly {@code expectedQueueChecks}: a DLQ and a
+     * message-age alarm for each async function that calls an external API, and grouped ones for
+     * the others; every function log group feeds both the stack's error metric and the deployment's
+     * shared invocation-errors metric; and there is no composite alarm and no per-function log
+     * error alarm.
+     */
     @SuppressWarnings("unchecked")
-    static void assertGroupedStackHealthAlarm(
-            Template template,
-            List<String> expectedLogErrorsNames,
-            List<String> expectedQueueChecks,
-            List<String> routedPrefixes) {
-        var logErrorsNames = new ArrayList<String>();
+    static void assertStackErrorsAlarm(
+            Template template, List<String> expectedQueueChecks, List<String> routedPrefixes) {
+        String stackErrorsName = assertOneRoutedStackErrorsAlarm(template, routedPrefixes);
+        org.junit.jupiter.api.Assertions.assertTrue(
+                stackErrorsName.startsWith("tt-witheight-app-"), "The stack error alarm carries the set's prefix");
+
         var queueChecks = new ArrayList<String>();
         for (Map<String, Object> alarm :
                 template.findResources("AWS::CloudWatch::Alarm").values()) {
             String name = String.valueOf(((Map<String, Object>) alarm.get("Properties")).get("AlarmName"));
-            if (!name.startsWith(Lambda.CHECK_ALARM_NAME_PREFIX)) continue;
             if (name.endsWith("-not-empty") || name.endsWith("-message-age")) {
-                queueChecks.add(name.substring((Lambda.CHECK_ALARM_NAME_PREFIX + "tt-witheight-app-").length()));
-                continue;
+                queueChecks.add(name.substring("tt-witheight-app-".length()));
             }
-            org.junit.jupiter.api.Assertions.assertTrue(
-                    name.endsWith("-log-errors"), "Unexpected per-function check " + name + " on a grouped stack");
-            logErrorsNames.add(name.substring(
-                    (Lambda.CHECK_ALARM_NAME_PREFIX + "tt-witheight-app-").length(),
-                    name.length() - "-log-errors".length()));
         }
-        java.util.Collections.sort(logErrorsNames);
-        var expected = new ArrayList<>(expectedLogErrorsNames);
-        java.util.Collections.sort(expected);
-        assertEquals(expected, logErrorsNames);
         java.util.Collections.sort(queueChecks);
         var expectedQueue = new ArrayList<>(expectedQueueChecks);
         java.util.Collections.sort(expectedQueue);
@@ -308,6 +297,7 @@ final class SubmitApplicationCdkSupport {
             if (metricName.equals("tt-witheight-app" + Lambda.DEPLOYMENT_ERRORS_SUFFIX)) {
                 invocationErrorsLogGroups.add(logGroup);
             } else {
+                assertEquals(stackErrorsName, metricName, "Every log error filter feeds the stack's one metric");
                 logErrorsLogGroups.add(logGroup);
             }
         }
@@ -315,137 +305,75 @@ final class SubmitApplicationCdkSupport {
         assertEquals(
                 logErrorsLogGroups,
                 invocationErrorsLogGroups,
-                "Every function log group with a log-errors filter also feeds the shared invocation-errors metric");
-
-        assertStackHealthAlarm(template, null, 0, routedPrefixes);
+                "Every function log group feeding the stack error metric also feeds the shared invocation-errors"
+                        + " metric");
     }
 
     /**
-     * Asserts a stack's health-alarm shape: exactly one {@code {stack}-health} composite alarm,
-     * whose rule names every one of the stack's {@code check-}-prefixed alarms, none of which is
-     * itself routed. {@code expectedConstructs} pins the number of Lambda constructs and
-     * {@code expectedAsyncPairs} how many of them are {@link AsyncApiLambda}s, which carry their
-     * queue, DLQ and worker checks on top; pass {@code null} for the construct count when it
-     * depends on optional config (e.g. a GitHub token ARN).
+     * Asserts an environment stack's alarm shape: one {@code -stack-errors} alarm over every
+     * function's error lines, every alarm routed on its own by OpsStack's rule, and no composite.
+     * {@code expectedFunctionErrorsAlarms} pins the number of Lambda Errors alarms (one per
+     * function and one per async worker); pass {@code null} when it depends on optional config.
      */
     @SuppressWarnings("unchecked")
-    static void assertStackHealthAlarm(
-            Template template, Integer expectedConstructs, int expectedAsyncPairs, List<String> routedPrefixes) {
-        Map<String, Map<String, Object>> composites = template.findResources("AWS::CloudWatch::CompositeAlarm");
-
-        // Find the top-level health alarm (ends with HEALTH_ALARM_NAME_SUFFIX, no "-group" in the name)
-        Map.Entry<String, Map<String, Object>> topLevelComposite = null;
-        for (Map.Entry<String, Map<String, Object>> entry : composites.entrySet()) {
-            Map<String, Object> props = (Map<String, Object>) entry.getValue().get("Properties");
-            if (props != null) {
-                String name = String.valueOf(props.get("AlarmName"));
-                if (name.endsWith(Lambda.HEALTH_ALARM_NAME_SUFFIX) && !name.contains("-group")) {
-                    topLevelComposite = entry;
-                    break;
-                }
-            }
-        }
-
-        org.junit.jupiter.api.Assertions.assertNotNull(
-                topLevelComposite,
-                "No top-level stack health alarm found (must end with " + Lambda.HEALTH_ALARM_NAME_SUFFIX
-                        + " and not contain '-group')");
-
-        Map<String, Object> topLevelProps =
-                (Map<String, Object>) topLevelComposite.getValue().get("Properties");
-        String topLevelName = String.valueOf(topLevelProps.get("AlarmName"));
-        org.junit.jupiter.api.Assertions.assertTrue(
-                startsWithAny(topLevelName, routedPrefixes),
-                "Top-level composite alarm '" + topLevelName + "' does not start with any routed prefix "
-                        + routedPrefixes + " — it is a silent alarm");
-
-        var checkAlarmLogicalIds = new ArrayList<String>();
-        for (Map.Entry<String, Map<String, Object>> entry :
-                template.findResources("AWS::CloudWatch::Alarm").entrySet()) {
-            Map<String, Object> props = (Map<String, Object>) entry.getValue().get("Properties");
-            if (props == null) continue;
-            String alarmName = String.valueOf(props.get("AlarmName"));
-            if (!alarmName.startsWith(Lambda.CHECK_ALARM_NAME_PREFIX)) continue;
-            checkAlarmLogicalIds.add(entry.getKey());
-            org.junit.jupiter.api.Assertions.assertFalse(
-                    startsWithAny(alarmName, routedPrefixes),
-                    "check- alarm '" + alarmName + "' unexpectedly starts with a routed prefix " + routedPrefixes
-                            + " — it would double-notify alongside its stack's composite");
-        }
-
-        if (expectedConstructs != null) {
-            int expectedChecks = Lambda.HEALTH_CHECK_COUNT * expectedConstructs
-                    + AsyncApiLambda.ASYNC_HEALTH_CHECK_COUNT * expectedAsyncPairs;
-            org.junit.jupiter.api.Assertions.assertEquals(
-                    expectedChecks,
-                    checkAlarmLogicalIds.size(),
-                    "Expected " + expectedChecks + " check- alarms for " + expectedConstructs + " Lambda constructs of "
-                            + "which " + expectedAsyncPairs + " are async pairs, found " + checkAlarmLogicalIds.size());
-        }
-
-        // Verify all check alarms are referenced by at least one composite (group or top-level)
-        var allReferenced = new ArrayList<String>();
-        for (Map.Entry<String, Map<String, Object>> composite : composites.entrySet()) {
-            Map<String, Object> props =
-                    (Map<String, Object>) composite.getValue().get("Properties");
-            if (props != null) {
-                collectGetAttTargets(props.get("AlarmRule"), allReferenced);
-            }
-        }
-        var unreferenced = new ArrayList<>(checkAlarmLogicalIds);
-        unreferenced.removeAll(allReferenced);
-        org.junit.jupiter.api.Assertions.assertTrue(
-                unreferenced.isEmpty(), "These check- alarms are missing from all composites: " + unreferenced);
-
-        // Verify each composite alarm's rule length is under 10240 characters
-        for (Map.Entry<String, Map<String, Object>> composite : composites.entrySet()) {
-            Map<String, Object> props =
-                    (Map<String, Object>) composite.getValue().get("Properties");
-            if (props == null) continue;
-            Object alarmRule = props.get("AlarmRule");
-            int ruleLength = estimateAlarmRuleLength(alarmRule);
+    static void assertEnvironmentStackAlarms(
+            Template template, Integer expectedFunctionErrorsAlarms, List<String> routedPrefixes) {
+        String stackErrorsName = assertOneRoutedStackErrorsAlarm(template, routedPrefixes);
+        int functionErrorsAlarms = 0;
+        for (Map<String, Object> alarm :
+                template.findResources("AWS::CloudWatch::Alarm").values()) {
+            Map<String, Object> props = (Map<String, Object>) alarm.get("Properties");
+            String name = String.valueOf(props.get("AlarmName"));
             org.junit.jupiter.api.Assertions.assertTrue(
-                    ruleLength < 10240,
-                    "Composite alarm " + composite.getKey() + " rule length " + ruleLength
-                            + " exceeds CloudWatch's 10240 character limit");
+                    startsWithAny(name, routedPrefixes),
+                    "Alarm '" + name + "' does not start with any routed prefix " + routedPrefixes
+                            + " — it is a silent alarm");
+            if ("AWS/Lambda".equals(props.get("Namespace")) && "Errors".equals(props.get("MetricName"))) {
+                functionErrorsAlarms++;
+            }
+        }
+        if (expectedFunctionErrorsAlarms != null) {
+            assertEquals(
+                    expectedFunctionErrorsAlarms.intValue(),
+                    functionErrorsAlarms,
+                    "Lambda Errors alarms beside " + stackErrorsName);
+        }
+        for (Map<String, Object> filter :
+                template.findResources("AWS::Logs::MetricFilter").values()) {
+            Map<String, Object> props = (Map<String, Object>) filter.get("Properties");
+            Map<String, Object> transformation =
+                    ((List<Map<String, Object>>) props.get("MetricTransformations")).get(0);
+            if (!Lambda.LOG_METRIC_NAMESPACE.equals(transformation.get("MetricNamespace"))) continue;
+            assertEquals(
+                    stackErrorsName,
+                    transformation.get("MetricName"),
+                    "Every log error filter feeds the stack's one metric");
         }
     }
 
     /**
-     * Estimates the character length of a CloudFormation alarm rule by traversing its Fn::Join and
-     * counting character lengths.
+     * The name of the template's one {@code -stack-errors} alarm, after asserting there is exactly
+     * one, it is routed, and the template has no composite alarm and no per-function log error
+     * alarm.
      */
     @SuppressWarnings("unchecked")
-    static int estimateAlarmRuleLength(Object node) {
-        if (node instanceof Map) {
-            Map<String, Object> map = (Map<String, Object>) node;
-            Object fnJoin = map.get("Fn::Join");
-            if (fnJoin instanceof List) {
-                List<Object> joinList = (List<Object>) fnJoin;
-                if (joinList.size() >= 2) {
-                    String separator = String.valueOf(joinList.get(0));
-                    Object parts = joinList.get(1);
-                    if (parts instanceof List) {
-                        List<Object> partsList = (List<Object>) parts;
-                        int totalLength = 0;
-                        for (int i = 0; i < partsList.size(); i++) {
-                            Object part = partsList.get(i);
-                            if (part instanceof String) {
-                                totalLength += ((String) part).length();
-                            } else if (part instanceof Map) {
-                                // Estimate Ref and Fn::GetAtt as 60 characters
-                                totalLength += 60;
-                            }
-                            if (i < partsList.size() - 1) {
-                                totalLength += separator.length();
-                            }
-                        }
-                        return totalLength;
-                    }
-                }
-            }
+    static String assertOneRoutedStackErrorsAlarm(Template template, List<String> routedPrefixes) {
+        template.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
+        var stackErrors = new ArrayList<String>();
+        for (Map<String, Object> alarm :
+                template.findResources("AWS::CloudWatch::Alarm").values()) {
+            String name = String.valueOf(((Map<String, Object>) alarm.get("Properties")).get("AlarmName"));
+            org.junit.jupiter.api.Assertions.assertFalse(
+                    name.endsWith("-log-errors"), "Per-function log error alarm " + name);
+            org.junit.jupiter.api.Assertions.assertFalse(name.startsWith("check-"), "Unrouted alarm name " + name);
+            if (name.endsWith(Lambda.STACK_ERRORS_SUFFIX)) stackErrors.add(name);
         }
-        return 0;
+        assertEquals(1, stackErrors.size(), "One stack error alarm per stack, found " + stackErrors);
+        String name = stackErrors.get(0);
+        org.junit.jupiter.api.Assertions.assertTrue(
+                startsWithAny(name, routedPrefixes),
+                "Stack error alarm '" + name + "' does not start with any routed prefix " + routedPrefixes);
+        return name;
     }
 
     static boolean startsWithAny(String value, List<String> prefixes) {
@@ -453,21 +381,6 @@ final class SubmitApplicationCdkSupport {
             if (value.startsWith(prefix)) return true;
         }
         return false;
-    }
-
-    /** Collects the logical ids an alarm rule refers to, from the Fn::GetAtt calls in its Fn::Join. */
-    @SuppressWarnings("unchecked")
-    static void collectGetAttTargets(Object node, List<String> into) {
-        if (node instanceof Map) {
-            Map<String, Object> map = (Map<String, Object>) node;
-            Object getAtt = map.get("Fn::GetAtt");
-            if (getAtt instanceof List && !((List<Object>) getAtt).isEmpty()) {
-                into.add(String.valueOf(((List<Object>) getAtt).get(0)));
-            }
-            map.values().forEach(value -> collectGetAttTargets(value, into));
-        } else if (node instanceof List) {
-            ((List<Object>) node).forEach(value -> collectGetAttTargets(value, into));
-        }
     }
 
     /**

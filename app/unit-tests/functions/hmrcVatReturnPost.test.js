@@ -22,6 +22,26 @@ import {
 // ---------------------------------------------------------------------------
 // Mock AWS DynamoDB used by bundle management to avoid real AWS calls
 // ---------------------------------------------------------------------------
+// Each logger the handler creates records its calls, so a test can read the level a line went out at.
+const loggedCalls = vi.hoisted(() => []);
+vi.mock("@app/lib/logger.js", async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    createLogger: (bindings) => {
+      const real = original.createLogger(bindings);
+      const recorded = Object.create(real);
+      for (const level of ["debug", "info", "warn", "error", "fatal"]) {
+        recorded[level] = (entry, ...rest) => {
+          loggedCalls.push({ level, message: entry?.message });
+          return real[level](entry, ...rest);
+        };
+      }
+      return recorded;
+    },
+  };
+});
+
 vi.mock("@aws-sdk/lib-dynamodb", () => mockLibDynamoDb);
 vi.mock("@aws-sdk/client-dynamodb", () => mockClientDynamoDb);
 
@@ -235,6 +255,20 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     const body = parseResponseBody(response);
     expect(body.message).toContain("HMRC did not answer in time");
     expect(body.message).toContain("try again");
+  });
+
+  test("logs a period with no matching obligation at warn, which the log errors alarm does not count", async () => {
+    mockObligationsNotFound();
+    loggedCalls.length = 0;
+
+    const event = buildHmrcEvent({
+      headers: hmrcGrantHeader("test-token"),
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+    });
+    const response = await hmrcVatReturnPostHandler(event);
+    expect(response.statusCode).toBe(400);
+    const noObligation = loggedCalls.filter((call) => call.message === "No matching obligation found for date range");
+    expect(noObligation.map((call) => call.level)).toEqual(["warn"]);
   });
 
   test("returns 400 when no matching obligation found for period dates", async () => {
@@ -755,5 +789,180 @@ describe("hmrcVatReturnPost extractAndValidateParameters allowSyntheticObligatio
     const errorMessages = [];
     const result = extractAndValidateParameters(event, errorMessages);
     expect(result.allowSyntheticObligations).toBe(false);
+  });
+});
+
+describe("hmrcVatReturnPost one filing per VAT number and period", () => {
+  // The async requests table as DynamoDB keeps it, conditional writes included.
+  let table;
+  // The status each request's own record holds, as getAsyncRequest reads it.
+  const requestStatuses = new Map();
+  const keyOf = (key) => `${key.hashedSub}|${key.requestId}`;
+  const conditionFailed = () => Object.assign(new Error("The conditional request failed"), { name: "ConditionalCheckFailedException" });
+
+  function submission(requestId) {
+    return buildHmrcEvent({
+      headers: { ...hmrcGrantHeader("test-token"), "x-request-id": requestId, "x-initial-request": "true" },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+    });
+  }
+
+  beforeEach(() => {
+    Object.assign(process.env, setupTestEnv());
+    vi.clearAllMocks();
+    table = new Map();
+    requestStatuses.clear();
+    mockSend.mockImplementation(async (cmd) => {
+      const { input } = cmd;
+      if (cmd instanceof MockUpdateCommand && input.Key?.requestId?.startsWith("lock#")) {
+        const held = table.get(keyOf(input.Key));
+        const values = input.ExpressionAttributeValues;
+        if (values[":from"]) {
+          if (!held || held.ownerRequestId !== values[":from"]) throw conditionFailed();
+          table.set(keyOf(input.Key), { ...held, ownerRequestId: values[":owner"], lockedUntil: values[":until"] });
+        } else if (values[":until"]) {
+          if (held && !(held.lockedUntil < values[":now"])) throw conditionFailed();
+          table.set(keyOf(input.Key), { ...input.Key, ownerRequestId: values[":owner"], lockedUntil: values[":until"] });
+        } else {
+          if (!held || held.ownerRequestId !== values[":owner"]) throw conditionFailed();
+          table.set(keyOf(input.Key), { ...held, lockedUntil: values[":released"] });
+        }
+        return {};
+      }
+      if (cmd instanceof MockGetCommand && input.Key?.requestId?.startsWith("lock#")) return { Item: table.get(keyOf(input.Key)) };
+      if (cmd instanceof MockGetCommand && requestStatuses.has(input.Key?.requestId)) {
+        return { Item: { ...input.Key, status: requestStatuses.get(input.Key.requestId) } };
+      }
+      if (cmd instanceof MockQueryCommand) return { Items: [], Count: 0 };
+      if (cmd instanceof MockGetCommand) return { Item: null };
+      return {};
+    });
+    mockObligationsSuccess();
+    mockCloseVatReturnRow.mockResolvedValue({ matched: 0, closed: false });
+  });
+
+  const hmrcReturnPosts = () => mockFetch.mock.calls.filter(([url, init]) => String(url).includes("/returns") && init?.method === "POST");
+
+  test("a second concurrent request for the same period is refused with 409 before any call to HMRC", async () => {
+    let answerHmrc;
+    mockFetch.mockImplementation((url) =>
+      !String(url).includes("/returns")
+        ? Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve("203.0.113.7"), json: () => Promise.resolve({}) })
+        : new Promise((resolve) => {
+            answerHmrc = () =>
+              resolve({
+                ok: true,
+                status: 200,
+                json: () => Promise.resolve({ formBundleNumber: "123456789012", processingDate: "2026-12-03T17:33:00.000Z" }),
+                text: () =>
+                  Promise.resolve(JSON.stringify({ formBundleNumber: "123456789012", processingDate: "2026-12-03T17:33:00.000Z" })),
+              });
+          }),
+    );
+
+    const first = hmrcVatReturnPostHandler(submission("req-first"));
+    await vi.waitFor(() => expect(hmrcReturnPosts()).toHaveLength(1));
+    const second = await hmrcVatReturnPostHandler(submission("req-second"));
+    answerHmrc();
+    const filed = await first;
+
+    expect(second.statusCode).toBe(409);
+    expect(parseResponseBody(second)).toMatchObject({ reason: "submission_in_progress", requestId: "req-first" });
+    expect(hmrcReturnPosts()).toHaveLength(1);
+    expect(filed.statusCode).toBe(200);
+  });
+
+  test("the lock is given back once HMRC has answered, so the next filing of the period reaches HMRC", async () => {
+    const hmrcAnswers = [
+      { ok: false, status: 400, body: { code: "INVALID_REQUEST", message: "Invalid request" } },
+      { ok: true, status: 200, body: { formBundleNumber: "123456789012", processingDate: "2026-12-03T17:34:00.000Z" } },
+    ];
+    mockFetch.mockImplementation((url) => {
+      if (!String(url).includes("/returns")) {
+        return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve("203.0.113.7"), json: () => Promise.resolve({}) });
+      }
+      const { ok, status, body } = hmrcAnswers.shift();
+      return Promise.resolve({ ok, status, json: () => Promise.resolve(body), text: () => Promise.resolve(JSON.stringify(body)) });
+    });
+
+    const refused = await hmrcVatReturnPostHandler(submission("req-refused"));
+    expect(refused.statusCode).toBe(500);
+    expect([...table.values()].filter((item) => item.requestId.startsWith("lock#")).map((item) => item.lockedUntil)).toEqual([
+      "1970-01-01T00:00:00.000Z",
+    ]);
+
+    const filed = await hmrcVatReturnPostHandler(submission("req-retry"));
+    expect(filed.statusCode).toBe(200);
+    expect(hmrcReturnPosts()).toHaveLength(2);
+  });
+
+  // The first request's call to HMRC never answers, so it holds the lock; later calls file.
+  function firstHmrcCallHangs() {
+    let returnPosts = 0;
+    mockFetch.mockImplementation((url) => {
+      if (!String(url).includes("/returns")) {
+        return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve("203.0.113.7"), json: () => Promise.resolve({}) });
+      }
+      returnPosts += 1;
+      if (returnPosts === 1) return new Promise(() => {});
+      const body = { formBundleNumber: "123456789012", processingDate: "2026-12-03T17:34:00.000Z" };
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(body),
+        text: () => Promise.resolve(JSON.stringify(body)),
+      });
+    });
+  }
+  const lockOwner = () => [...table.values()].find((item) => item.requestId.startsWith("lock#"))?.ownerRequestId;
+
+  test("a request takes over the lock of a holder whose request failed before HMRC answered it, and files", async () => {
+    firstHmrcCallHangs();
+    hmrcVatReturnPostHandler(submission("req-stranded"));
+    await vi.waitFor(() => expect(hmrcReturnPosts()).toHaveLength(1));
+    requestStatuses.set("req-stranded", "failed");
+
+    const retry = await hmrcVatReturnPostHandler(submission("req-retry"));
+
+    expect(retry.statusCode).toBe(200);
+    expect(hmrcReturnPosts()).toHaveLength(2);
+    expect(lockOwner()).toBe("req-retry");
+  });
+
+  test("a request whose holder is still at work is refused, and takes over nothing", async () => {
+    firstHmrcCallHangs();
+    hmrcVatReturnPostHandler(submission("req-working"));
+    await vi.waitFor(() => expect(hmrcReturnPosts()).toHaveLength(1));
+    requestStatuses.set("req-working", "processing");
+
+    const second = await hmrcVatReturnPostHandler(submission("req-second"));
+
+    expect(second.statusCode).toBe(409);
+    expect(parseResponseBody(second)).toMatchObject({ reason: "submission_in_progress", requestId: "req-working" });
+    expect(hmrcReturnPosts()).toHaveLength(1);
+    expect(lockOwner()).toBe("req-working");
+  });
+
+  test("a filed period keeps its lock, so a later request for it is refused before HMRC sees a duplicate", async () => {
+    mockFetch.mockImplementation((url) => {
+      if (!String(url).includes("/returns")) {
+        return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve("203.0.113.7"), json: () => Promise.resolve({}) });
+      }
+      const body = { formBundleNumber: "123456789012", processingDate: "2026-12-03T17:34:00.000Z" };
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(body),
+        text: () => Promise.resolve(JSON.stringify(body)),
+      });
+    });
+
+    const filed = await hmrcVatReturnPostHandler(submission("req-filed"));
+    const later = await hmrcVatReturnPostHandler(submission("req-later"));
+
+    expect(filed.statusCode).toBe(200);
+    expect(later.statusCode).toBe(409);
+    expect(parseResponseBody(later)).toMatchObject({ reason: "submission_in_progress", requestId: "req-filed" });
+    expect(hmrcReturnPosts()).toHaveLength(1);
   });
 });

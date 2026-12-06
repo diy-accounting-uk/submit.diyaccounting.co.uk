@@ -240,6 +240,44 @@ describe("hmrcCtReturnGet ingestHandler", () => {
     expect(mockPostToTransactionEngine.mock.calls[1][1]).toContain("<Function>delete</Function>");
   });
 
+  describe("the lock the return holds on its company and period", () => {
+    const filed = { filed: { boxes: { 30: "2025-04-01", 35: "2026-03-31" } } };
+    const lockWrites = async () =>
+      (await commands("UpdateCommand"))
+        .filter((update) => update.input.Key.requestId === "lock#ct600#8596148860#2025-04-01#2026-03-31")
+        .map((update) => update.input.ExpressionAttributeValues);
+
+    test("an accepted return keeps it for good, so no second return for the company and period follows", async () => {
+      storedRecord = pendingRecord({ data: { ...filed, gatewayTest: false } });
+      engineReturns(SUCCESS, DELETE_RESPONSE);
+      expect(parseResponseBody(await hmrcCtReturnGetHandler(buildEvent())).statusCode).toBe("ACCEPT");
+      expect(await lockWrites()).toEqual([
+        expect.objectContaining({ ":owner": CORRELATION_ID, ":holder": CORRELATION_ID, ":until": "9999-12-31T23:59:59.999Z" }),
+      ]);
+    });
+
+    test("a return accepted by the test gateway gives it back, so the test company can file again", async () => {
+      storedRecord = pendingRecord({ data: { ...filed, gatewayTest: true } });
+      engineReturns(SUCCESS, DELETE_RESPONSE);
+      await hmrcCtReturnGetHandler(buildEvent());
+      expect(await lockWrites()).toEqual([{ ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID }]);
+    });
+
+    test("a rejected return gives it back, so the corrected return can go", async () => {
+      storedRecord = pendingRecord({ data: { ...filed, gatewayTest: false } });
+      engineReturns(IRMARK_ERROR, DELETE_RESPONSE);
+      expect(parseResponseBody(await hmrcCtReturnGetHandler(buildEvent())).statusCode).toBe("REJECT");
+      expect(await lockWrites()).toEqual([{ ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID }]);
+    });
+
+    test("an amended return holds no lock to settle", async () => {
+      storedRecord = pendingRecord({ data: { ...filed, gatewayTest: false, amended: true } });
+      engineReturns(SUCCESS, DELETE_RESPONSE);
+      await hmrcCtReturnGetHandler(buildEvent());
+      expect(await lockWrites()).toEqual([]);
+    });
+  });
+
   describe("errors HMRC raises only on the live service", () => {
     const LIVE_ONLY_ERRORS = [
       ["1608", "The IRmark is not valid for this message."],

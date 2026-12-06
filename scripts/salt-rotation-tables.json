@@ -389,6 +389,10 @@
       "sortKey": "chargeKey"
     },
     {
+      "table": "account-activity",
+      "sortKey": "activityKey"
+    },
+    {
       "table": "practice-clients",
       "sortKey": "clientId"
     },

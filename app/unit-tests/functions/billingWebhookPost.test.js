@@ -1296,7 +1296,7 @@ describe("billingWebhookPost", () => {
   });
 
   test("logs unhandled event types without tripping the log-error-metric alarm's trigger words", async () => {
-    // The prod-env-billing-webhook-log-errors alarm's metric filter matches any log
+    // The billing webhook log filter feeding prod-<deployment>-app-billing-webhook-stack-errors matches any log
     // line containing ERROR, Error, Exception, Unhandled, "Task timed out", SEVERE, or
     // FATAL — regardless of pino log level. An expected, no-op event type (e.g.
     // customer.subscription.created, which routinely accompanies checkout.session.completed)

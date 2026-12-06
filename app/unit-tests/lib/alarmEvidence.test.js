@@ -3,7 +3,7 @@
 
 import { describe, test, expect } from "vitest";
 
-import { resolveAlarmEvidence, extractCompositeChildFunctionNames, extractCompositeChildAlarms } from "@app/lib/alarmEvidence.js";
+import { resolveAlarmEvidence } from "@app/lib/alarmEvidence.js";
 import { alarmFamilyKey } from "@app/lib/alarmName.js";
 
 describe("resolveAlarmEvidence", () => {
@@ -16,7 +16,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "Submit/Business",
       metricName: "VatSubmissionFailure",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(1);
@@ -34,7 +34,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "Submit/Business",
       metricName: "VatSubmissionFailure",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(1);
@@ -50,7 +50,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "Submit/BundleCapacity",
       metricName: "BundleCapReached",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(2);
@@ -67,13 +67,46 @@ describe("resolveAlarmEvidence", () => {
       namespace: "Submit/Security",
       metricName: "SaltSecretUnexpectedRead",
       dimensions: {},
+      stackFunctionNames: [],
+    });
+
+    expect(evidence.ruleId).toBe(3);
+    expect(evidence.logGroupNamePrefixes).toEqual(["/aws/events/prod-env-security-detections"]);
+    expect(evidence.xrayFilterExpression).toBeNull();
+    expect(evidence.tableNames).toEqual([]);
+    expect(evidence.insightsQuery).toContain("detail.requestParameters.secretId");
+  });
+
+  test("rule 3: prod-env-email-hash-secret-unexpected-read reads the detections log group", () => {
+    const evidence = resolveAlarmEvidence({
+      alarmName: "prod-env-email-hash-secret-unexpected-read",
+      familyKey: alarmFamilyKey("prod-env-email-hash-secret-unexpected-read"),
+      env: "prod",
+      deployment: "prod-0f68ed8",
+      namespace: "Submit/Security",
+      metricName: "EmailHashSecretUnexpectedRead",
+      dimensions: {},
       compositeChildFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(3);
-    expect(evidence.logGroupNamePrefixes).toEqual(["/aws/cloudtrail/prod-env-cloud-trail"]);
-    expect(evidence.xrayFilterExpression).toBeNull();
-    expect(evidence.tableNames).toEqual([]);
+    expect(evidence.logGroupNamePrefixes).toEqual(["/aws/events/prod-env-security-detections"]);
+  });
+
+  test("rule 3: a CIS metric reads the detections log group", () => {
+    const evidence = resolveAlarmEvidence({
+      alarmName: "prod-env-cis-unauthorized-api-calls",
+      familyKey: alarmFamilyKey("prod-env-cis-unauthorized-api-calls"),
+      env: "prod",
+      deployment: "prod-0f68ed8",
+      namespace: "Submit/Security",
+      metricName: "CisUnauthorizedApiCalls",
+      dimensions: {},
+      compositeChildFunctionNames: [],
+    });
+
+    expect(evidence.logGroupNamePrefixes).toEqual(["/aws/events/prod-env-security-detections"]);
+    expect(evidence.insightsQuery).toContain("detail.errorCode");
   });
 
   test("rule 3: the customer-table scan/getitem metrics carry the five customer tables", () => {
@@ -85,7 +118,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "Submit/Security",
       metricName: "DynamoDbCustomerTableScan",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.tableNames).toEqual([
@@ -106,7 +139,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "Submit/LambdaLogs",
       metricName: "prod-b4ed822-app-lambda-errors",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(15);
@@ -122,7 +155,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/ApiGateway",
       metricName: "5xx",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(4);
@@ -138,7 +171,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "CloudWatchSynthetics",
       metricName: "SuccessPercent",
       dimensions: { CanaryName: "prod-0f68ed8-api" },
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(5);
@@ -154,7 +187,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/Lambda",
       metricName: "Errors",
       dimensions: { FunctionName: "prod-env-ga4-daily-pull" },
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(6);
@@ -171,7 +204,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/States",
       metricName: "ExecutionsFailed",
       dimensions: { StateMachineArn: "arn:aws:states:eu-west-2:367191799875:stateMachine:prod-env-analytics-nightly" },
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(7);
@@ -187,7 +220,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/Firehose",
       metricName: "ThrottledRecords",
       dimensions: { DeliveryStreamName: "prod-env-activity-events" },
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(8);
@@ -203,7 +236,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "Glue Data Quality",
       metricName: "glue.data.quality.rules.failed",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(9);
@@ -219,7 +252,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/RUM",
       metricName: "JsErrorCount",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(10);
@@ -237,7 +270,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/WAFV2",
       metricName: "BlockedRequests",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(11);
@@ -253,7 +286,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/WAFV2",
       metricName: "BlockedRequests",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.logGroupNamePrefixes).toEqual(["aws-waf-logs-prod-0f68ed8-app", "/aws/lambda/prod-0f68ed8-app-waf-scan-detect"]);
@@ -271,7 +304,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/CertificateManager",
       metricName: "DaysToExpiry",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(12);
@@ -288,23 +321,23 @@ describe("resolveAlarmEvidence", () => {
       namespace: "prod-submit.diyaccounting.co.uk",
       metricName: "behaviour-test",
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(13);
     expect(evidence.extraLinks.some((link) => /probe-test\.yml/.test(link.url))).toBe(true);
   });
 
-  test("rule 14: a composite with two child function names maps them to two log group prefixes", () => {
+  test("rule 14: a stack error alarm with two function names maps them to two log group prefixes", () => {
     const evidence = resolveAlarmEvidence({
-      alarmName: "prod-0f68ed8-app-hmrc-stack-health",
-      familyKey: alarmFamilyKey("prod-0f68ed8-app-hmrc-stack-health"),
+      alarmName: "prod-0f68ed8-app-hmrc-stack-errors",
+      familyKey: alarmFamilyKey("prod-0f68ed8-app-hmrc-stack-errors"),
       env: "prod",
       deployment: "prod-0f68ed8",
       namespace: null,
       metricName: null,
       dimensions: {},
-      compositeChildFunctionNames: ["prod-0f68ed8-app-hmrc-vat-return-post", "prod-0f68ed8-app-hmrc-vat-return-get"],
+      stackFunctionNames: ["prod-0f68ed8-app-hmrc-vat-return-post", "prod-0f68ed8-app-hmrc-vat-return-get"],
     });
 
     expect(evidence.ruleId).toBe(14);
@@ -314,16 +347,16 @@ describe("resolveAlarmEvidence", () => {
     ]);
   });
 
-  test("rule 14: a duplicated child function name (one alarm per suffix) is deduped to one log group prefix", () => {
+  test("rule 14: a repeated function name is deduped to one log group prefix", () => {
     const evidence = resolveAlarmEvidence({
-      alarmName: "prod-env-activity-stack-health",
-      familyKey: alarmFamilyKey("prod-env-activity-stack-health"),
+      alarmName: "prod-env-activity-stack-errors",
+      familyKey: alarmFamilyKey("prod-env-activity-stack-errors"),
       env: "prod",
       deployment: "prod-d9ef3c9",
       namespace: null,
       metricName: null,
       dimensions: {},
-      compositeChildFunctionNames: [
+      stackFunctionNames: [
         "prod-env-activity-telegram-forwarder",
         "prod-env-activity-telegram-forwarder",
         "prod-env-sign-in-activity-publish",
@@ -339,22 +372,22 @@ describe("resolveAlarmEvidence", () => {
     expect(evidence.triggeringLogGroupNamePrefixes).toEqual([]);
   });
 
-  test("rule 14: the triggering child's log group is named first and marked in triggeringLogGroupNamePrefixes", () => {
+  test("rule 14: the log group of a function that logged the errors is named first and marked in triggeringLogGroupNamePrefixes", () => {
     const evidence = resolveAlarmEvidence({
-      alarmName: "prod-env-activity-stack-health",
-      familyKey: alarmFamilyKey("prod-env-activity-stack-health"),
+      alarmName: "prod-env-activity-stack-errors",
+      familyKey: alarmFamilyKey("prod-env-activity-stack-errors"),
       env: "prod",
       deployment: "prod-d9ef3c9",
       namespace: null,
       metricName: null,
       dimensions: {},
-      compositeChildFunctionNames: [
+      stackFunctionNames: [
         "prod-env-activity-telegram-forwarder",
         "prod-env-activity-telegram-forwarder",
         "prod-env-sign-in-activity-publish",
         "prod-env-sign-in-activity-publish",
       ],
-      triggeringChildFunctionNames: ["prod-env-sign-in-activity-publish"],
+      triggeringFunctionNames: ["prod-env-sign-in-activity-publish"],
     });
 
     expect(evidence.logGroupNamePrefixes).toEqual([
@@ -365,16 +398,16 @@ describe("resolveAlarmEvidence", () => {
     expect(evidence.insightsQuery).toMatch(/^SOURCE logGroups\(namePrefix: \['\/aws\/lambda\/prod-env-sign-in-activity-publish'/);
   });
 
-  test("the same composite alarm with an empty child list widens to rule 15's deployment prefix and sets noEvidenceReason", () => {
+  test("a stack error alarm with no function names widens to rule 15's deployment prefix and sets noEvidenceReason", () => {
     const evidence = resolveAlarmEvidence({
-      alarmName: "prod-0f68ed8-app-hmrc-stack-health",
-      familyKey: alarmFamilyKey("prod-0f68ed8-app-hmrc-stack-health"),
+      alarmName: "prod-0f68ed8-app-hmrc-stack-errors",
+      familyKey: alarmFamilyKey("prod-0f68ed8-app-hmrc-stack-errors"),
       env: "prod",
       deployment: "prod-0f68ed8",
       namespace: null,
       metricName: null,
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(15);
@@ -391,7 +424,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: null,
       metricName: null,
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(15);
@@ -408,7 +441,7 @@ describe("resolveAlarmEvidence", () => {
       namespace: null,
       metricName: null,
       dimensions: {},
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(16);
@@ -426,73 +459,9 @@ describe("resolveAlarmEvidence", () => {
       namespace: "AWS/Lambda",
       metricName: "Errors",
       dimensions: { FunctionName: "some-other-function" },
-      compositeChildFunctionNames: [],
+      stackFunctionNames: [],
     });
 
     expect(evidence.ruleId).toBe(1);
-  });
-});
-
-describe("extractCompositeChildFunctionNames", () => {
-  test("parses a real AlarmRule string into function names", () => {
-    const alarmRule =
-      'ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-log-errors")';
-
-    expect(extractCompositeChildFunctionNames(alarmRule)).toEqual([
-      "prod-0f68ed8-app-hmrc-vat-return-post",
-      "prod-0f68ed8-app-hmrc-vat-return-post",
-    ]);
-  });
-
-  test("drops a -not-empty or -message-age child, because a queue is not a log group", () => {
-    const alarmRule =
-      'ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-async-queue-not-empty") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-async-queue-message-age")';
-
-    expect(extractCompositeChildFunctionNames(alarmRule)).toEqual(["prod-0f68ed8-app-hmrc-vat-return-post"]);
-  });
-
-  test("reads a REST resource's shared log-errors child as the name prefix of the functions under it", () => {
-    const alarmRule =
-      'ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-b4ed822-app-pass-log-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-b4ed822-app-support-ticket-post-log-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:972912397388:alarm:check-prod-b4ed822-app-bundle-post-dlq-not-empty")';
-
-    expect(extractCompositeChildFunctionNames(alarmRule)).toEqual(["prod-b4ed822-app-pass", "prod-b4ed822-app-support-ticket-post"]);
-  });
-
-  test("returns [] for an empty or missing AlarmRule", () => {
-    expect(extractCompositeChildFunctionNames("")).toEqual([]);
-    expect(extractCompositeChildFunctionNames(undefined)).toEqual([]);
-  });
-});
-
-describe("extractCompositeChildAlarms", () => {
-  test("pairs each child's own alarm name with the function name behind it", () => {
-    const alarmRule =
-      'ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-log-errors")';
-
-    expect(extractCompositeChildAlarms(alarmRule)).toEqual([
-      { alarmName: "check-prod-0f68ed8-app-hmrc-vat-return-post-errors", functionName: "prod-0f68ed8-app-hmrc-vat-return-post" },
-      { alarmName: "check-prod-0f68ed8-app-hmrc-vat-return-post-log-errors", functionName: "prod-0f68ed8-app-hmrc-vat-return-post" },
-    ]);
-  });
-
-  test("drops a -not-empty or -message-age child, because a queue is not a log group", () => {
-    const alarmRule =
-      'ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-errors") ' +
-      'OR ALARM("arn:aws:cloudwatch:eu-west-2:367191799875:alarm:check-prod-0f68ed8-app-hmrc-vat-return-post-async-queue-not-empty")';
-
-    expect(extractCompositeChildAlarms(alarmRule)).toEqual([
-      { alarmName: "check-prod-0f68ed8-app-hmrc-vat-return-post-errors", functionName: "prod-0f68ed8-app-hmrc-vat-return-post" },
-    ]);
-  });
-
-  test("returns [] for an empty or missing AlarmRule", () => {
-    expect(extractCompositeChildAlarms("")).toEqual([]);
-    expect(extractCompositeChildAlarms(undefined)).toEqual([]);
   });
 });

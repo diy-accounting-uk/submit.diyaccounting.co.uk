@@ -393,7 +393,7 @@ async function handleSaveClick() {
 }
 
 document.getElementById("itsaAnnualLoadForm").addEventListener("submit", handleLoadFormSubmission);
-document.getElementById("saveBtn").addEventListener("click", handleSaveClick);
+document.getElementById("saveBtn").addEventListener("click", window.guardOnce(handleSaveClick, "saveBtn"));
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("annualSubmissionResults").style.display = "none";

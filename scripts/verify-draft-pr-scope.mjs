@@ -25,7 +25,7 @@
 // whose remedy is not draft-pr all come back as not allowed.
 //
 // Usage:
-//   git diff --name-only main...HEAD | node scripts/verify-draft-pr-scope.mjs --family prod-env-activity-stack-health
+//   git diff --name-only main...HEAD | node scripts/verify-draft-pr-scope.mjs --family prod-env-activity-stack-errors
 
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";

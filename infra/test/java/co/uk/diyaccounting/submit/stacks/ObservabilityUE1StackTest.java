@@ -99,11 +99,12 @@ class ObservabilityUE1StackTest {
 
     @Test
     void healthAndAcmForwardRuleExistsOnlyWhereItIsEnabled() {
+        // The fourteen CIS detection forward rules are present either way.
         Template defaultProps = Template.fromStack(synthObservabilityUE1Stack());
-        defaultProps.resourceCountIs("AWS::Events::Rule", 0);
+        defaultProps.resourceCountIs("AWS::Events::Rule", 14);
 
         Template enabled = Template.fromStack(synthObservabilityUE1Stack(true));
-        enabled.resourceCountIs("AWS::Events::Rule", 1);
+        enabled.resourceCountIs("AWS::Events::Rule", 15);
         enabled.hasResourceProperties(
                 "AWS::Events::Rule",
                 Match.objectLike(Map.of(

@@ -642,11 +642,29 @@
     return true;
   }
 
+  // One HMRC connection at a time from the Connect button, and one invitation at a time per client
+  // and service, so a second press sends nothing to HMRC.
+  const connectToHmrcOnce = window.guardOnce(connectToHmrc, "connectHmrcBtn");
+  const inviteGuards = new Map();
+
+  function sendInviteOnce(clientId, service) {
+    const key = `${clientId}\n${service}`;
+    if (!inviteGuards.has(key)) {
+      const button = () =>
+        document.querySelector(`.invite-send-btn[data-client-id="${CSS.escape(clientId)}"][data-service="${CSS.escape(service)}"]`);
+      inviteGuards.set(
+        key,
+        window.guardOnce(() => sendInvite(clientId, service), button),
+      );
+    }
+    return inviteGuards.get(key)();
+  }
+
   // --- event delegation ---
 
   document.addEventListener("click", (e) => {
     if (e.target.closest("#connectHmrcBtn")) {
-      connectToHmrc();
+      connectToHmrcOnce();
       return;
     }
 
@@ -668,7 +686,7 @@
 
     const inviteSend = e.target.closest(".invite-send-btn");
     if (inviteSend) {
-      sendInvite(inviteSend.getAttribute("data-client-id"), inviteSend.getAttribute("data-service"));
+      sendInviteOnce(inviteSend.getAttribute("data-client-id"), inviteSend.getAttribute("data-service"));
       return;
     }
 
