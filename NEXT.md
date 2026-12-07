@@ -19,7 +19,7 @@ with no such field is in no set. Anything touching code goes through a `claude/*
 the operator merges.
 
 **Prod runs deployment prod-0f481d0** (`deploy.yml` run 47711001483 of `main` at 0f481d0ff, PR #919, the cairn set, 2026-12-06); the environment stacks are at 0f481d0ff, and the analytics buckets are in submit-lake (240256170924).
-**ci**: `/submit/ci/last-known-good-deployment` is ci-set1 (PR #919's branch deploy, `deploy.yml` run 47689897826 of 8b00745b9, 2026-12-06), kept by `destroy-ci.yml` because it is the last-known-good set.
+**ci**: `/submit/ci/last-known-good-deployment` is ci-set1, which runs cinder (PR #927's branch deploy, `deploy.yml` run 47775821462 of 99ed71462, 2026-12-07); `destroy-ci.yml` keeps it because it is the last-known-good set.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,
