@@ -1393,7 +1393,7 @@ window.WELSH_TEXT = {
     "Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.",
   "ch.ct600.going-concern-statement": "Datganiad busnes gweithredol",
   "ch.ct600.going-concern-statement-hint":
-    "Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.",
+    "Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Gyda Na all, dywedwch pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol. Gyda Gall, gallwch adael hwn yn wag neu ychwanegu’r penderfyniadau a wnaeth y cyfarwyddwyr.",
   "ch.ct600.going-concern-uncertain":
     "Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol, ac yn disgrifio’r ansicrwydd.",
   "ch.ct600.going-concern-yes": "Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.",

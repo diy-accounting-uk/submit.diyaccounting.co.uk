@@ -12,7 +12,12 @@ import path from "path";
 import JSZip from "jszip";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
-import { extractAndValidateCtReturnParameters } from "@app/services/hmrcCtReturnRequest.js";
+import {
+  buildCtReturnDocuments,
+  buildLongPeriodReturnDocuments,
+  extractAndValidateCtReturnParameters,
+} from "@app/services/hmrcCtReturnRequest.js";
+import { fillRegisteredOffice } from "@app/services/registeredOfficeFill.js";
 import {
   ACCOUNTS_TEXT_FIELDS,
   CT600_FORM_FIELDS,
@@ -44,7 +49,59 @@ const CONTENT_TYPES = {
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
 };
-const PREVIEW_BOXES = { 3: "8596148860", 30: "2025-04-01", 35: "2026-03-31", 440: 12345.67, 475: 12345.67 };
+// The preview route's answer, built by the route's own code from the form's request, so the review's
+// rows, CT600 boxes and computation lines all come from the same figures.
+async function previewAnswer(request, profile) {
+  const errors = [];
+  const returnRequest = extractAndValidateCtReturnParameters({ body: JSON.stringify(request) }, errors, {
+    requireGatewayCredentials: false,
+    requireReviewedBoxes: false,
+    requireLongPeriod: false,
+  });
+  if (errors.length === 0) await fillRegisteredOffice(returnRequest.accounts, errors, { readProfile: async () => ({ profile }) });
+  if (errors.length > 0) return { status: 400, body: { message: errors.join(", ") } };
+  if (returnRequest.figures.accountingPeriods !== undefined) {
+    const parts = buildLongPeriodReturnDocuments(returnRequest);
+    return {
+      status: 200,
+      body: {
+        periodOfAccount: { periodStart: returnRequest.figures.periodStart, periodEnd: returnRequest.figures.periodEnd },
+        accountsIxbrl: parts[0].accountsIxbrl,
+        returns: parts.map((part) => ({
+          part: part.part,
+          periodStart: part.periodStart,
+          periodEnd: part.periodEnd,
+          ct600Xml: part.irEnvelopeXml,
+          computationsIxbrl: part.computationsIxbrl,
+          boxes: part.boxes,
+          ct600a: part.ct600a,
+          computationLines: part.computationLines,
+          losses: part.losses,
+          carryBack: part.carryBack,
+          worked: part.worked,
+          taxDueDate: part.taxDueDate,
+          returnDueDate: part.returnDueDate,
+        })),
+      },
+    };
+  }
+  const documents = buildCtReturnDocuments(returnRequest);
+  return {
+    status: 200,
+    body: {
+      ct600Xml: documents.irEnvelopeXml,
+      computationsIxbrl: documents.computationsIxbrl,
+      accountsIxbrl: documents.accountsIxbrl,
+      boxes: documents.boxes,
+      ct600a: documents.ct600a,
+      computationLines: documents.computationLines,
+      losses: documents.losses,
+      carryBack: documents.carryBack,
+      worked: documents.worked,
+    },
+  };
+}
+
 const ACCEPTED_RETURN = {
   statusCode: "ACCEPT",
   correlationId: "ABCDEF0123456789",
@@ -55,13 +112,20 @@ const ACCEPTED_RETURN = {
 
 // The company profiles the lookup answers: by default a company with accounts on the register, and
 // one whose first accounts start on the precision-code-ltd book's period start.
+const REGISTERED_OFFICE = { addressLine1: "123 High Street", cityOrTown: "Manchester", postalCode: "M1 1AA", country: "England" };
 const ESTABLISHED_PROFILE = {
   companyNumber: "00000007",
   companyName: "Precision Code Ltd",
   dateOfCreation: "2019-04-01",
   accountsLastPeriodEnd: "2025-03-31",
+  registeredOffice: REGISTERED_OFFICE,
 };
-const FIRST_ACCOUNTS_PROFILE = { companyNumber: "00000007", companyName: "Precision Code Ltd", dateOfCreation: "2025-04-01" };
+const FIRST_ACCOUNTS_PROFILE = {
+  companyNumber: "00000007",
+  companyName: "Precision Code Ltd",
+  dateOfCreation: "2025-04-01",
+  registeredOffice: REGISTERED_OFFICE,
+};
 
 const OPTIONAL_CREDITOR_LINES = ["BankLoansOverdrafts", "TaxationSocialSecurity", "BankLoansAfterOneYear"];
 
@@ -208,18 +272,10 @@ test.describe("File Company Tax Return entry form", () => {
         return;
       }
       if (url.pathname === "/api/v1/hmrc/ct/return/preview") {
-        previewRequests.push(JSON.parse(route.request().postData()));
-        const computationLines = Object.fromEntries(
-          ["profitLossPerAccounts", "nonTradingLoanRelationshipCredits", "depreciation", "amortisation", "entertaining", "donations"].map(
-            (name) => [name, 1],
-          ),
-        );
-        const body = {
-          boxes: PREVIEW_BOXES,
-          computationLines: { ...computationLines, adjustedProfitBeforeCapitalAllowances: 2, totalCapitalAllowances: 1, adjustedProfit: 1 },
-          computationsIxbrl: "<html/>",
-        };
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+        const request = JSON.parse(route.request().postData());
+        previewRequests.push(request);
+        const { status, body } = await previewAnswer(request, submission.profile ?? ESTABLISHED_PROFILE);
+        await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
         return;
       }
       if (url.pathname === "/api/v1/hmrc/ct/return" && route.request().method() === "POST") {
@@ -1305,7 +1361,8 @@ test.describe("File Company Tax Return entry form", () => {
   test("the submit carries the reviewed boxes, and a 409 returns the customer to the review with the message", async ({ page }) => {
     const message = "The figures changed after you reviewed them (box 440). Review the return again before you file it.";
     const submission = { requests: [], status: 409, body: { message, differingBoxes: ["440"] } };
-    await openForm(page, [], submission);
+    const previewRequests = [];
+    await openForm(page, previewRequests, submission);
     await dropBook(page);
     await completeTheAnswersTheBookLeaves(page);
     await page.locator("#previewBtn").click();
@@ -1316,7 +1373,9 @@ test.describe("File Company Tax Return entry form", () => {
     await page.locator("#submitReturnBtn").click();
 
     await expect.poll(() => submission.requests.length).toBe(1);
-    expect(submission.requests[0].reviewedBoxes).toEqual(PREVIEW_BOXES);
+    const previewed = await previewAnswer(previewRequests.at(-1), ESTABLISHED_PROFILE);
+    expect(submission.requests[0].reviewedBoxes).toEqual(previewed.body.boxes);
+    expect(submission.requests[0].reviewedBoxes[440]).toBe(29062.3);
     await expect(page.locator("#previewView")).toBeVisible();
     await expect(page.locator("#statusMessagesContainer")).toContainText(message);
     expect(new URL(page.url()).hash).toBe("#review");
@@ -2672,10 +2731,12 @@ test.describe("File Company Tax Return entry form", () => {
       const chargeable = record.locator("tr", { hasText: "Corporation Tax chargeable" });
       await expect(chargeable.locator("td.box-reference")).toHaveText("Box 440");
       await expect(chargeable.locator("td.label").nth(1)).toHaveText("Corporation Tax chargeable");
-      await expect(chargeable.locator("td.figure")).toHaveText("12,345.67");
+      await expect(chargeable.locator("td.figure")).toHaveText("29,062.30");
       const liability = record.locator("tr", { hasText: "Net Corporation Tax liability" });
       await expect(liability.locator("td.box-reference")).toHaveText("Box 475");
-      await expect(liability).toHaveClass("total");
+      await expect(liability).not.toHaveClass("total");
+      const payable = record.locator("tr", { has: page.locator("td.box-reference", { hasText: /^Box 528$/ }) });
+      await expect(payable).toHaveClass("total");
 
       const receipt = copy.locator(".submission-record").nth(1);
       await expect(receipt.locator("tr", { hasText: "IRmark receipt" }).locator("td.text-value")).toHaveText(
@@ -3053,7 +3114,7 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#foldOwnWorking")).toHaveAttribute("open", "");
   });
 
-  test("keeps the scope closed under a summary styled like the form's folds, one line high above the form", async ({ page }) => {
+  test("keeps the scope closed as one plain fold line above the form, styled like the page's other disclosures", async ({ page }) => {
     await openForm(page);
     const scope = page.locator("#ct600Scope");
     await expect(scope).not.toHaveAttribute("open", "");
@@ -3062,10 +3123,48 @@ test.describe("File Company Tax Return entry form", () => {
     const summaryStyle = (locator) =>
       locator.evaluate((summary) => {
         const style = getComputedStyle(summary);
-        return { weight: style.fontWeight, colour: style.color, cursor: style.cursor };
+        return { size: style.fontSize, weight: style.fontWeight, colour: style.color, padding: style.padding };
       });
-    expect(await summaryStyle(scope.locator("> summary"))).toEqual(await summaryStyle(page.locator("#foldOwnWorking > summary")));
-    expect(await scope.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThan(120);
+    const video = page.locator("details.section-video > summary").first();
+    await expect(video).toBeVisible();
+    expect(await summaryStyle(scope.locator("> summary"))).toEqual(await summaryStyle(video));
+    const box = await scope.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        height: element.getBoundingClientRect().height,
+        summaryHeight: element.querySelector("summary").getBoundingClientRect().height,
+        borders: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
+        shadow: style.boxShadow,
+        background: style.backgroundColor,
+      };
+    });
+    expect(box.borders).toEqual(["0px", "0px", "0px", "0px"]);
+    expect(box.shadow).toBe("none");
+    expect(box.background).toBe("rgba(0, 0, 0, 0)");
+    expect(box.height).toBe(box.summaryHeight);
+    expect(box.height).toBeLessThan(40);
+  });
+
+  test("the review shows one Corporation Tax chargeable: the own working row, box 440 and the computations agree with the worked tax", async ({
+    page,
+  }) => {
+    await openForm(page);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    const worked440 = await workedBoxPounds(page, 440);
+    const worked155 = await workedBoxPounds(page, 155);
+    await openFoldsAround(page, "ownCorporationTax");
+    await page.locator("#ownCorporationTax").fill(String(worked440));
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await page.screenshot({ path: path.join(process.cwd(), "target/browser-test-results/look/ct600-review-page.png"), fullPage: true });
+    const pounds = (text) => Number(text.replace(/[^0-9.-]/g, ""));
+    const ownRow = await page.locator("#review-row-ownCorporationTax").textContent();
+    const box440 = await page.locator("#review-box-440 td.figure").textContent();
+    const box155 = await page.locator("#review-line-adjustedProfit td").nth(1).textContent();
+    expect(pounds(box440)).toBe(worked440);
+    expect(pounds(ownRow.replace(/Corporation Tax chargeable/, ""))).toBe(worked440);
+    expect(pounds(box155)).toBe(worked155);
   });
 
   test("names the own working box Corporation Tax chargeable on the form and in the review", async ({ page }) => {

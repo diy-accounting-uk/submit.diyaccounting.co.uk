@@ -2258,7 +2258,7 @@ export const GOING_CONCERN_STATEMENT_FIELD = {
   label: siteText("ch.ct600.going-concern-statement", "Going concern statement"),
   hint: siteText(
     "ch.ct600.going-concern-statement-hint",
-    "With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it. Otherwise leave this empty, or add the judgements the directors made.",
+    "With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it. With No, say why the directors do not regard the company as a going concern. With Yes, you can leave this empty or add the judgements the directors made.",
   ),
 };
 

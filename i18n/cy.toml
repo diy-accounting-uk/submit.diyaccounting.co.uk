@@ -33068,9 +33068,9 @@ cy = '''Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon y
 hash = "9ed03f42c30c"
 cy = '''Datganiad busnes gweithredol'''
 
-[strings."ch-micro-entity.with-a-material-uncertainty-describe-it-bd68f7"]
-hash = "bd68f79f2d88"
-cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''
+[strings."ch-micro-entity.with-a-material-uncertainty-describe-it-bb47fd"]
+hash = "bb47fd974d89"
+cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Gyda Na all, dywedwch pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol. Gyda Gall, gallwch adael hwn yn wag neu ychwanegu’r penderfyniadau a wnaeth y cyfarwyddwyr.'''
 
 [strings."ch-small-company.can-the-company-keep-going-for-4419b3"]
 hash = "4419b3712f9c"
@@ -33088,9 +33088,9 @@ cy = '''Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon y
 hash = "9ed03f42c30c"
 cy = '''Datganiad busnes gweithredol'''
 
-[strings."ch-small-company.with-a-material-uncertainty-describe-it-bd68f7"]
-hash = "bd68f79f2d88"
-cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''
+[strings."ch-small-company.with-a-material-uncertainty-describe-it-bb47fd"]
+hash = "bb47fd974d89"
+cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Gyda Na all, dywedwch pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol. Gyda Gall, gallwch adael hwn yn wag neu ychwanegu’r penderfyniadau a wnaeth y cyfarwyddwyr.'''
 
 [strings."ch.accounts.going-concern-required"]
 hash = "7eef1f8b8c26"
@@ -33650,8 +33650,8 @@ hash = "9ed03f42c30c"
 cy = '''Datganiad busnes gweithredol'''
 
 [strings."ch.ct600.going-concern-statement-hint"]
-hash = "bd68f79f2d88"
-cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''
+hash = "bb47fd974d89"
+cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Gyda Na all, dywedwch pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol. Gyda Gall, gallwch adael hwn yn wag neu ychwanegu’r penderfyniadau a wnaeth y cyfarwyddwyr.'''
 
 [strings."ch-micro-entity.no-the-directors-do-not-regard-345442"]
 hash = "34544281140d"

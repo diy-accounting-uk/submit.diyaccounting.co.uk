@@ -343,7 +343,7 @@ const CT600_SCOPE_BLOCKS = {
   "guide.html": () =>
     `<section class="guide-group" id="company-tax-return-scope"><h2>${CT600_SCOPE_HEADING}</h2>${ct600ScopeListsHtml()}</section>`,
   "companies-house/fileCompanyTaxReturn.html": () =>
-    `<details id="ct600Scope" class="form-container form-fold"><summary>${CT600_SCOPE_HEADING}</summary>${ct600ScopeListsHtml()}</details>`,
+    `<details id="ct600Scope" class="page-fold"><summary>${CT600_SCOPE_HEADING}</summary>${ct600ScopeListsHtml()}</details>`,
 };
 
 /** The static pages that carry the scope lists between their ct600-scope markers, rendered. */

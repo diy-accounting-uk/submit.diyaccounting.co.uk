@@ -488,9 +488,21 @@ details.section-video {
   margin: var(--space-1) 0 var(--space-3);
 }
 
-details.section-video summary {
+details.section-video summary,
+details.page-fold > summary {
   padding: var(--space-1) 0;
   font-size: 0.9em;
+}
+
+/* A note on what the page covers, above its form: one fold line until opened. */
+details.page-fold {
+  margin: 0 0 var(--space-4);
+}
+
+details.page-fold > summary {
+  cursor: pointer;
+  color: var(--c-brand);
+  font-weight: var(--weight-strong);
 }
 
 .section-video__frame iframe {

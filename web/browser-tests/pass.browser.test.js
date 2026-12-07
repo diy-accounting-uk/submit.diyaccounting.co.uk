@@ -265,15 +265,15 @@ for (const width of WIDTHS) {
       await shot(page, "redeemed", width);
     });
 
-    test("a bundle with an end date says when it ends", async ({ page }) => {
+    test("a week pass says the date and UK time it ends, as a day pass does", async ({ page }) => {
       await serveRealSite(page, {
         check: { valid: true, bundleId: "week-guest" },
         redeem: { redeemed: true, bundleId: "week-guest", expiry: "2026-11-12T00:00:00.000Z" },
       });
       await open(page, width);
       await page.getByRole("button", { name: "Redeem pass" }).click();
-      await expect(page.locator("#passMessage")).toContainText("It ends on 12 November 2026.");
-      await expect(page.locator("#passBundle .bundle-note")).toContainText("ends on 12 November 2026");
+      await expect(page.locator("#passMessage")).toContainText("It ends on 12 November 2026 at 00:00 UK time.");
+      await expect(page.locator("#passBundle .bundle-note")).toContainText("ends on 12 November 2026 at 00:00 UK time");
       await shot(page, "redeemed-dated", width);
     });
 
@@ -629,6 +629,19 @@ test.describe("pass.html in a browser set to another time zone", () => {
     await expect(message).toContainText("It ends on 13 November 2026 at 02:30 UK time.");
     await expect(message).not.toContainText("GMT");
     await message.screenshot({ path: "target/browser-test-results/look/pass-day-pass-end-en.png" });
+  });
+
+  test("a week pass gives the time it ends in UK time, as a day pass does", async ({ page }) => {
+    await serveRealSite(page, {
+      check: { valid: true, bundleId: "week-guest" },
+      redeem: { redeemed: true, bundleId: "week-guest", expiry: "2026-07-12T16:45:00.000Z" },
+    });
+    await open(page, 1280);
+    await page.getByRole("button", { name: "Redeem pass" }).click();
+    const message = page.locator("#passMessage");
+    await expect(message).toContainText("It ends on 12 July 2026 at 17:45 UK time.");
+    await expect(page.locator("#passBundle .bundle-note")).toContainText("ends on 12 July 2026 at 17:45 UK time");
+    await message.screenshot({ path: "target/browser-test-results/look/pass-week-pass-end-en.png" });
   });
 
   test("the Welsh page gives the same time with amser y DU", async ({ page }) => {

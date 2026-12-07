@@ -98,18 +98,10 @@ const errorSentence = (reason) =>
 // "1 year", "6 months", "7 days" in the pass card's wording, in the page's language.
 const durationWords = (isoDuration) => window.passCard.durationWords(isoDuration, { siteText: window.siteText });
 
-const formatDate = (iso) => {
+// When a bundle ends, as its UK date and clock time, so every pass reads the same way wherever the browser is.
+const formatEnd = (iso) => {
   const date = new Date(iso);
   if (isNaN(date.getTime())) return null;
-  return date.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
-};
-
-// A bundle that lasts under two days is shown with its time, because the date alone hides when a day pass ends.
-const formatEnd = (iso, timeout) => {
-  const date = new Date(iso);
-  if (isNaN(date.getTime())) return null;
-  const days = /^P(\d+)D$/.exec(timeout || "");
-  if (!days || Number(days[1]) >= 2) return formatDate(iso);
   const day = date.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric", timeZone: window.passCard.UK_TIME_ZONE });
   const time = window.passCard.ukClockTime(date);
   return siteText("pass.date-at-time", "{day} at {time} UK time", { day, time });
@@ -256,7 +248,7 @@ function bundleCardEl(info, noteParts) {
 // The end of a granted bundle in the card's note: its end date, how long it lasts, or no end.
 function endDateWords(expiry, timeout) {
   if (expiry) {
-    const ends = formatEnd(expiry, timeout);
+    const ends = formatEnd(expiry);
     return ends ? { words: siteText("pass.note-ends-on", "ends on {date}", { date: ends }), noEnd: false } : null;
   }
   const lasts = durationWords(timeout);
@@ -313,8 +305,8 @@ function showRedeemed(result) {
         : siteText("pass.redeemed-no-token-limit", "There is no limit on tokens."),
     );
   }
-  if (result.expiry && formatEnd(result.expiry, info.timeout)) {
-    sentences.push(siteText("pass.redeemed-ends-on", "It ends on {date}.", { date: formatEnd(result.expiry, info.timeout) }));
+  if (result.expiry && formatEnd(result.expiry)) {
+    sentences.push(siteText("pass.redeemed-ends-on", "It ends on {date}.", { date: formatEnd(result.expiry) }));
   } else if (ends?.noEnd) sentences.push(siteText("pass.redeemed-no-end", "There is no end date."));
   render({
     heading: siteText("pass.heading-redeemed", "Pass redeemed"),

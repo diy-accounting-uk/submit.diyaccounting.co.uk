@@ -4,7 +4,8 @@
 // web/browser-tests/legalInlineLinks.browser.test.js
 //
 // On the legal pages a link inside a sentence sits on the sentence's line, and a link in a table
-// cell sits level with the other cells of its row. The contents list keeps its padded links.
+// cell sits level with the other cells of its row, with no side padding between it and the words or
+// full stop around it; code spans likewise. The contents list keeps its padded links.
 
 import { test, expect } from "@playwright/test";
 import fs from "fs";
@@ -116,6 +117,47 @@ test.describe("Legal pages - links inside text and table rows", () => {
     for (const { height } of fragments.rects) expect(height).toBeGreaterThanOrEqual(24);
   });
 
+  test("sets a link or code span in running text tight against the full stop and spaces around it", async ({ page }) => {
+    await openPage(page, "security.html");
+    const item = page.locator(".legal li", { hasText: "Other retention periods are in the" });
+    await item.scrollIntoViewIfNeeded();
+    await item.screenshot({ path: path.join(SHOTS_DIR, "security-link-full-stop.png") });
+    const gaps = await item.evaluate((holder) => {
+      const link = holder.querySelector("a");
+      const after = document.createRange();
+      after.setStart(link.nextSibling, 0);
+      after.setEnd(link.nextSibling, 1);
+      const before = document.createRange();
+      const text = link.previousSibling;
+      before.setStart(text, text.textContent.length - 1);
+      before.setEnd(text, text.textContent.length);
+      const words = document.createRange();
+      words.selectNodeContents(link);
+      const linkRects = words.getClientRects();
+      return {
+        stop: after.toString(),
+        toStop: after.getClientRects()[0].left - linkRects[linkRects.length - 1].right,
+        fromSpace: linkRects[0].left - before.getClientRects()[0].right,
+        boxRight: link.getClientRects()[link.getClientRects().length - 1].right - linkRects[linkRects.length - 1].right,
+      };
+    });
+    expect(gaps.stop).toBe(".");
+    expect(Math.abs(gaps.toStop)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(gaps.boxRight)).toBeLessThanOrEqual(0.5);
+    expect(gaps.fromSpace).toBeLessThan(6);
+    for (const pagePath of PAGES) {
+      await openPage(page, pagePath);
+      const padded = await page.evaluate(() =>
+        [...document.querySelectorAll(".legal a, .legal code")]
+          .filter((element) => !element.closest(".legal-contents, nav, header, footer"))
+          .map((element) => ({ text: element.textContent.trim(), style: getComputedStyle(element) }))
+          .filter(({ style }) => style.paddingLeft !== "0px" || style.paddingRight !== "0px")
+          .map(({ text }) => text),
+      );
+      expect(padded, pagePath).toEqual([]);
+    }
+  });
+
   test("keeps the contents list's links padded to a 32 px target", async ({ page }) => {
     await openPage(page, "privacy.html");
     const heights = await page
@@ -123,5 +165,9 @@ test.describe("Legal pages - links inside text and table rows", () => {
       .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
     expect(heights.length).toBeGreaterThan(0);
     for (const height of heights) expect(height).toBeGreaterThanOrEqual(32);
+    const sides = await page
+      .locator(".legal-contents li > a")
+      .evaluateAll((links) => links.map((link) => getComputedStyle(link).paddingLeft));
+    for (const side of sides) expect(side).toBe("2px");
   });
 });
