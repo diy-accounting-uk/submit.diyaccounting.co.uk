@@ -25,7 +25,7 @@ Scope (operator, 2026-12-06, asked as one question): "Own set, with W7": cinder 
 
 ## Status
 
-boarded 2026-12-06; start condition held 2026-12-07: cairn is merged, live and proven, its alarms #924 and #926 investigated and closed, its four follow-ups (PIPE1, DSF2, DEP3, CWS4) in W1, and its dated checks moved out of the set to `NEXT.md`'s POST1, which runs beside (operator, 2026-12-07). Started 2026-12-07 by the operator's `/collab-loop cinder`.
+merged 2026-12-07: PR #927 as e436c0865 after its ci proofs on ci-set1 (deploy 47775821462); `main`'s prod deploy 47795719800 is running; www PR #67 and root PR #58 are open; CWS3's ci proof found CWS3b, boarded. Boarded 2026-12-06; start condition held 2026-12-07: cairn is merged, live and proven, its alarms #924 and #926 investigated and closed, its four follow-ups (PIPE1, DSF2, DEP3, CWS4) in W1, and its dated checks moved out of the set to `NEXT.md`'s POST1, which runs beside (operator, 2026-12-07). Started 2026-12-07 by the operator's `/collab-loop cinder`.
 
 ## The goal
 
