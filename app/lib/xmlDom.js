@@ -31,7 +31,10 @@ class XmlParseError extends Error {
  * @returns {Document}
  */
 export function parseXmlDocument(xml) {
-  const window = new Window();
+  return parseInWindow(new Window(), xml);
+}
+
+function parseInWindow(window, xml) {
   const parser = new window.DOMParser();
   const document = parser.parseFromString(xml, "text/xml");
   const parseErrors = document.getElementsByTagName("parsererror");
@@ -39,6 +42,23 @@ export function parseXmlDocument(xml) {
     throw new XmlParseError(parseErrors[0].textContent);
   }
   return document;
+}
+
+/**
+ * Parse an XML string, pass the Document to read, and close the window behind it. A window left
+ * open keeps every document it parsed, about 2 MB for a 7 KB document, for the life of the process.
+ * @template T
+ * @param {string} xml
+ * @param {(document: Document) => T} read - must copy out what it needs; the document is unusable after
+ * @returns {Promise<T>}
+ */
+export async function readXmlDocument(xml, read) {
+  const window = new Window();
+  try {
+    return read(parseInWindow(window, xml));
+  } finally {
+    await window.happyDOM.close();
+  }
 }
 
 /**

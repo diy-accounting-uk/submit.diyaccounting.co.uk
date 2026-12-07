@@ -14,11 +14,18 @@
 // app/lib/dmarcReport.js
 
 import zlib from "node:zlib";
-import { allElements, firstElement, firstElementText, parseXmlDocument } from "./xmlDom.js";
+import { allElements, firstElement, firstElementText, readXmlDocument } from "./xmlDom.js";
 import { unzipFirstEntry } from "./zipMembers.js";
 
-/** The largest a report attachment may inflate to. */
-export const REPORT_MAX_BYTES = 10 * 1024 * 1024;
+/**
+ * The largest a report attachment may inflate to. Parsing a report takes about 350 bytes of memory
+ * per byte of XML, so 512 KB peaks near 280 MB in the 512 MB Lambda; our domain's reports are a few
+ * kilobytes.
+ */
+export const REPORT_MAX_BYTES = 512 * 1024;
+
+/** The largest report email read: a base64 attachment of REPORT_MAX_BYTES plus its headers. */
+export const REPORT_EMAIL_MAX_BYTES = 1024 * 1024;
 
 /** The DKIM selector Google Workspace signs our mail with. */
 export const GOOGLE_DKIM_SELECTOR = "google";
@@ -95,9 +102,11 @@ function findAttachment(text) {
  * @param {Buffer|string} rawEmail - the message as SES stored it
  * @returns {{name: string, xml: string, virusVerdict: string|undefined}}
  * @throws {Error} when the message carries no report attachment
- * @throws {RangeError} when the attachment inflates beyond the cap
+ * @throws {RangeError} when the email is larger than REPORT_EMAIL_MAX_BYTES or the attachment
+ *   inflates beyond REPORT_MAX_BYTES
  */
 export function reportFromEmail(rawEmail) {
+  if (rawEmail.length > REPORT_EMAIL_MAX_BYTES) throw new RangeError(`The report email is larger than ${REPORT_EMAIL_MAX_BYTES} bytes`);
   const text = Buffer.isBuffer(rawEmail) ? rawEmail.toString("latin1") : rawEmail;
   const virusVerdict = splitHeadersAndBody(text).headers["x-ses-virus-verdict"];
   const attachment = findAttachment(text);
@@ -131,10 +140,13 @@ function authResult(element) {
  * The fields of an aggregate report that the weekly check reads.
  *
  * @param {string} xml
- * @returns {{orgName: string, reportId: string, domain: string, begin: number, end: number, rows: Array<Object>}}
+ * @returns {Promise<{orgName: string, reportId: string, domain: string, begin: number, end: number, rows: Array<Object>}>}
  */
-export function parseAggregateReport(xml) {
-  const document = parseXmlDocument(xml);
+export async function parseAggregateReport(xml) {
+  return readXmlDocument(xml, reportFields);
+}
+
+function reportFields(document) {
   const metadata = firstElement(document, "report_metadata");
   const dateRange = firstElement(metadata, "date_range");
   const published = firstElement(document, "policy_published");

@@ -6,7 +6,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
-import { classifyRow, evaluateReports, parseAggregateReport, reportFromEmail, REPORT_MAX_BYTES } from "@app/lib/dmarcReport.js";
+import {
+  classifyRow,
+  evaluateReports,
+  parseAggregateReport,
+  reportFromEmail,
+  REPORT_EMAIL_MAX_BYTES,
+  REPORT_MAX_BYTES,
+} from "@app/lib/dmarcReport.js";
 
 const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "dmarc-aggregate");
 const fixture = (name) => readFileSync(path.join(fixturesDir, name), "utf8");
@@ -14,7 +21,7 @@ const fixture = (name) => readFileSync(path.join(fixturesDir, name), "utf8");
 const SES_SELECTORS = ["ghgpz2igzwcjaaz3jb2x6gbwoxw46wsj", "vscv63exiqplxjk7dwfj4vfgivs3ly6w", "xtljigdv6euzbquludjntmw5zj2347kx"];
 const SENDERS = { domain: "diyaccounting.co.uk", sesSelectors: SES_SELECTORS };
 
-const weekOf = (...xmls) => evaluateReports(xmls.map(parseAggregateReport), SENDERS);
+const weekOf = async (...xmls) => evaluateReports(await Promise.all(xmls.map(parseAggregateReport)), SENDERS);
 
 // A zip of one deflated member, enough for unzipFirstEntry, which reads the central directory.
 function zipOf(name, content) {
@@ -98,8 +105,8 @@ function record({ count = 1, policyDkim, policySpf, dkim = [], spf = [] }) {
 }
 
 describe("dmarcReport fixtures", () => {
-  it("counts Google Workspace and SES mail in an all-pass report and raises nothing", () => {
-    const week = weekOf(fixture("google-2026-12-03-all-pass.xml"));
+  it("counts Google Workspace and SES mail in an all-pass report and raises nothing", async () => {
+    const week = await weekOf(fixture("google-2026-12-03-all-pass.xml"));
     expect(week.reportsRead).toBe(1);
     expect(week.messages).toEqual({ google: 3, ses: 19, other: 0 });
     expect(week.ourMailFailing).toBe(0);
@@ -107,37 +114,37 @@ describe("dmarcReport fixtures", () => {
     expect(week.spoofs).toBe(0);
   });
 
-  it("counts a forged-selector spoof as a spoof beside an SES pass", () => {
-    const week = weekOf(fixture("google-2026-11-17-spoof-forged-selector.xml"));
+  it("counts a forged-selector spoof as a spoof beside an SES pass", async () => {
+    const week = await weekOf(fixture("google-2026-11-17-spoof-forged-selector.xml"));
     expect(week.messages).toEqual({ google: 0, ses: 1, other: 2 });
     expect(week.spoofs).toBe(2);
     expect(week.spoofSources).toEqual(["192.0.2.10", "198.51.100.20"]);
     expect(week.ourMailFailing + week.newPassingSource).toBe(0);
   });
 
-  it("counts a spoof whose SPF for our domain soft-fails as a spoof", () => {
-    const week = weekOf(fixture("google-2026-11-10-spoof-spf-softfail.xml"));
+  it("counts a spoof whose SPF for our domain soft-fails as a spoof", async () => {
+    const week = await weekOf(fixture("google-2026-11-10-spoof-spf-softfail.xml"));
     expect(week.spoofs).toBe(1);
     expect(week.messages).toEqual({ google: 0, ses: 0, other: 1 });
     expect(week.ourMailFailing + week.newPassingSource).toBe(0);
   });
 
-  it("reads a report in the DMARC 2.0 namespace", () => {
-    const report = parseAggregateReport(fixture("seznam-2026-11-29-dmarc2-namespace.xml"));
+  it("reads a report in the DMARC 2.0 namespace", async () => {
+    const report = await parseAggregateReport(fixture("seznam-2026-11-29-dmarc2-namespace.xml"));
     expect(report.domain).toBe("diyaccounting.co.uk");
     expect(report.reportId).toBe("szn_diyaccounting.co.uk-2026-11-29");
     expect(evaluateReports([report], SENDERS).messages).toEqual({ google: 1, ses: 0, other: 0 });
   });
 
-  it("raises nothing for forwarded Google Workspace mail whose SPF fails and DKIM passes", () => {
-    const week = weekOf(fixture("amazonses-2026-11-15-forwarded.xml"));
+  it("raises nothing for forwarded Google Workspace mail whose SPF fails and DKIM passes", async () => {
+    const week = await weekOf(fixture("amazonses-2026-11-15-forwarded.xml"));
     expect(week.messages).toEqual({ google: 1, ses: 0, other: 0 });
     expect(week.ourMailFailing + week.newPassingSource + week.spoofs).toBe(0);
   });
 });
 
 describe("dmarcReport alert rules", () => {
-  it("raises our mail failing for a Google row whose DKIM fails", () => {
+  it("raises our mail failing for a Google row whose DKIM fails", async () => {
     const xml = withFirstRecord(() =>
       record({
         count: 2,
@@ -147,22 +154,22 @@ describe("dmarcReport alert rules", () => {
         spf: [{ domain: "diyaccounting.co.uk", result: "pass" }],
       }),
     );
-    const week = weekOf(xml);
+    const week = await weekOf(xml);
     expect(week.ourMailFailing).toBe(2);
     expect(week.alarmRows).toEqual([expect.objectContaining({ sender: "google", count: 2, reportId: "8597073967254743723" })]);
   });
 
-  it("raises our mail failing for an SES row whose DKIM fails while SPF passes", () => {
+  it("raises our mail failing for an SES row whose DKIM fails while SPF passes", async () => {
     const xml = withFirstRecord((text) =>
       text.replace("<dkim>pass</dkim>", "<dkim>fail</dkim>").replace("<result>pass</result>", "<result>fail</result>"),
     );
-    const week = weekOf(xml);
+    const week = await weekOf(xml);
     expect(week.ourMailFailing).toBe(1);
     expect(week.alarmRows[0].sender).toBe("ses");
   });
 
-  it("raises a new passing source for a selector of ours it does not know that passes", () => {
-    const week = weekOf(
+  it("raises a new passing source for a selector of ours it does not know that passes", async () => {
+    const week = await weekOf(
       onlyRecord(
         record({ policyDkim: "pass", policySpf: "fail", dkim: [{ domain: "diyaccounting.co.uk", selector: "newkey", result: "pass" }] }),
       ),
@@ -172,8 +179,8 @@ describe("dmarcReport alert rules", () => {
     expect(week.alarmRows[0].sender).toBe("other");
   });
 
-  it("raises nothing for a forged smtp selector that fails", () => {
-    const week = weekOf(
+  it("raises nothing for a forged smtp selector that fails", async () => {
+    const week = await weekOf(
       onlyRecord(
         record({ policyDkim: "fail", policySpf: "fail", dkim: [{ domain: "diyaccounting.co.uk", selector: "smtp", result: "fail" }] }),
       ),
@@ -182,22 +189,24 @@ describe("dmarcReport alert rules", () => {
     expect(week.ourMailFailing + week.newPassingSource).toBe(0);
   });
 
-  it("leaves out a report for another domain", () => {
-    const week = weekOf(onlyRecord(record({ policyDkim: "pass", policySpf: "pass" }), { domain: "example.com" }));
+  it("leaves out a report for another domain", async () => {
+    const week = await weekOf(onlyRecord(record({ policyDkim: "pass", policySpf: "pass" }), { domain: "example.com" }));
     expect(week.reportsRead).toBe(0);
     expect(week.newPassingSource).toBe(0);
   });
 
-  it("counts the same report id from the same reporter once", () => {
+  it("counts the same report id from the same reporter once", async () => {
     const xml = fixture("google-2026-12-03-all-pass.xml");
-    const week = weekOf(xml, xml);
+    const week = await weekOf(xml, xml);
     expect(week.reportsRead).toBe(1);
     expect(week.messages.ses).toBe(19);
   });
 
-  it("counts SES mail signed by amazonses.com alone as SES", () => {
-    const row = parseAggregateReport(
-      onlyRecord(record({ policyDkim: "fail", policySpf: "fail", dkim: [{ domain: "amazonses.com", selector: "x", result: "pass" }] })),
+  it("counts SES mail signed by amazonses.com alone as SES", async () => {
+    const row = (
+      await parseAggregateReport(
+        onlyRecord(record({ policyDkim: "fail", policySpf: "fail", dkim: [{ domain: "amazonses.com", selector: "x", result: "pass" }] })),
+      )
     ).rows[0];
     expect(classifyRow(row, SENDERS)).toBe("ses");
   });
@@ -210,14 +219,14 @@ describe("dmarcReport attachments", () => {
     ["google.com!diyaccounting.co.uk!1796256000!1796342399.zip", "application/zip", () => zipOf("report.xml", xml)],
     ["google.com!diyaccounting.co.uk!1796256000!1796342399.xml.gz", "application/gzip", () => zlib.gzipSync(xml)],
     ["seznam.cz!diyaccounting.co.uk!1796256000!1796342399.xml", "text/xml", () => Buffer.from(xml)],
-  ])("reads the report from a %s attachment", (name, contentType, bytesOf) => {
+  ])("reads the report from a %s attachment", async (name, contentType, bytesOf) => {
     const email = emailWith(name, contentType, bytesOf());
     const { xml: read, virusVerdict } = reportFromEmail(Buffer.from(email, "latin1"));
     expect(virusVerdict).toBe("PASS");
-    expect(parseAggregateReport(read)).toEqual(parseAggregateReport(xml));
+    expect(await parseAggregateReport(read)).toEqual(await parseAggregateReport(xml));
   });
 
-  it("reads a message whose whole body is the zip", () => {
+  it("reads a message whose whole body is the zip", async () => {
     const email = [
       "Content-Type: application/zip;",
       ' name="google.com!diyaccounting.co.uk!1!2.zip"',
@@ -225,20 +234,39 @@ describe("dmarcReport attachments", () => {
       "",
       zipOf("report.xml", xml).toString("base64"),
     ].join("\r\n");
-    expect(parseAggregateReport(reportFromEmail(email).xml).reportId).toBe("8597073967254743723");
+    expect((await parseAggregateReport(reportFromEmail(email).xml)).reportId).toBe("8597073967254743723");
   });
 
-  it("refuses a zip that inflates beyond the cap", () => {
+  it("refuses a zip that inflates beyond the cap", async () => {
     const big = "x".repeat(REPORT_MAX_BYTES + 1);
     expect(() => reportFromEmail(emailWith("big.zip", "application/zip", zipOf("report.xml", big)))).toThrow(RangeError);
   });
 
-  it("refuses a gzip that inflates beyond the cap", () => {
+  it("refuses a gzip that inflates beyond the cap", async () => {
     const big = "x".repeat(REPORT_MAX_BYTES + 1);
     expect(() => reportFromEmail(emailWith("big.xml.gz", "application/gzip", zlib.gzipSync(big)))).toThrow(RangeError);
   });
 
-  it("refuses a message with no report attachment", () => {
+  it("refuses a plain XML attachment larger than the cap", async () => {
+    const big = Buffer.from("x".repeat(REPORT_MAX_BYTES + 1));
+    expect(() => reportFromEmail(emailWith("big.xml", "text/xml", big))).toThrow(RangeError);
+  });
+
+  it("refuses an email larger than a report email can be before decoding it", async () => {
+    expect(() => reportFromEmail(Buffer.alloc(REPORT_EMAIL_MAX_BYTES + 1, 0x41))).toThrow(RangeError);
+  });
+
+  it("refuses a report that declares entities, so none can expand", async () => {
+    const entities = `<?xml version="1.0"?><!DOCTYPE f [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]><feedback><report_metadata><org_name>&b;</org_name></report_metadata></feedback>`;
+    await expect(parseAggregateReport(entities)).rejects.toThrow();
+  });
+
+  it("refuses a report that names an external entity", async () => {
+    const external = `<?xml version="1.0"?><!DOCTYPE f [<!ENTITY x SYSTEM "file:///etc/passwd">]><feedback><report_metadata><org_name>&x;</org_name></report_metadata></feedback>`;
+    await expect(parseAggregateReport(external)).rejects.toThrow();
+  });
+
+  it("refuses a message with no report attachment", async () => {
     expect(() => reportFromEmail("Subject: hello\r\nContent-Type: text/plain\r\n\r\nhello")).toThrow(/no DMARC report attachment/);
   });
 });

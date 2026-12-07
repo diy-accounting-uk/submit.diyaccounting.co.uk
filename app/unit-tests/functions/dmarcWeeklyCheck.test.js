@@ -5,7 +5,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runWeeklyCheck } from "@app/functions/ops/dmarcWeeklyCheck.js";
+import { runWeeklyCheck, weekWindow } from "@app/functions/ops/dmarcWeeklyCheck.js";
+import { REPORT_EMAIL_MAX_BYTES } from "@app/lib/dmarcReport.js";
 
 const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "dmarc-aggregate");
 const fixture = (name) => readFileSync(path.join(fixturesDir, name), "utf8");
@@ -102,6 +103,29 @@ describe("dmarcWeeklyCheck", () => {
     expect(result.spoofs).toBe(2);
   });
 
+  it("reads the 7 UTC days before the run's day, from the first millisecond to the last", async () => {
+    const s3 = s3Double({
+      "inbound/first": { modified: new Date("2026-11-30T00:00:00.000Z"), body: emailOf("google-2026-12-03-all-pass.xml") },
+      "inbound/last": { modified: new Date("2026-12-06T23:59:59.999Z"), body: emailOf("google-2026-11-17-spoof-forged-selector.xml") },
+      "inbound/run-day": { modified: new Date("2026-12-07T03:00:00.000Z"), body: emailOf("google-2026-11-10-spoof-spf-softfail.xml") },
+      "inbound/before": { modified: new Date("2026-11-29T23:59:59.999Z"), body: emailOf("google-2026-11-10-spoof-spf-softfail.xml") },
+    });
+    await runWeeklyCheck({ s3Client: s3, now: NOW });
+    expect(s3.gets).toEqual(["inbound/first", "inbound/last"]);
+  });
+
+  it("reads the same week when the run starts late or is retried later that day", () => {
+    const onTime = weekWindow(new Date("2026-12-07T07:00:00.000Z"));
+    expect(weekWindow(new Date("2026-12-07T07:00:42.000Z"))).toEqual(onTime);
+    expect(weekWindow(new Date("2026-12-07T13:15:00.000Z"))).toEqual(onTime);
+  });
+
+  it("starts each week where the last one ended", () => {
+    const last = weekWindow(new Date("2026-11-30T07:00:59.000Z"));
+    const next = weekWindow(new Date("2026-12-07T07:00:01.000Z"));
+    expect(next.from).toEqual(last.to);
+  });
+
   it("emits the three metrics, zeros included", async () => {
     const s3 = s3Double({
       "inbound/a": { modified: new Date(NOW.getTime() - DAY), body: emailOf("google-2026-12-03-all-pass.xml") },
@@ -125,9 +149,17 @@ describe("dmarcWeeklyCheck", () => {
     expect(s3.puts[0].Bucket).toBe("ci-env-dmarc-reports-367191799875");
     expect(s3.puts[0].Key).toBe("weekly/2026-12-07.json");
     const body = JSON.parse(s3.puts[0].Body);
-    expect(body.window).toEqual({ from: "2026-11-30T07:00:00.000Z", to: "2026-12-07T07:00:00.000Z" });
+    expect(body.window).toEqual({ from: "2026-11-30T00:00:00.000Z", to: "2026-12-07T00:00:00.000Z" });
     expect(body.spoofSources).toEqual(["192.0.2.10", "198.51.100.20"]);
     expect(body.alarmRows).toEqual([]);
+  });
+
+  it("lists an email too large to be a report as unreadable", async () => {
+    const s3 = s3Double({
+      "inbound/huge": { modified: new Date(NOW.getTime() - DAY), body: "x".repeat(REPORT_EMAIL_MAX_BYTES + 1) },
+    });
+    const result = await runWeeklyCheck({ s3Client: s3, now: NOW });
+    expect(result.unreadable).toEqual([{ key: "inbound/huge", error: expect.stringMatching(/larger than/) }]);
   });
 
   it("skips an email whose virus verdict is not PASS, and lists an unreadable one", async () => {

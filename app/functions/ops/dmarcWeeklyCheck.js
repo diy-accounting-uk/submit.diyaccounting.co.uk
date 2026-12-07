@@ -3,7 +3,7 @@
 
 // @capability OPS-219 Check the week's DMARC reports
 // - **Use when:** the weekly DMARC check needs a change, or a DMARC alarm fired and its weekly file must be read.
-// - **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 days before the run, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm and the spoof sources.
+// - **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 UTC days before the run's day, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm and the spoof sources.
 // - **Run:** no command; EmailStack's weekly schedule invokes it
 // - **Entry:** `app/functions/ops/dmarcWeeklyCheck.js:handler`
 // - **Files:** app/functions/ops/dmarcWeeklyCheck.js, app/unit-tests/functions/dmarcWeeklyCheck.test.js
@@ -38,11 +38,21 @@ function requiredEnv(name) {
 }
 
 /**
- * The keys under inbound/ whose LastModified falls in the 7 days before now.
+ * The 7 UTC days that end at the start of the run's UTC day. A run that starts late, or a retry
+ * hours later, reads the same week, so consecutive weekly runs meet with no gap and no overlap.
+ * @param {Date} now
+ * @returns {{from: Date, to: Date}}
+ */
+export function weekWindow(now) {
+  const to = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return { from: new Date(to - WINDOW_MS), to: new Date(to) };
+}
+
+/**
+ * The keys under inbound/ whose LastModified falls in the window.
  * @returns {Promise<string[]>}
  */
-export async function keysInWindow(s3Client, bucket, now) {
-  const from = now.getTime() - WINDOW_MS;
+export async function keysInWindow(s3Client, bucket, { from, to }) {
   const keys = [];
   let continuationToken;
   do {
@@ -51,7 +61,7 @@ export async function keysInWindow(s3Client, bucket, now) {
     );
     for (const object of page.Contents ?? []) {
       const modified = new Date(object.LastModified).getTime();
-      if (modified >= from && modified < now.getTime()) keys.push(object.Key);
+      if (modified >= from.getTime() && modified < to.getTime()) keys.push(object.Key);
     }
     continuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
   } while (continuationToken);
@@ -65,7 +75,7 @@ async function readReport(s3Client, bucket, key) {
     logger.warn({ message: "Skipping a DMARC report email whose virus verdict is not PASS", key, virusVerdict });
     return null;
   }
-  return parseAggregateReport(xml);
+  return await parseAggregateReport(xml);
 }
 
 /**
@@ -80,7 +90,8 @@ export async function runWeeklyCheck({ s3Client = getS3Client(), now = new Date(
     .map((selector) => selector.trim())
     .filter(Boolean);
 
-  const keys = await keysInWindow(s3Client, bucket, now);
+  const window = weekWindow(now);
+  const keys = await keysInWindow(s3Client, bucket, window);
   const reports = [];
   const unreadable = [];
   for (const key of keys) {
@@ -101,7 +112,7 @@ export async function runWeeklyCheck({ s3Client = getS3Client(), now = new Date(
   const runDate = now.toISOString().slice(0, 10);
   const weeklyKey = `${WEEKLY_PREFIX}${runDate}.json`;
   const summary = {
-    window: { from: new Date(now.getTime() - WINDOW_MS).toISOString(), to: now.toISOString() },
+    window: { from: window.from.toISOString(), to: window.to.toISOString() },
     emailsRead: keys.length,
     unreadable,
     ...week,
