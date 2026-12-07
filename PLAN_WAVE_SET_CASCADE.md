@@ -153,7 +153,7 @@ State: pending
 
 The three open decisions of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` (D1 the local filing tools in the plugin, D3 Node.js or a `.mcpb`, D4 the timing against OOS17's review; D2 is decided, ChatGPT stays hosted only), and:
 
-- **DR copy into prod.** A real disaster-recovery copy from the backup account into prod, or into a new prod account, needs `backup-copy-role` granted CopyIntoBackupVault on that account's primary vault and keys, and that vault's access and key policies to admit it. Today only ci's are (`BackupAccountAccessStack`, `BackupStack` `isCi`), because the drill never touches prod's vault (BackupStack's comment). Alternatives: extend both sides to prod so `dr-restore-from-backup-account.sh` runs end to end; or keep prod's vault closed, and the copy fails with AccessDenied until a DR event, when the grant is made by hand. Found by indigo's era1-fix (fedb2bc5a).
+- **DR copy into prod.** Decided (operator, 2026-12-07): extend both sides to prod. ERA1's batch grants `backup-copy-role` CopyIntoBackupVault on prod's primary vault and keys (`BackupAccountAccessStack`), and prod's vault access and key policies admit it (`BackupStack`, the `isCi` condition removed for this grant), so `dr-restore-from-backup-account.sh` runs end to end on prod. Found by indigo's era1-fix (fedb2bc5a).
 
 ## Gates
 
