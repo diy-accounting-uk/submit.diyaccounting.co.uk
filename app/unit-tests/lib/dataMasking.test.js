@@ -361,6 +361,26 @@ describe("lib/dataMasking", () => {
     ])("reduces %s", (path, template) => {
       expect(integrationPathTemplate(path)).toBe(template);
     });
+
+    test.each([
+      ["/self-employment", "/self-employment"],
+      ["/-abc", "/{id}"],
+      ["/abc-", "/{id}"],
+      ["/a--b", "/{id}"],
+      ["/v1.2.3", "/v1.2.3"],
+      ["/1.2", "/1.2"],
+      ["/1..2", "/{id}"],
+      ["/1.", "/{id}"],
+      ["/.1", "/{id}"],
+    ])("keeps only hyphenated words and versions: %s", (path, template) => {
+      expect(integrationPathTemplate(path)).toBe(template);
+    });
+
+    test("templates a long segment of near-matches quickly", () => {
+      const started = performance.now();
+      expect(integrationPathTemplate(`/${"a-".repeat(50000)}!/${"1.".repeat(50000)}!`)).toBe("/{id}/{id}");
+      expect(performance.now() - started).toBeLessThan(1000);
+    });
   });
 
   describe("stripePathTemplate", () => {
@@ -379,6 +399,20 @@ describe("lib/dataMasking", () => {
       expect(stripePathTemplate(path)).toBe(template);
     });
 
+    test.each([
+      ["/v1/a__b", "/v1/{id}"],
+      ["/v1/_ab", "/v1/{id}"],
+      ["/v1/ab_", "/v1/{id}"],
+    ])("templates an underscore word that is not lower-case words joined singly: %s", (path, template) => {
+      expect(stripePathTemplate(path)).toBe(template);
+    });
+
+    test("templates a long underscore segment quickly", () => {
+      const started = performance.now();
+      expect(stripePathTemplate(`/${"a_".repeat(50000)}!`)).toBe("/{id}");
+      expect(performance.now() - started).toBeLessThan(1000);
+    });
+
     test("leaves an HMRC path to integrationPathTemplate", () => {
       expect(integrationPathTemplate("/v1/payment_intents")).toBe("/v1/{id}");
     });
@@ -395,6 +429,12 @@ describe("lib/dataMasking", () => {
 
     test("reads no error number from a message with no error", () => {
       expect(govTalkSummary("<Number>12</Number>").errorNumber).toBeUndefined();
+    });
+
+    test("reads a long run of unclosed tags quickly", () => {
+      const started = performance.now();
+      expect(govTalkSummary(`<${"a".repeat(100000)}`.repeat(5)).errorNumber).toBeUndefined();
+      expect(performance.now() - started).toBeLessThan(1000);
     });
   });
 

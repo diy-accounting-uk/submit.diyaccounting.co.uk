@@ -34,6 +34,7 @@
 
   // "1 year", "6 months", "1 year 6 months", "7 days" from an ISO duration of years, months and days.
   function durationWords(isoDuration, { siteText }) {
+    // eslint-disable-next-line security/detect-unsafe-regex -- linear: each run of digits must end in its own letter, so no two groups compete for a digit
     const match = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?$/.exec(isoDuration || "");
     if (!match || !(match[1] || match[2] || match[3])) return null;
     const parts = [];

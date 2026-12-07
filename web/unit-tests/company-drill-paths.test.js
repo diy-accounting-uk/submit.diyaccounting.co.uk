@@ -74,6 +74,12 @@ describe("company drill-down addresses", () => {
     expect(paths.parseDrillPath("/companies-house/company")).toBeNull();
     expect(paths.parseDrillPath("/cy/index.html")).toBeNull();
   });
+
+  it("reads a long path of empty segments quickly", () => {
+    const started = performance.now();
+    expect(paths.parseDrillPath(`/companies-house/company/00000001${"/".repeat(100000)}x`).companyNumber).toBe("00000001");
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });
 
 describe("company number from a form's address", () => {

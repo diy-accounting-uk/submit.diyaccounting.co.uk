@@ -7,6 +7,7 @@
 // of capital after an allotment. A plain ES module, so the page and app/ both read it.
 
 const SCALE = 1_000_000n;
+// eslint-disable-next-line security/detect-unsafe-regex -- bounded: at most 20 digits and 6 decimals
 const DECIMAL = /^\d{1,20}(\.\d{1,6})?$/;
 
 /**

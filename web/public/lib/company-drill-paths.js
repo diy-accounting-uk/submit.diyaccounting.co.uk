@@ -41,7 +41,7 @@
    * @returns {null|{welsh: boolean, companyNumber: string, view: string, periodEnd?: string, filingId?: string, madeUpDate?: string, report?: string}}
    */
   function parseDrillPath(pathname) {
-    const match = String(pathname).match(/^(\/cy)?\/companies-house\/company\/([^/]+)((?:\/[^/]*)*)$/);
+    const match = String(pathname).match(/^(\/cy)?\/companies-house\/company\/([^/]+)(\/.*|)$/);
     if (!match) return null;
     const welsh = match[1] === "/cy";
     const companyNumber = normaliseCompanyNumber(decodeSegment(match[2]));

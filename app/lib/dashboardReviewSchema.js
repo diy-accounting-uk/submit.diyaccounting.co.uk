@@ -18,7 +18,7 @@ export const LISTS = ["improvement", "observation"];
 
 // Shapes that can carry data out or steer a reader: a link, an address, markup, a Markdown link or
 // image, a code span, a line break, an issuer hash, and the shape of a pass code.
-const FORBIDDEN_SHAPES = [/:\/\//, /www\./i, /\w@\w/, /[<>[\]`]/, /[\r\n]/, /[0-9a-f]{12,}/i, /\b[a-z]+(?:-[a-z]+){3}\b/];
+const FORBIDDEN_SHAPES = [/:\/\//, /www\./i, /\w@\w/, /[<>[\]`]/, /[\r\n]/, /[0-9a-f]{12,}/i, /\b[a-z]+-[a-z]+-[a-z]+-[a-z]+\b/];
 
 /**
  * A string that holds none of the forbidden shapes.
