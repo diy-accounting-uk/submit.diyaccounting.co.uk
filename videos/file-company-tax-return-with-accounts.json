@@ -454,6 +454,9 @@
           "scrollTo": "#previewView"
         },
         {
+          "action": "rest"
+        },
+        {
           "action": "point",
           "target": "#previewView h2",
           "scrollTo": "#previewView",

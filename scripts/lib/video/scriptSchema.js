@@ -43,6 +43,7 @@ const STEP_REQUIRED_FIELDS = {
   goto: ["url"],
   click: ["target"],
   point: ["target"],
+  rest: [],
   type: ["target", "text"],
   fill: ["target", "value"],
   press: ["key"],

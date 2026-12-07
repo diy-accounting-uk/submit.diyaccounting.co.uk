@@ -198,6 +198,8 @@ function describeStep(step, waitMs, values, now) {
       return `presses ${step.key}`;
     case "tab":
       return "moves focus with Tab";
+    case "rest":
+      return "moves the pointer off the content";
     case "select":
       return `selects "${step.value}" in ${describeTarget(step.target)}`;
     case "dropFile":
