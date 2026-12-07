@@ -26,6 +26,7 @@
 The operator decisions recorded in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
 
 ## Status
+Boarded on `NEXT.md` (operator, 2026-12-07): every row carries its `**Wave set**: cascade` label. ENG1 joins W2's gaap-finance batch after GAP11, because it changes the same engine files.
 
 defined 2026-12-01 (split from cairn); not started. It starts when the operator asks, and not before (operator, 2026-12-01). Work done ahead before that word, kept on the workers' branches: GAP6 (blizzard f075c9e91), ERA1 with era1-rest and era1-fix (indigo fedb2bc5a); GAP7 (blizzard) and GAP9 (dynamo) stopped part-built as wip.
 
@@ -83,7 +84,7 @@ State: not started (GAP6 built ahead, blizzard f075c9e91, router GREEN; GAP7 sto
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| gaap-finance | GAP9, then GAP10, then GAP11 | Sonnet | the W1 list, with `buildHirePurchase` in `app/lib/calculators/ltd.js`, `hpAgreements` in the book schema, and the hire purchase sheet of `Financialaccounts.xlsx` |
+| gaap-finance | GAP9, then GAP10, then GAP11, then ENG1 | Sonnet | the W1 list, with `buildHirePurchase` in `app/lib/calculators/ltd.js`, `hpAgreements` in the book schema, and the hire purchase sheet of `Financialaccounts.xlsx` |
 
 The rows of W1 and W2 share every engine file, so each wave is one batch in sequence.
 
