@@ -303,6 +303,9 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
       document.getElementById("formCompanyName").textContent = company.companyName;
       document.getElementById("formCompanyNumber").textContent = company.companyNumber;
     });
+    const addButton = await page.locator('[data-commitment-kind="financialCommitments"] .commitment-add').boundingBox();
+    const nextLabel = await page.locator('label[for="commitmentsCapitalDescription"]').boundingBox();
+    expect(nextLabel.y - (addButton.y + addButton.height)).toBeGreaterThanOrEqual(16);
     await screenshotAtBothWidths(page, "micro-commitments");
     await page.click("#previewBtn");
     await expect(page.locator("#previewView")).toBeVisible();

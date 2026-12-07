@@ -84,6 +84,21 @@ test.describe("account activity page", () => {
     await screenshotAll(page, "account-activity", "account-activity");
   });
 
+  test("an account with no activity shows the sentence and no table", async ({ page }) => {
+    await serveRealSite(page, {
+      signedIn: true,
+      apiHandler: (url) => {
+        if (url.pathname === "/api/v1/account/activity") return { activity: [], next: null };
+        if (url.pathname === "/api/v1/bundle") return { bundles: [], tokensRemaining: 0 };
+        return undefined;
+      },
+    });
+    await page.goto(`${SITE_ORIGIN}/account-activity.html`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#activityEmpty")).toHaveText("No account activity yet.");
+    await expect(page.locator("#activityTable")).toBeHidden();
+    await expect(page.getByRole("columnheader", { name: "When" })).toHaveCount(0);
+  });
+
   test("the Welsh copy names each entry in Welsh", async ({ page }) => {
     await openActivity(page, "cy/account-activity.html");
     const rows = page.locator("#activityTable tbody tr");

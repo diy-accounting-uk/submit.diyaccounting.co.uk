@@ -374,7 +374,7 @@ main ol.calendar {
 }
 
 /* The box around a wide table scrolls and takes focus, so the table inside it does not scroll again. */
-.table-scroll > table:not(.stacked-table) {
+.table-scroll > table:not(.stacked-table, [hidden]) {
   display: table;
   overflow: visible;
   background: none;

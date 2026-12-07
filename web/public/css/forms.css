@@ -14,7 +14,8 @@
   margin-bottom: var(--space-6);
 }
 
-.form-group {
+.form-group,
+.commitment-kind {
   margin-bottom: var(--space-5);
 }
 
