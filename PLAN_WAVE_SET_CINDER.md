@@ -24,8 +24,7 @@
 Scope (operator, 2026-12-06, asked as one question): "Own set, with W7": cinder carries W7's walkthrough frames and two fixes plus LOOK1's nine fixes and its look wave, for one ci set and one prod deploy; IAX7 and ISA8 run beside.
 
 ## Status
-
-merged 2026-12-07: PR #927 as e436c0865 after its ci proofs on ci-set1 (deploy 47775821462); `main`'s prod deploy 47795719800 is running; www PR #67 and root PR #58 are open; CWS3's ci proof found CWS3b, boarded. Boarded 2026-12-06; start condition held 2026-12-07: cairn is merged, live and proven, its alarms #924 and #926 investigated and closed, its four follow-ups (PIPE1, DSF2, DEP3, CWS4) in W1, and its dated checks moved out of the set to `NEXT.md`'s POST1, which runs beside (operator, 2026-12-07). Started 2026-12-07 by the operator's `/collab-loop cinder`.
+done 2026-12-07: PR #927 merged as e436c0865 and live as prod-e436c08 (`deploy.yml` 47795719800), www PR #67 (c460fe976) and root PR #58 (8041e74b4) merged and deployed. Proven on ci (ci-set1, deploy 47775821462): PIPE1, the ITSA `-ci` suites for IAX7 and ISA8, CWS1, LOOK1's pages; CWS3's breakdown came back empty and is CWS3b. Proven on prod: CTQ1 (CT34's ETS run 2 passed @ets-long-period), PIPE1, CWS4, DEP3 and WWW1 alerts fixed, DEP4's node 26 probes, LOOK1's pages. DSF2 failed its prod proof (destroy-prod 47804015520) and left the set as a row of its own. Candidate for the archive.
 
 ## The goal
 
