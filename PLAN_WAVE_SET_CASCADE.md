@@ -28,7 +28,7 @@ The operator decisions recorded in `../private.diyaccounting.co.uk/engineering/s
 ## Status
 Boarded on `NEXT.md` (operator, 2026-12-07): every row carries its `**Wave set**: cascade` label. ENG1 joins W2's gaap-finance batch after GAP11, because it changes the same engine files.
 
-defined 2026-12-01 (split from cairn); not started. It starts when the operator asks, and not before (operator, 2026-12-01). Work done ahead before that word, kept on the workers' branches: GAP6 (blizzard f075c9e91), ERA1 with era1-rest and era1-fix (indigo fedb2bc5a); GAP7 (blizzard) and GAP9 (dynamo) stopped part-built as wip.
+Defined 2026-12-01 (split from cairn); started 2026-12-07 (operator, `/collab-loop cascade`). Work done ahead before that word, kept on the workers' branches: GAP6 (blizzard f075c9e91), ERA1 with era1-rest and era1-fix (indigo fedb2bc5a); GAP7 (blizzard) and GAP9 (dynamo) stopped part-built as wip.
 
 ## The goal
 
@@ -41,12 +41,12 @@ Its rows are off `NEXT.md` (operator, 2026-12-01). Each row's brief is in "Row b
 | Repository | Rows | Count |
 |---|---|---|
 | spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11, WB1, WB2, WB3, ENG1 | 10 |
-| submit | ERA1, PII21, GAP17, GAP18, PII10, LPL1, LPL2, LPL3, LPL4, LPL5, LPL6, LPL7, LPL8, LPL9, LPL10, LPL12 | 16 |
+| submit | ERA1, PII21, LPL12, DSF3, GAP17, GAP18, PII10 | 7 |
 | root | DMARC1, DMARC2 (with its submit part) | 2 |
 
-**Beside:** CT36 (three prod screenshots and the plan's tick; private repository only, no pull request); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only); OLPL4 and OLPL11, the operator's steps of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md`.
+**Beside:** CT36 (three prod screenshots and the plan's tick; private repository only, no pull request); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only).
 
-The LPL rows were added on 2026-12-03 (operator); their briefs are in `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` "Task briefs".
+LPL12 was added on 2026-12-03 (operator); its brief is in `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` "Task briefs".
 
 Why each row is here and not in cairn:
 
@@ -60,7 +60,8 @@ Why each row is here and not in cairn:
 | GAP18 | not started; needs GAP11 (here) |
 | PII10 | not started; needs every GAP row and GAP17, GAP18 |
 | PII12c | not started; no pull request |
-| LPL1 to LPL12 | added 2026-12-03 (operator); not started |
+| LPL12 | added 2026-12-03 (operator); not started |
+| DSF3 | a board row in no set; it rides in this pull request so its fix needs no deploy of its own; its proof is the next ci and prod destroy |
 | WB1 to WB3 | added 2026-12-06 (operator) from `../REPORT_WORKBOOK_GENERATION_BREAKS_2026-12-06.md`; not started; OWB1, their Excel check, moved to `PLAN_WORKBOOK_INTEGRITY.md` (operator, 2026-12-07) |
 | CT36 | moved from `NEXT.md` by the operator (2026-12-07); its code is on `main` (cairn), only its evidence is open |
 
@@ -110,9 +111,9 @@ The wave branches live in this checkout as `claude/cascade-w01` and on, the firs
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| erasure | ERA1 | Sonnet | the erasure record in `scripts/delete-user-data.js`, `scripts/dr-restore-from-backup-account.sh`, `scripts/restore-dynamodb-pitr.sh`, `web/public/privacy.html`, a table in `DataStack.java` and `DataNames.java` if it needs one |
+| erasure | ERA1 | Sonnet | the erasure record in `scripts/delete-user-data.js`, `scripts/dr-restore-from-backup-account.sh`, `scripts/restore-dynamodb-pitr.sh`, `web/public/privacy.html`, `BackupAccountAccessStack.java` and `BackupStack.java` (the prod DR grant), a table in `DataStack.java` and `DataNames.java` if it needs one |
 | revisions-filed | PII21 | Sonnet | the filing record Submit writes to the book, the amend journeys' recording, `mcp/lib/book-tools.js` |
-| local-tools | LPL1, then LPL3 | Sonnet | `mcp/lib/server.js`, `mcp/bin/diya-submit-mcp.js`, a new `mcp/lib/local-book-tools.js`, `mcp/test/local-book-tools.test.js`, a tool-list test per mode |
+| destroy-order | DSF3 | Sonnet | `scripts/delete-deployment-stacks.sh`, `app/functions/infra/selfDestruct.js`, `app/unit-tests/scripts/deleteDeploymentStacks.test.js` |
 | hosted-adjust | LPL12 | Sonnet | `mcp/lib/hosted-write-tools.js`, `mcp/lib/hosted-tools.js` (`hostedToolNames`), `mcp/test/hosted-write-tools.test.js`, `mcp/test/hosted-tools.test.js` |
 
 State: not started (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasures` record, outside the backup plan, of hashed sub and date; both restore scripts re-erase each subject erased after the recovery point before traffic returns; the privacy sentence held to the scripts by test; npm test 17491, `mvnw verify` 613. `era1-rest` (c0bbc8a06): the cross-account restore script runs the same step; BackupStack selects the record and `delete-user-data.yml` copies it to the cross-account vault after each erasure; the DR script reads the newest copy under the backup account's role; no new IAM grant; npm test 17492, `mvnw verify` 613. `era1-fix` (fedb2bc5a): the DR script's copy starts in the backup account under `backup-copy-role` from the stacks' vault names into `<table>-restored`, with a dry run; `delete-user-data.js --restored-table` skips the subscriptions lookup when the target has no analytics lake; a dry-run test of both scripts; npm test 17498)
@@ -121,7 +122,6 @@ State: not started (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasure
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| local-history | LPL2 | Sonnet | `mcp/lib/local-book-tools.js`, the save path of `mcp/lib/book-tools.js` (after PII21), `mcp/test/local-book-tools.test.js` |
 | gaap-filed | GAP17, then GAP18 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `app/services/companiesHouseLastAccounts.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, both accounts pages, `web/public/widgets/books-import.js`, `mcp/lib/accounts-tools.js`, their tests |
 
 State: pending
@@ -131,27 +131,17 @@ State: pending
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | gaap-claim | PII10 | Sonnet | the accounts pages, `web/public/guide.html`, the MCP descriptions |
-| plugin-skills | LPL5, then LPL6 | Opus | `plugins/diya-submit/skills/`, `plugins/diya-submit-chatgpt/skills/`, `mcp/test/plugin.test.js` (the skill's tools) |
 
 State: pending
 
-**W4** (from W3's gated tip)
+**W4, the look wave** (from W3's gated tip)
 
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
-| plugins | LPL7, then LPL8, then LPL9, then LPL10 | Sonnet | `plugins/diya-submit/.mcp.json`, `plugins/diya-submit/.claude-plugin/plugin.json`, `plugins/diya-submit-chatgpt/mcp.json` and `plugin.json`, the plugin READMEs, `mcp/package.json` version, `mcp/README.md`, `web/public/mcp.html`, `mcp/test/plugin.test.js`, the install test |
+The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (PII10's claim, both accounts forms and the documents GAP17 and GAP18 fill from a book, the privacy page's restore sentence), `ui-ux-pro-max` on the guide's screenshots of those journeys, and each video whose page changed re-recorded, then published after the prod deploy.
 
 State: pending
 
-**W5, the look wave** (from W4's gated tip)
+## Decisions
 
-The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (PII10's claim, both accounts forms and the documents GAP17 and GAP18 fill from a book, the privacy page's restore sentence, `mcp.html`'s local server section), `ui-ux-pro-max` on the guide's screenshots of those journeys, and each video whose page changed re-recorded, then published after the prod deploy.
-
-State: pending
-
-## Open decisions, asked when the operator starts cascade
-
-The three open decisions of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` (D1 the local filing tools in the plugin, D3 Node.js or a `.mcpb`, D4 the timing against OOS17's review; D2 is decided, ChatGPT stays hosted only), and:
 
 - **DR copy into prod.** Decided (operator, 2026-12-07): extend both sides to prod. ERA1's batch grants `backup-copy-role` CopyIntoBackupVault on prod's primary vault and keys (`BackupAccountAccessStack`), and prod's vault access and key policies admit it (`BackupStack`, the `isCi` condition removed for this grant), so `dr-restore-from-backup-account.sh` runs end to end on prod. Found by indigo's era1-fix (fedb2bc5a).
 
@@ -169,12 +159,12 @@ The three open decisions of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` (D1 the local fil
 3. **Root push**, beside the spreadsheets push: push `claude/cascade-set` in `../root.diyaccounting.co.uk`, one pull request, `/watch`, `/auto-merge` with `--merge`; its `deploy.yml` updates the record. Proof: `dig +short TXT _dmarc.diyaccounting.co.uk` answers the new value, and the next Google aggregate report shows Google Workspace and Amazon SES still passing.
 4. **Submit push.** Read the ci slots, push `claude/cascade-set`, one pull request, `/watch`.
 5. **ci proofs** on the one ci set: GAP17 and PII10 (an accounts filing from a book with a provision, a long-term debtor, deferred tax and an intangible asset on the simulator lane, and the claim on ci); GAP18 (a rolled book fills both prior-year columns); PII21 (the amend journey records a revision); ERA1 (`restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent).
-6. **`/auto-merge`** with `--merge`; `main`'s deploy is the prod deploy. At once, push the tag `diya-submit-mcp-v<the version LPL7 pins>` on the merge commit, so `publish-mcp.yml` publishes the version that `sync-plugin-repo.yml` has just copied to `diy-accounting-uk/diya-submit-plugin`.
-7. **prod proofs:** PII10's claim on prod; CT36's three screenshots of the live pages; the accounts pages fill the new lines from a book; OLPL4, the operator's sign-in from the installed plugin, then LPL4; then OLPL11.
+6. **`/auto-merge`** with `--merge`; `main`'s deploy is the prod deploy.
+7. **prod proofs:** PII10's claim on prod; CT36's three screenshots of the live pages; the accounts pages fill the new lines from a book.
 
 ## When the set branch fails
 
-Push a prefix: the tip of the last wave whose gates passed. For submit, W1's tip carries ERA1, PII21, LPL1, LPL3 and LPL12; for spreadsheets, W1's tip carries GAP6 to GAP8.
+Push a prefix: the tip of the last wave whose gates passed. For submit, W1's tip carries ERA1, PII21, LPL12 and DSF3; for spreadsheets, W1's tip carries GAP6 to GAP8.
 
 ## Row briefs
 
