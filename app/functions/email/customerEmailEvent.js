@@ -3,7 +3,7 @@
 
 // app/functions/email/customerEmailEvent.js
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { publishActivityEvent, publishActivityFailureEvent } from "../../lib/activityAlert.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
 import { initializeSalt } from "../../services/subHasher.js";
@@ -36,7 +36,7 @@ function classify(message) {
  * SNS subscriber for the SES configuration set. It reads the event type and the mail tags only,
  * and never the recipient fields.
  */
-export async function handler(event) {
+async function handleInvocation(event) {
   await initializeSalt();
   for (const record of event.Records || []) {
     let message;
@@ -71,3 +71,5 @@ export async function handler(event) {
     });
   }
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

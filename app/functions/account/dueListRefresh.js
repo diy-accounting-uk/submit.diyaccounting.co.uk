@@ -22,7 +22,7 @@
 // Calls go one each 6 seconds, stop after 13 minutes and stop at once while a Companies House stop is
 // set; the next hour goes on from where this one ended.
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { getCompanyProfile } from "../companies-house/companiesHouseCompanyGet.js";
@@ -237,7 +237,9 @@ export async function refreshDueList({
   return outcome;
 }
 
-export async function handler() {
+async function handleInvocation() {
   await initializeSalt();
   return refreshDueList();
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

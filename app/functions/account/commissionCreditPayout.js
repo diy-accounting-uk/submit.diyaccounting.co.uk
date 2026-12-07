@@ -13,7 +13,7 @@
 
 // app/functions/account/commissionCreditPayout.js
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { validateEnv } from "../../lib/env.js";
 import { getStripeClient } from "../../lib/stripeClient.js";
 import { loadReferralConfig } from "../../services/referralConfig.js";
@@ -73,7 +73,7 @@ async function payLine({ stripe, line, referrerHash, customerId, now }) {
   return markLinePaid(line, { now, fields: { balanceTransactionId: transaction.id, shortfallPence } });
 }
 
-export async function handler() {
+async function handleInvocation() {
   validateEnv(["COMMISSIONS_DYNAMODB_TABLE_NAME", "BUNDLE_DYNAMODB_TABLE_NAME"]);
 
   const config = loadReferralConfig();
@@ -144,3 +144,5 @@ export async function handler() {
   logger.info({ message: "Commission credit payout finished", ...summary });
   return summary;
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

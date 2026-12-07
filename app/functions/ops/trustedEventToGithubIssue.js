@@ -16,7 +16,7 @@
 // Env-level Lambda that opens issues in the private repository for facts from trusted sources.
 // It picks one mode from the shape of the event and throws on any other shape.
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { getInstallationAccessToken } from "../../lib/githubAppToken.js";
 import { withSecretRetry } from "../../lib/cachedSecret.js";
 import { getGitHubIssue } from "../../lib/githubIssueApi.js";
@@ -152,7 +152,7 @@ async function handleVerify(event) {
  * @param {Object} event - an EventBridge event, an SNS event, {read:"deadlines"} or {verify:{issueNumber}}
  * @param {Object} lambdaContext - the Lambda context; its function ARN names the account
  */
-export async function handler(event, lambdaContext) {
+async function handleInvocation(event, lambdaContext) {
   if (event?.verify?.issueNumber !== undefined) {
     return handleVerify(event);
   }
@@ -177,3 +177,5 @@ export async function handler(event, lambdaContext) {
   if (isSns) return handleSns(event, base);
   return handleDeadlineRead(base);
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

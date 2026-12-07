@@ -28,7 +28,7 @@
 
 import { gunzipSync } from "zlib";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { openOrExtendBurstWindow } from "../../data/dynamoDbWafScanBurstRepository.js";
 
 const logger = createLogger({ source: "app/functions/security/wafScanDetect.js" });
@@ -152,7 +152,7 @@ function durationSuffix(group) {
  * @param {{awslogs: {data: string}}} event
  * @returns {Promise<{published: number}>}
  */
-export async function handler(event) {
+async function handleInvocation(event) {
   const deployment = process.env.DEPLOYMENT_NAME ?? process.env.ENVIRONMENT_NAME ?? "unknown";
 
   const payload = decodeSubscriptionPayload(event.awslogs.data);
@@ -191,3 +191,5 @@ export async function handler(event) {
 
   return { published };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

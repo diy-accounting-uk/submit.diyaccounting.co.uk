@@ -33,7 +33,7 @@ import {
   BatchCreatePartitionCommand,
 } from "@aws-sdk/client-glue";
 import { S3Client, ListObjectsV2Command } from "@aws-sdk/client-s3";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 
 const logger = createLogger({ source: "app/functions/analytics/dataQualityRun.js" });
 
@@ -342,7 +342,7 @@ export function buildEvaluationRunParams(config) {
  *
  * @returns {Promise<{runIds: Record<string, string>}>}
  */
-export async function handler() {
+async function handleInvocation() {
   const sharedConfig = readConfig();
 
   const runIds = {};
@@ -374,3 +374,5 @@ export async function handler() {
 
   return { runIds };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

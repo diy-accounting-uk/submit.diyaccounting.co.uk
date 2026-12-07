@@ -21,11 +21,11 @@
 // The live chat gets a few customer events and any customer event that failed.
 
 import { SSMClient } from "@aws-sdk/client-ssm";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { alarmDeploymentSlug, resolveAlarmEnv } from "../../lib/alarmName.js";
 import { isDeploymentSilenced } from "../../lib/alarmSilence.js";
 import { readSecret, refreshAfterAuthFailure } from "../../lib/cachedSecret.js";
-import { breakdownForAlarmEvent, renderBreakdownForTelegram } from "../../lib/alarmBreakdown.js";
+import { breakdownForAlarmEvent, renderBreakdownForTelegram, settleDeadlineFor } from "../../lib/alarmBreakdown.js";
 
 const logger = createLogger({ source: "app/functions/ops/activityTelegramForwarder.js" });
 
@@ -270,7 +270,7 @@ export function resolveEventDetail(event) {
  * Handles both custom ActivityEvent events (from custom bus) and
  * raw AWS service events (CloudFormation, CloudWatch from default bus).
  */
-export async function handler(event) {
+async function handleInvocation(event, lambdaContext) {
   if (event.source === "aws.cloudwatch") {
     const alarmName = event.detail?.alarmName || "unknown";
     const deployment = alarmDeploymentSlug(alarmName);
@@ -283,7 +283,9 @@ export async function handler(event) {
 
   const detail = resolveEventDetail(event);
   if (event.source === "aws.cloudwatch") {
-    const breakdownLines = renderBreakdownForTelegram(await breakdownForAlarmEvent(event));
+    const breakdownLines = renderBreakdownForTelegram(
+      await breakdownForAlarmEvent(event, { settleDeadlineMs: settleDeadlineFor(lambdaContext) }),
+    );
     if (breakdownLines.length > 0) detail.summary = [detail.summary, ...breakdownLines].join("\n");
   }
 
@@ -333,3 +335,5 @@ export async function handler(event) {
     }
   }
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

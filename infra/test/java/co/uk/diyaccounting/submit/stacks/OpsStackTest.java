@@ -275,6 +275,13 @@ class OpsStackTest {
         assertTrue(String.valueOf(query.get("Resource")).contains("log-group:/aws/lambda/prod-*"));
         // EdgeStack's alarm events arrive from us-east-1, where its functions log.
         assertTrue(String.valueOf(query.get("Resource")).contains("arn:aws:logs:us-east-1:"));
+
+        Map<String, Object> count = findPolicyStatementsContainingSid(template, "ReadAlarmWindowErrorCount").stream()
+                .filter(s -> "ReadAlarmWindowErrorCount".equals(s.get("Sid")))
+                .findFirst()
+                .orElseThrow();
+        assertEquals("cloudwatch:GetMetricData", count.get("Action"));
+        assertEquals("*", count.get("Resource"));
     }
 
     @Test

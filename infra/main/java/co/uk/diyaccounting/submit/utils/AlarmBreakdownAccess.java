@@ -14,7 +14,8 @@ import software.amazon.awscdk.services.lambda.IFunction;
 /**
  * Lets an alarm handler read which functions behind a stack's error alarm logged the errors
  * (app/lib/alarmBreakdown.js): the metric filters that feed the alarm's metric name the log
- * groups, and a Logs Insights query over those groups for the alarm's window reads the error lines.
+ * groups, a Logs Insights query over those groups for the alarm's window reads the error lines,
+ * and the alarm metric's Sum for the window says how many lines the query should find.
  */
 public final class AlarmBreakdownAccess {
 
@@ -29,6 +30,14 @@ public final class AlarmBreakdownAccess {
                 .sid("ReadAlarmMetricFiltersAndQueryResults")
                 .effect(Effect.ALLOW)
                 .actions(List.of("logs:DescribeMetricFilters", "logs:GetQueryResults", "logs:StopQuery"))
+                .resources(List.of("*"))
+                .build());
+        // The breakdown reads the alarm window's error count, the Sum of the alarm's metric, and
+        // queries again until the logs hold that many lines. GetMetricData takes no resource ARN.
+        function.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReadAlarmWindowErrorCount")
+                .effect(Effect.ALLOW)
+                .actions(List.of("cloudwatch:GetMetricData"))
                 .resources(List.of("*"))
                 .build());
         // EdgeStack's functions log in us-east-1 and its alarm events are forwarded to this region

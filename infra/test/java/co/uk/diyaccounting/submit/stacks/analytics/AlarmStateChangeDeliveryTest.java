@@ -184,8 +184,8 @@ class AlarmStateChangeDeliveryTest {
      * Mirrors the check {@code SubmitEnvironmentCdkResourceTest.assertNoUnscopedIamResources}
      * runs over the whole environment: no inline policy statement in this construct grants on
      * every resource, except the X-Ray actions the shared {@code Lambda} construct always adds,
-     * and the metric filter lookup by metric name and the query result reads of the alarm
-     * breakdown, none of which names a log group.
+     * and the metric filter lookup by metric name, the query result reads and the metric data read of
+     * the alarm breakdown, none of which takes a resource ARN.
      */
     @Test
     void noIamPolicyStatementGrantsOnEveryResource() {
@@ -217,7 +217,11 @@ class AlarmStateChangeDeliveryTest {
         return !actions.isEmpty()
                 && actions.stream()
                         .allMatch(a -> String.valueOf(a).startsWith("xray:")
-                                || List.of("logs:DescribeMetricFilters", "logs:GetQueryResults", "logs:StopQuery")
+                                || List.of(
+                                                "logs:DescribeMetricFilters",
+                                                "logs:GetQueryResults",
+                                                "logs:StopQuery",
+                                                "cloudwatch:GetMetricData")
                                         .contains(String.valueOf(a)));
     }
 }

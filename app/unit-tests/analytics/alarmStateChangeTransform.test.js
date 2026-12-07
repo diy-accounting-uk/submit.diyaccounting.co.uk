@@ -3,6 +3,20 @@
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 
+// The breakdown reads the alarm window's error count from CloudWatch; with no count it queries once.
+vi.mock("@aws-sdk/client-cloudwatch", () => ({
+  CloudWatchClient: class {
+    async send() {
+      return {};
+    }
+  },
+  GetMetricDataCommand: class {
+    constructor(input) {
+      this.input = input;
+    }
+  },
+}));
+
 const mockLogsSend = vi.fn();
 vi.mock("@aws-sdk/client-cloudwatch-logs", () => {
   const command = (name) =>

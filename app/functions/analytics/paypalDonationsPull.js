@@ -23,7 +23,7 @@
 import { gzipSync } from "zlib";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { SecretsManagerClient, GetSecretValueCommand } from "@aws-sdk/client-secrets-manager";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { recentPullDays } from "../../lib/dateUtils.js";
 import {
   PayPalDataNotAvailableError,
@@ -209,7 +209,7 @@ export function daysOf(event) {
  *   yesterday and today so far; `from` and `to` (inclusive, at most 93 days) backfill a range.
  * @returns {Promise<{days: Array<{date: string, key: string|null, count: number, skipped?: boolean}>}>}
  */
-export async function handler(event = {}) {
+async function handleInvocation(event = {}) {
   const bucket = requireEnv("ANALYTICS_LAKE_BUCKET_NAME");
   const clientIdSecretId = requireEnv("PAYPAL_CLIENT_ID_SECRET_ID");
   const clientSecretSecretId = requireEnv("PAYPAL_CLIENT_SECRET_SECRET_ID");
@@ -254,3 +254,5 @@ export async function handler(event = {}) {
   }
   return { days: results };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

@@ -13,7 +13,7 @@
 
 // app/functions/account/commissionCashPayout.js
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { validateEnv } from "../../lib/env.js";
 import { getStripeClient } from "../../lib/stripeClient.js";
 import { taxYearOf } from "../../lib/ukTaxYear.js";
@@ -154,7 +154,7 @@ async function payAffiliate({ config, referrerHash, lineSks, month, taxYear, now
   return "paid";
 }
 
-export async function handler() {
+async function handleInvocation() {
   validateEnv(["COMMISSIONS_DYNAMODB_TABLE_NAME", "PASSES_DYNAMODB_TABLE_NAME"]);
 
   const config = loadReferralConfig();
@@ -209,3 +209,5 @@ export async function handler() {
   logger.info({ message: "Commission cash payout finished", ...summary });
   return summary;
 }
+
+export const handler = withLambdaRequestId(handleInvocation);
