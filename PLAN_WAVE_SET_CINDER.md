@@ -25,7 +25,7 @@ Scope (operator, 2026-12-06, asked as one question): "Own set, with W7": cinder 
 
 ## Status
 
-boarded 2026-12-06; starts when all of cairn is done (the CAIRN row on `NEXT.md`: its COST5 recount after 2026-12-07 23:00Z, its day-three checks from 2026-12-09 and DRV1's nightly run), cairn's alarms are investigated (#924 and #926 closed 2026-12-06 with their evidence) and every follow-up is a cinder row (operator, 2026-12-06). The prod proofs' four faults are cinder's PIPE1, DSF2, DEP3 and CWS4.
+boarded 2026-12-06; start condition held 2026-12-07: cairn is merged, live and proven, its alarms #924 and #926 investigated and closed, its four follow-ups (PIPE1, DSF2, DEP3, CWS4) in W1, and its dated checks moved out of the set to `NEXT.md`'s POST1, which runs beside (operator, 2026-12-07).
 
 ## The goal
 

@@ -44,7 +44,7 @@
 
 ## Status
 
-Merged: submit PR #919 as 0f481d0ff (2026-12-06), after every gate on the set head and the ci proofs on ci-set1; spreadsheets PR #237 (c0f24c9be); the archive PR #45. Open: the prod proofs, the day-three cost checks, the two proofs that need the next ci set, and W7's static content, all on `NEXT.md`'s CAIRN row; CT34's three ETS runs; PORT2 (MacPorts review); COST7f.
+Done: submit PR #919 (0f481d0ff) live as prod-0f481d0 and proven on 2026-12-06; spreadsheets PR #237; the archive PR #45. Its follow-ups are wave set cinder's PIPE1, DSF2, DEP3, CWS4 and W7's landing; its dated checks are `NEXT.md`'s POST1 outside any set (operator, 2026-12-07); CT34's ETS runs, PORT2 and COST7f continue as rows of their own.
 
 ## The goal
 
