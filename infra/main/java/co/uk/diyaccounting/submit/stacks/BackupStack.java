@@ -241,9 +241,22 @@ public class BackupStack extends Stack {
                 .sid("AllowBackupAccountCopyRoleToEncrypt")
                 .effect(Effect.ALLOW)
                 .principals(List.of(new AccountPrincipal(BACKUP_ACCOUNT_COPY_ROLE_ACCOUNT_ID)))
-                .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"))
+                .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"))
                 .resources(List.of("*"))
                 .conditions(Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN)))
+                .build());
+        // The grant AWS Backup asks for when the copy lands is allowed only for AWS Backup itself.
+        this.backupKmsKey.addToResourcePolicy(PolicyStatement.Builder.create()
+                .sid("AllowBackupAccountCopyRoleToGrantForBackup")
+                .effect(Effect.ALLOW)
+                .principals(List.of(new AccountPrincipal(BACKUP_ACCOUNT_COPY_ROLE_ACCOUNT_ID)))
+                .actions(List.of("kms:CreateGrant"))
+                .resources(List.of("*"))
+                .conditions(Map.of(
+                        "ArnEquals",
+                        Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN),
+                        "Bool",
+                        Map.of("kms:GrantIsForAWSResource", "true")))
                 .build());
 
         // ============================================================================

@@ -209,7 +209,7 @@ class SubmitBackupAccountCdkResourceTest {
                 "Effect",
                 "Allow",
                 "Action",
-                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"),
+                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"),
                 "Resource",
                 "arn:aws:kms:eu-west-2:972912397388:key/*",
                 "Condition",
@@ -265,8 +265,38 @@ class SubmitBackupAccountCdkResourceTest {
         assertEquals(
                 Map.of(
                         "EncryptIntoCiVaultKey", List.of("alias/ci-env-backup"),
-                        "EncryptIntoProdVaultKey", List.of("alias/prod-env-backup")),
+                        "GrantOnCiVaultKeyForBackup", List.of("alias/ci-env-backup"),
+                        "EncryptIntoProdVaultKey", List.of("alias/prod-env-backup"),
+                        "GrantOnProdVaultKeyForBackup", List.of("alias/prod-env-backup")),
                 aliases);
+    }
+
+    @Test
+    void theCopyRoleCreatesGrantsOnTheEnvironmentKeysOnlyForAwsBackup() {
+        Template template = synthAccessStack();
+
+        var copyRolePolicy = template.findResources("AWS::IAM::Policy").values().stream()
+                .filter(policy -> policy.toString().contains("EncryptIntoCiVaultKey"))
+                .findFirst()
+                .orElseThrow();
+        @SuppressWarnings("unchecked")
+        var statements = (List<Map<String, Object>>)
+                ((Map<String, Object>) ((Map<String, Object>) copyRolePolicy.get("Properties")).get("PolicyDocument"))
+                        .get("Statement");
+        var granting = new java.util.ArrayList<String>();
+        for (var statement : statements) {
+            var actions = statement.get("Action");
+            boolean createsGrant = actions instanceof List<?> list
+                    ? list.contains("kms:CreateGrant")
+                    : "kms:CreateGrant".equals(actions);
+            if (!createsGrant || !String.valueOf(statement.get("Resource")).endsWith(":key/*")) continue;
+            granting.add(String.valueOf(statement.get("Sid")));
+            assertEquals("kms:CreateGrant", actions, String.valueOf(statement.get("Sid")));
+            @SuppressWarnings("unchecked")
+            var condition = (Map<String, Map<String, Object>>) statement.get("Condition");
+            assertEquals(Map.of("kms:GrantIsForAWSResource", "true"), condition.get("Bool"));
+        }
+        assertEquals(List.of("GrantOnCiVaultKeyForBackup", "GrantOnProdVaultKeyForBackup"), granting);
     }
 
     @Test

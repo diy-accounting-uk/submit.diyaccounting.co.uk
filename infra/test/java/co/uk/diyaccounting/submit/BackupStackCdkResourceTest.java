@@ -246,14 +246,15 @@ class BackupStackCdkResourceTest {
                 "Principal",
                 Map.of("AWS", accountRootPrincipal("914216784828")),
                 "Action",
-                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"),
+                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"),
                 "Condition",
                 Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN))));
         template.hasResourceProperties(
                 "AWS::KMS::Key",
                 Match.objectLike(Map.of(
                         "KeyPolicy",
-                        Match.objectLike(Map.of("Statement", Match.arrayWith(List.of(encryptStatement)))))));
+                        Match.objectLike(Map.of(
+                                "Statement", Match.arrayWith(List.of(encryptStatement, grantForBackupStatement())))))));
         template.hasResourceProperties("AWS::KMS::Alias", Match.objectLike(Map.of("AliasName", "alias/ci-env-backup")));
     }
 
@@ -288,15 +289,35 @@ class BackupStackCdkResourceTest {
                 "Principal",
                 Map.of("AWS", accountRootPrincipal("914216784828")),
                 "Action",
-                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"),
+                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"),
                 "Condition",
                 Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN))));
         template.hasResourceProperties(
                 "AWS::KMS::Key",
                 Match.objectLike(Map.of(
                         "KeyPolicy",
-                        Match.objectLike(Map.of("Statement", Match.arrayWith(List.of(encryptStatement)))))));
+                        Match.objectLike(Map.of(
+                                "Statement", Match.arrayWith(List.of(encryptStatement, grantForBackupStatement())))))));
         template.hasResourceProperties(
                 "AWS::KMS::Alias", Match.objectLike(Map.of("AliasName", "alias/prod-env-backup")));
+    }
+
+    /** The copy role may create a grant on the key only for AWS Backup itself. */
+    private static Matcher grantForBackupStatement() {
+        return Match.objectLike(Map.of(
+                "Sid",
+                "AllowBackupAccountCopyRoleToGrantForBackup",
+                "Effect",
+                "Allow",
+                "Principal",
+                Map.of("AWS", accountRootPrincipal("914216784828")),
+                "Action",
+                "kms:CreateGrant",
+                "Condition",
+                Map.of(
+                        "ArnEquals",
+                        Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN),
+                        "Bool",
+                        Map.of("kms:GrantIsForAWSResource", "true"))));
     }
 }

@@ -22,12 +22,26 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TABLE_NAME="$1"
-RESTORE_DATETIME="$2"
-TARGET_TABLE="${3:-${TABLE_NAME}-restored}"
+# --no-erasure-record restores even when the erasure record began after the restore time or does
+# not exist; erasures-since.js then warns who is not erased again and for which time range.
+NO_ERASURE_RECORD=""
+POSITIONAL=()
+for ARG in "$@"; do
+    if [ "$ARG" = "--no-erasure-record" ]; then
+        NO_ERASURE_RECORD="--no-erasure-record"
+    else
+        POSITIONAL+=("$ARG")
+    fi
+done
+TABLE_NAME="${POSITIONAL[0]:-}"
+RESTORE_DATETIME="${POSITIONAL[1]:-}"
+TARGET_TABLE="${POSITIONAL[2]:-${TABLE_NAME}-restored}"
 
 if [ -z "$TABLE_NAME" ] || [ -z "$RESTORE_DATETIME" ]; then
-    echo "Usage: $0 <table-name> <restore-datetime> [target-table-name]"
+    echo "Usage: $0 [--no-erasure-record] <table-name> <restore-datetime> [target-table-name]"
+    echo ""
+    echo "--no-erasure-record  restore even when the erasure record cannot name everyone erased since the"
+    echo "                     restore time; a warning names who is not erased again and the time range"
     echo ""
     echo "Example: $0 prod-submit-receipts '2026-01-08T12:00:00Z'"
     exit 1
@@ -75,7 +89,7 @@ done
 # recovery point: the erasure record (<env>-env-erasures) is never restored, so it holds them.
 ENVIRONMENT_NAME="${TABLE_NAME%%-env-*}"
 ERASED_FILE="$(mktemp)"
-node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RESTORE_DATETIME" > "$ERASED_FILE"
+node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RESTORE_DATETIME" $NO_ERASURE_RECORD > "$ERASED_FILE"
 ERASED_COUNT=$(grep -c . "$ERASED_FILE" || true)
 echo "Erased after $RESTORE_DATETIME: $ERASED_COUNT"
 while IFS= read -r HASHED_SUB; do

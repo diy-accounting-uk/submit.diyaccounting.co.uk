@@ -13,7 +13,7 @@
 #
 # Usage:
 #   ./scripts/aws-accounts/restore-tables-from-backup.sh \
-#     --source-profile diya-management --target-profile diya-submit-prod [--env prod] [--dry-run]
+#     --source-profile diya-management --target-profile diya-submit-prod [--env prod] [--dry-run] [--no-erasure-record]
 #
 # Prerequisites:
 #   - AWS CLI v2 configured with SSO profiles (aws sso login --sso-session diyaccounting)
@@ -38,6 +38,7 @@ TARGET_PROFILE=""
 ENV="prod"
 REGION="${AWS_REGION:-eu-west-2}"
 DRY_RUN=false
+NO_ERASURE_RECORD=""
 BATCH_SIZE=25
 
 # Critical tables to copy (plan step 1.4.17)
@@ -79,8 +80,12 @@ while [[ $# -gt 0 ]]; do
       DRY_RUN=true
       shift
       ;;
+    --no-erasure-record)
+      NO_ERASURE_RECORD="--no-erasure-record"
+      shift
+      ;;
     --help|-h)
-      echo "Usage: $0 --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run]"
+      echo "Usage: $0 --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run] [--no-erasure-record]"
       echo ""
       echo "Copies DynamoDB table data from source account to target account."
       echo "Target tables must already exist (created by DataStack deployment)."
@@ -92,6 +97,8 @@ while [[ $# -gt 0 ]]; do
       echo "Options:"
       echo "  --env <name>    Environment name (default: prod)"
       echo "  --dry-run       Show what would be copied without writing"
+      echo "  --no-erasure-record  Copy even when the source's erasure record cannot name everyone erased"
+      echo "                  since the copy began; a warning names who is not erased again and the time range"
       echo ""
       echo "Tables copied (critical data):"
       echo "  {env}-env-receipts            HMRC submission receipts (7-year retention)"
@@ -340,7 +347,7 @@ echo ""
 echo -e "${CYAN}--- Erasures since ${COPY_STARTED_AT} ---${NC}"
 ERASED_FILE="$(mktemp)"
 AWS_PROFILE="${SOURCE_PROFILE}" AWS_REGION="${REGION}" \
-  node "${SCRIPT_DIR}/../erasures-since.js" "${ENV}" "${COPY_STARTED_AT}" > "${ERASED_FILE}"
+  node "${SCRIPT_DIR}/../erasures-since.js" "${ENV}" "${COPY_STARTED_AT}" ${NO_ERASURE_RECORD} > "${ERASED_FILE}"
 ERASED_COUNT=$(grep -c . "${ERASED_FILE}" || true)
 echo "  Erased since the copy began: ${ERASED_COUNT}"
 if [[ "${DRY_RUN}" == "true" ]]; then

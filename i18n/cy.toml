@@ -35990,9 +35990,9 @@ cy = '''Mae mynediad a roddwch i gynorthwyydd yn dod i ben ohono’i hun ar ôl 
 
 # == The privacy notice: what a restore from a backup does ==
 
-[strings."privacy.deletion-removes-your-data-from-the-c67281"]
-hash = "c67281405e60"
-cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Dim ond i adfer y gwasanaeth ar ôl methiant y byddwn yn adfer o gopi wrth gefn, a chyn i’r data a adferwyd gael ei ddefnyddio rydym yn dileu eto ddata unrhyw un a gafodd ei ddileu ers gwneud y copi wrth gefn hwnnw. I wneud hyn rydym yn cadw cofnod o bob dileu: cod unffordd ar gyfer eich cyfrif a’r dyddiad, dim byd arall, a gedwir am 2,600 diwrnod, y tu hwnt i’r amser y daw’r copi wrth gefn hynaf i ben. Mae copi o’r cofnod yn mynd i’n cyfrif wrth gefn ar wahân pan fyddwch yn cael eich dileu, fel ei fod yn para y tu hwnt i golli’r prif gyfrif.'''
+[strings."privacy.deletion-removes-your-data-from-the-75caa4"]
+hash = "75caa4ff88df"
+cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Dim ond i adfer y gwasanaeth ar ôl methiant y byddwn yn adfer o gopi wrth gefn, a chyn i’r data a adferwyd gael ei ddefnyddio rydym yn dileu eto ddata unrhyw un a gafodd ei ddileu ers gwneud y copi wrth gefn hwnnw. I wneud hyn rydym yn cadw cofnod o bob dileu: cod unffordd ar gyfer eich cyfrif a’r dyddiad, dim byd arall, a gedwir am 2,600 diwrnod, y tu hwnt i’r amser y daw’r copi wrth gefn hynaf i ben. Mae copi o’r cofnod yn mynd i’n cyfrif wrth gefn ar wahân pan fyddwch yn cael eich dileu, fel ei fod yn para y tu hwnt i golli’r prif gyfrif. Mae tri achos y tu allan i hyn: copi wrth gefn a wnaed cyn i’r cofnod ddechrau, dileu a wnaed ar ôl i’r copi diweddaraf o’r cofnod gyrraedd y cyfrif wrth gefn, os collir y prif gyfrif, a manylion eich tanysgrifiad, os byddwn yn ailadeiladu’r gwasanaeth mewn cyfrif newydd. Os daw eich data yn ôl yn un o’r achosion hyn, gofynnwch i ni a byddwn yn ei ddileu eto.'''
 
 [strings."privacy.our-lawful-basis-for-backups-is-c452a4"]
 hash = "c452a41024e4"

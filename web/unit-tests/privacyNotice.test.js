@@ -46,6 +46,12 @@ describe("the privacy notice", () => {
       "A copy of the record goes to our separate backup account when you are erased, so it outlasts the loss of the main one.",
     );
     expect(notice).toContain(
+      "Three cases fall outside this: a backup made before the record began, an erasure made after the newest copy of the record reached the backup account, if the main account is lost, and your subscription details, if we rebuild the service in a new account. If your data comes back in one of these cases, ask us and we delete it again.",
+    );
+    expect(read("scripts/erasures-since.js")).toContain("--no-erasure-record");
+    expect(read("scripts/delete-user-data.js")).toContain('skipped: "no lake in this account"');
+    expect(pageText("web/public/cy/privacy.html")).toContain("Mae tri achos y tu allan i hyn");
+    expect(notice).toContain(
       "before the restored data is used we delete again the data of anyone erased since that backup was made. For this we keep a record of each erasure: a one-way code for your account and the date, nothing else, kept for 2,600 days, past the time the oldest backup ages out.",
     );
   });

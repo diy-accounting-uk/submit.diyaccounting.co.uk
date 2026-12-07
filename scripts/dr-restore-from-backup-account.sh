@@ -5,7 +5,7 @@
 # @capability OPS-109 Disaster-recovery restore into a new prod account
 # - **Use when:** a full disaster-recovery drill needs a new prod AWS account restored from the backup account's vault.
 # - **Does:** dr-restore-from-backup-account.sh copies a recovery point out of the backup account's vault into the new account's primary vault, starting the copy in the backup account as AWS Backup requires, then restores it there beside the live table. Every vault name comes from the stacks' outputs. Before traffic returns it deletes again the data of anyone erased after the recovery point, from the erasure record (erasures-since.js, delete-user-data.js --restored-table). --dry-run prints the plan and writes nothing. restore-tables-from-backup.sh copies DynamoDB table data cross-account by scan and batch-write-item.
-# - **Run:** `BACKUP_PROFILE=<backup-account-profile> ./scripts/dr-restore-from-backup-account.sh [--dry-run] <new-account-id> <backup-account-id> [restore-point] [region]`; `./scripts/aws-accounts/restore-tables-from-backup.sh --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run]`
+# - **Run:** `BACKUP_PROFILE=<backup-account-profile> ./scripts/dr-restore-from-backup-account.sh [--dry-run] [--no-erasure-record] <new-account-id> <backup-account-id> [restore-point] [region]`; `./scripts/aws-accounts/restore-tables-from-backup.sh --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run] [--no-erasure-record]`
 # - **Entry:** `scripts/dr-restore-from-backup-account.sh`; `scripts/aws-accounts/restore-tables-from-backup.sh`
 # - **Files:** scripts/dr-restore-from-backup-account.sh, scripts/aws-accounts/restore-tables-from-backup.sh, scripts/erasures-since.js
 # - **Keywords:** disaster recovery, dr drill, restore prod, backup vault, cross-account restore, scan and batch-write
@@ -30,10 +30,15 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DRY_RUN=false
+# --no-erasure-record restores even when the erasure record began after the recovery point or does
+# not exist; erasures-since.js then warns who is not erased again and for which time range.
+NO_ERASURE_RECORD=""
 POSITIONAL=()
 for ARG in "$@"; do
     if [ "$ARG" = "--dry-run" ]; then
         DRY_RUN=true
+    elif [ "$ARG" = "--no-erasure-record" ]; then
+        NO_ERASURE_RECORD="--no-erasure-record"
     else
         POSITIONAL+=("$ARG")
     fi
@@ -58,9 +63,11 @@ TARGET_BACKUP_STACK="${ENVIRONMENT_NAME}-env-BackupStack"
 ERASURE_RECORD_PROFILE="${ERASURE_RECORD_PROFILE:-}"
 
 if [ -z "$NEW_ACCOUNT_ID" ] || [ -z "$BACKUP_ACCOUNT_ID" ] || [ -z "$BACKUP_PROFILE" ]; then
-    echo "Usage: BACKUP_PROFILE=<backup-account-profile> $0 [--dry-run] <new-account-id> <backup-account-id> [restore-point] [region]"
+    echo "Usage: BACKUP_PROFILE=<backup-account-profile> $0 [--dry-run] [--no-erasure-record] <new-account-id> <backup-account-id> [restore-point] [region]"
     echo ""
     echo "restore-point: 'latest' (the newest of TABLE_NAME, default ${ENVIRONMENT_NAME}-env-receipts) or a recovery point ARN"
+    echo "--no-erasure-record: restore even when the erasure record cannot name everyone erased since the"
+    echo "  recovery point; a warning names who is not erased again and the time range"
     exit 1
 fi
 
@@ -300,10 +307,10 @@ if [ -n "$ERASURE_RECORD_PROFILE" ] && [ "$RECORD_ACCOUNT_ID" = "$BACKUP_ACCOUNT
     aws dynamodb delete-table --profile "$ERASURE_RECORD_PROFILE" --table-name "$RECORD_COPY_TABLE" --region "$REGION" > /dev/null
 elif [ -n "$ERASURE_RECORD_PROFILE" ]; then
     AWS_PROFILE="$ERASURE_RECORD_PROFILE" AWS_REGION="$REGION" \
-        node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RECOVERY_POINT_TIME" > "$ERASED_FILE"
+        node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RECOVERY_POINT_TIME" $NO_ERASURE_RECORD > "$ERASED_FILE"
 else
     echo "ERASURE_RECORD_PROFILE is not set: reading the erasure record with the current credentials."
-    AWS_REGION="$REGION" node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RECOVERY_POINT_TIME" > "$ERASED_FILE"
+    AWS_REGION="$REGION" node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RECOVERY_POINT_TIME" $NO_ERASURE_RECORD > "$ERASED_FILE"
 fi
 ERASED_COUNT=$(grep -c . "$ERASED_FILE" || true)
 echo "Erased after $RECOVERY_POINT_TIME: $ERASED_COUNT"

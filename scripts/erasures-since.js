@@ -9,14 +9,15 @@
  * --restored-table for each, so a restore does not bring back the data of anyone erased since.
  *
  * Usage:
- *   node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>]
+ *   node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>] [--no-erasure-record]
  *
  * --table reads a copy of the record under another name, such as the one the disaster recovery
  * script restores from the backup account's vault.
  *
  * Without --table, the record must have existed at the recovery point: a record created after it
  * (the empty one a new account's stacks make) cannot name the people erased in between, so the
- * script refuses it rather than answer that nobody was erased.
+ * script refuses it rather than answer that nobody was erased. --no-erasure-record restores anyway
+ * in an emergency: it prints a warning naming who is not erased again and the time range.
  *
  * Environment variables:
  *   AWS_REGION   AWS region (default: eu-west-2)
@@ -42,23 +43,53 @@ export function erasuresAfter(records, recoveryPoint) {
 }
 
 /**
- * Refuses an erasure record created after the recovery point: it cannot hold the erasures made
- * between the recovery point and its creation.
+ * Whether the erasure record covers everyone erased since the recovery point. A record created
+ * after the recovery point, or none at all, cannot name the people erased in between, so it is
+ * refused unless the operator restores without it (--no-erasure-record): then the answer carries a
+ * warning naming who is not erased again, and the time range, and a record that exists is still
+ * read for the erasures it holds.
  * @param {object} dynamoClient - a DynamoDBClient
  * @param {string} tableName
  * @param {string} recoveryPoint - ISO time
+ * @param {{withoutRecord?: boolean, now?: Date}} [options]
+ * @returns {Promise<{readRecord: boolean, warning: string | null}>}
  */
-export async function refuseRecordBegunAfter(dynamoClient, tableName, recoveryPoint) {
+export async function recordCoverage(dynamoClient, tableName, recoveryPoint, { withoutRecord = false, now = new Date() } = {}) {
   const point = Date.parse(recoveryPoint);
   if (Number.isNaN(point)) throw new Error(`The recovery point ${recoveryPoint} is not a time`);
-  const { Table } = await dynamoClient.send(new DescribeTableCommand({ TableName: tableName }));
-  const createdAt = new Date(Table.CreationDateTime);
-  if (createdAt.getTime() > point) {
+  let createdAt;
+  try {
+    const { Table } = await dynamoClient.send(new DescribeTableCommand({ TableName: tableName }));
+    createdAt = new Date(Table.CreationDateTime);
+  } catch (error) {
+    if (error?.name !== "ResourceNotFoundException") throw error;
+    if (!withoutRecord) {
+      throw new Error(
+        `There is no erasure record ${tableName}, so nobody erased since ${recoveryPoint} can be named; ` +
+          "pass --no-erasure-record to restore without it",
+      );
+    }
+    return {
+      readRecord: false,
+      warning:
+        `Restoring without an erasure record (${tableName} does not exist): anyone erased between ${recoveryPoint} ` +
+        `and ${now.toISOString()} is not erased again from the restored data`,
+    };
+  }
+  if (createdAt.getTime() <= point) return { readRecord: true, warning: null };
+  if (!withoutRecord) {
     throw new Error(
       `The erasure record ${tableName} was created at ${createdAt.toISOString()}, after the recovery point ${recoveryPoint}, ` +
-        "so it cannot name everyone erased since; read the record of the account it began in before the recovery point",
+        "so it cannot name everyone erased since; read the record of the account it began in before the recovery point, " +
+        "or pass --no-erasure-record to restore without it",
     );
   }
+  return {
+    readRecord: true,
+    warning:
+      `Restoring without a full erasure record (${tableName} was created at ${createdAt.toISOString()}): anyone erased between ` +
+      `${recoveryPoint} and ${createdAt.toISOString()} is not erased again from the restored data; the record's later erasures are`,
+  };
 }
 
 /**
@@ -82,27 +113,36 @@ export async function readErasureRecord(docClient, tableName) {
 }
 
 /**
- * The command line: the environment, the recovery point and the record's table name.
+ * The command line: the environment, the recovery point, the record's table name and whether the
+ * operator restores without a full record.
  * @param {string[]} args
- * @returns {{environmentName: string, recoveryPoint: string, tableName: string}}
+ * @returns {{environmentName: string, recoveryPoint: string, tableName: string, withoutRecord: boolean}}
  */
 export function parseArgs(args) {
-  const tableAt = args.indexOf("--table");
-  const tableName = tableAt === -1 ? null : args[tableAt + 1];
+  const withoutRecord = args.includes("--no-erasure-record");
+  const rest = args.filter((arg) => arg !== "--no-erasure-record");
+  const tableAt = rest.indexOf("--table");
+  const tableName = tableAt === -1 ? null : rest[tableAt + 1];
   if (tableAt !== -1 && !tableName) throw new Error("--table takes a table name");
-  const positional = tableAt === -1 ? args : args.filter((unused, index) => index !== tableAt && index !== tableAt + 1);
+  const positional = tableAt === -1 ? rest : rest.filter((unused, index) => index !== tableAt && index !== tableAt + 1);
   const [environmentName, recoveryPoint] = positional;
   if (!environmentName || !recoveryPoint) {
-    throw new Error("Usage: node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>]");
+    throw new Error(
+      "Usage: node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>] [--no-erasure-record]",
+    );
   }
-  return { environmentName, recoveryPoint, tableName: tableName || `${environmentName}-env-erasures` };
+  return { environmentName, recoveryPoint, tableName: tableName || `${environmentName}-env-erasures`, withoutRecord };
 }
 
 async function main() {
   const args = process.argv.slice(2);
-  const { recoveryPoint, tableName } = parseArgs(args);
+  const { recoveryPoint, tableName, withoutRecord } = parseArgs(args);
   const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION || "eu-west-2" });
-  if (!args.includes("--table")) await refuseRecordBegunAfter(dynamoClient, tableName, recoveryPoint);
+  if (!args.includes("--table")) {
+    const { readRecord, warning } = await recordCoverage(dynamoClient, tableName, recoveryPoint, { withoutRecord });
+    if (warning) console.error(`WARNING: ${warning}`);
+    if (!readRecord) return;
+  }
   const docClient = DynamoDBDocumentClient.from(dynamoClient);
   const records = await readErasureRecord(docClient, tableName);
   for (const hashedSub of erasuresAfter(records, recoveryPoint)) console.log(hashedSub);
