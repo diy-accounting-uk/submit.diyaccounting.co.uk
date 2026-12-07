@@ -366,3 +366,16 @@ export const context = {
   getStore: () => storage.getStore(),
   enterWith: (store) => storage.enterWith(store),
 };
+
+/**
+ * Runs a Lambda handler with the invocation's request id in the logger's context, so every line
+ * it logs carries `requestId`.
+ * @param {Function} handler - (event, lambdaContext) => result
+ * @returns {Function} the same handler, run inside its own context
+ */
+export function withLambdaRequestId(handler) {
+  return (event, lambdaContext, ...rest) => {
+    const requestId = lambdaContext?.awsRequestId;
+    return storage.run(new Map(requestId ? [["requestId", requestId]] : []), () => handler(event, lambdaContext, ...rest));
+  };
+}

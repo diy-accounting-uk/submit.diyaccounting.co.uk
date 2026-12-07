@@ -58,11 +58,11 @@ vi.mock("@aws-sdk/client-cloudformation", () => {
   };
 });
 
-let deleteApiError = null;
-// The API's authorizers and the AuthorizerId of each route, each served over two pages, and the
-// authorizer ids whose delete fails.
+// The API's route ids and authorizer ids, each served over two pages, and the route and authorizer
+// ids whose delete fails.
+let apiRouteIds = [];
 let apiAuthorizerIds = [];
-let apiRouteAuthorizerIds = [];
+let failingRouteIds = [];
 let failingAuthorizerIds = [];
 const twoPages = (items, nextToken) =>
   nextToken ? { Items: items.slice(1) } : { Items: items.slice(0, 1), NextToken: items.length > 1 ? "page-2" : undefined };
@@ -77,18 +77,19 @@ class MockApiGatewayV2Client {
     }
     if (cmd.constructor.name === "GetRoutesCommand") {
       return twoPages(
-        apiRouteAuthorizerIds.map((AuthorizerId) => ({ AuthorizerId })),
+        apiRouteIds.map((RouteId) => ({ RouteId })),
         cmd.input.NextToken,
       );
+    }
+    if (cmd.constructor.name === "DeleteRouteCommand") {
+      deleteOrder.push(`route:${cmd.input.ApiId}:${cmd.input.RouteId}`);
+      if (failingRouteIds.includes(cmd.input.RouteId)) throw new Error("Internal failure");
     }
     if (cmd.constructor.name === "DeleteAuthorizerCommand") {
       deleteOrder.push(`authorizer:${cmd.input.ApiId}:${cmd.input.AuthorizerId}`);
       if (failingAuthorizerIds.includes(cmd.input.AuthorizerId)) throw new Error("Internal failure");
     }
-    if (cmd.constructor.name === "DeleteApiCommand") {
-      deleteOrder.push(`api:${cmd.input.ApiId}`);
-      if (deleteApiError) throw deleteApiError;
-    }
+    if (cmd.constructor.name === "DeleteApiCommand") deleteOrder.push(`api:${cmd.input.ApiId}`);
     return {};
   }
 }
@@ -111,6 +112,7 @@ vi.mock("@aws-sdk/client-apigatewayv2", () => {
     DeleteApiCommand: command("DeleteApiCommand"),
     GetAuthorizersCommand: command("GetAuthorizersCommand"),
     GetRoutesCommand: command("GetRoutesCommand"),
+    DeleteRouteCommand: command("DeleteRouteCommand"),
     DeleteAuthorizerCommand: command("DeleteAuthorizerCommand"),
   };
 });
@@ -288,9 +290,9 @@ describe("functions/infra/selfDestruct", () => {
     stackUpdateTimes = {};
     stackOutputs = {};
     deleteOrder.length = 0;
-    deleteApiError = null;
+    apiRouteIds = [];
     apiAuthorizerIds = [];
-    apiRouteAuthorizerIds = [];
+    failingRouteIds = [];
     failingAuthorizerIds = [];
     listObjectsV2Error = makeNoSuchBucketError();
     slotParameterValue = null;
@@ -775,22 +777,10 @@ describe("functions/infra/selfDestruct", () => {
     expect(describedStackNames.lastIndexOf("api-routes")).toBeLessThan(describedStackNames.lastIndexOf("api"));
   });
 
-  it("deletes the API stack's HTTP API after the routes stack and before the API stack", async () => {
+  it("deletes the HTTP API's routes, then its authorizers, after the routes stack and before the API stack, and leaves the API", async () => {
     stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
-    stackStatusScript = {
-      "api": ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"],
-      "api-routes": ["CREATE_COMPLETE", "gone"],
-    };
-    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
-    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
-    expect(res.statusCode).toBe(200);
-    expect(deleteOrder).toEqual(["stack:api-routes", "api:abc123api", "stack:api"]);
-  });
-
-  it("deletes the authorizers no route references before the HTTP API, and leaves the rest", async () => {
-    stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
-    apiAuthorizerIds = ["auth1", "auth2", "auth3"];
-    apiRouteAuthorizerIds = [undefined, "auth1", "auth1"];
+    apiRouteIds = ["route1", "route2", "route3"];
+    apiAuthorizerIds = ["auth1", "auth2"];
     stackStatusScript = {
       "api": ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"],
       "api-routes": ["CREATE_COMPLETE", "gone"],
@@ -800,33 +790,46 @@ describe("functions/infra/selfDestruct", () => {
     expect(res.statusCode).toBe(200);
     expect(deleteOrder).toEqual([
       "stack:api-routes",
+      "route:abc123api:route1",
+      "route:abc123api:route2",
+      "route:abc123api:route3",
+      "authorizer:abc123api:auth1",
       "authorizer:abc123api:auth2",
-      "authorizer:abc123api:auth3",
-      "api:abc123api",
       "stack:api",
     ]);
   });
 
-  it("deletes the next authorizer and the HTTP API when an authorizer delete fails", async () => {
+  it("deletes the next route and authorizer when one delete fails, and still leaves the API to the stack", async () => {
     stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
-    apiAuthorizerIds = ["auth2", "auth3"];
-    failingAuthorizerIds = ["auth2"];
+    apiRouteIds = ["route1", "route2"];
+    apiAuthorizerIds = ["auth1", "auth2"];
+    failingRouteIds = ["route1"];
+    failingAuthorizerIds = ["auth1"];
     stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"] };
     const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
     await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
-    expect(deleteOrder).toEqual(["authorizer:abc123api:auth2", "authorizer:abc123api:auth3", "api:abc123api", "stack:api"]);
+    expect(deleteOrder).toEqual([
+      "route:abc123api:route1",
+      "route:abc123api:route2",
+      "authorizer:abc123api:auth1",
+      "authorizer:abc123api:auth2",
+      "stack:api",
+    ]);
   });
 
-  it("deletes no HTTP API when the API stack names no HttpApiId, and still deletes the stack", async () => {
+  it("deletes no route or authorizer when the API stack names no HttpApiId, and still deletes the stack", async () => {
+    apiRouteIds = ["route1"];
+    apiAuthorizerIds = ["auth1"];
     stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"] };
     const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
     await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
     expect(deleteOrder).toEqual(["stack:api"]);
   });
 
-  it("still deletes the API stack, with its forced retry, when the HTTP API delete fails", async () => {
+  it("still deletes the API stack, with its forced retry, when an authorizer delete fails", async () => {
     stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
-    deleteApiError = new Error("Internal failure");
+    apiAuthorizerIds = ["auth1"];
+    failingAuthorizerIds = ["auth1"];
     stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "DELETE_FAILED", "gone"] };
     vi.useFakeTimers();
     const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
@@ -834,7 +837,7 @@ describe("functions/infra/selfDestruct", () => {
     await vi.runAllTimersAsync();
     const res = await pending;
     expect(res.statusCode).toBe(200);
-    expect(deleteOrder).toEqual(["api:abc123api", "stack:api", "stack:api"]);
+    expect(deleteOrder).toEqual(["authorizer:abc123api:auth1", "stack:api", "stack:api"]);
     expect(deleteStackCalls.filter((call) => call.StackName === "api").map((call) => call.DeletionMode ?? null)).toEqual([
       null,
       "FORCE_DELETE_STACK",

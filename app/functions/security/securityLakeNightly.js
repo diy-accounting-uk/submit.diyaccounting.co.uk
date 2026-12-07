@@ -46,7 +46,7 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import fs from "node:fs";
 import path from "node:path";
 import TOML from "@iarna/toml";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { getInstallationAccessToken } from "../../lib/githubAppToken.js";
 
 const logger = createLogger({ source: "app/functions/security/securityLakeNightly.js" });
@@ -551,7 +551,7 @@ async function resolveGitHubAppPrivateKey(client, secretId) {
 // Handler
 // ============================================================================
 
-export async function handler(event = {}) {
+async function handleInvocation(event = {}) {
   const dateStr = event.date ?? defaultTargetDate();
 
   const bucket = process.env.ANALYTICS_LAKE_BUCKET_NAME;
@@ -617,3 +617,5 @@ export async function handler(event = {}) {
   logger.info({ message: "Security lake nightly run complete", date: dateStr, counts, minDaysBeforeAlarm: minDays });
   return { date: dateStr, counts, minDaysBeforeAlarm: minDays };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

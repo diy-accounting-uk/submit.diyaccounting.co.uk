@@ -5,11 +5,26 @@
 
 import { describe, test, expect, vi } from "vitest";
 
+// A breakdown with no CloudWatch client of its own reads no count, so it queries once.
+vi.mock("@aws-sdk/client-cloudwatch", () => ({
+  CloudWatchClient: class {
+    async send() {
+      return {};
+    }
+  },
+  GetMetricDataCommand: class {
+    constructor(input) {
+      this.input = input;
+    }
+  },
+}));
+
 import {
   BREAKDOWN_QUERY,
   breakdownForAlarmEvent,
   isStackErrorsAlarm,
   queryStackErrorBreakdown,
+  readWindowErrorCount,
   renderBreakdownForIssue,
   renderBreakdownForTelegram,
   resolveStackLogGroupNames,
@@ -232,6 +247,77 @@ describe("queryStackErrorBreakdown", () => {
 
     expect(record.complete).toBe(false);
     expect(record.error).toBe("No metric filter feeds Submit/LambdaLogs m");
+  });
+});
+
+describe("waiting for the error lines to reach the logs", () => {
+  const window = { startIso: "2026-12-06T21:40:00.000Z", endIso: "2026-12-06T21:45:00.000Z" };
+  const fakeCloudWatch = (values) => ({ send: vi.fn(async () => ({ MetricDataResults: [{ Id: "errors", Values: values }] })) });
+
+  test("queries again until the logs hold as many error lines as the alarm's metric counted", async () => {
+    const line = row({
+      at: "2026-12-06 21:41:30.000",
+      functionName: "ci-env-dynamo-stream-to-firehose",
+      requestId: "req-1",
+      message: "put failed",
+    });
+    const logsClient = fakeLogsClient({
+      filterPages: [{ metricFilters: [{ logGroupName: "/aws/lambda/ci-env-dynamo-stream-to-firehose" }] }],
+      queryResponses: [
+        { status: "Complete", results: [] },
+        { status: "Complete", results: [line] },
+      ],
+    });
+    const waits = [];
+
+    const record = await queryStackErrorBreakdown({
+      metricName: "ci-env-analytics-stack-errors",
+      ...window,
+      logsClient,
+      cloudWatchClient: fakeCloudWatch([1]),
+      settleDeadlineMs: Date.now() + 60000,
+      sleepFor: async (ms) => waits.push(ms),
+    });
+
+    expect(logsClient.sent.filter((entry) => entry.name === "StartQueryCommand")).toHaveLength(2);
+    expect(waits).toEqual([2000]);
+    expect(record).toMatchObject({ settled: true, expectedErrorCount: 1, foundErrorCount: 1, complete: true });
+    expect(record.functions).toEqual([
+      expect.objectContaining({ functionName: "ci-env-dynamo-stream-to-firehose", errorCount: 1, requestIds: ["req-1"] }),
+    ]);
+  });
+
+  test("gives up at the deadline with settled false and both counts, and says so in the issue and in Telegram", async () => {
+    const logsClient = fakeLogsClient({
+      filterPages: [{ metricFilters: [{ logGroupName: "/aws/lambda/fn-a" }] }],
+      queryResponses: [{ status: "Complete", results: [] }],
+    });
+    const waits = [];
+
+    const record = await queryStackErrorBreakdown({
+      metricName: "m",
+      ...window,
+      logsClient,
+      cloudWatchClient: fakeCloudWatch([1, 1]),
+      settleDeadlineMs: Date.now() + 7000,
+      sleepFor: async (ms) => waits.push(ms),
+    });
+
+    expect(waits).toEqual([2000, 4000]);
+    expect(record).toMatchObject({ settled: false, expectedErrorCount: 2, foundErrorCount: 0 });
+    const note = "The logs held 0 of the 2 error lines the alarm counted when the query stopped.";
+    expect(renderBreakdownForIssue(record)).toContain(note);
+    expect(renderBreakdownForTelegram(record)).toEqual([note]);
+  });
+
+  test("reads the window's count as the Sum of the alarm's metric, and null when it cannot", async () => {
+    const cloudWatchClient = fakeCloudWatch([2, 3]);
+    expect(await readWindowErrorCount({ cloudWatchClient, metricName: "m", namespace: "Submit/LambdaLogs", ...window })).toBe(5);
+    const query = cloudWatchClient.send.mock.calls[0][0].input.MetricDataQueries[0];
+    expect(query.MetricStat).toEqual({ Metric: { Namespace: "Submit/LambdaLogs", MetricName: "m" }, Period: 300, Stat: "Sum" });
+
+    const failing = { send: vi.fn().mockRejectedValue(new Error("AccessDenied")) };
+    expect(await readWindowErrorCount({ cloudWatchClient: failing, metricName: "m", namespace: "n", ...window })).toBeNull();
   });
 });
 

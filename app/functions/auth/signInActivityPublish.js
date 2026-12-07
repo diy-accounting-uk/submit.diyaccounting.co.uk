@@ -11,7 +11,7 @@
 import crypto from "crypto";
 import { publishActivityEvent, classifyActor, maskEmail } from "../../lib/activityAlert.js";
 import { warmOperators } from "../../lib/operators.js";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { resolveAppClient } from "../../lib/appClientResolver.js";
 import { initializeSalt, hashSub, isSaltInitialized } from "../../services/subHasher.js";
 import { getSignInSession, putSignInSession } from "../../data/dynamoDbSecurityStateRepository.js";
@@ -72,7 +72,7 @@ const EVENT_LABELS = {
  * @param {string} [payload.email]
  * @param {string|Array} [payload.identities]
  */
-export async function handler(payload) {
+async function handleInvocation(payload) {
   await initializeSalt();
 
   const { triggerSource, clientId, sub, email, identities } = payload;
@@ -113,3 +113,5 @@ export async function handler(payload) {
   }
   logger.info({ message: "Sign-in activity event published", event, triggerSource, appClient, sessionKind });
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

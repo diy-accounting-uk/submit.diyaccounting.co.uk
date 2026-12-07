@@ -26,6 +26,10 @@ import software.amazon.awscdk.assertions.Template;
 class SecurityDetectionStackTest {
 
     private static SecurityDetectionStack synthSecurityDetectionStack(String cloudTrailEnabled) {
+        return synthSecurityDetectionStack(cloudTrailEnabled, "docs");
+    }
+
+    private static SecurityDetectionStack synthSecurityDetectionStack(String cloudTrailEnabled, String envName) {
         App app = new App();
         SubmitSharedNames sharedNames = SubmitSharedNames.forDocs();
 
@@ -38,8 +42,8 @@ class SecurityDetectionStackTest {
                                 .region("eu-west-2")
                                 .build())
                         .crossRegionReferences(false)
-                        .envName("docs")
-                        .deploymentName("docs")
+                        .envName(envName)
+                        .deploymentName(envName)
                         .resourceNamePrefix(sharedNames.envResourceNamePrefix)
                         .cloudTrailEnabled(cloudTrailEnabled)
                         .sharedNames(sharedNames)
@@ -464,5 +468,45 @@ class SecurityDetectionStackTest {
                 .matcher(purgeScript);
         assertTrue(appId.find(), "scripts/delete-user-data.js declares TEST_USER_PURGE_APP_ID");
         assertEquals(SecurityDetectionStack.TEST_USER_PURGE_APP_ID, appId.group(1));
+    }
+
+    private static List<String> saltReadPatterns(Template template) {
+        return template.findResources("AWS::Logs::MetricFilter").values().stream()
+                .map(resource -> {
+                    @SuppressWarnings("unchecked")
+                    var properties = (Map<String, Object>) resource.get("Properties");
+                    return (String) properties.get("FilterPattern");
+                })
+                .filter(pattern -> pattern.contains("user-sub-hash-salt"))
+                .toList();
+    }
+
+    // A behaviour suite run from a laptop against ci reads the salt under the operator's role. In
+    // ci the filter leaves out reads carrying the behaviour suites' app id; every other
+    // environment, prod included, counts them.
+    @Test
+    void saltReadFilterLeavesOutBehaviourSuiteReadsInCiOnly() throws IOException {
+        String behaviourClause = " && ($.detail.userAgent != \"*app/submit-behaviour-test*\")";
+        List<String> ciPatterns = saltReadPatterns(Template.fromStack(synthSecurityDetectionStack("true", "ci")));
+        assertEquals(1, ciPatterns.size());
+        assertTrue(ciPatterns
+                .get(0)
+                .endsWith(" && ($.detail.userAgent != \"*app/submit-test-user-purge*\")" + behaviourClause + " }"));
+        assertTrue(ciPatterns.get(0).contains("sessionIssuer.userName != \"ci-*\""));
+
+        for (String envName : List.of("prod", "docs")) {
+            List<String> patterns = saltReadPatterns(Template.fromStack(synthSecurityDetectionStack("true", envName)));
+            assertEquals(1, patterns.size());
+            assertTrue(!patterns.get(0).contains("submit-behaviour-test"), envName + " counts behaviour suite reads");
+        }
+
+        String playwrightConfig = Files.readString(Path.of("playwright.config.js"));
+        Matcher appId = Pattern.compile("export const BEHAVIOUR_TEST_APP_ID = \"([^\"]+)\";")
+                .matcher(playwrightConfig);
+        assertTrue(appId.find(), "playwright.config.js declares BEHAVIOUR_TEST_APP_ID");
+        assertEquals(SecurityDetectionStack.BEHAVIOUR_TEST_APP_ID, appId.group(1));
+        assertTrue(
+                playwrightConfig.contains("process.env.AWS_SDK_UA_APP_ID ??= BEHAVIOUR_TEST_APP_ID;"),
+                "playwright.config.js sets the SDK app id for every behaviour process");
     }
 }

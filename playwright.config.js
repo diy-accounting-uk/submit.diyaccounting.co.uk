@@ -4,6 +4,12 @@
 // playwright.config.js
 import { defineConfig } from "@playwright/test";
 
+// A suite run against a deployed environment hashes the test user's sub, which reads the salt
+// secret. The SDK app id in the user agent tells ci's salt-read alarm that the read is a test's;
+// prod still counts it. Every behaviour process loads this file, so every such read carries it.
+export const BEHAVIOUR_TEST_APP_ID = "submit-behaviour-test";
+process.env.AWS_SDK_UA_APP_ID ??= BEHAVIOUR_TEST_APP_ID;
+
 export default defineConfig({
   projects: [
     {

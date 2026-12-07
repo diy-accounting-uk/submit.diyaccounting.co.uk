@@ -20,7 +20,7 @@ import { gzipSync } from "zlib";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { BigQuery } from "@google-cloud/bigquery";
 import { federationSettings, createFederatedGoogleAuth } from "../../lib/googleWorkloadIdentity.js";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { withTransientRetry } from "../../lib/bigQueryRetry.js";
 
 const logger = createLogger({ source: "app/functions/analytics/ga4EventExportPull.js" });
@@ -187,7 +187,7 @@ async function putEventsObject(s3Client, bucket, dateStr, records) {
  *   what a backfill invoke passes.
  * @returns {Promise<{date: string, key: string, count: number}>}
  */
-export async function handler(event = {}) {
+async function handleInvocation(event = {}) {
   const targetDate = event.date ?? defaultTargetDate();
   const tableDateSuffix = toTableDateSuffix(targetDate);
 
@@ -263,3 +263,5 @@ export async function handler(event = {}) {
 
   return { date: targetDate, key, count: rows.length };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

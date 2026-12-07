@@ -31,7 +31,7 @@
 // each company it still watches with its filings; each alert dealt with is removed. An account the
 // job could not read, or whose email could not be asked for, is left for the next day.
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { resolveAccountSettings } from "../../lib/accountSettings.js";
@@ -200,7 +200,7 @@ export async function runWatchAlerts({ now = new Date() } = {}) {
   return { alerts: due.length, accounts: bySub.size, emails, removed, failures: failures + unremoved.length };
 }
 
-export async function handler() {
+async function handleInvocation() {
   await initializeSalt();
   const outcome = await runReminders();
   emitMetric({ namespace: METRICS_NAMESPACE, metricName: "DueListReminderEmails", value: outcome.emails });
@@ -212,3 +212,5 @@ export async function handler() {
   logger.info({ message: "Due list watch alerts finished", ...alerts });
   return { reminders: outcome, watchAlerts: alerts };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

@@ -47,12 +47,18 @@
 // Lambda.
 
 import { SSMClient, GetParameterCommand } from "@aws-sdk/client-ssm";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { alarmFamilyKey, alarmDeploymentSlug, resolveAlarmEnv } from "../../lib/alarmName.js";
 import { isDeploymentSilenced } from "../../lib/alarmSilence.js";
 import { claimAlarmStateChange } from "../../data/dynamoDbAlarmIssueLockRepository.js";
 import { resolveAlarmEvidence } from "../../lib/alarmEvidence.js";
-import { isStackErrorsAlarm, queryStackErrorBreakdown, renderBreakdownForIssue, stackFunctionNames } from "../../lib/alarmBreakdown.js";
+import {
+  isStackErrorsAlarm,
+  queryStackErrorBreakdown,
+  renderBreakdownForIssue,
+  settleDeadlineFor,
+  stackFunctionNames,
+} from "../../lib/alarmBreakdown.js";
 import { resolveAlarmWindow } from "../../lib/alarmWindow.js";
 import { buildAlarmConsoleLink, buildLogsInsightsLink, buildXRayTraceSearchLink } from "../../lib/consoleLinks.js";
 import { appendAutomationDisclosure } from "../../lib/gitHubHelpers.js";
@@ -354,7 +360,7 @@ export async function findOpenIssueByAlarmFamily(githubToken, githubRepo, family
  * deployment's recovery risks closing a family issue that another
  * deployment is still tripping.
  */
-export async function handler(event) {
+async function handleInvocation(event, lambdaContext) {
   const alarm = resolveAlarmDetail(event);
 
   logger.info({
@@ -426,6 +432,7 @@ export async function handler(event) {
         ...(alarm.namespace ? { namespace: alarm.namespace } : {}),
         startIso: window.startIso,
         endIso: window.endIso,
+        settleDeadlineMs: settleDeadlineFor(lambdaContext),
       })
     : null;
   if (breakdown?.error) {
@@ -506,3 +513,5 @@ export async function handler(event) {
     issueUrl: issue.html_url,
   });
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

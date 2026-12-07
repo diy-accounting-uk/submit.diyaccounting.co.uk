@@ -31,7 +31,7 @@ import { createHash } from "node:crypto";
 import { AthenaClient, StartQueryExecutionCommand } from "@aws-sdk/client-athena";
 import { GlueClient, GetTableCommand } from "@aws-sdk/client-glue";
 import { S3Client, GetObjectCommand, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { pollUntilTerminal, runAthenaQuery, toObjects } from "./rawExportPublish.js";
 
 const logger = createLogger({ source: "app/functions/analytics/activityEventsCompact.js" });
@@ -292,7 +292,7 @@ async function compactDay({ bucket, workGroup, database, columns, day }) {
   return { generation, ...before, rowCount, rowChecksum };
 }
 
-export async function handler() {
+async function handleInvocation() {
   const bucket = process.env.ANALYTICS_LAKE_BUCKET_NAME;
   const workGroup = process.env.ATHENA_WORK_GROUP_NAME;
   const database = process.env.GLUE_DATABASE_NAME;
@@ -335,3 +335,5 @@ export async function handler() {
   if (failed.length > 0) throw new Error(`${failed.length} days were not compacted: ${failed.join(", ")}`);
   return { compacted, compactedDays: Object.keys(compactedDays).length };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

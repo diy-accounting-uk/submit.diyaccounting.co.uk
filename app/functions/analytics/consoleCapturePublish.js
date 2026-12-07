@@ -30,7 +30,7 @@ import { CloudWatchLogsClient, StartQueryCommand, GetQueryResultsCommand } from 
 import { XRayClient, GetServiceGraphCommand } from "@aws-sdk/client-xray";
 import { STSClient, AssumeRoleCommand } from "@aws-sdk/client-sts";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { consoleImageKey, consoleIndexKey } from "../../lib/consoleCaptureStore.js";
 import {
   BEDROCK_QUERY,
@@ -288,7 +288,7 @@ async function captureItem({ item, clients, region, envName, writeImage, now, sl
   }
 }
 
-export async function handler() {
+async function handleInvocation() {
   return runConsoleCapture({});
 }
 
@@ -348,3 +348,5 @@ export async function runConsoleCapture(dependencies) {
   logger.info({ message: "Console capture published", environment: envName, items: Object.keys(items).length, failed });
   return { items: Object.keys(items).length, failed };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

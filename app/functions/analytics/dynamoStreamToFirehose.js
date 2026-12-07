@@ -25,7 +25,7 @@ import { unmarshall } from "@aws-sdk/util-dynamodb";
 import { FirehoseClient, PutRecordBatchCommand } from "@aws-sdk/client-firehose";
 import { hashSub, initializeSalt } from "../../services/subHasher.js";
 import { toParquetTimestamp } from "./activityEventTransform.js";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 
 const logger = createLogger({ source: "app/functions/analytics/dynamoStreamToFirehose.js" });
 
@@ -456,7 +456,7 @@ async function putRecordBatch(deliveryStreamName, entries) {
  * @param {object} event - {Records: [...]}
  * @returns {Promise<{batchItemFailures: Array<{itemIdentifier: string}>}>}
  */
-export async function handler(event) {
+async function handleInvocation(event) {
   await initializeSalt();
 
   const streamTargets = JSON.parse(process.env.STREAM_TARGETS ?? "{}");
@@ -504,3 +504,5 @@ export async function handler(event) {
 
   return { batchItemFailures };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

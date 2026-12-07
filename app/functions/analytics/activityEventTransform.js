@@ -19,7 +19,7 @@
 // SerDe needs one JSON object per line. Flattening the detail into named columns here keeps
 // the SerDe simple and gives the Parquet schema somewhere to grow from.
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 
 const logger = createLogger({ source: "app/functions/analytics/activityEventTransform.js" });
 
@@ -91,7 +91,7 @@ export function flattenEnvelope(envelope) {
  * @param {Object} event - {records: [{recordId, data}]}
  * @returns {Promise<Object>} {records: [{recordId, result, data}]}
  */
-export async function handler(event) {
+async function handleInvocation(event) {
   const records = (event?.records ?? []).map((record) => {
     try {
       const decoded = Buffer.from(record.data, "base64").toString("utf8");
@@ -117,3 +117,5 @@ export async function handler(event) {
 
   return { records };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

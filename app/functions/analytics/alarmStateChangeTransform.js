@@ -26,11 +26,11 @@
 // the breakdown record (app/lib/alarmBreakdown.js): each function that logged the errors, its
 // count, request ids and first message.
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { resolveAlarmDetail } from "../ops/alarmToGithubIssue.js";
 import { alarmFamilyKey, alarmDeploymentSlug } from "../../lib/alarmName.js";
 import { toParquetTimestamp } from "./activityEventTransform.js";
-import { breakdownForAlarmEvent } from "../../lib/alarmBreakdown.js";
+import { breakdownForAlarmEvent, settleDeadlineFor } from "../../lib/alarmBreakdown.js";
 
 const logger = createLogger({ source: "app/functions/analytics/alarmStateChangeTransform.js" });
 
@@ -75,13 +75,14 @@ export function flattenEnvelope(envelope, breakdown = null) {
  * @param {Object} event - {records: [{recordId, data}]}
  * @returns {Promise<Object>} {records: [{recordId, result, data}]}
  */
-export async function handler(event) {
+async function handleInvocation(event, lambdaContext) {
+  const settleDeadlineMs = settleDeadlineFor(lambdaContext);
   const records = await Promise.all(
     (event?.records ?? []).map(async (record) => {
       try {
         const decoded = Buffer.from(record.data, "base64").toString("utf8");
         const envelope = JSON.parse(decoded);
-        const breakdown = await breakdownForAlarmEvent(envelope);
+        const breakdown = await breakdownForAlarmEvent(envelope, { settleDeadlineMs });
         const row = JSON.stringify(flattenEnvelope(envelope, breakdown)) + "\n";
         return {
           recordId: record.recordId,
@@ -104,3 +105,5 @@ export async function handler(event) {
 
   return { records };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

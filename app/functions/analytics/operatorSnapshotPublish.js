@@ -30,7 +30,7 @@ import { CloudWatchLogsClient, DescribeLogGroupsCommand } from "@aws-sdk/client-
 import { CloudFormationClient, ListStacksCommand, DescribeStacksCommand, DescribeStackEventsCommand } from "@aws-sdk/client-cloudformation";
 import { SSMClient, GetParameterCommand, GetParametersByPathCommand } from "@aws-sdk/client-ssm";
 import { STSClient, AssumeRoleCommand } from "@aws-sdk/client-sts";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { loadCatalogFromRoot } from "../../services/productCatalog.js";
 import { feeGateSettings } from "../../services/filingFeeSettings.js";
 import { AWS_ACCOUNT_NAMES_BY_ID } from "../../lib/operatorSnapshot/awsAccounts.js";
@@ -3524,7 +3524,7 @@ export async function readPreviousSnapshot({ bucket, envName }) {
  * Rebuilds every objective and publishes the snapshot. The ingestion state machine runs it as
  * its last step, so the daily sources have landed before it reads.
  */
-export async function handler() {
+async function handleInvocation() {
   const envName = process.env.ENVIRONMENT_NAME;
   const workGroup = process.env.ATHENA_WORK_GROUP_NAME;
   const database = process.env.GLUE_DATABASE_NAME;
@@ -3683,3 +3683,5 @@ export async function handler() {
 
   return { environment: envName, objectives: snapshot.objectives.length };
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

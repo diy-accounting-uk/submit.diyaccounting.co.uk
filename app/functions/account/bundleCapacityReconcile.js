@@ -17,7 +17,7 @@
 // for each capped bundleId, counts active (non-expired) allocations, and writes
 // the correct count to the capacity counter table.
 
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { validateEnv } from "../../lib/env.js";
 import { loadCatalogFromRoot, getCappedBundleIds } from "../../services/productCatalog.js";
 import { countActiveAllocations } from "../../data/dynamoDbBundleRepository.js";
@@ -26,7 +26,7 @@ import { publishActivityEvent } from "../../lib/activityAlert.js";
 
 const logger = createLogger({ source: "app/functions/account/bundleCapacityReconcile.js" });
 
-export async function handler(_event) {
+async function handleInvocation(_event) {
   validateEnv(["BUNDLE_DYNAMODB_TABLE_NAME", "BUNDLE_CAPACITY_DYNAMODB_TABLE_NAME"]);
 
   logger.info({ message: "Starting bundle capacity reconciliation" });
@@ -96,3 +96,5 @@ function emitActiveAllocationsMetric(bundleId, activeCount) {
     // EMF emission is best-effort
   }
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

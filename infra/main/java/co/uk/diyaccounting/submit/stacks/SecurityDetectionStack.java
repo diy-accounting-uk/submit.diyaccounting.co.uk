@@ -62,6 +62,9 @@ public class SecurityDetectionStack extends Stack {
     /** The AWS SDK app id that a test-user purge's salt read carries in its user agent. */
     public static final String TEST_USER_PURGE_APP_ID = "submit-test-user-purge";
 
+    /** The AWS SDK app id that a behaviour suite run's salt reads carry in their user agent. */
+    public static final String BEHAVIOUR_TEST_APP_ID = "submit-behaviour-test";
+
     @Value.Immutable
     public interface SecurityDetectionStackProps extends StackProps, SubmitStackProps {
 
@@ -235,6 +238,11 @@ public class SecurityDetectionStack extends Stack {
         // workflow on main, so no person can assume it. The behaviour suite it runs hashes the test
         // user's sub through its helpers, which reads the salt with no app id, so it is excluded by
         // exact name as the deployment role is.
+        //
+        // In ci only, a behaviour suite run from a laptop (the "-ci" npm scripts) hashes the test
+        // user's sub the same way under the operator's own role. playwright.config.js gives those
+        // reads the SDK app id BEHAVIOUR_TEST_APP_ID, and ci leaves them out. Prod keeps every
+        // such read in the count.
         // ----------------------------------------------------------------------------------
         String deploymentRoleName = "submit-%s-deployment-role".formatted(props.envName());
         String proofRoleName = "submit-%s-proof-role".formatted(props.envName());
@@ -247,8 +255,15 @@ public class SecurityDetectionStack extends Stack {
                                 + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s-*\")"
                                 + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\")"
                                 + " && ($.userIdentity.sessionContext.sessionIssuer.userName != \"%s\")"
-                                + " && ($.userAgent != \"*app/%s*\") }")
-                        .formatted(props.envName(), deploymentRoleName, proofRoleName, TEST_USER_PURGE_APP_ID)))
+                                + " && ($.userAgent != \"*app/%s*\")%s }")
+                        .formatted(
+                                props.envName(),
+                                deploymentRoleName,
+                                proofRoleName,
+                                TEST_USER_PURGE_APP_ID,
+                                "ci".equals(props.envName())
+                                        ? " && ($.userAgent != \"*app/%s*\")".formatted(BEHAVIOUR_TEST_APP_ID)
+                                        : "")))
                 .metricNamespace("Submit/Security")
                 .metricName(saltReadMetricName)
                 .metricValue("1")

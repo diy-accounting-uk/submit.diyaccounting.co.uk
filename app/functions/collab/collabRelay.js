@@ -34,7 +34,7 @@ import {
   http500ServerErrorResponse,
   parseRequestBody,
 } from "../../lib/httpResponseHelper.js";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { parseSshEd25519PublicKey, verifySshSignature } from "../../lib/sshSignature.js";
 import * as relayRepository from "../../data/dynamoDbCollabRelayRepository.js";
 
@@ -284,7 +284,7 @@ async function startReplayWithLambda(job) {
 
 let relay = null;
 
-export async function handler(event) {
+async function handleInvocation(event) {
   relay ??= createRelay({
     repository: relayRepository,
     postToConnection: postToConnectionWithApiGateway,
@@ -293,3 +293,5 @@ export async function handler(event) {
   });
   return relay(event);
 }
+
+export const handler = withLambdaRequestId(handleInvocation);

@@ -440,7 +440,7 @@ export async function ingestHandler(event, context) {
     for (const stackName of stacksToDelete) {
       try {
         if (httpApiId && stackName === process.env.API_STACK_NAME) {
-          await deleteHttpApi(httpApiId, stackName);
+          await deleteHttpApiRoutesAndAuthorizers(httpApiId, stackName);
         }
         console.log(`Checking if stack ${stackName} exists in region eu-west-2...`);
         let deleted = await deleteStackIfExistsAndWait(client, safeContext, stackName);
@@ -741,25 +741,50 @@ async function httpApiIdOfStack(apiStackName) {
 }
 
 /**
- * Deletes the HTTP API before its stack, after the API's authorizers that no route references, so
- * the stack finds its routes and authorizers gone and deletes on its first attempt. With the API in
- * place, CloudFormation deletes the routes and authorizers at once and some authorizer deletes fail
- * with InternalFailure. The unreferenced authorizers are ApiRoutesStack's: they sit on the API in
- * ApiStack, so once ApiRoutesStack is gone nothing orders their delete, and CloudFormation would
- * delete them first, against the API deleted here, which fails the same way. An authorizer a route
- * still references is left, since API Gateway refuses to delete one in use. A failed delete is
- * logged and left to the stack delete and its forced retry.
+ * Deletes the routes and then the authorizers of the HTTP API, one at a time, and leaves the API
+ * itself to the stack delete. CloudFormation then finds each route and authorizer gone from an API
+ * that still exists, which it counts as deleted, and deletes the API last. The API is never deleted
+ * here: CloudFormation deleting an authorizer whose API is gone fails with InternalFailure. The
+ * authorizers are deleted here, after every route that references them, because CloudFormation
+ * deleting the API stack's routes and authorizers all at once fails some authorizer deletes with
+ * InternalFailure. This also removes the routes stack's authorizers, which sit on the API and
+ * outlive that stack. A failed delete is logged and left to the stack delete and its forced retry.
  */
-async function deleteHttpApi(apiId, apiStackName) {
-  const { ApiGatewayV2Client, DeleteApiCommand } = await import("@aws-sdk/client-apigatewayv2");
+async function deleteHttpApiRoutesAndAuthorizers(apiId, apiStackName) {
+  const { ApiGatewayV2Client, GetRoutesCommand, DeleteRouteCommand, GetAuthorizersCommand, DeleteAuthorizerCommand } =
+    await import("@aws-sdk/client-apigatewayv2");
   const apigwClient = new ApiGatewayV2Client({ region: process.env.AWS_REGION || "eu-west-2" });
-  await deleteUnreferencedAuthorizers(apigwClient, apiId);
+  let routes;
   try {
-    console.log(`Deleting HTTP API ${apiId} of ${apiStackName} before the stack`);
-    await apigwClient.send(new DeleteApiCommand({ ApiId: apiId }));
+    routes = await allItems(apigwClient, GetRoutesCommand, { ApiId: apiId });
   } catch (error) {
-    console.log(`Delete HTTP API ${apiId} error (left to the stack delete): ${error.message}`);
+    console.log(`Listing the routes of HTTP API ${apiId} failed (left to the stack delete): ${error.message}`);
+    return;
   }
+  console.log(`Deleting the routes of HTTP API ${apiId} of ${apiStackName} before the stack`);
+  for (const { RouteId } of routes) {
+    try {
+      await apigwClient.send(new DeleteRouteCommand({ ApiId: apiId, RouteId }));
+    } catch (error) {
+      console.log(`Delete route ${RouteId} error (left to the stack delete): ${error.message}`);
+    }
+  }
+  let authorizers;
+  try {
+    authorizers = await allItems(apigwClient, GetAuthorizersCommand, { ApiId: apiId });
+  } catch (error) {
+    console.log(`Listing the authorizers of HTTP API ${apiId} failed (left to the stack delete): ${error.message}`);
+    return;
+  }
+  for (const { AuthorizerId } of authorizers) {
+    try {
+      console.log(`Deleting authorizer ${AuthorizerId} of HTTP API ${apiId}`);
+      await apigwClient.send(new DeleteAuthorizerCommand({ ApiId: apiId, AuthorizerId }));
+    } catch (error) {
+      console.log(`Delete authorizer ${AuthorizerId} error (left to the stack delete): ${error.message}`);
+    }
+  }
+  console.log(`Leaving HTTP API ${apiId} to the ${apiStackName} delete`);
 }
 
 async function allItems(apigwClient, Command, input) {
@@ -771,28 +796,6 @@ async function allItems(apigwClient, Command, input) {
     nextToken = response.NextToken;
   } while (nextToken);
   return items;
-}
-
-async function deleteUnreferencedAuthorizers(apigwClient, apiId) {
-  const { GetAuthorizersCommand, GetRoutesCommand, DeleteAuthorizerCommand } = await import("@aws-sdk/client-apigatewayv2");
-  let authorizers;
-  let referenced;
-  try {
-    referenced = new Set((await allItems(apigwClient, GetRoutesCommand, { ApiId: apiId })).map((route) => route.AuthorizerId));
-    authorizers = await allItems(apigwClient, GetAuthorizersCommand, { ApiId: apiId });
-  } catch (error) {
-    console.log(`Listing the routes or authorizers of HTTP API ${apiId} failed (left to the stack delete): ${error.message}`);
-    return;
-  }
-  for (const { AuthorizerId } of authorizers) {
-    if (referenced.has(AuthorizerId)) continue;
-    try {
-      console.log(`Deleting authorizer ${AuthorizerId} of HTTP API ${apiId}, which no route references`);
-      await apigwClient.send(new DeleteAuthorizerCommand({ ApiId: apiId, AuthorizerId }));
-    } catch (error) {
-      console.log(`Delete authorizer ${AuthorizerId} error (left to the stack delete): ${error.message}`);
-    }
-  }
 }
 
 async function cleanupApiGatewayMappings(apiId) {
