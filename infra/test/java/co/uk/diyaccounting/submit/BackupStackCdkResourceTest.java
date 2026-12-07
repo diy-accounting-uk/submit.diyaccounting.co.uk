@@ -254,6 +254,7 @@ class BackupStackCdkResourceTest {
                 Match.objectLike(Map.of(
                         "KeyPolicy",
                         Match.objectLike(Map.of("Statement", Match.arrayWith(List.of(encryptStatement)))))));
+        template.hasResourceProperties("AWS::KMS::Alias", Match.objectLike(Map.of("AliasName", "alias/ci-env-backup")));
     }
 
     @Test

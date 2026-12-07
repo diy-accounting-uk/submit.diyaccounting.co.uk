@@ -7,6 +7,7 @@ package co.uk.diyaccounting.submit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import co.uk.diyaccounting.submit.stacks.BackupAccountAccessStack;
@@ -237,6 +238,35 @@ class SubmitBackupAccountCdkResourceTest {
         for (var statement : statements) {
             assertNotEquals("*", statement.get("Resource"), String.valueOf(statement.get("Sid")));
         }
+    }
+
+    @Test
+    void everyCopyRoleKeyGrantOnAnAccountsKeysIsNarrowedToItsBackupKeyAlias() {
+        Template template = synthAccessStack();
+
+        var copyRolePolicy = template.findResources("AWS::IAM::Policy").values().stream()
+                .filter(policy -> policy.toString().contains("EncryptIntoCiVaultKey"))
+                .findFirst()
+                .orElseThrow();
+        @SuppressWarnings("unchecked")
+        var statements = (List<Map<String, Object>>)
+                ((Map<String, Object>) ((Map<String, Object>) copyRolePolicy.get("Properties")).get("PolicyDocument"))
+                        .get("Statement");
+        var aliases = new java.util.HashMap<String, Object>();
+        for (var statement : statements) {
+            if (!String.valueOf(statement.get("Resource")).endsWith(":key/*")) continue;
+            @SuppressWarnings("unchecked")
+            var condition = (Map<String, Map<String, Object>>) statement.get("Condition");
+            assertNotNull(condition, String.valueOf(statement.get("Sid")));
+            aliases.put(
+                    String.valueOf(statement.get("Sid")),
+                    condition.get("ForAnyValue:StringEquals").get("kms:ResourceAliases"));
+        }
+        assertEquals(
+                Map.of(
+                        "EncryptIntoCiVaultKey", List.of("alias/ci-env-backup"),
+                        "EncryptIntoProdVaultKey", List.of("alias/prod-env-backup")),
+                aliases);
     }
 
     @Test

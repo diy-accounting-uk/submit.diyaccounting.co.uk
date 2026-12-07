@@ -58,6 +58,8 @@ public class BackupAccountAccessStack extends Stack {
     private static final String CI_PRIMARY_VAULT_ARN =
             "arn:aws:backup:" + CI_REGION + ":" + CI_ACCOUNT_ID + ":backup-vault:ci-env-primary-vault";
 
+    private static final String CI_BACKUP_KEY_ALIAS = "alias/ci-env-backup";
+
     /**
      * prod's account, region, primary vault and backup key alias. The disaster recovery script
      * copies a recovery point from this account's vault into prod's the same way the restore
@@ -269,21 +271,19 @@ public class BackupAccountAccessStack extends Stack {
                 .build());
 
         // Re-encrypts the copy under ci's own backup key once it lands there. The key is created
-        // by ci's BackupStack and its id is not known here, so this names every key in ci's
-        // account and region rather than "*" everywhere - the same trade
-        // CrossAccountBackupVaultStack's own AllowSourceAccountBackupRolesToEncrypt makes for the
-        // reverse direction. ci's key resource policy is the grant that actually narrows this to
-        // the one key that exists.
+        // by ci's BackupStack and its id is not known here, so the grant names ci's account and
+        // region and narrows to the key by the alias ci's BackupStack gives it; ci's key policy
+        // admits only this role.
         this.copyRole.addToPolicy(PolicyStatement.Builder.create()
                 .sid("EncryptIntoCiVaultKey")
                 .effect(Effect.ALLOW)
                 .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"))
                 .resources(List.of(String.format("arn:aws:kms:%s:%s:key/*", CI_REGION, CI_ACCOUNT_ID)))
+                .conditions(
+                        Map.of("ForAnyValue:StringEquals", Map.of("kms:ResourceAliases", List.of(CI_BACKUP_KEY_ALIAS))))
                 .build());
 
-        // The same re-encryption into prod's backup key. Its id is not known here either, so the
-        // grant names prod's account and region and narrows to the key by its alias, which prod's
-        // BackupStack gives it; prod's key policy admits only this role.
+        // The same re-encryption into prod's backup key, narrowed the same way.
         this.copyRole.addToPolicy(PolicyStatement.Builder.create()
                 .sid("EncryptIntoProdVaultKey")
                 .effect(Effect.ALLOW)
