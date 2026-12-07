@@ -3781,7 +3781,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-40 Delete a customer's data for GDPR erasure
 
 - **Use when:** a customer has exercised their GDPR right to erasure.
-- **Does:** delete-user-data.js deletes a customer's DynamoDB records, OAuth tokens and audit logs, via the DynamoDB API and Secrets Manager. It reads the ids of the customer's subscription rows from the analytics lake, because the subscriptions table has no hashed-sub key. delete-user-data-by-email.yml finds the Cognito user by email with list-users, hashes its sub, exports the data, calls delete-user-data.yml with the hashed sub, then deletes the Cognito user. delete-user-data.yml deletes by hashed sub alone, for an account with no Cognito user. confirm=false runs a dry run.
+- **Does:** delete-user-data.js deletes a customer's DynamoDB records, OAuth tokens and audit logs, via the DynamoDB API and Secrets Manager. It reads the ids of the customer's subscription rows from the analytics lake, because the subscriptions table has no hashed-sub key. delete-user-data-by-email.yml finds the Cognito user by email with list-users, hashes its sub, exports the data, calls delete-user-data.yml with the hashed sub, then deletes the Cognito user. delete-user-data.yml deletes by hashed sub alone, for an account with no Cognito user. confirm=false runs a dry run. A confirmed erasure writes the hashed sub and its time to the erasure record (`<env>-env-erasures`), which a restore reads to delete the data again (--restored-table).
 - **Run:** `gh workflow run delete-user-data-by-email.yml -f email=<email> -f environment-name=<ci|prod> -f confirm=<true|false>`; `gh workflow run delete-user-data.yml -f hashed-sub=<hash> -f environment-name=<ci|prod> -f confirm=<true|false>`
 - **Entry:** `scripts/delete-user-data.js:main`
 - **Files:** .github/workflows/delete-user-data-by-email.yml, .github/workflows/delete-user-data.yml, scripts/delete-user-data.js, app/unit-tests/scripts/deleteUserData.test.js
@@ -4021,10 +4021,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-50 Drill and test PITR database restoration
 
 - **Use when:** a PITR restore procedure must be drilled or tested against a real table.
-- **Does:** restore-dynamodb-pitr.sh restores a DynamoDB table to a point in time, or to a target table. restore-drill.yml runs monthly or on demand: it restores one table from the prod account vault in prod, and restores the critical prod tables into ci from the cross-account vault.
+- **Does:** restore-dynamodb-pitr.sh restores a DynamoDB table to a point in time, or to a target table. restore-drill.yml runs monthly or on demand: it restores one table from the prod account vault in prod, and restores the critical prod tables into ci from the cross-account vault. Before the restored table is renamed into place, the script deletes again the data of anyone erased after the restore time, from the erasure record (erasures-since.js, delete-user-data.js --restored-table).
 - **Run:** `gh workflow run restore-drill.yml -f table-name=<table>`; `./scripts/restore-dynamodb-pitr.sh <table-name> <restore-datetime> [target-table-name]`
 - **Entry:** `scripts/restore-dynamodb-pitr.sh`
-- **Files:** .github/workflows/restore-drill.yml, scripts/restore-dynamodb-pitr.sh, ../private.diyaccounting.co.uk/engineering/submit/archive/_developers/RESTORE_DRILL.md
+- **Files:** .github/workflows/restore-drill.yml, scripts/restore-dynamodb-pitr.sh, scripts/erasures-since.js, ../private.diyaccounting.co.uk/engineering/submit/archive/_developers/RESTORE_DRILL.md
 - **Keywords:** pitr restore, restore drill, point in time recovery, dynamodb restore, cross-account backup
 - **Related:** OPS-49
 
@@ -4479,10 +4479,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-109 Disaster-recovery restore into a new prod account
 
 - **Use when:** a full disaster-recovery drill needs a new prod AWS account restored from the backup account's vault.
-- **Does:** dr-restore-from-backup-account.sh restores a new prod AWS account from the backup account's vault as a full disaster-recovery drill. restore-tables-from-backup.sh copies DynamoDB table data cross-account by scan and batch-write-item, since AWS Backup's cross-account copy needs a vault setup this repository has not built yet.
-- **Run:** `./scripts/dr-restore-from-backup-account.sh <new-account-id> <backup-account-id> [restore-point] [region]`; `./scripts/aws-accounts/restore-tables-from-backup.sh --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run]`
+- **Does:** dr-restore-from-backup-account.sh copies a recovery point out of the backup account's vault into the new account's primary vault, starting the copy in the backup account as AWS Backup requires, then restores it there beside the live table. Every vault name comes from the stacks' outputs. Before traffic returns it deletes again the data of anyone erased after the recovery point, from the erasure record (erasures-since.js, delete-user-data.js --restored-table). --dry-run prints the plan and writes nothing. restore-tables-from-backup.sh copies DynamoDB table data cross-account by scan and batch-write-item.
+- **Run:** `BACKUP_PROFILE=<backup-account-profile> ./scripts/dr-restore-from-backup-account.sh [--dry-run] <new-account-id> <backup-account-id> [restore-point] [region]`; `./scripts/aws-accounts/restore-tables-from-backup.sh --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run]`
 - **Entry:** `scripts/dr-restore-from-backup-account.sh`; `scripts/aws-accounts/restore-tables-from-backup.sh`
-- **Files:** scripts/dr-restore-from-backup-account.sh, scripts/aws-accounts/restore-tables-from-backup.sh
+- **Files:** scripts/dr-restore-from-backup-account.sh, scripts/aws-accounts/restore-tables-from-backup.sh, scripts/erasures-since.js
 - **Keywords:** disaster recovery, dr drill, restore prod, backup vault, cross-account restore, scan and batch-write
 - **Related:** OPS-105
 

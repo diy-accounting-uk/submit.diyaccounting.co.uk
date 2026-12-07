@@ -6,6 +6,7 @@
 package co.uk.diyaccounting.submit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import co.uk.diyaccounting.submit.stacks.BackupAccountAccessStack;
@@ -186,6 +187,56 @@ class SubmitBackupAccountCdkResourceTest {
                                 "Statement",
                                 Match.arrayWith(List.of(Match.objectLike(
                                         Map.of("Principal", Map.of("Service", "backup.amazonaws.com"))))))))));
+    }
+
+    @Test
+    void theCopyRoleMayCopyIntoProdsPrimaryVaultAndUseOnlyProdsBackupKey() {
+        Template template = synthAccessStack();
+
+        Matcher copyIntoProd = Match.objectLike(Map.of(
+                "Sid",
+                "CopyIntoProdVault",
+                "Effect",
+                "Allow",
+                "Action",
+                "backup:CopyIntoBackupVault",
+                "Resource",
+                "arn:aws:backup:eu-west-2:972912397388:backup-vault:prod-env-primary-vault"));
+        Matcher encryptIntoProdKey = Match.objectLike(Map.of(
+                "Sid",
+                "EncryptIntoProdVaultKey",
+                "Effect",
+                "Allow",
+                "Action",
+                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"),
+                "Resource",
+                "arn:aws:kms:eu-west-2:972912397388:key/*",
+                "Condition",
+                Map.of("ForAnyValue:StringEquals", Map.of("kms:ResourceAliases", List.of("alias/prod-env-backup")))));
+        template.hasResourceProperties(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "PolicyDocument",
+                        Match.objectLike(
+                                Map.of("Statement", Match.arrayWith(List.of(copyIntoProd, encryptIntoProdKey)))))));
+    }
+
+    @Test
+    void theCopyRoleGrantsNameTheirResourcesAndNeverEveryResource() {
+        Template template = synthAccessStack();
+
+        var policies = template.findResources("AWS::IAM::Policy");
+        var copyRolePolicy = policies.values().stream()
+                .filter(policy -> policy.toString().contains("CopyIntoProdVault"))
+                .findFirst()
+                .orElseThrow();
+        @SuppressWarnings("unchecked")
+        var statements = (List<Map<String, Object>>)
+                ((Map<String, Object>) ((Map<String, Object>) copyRolePolicy.get("Properties")).get("PolicyDocument"))
+                        .get("Statement");
+        for (var statement : statements) {
+            assertNotEquals("*", statement.get("Resource"), String.valueOf(statement.get("Sid")));
+        }
     }
 
     @Test

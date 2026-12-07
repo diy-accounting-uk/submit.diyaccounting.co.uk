@@ -141,7 +141,7 @@ class BackupStackCdkResourceTest {
     }
 
     @Test
-    void everyCriticalTableAndTheDiyaGlBucketAreSelected() {
+    void everyCriticalTableTheErasureRecordAndTheDiyaGlBucketAreSelected() {
         Template template = synthBackupStack(Optional.of(CROSS_ACCOUNT_VAULT_ARN));
 
         var selections = template.findResources("AWS::Backup::BackupSelection");
@@ -162,6 +162,7 @@ class BackupStackCdkResourceTest {
                                         selectedTable("prod-env-passes"),
                                         selectedTable("prod-env-subscriptions"),
                                         selectedTable("prod-env-commissions"),
+                                        selectedTable("prod-env-erasures"),
                                         "arn:aws:s3:::prod-env-diya-gl-972912397388")))))));
     }
 
@@ -170,7 +171,7 @@ class BackupStackCdkResourceTest {
                 Map.of("Fn::Join", Match.arrayWith(List.of(Match.arrayWith(List.of(":table/" + tableName))))));
     }
 
-    private static final String RESTORE_DRILL_COPY_ROLE_ARN = "arn:aws:iam::914216784828:role/backup-copy-role";
+    private static final String BACKUP_ACCOUNT_COPY_ROLE_ARN = "arn:aws:iam::914216784828:role/backup-copy-role";
 
     /**
      * An {@link software.amazon.awscdk.services.iam.AccountPrincipal}'s ARN always carries the
@@ -228,7 +229,7 @@ class BackupStackCdkResourceTest {
                 "Action",
                 "backup:CopyIntoBackupVault",
                 "Condition",
-                Map.of("ArnEquals", Map.of("aws:PrincipalArn", RESTORE_DRILL_COPY_ROLE_ARN))));
+                Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN))));
         template.hasResourceProperties(
                 "AWS::Backup::BackupVault",
                 Match.objectLike(Map.of(
@@ -247,7 +248,7 @@ class BackupStackCdkResourceTest {
                 "Action",
                 List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"),
                 "Condition",
-                Map.of("ArnEquals", Map.of("aws:PrincipalArn", RESTORE_DRILL_COPY_ROLE_ARN))));
+                Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN))));
         template.hasResourceProperties(
                 "AWS::KMS::Key",
                 Match.objectLike(Map.of(
@@ -256,12 +257,45 @@ class BackupStackCdkResourceTest {
     }
 
     @Test
-    void prodGrantsTheBackupAccountCopyRoleNothing() {
+    void prodGrantsTheBackupAccountCopyRoleIntoItsOwnVaultAndKey() {
         Template template = synthBackupStack(Optional.of(CROSS_ACCOUNT_VAULT_ARN));
 
+        Matcher copyInStatement = Match.objectLike(Map.of(
+                "Sid",
+                "AllowBackupAccountCopyRoleToCopyIn",
+                "Effect",
+                "Allow",
+                "Principal",
+                Map.of("AWS", accountRootPrincipal("914216784828")),
+                "Action",
+                "backup:CopyIntoBackupVault",
+                "Condition",
+                Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN))));
         template.hasResourceProperties(
-                "AWS::Backup::BackupVault", Match.objectLike(Map.of("BackupVaultName", "prod-env-primary-vault")));
-        template.resourcePropertiesCountIs(
-                "AWS::Backup::BackupVault", Match.objectLike(Map.of("AccessPolicy", Match.anyValue())), 0);
+                "AWS::Backup::BackupVault",
+                Match.objectLike(Map.of(
+                        "BackupVaultName",
+                        "prod-env-primary-vault",
+                        "AccessPolicy",
+                        Match.objectLike(Map.of("Statement", Match.arrayWith(List.of(copyInStatement)))))));
+
+        Matcher encryptStatement = Match.objectLike(Map.of(
+                "Sid",
+                "AllowBackupAccountCopyRoleToEncrypt",
+                "Effect",
+                "Allow",
+                "Principal",
+                Map.of("AWS", accountRootPrincipal("914216784828")),
+                "Action",
+                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"),
+                "Condition",
+                Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN))));
+        template.hasResourceProperties(
+                "AWS::KMS::Key",
+                Match.objectLike(Map.of(
+                        "KeyPolicy",
+                        Match.objectLike(Map.of("Statement", Match.arrayWith(List.of(encryptStatement)))))));
+        template.hasResourceProperties(
+                "AWS::KMS::Alias", Match.objectLike(Map.of("AliasName", "alias/prod-env-backup")));
     }
 }

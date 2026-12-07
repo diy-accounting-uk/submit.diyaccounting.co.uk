@@ -393,6 +393,10 @@
       "sortKey": "activityKey"
     },
     {
+      "table": "erasures",
+      "sortKey": "erasedAt"
+    },
+    {
       "table": "practice-clients",
       "sortKey": "clientId"
     },

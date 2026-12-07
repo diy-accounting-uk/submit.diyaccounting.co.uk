@@ -146,8 +146,8 @@ class SubmitEnvironmentCdkResourceTest {
         //      (one UpdateTable to enable, one DescribeTable to read the stream ARN)
         // TTL: passes, subscriptions, the due list and the Companies House cache join the tables that
         //      already had it; the cache has no PITR
-        Template.fromStack(env.dataStack).resourceCountIs("Custom::AWS", 242);
-        Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsurePitr", 111);
+        Template.fromStack(env.dataStack).resourceCountIs("Custom::AWS", 244);
+        Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsurePitr", 112);
         // The Companies House cache has no PITR, so a wait holds its TTL until the table is ACTIVE.
         Template.fromStack(env.dataStack).resourceCountIs("Custom::EnsureTableActive", 1);
 

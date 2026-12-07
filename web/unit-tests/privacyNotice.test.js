@@ -22,14 +22,53 @@ function pageText(file) {
 const notice = pageText("web/public/privacy.html");
 
 describe("the privacy notice", () => {
-  test("says a restore brings deleted data back until the person asks again, as no restore script deletes anything", () => {
-    for (const script of ["scripts/dr-restore-from-backup-account.sh", "scripts/restore-dynamodb-pitr.sh"]) {
-      expect(read(script)).not.toMatch(/delete-user-data/);
+  test("says a restore deletes again the data of anyone erased since the backup, as both restore scripts and the erasure record do", () => {
+    for (const script of [
+      "scripts/dr-restore-from-backup-account.sh",
+      "scripts/restore-dynamodb-pitr.sh",
+      "scripts/aws-accounts/restore-tables-from-backup.sh",
+    ]) {
+      const source = read(script);
+      expect(source).toContain("erasures-since.js");
+      expect(source).toMatch(/delete-user-data\.js"[^\n]*\n[^\n]*--hashed-sub "\$\{?HASHED_SUB\}?"[^\n]*\n[^\n]*--restored-table/);
     }
-    expect(notice).not.toContain("we delete your data again before the restored data is used");
-    expect(notice).toContain(
-      "A restore brings back what that backup holds, including data deleted after it was made; if your data comes back that way, ask us and we delete it again.",
+    const erasure = read("scripts/delete-user-data.js");
+    expect(erasure).toContain("export const ERASURE_RECORD_RETENTION_DAYS = 2600;");
+    expect(erasure).toMatch(/return \{ hashedSub, erasedAt, ttl:/);
+    expect(notice).not.toContain("if your data comes back that way, ask us and we delete it again");
+    expect(read(".github/workflows/delete-user-data.yml")).toContain("bash scripts/copy-erasure-record-to-backup-account.sh");
+    expect(read("scripts/copy-erasure-record-to-backup-account.sh")).toMatch(
+      /start-copy-job[\s\S]*--destination-backup-vault-arn "\$COPY_VAULT_ARN"/,
     );
+    expect(read("scripts/dr-restore-from-backup-account.sh")).toContain('--table "$RECORD_COPY_TABLE"');
+    expect(notice).toContain(
+      "A copy of the record goes to our separate backup account when you are erased, so it outlasts the loss of the main one.",
+    );
+    expect(notice).toContain(
+      "before the restored data is used we delete again the data of anyone erased since that backup was made. For this we keep a record of each erasure: a one-way code for your account and the date, nothing else, kept for 2,600 days, past the time the oldest backup ages out.",
+    );
+  });
+
+  test("states legitimate interests as the lawful basis of the filing fee card check and of backups, and that a backup keeps erased data until it expires", () => {
+    expect(read("app/functions/billing/billingWebhookPost.js")).toMatch(
+      /async function cardBelongsToAnotherAccount\(fingerprint, hashedSub\)/,
+    );
+    expect(notice).toContain("Our lawful basis for this check is legitimate interests : preventing fraud on filing fees.");
+    expect(notice).toContain("Our lawful basis for backups is legitimate interests : recovering the service after a failure.");
+    expect(notice).toContain("A backup keeps the data of anyone erased after it was made until that backup expires.");
+    const purposes = read("web/public/privacy.html")
+      .split("<tr>")
+      .map((row) =>
+        row
+          .replace(/<[^>]*>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim(),
+      );
+    expect(purposes).toContainEqual(expect.stringMatching(/^Filing fee card check .* Legitimate interests \(fraud prevention\)$/));
+    expect(purposes).toContainEqual(expect.stringMatching(/^Backups .* Legitimate interests$/));
+    const welsh = pageText("web/public/cy/privacy.html");
+    expect(welsh).toContain("Ein sail gyfreithlon dros y gwiriad hwn yw buddiannau cyfreithlon : atal twyll ar ffioedd ffeilio.");
+    expect(welsh).toContain("Ein sail gyfreithlon dros gopïau wrth gefn yw buddiannau cyfreithlon : adfer y gwasanaeth ar ôl methiant.");
   });
 
   test("names what Google and Microsoft receive: analytics, ad measurement, the UET tag and the YouTube guide videos", () => {

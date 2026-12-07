@@ -146,6 +146,7 @@ public class DataStack extends Stack {
     public ITable subscriptionsTable;
     public ITable activityChargesTable;
     public ITable accountActivityTable;
+    public ITable erasuresTable;
     public ITable filingFeesTable;
     public ITable practiceClientsTable;
     public ITable dueListTable;
@@ -1857,6 +1858,23 @@ public class DataStack extends Stack {
                 "Ensured account activity DynamoDB table with name %s",
                 props.sharedNames().data.accountActivityTableName);
 
+        // Erasure record: one item per hashed sub scripts/delete-user-data.js erased, with the
+        // time of the erasure and nothing else, so a restore can delete again the data of anyone
+        // erased after its recovery point. In the backup plan, so its copy reaches the backup
+        // account, and each erasure copies it there at once
+        // (scripts/copy-erasure-record-to-backup-account.sh); a restore of another table never
+        // replaces it. Partition key the hashed sub, sort key the ISO time; ttl past the longest
+        // backup retention (7 years), after which no backup holds the data it names.
+        this.erasuresTable = ensureTable(
+                this,
+                props.resourceNamePrefix() + "-ErasuresTable",
+                props.sharedNames().data.erasuresTableName,
+                "hashedSub",
+                "erasedAt");
+        ensureTimeToLive(
+                this, props.resourceNamePrefix() + "-ErasuresTTL", props.sharedNames().data.erasuresTableName, "ttl");
+        infof("Ensured erasures DynamoDB table with name %s", props.sharedNames().data.erasuresTableName);
+
         // Filing fees table: holds no account hash. pk "unseasoned" with sk a UTC date holds the
         // environment's day total of fees paid by unseasoned subscribers; pk "card#<fingerprint>"
         // with sk a Stripe subscription id is the card index of live payments.
@@ -2604,6 +2622,8 @@ public class DataStack extends Stack {
         cfnOutput(this, "ActivityChargesTableArn", this.activityChargesTable.getTableArn());
         cfnOutput(this, "AccountActivityTableName", this.accountActivityTable.getTableName());
         cfnOutput(this, "AccountActivityTableArn", this.accountActivityTable.getTableArn());
+        cfnOutput(this, "ErasuresTableName", this.erasuresTable.getTableName());
+        cfnOutput(this, "ErasuresTableArn", this.erasuresTable.getTableArn());
         cfnOutput(this, "FilingFeesTableName", this.filingFeesTable.getTableName());
         cfnOutput(this, "FilingFeesTableArn", this.filingFeesTable.getTableArn());
         cfnOutput(this, "SecurityStateTableName", this.securityStateTable.getTableName());

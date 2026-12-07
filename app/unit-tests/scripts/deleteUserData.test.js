@@ -25,6 +25,7 @@ import {
   deleteUserData,
   feedLookupsOf,
   lookupSubscriptionIdsInLake,
+  parseRestoredTable,
   TABLE_DEFS,
   TEST_USER_PURGE_APP_ID,
 } from "../../../scripts/delete-user-data.js";
@@ -258,6 +259,162 @@ describe("deleteUserData", () => {
       },
     });
     expect(lookups).toBe(0);
+  });
+});
+
+describe("the erasure record", () => {
+  function clientWithItems() {
+    const sent = [];
+    return {
+      sent,
+      send: vi.fn(async (command) => {
+        sent.push(command);
+        if (command.input.KeyConditionExpression && command.input.TableName.endsWith("receipts")) return { Items: [RECEIPT] };
+        return { Items: [] };
+      }),
+    };
+  }
+  const erasureWrites = (docClient) =>
+    docClient.sent.filter((command) => command instanceof PutCommand && command.input.TableName === "ci-env-erasures");
+
+  test("a confirmed erasure writes the hashed sub, the time and its expiry, and nothing else, after the deletions", async () => {
+    const docClient = clientWithItems();
+
+    const summary = await deleteUserData({
+      environmentName: "ci",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lookupSubscriptionIds: async () => [],
+    });
+
+    const [write] = erasureWrites(docClient);
+    expect(Object.keys(write.input.Item).sort()).toEqual(["erasedAt", "hashedSub", "ttl"]);
+    expect(write.input.Item).toMatchObject({ hashedSub: "hash-of-user", erasedAt: summary.timestamp });
+    expect(write.input.Item.ttl).toBe(Math.floor(Date.parse(summary.timestamp) / 1000) + 2600 * 86400);
+    expect(docClient.sent.indexOf(write)).toBe(docClient.sent.length - 1);
+  });
+
+  test("a dry run, a test-user purge and a restore's second deletion write no erasure record", async () => {
+    for (const options of [
+      { confirm: false },
+      { confirm: true, testUserPurge: true },
+      { confirm: true, restoredTable: { source: "ci-env-receipts", target: "ci-env-receipts-restored" } },
+    ]) {
+      const docClient = clientWithItems();
+      await deleteUserData({
+        environmentName: "ci",
+        hashedSubs: ["hash-of-user"],
+        jsonOutput: true,
+        docClient,
+        lookupSubscriptionIds: async () => [],
+        ...options,
+      });
+      expect(erasureWrites(docClient)).toEqual([]);
+    }
+  });
+
+  test("a restore's second deletion works on the restored table alone", async () => {
+    const docClient = clientWithItems();
+    const lookupSubscriptionIds = vi.fn(async () => []);
+
+    await deleteUserData({
+      environmentName: "ci",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lookupSubscriptionIds,
+      restoredTable: { source: "ci-env-receipts", target: "ci-env-receipts-restored" },
+    });
+
+    expect([...new Set(docClient.sent.map((command) => command.input.TableName))]).toEqual(["ci-env-receipts-restored"]);
+    expect(lookupSubscriptionIds).not.toHaveBeenCalled();
+  });
+
+  test("a restored table the erasure does not cover is left alone", async () => {
+    const docClient = clientWithItems();
+    await deleteUserData({
+      environmentName: "ci",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lookupSubscriptionIds: async () => [],
+      restoredTable: { source: "ci-env-passes", target: "ci-env-passes-restored" },
+    });
+    expect(docClient.sent).toEqual([]);
+  });
+
+  test("a restore's second deletion in an account with no lake skips the subscriptions lookup and says so", async () => {
+    const docClient = clientWithItems();
+    const lookupSubscriptionIds = vi.fn(async () => ["sub_9"]);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const summary = await deleteUserData({
+      environmentName: "prod",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lookupSubscriptionIds,
+      lakeExists: async () => false,
+      restoredTable: { source: "prod-env-subscriptions", target: "prod-env-subscriptions" },
+    });
+
+    expect(lookupSubscriptionIds).not.toHaveBeenCalled();
+    expect(summary.tables.subscriptions).toEqual({ found: 0, action: "delete", skipped: "no lake in this account" });
+    expect(errors).toHaveBeenCalledWith(expect.stringContaining("subscriptions: skipped, no prod-env-analytics lake"));
+    expect(docClient.sent).toEqual([]);
+    errors.mockRestore();
+  });
+
+  test("a restore's second deletion with a lake looks the subscriptions up and deletes them from the restored table", async () => {
+    const docClient = clientWithItems();
+    await deleteUserData({
+      environmentName: "prod",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lookupSubscriptionIds: async () => ["sub_9"],
+      lakeExists: async () => true,
+      restoredTable: { source: "prod-env-subscriptions", target: "prod-env-subscriptions-restored" },
+    });
+    expect(docClient.sent.map((command) => command.input)).toEqual([
+      { TableName: "prod-env-subscriptions-restored", Key: { pk: "stripe#sub_9" } },
+    ]);
+  });
+
+  test("an erasure, not a restore, never asks whether the lake exists, so a missing lake still stops it", async () => {
+    const lakeExists = vi.fn(async () => false);
+    await deleteUserData({
+      environmentName: "ci",
+      hashedSubs: ["hash-of-user"],
+      confirm: false,
+      jsonOutput: true,
+      docClient: clientWithItems(),
+      lookupSubscriptionIds: async () => [],
+      lakeExists,
+    });
+    expect(lakeExists).not.toHaveBeenCalled();
+  });
+
+  test("--restored-table takes the source and the restored name", () => {
+    expect(parseRestoredTable("prod-env-bundles=prod-env-bundles-restored")).toEqual({
+      source: "prod-env-bundles",
+      target: "prod-env-bundles-restored",
+    });
+    expect(() => parseRestoredTable("prod-env-bundles")).toThrow("--restored-table");
+  });
+
+  test("the erasure's table list and the subject access export both name the erasure record", () => {
+    expect(TABLE_DEFS.find((tableDef) => tableDef.suffix === "erasures")).toEqual({
+      suffix: "erasures",
+      sortKey: "erasedAt",
+      action: "record",
+    });
   });
 });
 

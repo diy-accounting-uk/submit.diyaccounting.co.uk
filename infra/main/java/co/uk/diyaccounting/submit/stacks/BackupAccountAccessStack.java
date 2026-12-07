@@ -38,8 +38,8 @@ import software.constructs.Construct;
  * {@code backup-deployment-role}, matching every other account in the organisation.
  * {@code backup-deployment-role} also drives the restore drill's copy-back leg: it calls
  * {@code StartCopyJob} and passes {@code backup-copy-role}, the service role that reads this
- * account's vault and writes into ci's, since AWS Backup requires the copy to start from the
- * account that owns the source vault.
+ * account's vault and writes into ci's or prod's, since AWS Backup requires the copy to start from
+ * the account that owns the source vault.
  */
 public class BackupAccountAccessStack extends Stack {
 
@@ -57,6 +57,20 @@ public class BackupAccountAccessStack extends Stack {
 
     private static final String CI_PRIMARY_VAULT_ARN =
             "arn:aws:backup:" + CI_REGION + ":" + CI_ACCOUNT_ID + ":backup-vault:ci-env-primary-vault";
+
+    /**
+     * prod's account, region, primary vault and backup key alias. The disaster recovery script
+     * copies a recovery point from this account's vault into prod's the same way the restore
+     * drill copies into ci's.
+     */
+    private static final String PROD_ACCOUNT_ID = "972912397388";
+
+    private static final String PROD_REGION = "eu-west-2";
+
+    private static final String PROD_PRIMARY_VAULT_ARN =
+            "arn:aws:backup:" + PROD_REGION + ":" + PROD_ACCOUNT_ID + ":backup-vault:prod-env-primary-vault";
+
+    private static final String PROD_BACKUP_KEY_ALIAS = "alias/prod-env-backup";
 
     public Role githubActionsRole;
     public Role deploymentRole;
@@ -218,7 +232,8 @@ public class BackupAccountAccessStack extends Stack {
         // the API.
         this.copyRole = Role.Builder.create(this, "CopyRole")
                 .roleName("backup-copy-role")
-                .description("Used by AWS Backup to copy a recovery point from this account's vault into ci's")
+                .description(
+                        "Used by AWS Backup to copy a recovery point from this account's vault into ci's or prod's")
                 .assumedBy(new ServicePrincipal("backup.amazonaws.com"))
                 .build();
 
@@ -235,6 +250,13 @@ public class BackupAccountAccessStack extends Stack {
                 .effect(Effect.ALLOW)
                 .actions(List.of("backup:CopyIntoBackupVault"))
                 .resources(List.of(CI_PRIMARY_VAULT_ARN))
+                .build());
+
+        this.copyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("CopyIntoProdVault")
+                .effect(Effect.ALLOW)
+                .actions(List.of("backup:CopyIntoBackupVault"))
+                .resources(List.of(PROD_PRIMARY_VAULT_ARN))
                 .build());
 
         // Reads the recovery point out of this account's own vault, still encrypted under
@@ -257,6 +279,18 @@ public class BackupAccountAccessStack extends Stack {
                 .effect(Effect.ALLOW)
                 .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"))
                 .resources(List.of(String.format("arn:aws:kms:%s:%s:key/*", CI_REGION, CI_ACCOUNT_ID)))
+                .build());
+
+        // The same re-encryption into prod's backup key. Its id is not known here either, so the
+        // grant names prod's account and region and narrows to the key by its alias, which prod's
+        // BackupStack gives it; prod's key policy admits only this role.
+        this.copyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("EncryptIntoProdVaultKey")
+                .effect(Effect.ALLOW)
+                .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"))
+                .resources(List.of(String.format("arn:aws:kms:%s:%s:key/*", PROD_REGION, PROD_ACCOUNT_ID)))
+                .conditions(Map.of(
+                        "ForAnyValue:StringEquals", Map.of("kms:ResourceAliases", List.of(PROD_BACKUP_KEY_ALIAS))))
                 .build());
 
         this.deploymentRole.addToPolicy(PolicyStatement.Builder.create()

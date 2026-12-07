@@ -4,10 +4,10 @@
 
 # @capability OPS-50 Drill and test PITR database restoration
 # - **Use when:** a PITR restore procedure must be drilled or tested against a real table.
-# - **Does:** restore-dynamodb-pitr.sh restores a DynamoDB table to a point in time, or to a target table. restore-drill.yml runs monthly or on demand: it restores one table from the prod account vault in prod, and restores the critical prod tables into ci from the cross-account vault.
+# - **Does:** restore-dynamodb-pitr.sh restores a DynamoDB table to a point in time, or to a target table. restore-drill.yml runs monthly or on demand: it restores one table from the prod account vault in prod, and restores the critical prod tables into ci from the cross-account vault. Before the restored table is renamed into place, the script deletes again the data of anyone erased after the restore time, from the erasure record (erasures-since.js, delete-user-data.js --restored-table).
 # - **Run:** `gh workflow run restore-drill.yml -f table-name=<table>`; `./scripts/restore-dynamodb-pitr.sh <table-name> <restore-datetime> [target-table-name]`
 # - **Entry:** `scripts/restore-dynamodb-pitr.sh`
-# - **Files:** .github/workflows/restore-drill.yml, scripts/restore-dynamodb-pitr.sh, ../private.diyaccounting.co.uk/engineering/submit/archive/_developers/RESTORE_DRILL.md
+# - **Files:** .github/workflows/restore-drill.yml, scripts/restore-dynamodb-pitr.sh, scripts/erasures-since.js, ../private.diyaccounting.co.uk/engineering/submit/archive/_developers/RESTORE_DRILL.md
 # - **Keywords:** pitr restore, restore drill, point in time recovery, dynamodb restore, cross-account backup
 # - **Related:** OPS-49
 # @end-capability
@@ -21,6 +21,7 @@
 
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 TABLE_NAME="$1"
 RESTORE_DATETIME="$2"
 TARGET_TABLE="${3:-${TABLE_NAME}-restored}"
@@ -60,8 +61,25 @@ aws dynamodb restore-table-to-point-in-time \
     --target-table-name "$TARGET_TABLE" \
     --restore-date-time "$RESTORE_DATETIME"
 
-echo "Restore initiated. Monitor with:"
-echo "  aws dynamodb describe-table --table-name $TARGET_TABLE --query 'Table.TableStatus'"
+echo "Restore initiated. Waiting for $TARGET_TABLE..."
+aws dynamodb wait table-exists --table-name "$TARGET_TABLE"
+
+# Before the restored table takes traffic, delete again the data of anyone erased after the
+# recovery point: the erasure record (<env>-env-erasures) is never restored, so it holds them.
+ENVIRONMENT_NAME="${TABLE_NAME%%-env-*}"
+ERASED_FILE="$(mktemp)"
+node "$SCRIPT_DIR/erasures-since.js" "$ENVIRONMENT_NAME" "$RESTORE_DATETIME" > "$ERASED_FILE"
+ERASED_COUNT=$(grep -c . "$ERASED_FILE" || true)
+echo "Erased after $RESTORE_DATETIME: $ERASED_COUNT"
+while IFS= read -r HASHED_SUB; do
+    [ -n "$HASHED_SUB" ] || continue
+    node "$SCRIPT_DIR/delete-user-data.js" "$ENVIRONMENT_NAME" \
+        --hashed-sub "$HASHED_SUB" \
+        --restored-table "${TABLE_NAME}=${TARGET_TABLE}" \
+        --confirm
+done < "$ERASED_FILE"
+rm -f "$ERASED_FILE"
+
 echo ""
 echo "After restore completes:"
 echo "1. Verify data in $TARGET_TABLE"
