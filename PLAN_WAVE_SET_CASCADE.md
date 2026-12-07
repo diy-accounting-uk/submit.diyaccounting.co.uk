@@ -41,7 +41,7 @@ Its rows are off `NEXT.md` (operator, 2026-12-01). Each row's brief is in "Row b
 | Repository | Rows | Count |
 |---|---|---|
 | spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11, WB1, WB2, WB3, ENG1 | 10 |
-| submit | ERA1, PII21, LPL12, DSF3, GAP17, GAP18, PII10 | 7 |
+| submit | ERA1, LPL12, DSF3, DMARC2's submit part, GAP17, GAP18, PII10 | 7 |
 | root | DMARC1, DMARC2 (with its submit part) | 2 |
 
 **Beside:** CT36 (three prod screenshots and the plan's tick; private repository only, no pull request); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only).
@@ -55,7 +55,6 @@ Why each row is here and not in cairn:
 | GAP6 to GAP8 | cairn's spreadsheets W7 had not started; GAP6 was building, GAP7 and GAP8 not started |
 | GAP9 to GAP11 | cairn's spreadsheets W8 had not started; GAP9 was building, GAP10 and GAP11 not started |
 | ERA1 | started after the split was asked; the privacy notice already says what a restore does (pii12-fix), so cairn lands without it |
-| PII21 | not started; cairn's Submit records no revised filing today and loses nothing by waiting |
 | GAP17 | not started; needs GAP8 (here); until it lands, Submit refuses a book with a line it cannot file, with a message |
 | GAP18 | not started; needs GAP11 (here) |
 | PII10 | not started; needs every GAP row and GAP17, GAP18 |
@@ -107,12 +106,12 @@ State: pending
 
 The wave branches live in this checkout as `claude/cascade-w01` and on, the first from `origin/main` when the set starts.
 
-**W1** (from `origin/main`; PII21 pins the diya-gl release that cairn's PII5 pinned or a newer one)
+**W1** (from `origin/main`)
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
 | erasure | ERA1 | Sonnet | the erasure record in `scripts/delete-user-data.js`, `scripts/dr-restore-from-backup-account.sh`, `scripts/restore-dynamodb-pitr.sh`, `web/public/privacy.html`, `BackupAccountAccessStack.java` and `BackupStack.java` (the prod DR grant), a table in `DataStack.java` and `DataNames.java` if it needs one |
-| revisions-filed | PII21 | Sonnet | the filing record Submit writes to the book, the amend journeys' recording, `mcp/lib/book-tools.js` |
+| dmarc-reports | DMARC2's submit part | Sonnet | `EmailStack.java` and its test, the DMARC report Lambda and its fixtures, the shared zip module and the callers of `unzipFirstEntry` |
 | destroy-order | DSF3 | Sonnet | `scripts/delete-deployment-stacks.sh`, `app/functions/infra/selfDestruct.js`, `app/unit-tests/scripts/deleteDeploymentStacks.test.js` |
 | hosted-adjust | LPL12 | Sonnet | `mcp/lib/hosted-write-tools.js`, `mcp/lib/hosted-tools.js` (`hostedToolNames`), `mcp/test/hosted-write-tools.test.js`, `mcp/test/hosted-tools.test.js` |
 
@@ -158,13 +157,13 @@ State: pending
 2. **Submit W2 to W5** build on that release; the submit set branch passes its gates.
 3. **Root push**, beside the spreadsheets push: push `claude/cascade-set` in `../root.diyaccounting.co.uk`, one pull request, `/watch`, `/auto-merge` with `--merge`; its `deploy.yml` updates the record. Proof: `dig +short TXT _dmarc.diyaccounting.co.uk` answers the new value, and the next Google aggregate report shows Google Workspace and Amazon SES still passing.
 4. **Submit push.** Read the ci slots, push `claude/cascade-set`, one pull request, `/watch`.
-5. **ci proofs** on the one ci set: GAP17 and PII10 (an accounts filing from a book with a provision, a long-term debtor, deferred tax and an intangible asset on the simulator lane, and the claim on ci); GAP18 (a rolled book fills both prior-year columns); PII21 (the amend journey records a revision); ERA1 (`restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent).
+5. **ci proofs** on the one ci set: GAP17 and PII10 (an accounts filing from a book with a provision, a long-term debtor, deferred tax and an intangible asset on the simulator lane, and the claim on ci); GAP18 (a rolled book fills both prior-year columns); ERA1 (`restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent).
 6. **`/auto-merge`** with `--merge`; `main`'s deploy is the prod deploy.
 7. **prod proofs:** PII10's claim on prod; CT36's three screenshots of the live pages; the accounts pages fill the new lines from a book.
 
 ## When the set branch fails
 
-Push a prefix: the tip of the last wave whose gates passed. For submit, W1's tip carries ERA1, PII21, LPL12 and DSF3; for spreadsheets, W1's tip carries GAP6 to GAP8.
+Push a prefix: the tip of the last wave whose gates passed. For submit, W1's tip carries ERA1, LPL12, DSF3 and DMARC2's submit part; for spreadsheets, W1's tip carries GAP6 to GAP8.
 
 ## Row briefs
 
@@ -184,7 +183,6 @@ Moved from `NEXT.md` on 2026-12-01, as they stood.
 
 - **ERA1. A restore deletes again the data of customers erased since the recovery point.** The privacy notice now says a restore brings back what the backup holds and a person asks for it to be deleted again (cairn pii12-fix). Do: keep an erasure record outside the restored tables (each hashed sub `delete-user-data.yml` erased, with its date), and add a step to `scripts/dr-restore-from-backup-account.sh` and `scripts/restore-dynamodb-pitr.sh` that runs `scripts/delete-user-data.js` for each entry dated after the recovery point before traffic returns; then the privacy notice says so. The drill is `.github/workflows/restore-drill.yml` (restores the newest recovery point of one table into ci as `ci-restore-<table>`); the erasure record is written by `scripts/delete-user-data.js` (run by `.github/workflows/delete-user-data.yml`), holds a hashed sub and a date only, and is itself covered by the subject access export's table list (qy11-fix2). Tests: a unit test of the replay step's selection (entries after the recovery point, none before); a run of `restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent from the restored table. Building ahead on indigo (`claude/indigo-era1`, from its pii12-fix); it lands on cairn's `main`. **Source**: indigo's review of PII12 (finding 2); operator, 2026-12-01 (reword now, the mechanism a board row). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 files. **Repository**: submit. **Wave set**: cascade W1 erasure (submit). The privacy notice also states two lawful bases the Article 30 record now holds (private c30368a): legitimate interests for the filing-fee check that compares a card's fingerprint with other paying accounts (fraud prevention), and legitimate interests for backups, with the sentence that a backup keeps erased data until it expires.
 
-- **PII21. Submit records a revised filing in the book.** Pin the diya-gl release carrying PII19; when Submit files revised accounts (`PLAN_AMENDED_ACCOUNTS.md`'s amend journeys) or an amended Company Tax Return, the filing it records in the book (the books page's filing link) names the filing it revises; the MCP book tools show the revision. The amend journey on the simulator lane records a revision. Brief: `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 4.3 PII21. **Blocked on**: PII19 released to npm. **Source**: `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII21; operator, 2026-11-30 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: submit. **Wave set**: cascade W1 revisions-filed (submit).
 
 - **GAP17. Submit files the engine's new balance sheet lines and notes: provisions, called up share capital not paid, long-term debtors, deferred tax and intangible assets.** Submit's micro-entity headings for provisions and called up share capital not paid are typed on the form only (`OPTIONAL_BALANCE_SHEET_HEADINGS`, `app/services/accountsIxbrlCommon.js` line 1702); the small company debtors split has no after-one-year line (`SMALL_COMPANY_DEBTORS_SPLIT_LINES`, `app/services/smallCompanyAccountsIxbrl.js` line 96); the tax note carries no deferred tax (line 825); the intangible assets note is typed (`INTANGIBLE_ASSET_FIELDS`, line 210); and both book paths refuse a book with a long-term debtor (`refuseLinesNotFiledFromABook`, `app/services/microEntityAccountsFromResults.js` line 46, called from `app/services/smallCompanyAccountsFromResults.js` line 97). Do, on the diya-gl release PII5 pins: read the `accountsFacts` lines that GAP2, GAP3, GAP5 and GAP8 add into both book paths and both opening-balance readers (`linesFromOpeningBalance`, microEntityAccountsFromResults.js line 115; `smallCompanyLinesFromOpeningBalance`, smallCompanyAccountsFromResults.js line 100); the debtors after one year line on the small company balance sheet and debtors note; deferred tax in the small company provisions line and tax note; the intangible assets note from the book; the long-term debtor refusal text goes; the MCP accounts tools (`mcp/lib/accounts-tools.js`) follow; Welsh in `i18n/cy.toml`. Meets the filing part of M8 (provisions, called up share capital not paid), M28 and S29 (G2), S5 (G10), S21 (G13), and M22 and S26 (G7). Tests: `app/unit-tests/services/smallCompanyAccountsFromResults.test.js` and the micro-entity book-path tests for a book with each line; `cd mcp && npm test`; the GAP accounts gates with a provision in the micro-entity behaviour suite. Unblocks PII10. **Blocked on**: GAP2, GAP3, GAP5 and GAP8 released to npm, and PII5. **Source**: `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G2, G7, G10, G13, M8, M22, M28, S5, S21, S26, S29; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~12 files. **Repository**: submit. **Wave set**: cascade W2 gaap-filed (submit).
 
