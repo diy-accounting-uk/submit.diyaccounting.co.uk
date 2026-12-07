@@ -76,7 +76,7 @@ State: gated e4500884a on `claude/cinder-w02` (worktree `.claude/worktrees/cinde
 
 The guide and site screenshots for the pages W1 and W2 change (`npm run video:walkthrough` for the Company Tax Return and accounts journeys), `visual-review` on those pages, and the review of the guide's screenshots of those journeys. A fail is fixed in this wave or boarded with its screenshots.
 
-State: building on cyclone from e4500884a.
+State: landed on `claude/cinder-w03` (worktree `.claude/worktrees/cinder-w03`): W3 e8c1cfdf0 (cyclone's w3-look and w3b-look: nine scripts re-recorded on the simulator, 135 frames, guide.html, the accessibility page's dates), then 06c439aed (indigo's look1c, the ui-ux-pro-max review's fixes on LOOK1's pages: the CT600 fixture, the scope fold, the going concern hint, legal link padding, every pass's end time). Open: cyclone's w3c-look re-cuts the frames look1c changes (`claude/cyclone-w3c-look` in submit-cloud-cyclone); harbour merges it onto `claude/harbour-integrate-look1c`, the coordinator signs it, and that head becomes `claude/cinder-set`. All 47 simulator suites passed on e4500884a; W3's files reach only npm test, the videos, guide and legal browser tests and the static-content check, which passed on 06c439aed. No ci slot is held; the PR body is drafted at the session scratchpad's cinder-pr-body.md.
 
 ## Gates
 
