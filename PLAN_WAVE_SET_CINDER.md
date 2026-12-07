@@ -39,7 +39,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | www | WWW1 | 1 |
 | root | ROOT1 | 1 |
 
-**Beside** (no pull request; notes in `../private.diyaccounting.co.uk/hmrc/itsa/`): IAX7, ISA8. Their evidence is the ITSA `-ci` suites against HMRC's sandbox on cinder's ci set (ci proofs, below); no sandbox run of them exists yet, and four suites failed on the proxy on 2026-12-06, which W1's itsa-suites batch fixes.
+**Beside** (no pull request; notes in `../private.diyaccounting.co.uk/hmrc/itsa/`): IAX7, ISA8. Their evidence is the ITSA `-ci` suites against HMRC's sandbox on cinder's ci set (ci proofs, below); the four suites that failed on the proxy on 2026-12-06 (itsaAccount, itsaCisDeductions, itsaIncome, itsaReliefs) pass against the sandbox on cinder-w01 with no change (jasper, 2c43aafe8).
 
 No row was left out: the three ready rows not in cairn are all in, two of them beside.
 
@@ -61,7 +61,6 @@ The wave branches live in this checkout as `claude/cinder-w01` and on; the set b
 | www | WWW1 | Haiku | `../www.diyaccounting.co.uk`: `package.json`, `package-lock.json`, its maven and actions versions |
 | root | ROOT1 | Haiku | `../root.diyaccounting.co.uk`: its maven, npm and actions versions |
 | trail | CWS4 | Sonnet | the trail log group's retention in `ObservabilityStack.java` and its test |
-| itsa-suites | IAX7 and ISA8's evidence: the itsaAccount, itsaCisDeductions, itsaIncome and itsaReliefs suites pass on the proxy against HMRC's sandbox | Opus | the four behaviour tests and whatever product code their causes are in |
 
 State: building. W7 landed on `claude/cinder-w01` (4ba109fb3); CTQ1 anvil, PIPE1 bugle, DEP3 and DEP4 dusk, DEP5 epoch, DSF2 flint, CWS4 garnet; WWW1 and ROOT1 on the laptop.
 
