@@ -17,6 +17,10 @@
 
 (operator, 2026-12-06)
 
+> if there are any gh security issues or dependabot prs open please investigate and board tasks to address them and add the the cinder wave set.
+
+(operator, 2026-12-07)
+
 Scope (operator, 2026-12-06, asked as one question): "Own set, with W7": cinder carries W7's walkthrough frames and two fixes plus LOOK1's nine fixes and its look wave, for one ci set and one prod deploy; IAX7 and ISA8 run beside.
 
 ## Status
@@ -31,7 +35,9 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 
 | Repository | Rows | Count |
 |---|---|---|
-| submit | W7's landing (cairn's look wave, built on cyclone's `claude/cyclone-w7-look`), PIPE1, DSF2, DEP3, CWS4, LOOK1 | 6 |
+| submit | W7's landing (cairn's look wave, built on cyclone's `claude/cyclone-w7-look`), PIPE1, DSF2, DEP3, DEP4, DEP5, CWS4, LOOK1 | 8 |
+| www | WWW1 | 1 |
+| root | ROOT1 | 1 |
 
 **Beside** (no pull request; notes in `../private.diyaccounting.co.uk/hmrc/itsa/`): IAX7, ISA8. Their evidence is the ITSA `-ci` suites that passed against HMRC's sandbox on ci-set1 on 2026-12-06.
 
@@ -49,7 +55,10 @@ The wave branches live in this checkout as `claude/cinder-w01` and on; the set b
 
 | pipeline | PIPE1 | Haiku | `scripts/verify-analytics-pipeline.sh` and its unit test |
 | destroy | DSF2 | Sonnet | the ApiStack delete path: `.github/workflows/destroy-prod.yml`'s delete phase, and `ApiStack.java` if the failing resource is fixed there |
-| deps | DEP3 | Haiku | `cdk-typescript/package.json`, `cdk-typescript/package-lock.json` |
+| deps | DEP3, then DEP4 | Sonnet | `package.json`, `package-lock.json`, `mcp/package*.json`, `cdk-typescript/package*.json`, `Dockerfile`, `mcp/Dockerfile`, the maven and actions versions, `.github/workflows/test.yml`'s eslint step |
+| dotenv | DEP5 | Sonnet | the dotenv dependency and what loads the env files for the behaviour suites; if it shares `package.json` with deps, it lands after deps as its own commit |
+| www | WWW1 | Haiku | `../www.diyaccounting.co.uk`: `package.json`, `package-lock.json`, its maven and actions versions |
+| root | ROOT1 | Haiku | `../root.diyaccounting.co.uk`: its maven, npm and actions versions |
 | trail | CWS4 | Sonnet | the trail log group's retention in `ObservabilityStack.java` and its test |
 
 State: pending
@@ -78,7 +87,8 @@ State: pending
 1. Read the ci slots, push `claude/cinder-set`, open one pull request listing the rows by wave, `/watch`.
 2. **ci proofs** on the one ci set: cairn's CWS3 (a forced error in one function raises its stack's alarm, and the issue, Telegram text and lake row name the function with its count and request id) and CWS1 (each filter's alarm fires on a test event; an excluded event is in the complete record); PIPE1 (`verify-analytics-pipeline.yml` passes with `environment-name=ci`); the Company Tax Return page's scope disclosure is closed by default and styled like the page's other disclosures; the review shows the due dates in the body and "Corporation Tax chargeable"; the accounts forms' going concern "No" points at the basis box; the account activity page with no activity shows its message and no table header; the security page's inline links sit on the line; the bundles page's day pass expiry shows the time zone in words.
 3. `/auto-merge` with `--merge`; `main`'s deploy is the one prod deploy.
-4. **prod proofs:** PIPE1 (`verify-analytics-pipeline.yml` passes with `environment-name=prod`); DSF2 (the outgoing set's destroy logs no ApiStack DELETE_FAILED); DEP3 (alert #207 reads fixed); CWS4 (`describe-log-groups` in each account); the same pages on prod; the guide's Company Tax Return frames show the going concern answer.
+4. **www and root:** each repository's branch is its own pull request, merged by `/auto-merge` after its checks; each repository's own deploy is its prod deploy.
+5. **prod proofs:** DEP4 (the probes pass on the node 26 images); WWW1 (alerts #150 and #148 read fixed); PIPE1 (`verify-analytics-pipeline.yml` passes with `environment-name=prod`); DSF2 (the outgoing set's destroy logs no ApiStack DELETE_FAILED); DEP3 (alert #207 reads fixed); CWS4 (`describe-log-groups` in each account); the same pages on prod; the guide's Company Tax Return frames show the going concern answer.
 
 ## After the deploy
 
