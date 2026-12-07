@@ -62,7 +62,14 @@ aws dynamodb restore-table-to-point-in-time \
     --restore-date-time "$RESTORE_DATETIME"
 
 echo "Restore initiated. Waiting for $TARGET_TABLE..."
-aws dynamodb wait table-exists --table-name "$TARGET_TABLE"
+# A restore can take hours, past the table-exists waiter's limit, and the second deletion below has
+# to run on the finished table, so this polls until the table is ACTIVE however long it takes.
+while true; do
+    TABLE_STATUS=$(aws dynamodb describe-table --table-name "$TARGET_TABLE" --query 'Table.TableStatus' --output text)
+    echo "  $TARGET_TABLE: $TABLE_STATUS"
+    [ "$TABLE_STATUS" = "ACTIVE" ] && break
+    sleep "${RESTORE_POLL_SECONDS:-30}"
+done
 
 # Before the restored table takes traffic, delete again the data of anyone erased after the
 # recovery point: the erasure record (<env>-env-erasures) is never restored, so it holds them.

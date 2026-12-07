@@ -14,12 +14,16 @@
  * --table reads a copy of the record under another name, such as the one the disaster recovery
  * script restores from the backup account's vault.
  *
+ * Without --table, the record must have existed at the recovery point: a record created after it
+ * (the empty one a new account's stacks make) cannot name the people erased in between, so the
+ * script refuses it rather than answer that nobody was erased.
+ *
  * Environment variables:
  *   AWS_REGION   AWS region (default: eu-west-2)
  *   AWS_PROFILE  the account that holds the erasure record, when it is not the current one
  */
 
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DescribeTableCommand, DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { pathToFileURL } from "node:url";
 
@@ -35,6 +39,26 @@ export function erasuresAfter(records, recoveryPoint) {
   if (Number.isNaN(point)) throw new Error(`The recovery point ${recoveryPoint} is not a time`);
   const hashedSubs = records.filter((record) => Date.parse(record.erasedAt) > point).map((record) => record.hashedSub);
   return [...new Set(hashedSubs)];
+}
+
+/**
+ * Refuses an erasure record created after the recovery point: it cannot hold the erasures made
+ * between the recovery point and its creation.
+ * @param {object} dynamoClient - a DynamoDBClient
+ * @param {string} tableName
+ * @param {string} recoveryPoint - ISO time
+ */
+export async function refuseRecordBegunAfter(dynamoClient, tableName, recoveryPoint) {
+  const point = Date.parse(recoveryPoint);
+  if (Number.isNaN(point)) throw new Error(`The recovery point ${recoveryPoint} is not a time`);
+  const { Table } = await dynamoClient.send(new DescribeTableCommand({ TableName: tableName }));
+  const createdAt = new Date(Table.CreationDateTime);
+  if (createdAt.getTime() > point) {
+    throw new Error(
+      `The erasure record ${tableName} was created at ${createdAt.toISOString()}, after the recovery point ${recoveryPoint}, ` +
+        "so it cannot name everyone erased since; read the record of the account it began in before the recovery point",
+    );
+  }
 }
 
 /**
@@ -75,8 +99,11 @@ export function parseArgs(args) {
 }
 
 async function main() {
-  const { recoveryPoint, tableName } = parseArgs(process.argv.slice(2));
-  const docClient = DynamoDBDocumentClient.from(new DynamoDBClient({ region: process.env.AWS_REGION || "eu-west-2" }));
+  const args = process.argv.slice(2);
+  const { recoveryPoint, tableName } = parseArgs(args);
+  const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION || "eu-west-2" });
+  if (!args.includes("--table")) await refuseRecordBegunAfter(dynamoClient, tableName, recoveryPoint);
+  const docClient = DynamoDBDocumentClient.from(dynamoClient);
   const records = await readErasureRecord(docClient, tableName);
   for (const hashedSub of erasuresAfter(records, recoveryPoint)) console.log(hashedSub);
 }

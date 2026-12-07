@@ -375,12 +375,16 @@ export async function deleteUserData({
 
   // The erasure record, written once the data has gone. A restore's second deletion writes none,
   // and neither does a test-user purge, which clears a durable test user's data between runs.
+  // Its time is when the last deletion finished: a recovery point taken while the run was
+  // deleting can still hold the person's rows, so the restore must count that erasure as after it.
   if (!restoredTable && !testUserPurge) {
     summary.tables.erasures = { found: 0, action: "record" };
     if (confirm) {
+      const erasedAt = new Date().toISOString();
+      summary.tables.erasures.erasedAt = erasedAt;
       for (const hashedSub of hashedSubs) {
         await docClient.send(
-          new PutCommand({ TableName: `${environmentName}-env-erasures`, Item: erasureRecordItem(hashedSub, summary.timestamp) }),
+          new PutCommand({ TableName: `${environmentName}-env-erasures`, Item: erasureRecordItem(hashedSub, erasedAt) }),
         );
       }
       summary.tables.erasures.processed = hashedSubs.length;

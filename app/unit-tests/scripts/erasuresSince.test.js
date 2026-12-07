@@ -5,7 +5,8 @@
 
 import { describe, test, expect, vi } from "vitest";
 import { ScanCommand } from "@aws-sdk/lib-dynamodb";
-import { erasuresAfter, parseArgs, readErasureRecord } from "../../../scripts/erasures-since.js";
+import { DescribeTableCommand } from "@aws-sdk/client-dynamodb";
+import { erasuresAfter, parseArgs, readErasureRecord, refuseRecordBegunAfter } from "../../../scripts/erasures-since.js";
 
 const RECOVERY_POINT = "2026-11-01T03:00:00.000Z";
 
@@ -49,6 +50,25 @@ describe("the erasures after a recovery point", () => {
     expect(first).toBeInstanceOf(ScanCommand);
     expect(first.input).toMatchObject({ TableName: "ci-env-erasures", ProjectionExpression: "hashedSub, erasedAt" });
     expect(second.input.ExclusiveStartKey).toEqual({ hashedSub: "a" });
+  });
+
+  test("refuses a record created after the recovery point, and takes one created at or before it", async () => {
+    const clientCreatedAt = (CreationDateTime) => ({ send: vi.fn(async () => ({ Table: { CreationDateTime } })) });
+
+    const newAccount = clientCreatedAt(new Date("2026-11-20T09:00:00.000Z"));
+    await expect(refuseRecordBegunAfter(newAccount, "prod-env-erasures", RECOVERY_POINT)).rejects.toThrow(
+      "was created at 2026-11-20T09:00:00.000Z, after the recovery point",
+    );
+    const [command] = newAccount.send.mock.calls[0];
+    expect(command).toBeInstanceOf(DescribeTableCommand);
+    expect(command.input).toEqual({ TableName: "prod-env-erasures" });
+
+    await expect(
+      refuseRecordBegunAfter(clientCreatedAt(new Date(RECOVERY_POINT)), "prod-env-erasures", RECOVERY_POINT),
+    ).resolves.toBeUndefined();
+    await expect(
+      refuseRecordBegunAfter(clientCreatedAt(new Date("2026-01-01T00:00:00.000Z")), "prod-env-erasures", RECOVERY_POINT),
+    ).resolves.toBeUndefined();
   });
 
   test("reads the environment's record unless --table names a copy of it", () => {

@@ -29,6 +29,7 @@ import {
   TABLE_DEFS,
   TEST_USER_PURGE_APP_ID,
 } from "../../../scripts/delete-user-data.js";
+import { erasuresAfter } from "../../../scripts/erasures-since.js";
 
 const RECEIPT = {
   hashedSub: "hash-of-user",
@@ -291,9 +292,38 @@ describe("the erasure record", () => {
 
     const [write] = erasureWrites(docClient);
     expect(Object.keys(write.input.Item).sort()).toEqual(["erasedAt", "hashedSub", "ttl"]);
-    expect(write.input.Item).toMatchObject({ hashedSub: "hash-of-user", erasedAt: summary.timestamp });
-    expect(write.input.Item.ttl).toBe(Math.floor(Date.parse(summary.timestamp) / 1000) + 2600 * 86400);
+    expect(write.input.Item).toMatchObject({ hashedSub: "hash-of-user", erasedAt: summary.tables.erasures.erasedAt });
+    expect(write.input.Item.ttl).toBe(Math.floor(Date.parse(write.input.Item.erasedAt) / 1000) + 2600 * 86400);
     expect(docClient.sent.indexOf(write)).toBe(docClient.sent.length - 1);
+  });
+
+  test("the erasure's time is when its last deletion finished, so a recovery point taken mid-run counts it as after", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-11-01T02:59:00.000Z"));
+      const docClient = clientWithItems();
+      const send = docClient.send.getMockImplementation();
+      docClient.send.mockImplementation(async (command) => {
+        if (command instanceof DeleteCommand) vi.setSystemTime(new Date("2026-11-01T03:01:00.000Z"));
+        return send(command);
+      });
+
+      const summary = await deleteUserData({
+        environmentName: "ci",
+        hashedSubs: ["hash-of-user"],
+        confirm: true,
+        jsonOutput: true,
+        docClient,
+        lookupSubscriptionIds: async () => [],
+      });
+
+      const [write] = erasureWrites(docClient);
+      expect(summary.timestamp).toBe("2026-11-01T02:59:00.000Z");
+      expect(write.input.Item.erasedAt).toBe("2026-11-01T03:01:00.000Z");
+      expect(erasuresAfter([write.input.Item], "2026-11-01T03:00:00.000Z")).toEqual(["hash-of-user"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("a dry run, a test-user purge and a restore's second deletion write no erasure record", async () => {

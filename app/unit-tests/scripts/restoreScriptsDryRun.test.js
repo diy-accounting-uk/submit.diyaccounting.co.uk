@@ -42,9 +42,19 @@ case "$ARGS" in
       *ResourceArn*) echo "arn:aws:dynamodb:eu-west-2:972912397388:table/prod-env-receipts" ;;
       *CreationDate*) echo "2026-11-01T03:00:00Z" ;;
     esac ;;
+  *"dynamodb describe-continuous-backups"*)
+    case "$ARGS" in
+      *PointInTimeRecoveryStatus*) echo "ENABLED" ;;
+      *) echo "2026-10-01T00:00:00Z" ;;
+    esac ;;
   *"dynamodb describe-table"*)
     case "$ARGS" in
-      *TableStatus*) echo "ACTIVE" ;;
+      *TableStatus*)
+        if [ -n "$CREATING_POLLS" ] && [ "$(grep -c TableStatus "$CALL_LOG")" -le "$CREATING_POLLS" ]; then
+          echo "CREATING"
+        else
+          echo "ACTIVE"
+        fi ;;
       *) echo '{"ItemCount": 3, "SizeBytes": 2048}' ;;
     esac ;;
   *"dynamodb scan"*) echo "0" ;;
@@ -95,6 +105,22 @@ describe("the restore scripts' dry runs", () => {
     expect(log("aws.log")).toContain("--profile backup --backup-vault-name submit-cross-account-vault");
     expect(log("aws.log")).not.toMatch(WRITES);
     expect(log("aws.log")).not.toContain("central-backup-vault");
+  });
+
+  test("the PITR restore waits for the restored table however long it takes, then deletes again each person erased after the restore time", () => {
+    const run = spawnSync("/bin/bash", ["scripts/restore-dynamodb-pitr.sh", "prod-env-receipts", "2026-11-01T03:00:00Z"], {
+      env: { ...env, CREATING_POLLS: "30", RESTORE_POLL_SECONDS: "0" },
+      encoding: "utf8",
+    });
+
+    expect(run.status, run.stderr).toBe(0);
+    expect(log("aws.log").match(/TableStatus/g)).toHaveLength(31);
+    expect(log("aws.log")).not.toContain("wait table-exists");
+    const nodeCalls = log("node.log").trim().split("\n");
+    expect(nodeCalls[0]).toBe(`${process.cwd()}/scripts/erasures-since.js prod 2026-11-01T03:00:00Z`);
+    expect(nodeCalls[1]).toBe(
+      `${process.cwd()}/scripts/delete-user-data.js prod --hashed-sub hashed-sub-erased-since --restored-table prod-env-receipts=prod-env-receipts-restored --confirm`,
+    );
   });
 
   test("the disaster recovery script refuses credentials that reach the wrong account", () => {
