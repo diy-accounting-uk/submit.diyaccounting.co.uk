@@ -194,8 +194,15 @@ public class BackupAccountAccessStack extends Stack {
         this.restoreRole.addToPolicy(PolicyStatement.Builder.create()
                 .sid("DecryptVaultContents")
                 .effect(Effect.ALLOW)
-                .actions(List.of("kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey", "kms:CreateGrant"))
+                .actions(List.of("kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey"))
                 .resources(List.of(props.vaultEncryptionKeyArn()))
+                .build());
+        this.restoreRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("GrantOnVaultKeyForRestore")
+                .effect(Effect.ALLOW)
+                .actions(List.of("kms:CreateGrant"))
+                .resources(List.of(props.vaultEncryptionKeyArn()))
+                .conditions(Map.of("Bool", Map.of("kms:GrantIsForAWSResource", "true")))
                 .build());
 
         this.deploymentRole.addToPolicy(PolicyStatement.Builder.create()
@@ -266,8 +273,15 @@ public class BackupAccountAccessStack extends Stack {
         this.copyRole.addToPolicy(PolicyStatement.Builder.create()
                 .sid("DecryptSourceVaultForCopy")
                 .effect(Effect.ALLOW)
-                .actions(List.of("kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey", "kms:CreateGrant"))
+                .actions(List.of("kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey"))
                 .resources(List.of(props.vaultEncryptionKeyArn()))
+                .build());
+        this.copyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("GrantOnSourceVaultKeyForCopy")
+                .effect(Effect.ALLOW)
+                .actions(List.of("kms:CreateGrant"))
+                .resources(List.of(props.vaultEncryptionKeyArn()))
+                .conditions(Map.of("Bool", Map.of("kms:GrantIsForAWSResource", "true")))
                 .build());
 
         // Re-encrypts the copy under ci's and prod's own backup keys once it lands there. Each key

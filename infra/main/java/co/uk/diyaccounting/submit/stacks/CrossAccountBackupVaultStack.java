@@ -9,6 +9,7 @@ import static co.uk.diyaccounting.submit.utils.Kind.infof;
 import static co.uk.diyaccounting.submit.utils.KindCdk.cfnOutput;
 
 import java.util.List;
+import java.util.Map;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
@@ -88,20 +89,24 @@ public class CrossAccountBackupVaultStack extends Stack {
                 .build();
 
         // A copy job runs under the source account's backup role but writes with this account's key,
-        // so that role needs to use the key from outside the account that owns it. CreateGrant is
-        // what AWS Backup itself asks for when it hands the copy to the destination vault.
+        // so that role needs to use the key from outside the account that owns it.
         this.vaultEncryptionKey.addToResourcePolicy(PolicyStatement.Builder.create()
                 .sid("AllowSourceAccountBackupRolesToEncrypt")
                 .effect(Effect.ALLOW)
                 .principals(List.copyOf(sourceBackupRoles))
                 .actions(List.of(
-                        "kms:Encrypt",
-                        "kms:Decrypt",
-                        "kms:ReEncrypt*",
-                        "kms:GenerateDataKey*",
-                        "kms:DescribeKey",
-                        "kms:CreateGrant"))
+                        "kms:Encrypt", "kms:Decrypt", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:DescribeKey"))
                 .resources(List.of("*"))
+                .build());
+        // CreateGrant is what AWS Backup itself asks for when it hands the copy to the destination
+        // vault, so it is allowed only for a grant to an AWS resource.
+        this.vaultEncryptionKey.addToResourcePolicy(PolicyStatement.Builder.create()
+                .sid("AllowSourceAccountBackupRolesToGrantForBackup")
+                .effect(Effect.ALLOW)
+                .principals(List.copyOf(sourceBackupRoles))
+                .actions(List.of("kms:CreateGrant"))
+                .resources(List.of("*"))
+                .conditions(Map.of("Bool", Map.of("kms:GrantIsForAWSResource", "true")))
                 .build());
 
         // ============================================================================

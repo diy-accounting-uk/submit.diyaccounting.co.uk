@@ -300,6 +300,43 @@ class SubmitBackupAccountCdkResourceTest {
     }
 
     @Test
+    void noStatementInTheBackupAccountStacksCreatesAGrantExceptForAnAwsResource() {
+        var granting = new java.util.ArrayList<String>();
+        for (Template template : List.of(synthVaultStack(), synthAccessStack())) {
+            collectGrantStatements(template.toJSON(), granting);
+        }
+        assertEquals(
+                List.of(
+                        "AllowSourceAccountBackupRolesToGrantForBackup",
+                        "GrantOnVaultKeyForRestore",
+                        "GrantOnSourceVaultKeyForCopy",
+                        "GrantOnCiVaultKeyForBackup",
+                        "GrantOnProdVaultKeyForBackup"),
+                granting);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void collectGrantStatements(Object node, List<String> granting) {
+        if (node instanceof List<?> list) {
+            list.forEach(child -> collectGrantStatements(child, granting));
+            return;
+        }
+        if (!(node instanceof Map<?, ?> map)) return;
+        var actions = map.get("Action");
+        boolean createsGrant =
+                actions instanceof List<?> list ? list.contains("kms:CreateGrant") : "kms:CreateGrant".equals(actions);
+        if (createsGrant && "Allow".equals(map.get("Effect"))) {
+            String sid = String.valueOf(map.get("Sid"));
+            granting.add(sid);
+            assertEquals("kms:CreateGrant", actions, sid);
+            var condition = (Map<String, Map<String, Object>>) map.get("Condition");
+            assertNotNull(condition, sid);
+            assertEquals(Map.of("kms:GrantIsForAWSResource", "true"), condition.get("Bool"), sid);
+        }
+        map.values().forEach(child -> collectGrantStatements(child, granting));
+    }
+
+    @Test
     void aVaultNothingCanCopyIntoIsRefused() {
         App app = new App();
         assertThrows(IllegalStateException.class, () -> new SubmitBackupAccount(app));
