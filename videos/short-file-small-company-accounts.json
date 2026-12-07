@@ -341,6 +341,10 @@
       "steps": [
         {
           "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
+        {
+          "action": "click",
           "target": "#previewBtn",
           "caption": "Preview the iXBRL. Nothing is filed yet.",
           "instruction": "Choose Preview accounts and read the accounts as they will be filed. Nothing is sent to Companies House yet.",

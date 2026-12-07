@@ -68,6 +68,34 @@ test.describe("Legal pages", () => {
     });
   }
 
+  for (const [file, introText, datePattern] of [
+    [
+      "accessibility.html",
+      "Each result gives the date its tool ran.",
+      /\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}/,
+    ],
+    [
+      "cy/accessibility.html",
+      "Mae pob canlyniad yn rhoi’r dyddiad y rhedodd ei offeryn.",
+      /\d{1,2} (Ionawr|Chwefror|Mawrth|Ebrill|Mai|Mehefin|Gorffennaf|Awst|Medi|Hydref|Tachwedd|Rhagfyr) \d{4}/,
+    ],
+  ]) {
+    test(`${file} dates every automated test result with a date its opening paragraph names`, async ({ page }) => {
+      await serveRealSite(page);
+      await page.goto(`http://localhost:3000/${file}`, { waitUntil: "domcontentloaded" });
+      const table = page.locator("main table").first();
+      await expect(table.locator("xpath=preceding-sibling::p[1]")).toHaveText(introText);
+      const opening = await page.locator("main > section").first().innerText();
+      const results = await table.locator("tbody td.pass").allInnerTexts();
+      expect(results).toHaveLength(3);
+      for (const result of results) {
+        const date = result.match(datePattern)?.[0];
+        expect(date, result).toBeTruthy();
+        expect(opening).toContain(date);
+      }
+    });
+  }
+
   test("the footer Security link reaches the security statement", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/privacy.html", { waitUntil: "domcontentloaded" });

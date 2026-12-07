@@ -21719,9 +21719,9 @@ cy = '''Asesodd DIY Accounting Limited hygyrchedd y wefan hon drwy’r dulliau c
 hash = "d3ebbfad3cf8"
 cy = '''Offer profi awtomataidd'''
 
-[strings."accessibility.results-below-are-from-3-november-2e5b4b"]
-hash = "2e5b4b70a2ce"
-cy = '''Mae’r canlyniadau isod yn dod o 3 Tachwedd 2026.'''
+[strings."accessibility.each-result-gives-the-date-its-7c8b45"]
+hash = "7c8b45aa8257"
+cy = '''Mae pob canlyniad yn rhoi’r dyddiad y rhedodd ei offeryn.'''
 
 [strings."accessibility.tool-2e53bd"]
 hash = "2e53bdcd0740"
@@ -21747,9 +21747,9 @@ cy = '''<a href="https://www.deque.com/axe/" target="_blank" rel="noopener">axe-
 hash = "11ebb2a8ff61"
 cy = '''WCAG 2.0 i 2.2 Lefel A ac AA'''
 
-[strings."accessibility.0-violations-on-56-pages-of-566ace"]
-hash = "566aced7030e"
-cy = '''0 achos o dorri’r rheolau ar 56 tudalen o’r gosodiad prawf'''
+[strings."accessibility.0-violations-on-3-november-2026-ea51dd"]
+hash = "ea51dd29f78c"
+cy = '''0 achos o dorri’r rheolau ar 3 Tachwedd 2026 ar 56 tudalen o’r gosodiad prawf'''
 
 [strings."accessibility.google-lighthouse-64fc95"]
 hash = "64fc9523ce6b"
@@ -21759,9 +21759,9 @@ cy = '''<a href="https://developer.chrome.com/docs/lighthouse/" target="_blank" 
 hash = "9f870e193288"
 cy = '''Archwiliad hygyrchedd'''
 
-[strings."accessibility.accessibility-score-100-on-the-home-3c9498"]
-hash = "3c9498d39840"
-cy = '''Sgôr hygyrchedd o 100 ar yr hafan, y dudalen amdanom ni, y canllaw, y dudalen cyfraddau a’r dudalen cyflwyno TAW'''
+[strings."accessibility.accessibility-score-100-on-3-november-c4e96d"]
+hash = "c4e96dfd2662"
+cy = '''Sgôr hygyrchedd o 100 ar 3 Tachwedd 2026 ar yr hafan, y dudalen amdanom ni, y canllaw, y dudalen cyfraddau a’r dudalen cyflwyno TAW'''
 
 [strings."accessibility.pages-tested-407ec0"]
 hash = "407ec09f9117"
