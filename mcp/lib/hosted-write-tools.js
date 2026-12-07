@@ -475,8 +475,9 @@ const LINE_EDIT_TOOLS = {
     title: "Record a bank statement balance in a DIYA-GL book",
     description:
       "Records the balance a bank statement shows for one bank account of the open DIYA-GL book at the end of a day, " +
-      "replacing any balance already recorded for that account and day, so the bank lines can be checked against the " +
-      "statement. The account is one the book's chart declares as a bank account. It changes no line. Use this when " +
+      "replacing any balance already recorded for that account and day. Every DIYA-GL book stores the balance; a " +
+      "company's book also checks its bank lines against it and warns when the two differ. The account is one the " +
+      "book's chart declares as a bank account. It changes no line. Use this when " +
       `the person gives the closing balance on a bank statement. ${SAVED_AS_NEXT_VERSION}`,
     inputSchema: {
       account: z.string().describe("The bank account code, which the book's chart declares as a bank account"),

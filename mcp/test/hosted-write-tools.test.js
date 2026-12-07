@@ -414,6 +414,12 @@ describe("the hosted write tools", () => {
     expect(puts[2].body.change).toEqual({ tool: "set_statement_balance", editCount: 1 });
   });
 
+  it("set_statement_balance says every book stores the balance and only a company's book checks the bank lines against it", () => {
+    const { description } = HOSTED_WRITE_OVERRIDES.set_statement_balance;
+    expect(description).toContain("Every DIYA-GL book stores the balance");
+    expect(description).toContain("a company's book also checks its bank lines against it");
+  });
+
   it("set_statement_balance refuses an account the chart does not declare as a bank account, and saves nothing", async () => {
     const session = await openSavedBook(store);
     const book = session.book;
