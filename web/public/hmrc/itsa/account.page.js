@@ -110,15 +110,34 @@ function documentDescriptionText(code) {
   return words ? words() : formatText(code);
 }
 
+// HMRC's paymentMethod is free text of up to 30 characters ("BACS RECEIPTS"); the texts known here
+// are named in words and any other is shown as HMRC sent it.
 function paymentMethodText(method) {
+  const bacs = () => siteText("itsa-account.method-bacs", "Bank transfer (Bacs)");
+  const fasterPayments = () => siteText("itsa-account.method-faster-payments", "Bank transfer (Faster Payments)");
+  const chaps = () => siteText("itsa-account.method-chaps", "Bank transfer (CHAPS)");
+  const card = () => siteText("itsa-account.method-card", "Debit or credit card");
+  const directDebit = () => siteText("itsa-account.method-direct-debit", "Direct Debit");
+  const cheque = () => siteText("itsa-account.method-cheque", "Cheque");
   const words = {
-    bacs: () => siteText("itsa-account.method-bacs", "Bank transfer (Bacs)"),
-    fasterpayments: () => siteText("itsa-account.method-faster-payments", "Bank transfer (Faster Payments)"),
-    chaps: () => siteText("itsa-account.method-chaps", "Bank transfer (CHAPS)"),
-    paymentbycard: () => siteText("itsa-account.method-card", "Debit or credit card"),
-    card: () => siteText("itsa-account.method-card", "Debit or credit card"),
-    directdebit: () => siteText("itsa-account.method-direct-debit", "Direct Debit"),
-    cheque: () => siteText("itsa-account.method-cheque", "Cheque"),
+    bacs,
+    bacsreceipts: bacs,
+    fasterpayments: fasterPayments,
+    fasterpaymentsreceipts: fasterPayments,
+    fasterpaymentreceipts: fasterPayments,
+    chaps,
+    chapsreceipts: chaps,
+    paymentbycard: card,
+    card,
+    debitcard: card,
+    creditcard: card,
+    debitcardreceipts: card,
+    creditcardreceipts: card,
+    directdebit: directDebit,
+    directdebitreceipts: directDebit,
+    cheque,
+    cheques: cheque,
+    chequereceipts: cheque,
   }[codeKey(method)];
   return words ? words() : formatText(method);
 }
@@ -292,7 +311,7 @@ function renderBalance(balanceDetails, failed) {
     return;
   }
   const refundRequested = [balanceDetails.firstPendingAmountRequested, balanceDetails.secondPendingAmountRequested].filter(
-    (amount) => amount !== undefined && amount !== null,
+    (amount) => Number(amount) > 0,
   );
   const refundNote = refundRequested.length
     ? element(

@@ -201,26 +201,35 @@ test.describe("Income Tax account page", () => {
     await expect(balance).toContainText("Not yet due");
     await expect(balance).toContainText("Total");
     await expect(balance).toContainText("Credit available");
-    await expect(balance).toContainText("£1,212.67");
-    await expect(page.locator("#refundRequested")).toContainText("HMRC is dealing with the refund you asked for: £1,234.67");
-    await expect(page.locator("#refundRequested a")).toHaveAttribute("href", "https://www.gov.uk/log-in-file-self-assessment-tax-return");
+    await expect(balance).toContainText("£347.65");
+    await expect(balance).toContainText("£1,840.60");
+    await expect(page.locator("#refundRequested")).toHaveCount(0);
 
     const charges = page.locator("#chargesContent");
-    await expect(charges.locator("h3")).toHaveText(["Tax year 2020-21"]);
-    await expect(charges).toContainText("First payment on account");
-    await expect(charges).not.toContainText("ITSA- POA 1");
+    const taxYears = [...new Set(getBalanceAndTransactionsForScenario().body.documentDetails.map((charge) => charge.taxYear))];
+    await expect(charges.locator("h3")).toHaveText(
+      taxYears
+        .sort()
+        .reverse()
+        .map((taxYear) => `Tax year ${taxYear}`),
+    );
+    await expect(charges).toContainText("payment on account");
+    await expect(charges).toContainText("Balancing payment");
+    await expect(charges).not.toContainText("ITSA-");
     await expect(charges).toContainText("collected through your tax code");
-    await expect(charges).toContainText("£5,009.99");
+    await expect(charges).toContainText("£1,450.00");
+    await expect(charges).toContainText("£312.40");
 
     const payments = page.locator("#paymentsContent");
     await expect(payments.locator("h3")).toHaveCount(1);
+    await expect(payments).toContainText("£1,137.60");
     await expect(payments).toContainText("XM002610011594");
-    await expect(payments).toContainText("XM002610011560");
-    await expect(payments.locator("tbody tr")).toHaveCount(2);
+    await expect(payments.locator(".payment-method")).toHaveText("Method: Bank transfer (Bacs) Reference 1594");
+    await expect(payments.locator("tbody tr")).toHaveCount(1);
 
     const codingOut = page.locator("#codingOutContent");
     await expect(codingOut).toContainText("Collected through your tax code");
-    await expect(codingOut).toContainText("£3,456.67");
+    await expect(codingOut).toContainText("£450.00");
     await expect(codingOut).toContainText("Self Assessment underpayment");
     await expect(codingOut).toContainText("£89.78");
     await expect(page.locator("#codingOutOptOut")).toHaveText("You have opted out of paying through your tax code.");
@@ -231,7 +240,8 @@ test.describe("Income Tax account page", () => {
       .locator("#penaltiesContent")
       .screenshot({ path: path.join(process.cwd(), "target/browser-test-results/look/itsa-penalty-point-en.png") });
     await expect(page.locator("#penaltyPoints")).toHaveText("1 active penalty point of 4 before a penalty is charged.");
-    await expect(penalties).toContainText("XV123451234512");
+    await expect(penalties).toContainText("First late payment penalty");
+    await expect(penalties).toContainText("£35.25");
 
     expect(requests.map((request) => request.name).sort()).toEqual(
       ["balance", "coding-out", "coding-out", "coding-out-status", "payments", "penalties"].sort(),
@@ -273,6 +283,8 @@ test.describe("Income Tax account page", () => {
             payments: [
               { paymentAmount: 50, transactionDate: "2026-01-10", paymentMethod: "BACS", paymentReference: "PAY123", allocations: [] },
               { paymentAmount: 20, transactionDate: "2026-01-12", paymentMethod: "Postal order", allocations: [] },
+              { paymentAmount: 30, transactionDate: "2026-01-14", paymentMethod: "BACS RECEIPTS", allocations: [] },
+              { paymentAmount: 40, transactionDate: "2026-01-16", paymentMethod: "DEBIT CARD", allocations: [] },
             ],
           },
         }),
@@ -285,7 +297,34 @@ test.describe("Income Tax account page", () => {
     await expect(page.locator("#paymentsContent .payment-method")).toHaveText([
       "Method: Bank transfer (Bacs) Reference PAY123",
       "Method: Postal order",
+      "Method: Bank transfer (Bacs)",
+      "Method: Debit or credit card",
     ]);
+  });
+
+  test("names a refund HMRC is dealing with, and shows none for a request of nothing", async ({ page }) => {
+    const balanceWith = (balanceDetails) => () => ({ status: 200, body: { balanceDetails: { totalBalance: 0, ...balanceDetails } } });
+    await loadAccountPage(page, {
+      overrides: { balance: balanceWith({ firstPendingAmountRequested: 0, secondPendingAmountRequested: 120 }) },
+    });
+    await readAccount(page);
+    await expect(page.locator("#refundRequested")).toContainText("HMRC is dealing with the refund you asked for: £120.00. Follow it in");
+    await expect(page.locator("#refundRequested")).not.toContainText("£0.00");
+    await expect(page.locator("#refundRequested a")).toHaveAttribute("href", "https://www.gov.uk/log-in-file-self-assessment-tax-return");
+  });
+
+  test("shows no refund line when both refund requests are nothing", async ({ page }) => {
+    await loadAccountPage(page, {
+      overrides: {
+        balance: () => ({
+          status: 200,
+          body: { balanceDetails: { totalBalance: 0, firstPendingAmountRequested: 0, secondPendingAmountRequested: 0 } },
+        }),
+      },
+    });
+    await readAccount(page);
+    await expect(page.locator("#balanceContent")).toContainText("Total");
+    await expect(page.locator("#refundRequested")).toHaveCount(0);
   });
 
   const BALANCE_LEADS = [
@@ -542,9 +581,10 @@ test.describe("Income Tax account page", () => {
     await page.locator(".charge-history-button").first().click();
     const history = page.locator(".charge-history").first();
     await expect(history).toContainText("Amended return, Customer Request");
-    await expect(history).toContainText("£600.00");
+    await expect(history).toContainText("£1,620.00");
     const historyRequest = requests.find((request) => request.name === "charge-history");
-    expect(historyRequest.query.get("transactionId")).toBe("1455");
+    const documentIds = getBalanceAndTransactionsForScenario().body.documentDetails.map((charge) => charge.documentId);
+    expect(documentIds).toContain(historyRequest.query.get("transactionId"));
   });
 
   test("shows each section's empty state when HMRC holds nothing", async ({ page }) => {

@@ -16,6 +16,8 @@ const app = express();
 app.use(express.json());
 itsaAccountsEndpoint(app);
 
+const today = () => new Date().toISOString().slice(0, 10);
+
 function get(path, scenario) {
   const req = request(app).get(path);
   return scenario ? req.set("Gov-Test-Scenario", scenario) : req;
@@ -106,14 +108,16 @@ describe("http-simulator/routes/itsa-accounts", () => {
   });
 
   describe("payments-and-allocations", () => {
-    test("default answers HMRC's example payment with its allocation", async () => {
+    test("default answers one payment of a sole trader's size, made in the past, with its allocation", async () => {
       const response = await get(`${BASE}/payments-and-allocations`);
       expect(response.status).toBe(200);
-      expect(response.body.payments[0].paymentLot).toBe("081203010024");
-      expect(response.body.payments[0].paymentAmount).toBe(12345678912.02);
-      expect(response.body.payments[0].allocations).toHaveLength(2);
-      expect(response.body.payments[0].allocations[0].chargeReference).toBe("XM002610011594");
-      expect(response.body.payments[0].allocations[0].clearedAmount).toBe(345678912.02);
+      const [payment] = response.body.payments;
+      expect(payment.paymentLot).toBe("081203010024");
+      expect(payment.paymentAmount).toBe(1137.6);
+      expect(payment.transactionDate <= today()).toBe(true);
+      expect(payment.allocations).toHaveLength(1);
+      expect(payment.allocations[0].chargeReference).toBe("XM002610011594");
+      expect(payment.allocations[0].clearedAmount).toBe(1137.6);
     });
 
     test("NOT_FOUND answers 404", async () => {
@@ -169,13 +173,15 @@ describe("http-simulator/routes/itsa-accounts", () => {
       "older transaction id form": `${BASE}/charges/X92AM39DLE3D`,
     };
 
-    test.each(Object.entries(paths))("%s default answers HMRC's example history", async (_name, path) => {
+    test.each(Object.entries(paths))("%s default answers an amended payment on account", async (_name, path) => {
       const response = await get(path);
       expect(response.status).toBe(200);
-      expect(response.body.chargeHistoryDetails[0].transactionId).toBe("X123456790A");
-      expect(response.body.chargeHistoryDetails[0].taxYear).toBe("2022-23");
-      expect(response.body.chargeHistoryDetails[0].totalAmount).toBe(600);
-      expect(response.body.chargeHistoryDetails[0].changeReason).toBe("Amended return, Customer Request");
+      const [history] = response.body.chargeHistoryDetails;
+      expect(history.transactionId).toBe("X123456790A");
+      expect(history.taxYear).toMatch(/^\d{4}-\d{2}$/);
+      expect(history.totalAmount).toBe(1620);
+      expect(history.changeDate <= today()).toBe(true);
+      expect(history.changeReason).toBe("Amended return, Customer Request");
     });
 
     test.each(Object.entries(paths))("%s NOT_FOUND answers 404", async (_name, path) => {
@@ -282,15 +288,13 @@ describe("http-simulator/routes/itsa-accounts", () => {
   describe("coding-out status", () => {
     const path = `${BASE}/2021-22/collection/tax-code/coding-out/status`;
 
-    test("default answers HMRC's example status", async () => {
+    test("default answers a status processed in the current tax year's run", async () => {
       const response = await get(path);
       expect(response.status).toBe(200);
-      expect(response.body).toEqual({
-        processingDate: "2020-12-17T09:30:47Z",
-        nino: "ZZ123456A",
-        taxYear: "2020-21",
-        optOutIndicator: true,
-      });
+      expect(Object.keys(response.body)).toEqual(["processingDate", "nino", "taxYear", "optOutIndicator"]);
+      expect(response.body.processingDate.slice(0, 10) < today()).toBe(true);
+      expect(response.body.taxYear).toMatch(/^\d{4}-\d{2}$/);
+      expect(response.body.optOutIndicator).toBe(true);
     });
 
     test("STATEFUL answers the default", async () => {
@@ -341,7 +345,7 @@ describe("http-simulator/routes/itsa-accounts", () => {
       expect(response.status).toBe(200);
       expect(response.body.lateSubmissionPenalty.details).toHaveLength(2);
       expect(response.body.latePaymentPenalty.details).toHaveLength(1);
-      expect(response.body.totalisations.penalisedPrincipalTotal).toBe(7014.02);
+      expect(response.body.totalisations.penalisedPrincipalTotal).toBe(1450);
       expect(response.body.lateSubmissionPenalty.summary.regimeThreshold).toBe(4);
     });
 
