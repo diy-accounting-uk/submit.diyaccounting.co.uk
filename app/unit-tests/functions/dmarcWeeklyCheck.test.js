@@ -14,9 +14,14 @@ const fixture = (name) => readFileSync(path.join(fixturesDir, name), "utf8");
 const NOW = new Date("2026-12-07T07:00:00Z");
 const DAY = 24 * 60 * 60 * 1000;
 
-function emailOf(name, { verdict = "PASS" } = {}) {
+// The Authentication-Results header SES adds on receipt for a reporter whose DKIM signature passes.
+const SES_AUTHENTICATED = "Authentication-Results: amazonses.com; dkim=pass header.i=@google.com; dmarc=pass header.from=google.com;";
+
+function emailOf(name, { verdict = "PASS", authentication = SES_AUTHENTICATED } = {}) {
   return [
+    authentication,
     `X-SES-Virus-Verdict: ${verdict}`,
+    "From: noreply-dmarc-support@google.com",
     "Subject: Report domain: diyaccounting.co.uk",
     'Content-Type: multipart/mixed; boundary="b1"',
     "",
@@ -165,10 +170,29 @@ describe("dmarcWeeklyCheck", () => {
   it("skips an email whose virus verdict is not PASS, and lists an unreadable one", async () => {
     const s3 = s3Double({
       "inbound/virus": { modified: new Date(NOW.getTime() - DAY), body: emailOf("google-2026-12-03-all-pass.xml", { verdict: "FAIL" }) },
-      "inbound/junk": { modified: new Date(NOW.getTime() - DAY), body: "Subject: hi\r\n\r\nno attachment" },
+      "inbound/junk": {
+        modified: new Date(NOW.getTime() - DAY),
+        body: `${SES_AUTHENTICATED}\r\nFrom: noreply-dmarc-support@google.com\r\nSubject: hi\r\n\r\nno attachment`,
+      },
     });
     const result = await runWeeklyCheck({ s3Client: s3, now: NOW });
     expect(result.reportsRead).toBe(0);
     expect(result.unreadable).toEqual([{ key: "inbound/junk", error: expect.stringMatching(/no DMARC report attachment/) }]);
+  });
+
+  it("lists a report email whose sender SES did not authenticate as unreadable, and reads none of it", async () => {
+    const forged =
+      "Authentication-Results: amazonses.com; spf=fail smtp.mailfrom=google.com; dkim=fail header.i=@google.com; dmarc=fail header.from=google.com;";
+    const s3 = s3Double({
+      "inbound/forged": {
+        modified: new Date(NOW.getTime() - DAY),
+        body: emailOf("google-2026-11-17-spoof-forged-selector.xml", { authentication: forged }),
+      },
+      "inbound/a": { modified: new Date(NOW.getTime() - DAY), body: emailOf("google-2026-12-03-all-pass.xml") },
+    });
+    const result = await runWeeklyCheck({ s3Client: s3, now: NOW });
+    expect(result.reportsRead).toBe(1);
+    expect(result.spoofs).toBe(0);
+    expect(result.unreadable).toEqual([{ key: "inbound/forged", error: expect.stringMatching(/did not authenticate/) }]);
   });
 });

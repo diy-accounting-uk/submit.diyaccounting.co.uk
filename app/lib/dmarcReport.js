@@ -3,7 +3,7 @@
 
 // @capability OPS-218 Read DMARC aggregate reports
 // - **Use when:** code must read a DMARC aggregate report from a received email, or decide whether a week of reports shows our own mail failing.
-// - **Does:** dmarcReport.js takes the report attachment out of a raw email (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors, and totals the week: our mail failing DKIM, a new source that passes, and spoofs.
+// - **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals the week: our mail failing DKIM, a new source that passes, and spoofs.
 // - **Run:** no command; see Does and Entry
 // - **Entry:** `app/lib/dmarcReport.js:evaluateReports`
 // - **Files:** app/lib/dmarcReport.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/fixtures/dmarc-aggregate/
@@ -30,7 +30,11 @@ export const REPORT_EMAIL_MAX_BYTES = 1024 * 1024;
 /** The DKIM selector Google Workspace signs our mail with. */
 export const GOOGLE_DKIM_SELECTOR = "google";
 
-const AMAZON_SES_DKIM_DOMAIN = "amazonses.com";
+/** The envelope (MAIL FROM) subdomain SES sends our mail from. */
+export const SES_MAIL_FROM_SUBDOMAIN = "bounce";
+
+// The authserv-id SES writes at the start of the Authentication-Results header it adds on receipt.
+const SES_AUTHSERV_ID = "amazonses.com";
 const ATTACHMENT_NAME = /\.(zip|gz|xml)$/i;
 
 // A header block as a map of lower-case names to unfolded values; the first of a repeated name wins.
@@ -76,6 +80,70 @@ function decodeBody(body, encoding) {
   }
 }
 
+function domainOfAddress(value) {
+  const match = /@([a-z0-9.-]+)/i.exec(value ?? "");
+  return match ? match[1].toLowerCase().replace(/\.$/, "") : undefined;
+}
+
+// Relaxed alignment: the same domain, or one a subdomain of the other.
+function aligned(domain, fromDomain) {
+  return Boolean(domain && fromDomain) && (domain === fromDomain || domain.endsWith(`.${fromDomain}`) || fromDomain.endsWith(`.${domain}`));
+}
+
+// A header value with its (comments) replaced by spaces, nested comments included.
+function withoutComments(value) {
+  let depth = 0;
+  let text = "";
+  for (const character of value) {
+    if (character === "(") depth += 1;
+    else if (character === ")" && depth > 0) depth -= 1;
+    text += depth > 0 || character === ")" ? " " : character;
+  }
+  return text;
+}
+
+// The SPF and DKIM results of the topmost Authentication-Results header when SES wrote it. SES adds
+// its header above every header the sender wrote, so a header the sender forged is never the first.
+function sesAuthenticationResults(headers) {
+  const value = withoutComments(headers["authentication-results"] ?? "");
+  const [authservId, ...clauses] = value.split(";").map((clause) => clause.trim());
+  const results = { spf: undefined, spfDomain: undefined, dkim: [] };
+  if ((authservId ?? "").toLowerCase() !== SES_AUTHSERV_ID) return results;
+  for (const clause of clauses) {
+    const properties = Object.fromEntries(
+      clause
+        .split(/\s+/)
+        .map((token) => token.split("="))
+        .filter((pair) => pair.length === 2)
+        .map(([key, value]) => [key.toLowerCase(), value]),
+    );
+    if (properties.spf) results.spf = properties.spf.toLowerCase();
+    if (properties.dkim) {
+      results.dkim.push({
+        result: properties.dkim.toLowerCase(),
+        domain: properties["header.d"]?.toLowerCase() ?? domainOfAddress(properties["header.i"]),
+      });
+    }
+    const envelopeFrom = properties["envelope-from"] ?? properties["smtp.mailfrom"];
+    if (envelopeFrom) results.spfDomain = domainOfAddress(envelopeFrom) ?? envelopeFrom.toLowerCase();
+  }
+  return results;
+}
+
+/**
+ * Whether SES authenticated the sender of a received email: a DKIM pass for a domain aligned with
+ * the From domain, or an SPF pass for an envelope domain aligned with it.
+ *
+ * @param {Object<string, string>} headers - lower-case header names to values
+ * @returns {boolean}
+ */
+function senderAuthenticated(headers) {
+  const fromDomain = domainOfAddress(headers.from);
+  const results = sesAuthenticationResults(headers);
+  if (results.dkim.some((signature) => signature.result === "pass" && aligned(signature.domain, fromDomain))) return true;
+  return results.spf === "pass" && aligned(results.spfDomain, fromDomain);
+}
+
 function findAttachment(text) {
   const { headers, body } = splitHeadersAndBody(text);
   const contentType = headers["content-type"] ?? "";
@@ -97,18 +165,23 @@ function findAttachment(text) {
 
 /**
  * The report XML a raw email carries: the first part named *.zip, *.gz or *.xml, decoded and
- * inflated with a cap of REPORT_MAX_BYTES.
+ * inflated with a cap of REPORT_MAX_BYTES. Anyone can mail the report address, so the email is read
+ * only when SES authenticated its sender (see senderAuthenticated).
  *
  * @param {Buffer|string} rawEmail - the message as SES stored it
  * @returns {{name: string, xml: string, virusVerdict: string|undefined}}
- * @throws {Error} when the message carries no report attachment
+ * @throws {Error} when SES did not authenticate the sender, or the message carries no report attachment
  * @throws {RangeError} when the email is larger than REPORT_EMAIL_MAX_BYTES or the attachment
  *   inflates beyond REPORT_MAX_BYTES
  */
 export function reportFromEmail(rawEmail) {
   if (rawEmail.length > REPORT_EMAIL_MAX_BYTES) throw new RangeError(`The report email is larger than ${REPORT_EMAIL_MAX_BYTES} bytes`);
   const text = Buffer.isBuffer(rawEmail) ? rawEmail.toString("latin1") : rawEmail;
-  const virusVerdict = splitHeadersAndBody(text).headers["x-ses-virus-verdict"];
+  const { headers } = splitHeadersAndBody(text);
+  if (!senderAuthenticated(headers)) {
+    throw new Error("SES did not authenticate the report email's sender (no DKIM or SPF pass aligned with From)");
+  }
+  const virusVerdict = headers["x-ses-virus-verdict"];
   const attachment = findAttachment(text);
   if (!attachment) throw new Error("The message carries no DMARC report attachment (.zip, .gz or .xml)");
   const { name, bytes } = attachment;
@@ -174,22 +247,27 @@ function reportFields(document) {
 }
 
 /**
- * Which sender a row is: "google", "ses" or "other". A DKIM signature with one of our own
- * selectors names the sender whatever its result, because a failing signature with our real key
- * shows our signing is broken; every other signal counts only when it passes, which a spoofer
- * cannot forge.
+ * Which sender a row is: "google", "ses" or "other", by a DKIM signature of our domain with one of
+ * that sender's selectors. A passing signature names the sender. A spoofer can write our domain and
+ * selector into a signature that then fails, so a failing one names the sender only when the row's
+ * SPF passes for that sender's envelope domain (our domain for Google, bounce.<domain> for SES),
+ * which a spoofer cannot forge.
  *
  * @param {Object} row - a row of parseAggregateReport
  * @param {{domain: string, sesSelectors: string[]}} senders
  * @returns {"google"|"ses"|"other"}
  */
 export function classifyRow(row, { domain, sesSelectors }) {
-  const ours = row.dkim.filter((signature) => signature.domain === domain);
-  if (ours.some((signature) => signature.selector === GOOGLE_DKIM_SELECTOR)) return "google";
-  if (ours.some((signature) => sesSelectors.includes(signature.selector))) return "ses";
-  const passes = (results, resultDomain) => results.some((result) => result.domain === resultDomain && result.result === "pass");
-  if (passes(row.dkim, AMAZON_SES_DKIM_DOMAIN) || passes(row.spf, `bounce.${domain}`)) return "ses";
-  if (passes(row.spf, domain)) return "google";
+  const senders = [
+    { sender: "google", selectors: [GOOGLE_DKIM_SELECTOR], envelopeDomain: domain },
+    { sender: "ses", selectors: sesSelectors, envelopeDomain: `${SES_MAIL_FROM_SUBDOMAIN}.${domain}` },
+  ];
+  for (const { sender, selectors, envelopeDomain } of senders) {
+    const signatures = row.dkim.filter((signature) => signature.domain === domain && selectors.includes(signature.selector));
+    if (signatures.length === 0) continue;
+    if (signatures.some((signature) => signature.result === "pass")) return sender;
+    if (row.spf.some((result) => result.domain === envelopeDomain && result.result === "pass")) return sender;
+  }
   return "other";
 }
 

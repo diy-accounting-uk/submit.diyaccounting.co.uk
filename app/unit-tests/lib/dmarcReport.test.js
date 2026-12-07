@@ -50,13 +50,22 @@ function zipOf(name, content) {
   return Buffer.concat([local, nameBytes, data, central, nameBytes, end]);
 }
 
+// The Authentication-Results header SES adds on receipt for google.com's report mail, folded as SES folds it.
+const SES_AUTHENTICATED = [
+  "Authentication-Results: amazonses.com;",
+  " spf=pass (spfCheck: domain of google.com designates 209.85.220.41 as permitted sender) client-ip=209.85.220.41; envelope-from=noreply-dmarc-support@google.com; helo=mail-sor-f41.google.com;",
+  " dkim=pass header.i=@google.com;",
+  " dmarc=pass header.from=google.com;",
+].join("\r\n");
+
 // A message as SES stores it, carrying one attachment in a multipart body.
-function emailWith(name, contentType, bytes, { verdict = "PASS" } = {}) {
+function emailWith(name, contentType, bytes, { verdict = "PASS", authentication = SES_AUTHENTICATED } = {}) {
   const base64 = bytes
     .toString("base64")
     .match(/.{1,76}/g)
     .join("\r\n");
   return [
+    ...(authentication ? [authentication] : []),
     `X-SES-Virus-Verdict: ${verdict}`,
     "From: noreply-dmarc-support@google.com",
     "To: rua@dmarc.diyaccounting.co.uk",
@@ -202,13 +211,61 @@ describe("dmarcReport alert rules", () => {
     expect(week.messages.ses).toBe(19);
   });
 
-  it("counts SES mail signed by amazonses.com alone as SES", async () => {
+  it("names no sender for a row signed by amazonses.com alone", async () => {
     const row = (
       await parseAggregateReport(
         onlyRecord(record({ policyDkim: "fail", policySpf: "fail", dkim: [{ domain: "amazonses.com", selector: "x", result: "pass" }] })),
       )
     ).rows[0];
-    expect(classifyRow(row, SENDERS)).toBe("ses");
+    expect(classifyRow(row, SENDERS)).toBe("other");
+  });
+
+  it.each([
+    ["the Google selector", "google"],
+    ["an SES selector", SES_SELECTORS[1]],
+  ])("raises nothing for a spoof that forges %s in a failing signature", async (_, selector) => {
+    const xml = fixture("google-2026-11-17-spoof-forged-selector.xml").replaceAll(
+      "<selector>smtp</selector>",
+      `<selector>${selector}</selector>`,
+    );
+    const week = await weekOf(xml);
+    expect(week.messages).toEqual({ google: 0, ses: 1, other: 2 });
+    expect(week.spoofs).toBe(2);
+    expect(week.ourMailFailing + week.newPassingSource).toBe(0);
+  });
+
+  it("raises nothing for a spoof that forges the Google selector when SPF for our domain soft-fails", async () => {
+    const xml = withFirstRecord(() =>
+      record({
+        policyDkim: "fail",
+        policySpf: "fail",
+        dkim: [{ domain: "diyaccounting.co.uk", selector: "google", result: "fail" }],
+        spf: [{ domain: "diyaccounting.co.uk", result: "softfail" }],
+      }),
+    );
+    const week = await weekOf(xml);
+    expect(week.ourMailFailing).toBe(0);
+    expect(week.spoofs).toBe(1);
+  });
+
+  it("does not name Google for a row whose only signal is SPF passing for our domain", async () => {
+    const xml = onlyRecord(record({ policyDkim: "fail", policySpf: "pass", spf: [{ domain: "diyaccounting.co.uk", result: "pass" }] }));
+    expect(classifyRow((await parseAggregateReport(xml)).rows[0], SENDERS)).toBe("other");
+    const week = await weekOf(xml);
+    expect(week.ourMailFailing).toBe(0);
+    expect(week.newPassingSource).toBe(1);
+  });
+
+  it("does not count an SES-selector row as SES when only our own domain's SPF passes", async () => {
+    const xml = onlyRecord(
+      record({
+        policyDkim: "fail",
+        policySpf: "pass",
+        dkim: [{ domain: "diyaccounting.co.uk", selector: SES_SELECTORS[0], result: "fail" }],
+        spf: [{ domain: "diyaccounting.co.uk", result: "pass" }],
+      }),
+    );
+    expect(classifyRow((await parseAggregateReport(xml)).rows[0], SENDERS)).toBe("other");
   });
 });
 
@@ -228,6 +285,8 @@ describe("dmarcReport attachments", () => {
 
   it("reads a message whose whole body is the zip", async () => {
     const email = [
+      SES_AUTHENTICATED,
+      "From: noreply-dmarc-support@google.com",
       "Content-Type: application/zip;",
       ' name="google.com!diyaccounting.co.uk!1!2.zip"',
       "Content-Transfer-Encoding: base64",
@@ -267,6 +326,51 @@ describe("dmarcReport attachments", () => {
   });
 
   it("refuses a message with no report attachment", async () => {
-    expect(() => reportFromEmail("Subject: hello\r\nContent-Type: text/plain\r\n\r\nhello")).toThrow(/no DMARC report attachment/);
+    const email = `${SES_AUTHENTICATED}\r\nFrom: noreply-dmarc-support@google.com\r\nSubject: hello\r\nContent-Type: text/plain\r\n\r\nhello`;
+    expect(() => reportFromEmail(email)).toThrow(/no DMARC report attachment/);
+  });
+});
+
+describe("dmarcReport sender authentication", () => {
+  const xml = fixture("google-2026-12-03-all-pass.xml");
+  const forged = (authentication) => emailWith("report.xml", "text/xml", Buffer.from(xml), { authentication });
+
+  it("refuses an email that carries no SES Authentication-Results header", () => {
+    expect(() => reportFromEmail(forged(null))).toThrow(/did not authenticate/);
+  });
+
+  it("refuses an email whose DKIM and SPF fail at SES", () => {
+    const failing =
+      "Authentication-Results: amazonses.com; spf=softfail smtp.mailfrom=google.com; dkim=fail header.i=@google.com; dmarc=fail header.from=google.com;";
+    expect(() => reportFromEmail(forged(failing))).toThrow(/did not authenticate/);
+  });
+
+  it("refuses an email whose passing DKIM signature is for a domain other than its From domain", () => {
+    const unaligned =
+      "Authentication-Results: amazonses.com; spf=fail smtp.mailfrom=example.net; dkim=pass header.i=@example.net; dmarc=fail header.from=google.com;";
+    expect(() => reportFromEmail(forged(unaligned))).toThrow(/did not authenticate/);
+  });
+
+  it("refuses an email whose passing results come from a header the sender wrote below SES's own", () => {
+    const sesFails =
+      "Authentication-Results: amazonses.com; spf=fail smtp.mailfrom=google.com; dkim=none; dmarc=fail header.from=google.com;";
+    const senderWrote = "Authentication-Results: amazonses.com; dkim=pass header.i=@google.com;";
+    expect(() => reportFromEmail(forged(`${sesFails}\r\n${senderWrote}`))).toThrow(/did not authenticate/);
+  });
+
+  it("refuses an email whose results header was written by another server", () => {
+    expect(() => reportFromEmail(forged("Authentication-Results: mx.example.net; dkim=pass header.i=@google.com;"))).toThrow(
+      /did not authenticate/,
+    );
+  });
+
+  it("reads an email whose SPF passes for an envelope domain aligned with From, with no DKIM", async () => {
+    const spfOnly =
+      "Authentication-Results: amazonses.com; spf=pass (spfCheck: domain of google.com designates 209.85.220.41 as permitted sender) client-ip=209.85.220.41; envelope-from=noreply-dmarc-support@google.com; dkim=none;";
+    expect((await parseAggregateReport(reportFromEmail(forged(spfOnly)).xml)).reportId).toBe("8597073967254743723");
+  });
+
+  it("reads an email whose DKIM passes for its From domain", async () => {
+    expect((await parseAggregateReport(reportFromEmail(forged(SES_AUTHENTICATED)).xml)).reportId).toBe("8597073967254743723");
   });
 });

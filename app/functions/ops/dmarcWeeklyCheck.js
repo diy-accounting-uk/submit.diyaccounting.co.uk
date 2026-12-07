@@ -3,7 +3,7 @@
 
 // @capability OPS-219 Check the week's DMARC reports
 // - **Use when:** the weekly DMARC check needs a change, or a DMARC alarm fired and its weekly file must be read.
-// - **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 UTC days before the run's day, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm and the spoof sources.
+// - **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 UTC days before the run's day, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm, the spoof sources and the emails it could not read, among them any whose sender SES did not authenticate.
 // - **Run:** no command; EmailStack's weekly schedule invokes it
 // - **Entry:** `app/functions/ops/dmarcWeeklyCheck.js:handler`
 // - **Files:** app/functions/ops/dmarcWeeklyCheck.js, app/unit-tests/functions/dmarcWeeklyCheck.test.js

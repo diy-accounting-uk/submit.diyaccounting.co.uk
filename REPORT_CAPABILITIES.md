@@ -3755,7 +3755,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-218 Read DMARC aggregate reports
 
 - **Use when:** code must read a DMARC aggregate report from a received email, or decide whether a week of reports shows our own mail failing.
-- **Does:** dmarcReport.js takes the report attachment out of a raw email (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors, and totals the week: our mail failing DKIM, a new source that passes, and spoofs.
+- **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals the week: our mail failing DKIM, a new source that passes, and spoofs.
 - **Run:** no command; see Does and Entry
 - **Entry:** `app/lib/dmarcReport.js:evaluateReports`
 - **Files:** app/lib/dmarcReport.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/fixtures/dmarc-aggregate/
@@ -3765,7 +3765,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-219 Check the week's DMARC reports
 
 - **Use when:** the weekly DMARC check needs a change, or a DMARC alarm fired and its weekly file must be read.
-- **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 UTC days before the run's day, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm and the spoof sources.
+- **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 UTC days before the run's day, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm, the spoof sources and the emails it could not read, among them any whose sender SES did not authenticate.
 - **Run:** no command; EmailStack's weekly schedule invokes it
 - **Entry:** `app/functions/ops/dmarcWeeklyCheck.js:handler`
 - **Files:** app/functions/ops/dmarcWeeklyCheck.js, app/unit-tests/functions/dmarcWeeklyCheck.test.js
