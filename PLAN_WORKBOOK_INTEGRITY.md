@@ -85,10 +85,34 @@ A changed edge that moves nothing names the edge, its source and its target.
 
 **T6, Excel.** `excel.sh` gains three things: a sweep mode over a folder tree (every package, or one export), a read of the newest repair log under `~/Library/Containers/com.microsoft.Excel/Data/tmp/` after each failure, and an exit code. A session runs it before each diya-gl npm release and the release waits for a clean run. GitHub's runners have no Excel, so this tier stays on the Mac. The other five tiers catch every known fault before Excel sees it. T6 is the proof that Excel agrees.
 
+## Detection tests in spreadsheets
+
+Every workbook-side finding gets its own test in `../spreadsheets.diyaccounting.co.uk/app/test/` before any fix. Each test reads what a reader of the workbook would see, and fails on the export of 7 December. Each test first lands as `it.fails`, so the router stays `PASS` and the fault is on record. The fix that cures the fault turns it into a plain `it` in the same commit. A test that passes before its fix has not caught the fault, and is rewritten.
+
+| Finding | The test asserts | Test file | Tier |
+|---|---|---|---|
+| G1 | a workbook that `saveWorkbook` writes from each product's fixture book has no calc chain entry for a cell without a formula | `written-workbook-integrity.test.js` | T1 |
+| G2 | Sales `Apr!G2` keeps `=[1]Admin!$M$19` after a write, and changing Financialaccounts `Admin!M19` moves `G2` on every Sales month | `written-workbook-formulas.test.js`, `workbook-flow.test.js` | T2, T4 |
+| G3 | no part of a written or package workbook holds `alternateUrls`, `file:///` or an absolute path | `written-workbook-integrity.test.js` | T1 |
+| N1 | a Company book with an opening reserve stores TrialBalance row 91 as 0.00, O43 equal to D43, and PubBalSht net assets equal to shareholders' funds | `ltd-opening-reserve-stored.test.js` | T3 |
+| N2 | each external link part lists the target workbook's sheets, by name and in order | `written-workbook-integrity.test.js` | T1 |
+| 4 | every Sales and Purchases receipt row has column K written | `written-workbook-receipts.test.js` | T5 |
+| 5, R1 | every stored formula value equals the full recalculation of the set (`TODAY()` against the test's day) | `workbook-recalc-set.test.js` | T3 |
+| 6 | OpenAccounts E5, E6, J5 and J6 and PubBalSht C62 and C63 hold the directors' names from a book with two directors | `ltd-directors-stored.test.js` | T5 |
+| 7 | PubBalSht C36 states the share count and nominal value from the book's register of members (100 shares of £1) | `ltd-share-capital-label.test.js` | T5 |
+| 8 | a rolled-forward Company book fills OpenAccounts rows 43 to 85 with the previous year's profit and loss | `ltd-prior-year-pl.test.js` | T5 |
+
+Findings 1, 2 and 3 are coding faults in the book itself, and the workbook shows the book faithfully, so a spreadsheets test cannot tell them from a real figure. Their detection tests go where the fault is:
+- finding 1 in `mcp/test/` or the unit tests of `mcp/lib/finance/paypal-statement-lines.js` (submit): a payment out never takes a sales rule's journal;
+- findings 2 and 3 in the tests of `../private.diyaccounting.co.uk/tools/books`: a provisional payout posts `BD` and `BB`, and a reversed test purchase's receipt leg posts `DL`.
+
+`verify-snapshot`'s `findings.py` keeps checking all twelve findings against each real export.
+
 ## Tasks
 
 | # | Task | Repository | Model | Size |
 |---|---|---|---|---|
+| WI0 | The detection tests above, each as `it.fails` on `main`, with the fixture books they need (one per product, a Company book with an opening reserve, two directors, 100 shares and a prior year) | spreadsheets, submit, private | Sonnet | ~12 files |
 | WI1 | T1 module and test, with one failing case per rule from the reports | spreadsheets | Sonnet | ~4 files |
 | WI2 | T2: the formula-keeping test and the per-template allow-lists | spreadsheets | Sonnet | ~3 files |
 | WI3 | T3: `scripts/recalc-set.sh`, the stored-against-recalculated test, the `test.yml` job on fixture exports | spreadsheets | Opus (design), Sonnet (build) | ~5 files |
@@ -102,12 +126,17 @@ A changed edge that moves nothing names the edge, its source and its target.
 | WI11 | Finding 1: a label rule's journal applies only to the sign it was written for (`mcp/lib/finance/paypal-statement-lines.js`), and the rule in `labels.toml` names the sign | submit, private | Sonnet | ~3 files |
 | WI12 | Findings 2 and 3: `tools/books/lib/provisional.mjs` (line 203) and `build.mjs` (lines 160 to 170) code the legs `BD`/`BB` and `DL`; the December check compares 1230 with Stripe's own balance | private | Sonnet | ~3 files |
 | WI13 | Every new finding becomes a failing test in the repository that has the fault, in the same change as its report; `verify-snapshot` step 6 says so | private | Haiku | 1 file |
+| OWB1 | A session opens the six exported workbooks in Excel (below) | private, the operator's Mac | Sonnet | 0 files |
 
-Order: WI1, WI2 and WI5 first, because they run in seconds and catch most faults. Then WI3 and WI4, which each need a design. The fixes (WI7 to WI12) each land with the failing test that proves them. WI6 and WI13 close the loop. Cascade's WB1 to WB3 fix G1 to G3 before this plan starts. WI1 and WI2 then hold those fixes for every written workbook, not only the templates.
+Order: WI0 first, so every fault is on record as a failing test before any fix. Then WI1, WI2 and WI5, because they run in seconds and catch most faults. Then WI3 and WI4, which each need a design. The fixes (WI7 to WI12) each turn their WI0 test from `it.fails` into `it`. WI6 and WI13 close the loop. Cascade's WB1 to WB3 fix G1 to G3 before this plan starts, so their WI0 tests land as plain `it`. WI1 and WI2 then hold those fixes for every written workbook, not only the templates.
+
+**OWB1. A session opens the six exported workbooks in Excel.** Moved from wave set cascade by the operator (2026-12-07). After cascade's WB1 to WB3 land and the package release is on npm, a session writes a new export of DIY Accounting Limited's book. It runs `../private.diyaccounting.co.uk/tools/plugin/skills/verify-snapshot/scripts/excel.sh` on that export from the operator's Mac, outside the tool sandbox. Sales, Purchases, Currentaccount, Savingaccount, Cashaccount and Creditcardaccount each open with alerts off and no repair log. Then, with the copies open (`excel-open.applescript`), the session sets Financialaccounts `Admin!M19` to another rate through Excel's AppleScript (`set value of range`), and reads Sales `Apr!G2` and a later month's `G2`, which must follow. It closes everything without saving. WI6 turns this check into a release step.
 
 ## Proof
 
 - **Spreadsheets suite:** the router's `npm test` gives `PASS` with T1, T2 and T5 over every package and every fixture export.
 - **CI:** `test.yml`'s T3 and T4 jobs pass for ltd, se, bst and taxi.
 - **Excel:** `excel.sh` in sweep mode opens every workbook of every package, and a fresh export of DIY Accounting Limited's book, with no failure and no repair log.
+- **Spreadsheets detection tests:** every WI0 test is a plain `it` and passes, so none still carries `it.fails`.
+- **OWB1:** the six workbooks open in Excel with no repair log, and Sales follows Financialaccounts' VAT rate.
 - **`verify-snapshot`:** the next run finds every finding in the table above `FIXED`, and `diff.py` is empty.
