@@ -23,11 +23,11 @@ import {
   callApi,
   discoverCustomer,
   parseCsv,
-  unzipFirstEntry,
   buildCampaignReportRequest,
   shapeReportRows,
   runCampaignReport,
 } from "../../lib/microsoftAdsReporting.js";
+import { unzipFirstEntry } from "../../lib/zipMembers.js";
 
 const config = parseConfig(fs.readFileSync("infra/microsoft/ads/msads.toml", "utf8"));
 
@@ -226,7 +226,7 @@ describe("msads reporting", () => {
     ]);
   });
   it("unzips a deflated entry", () => {
-    expect(unzipFirstEntry(zipOf("r.csv", "a,b\n1,2\n")).toString()).toBe("a,b\n1,2\n");
+    expect(unzipFirstEntry(zipOf("r.csv", "a,b\n1,2\n"), { maxOutputLength: 1024 }).toString()).toBe("a,b\n1,2\n");
   });
   it("builds a custom-range campaign report request", () => {
     const request = buildCampaignReportRequest({ accountId: "188495572", from: "2026-10-01", to: "2026-10-28" }).ReportRequest;

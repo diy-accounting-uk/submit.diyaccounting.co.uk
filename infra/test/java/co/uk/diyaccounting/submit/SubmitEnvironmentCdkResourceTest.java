@@ -379,13 +379,15 @@ class SubmitEnvironmentCdkResourceTest {
         activity.resourceCountIs("AWS::SQS::Queue", 1);
         SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(activity, null, envRoutedPrefixes);
 
-        // 8d) Email stack: the SES sender, the request queue, the worker and the event handler.
+        // 8d) Email stack: the SES sender, the request queue, the worker, the event handler and the
+        // weekly DMARC check with its schedule.
         Template email = Template.fromStack(env.emailStack);
         email.resourceCountIs("AWS::SES::EmailIdentity", 1);
         email.resourceCountIs("AWS::SQS::Queue", 2);
-        email.resourceCountIs("AWS::Events::Rule", 1);
-        // The stack error alarm, each Lambda construct's Errors alarm and the dead letter queue check.
-        email.resourceCountIs("AWS::CloudWatch::Alarm", 4);
+        email.resourceCountIs("AWS::Events::Rule", 2);
+        // The stack error alarm, each Lambda construct's Errors alarm, the dead letter queue check
+        // and the two DMARC alarms.
+        email.resourceCountIs("AWS::CloudWatch::Alarm", 7);
         SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(email, null, envRoutedPrefixes);
 
         // The Telegram forwarder reads a deployment's alarm-silence marker so a deployment

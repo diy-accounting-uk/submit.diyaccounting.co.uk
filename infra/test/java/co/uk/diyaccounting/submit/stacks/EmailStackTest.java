@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -61,9 +62,9 @@ class EmailStackTest {
         template.resourceCountIs("AWS::SES::ConfigurationSetEventDestination", 1);
         template.resourceCountIs("AWS::SNS::Topic", 1);
         template.resourceCountIs("AWS::SQS::Queue", 2);
-        template.resourceCountIs("AWS::Events::Rule", 1);
+        template.resourceCountIs("AWS::Events::Rule", 2);
         template.resourceCountIs("AWS::Lambda::EventSourceMapping", 1);
-        template.resourceCountIs("AWS::Lambda::Function", 3);
+        template.resourceCountIs("AWS::Lambda::Function", 5);
     }
 
     @Test
@@ -239,6 +240,203 @@ class EmailStackTest {
         assertTrue(text.contains("feedback-smtp.eu-west-2.amazonses.com"));
         assertTrue(text.contains("v=spf1 include:amazonses.com ~all"));
         assertTrue(text.contains("CNAME"));
+    }
+
+    @Test
+    void prodReceivesDmarcReportsIntoTheBucketAndActivatesTheRuleSet() {
+        Template template = Template.fromStack(synthEmailStack("prod", ""));
+
+        template.resourceCountIs("AWS::SES::ReceiptRuleSet", 1);
+        template.hasResourceProperties(
+                "AWS::SES::ReceiptRuleSet", Match.objectLike(Map.of("RuleSetName", "prod-env-inbound")));
+        template.hasResourceProperties(
+                "AWS::SES::ReceiptRule",
+                Match.objectLike(Map.of(
+                        "RuleSetName",
+                        "prod-env-inbound",
+                        "Rule",
+                        Match.objectLike(Map.of(
+                                "Name",
+                                "prod-env-dmarc-reports",
+                                "Recipients",
+                                List.of("rua@dmarc.example.com"),
+                                "ScanEnabled",
+                                true,
+                                "TlsPolicy",
+                                "Optional",
+                                "Actions",
+                                List.of(Match.objectLike(Map.of(
+                                        "S3Action", Match.objectLike(Map.of("ObjectKeyPrefix", "inbound/"))))))))));
+        var customResources = template.findResources("Custom::AWS").values().toString();
+        assertTrue(customResources.contains("setActiveReceiptRuleSet"), "the rule set is activated");
+        assertTrue(customResources.contains("prod-env-inbound"));
+        assertTrue(customResources.contains("dmarc.example.com"), "the dmarc MX is in the record upsert");
+        assertTrue(customResources.contains("10 inbound-smtp.eu-west-2.amazonaws.com"));
+    }
+
+    @Test
+    void ciHasNoReceiptRuleSetActivationOrDmarcMx() {
+        Template template = Template.fromStack(synthEmailStack("ci", ""));
+
+        template.resourceCountIs("AWS::SES::ReceiptRuleSet", 0);
+        template.resourceCountIs("AWS::SES::ReceiptRule", 0);
+        var customResources = template.findResources("Custom::AWS").values().toString();
+        assertFalse(customResources.contains("setActiveReceiptRuleSet"));
+        assertFalse(customResources.contains("inbound-smtp"));
+    }
+
+    @Test
+    void ciAndProdBothHaveTheReportsBucketWeeklyLambdaAndSchedule() {
+        for (String envName : List.of("ci", "prod")) {
+            Template template = Template.fromStack(synthEmailStack(envName, ""));
+
+            template.hasResourceProperties(
+                    "AWS::S3::Bucket",
+                    Match.objectLike(Map.of("BucketName", envName + "-env-dmarc-reports-111111111111")));
+            template.hasResourceProperties(
+                    "AWS::Lambda::Function",
+                    Match.objectLike(Map.of(
+                            "FunctionName",
+                            envName + "-env-dmarc-weekly-check",
+                            "Environment",
+                            Match.objectLike(Map.of(
+                                    "Variables",
+                                    Match.objectLike(Map.of(
+                                            "DMARC_REPORTS_BUCKET_NAME",
+                                            envName + "-env-dmarc-reports-111111111111",
+                                            "DMARC_DOMAIN",
+                                            "example.com",
+                                            "DMARC_SES_DKIM_SELECTORS",
+                                            Match.anyValue())))))));
+            template.hasResourceProperties(
+                    "AWS::Events::Rule",
+                    Match.objectLike(Map.of(
+                            "Name",
+                            envName + "-env-dmarc-weekly-check-schedule",
+                            "ScheduleExpression",
+                            "cron(0 7 ? * MON *)")));
+        }
+    }
+
+    @Test
+    void sesMayWriteOnlyInboundObjectsFromTheDmarcRule() {
+        Template template = Template.fromStack(synthEmailStack("prod", ""));
+
+        var statement = bucketPolicyStatementWithSid(template, "SesWritesDmarcReports");
+        assertEquals(Map.of("Service", "ses.amazonaws.com"), statement.get("Principal"));
+        assertEquals("s3:PutObject", statement.get("Action"));
+        assertTrue(String.valueOf(statement.get("Resource")).contains("/inbound/*"));
+        assertEquals(
+                Map.of(
+                        "StringEquals",
+                        Map.of(
+                                "aws:SourceAccount",
+                                "111111111111",
+                                "aws:SourceArn",
+                                "arn:aws:ses:eu-west-2:111111111111:receipt-rule-set/prod-env-inbound:receipt-rule/prod-env-dmarc-reports")),
+                statement.get("Condition"));
+    }
+
+    @Test
+    void theWeeklyLambdaListsAndReadsInboundAndWritesWeeklyOnly() {
+        Template template = Template.fromStack(synthEmailStack("ci", ""));
+
+        var list = policyStatementWithSid(template, "ListInboundReports");
+        assertEquals("s3:ListBucket", list.get("Action"));
+        assertEquals(Map.of("StringEquals", Map.of("s3:prefix", "inbound/")), list.get("Condition"));
+        assertTrue(String.valueOf(
+                        policyStatementWithSid(template, "ReadInboundReports").get("Resource"))
+                .contains("/inbound/*"));
+        assertTrue(String.valueOf(
+                        policyStatementWithSid(template, "WriteWeeklySummary").get("Resource"))
+                .contains("/weekly/*"));
+    }
+
+    @Test
+    void onlyActionsWithNoResourceTypeAreGrantedOnEveryResource() {
+        for (String envName : List.of("ci", "prod")) {
+            Template template = Template.fromStack(synthEmailStack(envName, ""));
+
+            var actionsOnStar = new ArrayList<String>();
+            for (Map<String, Object> statement : allPolicyStatements(template)) {
+                Object resource = statement.get("Resource");
+                boolean onStar = "*".equals(resource) || (resource instanceof List<?> list && list.contains("*"));
+                if (!onStar) continue;
+                Object action = statement.get("Action");
+                if (action instanceof List<?> actions) actions.forEach(a -> actionsOnStar.add(String.valueOf(a)));
+                else actionsOnStar.add(String.valueOf(action));
+            }
+            var expected =
+                    new ArrayList<>(List.of("ses:GetAccount", "xray:PutTelemetryRecords", "xray:PutTraceSegments"));
+            if ("prod".equals(envName)) expected.add("ses:SetActiveReceiptRuleSet");
+            assertEquals(
+                    expected.stream().sorted().toList(),
+                    actionsOnStar.stream().distinct().sorted().toList(),
+                    envName + ": the actions granted on \"*\"");
+        }
+    }
+
+    @Test
+    void ciAndProdEachHaveTwoDmarcAlarms() {
+        for (String envName : List.of("ci", "prod")) {
+            Template template = Template.fromStack(synthEmailStack(envName, ""));
+
+            var dmarcAlarms = template.findResources(
+                    "AWS::CloudWatch::Alarm", Map.of("Properties", Map.of("Namespace", "Submit/Dmarc")));
+            assertEquals(2, dmarcAlarms.size(), envName + ": DMARC alarms");
+            template.hasResourceProperties(
+                    "AWS::CloudWatch::Alarm",
+                    Match.objectLike(Map.of(
+                            "AlarmName",
+                            envName + "-env-dmarc-our-mail-failing",
+                            "MetricName",
+                            "OurMailFailing",
+                            "Statistic",
+                            "Sum",
+                            "Period",
+                            3600,
+                            "Threshold",
+                            1,
+                            "TreatMissingData",
+                            "notBreaching")));
+            template.hasResourceProperties(
+                    "AWS::CloudWatch::Alarm",
+                    Match.objectLike(Map.of(
+                            "AlarmName", envName + "-env-dmarc-new-passing-source", "MetricName", "NewPassingSource")));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> allPolicyStatements(Template template) {
+        var statements = new ArrayList<Map<String, Object>>();
+        for (Map<String, Object> policy :
+                template.findResources("AWS::IAM::Policy").values()) {
+            var properties = (Map<String, Object>) policy.get("Properties");
+            var document = (Map<String, Object>) properties.get("PolicyDocument");
+            statements.addAll((List<Map<String, Object>>) document.get("Statement"));
+        }
+        for (Map<String, Object> role : template.findResources("AWS::IAM::Role").values()) {
+            var properties = (Map<String, Object>) role.get("Properties");
+            for (Map<String, Object> inline :
+                    (List<Map<String, Object>>) properties.getOrDefault("Policies", List.of())) {
+                var document = (Map<String, Object>) inline.get("PolicyDocument");
+                statements.addAll((List<Map<String, Object>>) document.get("Statement"));
+            }
+        }
+        return statements;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> bucketPolicyStatementWithSid(Template template, String sid) {
+        for (Map<String, Object> policy :
+                template.findResources("AWS::S3::BucketPolicy").values()) {
+            var properties = (Map<String, Object>) policy.get("Properties");
+            var document = (Map<String, Object>) properties.get("PolicyDocument");
+            for (Map<String, Object> statement : (List<Map<String, Object>>) document.get("Statement")) {
+                if (sid.equals(statement.get("Sid"))) return statement;
+            }
+        }
+        throw new AssertionError("no bucket policy statement with Sid " + sid);
     }
 
     @SuppressWarnings("unchecked")

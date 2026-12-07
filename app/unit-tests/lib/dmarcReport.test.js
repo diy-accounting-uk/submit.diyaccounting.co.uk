@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
+import { classifyRow, evaluateReports, parseAggregateReport, reportFromEmail, REPORT_MAX_BYTES } from "@app/lib/dmarcReport.js";
+
+const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "dmarc-aggregate");
+const fixture = (name) => readFileSync(path.join(fixturesDir, name), "utf8");
+
+const SES_SELECTORS = ["ghgpz2igzwcjaaz3jb2x6gbwoxw46wsj", "vscv63exiqplxjk7dwfj4vfgivs3ly6w", "xtljigdv6euzbquludjntmw5zj2347kx"];
+const SENDERS = { domain: "diyaccounting.co.uk", sesSelectors: SES_SELECTORS };
+
+const weekOf = (...xmls) => evaluateReports(xmls.map(parseAggregateReport), SENDERS);
+
+// A zip of one deflated member, enough for unzipFirstEntry, which reads the central directory.
+function zipOf(name, content) {
+  const nameBytes = Buffer.from(name);
+  const data = zlib.deflateRawSync(Buffer.from(content));
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(8, 8);
+  local.writeUInt32LE(data.length, 18);
+  local.writeUInt32LE(Buffer.byteLength(content), 22);
+  local.writeUInt16LE(nameBytes.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(8, 10);
+  central.writeUInt32LE(data.length, 20);
+  central.writeUInt32LE(Buffer.byteLength(content), 24);
+  central.writeUInt16LE(nameBytes.length, 28);
+  central.writeUInt32LE(0, 42);
+  const centralOffset = local.length + nameBytes.length + data.length;
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(1, 8);
+  end.writeUInt16LE(1, 10);
+  end.writeUInt32LE(central.length + nameBytes.length, 12);
+  end.writeUInt32LE(centralOffset, 16);
+  return Buffer.concat([local, nameBytes, data, central, nameBytes, end]);
+}
+
+// A message as SES stores it, carrying one attachment in a multipart body.
+function emailWith(name, contentType, bytes, { verdict = "PASS" } = {}) {
+  const base64 = bytes
+    .toString("base64")
+    .match(/.{1,76}/g)
+    .join("\r\n");
+  return [
+    `X-SES-Virus-Verdict: ${verdict}`,
+    "From: noreply-dmarc-support@google.com",
+    "To: rua@dmarc.diyaccounting.co.uk",
+    "Subject: Report domain: diyaccounting.co.uk",
+    "MIME-Version: 1.0",
+    'Content-Type: multipart/mixed; boundary="b1"',
+    "",
+    "--b1",
+    "Content-Type: text/plain",
+    "",
+    "This is an aggregate report.",
+    "--b1",
+    `Content-Type: ${contentType};`,
+    `\tname="${name}"`,
+    `Content-Disposition: attachment; filename="${name}"`,
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64,
+    "--b1--",
+    "",
+  ].join("\r\n");
+}
+
+// The all-pass report with its first record changed by a function of the record's text.
+function withFirstRecord(change) {
+  const xml = fixture("google-2026-12-03-all-pass.xml");
+  const start = xml.indexOf("<record>");
+  const end = xml.indexOf("</record>", start) + "</record>".length;
+  return `${xml.slice(0, start)}${change(xml.slice(start, end))}${xml.slice(end)}`;
+}
+
+function onlyRecord(record, { domain = "diyaccounting.co.uk", reportId = "r-1" } = {}) {
+  return `<?xml version="1.0"?><feedback><report_metadata><org_name>example.org</org_name><report_id>${reportId}</report_id>
+<date_range><begin>1</begin><end>2</end></date_range></report_metadata>
+<policy_published><domain>${domain}</domain><p>reject</p></policy_published>${record}</feedback>`;
+}
+
+function record({ count = 1, policyDkim, policySpf, dkim = [], spf = [] }) {
+  const dkimXml = dkim.map(
+    (d) => `<dkim><domain>${d.domain}</domain><result>${d.result}</result><selector>${d.selector}</selector></dkim>`,
+  );
+  const spfXml = spf.map((s) => `<spf><domain>${s.domain}</domain><result>${s.result}</result></spf>`);
+  return `<record><row><source_ip>203.0.113.5</source_ip><count>${count}</count><policy_evaluated><disposition>none</disposition>
+<dkim>${policyDkim}</dkim><spf>${policySpf}</spf></policy_evaluated></row><identifiers><header_from>diyaccounting.co.uk</header_from></identifiers>
+<auth_results>${dkimXml.join("")}${spfXml.join("")}</auth_results></record>`;
+}
+
+describe("dmarcReport fixtures", () => {
+  it("counts Google Workspace and SES mail in an all-pass report and raises nothing", () => {
+    const week = weekOf(fixture("google-2026-12-03-all-pass.xml"));
+    expect(week.reportsRead).toBe(1);
+    expect(week.messages).toEqual({ google: 3, ses: 19, other: 0 });
+    expect(week.ourMailFailing).toBe(0);
+    expect(week.newPassingSource).toBe(0);
+    expect(week.spoofs).toBe(0);
+  });
+
+  it("counts a forged-selector spoof as a spoof beside an SES pass", () => {
+    const week = weekOf(fixture("google-2026-11-17-spoof-forged-selector.xml"));
+    expect(week.messages).toEqual({ google: 0, ses: 1, other: 2 });
+    expect(week.spoofs).toBe(2);
+    expect(week.spoofSources).toEqual(["192.0.2.10", "198.51.100.20"]);
+    expect(week.ourMailFailing + week.newPassingSource).toBe(0);
+  });
+
+  it("counts a spoof whose SPF for our domain soft-fails as a spoof", () => {
+    const week = weekOf(fixture("google-2026-11-10-spoof-spf-softfail.xml"));
+    expect(week.spoofs).toBe(1);
+    expect(week.messages).toEqual({ google: 0, ses: 0, other: 1 });
+    expect(week.ourMailFailing + week.newPassingSource).toBe(0);
+  });
+
+  it("reads a report in the DMARC 2.0 namespace", () => {
+    const report = parseAggregateReport(fixture("seznam-2026-11-29-dmarc2-namespace.xml"));
+    expect(report.domain).toBe("diyaccounting.co.uk");
+    expect(report.reportId).toBe("szn_diyaccounting.co.uk-2026-11-29");
+    expect(evaluateReports([report], SENDERS).messages).toEqual({ google: 1, ses: 0, other: 0 });
+  });
+
+  it("raises nothing for forwarded Google Workspace mail whose SPF fails and DKIM passes", () => {
+    const week = weekOf(fixture("amazonses-2026-11-15-forwarded.xml"));
+    expect(week.messages).toEqual({ google: 1, ses: 0, other: 0 });
+    expect(week.ourMailFailing + week.newPassingSource + week.spoofs).toBe(0);
+  });
+});
+
+describe("dmarcReport alert rules", () => {
+  it("raises our mail failing for a Google row whose DKIM fails", () => {
+    const xml = withFirstRecord(() =>
+      record({
+        count: 2,
+        policyDkim: "fail",
+        policySpf: "pass",
+        dkim: [{ domain: "diyaccounting.co.uk", selector: "google", result: "fail" }],
+        spf: [{ domain: "diyaccounting.co.uk", result: "pass" }],
+      }),
+    );
+    const week = weekOf(xml);
+    expect(week.ourMailFailing).toBe(2);
+    expect(week.alarmRows).toEqual([expect.objectContaining({ sender: "google", count: 2, reportId: "8597073967254743723" })]);
+  });
+
+  it("raises our mail failing for an SES row whose DKIM fails while SPF passes", () => {
+    const xml = withFirstRecord((text) =>
+      text.replace("<dkim>pass</dkim>", "<dkim>fail</dkim>").replace("<result>pass</result>", "<result>fail</result>"),
+    );
+    const week = weekOf(xml);
+    expect(week.ourMailFailing).toBe(1);
+    expect(week.alarmRows[0].sender).toBe("ses");
+  });
+
+  it("raises a new passing source for a selector of ours it does not know that passes", () => {
+    const week = weekOf(
+      onlyRecord(
+        record({ policyDkim: "pass", policySpf: "fail", dkim: [{ domain: "diyaccounting.co.uk", selector: "newkey", result: "pass" }] }),
+      ),
+    );
+    expect(week.newPassingSource).toBe(1);
+    expect(week.ourMailFailing).toBe(0);
+    expect(week.alarmRows[0].sender).toBe("other");
+  });
+
+  it("raises nothing for a forged smtp selector that fails", () => {
+    const week = weekOf(
+      onlyRecord(
+        record({ policyDkim: "fail", policySpf: "fail", dkim: [{ domain: "diyaccounting.co.uk", selector: "smtp", result: "fail" }] }),
+      ),
+    );
+    expect(week.spoofs).toBe(1);
+    expect(week.ourMailFailing + week.newPassingSource).toBe(0);
+  });
+
+  it("leaves out a report for another domain", () => {
+    const week = weekOf(onlyRecord(record({ policyDkim: "pass", policySpf: "pass" }), { domain: "example.com" }));
+    expect(week.reportsRead).toBe(0);
+    expect(week.newPassingSource).toBe(0);
+  });
+
+  it("counts the same report id from the same reporter once", () => {
+    const xml = fixture("google-2026-12-03-all-pass.xml");
+    const week = weekOf(xml, xml);
+    expect(week.reportsRead).toBe(1);
+    expect(week.messages.ses).toBe(19);
+  });
+
+  it("counts SES mail signed by amazonses.com alone as SES", () => {
+    const row = parseAggregateReport(
+      onlyRecord(record({ policyDkim: "fail", policySpf: "fail", dkim: [{ domain: "amazonses.com", selector: "x", result: "pass" }] })),
+    ).rows[0];
+    expect(classifyRow(row, SENDERS)).toBe("ses");
+  });
+});
+
+describe("dmarcReport attachments", () => {
+  const xml = fixture("google-2026-12-03-all-pass.xml");
+
+  it.each([
+    ["google.com!diyaccounting.co.uk!1796256000!1796342399.zip", "application/zip", () => zipOf("report.xml", xml)],
+    ["google.com!diyaccounting.co.uk!1796256000!1796342399.xml.gz", "application/gzip", () => zlib.gzipSync(xml)],
+    ["seznam.cz!diyaccounting.co.uk!1796256000!1796342399.xml", "text/xml", () => Buffer.from(xml)],
+  ])("reads the report from a %s attachment", (name, contentType, bytesOf) => {
+    const email = emailWith(name, contentType, bytesOf());
+    const { xml: read, virusVerdict } = reportFromEmail(Buffer.from(email, "latin1"));
+    expect(virusVerdict).toBe("PASS");
+    expect(parseAggregateReport(read)).toEqual(parseAggregateReport(xml));
+  });
+
+  it("reads a message whose whole body is the zip", () => {
+    const email = [
+      "Content-Type: application/zip;",
+      ' name="google.com!diyaccounting.co.uk!1!2.zip"',
+      "Content-Transfer-Encoding: base64",
+      "",
+      zipOf("report.xml", xml).toString("base64"),
+    ].join("\r\n");
+    expect(parseAggregateReport(reportFromEmail(email).xml).reportId).toBe("8597073967254743723");
+  });
+
+  it("refuses a zip that inflates beyond the cap", () => {
+    const big = "x".repeat(REPORT_MAX_BYTES + 1);
+    expect(() => reportFromEmail(emailWith("big.zip", "application/zip", zipOf("report.xml", big)))).toThrow(RangeError);
+  });
+
+  it("refuses a gzip that inflates beyond the cap", () => {
+    const big = "x".repeat(REPORT_MAX_BYTES + 1);
+    expect(() => reportFromEmail(emailWith("big.xml.gz", "application/gzip", zlib.gzipSync(big)))).toThrow(RangeError);
+  });
+
+  it("refuses a message with no report attachment", () => {
+    expect(() => reportFromEmail("Subject: hello\r\nContent-Type: text/plain\r\n\r\nhello")).toThrow(/no DMARC report attachment/);
+  });
+});

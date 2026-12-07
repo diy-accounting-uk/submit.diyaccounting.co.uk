@@ -11,6 +11,8 @@ public class EmailNames {
 
     public static final String SENDER_LOCAL_PART = "support";
     public static final String MAIL_FROM_SUBDOMAIN = "bounce";
+    public static final String DMARC_SUBDOMAIN = "dmarc";
+    public static final String DMARC_RECIPIENT_LOCAL_PART = "rua";
 
     public String configurationSetName;
     public String eventsTopicName;
@@ -27,6 +29,17 @@ public class EmailNames {
     public String eventLambdaFunctionName;
     public String eventLambdaArn;
     public String eventProvisionedConcurrencyLambdaAliasArn;
+
+    public String dmarcReportsBucketName;
+    public String inboundReceiptRuleSetName;
+    public String dmarcReceiptRuleName;
+    public String dmarcOurMailFailingAlarmName;
+    public String dmarcNewPassingSourceAlarmName;
+
+    public String dmarcLambdaHandler;
+    public String dmarcLambdaFunctionName;
+    public String dmarcLambdaArn;
+    public String dmarcProvisionedConcurrencyLambdaAliasArn;
 
     public EmailNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
         this.configurationSetName = "%s-customer-email".formatted(root.envResourceNamePrefix);
@@ -48,5 +61,18 @@ public class EmailNames {
                 .formatted(props.regionName, props.awsAccount, this.eventLambdaFunctionName);
         this.eventProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.eventLambdaArn, root.provisionedConcurrencyAliasName);
+
+        this.dmarcReportsBucketName = "%s-dmarc-reports-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
+        this.inboundReceiptRuleSetName = "%s-inbound".formatted(root.envResourceNamePrefix);
+        this.dmarcReceiptRuleName = "%s-dmarc-reports".formatted(root.envResourceNamePrefix);
+        this.dmarcOurMailFailingAlarmName = "%s-dmarc-our-mail-failing".formatted(root.envResourceNamePrefix);
+        this.dmarcNewPassingSourceAlarmName = "%s-dmarc-new-passing-source".formatted(root.envResourceNamePrefix);
+
+        this.dmarcLambdaFunctionName = "%s-dmarc-weekly-check".formatted(root.envResourceNamePrefix);
+        this.dmarcLambdaHandler = "app/functions/ops/dmarcWeeklyCheck.handler";
+        this.dmarcLambdaArn = "arn:aws:lambda:%s:%s:function:%s"
+                .formatted(props.regionName, props.awsAccount, this.dmarcLambdaFunctionName);
+        this.dmarcProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.dmarcLambdaArn, root.provisionedConcurrencyAliasName);
     }
 }

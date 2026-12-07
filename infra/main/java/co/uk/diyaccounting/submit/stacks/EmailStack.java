@@ -6,12 +6,12 @@
 // spotless:off
 // @capability OPS-182 Provision the customer email sender
 // - **Use when:** the SES identity, the DNS records for mail, the customer email queue or its workers need a change.
-// - **Does:** EmailStack.java is an environment stack. It creates the SES domain identity with DKIM and a custom MAIL FROM domain, and the Route53 records through the root role. It also creates the request queue, the send worker and the bounce and complaint handler.
+// - **Does:** EmailStack.java is an environment stack. It creates the SES domain identity with DKIM and a custom MAIL FROM domain, and the Route53 records through the root role. It also creates the request queue, the send worker and the bounce and complaint handler. For DMARC reports it creates the reports bucket, the weekly check Lambda with its Monday schedule and two alarms, and in prod the SES receipt rule set for rua@dmarc, its activation and the dmarc MX record.
 // - **Run:** no command; deploy-environment.yml runs its deploy-email job
 // - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/EmailStack.java:EmailStack`
 // - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/EmailStack.java, infra/main/java/co/uk/diyaccounting/submit/names/EmailNames.java, infra/test/java/co/uk/diyaccounting/submit/stacks/EmailStackTest.java
-// - **Keywords:** ses, email identity, dkim, mail from, configuration set, customer email queue, route53 mail records
-// - **Related:** SITE-27, OPS-127
+// - **Keywords:** ses, email identity, dkim, mail from, configuration set, customer email queue, route53 mail records, dmarc, receipt rule, rua
+// - **Related:** SITE-27, OPS-127, OPS-219
 // @end-capability
 // spotless:on
 
@@ -24,6 +24,7 @@ import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
 import co.uk.diyaccounting.submit.names.EmailNames;
+import co.uk.diyaccounting.submit.utils.KindCdk;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.Route53AliasUpsert;
 import co.uk.diyaccounting.submit.utils.Route53AliasUpsert.DnsRecordSet;
@@ -35,25 +36,41 @@ import java.util.Map;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
+import software.amazon.awscdk.Fn;
+import software.amazon.awscdk.RemovalPolicy;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
+import software.amazon.awscdk.customresources.AwsCustomResource;
+import software.amazon.awscdk.customresources.AwsSdkCall;
+import software.amazon.awscdk.customresources.PhysicalResourceId;
 import software.amazon.awscdk.services.cloudwatch.Alarm;
 import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
+import software.amazon.awscdk.services.cloudwatch.Metric;
 import software.amazon.awscdk.services.cloudwatch.TreatMissingData;
 import software.amazon.awscdk.services.dynamodb.ITable;
 import software.amazon.awscdk.services.dynamodb.Table;
+import software.amazon.awscdk.services.events.CronOptions;
 import software.amazon.awscdk.services.events.EventBus;
 import software.amazon.awscdk.services.events.EventPattern;
 import software.amazon.awscdk.services.events.IEventBus;
 import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.events.RuleTargetInput;
+import software.amazon.awscdk.services.events.Schedule;
+import software.amazon.awscdk.services.events.targets.LambdaFunction;
 import software.amazon.awscdk.services.events.targets.SqsQueue;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
+import software.amazon.awscdk.services.iam.ServicePrincipal;
 import software.amazon.awscdk.services.lambda.eventsources.SqsEventSource;
 import software.amazon.awscdk.services.route53.HostedZone;
 import software.amazon.awscdk.services.route53.HostedZoneAttributes;
 import software.amazon.awscdk.services.route53.IHostedZone;
+import software.amazon.awscdk.services.s3.BlockPublicAccess;
+import software.amazon.awscdk.services.s3.Bucket;
+import software.amazon.awscdk.services.s3.BucketEncryption;
+import software.amazon.awscdk.services.s3.LifecycleRule;
+import software.amazon.awscdk.services.ses.CfnReceiptRule;
+import software.amazon.awscdk.services.ses.CfnReceiptRuleSet;
 import software.amazon.awscdk.services.ses.ConfigurationSet;
 import software.amazon.awscdk.services.ses.ConfigurationSetEventDestinationOptions;
 import software.amazon.awscdk.services.ses.DkimIdentity;
@@ -85,6 +102,8 @@ public class EmailStack extends Stack {
     public final Queue deadLetterQueue;
     public final Lambda sendLambda;
     public final Lambda eventLambda;
+    public final Bucket dmarcReportsBucket;
+    public final Lambda dmarcLambda;
 
     @Value.Immutable
     public interface EmailStackProps extends StackProps, SubmitStackProps {
@@ -139,6 +158,10 @@ public class EmailStack extends Stack {
         String senderAddress = EmailNames.SENDER_LOCAL_PART + "@" + domain;
         String mailFromDomain = EmailNames.MAIL_FROM_SUBDOMAIN + "." + domain;
         String senderDisplay = "DIY Accounting <" + senderAddress + ">";
+        String dmarcDomain = EmailNames.DMARC_SUBDOMAIN + "." + domain;
+        // One account and region may hold one active receipt rule set, and ci and prod verify the
+        // same domain in the same region, so only prod receives the reports.
+        boolean receivesDmarcReports = "prod".equals(props.envName());
 
         // ============================================================================
         // SES identity: domain, DKIM, custom MAIL FROM, configuration set
@@ -191,6 +214,10 @@ public class EmailStack extends Stack {
         records.add(new DnsRecordSet(
                 mailFromDomain, "MX", 300L, List.of("10 feedback-smtp." + this.getRegion() + ".amazonses.com")));
         records.add(new DnsRecordSet(mailFromDomain, "TXT", 300L, List.of("\"v=spf1 include:amazonses.com ~all\"")));
+        if (receivesDmarcReports) {
+            records.add(new DnsRecordSet(
+                    dmarcDomain, "MX", 300L, List.of("10 inbound-smtp." + this.getRegion() + ".amazonaws.com")));
+        }
         Route53AliasUpsert.upsertRecords(this, "CustomerEmail", hostedZone, records);
 
         // ============================================================================
@@ -342,6 +369,175 @@ public class EmailStack extends Stack {
         this.eventsTopic.addSubscription(new LambdaSubscription(this.eventLambda.ingestLambda));
 
         // ============================================================================
+        // DMARC reports: SES receives rua@dmarc into the bucket; a weekly Lambda reads them
+        // ============================================================================
+        this.dmarcReportsBucket = Bucket.Builder.create(this, prefix + "-DmarcReportsBucket")
+                .bucketName(names.dmarcReportsBucketName)
+                .encryption(BucketEncryption.S3_MANAGED)
+                .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
+                .enforceSsl(true)
+                .versioned(false)
+                .removalPolicy(RemovalPolicy.DESTROY)
+                .autoDeleteObjects(true)
+                .lifecycleRules(List.of(
+                        LifecycleRule.builder()
+                                .id("ExpireInboundReports")
+                                .prefix("inbound/")
+                                .expiration(Duration.days(90))
+                                .build(),
+                        LifecycleRule.builder()
+                                .id("ExpireWeeklySummaries")
+                                .prefix("weekly/")
+                                .expiration(Duration.days(400))
+                                .build()))
+                .build();
+
+        if (receivesDmarcReports) {
+            String dmarcRecipient = EmailNames.DMARC_RECIPIENT_LOCAL_PART + "@" + dmarcDomain;
+            String receiptRuleArn = "arn:aws:ses:%s:%s:receipt-rule-set/%s:receipt-rule/%s"
+                    .formatted(
+                            this.getRegion(),
+                            this.getAccount(),
+                            names.inboundReceiptRuleSetName,
+                            names.dmarcReceiptRuleName);
+            this.dmarcReportsBucket.addToResourcePolicy(PolicyStatement.Builder.create()
+                    .sid("SesWritesDmarcReports")
+                    .effect(Effect.ALLOW)
+                    .principals(List.of(new ServicePrincipal("ses.amazonaws.com")))
+                    .actions(List.of("s3:PutObject"))
+                    .resources(List.of(this.dmarcReportsBucket.arnForObjects("inbound/*")))
+                    .conditions(Map.of(
+                            "StringEquals",
+                            Map.of("aws:SourceAccount", this.getAccount(), "aws:SourceArn", receiptRuleArn)))
+                    .build());
+
+            var ruleSet = CfnReceiptRuleSet.Builder.create(this, prefix + "-InboundReceiptRuleSet")
+                    .ruleSetName(names.inboundReceiptRuleSetName)
+                    .build();
+            var rule = CfnReceiptRule.Builder.create(this, prefix + "-DmarcReceiptRule")
+                    .ruleSetName(names.inboundReceiptRuleSetName)
+                    .rule(CfnReceiptRule.RuleProperty.builder()
+                            .name(names.dmarcReceiptRuleName)
+                            .enabled(true)
+                            .recipients(List.of(dmarcRecipient))
+                            .scanEnabled(true)
+                            .tlsPolicy("Optional")
+                            .actions(List.of(CfnReceiptRule.ActionProperty.builder()
+                                    .s3Action(CfnReceiptRule.S3ActionProperty.builder()
+                                            .bucketName(this.dmarcReportsBucket.getBucketName())
+                                            .objectKeyPrefix("inbound/")
+                                            .build())
+                                    .build()))
+                            .build())
+                    .build();
+            rule.addDependency(ruleSet);
+            // SES checks at rule creation that it may write to the bucket.
+            rule.getNode().addDependency(this.dmarcReportsBucket.getPolicy());
+
+            // ses:SetActiveReceiptRuleSet has no resource type, so it can only be granted on "*".
+            var activationGrant = KindCdk.grantToAwsCustomResourceProvider(
+                    this,
+                    List.of(PolicyStatement.Builder.create()
+                            .sid("ActivateInboundReceiptRuleSet")
+                            .effect(Effect.ALLOW)
+                            .actions(List.of("ses:SetActiveReceiptRuleSet"))
+                            .resources(List.of("*"))
+                            .build()));
+            var activate = AwsSdkCall.builder()
+                    .service("SES")
+                    .action("setActiveReceiptRuleSet")
+                    .parameters(Map.of("RuleSetName", names.inboundReceiptRuleSetName))
+                    .physicalResourceId(PhysicalResourceId.of(names.inboundReceiptRuleSetName + "-active"))
+                    .build();
+            // With no name the call deactivates the active set, so the stack delete can remove it.
+            var deactivate = AwsSdkCall.builder()
+                    .service("SES")
+                    .action("setActiveReceiptRuleSet")
+                    .parameters(Map.of())
+                    .physicalResourceId(PhysicalResourceId.of(names.inboundReceiptRuleSetName + "-active"))
+                    .build();
+            var activation = AwsCustomResource.Builder.create(this, prefix + "-ActivateInboundReceiptRuleSet")
+                    .onCreate(activate)
+                    .onUpdate(activate)
+                    .onDelete(deactivate)
+                    .logGroup(KindCdk.ensureAwsCustomResourceProviderLogGroup(this))
+                    .role(KindCdk.ensureAwsCustomResourceProviderRole(this))
+                    .build();
+            activation.getNode().addDependency(rule);
+            activation.getNode().addDependency(activationGrant);
+        }
+
+        // The SES selectors are the first label of each Easy DKIM record name.
+        var sesDkimSelectors = this.identity.getDkimRecords().stream()
+                .map(record -> Fn.select(0, Fn.split(".", record.getName())))
+                .toList();
+        var dmarcEnv = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("DMARC_REPORTS_BUCKET_NAME", names.dmarcReportsBucketName)
+                .with("DMARC_DOMAIN", domain)
+                .with("DMARC_SES_DKIM_SELECTORS", Fn.join(",", sesDkimSelectors));
+        this.dmarcLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(names.dmarcLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(names.dmarcLambdaFunctionName)
+                        .ingestHandler(names.dmarcLambdaHandler)
+                        .ingestLambdaArn(names.dmarcLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(names.dmarcProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.seconds(120))
+                        .ingestMemorySize(512)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(dmarcEnv)
+                        .build());
+        this.dmarcLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ListInboundReports")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(this.dmarcReportsBucket.getBucketArn()))
+                .conditions(Map.of("StringEquals", Map.of("s3:prefix", "inbound/")))
+                .build());
+        this.dmarcLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReadInboundReports")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject"))
+                .resources(List.of(this.dmarcReportsBucket.arnForObjects("inbound/*")))
+                .build());
+        this.dmarcLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("WriteWeeklySummary")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:PutObject"))
+                .resources(List.of(this.dmarcReportsBucket.arnForObjects("weekly/*")))
+                .build());
+        Rule.Builder.create(this, prefix + "-DmarcWeeklySchedule")
+                .ruleName(names.dmarcLambdaFunctionName + "-schedule")
+                .description("Read the week's DMARC reports every Monday")
+                .schedule(Schedule.cron(CronOptions.builder()
+                        .minute("0")
+                        .hour("7")
+                        .weekDay("MON")
+                        .build()))
+                .targets(List.of(LambdaFunction.Builder.create(this.dmarcLambda.ingestLambda)
+                        .build()))
+                .build();
+
+        dmarcAlarm(
+                prefix + "-DmarcOurMailFailingAlarm",
+                names.dmarcOurMailFailingAlarmName,
+                "OurMailFailing",
+                "Google Workspace or Amazon SES mail failed DKIM in this week's DMARC reports; the rows are in weekly/<run date>.json in "
+                        + names.dmarcReportsBucketName);
+        dmarcAlarm(
+                prefix + "-DmarcNewPassingSourceAlarm",
+                names.dmarcNewPassingSourceAlarmName,
+                "NewPassingSource",
+                "A sender that is neither Google Workspace nor Amazon SES passed DMARC for the domain this week; the rows are in weekly/<run date>.json in "
+                        + names.dmarcReportsBucketName);
+
+        // ============================================================================
         // Health: a message in the dead letter queue is a request that failed five times
         // ============================================================================
         Alarm.Builder.create(this, prefix + "-CustomerEmailDeadLetterAlarm")
@@ -357,12 +553,29 @@ public class EmailStack extends Stack {
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
                 .treatMissingData(TreatMissingData.NOT_BREACHING)
                 .build();
-        Lambda.stackAlarms(this, prefix, "email", List.of(this.sendLambda, this.eventLambda));
+        Lambda.stackAlarms(this, prefix, "email", List.of(this.sendLambda, this.eventLambda, this.dmarcLambda));
 
         cfnOutput(this, "CustomerEmailQueueUrl", this.queue.getQueueUrl());
         cfnOutput(this, "CustomerEmailIdentityArn", this.identity.getEmailIdentityArn());
         cfnOutput(this, "CustomerEmailSendLambdaArn", this.sendLambda.ingestLambda.getFunctionArn());
 
         infof("EmailStack %s created successfully for %s", this.getNode().getId(), prefix);
+    }
+
+    private void dmarcAlarm(String id, String alarmName, String metricName, String description) {
+        Alarm.Builder.create(this, id)
+                .alarmName(alarmName)
+                .alarmDescription(description)
+                .metric(Metric.Builder.create()
+                        .namespace("Submit/Dmarc")
+                        .metricName(metricName)
+                        .statistic("Sum")
+                        .period(Duration.hours(1))
+                        .build())
+                .threshold(1)
+                .evaluationPeriods(1)
+                .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
     }
 }
