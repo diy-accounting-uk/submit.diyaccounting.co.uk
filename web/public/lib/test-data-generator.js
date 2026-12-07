@@ -29,18 +29,14 @@ function generateTestNino() {
  * @returns {string} Period key in YYXZ format
  */
 function generateTestPeriodKey() {
-  // eslint-disable-next-line sonarjs/pseudo-random
   const year = String(24 + Math.floor(Math.random() * 2)).padStart(2, "0"); // 24 or 25
-  // eslint-disable-next-line sonarjs/pseudo-random
   const letter = String.fromCharCode(65 + Math.floor(Math.random() * 26)); // A-Z
   // Last character can be digit (0-9) or letter (A-Z)
 
-  /* eslint-disable sonarjs/pseudo-random */
   const lastChar =
     Math.random() < 0.5
       ? String(Math.floor(Math.random() * 10)) // 0-9
       : String.fromCharCode(65 + Math.floor(Math.random() * 26)); // A-Z
-  /* eslint-enable sonarjs/pseudo-random */
   return `${year}${letter}${lastChar}`;
 }
 
@@ -51,9 +47,7 @@ function generateTestPeriodKey() {
  */
 function generateTestVatAmount() {
   // Generate a random amount between 100 and 10000
-  // eslint-disable-next-line sonarjs/pseudo-random
   const amount = Math.floor(Math.random() * 9900) + 100;
-  // eslint-disable-next-line sonarjs/pseudo-random
   const cents = Math.floor(Math.random() * 100);
   return `${amount}.${String(cents).padStart(2, "0")}`;
 }
@@ -66,20 +60,14 @@ function generateTestVatAmount() {
  */
 function generateTest9BoxData() {
   // Generate realistic values for a small business
-  // eslint-disable-next-line sonarjs/pseudo-random
   const vatDueSales = Math.floor(Math.random() * 5000) + 500; // £500 - £5500
-  // eslint-disable-next-line sonarjs/pseudo-random
   const vatDueAcquisitions = Math.random() < 0.3 ? Math.floor(Math.random() * 200) : 0; // 30% chance of EU acquisitions
   const totalVatDue = vatDueSales + vatDueAcquisitions;
-  // eslint-disable-next-line sonarjs/pseudo-random
   const vatReclaimedCurrPeriod = Math.floor(Math.random() * Math.min(totalVatDue * 0.8, 3000)); // Up to 80% of total or £3000
   const netVatDue = Math.abs(totalVatDue - vatReclaimedCurrPeriod);
 
-  // eslint-disable-next-line sonarjs/pseudo-random
   const totalValueSalesExVAT = Math.floor((vatDueSales / 0.2) * (1 + Math.random() * 0.2)); // Approximate sales value
-  // eslint-disable-next-line sonarjs/pseudo-random
   const totalValuePurchasesExVAT = Math.floor((vatReclaimedCurrPeriod / 0.2) * (1 + Math.random() * 0.2)); // Approximate purchase value
-  // eslint-disable-next-line sonarjs/pseudo-random
   const totalValueGoodsSuppliedExVAT = Math.random() < 0.2 ? Math.floor(Math.random() * 1000) : 0; // 20% chance
 
   const totalAcquisitionsExVAT = vatDueAcquisitions > 0 ? Math.floor(vatDueAcquisitions / 0.2) : 0;
@@ -103,9 +91,7 @@ function generateTest9BoxData() {
  */
 function generateTestDate() {
   const year = new Date().getFullYear();
-  // eslint-disable-next-line sonarjs/pseudo-random
   const month = Math.floor(Math.random() * 12) + 1; // 1-12
-  // eslint-disable-next-line sonarjs/pseudo-random
   const day = Math.floor(Math.random() * 28) + 1; // 1-28 (safe for all months)
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }

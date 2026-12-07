@@ -37,7 +37,7 @@ runs:
   steps:
     - name: Configure AWS role via GitHub OIDC
       id: first
-      uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
+      uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
       with:
         role-to-assume: ${{ inputs.actions-role-arn }}
         aws-region: ${{ inputs.aws-region }}
@@ -50,7 +50,7 @@ runs:
     - name: Assume AWS deployment role
       id: chained
       if: ${{ inputs.deploy-role-arn != '' }}
-      uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
+      uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
       with:
         role-to-assume: ${{ inputs.deploy-role-arn }}
         aws-region: ${{ inputs.aws-region }}

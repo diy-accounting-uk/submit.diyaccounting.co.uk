@@ -973,7 +973,7 @@ jobs:
       guardrail-action: ${{ steps.reply.outputs.guardrail-action }}
     steps:
       - name: Configure AWS role via GitHub OIDC
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
           role-to-assume: ${{ vars.SUBMIT_ACTIONS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -984,7 +984,7 @@ jobs:
           retry-max-attempts: 3
 
       - name: Assume the quarantine reader role
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
           role-to-assume: arn:aws:iam::${{ vars.SUBMIT_ACCOUNT_ID }}:role/${{ env.ENV_NAME }}-env-quarantine-reader-role
           aws-region: ${{ env.AWS_REGION }}

@@ -9,13 +9,13 @@
     "diff": "node scripts/diff-templates.mjs"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
-    "aws-cdk": "2.1146.1",
+    "@types/node": "26.6.11",
+    "aws-cdk": "2.1149.0",
     "ts-node": "10.9.2",
     "typescript": "6.0.3"
   },
   "dependencies": {
-    "aws-cdk-lib": "2.275.0",
+    "aws-cdk-lib": "2.278.0",
     "constructs": "10.8.1"
   }
 }

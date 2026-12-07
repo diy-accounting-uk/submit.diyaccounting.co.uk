@@ -120,14 +120,14 @@ gate_eslint_repo_ratchet() {
     echo "eslint could not run (exit $eslint_exit)"
     return 1
   fi
-  current_errors=$(jq '[.[].messages[] | select(.severity == 2) | select(.ruleId | startswith("no-unsanitized/") | not)] | length' "$logdir/eslint.json")
+  current_errors=$(jq '[.[].messages[] | select(.severity == 2) | select((.ruleId // "") | startswith("no-unsanitized/") | not)] | length' "$logdir/eslint.json")
   baseline_errors=$(jq '.errors' .eslint-baseline.json)
   echo "baseline errors=$baseline_errors current errors=$current_errors"
   [ "$current_errors" -le "$baseline_errors" ]
 }
 
 gate_eslint_unsanitized_ratchet() {
-  current_errors=$(jq '[.[].messages[] | select(.severity == 2) | select(.ruleId | startswith("no-unsanitized/"))] | length' "$logdir/eslint.json")
+  current_errors=$(jq '[.[].messages[] | select(.severity == 2) | select((.ruleId // "") | startswith("no-unsanitized/"))] | length' "$logdir/eslint.json")
   baseline_errors=$(jq '.unsanitizedErrors' .eslint-baseline.json)
   echo "baseline unsanitized errors=$baseline_errors current unsanitized errors=$current_errors"
   [ "$current_errors" -le "$baseline_errors" ]
