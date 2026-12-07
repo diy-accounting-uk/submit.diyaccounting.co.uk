@@ -207,7 +207,9 @@ public class ObservabilityStack extends Stack {
             // The trail's former CloudWatch Logs group receives nothing now; it is kept, with the
             // configured retention, so the events already in it expire. Both onCreate and onUpdate
             // call createLogGroup ignoring ResourceAlreadyExistsException, so a deploy works
-            // whether the group exists or was deleted externally.
+            // whether the group exists or was deleted externally. onDelete removes the group with
+            // the stack, ignoring ResourceNotFoundException, so a destroyed environment leaves no
+            // group behind.
             String cloudTrailLogGroupName =
                     "%s%s-cloud-trail".formatted(props.cloudTrailLogGroupPrefix(), props.resourceNamePrefix());
 
@@ -227,6 +229,12 @@ public class ObservabilityStack extends Stack {
                             .physicalResourceId(PhysicalResourceId.of(cloudTrailLogGroupName))
                             .ignoreErrorCodesMatching("ResourceAlreadyExistsException")
                             .build())
+                    .onDelete(AwsSdkCall.builder()
+                            .service("CloudWatchLogs")
+                            .action("deleteLogGroup")
+                            .parameters(Map.of("logGroupName", cloudTrailLogGroupName))
+                            .ignoreErrorCodesMatching("ResourceNotFoundException")
+                            .build())
                     .logGroup(ensureAwsCustomResourceProviderLogGroup(this))
                     .role(KindCdk.ensureAwsCustomResourceProviderRole(this))
                     .build();
@@ -235,7 +243,7 @@ public class ObservabilityStack extends Stack {
                         + cloudTrailLogGroupRetentionPeriodDays + " is not a CloudWatch Logs retention period; valid"
                         + " values are " + KindCdk.VALID_LOG_RETENTION_DAYS);
             }
-            // Both actions are granted before either call runs, because IAM propagation is slower than
+            // The actions are granted before any call runs, because IAM propagation is slower than
             // the second of a deploy between the grant and the retention call. PutRetentionPolicy
             // authorises against the bare log-group ARN, not the ":*" form CreateLogGroup uses.
             String cloudTrailLogGroupArn = "arn:aws:logs:" + this.getRegion() + ":" + this.getAccount() + ":log-group:"
@@ -246,6 +254,10 @@ public class ObservabilityStack extends Stack {
                             PolicyStatement.Builder.create()
                                     .actions(List.of("logs:CreateLogGroup"))
                                     .resources(List.of(cloudTrailLogGroupArn + ":*"))
+                                    .build(),
+                            PolicyStatement.Builder.create()
+                                    .actions(List.of("logs:DeleteLogGroup"))
+                                    .resources(List.of(cloudTrailLogGroupArn, cloudTrailLogGroupArn + ":*"))
                                     .build(),
                             PolicyStatement.Builder.create()
                                     .actions(List.of("logs:PutRetentionPolicy"))

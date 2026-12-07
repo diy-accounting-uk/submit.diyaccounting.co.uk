@@ -48,6 +48,8 @@ import software.amazon.awscdk.assertions.Template;
 @WithFilingFeeSettings
 class SubmitEnvironmentCdkResourceTest {
 
+    private static final int TRAIL_LOG_GROUP_RETENTION_DAYS = 7;
+
     @Test
     void everyLambdaThatPublishesActivityEventsCanReadTheOperatorList() throws IOException {
         // 1) Load the CDK context from cdk-environment/cdk.json
@@ -158,6 +160,7 @@ class SubmitEnvironmentCdkResourceTest {
                 Match.objectLike(Map.of("IsMultiRegionTrail", true, "IncludeGlobalServiceEvents", true)));
         assertTrailLogsDynamoDbDataEventsExceptGetRecords(observability);
         assertApiAccessLogGroupKeepsTheConfiguredRetention(observability, appProps);
+        assertTrailLogGroupKeepsSevenDays(observability);
         assertBedrockInvocationLoggingIsMetadataOnly(observability);
 
         // Security Hub's default standards are off in ObservabilityStack: SecurityBaselineStack
@@ -548,6 +551,27 @@ class SubmitEnvironmentCdkResourceTest {
         assertTrue(
                 retentionCalls.get(0).contains("\"retentionInDays\":" + expectedRetention),
                 "expected the API access log group's retention to be " + expectedRetention + " days, call: "
+                        + retentionCalls.get(0));
+    }
+
+    /**
+     * The trail writes to S3 only, so its former CloudWatch Logs group receives nothing; it keeps
+     * seven days so the events already in it expire and the group costs nothing after a week.
+     */
+    @SuppressWarnings("unchecked")
+    private static void assertTrailLogGroupKeepsSevenDays(Template observability) {
+        List<String> retentionCalls = observability.findResources("Custom::AWS").values().stream()
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .map(properties -> properties == null ? null : properties.get("Create"))
+                .filter(create -> create instanceof String)
+                .map(create -> (String) create)
+                .filter(create -> create.contains("\"action\":\"putRetentionPolicy\""))
+                .filter(create -> create.matches("(?s).*\"logGroupName\":\"/aws/cloudtrail/[^\"]+-cloud-trail\".*"))
+                .toList();
+        assertEquals(1, retentionCalls.size(), "expected one putRetentionPolicy call for the trail log group");
+        assertTrue(
+                retentionCalls.get(0).contains("\"retentionInDays\":" + TRAIL_LOG_GROUP_RETENTION_DAYS),
+                "expected the trail log group's retention to be " + TRAIL_LOG_GROUP_RETENTION_DAYS + " days, call: "
                         + retentionCalls.get(0));
     }
 
