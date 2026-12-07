@@ -62,7 +62,7 @@ The wave branches live in this checkout as `claude/cinder-w01` and on; the set b
 | root | ROOT1 | Haiku | `../root.diyaccounting.co.uk`: its maven, npm and actions versions |
 | trail | CWS4 | Sonnet | the trail log group's retention in `ObservabilityStack.java` and its test |
 
-State: building. W7 landed on `claude/cinder-w01` (4ba109fb3); CTQ1 anvil, PIPE1 bugle, DEP3 and DEP4 dusk, DEP5 epoch, DSF2 flint, CWS4 garnet; WWW1 and ROOT1 on the laptop.
+State: building. Signed on `claude/cinder-w01` (67dce6732): W7 4ba109fb3, the guide page f410de79b, PIPE1 e51dd44c1 and 8e291809f, CTQ1 e40bc947d, CWS4 67dce6732. Open: DEP3 and DEP4 (dusk), DEP5 (epoch, under review by jasper), DSF2 (flint's dsf2b). WWW1 85dce2a and ROOT1 13c0f33 built on the laptop. Gates on e51dd44c1: the W1 simulator suites pass (kestrel); the browser suite runs (cyclone).
 
 **W2** (from W1's gated tip; LOOK1 follows W7, which changes the accounts forms it also changes)
 
@@ -80,7 +80,7 @@ State: pending
 
 ## Gates
 
-- **Each wave branch:** split across the cloud workers on its tip: `npm test` and the MCP tests, the browser suite, lint (Prettier, Spotless, both ESLint ratchets, ESLint on added files) with the Welsh proof, and the simulator suites the wave reaches (W1: companyTaxReturn, fileMicroEntityAccounts and the account activity page's suite; W2: companyTaxReturn, fileMicroEntityAccounts, fileSmallCompanyAccounts, itsaAccount, bundle).
+- **Each wave branch:** split across the cloud workers on its tip: `npm test` and the MCP tests, the browser suite, lint (Prettier, Spotless, both ESLint ratchets, ESLint on added files) with the Welsh proof, and the simulator suites the wave reaches (W1: companyTaxReturn, fileMicroEntityAccounts and the account activity page's suite; W2: companyTaxReturn, fileMicroEntityAccounts, itsaAccount, bundle; the small company form has no suite of its own).
 - **Set branch:** the whole split gate once more, with all 47 simulator suites; `./mvnw clean verify` only if a wave touched `infra/`.
 
 ## The push
