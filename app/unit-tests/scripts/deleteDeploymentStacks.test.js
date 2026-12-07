@@ -36,7 +36,10 @@ const PHASE_4 = [
 // describe that finds it gone logs wait-return. STUB_ABSENT lists stacks that never exist,
 // STUB_FAILED lists stacks that report DELETE_FAILED after the first delete, STUB_EXPORTS and
 // STUB_IMPORTS script the guard. STUB_API_ID is the HttpApiId output each existing stack answers
-// (None when empty), and an apigatewayv2 delete-api logs delete-api with the API id.
+// (None when empty), and an apigatewayv2 delete-api logs delete-api with the API id. The API's
+// authorizers are STUB_AUTHORIZERS and those its routes reference STUB_ROUTE_AUTHORIZERS (space
+// separated); delete-authorizer logs delete-authorizer with the authorizer id and fails for an id
+// in STUB_AUTHORIZER_FAILS.
 const STUB = `#!/bin/bash
 args=("$@")
 flag() { local i; for ((i = 0; i < \${#args[@]}; i++)); do [ "\${args[$i]}" = "$1" ] && { echo "\${args[$((i + 1))]}"; return; }; done; }
@@ -44,6 +47,13 @@ has() { local a; for a in "\${args[@]}"; do [ "$a" = "$1" ] && return 0; done; r
 listed() { case ",$1," in *",$2,"*) return 0 ;; esac; local item; for item in \${1//,/ }; do case "$2" in *"$item") return 0 ;; esac; done; return 1; }
 log() { echo "$(date +%s) $1 \${2:--} \${3:-}" >> "$STUB_DIR/calls.log"; }
 if [ "$1" = apigatewayv2 ] && [ "$2" = delete-api ]; then log delete-api "$(flag --api-id)" "$(flag --region)"; exit 0; fi
+if [ "$1" = apigatewayv2 ] && [ "$2" = get-routes ]; then echo "\${STUB_ROUTE_AUTHORIZERS:-None}"; exit 0; fi
+if [ "$1" = apigatewayv2 ] && [ "$2" = get-authorizers ]; then echo "\${STUB_AUTHORIZERS:-None}"; exit 0; fi
+if [ "$1" = apigatewayv2 ] && [ "$2" = delete-authorizer ]; then
+  log delete-authorizer "$(flag --authorizer-id)" "$(flag --api-id)"
+  case " $STUB_AUTHORIZER_FAILS " in *" $(flag --authorizer-id) "*) exit 254 ;; esac
+  exit 0
+fi
 [ "$1" = cloudformation ] || exit 0
 case "$2" in
   describe-stacks)
@@ -111,6 +121,9 @@ const runScript = (env = {}) => {
       STUB_EXPORTS: "",
       STUB_IMPORTS: "",
       STUB_API_ID: "",
+      STUB_AUTHORIZERS: "",
+      STUB_ROUTE_AUTHORIZERS: "",
+      STUB_AUTHORIZER_FAILS: "",
       ...env,
     },
     encoding: "utf8",
@@ -254,6 +267,38 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     expect(apiDeletes[0].order).toBeGreaterThan(Math.max(...routesWait));
     expect(apiDeletes[0].order).toBeLessThan(Math.min(...stackDelete));
     expect(stdout).toContain(`Deleting HTTP API abc123api of ${PREFIX}ApiStack in eu-west-2`);
+  });
+
+  test("the API's authorizers that no route references are deleted before the API, the rest are left", () => {
+    const { status, stdout, calls } = runScript({
+      STUB_API_ID: "abc123api",
+      STUB_AUTHORIZERS: "auth1\tauth2\tauth3",
+      STUB_ROUTE_AUTHORIZERS: "auth1\tNone\tauth1",
+    });
+    expect(status).toBe(0);
+    const authorizerDeletes = calls.filter((call) => call.verb === "delete-authorizer");
+    expect(authorizerDeletes.map((call) => [call.stack, call.extra])).toEqual([
+      ["auth2", "abc123api"],
+      ["auth3", "abc123api"],
+    ]);
+    const apiDelete = calls.find((call) => call.verb === "delete-api");
+    expect(Math.max(...authorizerDeletes.map((call) => call.order))).toBeLessThan(apiDelete.order);
+    expect(Math.min(...authorizerDeletes.map((call) => call.order))).toBeGreaterThan(
+      Math.max(...indexesOf(calls, "wait-return", ["ApiRoutesStack"])),
+    );
+    expect(stdout).toContain("Deleting authorizer auth2 of HTTP API abc123api, which no route references");
+  });
+
+  test("a failed authorizer delete is logged and the next authorizer and the API still delete", () => {
+    const { status, stdout, calls } = runScript({
+      STUB_API_ID: "abc123api",
+      STUB_AUTHORIZERS: "auth2 auth3",
+      STUB_AUTHORIZER_FAILS: "auth2",
+    });
+    expect(status).toBe(0);
+    expect(calls.filter((call) => call.verb === "delete-authorizer").map((call) => call.stack)).toEqual(["auth2", "auth3"]);
+    expect(calls.some((call) => call.verb === "delete-api")).toBe(true);
+    expect(stdout).toContain("The authorizer auth2 did not delete; the stack delete removes it");
   });
 
   test("no API delete runs when ApiStack names no HttpApiId, and ApiStack still deletes", () => {

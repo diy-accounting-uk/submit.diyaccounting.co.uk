@@ -59,9 +59,32 @@ vi.mock("@aws-sdk/client-cloudformation", () => {
 });
 
 let deleteApiError = null;
+// The API's authorizers and the AuthorizerId of each route, each served over two pages, and the
+// authorizer ids whose delete fails.
+let apiAuthorizerIds = [];
+let apiRouteAuthorizerIds = [];
+let failingAuthorizerIds = [];
+const twoPages = (items, nextToken) =>
+  nextToken ? { Items: items.slice(1) } : { Items: items.slice(0, 1), NextToken: items.length > 1 ? "page-2" : undefined };
 class MockApiGatewayV2Client {
   async send(cmd) {
     if (cmd.constructor.name === "GetDomainNamesCommand") return { Items: [] };
+    if (cmd.constructor.name === "GetAuthorizersCommand") {
+      return twoPages(
+        apiAuthorizerIds.map((AuthorizerId) => ({ AuthorizerId })),
+        cmd.input.NextToken,
+      );
+    }
+    if (cmd.constructor.name === "GetRoutesCommand") {
+      return twoPages(
+        apiRouteAuthorizerIds.map((AuthorizerId) => ({ AuthorizerId })),
+        cmd.input.NextToken,
+      );
+    }
+    if (cmd.constructor.name === "DeleteAuthorizerCommand") {
+      deleteOrder.push(`authorizer:${cmd.input.ApiId}:${cmd.input.AuthorizerId}`);
+      if (failingAuthorizerIds.includes(cmd.input.AuthorizerId)) throw new Error("Internal failure");
+    }
     if (cmd.constructor.name === "DeleteApiCommand") {
       deleteOrder.push(`api:${cmd.input.ApiId}`);
       if (deleteApiError) throw deleteApiError;
@@ -86,6 +109,9 @@ vi.mock("@aws-sdk/client-apigatewayv2", () => {
     DeleteApiMappingCommand: command("DeleteApiMappingCommand"),
     DeleteDomainNameCommand: command("DeleteDomainNameCommand"),
     DeleteApiCommand: command("DeleteApiCommand"),
+    GetAuthorizersCommand: command("GetAuthorizersCommand"),
+    GetRoutesCommand: command("GetRoutesCommand"),
+    DeleteAuthorizerCommand: command("DeleteAuthorizerCommand"),
   };
 });
 
@@ -263,6 +289,9 @@ describe("functions/infra/selfDestruct", () => {
     stackOutputs = {};
     deleteOrder.length = 0;
     deleteApiError = null;
+    apiAuthorizerIds = [];
+    apiRouteAuthorizerIds = [];
+    failingAuthorizerIds = [];
     listObjectsV2Error = makeNoSuchBucketError();
     slotParameterValue = null;
     vi.useRealTimers();
@@ -756,6 +785,36 @@ describe("functions/infra/selfDestruct", () => {
     const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
     expect(res.statusCode).toBe(200);
     expect(deleteOrder).toEqual(["stack:api-routes", "api:abc123api", "stack:api"]);
+  });
+
+  it("deletes the authorizers no route references before the HTTP API, and leaves the rest", async () => {
+    stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
+    apiAuthorizerIds = ["auth1", "auth2", "auth3"];
+    apiRouteAuthorizerIds = [undefined, "auth1", "auth1"];
+    stackStatusScript = {
+      "api": ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"],
+      "api-routes": ["CREATE_COMPLETE", "gone"],
+    };
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    expect(res.statusCode).toBe(200);
+    expect(deleteOrder).toEqual([
+      "stack:api-routes",
+      "authorizer:abc123api:auth2",
+      "authorizer:abc123api:auth3",
+      "api:abc123api",
+      "stack:api",
+    ]);
+  });
+
+  it("deletes the next authorizer and the HTTP API when an authorizer delete fails", async () => {
+    stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
+    apiAuthorizerIds = ["auth2", "auth3"];
+    failingAuthorizerIds = ["auth2"];
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"] };
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    expect(deleteOrder).toEqual(["authorizer:abc123api:auth2", "authorizer:abc123api:auth3", "api:abc123api", "stack:api"]);
   });
 
   it("deletes no HTTP API when the API stack names no HttpApiId, and still deletes the stack", async () => {
