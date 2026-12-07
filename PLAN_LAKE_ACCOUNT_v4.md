@@ -200,8 +200,8 @@ are prod's. Each job always runs. Its steps skip when `vars.SUBMIT_LAKE_ACCOUNT_
 
 - `deploy lake` needs `names`. It assumes
   `arn:aws:iam::<lake>:role/submit-lake-github-actions-role` and then
-  `submit-lake-deployment-role` with `./.github/actions/aws-role`. It runs `npx dotenv -e
-  ../.env.<env> -- npx cdk deploy --all` in `cdk-lake`, with `PRIMARY_ACCOUNT_ID` set to
+  `submit-lake-deployment-role` with `./.github/actions/aws-role`. It runs `npx dotenv run -q -f
+  ../.env.<env> -- npx cdk deploy --all` in `cdk-lake` (dotenv 18's own command), with `PRIMARY_ACCOUNT_ID` set to
   `vars.SUBMIT_ACCOUNT_ID`.
 - `copy lake` needs `deploy lake`. Its steps also skip when the old bucket is absent
   (`aws s3api head-bucket`).
