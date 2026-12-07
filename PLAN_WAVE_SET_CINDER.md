@@ -25,7 +25,7 @@ Scope (operator, 2026-12-06, asked as one question): "Own set, with W7": cinder 
 
 ## Status
 
-boarded 2026-12-06; start condition held 2026-12-07: cairn is merged, live and proven, its alarms #924 and #926 investigated and closed, its four follow-ups (PIPE1, DSF2, DEP3, CWS4) in W1, and its dated checks moved out of the set to `NEXT.md`'s POST1, which runs beside (operator, 2026-12-07).
+boarded 2026-12-06; start condition held 2026-12-07: cairn is merged, live and proven, its alarms #924 and #926 investigated and closed, its four follow-ups (PIPE1, DSF2, DEP3, CWS4) in W1, and its dated checks moved out of the set to `NEXT.md`'s POST1, which runs beside (operator, 2026-12-07). Started 2026-12-07 by the operator's `/collab-loop cinder`.
 
 ## The goal
 
@@ -62,7 +62,7 @@ The wave branches live in this checkout as `claude/cinder-w01` and on; the set b
 | root | ROOT1 | Haiku | `../root.diyaccounting.co.uk`: its maven, npm and actions versions |
 | trail | CWS4 | Sonnet | the trail log group's retention in `ObservabilityStack.java` and its test |
 
-State: pending
+State: building. W7 landed on `claude/cinder-w01` (4ba109fb3); CTQ1 anvil, PIPE1 bugle, DEP3 and DEP4 dusk, DEP5 epoch, DSF2 flint, CWS4 garnet; WWW1 and ROOT1 on the laptop.
 
 **W2** (from W1's gated tip; LOOK1 follows W7, which changes the accounts forms it also changes)
 
@@ -70,7 +70,7 @@ State: pending
 |---|---|---|---|
 | look-fixes | LOOK1 | Sonnet | the accounts forms' going concern text (both forms and their Welsh copies), `web/public/companies-house/fileCompanyTaxReturn.html` (the `ct600Scope` disclosure and the review's due dates and labels), the Income Tax account page's penalty points text, `web/public/security.html`, the bundles page's day pass expiry, the shared stylesheet for the disclosure summary and the inline links, and their browser tests |
 
-State: pending
+State: building ahead on `claude/cinder-w01` after W7 (indigo); it lands after W1 is gated.
 
 **W3, the look wave** (from W2's gated tip)
 
