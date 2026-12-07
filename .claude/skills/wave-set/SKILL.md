@@ -230,7 +230,8 @@ it start the next set, rebased on the new `main`.
   derived work last added waves and removed a second translation of each changed string.
 - `deploy.yml` runs on a push of any branch, and a ci set self-destructs 4 hours after its
   creation by default. Both facts are why only the set branch is pushed, and why the plan lists
-  the ci proofs before the push, so they are ready to run inside the delay.
+  the ci proofs before the push, so they are ready to run inside the delay. The set's start
+  approves those proofs, ci writes included: the session runs them without asking.
 - Rows that change one generated page from different sources (FAQ text, a generator's template, a
   source file) can share a wave when the generator runs again at assembly.
 - The first draft of `ridge` had three rows in the wrong wave (WEB2, WEB24, WEB25). Each shared a

@@ -152,6 +152,7 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
    took the load to 177 and the CPU limit to 20, and 34 tests failed on timeouts (2026-11-18).
 8. **Push and merge.** As in `/iterate`: the batch gets one push after its gates pass in the
    cloud, then `/watch`, the ci proofs, `/auto-merge`, `/watch` over `main`, the prod proofs.
+   The ci proofs run without asking: the set's start approves them, ci writes included.
 9. **Board.** When a wave lands or a PR merges, `/board` with its write-back, then `/unblock`,
    `/clear-ready` and `/compact-ready`.
 

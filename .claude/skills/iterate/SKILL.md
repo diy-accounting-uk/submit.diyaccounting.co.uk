@@ -49,6 +49,7 @@ deployment in each repository. The cycle is then:
        → set branch → every local gate → one push → /watch → ci proofs → /auto-merge → /watch → prod proofs → /board
 ```
 
+- The ci proofs that a started wave set's plan lists, and a `-ci` proof that a `NEXT.md` row names, are approved by the set's start or by the row: run them, writes on the ci account included (Cognito native sign-in with `test:enableCognitoNative` and `test:disableCognitoNative`, a forced Lambda error, an alarm state set), without asking. A write to prod, or a write that no plan or row names, still needs the operator's yes.
 - Follow "How a set is delivered" in `.claude/skills/wave-set/SKILL.md` and the plan's own Gates
   and Push sections. The plan's wave tables fix which rows each batch builds and in what order;
   do not re-plan them from the board.

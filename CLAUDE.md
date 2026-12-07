@@ -533,7 +533,7 @@ See the shared conventions section at the end of this file for shared rules. Add
 
 ## AWS Write Operations
 
-See the shared conventions section at the end of this file for full rules. **Always ask before writing to AWS.** The operator may request specific direct AWS write actions, which are confirmed back before execution. Submit-specific paths:
+See the shared conventions section at the end of this file for full rules. **Always ask before writing to AWS.** The operator may request specific direct AWS write actions, which are confirmed back before execution. The ci proofs that a started wave set's plan lists, and a `-ci` proof that a `NEXT.md` row names, are approved by the set's start or by the row: run them, writes on the ci account included (Cognito native sign-in with `test:enableCognitoNative` and `test:disableCognitoNative`, a forced Lambda error, an alarm state set), without asking. A write to prod, or a write that no plan or row names, still needs the operator's yes. Submit-specific paths:
 
 - **Secrets**: GitHub Actions Secrets/Variables → `deploy-environment.yml` → AWS Secrets Manager
 - **Infrastructure**: CDK code → git push → GitHub Actions deploy
