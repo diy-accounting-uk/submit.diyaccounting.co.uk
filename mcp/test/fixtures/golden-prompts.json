@@ -413,6 +413,26 @@
     },
     {
       "kind": "direct",
+      "prompt": "Reverse entry TXN-42 because the invoice was raised twice",
+      "expected": "reverse_entry"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "That sale to Acme was entered by mistake; cancel it but keep it on record",
+      "expected": "reverse_entry"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Record the bank statement balance of £3,412.50 for account 1200 on 31 March 2026",
+      "expected": "set_statement_balance"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "My bank statement says I had £1,250.00 in the current account at the end of June",
+      "expected": "set_statement_balance"
+    },
+    {
+      "kind": "direct",
       "prompt": "Start a new DIYA-GL book for my new sole trader business with a year end of 5 April 2027",
       "expected": "new_book"
     },

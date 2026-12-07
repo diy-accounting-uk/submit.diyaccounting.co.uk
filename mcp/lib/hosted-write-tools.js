@@ -350,6 +350,23 @@ const LINE_EDIT_TOOLS = {
     },
     handler: addJournalEntry,
   },
+  reverse_entry: editTool({
+    edit: "reverseEntry",
+    tool: "reverse_entry",
+    title: "Reverse an entry in a DIYA-GL book",
+    description:
+      "Reverses one entry of the open DIYA-GL book, found by the entryNumber of one of its lines: each line gets a " +
+      "mirror line with the opposite effect, linked to it and carrying the reason, and the original line stays. A " +
+      "journal line reverses with every line of its journal entry; a sale or a purchase reverses as a credit note. " +
+      "The mirror keeps the original's date unless postingDate is given; a line in a filed period is reversed on a day " +
+      "in a period still open. An opening balance line, a fixed asset purchase or an entry already reversed is refused. " +
+      `Use this when the person says an entry was wrong but should stay in their records with its correction. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      entryNumber: entryNumberSchema,
+      reason: z.string().describe("Why the entry is reversed, such as Invoice 1042 raised twice"),
+      postingDate: z.string().optional().describe("The mirror lines' date, YYYY-MM-DD; defaults to each original line's date"),
+    },
+  }),
   change_line: {
     title: "Change a line in a DIYA-GL book",
     annotations: CHANGES_OUTSIDE_UNDOABLE,
@@ -450,6 +467,21 @@ const LINE_EDIT_TOOLS = {
           }),
         )
         .describe("The whole register of charges"),
+    },
+  }),
+  set_statement_balance: editTool({
+    edit: "setStatementBalance",
+    tool: "set_statement_balance",
+    title: "Record a bank statement balance in a DIYA-GL book",
+    description:
+      "Records the balance a bank statement shows for one bank account of the open DIYA-GL book at the end of a day, " +
+      "replacing any balance already recorded for that account and day, so the bank lines can be checked against the " +
+      "statement. The account is one the book's chart declares as a bank account. It changes no line. Use this when " +
+      `the person gives the closing balance on a bank statement. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      account: z.string().describe("The bank account code, which the book's chart declares as a bank account"),
+      date: z.string().describe("The statement date the balance is at the end of, YYYY-MM-DD"),
+      balance: z.number().describe("The balance the statement shows, to the penny; negative when overdrawn"),
     },
   }),
 };

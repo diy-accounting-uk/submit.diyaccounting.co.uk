@@ -30423,6 +30423,10 @@ cy = '''{count} newid i linellau gan gynorthwyydd'''
 hash = "4b8f0be1f109"
 cy = '''Difidend neu gofrestrau’r cwmni wedi’u newid gan gynorthwyydd'''
 
+[strings."records.change-statement"]
+hash = "0627503ee7a8"
+cy = '''Balans cyfriflen banc wedi’i gofnodi gan gynorthwyydd'''
+
 [strings."records.change-undo"]
 hash = "259a991dcc14"
 cy = '''Dadwneud, yn ôl i fersiwn {version}'''
@@ -30676,9 +30680,9 @@ cy = '''Eich cofnodion'''
 hash = "dbc56620a9e5"
 cy = '''Y llyfrau DIYA-GL sydd wedi’u cadw yn eich cyfrif: uwchlwytho taenlen fel un, lawrlwytho un, a gweld pob fersiwn.'''
 
-[strings."privacy.you-can-connect-an-ai-client-0fe973"]
-hash = "0fe973666b22"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw deugain o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
+[strings."privacy.you-can-connect-an-ai-client-1f51de"]
+hash = "1f51de124ac6"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw deugain a dau o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
 
 [strings."privacy.the-figures-and-lines-of-an-c96b42"]
 hash = "c96b4218a116"

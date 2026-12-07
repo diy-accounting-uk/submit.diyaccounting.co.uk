@@ -333,12 +333,14 @@ const BOOK_TOOLS = [
   "add_bank_line",
   "add_payroll_line",
   "add_journal_entry",
+  "reverse_entry",
   "change_line",
   "remove_line",
   "change_payroll_line",
   "set_dividend",
   "set_members",
   "set_charges",
+  "set_statement_balance",
   "new_book",
   "roll_forward",
   "undo_book_change",
@@ -356,12 +358,14 @@ const ANNOTATIONS = {
   add_bank_line: CHANGES_OUTSIDE_UNDOABLE,
   add_payroll_line: CHANGES_OUTSIDE_UNDOABLE,
   add_journal_entry: CHANGES_OUTSIDE_UNDOABLE,
+  reverse_entry: CHANGES_OUTSIDE_UNDOABLE,
   change_line: CHANGES_OUTSIDE_UNDOABLE,
   remove_line: REMOVES_OUTSIDE,
   change_payroll_line: CHANGES_OUTSIDE_UNDOABLE,
   set_dividend: CHANGES_OUTSIDE_UNDOABLE,
   set_members: CHANGES_OUTSIDE_UNDOABLE,
   set_charges: CHANGES_OUTSIDE_UNDOABLE,
+  set_statement_balance: CHANGES_OUTSIDE_UNDOABLE,
   undo_book_change: CHANGES_OUTSIDE,
   new_book: ADDS_OUTSIDE,
   roll_forward: ADDS_OUTSIDE,
@@ -684,7 +688,7 @@ describe("the privacy policy's part on the hosted MCP endpoint", () => {
     ];
     categories.push("form bundle number", "payment indicator", "charge reference");
     categories.push("filing deadlines", "Companies House", "company accounts", "Company Tax Return", "accounts filings");
-    categories.push("forty tools", "trial balance", "registers", "directors and employees", "saved in your account", "Your records");
+    categories.push("forty-two tools", "trial balance", "registers", "directors and employees", "saved in your account", "Your records");
     for (const phrase of [...categories, "Purpose", "Recipient", "OpenAI", "Anthropic", "Google", "Retention", "24 hours"]) {
       expect(part, phrase).toContain(phrase);
     }
