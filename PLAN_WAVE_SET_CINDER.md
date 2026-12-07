@@ -70,7 +70,7 @@ State: gated ed0bdd86d (`claude/cinder-w01`, worktree `.claude/worktrees/cinder-
 |---|---|---|---|
 | look-fixes | LOOK1 | Sonnet | the accounts forms' going concern text (both forms and their Welsh copies), `web/public/companies-house/fileCompanyTaxReturn.html` (the `ct600Scope` disclosure and the review's due dates and labels), the Income Tax account page's penalty points text, `web/public/security.html`, the bundles page's day pass expiry, the shared stylesheet for the disclosure summary and the inline links, and their browser tests |
 
-State: landed e4500884a on `claude/cinder-w02` (worktree `.claude/worktrees/cinder-w02`), LOOK1 with its two follow-ups (the pass page's end time, legal links that wrap); harbour's checks on that tree: npm test 18342, the Welsh proof, 391 browser tests of the changed pages, and the companyTaxReturn, fileMicroEntityAccounts, itsaAccount and bundle simulator suites. The full browser suite and lint run on it (anvil, bugle, garnet).
+State: gated e4500884a on `claude/cinder-w02` (worktree `.claude/worktrees/cinder-w02`), LOOK1 with its two follow-ups (the pass page's end time, legal links that wrap); harbour's checks on that tree: npm test 18342, the Welsh proof, 391 browser tests of the changed pages, and the companyTaxReturn, fileMicroEntityAccounts, itsaAccount and bundle simulator suites. Then the browser suite, 3333 passed in two shards (anvil, bugle), and lint, Spotless and the Welsh proof (garnet).
 
 **W3, the look wave** (from W2's gated tip)
 
