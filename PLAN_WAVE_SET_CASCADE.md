@@ -23,7 +23,7 @@
 
 (operator, 2026-12-06)
 
-The operator decisions recorded in `PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
+The operator decisions recorded in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
 
 ## Status
 
