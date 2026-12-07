@@ -7,6 +7,7 @@
 
 import { describe, test, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { IP_DETECTION_SERVICES } from "../public/lib/services/hmrc-service.js";
 
 function read(file) {
   return readFileSync(file, "utf8");
@@ -69,6 +70,19 @@ describe("the privacy notice", () => {
     const welsh = pageText("web/public/cy/privacy.html");
     expect(welsh).toContain("Ein sail gyfreithlon dros y gwiriad hwn yw buddiannau cyfreithlon : atal twyll ar ffioedd ffeilio.");
     expect(welsh).toContain("Ein sail gyfreithlon dros gopïau wrth gefn yw buddiannau cyfreithlon : adfer y gwasanaeth ar ôl methiant.");
+  });
+
+  test("names exactly the IP detection services the browser calls", () => {
+    const item = notice.match(/IP detection services : For fraud prevention, we may use external services \(([^)]*)\)/);
+    expect(item).not.toBeNull();
+    const named = item[1].split(",").map((host) => host.trim());
+    const called = IP_DETECTION_SERVICES.map((url) => new URL(url).hostname.replace(/^api\./, ""));
+    expect(named.sort()).toEqual(called.sort());
+    expect(
+      read("web/public/lib/services/hmrc-service.js")
+        .match(/https:\/\/[a-z0-9.-]+\/ip\b|https:\/\/api\.ipify\.org/g)
+        .sort(),
+    ).toEqual([...IP_DETECTION_SERVICES].sort());
   });
 
   test("names what Google and Microsoft receive: analytics, ad measurement, the UET tag and the YouTube guide videos", () => {

@@ -35803,9 +35803,9 @@ cy = '''0 gwall ar 1 Rhagfyr 2026 ar y 75 tudalen o’r wefan a sganiwyd o’r c
 hash = "a52e1ed7ecdc"
 cy = '''Pan na all offeryn ganfod y lliw y tu ôl i destun, fel testun dros bennawd y dudalen, mae’n rhoi’r cyferbyniad i berson ei wirio. Nid oes neb wedi gwirio’r eitemau hynny eto.'''
 
-[strings."privacy.last-updated-1-december-2026-7bdcc9"]
-hash = "7bdcc9075575"
-cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
+[strings."privacy.last-updated-7-december-2026-63d970"]
+hash = "63d970ecaf81"
+cy = '''Diweddarwyd ddiwethaf: 7 Rhagfyr 2026'''
 
 [strings."accessibility.last-updated-1-december-2026-7bdcc9"]
 hash = "7bdcc9075575"
