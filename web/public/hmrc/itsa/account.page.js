@@ -744,11 +744,17 @@ function appealText(appealInformation) {
 
 function penaltyPointsText(summary) {
   const points = summary.activePenaltyPoints ?? 0;
-  return summary.regimeThreshold === undefined || summary.regimeThreshold === null
-    ? siteText("itsa-account.penalty-points-only", "{points} active penalty points.", { points })
+  const threshold = summary.regimeThreshold;
+  if (threshold === undefined || threshold === null) {
+    return points === 1
+      ? siteText("itsa-account.penalty-points-only-one", "1 active penalty point.")
+      : siteText("itsa-account.penalty-points-only", "{points} active penalty points.", { points });
+  }
+  return points === 1
+    ? siteText("itsa-account.penalty-points-one", "1 active penalty point of {threshold} before a penalty is charged.", { threshold })
     : siteText("itsa-account.penalty-points", "{points} active penalty points of {threshold} before a penalty is charged.", {
         points,
-        threshold: summary.regimeThreshold,
+        threshold,
       });
 }
 

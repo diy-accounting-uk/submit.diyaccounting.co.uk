@@ -120,6 +120,7 @@ test.describe("File Company Tax Return page", () => {
     const scope = page.locator("#ct600Scope");
     await expect(scope).toBeVisible();
     expect(await scope.evaluate((element) => element.closest("[data-requires-sign-in]"))).toBeNull();
+    await scope.locator("> summary").click();
     await expect(scope).toHaveAttribute("open", "");
     await expect(scope.getByRole("heading", { name: "Submit files", exact: true })).toBeVisible();
     await expect(scope.getByRole("heading", { name: "Submit does not file", exact: true })).toBeVisible();
@@ -3052,6 +3053,40 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#foldOwnWorking")).toHaveAttribute("open", "");
   });
 
+  test("keeps the scope closed under a summary styled like the form's folds, one line high above the form", async ({ page }) => {
+    await openForm(page);
+    const scope = page.locator("#ct600Scope");
+    await expect(scope).not.toHaveAttribute("open", "");
+    await expect(scope.getByRole("heading", { name: "Submit files", exact: true })).toBeHidden();
+    await page.screenshot({ path: path.join(process.cwd(), "target/browser-test-results/look/ct600-scope-closed.png") });
+    const summaryStyle = (locator) =>
+      locator.evaluate((summary) => {
+        const style = getComputedStyle(summary);
+        return { weight: style.fontWeight, colour: style.color, cursor: style.cursor };
+      });
+    expect(await summaryStyle(scope.locator("> summary"))).toEqual(await summaryStyle(page.locator("#foldOwnWorking > summary")));
+    expect(await scope.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThan(120);
+  });
+
+  test("names the own working box Corporation Tax chargeable on the form and in the review", async ({ page }) => {
+    await openForm(page);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    const own = await workedBoxPounds(page, 440);
+    await openFoldsAround(page, "ownCorporationTax");
+    await expect(page.locator('label[for="ownCorporationTax"]')).toContainText("Corporation Tax chargeable");
+    await page.locator("#ownCorporationTax").fill(String(own));
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    const row = page.locator("#review-row-ownCorporationTax");
+    await row.scrollIntoViewIfNeeded();
+    await row
+      .locator("xpath=ancestor::table[1]")
+      .screenshot({ path: path.join(process.cwd(), "target/browser-test-results/look/ct600-review-own-working.png") });
+    await expect(row).toContainText("Corporation Tax chargeable");
+    await expect(page.locator("#previewView")).not.toContainText("Corporation tax chargeable");
+  });
+
   test("an allowance class's title is a heading inside its summary", async ({ page }) => {
     await openForm(page);
     await expect(page.locator("#foldAllowanceClass2 > summary h4")).toHaveText("Main pool");
@@ -3076,7 +3111,19 @@ test.describe("File Company Tax Return entry form", () => {
 
   test("a 12 month return shows when tax and the return fall due, in the worked tax and the review", async ({ page }) => {
     await reachReview(page);
-    await expect(page.locator("#singleReviewDue")).toHaveText("Tax is due on 1 January 2027. The return is due on 31 March 2027.");
+    const due = page.locator("#singleReviewDue");
+    await expect(due).toBeVisible();
+    await expect(due).toHaveText("Tax is due on 1 January 2027. The return is due on 31 March 2027.");
+    await due.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(process.cwd(), "target/browser-test-results/look/ct600-review-due.png") });
+    const dueStyle = await due.evaluate((element) => ({
+      hint: element.classList.contains("hint"),
+      weight: getComputedStyle(element).fontWeight,
+    }));
+    expect(dueStyle).toEqual({ hint: false, weight: "700" });
+    const dueTop = await due.evaluate((element) => element.getBoundingClientRect().top);
+    const answersTop = await page.locator("#reviewAnswers").evaluate((element) => element.getBoundingClientRect().top);
+    expect(dueTop).toBeLessThan(answersTop);
     const taxDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Tax due" });
     const returnDue = page.locator("#workedTaxRows .worked-tax__row", { hasText: "Return due" });
     await expect(taxDue.locator("dd").first()).toHaveText("1 January 2027");

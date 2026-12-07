@@ -527,6 +527,12 @@ details.form-fold .form-fold__count {
   color: var(--c-ink-muted);
 }
 
+/* The tax and return due dates at the head of a return's review. */
+.review-due {
+  font-weight: var(--weight-strong);
+  color: var(--c-ink);
+}
+
 details.worked-tax__steps > summary {
   cursor: pointer;
   padding: var(--space-2) 0;

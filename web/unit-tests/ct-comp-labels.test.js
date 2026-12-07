@@ -7,7 +7,7 @@ import { describe, test, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMPUTATIONS_CONCEPTS, TRADING_LINES, loadCtCompTaxonomyConcepts } from "@app/services/ctComputationsIxbrl.js";
-import { COMPUTATION_LINES, CT600_FORM_FIELDS } from "../public/lib/ct600-fields.js";
+import { COMPUTATION_LINES, CT600_BOX_ROWS, CT600_FORM_FIELDS } from "../public/lib/ct600-fields.js";
 
 const FIXTURE = JSON.parse(readFileSync(join(process.cwd(), "fixtures", "hmrc-ct-comp", "ct-comp-2024-labels.json"), "utf8"));
 const labelOf = (concept) => FIXTURE.labels[`ct-comp:${concept}`];
@@ -18,7 +18,6 @@ const FIELD_CONCEPTS = {
   amortisation: "AdjustmentsAmortisation",
   entertaining: "AdjustmentsEntertaining",
   specialRatePoolAnnualInvestmentAllowance: "SpecialRatePoolAnnualInvestmentAllowance",
-  ownCorporationTax: "CorporationTaxChargeable",
 };
 
 describe("the CT computations labels", () => {
@@ -58,5 +57,12 @@ describe("the CT computations labels", () => {
       const field = CT600_FORM_FIELDS.find((candidate) => candidate.id === id);
       expect(field.label, id).toBe(labelOf(concept));
     }
+  });
+
+  test("name the own working box after box 440, the figure it checks", () => {
+    const own = CT600_FORM_FIELDS.find((candidate) => candidate.id === "ownCorporationTax");
+    const box440 = CT600_BOX_ROWS.find((row) => row.box === 440);
+    expect(own.label).toBe(box440.label);
+    expect(own.label).toBe("Corporation Tax chargeable");
   });
 });

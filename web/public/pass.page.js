@@ -110,9 +110,9 @@ const formatEnd = (iso, timeout) => {
   if (isNaN(date.getTime())) return null;
   const days = /^P(\d+)D$/.exec(timeout || "");
   if (!days || Number(days[1]) >= 2) return formatDate(iso);
-  const day = date.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
-  const time = date.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
-  return siteText("pass.date-at-time", "{day} at {time}", { day, time });
+  const day = date.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric", timeZone: window.passCard.UK_TIME_ZONE });
+  const time = window.passCard.ukClockTime(date);
+  return siteText("pass.date-at-time", "{day} at {time} UK time", { day, time });
 };
 
 const tokensWords = (tokensGranted) => {

@@ -99,3 +99,13 @@
   display: inline-block;
   padding: var(--space-1) 2px;
 }
+
+/* Outside the contents list the link stays inline: its words sit on their line, level with the other
+   cells of a table row, and a long link wraps with the sentence. The padding still widens the tap
+   target, repeated on each line the link wraps onto. */
+.legal table td a,
+.legal li > a:only-child:not(.legal-contents *) {
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

@@ -27,6 +27,7 @@ import {
 } from "./hmrcFieldTableAssets.js";
 
 const PAGE_URL = "http://localhost:3000/hmrc/itsa/account.html";
+const WELSH_PAGE_URL = "http://localhost:3000/cy/hmrc/itsa/account.html";
 const PUBLIC_DIR = path.join(process.cwd(), "web/public");
 const NINO = "AA123456A";
 
@@ -46,7 +47,10 @@ function submitApiAnswer({ status, body }) {
   return { status, body: { message: "Refused by HMRC", hmrcResponseCode: status, responseBody: body } };
 }
 
-async function loadAccountPage(page, { overrides = {}, developer = false, agentClient = null, practiceGrantId = null } = {}) {
+async function loadAccountPage(
+  page,
+  { overrides = {}, developer = false, agentClient = null, practiceGrantId = null, welsh = false } = {},
+) {
   const requests = [];
   await page.addInitScript(
     ({ developerOptions, client, practiceGrant }) => {
@@ -99,7 +103,15 @@ async function loadAccountPage(page, { overrides = {}, developer = false, agentC
     await route.fulfill({ status: answer.status, contentType: "application/json", body: JSON.stringify(answer.body) });
   });
 
-  const html = fs.readFileSync(path.join(PUBLIC_DIR, "hmrc/itsa/account.html"), "utf-8").replace(
+  if (welsh) {
+    for (const file of ["lib/welsh-text.js", "widgets/page-chrome.js"]) {
+      await page.route(`**/${file}`, (route) =>
+        route.fulfill({ status: 200, contentType: "application/javascript", body: fs.readFileSync(path.join(PUBLIC_DIR, file), "utf-8") }),
+      );
+    }
+  }
+  const pagePath = welsh ? "cy/hmrc/itsa/account.html" : "hmrc/itsa/account.html";
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, pagePath), "utf-8").replace(
     "<body>",
     `<body><script>
 window.showStatus = function (message, type) {
@@ -116,7 +128,8 @@ window.getGovClientHeaders = function () { return Promise.resolve({}); };
 window.authorizedFetch = function (url, options) { return fetch(url, { method: options.method, headers: options.headers }); };
 </script>`,
   );
-  const pageUrl = agentClient ? `${PAGE_URL}?as=agent` : PAGE_URL;
+  const pageBase = welsh ? WELSH_PAGE_URL : PAGE_URL;
+  const pageUrl = agentClient ? `${pageBase}?as=agent` : pageBase;
   await page.route(pageUrl, async (route) => {
     await route.fulfill({ status: 200, contentType: "text/html", body: html });
   });
@@ -213,7 +226,11 @@ test.describe("Income Tax account page", () => {
     await expect(page.locator("#codingOutOptOut")).toHaveText("You have opted out of paying through your tax code.");
 
     const penalties = page.locator("#penaltiesContent");
-    await expect(page.locator("#penaltyPoints")).toContainText("1 active penalty points of 4");
+    await page.locator("#penaltyPoints").scrollIntoViewIfNeeded();
+    await page
+      .locator("#penaltiesContent")
+      .screenshot({ path: path.join(process.cwd(), "target/browser-test-results/look/itsa-penalty-point-en.png") });
+    await expect(page.locator("#penaltyPoints")).toHaveText("1 active penalty point of 4 before a penalty is charged.");
     await expect(penalties).toContainText("XV123451234512");
 
     expect(requests.map((request) => request.name).sort()).toEqual(
@@ -400,6 +417,16 @@ test.describe("Income Tax account page", () => {
     await expect(posted.locator("td").nth(2)).toHaveText("Charged");
     await expect(posted.locator("td").nth(4)).toHaveText("£75.00");
     await expect(posted.locator("td").nth(5)).toHaveText("Cannot be appealed");
+  });
+
+  test("says one penalty point in the singular in Welsh", async ({ page }) => {
+    await loadAccountPage(page, { welsh: true });
+    await readAccount(page);
+    await page.locator("#penaltyPoints").scrollIntoViewIfNeeded();
+    await page
+      .locator("#penaltiesContent")
+      .screenshot({ path: path.join(process.cwd(), "target/browser-test-results/look/itsa-penalty-point-cy.png") });
+    await expect(page.locator("#penaltyPoints")).toHaveText("1 pwynt cosb gweithredol o 4 cyn codi cosb.");
   });
 
   test("lists the payments and repayments on the account apart from the charges", async ({ page }) => {

@@ -1291,8 +1291,8 @@ hash = "da1f1820b461"
 cy = '''yn adnewyddu {date}'''
 
 [strings."bundles.held-expires-at"]
-hash = "b3de4f29c805"
-cy = '''yn dod i ben {date} am {time}'''
+hash = "bfdbde9f3649"
+cy = '''yn dod i ben {date} am {time} amser y DU'''
 
 [strings."bundles.held-expires"]
 hash = "60c4f38a0460"
@@ -18272,8 +18272,8 @@ hash = "32a6e77a037e"
 cy = '''Ni weithiodd y tocyn hwn. Gofynnwch i’r anfonwr am un newydd.'''
 
 [strings."pass.date-at-time"]
-hash = "d10a2288d770"
-cy = '''{day} am {time}'''
+hash = "efdb9ac754dd"
+cy = '''{day} am {time} amser y DU'''
 
 [strings."pass.tokens-unlimited"]
 hash = "fff3234ddb94"
@@ -29643,7 +29643,7 @@ cy = '''Cronfa gyfradd arbennig, lwfans buddsoddi blynyddol'''
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
 
 [strings."ch.ct600.own-corporation-tax"]
-hash = "dc38d836e844"
+hash = "74bdc58dbe5d"
 cy = '''Treth Gorfforaeth sy’n daladwy'''
 
 # no HMRC Welsh found; built from the glossary's adjustments and HMRC's Welsh CT600 terms
@@ -33653,9 +33653,9 @@ cy = '''Datganiad busnes gweithredol'''
 hash = "bd68f79f2d88"
 cy = '''Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.'''
 
-[strings."ch-micro-entity.no-the-directors-do-not-regard-f344b2"]
-hash = "f344b27b74d3"
-cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+[strings."ch-micro-entity.no-the-directors-do-not-regard-345442"]
+hash = "34544281140d"
+cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol, a rhowch y sail honno yn y blwch Sail paratoi yn lle busnes gweithredol.'''
 
 [strings."ch-micro-entity.basis-of-preparation-instead-of-going-352a6f"]
 hash = "352a6f7485ef"
@@ -33665,9 +33665,9 @@ cy = '''Sail paratoi yn lle busnes gweithredol'''
 hash = "63423c5bc597"
 cy = '''Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.'''
 
-[strings."ch-small-company.no-the-directors-do-not-regard-f344b2"]
-hash = "f344b27b74d3"
-cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+[strings."ch-small-company.no-the-directors-do-not-regard-345442"]
+hash = "34544281140d"
+cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol, a rhowch y sail honno yn y blwch Sail paratoi yn lle busnes gweithredol.'''
 
 [strings."ch-small-company.basis-of-preparation-instead-of-going-352a6f"]
 hash = "352a6f7485ef"
@@ -33686,8 +33686,8 @@ hash = "ecf8fe107653"
 cy = '''Dywedwch y sail y mae’r cyfrifon wedi eu paratoi arni yn lle busnes gweithredol'''
 
 [strings."ch.ct600.going-concern-not"]
-hash = "f344b27b74d3"
-cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.'''
+hash = "34544281140d"
+cy = '''Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol, a rhowch y sail honno yn y blwch Sail paratoi yn lle busnes gweithredol.'''
 
 [strings."ch.ct600.going-concern-preparation-basis"]
 hash = "352a6f7485ef"
@@ -35590,6 +35590,14 @@ cy = '''Ni ellir apelio'''
 [strings."itsa-account.penalty-points-only"]
 hash = "e11619d89e97"
 cy = '''{points} o bwyntiau cosb gweithredol.'''
+
+[strings."itsa-account.penalty-points-only-one"]
+hash = "edca32e54c83"
+cy = '''1 pwynt cosb gweithredol.'''
+
+[strings."itsa-account.penalty-points-one"]
+hash = "c06e400a1c44"
+cy = '''1 pwynt cosb gweithredol o {threshold} cyn codi cosb.'''
 
 [strings."itsa-account.penalties-read-failed"]
 hash = "c2a5179054d5"

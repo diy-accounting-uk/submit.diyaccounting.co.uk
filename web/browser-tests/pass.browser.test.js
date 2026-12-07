@@ -284,7 +284,7 @@ for (const width of WIDTHS) {
       });
       await open(page, width);
       await page.getByRole("button", { name: "Redeem pass" }).click();
-      await expect(page.locator("#passMessage")).toContainText(/It ends on 12 November 2026 at \d{2}:\d{2}/);
+      await expect(page.locator("#passMessage")).toContainText("It ends on 12 November 2026 at 20:52 UK time.");
     });
 
     test("Go to your activities leads to the home page", async ({ page }) => {
@@ -612,5 +612,36 @@ test.describe("bundles.html with a pass in the link", () => {
       results: sessionStorage.getItem("passResults"),
     }));
     expect(left).toEqual({ flag: null, results: null });
+  });
+});
+
+test.describe("pass.html in a browser set to another time zone", () => {
+  test.use({ timezoneId: "America/New_York" });
+
+  test("a day pass gives the time it ends in UK time, in words", async ({ page }) => {
+    await serveRealSite(page, {
+      check: { valid: true, bundleId: "day-guest" },
+      redeem: { redeemed: true, bundleId: "day-guest", expiry: "2026-11-13T02:30:00.000Z" },
+    });
+    await open(page, 1280);
+    await page.getByRole("button", { name: "Redeem pass" }).click();
+    const message = page.locator("#passMessage");
+    await expect(message).toContainText("It ends on 13 November 2026 at 02:30 UK time.");
+    await expect(message).not.toContainText("GMT");
+    await message.screenshot({ path: "target/browser-test-results/look/pass-day-pass-end-en.png" });
+  });
+
+  test("the Welsh page gives the same time with amser y DU", async ({ page }) => {
+    await serveRealSite(page, {
+      check: { valid: true, bundleId: "day-guest" },
+      redeem: { redeemed: true, bundleId: "day-guest", expiry: "2026-11-13T02:30:00.000Z" },
+    });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(`${SITE}/cy/pass.html?pass=${CODE}`, { waitUntil: "domcontentloaded" });
+    await page.locator("#passRedeemBtn").click();
+    const message = page.locator("#passMessage");
+    await expect(message).toContainText("am 02:30 amser y DU");
+    await expect(message).not.toContainText("GMT");
+    await message.screenshot({ path: "target/browser-test-results/look/pass-day-pass-end-cy.png" });
   });
 });
