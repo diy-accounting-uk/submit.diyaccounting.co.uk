@@ -29,6 +29,9 @@ import {
   pressKey,
 } from "./collabora.js";
 
+// How far from the viewport's right edge a resting pointer sits: well outside the content column.
+const REST_MARGIN_PX = 60;
+
 // The journey actions (login, hostedUiLogin, consent, ensureBundle, hmrcAuthorise) run the behaviour tests' own
 // step functions. Loading that bridge registers a process-wide module resolution hook and pulls
 // in the app's data layer, so an unauthenticated script never pays for it: the import happens the
@@ -198,6 +201,18 @@ async function doPoint(page, step, ctx) {
   const rect = await pointAndReturnRect(page, locator, ctx.onTargetRect);
   if (step.dwellMs) await new Promise((resolve) => setTimeout(resolve, step.dwellMs));
   return { waitMs: 0, rect };
+}
+
+// Moves the pointer, and the browser's own mouse with it, into the empty margin right of the
+// content column, which frames crop out: a later frame then shows no pointer over the content and
+// no hover state left where an earlier click put the mouse.
+async function doRest(page) {
+  const { width, height } = page.viewportSize();
+  const x = width - REST_MARGIN_PX;
+  const y = Math.round(height / 2);
+  await overlay.pointTo(page, x, y);
+  await page.mouse.move(x, y);
+  return { waitMs: 0, rect: null };
 }
 
 async function doType(page, step, ctx) {
@@ -829,6 +844,7 @@ const HANDLERS = {
   goto: doGoto,
   click: doClick,
   point: doPoint,
+  rest: doRest,
   type: doType,
   fill: doFill,
   press: doPress,

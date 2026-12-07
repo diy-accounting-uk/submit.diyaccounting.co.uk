@@ -301,6 +301,10 @@
         },
         {
           "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
+        {
+          "action": "click",
           "target": "#previewBtn"
         },
         {
@@ -507,6 +511,10 @@
       "chapter": "Preview",
       "still": true,
       "steps": [
+        {
+          "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
         {
           "action": "click",
           "target": "#previewBtn"

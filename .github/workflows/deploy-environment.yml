@@ -429,7 +429,7 @@ jobs:
           CDK_DEFAULT_REGION: ${{ env.AWS_REGION }}
           PRIMARY_ACCOUNT_ID: ${{ vars.SUBMIT_ACCOUNT_ID }}
         run: |
-          npx dotenv -e "../.env.${ENVIRONMENT_NAME}" -- \
+          npx dotenv run -q -f "../.env.${ENVIRONMENT_NAME}" -- \
             npx cdk deploy --all \
               --require-approval never \
               --ci true \
@@ -760,7 +760,7 @@ jobs:
           ./mvnw --errors clean verify -DskipTests -Dmaven.compiler.source=${{ env.JAVA_VERSION }} -Dmaven.compiler.target=${{ env.JAVA_VERSION }} \
             && cd cdk-environment \
             && cat ../.env.${{ needs.names.outputs.environment-name }} \
-            && npx dotenv -e ../.env.${{ needs.names.outputs.environment-name }} -- \
+            && npx dotenv run -q -f ../.env.${{ needs.names.outputs.environment-name }} -- \
               npx cdk deploy \
                 ${{ needs.names.outputs.environment-name }}-env-IdentityStack \
                 --exclusively \

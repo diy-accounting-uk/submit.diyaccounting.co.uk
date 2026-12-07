@@ -450,6 +450,44 @@ class ObservabilityStackTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void cloudTrailLogGroupIsDeletedWithTheStack() {
+        Template template = Template.fromStack(synthObservabilityStack());
+        String logGroupName = SubmitSharedNames.forDocs().envResourceNamePrefix + "-cloud-trail";
+
+        List<String> deleteCalls = template.findResources("Custom::AWS").values().stream()
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .filter(properties ->
+                        String.valueOf(properties.get("Create")).contains("\"action\":\"createLogGroup\""))
+                .filter(properties -> String.valueOf(properties.get("Create")).contains("\"" + logGroupName + "\""))
+                .map(properties -> String.valueOf(properties.get("Delete")))
+                .toList();
+        assertEquals(1, deleteCalls.size(), "expected one createLogGroup resource for " + logGroupName);
+        String deleteCall = deleteCalls.get(0);
+        assertTrue(deleteCall.contains("\"action\":\"deleteLogGroup\""), "delete call: " + deleteCall);
+        assertTrue(deleteCall.contains("\"logGroupName\":\"" + logGroupName + "\""), "delete call: " + deleteCall);
+        assertTrue(deleteCall.contains("ResourceNotFoundException"), "delete call: " + deleteCall);
+
+        List<Map<String, Object>> deleteStatements = new ArrayList<>();
+        for (var policy : template.findResources("AWS::IAM::Policy").values()) {
+            var document = (Map<String, Object>) ((Map<String, Object>) policy.get("Properties")).get("PolicyDocument");
+            for (var statement : (List<Map<String, Object>>) document.get("Statement")) {
+                if (actionsOf(statement).contains("logs:DeleteLogGroup")
+                        && String.valueOf(statement.get("Resource")).contains(logGroupName)) {
+                    deleteStatements.add(statement);
+                }
+            }
+        }
+        assertEquals(
+                1, deleteStatements.size(), "expected one statement granting logs:DeleteLogGroup on " + logGroupName);
+        var statement = deleteStatements.get(0);
+        var resources = (List<Object>) statement.get("Resource");
+        assertEquals(2, resources.size(), "resources: " + resources);
+        assertTrue(String.valueOf(resources.get(0)).endsWith(":log-group:" + logGroupName + "]]}"), "" + resources);
+        assertTrue(String.valueOf(resources.get(1)).endsWith(":log-group:" + logGroupName + ":*]]}"), "" + resources);
+    }
+
+    @Test
     void stackStaysUnderTheCloudFormationResourceLimit() {
         Template template = Template.fromStack(synthObservabilityStack(true, true));
 

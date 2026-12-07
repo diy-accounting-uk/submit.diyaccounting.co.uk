@@ -293,7 +293,7 @@ jobs:
     steps:
 
       - name: Configure AWS role via GitHub OIDC
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
           role-to-assume: ${{ vars.SUBMIT_ACTIONS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -308,7 +308,7 @@ jobs:
       # or the deployment role's own MaxSessionDuration (7200s here). A slow CDK deploy can
       # outlast that cap; see the failure-path steps below the deploy step.
       - name: Assume AWS deployment role
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
           role-to-assume: ${{ vars.SUBMIT_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -435,7 +435,7 @@ jobs:
           # watchdog fails the step when one resource sits in progress with no physical id.
           STALL_MARKER="$RUNNER_TEMP/stack-stall-marker"
           rm -f "$STALL_MARKER"
-          setsid npx dotenv -e ../.env.${{ needs.names.outputs.environment-name }} -- \
+          setsid npx dotenv run -q -f ../.env.${{ needs.names.outputs.environment-name }} -- \
             npx cdk deploy \
               ${{ needs.params.outputs.stackName }} \
               ${{ inputs.exclusively == 'true' && '--exclusively' || '' }} \

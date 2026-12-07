@@ -14,7 +14,8 @@
   margin-bottom: var(--space-6);
 }
 
-.form-group {
+.form-group,
+.commitment-kind {
   margin-bottom: var(--space-5);
 }
 
@@ -487,9 +488,21 @@ details.section-video {
   margin: var(--space-1) 0 var(--space-3);
 }
 
-details.section-video summary {
+details.section-video summary,
+details.page-fold > summary {
   padding: var(--space-1) 0;
   font-size: 0.9em;
+}
+
+/* A note on what the page covers, above its form: one fold line until opened. */
+details.page-fold {
+  margin: 0 0 var(--space-4);
+}
+
+details.page-fold > summary {
+  cursor: pointer;
+  color: var(--c-brand);
+  font-weight: var(--weight-strong);
 }
 
 .section-video__frame iframe {
@@ -524,6 +537,12 @@ details.form-fold > summary {
 details.form-fold .form-fold__count {
   font-weight: var(--weight-text);
   color: var(--c-ink-muted);
+}
+
+/* The tax and return due dates at the head of a return's review. */
+.review-due {
+  font-weight: var(--weight-strong);
+  color: var(--c-ink);
 }
 
 details.worked-tax__steps > summary {

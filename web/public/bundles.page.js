@@ -764,12 +764,13 @@ function renderCurrentBundles() {
       const expiryDate = new Date(expiryStr);
       if (!isNaN(expiryDate.getTime())) {
         const shortLived = /^P[01]D$/.test(catBundle?.timeout || "");
-        const day = dateInReaderLanguage(expiryDate);
-        const time = expiryDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
         fragments.push(
           shortLived
-            ? siteText("bundles.held-expires-at", "expires {date} at {time}", { date: day, time })
-            : siteText("bundles.held-expires", "expires {date}", { date: day }),
+            ? siteText("bundles.held-expires-at", "expires {date} at {time} UK time", {
+                date: dateInReaderLanguage(expiryDate, { timeZone: window.passCard.UK_TIME_ZONE }),
+                time: window.passCard.ukClockTime(expiryDate),
+              })
+            : siteText("bundles.held-expires", "expires {date}", { date: dateInReaderLanguage(expiryDate) }),
         );
       }
     }
@@ -1073,12 +1074,16 @@ const WELSH_MONTHS = [
 ];
 const WELSH_SHORT_MONTHS = ["Ion", "Chwef", "Maw", "Ebr", "Mai", "Meh", "Gorff", "Awst", "Medi", "Hyd", "Tach", "Rhag"];
 
-function dateInReaderLanguage(date, { month = "long", utc = false } = {}) {
+function dateInReaderLanguage(date, { month = "long", utc = false, timeZone = utc ? "UTC" : undefined } = {}) {
   if (window.siteLanguage?.chrome?.() !== "cy") {
-    return date.toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric", ...(utc ? { timeZone: "UTC" } : {}) });
+    return date.toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric", ...(timeZone ? { timeZone } : {}) });
   }
-  const part = (name) => (utc ? date[`getUTC${name}`]() : date[`get${name}`]());
-  return `${part("Date")} ${(month === "short" ? WELSH_SHORT_MONTHS : WELSH_MONTHS)[part("Month")]} ${part("FullYear")}`;
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "numeric", year: "numeric", ...(timeZone ? { timeZone } : {}) })
+      .formatToParts(date)
+      .map(({ type, value }) => [type, Number(value)]),
+  );
+  return `${parts.day} ${(month === "short" ? WELSH_SHORT_MONTHS : WELSH_MONTHS)[parts.month - 1]} ${parts.year}`;
 }
 
 // The pass card's type label, terms and figures come from lib/pass-card.js, which the operator's

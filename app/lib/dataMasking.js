@@ -199,7 +199,8 @@ const REQUEST_HEADERS_KEPT_WITH_VALUES = [
 
 const IDENTIFIER_PATTERNS = [
   /\bcus_[A-Za-z0-9]+/g, // Stripe customer
-  /\b\d{1,3}(?:\.\d{1,3}){3}\b/g, // IPv4
+  /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g, // IPv4
+  // eslint-disable-next-line security/detect-unsafe-regex -- bounded: at most seven colon groups of four hex digits, so each start position costs a fixed amount
   /\b[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}\b/gi, // IPv6
   /\b[A-Za-z]{2}\d{6}[A-Za-z]\b/g, // NINO
   /\d{6,}/g, // VRN, UTR, company number and any other long number
@@ -223,8 +224,8 @@ export function integrationPathTemplate(pathname) {
   return pathname
     .split("/")
     .map((segment) => {
-      if (segment === "" || /^[a-z]+(?:-[a-z]+)*$/.test(segment)) return segment;
-      if (/^\d{4}-\d{2}$/.test(segment) || /^v?\d+(?:\.\d+)+$/.test(segment) || /^v\d+$/.test(segment)) return segment;
+      if (segment === "" || /^[a-z](?:[a-z]|-(?=[a-z]))*$/.test(segment)) return segment;
+      if (/^\d{4}-\d{2}$/.test(segment) || /^v?\d+\.\d(?:\d|\.(?=\d))*$/.test(segment) || /^v\d+$/.test(segment)) return segment;
       if (/^\d{9}$/.test(segment)) return "{vrn}";
       if (/^[A-Za-z]{2}\d{6}[A-Za-z]$/.test(segment)) return "{nino}";
       return "{id}";
@@ -277,7 +278,7 @@ export function stripePathTemplate(pathname) {
     .map((segment) => {
       const [prefix] = segment.split("_");
       if (segment.includes("_") && STRIPE_ID_PREFIXES.includes(prefix)) return "{id}";
-      if (/^[a-z]+(?:_[a-z]+)+$/.test(segment)) return segment;
+      if (/^[a-z]+_[a-z](?:[a-z]|_(?=[a-z]))*$/.test(segment)) return segment;
       return integrationPathTemplate(`/${segment}`).slice(1);
     })
     .join("/");
@@ -293,6 +294,7 @@ function firstXmlElementText(xml, elementName) {
  * @returns {{messageClass: string|undefined, transactionId: string|undefined, errorNumber: string|undefined}}
  */
 export function govTalkSummary(xml) {
+  // eslint-disable-next-line security/detect-unsafe-regex -- linear: the optional prefix ends at a colon, which \w cannot match
   const errorStart = xml.search(/<(?:\w+:)?Error[\s>]/);
   return {
     messageClass: firstXmlElementText(xml, "Class"),

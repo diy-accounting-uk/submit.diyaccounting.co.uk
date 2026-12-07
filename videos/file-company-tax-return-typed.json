@@ -510,6 +510,10 @@
         },
         {
           "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
+        {
+          "action": "click",
           "target": "#declarationAccepted",
           "scrollTo": {
             "role": "heading",

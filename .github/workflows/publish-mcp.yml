@@ -20,7 +20,6 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: '24'
   IMAGE_NAME: ghcr.io/diy-accounting-uk/diya-submit-mcp
 
 jobs:
@@ -42,10 +41,20 @@ jobs:
           fi
           echo "version=${PACKAGE_VERSION}" >> "$GITHUB_OUTPUT"
 
+      - name: Read the MCP image's Node version
+        id: mcp-node
+        run: |
+          version=$(sed -n 's/^FROM node:\([0-9][0-9]*\)-slim$/\1/p' mcp/Dockerfile)
+          if [ -z "$version" ]; then
+            echo "::error::mcp/Dockerfile has no FROM node:<major>-slim line"
+            exit 1
+          fi
+          echo "version=${version}" | tee -a "$GITHUB_OUTPUT"
+
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: ${{ steps.mcp-node.outputs.version }}
           cache: 'npm'
           cache-dependency-path: |
             package-lock.json

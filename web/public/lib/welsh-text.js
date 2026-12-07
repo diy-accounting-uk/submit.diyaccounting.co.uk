@@ -154,7 +154,7 @@ window.WELSH_TEXT = {
   "bundles.group-plan-or-passes": "O’ch cynllun neu’ch tocynnau",
   "bundles.group-set-for-account": "Wedi’u gosod ar gyfer eich cyfrif",
   "bundles.held-expires": "yn dod i ben {date}",
-  "bundles.held-expires-at": "yn dod i ben {date} am {time}",
+  "bundles.held-expires-at": "yn dod i ben {date} am {time} amser y DU",
   "bundles.held-one-token": "1 credyd wedi’i ddyrannu",
   "bundles.held-refreshes": "yn adnewyddu {date}",
   "bundles.held-remaining": "{count} ar ôl",
@@ -1387,13 +1387,13 @@ window.WELSH_TEXT = {
   "ch.ct600.going-concern": "A all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn?",
   "ch.ct600.going-concern-hint": "Mae’r cyfrifon yn nodi ateb y cyfarwyddwr.",
   "ch.ct600.going-concern-not":
-    "Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol.",
+    "Na all. Nid yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol, ac mae’r cyfrifon wedi eu paratoi ar sail arall. Dywedwch pam yn y datganiad busnes gweithredol, a rhowch y sail honno yn y blwch Sail paratoi yn lle busnes gweithredol.",
   "ch.ct600.going-concern-preparation-basis": "Sail paratoi yn lle busnes gweithredol",
   "ch.ct600.going-concern-preparation-basis-hint":
     "Dim ond pan nad yw’r cwmni’n fusnes gweithredol: y sail y mae’r cyfrifon wedi eu paratoi arni, er enghraifft asedau ar yr hyn y disgwylir iddynt werthu amdano a rhwymedigaethau ar yr hyn a fydd yn cael ei dalu.",
   "ch.ct600.going-concern-statement": "Datganiad busnes gweithredol",
   "ch.ct600.going-concern-statement-hint":
-    "Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Fel arall gadewch hwn yn wag, neu ychwanegwch y penderfyniadau a wnaeth y cyfarwyddwyr.",
+    "Os oes ansicrwydd perthnasol, disgrifiwch ef: beth allai atal y cwmni rhag parhau, a beth mae’r cyfarwyddwyr yn ei wneud amdano. Gyda Na all, dywedwch pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol. Gyda Gall, gallwch adael hwn yn wag neu ychwanegu’r penderfyniadau a wnaeth y cyfarwyddwyr.",
   "ch.ct600.going-concern-uncertain":
     "Mae ansicrwydd perthnasol ynghylch a all wneud hynny. Mae’r cyfrifon yn dal wedi eu paratoi ar sail busnes gweithredol, ac yn disgrifio’r ansicrwydd.",
   "ch.ct600.going-concern-yes": "Gall. Mae’r cyfrifon wedi eu paratoi ar sail busnes gweithredol.",
@@ -3150,7 +3150,9 @@ window.WELSH_TEXT = {
   "itsa-account.payments-read-failed": "Nid oedd modd darllen eich taliadau gan CThEF.",
   "itsa-account.penalties-read-failed": "Nid oedd modd darllen eich cosbau gan CThEF.",
   "itsa-account.penalty-points": "{points} o bwyntiau cosb gweithredol o {threshold} cyn codi cosb.",
+  "itsa-account.penalty-points-one": "1 pwynt cosb gweithredol o {threshold} cyn codi cosb.",
   "itsa-account.penalty-points-only": "{points} o bwyntiau cosb gweithredol.",
+  "itsa-account.penalty-points-only-one": "1 pwynt cosb gweithredol.",
   "itsa-account.reading": "Yn darllen eich cyfrif Treth Incwm gan CThEF...",
   "itsa-account.refund-in-progress": "Mae CThEF yn delio â’r ad-daliad y gofynnoch amdano: {amount}. Dilynwch ef yn",
   "itsa-account.reject-business-partner":
@@ -4221,7 +4223,7 @@ window.WELSH_TEXT = {
   "login.config-failed": "Nid oes modd mewngofnodi gan fod gosodiadau’r wefan wedi methu llwytho. Ail-lwythwch y dudalen.",
   "login.continue-to": "Mewngofnodwch i barhau i {name}.",
   "pass.continue": "Parhau",
-  "pass.date-at-time": "{day} am {time}",
+  "pass.date-at-time": "{day} am {time} amser y DU",
   "pass.enter": "Teipiwch bedwar gair eich tocyn, yna pwyswch Defnyddio’r tocyn.",
   "pass.error-account-limit-reached": "Mae eich cyfrif wedi defnyddio’r tocyn hwn gynifer o weithiau ag y mae’n ei ganiatáu.",
   "pass.error-already-redeemed": "Mae eich cyfrif eisoes wedi defnyddio’r tocyn hwn.",

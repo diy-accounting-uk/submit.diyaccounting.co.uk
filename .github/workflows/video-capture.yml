@@ -337,7 +337,7 @@ jobs:
         # The capture starts dynalite, the HTTP simulator and the site itself, so it needs no
         # deployment, Cognito user or HMRC credential. The AWS role above serves the narration.
         run: |
-          npx dotenv -e .env.simulator -- node scripts/site-video-capture.js \
+          npx dotenv run -q -f .env.simulator -- node scripts/site-video-capture.js \
             --script "videos/${{ needs.params.outputs.script }}.json" \
             --out "target/videos/${{ needs.params.outputs.script }}"
 

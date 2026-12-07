@@ -256,6 +256,7 @@ const RECEIPT_FIELD_FORMATTERS = { processingDate: formatDateTime, periodId: for
 // "1 year", "6 months", "1 year 6 months" or "7 days" from an ISO 8601 duration of years, months
 // and days, worded as the pass card words it; null for any other form.
 function durationWords(isoDuration, welsh) {
+  // eslint-disable-next-line security/detect-unsafe-regex -- linear: each run of digits must end in its own letter, so no two groups compete for a digit
   const match = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?$/.exec(isoDuration || "");
   if (!match || !(match[1] || match[2] || match[3])) return null;
   const [years, months, days] = [match[1], match[2], match[3]].map((value) => (value ? Number(value) : 0));

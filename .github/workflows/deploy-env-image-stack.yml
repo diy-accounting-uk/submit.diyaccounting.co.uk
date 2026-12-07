@@ -144,7 +144,7 @@ jobs:
           ./mvnw --errors clean verify -DskipTests -Dmaven.compiler.source=${{ env.JAVA_VERSION }} -Dmaven.compiler.target=${{ env.JAVA_VERSION }} \
             && cd cdk-environment \
             && cat ../.env.${{ inputs.environment-name }} \
-            && npx dotenv -e ../.env.${{ inputs.environment-name }} -- \
+            && npx dotenv run -q -f ../.env.${{ inputs.environment-name }} -- \
               npx cdk deploy \
                 ${{ inputs.stack-name }} \
                 --exclusively \

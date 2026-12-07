@@ -435,6 +435,31 @@
           }
         },
         {
+          "if": { "properties": { "action": { "const": "rest" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action"],
+            "properties": {
+              "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
+              "caption": { "type": "string" },
+              "instruction": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The step as an instruction for a reader of the guide and the how-to pages. The recording does not read it."
+              },
+              "headline": { "type": "string", "minLength": 1 },
+              "keyWord": { "type": "string", "minLength": 1 },
+              "scrollTo": {
+                "$ref": "#/definitions/target",
+                "description": "Before the step acts, scroll so this element's top edge sits a small margin below the top of the viewport, so the frame starts at it."
+              },
+              "pauseMs": { "type": "number", "minimum": 0 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
           "if": { "properties": { "action": { "const": "select" } } },
           "then": {
             "additionalProperties": false,

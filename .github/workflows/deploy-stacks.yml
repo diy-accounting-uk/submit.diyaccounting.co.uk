@@ -502,7 +502,7 @@ jobs:
           fi
           cd cdk-application
           cat ../.env.${{ inputs.environment-name }}
-          npx dotenv -e ../.env.${{ inputs.environment-name }} -- \
+          npx dotenv run -q -f ../.env.${{ inputs.environment-name }} -- \
             npx cdk deploy \
               ${{ inputs.deployment-name }}-app-ApiStack \
               ${{ inputs.deployment-name }}-app-ApiRoutesStack \
@@ -734,7 +734,7 @@ jobs:
         run: |
           set -euo pipefail
           # Load variables from the environment-specific .env file and write to web/public/submit.env
-          npx dotenv -e .env.${{ inputs.environment-name }} -- bash -c 'cat > web/public/submit.env <<EOF
+          npx dotenv run -q -f .env.${{ inputs.environment-name }} -- bash -c 'cat > web/public/submit.env <<EOF
           COGNITO_CLIENT_ID=${COGNITO_CLIENT_ID:-${{ inputs.cognito-client-id }}}
           COGNITO_BASE_URI=https://${{ inputs.environment-name }}-auth.diyaccounting.co.uk
 
@@ -861,7 +861,7 @@ jobs:
           fi
           cd cdk-application
           cat ../.env.${{ inputs.environment-name }}
-          npx dotenv -e ../.env.${{ inputs.environment-name }} -- \
+          npx dotenv run -q -f ../.env.${{ inputs.environment-name }} -- \
             npx cdk deploy \
               ${{ inputs.deployment-name }}-app-PublishStack \
               --exclusively \

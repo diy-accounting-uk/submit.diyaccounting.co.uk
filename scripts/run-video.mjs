@@ -25,7 +25,7 @@ export function buildVideoCommand(scene, lane, extraArgs = []) {
     command: "bash",
     args: [
       "-c",
-      'set -o pipefail; npx dotenv -e ".env.$0" -- node scripts/site-video-capture.js --script "videos/$1.json" "${@:2}" 2>&1 | tee "videoCapture-$0.log"',
+      'set -o pipefail; npx dotenv run -q -f ".env.$0" -- node scripts/site-video-capture.js --script "videos/$1.json" "${@:2}" 2>&1 | tee "videoCapture-$0.log"',
       lane,
       scene,
       ...extraArgs,

@@ -8,8 +8,8 @@
 # All production deps are pure JavaScript, so node_modules are architecture-portable.
 
 # Builder stage: runs natively on the build host (no QEMU emulation)
-# Uses node:22-slim instead of the Lambda image — only needs npm for dependency install.
-FROM --platform=$BUILDPLATFORM node:24-slim AS builder
+# Uses the node slim image instead of the Lambda image — only needs npm for dependency install.
+FROM --platform=$BUILDPLATFORM node:26-slim AS builder
 
 WORKDIR /build
 

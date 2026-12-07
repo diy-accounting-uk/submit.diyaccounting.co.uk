@@ -1361,7 +1361,7 @@ public class CompaniesHouseStack extends Stack {
                 props.sharedNames().companiesHouse.hmrcCtReturnPostIngestLambdaHandler);
         grantCompaniesHouseLambdaAccess(
                 this.hmrcCtReturnPostLambda, bundlesTable, region, account, props, activityBusArn, false);
-        receiptsTable.grant(this.hmrcCtReturnPostLambda, "dynamodb:PutItem");
+        receiptsTable.grant(this.hmrcCtReturnPostLambda, "dynamodb:PutItem", "dynamodb:Query");
         companiesHouseAccountsAsyncRequestsTable.grant(
                 this.hmrcCtReturnPostLambda, "dynamodb:GetItem", "dynamodb:UpdateItem");
         // Seals the filer's sub into the marker the scheduled CT600 status check reads.

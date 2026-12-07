@@ -1244,7 +1244,7 @@ export const CT600_FORM_FIELDS = [
     section: "payments",
     figure: "ownCorporationTax",
     type: "pounds-and-pence",
-    label: siteText("ch.ct600.own-corporation-tax", "Corporation tax chargeable"),
+    label: siteText("ch.ct600.own-corporation-tax", "Corporation Tax chargeable"),
     hint: siteText(
       "ch.ct600.own-corporation-tax-hint",
       "Your own working of this figure, as a check only. If it differs from box 440 by more than £5, the review stops and names both figures.",
@@ -2248,7 +2248,7 @@ export const GOING_CONCERN_ANSWERS = [
     id: "goingConcernBasisNot",
     label: siteText(
       "ch.ct600.going-concern-not",
-      "No. The directors do not regard the company as a going concern, and the accounts are prepared on another basis. Say why in the going concern statement.",
+      "No. The directors do not regard the company as a going concern, and the accounts are prepared on another basis. Say why in the going concern statement, and give that basis in the box Basis of preparation instead of going concern.",
     ),
   },
 ];
@@ -2258,7 +2258,7 @@ export const GOING_CONCERN_STATEMENT_FIELD = {
   label: siteText("ch.ct600.going-concern-statement", "Going concern statement"),
   hint: siteText(
     "ch.ct600.going-concern-statement-hint",
-    "With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it. Otherwise leave this empty, or add the judgements the directors made.",
+    "With a material uncertainty, describe it: what might stop the company continuing, and what the directors are doing about it. With No, say why the directors do not regard the company as a going concern. With Yes, you can leave this empty or add the judgements the directors made.",
   ),
 };
 

@@ -13,19 +13,17 @@
 
 // app/functions/analytics/dataQualityRun.js
 //
-// Daily job that starts one Glue Data Quality evaluation run per target table (activity_events,
-// alarm_state_changes, dora_runs). It does not wait for a run to finish: Glue runs evaluation
-// asynchronously and, with CloudWatchMetricsEnabled set, publishes
-// glue.data.quality.rules.passed/failed to the "Glue Data Quality" namespace itself, so a
+// Daily job that starts one Glue Data Quality evaluation run per target table. It does not wait
+// for a run to finish: Glue runs evaluation asynchronously and, with CloudWatchMetricsEnabled set,
+// publishes glue.data.quality.rules.passed/failed to the "Glue Data Quality" namespace itself, so a
 // CloudWatch alarm on that metric is the pass/fail signal, not this Lambda's return value.
 //
 // Every target table uses Athena partition projection, so the catalog carries no partitions and
 // Athena queries never need any. Glue Data Quality runs on Spark, which reads partitions from the
 // catalog only, so before every run this Lambda registers whatever partitions exist in S3 but are
-// missing from the catalog. activity_events, alarm_state_changes, dora_runs and cost_focus all
-// partition on a single dt=YYYY-MM-DD level, so registerPartitions dispatches on
-// config.partitionScheme. Idempotent: partitions already registered are left alone, and a
-// partition another concurrent run just created is tolerated as already-existing.
+// missing from the catalog. Every target table partitions on a single dt=YYYY-MM-DD level.
+// Idempotent: partitions already registered are left alone, and a partition another concurrent
+// run just created is tolerated as already-existing.
 
 import {
   GlueClient,
@@ -45,11 +43,9 @@ const TIMEOUT_MINUTES = 20;
 // AWS caps BatchCreatePartition at 100 partition inputs per call.
 const BATCH_CREATE_PARTITION_LIMIT = 100;
 
-// Matches a curated activity-events partition prefix, e.g.
-// "curated/activity-events/year=2026/month=08/day=29/". The S3 folder names are zero-padded
-// (projection.month.digits/projection.day.digits = "2") but the partition columns are typed as
-// plain integers, so the catalog Values below are unpadded.
-const PARTITION_PREFIX_PATTERN = /year=(\d+)\/month=(\d+)\/day=(\d+)\/$/;
+// Matches a dt partition prefix, e.g. "curated/activity-events/dt=YYYY-MM-DD/". dt is a single
+// "date"-typed partition column, so the S3 folder name is the catalog value as-is.
+const PARTITION_PREFIX_PATTERN = /dt=(\d{4}-\d{2}-\d{2})\/$/;
 
 let cachedGlueClient = null;
 let cachedS3Client = null;
@@ -67,17 +63,6 @@ function getS3Client() {
   }
   return cachedS3Client;
 }
-
-// activity_events, alarm_state_changes, dora_runs and cost_focus partition on a single
-// dt=YYYY-MM-DD level; a target not listed here defaults to year=*/month=*/day=*.
-const DT_PARTITIONED_TABLES = new Set([
-  "activity_events",
-  "alarm_state_changes",
-  "dora_runs",
-  "cost_focus",
-  "compliance_accessibility",
-  "compliance_fraud_headers",
-]);
 
 /**
  * Required environment configuration for the run, read once so a missing variable fails fast
@@ -114,12 +99,11 @@ export function readConfig() {
 
 /**
  * Merge the shared config with one target's table, ruleset and curated prefix into the shape
- * every per-table helper below expects, plus the partition scheme a dt=YYYY-MM-DD-partitioned
- * target needs instead of the year/month/day default.
+ * every per-table helper below expects.
  *
  * @param {{databaseName: string, roleArn: string, lakeBucketName: string}} sharedConfig
  * @param {{table: string, ruleset: string, curatedPrefix: string}} target
- * @returns {{databaseName: string, tableName: string, rulesetName: string, roleArn: string, lakeBucketName: string, curatedPrefix: string, partitionScheme: string}}
+ * @returns {{databaseName: string, tableName: string, rulesetName: string, roleArn: string, lakeBucketName: string, curatedPrefix: string}}
  */
 export function buildTargetConfig(sharedConfig, target) {
   return {
@@ -129,7 +113,6 @@ export function buildTargetConfig(sharedConfig, target) {
     roleArn: sharedConfig.roleArn,
     lakeBucketName: sharedConfig.lakeBucketName,
     curatedPrefix: target.curatedPrefix,
-    partitionScheme: DT_PARTITIONED_TABLES.has(target.table) ? "dt" : "year-month-day",
   };
 }
 
@@ -164,11 +147,8 @@ async function listCommonPrefixes(s3Client, bucketName, prefix) {
 }
 
 /**
- * Walks the year, then month, then day partition prefixes three levels deep under the curated
- * prefix and returns the day prefixes found, e.g.
- * "curated/activity-events/year=2026/month=08/day=29/". Three delimited
- * listings keep the request count bounded by the number of years and months actually present,
- * not by how many event files a day partition has accumulated.
+ * Lists the immediate dt=YYYY-MM-DD partition prefixes one level below `curatedPrefix` with one
+ * delimited listing.
  *
  * @param {import("@aws-sdk/client-s3").S3Client} s3Client
  * @param {string} bucketName
@@ -176,48 +156,6 @@ async function listCommonPrefixes(s3Client, bucketName, prefix) {
  * @returns {Promise<string[]>}
  */
 export async function listPartitionPrefixes(s3Client, bucketName, curatedPrefix) {
-  const dayPrefixes = [];
-  const yearPrefixes = await listCommonPrefixes(s3Client, bucketName, curatedPrefix);
-  for (const yearPrefix of yearPrefixes) {
-    const monthPrefixes = await listCommonPrefixes(s3Client, bucketName, yearPrefix);
-    for (const monthPrefix of monthPrefixes) {
-      dayPrefixes.push(...(await listCommonPrefixes(s3Client, bucketName, monthPrefix)));
-    }
-  }
-  return dayPrefixes;
-}
-
-/**
- * Parses a day partition prefix into the catalog Values (unpadded integers, matching the
- * partition columns' "integer" projection type) and the S3 location to register it under.
- *
- * @param {string} prefix
- * @returns {{values: string[], location: string}|null} null when the prefix doesn't match the
- *   expected year=/month=/day=/ shape (defensive against unrelated keys under the same table).
- */
-export function parsePartitionPrefix(prefix) {
-  const match = PARTITION_PREFIX_PATTERN.exec(prefix);
-  if (!match) return null;
-  const [, year, month, day] = match;
-  return { values: [String(Number(year)), String(Number(month)), String(Number(day))], location: prefix };
-}
-
-// Matches a curated dora-runs partition prefix, e.g. "curated/dora/dt=2026-09-08/". Unlike the
-// year/month/day scheme, dt is a single "date"-typed partition column, so the S3 folder name is
-// kept as-is rather than unpadded.
-const DT_PARTITION_PREFIX_PATTERN = /dt=(\d{4}-\d{2}-\d{2})\/$/;
-
-/**
- * Lists the immediate dt=YYYY-MM-DD partition prefixes one level below `curatedPrefix`: unlike
- * the year/month/day scheme, a table partitioned on a single dt column needs only one delimited
- * listing, not three.
- *
- * @param {import("@aws-sdk/client-s3").S3Client} s3Client
- * @param {string} bucketName
- * @param {string} curatedPrefix
- * @returns {Promise<string[]>}
- */
-export async function listDtPartitionPrefixes(s3Client, bucketName, curatedPrefix) {
   return listCommonPrefixes(s3Client, bucketName, curatedPrefix);
 }
 
@@ -229,16 +167,16 @@ export async function listDtPartitionPrefixes(s3Client, bucketName, curatedPrefi
  * @returns {{values: string[], location: string}|null} null when the prefix doesn't match the
  *   expected dt=YYYY-MM-DD/ shape.
  */
-export function parseDtPartitionPrefix(prefix) {
-  const match = DT_PARTITION_PREFIX_PATTERN.exec(prefix);
+export function parsePartitionPrefix(prefix) {
+  const match = PARTITION_PREFIX_PATTERN.exec(prefix);
   if (!match) return null;
   const [, dt] = match;
   return { values: [dt], location: prefix };
 }
 
 /**
- * Fetches every partition already registered for the table, as a set of "year/month/day" value
- * keys, so the caller can skip re-creating them.
+ * Fetches every partition already registered for the table, as a set of its Values joined by
+ * "/", so the caller can skip re-creating them.
  *
  * @param {import("@aws-sdk/client-glue").GlueClient} glueClient
  * @param {{databaseName: string, tableName: string}} config
@@ -310,24 +248,19 @@ export async function registerMissingPartitions(glueClient, config, partitions, 
 
 /**
  * Registers every partition present in S3 but missing from the catalog, for one target table.
- * `config.partitionScheme` selects the layout: "dt" for a single dt=YYYY-MM-DD level (dora_runs),
- * "year-month-day" (the default) for the three-level year=/month=/day= layout every other target
- * uses. Listing failures and registration failures both throw: a caught-and-logged failure here
+ * Listing failures and registration failures both throw: a caught-and-logged failure here
  * would let the evaluation run start over an empty (or stale) dataset without anyone noticing.
  *
- * @param {{databaseName: string, tableName: string, lakeBucketName: string, curatedPrefix: string, partitionScheme?: string}} config
+ * @param {{databaseName: string, tableName: string, lakeBucketName: string, curatedPrefix: string}} config
  * @returns {Promise<{registered: number}>}
  */
 export async function registerPartitions(config) {
   const s3Client = getS3Client();
   const glueClient = getGlueClient();
-  const isDtScheme = config.partitionScheme === "dt";
-  const listPrefixes = isDtScheme ? listDtPartitionPrefixes : listPartitionPrefixes;
-  const parsePrefix = isDtScheme ? parseDtPartitionPrefix : parsePartitionPrefix;
 
   let partitionPrefixes;
   try {
-    partitionPrefixes = await listPrefixes(s3Client, config.lakeBucketName, config.curatedPrefix);
+    partitionPrefixes = await listPartitionPrefixes(s3Client, config.lakeBucketName, config.curatedPrefix);
   } catch (error) {
     logger.error({
       message: `Failed to list curated ${config.tableName} partitions from S3`,
@@ -338,7 +271,7 @@ export async function registerPartitions(config) {
     throw error;
   }
 
-  const candidates = partitionPrefixes.map(parsePrefix).filter((candidate) => candidate !== null);
+  const candidates = partitionPrefixes.map(parsePartitionPrefix).filter((candidate) => candidate !== null);
   if (candidates.length === 0) {
     logger.info({
       message: `No curated ${config.tableName} partitions found in S3`,

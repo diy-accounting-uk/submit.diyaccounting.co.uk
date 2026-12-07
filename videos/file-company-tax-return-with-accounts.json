@@ -418,6 +418,10 @@
         },
         {
           "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
+        {
+          "action": "click",
           "target": "#declarationAccepted",
           "caption": "Tick the declaration to confirm the return is accurate.",
           "headline": "Confirm the declaration",
@@ -448,6 +452,9 @@
           "until": "#ct600Table tbody tr",
           "label": "Working out the CT600",
           "scrollTo": "#previewView"
+        },
+        {
+          "action": "rest"
         },
         {
           "action": "point",

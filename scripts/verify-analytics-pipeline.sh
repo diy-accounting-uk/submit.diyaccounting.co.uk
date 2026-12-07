@@ -15,8 +15,38 @@
 #   gh workflow run verify-analytics-pipeline.yml -f environment-name=ci
 #
 # Usage inside that role: scripts/verify-analytics-pipeline.sh [environment-name]
+#
+# scripts/verify-analytics-pipeline.sh --print-probe <environment-name> <YYYY-MM-DD> prints the S3
+# prefix and the Athena query the check uses for that day, and calls nothing.
 
 set -euo pipefail
+
+# The curated activity events table is partitioned by dt, a date: Firehose writes
+# curated/activity-events/dt=YYYY-MM-DD/ and the table projects the same dates.
+probe_partition_prefix() {
+  local day="$1"
+  echo "curated/activity-events/dt=${day}/"
+}
+
+analytics_database() {
+  local env_name="$1"
+  echo "${env_name}_env_analytics"
+}
+
+probe_event_query() {
+  local database="$1" day="$2"
+  echo "SELECT event, count(*) AS c FROM ${database}.activity_events_all WHERE dt = DATE '${day}' GROUP BY 1"
+}
+
+if [ "${1:-}" = "--print-probe" ]; then
+  if [ "$#" -ne 3 ]; then
+    echo "Usage: $0 --print-probe <environment-name> <YYYY-MM-DD>"
+    exit 1
+  fi
+  probe_partition_prefix "$3"
+  probe_event_query "$(analytics_database "$2")" "$3"
+  exit 0
+fi
 
 ENV_NAME="${1:-ci}"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -43,7 +73,7 @@ if [ -z "${LAKE_ACCOUNT}" ]; then
 fi
 LAKE="${ENV_NAME}-env-analytics-lake-${LAKE_ACCOUNT}"
 WORKGROUP="${ENV_NAME}-env-analytics"
-DATABASE="${ENV_NAME}_env_analytics"
+DATABASE="$(analytics_database "${ENV_NAME}")"
 STREAM="${ENV_NAME}-env-activity-events"
 
 echo "Environment:    ${ENV_NAME}"
@@ -80,9 +110,10 @@ echo ""
 echo "Step 2: waiting ${BUFFER_WAIT_SECONDS}s for the Firehose buffer to flush"
 sleep "${BUFFER_WAIT_SECONDS}"
 
-PARTITION="year=$(date -u +%Y)/month=$(date -u +%m)/day=$(date -u +%d)"
-echo "Listing s3://${LAKE}/curated/activity-events/${PARTITION}/"
-OBJECTS="$(aws s3 ls "s3://${LAKE}/curated/activity-events/${PARTITION}/" --recursive)"
+DAY="$(date -u +%Y-%m-%d)"
+PREFIX="$(probe_partition_prefix "${DAY}")"
+echo "Listing s3://${LAKE}/${PREFIX}"
+OBJECTS="$(aws s3 ls "s3://${LAKE}/${PREFIX}" --recursive)"
 echo "${OBJECTS}"
 if [ -z "${OBJECTS}" ]; then
   echo ""
@@ -126,11 +157,10 @@ run_athena_query() {
   aws athena get-query-results --region "${REGION}" --query-execution-id "${query_id}"
 }
 
-# Step 3: query it back. The projection columns are integers while the S3 path is zero-padded,
-# so the predicate uses unpadded numbers.
+# Step 3: query the same day's partition back.
 echo ""
 echo "Step 3: querying the event back through Athena"
-RESULTS="$(run_athena_query "SELECT event, count(*) AS c FROM ${DATABASE}.activity_events_all WHERE year=$(date -u +%Y) AND month=$(date -u +%-m) AND day=$(date -u +%-d) GROUP BY 1")"
+RESULTS="$(run_athena_query "$(probe_event_query "${DATABASE}" "${DAY}")")"
 echo "${RESULTS}"
 
 if ! printf '%s' "${RESULTS}" | grep -q "pipeline-verification"; then

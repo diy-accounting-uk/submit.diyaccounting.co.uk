@@ -183,11 +183,7 @@
         {
           "action": "fill",
           "target": "#periodStart",
-          "value": "{{register:00000003:periodStart}}",
-          "caption": "Set the period and enter the balance sheet.",
-          "instruction": "Enter the period start and end, then each balance sheet line for this year and for last year.",
-          "headline": "Period and balance sheet",
-          "keyWord": "balance"
+          "value": "{{register:00000003:periodStart}}"
         },
         {
           "action": "fill",
@@ -222,7 +218,11 @@
         {
           "action": "fill",
           "target": "#currentCapitalAndReserves",
-          "value": "4000"
+          "value": "4000",
+          "caption": "Set the period and enter the balance sheet.",
+          "instruction": "Enter the period start and end, then each balance sheet line for this year and for last year.",
+          "headline": "Period and balance sheet",
+          "keyWord": "balance"
         }
       ]
     },
@@ -248,7 +248,14 @@
           "instruction": "Enter the average number of employees, the approving director's name and the date of approval.",
           "headline": "Name the approving director",
           "keyWord": "director"
-        },
+        }
+      ]
+    },
+    {
+      "id": "statements",
+      "chapter": "Statements",
+      "still": true,
+      "steps": [
         {
           "action": "click",
           "target": "#statementSection477Exemption",
@@ -280,6 +287,10 @@
       "chapter": "Preview",
       "still": true,
       "steps": [
+        {
+          "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
         {
           "action": "click",
           "target": "#previewBtn"

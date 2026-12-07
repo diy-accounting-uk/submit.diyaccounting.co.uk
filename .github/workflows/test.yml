@@ -269,10 +269,10 @@ jobs:
             # no-unsanitized/* (web/public HTML inline scripts and JS) is tracked as its own
             # ratchet below, separately from every other rule, so a fix there can never mask
             # a new finding from an unrelated rule anywhere else in the repository.
-            errors=$(printf '%s' "$eslint_json" | jq '[.[].messages[] | select(.severity == 2) | select(.ruleId | startswith("no-unsanitized/") | not)] | length')
-            warnings=$(printf '%s' "$eslint_json" | jq '[.[].messages[] | select(.severity == 1) | select(.ruleId | startswith("no-unsanitized/") | not)] | length')
-            unsanitized_errors=$(printf '%s' "$eslint_json" | jq '[.[].messages[] | select(.severity == 2) | select(.ruleId | startswith("no-unsanitized/"))] | length')
-            unsanitized_warnings=$(printf '%s' "$eslint_json" | jq '[.[].messages[] | select(.severity == 1) | select(.ruleId | startswith("no-unsanitized/"))] | length')
+            errors=$(printf '%s' "$eslint_json" | jq '[.[].messages[] | select(.severity == 2) | select((.ruleId // "") | startswith("no-unsanitized/") | not)] | length')
+            warnings=$(printf '%s' "$eslint_json" | jq '[.[].messages[] | select(.severity == 1) | select((.ruleId // "") | startswith("no-unsanitized/") | not)] | length')
+            unsanitized_errors=$(printf '%s' "$eslint_json" | jq '[.[].messages[] | select(.severity == 2) | select((.ruleId // "") | startswith("no-unsanitized/"))] | length')
+            unsanitized_warnings=$(printf '%s' "$eslint_json" | jq '[.[].messages[] | select(.severity == 1) | select((.ruleId // "") | startswith("no-unsanitized/"))] | length')
             echo "eslint reports ${errors} error(s) and ${warnings} warning(s) across the repository, plus ${unsanitized_errors} no-unsanitized error(s) and ${unsanitized_warnings} no-unsanitized warning(s) in web/public." >> "$GITHUB_STEP_SUMMARY"
             echo "ran=true" >> "$GITHUB_OUTPUT"
             echo "errors=${errors}" >> "$GITHUB_OUTPUT"

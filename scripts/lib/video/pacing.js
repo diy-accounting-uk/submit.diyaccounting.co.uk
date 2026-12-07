@@ -26,6 +26,7 @@ const STEP_GROUP = {
   goto: 3,
   click: 2,
   point: 2,
+  rest: 2,
   type: 2,
   fill: 2,
   press: 2,

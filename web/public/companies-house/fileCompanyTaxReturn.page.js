@@ -2779,19 +2779,19 @@ function renderReview(preview) {
   element("singleReview").hidden = long;
   element("longReviews").hidden = !long;
   element("longReviews").replaceChildren();
-  if (long) {
-    renderLongReviews(preview, values);
-    element("previewIxbrl").textContent = preview.returns.map((part) => part.computationsIxbrl).join("\n");
-    return;
-  }
   const due = element("singleReviewDue");
-  due.hidden = !isIsoDate(values.periodEnd);
+  due.hidden = long || !isIsoDate(values.periodEnd);
   due.textContent = due.hidden
     ? ""
     : siteText("ch.ct.long-due", "Tax is due on {tax}. The return is due on {return}.", {
         tax: longDateText(taxDueDate(values.periodEnd)),
         return: longDateText(returnDueDate(values.periodEnd)),
       });
+  if (long) {
+    renderLongReviews(preview, values);
+    element("previewIxbrl").textContent = preview.returns.map((part) => part.computationsIxbrl).join("\n");
+    return;
+  }
   element("ct600Record").replaceChildren(...recordNodes(ct600ReviewRecord(preview.boxes, values, 1, "", "ct600Table")));
   element("computationsTable")
     .querySelector("tbody")
@@ -2860,7 +2860,7 @@ function renderLongReviews(preview, values) {
       ),
       create(
         "p",
-        { class: "hint" },
+        { class: "review-due" },
         siteText("ch.ct.long-due", "Tax is due on {tax}. The return is due on {return}.", {
           tax: longDateText(part.taxDueDate),
           return: longDateText(part.returnDueDate),

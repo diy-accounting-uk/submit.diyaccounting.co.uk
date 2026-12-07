@@ -5,7 +5,7 @@
 // @capability CH-26 Build, validate and file the Companies House forms' test submissions
 // - **Use when:** a Companies House form filed through the shared filing route needs its test submissions validated, or filed on the Companies House test service for the XML team.
 // - **Does:** companies-house-test-submissions.mjs holds the test cases of each form kind. For each case it builds the body with the form's own request check and builder, wraps it in the GovTalk envelope with the test flag and a unique submission number, and validates the body against the form's schema and the whole envelope against the envelope, FormSubmission and form schemas. With --file it files each case through Submit's own filing route and polls the answer through Submit's own poll; with --measure-lag it then reads the company's filing history through Submit's lookup every 30 seconds and writes the minutes until the filing shows. It writes one JSON line a case to the path given, which must be outside the repository.
-// - **Run:** `node scripts/companies-house-test-submissions.mjs --out /tmp/test-submissions.jsonl`; `npx dotenv -e .env.ci -- node scripts/companies-house-test-submissions.mjs --file --user-sub <sub> --auth-code <code> --out <path> [--measure-lag]`
+// - **Run:** `node scripts/companies-house-test-submissions.mjs --out /tmp/test-submissions.jsonl`; `npx dotenv run -q -f .env.ci -- node scripts/companies-house-test-submissions.mjs --file --user-sub <sub> --auth-code <code> --out <path> [--measure-lag]`
 // - **Entry:** `scripts/companies-house-test-submissions.mjs:testSubmissionCases`; `scripts/companies-house-test-submissions.mjs:buildTestSubmission`; `scripts/companies-house-test-submissions.mjs:validateTestSubmission`
 // - **Files:** scripts/companies-house-test-submissions.mjs, app/unit-tests/scripts/companiesHouseTestSubmissions.test.js
 // - **Keywords:** companies house, xml gateway, test submission, test flag, GatewayTest, schema validation, form filing, register lag
@@ -26,7 +26,7 @@
  *     (app/services/companiesHouseSubmissionStatus.js) to an answer
  *
  * --file runs with the environment of the Submit deployment it files through (for example
- * `npx dotenv -e .env.ci --`), with AWS credentials that reach that deployment's tables and
+ * `npx dotenv run -q -f .env.ci --`), with AWS credentials that reach that deployment's tables and
  * secrets, and with COMPANIES_HOUSE_GATEWAY_TEST=true, which the script requires. --user-sub names
  * the Submit account the filings are made under; it needs the bundle the forms' activities ask for.
  * A form with a fee (the change of name) is skipped unless --include-fee-forms is given, because

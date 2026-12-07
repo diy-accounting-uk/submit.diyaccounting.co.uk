@@ -39,6 +39,7 @@ import { passMayGrantBundle, passGrantsOnlyToOperators } from "../../services/pa
 
 const logger = createLogger({ source: "app/functions/account/passAdminPost.js" });
 
+// eslint-disable-next-line security/detect-unsafe-regex -- linear: each run of digits must end in its own letter, so no two groups compete for a digit
 const ISO_DURATION = /^P(?=\d)(?:\d+Y)?(?:\d+M)?(?:\d+D)?$/;
 const LONGEST_DURATION = "P100Y";
 

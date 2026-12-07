@@ -33,9 +33,9 @@ import software.amazon.awscdk.services.lambda.IFunction;
 /**
  * Adds Lambda routes to one HTTP API from inside a given stack. ApiStack and ApiRoutesStack each
  * hold one of these, so the API's routes, integrations and invoke permissions are split across two
- * CloudFormation stacks, each under the 500-resource limit. An authoriser is created in the stack
- * whose routes bind it, so each stack carries its own copy; {@code idPrefix} keeps their names
- * distinct on the shared API.
+ * CloudFormation stacks, each under the 500-resource limit. Each instance binds its own authorisers,
+ * and a route binds an authoriser on the API construct, so every copy is created in ApiStack, which
+ * holds the API; {@code idPrefix} keeps their names distinct on the shared API.
  */
 final class ApiRoutes {
 

@@ -33,7 +33,6 @@
 
 .legal code {
   background: var(--c-canvas);
-  padding: 0 var(--space-1);
 }
 
 .legal-contents {
@@ -98,4 +97,17 @@
 .legal li > a:only-child {
   display: inline-block;
   padding: var(--space-1) 2px;
+}
+
+/* Outside the contents list the link stays inline: its words sit on their line, level with the other
+   cells of a table row, and a long link wraps with the sentence. The top and bottom padding still
+   widen the tap target, repeated on each line the link wraps onto; no side padding, so the words
+   and full stop around the link keep their normal spacing. */
+.legal table td a,
+.legal li > a:only-child:not(.legal-contents *) {
+  display: inline;
+  padding-left: 0;
+  padding-right: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
