@@ -277,6 +277,7 @@ COST8 done before it; then COST7f after the proof.
 - Do: remove the retired bucket, so prod's deploy empties and deletes
   `prod-env-analytics-lake-972912397388`; remove `retiredLakeBucketName`, the `copy lake` job, its
   script and its entry in `ENV_JOBS_READ_BY_APP_STACKS`.
+- The operator approved the removal on 2026-12-07: the session runs it when the Proof section holds.
 - Gates: `./mvnw clean verify`, `npx prettier --check` on the workflows.
 
 ## Proof
