@@ -194,7 +194,7 @@ class SelfDestructStackTest {
                 .orElseThrow();
 
         assertTrue(
-                ((List<String>) statement.get("Action")).contains("cloudformation:DescribeStackResources"),
+                ((List<String>) statement.get("Action")).contains("cloudformation:ListStackResources"),
                 "the self-destruct role must read the API stack's resources to leave that stack's own "
                         + "authorizers to the stack delete");
     }

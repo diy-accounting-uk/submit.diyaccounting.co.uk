@@ -19,7 +19,8 @@ let stackUpdateTimes = {};
 let stackOutputs = {};
 const deleteOrder = [];
 // A stack's AWS::ApiGatewayV2::Authorizer physical ids, by name, the stacks whose resources were
-// read, and whether reading them fails.
+// read (once per page), and whether reading them fails. Each page holds one authorizer after the
+// stage, so a stack with more than one authorizer answers more than one page.
 let stackAuthorizerIds = {};
 const describedResourceStackNames = [];
 let stackResourcesFail = false;
@@ -37,17 +38,19 @@ class MockCFClient {
         Stacks: [{ StackStatus: status, Outputs: stackOutputs[name] ?? [], LastUpdatedTime: stackUpdateTimes[name] ?? new Date() }],
       };
     }
-    if (cmd.constructor.name === "DescribeStackResourcesCommand") {
+    if (cmd.constructor.name === "ListStackResourcesCommand") {
       describedResourceStackNames.push(name);
-      if (stackResourcesFail) throw new Error("not authorized to perform: cloudformation:DescribeStackResources");
+      if (stackResourcesFail) throw new Error("not authorized to perform: cloudformation:ListStackResources");
+      const authorizerIds = stackAuthorizerIds[name] ?? [];
+      const page = Number(cmd.input.NextToken ?? 0);
       return {
-        StackResources: [
-          { ResourceType: "AWS::ApiGateway::Stage", PhysicalResourceId: "stage1" },
-          ...(stackAuthorizerIds[name] ?? []).map((PhysicalResourceId) => ({
-            ResourceType: "AWS::ApiGatewayV2::Authorizer",
-            PhysicalResourceId,
-          })),
+        StackResourceSummaries: [
+          ...(page === 0 ? [{ ResourceType: "AWS::ApiGateway::Stage", PhysicalResourceId: "stage1" }] : []),
+          ...authorizerIds
+            .slice(page, page + 1)
+            .map((PhysicalResourceId) => ({ ResourceType: "AWS::ApiGatewayV2::Authorizer", PhysicalResourceId })),
         ],
+        ...(page + 1 < authorizerIds.length ? { NextToken: String(page + 1) } : {}),
       };
     }
     if (cmd.constructor.name === "DeleteStackCommand") {
@@ -69,7 +72,7 @@ vi.mock("@aws-sdk/client-cloudformation", () => {
       this.input = input;
     }
   };
-  const DescribeStackResourcesCommand = class DescribeStackResourcesCommand {
+  const ListStackResourcesCommand = class ListStackResourcesCommand {
     constructor(input) {
       this.input = input;
     }
@@ -78,7 +81,7 @@ vi.mock("@aws-sdk/client-cloudformation", () => {
     CloudFormationClient: MockCFClient,
     DescribeStacksCommand,
     DeleteStackCommand,
-    DescribeStackResourcesCommand,
+    ListStackResourcesCommand,
   };
 });
 
@@ -825,7 +828,19 @@ describe("functions/infra/selfDestruct", () => {
       "authorizer:abc123api:auth2",
       "stack:api",
     ]);
-    expect(describedResourceStackNames).toEqual(["api"]);
+    expect(describedResourceStackNames).toEqual(["api", "api"]);
+  });
+
+  it("leaves an authorizer the API stack owns when it is on a later page of the stack's resources", async () => {
+    stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
+    apiAuthorizerIds = ["own1", "own2", "own3", "auth1"];
+    stackAuthorizerIds = { api: ["own1", "own2", "own3"] };
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"] };
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    expect(res.statusCode).toBe(200);
+    expect(describedResourceStackNames).toEqual(["api", "api", "api"]);
+    expect(deleteOrder).toEqual(["authorizer:abc123api:auth1", "stack:api"]);
   });
 
   it("leaves every authorizer to the stack delete when the API stack's resources cannot be read, and still deletes the routes", async () => {

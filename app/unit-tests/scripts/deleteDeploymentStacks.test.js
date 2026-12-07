@@ -39,7 +39,7 @@ const PHASE_4 = [
 // (None when empty). The API's routes are STUB_ROUTES and its authorizers STUB_AUTHORIZERS (space
 // separated); delete-route and delete-authorizer log their verb with the id and the API id, and fail
 // for an id in STUB_ROUTE_FAILS or STUB_AUTHORIZER_FAILS. delete-api logs delete-api with the API id.
-// describe-stack-resources answers STUB_STACK_AUTHORIZERS, the physical ids of the stack's own
+// list-stack-resources answers STUB_STACK_AUTHORIZERS, the physical ids of the stack's own
 // authorizers, and fails when STUB_STACK_RESOURCES_FAIL is set.
 const STUB = `#!/bin/bash
 args=("$@")
@@ -62,8 +62,8 @@ if [ "$1" = apigatewayv2 ] && [ "$2" = delete-authorizer ]; then
 fi
 [ "$1" = cloudformation ] || exit 0
 case "$2" in
-  describe-stack-resources)
-    log describe-resources "$(flag --stack-name)"
+  list-stack-resources)
+    log list-resources "$(flag --stack-name)"
     [ -n "$STUB_STACK_RESOURCES_FAIL" ] && exit 255
     echo "\${STUB_STACK_AUTHORIZERS}"
     ;;
@@ -296,9 +296,9 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     expect(stdout).toContain(`Leaving HTTP API abc123api to the ${PREFIX}ApiStack delete`);
   });
 
-  test("ApiStack's own authorizers are read from its stack resources", () => {
+  test("ApiStack's own authorizers are read from every page of its stack resources", () => {
     const { calls } = runScript({ STUB_API_ID: "abc123api", STUB_AUTHORIZERS: "own1", STUB_STACK_AUTHORIZERS: "own1" });
-    expect(calls.filter((call) => call.verb === "describe-resources").map((call) => call.stack)).toEqual([`${PREFIX}ApiStack`]);
+    expect(calls.filter((call) => call.verb === "list-resources").map((call) => call.stack)).toEqual([`${PREFIX}ApiStack`]);
     expect(calls.some((call) => call.verb === "delete-authorizer")).toBe(false);
   });
 

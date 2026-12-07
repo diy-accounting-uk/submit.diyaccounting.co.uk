@@ -801,15 +801,21 @@ async function deleteHttpApiRoutesAndAuthorizers(apiId, apiStackName) {
   console.log(`Leaving HTTP API ${apiId} to the ${apiStackName} delete`);
 }
 
+// ListStackResources, page by page: DescribeStackResources answers only a stack's first 100
+// resources, and the API stack holds several hundred.
 async function authorizerIdsOfStack(stackName) {
   const cfClient = await getCloudFormationClient();
-  const { DescribeStackResourcesCommand } = await import("@aws-sdk/client-cloudformation");
-  const response = await cfClient.send(new DescribeStackResourcesCommand({ StackName: stackName }));
-  return new Set(
-    (response.StackResources || [])
-      .filter((resource) => resource.ResourceType === "AWS::ApiGatewayV2::Authorizer")
-      .map((resource) => resource.PhysicalResourceId),
-  );
+  const { ListStackResourcesCommand } = await import("@aws-sdk/client-cloudformation");
+  const ids = new Set();
+  let nextToken;
+  do {
+    const response = await cfClient.send(new ListStackResourcesCommand({ StackName: stackName, NextToken: nextToken }));
+    for (const resource of response.StackResourceSummaries || []) {
+      if (resource.ResourceType === "AWS::ApiGatewayV2::Authorizer") ids.add(resource.PhysicalResourceId);
+    }
+    nextToken = response.NextToken;
+  } while (nextToken);
+  return ids;
 }
 
 async function allItems(apigwClient, Command, input) {

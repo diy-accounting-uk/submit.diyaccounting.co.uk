@@ -85,7 +85,8 @@ delete_stack_in_region() {
 # an authorizer whose API is gone fails with InternalFailure. The stack's own authorizers are not
 # deleted here because CloudFormation sometimes fails the delete of an authorizer that is already
 # gone. The other authorizers are ApiRoutesStack's, which sit on the API and outlive that stack;
-# describe-stack-resources tells the two apart, and when it cannot be read every authorizer is left
+# list-stack-resources tells the two apart (describe-stack-resources answers only a stack's first
+# 100 resources, and ApiStack holds several hundred), and when it cannot be read every authorizer is left
 # to the stack delete, which removes them with the API. A failed delete is logged and left to the
 # stack delete. A stack that is gone or names no API is left to the stack delete.
 delete_http_api_routes_and_authorizers_of_stack() {
@@ -110,8 +111,8 @@ delete_http_api_routes_and_authorizers_of_stack() {
       echo "  The route $ROUTE_ID did not delete; the stack delete removes it"
     fi
   done
-  if ! STACK_AUTHORIZERS=$(aws cloudformation describe-stack-resources --stack-name "$STACK" --region "$REGION" \
-    --query "StackResources[?ResourceType=='AWS::ApiGatewayV2::Authorizer'].PhysicalResourceId" --output text); then
+  if ! STACK_AUTHORIZERS=$(aws cloudformation list-stack-resources --stack-name "$STACK" --region "$REGION" \
+    --query "StackResourceSummaries[?ResourceType=='AWS::ApiGatewayV2::Authorizer'].PhysicalResourceId" --output text); then
     echo "  The resources of $STACK could not be listed; the stack delete removes every authorizer of HTTP API $API_ID"
     return 0
   fi
