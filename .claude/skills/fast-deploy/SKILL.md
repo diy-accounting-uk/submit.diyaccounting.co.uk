@@ -33,7 +33,7 @@ below high. High confidence needs all of these:
 
 Missing any one, fast deploy first. A failure that only shows against HMRC's or Companies
 House's sandbox is iterated against the local proxy variant first (`npm run start:proxy`,
-`npx dotenv -e .env.proxy -- ...`); fast deploy is for what only a deployed set shows
+`npx dotenv run -q -f .env.proxy -- ...`); fast deploy is for what only a deployed set shows
 (CloudFront, API Gateway, Lambda runtime, IAM at run time).
 
 ## Authority

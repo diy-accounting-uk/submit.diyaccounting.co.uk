@@ -435,7 +435,7 @@ jobs:
           # watchdog fails the step when one resource sits in progress with no physical id.
           STALL_MARKER="$RUNNER_TEMP/stack-stall-marker"
           rm -f "$STALL_MARKER"
-          setsid npx dotenv -e ../.env.${{ needs.names.outputs.environment-name }} -- \
+          setsid npx dotenv run -q -f ../.env.${{ needs.names.outputs.environment-name }} -- \
             npx cdk deploy \
               ${{ needs.params.outputs.stackName }} \
               ${{ inputs.exclusively == 'true' && '--exclusively' || '' }} \

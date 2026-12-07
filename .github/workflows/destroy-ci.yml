@@ -971,7 +971,7 @@ jobs:
         if: ${{ !cancelled() && steps.confirm-stacks.outcome == 'success' && steps.hold-slot.outputs.held != 'false' }}
         run: |
           cd cdk-application && \
-            npx dotenv -e ../.env.ci -- \
+            npx dotenv run -q -f ../.env.ci -- \
               npx cdk destroy \
               --all \
               --force \
