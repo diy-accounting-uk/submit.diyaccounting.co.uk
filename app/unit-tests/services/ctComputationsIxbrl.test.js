@@ -17,7 +17,7 @@ import {
   CT_COMP_ENTRY_POINT,
   CT_COMP_NAMESPACE,
 } from "@app/services/ctComputationsIxbrl.js";
-import { parseXmlDocument } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 
 const BOOK_DIRECTORY = join(process.cwd(), "fixtures", "diya-gl", "precision-code-ltd");
 

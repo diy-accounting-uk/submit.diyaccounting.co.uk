@@ -16,7 +16,7 @@ import {
   inAccountsLanguage,
   readDocumentLanguage,
 } from "@app/services/accountsLanguage.js";
-import { parseXmlDocument } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 import { ixbrlStructureProblems } from "@app/lib/ixbrlStructure.js";
 import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxbrl.js";
 import {

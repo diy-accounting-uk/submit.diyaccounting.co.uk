@@ -1993,7 +1993,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Use when:** code must build or read XML Gateway GovTalk envelopes without XML injection risk.
 - **Does:** xmlDom.js wraps the xmldom library with guards against XXE and billion-laughs attacks. The XML Gateway client uses it to build and read GovTalk envelopes.
 - **Run:** no command; see Does and Entry
-- **Entry:** `app/lib/xmlDom.js:parseXmlDocument`
+- **Entry:** `app/lib/xmlDom.js:withXmlDocument`; `app/lib/xmlDom.js:readXmlDocument`; `app/lib/xmlDom.js:openXmlDocument`
 - **Files:** app/lib/xmlDom.js
 - **Keywords:** xml, xxe, billion laughs, govtalk, xml gateway, xmldom, safe parsing
 - **Related:** CH-08, CH-10

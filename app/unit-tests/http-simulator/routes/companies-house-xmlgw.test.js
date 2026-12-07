@@ -25,7 +25,8 @@ import { getCompany, resetCompanyFixtures } from "@app/http-simulator/scenarios/
 import { nextReferenceDate } from "../../../../web/public/lib/accounting-reference-period.js";
 import { buildPscStatementNotificationBody, buildPscStatementWithdrawalBody } from "@app/services/companiesHousePscStatementXml.js";
 import { buildMicroEntityAccounts } from "@app/services/microEntityAccountsIxbrl.js";
-import { parseXmlDocument, firstElementText, allElements } from "@app/lib/xmlDom.js";
+import { firstElementText, allElements } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 import { buildTestSubmission, testSubmissionCases } from "../../../../scripts/companies-house-test-submissions.mjs";
 import { registerDates, registerCompany, addDays, addMonths } from "@app/http-simulator/fixtures/register.js";
 import { accountsDueNineMonthsAfter } from "../../../../web/public/lib/accounting-reference-period.js";

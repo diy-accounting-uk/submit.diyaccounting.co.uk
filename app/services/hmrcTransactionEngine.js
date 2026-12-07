@@ -12,7 +12,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { createLogger } from "../lib/logger.js";
 import { fetchWithTimeout, normalizeHeaders, DEFAULT_TIMEOUTS } from "../lib/httpFetch.js";
 import { callActorClass, integrationApiForGovTalk, recordedFetch } from "../lib/integrationCalls.js";
-import { parseXmlDocument, firstElementText, firstElement, allElements, escapeXmlText } from "../lib/xmlDom.js";
+import { withXmlDocument, firstElementText, firstElement, allElements, escapeXmlText } from "../lib/xmlDom.js";
 import { parseXmlTree, canonicaliseElement, childElement, localName } from "../lib/xmlCanonical.js";
 
 const logger = createLogger({ source: "app/services/hmrcTransactionEngine.js" });
@@ -255,7 +255,10 @@ function buildFollowOnMessage({ correlationId, gatewayTest, messageClass, qualif
  * }}
  */
 export function parseTransactionEngineResponse(xml) {
-  const document = parseXmlDocument(xml.replace(/^\s*<\?xml[^?]*\?>/, ""));
+  return withXmlDocument(xml.replace(/^\s*<\?xml[^?]*\?>/, ""), transactionEngineResponseFields);
+}
+
+function transactionEngineResponseFields(document) {
   const responseEndPointElement = firstElement(document, "ResponseEndPoint");
   const pollInterval = responseEndPointElement?.getAttribute("PollInterval");
   const errorsElement = firstElement(document, "GovTalkErrors");

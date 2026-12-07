@@ -18,7 +18,7 @@ import {
   profitAndLossProblems,
   fixedAssetNoteNetBookValue,
 } from "../../app/services/smallCompanyAccountsIxbrl.js";
-import { parseXmlDocument } from "../../app/lib/xmlDom.js";
+import { parseXmlDocument } from "../../app/test-helpers/xmlDocument.js";
 import { deriveSmallCompanyAccounts } from "../lib/accounts-tools.js";
 import { createSession, openBook } from "../lib/book-tools.js";
 import { TOOLS } from "../lib/server.js";

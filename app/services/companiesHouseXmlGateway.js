@@ -14,7 +14,7 @@ import { DEFAULT_TIMEOUTS } from "../lib/httpFetch.js";
 import { sendXmlToCompaniesHouse } from "./companiesHouseSend.js";
 import { readSecret } from "../lib/cachedSecret.js";
 import { executeDynamoDbCommand } from "../lib/dynamoDbClient.js";
-import { parseXmlDocument, firstElementText, firstElement, allElements, escapeXmlText } from "../lib/xmlDom.js";
+import { withXmlDocument, firstElementText, firstElement, allElements, escapeXmlText } from "../lib/xmlDom.js";
 
 const logger = createLogger({ source: "app/services/companiesHouseXmlGateway.js" });
 
@@ -536,8 +536,10 @@ export function isNotYetIndexedError(error) {
  * }}
  */
 export function parseGatewayResponse(xml) {
-  const document = parseXmlDocument(xml);
+  return withXmlDocument(xml, gatewayResponseFields);
+}
 
+function gatewayResponseFields(document) {
   const responseEndPoint = firstElement(document, "ResponseEndPoint");
   const pollIntervalAttribute = responseEndPoint ? responseEndPoint.getAttribute("PollInterval") : undefined;
 
@@ -717,7 +719,10 @@ function parseShareholdingElement(shareholdingElement) {
  *   GovTalkErrors-only response; the caller reads parseGatewayResponse()'s errors for that case)
  */
 export function parseCompanyDataResponse(xml) {
-  const document = parseXmlDocument(xml);
+  return withXmlDocument(xml, companyDataFields);
+}
+
+function companyDataFields(document) {
   const companyDataElement = firstElement(document, "CompanyData");
   if (!companyDataElement) {
     return undefined;
@@ -756,7 +761,10 @@ export function parseCompanyDataResponse(xml) {
  *   undefined when the response carries no PaymentPeriods element
  */
 export function parsePaymentPeriodsResponse(xml) {
-  const document = parseXmlDocument(xml);
+  return withXmlDocument(xml, paymentPeriodsFields);
+}
+
+function paymentPeriodsFields(document) {
   const paymentPeriodsElement = firstElement(document, "PaymentPeriods");
   if (!paymentPeriodsElement) {
     return undefined;

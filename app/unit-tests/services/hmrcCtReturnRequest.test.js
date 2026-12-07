@@ -14,7 +14,8 @@ import {
   buildLongPeriodReturnDocuments,
   boxesThatDiffer,
 } from "@app/services/hmrcCtReturnRequest.js";
-import { parseXmlDocument, firstElementText } from "@app/lib/xmlDom.js";
+import { firstElementText } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 
 let baseBody;
 

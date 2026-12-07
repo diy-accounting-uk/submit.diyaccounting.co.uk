@@ -14,7 +14,7 @@
 // selectConfirmationStatementSchema() reads each officer's identity_verification_details and picks
 // the schema for the company's current state.
 
-import { parseXmlDocument, allElements, escapeXmlText } from "../lib/xmlDom.js";
+import { withXmlDocument, allElements, escapeXmlText } from "../lib/xmlDom.js";
 import { isValidCompaniesHousePersonalCode } from "./companiesHouseApi.js";
 import { isValidIsoDate } from "../lib/hmrcValidation.js";
 
@@ -88,7 +88,10 @@ function directChildren(element, wantedLocalName) {
  * @returns {string[]}
  */
 export function readConfirmationStatementElementOrder(xsdXml, rootElementName = "ConfirmationAndVerificationStatement") {
-  const document = parseXmlDocument(xsdXml);
+  return withXmlDocument(xsdXml, (document) => confirmationStatementElementOrder(document, rootElementName));
+}
+
+function confirmationStatementElementOrder(document, rootElementName) {
   const rootElement = allElements(document, "xs:element").find((element) => element.getAttribute("name") === rootElementName);
   if (!rootElement) {
     throw new Error(`${rootElementName} element not found in schema`);
@@ -107,7 +110,10 @@ export function readConfirmationStatementElementOrder(xsdXml, rootElementName = 
  * @param {string[]} [elementOrder] - defaults to CONFIRMATION_STATEMENT_ELEMENT_ORDER
  */
 export function assertConfirmationStatementElementOrder(bodyXml, elementOrder = CONFIRMATION_STATEMENT_ELEMENT_ORDER) {
-  const document = parseXmlDocument(bodyXml);
+  withXmlDocument(bodyXml, (document) => assertElementOrder(document, elementOrder));
+}
+
+function assertElementOrder(document, elementOrder) {
   const root = document.documentElement;
   let lastIndex = -1;
   for (const child of Array.from(root.children)) {

@@ -26,7 +26,8 @@ import {
   buildDataRequest,
   findHeldSubmission,
 } from "@app/services/hmrcTransactionEngine.js";
-import { parseXmlDocument, firstElementText, firstElement } from "@app/lib/xmlDom.js";
+import { firstElementText, firstElement } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 
 const FIXTURES = join(process.cwd(), "fixtures", "hmrc-transaction-engine");
 const fixture = (name) => readFileSync(join(FIXTURES, name), "utf8");

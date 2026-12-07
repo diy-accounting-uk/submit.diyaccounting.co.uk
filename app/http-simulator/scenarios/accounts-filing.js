@@ -7,7 +7,7 @@
 // pollStatus, so the route file only has to translate the outcome into a GovTalk envelope.
 
 import { createHash } from "crypto";
-import { parseXmlDocument, allElements } from "../../lib/xmlDom.js";
+import { withXmlDocument, allElements, XmlParseError } from "../../lib/xmlDom.js";
 
 // Fixed test presenter credentials for the simulator, standing in for the real ones Companies
 // House issues by email. Every caller against the simulator authenticates with these.
@@ -101,17 +101,21 @@ export const REVISION_BY_REPLACEMENT_CONCEPTS = [
  * @returns {boolean}
  */
 export function breaksRevisedAccountsRule(ixbrl) {
-  let document;
+  let facts;
   try {
-    document = parseXmlDocument(ixbrl);
-  } catch {
-    return false;
+    facts = withXmlDocument(ixbrl, accountsFacts);
+  } catch (error) {
+    if (error instanceof XmlParseError) return false;
+    throw error;
   }
-  const facts = allElements(document, "ix:nonNumeric").map((fact) => ({ name: fact.getAttribute("name"), text: fact.textContent.trim() }));
   if (!facts.some((fact) => fact.name === REVISED_FLAG_CONCEPT && fact.text === "true")) return false;
   const nonEmptyFacts = new Set(facts.filter((fact) => fact.text !== "").map((fact) => fact.name));
   if (nonEmptyFacts.has(SUPPLEMENTARY_NOTE_CONCEPT)) return false;
   return !REVISION_BY_REPLACEMENT_CONCEPTS.every((concept) => nonEmptyFacts.has(concept));
+}
+
+function accountsFacts(document) {
+  return allElements(document, "ix:nonNumeric").map((fact) => ({ name: fact.getAttribute("name"), text: fact.textContent.trim() }));
 }
 
 // A presenter poll answers at most this many completed submissions (TIS v5.3, section 2.5).

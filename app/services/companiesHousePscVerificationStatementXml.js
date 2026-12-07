@@ -12,7 +12,7 @@
 // separately for each director who is also a PSC, after the confirmation statement, inside the
 // window starting the day after the review date.
 
-import { parseXmlDocument, firstElement, allElements, escapeXmlText } from "../lib/xmlDom.js";
+import { withXmlDocument, firstElement, allElements, escapeXmlText } from "../lib/xmlDom.js";
 import { isValidCompaniesHousePersonalCode } from "./companiesHouseApi.js";
 
 function localName(element) {
@@ -37,8 +37,10 @@ function findComplexType(document, name) {
  * @returns {string[]}
  */
 export function readPscVerificationIndividualElementOrder(pscBaseTypesXsdXml) {
-  const document = parseXmlDocument(pscBaseTypesXsdXml);
+  return withXmlDocument(pscBaseTypesXsdXml, pscVerificationIndividualElementOrder);
+}
 
+function pscVerificationIndividualElementOrder(document) {
   const identificationType = findComplexType(document, "PSCIdentificationType");
   if (!identificationType) {
     throw new Error("PSCIdentificationType complex type not found in schema");
@@ -79,7 +81,10 @@ export const PSC_VERIFICATION_INDIVIDUAL_ELEMENT_ORDER = ["Title", "Surname", "F
  * @param {string[]} [elementOrder] - defaults to PSC_VERIFICATION_INDIVIDUAL_ELEMENT_ORDER
  */
 export function assertPscVerificationStatementElementOrder(bodyXml, elementOrder = PSC_VERIFICATION_INDIVIDUAL_ELEMENT_ORDER) {
-  const document = parseXmlDocument(bodyXml);
+  withXmlDocument(bodyXml, (document) => assertIndividualElementOrder(document, elementOrder));
+}
+
+function assertIndividualElementOrder(document, elementOrder) {
   const individual = firstElement(document, "Individual");
   if (!individual) {
     throw new Error("Individual element not found in PSC verification statement body");

@@ -27,7 +27,7 @@ import {
   Ct600RefusedError,
 } from "@app/services/ct600Figures.js";
 import { deriveLongPeriodReturns } from "@app/services/ct600LongPeriod.js";
-import { parseXmlDocument } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 
 const BOOK_DIRECTORY = join(process.cwd(), "fixtures", "diya-gl", "precision-code-ltd");
 const CT600_SCHEMA = join(process.cwd(), "fixtures", "hmrc-ct600", "CT-2014-v1-994.xsd");
