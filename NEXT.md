@@ -67,8 +67,6 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 ## Machine-ask
 
-- [ ] **PII12c. Record the support mailbox's Google Workspace data region.** Every other "to confirm" item of the Article 30 record and the security governance set is settled (private 68c3e96), except R7's payroll identity data, which PII13 settles when payroll stores it. The support mailbox is Google Workspace (five Google MX hosts); its data region (US, Europe or no preference) is the Admin console's Data, Compliance, Data regions setting, which no code, DNS or AWS read shows. Read it (the operator names it, or a session reads it in the operator's Chrome with the operator's go) and write it into `../private.diyaccounting.co.uk/ico/RECORDS_OF_PROCESSING.md` and `engineering/security-governance/SUPPLIER_REGISTER.md`. **Source**: PII12 (QY-02c, QY-04), 2026-12-01. **Owner**: Operator (the setting), Claude Code (the record). **Model**: Haiku. **Size**: 0 files here, 2 in private. **Repository**: private. **Wave set**: cascade beside.
-
 ## Human-driven
 
 ## Blocked
