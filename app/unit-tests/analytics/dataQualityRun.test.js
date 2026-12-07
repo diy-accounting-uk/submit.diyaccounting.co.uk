@@ -67,8 +67,6 @@ const {
   buildEvaluationRunParams,
   listPartitionPrefixes,
   parsePartitionPrefix,
-  listDtPartitionPrefixes,
-  parseDtPartitionPrefix,
   listRegisteredPartitionKeys,
   registerMissingPartitions,
   registerPartitions,
@@ -173,40 +171,7 @@ describe("dataQualityRun", () => {
         roleArn: "arn:aws:iam::111111111111:role/ci-env-data-quality-run",
         lakeBucketName: "ci-env-analytics-lake-111111111111",
         curatedPrefix: "curated/activity-events/",
-        partitionScheme: "dt",
       });
-    });
-
-    test("selects the dt partition scheme for dora_runs", () => {
-      const config = buildTargetConfig(VALID_SHARED_CONFIG, VALID_TARGETS[2]);
-      expect(config.partitionScheme).toBe("dt");
-    });
-
-    test("selects the dt partition scheme for cost_focus", () => {
-      const costFocusTarget = { table: "cost_focus", ruleset: "ci_env_cost_focus_dq", curatedPrefix: "curated/cost/focus/" };
-      const config = buildTargetConfig(VALID_SHARED_CONFIG, costFocusTarget);
-      expect(config.partitionScheme).toBe("dt");
-    });
-
-    test("selects the dt partition scheme for alarm_state_changes", () => {
-      const config = buildTargetConfig(VALID_SHARED_CONFIG, VALID_TARGETS[1]);
-      expect(config.partitionScheme).toBe("dt");
-    });
-
-    test("selects the dt partition scheme for both compliance tables", () => {
-      for (const [table, curatedPrefix] of [
-        ["compliance_accessibility", "curated/compliance/accessibility/"],
-        ["compliance_fraud_headers", "curated/compliance/fraud-headers/"],
-      ]) {
-        const config = buildTargetConfig(VALID_SHARED_CONFIG, { table, ruleset: `ci_env_${table}_dq`, curatedPrefix });
-        expect(config.partitionScheme).toBe("dt");
-      }
-    });
-
-    test("selects the year-month-day partition scheme for a target not in DT_PARTITIONED_TABLES", () => {
-      const otherTarget = { table: "some_year_month_day_table", ruleset: "ci_env_other_dq", curatedPrefix: "curated/other/" };
-      const config = buildTargetConfig(VALID_SHARED_CONFIG, otherTarget);
-      expect(config.partitionScheme).toBe("year-month-day");
     });
   });
 
@@ -226,78 +191,27 @@ describe("dataQualityRun", () => {
   });
 
   describe("parsePartitionPrefix", () => {
-    test("parses year/month/day into unpadded integer strings", () => {
-      expect(parsePartitionPrefix("curated/activity-events/year=2026/month=08/day=29/")).toEqual({
-        values: ["2026", "8", "29"],
-        location: "curated/activity-events/year=2026/month=08/day=29/",
-      });
-    });
-
-    test("returns null for a prefix that isn't a day partition", () => {
-      expect(parsePartitionPrefix("curated/activity-events/year=2026/month=08/")).toBeNull();
-      expect(parsePartitionPrefix("curated/activity-events/")).toBeNull();
-    });
-  });
-
-  describe("parseDtPartitionPrefix", () => {
     test("parses a dt=YYYY-MM-DD prefix, keeping the date as-is", () => {
-      expect(parseDtPartitionPrefix("curated/dora/dt=2026-09-08/")).toEqual({
+      expect(parsePartitionPrefix("curated/dora/dt=2026-09-08/")).toEqual({
         values: ["2026-09-08"],
         location: "curated/dora/dt=2026-09-08/",
       });
     });
 
     test("returns null for a prefix that isn't a dt partition", () => {
-      expect(parseDtPartitionPrefix("curated/dora/")).toBeNull();
-      expect(parseDtPartitionPrefix("curated/dora/year=2026/")).toBeNull();
-    });
-  });
-
-  describe("listDtPartitionPrefixes", () => {
-    test("lists the dt partitions one level below the curated prefix", async () => {
-      mockS3Send.mockResolvedValueOnce(listObjectsResponse(["curated/dora/dt=2026-09-07/", "curated/dora/dt=2026-09-08/"]));
-
-      const prefixes = await listDtPartitionPrefixes(fakeS3Client, "ci-env-analytics-lake-111111111111", "curated/dora/");
-
-      expect(prefixes).toEqual(["curated/dora/dt=2026-09-07/", "curated/dora/dt=2026-09-08/"]);
-      expect(mockS3Send).toHaveBeenCalledTimes(1);
+      expect(parsePartitionPrefix("curated/dora/")).toBeNull();
+      expect(parsePartitionPrefix("curated/dora/year=2026/")).toBeNull();
     });
   });
 
   describe("listPartitionPrefixes", () => {
-    test("walks year, then month, then day prefixes", async () => {
-      mockS3Send
-        .mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/year=2026/"]))
-        .mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/year=2026/month=08/"]))
-        .mockResolvedValueOnce(
-          listObjectsResponse(["curated/activity-events/year=2026/month=08/day=28/", "curated/activity-events/year=2026/month=08/day=29/"]),
-        );
+    test("lists the dt partitions one level below the curated prefix", async () => {
+      mockS3Send.mockResolvedValueOnce(listObjectsResponse(["curated/dora/dt=2026-09-07/", "curated/dora/dt=2026-09-08/"]));
 
-      const prefixes = await listPartitionPrefixes(fakeS3Client, "ci-env-analytics-lake-111111111111", "curated/activity-events/");
+      const prefixes = await listPartitionPrefixes(fakeS3Client, "ci-env-analytics-lake-111111111111", "curated/dora/");
 
-      expect(prefixes).toEqual([
-        "curated/activity-events/year=2026/month=08/day=28/",
-        "curated/activity-events/year=2026/month=08/day=29/",
-      ]);
-      expect(mockS3Send).toHaveBeenCalledTimes(3);
-    });
-
-    test("follows S3 pagination at a single level", async () => {
-      mockS3Send
-        .mockResolvedValueOnce({
-          CommonPrefixes: [{ Prefix: "curated/activity-events/year=2026/" }],
-          IsTruncated: true,
-          NextContinuationToken: "token-1",
-        })
-        .mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/year=2027/"]))
-        .mockResolvedValueOnce(listObjectsResponse([]))
-        .mockResolvedValueOnce(listObjectsResponse([]));
-
-      const prefixes = await listPartitionPrefixes(fakeS3Client, "bucket", "curated/activity-events/");
-
-      expect(prefixes).toEqual([]);
-      expect(mockS3Send).toHaveBeenCalledTimes(4);
-      expect(mockS3Send.mock.calls[1][0].input.ContinuationToken).toBe("token-1");
+      expect(prefixes).toEqual(["curated/dora/dt=2026-09-07/", "curated/dora/dt=2026-09-08/"]);
+      expect(mockS3Send).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -305,14 +219,14 @@ describe("dataQualityRun", () => {
     test("collects partition values across pages", async () => {
       mockGlueSend
         .mockResolvedValueOnce({
-          Partitions: [{ Values: ["2026", "8", "28"] }],
+          Partitions: [{ Values: ["2026-08-28"] }],
           NextToken: "token-1",
         })
-        .mockResolvedValueOnce({ Partitions: [{ Values: ["2026", "8", "29"] }] });
+        .mockResolvedValueOnce({ Partitions: [{ Values: ["2026-08-29"] }] });
 
       const keys = await listRegisteredPartitionKeys(fakeGlueClient, { databaseName: "db", tableName: "activity_events" });
 
-      expect(keys).toEqual(new Set(["2026/8/28", "2026/8/29"]));
+      expect(keys).toEqual(new Set(["2026-08-28", "2026-08-29"]));
       expect(mockGlueSend).toHaveBeenCalledTimes(2);
       expect(mockGlueSend.mock.calls[1][0].input.NextToken).toBe("token-1");
     });
@@ -320,8 +234,8 @@ describe("dataQualityRun", () => {
 
   describe("registerMissingPartitions", () => {
     const partitions = [
-      { values: ["2026", "8", "28"], location: "curated/activity-events/year=2026/month=08/day=28/" },
-      { values: ["2026", "8", "29"], location: "curated/activity-events/year=2026/month=08/day=29/" },
+      { values: ["2026-08-28"], location: "curated/activity-events/dt=2026-08-28/" },
+      { values: ["2026-08-29"], location: "curated/activity-events/dt=2026-08-29/" },
     ];
 
     test("creates partitions with the table's storage descriptor and an overridden location", async () => {
@@ -333,10 +247,10 @@ describe("dataQualityRun", () => {
       const command = mockGlueSend.mock.calls[0][0];
       expect(command.input.PartitionInputList).toHaveLength(2);
       expect(command.input.PartitionInputList[0]).toEqual({
-        Values: ["2026", "8", "28"],
+        Values: ["2026-08-28"],
         StorageDescriptor: {
           ...SAMPLE_STORAGE_DESCRIPTOR,
-          Location: "s3://ci-env-analytics-lake-111111111111/curated/activity-events/year=2026/month=08/day=28/",
+          Location: "s3://ci-env-analytics-lake-111111111111/curated/activity-events/dt=2026-08-28/",
         },
       });
     });
@@ -345,7 +259,7 @@ describe("dataQualityRun", () => {
       mockGlueSend.mockResolvedValue({
         Errors: [
           {
-            PartitionValues: ["2026", "8", "28"],
+            PartitionValues: ["2026-08-28"],
             ErrorDetail: { ErrorCode: "AlreadyExistsException", ErrorMessage: "already there" },
           },
         ],
@@ -358,7 +272,7 @@ describe("dataQualityRun", () => {
 
     test("throws on any error other than AlreadyExistsException", async () => {
       mockGlueSend.mockResolvedValue({
-        Errors: [{ PartitionValues: ["2026", "8", "28"], ErrorDetail: { ErrorCode: "InternalServiceException" } }],
+        Errors: [{ PartitionValues: ["2026-08-28"], ErrorDetail: { ErrorCode: "InternalServiceException" } }],
       });
 
       await expect(registerMissingPartitions(fakeGlueClient, VALID_CONFIG, partitions, SAMPLE_STORAGE_DESCRIPTOR)).rejects.toThrow(
@@ -368,10 +282,10 @@ describe("dataQualityRun", () => {
 
     test("batches beyond the 100-partition BatchCreatePartition limit", async () => {
       mockGlueSend.mockResolvedValue({});
-      const manyPartitions = Array.from({ length: 150 }, (_, i) => ({
-        values: ["2026", "1", String(i + 1)],
-        location: `curated/activity-events/year=2026/month=01/day=${i + 1}/`,
-      }));
+      const manyPartitions = Array.from({ length: 150 }, (_, i) => {
+        const dt = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+        return { values: [dt], location: `curated/activity-events/dt=${dt}/` };
+      });
 
       const registered = await registerMissingPartitions(fakeGlueClient, VALID_CONFIG, manyPartitions, SAMPLE_STORAGE_DESCRIPTOR);
 
@@ -384,31 +298,38 @@ describe("dataQualityRun", () => {
 
   describe("registerPartitions", () => {
     test("registers only the partitions missing from the catalog", async () => {
-      mockS3Send
-        .mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/year=2026/"]))
-        .mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/year=2026/month=08/"]))
-        .mockResolvedValueOnce(
-          listObjectsResponse(["curated/activity-events/year=2026/month=08/day=28/", "curated/activity-events/year=2026/month=08/day=29/"]),
-        );
+      mockS3Send.mockResolvedValueOnce(
+        listObjectsResponse(["curated/activity-events/dt=2026-08-28/", "curated/activity-events/dt=2026-08-29/"]),
+      );
       mockGlueSend
-        .mockResolvedValueOnce({ Partitions: [{ Values: ["2026", "8", "28"] }] }) // GetPartitions
+        .mockResolvedValueOnce({ Partitions: [{ Values: ["2026-08-28"] }] }) // GetPartitions
         .mockResolvedValueOnce({ Table: { StorageDescriptor: SAMPLE_STORAGE_DESCRIPTOR } }) // GetTable
         .mockResolvedValueOnce({}); // BatchCreatePartition
 
       const result = await registerPartitions(VALID_CONFIG);
 
       expect(result).toEqual({ registered: 1 });
+      expect(mockS3Send).toHaveBeenCalledTimes(1);
       const batchCreateCall = mockGlueSend.mock.calls[2][0];
       expect(batchCreateCall.input.PartitionInputList).toHaveLength(1);
-      expect(batchCreateCall.input.PartitionInputList[0].Values).toEqual(["2026", "8", "29"]);
+      expect(batchCreateCall.input.PartitionInputList[0].Values).toEqual(["2026-08-29"]);
+    });
+
+    test("skips a prefix under the table that is not a dt partition", async () => {
+      mockS3Send.mockResolvedValueOnce(
+        listObjectsResponse(["curated/activity-events/year=2026/", "curated/activity-events/dt=2026-08-29/"]),
+      );
+      mockGlueSend.mockResolvedValueOnce({ Partitions: [{ Values: ["2026-08-29"] }] });
+
+      const result = await registerPartitions(VALID_CONFIG);
+
+      expect(result).toEqual({ registered: 0 });
+      expect(mockGlueSend).toHaveBeenCalledTimes(1);
     });
 
     test("does nothing when every partition found in S3 is already registered", async () => {
-      mockS3Send
-        .mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/year=2026/"]))
-        .mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/year=2026/month=08/"]))
-        .mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/year=2026/month=08/day=29/"]));
-      mockGlueSend.mockResolvedValueOnce({ Partitions: [{ Values: ["2026", "8", "29"] }] });
+      mockS3Send.mockResolvedValueOnce(listObjectsResponse(["curated/activity-events/dt=2026-08-29/"]));
+      mockGlueSend.mockResolvedValueOnce({ Partitions: [{ Values: ["2026-08-29"] }] });
 
       const result = await registerPartitions(VALID_CONFIG);
 
@@ -430,22 +351,6 @@ describe("dataQualityRun", () => {
 
       await expect(registerPartitions(VALID_CONFIG)).rejects.toThrow("access denied");
       expect(mockGlueSend).not.toHaveBeenCalled();
-    });
-
-    test("registers dt-scheme partitions for a dora_runs-shaped config", async () => {
-      const doraConfig = { ...VALID_CONFIG, tableName: "dora_runs", curatedPrefix: "curated/dora/", partitionScheme: "dt" };
-      mockS3Send.mockResolvedValueOnce(listObjectsResponse(["curated/dora/dt=2026-09-07/", "curated/dora/dt=2026-09-08/"]));
-      mockGlueSend
-        .mockResolvedValueOnce({ Partitions: [{ Values: ["2026-09-07"] }] }) // GetPartitions
-        .mockResolvedValueOnce({ Table: { StorageDescriptor: SAMPLE_STORAGE_DESCRIPTOR } }) // GetTable
-        .mockResolvedValueOnce({}); // BatchCreatePartition
-
-      const result = await registerPartitions(doraConfig);
-
-      expect(result).toEqual({ registered: 1 });
-      const batchCreateCall = mockGlueSend.mock.calls[2][0];
-      expect(batchCreateCall.input.PartitionInputList).toHaveLength(1);
-      expect(batchCreateCall.input.PartitionInputList[0].Values).toEqual(["2026-09-08"]);
     });
   });
 
