@@ -39,6 +39,8 @@ const PHASE_4 = [
 // (None when empty). The API's routes are STUB_ROUTES and its authorizers STUB_AUTHORIZERS (space
 // separated); delete-route and delete-authorizer log their verb with the id and the API id, and fail
 // for an id in STUB_ROUTE_FAILS or STUB_AUTHORIZER_FAILS. delete-api logs delete-api with the API id.
+// describe-stack-resources answers STUB_STACK_AUTHORIZERS, the physical ids of the stack's own
+// authorizers, and fails when STUB_STACK_RESOURCES_FAIL is set.
 const STUB = `#!/bin/bash
 args=("$@")
 flag() { local i; for ((i = 0; i < \${#args[@]}; i++)); do [ "\${args[$i]}" = "$1" ] && { echo "\${args[$((i + 1))]}"; return; }; done; }
@@ -60,6 +62,11 @@ if [ "$1" = apigatewayv2 ] && [ "$2" = delete-authorizer ]; then
 fi
 [ "$1" = cloudformation ] || exit 0
 case "$2" in
+  describe-stack-resources)
+    log describe-resources "$(flag --stack-name)"
+    [ -n "$STUB_STACK_RESOURCES_FAIL" ] && exit 255
+    echo "\${STUB_STACK_AUTHORIZERS}"
+    ;;
   describe-stacks)
     stack=$(flag --stack-name)
     case "$(flag --query)" in
@@ -129,6 +136,8 @@ const runScript = (env = {}) => {
       STUB_ROUTES: "",
       STUB_ROUTE_FAILS: "",
       STUB_AUTHORIZER_FAILS: "",
+      STUB_STACK_AUTHORIZERS: "",
+      STUB_STACK_RESOURCES_FAIL: "",
       ...env,
     },
     encoding: "utf8",
@@ -262,11 +271,12 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     expect(Math.max(...deletes)).toBeLessThan(Math.min(...waits));
   });
 
-  test("ApiStack's routes, then its authorizers, are deleted after ApiRoutesStack and before ApiStack, and the API is left", () => {
+  test("the routes, then the authorizers ApiStack does not own, are deleted after ApiRoutesStack and before ApiStack, and the API is left", () => {
     const { status, stdout, calls } = runScript({
       STUB_API_ID: "abc123api",
       STUB_ROUTES: "route1\troute2\troute3",
-      STUB_AUTHORIZERS: "auth1\tauth2",
+      STUB_AUTHORIZERS: "own1\tauth1\town2\tauth2",
+      STUB_STACK_AUTHORIZERS: "own1\town2",
     });
     expect(status).toBe(0);
     const apiCalls = calls.filter((call) => call.verb === "delete-route" || call.verb === "delete-authorizer");
@@ -281,7 +291,31 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     expect(apiCalls[apiCalls.length - 1].order).toBeLessThan(Math.min(...indexesOf(calls, "delete", ["ApiStack"])));
     expect(calls.some((call) => call.verb === "delete-api")).toBe(false);
     expect(stdout).toContain(`Deleting the routes of HTTP API abc123api of ${PREFIX}ApiStack in eu-west-2`);
+    expect(stdout).toContain(`Leaving authorizer own1, a resource of ${PREFIX}ApiStack, to the stack delete`);
+    expect(stdout).toContain(`Leaving authorizer own2, a resource of ${PREFIX}ApiStack, to the stack delete`);
     expect(stdout).toContain(`Leaving HTTP API abc123api to the ${PREFIX}ApiStack delete`);
+  });
+
+  test("ApiStack's own authorizers are read from its stack resources", () => {
+    const { calls } = runScript({ STUB_API_ID: "abc123api", STUB_AUTHORIZERS: "own1", STUB_STACK_AUTHORIZERS: "own1" });
+    expect(calls.filter((call) => call.verb === "describe-resources").map((call) => call.stack)).toEqual([`${PREFIX}ApiStack`]);
+    expect(calls.some((call) => call.verb === "delete-authorizer")).toBe(false);
+  });
+
+  test("no authorizer delete runs when ApiStack's resources cannot be read, and the routes still delete", () => {
+    const { status, stdout, calls } = runScript({
+      STUB_API_ID: "abc123api",
+      STUB_ROUTES: "route1",
+      STUB_AUTHORIZERS: "auth1",
+      STUB_STACK_RESOURCES_FAIL: "1",
+    });
+    expect(status).toBe(0);
+    expect(calls.filter((call) => call.verb === "delete-route").map((call) => call.stack)).toEqual(["route1"]);
+    expect(calls.some((call) => call.verb === "delete-authorizer")).toBe(false);
+    expect(stdout).toContain(
+      `The resources of ${PREFIX}ApiStack could not be listed; the stack delete removes every authorizer of HTTP API abc123api`,
+    );
+    expect(indexesOf(calls, "delete", ["ApiStack"])).toHaveLength(1);
   });
 
   test("a failed route or authorizer delete is logged and the next one still deletes", () => {

@@ -139,6 +139,7 @@ public class SelfDestructStack extends Stack {
                                                         "cloudformation:DeleteStack",
                                                         "cloudformation:DescribeStacks",
                                                         "cloudformation:DescribeStackEvents",
+                                                        "cloudformation:DescribeStackResources",
                                                         "cloudformation:ListStacks"))
                                                 .resources(List.of("*"))
                                                 .build(),

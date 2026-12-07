@@ -741,14 +741,15 @@ async function httpApiIdOfStack(apiStackName) {
 }
 
 /**
- * Deletes the routes and then the authorizers of the HTTP API, one at a time, and leaves the API
- * itself to the stack delete. CloudFormation then finds each route and authorizer gone from an API
- * that still exists, which it counts as deleted, and deletes the API last. The API is never deleted
- * here: CloudFormation deleting an authorizer whose API is gone fails with InternalFailure. The
- * authorizers are deleted here, after every route that references them, because CloudFormation
- * deleting the API stack's routes and authorizers all at once fails some authorizer deletes with
- * InternalFailure. This also removes the routes stack's authorizers, which sit on the API and
- * outlive that stack. A failed delete is logged and left to the stack delete and its forced retry.
+ * Deletes the routes and then the authorizers that the API stack does not own, one at a time, and
+ * leaves the API and the API stack's own authorizers to the stack delete. The routes stack's
+ * authorizers sit on the API and outlive that stack, so nothing else removes them before the API
+ * stack deletes. The API stack's own authorizers are read from its stack resources and left alone:
+ * CloudFormation deleting an authorizer that is already gone sometimes fails it. The API is never
+ * deleted here: CloudFormation deleting an authorizer whose API is gone fails with InternalFailure.
+ * When the API stack's resources cannot be read, no authorizer is deleted here and the stack delete
+ * removes them with the API. A failed delete is logged and left to the stack delete and its forced
+ * retry.
  */
 async function deleteHttpApiRoutesAndAuthorizers(apiId, apiStackName) {
   const { ApiGatewayV2Client, GetRoutesCommand, DeleteRouteCommand, GetAuthorizersCommand, DeleteAuthorizerCommand } =
@@ -769,6 +770,15 @@ async function deleteHttpApiRoutesAndAuthorizers(apiId, apiStackName) {
       console.log(`Delete route ${RouteId} error (left to the stack delete): ${error.message}`);
     }
   }
+  let stackAuthorizerIds;
+  try {
+    stackAuthorizerIds = await authorizerIdsOfStack(apiStackName);
+  } catch (error) {
+    console.log(
+      `The resources of ${apiStackName} could not be listed; the stack delete removes every authorizer of HTTP API ${apiId}: ${error.message}`,
+    );
+    return;
+  }
   let authorizers;
   try {
     authorizers = await allItems(apigwClient, GetAuthorizersCommand, { ApiId: apiId });
@@ -777,6 +787,10 @@ async function deleteHttpApiRoutesAndAuthorizers(apiId, apiStackName) {
     return;
   }
   for (const { AuthorizerId } of authorizers) {
+    if (stackAuthorizerIds.has(AuthorizerId)) {
+      console.log(`Leaving authorizer ${AuthorizerId}, a resource of ${apiStackName}, to the stack delete`);
+      continue;
+    }
     try {
       console.log(`Deleting authorizer ${AuthorizerId} of HTTP API ${apiId}`);
       await apigwClient.send(new DeleteAuthorizerCommand({ ApiId: apiId, AuthorizerId }));
@@ -785,6 +799,17 @@ async function deleteHttpApiRoutesAndAuthorizers(apiId, apiStackName) {
     }
   }
   console.log(`Leaving HTTP API ${apiId} to the ${apiStackName} delete`);
+}
+
+async function authorizerIdsOfStack(stackName) {
+  const cfClient = await getCloudFormationClient();
+  const { DescribeStackResourcesCommand } = await import("@aws-sdk/client-cloudformation");
+  const response = await cfClient.send(new DescribeStackResourcesCommand({ StackName: stackName }));
+  return new Set(
+    (response.StackResources || [])
+      .filter((resource) => resource.ResourceType === "AWS::ApiGatewayV2::Authorizer")
+      .map((resource) => resource.PhysicalResourceId),
+  );
 }
 
 async function allItems(apigwClient, Command, input) {
