@@ -381,6 +381,18 @@ class CompaniesHouseStackTest {
     }
 
     @Test
+    void theCt600FileRouteListsTheFilersReceiptsToFindTheFirstReturnOfALongPeriod() {
+        CompaniesHouseStack stack = synthCompaniesHouseStack();
+        Template template = Template.fromStack(stack);
+        var actions = actionsOnTable(
+                template,
+                stack.hmrcCtReturnPostLambdaProps.ingestFunctionName(),
+                SubmitSharedNames.forDocs().data.receiptsTableName);
+        assertTrue(actions.contains("dynamodb:Query"), "the file route lists the filer's receipts");
+        assertTrue(actions.contains("dynamodb:PutItem"), "the file route writes the receipt");
+    }
+
+    @Test
     void theAllotmentOfSharesRouteChargesTheAccountsShareAndReadsTheStopAndWritesNoStop() {
         Template template = Template.fromStack(synthCompaniesHouseStack());
         var names = SubmitSharedNames.forDocs().companiesHouse;
