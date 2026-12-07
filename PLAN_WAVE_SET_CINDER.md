@@ -62,7 +62,7 @@ The wave branches live in this checkout as `claude/cinder-w01` and on; the set b
 | root | ROOT1 | Haiku | `../root.diyaccounting.co.uk`: its maven, npm and actions versions |
 | trail | CWS4 | Sonnet | the trail log group's retention in `ObservabilityStack.java` and its test |
 
-State: building. Signed on `claude/cinder-w01` (67dce6732): W7 4ba109fb3, the guide page f410de79b, PIPE1 e51dd44c1 and 8e291809f, CTQ1 e40bc947d, CWS4 67dce6732. Open: DEP3 and DEP4 (dusk), DEP5 (epoch, under review by jasper), DSF2 (flint's dsf2b). WWW1 85dce2a and ROOT1 13c0f33 built on the laptop. Gates on e51dd44c1: the W1 simulator suites pass (kestrel); the browser suite runs (cyclone).
+State: gated ed0bdd86d (`claude/cinder-w01`, worktree `.claude/worktrees/cinder-w01`). Signed landings: W7 4ba109fb3, the guide page f410de79b, PIPE1 e51dd44c1 and 8e291809f, CTQ1 e40bc947d, CWS4 67dce6732, DEP3 and DEP4 51a27b65b, DSF2 ae2633416, DEP4's follow-ups 351ab458a, DEP5 ed0bdd86d; each tree equals harbour's merge. Gates on ed0bdd86d: npm test 18341 and the dotenv guard (harbour), browser 3313 passed in two shards (anvil, bugle), lint, Spotless and the Welsh proof (garnet), the simulator suites companyTaxReturn, fileMicroEntityAccounts, generatePassActivity, auth, submitVat, bundle and payment (kestrel, lantern, maple), `mvnw verify` 715 on the same Java tree (harbour, 9b189c31c), and both images built on the laptop. All 47 simulator suites passed on DEP5's branch. WWW1 85dce2a and ROOT1 13c0f33 are built on the laptop.
 
 **W2** (from W1's gated tip; LOOK1 follows W7, which changes the accounts forms it also changes)
 
@@ -70,13 +70,13 @@ State: building. Signed on `claude/cinder-w01` (67dce6732): W7 4ba109fb3, the gu
 |---|---|---|---|
 | look-fixes | LOOK1 | Sonnet | the accounts forms' going concern text (both forms and their Welsh copies), `web/public/companies-house/fileCompanyTaxReturn.html` (the `ct600Scope` disclosure and the review's due dates and labels), the Income Tax account page's penalty points text, `web/public/security.html`, the bundles page's day pass expiry, the shared stylesheet for the disclosure summary and the inline links, and their browser tests |
 
-State: building ahead on `claude/cinder-w01` after W7 (indigo); it lands after W1 is gated.
+State: landed e4500884a on `claude/cinder-w02` (worktree `.claude/worktrees/cinder-w02`), LOOK1 with its two follow-ups (the pass page's end time, legal links that wrap); harbour's checks on that tree: npm test 18342, the Welsh proof, 391 browser tests of the changed pages, and the companyTaxReturn, fileMicroEntityAccounts, itsaAccount and bundle simulator suites. The full browser suite and lint run on it (anvil, bugle, garnet).
 
 **W3, the look wave** (from W2's gated tip)
 
 The guide and site screenshots for the pages W1 and W2 change (`npm run video:walkthrough` for the Company Tax Return and accounts journeys), `visual-review` on those pages, and the review of the guide's screenshots of those journeys. A fail is fixed in this wave or boarded with its screenshots.
 
-State: pending
+State: building on cyclone from e4500884a.
 
 ## Gates
 
