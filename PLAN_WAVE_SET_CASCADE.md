@@ -44,7 +44,7 @@ Its rows are off `NEXT.md` (operator, 2026-12-01). Each row's brief is in "Row b
 | submit | ERA1, PII21, GAP17, GAP18, PII10, LPL1, LPL2, LPL3, LPL4, LPL5, LPL6, LPL7, LPL8, LPL9, LPL10, LPL12 | 16 |
 | root | DMARC1, DMARC2 (with its submit part) | 2 |
 
-**Beside:** CT36 (three prod screenshots and the plan's tick; private repository only, no pull request); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only); OLPL4, OLPL8 and OLPL11, the operator's steps of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md`.
+**Beside:** CT36 (three prod screenshots and the plan's tick; private repository only, no pull request); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only); OLPL4 and OLPL11, the operator's steps of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md`.
 
 The LPL rows were added on 2026-12-03 (operator); their briefs are in `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` "Task briefs".
 
@@ -151,7 +151,7 @@ State: pending
 
 ## Open decisions, asked when the operator starts cascade
 
-The four decisions of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` (D1 the local filing tools in the plugin, D2 the ChatGPT listing, D3 Node.js or a `.mcpb`, D4 the timing against OOS17's review), and:
+The three open decisions of `PLAN_DIYA_SUBMIT_LOCAL_PLUGIN.md` (D1 the local filing tools in the plugin, D3 Node.js or a `.mcpb`, D4 the timing against OOS17's review; D2 is decided, ChatGPT stays hosted only), and:
 
 - **DR copy into prod.** A real disaster-recovery copy from the backup account into prod, or into a new prod account, needs `backup-copy-role` granted CopyIntoBackupVault on that account's primary vault and keys, and that vault's access and key policies to admit it. Today only ci's are (`BackupAccountAccessStack`, `BackupStack` `isCi`), because the drill never touches prod's vault (BackupStack's comment). Alternatives: extend both sides to prod so `dr-restore-from-backup-account.sh` runs end to end; or keep prod's vault closed, and the copy fails with AccessDenied until a DR event, when the grant is made by hand. Found by indigo's era1-fix (fedb2bc5a).
 
