@@ -48,7 +48,7 @@ A person files the full Self Assessment tax return for 2025-26 (SA100 with every
 | SA3 | The Transaction Engine for Self Assessment: the SA message class and its Test in Live class, the IR envelope, the UTR key, the poll; the CT code keeps its behaviour | SA2, SA0 | Claude Code | Sonnet | ~6 files |
 | SA4 | SA100 and SA101: the main return and the additional information pages, figures and XML, with schema validation in unit tests | SA2 | Claude Code | Sonnet | ~10 files |
 | SA5a | SA102 employment (one page per employment), from typed P60 and P11D figures | SA4 | Claude Code | Sonnet | ~6 files |
-| SA5b | SA103S and SA103F self-employment, from the DIYA-GL book with the ITSA categories, and typed; the book's losses brought forward and carried forward are `PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII18 | SA4 | Claude Code | Sonnet | ~8 files |
+| SA5b | SA103S and SA103F self-employment, from the DIYA-GL book with the ITSA categories, and typed; the book's losses brought forward and carried forward are `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII18 | SA4 | Claude Code | Sonnet | ~8 files |
 | SA5c | SA105 UK property and SA106 foreign income | SA4 | Claude Code | Sonnet | ~8 files |
 | SA5d | SA104S and SA104F partnership, SA107 trusts | SA4 | Claude Code | Sonnet | ~8 files |
 | SA5e | SA108 capital gains, SA109 residence and remittance basis | SA4 | Claude Code | Sonnet | ~8 files |
