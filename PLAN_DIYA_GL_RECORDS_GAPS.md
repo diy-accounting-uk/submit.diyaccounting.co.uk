@@ -17,7 +17,7 @@
 
 ## Status
 
-Defined 2026-12-01. Held off the board: no task goes on `NEXT.md` or into a wave set until the operator says so. Not reviewed by `/plan-review-loop` yet. Carried by wave set crystal (`PLAN_WAVE_SET_CRYSTAL.md`, defined 2026-12-08, held until the operator says start).
+Defined 2026-12-01. Held off the board: no task goes on `NEXT.md` or into a wave set until the operator says so. Not reviewed by `/plan-review-loop` yet. Carried by wave set crystal (`WAVE_SET_CRYSTAL.md`, defined 2026-12-08, held until the operator says start).
 
 ## The goal
 

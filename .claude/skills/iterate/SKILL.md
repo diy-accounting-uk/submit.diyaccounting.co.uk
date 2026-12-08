@@ -38,7 +38,7 @@ this one is the conductor.
 
 ## When a wave set is defined
 
-A `PLAN_WAVE_SET_<NAME>.md` at the repository root whose Status is not `on main` changes the cycle.
+A `WAVE_SET_<NAME>.md` at the repository root whose Status is not `on main` changes the cycle.
 The operator's `/iterate` on a set whose Status is `defined` is its approval: write `approved
 <date>` into the plan first. The goal of a set is in the `wave-set` skill: do every piece of work
 that can be done locally before anything is pushed, then pay for one ci deployment and one prod

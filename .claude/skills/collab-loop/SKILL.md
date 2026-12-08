@@ -60,7 +60,7 @@ Nothing the loop needs lives only in this conversation. Every tick reads it back
 | Its result | the branch `claude/<codename>-<row>` and the `Collab-Status` trailer of its tip |
 | The worker's setup | the newest `claude/<codename>-setup-<sha7>` branch: `<sha7>` is the `main` it set up from |
 | Landed or not | the content proof against the batch branch (`collab-loop.sh state --base <batch>`, column `landed`) |
-| Rows, waves, gates | `NEXT.md`, `PLAN_WAVE_SET_<NAME>.md` (state lines `building`, `landed`, `gated <sha>`) |
+| Rows, waves, gates | `NEXT.md`, `WAVE_SET_<NAME>.md` (state lines `building`, `landed`, `gated <sha>`) |
 | CI and deploys | `gh run list`, `scripts/watch-ci.sh` |
 
 So a tick never asks "what did I send?" It reads it. Run it after a compaction, a restart, or

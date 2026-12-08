@@ -3,7 +3,7 @@
 
 # PLAN: DIY Accounting Annual Ledger
 
-**Status**: the design is settled (2026-11-30); held off the board by the operator; none of its tasks goes on `NEXT.md` or into a wave set until the operator says so. GLP1, GLP2, GLP3 and GLP6 are carried by wave set crystal (`PLAN_WAVE_SET_CRYSTAL.md`, defined 2026-12-08, held). The design rounds ended on the operator's word (2026-11-30): "These rounds seem eternal, just proceed to the plan and a detailed web artefact from what you have and make your own assumptions about what to retain or change." Round 4 is the design of record, with the decisions in section "Decisions after round 4" applied in the build.
+**Status**: the design is settled (2026-11-30); held off the board by the operator; none of its tasks goes on `NEXT.md` or into a wave set until the operator says so. GLP1, GLP2, GLP3 and GLP6 are carried by wave set crystal (`WAVE_SET_CRYSTAL.md`, defined 2026-12-08, held). The design rounds ended on the operator's word (2026-11-30): "These rounds seem eternal, just proceed to the plan and a detailed web artefact from what you have and make your own assumptions about what to retain or change." Round 4 is the design of record, with the decisions in section "Decisions after round 4" applied in the build.
 
 Written first after design round 1. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. Round 1's pages, pictures, brief and review are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/round1/` (open `index.html` there); today's screenshots are on the branch `claude/dynamo-glx1` of `diy-accounting-uk/spreadsheets-cloud-dynamo`, under `docs-out/glx1/today/`.
 

@@ -26,8 +26,8 @@ reports not live, run `scripts/aws-session.sh`. When an SSO profile
 is needed and its login has expired, run `aws sso login --sso-session diyaccounting` as its own
 command, then retry.
 
-Render the current open-work board from `NEXT.md` and the `PLAN_*.md` documents (all at the repo
-root). Read every file fresh every time — never render from memory of an earlier turn.
+Render the current open-work board from `NEXT.md`, the `PLAN_*.md` documents and the
+`WAVE_SET_*.md` documents (all at the repo root). Read every file fresh every time — never render from memory of an earlier turn.
 
 ## Output shape
 
@@ -142,11 +142,11 @@ by it says so in its `Status` (`unblocks CS-9`).
 - `GH issue`: only when the row cites one (`Issue #18` → `#18`), else `—`.
 - **Wave sets.** A row that ends with `**Wave set**: <name> W<n> <batch>.` starts its `Status` with
   `<name> W<n>` (or `<name> beside`), and a row of a wave in progress is `in-flight` with the wave
-  branch in `Where`. A `PLAN_WAVE_SET_<NAME>.md` is a tracking plan with no task of its own: Part
+  branch in `Where`. A `WAVE_SET_<NAME>.md` is a tracking plan with no task of its own: Part
   2b lists it with the plans it carries, and Part 5 lists its wave and batch branches as `open`
   while the set is not on `main`; none of them goes in the removal block.
 
-**Part 2 — the plans.** Every `PLAN_*.md` at the repo root appears once, in exactly one of
+**Part 2 — the plans.** Every `PLAN_*.md` and `WAVE_SET_*.md` at the repo root appears once, in exactly one of
 the five sub-parts below, so a plan missing from all of them reads as unread. Each sub-part has
 its own heading, printed as written here; a sub-part with no plan prints its heading and `none`.
 A task is open when the plan's own status line or task entry does not record it as landed (a
@@ -171,14 +171,14 @@ two fields:
 These lists are the board's intake: a `ready` task here is what `/refine` pulls onto `NEXT.md`
 next. Pulling is not part of a render.
 
-**Part 2b — Wave sets.** One entry per `PLAN_WAVE_SET_<NAME>.md`: its Status, then one indented
+**Part 2b — Wave sets.** One entry per `WAVE_SET_<NAME>.md`: its Status, then one indented
 line per repository the set changes, saying where that repository's part is (branch, PR, gate
 state), then one indented line per plan whose tasks the set carries, with the labels it carries
 and their wave state. A plan whose every open task the set carries is listed here only, not again
 in Part 2c.
 
 ```
-- PLAN_WAVE_SET_BRAMBLE.md: started.
+- WAVE_SET_BRAMBLE.md: started.
   - Submit: the set and DSC9 are on PR #895; all gates passed on ce6cbf3.
   - Spreadsheets: S1 to S3 landed; gl-reject going onto the head; S4 building.
   - PLAN_FILING_FEE_PROTECTION.md: FFP1 to FFP4, on PR #895.

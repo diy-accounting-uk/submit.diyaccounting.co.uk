@@ -65,7 +65,7 @@ fact it names:
   write-back.
 - **The prod line and the ci line** match the live sets (`/submit/<env>/last-known-good-deployment`).
 - **Wave set labels match their plan.** A row that ends with `**Wave set**: <name> W<n> <batch>.`
-  belongs to the set of `PLAN_WAVE_SET_<NAME>.md` (the `wave-set` skill). Each labelled row is in
+  belongs to the set of `WAVE_SET_<NAME>.md` (the `wave-set` skill). Each labelled row is in
   that plan's wave table under the same wave and batch, and each row in the table is on `NEXT.md`
   with the label. A row that joined the board after the set was defined has no label and is in no
   set: leave it so, and never add a row or a plan task to a set here; `/wave-set` and the operator
@@ -181,7 +181,7 @@ waits, and the board reads it as one blocked lump. Split it:
 Every "Blocked on …" and every row another row names as its blocker is a claim about the
 present. Test each one:
 
-- **Live or stale.** A blocker is live while its row is open on `NEXT.md` or in its `PLAN_*.md`,
+- **Live or stale.** A blocker is live while its row is open on `NEXT.md` or in its `PLAN_*.md` or `WAVE_SET_*.md`,
   its date is in the future, or the outside event it waits for (a reply, a send) has no record
   yet in the repository, the board, the mail mirror or the inboxes. It is stale when its row has
   closed, its PR merged, its date passed, or something on the board says it happened. Remove a

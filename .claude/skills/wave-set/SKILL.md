@@ -1,6 +1,6 @@
 ---
 name: wave-set
-description: Define a wave set — the largest set of board rows that one pull request per repository can carry, built and tested locally in waves of worktree batches before one push. Writes PLAN_WAVE_SET_<NAME>.md, asks the questions that finalise it, labels the rows on NEXT.md, then runs /refine and /board. Invoke when the operator says "wave set", "plan the waves", "one PR for the board", or asks to batch the board for local delivery.
+description: Define a wave set — the largest set of board rows that one pull request per repository can carry, built and tested locally in waves of worktree batches before one push. Writes WAVE_SET_<NAME>.md, asks the questions that finalise it, labels the rows on NEXT.md, then runs /refine and /board. Invoke when the operator says "wave set", "plan the waves", "one PR for the board", or asks to batch the board for local delivery.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
@@ -8,7 +8,7 @@ description: Define a wave set — the largest set of board rows that one pull r
 
 <!-- @capability DEV-64 Define a wave set for local delivery
 - **Use when:** the operator wants the board delivered as one pull request per repository, built and tested locally first.
-- **Does:** wave-set reads the open rows of NEXT.md and chooses the largest set one pull request per repository can carry. It orders the rows into waves of batches, writes PLAN_WAVE_SET_<NAME>.md, asks the questions that finalise it, and labels the rows on NEXT.md. It then runs refine and board. iterate and do-next deliver the set from the plan.
+- **Does:** wave-set reads the open rows of NEXT.md and chooses the largest set one pull request per repository can carry. It orders the rows into waves of batches, writes WAVE_SET_<NAME>.md, asks the questions that finalise it, and labels the rows on NEXT.md. It then runs refine and board. iterate and do-next deliver the set from the plan.
 - **Run:** `/wave-set`
 - **Entry:** `.claude/skills/wave-set/SKILL.md`
 - **Files:** .claude/skills/wave-set/SKILL.md
@@ -107,7 +107,7 @@ and site screenshots, the recordings that a local lane can make, `visual-review`
 ## 4. Name the set
 
 Take the next code name as `/do-next` does (the line after the last batch's letter in
-`CODENAMES.txt`). The plan is `PLAN_WAVE_SET_<NAME>.md` at the repository root, with the name in
+`CODENAMES.txt`). The plan is `WAVE_SET_<NAME>.md` at the repository root, with the name in
 capitals.
 
 ## 5. Ask
@@ -127,7 +127,7 @@ them in the plan.
 
 ## 6. Write the plan
 
-`PLAN_WAVE_SET_<NAME>.md` is a tracking document: it lists rows and their state, and the rows on
+`WAVE_SET_<NAME>.md` is a tracking document: it lists rows and their state, and the rows on
 `NEXT.md` keep their briefs. Its sections, in this order:
 
 1. **Operator assertions (verbatim)**: the operator's own words that define the set.
@@ -196,7 +196,7 @@ This section is the one source for `/iterate` and `/do-next`; they point here.
    before wave 4's gate fixes and failed its compliance suite on them (2026-11-18).
 
 **Write the restart state at each wave boundary.** At dispatch, each batch landed, gate start and
-`gated`, the coordinator writes into the wave's state line in `PLAN_WAVE_SET_<NAME>.md`: the
+`gated`, the coordinator writes into the wave's state line in `WAVE_SET_<NAME>.md`: the
 batches dispatched, the agent on each batch and the row it is on, the batches landed with their
 commit, and the gate running with its log path. It commits the plan on `main`. A fresh session
 restarts from that line and the worktrees' `git log`.

@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN_WAVE_SET_CASCADE: the part of cairn that had not started
+# WAVE_SET_CASCADE: the part of cairn that had not started
 
 ## Operator assertions (verbatim)
 
-> Please split wave set cairn into two parts. 1. The first is trimmed version of cairn which contains the work done so far on cairn and any items essential to be able to land what we have in production. And 2. containing cairn waves not not yet started and tasks from started waves where that task has not been started or done tasks but can't be landed without a wave or substantial task that hasn't started. name the second set as a new wave set with it's own PLAN_WAVE_SET doc.
+> Please split wave set cairn into two parts. 1. The first is trimmed version of cairn which contains the work done so far on cairn and any items essential to be able to land what we have in production. And 2. containing cairn waves not not yet started and tasks from started waves where that task has not been started or done tasks but can't be landed without a wave or substantial task that hasn't started. name the second set as a new wave set with it's own WAVE_SET doc.
 
 > The tasks second part should be moved off the board but they remain in their original plans where applicable and in the new wave set plan doc
 
@@ -23,7 +23,7 @@
 
 (operator, 2026-12-06)
 
-The operator decisions recorded in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
+The operator decisions recorded in `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
 
 ## Status
 

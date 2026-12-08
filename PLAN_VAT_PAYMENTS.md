@@ -7,7 +7,7 @@
 
 > Create a plan to fully support initiating payments with options including the payment API, links to HMRC services, links to HMRC payment documentation and account details and integration into MCPs alongside teh VAT submission.
 
-> the vat payments plan should be included in PLAN_WAVE_SET_BRAMBLE.md
+> the vat payments plan should be included in WAVE_SET_BRAMBLE.md
 
 (operator, 2026-11-26.)
 

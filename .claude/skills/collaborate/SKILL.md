@@ -265,7 +265,7 @@ The three trailers are exact, in this order, on every commit you make: `Co-Autho
 - Call AWS only with the credentials of "AWS credentials", and only for the task that asked for
   them. This VM has no SSO session; a brief that needs AWS before the coordinator has pushed
   credentials is `not-done`.
-- Never edit `NEXT.md` or a `PLAN_*.md`. The coordinator owns them.
+- Never edit `NEXT.md`, a `PLAN_*.md` or a `WAVE_SET_*.md`. The coordinator owns them.
 - Never open a pull request. `gh pr` fails here (the proxy blocks GraphQL), and none is needed.
 - Commit before any long gate, and push the commit (step 5).
 

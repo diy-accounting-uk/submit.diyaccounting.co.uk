@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN_WAVE_SET_CRYSTAL: records and reports, workbook integrity, amended accounts
+# WAVE_SET_CRYSTAL: records and reports, workbook integrity, amended accounts
 
 ## Operator assertions (verbatim)
 

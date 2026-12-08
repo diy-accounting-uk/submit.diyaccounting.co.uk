@@ -6689,7 +6689,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### DEV-64 Define a wave set for local delivery
 
 - **Use when:** the operator wants the board delivered as one pull request per repository, built and tested locally first.
-- **Does:** wave-set reads the open rows of NEXT.md and chooses the largest set one pull request per repository can carry. It orders the rows into waves of batches, writes PLAN_WAVE_SET_<NAME>.md, asks the questions that finalise it, and labels the rows on NEXT.md. It then runs refine and board. iterate and do-next deliver the set from the plan.
+- **Does:** wave-set reads the open rows of NEXT.md and chooses the largest set one pull request per repository can carry. It orders the rows into waves of batches, writes WAVE_SET_<NAME>.md, asks the questions that finalise it, and labels the rows on NEXT.md. It then runs refine and board. iterate and do-next deliver the set from the plan.
 - **Run:** `/wave-set`
 - **Entry:** `.claude/skills/wave-set/SKILL.md`
 - **Files:** .claude/skills/wave-set/SKILL.md

@@ -35,7 +35,7 @@ to ready and resequence the board. Then keep going, top to bottom, until the boa
 operator stops you. An approved plan is the authorisation: a green suite, a landed wave and a tidy
 summary are the middle of the work, not the end of it.
 
-Plans of record are `PLAN_*.md` at this repo's root. `NEXT.md`'s own shape rules are in
+Plans of record are `PLAN_*.md` at this repo's root, and wave sets are `WAVE_SET_*.md` there. `NEXT.md`'s own shape rules are in
 `../NEXT.md` and in this repo's `CLAUDE.md`.
 
 ## If cool-down is on, wake first
@@ -57,7 +57,7 @@ says a batch is stacking problems faster than it lands them.
 
 ## Start with `/board`
 
-**Invoke `/board` before dispatching anything.** It reads `NEXT.md` and the `PLAN_*.md` documents fresh, puts
+**Invoke `/board` before dispatching anything.** It reads `NEXT.md`, the `PLAN_*.md` and the `WAVE_SET_*.md` documents fresh, puts
 the rows in board order, and reports the things that decide what this batch should contain: which
 alarms are open, which deployment sets are standing, and which branches carry unpushed work. It
 also writes the sequenced board back, so the order you then work is the order on disk rather than
@@ -144,7 +144,7 @@ branch point in the same commit.
 
 ## Wave-set mode
 
-When `/iterate` runs a wave of a wave set (`PLAN_WAVE_SET_<NAME>.md`; the `wave-set` skill), this
+When `/iterate` runs a wave of a wave set (`WAVE_SET_<NAME>.md`; the `wave-set` skill), this
 skill builds that one wave and stops. The differences from the rest of this file:
 
 - **The plan fixes the wave.** Take the batches and the row order from the wave's table in the
@@ -181,8 +181,8 @@ next item would have to share a file with one already dispatched.
 1. **Sequence the board.** Take the unblocked items in board order. Group them by where they live:
    `infra/**` (Java CDK), `app/functions/**` and their tests, `web/public/**`,
    `web/browser-tests/`, `behaviour-tests/`,
-   `.github/workflows/**` and `.github/actions/**`, `scripts/**`, and the root `PLAN_*.md` and
-   `REPORT_*.md` documents.
+   `.github/workflows/**` and `.github/actions/**`, `scripts/**`, and the root `PLAN_*.md`,
+   `WAVE_SET_*.md` and `REPORT_*.md` documents.
 2. **Items that share a file are one workstream, so give them to one agent in one brief.** Not one
    per wave with the rest queued behind: that turns a file boundary into three round trips and the
    later items wait for nothing. Say "do A, then B, then C on these files, a commit per item", give
