@@ -9,6 +9,8 @@
 
 > Drop the open banking provider contract and elements that depend upon it from the product plan then ask again.
 
+> Please plan all remaining 7 SSWn tasks into the crystal wave set.
+
 (operator, 2026-12-08)
 
 Answers that define the set (operator, 2026-12-08):
@@ -38,8 +40,8 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 
 | Repository | Rows | From |
 |---|---|---|
-| spreadsheets | 37 | RG1 to RG22 (engine halves), GLP1, GLP2, GLP3, GLP6, WI0 to WI10 (spreadsheets parts), RG22's `link-hosts.js` |
-| submit | 17 | the hosted halves of the RG rows, RG19, RG15, RG21 and RG22 server parts, WI0 and WI11 (submit parts), AA17, AA18, AA21, AA24, AA32, AA33, AA34 |
+| spreadsheets | 44 | RG1 to RG22 (engine halves), GLP1, GLP2, GLP3, GLP6, WI0 to WI10 (spreadsheets parts), RG22's `link-hosts.js`, SSW1 to SSW5, SSW11, SSW12 (the diya-gl defects cascade's reviews found) |
+| submit | 18 | SSW4's test expectation after the release, the hosted halves of the RG rows, RG19, RG15, RG21 and RG22 server parts, WI0 and WI11 (submit parts), AA17, AA18, AA21, AA24, AA32, AA33, AA34 |
 | private, beside | 6 | WI0 and WI11 (private parts), WI6 (`excel.sh` sweep), WI12, WI13, OWB1 |
 
 Merged rows: GLP6 and RG17 are one statement importer (RG17's formats are GLP6's S1 and S4 plus Excel). RG18 builds on GLP1's stored match.
@@ -79,7 +81,10 @@ The book schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/`, `app/lib
 | s1-schema | GLP1, GLP3, RG10, RG13 (the project tag field) | Opus, then Sonnet, Sonnet, Haiku | the schema, `diya-gl-schema.js`, `diya-gl-edits.js`, the new match module |
 | s1-ledger | RG1 | Sonnet | `app/lib/book-queries.js`, a new ledger reports module |
 | s1-dla | RG6 | Sonnet | `app/lib/diya-gl-edits-ltd.js`, a new director's loan module |
-| s1-payroll | RG12 | Sonnet | `app/lib/paye-report.js`, `app/lib/payslips-*.js` |
+| s1-payroll | SSW2, RG12 | Sonnet | `app/lib/paye-report.js`, `app/lib/payslips-*.js`, the SE Employee sheet writer |
+| s1-se | SSW1 | Sonnet | `app/products/se/writes.js`, `app/lib/calculators/se.js`; its `app/lib/xlsx-exporter.js` change rides here (W2's WI rows own `cached-values.js` and `product-workbook.js`, not the exporter) |
+| s1-roll | SSW11, SSW12, SSW4 | Sonnet | `app/lib/diya-gl-roll-forward.js`, `app/lib/diya-gl-loader.js`, `app/lib/accounts-facts.js`; a loader change of s1-schema rides here as its own commit |
+| s1-checks | SSW3, SSW5 | Sonnet | `app/lib/book-checks/ltd.js`, `app/lib/ixbrl-summary-book.js` |
 | s1-link | RG22 (spreadsheets half) | Haiku | the diya-gl.co.uk `link-hosts.js` and its test |
 
 State: pending.
@@ -147,7 +152,7 @@ State: pending. When W1 is gated, the laptop records AA17 and AA33 on the simula
 
 | Batch | Rows in order | Model | Files owned |
 |---|---|---|---|
-| u2-read | hosted read tools for RG1, RG2, RG5, RG6, RG7, RG13, RG16, RG11; RG22's `open_book_link` | Sonnet | `mcp/lib/hosted-tools.js`, `web/public/mcp.html`, the tool counts |
+| u2-read | hosted read tools for RG1, RG2, RG5, RG6, RG7, RG13, RG16, RG11; RG22's `open_book_link`; SSW4's `mcp/test/small-company-accounts.test.js` expectation | Sonnet | `mcp/lib/hosted-tools.js`, `web/public/mcp.html`, the tool counts, that test |
 | u2-write | hosted write tools for RG3b (the event log on every hosted edit), RG10, RG8, RG17 `import_statement`, RG18 `match_lines` and `suggest_labels` | Sonnet | `mcp/lib/hosted-write-tools.js`, the books API's delete warning |
 | u2-link | RG22 Submit route and signed URL | Sonnet | a new books link function, its API route, `app/bin/server.js` |
 | u2-history | RG20 account versions to and from git or `.diya-gl-history/` | Sonnet | the book versions functions |
@@ -218,3 +223,21 @@ prod proofs:
 ## When the set branch fails
 
 Push a prefix: the tip of the last wave whose gates passed and whose rows need nothing after it. In spreadsheets, W1 and W2 stand alone. In submit, W1 stands alone, and W2 needs the spreadsheets release. The waves after the prefix start the next set from the new `main`.
+
+## Row briefs: the SSW rows
+
+The seven diya-gl defects that cascade's reviews found. They left `NEXT.md` when the operator planned them into this held set (2026-12-08); they go back on the board with the set's other rows when it starts. SSW1 and SSW2 change what the Self Employed writer puts in the workbooks, so the SE packages and the pinned example regenerate in their batch.
+
+- [ ] **SSW1. The Self Employed writer pairs an in-year disposal with an asset row by declaration order.** Found by blizzard (roll-forward-fixes, 2026-12-08): a plant disposal can land on a motor row. Do: pair a disposal with its own asset (by asset id or class) in the SE writer, the engine and the exporter (`app/products/se/writes.js`, `app/lib/calculators/se.js`, `app/lib/xlsx-exporter.js` in `../spreadsheets.diyaccounting.co.uk`), with a LibreOffice test of a book that disposes of a plant asset beside a motor asset. Gate: the router's `npm test` with `PASS`. **Source**: blizzard's report on `claude/blizzard-roll-forward-fixes` (ca0ce712f); out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
+
+- [ ] **SSW2. The Self Employed Employee sheet takes an employee's leaving date.** Found by blizzard (2026-12-08): the SE writer and engine put no leaving date on the Employee sheet, so an employee's payroll run never ends. Do: write the book's leaving date to the Employee sheet and stop the engine's payslips after it, with a test of an employee who leaves mid-year. Gate: the router's `npm test` with `PASS`. **Source**: blizzard's report (ca0ce712f); out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: spreadsheets.
+
+- [ ] **SSW3. The intangible register check compares cost net of VAT for a VAT-registered company.** Found by cedar (ct-intangibles, 2026-12-08): `book-ltd-intangible-register-matches` compares the register cost with the gross 5802 purchase, while the package capitalises the net for a VAT-registered company, so goodwill costing 2,500.00 bought as a standard-rated 3,000.00 purchase raises a false warning. Do: compare against the net amount when the book is VAT registered, with a test of each VAT state. Gate: the router's `npm test` with `PASS`. **Source**: cedar's report on `claude/cedar-ct-intangibles` (3e2e99038); out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~2 files. **Repository**: spreadsheets.
+
+- [ ] **SSW4. A bank loan's part due within one year files as other creditors.** Found by flint (GAP17, 2026-12-08): the engine's accountsFacts reads all of TrialBalance EJ41 as leases within one year, but roll forward also puts a bank loan's within-one-year part in EJ41, so Precision Code's 11350 loan part files as other creditors. Do: split EJ41 by its source (the lease register, the loan register) in accountsFacts (`app/lib/accounts-facts.js` in `../spreadsheets.diyaccounting.co.uk`), with a test of a book holding a lease and a loan; then submit's `mcp/test/small-company-accounts.test.js` expectation follows in the release pin change. Gate: the router's `npm test` with `PASS`. **Source**: flint's GAP17 report on `claude/flint-gap17` (a4fd1ec0f); out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: spreadsheets, submit.
+
+- [ ] **SSW5. A micro-entity's provisions read from its filed iXBRL become long-term creditors.** Found by flint (GAP17, 2026-12-08): `readBookSource` (iXBRL to a summary book) files provisions as creditors after one year, so the book derives creditorsAfterOneYear 300 and no provisions. Do: map the provisions tag to the book's provisions (`app/lib/ixbrl-summary-book.js` in `../spreadsheets.diyaccounting.co.uk`), with a test from a micro-entity document holding a provision. Gate: the router's `npm test` with `PASS`. **Source**: flint's GAP17 report on `claude/flint-gap17` (a4fd1ec0f); out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~2 files. **Repository**: spreadsheets.
+
+- [ ] **SSW11. Roll forward drops the opening balances GAP17's lines need.** Found by flint (look wave, 2026-12-08): `roll_forward` or the loader leaves out the openings for share capital not paid, long-term debtors, provisions, deferred tax, intangible cost and amortisation, so a rolled book fills none of them. Do: carry each into the new year's openings in `app/lib/diya-gl-roll-forward.js` and the loader (`../spreadsheets.diyaccounting.co.uk`), with a roll-forward test of a book holding all six. Gate: the router's `npm test` with `PASS`. **Source**: flint's look wave review, `docs-out/look-w03.md` on `claude/flint-look-w03` (411cf33db), with screenshot paths; out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
+
+- [ ] **SSW12. A rolled book's prior-year creditors split disagrees with the old year's close.** Found by flint (look wave, 2026-12-08): micro creditors within and after one year read 49,137 / 58,000 against the old year's 60,487 / 46,650, and small prior other creditors read 0 against 11,350. Do: make the rolled `priorYear` creditors equal the closing year's split (the engine's roll forward and accountsFacts in `../spreadsheets.diyaccounting.co.uk`), with a test that rolls the Precision Code book and compares both columns. Related: SSW4. Gate: the router's `npm test` with `PASS`. **Source**: flint's look wave review, `docs-out/look-w03.md` on `claude/flint-look-w03` (411cf33db), with screenshot paths; out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: spreadsheets.
