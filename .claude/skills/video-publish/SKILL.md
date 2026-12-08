@@ -152,6 +152,23 @@ under `web/public/videos/<id>/`, and writes the `walkthrough` array into `videos
 its `web/public/` copy. Commit the images and both manifests on a `claude/*` branch. The twistie
 under the video on the site shows nothing until this is done.
 
+Then rebuild the pages that copy a video's YouTube id, length or image size out of `publish.json`,
+and commit them with the manifests. A new `videoId` or walkthrough without this rebuild fails
+seven committed-equals-render tests on `main`, and the calendar links a deleted video:
+
+```bash
+node scripts/build-mtd-calendar.mjs
+node scripts/build-filing-pages.mjs
+node scripts/build-static-content.mjs
+node scripts/build-marketing-site.mjs
+node scripts/build-welsh-pages.mjs
+```
+
+The Welsh build reports a calendar entry as missing and its old one as unused when the English
+text holds a new id. Rename the old `[strings."<id>"]` entry and its `hash` to the new ones the
+build prints, change the id inside its `cy` text, and run the build again until it prints
+nothing. Gate: `npm run test:web-unit` (after `npm run bundle` in a worktree).
+
 Then check the site embeds every public video:
 
 ```bash
