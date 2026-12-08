@@ -11668,6 +11668,18 @@ cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn'''
 hash = "8e8199acdc76"
 cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn, eleni'''
 
+[strings."ch-small-company.of-which-called-up-share-capital-bca3ed"]
+hash = "bca3ed16658c"
+cy = '''O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd'''
+
+[strings."ch-small-company.of-which-called-up-share-capital-4a867f"]
+hash = "4a867f16ad37"
+cy = '''O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, eleni'''
+
+[strings."ch-small-company.of-which-called-up-share-capital-1dfafa"]
+hash = "1dfafa20776d"
+cy = '''O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, y llynedd'''
+
 [strings."ch-small-company.of-which-deferred-tax-a1e0d0"]
 hash = "a1e0d0012e49"
 cy = '''O hynny, treth ohiriedig'''
@@ -13865,8 +13877,8 @@ hash = "c247764c107b"
 cy = '''Ni all treth ohiriedig fod yn fwy na’r darpariaethau ar gyfer rhwymedigaethau.'''
 
 [strings."ch.small.debtors-split"]
-hash = "3fc2e736012f"
-cy = '''Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.'''
+hash = "5dec10584a63"
+cy = '''Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.'''
 
 [strings."ch.small.after-one-year-split"]
 hash = "02f901328d99"
@@ -29064,6 +29076,14 @@ cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn'''
 [strings."accounts-line.debtors-after-one-year-hint"]
 hash = "439f01acf9b6"
 cy = '''Y rhan o’r dyledwyr nad yw’n ddyledus i’w thalu i’r cwmni o fewn 12 mis, fel benthyciad tymor hir a roddodd.'''
+
+[strings."accounts-line.share-capital-not-paid-in-debtors"]
+hash = "bca3ed16658c"
+cy = '''O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd'''
+
+[strings."accounts-line.share-capital-not-paid-in-debtors-hint"]
+hash = "dda7d5de1786"
+cy = '''Cyfranddaliadau y mae’r cwmni wedi’u galw a heb eu talu eto gan y cyfranddalwyr.'''
 
 [strings."accounts-line.deferred-tax"]
 hash = "a1e0d0012e49"

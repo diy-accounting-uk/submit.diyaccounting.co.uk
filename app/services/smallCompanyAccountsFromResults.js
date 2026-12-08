@@ -82,15 +82,22 @@ const SUB_LINES = [
 // (2350) inside the creditors due within one year (Schedule 1 Section B notes (6) and (7)), the
 // debtors due after more than one year (1400) inside debtors, shown apart (note (5)), and the
 // provisions for liabilities (2700) with the deferred tax (2710) among them.
-const OPTIONAL_LINES = ["prepayments", "accruals", "debtorsAfterOneYear", "provisionsForLiabilities", "deferredTax"];
+const OPTIONAL_LINES = [
+  "prepayments",
+  "accruals",
+  "debtorsAfterOneYear",
+  "provisionsForLiabilities",
+  "deferredTax",
+  "calledUpShareCapitalNotPaidInDebtors",
+];
 
-// Called up share capital not paid (1500) takes Format 1's other place for it, inside debtors
-// (item C.II.5), with the other debtors, because the small company form has no item A line.
+// Called up share capital not paid (1500) takes Format 1's other place for it, inside debtors as an
+// item of its own (C.II.5), because the small company form has no item A line.
 function withShareCapitalNotPaidInDebtors({ calledUpShareCapitalNotPaid, ...lines }) {
   return {
     ...lines,
     debtors: lines.debtors + calledUpShareCapitalNotPaid,
-    otherDebtors: lines.otherDebtors + calledUpShareCapitalNotPaid,
+    ...(calledUpShareCapitalNotPaid ? { calledUpShareCapitalNotPaidInDebtors: calledUpShareCapitalNotPaid } : {}),
   };
 }
 
@@ -127,11 +134,13 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
     at("intangible_amortisation");
   const stocks = at("stock");
   const tradeDebtors = at("trade_debtors");
-  const otherDebtors = at("share_capital_not_paid");
+  const otherDebtors = 0;
+  const calledUpShareCapitalNotPaidInDebtors = at("share_capital_not_paid");
   const amountsOwedByDirectors = Math.max(0, -at("directors_loan"));
   const debtorsAfterOneYear = at("long_term_debtors");
   const prepayments = at("prepayments_accrued_income");
-  const debtors = tradeDebtors + otherDebtors + amountsOwedByDirectors + debtorsAfterOneYear + prepayments;
+  const debtors =
+    tradeDebtors + otherDebtors + amountsOwedByDirectors + calledUpShareCapitalNotPaidInDebtors + debtorsAfterOneYear + prepayments;
   const statementAccounts = at("current_account") + at("savings_account") + at("credit_card");
   const bankLoansOverdrafts = statementAccounts < 0 ? -statementAccounts : 0;
   const cashAtBank = (statementAccounts < 0 ? 0 : statementAccounts) + at("cash");
@@ -189,6 +198,7 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
     ...(debtorsAfterOneYear ? { debtorsAfterOneYear } : {}),
     ...(provisionsForLiabilities ? { provisionsForLiabilities } : {}),
     ...(deferredTax ? { deferredTax } : {}),
+    ...(calledUpShareCapitalNotPaidInDebtors ? { calledUpShareCapitalNotPaidInDebtors } : {}),
   };
 }
 
@@ -214,8 +224,10 @@ export function roundSmallCompanyBalanceSheet(lines) {
   const otherDebtors = Math.round(lines.otherDebtors ?? 0);
   const amountsOwedByDirectors = Math.round(lines.amountsOwedByDirectors ?? 0);
   const debtorsAfterOneYear = Math.round(lines.debtorsAfterOneYear ?? 0);
+  const calledUpShareCapitalNotPaidInDebtors = Math.round(lines.calledUpShareCapitalNotPaidInDebtors ?? 0);
   const prepayments = Math.round(lines.prepayments ?? 0);
-  const tradeDebtors = debtors - otherDebtors - amountsOwedByDirectors - debtorsAfterOneYear - prepayments;
+  const tradeDebtors =
+    debtors - otherDebtors - amountsOwedByDirectors - calledUpShareCapitalNotPaidInDebtors - debtorsAfterOneYear - prepayments;
   const amountsOwedToDirectors = Math.min(Math.round(lines.amountsOwedToDirectors ?? 0), creditorsAfterOneYear);
   const deferredTax = Math.min(Math.round(lines.deferredTax ?? 0), provisionsForLiabilities);
   const calledUpShareCapital = Math.round(lines.calledUpShareCapital);
@@ -232,7 +244,14 @@ export function roundSmallCompanyBalanceSheet(lines) {
     accruals -
     creditorsAfterOneYear -
     provisionsForLiabilities;
-  const optional = { prepayments, accruals, debtorsAfterOneYear, provisionsForLiabilities, deferredTax };
+  const optional = {
+    prepayments,
+    accruals,
+    debtorsAfterOneYear,
+    provisionsForLiabilities,
+    deferredTax,
+    calledUpShareCapitalNotPaidInDebtors,
+  };
   return {
     fixedAssets,
     stocks,

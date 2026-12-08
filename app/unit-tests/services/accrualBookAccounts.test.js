@@ -170,12 +170,13 @@ describe("called up share capital not paid, long-term debtors, provisions, defer
     expect(roundForFiling(lines).capitalAndReserves).toBe(2225);
   });
 
-  test("the small company lines show debtors due after more than one year, the deferred tax within provisions, and called up share capital not paid in other debtors", () => {
+  test("the small company lines show debtors due after more than one year, the deferred tax within provisions, and called up share capital not paid as a debtor of its own", () => {
     const lines = roundSmallCompanyBalanceSheet(smallCompanyLinesFromPublishedBalanceSheet(sheet, trialBalance));
     expect(lines).toMatchObject({
       debtors: 3550,
       tradeDebtors: 1500,
-      otherDebtors: 50,
+      otherDebtors: 0,
+      calledUpShareCapitalNotPaidInDebtors: 50,
       debtorsAfterOneYear: 2000,
       provisionsForLiabilities: 750,
       deferredTax: 300,
@@ -188,7 +189,8 @@ describe("called up share capital not paid, long-term debtors, provisions, defer
     expect(lines).toMatchObject({
       fixedAssets: 900,
       debtors: 2025,
-      otherDebtors: 25,
+      otherDebtors: 0,
+      calledUpShareCapitalNotPaidInDebtors: 25,
       debtorsAfterOneYear: 2000,
       provisionsForLiabilities: 700,
       deferredTax: 300,

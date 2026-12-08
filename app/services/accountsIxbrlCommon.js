@@ -201,6 +201,7 @@ export const CONCEPTS = {
   companyHasActedAsAnAgent: { prefix: "direp", name: "CompanyHasActedAsAnAgentDuringPeriodTruefalse" },
   currentTaxForPeriod: { prefix: "core", name: "CurrentTaxForPeriod" },
   deferredTaxLiabilities: { prefix: "core", name: "DeferredTaxLiabilities" },
+  calledUpShareCapitalNotPaidCurrentAsset: { prefix: "core", name: "CalledUpShareCapitalNotPaidCurrentAsset" },
   deferredTaxChargeTimingDifferences: { prefix: "core", name: "DeferredTaxExpenseCreditRelatingToOriginationReversalTimingDifferences" },
   bankBorrowingsOverdrafts: { prefix: "core", name: "BankBorrowingsOverdrafts" },
   otherTaxationSocialSecurityPayable: { prefix: "core", name: "OtherTaxationSocialSecurityPayable" },

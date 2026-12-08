@@ -144,7 +144,7 @@ describe("services/smallCompanyAccountsRequest optional lines, policies and cont
     const base = SMALL_COMPANY_CASE_INPUT.balanceSheet.current;
     const wrong = validate(withYear({ tradeDebtors: 1 })).errors.join(" ");
     expect(wrong).toContain(
-      `tradeDebtors, otherDebtors, amountsOwedByDirectors, debtorsAfterOneYear and prepayments (1) must add up to debtors (${base.debtors})`,
+      `tradeDebtors, otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments (1) must add up to debtors (${base.debtors})`,
     );
     const { result, errors } = validate(withYear({ tradeDebtors: base.debtors - 100, otherDebtors: 60, prepayments: 40 }));
     expect(errors).toEqual([]);

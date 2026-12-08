@@ -87,6 +87,9 @@ window.WELSH_TEXT = {
     "Symiau a neilltuwyd ar gyfer rhwymedigaeth nad yw ei swm neu ei dyddiad yn sicr eto, fel treth ohiriedig.",
   "accounts-line.raw-materials-consumables": "Deunyddiau crai a defnyddiau traul",
   "accounts-line.raw-materials-consumables-hint": "Cost y deunyddiau a’r defnyddiau traul a ddefnyddiwyd yn y cyfnod.",
+  "accounts-line.share-capital-not-paid-in-debtors": "O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd",
+  "accounts-line.share-capital-not-paid-in-debtors-hint":
+    "Cyfranddaliadau y mae’r cwmni wedi’u galw a heb eu talu eto gan y cyfranddalwyr.",
   "accounts-line.staff-costs": "Costau staff",
   "accounts-line.staff-costs-hint": "Cyflogau, Yswiriant Gwladol y cyflogwr a chyfraniadau pensiwn.",
   "accounts-line.trade-debtors": "O’r rhain, dyledwyr masnach",
@@ -2637,7 +2640,7 @@ window.WELSH_TEXT = {
     "Ni all benthyciadau banc sy’n ddyledus ar ôl blwyddyn fod yn fwy na’r credydwyr sy’n ddyledus ar ôl blwyddyn.",
   "ch.small.confirm-regime": "Cadarnhewch fod y cyfrifon yn dilyn y drefn cwmnïau bach",
   "ch.small.debtors-split":
-    "Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.",
+    "Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.",
   "ch.small.deferred-tax-too-big": "Ni all treth ohiriedig fod yn fwy na’r darpariaethau ar gyfer rhwymedigaethau.",
   "ch.small.gross-profit": "Elw gros: {amount}.",
   "ch.small.matches-capital": "Yn cyfateb i’r cyfalaf cyfranddaliadau a chronfa wrth gefn y cyfrif elw a cholled.",

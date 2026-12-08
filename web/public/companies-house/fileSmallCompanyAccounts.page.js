@@ -58,6 +58,7 @@ const BALANCE_SHEET_INPUT_FIELDS = [
   "tradeDebtors",
   "otherDebtors",
   "amountsOwedByDirectors",
+  "calledUpShareCapitalNotPaidInDebtors",
   "debtorsAfterOneYear",
   "prepayments",
   "amountsOwedToDirectors",
@@ -640,12 +641,13 @@ function formProblem() {
       balanceSheet.tradeDebtors +
       balanceSheet.otherDebtors +
       balanceSheet.amountsOwedByDirectors +
+      balanceSheet.calledUpShareCapitalNotPaidInDebtors +
       balanceSheet.debtorsAfterOneYear +
       balanceSheet.prepayments;
     if (debtorsSplit !== 0 && debtorsSplit !== balanceSheet.debtors) {
       return window.siteText(
         "ch.small.debtors-split",
-        "Trade debtors, other debtors, amounts owed by directors, debtors due after more than one year and prepayments must add up to the debtors for every year before previewing.",
+        "Trade debtors, other debtors, amounts owed by directors, called up share capital not paid, debtors due after more than one year and prepayments must add up to the debtors for every year before previewing.",
       );
     }
     if (balanceSheet.deferredTax > balanceSheet.provisionsForLiabilities) {

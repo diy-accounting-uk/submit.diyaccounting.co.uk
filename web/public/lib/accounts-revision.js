@@ -575,8 +575,9 @@ function intangibleAssetNoteOf(document, periodEnd) {
 
 // The balance sheet lines the books mapping does not give as the forms file them, by the concept and
 // the dimension members of the context each is tagged on: the creditor splits, the provisions, the
-// creditors after one year without the provisions, the micro-entity headings outside the totals, and
-// the debtors due after more than one year.
+// creditors after one year without the provisions, the micro-entity headings outside the totals, the
+// debtors due after more than one year, and a small company's called up share capital not paid among
+// its debtors.
 // A line with earlierName is read from that concept when the document does not state name: documents
 // filed with the taxation line on the total's concept keep it.
 const WITHIN_ONE_YEAR = ["core:MaturitiesOrExpirationPeriodsDimension=core:WithinOneYear"];
@@ -602,6 +603,7 @@ export const BALANCE_SHEET_LINE_FACTS = {
   accrualsDeferredIncome: { name: "core:AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal", members: [] },
   debtorsAfterOneYear: { name: "core:Debtors", members: AFTER_ONE_YEAR },
   deferredTax: { name: "core:DeferredTaxLiabilities", members: [] },
+  calledUpShareCapitalNotPaidInDebtors: { name: "core:CalledUpShareCapitalNotPaidCurrentAsset", members: [] },
 };
 
 function membersOf(document, contextRef) {

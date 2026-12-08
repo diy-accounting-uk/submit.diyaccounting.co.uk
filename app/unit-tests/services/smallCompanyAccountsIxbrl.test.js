@@ -1754,9 +1754,24 @@ describe("debtors due after more than one year, deferred tax and the tax note of
     );
   });
 
+  test("notes called up share capital not paid as a debtor of its own, not inside other debtors", () => {
+    const withShares = {
+      ...CURRENT_BALANCE_SHEET,
+      tradeDebtors: 2000,
+      otherDebtors: 400,
+      calledUpShareCapitalNotPaidInDebtors: 100,
+    };
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, balanceSheet: { current: withShares } });
+    expect(xhtml).toContain("Called up share capital not paid");
+    expect(nonFractionValue(xhtml, "core:CalledUpShareCapitalNotPaidCurrentAsset", "e2026")).toBe(100);
+    expect(nonFractionValue(xhtml, "core:OtherDebtors", "e2026")).toBe(400);
+    expect(xhtml).not.toContain("core:CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
   test("the new concepts are in the FRC taxonomy", () => {
     const known = loadFrcTaxonomyConcepts();
-    for (const key of ["deferredTaxLiabilities", "deferredTaxChargeTimingDifferences"]) {
+    for (const key of ["deferredTaxLiabilities", "deferredTaxChargeTimingDifferences", "calledUpShareCapitalNotPaidCurrentAsset"]) {
       expect(known).toContain(`${CONCEPTS[key].prefix}:${CONCEPTS[key].name}`);
     }
   });

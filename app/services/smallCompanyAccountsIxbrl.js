@@ -92,10 +92,18 @@ export const SMALL_COMPANY_OPTIONAL_BALANCE_SHEET_LINES = [
   "amountsOwedToGroupUndertakings",
   "debtorsAfterOneYear",
   "deferredTax",
+  "calledUpShareCapitalNotPaidInDebtors",
 ];
 
 // A year that shows any of these splits `debtors`: the lines then add up to it.
-const SMALL_COMPANY_DEBTORS_SPLIT_LINES = ["tradeDebtors", "otherDebtors", "amountsOwedByDirectors", "debtorsAfterOneYear", "prepayments"];
+const SMALL_COMPANY_DEBTORS_SPLIT_LINES = [
+  "tradeDebtors",
+  "otherDebtors",
+  "amountsOwedByDirectors",
+  "calledUpShareCapitalNotPaidInDebtors",
+  "debtorsAfterOneYear",
+  "prepayments",
+];
 
 // The lines that split `creditorsAfterOneYear`; the rest of the total is other creditors.
 const SMALL_COMPANY_AFTER_ONE_YEAR_SPLIT_LINES = ["bankLoansAfterOneYear", "amountsOwedToDirectors", "amountsOwedToGroupUndertakings"];
@@ -112,7 +120,7 @@ export function balanceSheetBreakdownProblems(figures) {
   const debtorsSplit = sum(SMALL_COMPANY_DEBTORS_SPLIT_LINES);
   if (debtorsSplit !== 0 && debtorsSplit !== figures.debtors) {
     problems.push(
-      `tradeDebtors, otherDebtors, amountsOwedByDirectors, debtorsAfterOneYear and prepayments (${debtorsSplit}) must add up to debtors (${figures.debtors})`,
+      `tradeDebtors, otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments (${debtorsSplit}) must add up to debtors (${figures.debtors})`,
     );
   }
   if ((figures.deferredTax ?? 0) > (figures.provisionsForLiabilities ?? 0)) {
@@ -766,6 +774,7 @@ const DEBTORS_NOTE_ROWS = [
   ["Trade debtors", "tradeDebtors", "tradeDebtors"],
   ["Other debtors", "otherDebtors", "otherDebtors"],
   ["Amounts owed by directors", "amountsOwedByDirectors", "amountsOwedByDirectors"],
+  ["Called up share capital not paid", "calledUpShareCapitalNotPaidCurrentAsset", "calledUpShareCapitalNotPaidInDebtors"],
   ["Prepayments and accrued income", "prepaymentsInDebtors", "prepayments"],
   ["Amounts falling due after more than one year", "debtors", "debtorsAfterOneYear", "-after-one-year"],
 ];
@@ -840,6 +849,16 @@ function taxNote({ taxYears, showsDeferredTax, additionalContexts, entityIdentif
     );
   }
   return { title: accountsText("Tax on profit"), html: recordTable({ columns: columns.slice(0, taxYears.length), rows }) };
+}
+
+// Adds the provisions note when some year's provisions hold deferred tax, and answers its number.
+function pushProvisionsNote(notes, { balanceSheetYears, balanceSheetRefs, columns }) {
+  if (!balanceSheetYears.some((figures) => (figures.deferredTax ?? 0) !== 0)) return undefined;
+  notes.push({
+    title: accountsText("Provisions for liabilities"),
+    html: provisionsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }),
+  });
+  return notes.length;
 }
 
 // The provisions note, when some year's provisions hold deferred tax: the deferred tax, the other
@@ -1344,14 +1363,7 @@ export function buildSmallCompanyAccounts(request) {
     debtorsNoteNumber = notes.length;
   }
 
-  let provisionsNoteNumber;
-  if (balanceSheetYears.some((figures) => (figures.deferredTax ?? 0) !== 0)) {
-    notes.push({
-      title: accountsText("Provisions for liabilities"),
-      html: provisionsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }),
-    });
-    provisionsNoteNumber = notes.length;
-  }
+  const provisionsNoteNumber = pushProvisionsNote(notes, { balanceSheetYears, balanceSheetRefs, columns });
 
   notes.push(
     ...directorsAdvancesNotes({

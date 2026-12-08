@@ -224,6 +224,15 @@ export const SMALL_PAGE_LINES = {
     ),
     "R, note 5",
   ),
+  calledUpShareCapitalNotPaidInDebtors: line(
+    "calledUpShareCapitalNotPaidInDebtors",
+    siteText("accounts-line.share-capital-not-paid-in-debtors", "Of which, called up share capital not paid"),
+    siteText(
+      "accounts-line.share-capital-not-paid-in-debtors-hint",
+      "Shares the company has called up and the shareholders have not yet paid for.",
+    ),
+    "BS1 C.II.5",
+  ),
   deferredTax: line(
     "deferredTax",
     siteText("accounts-line.deferred-tax", "Of which, deferred tax"),

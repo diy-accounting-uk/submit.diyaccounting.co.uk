@@ -853,9 +853,10 @@
     "profitAndLossAccount",
     "debtorsAfterOneYear",
     "deferredTax",
+    "calledUpShareCapitalNotPaidInDebtors",
   ];
   // The lines a book's accounts leave out when they are 0 in both years.
-  const SMALL_LINES_LEFT_OUT_AT_ZERO = ["debtorsAfterOneYear", "deferredTax"];
+  const SMALL_LINES_LEFT_OUT_AT_ZERO = ["debtorsAfterOneYear", "deferredTax", "calledUpShareCapitalNotPaidInDebtors"];
   const INTANGIBLE_ASSET_NOTE_LINES = [
     "costAtStart",
     "additions",

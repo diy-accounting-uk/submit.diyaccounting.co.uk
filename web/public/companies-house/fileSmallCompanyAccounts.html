@@ -706,6 +706,25 @@
                   </td>
                 </tr>
                 <tr>
+                  <th scope="row" class="ledger__part">Of which, called up share capital not paid</th>
+                  <td class="ledger__figure">
+                    <label for="currentCalledUpShareCapitalNotPaidInDebtors" class="visually-hidden"
+                      >Of which, called up share capital not paid, this year</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint2"
+                        type="text"
+                        id="currentCalledUpShareCapitalNotPaidInDebtors"
+                        name="currentCalledUpShareCapitalNotPaidInDebtors"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
                   <th scope="row" class="ledger__part">Of which, due after more than one year</th>
                   <td class="ledger__figure">
                     <label for="currentDebtorsAfterOneYear" class="visually-hidden"
@@ -1487,6 +1506,25 @@
                           type="text"
                           id="priorAmountsOwedByDirectors"
                           name="priorAmountsOwedByDirectors"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="ledger__part">Of which, called up share capital not paid</th>
+                    <td class="ledger__figure">
+                      <label for="priorCalledUpShareCapitalNotPaidInDebtors" class="visually-hidden"
+                        >Of which, called up share capital not paid, last year</label
+                      >
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint4"
+                          type="text"
+                          id="priorCalledUpShareCapitalNotPaidInDebtors"
+                          name="priorCalledUpShareCapitalNotPaidInDebtors"
                           inputmode="decimal"
                           data-money="whole-pounds"
                         />

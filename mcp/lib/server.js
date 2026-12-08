@@ -298,7 +298,9 @@ const smallCompanyBalanceSheetYearSchema = z.object({
   tradeDebtors: z
     .number()
     .optional()
-    .describe("Part of debtors; with otherDebtors, amountsOwedByDirectors, debtorsAfterOneYear and prepayments it adds up to debtors"),
+    .describe(
+      "Part of debtors; with otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments it adds up to debtors",
+    ),
   otherDebtors: z.number().optional().describe("Part of debtors"),
   amountsOwedByDirectors: z
     .number()
@@ -308,6 +310,10 @@ const smallCompanyBalanceSheetYearSchema = z.object({
     ),
   prepayments: z.number().optional().describe("Part of debtors"),
   debtorsAfterOneYear: z.number().optional().describe("The part of debtors due after more than one year; 0 when left out"),
+  calledUpShareCapitalNotPaidInDebtors: z
+    .number()
+    .optional()
+    .describe("The part of debtors that is share capital called up and not paid; 0 when left out"),
   provisionsForLiabilities: z.number().optional().describe("Whole pounds of provisions; 0 when left out"),
   deferredTax: z.number().optional().describe("The part of provisionsForLiabilities that is deferred tax; 0 when left out"),
   amountsOwedToDirectors: z.number().optional().describe("The part of creditorsAfterOneYear owed to directors; 0 when left out"),
