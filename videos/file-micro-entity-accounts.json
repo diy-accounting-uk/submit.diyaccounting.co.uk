@@ -248,6 +248,7 @@
           "headline": "Accept the statements",
           "keyWord": "statements"
         },
+        { "action": "click", "target": "#goingConcernBasisYes" },
         { "action": "hold", "ms": 700 }
       ]
     },

@@ -480,6 +480,10 @@
           "target": "#statementSmallCompaniesRegime"
         },
         {
+          "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
+        {
           "action": "hold",
           "ms": 700
         }
