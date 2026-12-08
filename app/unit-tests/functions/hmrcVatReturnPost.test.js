@@ -118,10 +118,10 @@ function mockObligationsNotFound() {
   });
 }
 
-function mockObligationsError(status = 500) {
+function mockObligationsError(status = 500, data = undefined) {
   mockGetVatObligations.mockResolvedValue({
     obligations: { obligations: [] },
-    hmrcResponse: { ok: false, status },
+    hmrcResponse: { ok: false, status, data },
   });
 }
 
@@ -365,6 +365,35 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     expect(response.statusCode).toBe(400);
     const body = parseResponseBody(response);
     expect(body.message).toContain("Failed to resolve period key");
+  });
+
+  test("answers 403 naming the VAT number when HMRC says the sign-in does not hold it", async () => {
+    mockObligationsError(403, { code: "CLIENT_OR_AGENT_NOT_AUTHORISED", message: "The client and/or agent is not authorised" });
+
+    const event = buildHmrcEvent({
+      headers: hmrcGrantHeader("test-token"),
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+    });
+    const response = await hmrcVatReturnPostHandler(event);
+    expect(response.statusCode).toBe(403);
+    const body = parseResponseBody(response);
+    expect(body.message).toBe("The HMRC sign-in you used does not hold VAT number 111222333.");
+    expect(body.actionAdvice).toContain("Check the VAT number");
+    expect(body.actionAdvice).toContain("An agent needs the client's authorisation for Making Tax Digital for VAT first.");
+    expect(body.responseBody.code).toBe("CLIENT_OR_AGENT_NOT_AUTHORISED");
+    expect(body.vatNumber).toBe("111222333");
+  });
+
+  test("keeps the 400 when HMRC refuses the obligations read with another 403 code", async () => {
+    mockObligationsError(403, { code: "INVALID_SCOPE", message: "Invalid scope" });
+
+    const event = buildHmrcEvent({
+      headers: hmrcGrantHeader("test-token"),
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+    });
+    const response = await hmrcVatReturnPostHandler(event);
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response).message).toContain("Failed to resolve period key: HMRC returned 403");
   });
 
   test("resolves periodKey from obligations and returns 200 on successful submission", async () => {

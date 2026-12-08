@@ -4692,7 +4692,9 @@ window.WELSH_TEXT = {
     "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod. Mae eich derbynneb ar y dudalen derbynebau. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.",
   "vat.failure-insolvent": "Nid yw CThEF yn derbyn Ffurflen ar-lein gan fasnachwr y mae’n ei restru’n fethdalwr. Cysylltwch â CThEF.",
   "vat.failure-not-authorised":
-    "Nid oes gan y mewngofnodi CThEF a ddefnyddiwyd gennych fynediad at y rhif TAW hwn. Cysylltwch â CThEF gyda Dynodydd Defnyddiwr Porth y Llywodraeth y busnes hwn.",
+    "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal rhif TAW {vrn}. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.",
+  "vat.failure-not-authorised-this-number":
+    "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal y rhif TAW hwn. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.",
   "vat.failure-not-ended": "Nid yw’r cyfnod TAW wedi dod i ben. Anfonwch y Ffurflen ar ôl dyddiad gorffen y cyfnod.",
   "vat.failure-period": "Nid yw CThEF yn gwybod am y cyfnod TAW hwn. Dewiswch y cyfnod o gyfnodau agored CThEF ac anfonwch eto.",
   "vat.failure-receipts": "Gweld eich derbynebau",

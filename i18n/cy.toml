@@ -30637,8 +30637,12 @@ hash = "ec0a3fdbec67"
 cy = '''Ni dderbyniodd CThEF flwch 5: rhaid iddo fod y gwahaniaeth rhwng blychau 3 a 4.'''
 
 [strings."vat.failure-not-authorised"]
-hash = "7215c56651aa"
-cy = '''Nid oes gan y mewngofnodi CThEF a ddefnyddiwyd gennych fynediad at y rhif TAW hwn. Cysylltwch â CThEF gyda Dynodydd Defnyddiwr Porth y Llywodraeth y busnes hwn.'''
+hash = "4fd1bbb69a62"
+cy = '''Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal rhif TAW {vrn}. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.'''
+
+[strings."vat.failure-not-authorised-this-number"]
+hash = "bd76248406ca"
+cy = '''Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal y rhif TAW hwn. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.'''
 
 [strings."vat.failure-insolvent"]
 hash = "88365b16f5da"

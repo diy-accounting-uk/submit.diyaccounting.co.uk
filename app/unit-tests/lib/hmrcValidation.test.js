@@ -352,6 +352,20 @@ describe("hmrcValidation", () => {
       expect(duplicate.actionAdvice).toBeTruthy();
     });
 
+    test("says which VAT number the HMRC sign-in does not hold, and how to put it right", () => {
+      const notHeld = getHmrcErrorMessage("CLIENT_OR_AGENT_NOT_AUTHORISED", { vrn: "123456789" });
+      expect(notHeld.userMessage).toBe("The HMRC sign-in you used does not hold VAT number 123456789.");
+      expect(notHeld.actionAdvice).toContain("Check the VAT number");
+      expect(notHeld.actionAdvice).toContain("the one that shows the VAT account in its HMRC business tax account");
+      expect(notHeld.actionAdvice).toContain("An agent needs the client's authorisation for Making Tax Digital for VAT first.");
+    });
+
+    test("names no tax when the sign-in refusal comes without a VAT number", () => {
+      const notHeld = getHmrcErrorMessage("CLIENT_OR_AGENT_NOT_AUTHORISED");
+      expect(notHeld.userMessage).toBe("The HMRC sign-in you used does not hold this taxpayer's records.");
+      expect(notHeld.actionAdvice).not.toContain("VAT");
+    });
+
     test("returns default message for unknown error codes", () => {
       const unknown = getHmrcErrorMessage("UNKNOWN_ERROR_CODE");
       expect(unknown.userMessage).toContain("unexpected error");

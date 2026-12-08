@@ -120,6 +120,7 @@ export function requestError(response, result, fallback) {
   error.status = response?.status;
   error.code = result?.responseBody?.code || result?.code || "";
   error.service = serviceOfUrl(response?.url);
+  error.vatNumber = result?.vatNumber;
   return error;
 }
 
@@ -135,6 +136,24 @@ export function serviceOfUrl(url) {
   } catch {
     return "";
   }
+}
+
+/**
+ * What a customer reads when HMRC answers CLIENT_OR_AGENT_NOT_AUTHORISED: the HMRC sign-in does
+ * not hold the VAT number, and how to put that right.
+ * @param {string} [vrn] - the VAT number the request was for
+ */
+function vrnNotHeldCause(vrn) {
+  return vrn
+    ? siteText(
+        "vat.failure-not-authorised",
+        "The HMRC sign-in you used does not hold VAT number {vrn}. Check the VAT number, or sign in to HMRC with the Government Gateway user ID that the business uses for VAT: the one that shows the VAT account in its HMRC business tax account. An agent needs the client's authorisation for Making Tax Digital for VAT first.",
+        { vrn },
+      )
+    : siteText(
+        "vat.failure-not-authorised-this-number",
+        "The HMRC sign-in you used does not hold this VAT number. Check the VAT number, or sign in to HMRC with the Government Gateway user ID that the business uses for VAT: the one that shows the VAT account in its HMRC business tax account. An agent needs the client's authorisation for Making Tax Digital for VAT first.",
+      );
 }
 
 function failureCause(error) {
@@ -168,6 +187,12 @@ function failureCause(error) {
     return {
       cause: siteText("widget.failure-no-bundle", "Your account has no bundle that allows this."),
       next: { label: siteText("widget.add-a-bundle", "Add a bundle"), href: "/bundles.html" },
+    };
+  }
+  if (status === 403 && hmrc && code === "CLIENT_OR_AGENT_NOT_AUTHORISED") {
+    return {
+      cause: vrnNotHeldCause(error.vatNumber || error.body?.vatNumber),
+      next: { label: siteText("widget.connect-hmrc-again", "Connect to HMRC again"), href: window.location.pathname },
     };
   }
   if (status === 403 && hmrc) {

@@ -33,6 +33,7 @@ import {
   hmrcHttpGet,
   extractHmrcAccessTokenFromLambdaEvent,
   http403ForbiddenFromHmrcResponse,
+  http403VrnNotHeldFromHmrcResponse,
   http404NotFoundFromHmrcResponse,
   http400BadRequestFromHmrcResponse,
   http500ServerErrorFromHmrcResponse,
@@ -263,6 +264,8 @@ export async function ingestHandler(event) {
 
         if (!hmrcResponse.ok) {
           logger.error({ message: "Failed to fetch obligations for period resolution", status: hmrcResponse.status });
+          const vrnNotHeld = http403VrnNotHeldFromHmrcResponse(hmrcAccessToken, hmrcResponse, responseHeaders, vrn);
+          if (vrnNotHeld) return vrnNotHeld;
           return buildValidationError(request, [`Failed to resolve period key: HMRC returned ${hmrcResponse.status}`], responseHeaders);
         }
 
@@ -447,7 +450,12 @@ export async function ingestHandler(event) {
   // Map HMRC error responses to our HTTP responses
   if (result && result.hmrcResponse && !result.hmrcResponse.ok) {
     const status = result.hmrcResponse.status;
-    if (status === 403) return http403ForbiddenFromHmrcResponse(hmrcAccessToken, result.hmrcResponse, responseHeaders);
+    if (status === 403) {
+      return (
+        http403VrnNotHeldFromHmrcResponse(hmrcAccessToken, result.hmrcResponse, responseHeaders, vrn) ||
+        http403ForbiddenFromHmrcResponse(hmrcAccessToken, result.hmrcResponse, responseHeaders)
+      );
+    }
     if (status === 404) return http404NotFoundFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
     if (status === 400) return http400BadRequestFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
     return http500ServerErrorFromHmrcResponse(request, result.hmrcResponse, responseHeaders);

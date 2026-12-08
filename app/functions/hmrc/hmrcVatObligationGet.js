@@ -34,6 +34,7 @@ import {
   hmrcHttpGet,
   extractHmrcAccessTokenFromLambdaEvent,
   http403ForbiddenFromHmrcResponse,
+  http403VrnNotHeldFromHmrcResponse,
   http404NotFoundFromHmrcResponse,
   http400BadRequestFromHmrcResponse,
   http500ServerErrorFromHmrcResponse,
@@ -327,7 +328,12 @@ export async function ingestHandler(event) {
   // Map HMRC error responses to our HTTP responses
   if (result && result.hmrcResponse && !result.hmrcResponse.ok) {
     const status = result.hmrcResponse.status;
-    if (status === 403) return http403ForbiddenFromHmrcResponse(hmrcAccessToken, result.hmrcResponse, responseHeaders);
+    if (status === 403) {
+      return (
+        http403VrnNotHeldFromHmrcResponse(hmrcAccessToken, result.hmrcResponse, responseHeaders, resolvedVrn) ||
+        http403ForbiddenFromHmrcResponse(hmrcAccessToken, result.hmrcResponse, responseHeaders)
+      );
+    }
     if (status === 404) return http404NotFoundFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
     if (status === 400) return http400BadRequestFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
     return http500ServerErrorFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
