@@ -125,13 +125,13 @@ State: not started (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasure
 |---|---|---|---|
 | gaap-filed | GAP17, then GAP18 | Sonnet | `package.json` and `mcp/package.json` pins, `app/services/microEntityAccountsFromResults.js`, `app/services/smallCompanyAccountsFromResults.js`, `app/services/microEntityAccountsIxbrl.js`, `app/services/smallCompanyAccountsIxbrl.js`, `app/services/accountsIxbrlCommon.js`, `app/services/companiesHouseLastAccounts.js`, `app/functions/companies-house/companiesHouseAccountsPost.js`, `app/services/smallCompanyAccountsRequest.js`, both accounts pages, `web/public/widgets/books-import.js`, `mcp/lib/accounts-tools.js`, their tests |
 
-State: landed 8ef9db0ba on `claude/cascade-w02` (ERA1 drill follow-up, resolver allow-list, DSF3 retry and tests, VAT403 and review, tree-walk timeouts, GAP17 and GAP18 with dusk's reviews, diya-gl 1.2.113 from npm); final gates running on ten workers (unit dusk, Java anvil, browser garnet, lint jasper, 47 simulator suites on epoch, kestrel, harbour, bugle, cyclone, indigo), docker on the laptop.
+State: gated 8ef9db0ba (docker on the laptop; unit dusk, Java anvil, browser garnet, lint jasper, all 47 simulator suites on six workers: all passed).
 
 **W3, the look wave** (from W2's gated tip)
 
 The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (both accounts forms and the documents GAP17 and GAP18 fill from a book, the privacy page's restore sentence), `ui-ux-pro-max` on the guide's screenshots of those journeys, and each video whose page changed re-recorded, then published after the prod deploy.
 
-State: building on flint (`look-w03` from 8ef9db0ba): walkthrough screenshots, visual-review and ui-ux-pro-max on the accounts forms and the privacy page; the accounts videos re-record after the prod deploy.
+State: building on flint (`look-w03`): visual review of 22 screenshot sets done, 4 fails fixed in GAP17 and GAP18's pages, 8 findings boarded (SSW11 to SSW14); gates running. The guide screenshots are cut from the video recordings (`npm run video:walkthrough`), so they and `ui-ux-pro-max` follow the accounts videos' re-record after the prod deploy.
 
 ## Decisions
 
