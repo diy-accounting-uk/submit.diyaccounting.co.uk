@@ -5,7 +5,7 @@
 
 A customer files amended (revised) accounts for a micro-entity, a small company and a dormant company on prod. Every channel that files original accounts files the revision. Every publication point says so. Companies House has approved what it must approve. The GOV.UK page "Find software for filing company accounts" shows Yes in its "Amended accounts" column for DIY Accounting Submit. Two book features serve the same customer. From the amend journey, the customer downloads the filed accounts as a DIYA-GL book or as a spreadsheet package. Submit also builds a new set of books for a company's next period from what Companies House holds. Facts checked 2026-11-12.
 
-**Status**: held off the board by the operator (2026-11-29); none of its tasks goes on `NEXT.md` or into a wave set until the operator says so. The open tasks (AA12, AA17, AA18, AA20, AA21, AA24, AA32 to AA35, OAA3 and OAA5) are tracked in section 5.3, not on `NEXT.md`. Briefs are section 5.2. The copy at `../private.diyaccounting.co.uk/strategy/PLAN_AMENDED_ACCOUNTS.md` is the earlier draft; this file is current.
+**Status**: held off the board by the operator (2026-11-29); none of its tasks goes on `NEXT.md` or into a wave set until the operator says so. The open tasks (AA12, AA17, AA18, AA20, AA21, AA24, AA32 to AA35, OAA3 and OAA5) are tracked in section 5.3, not on `NEXT.md`. Briefs are section 5.2. Carried by wave set crystal (`PLAN_WAVE_SET_CRYSTAL.md`, defined 2026-12-08, held until the operator says start). The copy at `../private.diyaccounting.co.uk/strategy/PLAN_AMENDED_ACCOUNTS.md` is the earlier draft; this file is current.
 
 ## Operator assertions (verbatim, 2026-11-12)
 
