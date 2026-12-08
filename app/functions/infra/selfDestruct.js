@@ -585,10 +585,18 @@ function addStackNameIfPresent(stackList, stackName) {
   }
 }
 
+const AUTHORIZER_RESOURCE_TYPE = "AWS::ApiGatewayV2::Authorizer";
+const AUTHORIZER_PLAIN_RETRIES = 3;
+const AUTHORIZER_PLAIN_RETRY_SECONDS = 30;
+
 async function waitForStackDeletion(client, context, stackName, maxWaitSeconds) {
   let waited = 0;
   const interval = 10; // seconds
   let forced = false;
+  let plainRetries = 0;
+  // When the current authorizer-only DELETE_FAILED was first seen, in seconds waited; null when
+  // no plain delete is pending.
+  let authorizerFailureSeenAt = null;
 
   while (waited < maxWaitSeconds) {
     // Check remaining time
@@ -609,13 +617,31 @@ async function waitForStackDeletion(client, context, stackName, maxWaitSeconds) 
         return false;
       }
       if (status === "DELETE_FAILED") {
-        // The same path destroy-ci.yml's sweep takes: one forced delete, which skips the
-        // resources the first delete could not remove. The earlier retain-resources retry
-        // needed cloudformation:ListStackResources, which this Lambda's role never had, so it
-        // was denied on every poll and the stack stayed DELETE_FAILED until the sweep.
-        logger.info({ message: `Stack ${stackName} entered DELETE_FAILED, retrying with FORCE_DELETE_STACK` });
-        await forceDeleteStack(client, stackName);
-        forced = true;
+        // CloudFormation deletes an HTTP API's authorizers in parallel, and API Gateway throttles
+        // some of the DeleteAuthorizer calls, which CloudFormation reports as InternalFailure. A
+        // stack failed on authorizers alone is deleted again plainly on a poll at least 30 seconds
+        // later, up to three times. Any other failure, or one that outlasts the retries, takes the
+        // path destroy-ci.yml's sweep takes: one forced delete, which skips the resources the
+        // plain deletes could not remove.
+        if (
+          authorizerFailureSeenAt === null &&
+          plainRetries < AUTHORIZER_PLAIN_RETRIES &&
+          (await onlyAuthorizersFailedToDelete(client, stackName))
+        ) {
+          authorizerFailureSeenAt = waited;
+          logger.info({
+            message: `Stack ${stackName} is DELETE_FAILED on HTTP API authorizers only, deleting it again in ${AUTHORIZER_PLAIN_RETRY_SECONDS} seconds (retry ${plainRetries + 1} of ${AUTHORIZER_PLAIN_RETRIES})`,
+          });
+        }
+        if (authorizerFailureSeenAt === null) {
+          logger.info({ message: `Stack ${stackName} entered DELETE_FAILED, retrying with FORCE_DELETE_STACK` });
+          await forceDeleteStack(client, stackName);
+          forced = true;
+        } else if (waited - authorizerFailureSeenAt >= AUTHORIZER_PLAIN_RETRY_SECONDS) {
+          plainRetries += 1;
+          authorizerFailureSeenAt = null;
+          await deleteStackPlainly(client, stackName);
+        }
       } else {
         console.log(`Stack ${stackName} status: ${status}, waiting...`);
       }
@@ -633,6 +659,36 @@ async function waitForStackDeletion(client, context, stackName, maxWaitSeconds) 
 
   logger.info({ message: `Timeout waiting for stack ${stackName} deletion.` });
   return false;
+}
+
+// Reads every page of the stack's resources. A stack whose resources cannot be read, or with no
+// resource in DELETE_FAILED, does not count as failed on authorizers only.
+async function onlyAuthorizersFailedToDelete(client, stackName) {
+  const { ListStackResourcesCommand } = await import("@aws-sdk/client-cloudformation");
+  const failedTypes = new Set();
+  try {
+    let nextToken;
+    do {
+      const response = await client.send(new ListStackResourcesCommand({ StackName: stackName, NextToken: nextToken }));
+      for (const resource of response.StackResourceSummaries || []) {
+        if (resource.ResourceStatus === "DELETE_FAILED") failedTypes.add(resource.ResourceType);
+      }
+      nextToken = response.NextToken;
+    } while (nextToken);
+  } catch (error) {
+    logger.info({ message: `The resources of ${stackName} could not be listed: ${error.message}` });
+    return false;
+  }
+  return failedTypes.size > 0 && [...failedTypes].every((type) => type === AUTHORIZER_RESOURCE_TYPE);
+}
+
+async function deleteStackPlainly(client, stackName) {
+  const { DeleteStackCommand } = await import("@aws-sdk/client-cloudformation");
+  try {
+    await client.send(new DeleteStackCommand({ StackName: stackName }));
+  } catch (error) {
+    logger.info({ message: `Error deleting ${stackName} again: ${error.message}` });
+  }
 }
 
 async function forceDeleteStack(client, stackName) {

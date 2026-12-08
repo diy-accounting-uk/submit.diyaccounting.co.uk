@@ -45,13 +45,14 @@ import {
   UnauthorizedTokenError,
   validateHmrcAccessToken,
   http403ForbiddenFromBundleEnforcement,
+  http403VrnNotHeldFromHmrcResponse,
   generateHmrcErrorResponseWithRetryAdvice,
   hmrcHttpPost,
   HmrcTimeoutError,
   validateFraudPreventionHeaders,
   buildHmrcHeaders,
 } from "../../services/hmrcApi.js";
-import { isValidVrn, isValidIsoDate } from "../../lib/hmrcValidation.js";
+import { isValidVrn, isValidIsoDate, extractHmrcErrorCode } from "../../lib/hmrcValidation.js";
 import {
   findObligationByDateRange,
   obligationLookupWindow,
@@ -388,13 +389,16 @@ async function resolvePeriodKeyFromObligations({
 
   if (!hmrcResponse.ok) {
     logger.error({ message: "Failed to fetch obligations for period resolution", status: hmrcResponse.status });
+    const hmrcCode = extractHmrcErrorCode(hmrcResponse.data);
     await recordSubmissionFailure({
       failure: "obligation-lookup-failed",
       summary: "VAT return blocked: could not read obligations from HMRC",
       userSub,
-      detail: { hmrcStatus: hmrcResponse.status },
+      detail: { hmrcStatus: hmrcResponse.status, ...(hmrcCode ? { hmrcCode } : {}) },
       clientId,
     });
+    const vrnNotHeld = http403VrnNotHeldFromHmrcResponse(hmrcAccessToken, hmrcResponse, responseHeaders, vatNumber);
+    if (vrnNotHeld) return { response: vrnNotHeld };
     return {
       response: buildValidationError(request, [`Failed to resolve period key: HMRC returned ${hmrcResponse.status}`], responseHeaders),
     };
@@ -943,6 +947,7 @@ export async function ingestHandler(event) {
       result.hmrcResponseBody,
       hmrcAccessToken,
       responseHeaders,
+      { vrn: resolvedVatNumber },
     );
   }
 

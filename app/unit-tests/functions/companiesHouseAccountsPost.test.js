@@ -421,6 +421,31 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
     expect(mockPostToGateway).not.toHaveBeenCalled();
   });
 
+  describe("the previous period's average number of employees", () => {
+    test("passes a micro-entity's prior count to the document beside its prior-year balance sheet", async () => {
+      const response = await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ priorAverageEmployees: 1.5 }) }));
+      expect(response.statusCode).toBe(201);
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0].priorAverageNumberOfEmployees).toBe(1.5);
+    });
+
+    test("leaves the prior count out of a document whose request gives none", async () => {
+      await companiesHouseAccountsPostHandler(buildEvent());
+      expect(mockBuildMicroEntityAccounts.mock.calls[0][0]).not.toHaveProperty("priorAverageNumberOfEmployees");
+    });
+
+    test("refuses a negative prior count, and a prior count beside first accounts that have no prior year, and sends nothing", async () => {
+      const negative = await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ priorAverageEmployees: -1 }) }));
+      const firstAccounts = await companiesHouseAccountsPostHandler(
+        buildEvent({ body: buildSmallCompanyBody({ priorAverageEmployees: 2 }) }),
+      );
+      expect(negative.statusCode).toBe(400);
+      expect(JSON.stringify(parseResponseBody(negative))).toContain("Invalid priorAverageEmployees");
+      expect(firstAccounts.statusCode).toBe(400);
+      expect(JSON.stringify(parseResponseBody(firstAccounts))).toContain("priorAverageEmployees needs smallCompany.balanceSheet.priorYear");
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+  });
+
   test("rejects a balance sheet where capital and reserves does not equal net assets", async () => {
     const body = buildAccountsBody();
     body.balanceSheet.priorYear.capitalAndReserves = 1;

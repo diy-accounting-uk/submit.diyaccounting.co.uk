@@ -304,7 +304,7 @@
       </details>
       <details class="tool" id="tool-derive_micro_entity_accounts">
         <summary><code>derive_micro_entity_accounts</code> <span class="tag">hosted, production</span></summary>
-        <p>Works out the seven FRS 105 balance sheet lines a micro-entity's accounts take, from the open DIYA-GL book: this year from the book's balance sheet and last year from its opening balance, in whole pounds with capital and reserves equal to net assets, plus the period dates, the company number and name, the first director and the employee count. Use this when the person asks what their micro-entity accounts will show, for their company's year-end balance sheet, or to check the figures before they file. It refuses a book whose balance sheets do not balance, and it does not file the accounts or contact Companies House.</p>
+        <p>Works out the FRS 105 balance sheet lines a micro-entity's accounts take, from the open DIYA-GL book: this year from the book's balance sheet and last year from its opening balance, in whole pounds with capital and reserves equal to net assets, plus the period dates, the company number and name, the first director and the employee count. Use this when the person asks what their micro-entity accounts will show, for their company's year-end balance sheet, or to check the figures before they file. It refuses a book whose balance sheets do not balance, and it does not file the accounts or contact Companies House.</p>
         <p>No parameters.</p>
         <details>
           <summary>Input schema (JSON Schema)</summary>
@@ -317,7 +317,7 @@
       </details>
       <details class="tool" id="tool-derive_small_company_accounts">
         <summary><code>derive_small_company_accounts</code> <span class="tag">hosted, production</span></summary>
-        <p>Works out the figures a small company's FRS 102 section 1A accounts take, from the open DIYA-GL book: this year's profit and loss account and balance sheet lines, last year's balance sheet from the opening balance, the tangible fixed asset note by class, the period dates, the company number and name, the directors and the employee count, in whole pounds with every subtotal holding. The book holds no profit and loss account for last year, so none is given. Use this when the person asks what their small company accounts will show or for their full year-end accounts figures. It refuses a book whose balance sheets do not balance, and it does not file the accounts or contact Companies House.</p>
+        <p>Works out the figures a small company's FRS 102 section 1A accounts take, from the open DIYA-GL book: this year's profit and loss account and balance sheet lines, last year's balance sheet from the opening balance, the tangible fixed asset note by class, the intangible assets note, the deferred tax part of the tax charge, the period dates, the company number and name, the directors and the employee count, in whole pounds with every subtotal holding. The book holds no profit and loss account for last year, so none is given. Use this when the person asks what their small company accounts will show or for their full year-end accounts figures. It refuses a book whose balance sheets do not balance, and it does not file the accounts or contact Companies House.</p>
         <p>No parameters.</p>
         <details>
           <summary>Input schema (JSON Schema)</summary>
@@ -1503,8 +1503,9 @@
             <tr><td><code>companyName</code></td><td>string</td><td>yes</td><td>The registered company name</td></tr>
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The accounting period's end date, YYYY-MM-DD</td></tr>
-            <tr><td><code>balanceSheet</code></td><td>object</td><td>yes</td><td>The seven FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them</td></tr>
+            <tr><td><code>balanceSheet</code></td><td>object</td><td>yes</td><td>The FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them</td></tr>
             <tr><td><code>averageEmployees</code></td><td>number</td><td>yes</td><td>The average number of employees in the period</td></tr>
+            <tr><td><code>priorAverageEmployees</code></td><td>number</td><td>no</td><td>The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees</td></tr>
             <tr><td><code>director</code></td><td>object</td><td>yes</td><td>The signing director and the date the accounts were approved</td></tr>
             <tr><td><code>statementsAccepted</code></td><td>object</td><td>yes</td><td>Every micro-entity exemption statement, confirmed true by the user before filing</td></tr>
           </tbody>
@@ -1921,6 +1922,22 @@
             },
             &quot;capitalAndReserves&quot;: {
               &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;calledUpShareCapitalNotPaid&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of share capital called up and not paid; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;prepaymentsAccruedIncome&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of prepayments and accrued income; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;provisionsForLiabilities&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of provisions, deferred tax among them; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;accrualsDeferredIncome&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of accruals and deferred income; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
             }
           },
           &quot;required&quot;: [
@@ -1956,6 +1973,22 @@
             },
             &quot;capitalAndReserves&quot;: {
               &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;calledUpShareCapitalNotPaid&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of share capital called up and not paid; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;prepaymentsAccruedIncome&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of prepayments and accrued income; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;provisionsForLiabilities&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of provisions, deferred tax among them; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;accrualsDeferredIncome&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of accruals and deferred income; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
             }
           },
           &quot;required&quot;: [
@@ -1973,11 +2006,15 @@
         &quot;currentYear&quot;,
         &quot;priorYear&quot;
       ],
-      &quot;description&quot;: &quot;The seven FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them&quot;
+      &quot;description&quot;: &quot;The FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them&quot;
     },
     &quot;averageEmployees&quot;: {
       &quot;type&quot;: &quot;number&quot;,
       &quot;description&quot;: &quot;The average number of employees in the period&quot;
+    },
+    &quot;priorAverageEmployees&quot;: {
+      &quot;description&quot;: &quot;The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees&quot;,
+      &quot;type&quot;: &quot;number&quot;
     },
     &quot;director&quot;: {
       &quot;type&quot;: &quot;object&quot;,
@@ -2051,6 +2088,7 @@
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The accounting period's end date, YYYY-MM-DD</td></tr>
             <tr><td><code>averageEmployees</code></td><td>number</td><td>yes</td><td>The average number of employees in the period</td></tr>
+            <tr><td><code>priorAverageEmployees</code></td><td>number</td><td>no</td><td>The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees</td></tr>
             <tr><td><code>director</code></td><td>object</td><td>yes</td><td>The signing director and the date the accounts were approved</td></tr>
             <tr><td><code>statementsAccepted</code></td><td>object</td><td>yes</td><td>Every small-company statement, confirmed true by the user before filing</td></tr>
             <tr><td><code>smallCompany</code></td><td>object</td><td>yes</td><td>The figures and notes, as derive_small_company_accounts answers them plus principalActivity and accountingPolicies</td></tr>
@@ -2163,6 +2201,10 @@
     &quot;averageEmployees&quot;: {
       &quot;type&quot;: &quot;number&quot;,
       &quot;description&quot;: &quot;The average number of employees in the period&quot;
+    },
+    &quot;priorAverageEmployees&quot;: {
+      &quot;description&quot;: &quot;The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees&quot;,
+      &quot;type&quot;: &quot;number&quot;
     },
     &quot;director&quot;: {
       &quot;type&quot;: &quot;object&quot;,
@@ -2695,7 +2737,7 @@
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;tradeDebtors&quot;: {
-                  &quot;description&quot;: &quot;Part of debtors; with otherDebtors, amountsOwedByDirectors and prepayments it adds up to debtors&quot;,
+                  &quot;description&quot;: &quot;Part of debtors; with otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments it adds up to debtors&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;otherDebtors&quot;: {
@@ -2710,8 +2752,20 @@
                   &quot;description&quot;: &quot;Part of debtors&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
+                &quot;debtorsAfterOneYear&quot;: {
+                  &quot;description&quot;: &quot;The part of debtors due after more than one year; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;calledUpShareCapitalNotPaidInDebtors&quot;: {
+                  &quot;description&quot;: &quot;The part of debtors that is share capital called up and not paid; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
                 &quot;provisionsForLiabilities&quot;: {
                   &quot;description&quot;: &quot;Whole pounds of provisions; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;deferredTax&quot;: {
+                  &quot;description&quot;: &quot;The part of provisionsForLiabilities that is deferred tax; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;amountsOwedToDirectors&quot;: {
@@ -2790,7 +2844,7 @@
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;tradeDebtors&quot;: {
-                  &quot;description&quot;: &quot;Part of debtors; with otherDebtors, amountsOwedByDirectors and prepayments it adds up to debtors&quot;,
+                  &quot;description&quot;: &quot;Part of debtors; with otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments it adds up to debtors&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;otherDebtors&quot;: {
@@ -2805,8 +2859,20 @@
                   &quot;description&quot;: &quot;Part of debtors&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
+                &quot;debtorsAfterOneYear&quot;: {
+                  &quot;description&quot;: &quot;The part of debtors due after more than one year; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;calledUpShareCapitalNotPaidInDebtors&quot;: {
+                  &quot;description&quot;: &quot;The part of debtors that is share capital called up and not paid; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
                 &quot;provisionsForLiabilities&quot;: {
                   &quot;description&quot;: &quot;Whole pounds of provisions; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;deferredTax&quot;: {
+                  &quot;description&quot;: &quot;The part of provisionsForLiabilities that is deferred tax; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;amountsOwedToDirectors&quot;: {
@@ -3011,6 +3077,50 @@
               &quot;depreciationCharge&quot;,
               &quot;depreciationOnDisposals&quot;
             ]
+          }
+        },
+        &quot;intangibleAssetNote&quot;: {
+          &quot;description&quot;: &quot;The intangible assets note, goodwill among them; left out when the company holds none&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;costAtStart&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;additions&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;disposals&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;amortisationAtStart&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;amortisationCharge&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;amortisationOnDisposals&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;costAtStart&quot;,
+            &quot;additions&quot;,
+            &quot;disposals&quot;,
+            &quot;amortisationAtStart&quot;,
+            &quot;amortisationCharge&quot;,
+            &quot;amortisationOnDisposals&quot;
+          ]
+        },
+        &quot;deferredTaxCharge&quot;: {
+          &quot;description&quot;: &quot;The deferred tax part of each year's tax charge, a release negative; left out when 0&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;currentYear&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;priorYear&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            }
           }
         }
       },
@@ -3736,8 +3846,9 @@
             <tr><td><code>companyName</code></td><td>string</td><td>yes</td><td>The registered company name</td></tr>
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The accounting period's end date, YYYY-MM-DD</td></tr>
-            <tr><td><code>balanceSheet</code></td><td>object</td><td>yes</td><td>The seven FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them</td></tr>
+            <tr><td><code>balanceSheet</code></td><td>object</td><td>yes</td><td>The FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them</td></tr>
             <tr><td><code>averageEmployees</code></td><td>number</td><td>yes</td><td>The average number of employees in the period</td></tr>
+            <tr><td><code>priorAverageEmployees</code></td><td>number</td><td>no</td><td>The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees</td></tr>
             <tr><td><code>director</code></td><td>object</td><td>yes</td><td>The signing director and the date the accounts were approved</td></tr>
             <tr><td><code>statementsAccepted</code></td><td>object</td><td>yes</td><td>Every micro-entity exemption statement, confirmed true by the user before filing</td></tr>
             <tr><td><code>clientId</code></td><td>string</td><td>no</td><td>A practice client's id, to resolve companyNumber from the client row instead</td></tr>
@@ -4156,6 +4267,22 @@
             },
             &quot;capitalAndReserves&quot;: {
               &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;calledUpShareCapitalNotPaid&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of share capital called up and not paid; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;prepaymentsAccruedIncome&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of prepayments and accrued income; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;provisionsForLiabilities&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of provisions, deferred tax among them; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;accrualsDeferredIncome&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of accruals and deferred income; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
             }
           },
           &quot;required&quot;: [
@@ -4191,6 +4318,22 @@
             },
             &quot;capitalAndReserves&quot;: {
               &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;calledUpShareCapitalNotPaid&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of share capital called up and not paid; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;prepaymentsAccruedIncome&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of prepayments and accrued income; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;provisionsForLiabilities&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of provisions, deferred tax among them; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;accrualsDeferredIncome&quot;: {
+              &quot;description&quot;: &quot;Whole pounds of accruals and deferred income; left out when 0&quot;,
+              &quot;type&quot;: &quot;number&quot;
             }
           },
           &quot;required&quot;: [
@@ -4208,11 +4351,15 @@
         &quot;currentYear&quot;,
         &quot;priorYear&quot;
       ],
-      &quot;description&quot;: &quot;The seven FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them&quot;
+      &quot;description&quot;: &quot;The FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them&quot;
     },
     &quot;averageEmployees&quot;: {
       &quot;type&quot;: &quot;number&quot;,
       &quot;description&quot;: &quot;The average number of employees in the period&quot;
+    },
+    &quot;priorAverageEmployees&quot;: {
+      &quot;description&quot;: &quot;The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees&quot;,
+      &quot;type&quot;: &quot;number&quot;
     },
     &quot;director&quot;: {
       &quot;type&quot;: &quot;object&quot;,
@@ -4294,6 +4441,7 @@
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The accounting period's end date, YYYY-MM-DD</td></tr>
             <tr><td><code>averageEmployees</code></td><td>number</td><td>yes</td><td>The average number of employees in the period</td></tr>
+            <tr><td><code>priorAverageEmployees</code></td><td>number</td><td>no</td><td>The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees</td></tr>
             <tr><td><code>director</code></td><td>object</td><td>yes</td><td>The signing director and the date the accounts were approved</td></tr>
             <tr><td><code>statementsAccepted</code></td><td>object</td><td>yes</td><td>Every small-company statement, confirmed true by the user before filing</td></tr>
             <tr><td><code>smallCompany</code></td><td>object</td><td>yes</td><td>The figures and notes, as derive_small_company_accounts answers them plus principalActivity and accountingPolicies</td></tr>
@@ -4408,6 +4556,10 @@
     &quot;averageEmployees&quot;: {
       &quot;type&quot;: &quot;number&quot;,
       &quot;description&quot;: &quot;The average number of employees in the period&quot;
+    },
+    &quot;priorAverageEmployees&quot;: {
+      &quot;description&quot;: &quot;The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees&quot;,
+      &quot;type&quot;: &quot;number&quot;
     },
     &quot;director&quot;: {
       &quot;type&quot;: &quot;object&quot;,
@@ -4940,7 +5092,7 @@
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;tradeDebtors&quot;: {
-                  &quot;description&quot;: &quot;Part of debtors; with otherDebtors, amountsOwedByDirectors and prepayments it adds up to debtors&quot;,
+                  &quot;description&quot;: &quot;Part of debtors; with otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments it adds up to debtors&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;otherDebtors&quot;: {
@@ -4955,8 +5107,20 @@
                   &quot;description&quot;: &quot;Part of debtors&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
+                &quot;debtorsAfterOneYear&quot;: {
+                  &quot;description&quot;: &quot;The part of debtors due after more than one year; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;calledUpShareCapitalNotPaidInDebtors&quot;: {
+                  &quot;description&quot;: &quot;The part of debtors that is share capital called up and not paid; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
                 &quot;provisionsForLiabilities&quot;: {
                   &quot;description&quot;: &quot;Whole pounds of provisions; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;deferredTax&quot;: {
+                  &quot;description&quot;: &quot;The part of provisionsForLiabilities that is deferred tax; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;amountsOwedToDirectors&quot;: {
@@ -5035,7 +5199,7 @@
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;tradeDebtors&quot;: {
-                  &quot;description&quot;: &quot;Part of debtors; with otherDebtors, amountsOwedByDirectors and prepayments it adds up to debtors&quot;,
+                  &quot;description&quot;: &quot;Part of debtors; with otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments it adds up to debtors&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;otherDebtors&quot;: {
@@ -5050,8 +5214,20 @@
                   &quot;description&quot;: &quot;Part of debtors&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
+                &quot;debtorsAfterOneYear&quot;: {
+                  &quot;description&quot;: &quot;The part of debtors due after more than one year; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;calledUpShareCapitalNotPaidInDebtors&quot;: {
+                  &quot;description&quot;: &quot;The part of debtors that is share capital called up and not paid; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
                 &quot;provisionsForLiabilities&quot;: {
                   &quot;description&quot;: &quot;Whole pounds of provisions; 0 when left out&quot;,
+                  &quot;type&quot;: &quot;number&quot;
+                },
+                &quot;deferredTax&quot;: {
+                  &quot;description&quot;: &quot;The part of provisionsForLiabilities that is deferred tax; 0 when left out&quot;,
                   &quot;type&quot;: &quot;number&quot;
                 },
                 &quot;amountsOwedToDirectors&quot;: {
@@ -5256,6 +5432,50 @@
               &quot;depreciationCharge&quot;,
               &quot;depreciationOnDisposals&quot;
             ]
+          }
+        },
+        &quot;intangibleAssetNote&quot;: {
+          &quot;description&quot;: &quot;The intangible assets note, goodwill among them; left out when the company holds none&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;costAtStart&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;additions&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;disposals&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;amortisationAtStart&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;amortisationCharge&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;amortisationOnDisposals&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;costAtStart&quot;,
+            &quot;additions&quot;,
+            &quot;disposals&quot;,
+            &quot;amortisationAtStart&quot;,
+            &quot;amortisationCharge&quot;,
+            &quot;amortisationOnDisposals&quot;
+          ]
+        },
+        &quot;deferredTaxCharge&quot;: {
+          &quot;description&quot;: &quot;The deferred tax part of each year's tax charge, a release negative; left out when 0&quot;,
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;currentYear&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            },
+            &quot;priorYear&quot;: {
+              &quot;type&quot;: &quot;number&quot;
+            }
           }
         }
       },

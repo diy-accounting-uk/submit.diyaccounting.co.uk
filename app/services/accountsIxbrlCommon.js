@@ -200,6 +200,9 @@ export const CONCEPTS = {
   provisionsForLiabilities: { prefix: "core", name: "ProvisionsForLiabilitiesBalanceSheetSubtotal" },
   companyHasActedAsAnAgent: { prefix: "direp", name: "CompanyHasActedAsAnAgentDuringPeriodTruefalse" },
   currentTaxForPeriod: { prefix: "core", name: "CurrentTaxForPeriod" },
+  deferredTaxLiabilities: { prefix: "core", name: "DeferredTaxLiabilities" },
+  calledUpShareCapitalNotPaidCurrentAsset: { prefix: "core", name: "CalledUpShareCapitalNotPaidCurrentAsset" },
+  deferredTaxChargeTimingDifferences: { prefix: "core", name: "DeferredTaxExpenseCreditRelatingToOriginationReversalTimingDifferences" },
   bankBorrowingsOverdrafts: { prefix: "core", name: "BankBorrowingsOverdrafts" },
   otherTaxationSocialSecurityPayable: { prefix: "core", name: "OtherTaxationSocialSecurityPayable" },
   descriptionGoingConcernStatus: { prefix: "core", name: "DescriptionGoing-concernStatus" },
@@ -520,6 +523,31 @@ function isOneYearPeriod(periodStart, periodEnd) {
  */
 export function periodSpanWord(periodStart, periodEnd) {
   return accountsText(isOneYearPeriod(periodStart, periodEnd) ? "year" : "period");
+}
+
+/**
+ * The employees note: the average number of employees in the period and, when the request gives it,
+ * in the previous period, on the prior-year duration context.
+ * @param {{periodStart: string, periodEnd: string, averageNumberOfEmployees: number, priorAverageNumberOfEmployees?: number}} input
+ * @param {{current: string, prior?: string}} refs
+ */
+export function employeesNote(input, refs) {
+  const count = (contextRef, value) =>
+    `<ix:nonFraction name="${qname(CONCEPTS.averageNumberEmployeesDuringPeriod)}" contextRef="${contextRef}" unitRef="pure" decimals="0" format="${NUMBER_FORMAT}">${formatMonetary(value)}</ix:nonFraction>`;
+  const paragraphs = [
+    accountsText("The average number of employees during the {span} was {count}.", {
+      span: escapeXmlText(periodSpanWord(input.periodStart, input.periodEnd)),
+      count: count(refs.current, input.averageNumberOfEmployees),
+    }),
+  ];
+  if (input.priorAverageNumberOfEmployees !== undefined) {
+    paragraphs.push(
+      accountsText("The average number of employees in the previous period was {count}.", {
+        count: count(refs.prior, input.priorAverageNumberOfEmployees),
+      }),
+    );
+  }
+  return { title: accountsText("Employees"), html: paragraphs.map((text) => `<p>${text}</p>`).join("") };
 }
 
 /**
@@ -1715,7 +1743,7 @@ export const OPTIONAL_BALANCE_SHEET_HEADINGS = [
  * @param {object[]} [rowsInput.currentAssetLines] - {label, cells} rows shown under "Current assets"
  * @param {object[]} [rowsInput.creditorLines] - {label, cells} rows shown under the creditors heading
  * @param {object[]} [rowsInput.creditorAfterOneYearLines] - {label, cells} rows shown under the after one year heading
- * @param {object} [rowsInput.notes] - note numbers keyed by line (fixedAssets, calledUpShareCapital)
+ * @param {object} [rowsInput.notes] - note numbers keyed by line (fixedAssets, calledUpShareCapital, and an optional heading)
  * @returns {object[]} recordTable rows
  */
 export function balanceSheetRows({ years, currentAssetLines, creditorLines, creditorAfterOneYearLines, notes = {} }) {
@@ -1723,7 +1751,8 @@ export function balanceSheetRows({ years, currentAssetLines, creditorLines, cred
   const values = (line) => years.map((year) => year[line].value);
   const optionalRow = (key) => {
     if (!years[0][key]) return [];
-    return [{ label: accountsText(OPTIONAL_BALANCE_SHEET_HEADINGS.find((heading) => heading.key === key).label), cells: cells(key) }];
+    const label = accountsText(OPTIONAL_BALANCE_SHEET_HEADINGS.find((heading) => heading.key === key).label);
+    return [{ label, note: notes[key], cells: cells(key) }];
   };
   const rows = [
     ...optionalRow("calledUpShareCapitalNotPaid"),

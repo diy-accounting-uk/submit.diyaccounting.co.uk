@@ -116,6 +116,15 @@ function ownEntries() {
   const policy = { reference: "R44", termSource: regulationsParagraph(44) };
   return [
     { id: "dormant", reference: "CA 1169", termSource: companiesActSection(1169) },
+    {
+      id: "averageEmployeesPriorYear",
+      reference: "CA 411(1)",
+      termSource: companiesActSection(411),
+      hint: siteText(
+        "ch.accounts.field-prior-employees-hint",
+        "The same average for the previous period, as last year's accounts give it.",
+      ),
+    },
     { id: "shareClass", ...shareClass },
     { id: "shareCapitalClass", ...shareClass },
     { id: "nominalValue", ...nominalValue },

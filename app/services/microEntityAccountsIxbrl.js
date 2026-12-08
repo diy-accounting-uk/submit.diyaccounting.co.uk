@@ -18,7 +18,7 @@ import {
   formatMonetary,
   formatNominalValue,
   periodEndedPhrase,
-  periodSpanWord,
+  employeesNote,
   renderStatement,
   renderFixedFact,
   renderDateFact,
@@ -216,7 +216,7 @@ export function buildMicroEntityAccounts(input) {
     refs,
     entityIdentifierXml,
     periodXml,
-  } = buildContexts(input, { includePriorPeriod: Boolean(profitAndLoss?.prior) });
+  } = buildContexts(input, { includePriorPeriod: Boolean(profitAndLoss?.prior) || input.priorAverageNumberOfEmployees !== undefined });
   const additionalContexts = [];
   const hiddenFacts = [];
 
@@ -349,13 +349,7 @@ export function buildMicroEntityAccounts(input) {
         ),
       )}</p>${goingConcernHtml}`,
     },
-    {
-      title: accountsText("Employees"),
-      html: `<p>${accountsText("The average number of employees during the {span} was {count}.", {
-        span: periodSpanWord(input.periodStart, input.periodEnd),
-        count: `<ix:nonFraction name="${qname(CONCEPTS.averageNumberEmployeesDuringPeriod)}" contextRef="${refs.current}" unitRef="pure" decimals="0" format="${NUMBER_FORMAT}">${formatMonetary(input.averageNumberOfEmployees)}</ix:nonFraction>`,
-      })}</p>`,
-    },
+    employeesNote(input, refs),
   ];
 
   notes.push(

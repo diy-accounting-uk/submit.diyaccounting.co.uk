@@ -5,7 +5,7 @@
 
 import { fetchWithId } from "../utils/correlation-utils.js";
 import { ensureSession, isSignInRedirectStarted, isSignInRefused, sendToSignIn, setSignInRefused } from "./auth-service.js";
-import { serviceOfUrl } from "../utils/dom-utils.js";
+import { hmrcApiOfUrl, serviceOfUrl } from "../utils/dom-utils.js";
 import { getJwtExpiryMs } from "../utils/jwt-utils.js";
 
 // page-chrome.js gives the text in the chosen language; without it the English stands.
@@ -67,7 +67,14 @@ export async function handle403Error(response) {
     // One message: what failed, the cause, and a link to the bundles page
     if (typeof window !== "undefined" && window.showFailure) {
       window.showFailure(
-        { status: 403, code: errorBody.code || errorBody.reason, message, service: serviceOfUrl(response.url) },
+        {
+          status: 403,
+          code: errorBody.code || errorBody.reason,
+          message,
+          service: serviceOfUrl(response.url),
+          hmrcApi: hmrcApiOfUrl(response.url),
+          vatNumber: errorBody.vatNumber,
+        },
         siteText("widget.cannot-use-yet", "You cannot use this yet"),
       );
     }

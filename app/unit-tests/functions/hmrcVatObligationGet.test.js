@@ -291,6 +291,21 @@ describe("hmrcVatObligationGet ingestHandler", () => {
     expect(body.responseBody.code).toBe("RULE_INSOLVENT_TRADER");
   });
 
+  test("answers 403 naming the VAT number when HMRC says the sign-in does not hold it", async () => {
+    mockHmrcError(mockFetch, 403, { code: "CLIENT_OR_AGENT_NOT_AUTHORISED", message: "The client and/or agent is not authorised" });
+
+    const event = buildHmrcEvent({
+      queryStringParameters: { vrn: "111222333" },
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcVatObligationGetHandler(event);
+    expect(response.statusCode).toBe(403);
+    const body = parseResponseBody(response);
+    expect(body.message).toBe("The HMRC sign-in you used does not hold VAT number 111222333.");
+    expect(body.actionAdvice).toContain("Government Gateway user ID that the business uses for VAT");
+    expect(body.vatNumber).toBe("111222333");
+  });
+
   test("returns 400 for invalid VAT registration number format", async () => {
     const event = buildHmrcEvent({
       queryStringParameters: { vrn: "12345678" }, // 8 digits instead of 9

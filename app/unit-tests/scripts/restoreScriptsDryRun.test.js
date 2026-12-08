@@ -45,6 +45,12 @@ case "$ARGS" in
   *"dynamodb describe-continuous-backups"*)
     case "$ARGS" in
       *PointInTimeRecoveryStatus*) echo "ENABLED" ;;
+      *LatestRestorableDateTime*)
+        if [ -n "$LATEST_BEHIND_POLLS" ] && [ "$(grep -c LatestRestorableDateTime "$CALL_LOG")" -le "$LATEST_BEHIND_POLLS" ]; then
+          echo "2026-10-31T23:58:00+00:00"
+        else
+          echo "2026-11-01T03:04:00.123000+00:00"
+        fi ;;
       *) echo "2026-10-01T00:00:00Z" ;;
     esac ;;
   *"dynamodb describe-table"*)
@@ -61,8 +67,10 @@ case "$ARGS" in
 esac
 `;
 
-// A stand-in node command: logs its arguments and names one person erased since the copy began.
+// A stand-in node command: logs a call to a script and names one person erased since the copy
+// began; an inline expression (node -e) runs on the real node.
 const NODE_STAND_IN = `#!/bin/bash
+[ "$1" = "-e" ] && exec "$REAL_NODE" "$@"
 echo "$*" >> "$NODE_LOG"
 case "$*" in
   *erasures-since.js*) echo "hashed-sub-erased-since" ;;
@@ -82,7 +90,13 @@ describe("the restore scripts' dry runs", () => {
       writeFileSync(join(dir, name), body);
       chmodSync(join(dir, name), 0o755);
     }
-    env = { ...process.env, PATH: `${dir}:${process.env.PATH}`, CALL_LOG: join(dir, "aws.log"), NODE_LOG: join(dir, "node.log") };
+    env = {
+      ...process.env,
+      PATH: `${dir}:${process.env.PATH}`,
+      CALL_LOG: join(dir, "aws.log"),
+      NODE_LOG: join(dir, "node.log"),
+      REAL_NODE: process.execPath,
+    };
   });
 
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -121,6 +135,46 @@ describe("the restore scripts' dry runs", () => {
     expect(nodeCalls[1]).toBe(
       `${process.cwd()}/scripts/delete-user-data.js prod --hashed-sub hashed-sub-erased-since --restored-table prod-env-receipts=prod-env-receipts-restored --confirm`,
     );
+  });
+
+  test("the PITR restore waits while the latest restorable time is before the restore time, then restores", () => {
+    const run = spawnSync("/bin/bash", ["scripts/restore-dynamodb-pitr.sh", "prod-env-receipts", "2026-11-01T03:00:00Z"], {
+      env: { ...env, LATEST_BEHIND_POLLS: "2", RESTORE_WAIT_POLL_SECONDS: "0", RESTORE_POLL_SECONDS: "0" },
+      encoding: "utf8",
+    });
+
+    expect(run.status, run.stderr).toBe(0);
+    expect(log("aws.log").match(/LatestRestorableDateTime/g)).toHaveLength(3);
+    expect(run.stdout.match(/is before 2026-11-01T03:00:00Z; waiting 30 seconds/g)).toHaveLength(2);
+    const calls = log("aws.log").split("\n");
+    const lastLatest = calls.findLastIndex((call) => call.includes("LatestRestorableDateTime"));
+    const restore = calls.findIndex((call) => call.includes("restore-table-to-point-in-time"));
+    expect(restore).toBeGreaterThan(lastLatest);
+  });
+
+  test("the PITR restore stops after 10 minutes when the latest restorable time stays before the restore time", () => {
+    const run = spawnSync("/bin/bash", ["scripts/restore-dynamodb-pitr.sh", "prod-env-receipts", "2026-11-01T03:00:00Z"], {
+      env: { ...env, LATEST_BEHIND_POLLS: "1000", RESTORE_WAIT_POLL_SECONDS: "0" },
+      encoding: "utf8",
+    });
+
+    expect(run.status).toBe(1);
+    expect(log("aws.log").match(/LatestRestorableDateTime/g)).toHaveLength(21);
+    expect(run.stdout).toContain("is still 2026-10-31T23:58:00+00:00, before 2026-11-01T03:00:00Z, after 10 minutes");
+    expect(log("aws.log")).not.toContain("restore-table-to-point-in-time");
+    expect(log("node.log")).toBe("");
+  });
+
+  test("the PITR restore refuses a restore time in the future before it asks for a restore", () => {
+    const run = spawnSync("/bin/bash", ["scripts/restore-dynamodb-pitr.sh", "prod-env-receipts", "2099-01-01T00:00:00Z"], {
+      env,
+      encoding: "utf8",
+    });
+
+    expect(run.status).toBe(1);
+    expect(run.stdout).toContain("the restore time 2099-01-01T00:00:00Z is in the future");
+    expect(log("aws.log")).not.toContain("LatestRestorableDateTime");
+    expect(log("aws.log")).not.toContain("restore-table-to-point-in-time");
   });
 
   test("the disaster recovery script refuses credentials that reach the wrong account", () => {

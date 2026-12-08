@@ -83,12 +83,12 @@ describe("services/smallCompanyAccountsFromResults balance sheet lines", () => {
   const sheet = { F6: 1000, E10: 0, E11: 2000, E12: 500, E16: 400, E17: 300, E18: 250, E19: 600, F31: 0, F36: 100, F33: 1950, F39: 1950 };
 
   test("the published sheet's E19 is the bank overdraft and E18 is taxation and social security", () => {
-    const lines = smallCompanyLinesFromPublishedBalanceSheet(sheet);
+    const lines = smallCompanyLinesFromPublishedBalanceSheet(sheet, {});
     expect(lines).toMatchObject({ bankLoansOverdrafts: 600, taxationSocialSecurity: 250, otherCreditors: 0 });
   });
 
   test("the rounded published lines still balance with the overdraft and the tax line", () => {
-    const lines = roundSmallCompanyBalanceSheet(smallCompanyLinesFromPublishedBalanceSheet(sheet));
+    const lines = roundSmallCompanyBalanceSheet(smallCompanyLinesFromPublishedBalanceSheet(sheet, {}));
     const netAssets =
       lines.fixedAssets +
       lines.debtors +
@@ -104,7 +104,7 @@ describe("services/smallCompanyAccountsFromResults balance sheet lines", () => {
 
   test("the published sheet's E11 is the trade debtors and E29 is the directors' loan within the creditors after one year", () => {
     const withLoan = { ...sheet, E29: 1200.4, F31: 1500.2, F33: 450, F39: 450 };
-    const lines = smallCompanyLinesFromPublishedBalanceSheet(withLoan);
+    const lines = smallCompanyLinesFromPublishedBalanceSheet(withLoan, {});
     expect(lines).toMatchObject({ debtors: 2000, tradeDebtors: 2000, otherDebtors: 0, amountsOwedToDirectors: 1200.4 });
     const rounded = roundSmallCompanyBalanceSheet(lines);
     expect(rounded).toMatchObject({
@@ -116,7 +116,7 @@ describe("services/smallCompanyAccountsFromResults balance sheet lines", () => {
     });
   });
 
-  test("an opening balance splits the debtors and takes the directors' loan from its own line", () => {
+  test("an opening balance splits the debtors, with the long-term debtors due after more than one year, and takes the directors' loan from its own line", () => {
     const lines = smallCompanyLinesFromOpeningBalance({
       trade_debtors: 700,
       long_term_debtors: 300,
@@ -127,16 +127,22 @@ describe("services/smallCompanyAccountsFromResults balance sheet lines", () => {
     expect(lines).toMatchObject({
       debtors: 1000,
       tradeDebtors: 700,
-      otherDebtors: 300,
+      otherDebtors: 0,
+      debtorsAfterOneYear: 300,
       amountsOwedToDirectors: 400,
       creditorsAfterOneYear: 500,
     });
-    expect(roundSmallCompanyBalanceSheet(lines)).toMatchObject({ tradeDebtors: 700, otherDebtors: 300, amountsOwedToDirectors: 400 });
+    expect(roundSmallCompanyBalanceSheet(lines)).toMatchObject({
+      tradeDebtors: 700,
+      otherDebtors: 0,
+      debtorsAfterOneYear: 300,
+      amountsOwedToDirectors: 400,
+    });
   });
 
   test("an overdrawn directors' loan account (E29 below 0) is a debtor and leaves the creditors", () => {
     const overdrawn = { ...sheet, E29: -1200.4, F31: -1200.4, F33: 1950, F39: 1950 };
-    const lines = smallCompanyLinesFromPublishedBalanceSheet(overdrawn);
+    const lines = smallCompanyLinesFromPublishedBalanceSheet(overdrawn, {});
     expect(lines).toMatchObject({
       debtors: 3200.4,
       tradeDebtors: 2000,
@@ -213,7 +219,7 @@ describe("an overdrawn directors' loan account in a Company book", () => {
       tradeDebtors: 7180,
       amountsOwedByDirectors: 12000,
       amountsOwedToDirectors: 0,
-      creditorsAfterOneYear: 45000,
+      creditorsAfterOneYear: 33650,
     });
     expect(accounts.balanceSheet.priorYear).toMatchObject({ amountsOwedByDirectors: 0, amountsOwedToDirectors: 20000 });
     expect(accounts.directorsAdvances).toEqual([
@@ -246,7 +252,7 @@ describe("an overdrawn directors' loan account in a Company book", () => {
 
   test("the micro-entity accounts count the loan in current assets and leave it out of the creditors", async () => {
     const accounts = await deriveMicroEntityAccounts(session());
-    expect(accounts.balanceSheet.currentYear.creditorsAfterOneYear).toBe(45000);
+    expect(accounts.balanceSheet.currentYear.creditorsAfterOneYear).toBe(33650);
     expect(accounts.directorsAdvances).toEqual([
       { name: "Carol Smith", balanceAtStart: 0, advanced: 12000, repaid: 0, balanceAtEnd: 12000 },
     ]);
@@ -274,7 +280,7 @@ describe("an overdrawn directors' loan account in a Company book", () => {
       const { accounts } = await deriveCompanyBookFigures(sessionWithoutDirector(), { requireDirectorsNote: false });
       expect(accounts.directorsAdvances).toBeUndefined();
       expect(accounts.directorName).toBeNull();
-      expect(accounts.balanceSheet.currentYear.creditorsAfterOneYear).toBe(45000);
+      expect(accounts.balanceSheet.currentYear.creditorsAfterOneYear).toBe(33650);
     });
 
     test("the books bundle fill derives small company and micro-entity figures without the note", async () => {
@@ -312,7 +318,7 @@ describe("the registers of a Company book fill the Schedule 1 notes", () => {
     const { bankLoansOverdrafts = 0 } = accounts.balanceSheet.currentYear;
     expect(accounts.securedDebts).toEqual([
       ...(bankLoansOverdrafts > 0 ? [{ line: "bankLoansOverdrafts", amount: bankLoansOverdrafts, security }] : []),
-      { line: "creditorsAfterOneYear", amount: 45000, security },
+      { line: "creditorsAfterOneYear", amount: 33650, security },
     ]);
     expect(accounts.dividends).toEqual({ declared: 4000 });
     expect(accounts.notes.join(" ")).toContain("register of charges");

@@ -247,6 +247,23 @@ describe("hmrcVatReturnPost activity events and business metrics", () => {
     expect(lookupFailures[0][0].detail).toEqual({ hmrcStatus: 503 });
   });
 
+  test("an obligations lookup refusal reports HMRC's code with its status", async () => {
+    mockGetVatObligations.mockResolvedValue({
+      obligations: { obligations: [] },
+      hmrcResponse: {
+        ok: false,
+        status: 403,
+        data: { code: "CLIENT_OR_AGENT_NOT_AUTHORISED", message: "The client and/or agent is not authorised" },
+      },
+    });
+
+    await hmrcVatReturnPostHandler(buildSubmissionEvent());
+
+    const lookupFailures = failureEventsWithCategory("obligation-lookup-failed");
+    expect(lookupFailures).toHaveLength(1);
+    expect(lookupFailures[0][0].detail).toEqual({ hmrcStatus: 403, hmrcCode: "CLIENT_OR_AGENT_NOT_AUTHORISED" });
+  });
+
   test("an exhausted submission allowance reports itself as a failed filing", async () => {
     mockHasTokensForActivity.mockResolvedValue({ available: false, reason: "tokens_exhausted", tokensRemaining: 0 });
 

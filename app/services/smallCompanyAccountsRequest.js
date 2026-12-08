@@ -187,6 +187,32 @@ function readOptionalPounds(raw, label, errorMessages) {
   return numeric;
 }
 
+// The deferred tax part of each year's tax charge: whole pounds, a credit negative, with a prior year
+// only beside a prior-year profit and loss account.
+function readDeferredTaxCharge(values, hasPriorProfitAndLoss, errorMessages) {
+  const section = readObject(values, "smallCompany.deferredTaxCharge", errorMessages);
+  if (!section) return undefined;
+  const charge = {};
+  for (const [field, year] of [
+    ["currentYear", "current"],
+    ["priorYear", "prior"],
+  ]) {
+    const raw = section[field];
+    if (raw === undefined || raw === null || raw === "") continue;
+    const numeric = Number(raw);
+    if (!Number.isInteger(numeric)) {
+      errorMessages.push(`Invalid smallCompany.deferredTaxCharge.${field} - must be a whole number of pounds`);
+      continue;
+    }
+    if (field === "priorYear" && !hasPriorProfitAndLoss) {
+      errorMessages.push("smallCompany.deferredTaxCharge.priorYear needs smallCompany.profitAndLoss.priorYear");
+      continue;
+    }
+    charge[year] = numeric;
+  }
+  return Object.keys(charge).length > 0 ? charge : undefined;
+}
+
 function readObject(values, label, errorMessages) {
   if (values === undefined || values === null) return undefined;
   if (typeof values !== "object" || Array.isArray(values)) {
@@ -412,6 +438,7 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
     intangibleAssetNote && allFinite(intangibleAssetNote) ? intangibleAssetClosingFigures(intangibleAssetNote).netBookValue : 0;
   const fixedAssetNote = readFixedAssetNote(section.fixedAssetNote, currentBalanceSheet.fixedAssets, errorMessages, intangibleNetBookValue);
 
+  const deferredTaxCharge = readDeferredTaxCharge(section.deferredTaxCharge, Boolean(priorProfitAndLoss), errorMessages);
   const shareCapital = readShareCapital(section.shareCapital, currentBalanceSheet.calledUpShareCapital, errorMessages);
   const goingConcern = readGoingConcern(
     { basis: section.goingConcernBasis, statement: section.goingConcernStatement, preparationBasis: section.goingConcernPreparationBasis },
@@ -459,6 +486,7 @@ export function extractAndValidateSmallCompany(smallCompany, statementsAccepted,
     profitAndLoss: { current: currentProfitAndLoss, ...(priorProfitAndLoss ? { prior: priorProfitAndLoss } : {}) },
     ...(fixedAssetNote ? { fixedAssetNote } : {}),
     ...(intangibleAssetNote ? { intangibleAssetNote } : {}),
+    ...(deferredTaxCharge ? { deferredTaxCharge } : {}),
     ...(shareCapital ? { shareCapital } : {}),
     ...goingConcern,
     ...(commitments ? { commitments } : {}),

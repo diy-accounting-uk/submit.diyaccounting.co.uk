@@ -50,6 +50,14 @@ async function fillYear(page, prefix, year) {
   await loggedFill(page, `#${prefix}CurrentAssets`, String(year.currentAssets), `${prefix} current assets`);
   await loggedFill(page, `#${prefix}CreditorsWithinOneYear`, String(year.creditorsWithinOneYear), `${prefix} creditors within one year`);
   await loggedFill(page, `#${prefix}CreditorsAfterOneYear`, String(year.creditorsAfterOneYear), `${prefix} creditors after one year`);
+  if (year.provisionsForLiabilities !== undefined) {
+    await loggedFill(
+      page,
+      `#${prefix}ProvisionsForLiabilities`,
+      String(year.provisionsForLiabilities),
+      `${prefix} provisions for liabilities`,
+    );
+  }
   await loggedFill(page, `#${prefix}CalledUpShareCapital`, String(year.calledUpShareCapital), `${prefix} called up share capital`);
   await loggedFill(page, `#${prefix}ProfitAndLossAccount`, String(year.profitAndLossAccount), `${prefix} profit and loss account`);
   await loggedFill(page, `#${prefix}CapitalAndReserves`, String(year.capitalAndReserves), `${prefix} capital and reserves`);
@@ -73,7 +81,7 @@ export async function fillInAccountsForm(page, accounts, screenshotPath = defaul
   });
 }
 
-export async function previewAccounts(page, screenshotPath = defaultScreenshotPath) {
+export async function previewAccounts(page, screenshotPath = defaultScreenshotPath, { lines = [] } = {}) {
   await test.step("The user previews the accounts", async () => {
     await loggedClick(page, "#previewBtn", "Previewing the accounts", { screenshotPath });
     await expect(page.locator("#previewView")).toBeVisible({ timeout: 15000 });
@@ -83,6 +91,7 @@ export async function previewAccounts(page, screenshotPath = defaultScreenshotPa
     await expect(rendered.locator("h2", { hasText: "Balance sheet" })).toBeVisible({ timeout: 15000 });
     const renderedText = await rendered.locator("body").innerText();
     expect(renderedText).toContain("Shareholders' funds");
+    for (const line of lines) expect(renderedText).toContain(line);
     expect(renderedText).not.toMatch(/xbrli|iso4217|\b(core|bus|direp):|\d{4}-\d{2}-\d{2}/);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-preview.png`, readerView: true });
   });

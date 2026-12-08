@@ -23,6 +23,7 @@ import {
   previousDay,
   periodEndedPhrase,
   periodSpanWord,
+  employeesNote,
   renderStatement,
   renderFixedFact,
   renderTextFact,
@@ -90,10 +91,20 @@ export const SMALL_COMPANY_OPTIONAL_BALANCE_SHEET_LINES = [
   "provisionsForLiabilities",
   "amountsOwedToDirectors",
   "amountsOwedToGroupUndertakings",
+  "debtorsAfterOneYear",
+  "deferredTax",
+  "calledUpShareCapitalNotPaidInDebtors",
 ];
 
-// A year that shows any of these splits `debtors`: the three lines then add up to it.
-const SMALL_COMPANY_DEBTORS_SPLIT_LINES = ["tradeDebtors", "otherDebtors", "amountsOwedByDirectors", "prepayments"];
+// A year that shows any of these splits `debtors`: the lines then add up to it.
+const SMALL_COMPANY_DEBTORS_SPLIT_LINES = [
+  "tradeDebtors",
+  "otherDebtors",
+  "amountsOwedByDirectors",
+  "calledUpShareCapitalNotPaidInDebtors",
+  "debtorsAfterOneYear",
+  "prepayments",
+];
 
 // The lines that split `creditorsAfterOneYear`; the rest of the total is other creditors.
 const SMALL_COMPANY_AFTER_ONE_YEAR_SPLIT_LINES = ["bankLoansAfterOneYear", "amountsOwedToDirectors", "amountsOwedToGroupUndertakings"];
@@ -110,7 +121,12 @@ export function balanceSheetBreakdownProblems(figures) {
   const debtorsSplit = sum(SMALL_COMPANY_DEBTORS_SPLIT_LINES);
   if (debtorsSplit !== 0 && debtorsSplit !== figures.debtors) {
     problems.push(
-      `tradeDebtors, otherDebtors, amountsOwedByDirectors and prepayments (${debtorsSplit}) must add up to debtors (${figures.debtors})`,
+      `tradeDebtors, otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments (${debtorsSplit}) must add up to debtors (${figures.debtors})`,
+    );
+  }
+  if ((figures.deferredTax ?? 0) > (figures.provisionsForLiabilities ?? 0)) {
+    problems.push(
+      `deferredTax (${figures.deferredTax}) must not be more than provisionsForLiabilities (${figures.provisionsForLiabilities ?? 0})`,
     );
   }
   const afterOneYearSplit = sum(SMALL_COMPANY_AFTER_ONE_YEAR_SPLIT_LINES);
@@ -522,6 +538,30 @@ const CURRENT_ASSET_SUB_LINES = [
   ["Cash at bank and in hand", "cashBankOnHand", "cashAtBank"],
 ];
 
+// A year that holds debtors due after more than one year shows debtors in two lines by when they
+// fall due (Schedule 1 Section B note (5)), each tagged on the maturity its context carries.
+const CURRENT_ASSET_SUB_LINES_BY_MATURITY = [
+  ["Stocks", "totalInventories", "stocks"],
+  ["Debtors: amounts falling due within one year", "debtors", "debtorsWithinOneYear", false, "-within-one-year"],
+  ["Debtors: amounts falling due after more than one year", "debtors", "debtorsAfterOneYear", false, "-after-one-year"],
+  ["Cash at bank and in hand", "cashBankOnHand", "cashAtBank"],
+];
+
+function showsDebtorsByMaturity(yearFigures) {
+  return yearFigures.some((figures) => (figures.debtorsAfterOneYear ?? 0) !== 0);
+}
+
+function currentAssetLinesOf(yearFigures, contextRefs, debtorsNoteNumber) {
+  const byMaturity = showsDebtorsByMaturity(yearFigures);
+  const lines = byMaturity ? CURRENT_ASSET_SUB_LINES_BY_MATURITY : CURRENT_ASSET_SUB_LINES;
+  const figures = yearFigures.map((year) => ({ ...year, debtorsWithinOneYear: year.debtors - (year.debtorsAfterOneYear ?? 0) }));
+  const debtorsFields = byMaturity ? ["debtorsWithinOneYear", "debtorsAfterOneYear"] : ["debtors"];
+  const debtorsLabels = lines.filter(([, , field]) => debtorsFields.includes(field)).map(([label]) => accountsText(label));
+  return subLineRows(lines, figures, contextRefs, "").map((line) =>
+    debtorsNoteNumber && debtorsLabels.includes(line.label) ? { ...line, note: debtorsNoteNumber } : line,
+  );
+}
+
 // Sub-lines marked optional show only when some year's figure is not 0.
 const CREDITOR_SUB_LINES = [
   ["Bank loans and overdrafts", "bankBorrowingsOverdrafts", "bankLoansOverdrafts", true],
@@ -735,15 +775,109 @@ const DEBTORS_NOTE_ROWS = [
   ["Trade debtors", "tradeDebtors", "tradeDebtors"],
   ["Other debtors", "otherDebtors", "otherDebtors"],
   ["Amounts owed by directors", "amountsOwedByDirectors", "amountsOwedByDirectors"],
+  ["Called up share capital not paid", "calledUpShareCapitalNotPaidCurrentAsset", "calledUpShareCapitalNotPaidInDebtors"],
   ["Prepayments and accrued income", "prepaymentsInDebtors", "prepayments"],
+  ["Amounts falling due after more than one year", "debtors", "debtorsAfterOneYear", "-after-one-year"],
 ];
 
 // The debtors note shows the lines of the split that some year carries, above the total debtors. A
 // year that states debtors with no split states the total alone: its lines are not known to be 0, so
-// they carry no figure and no fact.
+// they carry no figure and no fact. The total is tagged here when the balance sheet shows debtors by
+// when they fall due, and so carries no total of its own.
 function debtorsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
   const shownRows = DEBTORS_NOTE_ROWS.filter(([, , field]) => balanceSheetYears.some((figures) => (figures[field] ?? 0) !== 0));
   const totalAlone = (figures) => figures.debtors !== 0 && !hasDebtorsSplit([figures]);
+  const cells = (valueOf, conceptKey, contextSuffix = "") =>
+    balanceSheetYears.map((figures, index) => {
+      const value = valueOf(figures);
+      return conceptKey ? recordFigure(money(conceptKey, `${balanceSheetRefs[index]}${contextSuffix}`, value), value) : recordAmount(value);
+    });
+  return recordTable({
+    columns: columns.slice(0, balanceSheetYears.length),
+    rows: [
+      ...shownRows.map(([label, conceptKey, field, contextSuffix]) => ({
+        label: accountsText(label),
+        cells: cells((figures) => figures[field] ?? 0, conceptKey, contextSuffix).map((cell, index) =>
+          totalAlone(balanceSheetYears[index]) ? null : cell,
+        ),
+      })),
+      {
+        label: accountsText("Total debtors"),
+        style: "subtotal",
+        cells: cells((figures) => figures.debtors, showsDebtorsByMaturity(balanceSheetYears) ? "debtors" : undefined),
+      },
+    ],
+  });
+}
+
+// The prior-year contexts a small company set needs. The fixed asset notes' opening balances sit at the
+// prior balance sheet date. A filleted set has no profit and loss account, so its prior year duration
+// carries only the tax note's dimensioned fact, unless the employees note states the prior year's count.
+function contextOptionsOf(input, { showsTaxNote, notesAtPriorInstant }) {
+  const hasPriorEmployees = input.priorAverageNumberOfEmployees !== undefined;
+  const priorProfitAndLoss = Boolean(input.profitAndLoss.prior);
+  return {
+    includePriorInstant: Boolean(input.balanceSheet.prior) || notesAtPriorInstant,
+    includePriorPeriod: (priorProfitAndLoss && (!input.filleted || showsTaxNote)) || hasPriorEmployees,
+    priorPeriodFactsAreDimensioned: Boolean(input.filleted) && !hasPriorEmployees,
+  };
+}
+
+// The profit and loss tax charge is the current tax of the period and the deferred tax charge.
+function taxNoteShown(input) {
+  const deferredTaxCharge = input.deferredTaxCharge ?? {};
+  const showsDeferredTax = [deferredTaxCharge.current, deferredTaxCharge.prior].some((charge) => (charge ?? 0) !== 0);
+  const taxCharged = [input.profitAndLoss.current, input.profitAndLoss.prior].some((figures) => (figures?.tax ?? 0) !== 0);
+  return { deferredTaxCharge, showsDeferredTax, showsTaxNote: showsDeferredTax || taxCharged };
+}
+
+// The tax on profit note: each year's current tax and, when there is any, its deferred tax charge and
+// the total. Each year's facts sit on its UK tax context: a filleted set writes no plain prior-year context.
+function taxNote({ taxYears, showsDeferredTax, additionalContexts, entityIdentifierXml, periodXml, columns }) {
+  const ukTaxContexts = taxYears.map(({ periodRef }) =>
+    buildDimensionedContext({
+      additionalContexts,
+      entityIdentifierXml,
+      periodXml: periodXml[periodRef],
+      dimensionXml: dimensionMemberXml(DIMENSIONS.taxJurisdiction, MEMBERS.ukTax),
+      id: `${periodRef}-uk-tax`,
+    }),
+  );
+  const currentTaxCells = taxYears.map(({ figures, deferred }, index) =>
+    recordFigure(money("currentTaxForPeriod", ukTaxContexts[index], figures.tax - deferred), figures.tax - deferred),
+  );
+  const rows = [{ label: accountsText("UK corporation tax: current tax on profit for the year"), cells: currentTaxCells }];
+  if (showsDeferredTax) {
+    rows.push(
+      {
+        label: accountsText("Deferred tax: origination and reversal of timing differences"),
+        cells: taxYears.map(({ deferred }, index) =>
+          recordFigure(money("deferredTaxChargeTimingDifferences", ukTaxContexts[index], deferred), deferred),
+        ),
+      },
+      {
+        label: accountsText("Tax on profit"),
+        style: "subtotal",
+        cells: taxYears.map(({ figures }) => recordAmount(figures.tax)),
+      },
+    );
+  }
+  return { title: accountsText("Tax on profit"), html: recordTable({ columns: columns.slice(0, taxYears.length), rows }) };
+}
+
+// Adds the provisions note when some year's provisions hold deferred tax, and answers its number.
+function pushProvisionsNote(notes, { balanceSheetYears, balanceSheetRefs, columns }) {
+  if (!balanceSheetYears.some((figures) => (figures.deferredTax ?? 0) !== 0)) return undefined;
+  notes.push({
+    title: accountsText("Provisions for liabilities"),
+    html: provisionsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }),
+  });
+  return notes.length;
+}
+
+// The provisions note, when some year's provisions hold deferred tax: the deferred tax, the other
+// provisions and their total, the provisions line of the balance sheet.
+function provisionsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
   const cells = (valueOf, conceptKey) =>
     balanceSheetYears.map((figures, index) => {
       const value = valueOf(figures);
@@ -752,13 +886,16 @@ function debtorsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
   return recordTable({
     columns: columns.slice(0, balanceSheetYears.length),
     rows: [
-      ...shownRows.map(([label, conceptKey, field]) => ({
-        label: accountsText(label),
-        cells: cells((figures) => figures[field] ?? 0, conceptKey).map((cell, index) =>
-          totalAlone(balanceSheetYears[index]) ? null : cell,
-        ),
-      })),
-      { label: accountsText("Total debtors"), style: "subtotal", cells: cells((figures) => figures.debtors) },
+      { label: accountsText("Deferred tax"), cells: cells((figures) => figures.deferredTax ?? 0, "deferredTaxLiabilities") },
+      {
+        label: accountsText("Other provisions"),
+        cells: cells((figures) => (figures.provisionsForLiabilities ?? 0) - (figures.deferredTax ?? 0)),
+      },
+      {
+        label: accountsText("Provisions for liabilities"),
+        style: "subtotal",
+        cells: cells((figures) => figures.provisionsForLiabilities ?? 0, "provisionsForLiabilities"),
+      },
     ],
   });
 }
@@ -997,6 +1134,7 @@ ${principalActivitySentence(input.principalActivity, refs)}
  * @param {{current: object, prior?: object}} input.profitAndLoss - the lines of the format: SMALL_COMPANY_PROFIT_AND_LOSS_LINES or SMALL_COMPANY_FORMAT_2_PROFIT_AND_LOSS_LINES
  * @param {Record<string, object>} [input.fixedAssetNote] - FIXED_ASSET_CLASSES to FIXED_ASSET_CLASS_FIELDS
  * @param {object} [input.intangibleAssetNote] - INTANGIBLE_ASSET_FIELDS of the one intangible assets note; its net book value is part of fixed assets
+ * @param {{current: number, prior?: number}} [input.deferredTaxCharge] - the deferred tax part of each year's tax charge, a credit negative; the tax note shows it beside the current tax
  * @param {"going-concern"|"material-uncertainty"|"not-going-concern"} [input.goingConcernBasis] - the director's answer: the accounts are prepared on the going concern basis, with or without a material uncertainty, or not on it; the note states it
  * @param {string} [input.goingConcernStatement] - the material uncertainty, which that basis requires, the reason the company is not a going concern, or the judgements made in the assessment
  * @param {string} [input.goingConcernPreparationBasis] - the basis accounts not prepared on the going concern basis are prepared on
@@ -1028,8 +1166,7 @@ export function buildSmallCompanyAccounts(request) {
   }
   refuseDirectorsAdvancesProblems(input, priorBalanceSheet);
   const priorProfitAndLoss = input.profitAndLoss.prior;
-  // The request carries no deferred tax, so the profit and loss tax charge is the current tax of the period.
-  const showsTaxNote = [input.profitAndLoss.current, priorProfitAndLoss].some((figures) => (figures?.tax ?? 0) !== 0);
+  const { deferredTaxCharge, showsDeferredTax, showsTaxNote } = taxNoteShown(input);
   const hasFixedAssetNote = Boolean(input.fixedAssetNote) && Object.keys(input.fixedAssetNote).length > 0;
   const hasIntangibleNote = Boolean(input.intangibleAssetNote);
   const {
@@ -1037,13 +1174,7 @@ export function buildSmallCompanyAccounts(request) {
     refs,
     entityIdentifierXml,
     periodXml,
-  } = buildContexts(input, {
-    // The fixed asset note's opening balances sit at the prior balance sheet date.
-    includePriorInstant: Boolean(priorBalanceSheet) || hasFixedAssetNote || hasIntangibleNote,
-    includePriorPeriod: Boolean(priorProfitAndLoss) && (!input.filleted || showsTaxNote),
-    // A filleted set has no profit and loss account, so its prior year duration carries only the tax note's dimensioned fact.
-    priorPeriodFactsAreDimensioned: Boolean(input.filleted),
-  });
+  } = buildContexts(input, contextOptionsOf(input, { showsTaxNote, notesAtPriorInstant: hasFixedAssetNote || hasIntangibleNote }));
   const additionalContexts = [];
   const hiddenFacts = [];
 
@@ -1165,13 +1296,7 @@ export function buildSmallCompanyAccounts(request) {
       { entityIdentifierXml, periodXml, additionalContexts },
     ),
     accountingPoliciesNote({ input, refs }),
-    {
-      title: accountsText("Employees"),
-      html: `<p>${accountsText("The average number of employees during the {span} was {count}.", {
-        span: escapeXmlText(periodSpanWord(input.periodStart, input.periodEnd)),
-        count: `<ix:nonFraction name="${qname(CONCEPTS.averageNumberEmployeesDuringPeriod)}" contextRef="${refs.current}" unitRef="pure" decimals="0" format="${NUMBER_FORMAT}">${formatMonetary(input.averageNumberOfEmployees)}</ix:nonFraction>`,
-      })}</p>`,
-    },
+    employeesNote(input, refs),
   ];
   if (input.controllingParty) {
     notes.push(controllingPartyNote({ controllingParty: input.controllingParty, contextRef: controllingPartyContextRef }));
@@ -1240,6 +1365,8 @@ export function buildSmallCompanyAccounts(request) {
     debtorsNoteNumber = notes.length;
   }
 
+  const provisionsNoteNumber = pushProvisionsNote(notes, { balanceSheetYears, balanceSheetRefs, columns });
+
   notes.push(
     ...directorsAdvancesNotes({
       directorNames: input.directors,
@@ -1257,27 +1384,19 @@ export function buildSmallCompanyAccounts(request) {
   notes.push(...scheduleOneNotes({ input, refs, entityIdentifierXml, periodXml, additionalContexts }));
 
   if (showsTaxNote) {
-    const taxYears = [
-      { figures: input.profitAndLoss.current, periodRef: refs.current },
-      ...(priorProfitAndLoss ? [{ figures: priorProfitAndLoss, periodRef: refs.prior }] : []),
-    ];
-    const cells = taxYears.map(({ figures, periodRef }) => {
-      const contextRef = buildDimensionedContext({
+    notes.push(
+      taxNote({
+        taxYears: [
+          { figures: input.profitAndLoss.current, deferred: deferredTaxCharge.current ?? 0, periodRef: refs.current },
+          ...(priorProfitAndLoss ? [{ figures: priorProfitAndLoss, deferred: deferredTaxCharge.prior ?? 0, periodRef: refs.prior }] : []),
+        ],
+        showsDeferredTax,
         additionalContexts,
         entityIdentifierXml,
-        periodXml: periodXml[periodRef],
-        dimensionXml: dimensionMemberXml(DIMENSIONS.taxJurisdiction, MEMBERS.ukTax),
-        id: `${periodRef}-uk-tax`,
-      });
-      return recordFigure(money("currentTaxForPeriod", contextRef, figures.tax), figures.tax);
-    });
-    notes.push({
-      title: accountsText("Tax on profit"),
-      html: recordTable({
-        columns: columns.slice(0, taxYears.length),
-        rows: [{ label: accountsText("UK corporation tax: current tax on profit for the year"), cells }],
+        periodXml,
+        columns,
       }),
-    });
+    );
   }
 
   const forThePeriod = escapeXmlText(accountsText("for the {period}", { period: periodEndedPhrase(input.periodStart, input.periodEnd) }));
@@ -1349,16 +1468,14 @@ ${heading(
   accountsText("as at {date}", { date: renderDateFact("balanceSheetDate", refs.currentInstant, input.periodEnd) }),
 )}${recordTable({
     columns: columns.slice(0, years.length),
-    notes: Boolean(fixedAssetNoteRef) || Boolean(debtorsNoteNumber),
+    notes: Boolean(fixedAssetNoteRef) || Boolean(debtorsNoteNumber) || Boolean(provisionsNoteNumber),
     noteHeading: accountsText("Note"),
     rows: balanceSheetRows({
       years,
-      currentAssetLines: subLineRows(CURRENT_ASSET_SUB_LINES, balanceSheetYears, balanceSheetRefs, "").map((line) =>
-        line.label === accountsText("Debtors") && debtorsNoteNumber ? { ...line, note: debtorsNoteNumber } : line,
-      ),
+      currentAssetLines: currentAssetLinesOf(balanceSheetYears, balanceSheetRefs, debtorsNoteNumber),
       creditorLines: subLineRows(CREDITOR_SUB_LINES, balanceSheetYears, balanceSheetRefs, "-within-one-year"),
       creditorAfterOneYearLines: creditorAfterOneYearLines(balanceSheetYears, balanceSheetRefs),
-      notes: { fixedAssets: fixedAssetNoteRef || undefined },
+      notes: { fixedAssets: fixedAssetNoteRef || undefined, provisionsForLiabilities: provisionsNoteNumber },
     }),
   })}
 ${statementKeys.map((key) => `<p>${renderStatement(key, refs.current)}</p>`).join("\n")}

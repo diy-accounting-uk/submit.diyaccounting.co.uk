@@ -85,6 +85,10 @@ const balanceSheetYearSchema = z.object({
   calledUpShareCapital: z.number(),
   profitAndLossAccount: z.number(),
   capitalAndReserves: z.number(),
+  calledUpShareCapitalNotPaid: z.number().optional().describe("Whole pounds of share capital called up and not paid; left out when 0"),
+  prepaymentsAccruedIncome: z.number().optional().describe("Whole pounds of prepayments and accrued income; left out when 0"),
+  provisionsForLiabilities: z.number().optional().describe("Whole pounds of provisions, deferred tax among them; left out when 0"),
+  accrualsDeferredIncome: z.number().optional().describe("Whole pounds of accruals and deferred income; left out when 0"),
 });
 
 const registeredOfficeSchema = z
@@ -260,8 +264,14 @@ const accountsFilingInputSchema = {
   periodEnd: z.string().describe("The accounting period's end date, YYYY-MM-DD"),
   balanceSheet: z
     .object({ currentYear: balanceSheetYearSchema, priorYear: balanceSheetYearSchema })
-    .describe("The seven FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them"),
+    .describe("The FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them"),
   averageEmployees: z.number().describe("The average number of employees in the period"),
+  priorAverageEmployees: z
+    .number()
+    .optional()
+    .describe(
+      "The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees",
+    ),
   director: z
     .object({ name: z.string(), dateApproved: z.string().describe("YYYY-MM-DD") })
     .describe("The signing director and the date the accounts were approved"),
@@ -294,7 +304,9 @@ const smallCompanyBalanceSheetYearSchema = z.object({
   tradeDebtors: z
     .number()
     .optional()
-    .describe("Part of debtors; with otherDebtors, amountsOwedByDirectors and prepayments it adds up to debtors"),
+    .describe(
+      "Part of debtors; with otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments it adds up to debtors",
+    ),
   otherDebtors: z.number().optional().describe("Part of debtors"),
   amountsOwedByDirectors: z
     .number()
@@ -303,7 +315,13 @@ const smallCompanyBalanceSheetYearSchema = z.object({
       "Part of debtors owed by directors; smallCompany.directorsAdvances then states each director's advance, closing at this total",
     ),
   prepayments: z.number().optional().describe("Part of debtors"),
+  debtorsAfterOneYear: z.number().optional().describe("The part of debtors due after more than one year; 0 when left out"),
+  calledUpShareCapitalNotPaidInDebtors: z
+    .number()
+    .optional()
+    .describe("The part of debtors that is share capital called up and not paid; 0 when left out"),
   provisionsForLiabilities: z.number().optional().describe("Whole pounds of provisions; 0 when left out"),
+  deferredTax: z.number().optional().describe("The part of provisionsForLiabilities that is deferred tax; 0 when left out"),
   amountsOwedToDirectors: z.number().optional().describe("The part of creditorsAfterOneYear owed to directors; 0 when left out"),
   amountsOwedToGroupUndertakings: z
     .number()
@@ -412,6 +430,12 @@ const smallCompanyFilingInputSchema = {
   periodStart: z.string().describe("The accounting period's start date, YYYY-MM-DD"),
   periodEnd: z.string().describe("The accounting period's end date, YYYY-MM-DD"),
   averageEmployees: z.number().describe("The average number of employees in the period"),
+  priorAverageEmployees: z
+    .number()
+    .optional()
+    .describe(
+      "The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees",
+    ),
   director: z
     .object({ name: z.string(), dateApproved: z.string().describe("YYYY-MM-DD") })
     .describe("The signing director and the date the accounts were approved"),
@@ -466,6 +490,21 @@ const smallCompanyFilingInputSchema = {
         )
         .optional()
         .describe("The classes the company holds, each by its name; a class it holds none of is left out"),
+      intangibleAssetNote: z
+        .object({
+          costAtStart: z.number(),
+          additions: z.number(),
+          disposals: z.number(),
+          amortisationAtStart: z.number(),
+          amortisationCharge: z.number(),
+          amortisationOnDisposals: z.number(),
+        })
+        .optional()
+        .describe("The intangible assets note, goodwill among them; left out when the company holds none"),
+      deferredTaxCharge: z
+        .object({ currentYear: z.number().optional(), priorYear: z.number().optional() })
+        .optional()
+        .describe("The deferred tax part of each year's tax charge, a release negative; left out when 0"),
     })
     .describe("The figures and notes, as derive_small_company_accounts answers them plus principalActivity and accountingPolicies"),
 };
@@ -731,7 +770,7 @@ export const TOOLS = {
     title: "Derive micro-entity accounts",
     annotations: READS,
     description:
-      "Works out the seven FRS 105 balance sheet lines a micro-entity's accounts take, from the open DIYA-GL book: this " +
+      "Works out the FRS 105 balance sheet lines a micro-entity's accounts take, from the open DIYA-GL book: this " +
       "year from the book's balance sheet and last year from its opening balance, in whole pounds with capital and " +
       "reserves equal to net assets, plus the period dates, the company number and name, the first director and the " +
       "employee count. Use this when the person asks what their micro-entity accounts will show, for their company's " +
@@ -746,7 +785,8 @@ export const TOOLS = {
     description:
       "Works out the figures a small company's FRS 102 section 1A accounts take, from the open DIYA-GL book: this year's " +
       "profit and loss account and balance sheet lines, last year's balance sheet from the opening balance, the tangible " +
-      "fixed asset note by class, the period dates, the company number and name, the directors and the employee count, " +
+      "fixed asset note by class, the intangible assets note, the deferred tax part of the tax charge, the period " +
+      "dates, the company number and name, the directors and the employee count, " +
       "in whole pounds with every subtotal holding. The book holds no profit and loss account for last year, so none is " +
       "given. Use this when the person asks what their small company accounts will show or for their full year-end " +
       "accounts figures. It refuses a book whose balance sheets do not balance, and it does not file the accounts or " +

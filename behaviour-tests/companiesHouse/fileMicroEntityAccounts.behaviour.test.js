@@ -81,10 +81,18 @@ const receiptsTableName = getEnvVarAndLog("receiptsTableName", "RECEIPTS_DYNAMOD
 
 const { companyNumber, companyName } = companiesHouseLookupFixture(envFilePath);
 
-function balancedYear({ fixedAssets, currentAssets, creditorsWithinOneYear, calledUpShareCapital, profitAndLossAccount }) {
+function balancedYear({
+  fixedAssets,
+  currentAssets,
+  creditorsWithinOneYear,
+  provisionsForLiabilities = 0,
+  calledUpShareCapital,
+  profitAndLossAccount,
+}) {
   const creditorsAfterOneYear = 0;
-  const capitalAndReserves = fixedAssets + (currentAssets - creditorsWithinOneYear) - creditorsAfterOneYear;
+  const capitalAndReserves = fixedAssets + (currentAssets - creditorsWithinOneYear) - creditorsAfterOneYear - provisionsForLiabilities;
   return {
+    ...(provisionsForLiabilities ? { provisionsForLiabilities } : {}),
     fixedAssets,
     currentAssets,
     creditorsWithinOneYear,
@@ -104,15 +112,17 @@ function buildAccounts() {
         fixedAssets: 1000,
         currentAssets: 5000,
         creditorsWithinOneYear: 2000,
+        provisionsForLiabilities: 300,
         calledUpShareCapital: 100,
-        profitAndLossAccount: 3900,
+        profitAndLossAccount: 3600,
       }),
       priorYear: balancedYear({
         fixedAssets: 900,
         currentAssets: 3500,
         creditorsWithinOneYear: 1500,
+        provisionsForLiabilities: 200,
         calledUpShareCapital: 100,
-        profitAndLossAccount: 2800,
+        profitAndLossAccount: 2600,
       }),
     },
     averageEmployees: 2,
@@ -287,7 +297,7 @@ test("Click through: file micro-entity accounts end to end and see the filing ac
   await enterCompanyNumberAndLookUp(page, companyNumber, screenshotPath);
   await verifyCompanyLookedUp(page, companyName, companyNumber, screenshotPath);
   await fillInAccountsForm(page, buildAccounts(), screenshotPath);
-  await previewAccounts(page, screenshotPath);
+  await previewAccounts(page, screenshotPath, { lines: ["Provisions for liabilities"] });
   await enterCompanyAuthCodeAndSubmit(page, companyAuthCode, screenshotPath);
   await verifyFilingAccepted(page, screenshotPath);
   await openFilingCustomerCopy(page, screenshotPath);
@@ -663,8 +673,8 @@ test("Click through: file micro-entity accounts from a book and see the filing a
       periodEnd: "2026-03-31",
       currentFixedAssets: "208990",
       currentCurrentAssets: "206175",
-      currentCreditorsWithinOneYear: "49137",
-      currentCreditorsAfterOneYear: "58000",
+      currentCreditorsWithinOneYear: "60487",
+      currentCreditorsAfterOneYear: "46650",
       currentCalledUpShareCapital: "100",
       currentProfitAndLossAccount: "307928",
       currentCapitalAndReserves: "308028",
@@ -704,8 +714,8 @@ test("Click through: file micro-entity accounts from a book with a year-end accr
       currentFixedAssets: "208990",
       currentCurrentAssets: "206175",
       currentPrepaymentsAccruedIncome: "1500",
-      currentCreditorsWithinOneYear: "49312",
-      currentCreditorsAfterOneYear: "58000",
+      currentCreditorsWithinOneYear: "60662",
+      currentCreditorsAfterOneYear: "46650",
       currentAccrualsDeferredIncome: "840",
       currentCalledUpShareCapital: "100",
       currentProfitAndLossAccount: "308413",

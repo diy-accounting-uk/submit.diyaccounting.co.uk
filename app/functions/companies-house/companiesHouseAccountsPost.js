@@ -202,6 +202,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     periodEnd,
     balanceSheet,
     averageEmployees,
+    priorAverageEmployees,
     director,
     statementsAccepted,
     dormant,
@@ -289,6 +290,12 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
 
   if (isSmallCompany) {
     const small = extractAndValidateSmallCompany(smallCompany, statementsAccepted, errorMessages, periodStart);
+    const smallPriorEmployees = priorEmployeesField(
+      priorAverageEmployees,
+      small.balanceSheet?.prior,
+      "smallCompany.balanceSheet.priorYear",
+      errorMessages,
+    );
     return {
       regime: "small-company",
       companyNumber: normalisedCompanyNumber,
@@ -299,6 +306,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
       periodStart,
       periodEnd,
       averageNumberOfEmployees: numericAverageEmployees,
+      ...smallPriorEmployees,
       directorName,
       dateOfApproval: dateApproved,
       ...revisionField,
@@ -307,6 +315,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     };
   }
 
+  const microPriorEmployees = priorEmployeesField(priorAverageEmployees, priorYear, "balanceSheet.priorYear", errorMessages);
   const validDirectorsAdvances = readDirectorsAdvances(directorsAdvances, "directorsAdvances", errorMessages, { signerName: directorName });
   const isDormant = dormant === true;
   const numericNominalValue = Number(nominalValue);
@@ -345,6 +354,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     balanceSheet: { current: currentYear, ...(priorYear ? { prior: priorYear } : {}) },
     ...(dateOfIncorporation && !priorYear ? { dateOfIncorporation } : {}),
     averageNumberOfEmployees: numericAverageEmployees,
+    ...microPriorEmployees,
     directorName,
     dateOfApproval: dateApproved,
     ...revisionField,
@@ -355,6 +365,22 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     ...(validDirectorsAdvances?.length ? { directorsAdvances: validDirectorsAdvances } : {}),
     ...(isDormant ? { dormant: true, dormantTradingStatus, shareClass, nominalValue: numericNominalValue } : {}),
   };
+}
+
+// The previous period's average number of employees, when the request gives it: a non-negative number,
+// beside a prior-year balance sheet.
+function priorEmployeesField(value, priorBalanceSheet, priorBalanceSheetName, errorMessages) {
+  if (value === undefined || value === null || value === "") return {};
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric < 0) {
+    errorMessages.push("Invalid priorAverageEmployees - must be a non-negative number");
+    return {};
+  }
+  if (!priorBalanceSheet) {
+    errorMessages.push(`priorAverageEmployees needs ${priorBalanceSheetName}`);
+    return {};
+  }
+  return { priorAverageNumberOfEmployees: numeric };
 }
 
 // Accounts that give a date of incorporation leave out the prior year as the company's first, so the

@@ -575,7 +575,9 @@ function intangibleAssetNoteOf(document, periodEnd) {
 
 // The balance sheet lines the books mapping does not give as the forms file them, by the concept and
 // the dimension members of the context each is tagged on: the creditor splits, the provisions, the
-// creditors after one year without the provisions, and the micro-entity headings outside the totals.
+// creditors after one year without the provisions, the micro-entity headings outside the totals, the
+// debtors due after more than one year, and a small company's called up share capital not paid among
+// its debtors.
 // A line with earlierName is read from that concept when the document does not state name: documents
 // filed with the taxation line on the total's concept keep it.
 const WITHIN_ONE_YEAR = ["core:MaturitiesOrExpirationPeriodsDimension=core:WithinOneYear"];
@@ -599,6 +601,9 @@ export const BALANCE_SHEET_LINE_FACTS = {
   calledUpShareCapitalNotPaid: { name: "core:CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset", members: [] },
   prepaymentsAccruedIncome: { name: "core:PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal", members: [] },
   accrualsDeferredIncome: { name: "core:AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal", members: [] },
+  debtorsAfterOneYear: { name: "core:Debtors", members: AFTER_ONE_YEAR },
+  deferredTax: { name: "core:DeferredTaxLiabilities", members: [] },
+  calledUpShareCapitalNotPaidInDebtors: { name: "core:CalledUpShareCapitalNotPaidCurrentAsset", members: [] },
 };
 
 function membersOf(document, contextRef) {
@@ -630,6 +635,14 @@ export function balanceSheetLinesOf(document) {
       if (Number.isNaN(value)) lines.unreadable = true;
       else lines[instantOf(document, contextRef) === periodEnd ? "current" : "prior"][line] = value;
     }
+  }
+  // Where debtors are split by when they fall due, the mapping reads the part within one year as the
+  // debtors; the total stands on the debtors note.
+  for (const { contextRef, value } of figuresOf(document, "core:Debtors")) {
+    const instant = instantOf(document, contextRef);
+    const year = lines[instant === periodEnd ? "current" : "prior"];
+    if (instant !== null && membersOf(document, contextRef).length === 0 && year.debtorsAfterOneYear !== undefined && !Number.isNaN(value))
+      year.debtors = value;
   }
   return lines;
 }
@@ -682,13 +695,24 @@ function taxNoteOf(document, periodEnd) {
   return Object.keys(taxNote).length ? taxNote : null;
 }
 
+// The employees note's count for the previous period: the undimensioned count over a period that ends
+// before this one. null when the document states none.
+function priorAverageEmployeesOf(document, periodEnd) {
+  for (const { contextRef, value } of figuresOf(document, "core:AverageNumberEmployeesDuringPeriod")) {
+    const context = new RegExp(`<xbrli:context id="${contextRef}">([\\s\\S]*?)</xbrli:context>`).exec(document)?.[1] ?? "";
+    const end = /<xbrli:endDate>([^<]+)</.exec(context)?.[1];
+    if (end && end !== periodEnd && membersOf(document, contextRef).length === 0 && !Number.isNaN(value)) return value;
+  }
+  return null;
+}
+
 /**
  * The notes a filed document carries that the books mapping does not read: the accounting policies,
  * the controlling party, the debtors, the advances to directors, the intangible assets note, the
- * share capital note and a filleted copy's tax note. unreadable names each note the document carries
+ * share capital note, a filleted copy's tax note and the previous period's average employees. unreadable names each note the document carries
  * that its facts do not give.
  * @param {string} document - the filed iXBRL
- * @returns {{policies: Record<string,string>, controllingParty: object|null, debtors: object|null, directorsAdvances: object[], intangibleAssetNote: object|null, shareCapital: object|null, taxNote: {current?: number, prior?: number}|null, unreadable: string[]}}
+ * @returns {{policies: Record<string,string>, controllingParty: object|null, debtors: object|null, directorsAdvances: object[], intangibleAssetNote: object|null, shareCapital: object|null, taxNote: {current?: number, prior?: number}|null, priorAverageEmployees: number|null, unreadable: string[]}}
  */
 // The pounds of a printed amount such as "£1,500", or NaN.
 const poundsOf = (text) => (/^[\d,]+$/.test(text ?? "") ? Number(text.replace(/,/g, "")) : NaN);
@@ -774,6 +798,7 @@ export function notesOf(document) {
     intangibleAssetNote: intangible.intangibleAssetNote,
     shareCapital: shareCapital.shareCapital,
     taxNote: taxNoteOf(document, periodEnd),
+    priorAverageEmployees: priorAverageEmployeesOf(document, periodEnd),
     scheduleOne: scheduleOneNotesOf(document),
     goingConcern: goingConcernOf(document),
     unreadable,
@@ -1045,6 +1070,9 @@ function fillNotes(notes) {
   const morePolicies = policyFields.filter((field) => field !== "accountingPolicies" && field !== "goingConcernStatement");
   if (morePolicies.length && box("morePolicies")) box("morePolicies").open = true;
   fillGoingConcern(notes.goingConcern);
+  if (notes.priorAverageEmployees !== null && box("averageEmployeesPriorYear")) {
+    box("averageEmployeesPriorYear").value = String(notes.priorAverageEmployees);
+  }
 
   if (notes.controllingParty?.name) {
     box("controllingPartyNamed").checked = true;

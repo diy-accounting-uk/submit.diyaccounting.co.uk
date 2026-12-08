@@ -14,6 +14,8 @@ import path from "path";
 import JSZip from "jszip";
 import { readBookSource, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
+import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
+import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { savePackageZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { deriveItsaQuarterlyUpdate, deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
@@ -967,6 +969,15 @@ async function zippedFixtureBook(directory) {
   return zip.generateAsync({ type: "nodebuffer" });
 }
 
+// The next year of a fixture book, as roll_forward starts it: its previous year is the fixture's year.
+async function zippedRolledBook(directory) {
+  const rolled = await DIYA_GL_TOOLS.roll_forward.handler(
+    { book: null, lines: null },
+    loadDiyaGlData(path.join(process.cwd(), "fixtures/diya-gl", directory)),
+  );
+  return Buffer.from(await writeDiyaGlZip({ book: rolled.book, lines: rolled.lines }));
+}
+
 // The name the company lookup answers: the register's name for a register company, and the book's
 // company name for a number the register does not hold, such as one a fixture book or document carries.
 function profileName(companyNumber) {
@@ -1000,8 +1011,8 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCurrentAssets")).toHaveValue("206175");
-    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("49137");
-    await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("58000");
+    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("60487");
+    await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("46650");
     await expect(page.locator("#currentCalledUpShareCapital")).toHaveValue("100");
     await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307928");
     await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("308028");
@@ -1014,6 +1025,26 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.getByText("Net assets:")).toHaveCount(1);
     await expect(page.locator("#dormant")).not.toBeChecked();
     await expect(page.locator("#directorDateApproved")).toHaveValue("");
+  });
+
+  test("a book rolled forward fills the previous period's employee count with last year's, and names the source", async ({ page }) => {
+    await openAccountsPage(page, MICRO_URL, PRECISION.number);
+    await chooseFile(page, "precision-code-next.diya-gl.zip", await zippedRolledBook("precision-code-ltd"));
+    await expect(page.locator("#booksImportStatus")).toContainText("The book's previous year is last year's, rolled forward.", {
+      timeout: 60_000,
+    });
+    await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("308028");
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("3");
+  });
+
+  test("the card ends with what to do next, after what it filled and where last year came from", async ({ page }) => {
+    await openAccountsPage(page, MICRO_URL, PRECISION.number);
+    await chooseFile(page, "precision-code-next.diya-gl.zip", await zippedRolledBook("precision-code-ltd"));
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText("rolled forward.", { timeout: 60_000 });
+    expect((await status.innerText()).trim()).toMatch(
+      /^Filled .+ for the period 2026-04-01 to 2027-03-31\. The book's previous year is last year's, rolled forward\. Check them, add the date approved and the statements, then preview\.$/,
+    );
   });
 
   test("a book for another company fills nothing", async ({ page }) => {
@@ -1094,7 +1125,7 @@ test.describe("books import of the small company prior year", () => {
       await expect(status).toContainText(
         "Creditors: amounts falling due after more than one year, of which bank loans; Debtors, of which prepayments and accrued income;",
       );
-      await expect(status).toContainText("Provisions for liabilities; Turnover; Cost of sales;");
+      await expect(status).toContainText("Turnover; Cost of sales;");
       await expect(status).not.toContainText("Of which,");
       await expect(page.locator("#includeComparatives")).toBeChecked();
       await expect(page.locator("#priorStocks")).toHaveValue("10000");
@@ -1131,6 +1162,46 @@ test.describe("books import of the small company prior year", () => {
     await expect(page.locator("#priorAccruals")).toHaveValue("");
     await expect(page.locator("#priorTurnover")).toHaveValue("");
     await expect(status).toContainText("The prior-year figures these held before are cleared: Accruals (due within one year); Turnover.");
+  });
+
+  test("a book rolled forward fills the prior year's profit and loss account and employee count with last year's, and names the source", async ({
+    page,
+  }) => {
+    await openAccountsPage(page, SMALL_URL, PRECISION.number, ESTABLISHED);
+    await chooseFile(page, "precision-code-next.diya-gl.zip", await zippedRolledBook("precision-code-ltd"));
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText("The book's previous year is last year's, rolled forward.", { timeout: 60_000 });
+    await expect(page.locator("#priorTurnover")).toHaveValue("339200");
+    await expect(page.locator("#priorOtherOperatingIncome")).toHaveValue("2083");
+    await expect(page.locator("#priorCostOfSales")).toHaveValue("18787");
+    await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("151548");
+    await expect(page.locator("#priorInterestReceivable")).toHaveValue("340");
+    await expect(page.locator("#priorTax")).toHaveValue("29062");
+    await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("307928");
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("3");
+    await expect(status).not.toContainText("Turnover; Cost of sales;");
+  });
+
+  test("a book with no deferred tax charge fills 0 for it in both years", async ({ page }) => {
+    await openAccountsPage(page, SMALL_URL, PRECISION.number, ESTABLISHED);
+    await chooseFile(page, "precision-code.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
+    await expect(page.locator("#booksImportStatus")).toContainText("The prior year's balance sheet is filled", { timeout: 60_000 });
+    await expect(page.locator("#currentDeferredTaxCharge")).toHaveValue("0");
+    await expect(page.locator("#priorDeferredTaxCharge")).toHaveValue("0");
+  });
+
+  test("a book with no provisions fills 0 for them in both years, beside the deferred tax within them, and asks for none", async ({
+    page,
+  }) => {
+    await openAccountsPage(page, SMALL_URL, PRECISION.number, ESTABLISHED);
+    await chooseFile(page, "precision-code.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText("The prior year's balance sheet is filled", { timeout: 60_000 });
+    for (const year of ["current", "prior"]) {
+      await expect(page.locator(`#${year}ProvisionsForLiabilities`)).toHaveValue("0");
+      await expect(page.locator(`#${year}DeferredTax`)).toHaveValue("0");
+    }
+    await expect(status).not.toContainText("Provisions for liabilities");
   });
 
   test("a company's first accounts fill no prior year, and the card says why", async ({ page }) => {

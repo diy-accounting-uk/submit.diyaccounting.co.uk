@@ -4,7 +4,7 @@
 
 # @capability OPS-50 Drill and test PITR database restoration
 # - **Use when:** a PITR restore procedure must be drilled or tested against a real table.
-# - **Does:** restore-dynamodb-pitr.sh restores a DynamoDB table to a point in time, or to a target table. restore-drill.yml runs monthly or on demand: it restores one table from the prod account vault in prod, and restores the critical prod tables into ci from the cross-account vault. Before the restored table is renamed into place, the script deletes again the data of anyone erased after the restore time, from the erasure record (erasures-since.js, delete-user-data.js --restored-table).
+# - **Does:** restore-dynamodb-pitr.sh restores a DynamoDB table to a point in time, or to a target table. restore-drill.yml runs monthly or on demand: it restores one table from the prod account vault in prod, and restores the critical prod tables into ci from the cross-account vault. The script waits, up to 10 minutes, until the table's latest restorable time has passed the restore time, and refuses a time in the future. Before the restored table is renamed into place, it deletes again the data of anyone erased after the restore time, from the erasure record (erasures-since.js, delete-user-data.js --restored-table); the drill restores the erasure record with the tables and deletes again from each restored table the same way, naming in its summary how many people it erased again.
 # - **Run:** `gh workflow run restore-drill.yml -f table-name=<table>`; `./scripts/restore-dynamodb-pitr.sh <table-name> <restore-datetime> [target-table-name]`
 # - **Entry:** `scripts/restore-dynamodb-pitr.sh`
 # - **Files:** .github/workflows/restore-drill.yml, scripts/restore-dynamodb-pitr.sh, scripts/erasures-since.js, ../private.diyaccounting.co.uk/engineering/submit/archive/_developers/RESTORE_DRILL.md
@@ -68,6 +68,41 @@ EARLIEST=$(aws dynamodb describe-continuous-backups \
 
 echo "Earliest restorable time: $EARLIEST"
 echo "Requested restore time:   $RESTORE_DATETIME"
+
+# Seconds since the epoch of an ISO time in any offset, or nothing when it is not a time.
+epoch_of() {
+    node -e 'const t = Date.parse(process.argv[1]); if (Number.isNaN(t)) process.exit(1); console.log(Math.floor(t / 1000))' "$1"
+}
+
+RESTORE_EPOCH=$(epoch_of "$RESTORE_DATETIME") || {
+    echo "ERROR: the restore time $RESTORE_DATETIME is not a time"
+    exit 1
+}
+if [ "$RESTORE_EPOCH" -gt "$(date -u +%s)" ]; then
+    echo "ERROR: the restore time $RESTORE_DATETIME is in the future; give a time that has passed"
+    exit 1
+fi
+
+# The latest restorable time trails now by about five minutes, and a restore to a time after it
+# fails, so a restore to a recent time waits for it: every 30 seconds, for at most 10 minutes.
+WAIT_POLLS=20
+POLL=0
+while true; do
+    LATEST=$(aws dynamodb describe-continuous-backups \
+        --table-name "$TABLE_NAME" \
+        --query 'ContinuousBackupsDescription.PointInTimeRecoveryDescription.LatestRestorableDateTime' \
+        --output text)
+    LATEST_EPOCH=$(epoch_of "$LATEST") || LATEST_EPOCH=0
+    [ "$LATEST_EPOCH" -ge "$RESTORE_EPOCH" ] && break
+    if [ "$POLL" -ge "$WAIT_POLLS" ]; then
+        echo "ERROR: the latest restorable time of $TABLE_NAME is still $LATEST, before $RESTORE_DATETIME, after 10 minutes"
+        exit 1
+    fi
+    echo "Latest restorable time $LATEST is before $RESTORE_DATETIME; waiting 30 seconds"
+    sleep "${RESTORE_WAIT_POLL_SECONDS:-30}"
+    POLL=$((POLL + 1))
+done
+echo "Latest restorable time:   $LATEST"
 
 # Restore table
 aws dynamodb restore-table-to-point-in-time \

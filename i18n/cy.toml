@@ -5153,6 +5153,10 @@ cy = '''Nid oes gan eich cyfrif Bundle sy’n caniatáu hyn.'''
 hash = "4aba8b0a518a"
 cy = '''Ni wnaeth CThEF ganiatáu mynediad at y cofnodion hyn.'''
 
+[strings."widget.failure-hmrc-not-held"]
+hash = "618fdd9ee724"
+cy = '''Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal cofnodion y trethdalwr hwn. Mewngofnodwch i CThEF gyda Dynodydd Defnyddiwr (ID) Porth y Llywodraeth y busnes hwn. Mae angen awdurdodiad y cleient ar gyfer y gwasanaeth Troi Treth yn Ddigidol hwn ar asiant yn gyntaf.'''
+
 [strings."widget.failure-hmrc-not-found"]
 hash = "3847dadc636f"
 cy = '''Nid oes gan CThEF ddim ar gyfer y manylion hyn.'''
@@ -11104,6 +11108,10 @@ cy = '''Gweithwyr a chyfarwyddwr'''
 hash = "6d5b2b873045"
 cy = '''Nifer cyfartalog y gweithwyr yn ystod y cyfnod'''
 
+[strings."ch-micro-entity.average-number-of-employees-in-the-de93c9"]
+hash = "de93c9ab7049"
+cy = '''Nifer cyfartalog y gweithwyr yn y cyfnod blaenorol'''
+
 [strings."ch-micro-entity.director-approving-the-balance-sheet-30d266"]
 hash = "30d266c5c771"
 cy = '''Y cyfarwyddwr sy’n cymeradwyo’r fantolen'''
@@ -11656,6 +11664,34 @@ cy = '''O hynny, symiau sy’n ddyledus gan gyfarwyddwyr'''
 hash = "307adf6fe592"
 cy = '''O hynny, symiau sy’n ddyledus gan gyfarwyddwyr, eleni'''
 
+[strings."ch-small-company.of-which-due-after-more-than-96e9db"]
+hash = "96e9dbeb75b6"
+cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn'''
+
+[strings."ch-small-company.of-which-due-after-more-than-8e8199"]
+hash = "8e8199acdc76"
+cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn, eleni'''
+
+[strings."ch-small-company.of-which-called-up-share-capital-bca3ed"]
+hash = "bca3ed16658c"
+cy = '''O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd'''
+
+[strings."ch-small-company.of-which-called-up-share-capital-4a867f"]
+hash = "4a867f16ad37"
+cy = '''O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, eleni'''
+
+[strings."ch-small-company.of-which-called-up-share-capital-1dfafa"]
+hash = "1dfafa20776d"
+cy = '''O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, y llynedd'''
+
+[strings."ch-small-company.of-which-deferred-tax-a1e0d0"]
+hash = "a1e0d0012e49"
+cy = '''O hynny, treth ohiriedig'''
+
+[strings."ch-small-company.of-which-deferred-tax-this-year-c4adaf"]
+hash = "c4adaf40e59b"
+cy = '''O hynny, treth ohiriedig, eleni'''
+
 [strings."ch-small-company.of-which-prepayments-and-accrued-income-bd5805"]
 hash = "bd5805b9b40c"
 cy = '''O hynny, rhagdaliadau ac incwm cronedig'''
@@ -11863,6 +11899,14 @@ cy = '''O hynny, dyledwyr eraill, y llynedd'''
 [strings."ch-small-company.of-which-amounts-owed-by-directors-133fac"]
 hash = "133fac076e2a"
 cy = '''O hynny, symiau sy’n ddyledus gan gyfarwyddwyr, y llynedd'''
+
+[strings."ch-small-company.of-which-due-after-more-than-552a94"]
+hash = "552a9438fa04"
+cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn, y llynedd'''
+
+[strings."ch-small-company.of-which-deferred-tax-last-year-6cdb36"]
+hash = "6cdb3680da76"
+cy = '''O hynny, treth ohiriedig, y llynedd'''
 
 [strings."ch-small-company.of-which-prepayments-and-accrued-income-31f0bd"]
 hash = "31f0bdd4aafd"
@@ -12099,6 +12143,10 @@ cy = '''Difidendau'''
 [strings."ch-small-company.average-number-of-employees-during-the-6d5b2b"]
 hash = "6d5b2b873045"
 cy = '''Nifer cyfartalog y gweithwyr yn ystod y cyfnod'''
+
+[strings."ch-small-company.average-number-of-employees-in-the-de93c9"]
+hash = "de93c9ab7049"
+cy = '''Nifer cyfartalog y gweithwyr yn y cyfnod blaenorol'''
 
 [strings."ch-small-company.directors-who-held-office-during-the-443f2d"]
 hash = "443f2dba251c"
@@ -13832,9 +13880,13 @@ cy = '''Rhaid i’r asedau net fod yn hafal i’r cyfalaf cyfranddaliadau a chro
 hash = "83aeea668265"
 cy = '''Ni all benthyciadau banc sy’n ddyledus ar ôl blwyddyn fod yn fwy na’r credydwyr sy’n ddyledus ar ôl blwyddyn.'''
 
+[strings."ch.small.deferred-tax-too-big"]
+hash = "c247764c107b"
+cy = '''Ni all treth ohiriedig fod yn fwy na’r darpariaethau ar gyfer rhwymedigaethau.'''
+
 [strings."ch.small.debtors-split"]
-hash = "e0bcc7a824f7"
-cy = '''Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.'''
+hash = "5dec10584a63"
+cy = '''Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.'''
 
 [strings."ch.small.after-one-year-split"]
 hash = "02f901328d99"
@@ -27446,8 +27498,8 @@ hash = "a8cfa492a0d3"
 cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.'''
 
 [strings."ch.books-filled-micro"]
-hash = "0e69109f389d"
-cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.'''
+hash = "cef193a5ce07"
+cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.'''
 
 [strings."ch.books-advice-ct"]
 hash = "2882977cf1b6"
@@ -27794,6 +27846,26 @@ cy = '''Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly te
 [strings."widget.books-small-prior-cleared-lines"]
 hash = "5422be831d0d"
 cy = '''Mae ffigurau’r flwyddyn flaenorol a oedd yn y rhain o’r blaen wedi’u clirio: {fields}.'''
+
+[strings."widget.books-prior-rolled"]
+hash = "f141e81ac540"
+cy = '''Blwyddyn flaenorol y llyfr yw blwyddyn y llynedd, wedi’i chario ymlaen.'''
+
+[strings."widget.books-prior-filed"]
+hash = "024f69976b46"
+cy = '''Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau.'''
+
+[strings."widget.books-prior-entered"]
+hash = "b179a9f66706"
+cy = '''Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.'''
+
+[strings."widget.books-prior-employees-filed"]
+hash = "d6fdd0c009f6"
+cy = '''Mae nifer y gweithwyr yn y cyfnod blaenorol yn aros fel y mae’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau yn ei nodi.'''
+
+[strings."widget.books-small-prior-kept-filed"]
+hash = "68b1082e0225"
+cy = '''Mae’r rhain yn cadw’r ffigurau o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau: {fields}.'''
 
 [strings."widget.books-line-part"]
 hash = "af385f2ef235"
@@ -29025,6 +29097,38 @@ cy = '''Darpariaethau ar gyfer rhwymedigaethau'''
 hash = "4949209f23ea"
 cy = '''Symiau a neilltuwyd ar gyfer rhwymedigaeth nad yw ei swm neu ei dyddiad yn sicr eto, fel treth ohiriedig.'''
 
+[strings."accounts-line.debtors-after-one-year"]
+hash = "96e9dbeb75b6"
+cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn'''
+
+[strings."accounts-line.debtors-after-one-year-hint"]
+hash = "439f01acf9b6"
+cy = '''Y rhan o’r dyledwyr nad yw’n ddyledus i’w thalu i’r cwmni o fewn 12 mis, fel benthyciad tymor hir a roddodd.'''
+
+[strings."accounts-line.share-capital-not-paid-in-debtors"]
+hash = "bca3ed16658c"
+cy = '''O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd'''
+
+[strings."accounts-line.share-capital-not-paid-in-debtors-hint"]
+hash = "dda7d5de1786"
+cy = '''Cyfranddaliadau y mae’r cwmni wedi’u galw a heb eu talu eto gan y cyfranddalwyr.'''
+
+[strings."accounts-line.deferred-tax"]
+hash = "a1e0d0012e49"
+cy = '''O hynny, treth ohiriedig'''
+
+[strings."accounts-line.deferred-tax-hint"]
+hash = "fcd5d84d463e"
+cy = '''Y rhan o’r darpariaethau a neilltuwyd ar gyfer treth a fydd yn ddyledus mewn cyfnod hwyrach, fel ar lwfansau cyfalaf a hawliwyd cyn dibrisiant.'''
+
+[strings."accounts-line.deferred-tax-charge"]
+hash = "a1e0d0012e49"
+cy = '''O hynny, treth ohiriedig'''
+
+[strings."accounts-line.deferred-tax-charge-hint"]
+hash = "41955b04bd11"
+cy = '''Y rhan o’r tâl treth sef y newid yn y ddarpariaeth treth ohiriedig yn ystod y flwyddyn. Mae rhyddhau’r ddarpariaeth yn negyddol.'''
+
 [strings."accounts-line.accruals-deferred-income"]
 hash = "2a032711b37f"
 cy = '''Croniadau ac incwm gohiriedig'''
@@ -30018,6 +30122,10 @@ cy = '''Manylion technegol'''
 hash = "342eaab53976"
 cy = '''Mae cyfranddaliadau o’r un dosbarth pan fo’r hawliau sydd ynghlwm wrthynt yr un fath ym mhob ffordd.'''
 
+[strings."ch.accounts.field-prior-employees-hint"]
+hash = "7ca7888e98c8"
+cy = '''Yr un cyfartaledd ar gyfer y cyfnod blaenorol, fel y mae cyfrifon y llynedd yn ei roi.'''
+
 # == What the status line says when a company lookup fails (lib/company-lookup-failure.js), ids ch.lookup.* ==
 
 [strings."ch.lookup.not-found"]
@@ -30637,8 +30745,12 @@ hash = "ec0a3fdbec67"
 cy = '''Ni dderbyniodd CThEF flwch 5: rhaid iddo fod y gwahaniaeth rhwng blychau 3 a 4.'''
 
 [strings."vat.failure-not-authorised"]
-hash = "7215c56651aa"
-cy = '''Nid oes gan y mewngofnodi CThEF a ddefnyddiwyd gennych fynediad at y rhif TAW hwn. Cysylltwch â CThEF gyda Dynodydd Defnyddiwr Porth y Llywodraeth y busnes hwn.'''
+hash = "4fd1bbb69a62"
+cy = '''Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal rhif TAW {vrn}. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.'''
+
+[strings."vat.failure-not-authorised-this-number"]
+hash = "bd76248406ca"
+cy = '''Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal y rhif TAW hwn. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.'''
 
 [strings."vat.failure-insolvent"]
 hash = "88365b16f5da"

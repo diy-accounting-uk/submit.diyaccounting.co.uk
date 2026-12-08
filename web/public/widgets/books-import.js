@@ -133,9 +133,43 @@
     const element = document.getElementById(id);
     if (!element) return false;
     element.value = text;
+    delete element.dataset.priorYearSource;
     element.dispatchEvent(new Event("input", { bubbles: true }));
     element.dispatchEvent(new Event("change", { bubbles: true }));
     return true;
+  }
+
+  // A field the prior-year fill placed from the company's last filed accounts and no one has changed.
+  function holdsFiledFigure(input) {
+    return input.dataset.priorYearSource === "filed" && input.value.trim() !== "";
+  }
+
+  // Where the book's previous year came from, as the sentence that reports the fill names it.
+  function bookPriorYearSentence(source) {
+    if (source === "rolled") {
+      return siteText("widget.books-prior-rolled", "The book's previous year is last year's, rolled forward.");
+    }
+    if (source === "filed") {
+      return siteText("widget.books-prior-filed", "The book's previous year is its copy of the accounts filed at Companies House.");
+    }
+    if (source === "entered") {
+      return siteText("widget.books-prior-entered", "The book's previous year holds the figures entered for it.");
+    }
+    return "";
+  }
+
+  // The previous period's average number of employees from the book. Where the book states none, a
+  // count from the filed accounts stays; any other count an earlier fill left is cleared.
+  function fillPriorEmployeesFromBook(accounts) {
+    const input = document.getElementById("averageEmployeesPriorYear");
+    if (!input || input.closest("[hidden]")) return { filled: 0, keptFiled: false };
+    if (typeof accounts.priorAverageNumberOfEmployees === "number") {
+      setField(input.id, String(accounts.priorAverageNumberOfEmployees));
+      return { filled: 1, keptFiled: false };
+    }
+    if (holdsFiledFigure(input)) return { filled: 0, keptFiled: true };
+    if (input.value.trim() !== "") setField(input.id, "");
+    return { filled: 0, keptFiled: false };
   }
 
   function plural(count, singular) {
@@ -526,11 +560,13 @@
   }
 
   const MICRO_BALANCE_SHEET_LINES = [
+    "calledUpShareCapitalNotPaid",
     "fixedAssets",
     "currentAssets",
     "prepaymentsAccruedIncome",
     "creditorsWithinOneYear",
     "creditorsAfterOneYear",
+    "provisionsForLiabilities",
     "accrualsDeferredIncome",
     "calledUpShareCapital",
     "profitAndLossAccount",
@@ -750,6 +786,25 @@
   }
 
   // Fills the micro-entity form from the accounts a book derives, read here or sent in a link.
+  // A book's accounts leave out an optional heading that is 0 in both years, so the heading keeps no
+  // figure from an earlier fill or a revision.
+  const MICRO_OPTIONAL_HEADINGS = [
+    "calledUpShareCapitalNotPaid",
+    "prepaymentsAccruedIncome",
+    "provisionsForLiabilities",
+    "accrualsDeferredIncome",
+  ];
+  function clearHeadingsTheBookLeavesOut(balanceSheet) {
+    for (const [prefix, year] of [
+      ["current", balanceSheet.currentYear],
+      ["prior", balanceSheet.priorYear],
+    ]) {
+      for (const heading of MICRO_OPTIONAL_HEADINGS) {
+        if (typeof year?.[heading] !== "number") setField(prefix + upperFirst(heading), "");
+      }
+    }
+  }
+
   function applyMicroEntityAccounts(accounts, fileName) {
     refuseOtherCompany(accounts, fileName);
     refuseOtherPeriod(accounts, fileName);
@@ -759,8 +814,11 @@
     filled += 2;
     filled += setFigures("current", accounts.balanceSheet.currentYear, MICRO_BALANCE_SHEET_LINES);
     filled += setFigures("prior", accounts.balanceSheet.priorYear, MICRO_BALANCE_SHEET_LINES);
+    clearHeadingsTheBookLeavesOut(accounts.balanceSheet);
     setField("averageEmployees", String(accounts.averageNumberOfEmployees));
     filled += 1;
+    const priorEmployees = fillPriorEmployeesFromBook(accounts);
+    filled += priorEmployees.filled;
     if (accounts.directorName) {
       setField("directorName", accounts.directorName);
       filled += 1;
@@ -768,14 +826,25 @@
     const dormant = showsNoActivity(accounts);
     if (dormant) setChecked("dormant", true);
     const dormantText = dormant
-      ? " The book shows no turnover, no costs and no change in reserves, so the dormant box is ticked: confirm the company was dormant, then choose its trading history, share class and nominal value."
+      ? "The book shows no turnover, no costs and no change in reserves, so the dormant box is ticked: confirm the company was dormant, then choose its trading history, share class and nominal value."
       : "";
-    const filledText = siteText(
-      "ch.books-filled-micro",
-      "Filled {fields} from {file} for the period {start} to {end}. Check them, add the date approved and the statements, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: accounts.periodStart, end: accounts.periodEnd },
-    );
-    return `${filledText}${dormantText}`;
+    const filledText = siteText("ch.books-filled-micro", "Filled {fields} from {file} for the period {start} to {end}.", {
+      fields: fieldCount(filled),
+      file: fileName,
+      start: accounts.periodStart,
+      end: accounts.periodEnd,
+    });
+    const priorSentences = [
+      bookPriorYearSentence(accounts.priorYearSource),
+      priorEmployees.keptFiled
+        ? siteText(
+            "widget.books-prior-employees-filed",
+            "The previous period's employee count stays as the accounts filed at Companies House state it.",
+          )
+        : "",
+    ].filter(Boolean);
+    const advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
+    return [filledText, dormantText, ...priorSentences, advice].filter(Boolean).join(" ");
   }
 
   const SMALL_PROFIT_AND_LOSS_LINES = {
@@ -829,6 +898,24 @@
     "provisionsForLiabilities",
     "calledUpShareCapital",
     "profitAndLossAccount",
+    "debtorsAfterOneYear",
+    "deferredTax",
+    "calledUpShareCapitalNotPaidInDebtors",
+  ];
+  // The lines a book's accounts leave out when they are 0 in both years.
+  const SMALL_LINES_LEFT_OUT_AT_ZERO = [
+    "debtorsAfterOneYear",
+    "provisionsForLiabilities",
+    "deferredTax",
+    "calledUpShareCapitalNotPaidInDebtors",
+  ];
+  const INTANGIBLE_ASSET_NOTE_LINES = [
+    "costAtStart",
+    "additions",
+    "disposals",
+    "amortisationAtStart",
+    "amortisationCharge",
+    "amortisationOnDisposals",
   ];
   const FIXED_ASSET_NOTE_LINES = [
     "costAtStart",
@@ -918,6 +1005,10 @@
     return applySmallCompanyAccounts(accounts, fileName);
   }
 
+  function withLinesLeftOutAtZero(balanceSheet) {
+    return { ...Object.fromEntries(SMALL_LINES_LEFT_OUT_AT_ZERO.map((line) => [line, 0])), ...balanceSheet };
+  }
+
   // Fills the small company form from the accounts a book derives, read here or sent in a link.
   function applySmallCompanyAccounts(accounts, fileName) {
     refuseOtherCompany(accounts, fileName);
@@ -929,15 +1020,24 @@
     const profitAndLossFormat = chosenProfitAndLossFormat();
     const bookProfitAndLoss = profitAndLossFormat === 2 ? accounts.profitAndLossFormat2 : accounts.profitAndLoss;
     filled += setFigures("current", bookProfitAndLoss.currentYear, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]);
-    filled += setFigures("current", accounts.balanceSheet.currentYear, SMALL_BALANCE_SHEET_LINES);
+    filled += setFigures("current", withLinesLeftOutAtZero(accounts.balanceSheet.currentYear), SMALL_BALANCE_SHEET_LINES);
     const prior = fillSmallCompanyPriorYearFromBook(accounts, bookProfitAndLoss, profitAndLossFormat);
     filled += prior.filled;
+    const deferredTaxCharge = accounts.deferredTaxCharge ?? {};
+    filled += setFigures("current", { deferredTaxCharge: deferredTaxCharge.currentYear ?? 0 }, ["deferredTaxCharge"]);
+    if (document.getElementById("includeComparatives")?.checked) {
+      filled += setFigures("prior", { deferredTaxCharge: deferredTaxCharge.priorYear ?? 0 }, ["deferredTaxCharge"]);
+    }
     const noteClasses = Object.entries(accounts.fixedAssetNote || {});
     if (noteClasses.length > 0) {
       setChecked("includeFixedAssetNote", true);
       noteClasses.forEach(([className, figures]) => {
         filled += setFigures("note" + upperFirst(className), figures, FIXED_ASSET_NOTE_LINES);
       });
+    }
+    if (accounts.intangibleAssetNote) {
+      setChecked("includeIntangibleAssetNote", true);
+      filled += setFigures("intangibleNote", accounts.intangibleAssetNote, INTANGIBLE_ASSET_NOTE_LINES);
     }
     if (accounts.securedDebts?.length) {
       const list = document.getElementById("securedDebtRows");
@@ -994,7 +1094,10 @@
   function priorFieldName(input) {
     const row = input.closest("tr");
     const heading = row?.querySelector("th");
-    if (!heading) return (document.querySelector(`label[for="${input.id}"]`)?.textContent ?? input.id).trim();
+    if (!heading) {
+      const label = document.querySelector(`label[for="${input.id}"]`);
+      return (label?.dataset.plainLabel ?? label?.textContent ?? input.id).trim();
+    }
     const text = (cell) => (cell.dataset.lineLabel ?? cell.textContent).replace(/\s+/g, " ").trim();
     if (!heading.classList.contains("ledger__part")) return text(heading);
     let lineRow = row.previousElementSibling;
@@ -1018,18 +1121,23 @@
         ),
       };
     }
-    const balanceSheet = accounts.balanceSheet.priorYear ?? {};
+    const balanceSheet = accounts.balanceSheet.priorYear ? withLinesLeftOutAtZero(accounts.balanceSheet.priorYear) : {};
     const profitAndLoss = bookProfitAndLoss.priorYear ?? {};
+    const priorEmployees = fillPriorEmployeesFromBook(accounts);
     const filled =
       setFigures("prior", balanceSheet, SMALL_BALANCE_SHEET_LINES) +
-      setFigures("prior", profitAndLoss, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]);
+      setFigures("prior", profitAndLoss, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]) +
+      priorEmployees.filled;
     const filleted = document.getElementById("copyFilleted")?.checked;
-    const unsourcedInputs = [
+    const bookless = [
       ...SMALL_BALANCE_SHEET_LINES.filter((name) => typeof balanceSheet[name] !== "number"),
       ...(filleted ? [] : SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat].filter((name) => typeof profitAndLoss[name] !== "number")),
     ]
       .map((name) => document.getElementById("prior" + upperFirst(name)))
       .filter(Boolean);
+    // A figure the prior-year fill placed from the filed accounts stays where the book has none.
+    const keptFiled = bookless.filter(holdsFiledFigure);
+    const unsourcedInputs = bookless.filter((input) => !keptFiled.includes(input));
     const labelOf = priorFieldName;
     // A field the book gives nothing for keeps no figure from an earlier fill: it is cleared and named.
     // A field that still holds the form's own starting value holds no such figure.
@@ -1052,7 +1160,21 @@
             fields: unsourced.join("; "),
           })
         : "";
-    return { filled, sentence: [filledSentence, typeSentence, clearedSentence].filter(Boolean).join(" ") };
+    const keptFiledNames = [
+      ...keptFiled.map(labelOf),
+      ...(priorEmployees.keptFiled ? [labelOf(document.getElementById("averageEmployeesPriorYear"))] : []),
+    ];
+    const keptSentence =
+      keptFiledNames.length > 0
+        ? siteText("widget.books-small-prior-kept-filed", "These keep the figures from the accounts filed at Companies House: {fields}.", {
+            fields: keptFiledNames.join("; "),
+          })
+        : "";
+    const sourceSentence = Object.keys(profitAndLoss).length > 0 ? bookPriorYearSentence(accounts.priorYearSource) : "";
+    return {
+      filled,
+      sentence: [filledSentence, sourceSentence, keptSentence, typeSentence, clearedSentence].filter(Boolean).join(" "),
+    };
   }
 
   const HANDOFF_KEY = "booksHandoff";

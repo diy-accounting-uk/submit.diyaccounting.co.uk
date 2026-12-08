@@ -5,20 +5,15 @@
 //
 // The figures a small company's FRS 102 section 1A filing takes from a loaded Company book's
 // calculated results: the full profit and loss account (PubP&L), the balance sheet sub-lines
-// (the engine's accountsFacts for PubBalSht), the tangible fixed asset note (PubNotes) and the
-// directors. The prior-year balance
+// (the engine's accountsFacts for PubBalSht), the tangible and intangible fixed asset notes
+// (PubNotes), the deferred tax charge (TrialBalance) and the directors. The prior-year balance
 // sheet comes from the book's opening balance. The engine publishes no prior-year profit and loss
 // account (its comparative cells are 0), so none is derived here. The module has no fs, so the
 // browser's books bundle runs it too.
 
 import { smallCompanyProfitAndLossFromPublishedAccount } from "./ct600Figures.js";
 import { accountsFacts } from "@diy-accounting-uk/diya-gl/dist/app/lib/accounts-facts.js";
-import {
-  directorsAdvancesFrom,
-  factValues,
-  refuseLinesNotFiledFromABook,
-  unbalancedPublishedBalanceSheet,
-} from "./microEntityAccountsFromResults.js";
+import { directorsAdvancesFrom, factValues, priorYearOfBook, unbalancedPublishedBalanceSheet } from "./microEntityAccountsFromResults.js";
 
 const BALANCE_TOLERANCE = 0.005;
 
@@ -58,12 +53,14 @@ function sumValues(object) {
 }
 
 const SUB_LINES = [
+  "calledUpShareCapitalNotPaid",
   "fixedAssets",
   "stocks",
   "debtors",
   "tradeDebtors",
   "otherDebtors",
   "amountsOwedByDirectors",
+  "debtorsAfterOneYear",
   "cashAtBank",
   "bankLoansOverdrafts",
   "tradeCreditors",
@@ -72,6 +69,8 @@ const SUB_LINES = [
   "otherCreditors",
   "creditorsAfterOneYear",
   "amountsOwedToDirectors",
+  "provisionsForLiabilities",
+  "deferredTax",
   "calledUpShareCapital",
   "profitAndLossAccount",
   "capitalAndReserves",
@@ -79,40 +78,69 @@ const SUB_LINES = [
   "accruals",
 ];
 
-// Prepayments (1350) sit inside debtors and accruals (2350) inside the creditors due within one
-// year (Schedule 1 Section B notes (6) and (7)); a year shows each when either year carries it.
-const ACCRUAL_LINES = ["prepayments", "accruals"];
+// Lines a year shows when either year carries them: prepayments (1350) inside debtors and accruals
+// (2350) inside the creditors due within one year (Schedule 1 Section B notes (6) and (7)), the
+// debtors due after more than one year (1400) inside debtors, shown apart (note (5)), and the
+// provisions for liabilities (2700) with the deferred tax (2710) among them.
+const OPTIONAL_LINES = [
+  "prepayments",
+  "accruals",
+  "debtorsAfterOneYear",
+  "provisionsForLiabilities",
+  "deferredTax",
+  "calledUpShareCapitalNotPaidInDebtors",
+];
+
+// Called up share capital not paid (1500) takes Format 1's other place for it, inside debtors as an
+// item of its own (C.II.5), because the small company form has no item A line.
+function withShareCapitalNotPaidInDebtors({ calledUpShareCapitalNotPaid, ...lines }) {
+  return {
+    ...lines,
+    debtors: lines.debtors + calledUpShareCapitalNotPaid,
+    ...(calledUpShareCapitalNotPaid ? { calledUpShareCapitalNotPaidInDebtors: calledUpShareCapitalNotPaid } : {}),
+  };
+}
 
 /**
  * The balance sheet sub-lines, unrounded, from the engine's accountsFacts for its published
- * balance sheet. Refuses a sheet whose net assets (F33) do not equal shareholders' funds (F39),
- * and a sheet carrying a line the book paths do not file yet.
+ * balance sheet and the trial balance rows it splits (the deferred tax among the provisions, the
+ * finance leases among the creditors). Refuses a sheet whose net assets (F33) do not equal
+ * shareholders' funds (F39).
  * @param {Object} sheet - results.PubBalSht
+ * @param {Object} trialBalance - results.TrialBalance
  */
-export function smallCompanyLinesFromPublishedBalanceSheet(sheet) {
+export function smallCompanyLinesFromPublishedBalanceSheet(sheet, trialBalance) {
   if (!sheet)
     throw new Error("The book's product carries no published balance sheet; only a Company (ltd) book answers small company accounts");
   const unbalanced = unbalancedPublishedBalanceSheet(sheet);
   if (unbalanced) throw new Error(unbalanced);
-  refuseLinesNotFiledFromABook(sheet);
-  // The balance sheet lines of accountsFacts read the balance sheet alone.
-  return factValues(accountsFacts({ "PubBalSht": sheet, "PubP&L": {} }).frs102, SUB_LINES);
+  // The balance sheet lines of accountsFacts read the balance sheet and the trial balance alone.
+  const facts = accountsFacts({ "PubBalSht": sheet, "PubP&L": {}, "TrialBalance": trialBalance }).frs102;
+  return withShareCapitalNotPaidInDebtors(factValues(facts, SUB_LINES));
 }
 
 /**
- * The balance sheet sub-lines, unrounded, from the book's opening balance. Refuses an opening
- * balance whose assets do not equal its liabilities and equity.
+ * The balance sheet sub-lines, unrounded, from the book's opening balance, with the intangible
+ * assets in fixed assets and the deferred tax in provisions. Refuses an opening balance whose
+ * assets do not equal its liabilities and equity.
  * @param {Object} opening - scenario.opening_balance, snake_case keys
  */
 export function smallCompanyLinesFromOpeningBalance(opening = {}) {
   const at = (key) => opening[key] || 0;
-  const fixedAssets = sumValues(opening.fixed_asset_cost) - sumValues(opening.fixed_asset_depreciation);
+  const fixedAssets =
+    sumValues(opening.fixed_asset_cost) -
+    sumValues(opening.fixed_asset_depreciation) +
+    at("intangible_cost") -
+    at("intangible_amortisation");
   const stocks = at("stock");
   const tradeDebtors = at("trade_debtors");
-  const otherDebtors = at("long_term_debtors");
+  const otherDebtors = 0;
+  const calledUpShareCapitalNotPaidInDebtors = at("share_capital_not_paid");
   const amountsOwedByDirectors = Math.max(0, -at("directors_loan"));
+  const debtorsAfterOneYear = at("long_term_debtors");
   const prepayments = at("prepayments_accrued_income");
-  const debtors = tradeDebtors + otherDebtors + amountsOwedByDirectors + prepayments;
+  const debtors =
+    tradeDebtors + otherDebtors + amountsOwedByDirectors + calledUpShareCapitalNotPaidInDebtors + debtorsAfterOneYear + prepayments;
   const statementAccounts = at("current_account") + at("savings_account") + at("credit_card");
   const bankLoansOverdrafts = statementAccounts < 0 ? -statementAccounts : 0;
   const cashAtBank = (statementAccounts < 0 ? 0 : statementAccounts) + at("cash");
@@ -123,6 +151,8 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
   const accruals = at("accruals_deferred_income");
   const amountsOwedToDirectors = Math.max(0, at("directors_loan"));
   const creditorsAfterOneYear = amountsOwedToDirectors + at("long_term_creditors");
+  const deferredTax = at("deferred_tax");
+  const provisionsForLiabilities = at("provisions_for_liabilities") + deferredTax;
   const calledUpShareCapital = at("share_capital");
   const profitAndLossAccount = at("retained_earnings") + at("capital_reserves");
   const capitalAndReserves = calledUpShareCapital + profitAndLossAccount;
@@ -137,7 +167,8 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
     taxationSocialSecurity -
     otherCreditors -
     accruals -
-    creditorsAfterOneYear;
+    creditorsAfterOneYear -
+    provisionsForLiabilities;
   if (Math.abs(netAssets - capitalAndReserves) > BALANCE_TOLERANCE) {
     throw new Error(
       `The opening balance sheet does not balance: net assets ${pence(netAssets)} against capital and reserves ${pence(capitalAndReserves)} ` +
@@ -164,6 +195,10 @@ export function smallCompanyLinesFromOpeningBalance(opening = {}) {
     capitalAndReserves,
     ...(prepayments ? { prepayments } : {}),
     ...(accruals ? { accruals } : {}),
+    ...(debtorsAfterOneYear ? { debtorsAfterOneYear } : {}),
+    ...(provisionsForLiabilities ? { provisionsForLiabilities } : {}),
+    ...(deferredTax ? { deferredTax } : {}),
+    ...(calledUpShareCapitalNotPaidInDebtors ? { calledUpShareCapitalNotPaidInDebtors } : {}),
   };
 }
 
@@ -183,12 +218,18 @@ export function roundSmallCompanyBalanceSheet(lines) {
   const otherCreditors = Math.round(lines.otherCreditors);
   const creditorsAfterOneYear = Math.round(lines.creditorsAfterOneYear);
   const accruals = Math.round(lines.accruals ?? 0);
-  // The debtors split adds up to the rounded debtors, and the directors' loan stays within the creditors it splits.
+  const provisionsForLiabilities = Math.round(lines.provisionsForLiabilities ?? 0);
+  // The debtors split adds up to the rounded debtors, and the directors' loan and the deferred tax
+  // stay within the creditors and provisions they split.
   const otherDebtors = Math.round(lines.otherDebtors ?? 0);
   const amountsOwedByDirectors = Math.round(lines.amountsOwedByDirectors ?? 0);
+  const debtorsAfterOneYear = Math.round(lines.debtorsAfterOneYear ?? 0);
+  const calledUpShareCapitalNotPaidInDebtors = Math.round(lines.calledUpShareCapitalNotPaidInDebtors ?? 0);
   const prepayments = Math.round(lines.prepayments ?? 0);
-  const tradeDebtors = debtors - otherDebtors - amountsOwedByDirectors - prepayments;
+  const tradeDebtors =
+    debtors - otherDebtors - amountsOwedByDirectors - calledUpShareCapitalNotPaidInDebtors - debtorsAfterOneYear - prepayments;
   const amountsOwedToDirectors = Math.min(Math.round(lines.amountsOwedToDirectors ?? 0), creditorsAfterOneYear);
+  const deferredTax = Math.min(Math.round(lines.deferredTax ?? 0), provisionsForLiabilities);
   const calledUpShareCapital = Math.round(lines.calledUpShareCapital);
   const capitalAndReserves =
     fixedAssets +
@@ -201,7 +242,16 @@ export function roundSmallCompanyBalanceSheet(lines) {
     taxationSocialSecurity -
     otherCreditors -
     accruals -
-    creditorsAfterOneYear;
+    creditorsAfterOneYear -
+    provisionsForLiabilities;
+  const optional = {
+    prepayments,
+    accruals,
+    debtorsAfterOneYear,
+    provisionsForLiabilities,
+    deferredTax,
+    calledUpShareCapitalNotPaidInDebtors,
+  };
   return {
     fixedAssets,
     stocks,
@@ -220,27 +270,26 @@ export function roundSmallCompanyBalanceSheet(lines) {
     calledUpShareCapital,
     profitAndLossAccount: capitalAndReserves - calledUpShareCapital,
     capitalAndReserves,
-    ...(lines.prepayments === undefined ? {} : { prepayments }),
-    ...(lines.accruals === undefined ? {} : { accruals }),
+    ...Object.fromEntries(OPTIONAL_LINES.filter((line) => lines[line] !== undefined).map((line) => [line, optional[line]])),
   };
 }
 
-// The lines to the penny, leaving out prepayments or accruals the balance sheet does not show.
+// The lines to the penny, leaving out an optional line the balance sheet does not show.
 function penceLines(lines, shown) {
   return Object.fromEntries(
     Object.entries(lines)
-      .filter(([key]) => !ACCRUAL_LINES.includes(key) || key in shown)
+      .filter(([key]) => !OPTIONAL_LINES.includes(key) || key in shown)
       .map(([key, value]) => [key, pence(value)]),
   );
 }
 
 /**
- * The two years' rounded balance sheets, keeping prepayments or accruals in both years when
- * either year carries it and dropping it from both when neither does.
+ * The two years' rounded balance sheets, keeping an optional line in both years when either year
+ * carries it and dropping it from both when neither does.
  */
-function withAccrualLinesBothYearsShow(currentYear, priorYear) {
+function withOptionalLinesBothYearsShow(currentYear, priorYear) {
   const years = [{ ...currentYear }, { ...priorYear }];
-  for (const line of ACCRUAL_LINES) {
+  for (const line of OPTIONAL_LINES) {
     const shown = years.some((year) => (year[line] ?? 0) !== 0);
     for (const year of years) {
       if (shown) year[line] = year[line] ?? 0;
@@ -266,6 +315,21 @@ function fixedAssetNoteFromPublishedNotes(sheet) {
   return note;
 }
 
+/**
+ * The intangible assets note, in whole pounds, from the engine's accountsFacts for its published
+ * notes, or nothing when the book's register carries no intangible asset in the year.
+ * @param {Object} results - calculatedResultsFor output
+ */
+function intangibleAssetNoteFromResults(results) {
+  const note = accountsFacts({ "PubBalSht": {}, "PubP&L": {}, "PubNotes": results.PubNotes ?? {} }).intangibleAssetNote;
+  if (!note) return undefined;
+  return Object.fromEntries(Object.entries(note).map(([field, value]) => [field, Math.round(value)]));
+}
+
+// The trial balance's closing cell for the deferred tax charge of the year (row 50), which the
+// published tax charge (PubP&L F50) holds beside the current tax (row 47).
+const DEFERRED_TAX_CHARGE_CELL = "EJ50";
+
 // The monthly profit and loss cell of the book's bank interest paid: bank code J's payments, which
 // the trial balance holds on row 82 and the published account counts in administrative expenses.
 const BANK_INTEREST_PAID_CELL = "B35";
@@ -281,6 +345,46 @@ export function smallCompanyFormat1ProfitAndLossFromResults(results) {
   const published = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
   const otherOperatingIncome = Math.round(results["PubP&L"].F8 ?? 0) || 0;
   const interestPayable = Math.round(results["MnthP&L"]?.[BANK_INTEREST_PAID_CELL] ?? 0) || 0;
+  const turnover = published.turnover - otherOperatingIncome;
+  const grossProfit = turnover - published.costOfSales;
+  const administrativeExpenses = published.administrativeExpenses - interestPayable;
+  const operatingProfit = grossProfit - administrativeExpenses + otherOperatingIncome;
+  return {
+    ...published,
+    turnover,
+    grossProfit,
+    distributionCosts: 0,
+    administrativeExpenses,
+    otherOperatingIncome,
+    operatingProfit,
+    interestReceivable: published.profitBeforeTax - operatingProfit + interestPayable,
+    interestPayable,
+  };
+}
+
+/**
+ * The prior year's Format 1 profit and loss lines, in whole pounds, from the published profit and
+ * loss account's column B, which a book stating its previous year fills; undefined for a book that
+ * states none. Column B holds the grants inside turnover and the bank interest paid inside
+ * administrative expenses, so, as for the current year, the book's previous-year grants are other
+ * operating income and leave turnover, and its bank interest paid is interest payable and leaves
+ * administrative expenses.
+ * @param {Object} results - calculatedResultsFor output with PubBalSht and PubP&L
+ * @param {Object} book - the book whose diya-gl:priorYear states the previous year
+ */
+export function smallCompanyPriorYearProfitAndLossFromResults(results, book) {
+  if (!accountsFacts(results).priorYear) return undefined;
+  const sheet = results["PubP&L"];
+  const published = smallCompanyProfitAndLossFromPublishedAccount({
+    F9: sheet.B9,
+    F16: sheet.B16,
+    F44: sheet.B44,
+    F49: sheet.B49,
+    F50: sheet.B50,
+  });
+  const priorProfitAndLoss = book["diya-gl:priorYear"]?.profitAndLoss;
+  const otherOperatingIncome = Math.round(priorProfitAndLoss?.investmentGrants ?? 0) || 0;
+  const interestPayable = Math.round(priorProfitAndLoss?.bankInterestPaid ?? 0) || 0;
   const turnover = published.turnover - otherOperatingIncome;
   const grossProfit = turnover - published.costOfSales;
   const administrativeExpenses = published.administrativeExpenses - interestPayable;
@@ -411,6 +515,13 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
   return { notes, pageNotes };
 }
 
+function priorYearProfitAndLossNote(supplied, fromBook) {
+  if (supplied) return "The prior year's profit and loss account is the one supplied with the request.";
+  if (fromBook)
+    return "The prior year's profit and loss account is the book's previous year, in Format 1; give the Format 2 comparatives by hand.";
+  return "The book states no previous year: supply the prior-year profit and loss account when the company has one, or leave it out.";
+}
+
 /**
  * The figures a small company accounts filing takes, from a loaded Company book and its
  * calculated results. Pure, so the browser's books bundle runs it too.
@@ -418,7 +529,7 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
  * @param {Object} results - calculatedResultsFor output
  * @param {Object} scenario - diyaGlToScenario output
  * @param {Object} [options]
- * @param {Object} [options.priorYearProfitAndLoss]
+ * @param {Object} [options.priorYearProfitAndLoss] - the prior year's lines, in place of the book's previous year
  * @param {boolean} [options.requireDirectorsNote] - true (the default) throws when the book owes the company a director's loan and names no director; false leaves the note out
  */
 export function smallCompanyAccountsFromResults(book, results, scenario, { priorYearProfitAndLoss, requireDirectorsNote = true } = {}) {
@@ -428,15 +539,18 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   const periodEnd = isoDate(info.periodCoveredEnd);
   if (!periodStart || !periodEnd) throw new Error("The book's documentInfo carries no periodCoveredStart and periodCoveredEnd");
 
-  const current = smallCompanyLinesFromPublishedBalanceSheet(results.PubBalSht);
-  refuseLinesNotFiledFromABook({}, scenario.opening_balance);
+  const current = smallCompanyLinesFromPublishedBalanceSheet(results.PubBalSht, results.TrialBalance);
   const prior = smallCompanyLinesFromOpeningBalance(scenario.opening_balance);
-  const { currentYear, priorYear } = withAccrualLinesBothYearsShow(
+  const { currentYear, priorYear } = withOptionalLinesBothYearsShow(
     roundSmallCompanyBalanceSheet(current),
     roundSmallCompanyBalanceSheet(prior),
   );
   const profitAndLoss = smallCompanyFormat1ProfitAndLossFromResults(results);
+  const bookPriorYearProfitAndLoss = priorYearProfitAndLoss ? undefined : smallCompanyPriorYearProfitAndLossFromResults(results, book);
+  const priorProfitAndLoss = priorYearProfitAndLoss ?? bookPriorYearProfitAndLoss;
   const fixedAssetNote = fixedAssetNoteFromPublishedNotes(results.PubNotes);
+  const intangibleAssetNote = intangibleAssetNoteFromResults(results);
+  const deferredTaxCharge = Math.round(results.TrialBalance?.[DEFERRED_TAX_CHARGE_CELL] ?? 0) || 0;
 
   const scheduleOne = scheduleOneNotesFromRegisters(book, currentYear, periodStart, periodEnd, {
     dividendsDueAtPeriodEnd: -(results.TrialBalance?.EJ31 ?? 0),
@@ -447,9 +561,7 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
     "The interest line is profit before tax less operating profit, so every profit and loss subtotal holds after rounding.",
     "Other operating income is the book's grants received, out of turnover, and interest payable its bank interest paid, out of administrative expenses. Distribution costs are 0: the book holds its selling and delivery costs, and any loan interest coded to legal and professional fees, in administrative expenses. Move an amount onto its own line when the company shows it apart.",
     "The average number of employees is the count of the book's employees table; confirm it before filing.",
-    priorYearProfitAndLoss
-      ? "The prior year's profit and loss account is the one supplied with the request; the book publishes none."
-      : "The book publishes no prior-year profit and loss account: supply the comparatives when the company has them, or leave them out.",
+    priorYearProfitAndLossNote(priorYearProfitAndLoss, bookPriorYearProfitAndLoss),
     "The principal activity and the accounting policies text are typed on the page; the book holds neither.",
   ];
   if (currentYear.amountsOwedByDirectors > 0 || priorYear.amountsOwedByDirectors > 0)
@@ -470,13 +582,16 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
     periodEnd,
     priorBalanceSheetDate: dayBefore(periodStart),
     averageNumberOfEmployees: (book.employees ?? []).length,
+    ...priorYearOfBook(book),
     directors: (book.directors ?? []).map((director) => director.name).filter(Boolean),
     directorName: book.directors?.[0]?.name ?? null,
     ...directorsAdvancesFrom(currentYear, priorYear, book.directors?.[0]?.name, { requireNote: requireDirectorsNote }),
-    profitAndLoss: { currentYear: profitAndLoss, ...(priorYearProfitAndLoss ? { priorYear: priorYearProfitAndLoss } : {}) },
+    profitAndLoss: { currentYear: profitAndLoss, ...(priorProfitAndLoss ? { priorYear: priorProfitAndLoss } : {}) },
     profitAndLossFormat2: { currentYear: smallCompanyFormat2ProfitAndLossFromResults(results) },
     balanceSheet: { currentYear, priorYear },
     fixedAssetNote,
+    ...(intangibleAssetNote ? { intangibleAssetNote } : {}),
+    ...(deferredTaxCharge ? { deferredTaxCharge: { currentYear: deferredTaxCharge } } : {}),
     ...scheduleOne.notes,
     derivation: {
       currentYear: { sheet: "PubBalSht", lines: penceLines(current, currentYear) },

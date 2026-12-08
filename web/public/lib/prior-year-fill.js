@@ -73,9 +73,11 @@ function shownPriorFields(doc) {
 const isUntouched = (input) => input.value.trim() === "" || input.value === input.defaultValue;
 
 /**
- * Put each mapped figure into the form's prior-year field for its line, where the form has the line
- * and no one has filled the field. A figure with no field, or a field already filled, is left alone.
- * @param {{balanceSheet: object, profitAndLoss: {figures: object}|null}} accounts - the route's mapped accounts
+ * Put each mapped figure into the form's prior-year field for its line, and the average number of
+ * employees into the previous period's count, where the form has the field and no one has filled it.
+ * A figure with no field, or a field already filled, is left alone. Each field filled is marked as
+ * holding a figure from the filed accounts, so a book read later keeps it where the book has none.
+ * @param {{balanceSheet: object, profitAndLoss: {figures: object}|null, averageEmployees?: number|null}} accounts - the route's mapped accounts
  * @param {Document} doc
  * @returns {string[]} the ids of the fields filled
  */
@@ -91,6 +93,15 @@ export function placeFigures(accounts, doc) {
     input.value = figureText(value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
     placed.push(input.id);
+  });
+  const employees = doc.getElementById("averageEmployeesPriorYear");
+  if (typeof accounts.averageEmployees === "number" && employees && isShown(employees) && isUntouched(employees)) {
+    employees.value = String(accounts.averageEmployees);
+    employees.dispatchEvent(new Event("input", { bubbles: true }));
+    placed.push(employees.id);
+  }
+  placed.forEach((id) => {
+    doc.getElementById(id).dataset.priorYearSource = "filed";
   });
   return placed;
 }

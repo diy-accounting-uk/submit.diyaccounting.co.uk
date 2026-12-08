@@ -417,9 +417,11 @@ export function maskDeviceId(deviceId) {
 /**
  * Maps HMRC error codes to user-friendly messages.
  * @param {string} code - HMRC error code
+ * @param {Object} [context] - What the request was about
+ * @param {string} [context.vrn] - The VAT number the customer entered
  * @returns {Object} Object with userMessage and actionAdvice
  */
-export function getHmrcErrorMessage(code) {
+export function getHmrcErrorMessage(code, { vrn } = {}) {
   const errorMap = {
     INVALID_VRN: {
       userMessage: "The VAT registration number is not valid",
@@ -474,10 +476,20 @@ export function getHmrcErrorMessage(code) {
       actionAdvice: "Please re-authorize with HMRC to grant the necessary permissions",
       reason: "hmrc_scope_insufficient",
     },
-    CLIENT_OR_AGENT_NOT_AUTHORISED: {
-      userMessage: "You are not authorized to access this VAT registration",
-      actionAdvice: "Please ensure you have the correct permissions and try again",
-    },
+    CLIENT_OR_AGENT_NOT_AUTHORISED: vrn
+      ? {
+          userMessage: `The HMRC sign-in you used does not hold VAT number ${vrn}.`,
+          actionAdvice:
+            "Check the VAT number, or sign in to HMRC with the Government Gateway user ID that the business uses for VAT: " +
+            "the one that shows the VAT account in its HMRC business tax account. " +
+            "An agent needs the client's authorisation for Making Tax Digital for VAT first.",
+        }
+      : {
+          userMessage: "The HMRC sign-in you used does not hold this taxpayer's records.",
+          actionAdvice:
+            "Sign in to HMRC with the Government Gateway user ID of this business. " +
+            "An agent needs the client's authorisation for this Making Tax Digital service first.",
+        },
     BUSINESS_ERROR: {
       userMessage: "A business rule validation failed",
       actionAdvice: "Please check all values are correct and try again",

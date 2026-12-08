@@ -103,6 +103,12 @@ function isFirstAccounts() {
   return Boolean(firstAccountsRule?.dateOfIncorporationFor(company, document.getElementById("periodStart").value));
 }
 
+// The previous period's average number of employees, when the form holds one.
+function priorAverageEmployeesPayload() {
+  const value = document.getElementById("averageEmployeesPriorYear").value.trim();
+  return value === "" ? {} : { priorAverageEmployees: Number(value) };
+}
+
 function applyFirstAccountsRule() {
   if (!firstAccountsRule) return;
   const first = isFirstAccounts();
@@ -110,6 +116,7 @@ function applyFirstAccountsRule() {
   document.querySelectorAll("#balanceSheetLedger .ledger__prior input").forEach((input) => {
     input.disabled = first;
   });
+  document.getElementById("averageEmployeesPriorYearGroup").hidden = first;
   document.getElementById("firstAccountsLine").textContent = first
     ? firstAccountsRule.firstAccountsLine(company.dateOfCreation)
     : window.siteText(
@@ -315,6 +322,7 @@ function buildAccountsPayload() {
       ...(isFirstAccounts() ? {} : { priorYear: readYear("prior") }),
     },
     averageEmployees: Number(document.getElementById("averageEmployees").value),
+    ...(isFirstAccounts() ? {} : priorAverageEmployeesPayload()),
     director: {
       name: document.getElementById("directorName").value.trim(),
       dateApproved: document.getElementById("directorDateApproved").value,

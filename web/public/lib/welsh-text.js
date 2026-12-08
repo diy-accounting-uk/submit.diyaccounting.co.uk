@@ -51,6 +51,15 @@ window.WELSH_TEXT = {
   "accounts-line.change-in-stocks": "Newid mewn stociau o nwyddau gorffenedig ac mewn gwaith ar y gweill",
   "accounts-line.change-in-stocks-hint":
     "Stociau cau o nwyddau gorffenedig a gwaith ar y gweill llai stociau agor. Mae gostyngiad yn ffigur minws.",
+  "accounts-line.debtors-after-one-year": "O hynny, yn ddyledus ar ôl mwy na blwyddyn",
+  "accounts-line.debtors-after-one-year-hint":
+    "Y rhan o’r dyledwyr nad yw’n ddyledus i’w thalu i’r cwmni o fewn 12 mis, fel benthyciad tymor hir a roddodd.",
+  "accounts-line.deferred-tax": "O hynny, treth ohiriedig",
+  "accounts-line.deferred-tax-charge": "O hynny, treth ohiriedig",
+  "accounts-line.deferred-tax-charge-hint":
+    "Y rhan o’r tâl treth sef y newid yn y ddarpariaeth treth ohiriedig yn ystod y flwyddyn. Mae rhyddhau’r ddarpariaeth yn negyddol.",
+  "accounts-line.deferred-tax-hint":
+    "Y rhan o’r darpariaethau a neilltuwyd ar gyfer treth a fydd yn ddyledus mewn cyfnod hwyrach, fel ar lwfansau cyfalaf a hawliwyd cyn dibrisiant.",
   "accounts-line.depreciation": "Dibrisiant a symiau eraill a ddilëwyd oddi ar asedau sefydlog diriaethol ac anniriaethol",
   "accounts-line.depreciation-hint": "Y dibrisiant a’r amorteiddiad a godwyd ar asedau sefydlog y cwmni yn y cyfnod.",
   "accounts-line.distribution-costs": "Costau dosbarthu",
@@ -78,6 +87,9 @@ window.WELSH_TEXT = {
     "Symiau a neilltuwyd ar gyfer rhwymedigaeth nad yw ei swm neu ei dyddiad yn sicr eto, fel treth ohiriedig.",
   "accounts-line.raw-materials-consumables": "Deunyddiau crai a defnyddiau traul",
   "accounts-line.raw-materials-consumables-hint": "Cost y deunyddiau a’r defnyddiau traul a ddefnyddiwyd yn y cyfnod.",
+  "accounts-line.share-capital-not-paid-in-debtors": "O hynny, cyfalaf cyfranddaliadau wedi’i alw na thalwyd",
+  "accounts-line.share-capital-not-paid-in-debtors-hint":
+    "Cyfranddaliadau y mae’r cwmni wedi’u galw a heb eu talu eto gan y cyfranddalwyr.",
   "accounts-line.staff-costs": "Costau staff",
   "accounts-line.staff-costs-hint": "Cyflogau, Yswiriant Gwladol y cyflogwr a chyfraniadau pensiwn.",
   "accounts-line.trade-debtors": "O’r rhain, dyledwyr masnach",
@@ -274,6 +286,7 @@ window.WELSH_TEXT = {
     "Natur ac effaith ariannol digwyddiadau perthnasol ar ôl dyddiad y fantolen nad yw’r cyfrifon yn eu hadlewyrchu.",
   "ch.accounts.field-exceptional-items-hint": "Swm a natur pob eitem o incwm neu wariant o faint neu achlysur eithriadol.",
   "ch.accounts.field-parent-undertaking-hint": "Llenwch hwn pan fo’r cwmni’n ymgymeriad is-gwmni.",
+  "ch.accounts.field-prior-employees-hint": "Yr un cyfartaledd ar gyfer y cyfnod blaenorol, fel y mae cyfrifon y llynedd yn ei roi.",
   "ch.accounts.field-related-parties-hint":
     "Trafodion perthnasol â pherchnogion, â chwmnïau y mae gan y cwmni fuddiant cyfranogol ynddynt, neu â chyfarwyddwyr, na chawsant eu cwblhau o dan amodau arferol y farchnad.",
   "ch.accounts.field-secured-debts-hint":
@@ -497,8 +510,7 @@ window.WELSH_TEXT = {
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-filled-ct-figures":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.",
-  "ch.books-filled-micro":
-    "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-filled-micro": "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.",
   "ch.books.add-capital": "Ychwanegu’r cyfranddalwyr a’r cyfalaf",
   "ch.books.auth-code": "Cod dilysu’r cwmni (dewisol)",
   "ch.books.auth-code-hint":
@@ -2628,7 +2640,8 @@ window.WELSH_TEXT = {
     "Ni all benthyciadau banc sy’n ddyledus ar ôl blwyddyn fod yn fwy na’r credydwyr sy’n ddyledus ar ôl blwyddyn.",
   "ch.small.confirm-regime": "Cadarnhewch fod y cyfrifon yn dilyn y drefn cwmnïau bach",
   "ch.small.debtors-split":
-    "Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.",
+    "Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, cyfalaf cyfranddaliadau wedi’i alw na thalwyd, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.",
+  "ch.small.deferred-tax-too-big": "Ni all treth ohiriedig fod yn fwy na’r darpariaethau ar gyfer rhwymedigaethau.",
   "ch.small.gross-profit": "Elw gros: {amount}.",
   "ch.small.matches-capital": "Yn cyfateb i’r cyfalaf cyfranddaliadau a chronfa wrth gefn y cyfrif elw a cholled.",
   "ch.small.matches-fixed": "Yn cyfateb i’r asedau sefydlog.",
@@ -4692,7 +4705,9 @@ window.WELSH_TEXT = {
     "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod. Mae eich derbynneb ar y dudalen derbynebau. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.",
   "vat.failure-insolvent": "Nid yw CThEF yn derbyn Ffurflen ar-lein gan fasnachwr y mae’n ei restru’n fethdalwr. Cysylltwch â CThEF.",
   "vat.failure-not-authorised":
-    "Nid oes gan y mewngofnodi CThEF a ddefnyddiwyd gennych fynediad at y rhif TAW hwn. Cysylltwch â CThEF gyda Dynodydd Defnyddiwr Porth y Llywodraeth y busnes hwn.",
+    "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal rhif TAW {vrn}. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.",
+  "vat.failure-not-authorised-this-number":
+    "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal y rhif TAW hwn. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.",
   "vat.failure-not-ended": "Nid yw’r cyfnod TAW wedi dod i ben. Anfonwch y Ffurflen ar ôl dyddiad gorffen y cyfnod.",
   "vat.failure-period": "Nid yw CThEF yn gwybod am y cyfnod TAW hwn. Dewiswch y cyfnod o gyfnodau agored CThEF ac anfonwch eto.",
   "vat.failure-receipts": "Gweld eich derbynebau",
@@ -4780,6 +4795,11 @@ window.WELSH_TEXT = {
   "widget.books-line-part": "{line}, ac o hynny {part}",
   "widget.books-nothing-filled": "Ni lenwyd dim.",
   "widget.books-other-period": "Mae {file} ar gyfer y cyfnod {from} i {to}; mae’r cyfrifon sy’n cael eu diwygio ar gyfer {start} i {end}.",
+  "widget.books-prior-employees-filed":
+    "Mae nifer y gweithwyr yn y cyfnod blaenorol yn aros fel y mae’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau yn ei nodi.",
+  "widget.books-prior-entered": "Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.",
+  "widget.books-prior-filed": "Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau.",
+  "widget.books-prior-rolled": "Blwyddyn flaenorol y llyfr yw blwyddyn y llynedd, wedi’i chario ymlaen.",
   "widget.books-reading": "Yn darllen {file}...",
   "widget.books-reading-saved": "Yn darllen y llyfr a gadwyd...",
   "widget.books-saved-failed": "Methu defnyddio’r llyfr a gadwyd: {reason}.",
@@ -4792,6 +4812,7 @@ window.WELSH_TEXT = {
     "Gwiriwch y ffigurau, ychwanegwch y prif weithgaredd, y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna gweld y rhagolwg.",
   "widget.books-small-prior-cleared-lines": "Mae ffigurau’r flwyddyn flaenorol a oedd yn y rhain o’r blaen wedi’u clirio: {fields}.",
   "widget.books-small-prior-filled": "Mae mantolen y flwyddyn flaenorol wedi’i llenwi o falansau agoriadol y llyfr.",
+  "widget.books-small-prior-kept-filed": "Mae’r rhain yn cadw’r ffigurau o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau: {fields}.",
   "widget.books-small-prior-type-lines": "Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly teipiwch nhw: {fields}.",
   "widget.books-taxonomy": "tacsonomeg {family} {year}",
   "widget.callback-back": "Yn ôl i {activity}",
@@ -4844,6 +4865,8 @@ window.WELSH_TEXT = {
   "widget.failure-hmrc-expired": "Mae eich cysylltiad â CThEF wedi dod i ben.",
   "widget.failure-hmrc-forbidden": "Ni wnaeth CThEF ganiatáu mynediad at y cofnodion hyn.",
   "widget.failure-hmrc-not-found": "Nid oes gan CThEF ddim ar gyfer y manylion hyn.",
+  "widget.failure-hmrc-not-held":
+    "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal cofnodion y trethdalwr hwn. Mewngofnodwch i CThEF gyda Dynodydd Defnyddiwr (ID) Porth y Llywodraeth y busnes hwn. Mae angen awdurdodiad y cleient ar gyfer y gwasanaeth Troi Treth yn Ddigidol hwn ar asiant yn gyntaf.",
   "widget.failure-hmrc-refused": "Gwrthododd CThEF y cais.",
   "widget.failure-hmrc-server": "Nid oedd CThEF yn gallu cwblhau’r cais.",
   "widget.failure-insolvent": "Ni fydd CThEF yn rhyddhau cofnodion masnachwr y mae’n ei restru fel ansolfent.",

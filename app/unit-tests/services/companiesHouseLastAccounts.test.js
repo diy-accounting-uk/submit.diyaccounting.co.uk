@@ -87,6 +87,11 @@ describe("mapLastAccounts over the filed documents", () => {
     expect(mapped.balanceSheet.capitalAndReserves).toBe(20000);
   });
 
+  test("a document that states the average number of employees maps the count of its own year", () => {
+    const mapped = mapLastAccounts(readFileSync(join(FIXTURES, "builder-micro-entity-both-years.xhtml"), "utf8"));
+    expect(mapped.averageEmployees).toBe(1);
+  });
+
   test("a document that is not accounts throws", () => {
     expect(() => mapLastAccounts("<html><body>Scanned accounts</body></html>")).toThrow();
   });

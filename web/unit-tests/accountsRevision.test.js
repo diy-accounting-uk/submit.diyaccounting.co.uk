@@ -267,6 +267,15 @@ describe("the notes a filed document carries over to its revision", () => {
     }
   }
 
+  test("the previous period's average employees come back as filed, and none when the accounts state none", () => {
+    const micro = microInputFromTestServiceCase(MICRO_CASE);
+    expect(notesOf(buildMicroEntityAccounts({ ...micro, priorAverageNumberOfEmployees: 4 })).priorAverageEmployees).toBe(4);
+    expect(notesOf(buildMicroEntityAccounts(micro)).priorAverageEmployees).toBeNull();
+    const small = buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, priorAverageNumberOfEmployees: 3 });
+    expect(notesOf(small).priorAverageEmployees).toBe(3);
+    expect(notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT)).priorAverageEmployees).toBeNull();
+  });
+
   test("small company accounts without the optional notes give none back", () => {
     const notes = notesOf(buildSmallCompanyAccounts(SMALL_COMPANY_CASE_INPUT));
     expect(notes.policies).toEqual({ accountingPolicies: SMALL_COMPANY_CASE_INPUT.accountingPolicies });
@@ -339,8 +348,8 @@ describe("the balance sheet of a filed document comes back whole in its revision
         ["current", input.balanceSheet.current],
         ["prior", input.balanceSheet.prior],
       ]) {
-        const lines = formLinesOf(SMALL_FORM, year).filter((line) => !profitAndLossLines.has(line));
-        expect(lines).toHaveLength(21);
+        const lines = formLinesOf(SMALL_FORM, year).filter((line) => !profitAndLossLines.has(line) && line !== "deferredTaxCharge");
+        expect(lines).toHaveLength(24);
         const filledFigures = filledYear(source, year, lines);
         for (const line of lines) expect([year, line, filledFigures[line]]).toEqual([year, line, inputYear[line]]);
         back[year] = { ...filledFigures, capitalAndReserves: filledFigures.calledUpShareCapital + filledFigures.profitAndLossAccount };

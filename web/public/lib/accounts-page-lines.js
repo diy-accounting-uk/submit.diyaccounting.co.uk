@@ -215,6 +215,42 @@ export const SMALL_PAGE_LINES = {
     ),
     "BS1 I",
   ),
+  debtorsAfterOneYear: line(
+    "debtorsAfterOneYear",
+    siteText("accounts-line.debtors-after-one-year", "Of which, due after more than one year"),
+    siteText(
+      "accounts-line.debtors-after-one-year-hint",
+      "The part of debtors not due to be paid to the company within 12 months, such as a long-term loan it has made.",
+    ),
+    "R, note 5",
+  ),
+  calledUpShareCapitalNotPaidInDebtors: line(
+    "calledUpShareCapitalNotPaidInDebtors",
+    siteText("accounts-line.share-capital-not-paid-in-debtors", "Of which, called up share capital not paid"),
+    siteText(
+      "accounts-line.share-capital-not-paid-in-debtors-hint",
+      "Shares the company has called up and the shareholders have not yet paid for.",
+    ),
+    "BS1 C.II.5",
+  ),
+  deferredTax: line(
+    "deferredTax",
+    siteText("accounts-line.deferred-tax", "Of which, deferred tax"),
+    siteText(
+      "accounts-line.deferred-tax-hint",
+      "The part of the provisions set aside for tax that will fall due in a later period, such as on capital allowances claimed ahead of depreciation.",
+    ),
+    "BS1 I.2",
+  ),
+  deferredTaxCharge: line(
+    "deferredTaxCharge",
+    siteText("accounts-line.deferred-tax-charge", "Of which, deferred tax"),
+    siteText(
+      "accounts-line.deferred-tax-charge-hint",
+      "The part of the tax charge that is the change in the deferred tax provision in the year. A release of the provision is negative.",
+    ),
+    "PL1 13",
+  ),
 };
 
 // Other operating income and interest payable are lines of both formats, numbered by each.

@@ -155,8 +155,12 @@ function parseLine(line, style) {
   return style.suffix ? line.slice(style.prefix.length, -style.suffix.length) : line.slice(style.prefix.length);
 }
 
+// The test reads every tracked file; on a 4-core machine running the whole parallel suite it can
+// take many times its 0.4 s alone.
+const TREE_WALK_TIMEOUT_MS = 60_000;
+
 describe("licence headers", () => {
-  it("every comment-capable tracked file carries the PolyForm identifier and the copyright line", () => {
+  it("every comment-capable tracked file carries the PolyForm identifier and the copyright line", { timeout: TREE_WALK_TIMEOUT_MS }, () => {
     const offenders = [];
 
     for (const path of trackedFiles(ROOT)) {

@@ -40,7 +40,10 @@ const PHASE_4 = [
 // separated); delete-route and delete-authorizer log their verb with the id and the API id, and fail
 // for an id in STUB_ROUTE_FAILS or STUB_AUTHORIZER_FAILS. delete-api logs delete-api with the API id.
 // list-stack-resources answers STUB_STACK_AUTHORIZERS, the physical ids of the stack's own
-// authorizers, and fails when STUB_STACK_RESOURCES_FAIL is set.
+// authorizers, and fails when STUB_STACK_RESOURCES_FAIL is set; asked for the DELETE_FAILED
+// resources it logs list-failed and answers STUB_FAILED_TYPES, or fails when STUB_FAILED_TYPES_FAIL is set. A plain delete-stack starts the
+// stack's polls again; a STUB_FAILED stack ends DELETE_FAILED after each of its first
+// STUB_FAIL_TIMES plain deletes (every one when empty) and is gone after the next.
 const STUB = `#!/bin/bash
 args=("$@")
 flag() { local i; for ((i = 0; i < \${#args[@]}; i++)); do [ "\${args[$i]}" = "$1" ] && { echo "\${args[$((i + 1))]}"; return; }; done; }
@@ -63,6 +66,9 @@ fi
 [ "$1" = cloudformation ] || exit 0
 case "$2" in
   list-stack-resources)
+    case "$(flag --query)" in
+      *DELETE_FAILED*) log list-failed "$(flag --stack-name)"; [ -n "$STUB_FAILED_TYPES_FAIL" ] && exit 255; echo "\${STUB_FAILED_TYPES}"; exit 0 ;;
+    esac
     log list-resources "$(flag --stack-name)"
     [ -n "$STUB_STACK_RESOURCES_FAIL" ] && exit 255
     echo "\${STUB_STACK_AUTHORIZERS}"
@@ -88,7 +94,8 @@ case "$2" in
       listed "$STUB_SLOW" "$stack" && limit=25
       if [ "$polls" -lt "$limit" ]; then echo DELETE_IN_PROGRESS; exit 0; fi
       log wait-return "$stack"
-      if listed "$STUB_FAILED" "$stack"; then echo DELETE_FAILED; exit 0; fi
+      deletes=$(cat "$STUB_DIR/$stack.deletes")
+      if listed "$STUB_FAILED" "$stack" && { [ -z "$STUB_FAIL_TIMES" ] || [ "$deletes" -le "$STUB_FAIL_TIMES" ]; }; then echo DELETE_FAILED; exit 0; fi
       touch "$STUB_DIR/$stack.gone"
       gone
     fi
@@ -102,6 +109,8 @@ case "$2" in
     else
       log delete "$stack"
       touch "$STUB_DIR/$stack.deleted"
+      echo $(($(cat "$STUB_DIR/$stack.deletes" 2>/dev/null || echo 0) + 1)) > "$STUB_DIR/$stack.deletes"
+      rm -f "$STUB_DIR/$stack.polls"
     fi
     ;;
   list-exports)
@@ -138,6 +147,10 @@ const runScript = (env = {}) => {
       STUB_AUTHORIZER_FAILS: "",
       STUB_STACK_AUTHORIZERS: "",
       STUB_STACK_RESOURCES_FAIL: "",
+      STUB_FAILED_TYPES: "",
+      STUB_FAILED_TYPES_FAIL: "",
+      STUB_FAIL_TIMES: "",
+      DELETE_AUTHORIZER_RETRY_SECONDS: "0.05",
       ...env,
     },
     encoding: "utf8",
@@ -234,6 +247,63 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     expect(status).toBe(0);
     expect(stdout).toContain(`${PREFIX}HmrcStack is DELETE_FAILED, force deleting`);
     expect(calls.filter((call) => call.verb === "force-delete").map((call) => call.stack)).toEqual([`${PREFIX}HmrcStack`]);
+  });
+
+  test("a stack DELETE_FAILED on HTTP API authorizers only is deleted again plainly three times, then force deleted", () => {
+    const { status, stdout, calls } = runScript({
+      STUB_FAILED: "ApiStack",
+      STUB_FAILED_TYPES: "AWS::ApiGatewayV2::Authorizer\tAWS::ApiGatewayV2::Authorizer",
+      DELETE_AUTHORIZER_RETRY_SECONDS: "0.3",
+    });
+    expect(status).toBe(0);
+    const apiCalls = calls.filter((call) => call.stack === `${PREFIX}ApiStack` && ["delete", "force-delete"].includes(call.verb));
+    expect(apiCalls.map((call) => call.verb)).toEqual(["delete", "delete", "delete", "delete", "force-delete"]);
+    expect(calls.filter((call) => call.verb === "list-failed")).toHaveLength(3);
+    for (const retry of [1, 2, 3]) {
+      expect(stdout).toContain(
+        `${PREFIX}ApiStack is DELETE_FAILED on HTTP API authorizers only, deleting again in 0.3s (retry ${retry} of 3)`,
+      );
+    }
+    expect(stdout).toContain(`${PREFIX}ApiStack is DELETE_FAILED, force deleting`);
+  });
+
+  test("a plain delete again that clears an authorizer-only DELETE_FAILED stack needs no force delete", () => {
+    const { status, calls } = runScript({
+      STUB_FAILED: "ApiStack",
+      STUB_FAIL_TIMES: "1",
+      STUB_FAILED_TYPES: "AWS::ApiGatewayV2::Authorizer",
+    });
+    expect(status).toBe(0);
+    expect(indexesOf(calls, "delete", ["ApiStack"])).toHaveLength(2);
+    expect(calls.some((call) => call.verb === "force-delete")).toBe(false);
+  });
+
+  test("a stack DELETE_FAILED on an authorizer and another resource is force deleted at once", () => {
+    const { status, calls } = runScript({
+      STUB_FAILED: "ApiStack",
+      STUB_FAILED_TYPES: "AWS::ApiGatewayV2::Authorizer\tAWS::Lambda::Permission",
+    });
+    expect(status).toBe(0);
+    const apiCalls = calls.filter((call) => call.stack === `${PREFIX}ApiStack` && ["delete", "force-delete"].includes(call.verb));
+    expect(apiCalls.map((call) => call.verb)).toEqual(["delete", "force-delete"]);
+  });
+
+  test("a stack DELETE_FAILED whose resources cannot be listed is force deleted at once", () => {
+    const { status, calls } = runScript({
+      STUB_FAILED: "ApiStack",
+      STUB_FAILED_TYPES: "AWS::ApiGatewayV2::Authorizer",
+      STUB_FAILED_TYPES_FAIL: "1",
+    });
+    expect(status).toBe(0);
+    const apiCalls = calls.filter((call) => call.stack === `${PREFIX}ApiStack` && ["delete", "force-delete"].includes(call.verb));
+    expect(apiCalls.map((call) => call.verb)).toEqual(["delete", "force-delete"]);
+  });
+
+  test("a stack DELETE_FAILED with no failed resource listed is force deleted at once", () => {
+    const { status, calls } = runScript({ STUB_FAILED: "ApiStack", STUB_FAILED_TYPES: "None" });
+    expect(status).toBe(0);
+    const apiCalls = calls.filter((call) => call.stack === `${PREFIX}ApiStack` && ["delete", "force-delete"].includes(call.verb));
+    expect(apiCalls.map((call) => call.verb)).toEqual(["delete", "force-delete"]);
   });
 
   test("each stack's output is printed once, after its wave", () => {

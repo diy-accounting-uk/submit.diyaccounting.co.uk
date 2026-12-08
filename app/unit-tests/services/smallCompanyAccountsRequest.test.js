@@ -144,11 +144,34 @@ describe("services/smallCompanyAccountsRequest optional lines, policies and cont
     const base = SMALL_COMPANY_CASE_INPUT.balanceSheet.current;
     const wrong = validate(withYear({ tradeDebtors: 1 })).errors.join(" ");
     expect(wrong).toContain(
-      `tradeDebtors, otherDebtors, amountsOwedByDirectors and prepayments (1) must add up to debtors (${base.debtors})`,
+      `tradeDebtors, otherDebtors, amountsOwedByDirectors, calledUpShareCapitalNotPaidInDebtors, debtorsAfterOneYear and prepayments (1) must add up to debtors (${base.debtors})`,
     );
     const { result, errors } = validate(withYear({ tradeDebtors: base.debtors - 100, otherDebtors: 60, prepayments: 40 }));
     expect(errors).toEqual([]);
     expect(result.balanceSheet.current).toMatchObject({ tradeDebtors: base.debtors - 100, otherDebtors: 60, prepayments: 40 });
+  });
+
+  test("debtors due after more than one year count in the debtors split and deferred tax stays within the provisions", () => {
+    const base = SMALL_COMPANY_CASE_INPUT.balanceSheet.current;
+    const { result, errors } = validate(withYear({ tradeDebtors: base.debtors - 100, debtorsAfterOneYear: 100 }));
+    expect(errors).toEqual([]);
+    expect(result.balanceSheet.current).toMatchObject({ debtorsAfterOneYear: 100 });
+    const tooMuch = validate(withYear({ deferredTax: 50 })).errors.join(" ");
+    expect(tooMuch).toContain("deferredTax (50) must not be more than provisionsForLiabilities (0)");
+  });
+
+  test("reads the deferred tax charge of each year, a credit negative, and refuses a prior year without a prior profit and loss account", () => {
+    const { result, errors } = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { deferredTaxCharge: { currentYear: -40 } }));
+    expect(errors).toEqual([]);
+    expect(result.deferredTaxCharge).toEqual({ current: -40 });
+    const withoutPriorProfitAndLoss = sectionFrom(SMALL_COMPANY_CASE_INPUT, {
+      profitAndLoss: { currentYear: SMALL_COMPANY_CASE_INPUT.profitAndLoss.current },
+      deferredTaxCharge: { currentYear: 10, priorYear: 5 },
+    });
+    const prior = validate(withoutPriorProfitAndLoss).errors;
+    expect(prior).toContain("smallCompany.deferredTaxCharge.priorYear needs smallCompany.profitAndLoss.priorYear");
+    const fraction = validate(sectionFrom(SMALL_COMPANY_CASE_INPUT, { deferredTaxCharge: { currentYear: 1.5 } })).errors;
+    expect(fraction).toContain("Invalid smallCompany.deferredTaxCharge.currentYear - must be a whole number of pounds");
   });
 
   test("the directors loan and group balances stay within the creditors after one year", () => {

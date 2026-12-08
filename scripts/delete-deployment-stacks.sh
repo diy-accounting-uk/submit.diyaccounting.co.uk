@@ -4,7 +4,7 @@
 
 # @capability OPS-146 Delete a deployment's app stacks in parallel waves
 # - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
 # - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 # - **Entry:** `scripts/delete-deployment-stacks.sh`
 # - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -31,6 +31,8 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 
 POLL_SECONDS="${DELETE_POLL_SECONDS:-5}"
 MAX_POLLS=720
+AUTHORIZER_RETRY_SECONDS="${DELETE_AUTHORIZER_RETRY_SECONDS:-30}"
+AUTHORIZER_RETRIES=3
 
 # Prints the stack's status once it is no longer DELETE_IN_PROGRESS, DOES_NOT_EXIST when it is gone.
 # Polls every POLL_SECONDS: the AWS CLI waiter polls every 30 seconds, which added up to 30 seconds
@@ -57,6 +59,25 @@ wait_for_stack_delete() {
   done
 }
 
+# Succeeds when every resource of the stack in DELETE_FAILED is an AWS::ApiGatewayV2::Authorizer.
+# CloudFormation deletes an HTTP API's authorizers in parallel, API Gateway answers some of the
+# DeleteAuthorizer calls with TooManyRequestsException, and CloudFormation fails those authorizers
+# with InternalFailure; a later plain delete removes them. The CLI reads every page of
+# list-stack-resources. A stack whose resources cannot be read, or with no failed resource, fails.
+only_authorizers_failed_to_delete() {
+  local STACK="$1" REGION="$2"
+  local TYPES TYPE
+  if ! TYPES=$(aws cloudformation list-stack-resources --stack-name "$STACK" --region "$REGION" \
+    --query "StackResourceSummaries[?ResourceStatus=='DELETE_FAILED'].ResourceType" --output text); then
+    return 1
+  fi
+  [ -z "$TYPES" ] || [ "$TYPES" = "None" ] && return 1
+  for TYPE in $TYPES; do
+    [ "$TYPE" = "AWS::ApiGatewayV2::Authorizer" ] || return 1
+  done
+  return 0
+}
+
 delete_stack_in_region() {
   local STACK="$1" REGION="$2"
   local STATUS
@@ -69,6 +90,15 @@ delete_stack_in_region() {
   echo "  Deleting $STACK in $REGION (status: $STATUS)..."
   aws cloudformation delete-stack --stack-name "$STACK" --region "$REGION" 2>/dev/null || true
   STATUS=$(wait_for_stack_delete "$STACK" "$REGION")
+  local RETRIES=0
+  while [ "$STATUS" = "DELETE_FAILED" ] && [ "$RETRIES" -lt "$AUTHORIZER_RETRIES" ] \
+    && only_authorizers_failed_to_delete "$STACK" "$REGION"; do
+    RETRIES=$((RETRIES + 1))
+    echo "  $STACK is DELETE_FAILED on HTTP API authorizers only, deleting again in ${AUTHORIZER_RETRY_SECONDS}s (retry $RETRIES of $AUTHORIZER_RETRIES)"
+    sleep "$AUTHORIZER_RETRY_SECONDS"
+    aws cloudformation delete-stack --stack-name "$STACK" --region "$REGION" 2>/dev/null || true
+    STATUS=$(wait_for_stack_delete "$STACK" "$REGION")
+  done
   if [ "$STATUS" = "DELETE_FAILED" ]; then
     echo "  $STACK is DELETE_FAILED, force deleting"
     aws cloudformation delete-stack --stack-name "$STACK" --region "$REGION" \

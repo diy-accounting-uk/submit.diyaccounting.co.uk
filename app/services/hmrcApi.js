@@ -758,13 +758,20 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
   return { hmrcResponse, hmrcResponseBody };
 }
 
-export function generateHmrcErrorResponseWithRetryAdvice(request, hmrcResponse, hmrcResponseBody, hmrcAccessToken, responseHeaders) {
+export function generateHmrcErrorResponseWithRetryAdvice(
+  request,
+  hmrcResponse,
+  hmrcResponseBody,
+  hmrcAccessToken,
+  responseHeaders,
+  { vrn } = {},
+) {
   // Attach parsed body for downstream error helpers
   hmrcResponse.data = hmrcResponseBody;
 
   // Extract HMRC error code and get user-friendly message
   const errorCode = extractHmrcErrorCode(hmrcResponseBody);
-  const errorDetails = errorCode ? getHmrcErrorMessage(errorCode) : null;
+  const errorDetails = errorCode ? { ...getHmrcErrorMessage(errorCode, { vrn }), ...(vrn ? { vatNumber: vrn } : {}) } : null;
 
   if (hmrcResponse.status === 403) {
     return http403ForbiddenFromHmrcResponse(hmrcAccessToken, hmrcResponse, responseHeaders, errorDetails);
@@ -838,6 +845,20 @@ export function http403ForbiddenFromBundleEnforcement(error, request) {
   });
 }
 
+/**
+ * The 403 to send when HMRC refuses a VAT read because the HMRC sign-in does not hold the VAT
+ * number, or null for any other HMRC failure.
+ */
+export function http403VrnNotHeldFromHmrcResponse(hmrcAccessToken, hmrcResponse, govClientHeaders, vrn) {
+  if (hmrcResponse.status !== 403) return null;
+  const errorCode = extractHmrcErrorCode(hmrcResponse.data);
+  if (errorCode !== "CLIENT_OR_AGENT_NOT_AUTHORISED") return null;
+  return http403ForbiddenFromHmrcResponse(hmrcAccessToken, hmrcResponse, govClientHeaders, {
+    ...getHmrcErrorMessage(errorCode, { vrn }),
+    vatNumber: vrn,
+  });
+}
+
 export function http403ForbiddenFromHmrcResponse(hmrcAccessToken, hmrcResponse, govClientHeaders, errorDetails = null) {
   const hmrcAccessTokenData = {
     tokenInfo: {
@@ -870,6 +891,9 @@ export function http403ForbiddenFromHmrcResponse(hmrcAccessToken, hmrcResponse, 
     errorResponse.actionAdvice = errorDetails.actionAdvice;
     if (errorDetails.reason) {
       errorResponse.reason = errorDetails.reason;
+    }
+    if (errorDetails.vatNumber) {
+      errorResponse.vatNumber = errorDetails.vatNumber;
     }
   }
 

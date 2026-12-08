@@ -95,6 +95,24 @@ function helpNext() {
   return { label: siteText("ct.failure-help", "Help"), href: HELP_HREF };
 }
 
+/**
+ * What a customer reads when HMRC answers CLIENT_OR_AGENT_NOT_AUTHORISED: the HMRC sign-in does
+ * not hold the VAT number, and how to put that right.
+ * @param {string} [vrn] - the VAT number the request was for
+ */
+function vrnNotHeldCause(vrn) {
+  return vrn
+    ? siteText(
+        "vat.failure-not-authorised",
+        "The HMRC sign-in you used does not hold VAT number {vrn}. Check the VAT number, or sign in to HMRC with the Government Gateway user ID that the business uses for VAT: the one that shows the VAT account in its HMRC business tax account. An agent needs the client's authorisation for Making Tax Digital for VAT first.",
+        { vrn },
+      )
+    : siteText(
+        "vat.failure-not-authorised-this-number",
+        "The HMRC sign-in you used does not hold this VAT number. Check the VAT number, or sign in to HMRC with the Government Gateway user ID that the business uses for VAT: the one that shows the VAT account in its HMRC business tax account. An agent needs the client's authorisation for Making Tax Digital for VAT first.",
+      );
+}
+
 function yourCredentials(service, cause, next) {
   return { kind: FAILURE_KINDS.yourCredentials, service, cause, next };
 }
@@ -441,15 +459,7 @@ const HMRC_VAT_ERRORS = {
     vatBusinessError(siteText("vat.failure-box-3", "HMRC did not accept box 3: it must be box 1 plus box 2."), error),
   VAT_NET_VALUE: (error) =>
     vatBusinessError(siteText("vat.failure-box-5", "HMRC did not accept box 5: it must be the difference between boxes 3 and 4."), error),
-  CLIENT_OR_AGENT_NOT_AUTHORISED: () =>
-    yourCredentials(
-      "hmrc",
-      siteText(
-        "vat.failure-not-authorised",
-        "The HMRC sign-in you used has no access to this VAT number. Connect to HMRC with the Government Gateway user ID of this business.",
-      ),
-      connectHmrcAgainNext(),
-    ),
+  CLIENT_OR_AGENT_NOT_AUTHORISED: (error) => yourCredentials("hmrc", vrnNotHeldCause(error?.body?.vatNumber), connectHmrcAgainNext()),
   INVALID_CREDENTIALS: () =>
     yourCredentials("hmrc", siteText("widget.failure-hmrc-expired", "Your HMRC connection has expired."), connectHmrcAgainNext()),
   INSOLVENT_TRADER: (error) =>

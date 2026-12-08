@@ -1442,7 +1442,7 @@
     }
   ],
   "bookFormat": {
-    "diyaGlVersion": "1.2.112",
+    "diyaGlVersion": "1.2.113",
     "files": [
       { "name": "book.toml", "holds": "the business, the period, the chart of accounts, the tax settings and the registers, in TOML" },
       { "name": "lines.jsonl", "holds": "the transaction lines, one JSON object a line" }

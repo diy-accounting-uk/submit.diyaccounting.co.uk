@@ -58,10 +58,13 @@ const BALANCE_SHEET_INPUT_FIELDS = [
   "tradeDebtors",
   "otherDebtors",
   "amountsOwedByDirectors",
+  "calledUpShareCapitalNotPaidInDebtors",
+  "debtorsAfterOneYear",
   "prepayments",
   "amountsOwedToDirectors",
   "amountsOwedToGroupUndertakings",
   "provisionsForLiabilities",
+  "deferredTax",
   "calledUpShareCapital",
   "profitAndLossAccount",
 ];
@@ -357,6 +360,12 @@ function intangibleNetBookValueOf(note) {
     : 0;
 }
 
+// The previous period's average number of employees, when the form holds one.
+function priorAverageEmployeesPayload() {
+  const value = document.getElementById("averageEmployeesPriorYear").value.trim();
+  return value === "" ? {} : { priorAverageEmployees: Number(value) };
+}
+
 function comparativesIncluded() {
   return document.getElementById("includeComparatives").checked;
 }
@@ -478,6 +487,7 @@ function toggleSections() {
   applyProfitAndLossFormat();
   applyFirstAccountsRule();
   document.getElementById("comparativeFields").style.display = comparativesIncluded() ? "block" : "none";
+  document.getElementById("averageEmployeesPriorYearGroup").hidden = !comparativesIncluded();
   document.getElementById("fixedAssetNoteFields").style.display = document.getElementById("includeFixedAssetNote").checked
     ? "block"
     : "none";
@@ -539,6 +549,12 @@ function documentLanguagePayload() {
   return welsh ? { documentLanguage: "cy" } : {};
 }
 
+function readDeferredTaxCharge(includeComparatives) {
+  const charge = { currentYear: readPounds("currentDeferredTaxCharge") };
+  if (includeComparatives) charge.priorYear = readPounds("priorDeferredTaxCharge");
+  return Object.values(charge).some((value) => value !== 0) ? charge : undefined;
+}
+
 function commitmentsPayload() {
   const commitments = window.accountsFormSections.readCommitments();
   return commitments ? { commitments } : {};
@@ -549,6 +565,7 @@ function buildAccountsPayload() {
   const dateOfIncorporation = firstAccountsDate();
   const fixedAssetNote = readFixedAssetNote();
   const intangibleAssetNote = readIntangibleAssetNote();
+  const deferredTaxCharge = readDeferredTaxCharge(includeComparatives);
   const registeredOffice = window.accountsFormSections.readRegisteredOffice();
   const accountantsReport = window.accountsFormSections.readAccountantsReport();
   const controllingParty = window.accountsFormSections.readControllingParty();
@@ -564,6 +581,7 @@ function buildAccountsPayload() {
     periodStart: document.getElementById("periodStart").value,
     periodEnd: document.getElementById("periodEnd").value,
     averageEmployees: Number(document.getElementById("averageEmployees").value),
+    ...(includeComparatives ? priorAverageEmployeesPayload() : {}),
     director: {
       name: document.getElementById("directorName").value.trim(),
       dateApproved: document.getElementById("directorDateApproved").value,
@@ -595,6 +613,7 @@ function buildAccountsPayload() {
       },
       ...(fixedAssetNote ? { fixedAssetNote } : {}),
       ...(intangibleAssetNote ? { intangibleAssetNote } : {}),
+      ...(deferredTaxCharge ? { deferredTaxCharge } : {}),
       ...window.accountsFormSections.readGoingConcern(),
       ...commitmentsPayload(),
       ...readPolicies(),
@@ -627,12 +646,20 @@ function formProblem() {
       );
     }
     const debtorsSplit =
-      balanceSheet.tradeDebtors + balanceSheet.otherDebtors + balanceSheet.amountsOwedByDirectors + balanceSheet.prepayments;
+      balanceSheet.tradeDebtors +
+      balanceSheet.otherDebtors +
+      balanceSheet.amountsOwedByDirectors +
+      balanceSheet.calledUpShareCapitalNotPaidInDebtors +
+      balanceSheet.debtorsAfterOneYear +
+      balanceSheet.prepayments;
     if (debtorsSplit !== 0 && debtorsSplit !== balanceSheet.debtors) {
       return window.siteText(
         "ch.small.debtors-split",
-        "Trade debtors, other debtors, amounts owed by directors and prepayments must add up to the debtors for every year before previewing.",
+        "Trade debtors, other debtors, amounts owed by directors, called up share capital not paid, debtors due after more than one year and prepayments must add up to the debtors for every year before previewing.",
       );
+    }
+    if (balanceSheet.deferredTax > balanceSheet.provisionsForLiabilities) {
+      return window.siteText("ch.small.deferred-tax-too-big", "Deferred tax cannot be more than the provisions for liabilities.");
     }
     const afterOneYearSplit =
       balanceSheet.bankLoansAfterOneYear + balanceSheet.amountsOwedToDirectors + balanceSheet.amountsOwedToGroupUndertakings;

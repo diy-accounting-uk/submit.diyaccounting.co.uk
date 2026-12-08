@@ -1025,6 +1025,8 @@ describe("the debtors, directors' loan, group and provisions lines of a small co
     provisionsForLiabilities: 0,
     amountsOwedToDirectors: 0,
     amountsOwedToGroupUndertakings: 0,
+    debtorsAfterOneYear: 0,
+    deferredTax: 0,
   };
   const withYears = (current, prior) => ({ ...WITH_COMPARATIVES, balanceSheet: { current, prior } });
   const split = { ...CURRENT_BALANCE_SHEET, tradeDebtors: 1800, otherDebtors: 400, prepayments: 300 };
@@ -1693,6 +1695,83 @@ describe("the Format 1 lines for distribution costs, other operating income and 
   test("the three concepts are in the FRC taxonomy", () => {
     const known = new Set(loadFrcTaxonomyConcepts());
     for (const key of ["distributionCosts", "otherOperatingIncomeFormat1", "interestPayable"]) {
+      expect(known).toContain(`${CONCEPTS[key].prefix}:${CONCEPTS[key].name}`);
+    }
+  });
+});
+
+describe("debtors due after more than one year, deferred tax and the tax note of a small company", () => {
+  // Debtors of 2,500 hold 2,000 due after more than one year; provisions of 750 hold 300 of deferred tax.
+  const current = {
+    ...CURRENT_BALANCE_SHEET,
+    tradeDebtors: 500,
+    debtorsAfterOneYear: 2000,
+    provisionsForLiabilities: 750,
+    deferredTax: 300,
+    profitAndLossAccount: 9150,
+    capitalAndReserves: 9250,
+  };
+  const input = { ...SAMPLE_INPUT, balanceSheet: { current }, deferredTaxCharge: { current: 300 } };
+
+  test("shows debtors in two lines by when they fall due, each tagged on its maturity, and the debtors note's after one year row", () => {
+    const xhtml = buildSmallCompanyAccounts(input);
+    expect(xhtml).toContain("Debtors: amounts falling due within one year");
+    expect(xhtml).toContain("Debtors: amounts falling due after more than one year");
+    expect(nonFractionValue(xhtml, "core:Debtors", "e2026-within-one-year")).toBe(500);
+    expect(nonFractionValue(xhtml, "core:Debtors", "e2026-after-one-year")).toBe(2000);
+    expect(nonFractionValue(xhtml, "core:Debtors", "e2026")).toBe(2500);
+    expect(xhtml).toMatch(/<h3>\d+\. Debtors<\/h3>/);
+    expect(xhtml).toContain("Amounts falling due after more than one year");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("keeps the one debtors line when no year holds debtors due after more than one year", () => {
+    const xhtml = buildSmallCompanyAccounts(SAMPLE_INPUT);
+    expect(xhtml).not.toContain("Debtors: amounts falling due");
+  });
+
+  test("notes the deferred tax within the provisions for liabilities", () => {
+    const xhtml = buildSmallCompanyAccounts(input);
+    expect(xhtml).toMatch(/<h3>\d+\. Provisions for liabilities<\/h3>/);
+    expect(nonFractionValue(xhtml, "core:DeferredTaxLiabilities", "e2026")).toBe(300);
+    expect(nonFractionValue(xhtml, "core:ProvisionsForLiabilitiesBalanceSheetSubtotal", "e2026")).toBe(750);
+    expect(xhtml).toContain("Other provisions");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("splits the tax charge into current and deferred tax in the tax note", () => {
+    const xhtml = buildSmallCompanyAccounts(input);
+    expect(nonFractionValue(xhtml, "core:CurrentTaxForPeriod", "y2026-uk-tax")).toBe(700);
+    expect(nonFractionValue(xhtml, "core:DeferredTaxExpenseCreditRelatingToOriginationReversalTimingDifferences", "y2026-uk-tax")).toBe(
+      300,
+    );
+    expect(xhtml).toContain("Deferred tax: origination and reversal of timing differences");
+  });
+
+  test("refuses deferred tax larger than the provisions that hold it", () => {
+    expect(() => buildSmallCompanyAccounts({ ...input, balanceSheet: { current: { ...current, deferredTax: 800 } } })).toThrow(
+      /deferredTax \(800\) must not be more than provisionsForLiabilities \(750\)/,
+    );
+  });
+
+  test("notes called up share capital not paid as a debtor of its own, not inside other debtors", () => {
+    const withShares = {
+      ...CURRENT_BALANCE_SHEET,
+      tradeDebtors: 2000,
+      otherDebtors: 400,
+      calledUpShareCapitalNotPaidInDebtors: 100,
+    };
+    const xhtml = buildSmallCompanyAccounts({ ...SAMPLE_INPUT, balanceSheet: { current: withShares } });
+    expect(xhtml).toContain("Called up share capital not paid");
+    expect(nonFractionValue(xhtml, "core:CalledUpShareCapitalNotPaidCurrentAsset", "e2026")).toBe(100);
+    expect(nonFractionValue(xhtml, "core:OtherDebtors", "e2026")).toBe(400);
+    expect(xhtml).not.toContain("core:CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset");
+    expect(ixbrlStructureProblems(xhtml)).toEqual([]);
+  });
+
+  test("the new concepts are in the FRC taxonomy", () => {
+    const known = loadFrcTaxonomyConcepts();
+    for (const key of ["deferredTaxLiabilities", "deferredTaxChargeTimingDifferences", "calledUpShareCapitalNotPaidCurrentAsset"]) {
       expect(known).toContain(`${CONCEPTS[key].prefix}:${CONCEPTS[key].name}`);
     }
   });
