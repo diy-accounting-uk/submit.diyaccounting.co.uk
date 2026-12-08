@@ -24,6 +24,10 @@ const deleteOrder = [];
 let stackAuthorizerIds = {};
 const describedResourceStackNames = [];
 let stackResourcesFail = false;
+// The types of a stack's resources in DELETE_FAILED, by name, served on the first page, and the
+// time of each delete-stack call.
+let stackFailedResourceTypes = {};
+const deleteStackTimes = [];
 class MockCFClient {
   async send(cmd) {
     const name = cmd.input?.StackName || "";
@@ -46,6 +50,9 @@ class MockCFClient {
       return {
         StackResourceSummaries: [
           ...(page === 0 ? [{ ResourceType: "AWS::ApiGateway::Stage", PhysicalResourceId: "stage1" }] : []),
+          ...(page === 0
+            ? (stackFailedResourceTypes[name] ?? []).map((ResourceType) => ({ ResourceType, ResourceStatus: "DELETE_FAILED" }))
+            : []),
           ...authorizerIds
             .slice(page, page + 1)
             .map((PhysicalResourceId) => ({ ResourceType: "AWS::ApiGatewayV2::Authorizer", PhysicalResourceId })),
@@ -55,6 +62,7 @@ class MockCFClient {
     }
     if (cmd.constructor.name === "DeleteStackCommand") {
       deleteStackCalls.push(cmd.input);
+      deleteStackTimes.push(Date.now());
       deleteOrder.push(`stack:${name}`);
     }
     return {};
@@ -320,6 +328,8 @@ describe("functions/infra/selfDestruct", () => {
     stackAuthorizerIds = {};
     describedResourceStackNames.length = 0;
     stackResourcesFail = false;
+    stackFailedResourceTypes = {};
+    deleteStackTimes.length = 0;
     apiRouteIds = [];
     apiAuthorizerIds = [];
     failingRouteIds = [];
@@ -429,6 +439,62 @@ describe("functions/infra/selfDestruct", () => {
       status: "deleted",
       error: null,
     });
+  });
+
+  it("deletes a stack DELETE_FAILED on HTTP API authorizers only again plainly three times, each at least 30 seconds after the failure, then force deletes it", async () => {
+    stackFailedResourceTypes = { api: ["AWS::ApiGatewayV2::Authorizer", "AWS::ApiGatewayV2::Authorizer"] };
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", ...Array(13).fill("DELETE_FAILED"), "gone"] };
+    vi.useFakeTimers();
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const pending = ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    await vi.runAllTimersAsync();
+    const res = await pending;
+
+    expect(res.statusCode).toBe(200);
+    const apiDeleteIndexes = deleteStackCalls.flatMap((call, index) => (call.StackName === "api" ? [index] : []));
+    expect(apiDeleteIndexes.map((index) => deleteStackCalls[index].DeletionMode ?? null)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      "FORCE_DELETE_STACK",
+    ]);
+    const plainDeleteTimes = apiDeleteIndexes.slice(0, 4).map((index) => deleteStackTimes[index]);
+    for (let retry = 1; retry < plainDeleteTimes.length; retry += 1) {
+      expect(plainDeleteTimes[retry] - plainDeleteTimes[retry - 1]).toBeGreaterThanOrEqual(30000);
+    }
+    expect(JSON.parse(res.body).results.find((r) => r.stackName === "api")).toEqual({ stackName: "api", status: "deleted", error: null });
+  });
+
+  it("needs no force delete when a plain delete again clears a stack DELETE_FAILED on HTTP API authorizers only", async () => {
+    stackFailedResourceTypes = { api: ["AWS::ApiGatewayV2::Authorizer"] };
+    stackStatusScript = {
+      api: ["CREATE_COMPLETE", "CREATE_COMPLETE", ...Array(4).fill("DELETE_FAILED"), "DELETE_IN_PROGRESS", "gone"],
+    };
+    vi.useFakeTimers();
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const pending = ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    await vi.runAllTimersAsync();
+    const res = await pending;
+
+    expect(res.statusCode).toBe(200);
+    expect(deleteStackCalls.filter((call) => call.StackName === "api")).toEqual([{ StackName: "api" }, { StackName: "api" }]);
+  });
+
+  it("force deletes at once a stack DELETE_FAILED on an authorizer and another resource", async () => {
+    stackFailedResourceTypes = { api: ["AWS::ApiGatewayV2::Authorizer", "AWS::Lambda::Permission"] };
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "DELETE_FAILED", "gone"] };
+    vi.useFakeTimers();
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const pending = ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    await vi.runAllTimersAsync();
+    const res = await pending;
+
+    expect(res.statusCode).toBe(200);
+    expect(deleteStackCalls.filter((call) => call.StackName === "api")).toEqual([
+      { StackName: "api" },
+      { StackName: "api", DeletionMode: "FORCE_DELETE_STACK" },
+    ]);
   });
 
   it("records an error and keeps the self-destruct stack when a stack is DELETE_FAILED after the forced delete", async () => {
