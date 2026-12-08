@@ -52,6 +52,22 @@ describe("accounts from a book rolled forward from the year before", () => {
     expect(accounts.priorYearSource).toBe("rolled");
   });
 
+  test("last year's bank interest paid is interest payable in the prior year, as it is in the current year", async () => {
+    const before = await deriveSmallCompanyAccounts(lastYear);
+    const priorYear = rolled.book["diya-gl:priorYear"];
+    const withInterest = {
+      ...rolled.book,
+      "diya-gl:priorYear": { ...priorYear, profitAndLoss: { ...priorYear.profitAndLoss, bankInterestPaid: 500 } },
+    };
+    const accounts = await deriveSmallCompanyAccounts({ book: withInterest, lines: rolled.lines });
+    const prior = accounts.profitAndLoss.priorYear;
+    expect(prior.interestPayable).toBe(500);
+    expect(prior.administrativeExpenses).toBe(before.profitAndLoss.currentYear.administrativeExpenses);
+    expect(prior.operatingProfit).toBe(before.profitAndLoss.currentYear.operatingProfit);
+    expect(prior.profitBeforeTax).toBe(before.profitAndLoss.currentYear.profitBeforeTax - 500);
+    expect(profitAndLossProblems(prior)).toEqual([]);
+  });
+
   test("a book that states no previous year gives no prior-year profit and loss account or employee count", async () => {
     const small = await deriveSmallCompanyAccounts(lastYear);
     const micro = await deriveMicroEntityAccounts(lastYear);

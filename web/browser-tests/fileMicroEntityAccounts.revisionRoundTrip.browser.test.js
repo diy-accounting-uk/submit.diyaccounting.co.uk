@@ -254,6 +254,13 @@ test.describe("Revising micro-entity accounts without a change", () => {
     );
   });
 
+  test("refiles the previous period's average employees as filed", async ({ page }) => {
+    const input = { ...microInput("micro-entity-accounts"), priorAverageNumberOfEmployees: 2 };
+    const { original, revised } = await refileUnchanged(page, input);
+    expect(notesOf(original).priorAverageEmployees).toBe(2);
+    expect(notesOf(revised).priorAverageEmployees).toBe(2);
+  });
+
   test("refiles a dormant company's share note as filed", async ({ page }) => {
     const { original, revised } = await refileUnchanged(page, microInput("micro-entity-accounts-dormant"));
     expect(shareFacts(original).length).toBeGreaterThan(0);

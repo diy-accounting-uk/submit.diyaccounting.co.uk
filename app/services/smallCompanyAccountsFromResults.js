@@ -365,9 +365,10 @@ export function smallCompanyFormat1ProfitAndLossFromResults(results) {
 /**
  * The prior year's Format 1 profit and loss lines, in whole pounds, from the published profit and
  * loss account's column B, which a book stating its previous year fills; undefined for a book that
- * states none. Column B holds the grants inside turnover, so the book's previous-year grants are other
- * operating income and leave turnover; the previous year shows no bank interest apart, so interest
- * payable is 0.
+ * states none. Column B holds the grants inside turnover and the bank interest paid inside
+ * administrative expenses, so, as for the current year, the book's previous-year grants are other
+ * operating income and leave turnover, and its bank interest paid is interest payable and leaves
+ * administrative expenses.
  * @param {Object} results - calculatedResultsFor output with PubBalSht and PubP&L
  * @param {Object} book - the book whose diya-gl:priorYear states the previous year
  */
@@ -381,19 +382,23 @@ export function smallCompanyPriorYearProfitAndLossFromResults(results, book) {
     F49: sheet.B49,
     F50: sheet.B50,
   });
-  const otherOperatingIncome = Math.round(book["diya-gl:priorYear"]?.profitAndLoss?.investmentGrants ?? 0) || 0;
+  const priorProfitAndLoss = book["diya-gl:priorYear"]?.profitAndLoss;
+  const otherOperatingIncome = Math.round(priorProfitAndLoss?.investmentGrants ?? 0) || 0;
+  const interestPayable = Math.round(priorProfitAndLoss?.bankInterestPaid ?? 0) || 0;
   const turnover = published.turnover - otherOperatingIncome;
   const grossProfit = turnover - published.costOfSales;
-  const operatingProfit = grossProfit - published.administrativeExpenses + otherOperatingIncome;
+  const administrativeExpenses = published.administrativeExpenses - interestPayable;
+  const operatingProfit = grossProfit - administrativeExpenses + otherOperatingIncome;
   return {
     ...published,
     turnover,
     grossProfit,
     distributionCosts: 0,
+    administrativeExpenses,
     otherOperatingIncome,
     operatingProfit,
-    interestReceivable: published.profitBeforeTax - operatingProfit,
-    interestPayable: 0,
+    interestReceivable: published.profitBeforeTax - operatingProfit + interestPayable,
+    interestPayable,
   };
 }
 
