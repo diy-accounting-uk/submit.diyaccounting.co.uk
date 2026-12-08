@@ -80,7 +80,7 @@ The wave branches live in `../spreadsheets.diyaccounting.co.uk` as `claude/casca
 
 The workbook-export batch owns no engine file, so it runs beside gaap-assets on another worker; a template change in it lands before GAP6 to GAP8 regenerate the ltd packages.
 
-State: not started (GAP6 built ahead, blizzard f075c9e91, router GREEN; GAP7 stopped as wip)
+State: landed on `claude/cascade-w01` (WB1 to WB3, GAP6 to GAP8); gated with W2 on 946069c29.
 
 **W2** (from W1's gated tip)
 
@@ -90,7 +90,7 @@ State: not started (GAP6 built ahead, blizzard f075c9e91, router GREEN; GAP7 sto
 
 The rows of W1 and W2 share every engine file, so each wave is one batch in sequence.
 
-State: not started (GAP9 stopped as wip on dynamo)
+State: landed and gated 946069c29 (router GREEN: unit 222, calc four products, browser 53, infra); pushed as `claude/cascade-set`, spreadsheets PR #240 (2026-12-08).
 
 ## Waves: root
 
