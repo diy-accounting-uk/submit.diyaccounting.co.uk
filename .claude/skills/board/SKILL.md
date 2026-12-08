@@ -309,9 +309,9 @@ the end) gets a note in `Action`: rename before its next push.
 - End with one line for any open GitHub issue that is referenced from NEXT.md without a
   row of its own (e.g. a standing-drift issue), so the table stays complete without
   inventing rows.
-- No commentary beyond the table, the lists, and that closing line, unless something
-  in the session materially changed an item since the files were last written — then
-  one sentence per such item, after the lists.
+- No commentary beyond the table, the lists, and that closing line, except one sentence for
+  each fix this render made to a file, with its commit. Never write a sentence about a stale
+  fact the render found and left unfixed: fix it first (the next rule), then report the fix.
 - **Keep `NEXT.md` in board order.** Its open items sit under five headings in this
   sequence: `## In flight`, `## Machine-only`, `## Machine-ask`, `## Human-driven`,
   `## Blocked` (each blocked entry naming its blocker, and ordered inside that section by
@@ -352,9 +352,18 @@ the end) gets a note in `Action`: rename before its next push.
   entry), **and move every row whose class changed into its correct section, so the file
   carries the same machine-only / machine-ask / human-driven / blocked sequence the
   table just printed.** A render that shows one order while the file holds another is the
-  failure this rule exists to prevent. Before committing the `NEXT.md` write-back, run `npx vitest run app/unit-tests/nextShape.test.js` and fix the file if it fails. Commit the `NEXT.md`-only change to `main` (the
-  docs exception allows a direct push) and push. Never add rendered status for items that are not on `NEXT.md`; a render
-  reads the plans and never edits them.
+  failure this rule exists to prevent. Before committing the `NEXT.md` write-back, run `npx vitest run app/unit-tests/nextShape.test.js` and fix the file if it fails. Commit the `NEXT.md` and plan changes to `main` (the
+  docs exception allows a direct push) and push.
+- **Fix every stale fact the render finds, in the same write-back.** A render reads every plan,
+  so it is the moment to correct them. A plan task whose evidence shows it landed (its row closed
+  on `NEXT.md`, its code on `main`, its pull request merged) gets its checkbox ticked and the plan's
+  Status line corrected. A plan or a row that names a closed row, a moved or renamed file, an
+  archived plan, a gone branch or a superseded blocker gets the reference corrected. Name the
+  evidence in the commit message: a commit, a file, a run. A stale fact reported as a note for the
+  operator, and not fixed, is the failure this rule exists to prevent (2026-12-09: ISA1 to ISA8
+  stayed unticked in `PLAN_ITSA_APPROVAL.md` after a render saw that they had landed). Pulling a
+  held task onto the board and archiving a plan stay the operator's decisions; the render names
+  them and does not do them.
 
 ## Then `/unblock`
 
