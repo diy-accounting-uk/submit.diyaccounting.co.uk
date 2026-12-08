@@ -41,7 +41,7 @@ const PHASE_4 = [
 // for an id in STUB_ROUTE_FAILS or STUB_AUTHORIZER_FAILS. delete-api logs delete-api with the API id.
 // list-stack-resources answers STUB_STACK_AUTHORIZERS, the physical ids of the stack's own
 // authorizers, and fails when STUB_STACK_RESOURCES_FAIL is set; asked for the DELETE_FAILED
-// resources it logs list-failed and answers STUB_FAILED_TYPES. A plain delete-stack starts the
+// resources it logs list-failed and answers STUB_FAILED_TYPES, or fails when STUB_FAILED_TYPES_FAIL is set. A plain delete-stack starts the
 // stack's polls again; a STUB_FAILED stack ends DELETE_FAILED after each of its first
 // STUB_FAIL_TIMES plain deletes (every one when empty) and is gone after the next.
 const STUB = `#!/bin/bash
@@ -67,7 +67,7 @@ fi
 case "$2" in
   list-stack-resources)
     case "$(flag --query)" in
-      *DELETE_FAILED*) log list-failed "$(flag --stack-name)"; echo "\${STUB_FAILED_TYPES}"; exit 0 ;;
+      *DELETE_FAILED*) log list-failed "$(flag --stack-name)"; [ -n "$STUB_FAILED_TYPES_FAIL" ] && exit 255; echo "\${STUB_FAILED_TYPES}"; exit 0 ;;
     esac
     log list-resources "$(flag --stack-name)"
     [ -n "$STUB_STACK_RESOURCES_FAIL" ] && exit 255
@@ -148,6 +148,7 @@ const runScript = (env = {}) => {
       STUB_STACK_AUTHORIZERS: "",
       STUB_STACK_RESOURCES_FAIL: "",
       STUB_FAILED_TYPES: "",
+      STUB_FAILED_TYPES_FAIL: "",
       STUB_FAIL_TIMES: "",
       DELETE_AUTHORIZER_RETRY_SECONDS: "0.05",
       ...env,
@@ -282,6 +283,24 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
       STUB_FAILED: "ApiStack",
       STUB_FAILED_TYPES: "AWS::ApiGatewayV2::Authorizer\tAWS::Lambda::Permission",
     });
+    expect(status).toBe(0);
+    const apiCalls = calls.filter((call) => call.stack === `${PREFIX}ApiStack` && ["delete", "force-delete"].includes(call.verb));
+    expect(apiCalls.map((call) => call.verb)).toEqual(["delete", "force-delete"]);
+  });
+
+  test("a stack DELETE_FAILED whose resources cannot be listed is force deleted at once", () => {
+    const { status, calls } = runScript({
+      STUB_FAILED: "ApiStack",
+      STUB_FAILED_TYPES: "AWS::ApiGatewayV2::Authorizer",
+      STUB_FAILED_TYPES_FAIL: "1",
+    });
+    expect(status).toBe(0);
+    const apiCalls = calls.filter((call) => call.stack === `${PREFIX}ApiStack` && ["delete", "force-delete"].includes(call.verb));
+    expect(apiCalls.map((call) => call.verb)).toEqual(["delete", "force-delete"]);
+  });
+
+  test("a stack DELETE_FAILED with no failed resource listed is force deleted at once", () => {
+    const { status, calls } = runScript({ STUB_FAILED: "ApiStack", STUB_FAILED_TYPES: "None" });
     expect(status).toBe(0);
     const apiCalls = calls.filter((call) => call.stack === `${PREFIX}ApiStack` && ["delete", "force-delete"].includes(call.verb));
     expect(apiCalls.map((call) => call.verb)).toEqual(["delete", "force-delete"]);

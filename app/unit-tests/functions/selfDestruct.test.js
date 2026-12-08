@@ -497,6 +497,23 @@ describe("functions/infra/selfDestruct", () => {
     ]);
   });
 
+  it("force deletes at once a stack DELETE_FAILED whose resources cannot be listed", async () => {
+    stackResourcesFail = true;
+    stackFailedResourceTypes = { api: ["AWS::ApiGatewayV2::Authorizer"] };
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "DELETE_FAILED", "gone"] };
+    vi.useFakeTimers();
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const pending = ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    await vi.runAllTimersAsync();
+    const res = await pending;
+
+    expect(res.statusCode).toBe(200);
+    expect(deleteStackCalls.filter((call) => call.StackName === "api")).toEqual([
+      { StackName: "api" },
+      { StackName: "api", DeletionMode: "FORCE_DELETE_STACK" },
+    ]);
+  });
+
   it("records an error and keeps the self-destruct stack when a stack is DELETE_FAILED after the forced delete", async () => {
     stackStatusScript = {
       "api": ["CREATE_COMPLETE", "CREATE_COMPLETE", "DELETE_FAILED", "DELETE_IN_PROGRESS", "DELETE_FAILED"],
