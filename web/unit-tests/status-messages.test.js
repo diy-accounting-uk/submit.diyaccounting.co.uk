@@ -76,6 +76,59 @@ describe("failure message", () => {
     expect(document.querySelector("a.status-message-next").textContent).toBe("Connect to HMRC again");
   });
 
+  it("names the VAT number HMRC's sign-in does not hold when the server gives it", async () => {
+    const { showFailure, requestError } = await import("../public/lib/utils/dom-utils.js");
+    showFailure(
+      requestError(
+        { status: 403, url: "/api/v1/hmrc/vat/obligation?vrn=123456789" },
+        { message: "x", responseBody: { code: "CLIENT_OR_AGENT_NOT_AUTHORISED" }, vatNumber: "123456789" },
+        "x",
+      ),
+      "Could not retrieve VAT obligations",
+    );
+    expect(document.querySelector(".status-message-cause").textContent).toMatch(
+      /^The HMRC sign-in you used does not hold VAT number 123456789\./,
+    );
+  });
+
+  it("says this VAT number for a VAT route whose answer names none", async () => {
+    const { showFailure, requestError } = await import("../public/lib/utils/dom-utils.js");
+    showFailure(
+      requestError(
+        { status: 403, url: "/api/v1/hmrc/vat/liability?vrn=1" },
+        { responseBody: { code: "CLIENT_OR_AGENT_NOT_AUTHORISED" } },
+        "x",
+      ),
+      "Could not retrieve VAT liabilities",
+    );
+    expect(document.querySelector(".status-message-cause").textContent).toMatch(
+      /^The HMRC sign-in you used does not hold this VAT number\./,
+    );
+  });
+
+  it("names no VAT for an Income Tax route that HMRC refuses as not authorised", async () => {
+    const { showFailure, requestError } = await import("../public/lib/utils/dom-utils.js");
+    showFailure(
+      requestError(
+        { status: 403, url: "/api/v1/hmrc/itsa/obligations?nino=AA123456A" },
+        { responseBody: { code: "CLIENT_OR_AGENT_NOT_AUTHORISED" } },
+        "x",
+      ),
+      "Could not retrieve obligations",
+    );
+    const cause = document.querySelector(".status-message-cause").textContent;
+    expect(cause).toMatch(/^The HMRC sign-in you used does not hold this taxpayer's records\./);
+    expect(cause).not.toMatch(/VAT/);
+  });
+
+  it("reads the HMRC API of a request from its URL", async () => {
+    const { hmrcApiOfUrl } = await import("../public/lib/utils/dom-utils.js");
+    expect(hmrcApiOfUrl("https://submit.diyaccounting.co.uk/api/v1/hmrc/vat/obligation?vrn=1")).toBe("vat");
+    expect(hmrcApiOfUrl("/api/v1/hmrc/itsa/obligations")).toBe("itsa");
+    expect(hmrcApiOfUrl("/api/v1/pass/campaign")).toBe("");
+    expect(hmrcApiOfUrl(undefined)).toBe("");
+  });
+
   it("words a refusal from any other route without HMRC and links to activities", async () => {
     const { showFailure, requestError } = await import("../public/lib/utils/dom-utils.js");
     showFailure(

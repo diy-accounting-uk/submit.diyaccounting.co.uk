@@ -120,6 +120,7 @@ export function requestError(response, result, fallback) {
   error.status = response?.status;
   error.code = result?.responseBody?.code || result?.code || "";
   error.service = serviceOfUrl(response?.url);
+  error.hmrcApi = hmrcApiOfUrl(response?.url);
   error.vatNumber = result?.vatNumber;
   return error;
 }
@@ -143,6 +144,31 @@ export function serviceOfUrl(url) {
  * not hold the VAT number, and how to put that right.
  * @param {string} [vrn] - the VAT number the request was for
  */
+/**
+ * Which of Submit's HMRC APIs a request went to ("vat", "itsa"), from its URL; "" for any other.
+ * @param {string} [url]
+ */
+export function hmrcApiOfUrl(url) {
+  if (!url) return "";
+  try {
+    const segments = new URL(url, window.location.origin).pathname.split("/");
+    return segments[1] === "api" && segments[2] === "v1" && segments[3] === "hmrc" ? segments[4] || "" : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * What a customer reads when HMRC answers CLIENT_OR_AGENT_NOT_AUTHORISED to a request that is not
+ * about VAT: the HMRC sign-in does not hold the taxpayer's records.
+ */
+function taxpayerNotHeldCause() {
+  return siteText(
+    "widget.failure-hmrc-not-held",
+    "The HMRC sign-in you used does not hold this taxpayer's records. Sign in to HMRC with the Government Gateway user ID of this business. An agent needs the client's authorisation for this Making Tax Digital service first.",
+  );
+}
+
 function vrnNotHeldCause(vrn) {
   return vrn
     ? siteText(
@@ -190,8 +216,9 @@ function failureCause(error) {
     };
   }
   if (status === 403 && hmrc && code === "CLIENT_OR_AGENT_NOT_AUTHORISED") {
+    const vrn = error.vatNumber || error.body?.vatNumber;
     return {
-      cause: vrnNotHeldCause(error.vatNumber || error.body?.vatNumber),
+      cause: vrn || error.hmrcApi === "vat" ? vrnNotHeldCause(vrn) : taxpayerNotHeldCause(),
       next: { label: siteText("widget.connect-hmrc-again", "Connect to HMRC again"), href: window.location.pathname },
     };
   }

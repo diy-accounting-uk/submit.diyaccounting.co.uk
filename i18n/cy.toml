@@ -5153,6 +5153,10 @@ cy = '''Nid oes gan eich cyfrif Bundle sy’n caniatáu hyn.'''
 hash = "4aba8b0a518a"
 cy = '''Ni wnaeth CThEF ganiatáu mynediad at y cofnodion hyn.'''
 
+[strings."widget.failure-hmrc-not-held"]
+hash = "618fdd9ee724"
+cy = '''Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal cofnodion y trethdalwr hwn. Mewngofnodwch i CThEF gyda Dynodydd Defnyddiwr (ID) Porth y Llywodraeth y busnes hwn. Mae angen awdurdodiad y cleient ar gyfer y gwasanaeth Troi Treth yn Ddigidol hwn ar asiant yn gyntaf.'''
+
 [strings."widget.failure-hmrc-not-found"]
 hash = "3847dadc636f"
 cy = '''Nid oes gan CThEF ddim ar gyfer y manylion hyn.'''

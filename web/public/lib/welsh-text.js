@@ -4846,6 +4846,8 @@ window.WELSH_TEXT = {
   "widget.failure-hmrc-expired": "Mae eich cysylltiad â CThEF wedi dod i ben.",
   "widget.failure-hmrc-forbidden": "Ni wnaeth CThEF ganiatáu mynediad at y cofnodion hyn.",
   "widget.failure-hmrc-not-found": "Nid oes gan CThEF ddim ar gyfer y manylion hyn.",
+  "widget.failure-hmrc-not-held":
+    "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal cofnodion y trethdalwr hwn. Mewngofnodwch i CThEF gyda Dynodydd Defnyddiwr (ID) Porth y Llywodraeth y busnes hwn. Mae angen awdurdodiad y cleient ar gyfer y gwasanaeth Troi Treth yn Ddigidol hwn ar asiant yn gyntaf.",
   "widget.failure-hmrc-refused": "Gwrthododd CThEF y cais.",
   "widget.failure-hmrc-server": "Nid oedd CThEF yn gallu cwblhau’r cais.",
   "widget.failure-insolvent": "Ni fydd CThEF yn rhyddhau cofnodion masnachwr y mae’n ei restru fel ansolfent.",
