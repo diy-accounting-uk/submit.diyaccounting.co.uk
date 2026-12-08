@@ -26,6 +26,8 @@
 The operator decisions recorded in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_WAVE_SET_CAIRN.md` ("Operator decisions for the rest of the set") hold for this set too: follow-ons inside a row are built unasked, claims are reworded to what holds, the set PRs, the npm release and the prod deploy are approved ahead after every gate, the proofs' Cognito and SSO steps are approved ahead, changed videos are re-recorded and published, at most two ci sets stand, and machine Welsh ships.
 
 ## Status
+
+From 2026-12-08 09:30Z (operator): a defect a review or a worker finds goes to `NEXT.md` as a row, not into this set. The tasks already sent (cedar's Corporation Tax intangibles fix, blizzard's roll-forward fixes, anvil's test timing, dynamo's merges) finish as briefed.
 Boarded on `NEXT.md` (operator, 2026-12-07): every row carries its `**Wave set**: cascade` label. ENG1 joins W2's gaap-finance batch after GAP11, because it changes the same engine files.
 
 Defined 2026-12-01 (split from cairn); started 2026-12-07 (operator, `/collab-loop cascade`). Work done ahead before that word, kept on the workers' branches: GAP6 (blizzard f075c9e91), ERA1 with era1-rest and era1-fix (indigo fedb2bc5a); GAP7 (blizzard) and GAP9 (dynamo) stopped part-built as wip.
