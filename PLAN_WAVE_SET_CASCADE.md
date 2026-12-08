@@ -41,7 +41,7 @@ Its rows are off `NEXT.md` (operator, 2026-12-01). Each row's brief is in "Row b
 | Repository | Rows | Count |
 |---|---|---|
 | spreadsheets | GAP6, GAP7, GAP8, GAP9, GAP10, GAP11, WB1, WB2, WB3, ENG1 | 10 |
-| submit | ERA1, LPL12, DSF3, DMARC2's submit part, GAP17, GAP18, PII10 | 7 |
+| submit | ERA1, LPL12, DSF3, DMARC2's submit part, GAP17, GAP18 | 6 |
 | root | DMARC1, DMARC2 (with its submit part) | 2 |
 
 **Beside:** CT36 (three prod screenshots and the plan's tick; private repository only, no pull request); PII12c (the "to confirm" items of the private Article 30 record and the security governance set; private repository only).
@@ -57,7 +57,7 @@ Why each row is here and not in cairn:
 | ERA1 | started after the split was asked; the privacy notice already says what a restore does (pii12-fix), so cairn lands without it |
 | GAP17 | not started; needs GAP8 (here); until it lands, Submit refuses a book with a line it cannot file, with a message |
 | GAP18 | not started; needs GAP11 (here) |
-| PII10 | not started; needs every GAP row and GAP17, GAP18 |
+| PII10 | dropped from the set by the operator (2026-12-08); on the board, blocked on the operator's review |
 | PII12c | not started; no pull request |
 | LPL12 | on prod: deploy 47949877777; the prod connector lists `reverse_entry` and `set_statement_balance` |
 | DSF3 | a board row in no set; it rides in this pull request so its fix needs no deploy of its own; its proof is the next ci and prod destroy |
@@ -125,17 +125,9 @@ State: not started (ERA1 built ahead on indigo, 0bd3afcc8: an `{env}-env-erasure
 
 State: pending
 
-**W3** (from W2's gated tip)
+**W3, the look wave** (from W2's gated tip)
 
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
-| gaap-claim | PII10 | Sonnet | the accounts pages, `web/public/guide.html`, the MCP descriptions |
-
-State: pending
-
-**W4, the look wave** (from W3's gated tip)
-
-The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (PII10's claim, both accounts forms and the documents GAP17 and GAP18 fill from a book, the privacy page's restore sentence), `ui-ux-pro-max` on the guide's screenshots of those journeys, and each video whose page changed re-recorded, then published after the prod deploy.
+The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (both accounts forms and the documents GAP17 and GAP18 fill from a book, the privacy page's restore sentence), `ui-ux-pro-max` on the guide's screenshots of those journeys, and each video whose page changed re-recorded, then published after the prod deploy.
 
 State: pending
 
@@ -156,10 +148,10 @@ State: pending
 1. **Spreadsheets first.** Push `claude/cascade-set`, one pull request listing the rows by wave, `/watch`, `/auto-merge` with `--merge`; the release workflow publishes diya-gl to npm.
 2. **Submit W2 to W5** build on that release; the submit set branch passes its gates.
 3. **Root push**, beside the spreadsheets push: push `claude/cascade-set` in `../root.diyaccounting.co.uk`, one pull request, `/watch`, `/auto-merge` with `--merge`; its `deploy.yml` updates the record. Proof: `dig +short TXT _dmarc.diyaccounting.co.uk` answers the new value, and the next Google aggregate report shows Google Workspace and Amazon SES still passing.
-4. **Submit push**, in two pull requests (operator, 2026-12-07): W1 (ERA1, LPL12, DSF3, DMARC2's submit part and their review fixes) goes first as its own pull request from `claude/cascade-w01` once its gates pass, with its ci proofs (ERA1's drill, DMARC2's receipt path) and its prod deploy the same night; W2 to W4 follow as a second pull request from `main` after the spreadsheets release. Read the ci slots, push, one pull request, `/watch`.
-5. **ci proofs** on the one ci set: GAP17 and PII10 (an accounts filing from a book with a provision, a long-term debtor, deferred tax and an intangible asset on the simulator lane, and the claim on ci); GAP18 (a rolled book fills both prior-year columns); ERA1 (`restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent).
+4. **Submit push**, in two pull requests (operator, 2026-12-07): W1 (ERA1, LPL12, DSF3, DMARC2's submit part and their review fixes) goes first as its own pull request from `claude/cascade-w01` once its gates pass, with its ci proofs (ERA1's drill, DMARC2's receipt path) and its prod deploy the same night; W2 and W3 follow as a second pull request from `main` after the spreadsheets release. Read the ci slots, push, one pull request, `/watch`.
+5. **ci proofs** on the one ci set: GAP17 (an accounts filing from a book with a provision, a long-term debtor, deferred tax and an intangible asset on the simulator lane); GAP18 (a rolled book fills both prior-year columns); ERA1 (`restore-drill.yml` on ci with one erased test user dated after the recovery point ends with that user absent).
 6. **`/auto-merge`** with `--merge`; `main`'s deploy is the prod deploy.
-7. **prod proofs:** PII10's claim on prod; CT36's three screenshots of the live pages; the accounts pages fill the new lines from a book.
+7. **prod proofs:** CT36's three screenshots of the live pages; the accounts pages fill the new lines from a book.
 
 ## When the set branch fails
 
@@ -188,7 +180,6 @@ Moved from `NEXT.md` on 2026-12-01, as they stood.
 
 - **GAP18. The accounts carry the prior year's profit and loss and average number of employees.** No prior-year profit and loss is derived from the book (`app/services/smallCompanyAccountsFromResults.js` line 302, and the micro-entity book path the same), and the employees note has no prior figure (`app/services/microEntityAccountsIxbrl.js` line 339, `app/services/smallCompanyAccountsIxbrl.js` line 1169). Do: both book paths take the prior year's profit and loss and employee count from the book (GAP11's field) and, when the book holds none, from the last filed accounts on the register (`app/services/companiesHouseLastAccounts.js`, which maps the newest filed iXBRL's profit and loss and gains the employee count), with a page note that names the source; the request readers take a prior employee count; both employees notes print it on the prior context; Welsh in `i18n/cy.toml`. Meets M11 (Sch 1 para 7; FRS 105 3.7) and S4 (FRS 102 1A.10). Tests: a rolled book fills both prior-year columns; a book with no prior year fills from the last filed accounts; `web/browser-tests/accountsPriorYearFill.browser.test.js` and `app/unit-tests/services/companiesHouseLastAccounts.test.js`; the GAP accounts gates. Unblocks PII10. **Blocked on**: GAP11 released to npm. **Source**: `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 6 G3, M11, S4; operator, 2026-12-01 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: submit. **Wave set**: cascade W2 gaap-filed (submit).
 
-- **PII10. The product states its UK GAAP claim.** When the GAAP evidence register (the plan's section 6, on `main` 2026-12-01: micro-entity 16 of 34 met, small company 5 of 30 met) shows every requirement met, put the claim on the accounts pages, the guide and the MCP descriptions, in the wording of the plan's section 1, with a link to the evidence; Welsh text in `i18n/cy.toml` and `npm run build:welsh`. Tests: the page tests and the Welsh proof. Brief: `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` section 4.3 PII10. **Blocked on**: the rows that close the register's not-met and met-in-part rows (section 6): PII2, PII3, PII4, PII5, PII6, PII7, PII14, PII19, PII20 and GAP2 to GAP18; S1 is met when every S row is. **Source**: `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII10; operator, 2026-11-30 (boarded). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: submit. **Wave set**: cascade W3 gaap-claim (submit).
 
 - **CT36. Record the evidence that the site says which Company Tax Returns Submit files.** The code is on `main` (cairn, PR #919): one list, `CT600_FILES` and `CT600_NOT_FILED` in `app/services/ct600Scope.js`, feeds the `ct600Scope` fold of `web/public/companies-house/fileCompanyTaxReturn.html` (line 40), the guide's `company-tax-return-scope` section (`web/public/guide.html`, between the `generated:ct600-scope` markers, line 5307) and the "Submit does not file" list of `web/public/hmrc-company-tax-return-service-closed.html` (line 150), all through `scripts/build-filing-pages.mjs`; `app/unit-tests/services/ct600Scope.test.js` ties the list to the refusals. What is open is the evidence `PLAN_HMRC_CT_APPROVAL.md` CT36 names: one screenshot of each of the three pages on prod (https://submit.diyaccounting.co.uk/companies-house/fileCompanyTaxReturn.html with the fold open, https://submit.diyaccounting.co.uk/guide.html#company-tax-return-scope, https://submit.diyaccounting.co.uk/hmrc-company-tax-return-service-closed.html), taken with Playwright at 1280 wide, saved in `../private.diyaccounting.co.uk/hmrc/ct/evidence/CT36-scope/` with a `README.md` naming the commit and the date; then tick CT36 in the plan. CT37's release record cites it. Model: Haiku. Repository: private. When: after the prod deploy, with the prod proofs ("The push", step 7).
 - **PII12c. Confirm the items the private records mark "to confirm".** The Article 30 record (`../private.diyaccounting.co.uk/ico/RECORDS_OF_PROCESSING.md`, rows R1 to R12) and the security governance set (`engineering/security-governance/`, private fc84a35) mark what the code and the privacy notice do not show: the transfer mechanisms of Google, Microsoft, Stripe, GA4 and Microsoft UET; PayPal's role for donations; the lawful basis of the filing-fee card check and of backups; the whole Income Tax (MTD) row; the storage region of saved books and of the submit-backup account; the support mailbox provider, its region and retention; ipify.org and ipapi.co; the domain registrar and renewals; the IAM Identity Center users. Read each from the vendor's published terms, the AWS account (read-only) or the mail mirror, and write it in; a fact only the operator holds goes to OPII12. **Source**: PII12 (QY-02c, QY-04), 2026-12-01. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files here, 2 in private. **Repository**: private. **Wave set**: cascade beside.
