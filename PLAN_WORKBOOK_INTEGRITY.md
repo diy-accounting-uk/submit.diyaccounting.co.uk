@@ -13,7 +13,7 @@
 
 ## Status
 
-Defined 2026-12-07. Held off the board: no task goes on `NEXT.md` or into a wave set until the operator says so, probably after cascade. Not reviewed by `/plan-review-loop` yet. Carried by wave set crystal (`WAVE_SET_CRYSTAL.md`, defined 2026-12-08, held until the operator says start).
+Defined 2026-12-07. Its tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Not reviewed by `/plan-review-loop` yet; crystal's "Before wave 1" runs that review first.
 
 ## Why the issues come back
 
