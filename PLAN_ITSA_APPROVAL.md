@@ -11,10 +11,7 @@ forms on prod. It also carries the Income Tax account view from HMRC's Self Asse
 API (ISA1 to ISA8).
 
 Status (2026-11-26): IA5 to IA10 and UH1 to UH3 are open, and each waits on HMRC's early-2027
-update on 2027-28 production access. ISA1 to ISA5 and ISA7 can start now (the sandbox application
-holds Self Assessment Accounts (MTD) 4.0 since 2026-11-30); ISA6 follows
-`PLAN_VAT_PAYMENTS.md` PAY4 and ISA8 follows ISA7. The ISA pages reach prod with UH3. The ISA, IAX and IP rows are
-on `NEXT.md` (operator, 2026-11-30); IA5 to IA10 and UH1 to UH3 stay here until HMRC's update.
+update on 2027-28 production access. ISA1 to ISA7 landed with cairn (PR #919, 0f481d0ff) and ISA8 with cinder (3afd15f04). The ISA pages reach prod with UH3. IA5 to IA10 and UH1 to UH3 stay here until HMRC's update.
 
 ## Operator assertions (verbatim)
 
@@ -427,7 +424,7 @@ the UTR. ISA6 is that follow-on:
 
 ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 use.
 
-- [ ] **ISA1. The simulator routes for the account reads.** A new route file
+- [x] **ISA1. The simulator routes for the account reads.** A new route file
   `app/http-simulator/routes/itsa-accounts.js` and scenarios
   `app/http-simulator/scenarios/itsa-accounts.js`, registered with one import and one call in
   `app/http-simulator/server.js`, as `itsa-tax-liability-adjustments.js` is. The routes are the
@@ -438,7 +435,7 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
   `npm run bundle` first in a worktree; `npx vitest run` on the simulator's tests; `npx eslint`
   and `npx prettier --check` on each changed file. **Owner**: Claude Code. **Model**: Sonnet.
   **Size**: ~4 files.
-- [ ] **ISA2. The read handlers, routes and activity.** Six handlers in `app/functions/hmrc/`,
+- [x] **ISA2. The read handlers, routes and activity.** Six handlers in `app/functions/hmrc/`,
   each an ingest and worker pair copied from `hmrcItsaTaxLiabilityAdjustmentsGet.js` with
   `HMRC_API_VERSION = "4.0"`:
 
@@ -467,7 +464,7 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
   `npx vitest run` on the new tests; `npx eslint` and `npx prettier --check` on each changed
   file; `npm test` before the batch lands. **Owner**: Claude Code. **Model**: Sonnet. **Size**:
   ~22 files.
-- [ ] **ISA3. The stack, the names and the async tables.** A new
+- [x] **ISA3. The stack, the names and the async tables.** A new
   `infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaAccountsStack.java` with its names
   in `names/HmrcItsaAccountsNames.java`, copied from `HmrcItsaPropertyStack` and
   `HmrcItsaPropertyNames`: the six pairs, their queues, log groups, the fraud header check queue
@@ -484,7 +481,7 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
   env deploy makes the tables before the app deploy reads them. **Gates**: `./mvnw clean verify`;
   `npx vitest run app/unit-tests/scripts/deleteDeploymentStacks.test.js`. **Owner**: Claude Code.
   **Model**: Sonnet. **Size**: ~14 files.
-- [ ] **ISA4. The account page.** `web/public/hmrc/itsa/account.html` and `account.page.js`
+- [x] **ISA4. The account page.** `web/public/hmrc/itsa/account.html` and `account.page.js`
   (new), on the model of `vatLiabilities.page.js`, linked from `web/public/hmrc/itsa/dashboard.html`
   as a "Your Income Tax account" step. It takes the NINO (carried) and a date range (default the
   current and last tax year), signs in to HMRC when no grant is held, and shows in this order:
@@ -512,7 +509,7 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
   test` on the new browser test; `npx eslint` and `npx prettier --check` on each changed file;
   `npm test` before the batch lands. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~7
   files.
-- [ ] **ISA5. The account page for a practice's client.** On `web/public/practice.js`, a client
+- [x] **ISA5. The account page for a practice's client.** On `web/public/practice.js`, a client
   whose `MTD-IT` authorisation is active gets a "View Income Tax account" link. The link opens
   `account.html` with the client's NINO and the practice's HMRC grant (`__hmrcGrantId`, sent as
   `x-mcp-hmrc-grant`). A 403 `CLIENT_OR_AGENT_NOT_AUTHORISED` shows "Only your client's main
@@ -520,7 +517,7 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
   browser test for the link, a main agent's view and the supporting agent's 403. The link shows
   only where `practice` is listed, so prod gets it with UH1. **Gates**: as ISA4. **Owner**:
   Claude Code. **Model**: Sonnet. **Size**: ~4 files.
-- [ ] **ISA6. The ways-to-pay panel for Self Assessment.** PAY1's client and PAY3's widget take
+- [x] **ISA6. The ways-to-pay panel for Self Assessment.** PAY1's client and PAY3's widget take
   `taxRegime` and `reference` (see "How the account view uses the ways-to-pay panel"). Two
   routes, `POST /api/v1/hmrc/itsa/payment` and `GET /api/v1/hmrc/itsa/payment/{clientJourneyId}`,
   in the stack ISA3 made, storing journeys in PAY2's journey table with the regime on each
@@ -532,7 +529,7 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
   tests for each payment state; the simulator's make-payment route (PAY1) answers
   `SelfAssessment`. **Gates**: as ISA2, and `./mvnw clean verify`. **Owner**: Claude Code.
   **Model**: Sonnet. **Size**: ~12 files.
-- [ ] **ISA7. The proofs on the simulator, the proxy and ci.** A behaviour suite
+- [x] **ISA7. The proofs on the simulator, the proxy and ci.** A behaviour suite
   `behaviour-tests/itsaAccount.behaviour.test.js` with its Playwright project in
   `playwright.config.js` and the npm scripts `test:itsaAccountBehaviour` with `-simulator`,
   `-proxy`, `-ci` and `-prod` variants, as `getVatLiabilitiesBehaviour` has. It opens the
@@ -542,7 +539,7 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
   or `.claude/skills/new-cloud-session/new-cloud-session.sh creds <codename>` on a cloud worker),
   then on ci. The suite joins the ITSA suites that IA5 runs. **Gates**: the behaviour suites
   named. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files.
-- [ ] **ISA8. The application evidence for the API.** In
+- [x] **ISA8. The application evidence for the API.** In
   `../private.diyaccounting.co.uk/hmrc/itsa/`: `ITSA_PRODUCTION_APPROVALS_CHECKLIST.md` and
   `evidence/README.md` gain the API, its six reads, the data items the page shows and the ISA7
   run; `DRAFT_EMAIL_ITSA_RECOGNITION.md` lists the API among the requested ones and names the data
