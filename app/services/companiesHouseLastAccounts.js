@@ -35,7 +35,8 @@ function withBothTotals(balanceSheet) {
  * only the year the document was made up to. A document whose figures do not hold together throws.
  * @param {string} document - the iXBRL text
  * @returns {{companyNumber: string, regime: "micro"|"small", period: {start: string, end: string}, approvalDate: string|null,
- *   balanceSheet: object, profitAndLoss: {format: number, figures: object}|null, filleted: boolean, dormant: boolean}}
+ *   balanceSheet: object, profitAndLoss: {format: number, figures: object}|null, filleted: boolean, dormant: boolean,
+ *   averageEmployees: number|null}}
  * @throws {IxbrlError}
  */
 export function mapLastAccounts(document) {
@@ -49,6 +50,7 @@ export function mapLastAccounts(document) {
     profitAndLoss: mapped.profitAndLoss ? { format: mapped.profitAndLoss.format, figures: mapped.profitAndLoss.currentYear } : null,
     filleted: mapped.filleted,
     dormant: mapped.dormant,
+    averageEmployees: mapped.averageEmployees ?? null,
   };
 }
 

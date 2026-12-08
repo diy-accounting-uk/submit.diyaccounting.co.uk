@@ -95,7 +95,7 @@ for (const relativePath of PAGES) {
       const numberIds = await page.evaluate(() =>
         Array.from(document.querySelectorAll('input[type="number"]'))
           .map((input) => input.id)
-          .filter((id) => !/^(averageEmployees|totalNumberOfIssuedShares)$/.test(id)),
+          .filter((id) => !/^(averageEmployees|averageEmployeesPriorYear|totalNumberOfIssuedShares)$/.test(id)),
       );
       expect(numberIds).toEqual([]);
     });

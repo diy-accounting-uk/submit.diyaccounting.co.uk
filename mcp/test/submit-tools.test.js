@@ -887,6 +887,20 @@ describe("submit-tools", () => {
       expect(body.balanceSheet.currentYear.capitalAndReserves).toBe(4000);
     });
 
+    it("posts the previous period's employee count when the figures give one, and leaves it out when they do not", async () => {
+      const mockFetch = vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse(200, RENDER_MICRO_ENTITY_ACCOUNTS_RESPONSE))
+        .mockResolvedValueOnce(jsonResponse(200, RENDER_MICRO_ENTITY_ACCOUNTS_RESPONSE));
+      vi.stubGlobal("fetch", mockFetch);
+
+      await renderMicroEntityAccounts(session, { ...ACCOUNTS_PARAMS, priorAverageEmployees: 1 });
+      await renderMicroEntityAccounts(session, ACCOUNTS_PARAMS);
+
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body).priorAverageEmployees).toBe(1);
+      expect(JSON.parse(mockFetch.mock.calls[1][1].body)).not.toHaveProperty("priorAverageEmployees");
+    });
+
     it("refuses when a statement is not accepted", async () => {
       const params = { ...ACCOUNTS_PARAMS, statementsAccepted: { ...ACCOUNTS_PARAMS.statementsAccepted, microEntityProvisions: false } };
       await expect(renderMicroEntityAccounts(session, params)).rejects.toThrow("microEntityProvisions");
@@ -1072,7 +1086,12 @@ describe("submit-tools", () => {
       nonCompliance: "The original accounts left out a supplier invoice.",
       amendments: "Creditors falling due within one year rise by £240.",
     };
-    const OPTIONAL_FIELDS = { registeredOffice: REGISTERED_OFFICE, accountantsReport: ACCOUNTANTS_REPORT, revision: REVISION };
+    const OPTIONAL_FIELDS = {
+      registeredOffice: REGISTERED_OFFICE,
+      accountantsReport: ACCOUNTANTS_REPORT,
+      revision: REVISION,
+      priorAverageEmployees: 1,
+    };
     const LANGUAGE_AND_ADVANCES = {
       documentLanguage: "cy",
       directorsAdvances: [

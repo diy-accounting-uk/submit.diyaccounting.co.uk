@@ -1505,6 +1505,7 @@
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The accounting period's end date, YYYY-MM-DD</td></tr>
             <tr><td><code>balanceSheet</code></td><td>object</td><td>yes</td><td>The FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them</td></tr>
             <tr><td><code>averageEmployees</code></td><td>number</td><td>yes</td><td>The average number of employees in the period</td></tr>
+            <tr><td><code>priorAverageEmployees</code></td><td>number</td><td>no</td><td>The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees</td></tr>
             <tr><td><code>director</code></td><td>object</td><td>yes</td><td>The signing director and the date the accounts were approved</td></tr>
             <tr><td><code>statementsAccepted</code></td><td>object</td><td>yes</td><td>Every micro-entity exemption statement, confirmed true by the user before filing</td></tr>
           </tbody>
@@ -2011,6 +2012,10 @@
       &quot;type&quot;: &quot;number&quot;,
       &quot;description&quot;: &quot;The average number of employees in the period&quot;
     },
+    &quot;priorAverageEmployees&quot;: {
+      &quot;description&quot;: &quot;The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees&quot;,
+      &quot;type&quot;: &quot;number&quot;
+    },
     &quot;director&quot;: {
       &quot;type&quot;: &quot;object&quot;,
       &quot;properties&quot;: {
@@ -2083,6 +2088,7 @@
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The accounting period's end date, YYYY-MM-DD</td></tr>
             <tr><td><code>averageEmployees</code></td><td>number</td><td>yes</td><td>The average number of employees in the period</td></tr>
+            <tr><td><code>priorAverageEmployees</code></td><td>number</td><td>no</td><td>The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees</td></tr>
             <tr><td><code>director</code></td><td>object</td><td>yes</td><td>The signing director and the date the accounts were approved</td></tr>
             <tr><td><code>statementsAccepted</code></td><td>object</td><td>yes</td><td>Every small-company statement, confirmed true by the user before filing</td></tr>
             <tr><td><code>smallCompany</code></td><td>object</td><td>yes</td><td>The figures and notes, as derive_small_company_accounts answers them plus principalActivity and accountingPolicies</td></tr>
@@ -2195,6 +2201,10 @@
     &quot;averageEmployees&quot;: {
       &quot;type&quot;: &quot;number&quot;,
       &quot;description&quot;: &quot;The average number of employees in the period&quot;
+    },
+    &quot;priorAverageEmployees&quot;: {
+      &quot;description&quot;: &quot;The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees&quot;,
+      &quot;type&quot;: &quot;number&quot;
     },
     &quot;director&quot;: {
       &quot;type&quot;: &quot;object&quot;,
@@ -3838,6 +3848,7 @@
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The accounting period's end date, YYYY-MM-DD</td></tr>
             <tr><td><code>balanceSheet</code></td><td>object</td><td>yes</td><td>The FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them</td></tr>
             <tr><td><code>averageEmployees</code></td><td>number</td><td>yes</td><td>The average number of employees in the period</td></tr>
+            <tr><td><code>priorAverageEmployees</code></td><td>number</td><td>no</td><td>The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees</td></tr>
             <tr><td><code>director</code></td><td>object</td><td>yes</td><td>The signing director and the date the accounts were approved</td></tr>
             <tr><td><code>statementsAccepted</code></td><td>object</td><td>yes</td><td>Every micro-entity exemption statement, confirmed true by the user before filing</td></tr>
             <tr><td><code>clientId</code></td><td>string</td><td>no</td><td>A practice client's id, to resolve companyNumber from the client row instead</td></tr>
@@ -4346,6 +4357,10 @@
       &quot;type&quot;: &quot;number&quot;,
       &quot;description&quot;: &quot;The average number of employees in the period&quot;
     },
+    &quot;priorAverageEmployees&quot;: {
+      &quot;description&quot;: &quot;The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees&quot;,
+      &quot;type&quot;: &quot;number&quot;
+    },
     &quot;director&quot;: {
       &quot;type&quot;: &quot;object&quot;,
       &quot;properties&quot;: {
@@ -4426,6 +4441,7 @@
             <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The accounting period's start date, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The accounting period's end date, YYYY-MM-DD</td></tr>
             <tr><td><code>averageEmployees</code></td><td>number</td><td>yes</td><td>The average number of employees in the period</td></tr>
+            <tr><td><code>priorAverageEmployees</code></td><td>number</td><td>no</td><td>The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees</td></tr>
             <tr><td><code>director</code></td><td>object</td><td>yes</td><td>The signing director and the date the accounts were approved</td></tr>
             <tr><td><code>statementsAccepted</code></td><td>object</td><td>yes</td><td>Every small-company statement, confirmed true by the user before filing</td></tr>
             <tr><td><code>smallCompany</code></td><td>object</td><td>yes</td><td>The figures and notes, as derive_small_company_accounts answers them plus principalActivity and accountingPolicies</td></tr>
@@ -4540,6 +4556,10 @@
     &quot;averageEmployees&quot;: {
       &quot;type&quot;: &quot;number&quot;,
       &quot;description&quot;: &quot;The average number of employees in the period&quot;
+    },
+    &quot;priorAverageEmployees&quot;: {
+      &quot;description&quot;: &quot;The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees&quot;,
+      &quot;type&quot;: &quot;number&quot;
     },
     &quot;director&quot;: {
       &quot;type&quot;: &quot;object&quot;,

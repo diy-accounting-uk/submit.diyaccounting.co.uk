@@ -140,6 +140,7 @@ export const WELSH_ACCOUNTS_TEXT = {
     "Mae’r datganiadau ariannol hyn wedi eu paratoi yn unol ag FRS 105, y Safon Adrodd Ariannol sy’n gymwys i’r Drefn Micro-endidau.",
   "Employees": "Gweithwyr",
   "The average number of employees during the {span} was {count}.": "Nifer cyfartalog y gweithwyr yn ystod y {span} oedd {count}.",
+  "The average number of employees in the previous period was {count}.": "Nifer cyfartalog y gweithwyr yn y cyfnod blaenorol oedd {count}.",
   "The company has not traded during the year or the preceding financial period. During this time the company received no income and incurred no expenditure and therefore no profit and loss account is presented.":
     "Nid yw’r cwmni wedi masnachu yn ystod y flwyddyn na’r cyfnod ariannol blaenorol. Yn ystod yr amser hwn ni chafodd y cwmni unrhyw incwm ac ni aeth i unrhyw wariant, ac felly nid oes cyfrif elw a cholled yn cael ei gyflwyno.",
   "Allotted, called up and fully paid: {shares} {kind} {noun} of £{nominal} each.":

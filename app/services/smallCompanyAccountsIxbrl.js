@@ -23,6 +23,7 @@ import {
   previousDay,
   periodEndedPhrase,
   periodSpanWord,
+  employeesNote,
   renderStatement,
   renderFixedFact,
   renderTextFact,
@@ -809,6 +810,19 @@ function debtorsNoteTable({ balanceSheetYears, balanceSheetRefs, columns }) {
   });
 }
 
+// The prior-year contexts a small company set needs. The fixed asset notes' opening balances sit at the
+// prior balance sheet date. A filleted set has no profit and loss account, so its prior year duration
+// carries only the tax note's dimensioned fact, unless the employees note states the prior year's count.
+function contextOptionsOf(input, { showsTaxNote, notesAtPriorInstant }) {
+  const hasPriorEmployees = input.priorAverageNumberOfEmployees !== undefined;
+  const priorProfitAndLoss = Boolean(input.profitAndLoss.prior);
+  return {
+    includePriorInstant: Boolean(input.balanceSheet.prior) || notesAtPriorInstant,
+    includePriorPeriod: (priorProfitAndLoss && (!input.filleted || showsTaxNote)) || hasPriorEmployees,
+    priorPeriodFactsAreDimensioned: Boolean(input.filleted) && !hasPriorEmployees,
+  };
+}
+
 // The profit and loss tax charge is the current tax of the period and the deferred tax charge.
 function taxNoteShown(input) {
   const deferredTaxCharge = input.deferredTaxCharge ?? {};
@@ -1160,13 +1174,7 @@ export function buildSmallCompanyAccounts(request) {
     refs,
     entityIdentifierXml,
     periodXml,
-  } = buildContexts(input, {
-    // The fixed asset note's opening balances sit at the prior balance sheet date.
-    includePriorInstant: Boolean(priorBalanceSheet) || hasFixedAssetNote || hasIntangibleNote,
-    includePriorPeriod: Boolean(priorProfitAndLoss) && (!input.filleted || showsTaxNote),
-    // A filleted set has no profit and loss account, so its prior year duration carries only the tax note's dimensioned fact.
-    priorPeriodFactsAreDimensioned: Boolean(input.filleted),
-  });
+  } = buildContexts(input, contextOptionsOf(input, { showsTaxNote, notesAtPriorInstant: hasFixedAssetNote || hasIntangibleNote }));
   const additionalContexts = [];
   const hiddenFacts = [];
 
@@ -1288,13 +1296,7 @@ export function buildSmallCompanyAccounts(request) {
       { entityIdentifierXml, periodXml, additionalContexts },
     ),
     accountingPoliciesNote({ input, refs }),
-    {
-      title: accountsText("Employees"),
-      html: `<p>${accountsText("The average number of employees during the {span} was {count}.", {
-        span: escapeXmlText(periodSpanWord(input.periodStart, input.periodEnd)),
-        count: `<ix:nonFraction name="${qname(CONCEPTS.averageNumberEmployeesDuringPeriod)}" contextRef="${refs.current}" unitRef="pure" decimals="0" format="${NUMBER_FORMAT}">${formatMonetary(input.averageNumberOfEmployees)}</ix:nonFraction>`,
-      })}</p>`,
-    },
+    employeesNote(input, refs),
   ];
   if (input.controllingParty) {
     notes.push(controllingPartyNote({ controllingParty: input.controllingParty, contextRef: controllingPartyContextRef }));

@@ -11,7 +11,8 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
-import { addDays, registerCompany, registerDates } from "@app/http-simulator/fixtures/register.js";
+import JSZip from "jszip";
+import { addDays, registerCompany, registerDates, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const SCREENSHOT_DIR = path.join(process.cwd(), "target/screenshots/accounts-prior-year");
@@ -71,6 +72,7 @@ const MICRO_ACCOUNTS = {
   profitAndLoss: null,
   filleted: false,
   dormant: false,
+  averageEmployees: 2,
 };
 
 const SMALL_ACCOUNTS = {
@@ -99,6 +101,7 @@ const SMALL_ACCOUNTS = {
   },
   filleted: false,
   dormant: false,
+  averageEmployees: 4,
 };
 
 // Another software's accounts that hold a revaluation reserve the micro-entity form has no line for.
@@ -109,6 +112,17 @@ const RESERVES_ACCOUNTS = {
 
 // The missed year's company filed the accounts of the year before last and nothing since.
 const EARLIER_MICRO_ACCOUNTS = { ...MICRO_ACCOUNTS, period: { start: DATES.earlier.start, end: DATES.earlier.end } };
+
+// The company of the precision-code-ltd fixture book, here with last filed accounts that end the day
+// before the book's year starts.
+const BOOK_COMPANY = REGISTER_COMPANY_NUMBERS[6];
+const BOOK_COMPANY_FILED = { ...SMALL_ACCOUNTS, period: { start: "2024-04-01", end: "2025-03-31" }, approvalDate: "2025-09-01" };
+const BOOK_COMPANY_LAST_ACCOUNTS = {
+  companyNumber: BOOK_COMPANY,
+  outcome: "mapped",
+  set: { transactionId: `TX${BOOK_COMPANY}`, madeUpDate: "2025-03-31", filedOn: "2025-10-01", paperFiled: false },
+  accounts: BOOK_COMPANY_FILED,
+};
 
 const COMPANIES = {
   "00000001": {
@@ -212,8 +226,9 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
       await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("9900");
       await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("10000");
       await expect(page.locator("#currentFixedAssets")).toHaveValue("0");
+      await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("2");
       await expect(page.locator("#priorYearNote")).toContainText(
-        `7 prior-year figures are filled in from the company's last accounts, made up to ${longDate(DATES.filed.end)} and approved on ${longDate(DATES.filed.approvedOn)}.`,
+        `8 prior-year figures are filled in from the company's last accounts, made up to ${longDate(DATES.filed.end)} and approved on ${longDate(DATES.filed.approvedOn)}.`,
       );
       await expect(page.locator("#priorYearNote")).toContainText(
         "Left at 0, with no figure in those accounts: Called up share capital not paid",
@@ -231,6 +246,7 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
       await expect(page.locator("#priorCashAtBank")).toHaveValue("9000");
       await expect(page.locator("#priorTurnover")).toHaveValue("60000");
       await expect(page.locator("#priorTax")).toHaveValue("1000");
+      await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("4");
       await expect(page.locator("#priorYearNote")).toContainText(
         `made up to ${longDate(DATES.filed.end)} and approved on ${longDate(SMALL_ACCOUNTS.approvalDate)}`,
       );
@@ -265,6 +281,36 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
       await shoot(page, "paper-note");
     });
   }
+
+  test("a book that states no previous year keeps the profit and loss account and employee count from the last filed accounts, and names them", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    await page.route(`**/api/v1/companies-house/company/${BOOK_COMPANY}`, (route) => json(route, 200, profile(BOOK_COMPANY, "2025-04-01")));
+    await page.route(`**/api/v1/companies-house/company/${BOOK_COMPANY}/last-accounts`, (route) =>
+      json(route, 200, BOOK_COMPANY_LAST_ACCOUNTS),
+    );
+    await lookUp(page, "fileSmallCompanyAccounts", BOOK_COMPANY);
+    await expect(page.locator("#priorTurnover")).toHaveValue("60000");
+    const zip = new JSZip();
+    for (const file of ["book.toml", "lines.jsonl"]) {
+      zip.file(file, fs.readFileSync(path.join(process.cwd(), "fixtures/diya-gl/precision-code-ltd", file)));
+    }
+    await page.locator("#booksImportFile").setInputFiles({
+      name: "precision-code.diya-gl.zip",
+      mimeType: "application/zip",
+      buffer: await zip.generateAsync({ type: "nodebuffer" }),
+    });
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText("The prior year's balance sheet is filled from the book's opening balances.", { timeout: 60_000 });
+    await expect(status).toContainText("These keep the figures from the accounts filed at Companies House: Turnover; Cost of sales;");
+    await expect(status).toContainText("Average number of employees in the previous period.");
+    await expect(page.locator("#priorStocks")).toHaveValue("10000");
+    await expect(page.locator("#priorTurnover")).toHaveValue("60000");
+    await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("31000");
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("4");
+    await shoot(page, "small-company-book-keeps-filed");
+  });
 
   test("a company with no accounts leaves the prior year at 0 with a note that says why", async ({ page }) => {
     await serveSite(page);

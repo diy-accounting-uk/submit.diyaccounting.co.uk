@@ -13,7 +13,7 @@
 
 import { smallCompanyProfitAndLossFromPublishedAccount } from "./ct600Figures.js";
 import { accountsFacts } from "@diy-accounting-uk/diya-gl/dist/app/lib/accounts-facts.js";
-import { directorsAdvancesFrom, factValues, unbalancedPublishedBalanceSheet } from "./microEntityAccountsFromResults.js";
+import { directorsAdvancesFrom, factValues, priorYearOfBook, unbalancedPublishedBalanceSheet } from "./microEntityAccountsFromResults.js";
 
 const BALANCE_TOLERANCE = 0.005;
 
@@ -363,6 +363,41 @@ export function smallCompanyFormat1ProfitAndLossFromResults(results) {
 }
 
 /**
+ * The prior year's Format 1 profit and loss lines, in whole pounds, from the published profit and
+ * loss account's column B, which a book stating its previous year fills; undefined for a book that
+ * states none. Column B holds the grants inside turnover, so the book's previous-year grants are other
+ * operating income and leave turnover; the previous year shows no bank interest apart, so interest
+ * payable is 0.
+ * @param {Object} results - calculatedResultsFor output with PubBalSht and PubP&L
+ * @param {Object} book - the book whose diya-gl:priorYear states the previous year
+ */
+export function smallCompanyPriorYearProfitAndLossFromResults(results, book) {
+  if (!accountsFacts(results).priorYear) return undefined;
+  const sheet = results["PubP&L"];
+  const published = smallCompanyProfitAndLossFromPublishedAccount({
+    F9: sheet.B9,
+    F16: sheet.B16,
+    F44: sheet.B44,
+    F49: sheet.B49,
+    F50: sheet.B50,
+  });
+  const otherOperatingIncome = Math.round(book["diya-gl:priorYear"]?.profitAndLoss?.investmentGrants ?? 0) || 0;
+  const turnover = published.turnover - otherOperatingIncome;
+  const grossProfit = turnover - published.costOfSales;
+  const operatingProfit = grossProfit - published.administrativeExpenses + otherOperatingIncome;
+  return {
+    ...published,
+    turnover,
+    grossProfit,
+    distributionCosts: 0,
+    otherOperatingIncome,
+    operatingProfit,
+    interestReceivable: published.profitBeforeTax - operatingProfit,
+    interestPayable: 0,
+  };
+}
+
+/**
  * The Format 2 profit and loss lines (by nature), in whole pounds, from the engine's monthly and
  * published profit and loss sheets. Turnover, operating profit, profit before tax and tax are
  * rounded from the published figures; the cost lines are rounded from the monthly sheet and the
@@ -475,6 +510,13 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
   return { notes, pageNotes };
 }
 
+function priorYearProfitAndLossNote(supplied, fromBook) {
+  if (supplied) return "The prior year's profit and loss account is the one supplied with the request.";
+  if (fromBook)
+    return "The prior year's profit and loss account is the book's previous year, in Format 1; give the Format 2 comparatives by hand.";
+  return "The book states no previous year: supply the prior-year profit and loss account when the company has one, or leave it out.";
+}
+
 /**
  * The figures a small company accounts filing takes, from a loaded Company book and its
  * calculated results. Pure, so the browser's books bundle runs it too.
@@ -482,7 +524,7 @@ export function scheduleOneNotesFromRegisters(book, currentYear, periodStart, pe
  * @param {Object} results - calculatedResultsFor output
  * @param {Object} scenario - diyaGlToScenario output
  * @param {Object} [options]
- * @param {Object} [options.priorYearProfitAndLoss]
+ * @param {Object} [options.priorYearProfitAndLoss] - the prior year's lines, in place of the book's previous year
  * @param {boolean} [options.requireDirectorsNote] - true (the default) throws when the book owes the company a director's loan and names no director; false leaves the note out
  */
 export function smallCompanyAccountsFromResults(book, results, scenario, { priorYearProfitAndLoss, requireDirectorsNote = true } = {}) {
@@ -499,6 +541,8 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
     roundSmallCompanyBalanceSheet(prior),
   );
   const profitAndLoss = smallCompanyFormat1ProfitAndLossFromResults(results);
+  const bookPriorYearProfitAndLoss = priorYearProfitAndLoss ? undefined : smallCompanyPriorYearProfitAndLossFromResults(results, book);
+  const priorProfitAndLoss = priorYearProfitAndLoss ?? bookPriorYearProfitAndLoss;
   const fixedAssetNote = fixedAssetNoteFromPublishedNotes(results.PubNotes);
   const intangibleAssetNote = intangibleAssetNoteFromResults(results);
   const deferredTaxCharge = Math.round(results.TrialBalance?.[DEFERRED_TAX_CHARGE_CELL] ?? 0) || 0;
@@ -512,9 +556,7 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
     "The interest line is profit before tax less operating profit, so every profit and loss subtotal holds after rounding.",
     "Other operating income is the book's grants received, out of turnover, and interest payable its bank interest paid, out of administrative expenses. Distribution costs are 0: the book holds its selling and delivery costs, and any loan interest coded to legal and professional fees, in administrative expenses. Move an amount onto its own line when the company shows it apart.",
     "The average number of employees is the count of the book's employees table; confirm it before filing.",
-    priorYearProfitAndLoss
-      ? "The prior year's profit and loss account is the one supplied with the request; the book publishes none."
-      : "The book publishes no prior-year profit and loss account: supply the comparatives when the company has them, or leave them out.",
+    priorYearProfitAndLossNote(priorYearProfitAndLoss, bookPriorYearProfitAndLoss),
     "The principal activity and the accounting policies text are typed on the page; the book holds neither.",
   ];
   if (currentYear.amountsOwedByDirectors > 0 || priorYear.amountsOwedByDirectors > 0)
@@ -535,10 +577,11 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
     periodEnd,
     priorBalanceSheetDate: dayBefore(periodStart),
     averageNumberOfEmployees: (book.employees ?? []).length,
+    ...priorYearOfBook(book),
     directors: (book.directors ?? []).map((director) => director.name).filter(Boolean),
     directorName: book.directors?.[0]?.name ?? null,
     ...directorsAdvancesFrom(currentYear, priorYear, book.directors?.[0]?.name, { requireNote: requireDirectorsNote }),
-    profitAndLoss: { currentYear: profitAndLoss, ...(priorYearProfitAndLoss ? { priorYear: priorYearProfitAndLoss } : {}) },
+    profitAndLoss: { currentYear: profitAndLoss, ...(priorProfitAndLoss ? { priorYear: priorProfitAndLoss } : {}) },
     profitAndLossFormat2: { currentYear: smallCompanyFormat2ProfitAndLossFromResults(results) },
     balanceSheet: { currentYear, priorYear },
     fixedAssetNote,

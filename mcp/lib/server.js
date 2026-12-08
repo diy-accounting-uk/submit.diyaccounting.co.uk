@@ -266,6 +266,12 @@ const accountsFilingInputSchema = {
     .object({ currentYear: balanceSheetYearSchema, priorYear: balanceSheetYearSchema })
     .describe("The FRS 105 lines for the current and prior year, as derive_micro_entity_accounts answers them"),
   averageEmployees: z.number().describe("The average number of employees in the period"),
+  priorAverageEmployees: z
+    .number()
+    .optional()
+    .describe(
+      "The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees",
+    ),
   director: z
     .object({ name: z.string(), dateApproved: z.string().describe("YYYY-MM-DD") })
     .describe("The signing director and the date the accounts were approved"),
@@ -424,6 +430,12 @@ const smallCompanyFilingInputSchema = {
   periodStart: z.string().describe("The accounting period's start date, YYYY-MM-DD"),
   periodEnd: z.string().describe("The accounting period's end date, YYYY-MM-DD"),
   averageEmployees: z.number().describe("The average number of employees in the period"),
+  priorAverageEmployees: z
+    .number()
+    .optional()
+    .describe(
+      "The average number of employees in the previous period, beside the prior-year balance sheet, as derive answers priorAverageNumberOfEmployees",
+    ),
   director: z
     .object({ name: z.string(), dateApproved: z.string().describe("YYYY-MM-DD") })
     .describe("The signing director and the date the accounts were approved"),

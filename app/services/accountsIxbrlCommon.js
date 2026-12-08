@@ -526,6 +526,31 @@ export function periodSpanWord(periodStart, periodEnd) {
 }
 
 /**
+ * The employees note: the average number of employees in the period and, when the request gives it,
+ * in the previous period, on the prior-year duration context.
+ * @param {{periodStart: string, periodEnd: string, averageNumberOfEmployees: number, priorAverageNumberOfEmployees?: number}} input
+ * @param {{current: string, prior?: string}} refs
+ */
+export function employeesNote(input, refs) {
+  const count = (contextRef, value) =>
+    `<ix:nonFraction name="${qname(CONCEPTS.averageNumberEmployeesDuringPeriod)}" contextRef="${contextRef}" unitRef="pure" decimals="0" format="${NUMBER_FORMAT}">${formatMonetary(value)}</ix:nonFraction>`;
+  const paragraphs = [
+    accountsText("The average number of employees during the {span} was {count}.", {
+      span: escapeXmlText(periodSpanWord(input.periodStart, input.periodEnd)),
+      count: count(refs.current, input.averageNumberOfEmployees),
+    }),
+  ];
+  if (input.priorAverageNumberOfEmployees !== undefined) {
+    paragraphs.push(
+      accountsText("The average number of employees in the previous period was {count}.", {
+        count: count(refs.prior, input.priorAverageNumberOfEmployees),
+      }),
+    );
+  }
+  return { title: accountsText("Employees"), html: paragraphs.map((text) => `<p>${text}</p>`).join("") };
+}
+
+/**
  * "year ended 31 December 2025" for a period of exactly one year, "period ended ..." otherwise.
  * @param {string} periodStart
  * @param {string} periodEnd

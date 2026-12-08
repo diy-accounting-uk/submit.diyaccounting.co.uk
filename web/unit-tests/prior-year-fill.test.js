@@ -107,6 +107,28 @@ describe("prior-year fill", () => {
     expect(note.textContent).toContain("Left at 0, with no figure in those accounts: Provisions for liabilities.");
   });
 
+  it("puts the last accounts' average number of employees into the previous period's count and marks each field it filled as from the filed accounts", async () => {
+    const form = `${MICRO_FORM}<input type="number" id="averageEmployeesPriorYear" value="" />`;
+    const { note } = await fill(form, { outcome: "mapped", set: SET, accounts: { ...MICRO_ACCOUNTS, averageEmployees: 3 } });
+    expect(value("averageEmployeesPriorYear")).toBe("3");
+    expect(document.getElementById("averageEmployeesPriorYear").dataset.priorYearSource).toBe("filed");
+    expect(document.getElementById("priorFixedAssets").dataset.priorYearSource).toBe("filed");
+    expect(document.getElementById("priorProvisionsForLiabilities").dataset.priorYearSource).toBeUndefined();
+    expect(note.textContent).toContain("7 prior-year figures are filled in");
+  });
+
+  it("keeps a previous period's employee count someone typed, and fills none from accounts that state no count", async () => {
+    const form = `${MICRO_FORM}<input type="number" id="averageEmployeesPriorYear" value="" />`;
+    await fill(
+      form,
+      { outcome: "mapped", set: SET, accounts: { ...MICRO_ACCOUNTS, averageEmployees: 3 } },
+      { typed: { averageEmployeesPriorYear: "2" } },
+    );
+    expect(value("averageEmployeesPriorYear")).toBe("2");
+    await fill(form, { outcome: "mapped", set: SET, accounts: { ...MICRO_ACCOUNTS, averageEmployees: null } });
+    expect(value("averageEmployeesPriorYear")).toBe("");
+  });
+
   it("fills nothing and names both dates, with the filing history, when the last accounts do not end the day before this period", async () => {
     const { note } = await fill(
       MICRO_FORM,

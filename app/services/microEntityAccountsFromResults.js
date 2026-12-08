@@ -135,6 +135,33 @@ export function profitAndLossFromPublishedAccount(sheet) {
 }
 
 /**
+ * The previous year's turnover, costs and profit, in whole pounds, from the published profit and loss
+ * account's column B; undefined for a book that states no previous year.
+ * @param {Object} results - calculatedResultsFor output with PubBalSht and PubP&L
+ */
+export function priorYearProfitAndLossFromResults(results) {
+  const facts = accountsFacts(results).priorYear?.frs105;
+  if (!facts) return undefined;
+  const turnover = Math.round(facts.turnover.value);
+  const profit = Math.round(facts.profit.value);
+  return { turnover, costs: turnover - profit, profit };
+}
+
+/**
+ * The book's previous year as the accounts compare with it: its average number of employees and
+ * where its figures came from ("rolled", "filed" or "entered"), when the book states a previous year.
+ * @param {Object} book
+ */
+export function priorYearOfBook(book) {
+  const priorYear = book["diya-gl:priorYear"];
+  if (!priorYear) return {};
+  return {
+    priorYearSource: priorYear.source,
+    ...(typeof priorYear.averageEmployees === "number" ? { priorAverageNumberOfEmployees: priorYear.averageEmployees } : {}),
+  };
+}
+
+/**
  * The seven lines and the optional headings, unrounded, from the book's
  * opening balance (the figures the engine's OpenAccounts sheet shows), with
  * the intangible assets in fixed assets and the deferred tax in provisions.
@@ -322,6 +349,7 @@ export function microEntityAccountsFromResults(book, results, scenario, { requir
   const prior = linesFromOpeningBalance(scenario.opening_balance);
   const { currentYear, priorYear } = withHeadingsBothYearsShow(roundForFiling(current), roundForFiling(prior));
   const profitAndLoss = profitAndLossFromPublishedAccount(results["PubP&L"]);
+  const priorYearProfitAndLoss = priorYearProfitAndLossFromResults(results);
 
   const capitalReserve = scenario.opening_balance?.capital_reserves || 0;
   const notes = [
@@ -344,10 +372,12 @@ export function microEntityAccountsFromResults(book, results, scenario, { requir
     periodEnd,
     priorBalanceSheetDate: dayBefore(periodStart),
     averageNumberOfEmployees: (book.employees ?? []).length,
+    ...priorYearOfBook(book),
     directorName: book.directors?.[0]?.name ?? null,
     ...directorsAdvancesFrom(current, prior, book.directors?.[0]?.name, { requireNote: requireDirectorsNote }),
     dormant: false,
     profitAndLoss,
+    ...(priorYearProfitAndLoss ? { priorYearProfitAndLoss } : {}),
     balanceSheet: { currentYear, priorYear },
     derivation: {
       currentYear: { sheet: "PubBalSht", lines: rounded(current, currentYear) },

@@ -11108,6 +11108,10 @@ cy = '''Gweithwyr a chyfarwyddwr'''
 hash = "6d5b2b873045"
 cy = '''Nifer cyfartalog y gweithwyr yn ystod y cyfnod'''
 
+[strings."ch-micro-entity.average-number-of-employees-in-the-de93c9"]
+hash = "de93c9ab7049"
+cy = '''Nifer cyfartalog y gweithwyr yn y cyfnod blaenorol'''
+
 [strings."ch-micro-entity.director-approving-the-balance-sheet-30d266"]
 hash = "30d266c5c771"
 cy = '''Y cyfarwyddwr sy’n cymeradwyo’r fantolen'''
@@ -12139,6 +12143,10 @@ cy = '''Difidendau'''
 [strings."ch-small-company.average-number-of-employees-during-the-6d5b2b"]
 hash = "6d5b2b873045"
 cy = '''Nifer cyfartalog y gweithwyr yn ystod y cyfnod'''
+
+[strings."ch-small-company.average-number-of-employees-in-the-de93c9"]
+hash = "de93c9ab7049"
+cy = '''Nifer cyfartalog y gweithwyr yn y cyfnod blaenorol'''
 
 [strings."ch-small-company.directors-who-held-office-during-the-443f2d"]
 hash = "443f2dba251c"
@@ -27838,6 +27846,26 @@ cy = '''Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly te
 [strings."widget.books-small-prior-cleared-lines"]
 hash = "5422be831d0d"
 cy = '''Mae ffigurau’r flwyddyn flaenorol a oedd yn y rhain o’r blaen wedi’u clirio: {fields}.'''
+
+[strings."widget.books-prior-rolled"]
+hash = "f141e81ac540"
+cy = '''Blwyddyn flaenorol y llyfr yw blwyddyn y llynedd, wedi’i chario ymlaen.'''
+
+[strings."widget.books-prior-filed"]
+hash = "024f69976b46"
+cy = '''Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau.'''
+
+[strings."widget.books-prior-entered"]
+hash = "b179a9f66706"
+cy = '''Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.'''
+
+[strings."widget.books-prior-employees-filed"]
+hash = "d6fdd0c009f6"
+cy = '''Mae nifer y gweithwyr yn y cyfnod blaenorol yn aros fel y mae’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau yn ei nodi.'''
+
+[strings."widget.books-small-prior-kept-filed"]
+hash = "68b1082e0225"
+cy = '''Mae’r rhain yn cadw’r ffigurau o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau: {fields}.'''
 
 [strings."widget.books-line-part"]
 hash = "af385f2ef235"

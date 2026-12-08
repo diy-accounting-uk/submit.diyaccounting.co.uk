@@ -133,9 +133,43 @@
     const element = document.getElementById(id);
     if (!element) return false;
     element.value = text;
+    delete element.dataset.priorYearSource;
     element.dispatchEvent(new Event("input", { bubbles: true }));
     element.dispatchEvent(new Event("change", { bubbles: true }));
     return true;
+  }
+
+  // A field the prior-year fill placed from the company's last filed accounts and no one has changed.
+  function holdsFiledFigure(input) {
+    return input.dataset.priorYearSource === "filed" && input.value.trim() !== "";
+  }
+
+  // Where the book's previous year came from, as the sentence that reports the fill names it.
+  function bookPriorYearSentence(source) {
+    if (source === "rolled") {
+      return siteText("widget.books-prior-rolled", "The book's previous year is last year's, rolled forward.");
+    }
+    if (source === "filed") {
+      return siteText("widget.books-prior-filed", "The book's previous year is its copy of the accounts filed at Companies House.");
+    }
+    if (source === "entered") {
+      return siteText("widget.books-prior-entered", "The book's previous year holds the figures entered for it.");
+    }
+    return "";
+  }
+
+  // The previous period's average number of employees from the book. Where the book states none, a
+  // count from the filed accounts stays; any other count an earlier fill left is cleared.
+  function fillPriorEmployeesFromBook(accounts) {
+    const input = document.getElementById("averageEmployeesPriorYear");
+    if (!input || input.closest("[hidden]")) return { filled: 0, keptFiled: false };
+    if (typeof accounts.priorAverageNumberOfEmployees === "number") {
+      setField(input.id, String(accounts.priorAverageNumberOfEmployees));
+      return { filled: 1, keptFiled: false };
+    }
+    if (holdsFiledFigure(input)) return { filled: 0, keptFiled: true };
+    if (input.value.trim() !== "") setField(input.id, "");
+    return { filled: 0, keptFiled: false };
   }
 
   function plural(count, singular) {
@@ -783,6 +817,8 @@
     clearHeadingsTheBookLeavesOut(accounts.balanceSheet);
     setField("averageEmployees", String(accounts.averageNumberOfEmployees));
     filled += 1;
+    const priorEmployees = fillPriorEmployeesFromBook(accounts);
+    filled += priorEmployees.filled;
     if (accounts.directorName) {
       setField("directorName", accounts.directorName);
       filled += 1;
@@ -797,7 +833,16 @@
       "Filled {fields} from {file} for the period {start} to {end}. Check them, add the date approved and the statements, then preview.",
       { fields: fieldCount(filled), file: fileName, start: accounts.periodStart, end: accounts.periodEnd },
     );
-    return `${filledText}${dormantText}`;
+    const priorSentences = [
+      bookPriorYearSentence(accounts.priorYearSource),
+      priorEmployees.keptFiled
+        ? siteText(
+            "widget.books-prior-employees-filed",
+            "The previous period's employee count stays as the accounts filed at Companies House state it.",
+          )
+        : "",
+    ].filter(Boolean);
+    return [`${filledText}${dormantText}`, ...priorSentences].join(" ");
   }
 
   const SMALL_PROFIT_AND_LOSS_LINES = {
@@ -1068,16 +1113,21 @@
     }
     const balanceSheet = accounts.balanceSheet.priorYear ? withLinesLeftOutAtZero(accounts.balanceSheet.priorYear) : {};
     const profitAndLoss = bookProfitAndLoss.priorYear ?? {};
+    const priorEmployees = fillPriorEmployeesFromBook(accounts);
     const filled =
       setFigures("prior", balanceSheet, SMALL_BALANCE_SHEET_LINES) +
-      setFigures("prior", profitAndLoss, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]);
+      setFigures("prior", profitAndLoss, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]) +
+      priorEmployees.filled;
     const filleted = document.getElementById("copyFilleted")?.checked;
-    const unsourcedInputs = [
+    const bookless = [
       ...SMALL_BALANCE_SHEET_LINES.filter((name) => typeof balanceSheet[name] !== "number"),
       ...(filleted ? [] : SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat].filter((name) => typeof profitAndLoss[name] !== "number")),
     ]
       .map((name) => document.getElementById("prior" + upperFirst(name)))
       .filter(Boolean);
+    // A figure the prior-year fill placed from the filed accounts stays where the book has none.
+    const keptFiled = bookless.filter(holdsFiledFigure);
+    const unsourcedInputs = bookless.filter((input) => !keptFiled.includes(input));
     const labelOf = priorFieldName;
     // A field the book gives nothing for keeps no figure from an earlier fill: it is cleared and named.
     // A field that still holds the form's own starting value holds no such figure.
@@ -1100,7 +1150,21 @@
             fields: unsourced.join("; "),
           })
         : "";
-    return { filled, sentence: [filledSentence, typeSentence, clearedSentence].filter(Boolean).join(" ") };
+    const keptFiledNames = [
+      ...keptFiled.map(labelOf),
+      ...(priorEmployees.keptFiled ? [labelOf(document.getElementById("averageEmployeesPriorYear"))] : []),
+    ];
+    const keptSentence =
+      keptFiledNames.length > 0
+        ? siteText("widget.books-small-prior-kept-filed", "These keep the figures from the accounts filed at Companies House: {fields}.", {
+            fields: keptFiledNames.join("; "),
+          })
+        : "";
+    const sourceSentence = Object.keys(profitAndLoss).length > 0 ? bookPriorYearSentence(accounts.priorYearSource) : "";
+    return {
+      filled,
+      sentence: [filledSentence, sourceSentence, keptSentence, typeSentence, clearedSentence].filter(Boolean).join(" "),
+    };
   }
 
   const HANDOFF_KEY = "booksHandoff";
