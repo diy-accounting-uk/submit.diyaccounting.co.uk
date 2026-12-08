@@ -286,6 +286,7 @@ window.WELSH_TEXT = {
     "Natur ac effaith ariannol digwyddiadau perthnasol ar ôl dyddiad y fantolen nad yw’r cyfrifon yn eu hadlewyrchu.",
   "ch.accounts.field-exceptional-items-hint": "Swm a natur pob eitem o incwm neu wariant o faint neu achlysur eithriadol.",
   "ch.accounts.field-parent-undertaking-hint": "Llenwch hwn pan fo’r cwmni’n ymgymeriad is-gwmni.",
+  "ch.accounts.field-prior-employees-hint": "Yr un cyfartaledd ar gyfer y cyfnod blaenorol, fel y mae cyfrifon y llynedd yn ei roi.",
   "ch.accounts.field-related-parties-hint":
     "Trafodion perthnasol â pherchnogion, â chwmnïau y mae gan y cwmni fuddiant cyfranogol ynddynt, neu â chyfarwyddwyr, na chawsant eu cwblhau o dan amodau arferol y farchnad.",
   "ch.accounts.field-secured-debts-hint":
@@ -509,8 +510,7 @@ window.WELSH_TEXT = {
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-filled-ct-figures":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.",
-  "ch.books-filled-micro":
-    "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-filled-micro": "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.",
   "ch.books.add-capital": "Ychwanegu’r cyfranddalwyr a’r cyfalaf",
   "ch.books.auth-code": "Cod dilysu’r cwmni (dewisol)",
   "ch.books.auth-code-hint":

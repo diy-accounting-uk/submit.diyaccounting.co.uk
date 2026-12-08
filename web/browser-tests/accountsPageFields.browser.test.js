@@ -54,6 +54,16 @@ test("the micro-entity page's dormant, share, office and advance fields carry th
     "Owed by the director at the end of the year (Companies Act section 413)",
   );
   await expect(page.locator('label[for="averageEmployees"]')).toContainText("Companies Act section 411");
+  await expect(page.locator('label[for="averageEmployeesPriorYear"]')).toHaveText(
+    "Average number of employees in the previous period (Companies Act section 411)",
+  );
+  await expect(page.locator("#averageEmployeesPriorYear-hint")).toContainText(
+    "The same average for the previous period, as last year's accounts give it.",
+  );
+  await expect(page.locator("#averageEmployeesPriorYear-hint a")).toHaveAttribute(
+    "href",
+    "https://www.legislation.gov.uk/ukpga/2006/46/section/411",
+  );
   await expect(page.locator('label[for="directorName"]')).toContainText("Companies Act section 414");
   await expect(page.locator("#statementSection477ExemptionLabel")).toHaveText(/^The company is entitled to exemption from audit/);
   await shoot(page, page.locator("#dormant"), "micro-dormant");

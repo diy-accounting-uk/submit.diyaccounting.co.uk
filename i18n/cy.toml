@@ -27498,8 +27498,8 @@ hash = "a8cfa492a0d3"
 cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.'''
 
 [strings."ch.books-filled-micro"]
-hash = "0e69109f389d"
-cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.'''
+hash = "cef193a5ce07"
+cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.'''
 
 [strings."ch.books-advice-ct"]
 hash = "2882977cf1b6"
@@ -30121,6 +30121,10 @@ cy = '''Manylion technegol'''
 [strings."ch.accounts.field-share-class-hint"]
 hash = "342eaab53976"
 cy = '''Mae cyfranddaliadau o’r un dosbarth pan fo’r hawliau sydd ynghlwm wrthynt yr un fath ym mhob ffordd.'''
+
+[strings."ch.accounts.field-prior-employees-hint"]
+hash = "7ca7888e98c8"
+cy = '''Yr un cyfartaledd ar gyfer y cyfnod blaenorol, fel y mae cyfrifon y llynedd yn ei roi.'''
 
 # == What the status line says when a company lookup fails (lib/company-lookup-failure.js), ids ch.lookup.* ==
 

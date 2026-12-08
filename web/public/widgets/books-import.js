@@ -826,13 +826,14 @@
     const dormant = showsNoActivity(accounts);
     if (dormant) setChecked("dormant", true);
     const dormantText = dormant
-      ? " The book shows no turnover, no costs and no change in reserves, so the dormant box is ticked: confirm the company was dormant, then choose its trading history, share class and nominal value."
+      ? "The book shows no turnover, no costs and no change in reserves, so the dormant box is ticked: confirm the company was dormant, then choose its trading history, share class and nominal value."
       : "";
-    const filledText = siteText(
-      "ch.books-filled-micro",
-      "Filled {fields} from {file} for the period {start} to {end}. Check them, add the date approved and the statements, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: accounts.periodStart, end: accounts.periodEnd },
-    );
+    const filledText = siteText("ch.books-filled-micro", "Filled {fields} from {file} for the period {start} to {end}.", {
+      fields: fieldCount(filled),
+      file: fileName,
+      start: accounts.periodStart,
+      end: accounts.periodEnd,
+    });
     const priorSentences = [
       bookPriorYearSentence(accounts.priorYearSource),
       priorEmployees.keptFiled
@@ -842,7 +843,8 @@
           )
         : "",
     ].filter(Boolean);
-    return [`${filledText}${dormantText}`, ...priorSentences].join(" ");
+    const advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
+    return [filledText, dormantText, ...priorSentences, advice].filter(Boolean).join(" ");
   }
 
   const SMALL_PROFIT_AND_LOSS_LINES = {
@@ -901,7 +903,12 @@
     "calledUpShareCapitalNotPaidInDebtors",
   ];
   // The lines a book's accounts leave out when they are 0 in both years.
-  const SMALL_LINES_LEFT_OUT_AT_ZERO = ["debtorsAfterOneYear", "deferredTax", "calledUpShareCapitalNotPaidInDebtors"];
+  const SMALL_LINES_LEFT_OUT_AT_ZERO = [
+    "debtorsAfterOneYear",
+    "provisionsForLiabilities",
+    "deferredTax",
+    "calledUpShareCapitalNotPaidInDebtors",
+  ];
   const INTANGIBLE_ASSET_NOTE_LINES = [
     "costAtStart",
     "additions",
@@ -1018,8 +1025,8 @@
     filled += prior.filled;
     const deferredTaxCharge = accounts.deferredTaxCharge ?? {};
     filled += setFigures("current", { deferredTaxCharge: deferredTaxCharge.currentYear ?? 0 }, ["deferredTaxCharge"]);
-    if (document.getElementById("includeComparatives")?.checked && typeof deferredTaxCharge.priorYear === "number") {
-      filled += setFigures("prior", { deferredTaxCharge: deferredTaxCharge.priorYear }, ["deferredTaxCharge"]);
+    if (document.getElementById("includeComparatives")?.checked) {
+      filled += setFigures("prior", { deferredTaxCharge: deferredTaxCharge.priorYear ?? 0 }, ["deferredTaxCharge"]);
     }
     const noteClasses = Object.entries(accounts.fixedAssetNote || {});
     if (noteClasses.length > 0) {
@@ -1087,7 +1094,10 @@
   function priorFieldName(input) {
     const row = input.closest("tr");
     const heading = row?.querySelector("th");
-    if (!heading) return (document.querySelector(`label[for="${input.id}"]`)?.textContent ?? input.id).trim();
+    if (!heading) {
+      const label = document.querySelector(`label[for="${input.id}"]`);
+      return (label?.dataset.plainLabel ?? label?.textContent ?? input.id).trim();
+    }
     const text = (cell) => (cell.dataset.lineLabel ?? cell.textContent).replace(/\s+/g, " ").trim();
     if (!heading.classList.contains("ledger__part")) return text(heading);
     let lineRow = row.previousElementSibling;
