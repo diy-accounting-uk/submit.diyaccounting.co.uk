@@ -6,7 +6,7 @@
 // 00000011, SC000001). These are numbers of companies the register holds, which tests once named
 // with invented data; no test names them again.
 
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, beforeAll } from "vitest";
 import { execFileSync } from "node:child_process";
 
 const REGISTERED_COMPANY_NUMBERS = {
@@ -18,17 +18,48 @@ const REGISTERED_COMPANY_NUMBERS = {
 
 const SEARCHED = ["app", "web", "mcp", "behaviour-tests", "scripts", "videos"];
 
+// The files that name each number, from one git grep over the searched tree: fixed strings,
+// whole words, text files only (a number inside an image or a video is not a test naming it).
+function filesNamingEach(numbers) {
+  let output = "";
+  try {
+    output = execFileSync(
+      "git",
+      [
+        "grep",
+        "-I",
+        "-F",
+        "-w",
+        "-o",
+        ...numbers.flatMap((number) => ["-e", number]),
+        "--",
+        ...SEARCHED,
+        ":!app/unit-tests/lib/testCompanyNumbers.test.js",
+      ],
+      { encoding: "utf8" },
+    );
+  } catch (error) {
+    // git grep exits 1 when nothing matches.
+    if (error.status !== 1) throw error;
+  }
+  const files = Object.fromEntries(numbers.map((number) => [number, []]));
+  for (const line of output.split("\n").filter(Boolean)) {
+    const separator = line.lastIndexOf(":");
+    const file = line.slice(0, separator);
+    const number = line.slice(separator + 1);
+    if (!files[number].includes(file)) files[number].push(file);
+  }
+  return files;
+}
+
 describe("company numbers in tests", () => {
+  let found;
+
+  beforeAll(() => {
+    found = filesNamingEach(Object.keys(REGISTERED_COMPANY_NUMBERS));
+  });
+
   test.each(Object.entries(REGISTERED_COMPANY_NUMBERS))("no test names %s, the register's %s", (number) => {
-    let found = "";
-    try {
-      found = execFileSync("git", ["grep", "-l", "-w", number, "--", ...SEARCHED, ":!app/unit-tests/lib/testCompanyNumbers.test.js"], {
-        encoding: "utf8",
-      });
-    } catch (error) {
-      // git grep exits 1 when nothing matches.
-      if (error.status !== 1) throw error;
-    }
-    expect(found.trim().split("\n").filter(Boolean)).toEqual([]);
+    expect(found[number]).toEqual([]);
   });
 });
