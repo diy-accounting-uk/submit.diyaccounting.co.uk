@@ -115,7 +115,7 @@ The bank statement balances already have a home in the book (`diya-gl-book-v3.sc
 
 ## Bank statements in, at little or no cost
 
-A live Open Banking feed has a fixed or per-transaction cost (`../private.diyaccounting.co.uk/strategy/PLAN_OPEN_BANKING.md`: about £150 to £500 a month, or £0.20 to £0.30 a transaction) and waits for revenue to cover it. Until then, statements come in by routes that cost DIY Accounting nothing or close to nothing. A person who is not signed in costs only CDN downloads, so every route for them runs in the browser.
+Statements come in by routes that cost DIY Accounting nothing or close to nothing. A person who is not signed in costs only CDN downloads, so every route for them runs in the browser.
 
 | # | Route | Cost to DIY Accounting | Notes |
 | --- | --- | --- | --- |
@@ -126,7 +126,6 @@ A live Open Banking feed has a fixed or per-transaction cost (`../private.diyacc
 | S5 | The person's own assistant: ChatGPT or Claude reads the statement or screenshot and calls Submit's MCP to add the bank lines | Nothing (the person's assistant plan) | Needs an MCP tool that adds bank lines from plain fields and returns the balance check |
 | S6 | A bank's own personal access token (some UK banks offer one for a person's own accounts), called from the browser | Nothing | Check each bank's terms and whether its API allows browser calls (CORS); without that it needs a small server and is a paid-tier route |
 | S7 | An email address to forward statements to | Pennies (SES and storage) | Signed-in tier only, because it needs a server |
-| S8 | Open Banking through an aggregator | Fixed or per-transaction fee | When revenue covers it (`PLAN_OPEN_BANKING.md`) |
 
 AI for statements that are not tidy files, from free to metered, chosen in Settings: rules and the bank presets first; then in the browser, a small model (Chrome's built-in AI, or a downloaded model from the publisher's CDN) that maps a page's text to rows under a fixed schema, with the balance check deciding whether the rows are accepted; then the person's own assistant (S5); then DIY Accounting AI on Bedrock (Nova Lite reading a statement page) for Resident Pro, paid from AI credits under bedrock-meter's caps.
 
