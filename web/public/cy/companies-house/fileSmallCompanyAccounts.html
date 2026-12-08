@@ -692,6 +692,30 @@
                     </div>
                   </td>
                 </tr>
+                <tr>
+                  <th data-i18n="ch-small-company.of-which-deferred-tax-a1e0d0" scope="row" class="ledger__part">
+                    O hynny, treth ohiriedig
+                  </th>
+                  <td class="ledger__figure">
+                    <label
+                      data-i18n="ch-small-company.of-which-deferred-tax-this-year-c4adaf"
+                      for="currentDeferredTaxCharge"
+                      class="visually-hidden"
+                      >O hynny, treth ohiriedig, eleni</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint1"
+                        type="text"
+                        id="currentDeferredTaxCharge"
+                        name="currentDeferredTaxCharge"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
               </tbody>
             </table>
             <p id="currentProfitAndLossTotals" class="hint"></p>
@@ -842,6 +866,30 @@
                         type="text"
                         id="currentAmountsOwedByDirectors"
                         name="currentAmountsOwedByDirectors"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th data-i18n="ch-small-company.of-which-due-after-more-than-96e9db" scope="row" class="ledger__part">
+                    O hynny, yn ddyledus ar ôl mwy na blwyddyn
+                  </th>
+                  <td class="ledger__figure">
+                    <label
+                      data-i18n="ch-small-company.of-which-due-after-more-than-8e8199"
+                      for="currentDebtorsAfterOneYear"
+                      class="visually-hidden"
+                      >O hynny, yn ddyledus ar ôl mwy na blwyddyn, eleni</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint2"
+                        type="text"
+                        id="currentDebtorsAfterOneYear"
+                        name="currentDebtorsAfterOneYear"
                         inputmode="decimal"
                         data-money="whole-pounds"
                       />
@@ -1165,6 +1213,30 @@
                         type="text"
                         id="currentProvisionsForLiabilities"
                         name="currentProvisionsForLiabilities"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th data-i18n="ch-small-company.of-which-deferred-tax-a1e0d0" scope="row" class="ledger__part">
+                    O hynny, treth ohiriedig
+                  </th>
+                  <td class="ledger__figure">
+                    <label
+                      data-i18n="ch-small-company.of-which-deferred-tax-this-year-c4adaf"
+                      for="currentDeferredTax"
+                      class="visually-hidden"
+                      >O hynny, treth ohiriedig, eleni</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint2"
+                        type="text"
+                        id="currentDeferredTax"
+                        name="currentDeferredTax"
                         inputmode="decimal"
                         data-money="whole-pounds"
                       />
@@ -1641,6 +1713,30 @@
                       </div>
                     </td>
                   </tr>
+                  <tr>
+                    <th data-i18n="ch-small-company.of-which-deferred-tax-a1e0d0" scope="row" class="ledger__part">
+                      O hynny, treth ohiriedig
+                    </th>
+                    <td class="ledger__figure">
+                      <label
+                        data-i18n="ch-small-company.of-which-deferred-tax-last-year-6cdb36"
+                        for="priorDeferredTaxCharge"
+                        class="visually-hidden"
+                        >O hynny, treth ohiriedig, y llynedd</label
+                      >
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint3"
+                          type="text"
+                          id="priorDeferredTaxCharge"
+                          name="priorDeferredTaxCharge"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                        />
+                      </div>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
               <p id="priorProfitAndLossTotals" class="hint"></p>
@@ -1788,6 +1884,30 @@
                           type="text"
                           id="priorAmountsOwedByDirectors"
                           name="priorAmountsOwedByDirectors"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th data-i18n="ch-small-company.of-which-due-after-more-than-96e9db" scope="row" class="ledger__part">
+                      O hynny, yn ddyledus ar ôl mwy na blwyddyn
+                    </th>
+                    <td class="ledger__figure">
+                      <label
+                        data-i18n="ch-small-company.of-which-due-after-more-than-552a94"
+                        for="priorDebtorsAfterOneYear"
+                        class="visually-hidden"
+                        >O hynny, yn ddyledus ar ôl mwy na blwyddyn, y llynedd</label
+                      >
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint4"
+                          type="text"
+                          id="priorDebtorsAfterOneYear"
+                          name="priorDebtorsAfterOneYear"
                           inputmode="decimal"
                           data-money="whole-pounds"
                         />
@@ -2110,6 +2230,30 @@
                           type="text"
                           id="priorProvisionsForLiabilities"
                           name="priorProvisionsForLiabilities"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th data-i18n="ch-small-company.of-which-deferred-tax-a1e0d0" scope="row" class="ledger__part">
+                      O hynny, treth ohiriedig
+                    </th>
+                    <td class="ledger__figure">
+                      <label
+                        data-i18n="ch-small-company.of-which-deferred-tax-last-year-6cdb36"
+                        for="priorDeferredTax"
+                        class="visually-hidden"
+                        >O hynny, treth ohiriedig, y llynedd</label
+                      >
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint4"
+                          type="text"
+                          id="priorDeferredTax"
+                          name="priorDeferredTax"
                           inputmode="decimal"
                           data-money="whole-pounds"
                         />

@@ -15,8 +15,12 @@ import { deriveMicroEntityAccounts } from "@app/services/microEntityAccounts.js"
 import { deriveSmallCompanyAccounts } from "@app/services/smallCompanyAccounts.js";
 import { buildMicroEntityAccounts } from "@app/services/microEntityAccountsIxbrl.js";
 import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxbrl.js";
-import { linesFromPublishedBalanceSheet, refuseLinesNotFiledFromABook } from "@app/services/microEntityAccountsFromResults.js";
-import { smallCompanyLinesFromPublishedBalanceSheet } from "@app/services/smallCompanyAccountsFromResults.js";
+import { linesFromOpeningBalance, linesFromPublishedBalanceSheet, roundForFiling } from "@app/services/microEntityAccountsFromResults.js";
+import {
+  roundSmallCompanyBalanceSheet,
+  smallCompanyLinesFromOpeningBalance,
+  smallCompanyLinesFromPublishedBalanceSheet,
+} from "@app/services/smallCompanyAccountsFromResults.js";
 import { ixbrlStructureProblems } from "@app/lib/ixbrlStructure.js";
 
 const ACCRUALS_BOOK = path.join(process.cwd(), "fixtures/diya-gl/precision-code-ltd-accruals");
@@ -122,34 +126,88 @@ describe("small company accounts from a book with an accrual and a prepayment", 
   });
 });
 
-describe("balance sheet lines the book paths do not file yet", () => {
-  const balanced = { F33: 1000, F39: 1000 };
+describe("called up share capital not paid, long-term debtors, provisions, deferred tax and intangible assets from a book", () => {
+  // F5 50 + F6 1,000 + E13 2,000 (E11 1,500, E12 500) + F24 2,000 - E20 500 (E16) - F27 750 = 3,800.
+  const sheet = {
+    F5: 50,
+    F6: 1000,
+    E11: 1500,
+    E12: 500,
+    E13: 2000,
+    F24: 2000,
+    E16: 500,
+    E20: 500,
+    F27: 750,
+    F33: 3800,
+    F36: 100,
+    F39: 3800,
+  };
+  const trialBalance = { EJ45: -300 };
+  const opening = {
+    share_capital_not_paid: 25,
+    long_term_debtors: 2000,
+    provisions_for_liabilities: 400,
+    deferred_tax: 300,
+    intangible_cost: 1000,
+    intangible_amortisation: 100,
+    share_capital: 100,
+    retained_earnings: 2125,
+  };
 
-  test("refuses debtors due after more than one year on the published balance sheet, naming the amount", () => {
-    expect(() => linesFromPublishedBalanceSheet({ ...balanced, F24: 2000 })).toThrow(
-      "The DIYA-GL book carries debtors due after more than one year of 2000, which Submit does not yet file from a book; enter the accounts on the form instead",
-    );
-    expect(() => smallCompanyLinesFromPublishedBalanceSheet({ ...balanced, F24: 2000 })).toThrow(
-      /debtors due after more than one year of 2000/,
-    );
+  test("the micro-entity lines carry called up share capital not paid and provisions as headings, and long-term debtors in current assets", () => {
+    const lines = linesFromPublishedBalanceSheet(sheet);
+    expect(lines).toMatchObject({ calledUpShareCapitalNotPaid: 50, currentAssets: 4000, provisionsForLiabilities: 750 });
+    expect(roundForFiling(lines)).toMatchObject({
+      calledUpShareCapitalNotPaid: 50,
+      provisionsForLiabilities: 750,
+      capitalAndReserves: 3800,
+    });
   });
 
-  test("refuses called up share capital not paid and provisions on the published balance sheet", () => {
-    expect(() => linesFromPublishedBalanceSheet({ ...balanced, F5: 50 })).toThrow(/called up share capital not paid of 50/);
-    expect(() => smallCompanyLinesFromPublishedBalanceSheet({ ...balanced, F27: 750 })).toThrow(/provisions for liabilities of 750/);
+  test("the micro-entity opening balance takes the intangible assets into fixed assets and the deferred tax into provisions", () => {
+    const lines = linesFromOpeningBalance(opening);
+    expect(lines).toMatchObject({ fixedAssets: 900, currentAssets: 2000, calledUpShareCapitalNotPaid: 25, provisionsForLiabilities: 700 });
+    expect(roundForFiling(lines).capitalAndReserves).toBe(2225);
   });
 
-  test("refuses an opening provision or deferred tax balance", () => {
-    expect(() => refuseLinesNotFiledFromABook({}, { provisions_for_liabilities: 400 })).toThrow(/provisions for liabilities of 400/);
-    expect(() => refuseLinesNotFiledFromABook({}, { deferred_tax: 300 })).toThrow(/deferred tax of 300/);
-    expect(() => refuseLinesNotFiledFromABook({}, { share_capital_not_paid: 25 })).toThrow(/called up share capital not paid of 25/);
+  test("the small company lines show debtors due after more than one year, the deferred tax within provisions, and called up share capital not paid in other debtors", () => {
+    const lines = roundSmallCompanyBalanceSheet(smallCompanyLinesFromPublishedBalanceSheet(sheet, trialBalance));
+    expect(lines).toMatchObject({
+      debtors: 3550,
+      tradeDebtors: 1500,
+      otherDebtors: 50,
+      debtorsAfterOneYear: 2000,
+      provisionsForLiabilities: 750,
+      deferredTax: 300,
+      capitalAndReserves: 3800,
+    });
   });
 
-  test("refuses an opening debtor due after more than one year", () => {
-    expect(() => refuseLinesNotFiledFromABook({}, { long_term_debtors: 2000 })).toThrow(/debtors due after more than one year of 2000/);
+  test("the small company opening balance gives the same lines", () => {
+    const lines = roundSmallCompanyBalanceSheet(smallCompanyLinesFromOpeningBalance(opening));
+    expect(lines).toMatchObject({
+      fixedAssets: 900,
+      debtors: 2025,
+      otherDebtors: 25,
+      debtorsAfterOneYear: 2000,
+      provisionsForLiabilities: 700,
+      deferredTax: 300,
+      capitalAndReserves: 2225,
+    });
   });
 
-  test("accepts a balance sheet with none of them", () => {
-    expect(() => refuseLinesNotFiledFromABook({ ...balanced, F5: 0, F24: 0, F27: 0 }, { deferred_tax: 0 })).not.toThrow();
+  test("a book with none of them shows none of their lines", async () => {
+    const micro = await deriveMicroEntityAccounts(session(PLAIN_BOOK));
+    const small = await deriveSmallCompanyAccounts(session(PLAIN_BOOK));
+    for (const year of [micro.balanceSheet.currentYear, micro.balanceSheet.priorYear]) {
+      expect(year).not.toHaveProperty("calledUpShareCapitalNotPaid");
+      expect(year).not.toHaveProperty("provisionsForLiabilities");
+    }
+    for (const year of [small.balanceSheet.currentYear, small.balanceSheet.priorYear]) {
+      expect(year).not.toHaveProperty("debtorsAfterOneYear");
+      expect(year).not.toHaveProperty("deferredTax");
+    }
+    expect(small).not.toHaveProperty("intangibleAssetNote");
+    expect(small).not.toHaveProperty("deferredTaxCharge");
   });
 });

@@ -74,11 +74,12 @@ describe("derive_small_company_accounts", () => {
         expect(year.stocks).toBe(Math.round(sheet.E10));
         expect(year.debtors).toBe(Math.round(sheet.E11));
         expect(year.cashAtBank).toBe(Math.round(sheet.E12));
-        expect(year.bankLoansOverdrafts).toBe(Math.round(sheet.E19));
+        const withinOneYearOfRow40 = -Math.round(results.TrialBalance.EJ41 ?? 0) || 0;
+        expect(year.bankLoansOverdrafts).toBe(Math.round(sheet.E19) - withinOneYearOfRow40);
         expect(year.tradeCreditors).toBe(Math.round(sheet.E16));
         expect(year.corporationTax).toBe(Math.round(sheet.E17));
         expect(year.taxationSocialSecurity).toBe(Math.round(sheet.E18));
-        expect(year.otherCreditors).toBe(0);
+        expect(year.otherCreditors).toBe(withinOneYearOfRow40);
         expect(year.creditorsAfterOneYear).toBe(Math.round(sheet.F31) || 0);
         expect(year.calledUpShareCapital).toBe(Math.round(sheet.F36));
         const netAssets =

@@ -562,6 +562,23 @@
                     </div>
                   </td>
                 </tr>
+                <tr>
+                  <th scope="row" class="ledger__part">Of which, deferred tax</th>
+                  <td class="ledger__figure">
+                    <label for="currentDeferredTaxCharge" class="visually-hidden">Of which, deferred tax, this year</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint1"
+                        type="text"
+                        id="currentDeferredTaxCharge"
+                        name="currentDeferredTaxCharge"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
               </tbody>
             </table>
             <p id="currentProfitAndLossTotals" class="hint"></p>
@@ -682,6 +699,25 @@
                         type="text"
                         id="currentAmountsOwedByDirectors"
                         name="currentAmountsOwedByDirectors"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="ledger__part">Of which, due after more than one year</th>
+                  <td class="ledger__figure">
+                    <label for="currentDebtorsAfterOneYear" class="visually-hidden"
+                      >Of which, due after more than one year, this year</label
+                    >
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint2"
+                        type="text"
+                        id="currentDebtorsAfterOneYear"
+                        name="currentDebtorsAfterOneYear"
                         inputmode="decimal"
                         data-money="whole-pounds"
                       />
@@ -928,6 +964,23 @@
                         type="text"
                         id="currentProvisionsForLiabilities"
                         name="currentProvisionsForLiabilities"
+                        inputmode="decimal"
+                        data-money="whole-pounds"
+                      />
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="ledger__part">Of which, deferred tax</th>
+                  <td class="ledger__figure">
+                    <label for="currentDeferredTax" class="visually-hidden">Of which, deferred tax, this year</label>
+                    <div class="input-prefix input-prefix--amount">
+                      <span class="prefix" aria-hidden="true">£</span
+                      ><input
+                        aria-describedby="ledgerHint2"
+                        type="text"
+                        id="currentDeferredTax"
+                        name="currentDeferredTax"
                         inputmode="decimal"
                         data-money="whole-pounds"
                       />
@@ -1300,6 +1353,23 @@
                       </div>
                     </td>
                   </tr>
+                  <tr>
+                    <th scope="row" class="ledger__part">Of which, deferred tax</th>
+                    <td class="ledger__figure">
+                      <label for="priorDeferredTaxCharge" class="visually-hidden">Of which, deferred tax, last year</label>
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint3"
+                          type="text"
+                          id="priorDeferredTaxCharge"
+                          name="priorDeferredTaxCharge"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                        />
+                      </div>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
               <p id="priorProfitAndLossTotals" class="hint"></p>
@@ -1417,6 +1487,25 @@
                           type="text"
                           id="priorAmountsOwedByDirectors"
                           name="priorAmountsOwedByDirectors"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="ledger__part">Of which, due after more than one year</th>
+                    <td class="ledger__figure">
+                      <label for="priorDebtorsAfterOneYear" class="visually-hidden"
+                        >Of which, due after more than one year, last year</label
+                      >
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint4"
+                          type="text"
+                          id="priorDebtorsAfterOneYear"
+                          name="priorDebtorsAfterOneYear"
                           inputmode="decimal"
                           data-money="whole-pounds"
                         />
@@ -1658,6 +1747,23 @@
                           type="text"
                           id="priorProvisionsForLiabilities"
                           name="priorProvisionsForLiabilities"
+                          inputmode="decimal"
+                          data-money="whole-pounds"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="ledger__part">Of which, deferred tax</th>
+                    <td class="ledger__figure">
+                      <label for="priorDeferredTax" class="visually-hidden">Of which, deferred tax, last year</label>
+                      <div class="input-prefix input-prefix--amount">
+                        <span class="prefix" aria-hidden="true">£</span
+                        ><input
+                          aria-describedby="ledgerHint4"
+                          type="text"
+                          id="priorDeferredTax"
+                          name="priorDeferredTax"
                           inputmode="decimal"
                           data-money="whole-pounds"
                         />

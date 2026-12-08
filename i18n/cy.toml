@@ -11660,6 +11660,22 @@ cy = '''O hynny, symiau sy’n ddyledus gan gyfarwyddwyr'''
 hash = "307adf6fe592"
 cy = '''O hynny, symiau sy’n ddyledus gan gyfarwyddwyr, eleni'''
 
+[strings."ch-small-company.of-which-due-after-more-than-96e9db"]
+hash = "96e9dbeb75b6"
+cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn'''
+
+[strings."ch-small-company.of-which-due-after-more-than-8e8199"]
+hash = "8e8199acdc76"
+cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn, eleni'''
+
+[strings."ch-small-company.of-which-deferred-tax-a1e0d0"]
+hash = "a1e0d0012e49"
+cy = '''O hynny, treth ohiriedig'''
+
+[strings."ch-small-company.of-which-deferred-tax-this-year-c4adaf"]
+hash = "c4adaf40e59b"
+cy = '''O hynny, treth ohiriedig, eleni'''
+
 [strings."ch-small-company.of-which-prepayments-and-accrued-income-bd5805"]
 hash = "bd5805b9b40c"
 cy = '''O hynny, rhagdaliadau ac incwm cronedig'''
@@ -11867,6 +11883,14 @@ cy = '''O hynny, dyledwyr eraill, y llynedd'''
 [strings."ch-small-company.of-which-amounts-owed-by-directors-133fac"]
 hash = "133fac076e2a"
 cy = '''O hynny, symiau sy’n ddyledus gan gyfarwyddwyr, y llynedd'''
+
+[strings."ch-small-company.of-which-due-after-more-than-552a94"]
+hash = "552a9438fa04"
+cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn, y llynedd'''
+
+[strings."ch-small-company.of-which-deferred-tax-last-year-6cdb36"]
+hash = "6cdb3680da76"
+cy = '''O hynny, treth ohiriedig, y llynedd'''
 
 [strings."ch-small-company.of-which-prepayments-and-accrued-income-31f0bd"]
 hash = "31f0bdd4aafd"
@@ -13836,9 +13860,13 @@ cy = '''Rhaid i’r asedau net fod yn hafal i’r cyfalaf cyfranddaliadau a chro
 hash = "83aeea668265"
 cy = '''Ni all benthyciadau banc sy’n ddyledus ar ôl blwyddyn fod yn fwy na’r credydwyr sy’n ddyledus ar ôl blwyddyn.'''
 
+[strings."ch.small.deferred-tax-too-big"]
+hash = "c247764c107b"
+cy = '''Ni all treth ohiriedig fod yn fwy na’r darpariaethau ar gyfer rhwymedigaethau.'''
+
 [strings."ch.small.debtors-split"]
-hash = "e0bcc7a824f7"
-cy = '''Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.'''
+hash = "3fc2e736012f"
+cy = '''Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.'''
 
 [strings."ch.small.after-one-year-split"]
 hash = "02f901328d99"
@@ -29028,6 +29056,30 @@ cy = '''Darpariaethau ar gyfer rhwymedigaethau'''
 [strings."accounts-line.provisions-for-liabilities-hint"]
 hash = "4949209f23ea"
 cy = '''Symiau a neilltuwyd ar gyfer rhwymedigaeth nad yw ei swm neu ei dyddiad yn sicr eto, fel treth ohiriedig.'''
+
+[strings."accounts-line.debtors-after-one-year"]
+hash = "96e9dbeb75b6"
+cy = '''O hynny, yn ddyledus ar ôl mwy na blwyddyn'''
+
+[strings."accounts-line.debtors-after-one-year-hint"]
+hash = "439f01acf9b6"
+cy = '''Y rhan o’r dyledwyr nad yw’n ddyledus i’w thalu i’r cwmni o fewn 12 mis, fel benthyciad tymor hir a roddodd.'''
+
+[strings."accounts-line.deferred-tax"]
+hash = "a1e0d0012e49"
+cy = '''O hynny, treth ohiriedig'''
+
+[strings."accounts-line.deferred-tax-hint"]
+hash = "fcd5d84d463e"
+cy = '''Y rhan o’r darpariaethau a neilltuwyd ar gyfer treth a fydd yn ddyledus mewn cyfnod hwyrach, fel ar lwfansau cyfalaf a hawliwyd cyn dibrisiant.'''
+
+[strings."accounts-line.deferred-tax-charge"]
+hash = "a1e0d0012e49"
+cy = '''O hynny, treth ohiriedig'''
+
+[strings."accounts-line.deferred-tax-charge-hint"]
+hash = "41955b04bd11"
+cy = '''Y rhan o’r tâl treth sef y newid yn y ddarpariaeth treth ohiriedig yn ystod y flwyddyn. Mae rhyddhau’r ddarpariaeth yn negyddol.'''
 
 [strings."accounts-line.accruals-deferred-income"]
 hash = "2a032711b37f"

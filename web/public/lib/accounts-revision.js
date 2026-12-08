@@ -575,7 +575,8 @@ function intangibleAssetNoteOf(document, periodEnd) {
 
 // The balance sheet lines the books mapping does not give as the forms file them, by the concept and
 // the dimension members of the context each is tagged on: the creditor splits, the provisions, the
-// creditors after one year without the provisions, and the micro-entity headings outside the totals.
+// creditors after one year without the provisions, the micro-entity headings outside the totals, and
+// the debtors due after more than one year.
 // A line with earlierName is read from that concept when the document does not state name: documents
 // filed with the taxation line on the total's concept keep it.
 const WITHIN_ONE_YEAR = ["core:MaturitiesOrExpirationPeriodsDimension=core:WithinOneYear"];
@@ -599,6 +600,8 @@ export const BALANCE_SHEET_LINE_FACTS = {
   calledUpShareCapitalNotPaid: { name: "core:CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset", members: [] },
   prepaymentsAccruedIncome: { name: "core:PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal", members: [] },
   accrualsDeferredIncome: { name: "core:AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal", members: [] },
+  debtorsAfterOneYear: { name: "core:Debtors", members: AFTER_ONE_YEAR },
+  deferredTax: { name: "core:DeferredTaxLiabilities", members: [] },
 };
 
 function membersOf(document, contextRef) {
@@ -630,6 +633,14 @@ export function balanceSheetLinesOf(document) {
       if (Number.isNaN(value)) lines.unreadable = true;
       else lines[instantOf(document, contextRef) === periodEnd ? "current" : "prior"][line] = value;
     }
+  }
+  // Where debtors are split by when they fall due, the mapping reads the part within one year as the
+  // debtors; the total stands on the debtors note.
+  for (const { contextRef, value } of figuresOf(document, "core:Debtors")) {
+    const instant = instantOf(document, contextRef);
+    const year = lines[instant === periodEnd ? "current" : "prior"];
+    if (instant !== null && membersOf(document, contextRef).length === 0 && year.debtorsAfterOneYear !== undefined && !Number.isNaN(value))
+      year.debtors = value;
   }
   return lines;
 }

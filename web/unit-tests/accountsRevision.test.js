@@ -339,8 +339,8 @@ describe("the balance sheet of a filed document comes back whole in its revision
         ["current", input.balanceSheet.current],
         ["prior", input.balanceSheet.prior],
       ]) {
-        const lines = formLinesOf(SMALL_FORM, year).filter((line) => !profitAndLossLines.has(line));
-        expect(lines).toHaveLength(21);
+        const lines = formLinesOf(SMALL_FORM, year).filter((line) => !profitAndLossLines.has(line) && line !== "deferredTaxCharge");
+        expect(lines).toHaveLength(23);
         const filledFigures = filledYear(source, year, lines);
         for (const line of lines) expect([year, line, filledFigures[line]]).toEqual([year, line, inputYear[line]]);
         back[year] = { ...filledFigures, capitalAndReserves: filledFigures.calledUpShareCapital + filledFigures.profitAndLossAccount };

@@ -51,6 +51,15 @@ window.WELSH_TEXT = {
   "accounts-line.change-in-stocks": "Newid mewn stociau o nwyddau gorffenedig ac mewn gwaith ar y gweill",
   "accounts-line.change-in-stocks-hint":
     "Stociau cau o nwyddau gorffenedig a gwaith ar y gweill llai stociau agor. Mae gostyngiad yn ffigur minws.",
+  "accounts-line.debtors-after-one-year": "O hynny, yn ddyledus ar ôl mwy na blwyddyn",
+  "accounts-line.debtors-after-one-year-hint":
+    "Y rhan o’r dyledwyr nad yw’n ddyledus i’w thalu i’r cwmni o fewn 12 mis, fel benthyciad tymor hir a roddodd.",
+  "accounts-line.deferred-tax": "O hynny, treth ohiriedig",
+  "accounts-line.deferred-tax-charge": "O hynny, treth ohiriedig",
+  "accounts-line.deferred-tax-charge-hint":
+    "Y rhan o’r tâl treth sef y newid yn y ddarpariaeth treth ohiriedig yn ystod y flwyddyn. Mae rhyddhau’r ddarpariaeth yn negyddol.",
+  "accounts-line.deferred-tax-hint":
+    "Y rhan o’r darpariaethau a neilltuwyd ar gyfer treth a fydd yn ddyledus mewn cyfnod hwyrach, fel ar lwfansau cyfalaf a hawliwyd cyn dibrisiant.",
   "accounts-line.depreciation": "Dibrisiant a symiau eraill a ddilëwyd oddi ar asedau sefydlog diriaethol ac anniriaethol",
   "accounts-line.depreciation-hint": "Y dibrisiant a’r amorteiddiad a godwyd ar asedau sefydlog y cwmni yn y cyfnod.",
   "accounts-line.distribution-costs": "Costau dosbarthu",
@@ -2628,7 +2637,8 @@ window.WELSH_TEXT = {
     "Ni all benthyciadau banc sy’n ddyledus ar ôl blwyddyn fod yn fwy na’r credydwyr sy’n ddyledus ar ôl blwyddyn.",
   "ch.small.confirm-regime": "Cadarnhewch fod y cyfrifon yn dilyn y drefn cwmnïau bach",
   "ch.small.debtors-split":
-    "Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.",
+    "Rhaid i ddyledwyr masnach, dyledwyr eraill, symiau dyledus gan gyfarwyddwyr, dyledwyr sy’n ddyledus ar ôl mwy na blwyddyn a rhagdaliadau adio i’r dyledwyr ar gyfer pob blwyddyn cyn gweld y rhagolwg.",
+  "ch.small.deferred-tax-too-big": "Ni all treth ohiriedig fod yn fwy na’r darpariaethau ar gyfer rhwymedigaethau.",
   "ch.small.gross-profit": "Elw gros: {amount}.",
   "ch.small.matches-capital": "Yn cyfateb i’r cyfalaf cyfranddaliadau a chronfa wrth gefn y cyfrif elw a cholled.",
   "ch.small.matches-fixed": "Yn cyfateb i’r asedau sefydlog.",
