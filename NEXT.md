@@ -73,6 +73,12 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 ## Machine-only
 
+- [ ] **SSW1. The Self Employed writer pairs an in-year disposal with an asset row by declaration order.** Found by blizzard (roll-forward-fixes, 2026-12-08): a plant disposal can land on a motor row. Do: pair a disposal with its own asset (by asset id or class) in the SE writer, the engine and the exporter (`app/products/se/writes.js`, `app/lib/calculators/se.js`, `app/lib/xlsx-exporter.js` in `../spreadsheets.diyaccounting.co.uk`), with a LibreOffice test of a book that disposes of a plant asset beside a motor asset. Gate: the router's `npm test` with `PASS`. **Source**: blizzard's report on `claude/blizzard-roll-forward-fixes` (ca0ce712f); out of cascade by the operator's rule (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
+
+- [ ] **SSW2. The Self Employed Employee sheet takes an employee's leaving date.** Found by blizzard (2026-12-08): the SE writer and engine put no leaving date on the Employee sheet, so an employee's payroll run never ends. Do: write the book's leaving date to the Employee sheet and stop the engine's payslips after it, with a test of an employee who leaves mid-year. Gate: the router's `npm test` with `PASS`. **Source**: blizzard's report (ca0ce712f); out of cascade by the operator's rule (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: spreadsheets.
+
+- [ ] **SSW3. The intangible register check compares cost net of VAT for a VAT-registered company.** Found by cedar (ct-intangibles, 2026-12-08): `book-ltd-intangible-register-matches` compares the register cost with the gross 5802 purchase, while the package capitalises the net for a VAT-registered company, so goodwill costing 2,500.00 bought as a standard-rated 3,000.00 purchase raises a false warning. Do: compare against the net amount when the book is VAT registered, with a test of each VAT state. Gate: the router's `npm test` with `PASS`. **Source**: cedar's report on `claude/cedar-ct-intangibles` (3e2e99038); out of cascade by the operator's rule (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~2 files. **Repository**: spreadsheets.
+
 ## Machine-ask
 
 ## Human-driven
