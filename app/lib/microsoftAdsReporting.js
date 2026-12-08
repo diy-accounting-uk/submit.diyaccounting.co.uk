@@ -8,12 +8,14 @@
 // that gives an access token, the request headers, customer discovery and the campaign
 // performance report (a summary over the range, or one row per campaign and day).
 
-import zlib from "node:zlib";
+import { unzipFirstEntry } from "./zipMembers.js";
 import TOML from "@iarna/toml";
 import { GetSecretValueCommand } from "@aws-sdk/client-secrets-manager";
 
 const POLL_INTERVAL_MS = 3000;
 const POLL_ATTEMPTS = 40;
+// The largest a downloaded report may inflate to.
+const REPORT_MAX_BYTES = 10 * 1024 * 1024;
 const CAMPAIGN_REPORT_COLUMNS = [
   "CampaignId",
   "CampaignName",
@@ -200,30 +202,6 @@ export function parseCsv(text) {
   return rows;
 }
 
-/** Reads the first entry of a zip archive from its central directory. */
-export function unzipFirstEntry(buffer) {
-  let eocd = -1;
-  for (let i = buffer.length - 22; i >= 0; i--) {
-    if (buffer.readUInt32LE(i) === 0x06054b50) {
-      eocd = i;
-      break;
-    }
-  }
-  if (eocd < 0) throw new Error("not a zip archive");
-  const centralOffset = buffer.readUInt32LE(eocd + 16);
-  if (buffer.readUInt32LE(centralOffset) !== 0x02014b50) throw new Error("zip central directory not found");
-  const method = buffer.readUInt16LE(centralOffset + 10);
-  const compressedSize = buffer.readUInt32LE(centralOffset + 20);
-  const localOffset = buffer.readUInt32LE(centralOffset + 42);
-  const nameLength = buffer.readUInt16LE(localOffset + 26);
-  const extraLength = buffer.readUInt16LE(localOffset + 28);
-  const start = localOffset + 30 + nameLength + extraLength;
-  const data = buffer.subarray(start, start + compressedSize);
-  if (method === 0) return data;
-  if (method === 8) return zlib.inflateRawSync(data);
-  throw new Error(`unsupported zip method ${method}`);
-}
-
 function parseDateArg(value, label) {
   const date = dateObject(value);
   if (!date) throw new Error(`${label} must be YYYY-MM-DD`);
@@ -295,7 +273,7 @@ export async function runCampaignReport(
       if (!url) return [];
       const download = await session.fetchImpl(url);
       if (!download.ok) throw new Error(`Report download failed (${download.status})`);
-      const text = unzipFirstEntry(Buffer.from(await download.arrayBuffer())).toString("utf8");
+      const text = unzipFirstEntry(Buffer.from(await download.arrayBuffer()), { maxOutputLength: REPORT_MAX_BYTES }).toString("utf8");
       const csv = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
       return shapeReportRows(csv);
     }

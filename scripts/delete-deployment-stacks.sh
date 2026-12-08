@@ -4,7 +4,7 @@
 
 # @capability OPS-146 Delete a deployment's app stacks in parallel waves
 # - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then the authorizers of Api's HTTP API deleted one at a time first, leaving the API itself to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
 # - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 # - **Entry:** `scripts/delete-deployment-stacks.sh`
 # - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -77,15 +77,18 @@ delete_stack_in_region() {
   fi
 }
 
-# Deletes the routes and then the authorizers of the HTTP API a stack names in its HttpApiId
-# output, one at a time, and leaves the API itself to the stack delete. CloudFormation then finds
-# each route and authorizer gone from an API that still exists, which it counts as deleted, and
-# deletes the API last. The API is never deleted here: CloudFormation deleting an authorizer whose
-# API is gone fails with InternalFailure. The authorizers are deleted here, after every route that
-# references them, because CloudFormation deleting ApiStack's routes and authorizers all at once
-# fails some authorizer deletes with InternalFailure. This also removes ApiRoutesStack's
-# authorizers, which sit on the API and outlive that stack. A failed delete is logged and left to
-# the stack delete. A stack that is gone or names no API is left to the stack delete.
+# Deletes the routes of the HTTP API a stack names in its HttpApiId output, then the authorizers
+# on that API that are not the stack's own resources, one at a time, and leaves the API and the
+# stack's own authorizers to the stack delete. CloudFormation then finds each route gone from an
+# API that still exists, which it counts as deleted, deletes the stack's authorizers once nothing
+# references them, and deletes the API last. The API is never deleted here: CloudFormation deleting
+# an authorizer whose API is gone fails with InternalFailure. The stack's own authorizers are not
+# deleted here because CloudFormation sometimes fails the delete of an authorizer that is already
+# gone. The other authorizers are ApiRoutesStack's, which sit on the API and outlive that stack;
+# list-stack-resources tells the two apart (describe-stack-resources answers only a stack's first
+# 100 resources, and ApiStack holds several hundred), and when it cannot be read every authorizer is left
+# to the stack delete, which removes them with the API. A failed delete is logged and left to the
+# stack delete. A stack that is gone or names no API is left to the stack delete.
 delete_http_api_routes_and_authorizers_of_stack() {
   local STACK="$1" REGION="$2"
   local API_ID
@@ -95,7 +98,7 @@ delete_http_api_routes_and_authorizers_of_stack() {
     echo "  $STACK names no HttpApiId, leaving its API to the stack delete"
     return 0
   fi
-  local ROUTES ROUTE_ID AUTHORIZERS AUTHORIZER_ID
+  local ROUTES ROUTE_ID STACK_AUTHORIZERS AUTHORIZERS AUTHORIZER_ID
   if ! ROUTES=$(aws apigatewayv2 get-routes --api-id "$API_ID" --region "$REGION" \
     --query "Items[].RouteId" --output text); then
     echo "  The routes of HTTP API $API_ID could not be listed; the stack delete removes the routes and authorizers"
@@ -108,13 +111,25 @@ delete_http_api_routes_and_authorizers_of_stack() {
       echo "  The route $ROUTE_ID did not delete; the stack delete removes it"
     fi
   done
+  if ! STACK_AUTHORIZERS=$(aws cloudformation list-stack-resources --stack-name "$STACK" --region "$REGION" \
+    --query "StackResourceSummaries[?ResourceType=='AWS::ApiGatewayV2::Authorizer'].PhysicalResourceId" --output text); then
+    echo "  The resources of $STACK could not be listed; the stack delete removes every authorizer of HTTP API $API_ID"
+    return 0
+  fi
   if ! AUTHORIZERS=$(aws apigatewayv2 get-authorizers --api-id "$API_ID" --region "$REGION" \
     --query "Items[].AuthorizerId" --output text); then
     echo "  The authorizers of HTTP API $API_ID could not be listed; the stack delete removes them"
     return 0
   fi
+  STACK_AUTHORIZERS=" $(echo "$STACK_AUTHORIZERS" | tr '\t\n' '  ') "
   for AUTHORIZER_ID in $AUTHORIZERS; do
     [ "$AUTHORIZER_ID" = "None" ] && continue
+    case "$STACK_AUTHORIZERS" in
+      *" $AUTHORIZER_ID "*)
+        echo "  Leaving authorizer $AUTHORIZER_ID, a resource of $STACK, to the stack delete"
+        continue
+        ;;
+    esac
     echo "  Deleting authorizer $AUTHORIZER_ID of HTTP API $API_ID..."
     if ! aws apigatewayv2 delete-authorizer --api-id "$API_ID" --authorizer-id "$AUTHORIZER_ID" --region "$REGION"; then
       echo "  The authorizer $AUTHORIZER_ID did not delete; the stack delete removes it"

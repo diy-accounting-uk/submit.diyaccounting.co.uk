@@ -10,7 +10,8 @@ import express from "express";
 import request from "supertest";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { setupTestEnv, setupFetchMock } from "@app/test-helpers/mockHelpers.js";
-import { parseXmlDocument, firstElementText, firstElement } from "@app/lib/xmlDom.js";
+import { firstElementText, firstElement } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 import { apiEndpoint as companiesHouseXmlGatewayEndpoint, GATEWAY_PATH } from "@app/http-simulator/routes/companies-house-xmlgw.js";
 import {
   resetAccountsFilings,

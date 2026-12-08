@@ -19,7 +19,7 @@ import {
   SMALL_COMPANY_STATEMENT_KEYS,
 } from "@app/services/smallCompanyAccountsIxbrl.js";
 import { CONCEPTS, loadFrcTaxonomyConcepts } from "@app/services/accountsIxbrlCommon.js";
-import { parseXmlDocument } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 import { ixbrlStructureProblems } from "@app/lib/ixbrlStructure.js";
 import { inAccountsLanguage } from "@app/services/accountsLanguage.js";
 import {

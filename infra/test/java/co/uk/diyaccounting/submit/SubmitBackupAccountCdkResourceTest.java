@@ -6,6 +6,8 @@
 package co.uk.diyaccounting.submit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import co.uk.diyaccounting.submit.stacks.BackupAccountAccessStack;
@@ -186,6 +188,152 @@ class SubmitBackupAccountCdkResourceTest {
                                 "Statement",
                                 Match.arrayWith(List.of(Match.objectLike(
                                         Map.of("Principal", Map.of("Service", "backup.amazonaws.com"))))))))));
+    }
+
+    @Test
+    void theCopyRoleMayCopyIntoProdsPrimaryVaultAndUseOnlyProdsBackupKey() {
+        Template template = synthAccessStack();
+
+        Matcher copyIntoProd = Match.objectLike(Map.of(
+                "Sid",
+                "CopyIntoProdVault",
+                "Effect",
+                "Allow",
+                "Action",
+                "backup:CopyIntoBackupVault",
+                "Resource",
+                "arn:aws:backup:eu-west-2:972912397388:backup-vault:prod-env-primary-vault"));
+        Matcher encryptIntoProdKey = Match.objectLike(Map.of(
+                "Sid",
+                "EncryptIntoProdVaultKey",
+                "Effect",
+                "Allow",
+                "Action",
+                List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"),
+                "Resource",
+                "arn:aws:kms:eu-west-2:972912397388:key/*",
+                "Condition",
+                Map.of("ForAnyValue:StringEquals", Map.of("kms:ResourceAliases", List.of("alias/prod-env-backup")))));
+        template.hasResourceProperties(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "PolicyDocument",
+                        Match.objectLike(
+                                Map.of("Statement", Match.arrayWith(List.of(copyIntoProd, encryptIntoProdKey)))))));
+    }
+
+    @Test
+    void theCopyRoleGrantsNameTheirResourcesAndNeverEveryResource() {
+        Template template = synthAccessStack();
+
+        var policies = template.findResources("AWS::IAM::Policy");
+        var copyRolePolicy = policies.values().stream()
+                .filter(policy -> policy.toString().contains("CopyIntoProdVault"))
+                .findFirst()
+                .orElseThrow();
+        @SuppressWarnings("unchecked")
+        var statements = (List<Map<String, Object>>)
+                ((Map<String, Object>) ((Map<String, Object>) copyRolePolicy.get("Properties")).get("PolicyDocument"))
+                        .get("Statement");
+        for (var statement : statements) {
+            assertNotEquals("*", statement.get("Resource"), String.valueOf(statement.get("Sid")));
+        }
+    }
+
+    @Test
+    void everyCopyRoleKeyGrantOnAnAccountsKeysIsNarrowedToItsBackupKeyAlias() {
+        Template template = synthAccessStack();
+
+        var copyRolePolicy = template.findResources("AWS::IAM::Policy").values().stream()
+                .filter(policy -> policy.toString().contains("EncryptIntoCiVaultKey"))
+                .findFirst()
+                .orElseThrow();
+        @SuppressWarnings("unchecked")
+        var statements = (List<Map<String, Object>>)
+                ((Map<String, Object>) ((Map<String, Object>) copyRolePolicy.get("Properties")).get("PolicyDocument"))
+                        .get("Statement");
+        var aliases = new java.util.HashMap<String, Object>();
+        for (var statement : statements) {
+            if (!String.valueOf(statement.get("Resource")).endsWith(":key/*")) continue;
+            @SuppressWarnings("unchecked")
+            var condition = (Map<String, Map<String, Object>>) statement.get("Condition");
+            assertNotNull(condition, String.valueOf(statement.get("Sid")));
+            aliases.put(
+                    String.valueOf(statement.get("Sid")),
+                    condition.get("ForAnyValue:StringEquals").get("kms:ResourceAliases"));
+        }
+        assertEquals(
+                Map.of(
+                        "EncryptIntoCiVaultKey", List.of("alias/ci-env-backup"),
+                        "GrantOnCiVaultKeyForBackup", List.of("alias/ci-env-backup"),
+                        "EncryptIntoProdVaultKey", List.of("alias/prod-env-backup"),
+                        "GrantOnProdVaultKeyForBackup", List.of("alias/prod-env-backup")),
+                aliases);
+    }
+
+    @Test
+    void theCopyRoleCreatesGrantsOnTheEnvironmentKeysOnlyForAwsBackup() {
+        Template template = synthAccessStack();
+
+        var copyRolePolicy = template.findResources("AWS::IAM::Policy").values().stream()
+                .filter(policy -> policy.toString().contains("EncryptIntoCiVaultKey"))
+                .findFirst()
+                .orElseThrow();
+        @SuppressWarnings("unchecked")
+        var statements = (List<Map<String, Object>>)
+                ((Map<String, Object>) ((Map<String, Object>) copyRolePolicy.get("Properties")).get("PolicyDocument"))
+                        .get("Statement");
+        var granting = new java.util.ArrayList<String>();
+        for (var statement : statements) {
+            var actions = statement.get("Action");
+            boolean createsGrant = actions instanceof List<?> list
+                    ? list.contains("kms:CreateGrant")
+                    : "kms:CreateGrant".equals(actions);
+            if (!createsGrant || !String.valueOf(statement.get("Resource")).endsWith(":key/*")) continue;
+            granting.add(String.valueOf(statement.get("Sid")));
+            assertEquals("kms:CreateGrant", actions, String.valueOf(statement.get("Sid")));
+            @SuppressWarnings("unchecked")
+            var condition = (Map<String, Map<String, Object>>) statement.get("Condition");
+            assertEquals(Map.of("kms:GrantIsForAWSResource", "true"), condition.get("Bool"));
+        }
+        assertEquals(List.of("GrantOnCiVaultKeyForBackup", "GrantOnProdVaultKeyForBackup"), granting);
+    }
+
+    @Test
+    void noStatementInTheBackupAccountStacksCreatesAGrantExceptForAnAwsResource() {
+        var granting = new java.util.ArrayList<String>();
+        for (Template template : List.of(synthVaultStack(), synthAccessStack())) {
+            collectGrantStatements(template.toJSON(), granting);
+        }
+        assertEquals(
+                List.of(
+                        "AllowSourceAccountBackupRolesToGrantForBackup",
+                        "GrantOnVaultKeyForRestore",
+                        "GrantOnSourceVaultKeyForCopy",
+                        "GrantOnCiVaultKeyForBackup",
+                        "GrantOnProdVaultKeyForBackup"),
+                granting);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void collectGrantStatements(Object node, List<String> granting) {
+        if (node instanceof List<?> list) {
+            list.forEach(child -> collectGrantStatements(child, granting));
+            return;
+        }
+        if (!(node instanceof Map<?, ?> map)) return;
+        var actions = map.get("Action");
+        boolean createsGrant =
+                actions instanceof List<?> list ? list.contains("kms:CreateGrant") : "kms:CreateGrant".equals(actions);
+        if (createsGrant && "Allow".equals(map.get("Effect"))) {
+            String sid = String.valueOf(map.get("Sid"));
+            granting.add(sid);
+            assertEquals("kms:CreateGrant", actions, sid);
+            var condition = (Map<String, Map<String, Object>>) map.get("Condition");
+            assertNotNull(condition, sid);
+            assertEquals(Map.of("kms:GrantIsForAWSResource", "true"), condition.get("Bool"), sid);
+        }
+        map.values().forEach(child -> collectGrantStatements(child, granting));
     }
 
     @Test

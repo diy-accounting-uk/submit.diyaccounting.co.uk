@@ -38,8 +38,8 @@ import software.constructs.Construct;
  * {@code backup-deployment-role}, matching every other account in the organisation.
  * {@code backup-deployment-role} also drives the restore drill's copy-back leg: it calls
  * {@code StartCopyJob} and passes {@code backup-copy-role}, the service role that reads this
- * account's vault and writes into ci's, since AWS Backup requires the copy to start from the
- * account that owns the source vault.
+ * account's vault and writes into ci's or prod's, since AWS Backup requires the copy to start from
+ * the account that owns the source vault.
  */
 public class BackupAccountAccessStack extends Stack {
 
@@ -57,6 +57,22 @@ public class BackupAccountAccessStack extends Stack {
 
     private static final String CI_PRIMARY_VAULT_ARN =
             "arn:aws:backup:" + CI_REGION + ":" + CI_ACCOUNT_ID + ":backup-vault:ci-env-primary-vault";
+
+    private static final String CI_BACKUP_KEY_ALIAS = "alias/ci-env-backup";
+
+    /**
+     * prod's account, region, primary vault and backup key alias. The disaster recovery script
+     * copies a recovery point from this account's vault into prod's the same way the restore
+     * drill copies into ci's.
+     */
+    private static final String PROD_ACCOUNT_ID = "972912397388";
+
+    private static final String PROD_REGION = "eu-west-2";
+
+    private static final String PROD_PRIMARY_VAULT_ARN =
+            "arn:aws:backup:" + PROD_REGION + ":" + PROD_ACCOUNT_ID + ":backup-vault:prod-env-primary-vault";
+
+    private static final String PROD_BACKUP_KEY_ALIAS = "alias/prod-env-backup";
 
     public Role githubActionsRole;
     public Role deploymentRole;
@@ -178,8 +194,15 @@ public class BackupAccountAccessStack extends Stack {
         this.restoreRole.addToPolicy(PolicyStatement.Builder.create()
                 .sid("DecryptVaultContents")
                 .effect(Effect.ALLOW)
-                .actions(List.of("kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey", "kms:CreateGrant"))
+                .actions(List.of("kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey"))
                 .resources(List.of(props.vaultEncryptionKeyArn()))
+                .build());
+        this.restoreRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("GrantOnVaultKeyForRestore")
+                .effect(Effect.ALLOW)
+                .actions(List.of("kms:CreateGrant"))
+                .resources(List.of(props.vaultEncryptionKeyArn()))
+                .conditions(Map.of("Bool", Map.of("kms:GrantIsForAWSResource", "true")))
                 .build());
 
         this.deploymentRole.addToPolicy(PolicyStatement.Builder.create()
@@ -218,7 +241,8 @@ public class BackupAccountAccessStack extends Stack {
         // the API.
         this.copyRole = Role.Builder.create(this, "CopyRole")
                 .roleName("backup-copy-role")
-                .description("Used by AWS Backup to copy a recovery point from this account's vault into ci's")
+                .description(
+                        "Used by AWS Backup to copy a recovery point from this account's vault into ci's or prod's")
                 .assumedBy(new ServicePrincipal("backup.amazonaws.com"))
                 .build();
 
@@ -237,27 +261,36 @@ public class BackupAccountAccessStack extends Stack {
                 .resources(List.of(CI_PRIMARY_VAULT_ARN))
                 .build());
 
+        this.copyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("CopyIntoProdVault")
+                .effect(Effect.ALLOW)
+                .actions(List.of("backup:CopyIntoBackupVault"))
+                .resources(List.of(PROD_PRIMARY_VAULT_ARN))
+                .build());
+
         // Reads the recovery point out of this account's own vault, still encrypted under
         // vaultEncryptionKeyArn - the same key restoreRole decrypts above, for the same reason.
         this.copyRole.addToPolicy(PolicyStatement.Builder.create()
                 .sid("DecryptSourceVaultForCopy")
                 .effect(Effect.ALLOW)
-                .actions(List.of("kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey", "kms:CreateGrant"))
+                .actions(List.of("kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey"))
                 .resources(List.of(props.vaultEncryptionKeyArn()))
                 .build());
-
-        // Re-encrypts the copy under ci's own backup key once it lands there. The key is created
-        // by ci's BackupStack and its id is not known here, so this names every key in ci's
-        // account and region rather than "*" everywhere - the same trade
-        // CrossAccountBackupVaultStack's own AllowSourceAccountBackupRolesToEncrypt makes for the
-        // reverse direction. ci's key resource policy is the grant that actually narrows this to
-        // the one key that exists.
         this.copyRole.addToPolicy(PolicyStatement.Builder.create()
-                .sid("EncryptIntoCiVaultKey")
+                .sid("GrantOnSourceVaultKeyForCopy")
                 .effect(Effect.ALLOW)
-                .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"))
-                .resources(List.of(String.format("arn:aws:kms:%s:%s:key/*", CI_REGION, CI_ACCOUNT_ID)))
+                .actions(List.of("kms:CreateGrant"))
+                .resources(List.of(props.vaultEncryptionKeyArn()))
+                .conditions(Map.of("Bool", Map.of("kms:GrantIsForAWSResource", "true")))
                 .build());
+
+        // Re-encrypts the copy under ci's and prod's own backup keys once it lands there. Each key
+        // is created by that environment's BackupStack and its id is not known here, so each grant
+        // names the account and region and narrows to the key by the alias its BackupStack gives
+        // it; each key policy admits only this role. CreateGrant is a statement of its own so it
+        // can require that the grant is for AWS Backup, which a condition on Encrypt cannot carry.
+        addBackupKeyGrants("Ci", CI_REGION, CI_ACCOUNT_ID, CI_BACKUP_KEY_ALIAS);
+        addBackupKeyGrants("Prod", PROD_REGION, PROD_ACCOUNT_ID, PROD_BACKUP_KEY_ALIAS);
 
         this.deploymentRole.addToPolicy(PolicyStatement.Builder.create()
                 .sid("StartCopyJobFromCrossAccountVault")
@@ -319,5 +352,29 @@ public class BackupAccountAccessStack extends Stack {
         infof(
                 "BackupAccountAccessStack created roles for %s in account %s",
                 props.githubRepository(), this.getAccount());
+    }
+
+    private void addBackupKeyGrants(String environment, String region, String accountId, String keyAlias) {
+        String keys = String.format("arn:aws:kms:%s:%s:key/*", region, accountId);
+        Map<String, Object> onTheBackupKey =
+                Map.of("ForAnyValue:StringEquals", Map.of("kms:ResourceAliases", List.of(keyAlias)));
+        this.copyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("EncryptInto" + environment + "VaultKey")
+                .effect(Effect.ALLOW)
+                .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"))
+                .resources(List.of(keys))
+                .conditions(onTheBackupKey)
+                .build());
+        this.copyRole.addToPolicy(PolicyStatement.Builder.create()
+                .sid("GrantOn" + environment + "VaultKeyForBackup")
+                .effect(Effect.ALLOW)
+                .actions(List.of("kms:CreateGrant"))
+                .resources(List.of(keys))
+                .conditions(Map.of(
+                        "ForAnyValue:StringEquals",
+                        Map.of("kms:ResourceAliases", List.of(keyAlias)),
+                        "Bool",
+                        Map.of("kms:GrantIsForAWSResource", "true")))
+                .build());
     }
 }

@@ -24,7 +24,7 @@
 
 import express from "express";
 import { randomBytes } from "node:crypto";
-import { parseXmlDocument, firstElementText, firstElement, escapeXmlText } from "../../lib/xmlDom.js";
+import { openXmlDocument, firstElementText, firstElement, escapeXmlText } from "../../lib/xmlDom.js";
 import { computeIrmark, CT600_CLASS, CT600_TEST_IN_LIVE_CLASS } from "../../services/hmrcTransactionEngine.js";
 import { lastDayOfTwelveMonths } from "../../services/ct600Figures.js";
 
@@ -136,8 +136,11 @@ function sendXml(res, xml) {
   return res.status(200).send(xml);
 }
 
-function parseMessage(body) {
-  return parseXmlDocument((body || "").replace(/^\s*<\?xml[^?]*\?>/, ""));
+// The message's document, read until the response goes; its window is closed then.
+function parseMessage(body, res) {
+  const { document, close } = openXmlDocument((body || "").replace(/^\s*<\?xml[^?]*\?>/, ""));
+  res.on("close", close);
+  return document;
 }
 
 export function apiEndpoint(app) {
@@ -145,7 +148,7 @@ export function apiEndpoint(app) {
     console.log(`[http-simulator:hmrc-transaction-engine] POST ${SUBMISSION_PATH}`);
     let document;
     try {
-      document = parseMessage(req.body);
+      document = parseMessage(req.body, res);
     } catch {
       return sendXml(res, fatalError("The submitted XML document was badly formed.", 1001));
     }
@@ -192,7 +195,7 @@ export function apiEndpoint(app) {
     console.log(`[http-simulator:hmrc-transaction-engine] POST ${POLL_PATH}`);
     let document;
     try {
-      document = parseMessage(req.body);
+      document = parseMessage(req.body, res);
     } catch {
       return sendXml(res, fatalError("The submitted XML document was badly formed.", 1001));
     }

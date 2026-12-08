@@ -464,6 +464,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability OPS-171 -->
 <!-- capability OPS-38 -->
 <!-- capability OPS-39 -->
+<!-- capability OPS-218 -->
+<!-- capability OPS-219 -->
 ### Data protection and privacy (OPS)
 
 <!-- generated:group data-protection-and-privacy-ops -->

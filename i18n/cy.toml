@@ -20299,9 +20299,9 @@ cy = '''Stripe (prosesydd data)'''
 hash = "0b7e4c2115ab"
 cy = '''Rydym yn defnyddio Stripe i brosesu biliau tanysgrifio. Mae Stripe yn gweithredu fel prosesydd data ar ein rhan. Mae’r dudalen dalu yn anfon eich cyfeiriad e-bost a dynodydd wedi’i hashio ar gyfer eich cyfrif at Stripe; mae manylion y cerdyn yn cael eu rhoi’n uniongyrchol yn Stripe Checkout ac nid ydynt byth yn cyrraedd ein systemau.'''
 
-[strings."privacy.for-a-filing-fee-we-compare-d3c5f2"]
-hash = "d3c5f2e6ddaf"
-cy = '''Ar gyfer ffi ffeilio, rydym yn cymharu’r ôl bys y mae Stripe yn ei roi i’r cerdyn a’i talodd ag olion bysedd y cardiau sy’n talu eich tanysgrifiad a’r rhai sydd wedi talu Submit ar gyfer cyfrifon eraill. Mae ôl bys yn adnabod rhif cerdyn heb ei ddatgelu. Rydym yn cadw olion bysedd taliadau byw gyda’r tanysgrifiadau y gwnaethant dalu amdanynt, a dim rhif cerdyn.'''
+[strings."privacy.for-a-filing-fee-we-compare-82f7d7"]
+hash = "82f7d7fdbd1c"
+cy = '''Ar gyfer ffi ffeilio, rydym yn cymharu’r ôl bys y mae Stripe yn ei roi i’r cerdyn a’i talodd ag olion bysedd y cardiau sy’n talu eich tanysgrifiad a’r rhai sydd wedi talu Submit ar gyfer cyfrifon eraill. Mae ôl bys yn adnabod rhif cerdyn heb ei ddatgelu. Rydym yn cadw olion bysedd taliadau byw gyda’r tanysgrifiadau y gwnaethant dalu amdanynt, a dim rhif cerdyn. Ein sail gyfreithlon dros y gwiriad hwn yw <strong>buddiannau cyfreithlon</strong>: atal twyll ar ffioedd ffeilio.'''
 
 [strings."privacy.if-you-dispute-a-filing-fee-1d113c"]
 hash = "1d113ce3093e"
@@ -30423,6 +30423,10 @@ cy = '''{count} newid i linellau gan gynorthwyydd'''
 hash = "4b8f0be1f109"
 cy = '''Difidend neu gofrestrau’r cwmni wedi’u newid gan gynorthwyydd'''
 
+[strings."records.change-statement"]
+hash = "0627503ee7a8"
+cy = '''Balans cyfriflen banc wedi’i gofnodi gan gynorthwyydd'''
+
 [strings."records.change-undo"]
 hash = "259a991dcc14"
 cy = '''Dadwneud, yn ôl i fersiwn {version}'''
@@ -30676,9 +30680,9 @@ cy = '''Eich cofnodion'''
 hash = "dbc56620a9e5"
 cy = '''Y llyfrau DIYA-GL sydd wedi’u cadw yn eich cyfrif: uwchlwytho taenlen fel un, lawrlwytho un, a gweld pob fersiwn.'''
 
-[strings."privacy.you-can-connect-an-ai-client-0fe973"]
-hash = "0fe973666b22"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw deugain o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
+[strings."privacy.you-can-connect-an-ai-client-1f51de"]
+hash = "1f51de124ac6"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw deugain a dau o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
 
 [strings."privacy.the-figures-and-lines-of-an-c96b42"]
 hash = "c96b4218a116"
@@ -35799,9 +35803,9 @@ cy = '''0 gwall ar 1 Rhagfyr 2026 ar y 75 tudalen o’r wefan a sganiwyd o’r c
 hash = "a52e1ed7ecdc"
 cy = '''Pan na all offeryn ganfod y lliw y tu ôl i destun, fel testun dros bennawd y dudalen, mae’n rhoi’r cyferbyniad i berson ei wirio. Nid oes neb wedi gwirio’r eitemau hynny eto.'''
 
-[strings."privacy.last-updated-1-december-2026-7bdcc9"]
-hash = "7bdcc9075575"
-cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
+[strings."privacy.last-updated-7-december-2026-63d970"]
+hash = "63d970ecaf81"
+cy = '''Diweddarwyd ddiwethaf: 7 Rhagfyr 2026'''
 
 [strings."accessibility.last-updated-1-december-2026-7bdcc9"]
 hash = "7bdcc9075575"
@@ -35986,9 +35990,25 @@ cy = '''Mae mynediad a roddwch i gynorthwyydd yn dod i ben ohono’i hun ar ôl 
 
 # == The privacy notice: what a restore from a backup does ==
 
-[strings."privacy.deletion-removes-your-data-from-the-ef1591"]
-hash = "ef15912b8238"
-cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Dim ond i adfer y gwasanaeth ar ôl methiant y byddwn yn adfer o gopi wrth gefn. Mae adfer yn dod â’r hyn sydd yn y copi wrth gefn hwnnw yn ôl, gan gynnwys data a ddilëwyd ar ôl ei wneud; os daw eich data yn ôl felly, gofynnwch i ni a byddwn yn ei ddileu eto.'''
+[strings."privacy.deletion-removes-your-data-from-the-75caa4"]
+hash = "75caa4ff88df"
+cy = '''Mae dileu yn tynnu eich data o’r gwasanaeth byw. Mae copïau a wnaed cyn hynny yn aros yn ein copïau wrth gefn wedi’u hamgryptio nes bod pob copi wrth gefn yn dod i ben: copïau dyddiol ar ôl 35 diwrnod, copïau wythnosol ar ôl 90 diwrnod a chopïau misol ar ôl 7 mlynedd. Nid oes neb yn darllen copi wrth gefn yn y cyfamser. Dim ond i adfer y gwasanaeth ar ôl methiant y byddwn yn adfer o gopi wrth gefn, a chyn i’r data a adferwyd gael ei ddefnyddio rydym yn dileu eto ddata unrhyw un a gafodd ei ddileu ers gwneud y copi wrth gefn hwnnw. I wneud hyn rydym yn cadw cofnod o bob dileu: cod unffordd ar gyfer eich cyfrif a’r dyddiad, dim byd arall, a gedwir am 2,600 diwrnod, y tu hwnt i’r amser y daw’r copi wrth gefn hynaf i ben. Mae copi o’r cofnod yn mynd i’n cyfrif wrth gefn ar wahân pan fyddwch yn cael eich dileu, fel ei fod yn para y tu hwnt i golli’r prif gyfrif. Mae tri achos y tu allan i hyn: copi wrth gefn a wnaed cyn i’r cofnod ddechrau, dileu a wnaed ar ôl i’r copi diweddaraf o’r cofnod gyrraedd y cyfrif wrth gefn, os collir y prif gyfrif, a manylion eich tanysgrifiad, os byddwn yn ailadeiladu’r gwasanaeth mewn cyfrif newydd. Os daw eich data yn ôl yn un o’r achosion hyn, gofynnwch i ni a byddwn yn ei ddileu eto.'''
+
+[strings."privacy.our-lawful-basis-for-backups-is-c452a4"]
+hash = "c452a41024e4"
+cy = '''Ein sail gyfreithlon dros gopïau wrth gefn yw <strong>buddiannau cyfreithlon</strong>: adfer y gwasanaeth ar ôl methiant. Mae copi wrth gefn yn cadw data unrhyw un a gafodd ei ddileu ar ôl ei wneud nes bod y copi wrth gefn hwnnw yn dod i ben.'''
+
+[strings."privacy.filing-fee-card-check-the-paying-499e89"]
+hash = "499e89cc6194"
+cy = '''Gwiriad cerdyn ffi ffeilio (ôl bys y cerdyn sy’n talu wedi’i gymharu â chardiau cyfrifon eraill sy’n talu)'''
+
+[strings."privacy.legitimate-interests-fraud-prevention-7ef5a3"]
+hash = "7ef5a37b0a7b"
+cy = '''Buddiannau cyfreithlon (atal twyll)'''
+
+[strings."privacy.backups-encrypted-copies-kept-until-each-11f964"]
+hash = "11f96472fd3d"
+cy = '''Copïau wrth gefn (copïau wedi’u hamgryptio a gedwir nes bod pob un yn dod i ben, gan gynnwys data a ddilëwyd ar ôl gwneud y copi)'''
 
 # == The accessibility statement: the pages Lighthouse checks ==
 

@@ -5,7 +5,7 @@
 // - **Use when:** code must build or read XML Gateway GovTalk envelopes without XML injection risk.
 // - **Does:** xmlDom.js wraps the xmldom library with guards against XXE and billion-laughs attacks. The XML Gateway client uses it to build and read GovTalk envelopes.
 // - **Run:** no command; see Does and Entry
-// - **Entry:** `app/lib/xmlDom.js:parseXmlDocument`
+// - **Entry:** `app/lib/xmlDom.js:withXmlDocument`; `app/lib/xmlDom.js:readXmlDocument`; `app/lib/xmlDom.js:openXmlDocument`
 // - **Files:** app/lib/xmlDom.js
 // - **Keywords:** xml, xxe, billion laughs, govtalk, xml gateway, xmldom, safe parsing
 // - **Related:** CH-08, CH-10
@@ -17,21 +17,18 @@
 // Companies House GovTalk envelope and the generated iXBRL document.
 
 import { Window } from "happy-dom";
+import { createLogger } from "./logger.js";
 
-class XmlParseError extends Error {
+const logger = createLogger({ source: "app/lib/xmlDom.js" });
+
+export class XmlParseError extends Error {
   constructor(message) {
     super(message);
     this.name = "XmlParseError";
   }
 }
 
-/**
- * Parse an XML string into a Document, throwing XmlParseError if the XML is not well-formed.
- * @param {string} xml
- * @returns {Document}
- */
-export function parseXmlDocument(xml) {
-  const window = new Window();
+function parseInWindow(window, xml) {
   const parser = new window.DOMParser();
   const document = parser.parseFromString(xml, "text/xml");
   const parseErrors = document.getElementsByTagName("parsererror");
@@ -39,6 +36,61 @@ export function parseXmlDocument(xml) {
     throw new XmlParseError(parseErrors[0].textContent);
   }
   return document;
+}
+
+/**
+ * Parse an XML string, pass the Document to read, and close the window behind it. A window left
+ * open keeps every document it parsed, about 2 MB for a 7 KB document, for the life of the process.
+ * @template T
+ * @param {string} xml
+ * @param {(document: Document) => T} read - must copy out what it needs; the document is unusable after
+ * @returns {Promise<T>}
+ */
+export async function readXmlDocument(xml, read) {
+  const window = new Window();
+  try {
+    return read(parseInWindow(window, xml));
+  } finally {
+    await window.happyDOM.close();
+  }
+}
+
+/**
+ * Parse an XML string in a window of its own, for a document used across several steps (a request
+ * handler). Call close once the document is no longer used; it starts the window's teardown.
+ * @param {string} xml
+ * @returns {{document: Document, close: () => void}}
+ */
+export function openXmlDocument(xml) {
+  const window = new Window();
+  try {
+    return { document: parseInWindow(window, xml), close: () => closeWindow(window) };
+  } catch (error) {
+    closeWindow(window);
+    throw error;
+  }
+}
+
+/**
+ * Parse an XML string, pass the Document to read and return what read returns, starting the
+ * window's teardown before returning. The synchronous form of readXmlDocument, for code that
+ * cannot await.
+ * @template T
+ * @param {string} xml
+ * @param {(document: Document) => T} read - must copy out what it needs; the document is unusable after
+ * @returns {T}
+ */
+export function withXmlDocument(xml, read) {
+  const { document, close } = openXmlDocument(xml);
+  try {
+    return read(document);
+  } finally {
+    close();
+  }
+}
+
+function closeWindow(window) {
+  window.happyDOM.close().catch((error) => logger.warn({ message: "Closing an XML parsing window failed", error: error.message }));
 }
 
 /**

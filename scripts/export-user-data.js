@@ -121,6 +121,7 @@ const TABLE_SUFFIXES = [
   "due-list",
   "vat-payment-journeys",
   "account-activity",
+  "erasures",
 ];
 
 /**

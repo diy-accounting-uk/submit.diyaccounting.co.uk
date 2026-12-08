@@ -100,12 +100,14 @@ describe("the hosted write tools", () => {
       "add_bank_line",
       "add_payroll_line",
       "add_journal_entry",
+      "reverse_entry",
       "change_line",
       "remove_line",
       "change_payroll_line",
       "set_dividend",
       "set_members",
       "set_charges",
+      "set_statement_balance",
     ]);
     expect(HOSTED_TOOL_NAMES).not.toContain("edit_lines");
     expect(hostedToolNames("prod")).not.toContain("edit_lines");
@@ -324,6 +326,109 @@ describe("the hosted write tools", () => {
 
     expect(session.book.dividends).toEqual([{ boardMeetingDate: "2025-06-30", amount: 5000 }]);
     expect(store.calls.find((call) => call.method === "PUT").body.change).toEqual({ tool: "set_dividend", editCount: 1 });
+  });
+
+  it("reverse_entry reverses every line of a journal entry with the other debit or credit, keeps the entry, and saves under its own name", async () => {
+    const session = await openSavedBookWithAccrualsAccount();
+    await HOSTED_WRITE_OVERRIDES.add_journal_entry.handler(session, ACCRUAL);
+    store.calls.length = 0;
+
+    const answer = await HOSTED_WRITE_OVERRIDES.reverse_entry.handler(session, {
+      entryNumber: "TXN-9101",
+      reason: "Posted to the wrong year",
+    });
+
+    const entry = session.lines.filter((line) => line.documentReference === "JNL-101");
+    expect(entry.map((line) => [line.entryNumber, line.debitCreditCode, line["diya-gl:reversesEntry"] ?? null])).toEqual([
+      ["TXN-9101", "D", null],
+      ["TXN-9102", "C", null],
+      ["TXN-9101-R1", "C", "TXN-9101"],
+      ["TXN-9102-R1", "D", "TXN-9102"],
+    ]);
+    expect(entry.slice(2).map((line) => [line.postingDate, line.detailComment])).toEqual([
+      ["2026-03-31", "Posted to the wrong year"],
+      ["2026-03-31", "Posted to the wrong year"],
+    ]);
+    const puts = store.calls.filter((call) => call.method === "PUT");
+    expect(puts).toHaveLength(1);
+    expect(puts[0].body.change).toEqual({ tool: "reverse_entry", editCount: 1 });
+    expect(answer.movedFigures.length).toBeGreaterThan(0);
+  });
+
+  it("reverse_entry reverses a sale as a credit note dated postingDate", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session);
+
+    await HOSTED_WRITE_OVERRIDES.reverse_entry.handler(session, {
+      entryNumber: "TXN-9001",
+      reason: "Invoice raised twice",
+      postingDate: "2025-07-01",
+    });
+
+    const mirror = session.lines.find((line) => line["diya-gl:reversesEntry"] === "TXN-9001");
+    expect([mirror.entryNumber, mirror.sourceJournalID, mirror.documentType, mirror.amount, mirror.postingDate]).toEqual([
+      "TXN-9001-R1",
+      "sales",
+      "credit-note",
+      1200,
+      "2025-07-01",
+    ]);
+  });
+
+  it("reverse_entry refuses an entry already reversed, and saves nothing", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session);
+    await HOSTED_WRITE_OVERRIDES.reverse_entry.handler(session, { entryNumber: "TXN-9001", reason: "Invoice raised twice" });
+    const lines = session.lines;
+    store.calls.length = 0;
+
+    await expect(
+      HOSTED_WRITE_OVERRIDES.reverse_entry.handler(session, { entryNumber: "TXN-9001", reason: "Invoice raised twice" }),
+    ).rejects.toThrow(/already reversed/);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+    expect(session.lines).toBe(lines);
+  });
+
+  it("reverse_entry takes an entryNumber and a reason", () => {
+    expect(inputOf("reverse_entry").safeParse({ entryNumber: "TXN-1", reason: "Duplicate" }).success).toBe(true);
+    expect(inputOf("reverse_entry").safeParse({ entryNumber: "TXN-1" }).success).toBe(false);
+  });
+
+  it("set_statement_balance records a bank account's statement balance, replacing the same day's, and changes no line", async () => {
+    const session = await openSavedBook(store);
+    const lines = session.lines;
+
+    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "1200", date: "2025-06-30", balance: 1000 });
+    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "1200", date: "2025-05-31", balance: -250.5 });
+    await HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "1200", date: "2025-06-30", balance: 3412.5 });
+
+    expect(session.book["diya-gl:statementBalances"]).toEqual({
+      1200: [
+        { date: "2025-05-31", balance: -250.5 },
+        { date: "2025-06-30", balance: 3412.5 },
+      ],
+    });
+    expect(session.lines).toEqual(lines);
+    const puts = store.calls.filter((call) => call.method === "PUT");
+    expect(puts).toHaveLength(3);
+    expect(puts[2].body.change).toEqual({ tool: "set_statement_balance", editCount: 1 });
+  });
+
+  it("set_statement_balance says every book stores the balance and only a company's book checks the bank lines against it", () => {
+    const { description } = HOSTED_WRITE_OVERRIDES.set_statement_balance;
+    expect(description).toContain("Every DIYA-GL book stores the balance");
+    expect(description).toContain("a company's book also checks its bank lines against it");
+  });
+
+  it("set_statement_balance refuses an account the chart does not declare as a bank account, and saves nothing", async () => {
+    const session = await openSavedBook(store);
+    const book = session.book;
+
+    await expect(
+      HOSTED_WRITE_OVERRIDES.set_statement_balance.handler(session, { account: "4000", date: "2025-06-30", balance: 10 }),
+    ).rejects.toThrow(/bank account declared in the book's own chart/);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+    expect(session.book).toBe(book);
   });
 
   it("new_book saves a new version 4 bookId with no if-match and opens it", async () => {

@@ -20,7 +20,7 @@ import {
   countryMemberForCompanyNumber,
   CONCEPTS,
 } from "@app/services/accountsIxbrlCommon.js";
-import { parseXmlDocument } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 import { ixbrlStructureProblems } from "@app/lib/ixbrlStructure.js";
 
 const SAMPLE_INPUT = {

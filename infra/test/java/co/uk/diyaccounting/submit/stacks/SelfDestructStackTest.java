@@ -181,6 +181,25 @@ class SelfDestructStackTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void selfDestructRoleCanReadTheResourcesOfTheStacksItDeletes() {
+        SelfDestructStack selfDestructStack = synthSelfDestructStack();
+        Template template = Template.fromStack(selfDestructStack);
+
+        List<Map<String, Object>> statements = findPolicyStatementsContainingSid(template, "ReadHoldAndReleaseCiSlot");
+        Map<String, Object> statement = statements.stream()
+                .filter(s ->
+                        s.get("Action") instanceof List<?> actions && actions.contains("cloudformation:DeleteStack"))
+                .findFirst()
+                .orElseThrow();
+
+        assertTrue(
+                ((List<String>) statement.get("Action")).contains("cloudformation:ListStackResources"),
+                "the self-destruct role must read the API stack's resources to leave that stack's own "
+                        + "authorizers to the stack delete");
+    }
+
+    @Test
     void selfDestructScheduleWrapsHourPastMidnightForStartAt16UTC() {
         SelfDestructStack selfDestructStack = synthSelfDestructStack("2026-01-01T16:16:00Z", 4);
         Template template = Template.fromStack(selfDestructStack);

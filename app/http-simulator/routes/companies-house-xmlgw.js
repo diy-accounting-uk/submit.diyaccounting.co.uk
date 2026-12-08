@@ -11,7 +11,7 @@
 //          same endpoint.
 
 import express from "express";
-import { parseXmlDocument, firstElementText, firstElement, allElements, escapeXmlText } from "../../lib/xmlDom.js";
+import { openXmlDocument, firstElementText, firstElement, allElements, escapeXmlText } from "../../lib/xmlDom.js";
 import {
   submitAccounts,
   pollStatus,
@@ -510,9 +510,9 @@ export function apiEndpoint(app) {
 
     console.log(`[http-simulator:companies-house-xmlgw] POST ${GATEWAY_PATH}`);
 
-    let document;
+    let parsed;
     try {
-      document = parseXmlDocument(req.body || "");
+      parsed = openXmlDocument(req.body || "");
     } catch {
       res.setHeader("Content-Type", "text/xml; charset=utf-8");
       return res.status(200).send(
@@ -532,6 +532,9 @@ export function apiEndpoint(app) {
       );
     }
 
+    // The request's document is read until the response goes, then its window is closed.
+    res.on("close", parsed.close);
+    const { document } = parsed;
     const requestClass = firstElementText(document, "Class");
     const transactionId = firstElementText(document, "TransactionID") || "0";
     const credentials = parseCredentials(document);

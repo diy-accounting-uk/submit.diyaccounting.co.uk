@@ -69,11 +69,11 @@ import software.constructs.Construct;
 public class BackupStack extends Stack {
 
     /**
-     * The service role the restore drill uses to copy a recovery point out of the backup account
-     * (914216784828, BackupAccountAccessStack) into ci's own vault. Only ci grants it anything -
-     * the drill never touches prod's vault or data directly.
+     * The service role that copies a recovery point out of the backup account (914216784828,
+     * BackupAccountAccessStack) into this environment's own vault: the restore drill's copy-back
+     * into ci, and the disaster recovery script's copy into prod.
      */
-    private static final String RESTORE_DRILL_COPY_ROLE_ARN = "arn:aws:iam::914216784828:role/backup-copy-role";
+    private static final String BACKUP_ACCOUNT_COPY_ROLE_ARN = "arn:aws:iam::914216784828:role/backup-copy-role";
 
     /**
      * The account the copy role above lives in. Granting the role's own ARN as principal fails KMS
@@ -82,8 +82,8 @@ public class BackupStack extends Stack {
      * one), so both grants below name the account instead and narrow back to the one role with a
      * PrincipalArn condition.
      */
-    private static final String RESTORE_DRILL_COPY_ROLE_ACCOUNT_ID =
-            RESTORE_DRILL_COPY_ROLE_ARN.split(":")[4];
+    private static final String BACKUP_ACCOUNT_COPY_ROLE_ACCOUNT_ID =
+            BACKUP_ACCOUNT_COPY_ROLE_ARN.split(":")[4];
 
     public BackupVault primaryVault;
     public BackupPlan backupPlan;
@@ -198,11 +198,10 @@ public class BackupStack extends Stack {
                         .build()))
                 .build();
 
-        // The restore drill's copy-back leg writes into ci's own vault under a role that lives in
-        // the backup account (backup-copy-role never exists in prod, and the drill never restores
-        // into prod). AWS Backup resolves a copy job's source vault against the calling account,
-        // so that role - not ci's deployment role - has to be the one both accounts grant.
-        boolean isCi = "ci".equals(props.envName());
+        // A copy out of the backup account writes into this vault under a role that lives in the
+        // backup account. AWS Backup resolves a copy job's source vault against the calling
+        // account, so that role - not this account's deployment role - has to be the one both
+        // accounts grant.
 
         // ============================================================================
         // Primary Backup Vault (local to deployment account - no cross-region)
@@ -222,35 +221,43 @@ public class BackupStack extends Stack {
                         BackupVaultEvents.COPY_JOB_FAILED,
                         BackupVaultEvents.RESTORE_JOB_FAILED)));
 
-        if (isCi) {
-            vaultBuilder.accessPolicy(PolicyDocument.Builder.create()
-                    .statements(List.of(PolicyStatement.Builder.create()
-                            .sid("AllowBackupAccountCopyRoleToCopyIn")
-                            .effect(Effect.ALLOW)
-                            .principals(List.of(new AccountPrincipal(RESTORE_DRILL_COPY_ROLE_ACCOUNT_ID)))
-                            .actions(List.of("backup:CopyIntoBackupVault"))
-                            .resources(List.of("*"))
-                            .conditions(Map.of("ArnEquals", Map.of("aws:PrincipalArn", RESTORE_DRILL_COPY_ROLE_ARN)))
-                            .build()))
-                    .build());
-        }
+        vaultBuilder.accessPolicy(PolicyDocument.Builder.create()
+                .statements(List.of(PolicyStatement.Builder.create()
+                        .sid("AllowBackupAccountCopyRoleToCopyIn")
+                        .effect(Effect.ALLOW)
+                        .principals(List.of(new AccountPrincipal(BACKUP_ACCOUNT_COPY_ROLE_ACCOUNT_ID)))
+                        .actions(List.of("backup:CopyIntoBackupVault"))
+                        .resources(List.of("*"))
+                        .conditions(Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN)))
+                        .build()))
+                .build());
 
         this.primaryVault = vaultBuilder.build();
 
-        if (isCi) {
-            // The copy job re-encrypts the recovery point under this key once it lands here, so
-            // the backup account's copy role needs to use it from outside the account that owns
-            // it - the same shape as UseBackupAccountKeyForCopies below, for the copy running the
-            // other way.
-            this.backupKmsKey.addToResourcePolicy(PolicyStatement.Builder.create()
-                    .sid("AllowBackupAccountCopyRoleToEncrypt")
-                    .effect(Effect.ALLOW)
-                    .principals(List.of(new AccountPrincipal(RESTORE_DRILL_COPY_ROLE_ACCOUNT_ID)))
-                    .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey", "kms:CreateGrant"))
-                    .resources(List.of("*"))
-                    .conditions(Map.of("ArnEquals", Map.of("aws:PrincipalArn", RESTORE_DRILL_COPY_ROLE_ARN)))
-                    .build());
-        }
+        // The copy job re-encrypts the recovery point under this key once it lands here, so the
+        // backup account's copy role needs to use it from outside the account that owns it - the
+        // same shape as UseBackupAccountKeyForCopies below, for the copy running the other way.
+        this.backupKmsKey.addToResourcePolicy(PolicyStatement.Builder.create()
+                .sid("AllowBackupAccountCopyRoleToEncrypt")
+                .effect(Effect.ALLOW)
+                .principals(List.of(new AccountPrincipal(BACKUP_ACCOUNT_COPY_ROLE_ACCOUNT_ID)))
+                .actions(List.of("kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"))
+                .resources(List.of("*"))
+                .conditions(Map.of("ArnEquals", Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN)))
+                .build());
+        // The grant AWS Backup asks for when the copy lands is allowed only for AWS Backup itself.
+        this.backupKmsKey.addToResourcePolicy(PolicyStatement.Builder.create()
+                .sid("AllowBackupAccountCopyRoleToGrantForBackup")
+                .effect(Effect.ALLOW)
+                .principals(List.of(new AccountPrincipal(BACKUP_ACCOUNT_COPY_ROLE_ACCOUNT_ID)))
+                .actions(List.of("kms:CreateGrant"))
+                .resources(List.of("*"))
+                .conditions(Map.of(
+                        "ArnEquals",
+                        Map.of("aws:PrincipalArn", BACKUP_ACCOUNT_COPY_ROLE_ARN),
+                        "Bool",
+                        Map.of("kms:GrantIsForAWSResource", "true")))
+                .build());
 
         // ============================================================================
         // IAM Role for AWS Backup
@@ -376,6 +383,9 @@ public class BackupStack extends Stack {
                 importTable("ImportedSubscriptionsTable", props.sharedNames().data.subscriptionsTableName);
         ITable commissionsTable =
                 importTable("ImportedCommissionsTable", props.sharedNames().data.commissionsTableName);
+        // The erasure record is backed up so a copy reaches the backup account and outlives the
+        // loss of this one; a restore of another table never replaces it.
+        ITable erasuresTable = importTable("ImportedErasuresTable", props.sharedNames().data.erasuresTableName);
         String diyaGlBucketArn = "arn:aws:s3:::" + props.sharedNames().data.diyaGlBucketName;
 
         BackupSelection.Builder.create(this, props.resourceNamePrefix() + "-CriticalTablesSelection")
@@ -388,6 +398,7 @@ public class BackupStack extends Stack {
                         BackupResource.fromDynamoDbTable(passesTable),
                         BackupResource.fromDynamoDbTable(subscriptionsTable),
                         BackupResource.fromDynamoDbTable(commissionsTable),
+                        BackupResource.fromDynamoDbTable(erasuresTable),
                         BackupResource.fromArn(diyaGlBucketArn)))
                 .backupSelectionName(props.resourceNamePrefix() + "-critical-tables")
                 .build();

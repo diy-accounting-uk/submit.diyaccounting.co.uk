@@ -192,6 +192,9 @@ export function getIPViaWebRTC() {
   });
 }
 
+/** The services that answer with the caller's public IP address as plain text. */
+export const IP_DETECTION_SERVICES = ["https://api.ipify.org", "https://ipapi.co/ip"];
+
 /**
  * Enhanced IP detection with multiple fallback methods
  * @returns {Promise<string>} Client IP address or "SERVER_DETECT"
@@ -203,26 +206,15 @@ export async function getClientIP() {
     return webRTCIP;
   }
 
-  // Method 2: Try multiple IP detection services with timeout
-  const ipServices = ["https://api.ipify.org", "https://ipapi.co/ip", "https://httpbin.org/ip"];
-
-  for (const service of ipServices) {
+  // Method 2: Try the IP detection services the privacy notice names, each with a timeout
+  for (const service of IP_DETECTION_SERVICES) {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3000);
-
-      let response;
-      if (service === "https://httpbin.org/ip") {
-        response = await fetch(service, { signal: controller.signal });
-        const data = await response.json();
-        clearTimeout(timeoutId);
-        return data.origin.split(",")[0].trim();
-      } else {
-        response = await fetch(service, { signal: controller.signal });
-        const ip = await response.text();
-        clearTimeout(timeoutId);
-        return ip.trim();
-      }
+      const response = await fetch(service, { signal: controller.signal });
+      const ip = await response.text();
+      clearTimeout(timeoutId);
+      return ip.trim();
     } catch (error) {
       console.warn(`Failed to get IP from ${service}:`, error.message);
       continue;

@@ -18,6 +18,12 @@ let stackUpdateTimes = {};
 // A stack's Outputs, by name, and the delete-stack and delete-api calls in the order they ran.
 let stackOutputs = {};
 const deleteOrder = [];
+// A stack's AWS::ApiGatewayV2::Authorizer physical ids, by name, the stacks whose resources were
+// read (once per page), and whether reading them fails. Each page holds one authorizer after the
+// stage, so a stack with more than one authorizer answers more than one page.
+let stackAuthorizerIds = {};
+const describedResourceStackNames = [];
+let stackResourcesFail = false;
 class MockCFClient {
   async send(cmd) {
     const name = cmd.input?.StackName || "";
@@ -30,6 +36,21 @@ class MockCFClient {
       }
       return {
         Stacks: [{ StackStatus: status, Outputs: stackOutputs[name] ?? [], LastUpdatedTime: stackUpdateTimes[name] ?? new Date() }],
+      };
+    }
+    if (cmd.constructor.name === "ListStackResourcesCommand") {
+      describedResourceStackNames.push(name);
+      if (stackResourcesFail) throw new Error("not authorized to perform: cloudformation:ListStackResources");
+      const authorizerIds = stackAuthorizerIds[name] ?? [];
+      const page = Number(cmd.input.NextToken ?? 0);
+      return {
+        StackResourceSummaries: [
+          ...(page === 0 ? [{ ResourceType: "AWS::ApiGateway::Stage", PhysicalResourceId: "stage1" }] : []),
+          ...authorizerIds
+            .slice(page, page + 1)
+            .map((PhysicalResourceId) => ({ ResourceType: "AWS::ApiGatewayV2::Authorizer", PhysicalResourceId })),
+        ],
+        ...(page + 1 < authorizerIds.length ? { NextToken: String(page + 1) } : {}),
       };
     }
     if (cmd.constructor.name === "DeleteStackCommand") {
@@ -51,10 +72,16 @@ vi.mock("@aws-sdk/client-cloudformation", () => {
       this.input = input;
     }
   };
+  const ListStackResourcesCommand = class ListStackResourcesCommand {
+    constructor(input) {
+      this.input = input;
+    }
+  };
   return {
     CloudFormationClient: MockCFClient,
     DescribeStacksCommand,
     DeleteStackCommand,
+    ListStackResourcesCommand,
   };
 });
 
@@ -290,6 +317,9 @@ describe("functions/infra/selfDestruct", () => {
     stackUpdateTimes = {};
     stackOutputs = {};
     deleteOrder.length = 0;
+    stackAuthorizerIds = {};
+    describedResourceStackNames.length = 0;
+    stackResourcesFail = false;
     apiRouteIds = [];
     apiAuthorizerIds = [];
     failingRouteIds = [];
@@ -777,10 +807,11 @@ describe("functions/infra/selfDestruct", () => {
     expect(describedStackNames.lastIndexOf("api-routes")).toBeLessThan(describedStackNames.lastIndexOf("api"));
   });
 
-  it("deletes the HTTP API's routes, then its authorizers, after the routes stack and before the API stack, and leaves the API", async () => {
+  it("deletes the HTTP API's routes, then the authorizers the API stack does not own, after the routes stack and before the API stack, and leaves the API", async () => {
     stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
     apiRouteIds = ["route1", "route2", "route3"];
-    apiAuthorizerIds = ["auth1", "auth2"];
+    apiAuthorizerIds = ["own1", "auth1", "own2", "auth2"];
+    stackAuthorizerIds = { api: ["own1", "own2"] };
     stackStatusScript = {
       "api": ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"],
       "api-routes": ["CREATE_COMPLETE", "gone"],
@@ -797,6 +828,32 @@ describe("functions/infra/selfDestruct", () => {
       "authorizer:abc123api:auth2",
       "stack:api",
     ]);
+    expect(describedResourceStackNames).toEqual(["api", "api"]);
+  });
+
+  it("leaves an authorizer the API stack owns when it is on a later page of the stack's resources", async () => {
+    stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
+    apiAuthorizerIds = ["own1", "own2", "own3", "auth1"];
+    stackAuthorizerIds = { api: ["own1", "own2", "own3"] };
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"] };
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    expect(res.statusCode).toBe(200);
+    expect(describedResourceStackNames).toEqual(["api", "api", "api"]);
+    expect(deleteOrder).toEqual(["authorizer:abc123api:auth1", "stack:api"]);
+  });
+
+  it("leaves every authorizer to the stack delete when the API stack's resources cannot be read, and still deletes the routes", async () => {
+    stackOutputs = { api: [{ OutputKey: "HttpApiId", OutputValue: "abc123api" }] };
+    apiRouteIds = ["route1"];
+    apiAuthorizerIds = ["own1", "auth1"];
+    stackAuthorizerIds = { api: ["own1"] };
+    stackResourcesFail = true;
+    stackStatusScript = { api: ["CREATE_COMPLETE", "CREATE_COMPLETE", "gone"] };
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+    expect(res.statusCode).toBe(200);
+    expect(deleteOrder).toEqual(["route:abc123api:route1", "stack:api"]);
   });
 
   it("deletes the next route and authorizer when one delete fails, and still leaves the API to the stack", async () => {

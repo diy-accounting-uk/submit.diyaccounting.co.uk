@@ -4394,6 +4394,7 @@ window.WELSH_TEXT = {
   "records.change-register": "Wedi’i ddechrau o gofrestr Tŷ’r Cwmnïau gan gynorthwyydd",
   "records.change-roll": "Y flwyddyn nesaf wedi’i dechrau gan gynorthwyydd",
   "records.change-saved": "Wedi’i gadw",
+  "records.change-statement": "Balans cyfriflen banc wedi’i gofnodi gan gynorthwyydd",
   "records.change-undo": "Dadwneud, yn ôl i fersiwn {version}",
   "records.download-diya-gl-zip": "Zip DIYA-GL",
   "records.download-failed": "Ni ddechreuodd y lawrlwythiad: {reason}",

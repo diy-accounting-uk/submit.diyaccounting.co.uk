@@ -5,7 +5,8 @@
 
 import { describe, test, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseXmlDocument, firstElementText, firstElement, allElements } from "@app/lib/xmlDom.js";
+import { firstElementText, firstElement, allElements } from "@app/lib/xmlDom.js";
+import { parseXmlDocument } from "@app/test-helpers/xmlDocument.js";
 import {
   buildConfirmationStatementBody,
   readConfirmationStatementElementOrder,

@@ -4,7 +4,10 @@
 // app/lib/zipMembers.js
 //
 // Reads the member names out of a zip's central directory without unzipping anything, so a
-// books PUT can validate the package shape before ever inflating a member.
+// books PUT can validate the package shape before ever inflating a member, and reads the first
+// member of a zip with a cap on what it inflates to.
+
+import zlib from "node:zlib";
 
 const END_OF_CENTRAL_DIRECTORY_SIGNATURE = 0x06054b50;
 const CENTRAL_DIRECTORY_HEADER_SIGNATURE = 0x02014b50;
@@ -101,4 +104,34 @@ export function isDiyaGlPackage(names) {
   }
   const nameSet = new Set(names);
   return REQUIRED_MEMBER_NAMES.every((required) => nameSet.has(required));
+}
+
+/**
+ * Reads the first member of a zip archive from its central directory, inflated.
+ *
+ * @param {Buffer} buffer
+ * @param {{maxOutputLength: number}} limits - the largest the member may inflate to, in bytes
+ * @returns {Buffer}
+ * @throws {NotAZipError} if the buffer holds no zip central directory
+ * @throws {RangeError} if the member is larger than maxOutputLength
+ */
+export function unzipFirstEntry(buffer, { maxOutputLength }) {
+  const eocd = findEndOfCentralDirectory(buffer);
+  const centralOffset = buffer.readUInt32LE(eocd + 16);
+  if (buffer.readUInt32LE(centralOffset) !== CENTRAL_DIRECTORY_HEADER_SIGNATURE) {
+    throw new NotAZipError("zip central directory not found");
+  }
+  const method = buffer.readUInt16LE(centralOffset + 10);
+  const compressedSize = buffer.readUInt32LE(centralOffset + 20);
+  const localOffset = buffer.readUInt32LE(centralOffset + 42);
+  const nameLength = buffer.readUInt16LE(localOffset + 26);
+  const extraLength = buffer.readUInt16LE(localOffset + 28);
+  const start = localOffset + 30 + nameLength + extraLength;
+  const data = buffer.subarray(start, start + compressedSize);
+  if (method === 0) {
+    if (data.length > maxOutputLength) throw new RangeError(`zip member is larger than ${maxOutputLength} bytes`);
+    return data;
+  }
+  if (method === 8) return zlib.inflateRawSync(data, { maxOutputLength });
+  throw new NotAZipError(`unsupported zip method ${method}`);
 }

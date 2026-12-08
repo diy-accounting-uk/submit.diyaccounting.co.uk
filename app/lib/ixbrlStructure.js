@@ -18,7 +18,7 @@
 // agree, the transforms are ones Companies House and HMRC accept, and nothing in the document
 // runs, links out or loads from elsewhere.
 
-import { parseXmlDocument } from "./xmlDom.js";
+import { withXmlDocument, XmlParseError } from "./xmlDom.js";
 
 // ixt2:datedaymonthyear reads a date written as numbers, which a Welsh document uses for its tagged dates.
 const ACCEPTED_TRANSFORMS = new Set(["ixt2:numdotdecimal", "ixt2:datedaymonthyearen", "ixt2:datedaymonthyear"]);
@@ -80,12 +80,15 @@ function factValue(fact) {
  * @returns {string[]}
  */
 export function ixbrlStructureProblems(xhtml) {
-  let document;
   try {
-    document = parseXmlDocument(xhtml);
+    return withXmlDocument(xhtml, (document) => structureProblems(document, xhtml));
   } catch (error) {
-    return [`The document is not well-formed XML: ${error.message}`];
+    if (error instanceof XmlParseError) return [`The document is not well-formed XML: ${error.message}`];
+    throw error;
   }
+}
+
+function structureProblems(document, xhtml) {
   const problems = [];
 
   const headers = elements(document, "ix:header");

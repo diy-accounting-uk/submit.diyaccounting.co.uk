@@ -55,6 +55,7 @@ export function changeText(change) {
     case "add_bank_line":
     case "add_payroll_line":
     case "add_journal_entry":
+    case "reverse_entry":
     case "change_line":
     case "remove_line":
     case "change_payroll_line":
@@ -63,6 +64,8 @@ export function changeText(change) {
     case "set_members":
     case "set_charges":
       return siteText("records.change-company", "The company's dividend or registers changed by an assistant");
+    case "set_statement_balance":
+      return siteText("records.change-statement", "A bank statement balance recorded by an assistant");
     case "undo_book_change":
       return siteText("records.change-undo", "Undo, back to version {version}", { version: change.restoredVersion });
     case "new_book":

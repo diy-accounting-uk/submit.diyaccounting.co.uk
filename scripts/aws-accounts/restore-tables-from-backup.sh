@@ -13,7 +13,7 @@
 #
 # Usage:
 #   ./scripts/aws-accounts/restore-tables-from-backup.sh \
-#     --source-profile diya-management --target-profile diya-submit-prod [--env prod] [--dry-run]
+#     --source-profile diya-management --target-profile diya-submit-prod [--env prod] [--dry-run] [--no-erasure-record]
 #
 # Prerequisites:
 #   - AWS CLI v2 configured with SSO profiles (aws sso login --sso-session diyaccounting)
@@ -22,6 +22,8 @@
 #   - Target tables already exist (from DataStack deployment)
 
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # --- Colors ---
 RED='\033[0;31m'
@@ -36,6 +38,7 @@ TARGET_PROFILE=""
 ENV="prod"
 REGION="${AWS_REGION:-eu-west-2}"
 DRY_RUN=false
+NO_ERASURE_RECORD=""
 BATCH_SIZE=25
 
 # Critical tables to copy (plan step 1.4.17)
@@ -46,6 +49,7 @@ CRITICAL_TABLES=(
   "${ENV}-env-hmrc-api-requests"
   "${ENV}-env-passes"
   "${ENV}-env-subscriptions"
+  "${ENV}-env-erasures"
 )
 
 # --- Parse arguments ---
@@ -68,6 +72,7 @@ while [[ $# -gt 0 ]]; do
         "${ENV}-env-hmrc-api-requests"
         "${ENV}-env-passes"
         "${ENV}-env-subscriptions"
+        "${ENV}-env-erasures"
       )
       shift 2
       ;;
@@ -75,8 +80,12 @@ while [[ $# -gt 0 ]]; do
       DRY_RUN=true
       shift
       ;;
+    --no-erasure-record)
+      NO_ERASURE_RECORD="--no-erasure-record"
+      shift
+      ;;
     --help|-h)
-      echo "Usage: $0 --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run]"
+      echo "Usage: $0 --source-profile <profile> --target-profile <profile> [--env <env>] [--dry-run] [--no-erasure-record]"
       echo ""
       echo "Copies DynamoDB table data from source account to target account."
       echo "Target tables must already exist (created by DataStack deployment)."
@@ -88,6 +97,8 @@ while [[ $# -gt 0 ]]; do
       echo "Options:"
       echo "  --env <name>    Environment name (default: prod)"
       echo "  --dry-run       Show what would be copied without writing"
+      echo "  --no-erasure-record  Copy even when the source's erasure record cannot name everyone erased"
+      echo "                  since the copy began; a warning names who is not erased again and the time range"
       echo ""
       echo "Tables copied (critical data):"
       echo "  {env}-env-receipts            HMRC submission receipts (7-year retention)"
@@ -95,6 +106,7 @@ while [[ $# -gt 0 ]]; do
       echo "  {env}-env-hmrc-api-requests   HMRC API audit log (~48 MB, TTL-managed)"
       echo "  {env}-env-passes              Invitation pass codes"
       echo "  {env}-env-subscriptions       Stripe subscription data"
+      echo "  {env}-env-erasures            The erasure record (hashed sub and date of each erasure)"
       echo ""
       echo "Tables NOT copied (ephemeral/rebuilt):"
       echo "  {env}-env-bundle-capacity               Rebuilt by Lambda"
@@ -314,7 +326,8 @@ copy_table() {
 # --- Main ---
 TOTAL_SUCCESS=0
 TOTAL_FAILED=0
-TOTAL_SKIPPED=0
+# The copy reads each source table as it stands from here on, so this is its recovery point.
+COPY_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 for TABLE in "${CRITICAL_TABLES[@]}"; do
   echo ""
@@ -326,6 +339,33 @@ for TABLE in "${CRITICAL_TABLES[@]}"; do
     TOTAL_FAILED=$((TOTAL_FAILED + 1))
   fi
 done
+
+# --- Erasures since the copy began ---
+# Before the target takes traffic, delete again the data of anyone erased in the source after the
+# copy began: the source's erasure record holds them, and its own copy moved with the tables.
+echo ""
+echo -e "${CYAN}--- Erasures since ${COPY_STARTED_AT} ---${NC}"
+ERASED_FILE="$(mktemp)"
+AWS_PROFILE="${SOURCE_PROFILE}" AWS_REGION="${REGION}" \
+  node "${SCRIPT_DIR}/../erasures-since.js" "${ENV}" "${COPY_STARTED_AT}" ${NO_ERASURE_RECORD} > "${ERASED_FILE}"
+ERASED_COUNT=$(grep -c . "${ERASED_FILE}" || true)
+echo "  Erased since the copy began: ${ERASED_COUNT}"
+if [[ "${DRY_RUN}" == "true" ]]; then
+  echo -e "  ${YELLOW}Would delete their data again from each copied table${NC}"
+else
+  while IFS= read -r HASHED_SUB; do
+    [[ -n "${HASHED_SUB}" ]] || continue
+    for TABLE in "${CRITICAL_TABLES[@]}"; do
+      [[ "${TABLE}" == "${ENV}-env-erasures" ]] && continue
+      AWS_PROFILE="${TARGET_PROFILE}" AWS_REGION="${REGION}" \
+        node "${SCRIPT_DIR}/../delete-user-data.js" "${ENV}" \
+          --hashed-sub "${HASHED_SUB}" \
+          --restored-table "${TABLE}=${TABLE}" \
+          --confirm
+    done
+  done < "${ERASED_FILE}"
+fi
+rm -f "${ERASED_FILE}"
 
 # --- Summary ---
 echo ""
