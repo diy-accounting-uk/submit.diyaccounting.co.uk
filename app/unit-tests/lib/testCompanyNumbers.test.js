@@ -52,12 +52,16 @@ function filesNamingEach(numbers) {
   return files;
 }
 
+// The scan reads every tracked file under SEARCHED; on a 4-core machine running the whole parallel
+// suite it can take many times its 0.4 s alone.
+const TREE_WALK_TIMEOUT_MS = 60_000;
+
 describe("company numbers in tests", () => {
   let found;
 
   beforeAll(() => {
     found = filesNamingEach(Object.keys(REGISTERED_COMPANY_NUMBERS));
-  });
+  }, TREE_WALK_TIMEOUT_MS);
 
   test.each(Object.entries(REGISTERED_COMPANY_NUMBERS))("no test names %s, the register's %s", (number) => {
     expect(found[number]).toEqual([]);
