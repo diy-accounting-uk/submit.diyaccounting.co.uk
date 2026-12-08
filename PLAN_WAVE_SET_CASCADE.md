@@ -59,7 +59,7 @@ Why each row is here and not in cairn:
 | GAP18 | not started; needs GAP11 (here) |
 | PII10 | not started; needs every GAP row and GAP17, GAP18 |
 | PII12c | not started; no pull request |
-| LPL12 | added 2026-12-03 (operator); not started |
+| LPL12 | on prod: deploy 47949877777; the prod connector lists `reverse_entry` and `set_statement_balance` |
 | DSF3 | a board row in no set; it rides in this pull request so its fix needs no deploy of its own; its proof is the next ci and prod destroy |
 | WB1 to WB3 | added 2026-12-06 (operator) from `../REPORT_WORKBOOK_GENERATION_BREAKS_2026-12-06.md`; not started; OWB1, their Excel check, moved to `PLAN_WORKBOOK_INTEGRITY.md` (operator, 2026-12-07) |
 | CT36 | moved from `NEXT.md` by the operator (2026-12-07); its code is on `main` (cairn), only its evidence is open |
