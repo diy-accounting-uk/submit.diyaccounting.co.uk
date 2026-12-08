@@ -61,7 +61,7 @@ Why each row is here and not in cairn:
 | ERA1 | started after the split was asked; the privacy notice already says what a restore does (pii12-fix), so cairn lands without it |
 | GAP17 | not started; needs GAP8 (here); until it lands, Submit refuses a book with a line it cannot file, with a message |
 | GAP18 | not started; needs GAP11 (here) |
-| PII10 | dropped from the set by the operator (2026-12-08); on the board, blocked on the operator's review |
+| PII10 | dropped from the set and from the board by the operator (2026-12-08) |
 | PII12c | not started; no pull request |
 | LPL12 | on prod: deploy 47949877777; the prod connector lists `reverse_entry` and `set_statement_balance` |
 | DSF3 | a board row in no set; it rides in this pull request so its fix needs no deploy of its own; its proof is the next ci and prod destroy |
