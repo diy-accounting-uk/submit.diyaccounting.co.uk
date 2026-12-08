@@ -131,7 +131,7 @@ State: gated 8ef9db0ba (docker on the laptop; unit dusk, Java anvil, browser gar
 
 The guide and site screenshots (`npm run video:walkthrough`), `visual-review` on the changed pages (both accounts forms and the documents GAP17 and GAP18 fill from a book, the privacy page's restore sentence), `ui-ux-pro-max` on the guide's screenshots of those journeys, and each video whose page changed re-recorded, then published after the prod deploy.
 
-State: building on flint (`look-w03`): visual review of 22 screenshot sets done, 4 fails fixed in GAP17 and GAP18's pages, 8 findings boarded (SSW11 to SSW14); gates running. The guide screenshots are cut from the video recordings (`npm run video:walkthrough`), so they and `ui-ux-pro-max` follow the accounts videos' re-record after the prod deploy.
+State: landed a680b6ba7 (four page fixes from the visual review; 8 findings boarded as SSW11 to SSW14); W2 and W3 pushed as `claude/cascade-w02`, PR #934 (2026-12-08). The guide screenshots and `ui-ux-pro-max` follow the accounts videos' re-record after the prod deploy.
 
 ## Decisions
 
