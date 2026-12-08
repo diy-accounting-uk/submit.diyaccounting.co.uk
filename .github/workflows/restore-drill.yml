@@ -13,8 +13,11 @@ run-name: "Restore drill: ${{ inputs.table-name || 'prod-env-receipts' }} from t
 # finds its newest recovery point in submit-cross-account-vault, copies that recovery point
 # into ci's own vault, restores the copy into ci as ci-restore-<table>, checks the restored
 # bundles table for the salt's own DynamoDB backup item so the salt is proven to come back
-# with it, compares each restored table's item count against its recovery point, times each
-# leg, then deletes every table and copied recovery point this run created.
+# with it, compares each restored table's item count against its recovery point, deletes again
+# from each restored table the data of anyone the restored erasure record names as erased after
+# that table's recovery point (erasures-since.js, delete-user-data.js --restored-table, as the
+# restore scripts do), times each leg, then deletes every table and copied recovery point this
+# run created.
 #
 # The copy and the restore run as two different identities, because they run in two
 # different accounts. AWS Backup resolves a copy job's source vault name against the
@@ -236,6 +239,13 @@ jobs:
       id-token: write
       contents: read
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up the toolchain
+        timeout-minutes: 6
+        uses: ./.github/actions/setup-toolchain
+
       - name: Configure AWS role via GitHub OIDC (backup account)
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
@@ -288,10 +298,11 @@ jobs:
               return 1
             fi
 
-            local RP_ARN BACKUP_SIZE_BYTES
+            local RP_ARN BACKUP_SIZE_BYTES RP_CREATED_AT
             RP_ARN=$(echo "$RP" | jq -r '.RecoveryPointArn')
             BACKUP_SIZE_BYTES=$(echo "$RP" | jq -r '.BackupSizeInBytes // 0')
-            echo "Recovery point: $RP_ARN ($BACKUP_SIZE_BYTES bytes)"
+            RP_CREATED_AT=$(echo "$RP" | jq -r '.CreationDate')
+            echo "Recovery point: $RP_ARN ($BACKUP_SIZE_BYTES bytes, taken $RP_CREATED_AT)"
 
             local COPY_JOB_ID
             if ! COPY_JOB_ID=$(aws backup start-copy-job \
@@ -337,11 +348,12 @@ jobs:
             echo "Copied into ${DEST_RP_ARN}"
             echo "$DEST_RP_ARN" >> /tmp/restore-drill-copied-recovery-points.txt
 
-            printf '%s\tcopied\t%s\t%s\t%s\n' "$SOURCE_TABLE" "$DEST_RP_ARN" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-copies.tsv
+            printf '%s\tcopied\t%s\t%s\t%s\t%s\n' "$SOURCE_TABLE" "$DEST_RP_ARN" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" "$RP_CREATED_AT" >> /tmp/restore-drill-copies.tsv
             return 0
           }
 
-          for TABLE in receipts bundles hmrc-api-requests passes subscriptions; do
+          # The erasure record comes too: the restored tables are erased again from its copy.
+          for TABLE in receipts bundles hmrc-api-requests passes subscriptions erasures; do
             copy_table "$TABLE" || true
           done
 
@@ -494,11 +506,82 @@ jobs:
           }
 
           OVERALL_STATUS=0
-          for TABLE in receipts bundles hmrc-api-requests passes subscriptions; do
+          for TABLE in receipts bundles hmrc-api-requests passes subscriptions erasures; do
             restore_table "$TABLE" || OVERALL_STATUS=1
           done
 
           echo "RESTORE_STATUS=$OVERALL_STATUS" >> "$GITHUB_ENV"
+
+      # The restore scripts' second deletion, run on the restored tables: everyone the restored
+      # erasure record names as erased after a table's recovery point has their data deleted again
+      # from that table before the drill can pass. Only ci tables change; prod and the backup
+      # account are read, as before.
+      - name: Erase again from the restored tables
+        id: erase-again
+        if: always()
+        run: |
+          set -uo pipefail
+          RECORD_COPY_TABLE="ci-restore-erasures"
+          : > /tmp/restore-drill-erased-again.tsv
+          : > /tmp/restore-drill-erased-subjects.txt
+          ERASURE_STATUS=0
+
+          result_of() {
+            awk -F'\t' -v t="$1" '$1 == t { print $2 }' /tmp/restore-drill-results.tsv 2>/dev/null | tail -1
+          }
+          point_of() {
+            awk -F'\t' -v t="$1" '$1 == t && $2 == "copied" { print $6 }' /tmp/restore-drill-copies.tsv | tail -1
+          }
+
+          if [ "$(result_of prod-env-erasures)" != "pass" ]; then
+            echo "FAIL: the erasure record did not restore into ${RECORD_COPY_TABLE}, so nobody can be erased again."
+            echo "ERASURE_STATUS=1" >> "$GITHUB_ENV"
+            echo "erased_again=-" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          RECORD_POINT=$(point_of prod-env-erasures)
+
+          for SHORT_NAME in receipts bundles hmrc-api-requests passes subscriptions; do
+            SOURCE_TABLE="prod-env-${SHORT_NAME}"
+            TARGET_TABLE="ci-restore-${SHORT_NAME}"
+            [ "$(result_of "$SOURCE_TABLE")" = "pass" ] || continue
+            POINT=$(point_of "$SOURCE_TABLE")
+            NOTE="-"
+            if [ "$(date -d "$RECORD_POINT" +%s)" -lt "$(date -d "$POINT" +%s)" ]; then
+              NOTE="record copy taken ${RECORD_POINT}, before this point: erasures in between are not named"
+            fi
+
+            ERASED_FILE=$(mktemp)
+            if ! node scripts/erasures-since.js prod "$POINT" --table "$RECORD_COPY_TABLE" > "$ERASED_FILE"; then
+              echo "FAIL: could not read ${RECORD_COPY_TABLE} for erasures after ${POINT}."
+              printf '%s\t%s\tread-failed\t%s\n' "$TARGET_TABLE" "$POINT" "$NOTE" >> /tmp/restore-drill-erased-again.tsv
+              ERASURE_STATUS=1
+              continue
+            fi
+            COUNT=$(grep -c . "$ERASED_FILE" || true)
+            echo "=== ${TARGET_TABLE}: ${COUNT} erased after ${POINT} ==="
+            RESULT="erased-again"
+            while IFS= read -r HASHED_SUB; do
+              [ -n "$HASHED_SUB" ] || continue
+              echo "::add-mask::${HASHED_SUB}"
+              echo "$HASHED_SUB" >> /tmp/restore-drill-erased-subjects.txt
+              if ! node scripts/delete-user-data.js prod \
+                --hashed-sub "$HASHED_SUB" \
+                --restored-table "${SOURCE_TABLE}=${TARGET_TABLE}" \
+                --confirm; then
+                echo "FAIL: deleting again from ${TARGET_TABLE} failed."
+                RESULT="delete-failed"
+                ERASURE_STATUS=1
+              fi
+            done < "$ERASED_FILE"
+            rm -f "$ERASED_FILE"
+            printf '%s\t%s\t%s (%s)\t%s\n' "$TARGET_TABLE" "$POINT" "$RESULT" "$COUNT" "$NOTE" >> /tmp/restore-drill-erased-again.tsv
+          done
+
+          ERASED_AGAIN=$(sort -u /tmp/restore-drill-erased-subjects.txt | grep -c . || true)
+          echo "Subjects erased again: ${ERASED_AGAIN}"
+          echo "erased_again=${ERASED_AGAIN}" >> "$GITHUB_OUTPUT"
+          echo "ERASURE_STATUS=${ERASURE_STATUS}" >> "$GITHUB_ENV"
 
       - name: Delete the tables this run created
         if: always()
@@ -540,6 +623,8 @@ jobs:
 
       - name: Publish the result
         if: always()
+        env:
+          ERASED_AGAIN: ${{ steps.erase-again.outputs.erased_again }}
         run: |
           set -uo pipefail
           {
@@ -555,9 +640,27 @@ jobs:
             else
               echo "| (none) | no results recorded | - | - | - | - |"
             fi
+            echo ""
+            echo "### Erased again from the restored tables"
+            echo ""
+            echo "Subjects erased again: ${ERASED_AGAIN:--}"
+            echo ""
+            echo "| Restored table | Recovery point | Result (erased after the point) | Notes |"
+            echo "|---|---|---|---|"
+            if [ -s /tmp/restore-drill-erased-again.tsv ]; then
+              while IFS=$'\t' read -r TABLE POINT RESULT NOTE; do
+                printf '| %s | %s | %s | %s |\n' "$TABLE" "$POINT" "$RESULT" "$NOTE"
+              done < /tmp/restore-drill-erased-again.tsv
+            else
+              echo "| (none) | - | no table erased again | - |"
+            fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-          if [ "${{ env.RESTORE_STATUS }}" != "0" ]; then
+          if [ "${RESTORE_STATUS:-1}" != "0" ]; then
             echo "FAIL: at least one table did not restore and verify cleanly."
+            exit 1
+          fi
+          if [ "${ERASURE_STATUS:-1}" != "0" ]; then
+            echo "FAIL: the restored tables were not all erased again."
             exit 1
           fi
