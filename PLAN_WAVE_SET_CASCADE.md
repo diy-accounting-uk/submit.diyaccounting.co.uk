@@ -90,7 +90,7 @@ State: landed on `claude/cascade-w01` (WB1 to WB3, GAP6 to GAP8); gated with W2 
 
 The rows of W1 and W2 share every engine file, so each wave is one batch in sequence.
 
-State: landed and gated 946069c29 (router GREEN: unit 222, calc four products, browser 53, infra); pushed as `claude/cascade-set`, spreadsheets PR #240 (2026-12-08).
+State: landed and gated 946069c29 (router GREEN: unit 222, calc four products, browser 53, infra); pushed as `claude/cascade-set`, spreadsheets PR #240 (2026-12-08). CI's export-tuple check failed 723 -> 721 (ENG1's stock reference); apex's fix landed e27bdf47c, pushed, CI rerunning.
 
 ## Waves: root
 
