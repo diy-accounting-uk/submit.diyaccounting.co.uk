@@ -11,6 +11,8 @@
 
 > Please plan all remaining 7 SSWn tasks into the crystal wave set.
 
+> Add these to crystal: CT38 AL45 VCAP1
+
 (operator, 2026-12-08)
 
 Answers that define the set (operator, 2026-12-08):
@@ -41,7 +43,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | Repository | Rows | From |
 |---|---|---|
 | spreadsheets | 44 | RG1 to RG22 (engine halves), GLP1, GLP2, GLP3, GLP6, WI0 to WI10 (spreadsheets parts), RG22's `link-hosts.js`, SSW1 to SSW5, SSW11, SSW12 (the diya-gl defects cascade's reviews found) |
-| submit | 18 | SSW4's test expectation after the release, the hosted halves of the RG rows, RG19, RG15, RG21 and RG22 server parts, WI0 and WI11 (submit parts), AA17, AA18, AA21, AA24, AA32, AA33, AA34 |
+| submit | 21 | CT38, AL45, VCAP1, SSW4's test expectation after the release, the hosted halves of the RG rows, RG19, RG15, RG21 and RG22 server parts, WI0 and WI11 (submit parts), AA17, AA18, AA21, AA24, AA32, AA33, AA34 |
 | private, beside | 6 | WI0 and WI11 (private parts), WI6 (`excel.sh` sweep), WI12, WI13, OWB1 |
 
 Merged rows: GLP6 and RG17 are one statement importer (RG17's formats are GLP6's S1 and S4 plus Excel). RG18 builds on GLP1's stored match.
@@ -144,7 +146,8 @@ Submit W1 builds on `origin/main`; W2 onwards needs the diya-gl release of this 
 | u1-revise | AA24 | Sonnet | `web/public/lib/accounts-revision.js`, the two accounts forms' browser tests |
 | u1-mcp | AA32 | Sonnet | `mcp/lib/accounts-tools.js`, `mcp/lib/server.js`, `mcp/README.md` |
 | u1-paypal | WI0 (submit), WI11 | Sonnet | `mcp/lib/finance/paypal-statement-lines.js` and its tests |
-| u1-books-copy | AA33 (FAQ, scene script, guide), AA24's FAQ sentence | Sonnet | `web/public/faqs.toml`, `videos/start-company-books.json`, `web/public/guide.page.js` |
+| u1-books-copy | AA33 (FAQ, scene script, guide), AA24's FAQ sentence, CT38 | Sonnet | `web/public/faqs.toml`, `videos/start-company-books.json`, `web/public/guide.page.js`, the guide browser test |
+| u1-ops | AL45, VCAP1 | Sonnet | `lifecycle.toml`, `app/functions/security/securityLakeNightly.js`, `.github/workflows/video-capture.yml` and their tests |
 
 State: pending. When W1 is gated, the laptop records AA17 and AA33 on the simulator and uploads both unlisted, so the operator can watch them (OAA3, OAA5) while the set builds.
 
@@ -241,3 +244,13 @@ The seven diya-gl defects that cascade's reviews found. They left `NEXT.md` when
 - [ ] **SSW11. Roll forward drops the opening balances GAP17's lines need.** Found by flint (look wave, 2026-12-08): `roll_forward` or the loader leaves out the openings for share capital not paid, long-term debtors, provisions, deferred tax, intangible cost and amortisation, so a rolled book fills none of them. Do: carry each into the new year's openings in `app/lib/diya-gl-roll-forward.js` and the loader (`../spreadsheets.diyaccounting.co.uk`), with a roll-forward test of a book holding all six. Gate: the router's `npm test` with `PASS`. **Source**: flint's look wave review, `docs-out/look-w03.md` on `claude/flint-look-w03` (411cf33db), with screenshot paths; out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
 
 - [ ] **SSW12. A rolled book's prior-year creditors split disagrees with the old year's close.** Found by flint (look wave, 2026-12-08): micro creditors within and after one year read 49,137 / 58,000 against the old year's 60,487 / 46,650, and small prior other creditors read 0 against 11,350. Do: make the rolled `priorYear` creditors equal the closing year's split (the engine's roll forward and accountsFacts in `../spreadsheets.diyaccounting.co.uk`), with a test that rolls the Precision Code book and compares both columns. Related: SSW4. Gate: the router's `npm test` with `PASS`. **Source**: flint's look wave review, `docs-out/look-w03.md` on `claude/flint-look-w03` (411cf33db), with screenshot paths; out of cascade by the operator's rule, planned into crystal by the operator (2026-12-08). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: spreadsheets.
+
+## Row briefs: CT38, AL45, VCAP1
+
+Moved here from `NEXT.md` by the operator (2026-12-08); they go back on the board with the set's rows when it starts. CT36's third screenshot follows CT38 on prod. Alarm #931 stays open until AL45 is on prod.
+
+- [ ] **VCAP1. A video capture records only on an environment its scene script lists.** Found 2026-12-08: `video-capture.yml` dispatched from `main` with `environment-name` left at `(auto)` resolves to prod whatever the script says (`normalise` step, line 143), so `file-micro-entity-accounts` (`environments: ["ci"]`) ran against prod (run 48154634296); it stopped at the company lookup because the test company is not on the live register, and filed nothing. Companies House videos record on ci or the simulator, never on prod. Do: `(auto)` takes the script's first listed environment, and the capture fails at once when the chosen environment is not in the script's `environments`, with a unit test of the resolution for a ci-only, a simulator-only and a prod script. Gate: the workflow tests and actionlint. **Source**: run 48154634296. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: submit.
+
+- [ ] **CT38. The guide drops its "Which Company Tax Returns Submit files" section when the page loads.** Found taking CT36's evidence (2026-12-08): `web/public/guide.html` serves the section `company-tax-return-scope` between the `generated:ct600-scope` markers, but after the guide's script runs, `document.getElementById("company-tax-return-scope")` is null on prod, so a reader never sees it and `guide.html#company-tax-return-scope` lands nowhere. Do: keep the generated section when `web/public/guide.page.js` renders the journeys (or render it from the same list), with a browser test that loads `guide.html#company-tax-return-scope` and reads the two lists; then CT36's third screenshot. Gate: the guide browser tests. **Source**: CT36's evidence run on prod-39ad5c9. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: submit.
+
+- [ ] **AL45. The prod ACM certificate's lifecycle entry alarms inside ACM's own renewal window (alarm #931).** `prod-env-lifecycle-days-remaining` fired on 2026-12-08 01:21Z: `lifecycle.toml` (line 37) holds `ACM Certificate (*.submit.diyaccounting.co.uk, prod)` with `end_date = "2027-02-06"` and the default `alarm_days` 60. Read 2026-12-08: the certificate is in use by the API's load balancers, `RenewalEligibility` ELIGIBLE, DNS validation SUCCESS for all three names, last renewal SUCCESS (2026-07-24), so ACM renews it on its own from 60 days out; the us-east-1 certificates end 2027-03-10 to 2027-05-17. No fault in the certificate: the alarm window overlaps ACM's renewal window. Do: give the ACM entry `alarm_days = 30` with a comment (inside ACM's 60-day managed renewal, so the alarm means a renewal failed), as the local certificate's entry does for certbot; and have `app/functions/security/securityLakeNightly.js` (line 364) read `NotAfter` from ACM for an entry whose `current` is an ACM ARN, so `end_date` never goes stale after a renewal. Tests: the nightly's unit test for an ACM entry. Alarm #931 clears on the next nightly after the change deploys. **Source**: alarm #931. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: submit.
