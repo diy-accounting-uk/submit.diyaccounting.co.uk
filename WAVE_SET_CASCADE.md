@@ -62,7 +62,7 @@ Why each row is here and not in cairn:
 | GAP17 | not started; needs GAP8 (here); until it lands, Submit refuses a book with a line it cannot file, with a message |
 | GAP18 | not started; needs GAP11 (here) |
 | PII10 | dropped from the set and from the board by the operator (2026-12-08) |
-| PII12c | not started; no pull request |
+| PII12c | done: the Article 30 record has no open item (private 3e7e382, 9caf66b) |
 | LPL12 | on prod: deploy 47949877777; the prod connector lists `reverse_entry` and `set_statement_balance` |
 | DSF3 | a board row in no set; it rides in this pull request so its fix needs no deploy of its own; its proof is the next ci and prod destroy |
 | WB1 to WB3 | added 2026-12-06 (operator) from `../REPORT_WORKBOOK_GENERATION_BREAKS_2026-12-06.md`; not started; OWB1, their Excel check, moved to `PLAN_WORKBOOK_INTEGRITY.md` (operator, 2026-12-07) |
