@@ -40,6 +40,9 @@ import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.lambda.Function;
 import software.amazon.awscdk.services.logs.ILogGroup;
+import software.amazon.awscdk.services.secretsmanager.ISecret;
+import software.amazon.awscdk.services.secretsmanager.Secret;
+import software.amazon.awscdk.services.ssm.StringParameter;
 import software.constructs.Construct;
 
 /**
@@ -69,11 +72,22 @@ public class DiyaGlStack extends Stack {
     public Function diyaGlDownloadGetLambda;
     public ILogGroup diyaGlDownloadGetLambdaLogGroup;
 
+    public AbstractApiLambdaProps diyaGlLinkPostLambdaProps;
+    public Function diyaGlLinkPostLambda;
+    public ILogGroup diyaGlLinkPostLambdaLogGroup;
+
+    public AbstractApiLambdaProps diyaGlBookLinkGetLambdaProps;
+    public Function diyaGlBookLinkGetLambda;
+    public ILogGroup diyaGlBookLinkGetLambdaLogGroup;
+
     public AbstractApiLambdaProps practiceClientBookMovePostLambdaProps;
     public Function practiceClientBookMovePostLambda;
     public ILogGroup practiceClientBookMovePostLambdaLogGroup;
 
     public List<AbstractApiLambdaProps> lambdaFunctionProps;
+
+    /** The book link routes, which ApiStack carries: ApiRoutesStack has no room left under 500 resources. */
+    public List<AbstractApiLambdaProps> bookLinkLambdaFunctionProps;
 
     @Value.Immutable
     public interface DiyaGlStackProps extends StackProps, SubmitStackProps {
@@ -416,6 +430,103 @@ public class DiyaGlStack extends Stack {
                 this.diyaGlDownloadGetLambda.getNode().getId());
 
         // ============================================================================
+        // Book links: a link POST Lambda (books JWT auth) seals a fifteen-minute token for one
+        // version and answers its address on this host with the diya-gl.co.uk page that opens it;
+        // a book link GET Lambda (no authoriser: the sealed token is the permission) answers that
+        // version's stored zip. The page fetches it with no credentials and no custom header, a
+        // simple CORS request, so the GET has no preflight route. The token is sealed under a key
+        // derived from the MCP blob key.
+        // ============================================================================
+        ISecret bookLinkSealKeySecret = Secret.fromSecretCompleteArn(
+                this,
+                props.resourceNamePrefix() + "-BookLinkSealKey",
+                StringParameter.valueForStringParameter(
+                        this, props.sharedNames().mcp.mcpOauthBlobKeySecretArnParameterName));
+        var diyaGlBaseUrl = "prod".equals(props.envName()) ? "https://diya-gl.co.uk/" : "https://ci.diya-gl.co.uk/";
+        var bookLinkEnv = new PopulatedMap<String, String>(commonEnv)
+                .with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", bookLinkSealKeySecret.getSecretArn())
+                .with("DIY_SUBMIT_BASE_URL", props.sharedNames().publicBaseUrl)
+                .with("DIYA_GL_BASE_URL", diyaGlBaseUrl);
+
+        var diyaGlLinkPostApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().diyaGl.diyaGlLinkPostIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().diyaGl.diyaGlLinkPostIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().diyaGl.diyaGlLinkPostIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().diyaGl.diyaGlLinkPostIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().diyaGl.diyaGlLinkPostIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().diyaGl.diyaGlLinkPostLambdaHttpMethod)
+                        .urlPath(props.sharedNames().diyaGl.diyaGlLinkPostLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().diyaGl.diyaGlLinkPostLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().diyaGl.diyaGlLinkPostLambdaCustomAuthorizer)
+                        .booksJwtAuthorizer(true)
+                        .optionsPreflightRoute(true)
+                        .environment(bookLinkEnv)
+                        .build());
+        this.diyaGlLinkPostLambdaProps = diyaGlLinkPostApiLambda.apiProps;
+        this.diyaGlLinkPostLambda = diyaGlLinkPostApiLambda.ingestLambda;
+        this.diyaGlLinkPostLambdaLogGroup = diyaGlLinkPostApiLambda.logGroup;
+        this.bookLinkLambdaFunctionProps = new java.util.ArrayList<>();
+        this.bookLinkLambdaFunctionProps.add(this.diyaGlLinkPostLambdaProps);
+        this.diyaGlLinkPostLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject"))
+                .resources(List.of(booksMetadataArnPattern))
+                .build());
+        bookLinkSealKeySecret.grantRead(this.diyaGlLinkPostLambda);
+        practiceClientsTable.grant(this.diyaGlLinkPostLambda, "dynamodb:GetItem");
+        SubHashSaltHelper.grantSaltAccess(this.diyaGlLinkPostLambda, region, account, props.envName());
+        // The response helper warms the operator list on every API call
+        OperatorEmailsHelper.grantOperatorEmailsAccess(this.diyaGlLinkPostLambda, region, account, props.envName());
+        grantAppClientIdParameterAccess(this.diyaGlLinkPostLambda, region, account, props.envName());
+        infof(
+                "Created DIYA-GL Link POST Lambda %s",
+                this.diyaGlLinkPostLambda.getNode().getId());
+
+        var diyaGlBookLinkGetApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().diyaGl.diyaGlBookLinkGetIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().diyaGl.diyaGlBookLinkGetIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().diyaGl.diyaGlBookLinkGetIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().diyaGl.diyaGlBookLinkGetIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().diyaGl.diyaGlBookLinkGetIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().diyaGl.diyaGlBookLinkGetLambdaHttpMethod)
+                        .urlPath(props.sharedNames().diyaGl.diyaGlBookLinkGetLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().diyaGl.diyaGlBookLinkGetLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().diyaGl.diyaGlBookLinkGetLambdaCustomAuthorizer)
+                        .environment(bookLinkEnv)
+                        .build());
+        this.diyaGlBookLinkGetLambdaProps = diyaGlBookLinkGetApiLambda.apiProps;
+        this.diyaGlBookLinkGetLambda = diyaGlBookLinkGetApiLambda.ingestLambda;
+        this.diyaGlBookLinkGetLambdaLogGroup = diyaGlBookLinkGetApiLambda.logGroup;
+        this.bookLinkLambdaFunctionProps.add(this.diyaGlBookLinkGetLambdaProps);
+        this.diyaGlBookLinkGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject"))
+                .resources(List.of(booksObjectsArnPattern))
+                .build());
+        bookLinkSealKeySecret.grantRead(this.diyaGlBookLinkGetLambda);
+        // The response helper warms the operator list on every API call
+        OperatorEmailsHelper.grantOperatorEmailsAccess(this.diyaGlBookLinkGetLambda, region, account, props.envName());
+        infof(
+                "Created DIYA-GL Book Link GET Lambda %s",
+                this.diyaGlBookLinkGetLambda.getNode().getId());
+
+        // ============================================================================
         // Practice client book move POST Lambda (standard JWT auth, not the books authoriser -
         // the caller is always the signed-in practice, never a client)
         // ============================================================================
@@ -473,6 +584,8 @@ public class DiyaGlStack extends Stack {
                 diyaGlPutApiLambda,
                 diyaGlDeleteApiLambda,
                 diyaGlDownloadGetApiLambda,
+                diyaGlLinkPostApiLambda,
+                diyaGlBookLinkGetApiLambda,
                 practiceClientBookMovePostApiLambda));
 
         Lambda.appStackErrorsAlarm(this, props.envName(), props.resourceNamePrefix(), "diya-gl", healthCheckedLambdas);
@@ -482,6 +595,8 @@ public class DiyaGlStack extends Stack {
         cfnOutput(this, "DiyaGlPutLambdaArn", this.diyaGlPutLambda.getFunctionArn());
         cfnOutput(this, "DiyaGlDeleteLambdaArn", this.diyaGlDeleteLambda.getFunctionArn());
         cfnOutput(this, "DiyaGlDownloadGetLambdaArn", this.diyaGlDownloadGetLambda.getFunctionArn());
+        cfnOutput(this, "DiyaGlLinkPostLambdaArn", this.diyaGlLinkPostLambda.getFunctionArn());
+        cfnOutput(this, "DiyaGlBookLinkGetLambdaArn", this.diyaGlBookLinkGetLambda.getFunctionArn());
         cfnOutput(this, "DiyaGlApiBaseUrl", props.sharedNames().publicBaseUrl + "api/v1/diya-gl");
 
         infof(

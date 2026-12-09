@@ -66,6 +66,24 @@ public class DiyaGlNames {
     public boolean diyaGlDownloadGetLambdaJwtAuthorizer;
     public boolean diyaGlDownloadGetLambdaCustomAuthorizer;
 
+    public String diyaGlLinkPostIngestLambdaHandler;
+    public String diyaGlLinkPostIngestLambdaFunctionName;
+    public String diyaGlLinkPostIngestLambdaArn;
+    public String diyaGlLinkPostIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod diyaGlLinkPostLambdaHttpMethod;
+    public String diyaGlLinkPostLambdaUrlPath;
+    public boolean diyaGlLinkPostLambdaJwtAuthorizer;
+    public boolean diyaGlLinkPostLambdaCustomAuthorizer;
+
+    public String diyaGlBookLinkGetIngestLambdaHandler;
+    public String diyaGlBookLinkGetIngestLambdaFunctionName;
+    public String diyaGlBookLinkGetIngestLambdaArn;
+    public String diyaGlBookLinkGetIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod diyaGlBookLinkGetLambdaHttpMethod;
+    public String diyaGlBookLinkGetLambdaUrlPath;
+    public boolean diyaGlBookLinkGetLambdaJwtAuthorizer;
+    public boolean diyaGlBookLinkGetLambdaCustomAuthorizer;
+
     public String practiceClientBookMovePostIngestLambdaHandler;
     public String practiceClientBookMovePostIngestLambdaFunctionName;
     public String practiceClientBookMovePostIngestLambdaArn;
@@ -203,6 +221,57 @@ public class DiyaGlNames {
                         new ApiParameter("bookId", "path", true, "The book's id"),
                         new ApiParameter("version", "path", true, "\"latest\" or a positive version number"),
                         new ApiParameter("format", "query", false, "xlsx (the default), zip, diya-gl-zip or json"))));
+
+        // DIYA-GL Link POST Lambda (books JWT auth): a short-lived link that opens a version on diya-gl.co.uk
+        this.diyaGlLinkPostLambdaHttpMethod = HttpMethod.POST;
+        this.diyaGlLinkPostLambdaUrlPath = "/api/v1/books/{bookId}/versions/{version}/link";
+        this.diyaGlLinkPostLambdaJwtAuthorizer = false;
+        this.diyaGlLinkPostLambdaCustomAuthorizer = false;
+        var diyaGlLinkPostLambdaHandlerName = "diyaGlLinkPost.ingestHandler";
+        var diyaGlLinkPostLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(diyaGlLinkPostLambdaHandlerName);
+        this.diyaGlLinkPostIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, diyaGlLinkPostLambdaHandlerDashed);
+        this.diyaGlLinkPostIngestLambdaHandler =
+                "%s/diyaGl/%s".formatted(root.appLambdaHandlerPrefix, diyaGlLinkPostLambdaHandlerName);
+        this.diyaGlLinkPostIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, diyaGlLinkPostLambdaHandlerDashed);
+        this.diyaGlLinkPostIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.diyaGlLinkPostIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.diyaGlLinkPostLambdaHttpMethod,
+                this.diyaGlLinkPostLambdaUrlPath,
+                "Make a link that opens a book version",
+                "Answers a fifteen-minute link on this host that serves one version of a book, and the diya-gl.co.uk page address that opens it",
+                "linkBookVersion",
+                List.of(
+                        new ApiParameter("bookId", "path", true, "The book's id"),
+                        new ApiParameter("version", "path", true, "\"latest\" or a positive version number"),
+                        new ApiParameter("clientId", "query", false, "A practice's client whose book it is"))));
+
+        // DIYA-GL Book Link GET Lambda (no sign-in: the sealed token is the permission): the linked version's zip
+        this.diyaGlBookLinkGetLambdaHttpMethod = HttpMethod.GET;
+        this.diyaGlBookLinkGetLambdaUrlPath = "/api/v1/book-links/{token}";
+        this.diyaGlBookLinkGetLambdaJwtAuthorizer = false;
+        this.diyaGlBookLinkGetLambdaCustomAuthorizer = false;
+        var diyaGlBookLinkGetLambdaHandlerName = "diyaGlBookLinkGet.ingestHandler";
+        var diyaGlBookLinkGetLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(diyaGlBookLinkGetLambdaHandlerName);
+        this.diyaGlBookLinkGetIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, diyaGlBookLinkGetLambdaHandlerDashed);
+        this.diyaGlBookLinkGetIngestLambdaHandler =
+                "%s/diyaGl/%s".formatted(root.appLambdaHandlerPrefix, diyaGlBookLinkGetLambdaHandlerName);
+        this.diyaGlBookLinkGetIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, diyaGlBookLinkGetLambdaHandlerDashed);
+        this.diyaGlBookLinkGetIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.diyaGlBookLinkGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                this.diyaGlBookLinkGetLambdaHttpMethod,
+                this.diyaGlBookLinkGetLambdaUrlPath,
+                "Open a book link",
+                "Answers the stored zip of the book version a link names, until the link expires",
+                "openBookLink",
+                List.of(new ApiParameter("token", "path", true, "The sealed token the link carries"))));
 
         // Practice client book move POST Lambda: copies one of the practice's own books to a
         // client's book set and deletes the source. Standard JWT auth like the other practice
