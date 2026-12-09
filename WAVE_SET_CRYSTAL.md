@@ -93,7 +93,7 @@ The book schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/`, `app/lib
 | s1-checks | SSW3, SSW5 | Sonnet | `app/lib/book-checks/ltd.js`, `app/lib/ixbrl-summary-book.js` |
 | s1-link | RG22 (spreadsheets half) | Haiku | the diya-gl.co.uk `link-hosts.js` and its test |
 
-State: building. apex GLP1, GLP3, RG10, RG13; blizzard SSW11, SSW12, SSW4, RG1; cedar SSW1, SSW2, RG12, RG22; dynamo SSW3, SSW5, RG6. s1-wi-tests waits for the workbook integrity review loop.
+State: building. Landed on `claude/crystal-w01` (spreadsheets) at 903e1f8: GLP1, RG22, SSW3, SSW1, GLP3, SSW2, SSW11, SSW5, RG10, RG12. Waiting on their router runs: RG13, SSW12, SSW4, RG1, RG6, WI0, WI1, WI2, WI5. GLP6 (W2) started early on cedar.
 
 **W2**
 
@@ -158,7 +158,7 @@ Submit W1 builds on `origin/main`; W2 onwards needs the diya-gl release of this 
 
 COST7f builds only when POST1's COST7 line has passed (Cost Explorer from 2026-12-09); until then u1-cost carries COST5b alone and COST7f joins the next wave that starts after the proof.
 
-State: building. anvil integrates; bugle AA24; cyclone AA32; dusk AA33, CT38; epoch AL45, VCAP1; flint COST5b, COST7f, CWS5; garnet LOOK2. u1-paypal waits for the workbook integrity review loop. When W1 is gated, the laptop records AA17 and AA33 on the simulator and uploads both unlisted, so the operator can watch them (OAA3, OAA5) while the set builds.
+State: landed on `claude/crystal-w01` at 9c881ad (every row, with eleven review and adjacent fixes); gating 9c881ad across six workers (unit, java-lint, browser, and the VAT, Companies House and MCP simulator suites), and the Welsh proof on anvil. RG22's Submit route (u2-link) and LOOK1 (u2-record) built early and landed here.
 
 **W2**
 
