@@ -86,39 +86,41 @@ RR10 (auto-enrolment declaration) and RR11 (EC Sales List and Intrastat for Nort
 
 ## RG3 design: audit history
 
-The history is a list of events in `book.toml`, written by one engine wrapper. Every reader, writer, store and version already carries `book.toml`. The account keeps 30 versions and deletes the oldest (`submit:app/functions/diyaGl/diyaGlPut.js:226`), so the log goes in the book. Paths are in spreadsheets unless they start `submit:`; lines are `origin/main` on 2026-12-09.
+The history is a list of events in `book.toml`, written by one engine function. Every reader, writer, store and version already carries `book.toml`. The account keeps 30 versions and deletes the oldest (`submit:app/functions/diyaGl/diyaGlPut.js:226`), so the log goes in the book. Paths are in spreadsheets unless they start `submit:`; lines are `origin/main` on 2026-12-09.
 
 ### What exists to reuse
 
 | Mechanism | Where | Use in RG3 |
 |---|---|---|
-| `enteredEdit` stamps `enteredBy` and `enteredDate` | `app/lib/diya-gl-edits.js:743` | Replaced by `recordedEdit`, which also stamps |
+| `enteredEdit` stamps `enteredBy` and `enteredDate` | `app/lib/diya-gl-edits.js:743` | Stays; `recordedEdit` calls it for a line edit |
 | `reverseEntry` with a reason | `app/lib/diya-gl-edits.js:687` | `removeLine` calls it for a posted line |
 | The filing lock | `app/lib/diya-gl-filings.js:162` (`lockingFiling`), `:220`, `:249`, `:269` | A period close locks the same way |
 | `edit_lines`, the one edit path of the local and hosted MCP | `app/lib/mcp/diya-gl-tools.js:308`; `submit:mcp/lib/hosted-write-tools.js:121` | Calls `recordedEdit` for line edits and book edits |
-| The books page edit path | `web/diya-gl.co.uk/public/edits.js:141-150`, undo at `:362` | Calls `recordedEdit`; undo calls `recordChange` |
+| The books page commit points: `commit`, `commitBook`, `undoLastEdit` | `web/diya-gl.co.uk/public/shell.js:1616`, `:1679`, `:1703` | Each calls `recordChange` |
 
 ### Schema additions
 
-RG3b's fields go into the next format version. This is `diya-gl/5` when no W1 row has opened it. Otherwise they go into the version that W1 opened and did not release. Add `v5` to `SCHEMA_VERSIONS` (`app/lib/app-resources.js:165`) and to the validator map and the generated validators (`app/lib/diya-gl-schema.js:51-134`).
+RG3b's fields go into the v4 schema files (`diya-gl-book-v4.schema.json`, `diya-gl-lines-v4.schema.json`), as optional fields. W1's GLP1 adds its fields to the same v4 files (branch `claude/apex-glp1`), so W1 opens no new version. The format stays `diya-gl/4`, so `SCHEMA_VERSIONS`, the stamped marker and the migrations do not change.
 
 | File | Field | Type | Holds |
 |---|---|---|---|
-| book | `diya-gl:history` | array of events, last in property order | The log; an event appends at the file end, so a git diff is clean |
+| book | `diya-gl:history` | array of events, last in property order (after `tax`) | The log; an event appends at the file end, so a git diff is clean |
 | book | `diya-gl:periodCloses` | array of `{periodStart, periodEnd, closedDate, reason}` | The closes that are current |
 | book | `diya-gl:controls.approvalThreshold` | number, optional | The amount at and above which a journal or a payment needs an approval |
 | lines | `diya-gl:approvedBy`, `diya-gl:approvedDate` | string, date | The approval mark |
 | lines | `diya-gl:workings` | string | The calculation behind a journal line, for example a year-end adjustment |
+
+`canonicalBookToml` (`app/lib/diya-gl-canonical.js:411`) writes each event as a `[["diya-gl:history"]]` block. Today an object inside an array prints as `"[object Object]"` (`tomlScalar`, `:261`), a number with no schema type prints to two decimals (`formatNumber`, `:123`), and a Date prints as its day (`formatDate`, `:136`). So the event's `lines` and `book` arrays print inline: an object as an inline table with its keys sorted, a number as `String(n)`, a Date as a date, a string quoted. `tomlString` (`:257`) escapes newlines, tabs and the other control characters, because a reason or workings can hold them.
 
 ### The event record
 
 | Field | Type | Holds |
 |---|---|---|
 | `seq` | integer ≥ 1 | The last `seq` + 1 |
-| `at` | date-time, UTC | When |
+| `at` | string, ISO 8601 UTC date-time | When; a quoted string, so the canonical writer keeps the time |
 | `by` | string | Who (see "Who" below) |
 | `via` | string | `books-page`, `mcp`, `cli`, `hosted:<client kind>` |
-| `op` | string | The engine edit name (`addSaleLine`, `setDividend`, `closePeriod`, …), or `restore` for an undo |
+| `op` | string | The engine edit name (`addSaleLine`, `setDividend`, `closePeriod`, …), `restore` for an undo, or on the books page the undo label |
 | `tool` | string, optional | The MCP tool name |
 | `reason` | string | Why; required for the ops named below the table, optional for the others |
 | `lines` | array of `{entryNumber, change, before?, after?}` | `change`: `added` (no before or after; the line is in `lines.jsonl`), `changed` (the changed fields only), `removed` (the whole line in `before`) |
@@ -127,12 +129,12 @@ RG3b's fields go into the next format version. This is `diya-gl/5` when no W1 ro
 
 The book diff leaves out `diya-gl:history` and the provenance stamps that `stampBook` writes (`app/lib/provenance.js:69`). The line diff leaves out `enteredBy` and `enteredDate`, because `at` and `by` record them.
 
-The engine refuses `reverseEntry`, `removeLine` (RR51), `closePeriod`, `reopenPeriod` (RR52) and `setMasterData` (RR55) without a reason.
+The engine refuses `reverseEntry`, `removeLine` (RR51), `closePeriod` and `reopenPeriod` (RR52) without a reason. Master data changes (RR55) are book changes, so each writes an event with its before and after: the chart and the VAT settings on the books page (`commitBook`), a counterparty register's edits that GLP3 adds, and a hand edit through git or `.diya-gl-history/`.
 
 ### Engine API (new `app/lib/diya-gl-history.js`)
 
-- `recordChange({ before: {book, lines}, after: {book, lines}, op, by, via, reason?, tool?, at?, restoredVersion? })` returns `{book, lines}`. `after.book` gets the event appended to the history of `before.book`. If the diff is empty, it writes no event.
-- `recordedEdit(edit, book, lines, params, { by, via, reason?, tool?, at? })` returns `{book, lines}`. It runs a line edit or a book edit and stamps `enteredBy` and `enteredDate` on each added or changed line, as `enteredEdit` does. It removes the approval mark from a line whose figure changed, except when the op is `approveEntry`. Then it calls `recordChange`. Delete `enteredEdit` and update all its callers.
+- `recordChange({ before: {book, lines}, after: {book, lines}, op, by, via, reason?, tool?, at?, restoredVersion? })` returns `{book, lines}`. `after.book` gets the event appended to the history of `before.book`. It removes the approval mark from a line whose figure changed, except when the op is `approveEntry` or `restore`. If the diff is empty, it writes no event.
+- `recordedEdit(edit, book, lines, params, { by, via, reason?, tool?, at? })` returns `{book, lines}`. It runs the edit: an array returned is the new lines, stamped through `enteredEdit`; an object returned is the new book. Then it calls `recordChange`. The event's `reason` is the option's, else `params.reason`.
 - `historyOf(book, { from?, to?, entryNumber?, op? })` returns the events.
 - `yearEndAdjustments(book, lines)` (RR40) returns each journal entry that is `adjusting` or has `diya-gl:reverseOn`, with its date, reason, accounts, amount, workings, reverse date and approval.
 
@@ -140,13 +142,12 @@ The engine refuses `reverseEntry`, `removeLine` (RR51), `closePeriod`, `reopenPe
 
 | Function | File | Change |
 |---|---|---|
-| `removeLine` | `diya-gl-edits.js:232` | It needs a `reason`. A posted line is reversed through `reverseEntry`. A `proposed` line, and a line that `mirrorOf` (`:641`) cannot mirror, is removed, and the event keeps the whole line. The lock check and the opening-line refusal stay |
+| `removeLine` | `diya-gl-edits.js:232` | It needs a `reason`. A posted line (`postingStatus` absent or `posted`) is reversed through `reverseEntry`. A `proposed` line, and a line that `mirrorOf` (`:641`) cannot mirror, is removed, and the event keeps the whole line. The lock check and the opening-line refusal stay |
 | `addJournalEntry` | `:529` | Optional `workings`, written to each line as `diya-gl:workings` |
 | `approveEntry` (new, line edit) | `diya-gl-edits.js` | `{entryNumber, approver}` marks the line, or every line of its journal entry. It refuses a line that has an approval. It changes no figure, so a lock does not refuse it |
 | `setEntryWorkings` (new, line edit) | `diya-gl-edits.js` | `{documentReference, workings}`; a lock does not refuse it |
-| `setMasterData` (new, book edit) | `diya-gl-edits.js` | `{path, value, reason}` on `/accounts/<section>/<code>`, the VAT fields of `entityInformation`, `/tax/vat`, `/diya-gl:controls`, or a counterparty register GLP3 adds; validates the book |
 | `closePeriod`, `reopenPeriod` (new, book edits) | `diya-gl-filings.js` | A close is inside the book's period and overlaps no current close; a reopen removes it; the history keeps both |
-| Lock | `diya-gl-filings.js:162`, `:220` | `lockingFiling` and `firstOpenDayFor` read a new `locksOf(book)`: the filings plus the closes as kind `close`. Add `close` to `KIND_NAMES` |
+| Lock | `diya-gl-filings.js:162`, `:220` | `lockingFiling` and `firstOpenDayFor` read a new `locksOf(book)`: the filings plus the closes as kind `close`. Add `close` to `KIND_NAMES` (`:36`) and to `COVERS` (`:142`) with `accountsPeriodCovers` |
 
 ### Who
 
@@ -161,24 +162,25 @@ The activity record keeps the hashed user of a hosted save (`submit:app/function
 
 ### How each path writes the event
 
-- **Hosted edit (submit u2-write).** `applyEdits` (`hosted-write-tools.js:121`) passes `author`, `via`, `tool` and each edit's `reason` to `edit_lines`, whose book carries the event into the saved zip. `undoBookChange` (`:522`) reads the target version and keeps the current history. It calls `recordChange` with op `restore` and saves a new zip through `diyaGlZipOf` (`book-tools.js:372`). It no longer puts the old bytes (`:545`).
-- **Local edit.** The local MCP `edit_lines` calls `recordedEdit` for every edit, line or book (`diya-gl-tools.js:327`). A new CLI subcommand, `diya-gl edit <bookDir> --edit <name> --params <json> --by <name> [--reason <text>]` (`app/bin/edit.js`, added to `SUBCOMMANDS` in `diya-gl/bin/diya-gl.js:15` and to `bin` in `diya-gl/package.json:14`), loads the folder with `loadDiyaGlData`, runs `recordedEdit` and writes both files back canonically. The README tells an assistant to commit a git folder with the event's reason as the message. A hand edit writes no event; git or `.diya-gl-history/` (RG20) records it.
+- **Hosted edit (submit u2-write).** `applyEdits` (`hosted-write-tools.js:121`) passes `author`, `via`, `tool` and each edit's `reason` to `edit_lines`, whose book carries the event into the saved zip. `undoBookChange` (`:522`) reads the target version and calls `recordChange` with the open book as `before`, the target as `after`, op `restore` and `restoredVersion`, so the current history stays. It saves the result through `diyaGlZipOf` (`book-tools.js:372`) and no longer puts the old bytes (`:545`).
+- **Local edit.** The local MCP `edit_lines` calls `recordedEdit` for every edit, line or book (`diya-gl-tools.js:327`). A new CLI subcommand, `diya-gl edit <bookDir> --edit <name> --params <json> --by <name> [--reason <text>]` (`app/bin/edit.js`, added to `SUBCOMMANDS` in `diya-gl/bin/diya-gl.js:15`, to `bin` in `diya-gl/package.json:14` and to `ENTRY_POINTS` in `diya-gl/scripts/engine-closure.mjs:14`, which decides what the package ships), loads the folder with `loadDiyaGlData`, runs `recordedEdit` and writes both files back canonically. The README tells an assistant to commit a git folder with the event's reason as the message. A hand edit writes no event; git or `.diya-gl-history/` (RG20) records it.
+- **Books page.** `commit` and `commitBook` (`shell.js:1616`, `:1679`) call `recordChange` with the state they replace, the undo label as `op` and the reason a delete asks for. `undoLastEdit` (`:1703`) calls it with the current state as `before` and op `restore`, so the history stays. Every page change, a helper's plan and a business detail included, takes one of these three paths. `edits.js` keeps `entered` (`:148`) for the stamps.
 - **New book, roll forward.** The history starts empty; the prior year's stays in its own book.
 
 ### Tools
 
 | Tool | Where | Notes |
 |---|---|---|
-| `edit_lines` gets the new edits, an optional `reason` per edit, and `via` | `diya-gl-tools.js:66-87`, `:526` | Add `closePeriod`, `reopenPeriod` and `setMasterData` to `BOOK_EDIT_NAMES` |
+| `edit_lines` gets `approveEntry`, `setEntryWorkings`, `closePeriod` and `reopenPeriod`, an optional `reason` per edit, `via` and `tool` | `diya-gl-tools.js:66-87`, `:526` | Add `closePeriod` and `reopenPeriod` to `BOOK_EDIT_NAMES` |
 | `history` (local, read) | `diya-gl-tools.js` | Its `kind` is `events` or `adjustments` |
 | `remove_line` needs `reason` and reverses | `hosted-write-tools.js:391` | Change the description and the annotation to `CHANGES_OUTSIDE_UNDOABLE` |
-| Optional `reason` on each other hosted write tool | `hosted-write-tools.js:264` (`editTool`), `:220`, `:242` | `add_journal_entry` also gets `workings` |
-| `close_period`, `reopen_period`, `approve_entry`, `change_book_setting` (`setMasterData`) | `LINE_EDIT_TOOLS` in `hosted-write-tools.js:268` | Each joins `PROD_HOSTED_TOOL_NAMES` through `LINE_EDIT_TOOL_NAMES` (`hosted-tools.js:118`) and joins `CHANGE_TOOLS` (`diyaGlPut.js:60`) |
-| `book_history` (hosted, read) | `submit:mcp/lib/hosted-tools.js` | This is a commit of its own in u2-read, which owns that file and the tool counts. Add it to `PROD_HOSTED_TOOL_NAMES` (`:96`) |
+| Optional `reason` on each other hosted write tool | `hosted-write-tools.js:264` (`editTool`), `:187` (`addLineTool`, which takes `reason` out of the fields before `lineOfInput`), `:220`, `:242` | `add_journal_entry` also gets `workings` |
+| `close_period`, `reopen_period`, `approve_entry` | `LINE_EDIT_TOOLS` in `hosted-write-tools.js:268` | Each joins `HOSTED_TOOL_NAMES` and `PROD_HOSTED_TOOL_NAMES` through `LINE_EDIT_TOOL_NAMES` (`hosted-tools.js:79`, `:118`) and joins `CHANGE_TOOLS` (`diyaGlPut.js:60`) |
+| `book_history` (hosted, read) | `submit:mcp/lib/book-read-tools.js`, as `diyaGlRead("history")` | A commit of its own in u2-read, which owns `hosted-tools.js` and the tool counts. Add it to `HOSTED_TOOL_NAMES` (`:28`) and `PROD_HOSTED_TOOL_NAMES` (`:96`) |
 
 ### Migration
 
-`app/lib/diya-gl-v5.js` `migrateToV5` runs `migrateToV4` (`diya-gl-v4.js:30`), sets the marker, and replaces it at `diya-gl-loader.js:299`, `diya-gl-interchange.js:382` and `diya-gl-roll-forward.js:751`. A book without the new fields has an empty history and no closes. No figure changes. Stored versions stay as they are; the next save writes `diya-gl/5`. RG20 brings earlier versions into git or `.diya-gl-history/`.
+None. The new fields are optional in v4. A book without them has an empty history and no closes, and no figure changes. Stored versions stay as they are. RG20 brings earlier versions into git or `.diya-gl-history/`.
 
 ### Checks (`app/lib/book-checks.js:938`)
 
@@ -189,23 +191,22 @@ The activity record keeps the hashed user of a hosted save (`submit:app/function
 
 | Test | Proves |
 |---|---|
-| `app/test/diya-gl-history.test.js` | The diff for add, change, remove and a book path; `seq`, `at`; no event for no change; the required reasons; approval cleared by a figure change; `yearEndAdjustments` |
-| `app/test/diya-gl-audit.test.js` | `enteredEdit` tests (`:113`) move to `recordedEdit` |
+| `app/test/diya-gl-history.test.js` | The diff for add, change, remove and a book path; `seq`, `at`; no event for no change; the required reasons; the reason from `params`; approval cleared by a figure change; `yearEndAdjustments` |
 | `app/test/diya-gl-edits-remove.test.js` | A posted line reverses; a proposed or unmirrorable line goes with the whole line in the event; a locked line is refused |
 | `app/test/diya-gl-filings-close.test.js` | A close locks; a reopen unlocks; an overlap is refused; `firstOpenDayFor` reads closes |
-| `app/test/diya-gl-schema-v5.test.js` | A v4 fixture migrates with an equal `report.json`; the canonical TOML round trip with history is exact |
-| `app/test/mcp-edit-lines-history.test.js` | `edit_lines` writes one event per edit, `via` and `author` included |
+| `app/test/diya-gl-schema-history.test.js` | A v4 fixture without the fields loads with an empty history and an equal `report.json`; the canonical TOML round trip with history (a reason with a newline, a rate, a date) is exact |
+| `app/test/mcp-edit-lines-history.test.js` | `edit_lines` writes one event per edit, `via`, `tool` and `author` included |
 | `app/test/diya-gl-edit-bin.test.js` | `diya-gl edit` on a temporary directory writes both files and the event |
 | The book checks tests | `history-sequence`, `large-unapproved` |
 | `submit:mcp/test/hosted-write-tools.test.js` (`:84`, `:97`) | The new names; `remove_line` reverses; undo keeps the history and adds `restore` |
-| `submit:app/unit-tests/functions/diyaGlPut.test.js` | The four new change tools are accepted |
+| `submit:app/unit-tests/functions/diyaGlPut.test.js` | The three new change tools are accepted |
 
 ### The split of s2-schema between two agents
 
 | Agent | Owns | Gate |
 |---|---|---|
-| A: engine | The v5 schemas and `diya-gl-docs.md`, `app-resources.js`, `diya-gl-schema.js` and its generated validators, `diya-gl-canonical.js`, `diya-gl-v5.js`, the three `migrateToV4` call sites, `diya-gl-history.js`, `diya-gl-edits.js`, `diya-gl-filings.js`, `diya-gl-engine.js` exports, and the first five tests | These tests and `diya-gl-edits-*.test.js` |
-| B: callers | `app/lib/mcp/diya-gl-tools.js`, `app/bin/edit.js`, `diya-gl/bin/diya-gl.js`, `diya-gl/bin/diya-gl-edit.js`, `diya-gl/package.json`, `web/diya-gl.co.uk/public/edits.js` and `shell.js` (a reason input on delete at `:2818`; the undo at `:1703` calls `recordChange`), `app/lib/book-checks.js`, `diya-gl/README.md` (`:316`, and the guidance for git and local files), and the other tests | Its tests after it merges A's branch |
+| A: engine | The v4 schemas and `diya-gl-docs.md`, `diya-gl-schema.js`, `diya-gl-canonical.js`, `diya-gl-history.js`, `diya-gl-edits.js`, `diya-gl-filings.js`, `diya-gl-engine.js` exports, the first four tests, and the existing tests that call an engine edit directly (`diya-gl-edits-*.test.js`, `diya-gl-edit-recalc.test.js`, `diya-gl-filings.test.js`, `app/test/support/book-generators.js`) | These tests |
+| B: callers | `app/lib/mcp/diya-gl-tools.js`, `app/bin/edit.js`, `diya-gl/bin/diya-gl.js`, `diya-gl/bin/diya-gl-edit.js`, `diya-gl/package.json`, `diya-gl/scripts/engine-closure.mjs`, `web/diya-gl.co.uk/public/edits.js` and `shell.js` (a reason input on delete at `:2818`; the three commit points), `app/lib/book-checks.js`, `diya-gl/README.md` (`:316`, and the guidance for git and local files), the other tests, and the existing tests that reach an edit through `edit_lines` or the books page (`diya-gl-mcp.test.js`, the `web/browser-tests/diya-gl-*-edits` and `diya-gl-ltd-warnings` browser tests) | Its tests after it merges A's branch |
 
 B codes against the API above at once and merges A's branch before its gates.
 
