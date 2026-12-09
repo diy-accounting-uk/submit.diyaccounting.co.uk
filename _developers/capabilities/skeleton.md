@@ -630,7 +630,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability DATA-15 -->
 <!-- capability DATA-16 -->
 <!-- capability DATA-17 -->
-<!-- capability DATA-79 -->
 ### Nightly publish and orchestration (DATA)
 
 <!-- generated:group nightly-publish-and-orchestration-data -->

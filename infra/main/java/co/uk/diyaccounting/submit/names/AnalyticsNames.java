@@ -13,8 +13,8 @@ public class AnalyticsNames {
     // is the primary account outside prod.
     public String analyticsLakeBucketName;
     public String analyticsResultsBucketName;
-    // The lake bucket in the primary account, which keeps its name until it is retired.
-    public String retiredLakeBucketName;
+    // True when the lake account is the primary account, so the lake's buckets are built here.
+    public boolean lakeInPrimaryAccount;
     // The CloudFront standard logs delivery destination in the lake account's us-east-1.
     public String cfAccessLogsDeliveryDestinationName;
     public String glueDatabaseName;
@@ -44,7 +44,7 @@ public class AnalyticsNames {
         this.analyticsLakeBucketName = "%s-analytics-lake-%s".formatted(root.envResourceNamePrefix, props.lakeAccount);
         this.analyticsResultsBucketName =
                 "%s-analytics-results-%s".formatted(root.envResourceNamePrefix, props.lakeAccount);
-        this.retiredLakeBucketName = "%s-analytics-lake-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
+        this.lakeInPrimaryAccount = props.lakeAccount.equals(props.awsAccount);
         this.cfAccessLogsDeliveryDestinationName = "%s-cf-access-logs-dest".formatted(root.envResourceNamePrefix);
         this.glueDatabaseName = "%s_env_analytics".formatted(props.envName);
         this.athenaWorkGroupName = "%s-analytics".formatted(root.envResourceNamePrefix);
