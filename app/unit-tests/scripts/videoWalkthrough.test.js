@@ -13,8 +13,10 @@ import {
   sectionTimes,
   buildWalkthroughEntries,
   distinctFrames,
+  frameKey,
   plannedFramesHeld,
   untimedTimeline,
+  withFrameSizes,
   walkthroughWithScriptText,
   SETTLE_BACK_MS,
 } from "../../../scripts/video-walkthrough.js";
@@ -179,14 +181,30 @@ describe("distinctFrames", () => {
 
 describe("plannedFramesHeld", () => {
   const plan = [{ scene: "s", step: 0 }, { scene: "s", step: 2 }, { scene: "t" }];
+  const pictured = (item) => ({ ...item, thumb: `${frameKey(item)}-thumb.webp`, full: `${frameKey(item)}.webp` });
 
-  it("matches each held frame to its plan item, allowing a planned frame the build left out", () => {
-    expect(plannedFramesHeld(plan, [{ scene: "s", step: 0 }, { scene: "t" }])).toEqual([plan[0], plan[2]]);
+  it("matches each held frame to its plan item when every planned frame is held", () => {
+    expect(plannedFramesHeld(plan, plan.map(pictured))).toEqual(plan);
+  });
+
+  it("accepts a step with no thumbnail that opens the image of the pictured step before it", () => {
+    const held = [pictured(plan[0]), { ...plan[1], full: "s-0.webp" }, pictured(plan[2])];
+    expect(plannedFramesHeld(plan, held)).toEqual(plan);
+  });
+
+  it("refuses a walkthrough that lost planned frames, all of them included", () => {
+    expect(plannedFramesHeld(plan, [])).toBeNull();
+    expect(plannedFramesHeld(plan, [pictured(plan[0]), pictured(plan[2])])).toBeNull();
+  });
+
+  it("refuses a step with no thumbnail that opens another image, or that comes first", () => {
+    expect(plannedFramesHeld(plan, [pictured(plan[0]), { ...plan[1], full: "t.webp" }, pictured(plan[2])])).toBeNull();
+    expect(plannedFramesHeld(plan, [{ ...plan[0], full: "s-0.webp" }, pictured(plan[1]), pictured(plan[2])])).toBeNull();
   });
 
   it("refuses a held frame the plan does not have, or frames held in another order", () => {
-    expect(plannedFramesHeld(plan, [{ scene: "s", step: 1 }])).toBeNull();
-    expect(plannedFramesHeld(plan, [{ scene: "t" }, { scene: "s", step: 0 }])).toBeNull();
+    expect(plannedFramesHeld(plan, [pictured({ scene: "s", step: 1 }), pictured(plan[1]), pictured(plan[2])])).toBeNull();
+    expect(plannedFramesHeld(plan, [pictured(plan[2]), pictured(plan[0]), pictured(plan[1])])).toBeNull();
   });
 });
 
@@ -255,6 +273,35 @@ describe("buildWalkthroughEntries", () => {
       thumb: "videos/demo/form-thumb.webp",
       full: "videos/demo/form.webp",
     });
+  });
+
+  it("keeps the text of a step whose picture repeats the step before it, with that step's full image and no thumbnail", () => {
+    const plan = [
+      { scene: "form", step: 0, headline: "The form", caption: "Open it.", instruction: "Open the form.", startSeconds: 1 },
+      { scene: "form", step: 1, headline: "The number", caption: "Type it.", instruction: "Type the number.", startSeconds: 3 },
+      { scene: "form", step: 2, headline: "The dates", caption: "Pick them.", instruction: "Pick the dates.", startSeconds: 5 },
+    ];
+    const entries = buildWalkthroughEntries("demo", plan, new Set(["form-1", "form-2"]));
+    expect(entries.map((entry) => entry.instruction)).toEqual(["Open the form.", "Type the number.", "Pick the dates."]);
+    expect(entries[0].thumb).toBe("videos/demo/form-0-thumb.webp");
+    expect(entries[1]).toEqual({
+      scene: "form",
+      step: 1,
+      headline: "The number",
+      caption: "Type it.",
+      instruction: "Type the number.",
+      startSeconds: 3,
+      full: "videos/demo/form-0.webp",
+    });
+    expect(entries[2].full).toBe("videos/demo/form-0.webp");
+    expect("thumb" in entries[2]).toBe(false);
+  });
+
+  it("sizes only the full image of a step with no thumbnail", () => {
+    const [entry] = withFrameSizes([{ scene: "obligations-form", step: 1, full: "videos/view-obligations/obligations-form-0.webp" }]);
+    expect(entry.fullWidth).toBeGreaterThan(0);
+    expect(entry.fullHeight).toBeGreaterThan(0);
+    expect("thumbWidth" in entry).toBe(false);
   });
 });
 
@@ -380,7 +427,24 @@ describe("a step's instruction", () => {
     expect("instruction" in plain).toBe(false);
   });
 
-  it("text mode keeps an entry that left out a repeated frame", () => {
+  it("text mode rewrites the text of a step whose picture repeated and keeps it without a thumbnail", () => {
+    const entry = {
+      id: "v",
+      walkthrough: [
+        { scene: "form", headline: "Old", caption: "Old.", startSeconds: 4, thumb: "t", full: "f" },
+        { scene: "one", headline: "Old", caption: "Old.", startSeconds: 9, full: "f" },
+        { scene: "plain", headline: "Old", caption: "Old.", startSeconds: 12, thumb: "t3", full: "f3" },
+      ],
+    };
+    const [form, one, plain] = walkthroughWithScriptText(entry, instructed);
+    expect(form.instruction).toBe("Enter the dates, then choose Go.");
+    expect(one.instruction).toBe("Choose Open.");
+    expect("thumb" in one).toBe(false);
+    expect(one.full).toBe("f");
+    expect(plain.caption).toBe("Plain.");
+  });
+
+  it("text mode fails an entry that lost a planned frame", () => {
     const entry = {
       id: "v",
       walkthrough: [
@@ -388,9 +452,7 @@ describe("a step's instruction", () => {
         { scene: "plain", headline: "Old", caption: "Old.", startSeconds: 12, thumb: "t3", full: "f3" },
       ],
     };
-    const [form, plain] = walkthroughWithScriptText(entry, instructed);
-    expect(form.instruction).toBe("Enter the dates, then choose Go.");
-    expect(plain.caption).toBe("Plain.");
+    expect(() => walkthroughWithScriptText(entry, instructed)).toThrow(/record it again/);
   });
 
   it("text mode fails a script that plans other frames than the entry holds", () => {

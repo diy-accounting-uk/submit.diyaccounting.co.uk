@@ -211,38 +211,44 @@ export function frameKey(item) {
   return item.step === undefined ? item.scene : `${item.scene}-${item.step}`;
 }
 
-/** The manifest entry's walkthrough array for a plan, with the site paths of its two images. */
-export function buildWalkthroughEntries(videoId, plan) {
+/**
+ * The manifest entry's walkthrough array for a plan, with the site paths of its two images. A plan item
+ * whose frame key is in repeats has the same image as the item before it: its entry keeps its text, has no
+ * thumbnail, and opens the full image of the last item that has one.
+ */
+export function buildWalkthroughEntries(videoId, plan, repeats = new Set()) {
+  let lastFull = null;
   return plan.map((item) => {
     const entry = { scene: item.scene };
     if (item.step !== undefined) entry.step = item.step;
+    const repeated = repeats.has(frameKey(item)) && lastFull !== null;
+    if (!repeated) lastFull = `videos/${videoId}/${frameKey(item)}.webp`;
     return {
       ...entry,
       headline: item.headline,
       caption: item.caption,
       ...(item.instruction ? { instruction: item.instruction } : {}),
       startSeconds: item.startSeconds,
-      thumb: `videos/${videoId}/${frameKey(item)}-thumb.webp`,
-      full: `videos/${videoId}/${frameKey(item)}.webp`,
+      ...(repeated ? {} : { thumb: `videos/${videoId}/${frameKey(item)}-thumb.webp` }),
+      full: lastFull,
     };
   });
 }
 
 /**
- * The plan items an entry's walkthrough holds, in its order, or null when it holds a frame the plan does not
- * have or holds them in another order. The entry may leave out planned frames: a frame whose image repeats the
- * one before it is left out when the walkthrough is built.
+ * The plan items an entry's walkthrough holds, in its order, or null unless it holds one entry for every
+ * planned frame, in the plan's order. An entry with no thumbnail is a step whose image repeated the one before
+ * it: it must open the full image of the last entry before it that has a thumbnail.
  */
 export function plannedFramesHeld(plan, walkthrough) {
-  const matched = [];
-  let from = 0;
-  for (const held of walkthrough) {
-    const index = plan.findIndex((item, at) => at >= from && frameKey(item) === frameKey(held));
-    if (index < 0) return null;
-    matched.push(plan[index]);
-    from = index + 1;
+  if (walkthrough.length !== plan.length) return null;
+  let lastFull = null;
+  for (const [index, held] of walkthrough.entries()) {
+    if (frameKey(plan[index]) !== frameKey(held)) return null;
+    if (held.thumb) lastFull = held.full;
+    else if (lastFull === null || held.full !== lastFull) return null;
   }
-  return matched;
+  return [...plan];
 }
 
 /** A timeline with every step at time zero, enough to plan the text of a walkthrough that needs no frames. */
@@ -281,8 +287,9 @@ export function walkthroughWithScriptText(entry, script) {
 /** The walkthrough entries with the pixel size of each entry's two images, read from the files under siteRoot. */
 export function withFrameSizes(walkthrough, siteRoot = path.resolve("web/public")) {
   return walkthrough.map((entry) => {
-    const thumb = imageSize(path.join(siteRoot, entry.thumb));
     const full = imageSize(path.join(siteRoot, entry.full));
+    if (!entry.thumb) return { ...entry, fullWidth: full.width, fullHeight: full.height };
+    const thumb = imageSize(path.join(siteRoot, entry.thumb));
     return { ...entry, thumbWidth: thumb.width, thumbHeight: thumb.height, fullWidth: full.width, fullHeight: full.height };
   });
 }
@@ -506,14 +513,21 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
   }
   const { kept, dropped } = distinctFrames(written, ({ fullPath }) => fs.readFileSync(fullPath));
   for (const { item, fullPath, thumbPath } of dropped) {
-    console.log(`${entry.id}: ${frameKey(item)} is the same image as the frame before it; left out`);
+    console.log(`${entry.id}: ${frameKey(item)} is the same image as the frame before it; its step keeps its text and no picture`);
     fs.rmSync(fullPath);
     fs.rmSync(thumbPath);
   }
   for (const { fullPath, thumbPath } of kept) bytes += fs.statSync(fullPath).size + fs.statSync(thumbPath).size;
-  const keptPlan = kept.map(({ item }) => item);
+  const repeats = new Set(dropped.map(({ item }) => frameKey(item)));
   return {
-    walkthrough: withFrameSizes(buildWalkthroughEntries(entry.id, keptPlan), path.dirname(outRoot)),
+    walkthrough: withFrameSizes(
+      buildWalkthroughEntries(
+        entry.id,
+        written.map(({ item }) => item),
+        repeats,
+      ),
+      path.dirname(outRoot),
+    ),
     sections: sectionTimes(timeline),
     bytes,
   };

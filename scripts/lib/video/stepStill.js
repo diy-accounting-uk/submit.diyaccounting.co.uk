@@ -5,9 +5,9 @@
 //
 // The card-free still of a captioned step. The recorder writes one beside the recording at the
 // moment the step's action ends, with the card and the drawn pointer hidden by a style that applies
-// to the screenshot only, so the page is exactly as the action left it and shows no later step's result. The walkthrough cutter reads these
-// stills in preference to sampling the recording, which has no card-free moment when the next
-// step's card follows at once.
+// to the screenshot only, so the page is exactly as the action left it and shows no later step's
+// result. The walkthrough cutter reads these stills in preference to sampling the recording, which
+// has no card-free moment when the next step's card follows at once.
 
 import fs from "fs";
 import path from "path";

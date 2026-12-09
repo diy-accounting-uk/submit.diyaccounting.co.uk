@@ -58,6 +58,8 @@ function stepHeader(item, stepId, headline) {
 }
 
 function frameStep(scene, stepId) {
+  // A step whose picture repeats the step before it has no thumbnail of its own and shows its text alone.
+  if (!scene.thumb) return textStep([scene.headline, scene.instruction ?? scene.caption], stepId);
   const item = el("li", "guide-step");
   item.id = stepId;
   stepHeader(item, stepId, scene.headline);
