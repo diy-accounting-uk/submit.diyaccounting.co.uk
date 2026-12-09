@@ -164,9 +164,9 @@ State: building. anvil integrates; bugle AA24; cyclone AA32; dusk AA33, CT38; ep
 
 | Batch | Rows in order | Model | Files owned |
 |---|---|---|---|
-| u2-read | hosted read tools for RG1, RG2, RG5, RG6, RG7, RG13, RG16, RG11; RG22's `open_book_link`; SSW4's `mcp/test/small-company-accounts.test.js` expectation | Sonnet | `mcp/lib/hosted-tools.js`, `web/public/mcp.html`, the tool counts, that test |
+| u2-read | hosted read tools for RG1, RG2, RG5, RG6, RG7, RG13, RG16, RG11; SSW4's `mcp/test/small-company-accounts.test.js` expectation | Sonnet | `mcp/lib/hosted-tools.js`, `web/public/mcp.html`, the tool counts, that test |
 | u2-write | hosted write tools for RG3b (the event log on every hosted edit), RG10, RG8, RG17 `import_statement`, RG18 `match_lines` and `suggest_labels` | Sonnet | `mcp/lib/hosted-write-tools.js`, the books API's delete warning |
-| u2-link | RG22 Submit route and signed URL | Sonnet | a new books link function, its API route, `app/bin/server.js` |
+| u2-link | RG22 Submit route and signed URL, then `open_book_link` as its own commit (it needs the signing function) | Sonnet | a new books link function, its API route, `app/bin/server.js`; the `open_book_link` entry rides as a commit the integrator merges after u2-read |
 | u2-accounts | GAP17, then GAP18 | Sonnet | a new fixture book under `fixtures/diya-gl/` with a provision, a long-term debtor, deferred tax and an intangible asset, its rolled copy, the small company cases in `behaviour-tests/companiesHouse/`, `behaviour-tests/steps/behaviour-companies-house-accounts-steps.js` |
 | u2-record | LOOK1 | Sonnet | `web/public/hmrc/vat/viewVatReturn.page.js`, its unit and browser tests, its `i18n/cy.toml` entries |
 
