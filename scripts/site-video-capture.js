@@ -723,6 +723,13 @@ async function main() {
           }
         }
 
+        // The still is the page as the action left it, before the pause and the headline's hold, in which a request
+        // the action started can answer and show the next step's result.
+        if (headlineHideAt && !fastForward) {
+          const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
+          await writeCardFreeStill(page, stillsDir, scene.id, stepIndex, clip);
+        }
+
         let residualMs = null;
         if (group === 2 || group === 3) {
           const pause = pauseForGroup(group, pacing);
@@ -741,10 +748,6 @@ async function main() {
           const remaining = headlineHideAt() - elapsed();
           if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
           await overlayHeadline(page, null, null, null, currentViewport);
-          if (!fastForward) {
-            const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
-            await writeCardFreeStill(page, stillsDir, scene.id, stepIndex, clip);
-          }
         }
 
         // Only a WAIT_CAPABLE_ACTIONS step can navigate or draw the timer pill, so this is the

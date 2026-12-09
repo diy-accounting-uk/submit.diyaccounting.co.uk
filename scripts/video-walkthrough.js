@@ -38,8 +38,10 @@
 // The frame is cut from the card-free still the recorder wrote for the step (stills/step-*.png,
 // stepStill.js) when the recording has one. Otherwise it is cut from a moment of the recording
 // with no headline card in it: the recording is sampled, each sample is tested for the card (frameCut.js), and the frame is the first card-free sample after
-// the step ends. The cut then starts below a text line or control the scroll position cut at the
-// top edge, and ends before an empty tail, by reading the frame.
+// the step ends. A step that opened a new page and is followed by an await with no caption is cut
+// where the await ends, once the page has loaded. The cut then starts below a text line or control
+// the scroll position cut at the top edge, and ends before an empty tail or a line the bottom edge
+// cut, by reading the frame. A frame whose image is the same as the kept frame before it is left out.
 //
 // A recording of the submit site is cropped to its content column (CONTENT_COLUMN_CSS_PX wide,
 // centred) before scaling, because the app is 800 to 960px wide in a 1920px viewport and the
@@ -131,8 +133,13 @@ export function planWalkthrough({ script, timeline, videoDurationMs = Infinity }
         previousCaption = caption;
         const timing = timed.find((t) => t.stepIndex === index);
         if (!timing) throw new Error(`scene "${scene.id}" has no timeline entry for step ${index}`);
-        // A step followed by an await ends before the page has loaded what it asked for, so its frame is cut where the await ends.
-        const awaited = scene.steps[index + 1]?.action === "await" ? timed.find((t) => t.stepIndex === index + 1) : null;
+        // A step that opened a new page ends before the page has loaded, so when an await with no caption follows, its frame is cut where the await ends.
+        // An await with its own caption gets its own frame, and a step that changed the page in place keeps the frame of its own action, so neither shows the next step's result.
+        const next = scene.steps[index + 1];
+        const awaited =
+          next?.action === "await" && !captionTextForStep(next) && timing.navigated === true
+            ? timed.find((t) => t.stepIndex === index + 1)
+            : null;
         const item = {
           scene: scene.id,
           step: index,
@@ -173,6 +180,32 @@ export function planWalkthrough({ script, timeline, videoDurationMs = Infinity }
   return plan;
 }
 
+/**
+ * The frames to keep: each frame whose image differs from the kept frame before it. A step that leaves the page
+ * as the step before it did (a caption read over the same page, a hold) cuts the same image, which would show the
+ * reader one picture twice under two captions.
+ *
+ * @param {Array<T>} frames the written frames, in order
+ * @param {(frame: T) => Buffer} imageOf the bytes of a frame's full image
+ * @returns {{kept: Array<T>, dropped: Array<T>}}
+ * @template T
+ */
+export function distinctFrames(frames, imageOf) {
+  const kept = [];
+  const dropped = [];
+  let previous = null;
+  for (const frame of frames) {
+    const image = imageOf(frame);
+    if (previous && image.equals(previous)) {
+      dropped.push(frame);
+      continue;
+    }
+    previous = image;
+    kept.push(frame);
+  }
+  return { kept, dropped };
+}
+
 /** The key naming a plan item's images and anchor: the scene id, plus the step for a split scene. */
 export function frameKey(item) {
   return item.step === undefined ? item.scene : `${item.scene}-${item.step}`;
@@ -195,6 +228,23 @@ export function buildWalkthroughEntries(videoId, plan) {
   });
 }
 
+/**
+ * The plan items an entry's walkthrough holds, in its order, or null when it holds a frame the plan does not
+ * have or holds them in another order. The entry may leave out planned frames: a frame whose image repeats the
+ * one before it is left out when the walkthrough is built.
+ */
+export function plannedFramesHeld(plan, walkthrough) {
+  const matched = [];
+  let from = 0;
+  for (const held of walkthrough) {
+    const index = plan.findIndex((item, at) => at >= from && frameKey(item) === frameKey(held));
+    if (index < 0) return null;
+    matched.push(plan[index]);
+    from = index + 1;
+  }
+  return matched;
+}
+
 /** A timeline with every step at time zero, enough to plan the text of a walkthrough that needs no frames. */
 export function untimedTimeline(script) {
   return {
@@ -208,16 +258,17 @@ export function untimedTimeline(script) {
  */
 export function walkthroughWithScriptText(entry, script) {
   const plan = planWalkthrough({ script, timeline: untimedTimeline(script) });
-  const planned = plan.map(frameKey);
-  const held = entry.walkthrough.map((item) => frameKey(item));
-  if (planned.join() !== held.join()) {
+  const matched = plannedFramesHeld(plan, entry.walkthrough);
+  if (!matched) {
+    const planned = plan.map(frameKey);
+    const held = entry.walkthrough.map((item) => frameKey(item));
     throw new Error(
       `${entry.id}: the scene script plans frames [${planned.join(", ")}] but the entry holds [${held.join(", ")}]; record it again`,
     );
   }
   return entry.walkthrough.map((item, index) => {
     const { instruction: _dropped, ...rest } = item;
-    const { headline, caption, instruction } = plan[index];
+    const { headline, caption, instruction } = matched[index];
     const updated = {};
     for (const [key, value] of Object.entries({ ...rest, headline, caption })) {
       updated[key] = value;
@@ -415,10 +466,11 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
   let bytes = 0;
   let samples = null;
   const sampleCards = () => (samples ??= sampleRecording(ffmpeg, mp4Path, script));
+  const written = [];
   for (const item of plan) {
-    const settleStill =
-      item.settleStep === undefined ? null : findStepStill(path.join(dir, "stills"), { ...item, step: item.settleStep }, Infinity);
-    const frameStep = settleStill ? item.settleStep : item.step;
+    // A settled step is framed from the still of its await, or else from the recording where the await ends:
+    // the step's own still was written as its action ended, before the page it opened had loaded.
+    const frameStep = item.settleStep ?? item.step;
     const timing = timeline.steps.filter(
       (step) => step.sceneId === item.scene && (frameStep === undefined || step.stepIndex === frameStep),
     );
@@ -450,10 +502,18 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
       size = writeWebp(ffmpeg, source, frameMs, itemFullWidth, quality, fullPath, itemCrop);
       if (size <= FULL_MAX_BYTES) break;
     }
-    bytes += size + fs.statSync(path.join(outDir, `${frameKey(item)}-thumb.webp`)).size;
+    written.push({ item, fullPath, thumbPath: path.join(outDir, `${frameKey(item)}-thumb.webp`) });
   }
+  const { kept, dropped } = distinctFrames(written, ({ fullPath }) => fs.readFileSync(fullPath));
+  for (const { item, fullPath, thumbPath } of dropped) {
+    console.log(`${entry.id}: ${frameKey(item)} is the same image as the frame before it; left out`);
+    fs.rmSync(fullPath);
+    fs.rmSync(thumbPath);
+  }
+  for (const { fullPath, thumbPath } of kept) bytes += fs.statSync(fullPath).size + fs.statSync(thumbPath).size;
+  const keptPlan = kept.map(({ item }) => item);
   return {
-    walkthrough: withFrameSizes(buildWalkthroughEntries(entry.id, plan), path.dirname(outRoot)),
+    walkthrough: withFrameSizes(buildWalkthroughEntries(entry.id, keptPlan), path.dirname(outRoot)),
     sections: sectionTimes(timeline),
     bytes,
   };

@@ -132,6 +132,27 @@ describe("findCutRegion", () => {
     expect(region).toEqual({ top: 0, bottom: 740 });
   });
 
+  it("ends above a line the bottom edge cut", () => {
+    const region = findCutRegion(
+      grayFrame(1000, 400, [
+        [20, 60],
+        [100, 360],
+        [380, 400],
+      ]),
+    );
+    expect(region).toEqual({ top: 0, bottom: 370 });
+  });
+
+  it("does not cut more than the bottom third looking for a gap above a cut line", () => {
+    const region = findCutRegion(
+      grayFrame(1000, 400, [
+        [20, 60],
+        [100, 400],
+      ]),
+    );
+    expect(region).toEqual({ top: 0, bottom: 400 });
+  });
+
   it("keeps content below a blank run of an eighth of the height when more than a footer follows", () => {
     const region = findCutRegion(
       grayFrame(1000, 1000, [

@@ -12,6 +12,8 @@ import {
   planWalkthrough,
   sectionTimes,
   buildWalkthroughEntries,
+  distinctFrames,
+  plannedFramesHeld,
   untimedTimeline,
   walkthroughWithScriptText,
   SETTLE_BACK_MS,
@@ -119,23 +121,72 @@ describe("a fast-forward step inside a scene", () => {
 });
 
 describe("a captioned step followed by an await", () => {
-  it("is framed where the await ends, once the page has loaded", () => {
-    const scene = {
-      id: "picker",
-      steps: [
-        { action: "click", caption: "One.", headline: "One" },
-        { action: "click", caption: "Two.", headline: "Two" },
-        { action: "click", caption: "Trigger.", headline: "Trigger" },
-        { action: "await", caption: "Loaded.", headline: "Loaded" },
-        { action: "point", caption: "Four.", headline: "Four" },
-      ],
-    };
-    const timed = { steps: scene.steps.map((_, i) => step("picker", i, i * 1000, i * 1000 + 900)) };
-    const plan = planWalkthrough({ script: { scenes: [scene] }, timeline: timed });
+  const sceneWith = (awaitStep) => ({
+    id: "picker",
+    steps: [
+      { action: "click", caption: "One.", headline: "One" },
+      { action: "click", caption: "Two.", headline: "Two" },
+      { action: "click", caption: "Trigger.", headline: "Trigger" },
+      awaitStep,
+      { action: "point", caption: "Four.", headline: "Four" },
+    ],
+  });
+  const timedFor = (scene, navigated) => ({
+    steps: scene.steps.map((_, i) => ({ ...step("picker", i, i * 1000, i * 1000 + 900), navigated: i === 2 ? navigated : false })),
+  });
+
+  it("is framed where an await with no caption ends when the step opened a new page", () => {
+    const scene = sceneWith({ action: "await" });
+    const plan = planWalkthrough({ script: { scenes: [scene] }, timeline: timedFor(scene, true) });
     const trigger = plan.find((p) => p.caption === "Trigger.");
     expect(trigger.settleStep).toBe(3);
     expect(trigger.frameMs).toBe(3900 - SETTLE_BACK_MS);
     expect(plan.find((p) => p.caption === "Two.").settleStep).toBeUndefined();
+  });
+
+  it("keeps the frame of its own action when it changed the page in place, so it does not show the answer the next step names", () => {
+    const scene = sceneWith({ action: "await" });
+    const trigger = planWalkthrough({ script: { scenes: [scene] }, timeline: timedFor(scene, false) }).find(
+      (p) => p.caption === "Trigger.",
+    );
+    expect(trigger.settleStep).toBeUndefined();
+    expect(trigger.frameMs).toBe(2900 - SETTLE_BACK_MS);
+  });
+
+  it("keeps the frame of its own action when the await has a caption and so a frame of its own", () => {
+    const scene = sceneWith({ action: "await", caption: "Loaded.", headline: "Loaded" });
+    const plan = planWalkthrough({ script: { scenes: [scene] }, timeline: timedFor(scene, true) });
+    expect(plan.find((p) => p.caption === "Trigger.").settleStep).toBeUndefined();
+    expect(plan.map((p) => p.step)).toEqual([0, 1, 2, 3, 4]);
+  });
+});
+
+describe("distinctFrames", () => {
+  const frame = (key, bytes) => ({ key, image: Buffer.from(bytes) });
+
+  it("leaves out a frame whose image is the same as the kept frame before it", () => {
+    const frames = [frame("a", "one"), frame("b", "one"), frame("c", "two"), frame("d", "two"), frame("e", "one")];
+    const { kept, dropped } = distinctFrames(frames, (f) => f.image);
+    expect(kept.map((f) => f.key)).toEqual(["a", "c", "e"]);
+    expect(dropped.map((f) => f.key)).toEqual(["b", "d"]);
+  });
+
+  it("keeps every frame when no two neighbours match", () => {
+    const frames = [frame("a", "one"), frame("b", "two")];
+    expect(distinctFrames(frames, (f) => f.image)).toEqual({ kept: frames, dropped: [] });
+  });
+});
+
+describe("plannedFramesHeld", () => {
+  const plan = [{ scene: "s", step: 0 }, { scene: "s", step: 2 }, { scene: "t" }];
+
+  it("matches each held frame to its plan item, allowing a planned frame the build left out", () => {
+    expect(plannedFramesHeld(plan, [{ scene: "s", step: 0 }, { scene: "t" }])).toEqual([plan[0], plan[2]]);
+  });
+
+  it("refuses a held frame the plan does not have, or frames held in another order", () => {
+    expect(plannedFramesHeld(plan, [{ scene: "s", step: 1 }])).toBeNull();
+    expect(plannedFramesHeld(plan, [{ scene: "t" }, { scene: "s", step: 0 }])).toBeNull();
   });
 });
 
@@ -329,8 +380,21 @@ describe("a step's instruction", () => {
     expect("instruction" in plain).toBe(false);
   });
 
+  it("text mode keeps an entry that left out a repeated frame", () => {
+    const entry = {
+      id: "v",
+      walkthrough: [
+        { scene: "form", headline: "Old", caption: "Old.", startSeconds: 4, thumb: "t", full: "f" },
+        { scene: "plain", headline: "Old", caption: "Old.", startSeconds: 12, thumb: "t3", full: "f3" },
+      ],
+    };
+    const [form, plain] = walkthroughWithScriptText(entry, instructed);
+    expect(form.instruction).toBe("Enter the dates, then choose Go.");
+    expect(plain.caption).toBe("Plain.");
+  });
+
   it("text mode fails a script that plans other frames than the entry holds", () => {
-    const entry = { id: "v", walkthrough: [{ scene: "form" }] };
+    const entry = { id: "v", walkthrough: [{ scene: "form" }, { scene: "gone" }] };
     expect(() => walkthroughWithScriptText(entry, instructed)).toThrow(/record it again/);
   });
 });
@@ -350,7 +414,7 @@ describe("the instructions of every scene file that the guide shows", () => {
     const plan = planWalkthrough({ script: scriptOfId, timeline: untimedTimeline(scriptOfId) });
 
     it(`${id}: every step has one sentence that starts with a verb and is not its heading`, () => {
-      expect(plan.length).toBe(walkthrough.length);
+      expect(plannedFramesHeld(plan, walkthrough)).not.toBeNull();
       for (const item of plan) {
         const label = `${item.scene} ${item.step ?? ""}`;
         expect(item.instruction, label).toBeTruthy();
@@ -362,7 +426,7 @@ describe("the instructions of every scene file that the guide shows", () => {
     });
 
     it(`${id}: publish.json holds the instructions of the scene file`, () => {
-      expect(walkthrough.map((entry) => entry.instruction)).toEqual(plan.map((item) => item.instruction));
+      expect(walkthrough.map((entry) => entry.instruction)).toEqual(plannedFramesHeld(plan, walkthrough).map((item) => item.instruction));
     });
   }
 });

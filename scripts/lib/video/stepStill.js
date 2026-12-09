@@ -4,8 +4,8 @@
 // scripts/lib/video/stepStill.js
 //
 // The card-free still of a captioned step. The recorder writes one beside the recording at the
-// moment a step's headline card comes down, with the card hidden by a style that applies to the
-// screenshot only, so the page is exactly as the step left it. The walkthrough cutter reads these
+// moment the step's action ends, with the card and the drawn pointer hidden by a style that applies
+// to the screenshot only, so the page is exactly as the action left it and shows no later step's result. The walkthrough cutter reads these
 // stills in preference to sampling the recording, which has no card-free moment when the next
 // step's card follows at once.
 
@@ -14,8 +14,11 @@ import path from "path";
 
 export const HEADLINE_CARD_ATTRIBUTE = "data-svc-headline";
 export const CHAPTER_LABEL_ATTRIBUTE = "data-svc-chapter";
+export const POINTER_ATTRIBUTE = "data-svc-pointer";
 // The chapter label sits at the left of the viewport and a long chapter name runs into the content column.
-const HIDE_OVERLAY_TEXT = `[${HEADLINE_CARD_ATTRIBUTE}], [${CHAPTER_LABEL_ATTRIBUTE}] { visibility: hidden !important; }`;
+// The drawn pointer, its ring and its trail sit on the field a step names, and would cover the figure a caption reads.
+const OVERLAY_SELECTOR = `[${HEADLINE_CARD_ATTRIBUTE}], [${CHAPTER_LABEL_ATTRIBUTE}], [${POINTER_ATTRIBUTE}]`;
+const HIDE_OVERLAY_TEXT = `${OVERLAY_SELECTOR} { visibility: hidden !important; }`;
 
 /**
  * Makes a run's stills directory empty, so the walkthrough cutter can only find the stills this run
@@ -35,14 +38,14 @@ export function stepStillName(sceneId, stepIndex) {
 }
 
 /**
- * Writes the page as it stands now, with the headline card and the chapter label hidden, as the step's still,
+ * Writes the page as it stands now, with the headline card, the chapter label and the drawn pointer hidden, as the step's still,
  * or only the clip's part of it when the step crops its still.
  * The cards are hidden by inline style on the elements, then restored, so a page whose content security
  * policy refuses an injected style sheet (the Collabora editor) still gives a card-free still.
  */
 export async function writeCardFreeStill(page, stillsDir, sceneId, stepIndex, clip = null) {
   fs.mkdirSync(stillsDir, { recursive: true });
-  const selector = `[${HEADLINE_CARD_ATTRIBUTE}], [${CHAPTER_LABEL_ATTRIBUTE}]`;
+  const selector = OVERLAY_SELECTOR;
   await page.evaluate((cardSelector) => {
     for (const element of document.querySelectorAll(cardSelector)) {
       element.dataset.svcPriorVisibility = element.style.visibility;
