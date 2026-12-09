@@ -73,7 +73,7 @@ Left out:
 | RG8 partnership and LLP book types | Opus | a design section in `PLAN_DIYA_GL_RECORDS_GAPS.md` | `/plan-review-loop`; RG8 builds in W3 |
 | WI3 recalculation and WI4 link graph | Opus | design sections in `PLAN_WORKBOOK_INTEGRITY.md` | `/plan-review-loop`; builds in W2 |
 
-State: RG3 and RG8 are sections of `PLAN_DIYA_GL_RECORDS_GAPS.md` (clean at round 3, `d2ecaf713`), in their own review loops. WI3 and WI4 are drafted in `target/crystal-design/WI3-WI4.md`; they join `PLAN_WORKBOOK_INTEGRITY.md` when its loop ends.
+State: done. RG3 and RG8 are reviewed sections of `PLAN_DIYA_GL_RECORDS_GAPS.md` (`5ce55955e`); WI3 and WI4 are reviewed sections of `PLAN_WORKBOOK_INTEGRITY.md`.
 
 ## Waves: spreadsheets
 

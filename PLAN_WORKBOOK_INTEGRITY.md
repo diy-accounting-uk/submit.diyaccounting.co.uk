@@ -13,7 +13,7 @@
 
 ## Status
 
-Defined 2026-12-07. Its tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The WI3 and WI4 design sections below are in their own review loop; WI3 and WI4 build from them once it is clean.
+Defined 2026-12-07. Its tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The WI3 and WI4 design sections below are clean at their review round 3 (2026-12-09); WI3 and WI4 build from them.
 
 ## Why the issues come back
 
