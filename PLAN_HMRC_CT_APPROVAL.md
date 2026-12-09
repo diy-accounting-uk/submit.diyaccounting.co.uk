@@ -64,7 +64,7 @@ The briefs of CT34 to CT36 are in the section "Open tasks of the recognition tra
 
 - [x] **CT35. The record of the specifications and the customers' obligations, as the product stands.** Landed 2026-12-01: `../private.diyaccounting.co.uk/hmrc/ct/SPEC_AND_OBLIGATIONS_RECORD.md` (private ecc3de8), 94 requirements, 85 met; the four open ones are CT35a to CT35d on `NEXT.md` (wave set cairn).
 
-- [ ] **CT34. Every kind of return that the product files goes through the External Test Service.** Evidence target: `../private.diyaccounting.co.uk/hmrc/ct/ETS_RECORD.md` (case, date, run, correlation ID, IRmark, final qualifier, the answer to the delete) and one folder of masked transcripts per run; the matrix run from `main` on three separate days. The operator approved these test filings on 2026-11-23: the session runs the matrix from `main` on three separate days, and once more after any later change to the Corporation Tax code, when the preconditions hold. **Owner**: Claude Code. **Model**: Sonnet.
+- [x] **CT34. Every kind of return that the product files goes through the External Test Service.** Landed 2026-12-09: three full pass days, 2026-12-07 (run 2: `hmrc-ets-ct600.yml` 47807149580, `hmrc-ets-ct600-page.yml` 47807154735), 2026-12-08 (47960812253, 47960816661) and 2026-12-09 (48201228534, 48201233462); the record is `../private.diyaccounting.co.uk/hmrc/ct/ETS_RECORD.md` and `ets-2026-12-07/`, `ets-2026-12-08/`, `ets-2026-12-09/` beside it.
 
 - [ ] **CT36. The site says which Company Tax Returns Submit files and which it does not.** Evidence target: the scope on the CT600 page, the guide and `hmrc-company-tax-return-service-closed.html` from one list in code, a unit test that ties the list to the refusals, and a screenshot of each page in `../private.diyaccounting.co.uk/hmrc/ct/evidence/CT36-scope/`. **Owner**: Claude Code. **Model**: Sonnet.
 
@@ -88,7 +88,7 @@ CT34 to CT37, OCT7, CT25 and CT26 are rows on `NEXT.md` (operator, 2026-11-30); 
 
 | Label | Class | State | Blocked by | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
-| CT34 | machine-only | ready | nothing | CT37 | submit, private |
+| CT34 | machine-only | done | nothing | CT37 | submit, private |
 | CT35 | machine-only | ready | nothing | CT37 | private, submit |
 | CT36 | machine-only | ready | nothing | CT37 | submit |
 | CT37 | machine-only | blocked | CT34, CT35, CT36 | OCT7 | private |
