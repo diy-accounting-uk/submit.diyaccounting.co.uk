@@ -154,7 +154,7 @@ Submit W1 builds on `origin/main`; W2 onwards needs the diya-gl release of this 
 | u1-books-copy | AA33 (FAQ, scene script, guide), AA24's FAQ sentence, CT38 | Sonnet | `web/public/faqs.toml`, `videos/start-company-books.json`, `web/public/guide.page.js`, the guide browser test |
 | u1-ops | AL45, VCAP1 | Sonnet | `lifecycle.toml`, `app/functions/security/securityLakeNightly.js`, `.github/workflows/video-capture.yml` and their tests |
 | u1-cost | COST5b, then COST7f | Sonnet | `EcrStack.java` and `EcrStackTest.java`; `AnalyticsStack.java`, `AnalyticsNames.java`, `SubmitApplication.java`, `scripts/copy-lake.sh`, the copy job in `deploy-environment.yml` |
-| u1-walkthrough | LOOK2 | Sonnet | `scripts/video-walkthrough.js` and `app/unit-tests/scripts/videoWalkthrough.test.js`; the images are rebuilt in W5, not here |
+| u1-walkthrough | LOOK2 | Sonnet | `scripts/video-walkthrough.js` and `app/unit-tests/scripts/videoWalkthrough.test.js`; the images are rebuilt in the next set's look wave |
 
 COST7f builds only when POST1's COST7 line has passed (Cost Explorer from 2026-12-09); until then u1-cost carries COST5b alone and COST7f joins the next wave that starts after the proof.
 
@@ -195,9 +195,9 @@ State: pending.
 
 State: pending. The operator said go on OAA3 and OAA5 on 2026-12-09, so u4-launch builds in this set.
 
-**W5, the look wave**: AA17's publish entry and chapters; `npm run video:walkthrough` for every published video, with LOOK2's builder; the generators that copy `publish.json` (`build-mtd-calendar.mjs`, `build-filing-pages.mjs`, `build-static-content.mjs`, `build-marketing-site.mjs`, `build-welsh-pages.mjs`); the site screenshots; `visual-review`, with LOOK2's frames and LOOK1's record page; `ui-ux-pro-max` on the guide screenshots of the amend journey, the start-books journey and `mcp.html`; the public flip of both videos by `video-publish` after the launch.
+**W5, the look wave, moves to the next set** (operator, 2026-12-09, to save about 3 to 4 hours before the push). It holds AA17's publish entry and chapters; `npm run video:walkthrough` for every published video, with LOOK2's builder; the generators that copy `publish.json`; the site screenshots; `visual-review`, with LOOK2's frames and LOOK1's record page; `ui-ux-pro-max` on the guide screenshots of the amend journey, the start-books journey and `mcp.html`; the public flip of AA17's and AA33's videos after the launch. Until then the guide images and site screenshots stay as they are and both videos stay unlisted.
 
-State: pending.
+State: not in crystal.
 
 ## Beside (private repository)
 
