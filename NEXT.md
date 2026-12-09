@@ -167,10 +167,6 @@ Facts several rows share. Every behaviour suite on the simulator lane takes the 
 
 - [ ] **WI6. T6: `excel.sh` sweep mode, repair log read and exit code; a release step that waits for it.** Repository: private, spreadsheets. **Source**: `PLAN_WORKBOOK_INTEGRITY.md` WI6; the full brief and design are there. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Wave set**: crystal W5 s5-release (spreadsheets); beside (private: the excel.sh sweep mode).
 
-- [ ] **WI12. Findings 2 and 3: `tools/books/lib/provisional.mjs` (line 203, the Stripe payout's `DR` leg; lines 214 and 218, the PayPal `BB` legs) and `tools/books/lib/build.mjs` (lines 160 to 170, the Stripe lines) code the legs `BD`/`BB` and `DL`; the December check compares 1230 with Stripe's own balance.** Repository: private. **Source**: `PLAN_WORKBOOK_INTEGRITY.md` WI12; the full brief and design are there. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Wave set**: crystal beside (private).
-
-- [ ] **WI13. Every new finding becomes a failing test in the repository that has the fault, in the same change as its report; `verify-snapshot` step 6 says so.** Repository: private. **Source**: `PLAN_WORKBOOK_INTEGRITY.md` WI13; the full brief and design are there. **Owner**: Claude Code. **Model**: Haiku. **Size**: 1 file. **Wave set**: crystal beside (private).
-
 - [ ] **OWB1. A session opens the six exported workbooks in Excel (the plan's OWB1 section).** Repository: private, the operator's Mac. **Source**: `PLAN_WORKBOOK_INTEGRITY.md` OWB1; the full brief and design are there. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files. **Wave set**: crystal beside (private, the operator's Mac).
 
 ## Machine-ask
