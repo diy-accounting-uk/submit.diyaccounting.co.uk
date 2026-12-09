@@ -6,3 +6,15 @@ apex
 blizzard
 cedar
 dynamo
+everest
+fusion
+granite
+husky
+iota
+jetty
+kelp
+linden
+mistral
+nadir
+osprey
+pinnacle
