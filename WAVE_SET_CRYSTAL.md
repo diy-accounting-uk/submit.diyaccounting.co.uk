@@ -158,7 +158,7 @@ Submit W1 builds on `origin/main`; W2 onwards needs the diya-gl release of this 
 
 COST7f builds only when POST1's COST7 line has passed (Cost Explorer from 2026-12-09); until then u1-cost carries COST5b alone and COST7f joins the next wave that starts after the proof.
 
-State: landed on `claude/crystal-w01` at 9c881ad (every row, with eleven review and adjacent fixes); gating 9c881ad across six workers (unit, java-lint, browser, and the VAT, Companies House and MCP simulator suites), and the Welsh proof on anvil. RG22's Submit route (u2-link) and LOOK1 (u2-record) built early and landed here.
+State: gated eb2167d. Gates on 9c881ad: unit (npm test 18637, mcp 696), java-lint (maven 732, ESLint ratchets), browser (3376 passed), the VAT, Companies House and MCP simulator suites, and the Welsh proof; the two faults they found (the hidden-content locator after CT38, one Spotless hunk) are fixed on eb2167d. RG22's Submit route (u2-link) and LOOK1 (u2-record) were built early and landed here. Recording AA17 and AA33 on the simulator for OAA3 and OAA5.
 
 **W2**
 
