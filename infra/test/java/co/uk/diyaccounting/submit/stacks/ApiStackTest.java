@@ -376,7 +376,8 @@ class ApiStackTest {
         Template template = Template.fromStack(synthApiStack());
         var stages = template.findResources("AWS::ApiGatewayV2::Stage");
         assertEquals(1, stages.size());
-        var properties = (Map<String, Object>) ((Map<?, ?>) stages.values().iterator().next()).get("Properties");
+        var properties =
+                (Map<String, Object>) ((Map<?, ?>) stages.values().iterator().next()).get("Properties");
         var format = (String) ((Map<String, Object>) properties.get("AccessLogSettings")).get("Format");
         assertTrue(format.contains("$context.routeKey"), format);
         assertFalse(format.contains("$context.path"), "a path can carry a link or calendar token: " + format);
