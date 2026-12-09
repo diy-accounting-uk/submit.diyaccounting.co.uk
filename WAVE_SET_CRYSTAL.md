@@ -179,6 +179,8 @@ GAP17 and GAP18 come after the release pin, because GAP18's rolled book needs SS
 | Batch | Rows in order | Model | Files owned |
 |---|---|---|---|
 | u3-server | RG19 (inbound address per book, `attach_document`, `book_inbox_address`), RG15 (`connect_source`, `pull_source`, the consent store) | Opus | the new Lambdas, their CDK stacks, `hosted-write-tools.js` |
+
+ApiRoutesStack holds about 495 of its 500 CloudFormation resources (garnet, RG22, 2026-12-09); RG22's routes went to ApiStack. W3's new routes go to ApiStack or a new routes stack, never ApiRoutesStack.
 | u3-schedule | RG21 (server schedule, alert, `month_end_status`) | Sonnet | its Lambda and schedule; its CDK change rides in u3-server as its own commit |
 | u3-history | RG20 account versions to and from git or `.diya-gl-history/` | Sonnet | the book versions functions |
 
