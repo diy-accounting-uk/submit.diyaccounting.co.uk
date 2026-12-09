@@ -388,6 +388,20 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     expect(answer.bookLinkLength).toBe(answer.bookLink.split("#book=")[1].length);
   });
 
+  it("links to the public DIYA-GL site when no DIYA-GL address is set", async () => {
+    delete process.env.DIYA_GL_BASE_URL;
+    const routes = companiesHouseRoutes({ sets: [NEWEST_SET] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const filed = await getFiledAccounts(session, { companyNumber: "14948707", transactionId: "MzQ1Njc4OTAxMg" });
+    const started = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+
+    expect(filed.bookLink.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
+    expect(started.bookLink.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
+    expect(session.book.openingBalances).toEqual(started.openingBalances);
+  });
+
   it("starts the next period's DIYA-GL book on the balance sheet the newest filed accounts closed on, without a director's date of birth", async () => {
     const routes = companiesHouseRoutes({ sets: [NEWEST_SET] });
     vi.stubGlobal("fetch", routes.fetch);

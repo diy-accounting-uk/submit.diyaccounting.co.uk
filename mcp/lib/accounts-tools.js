@@ -76,10 +76,13 @@ export async function deriveCompanyTaxReturn(session, { path } = {}) {
   return answer;
 }
 
-// The DIYA-GL app's site, which opens a book carried in its address.
+// The DIYA-GL app's site, which opens a book carried in its address. The hosted connector names
+// its environment's site in DIYA_GL_BASE_URL; the local connector runs without it and links to the
+// public site, as it does for the guide.
+const DIYA_GL_SITE = "https://diya-gl.co.uk/";
+
 function diyaGlBaseUrl() {
-  const value = process.env.DIYA_GL_BASE_URL;
-  if (!value) throw new Error("DIYA_GL_BASE_URL is not set");
+  const value = process.env.DIYA_GL_BASE_URL || DIYA_GL_SITE;
   return value.endsWith("/") ? value.slice(0, -1) : value;
 }
 
