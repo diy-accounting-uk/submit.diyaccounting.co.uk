@@ -26,9 +26,10 @@ const CONTENT_TYPES = {
  * @param {object[]} options.sets - the register's filed accounts, as the list route answers them
  * @param {Record<string, string>} options.documents - the iXBRL document of each set, by transaction id
  * @param {{companyName: string, registeredOffice: object}} options.profile - the company's register profile
+ * @param {boolean} [options.truncated] - the list stops short of the company's oldest set
  * @returns {Promise<{requests: string[]}>} every API request the page makes, as "METHOD /path"
  */
-export async function openRegisterRevision(page, { pagePath, companyNumber, sets, documents, profile, width = 1280 }) {
+export async function openRegisterRevision(page, { pagePath, companyNumber, sets, documents, profile, truncated = false, width = 1280 }) {
   const requests = [];
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript(() => {
@@ -50,7 +51,7 @@ export async function openRegisterRevision(page, { pagePath, companyNumber, sets
         registeredOffice: profile.registeredOffice,
       });
     }
-    if (pathname === listPath) return json(route, { companyNumber, filedAccounts: sets, truncated: false });
+    if (pathname === listPath) return json(route, { companyNumber, filedAccounts: sets, truncated });
     if (pathname.startsWith(`${listPath}/`) && pathname.endsWith("/document")) {
       const transactionId = pathname.slice(listPath.length + 1, -"/document".length);
       const set = sets.find((candidate) => candidate.transactionId === transactionId);

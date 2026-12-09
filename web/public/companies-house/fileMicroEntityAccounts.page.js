@@ -860,17 +860,15 @@ async function startRegisterRevision(profile) {
   }
   document.getElementById("registerCompanyName").textContent = company.companyName;
   document.getElementById("registerCompanyNumber").textContent = company.companyNumber;
-  module.renderRegisterSets(document.getElementById("registerSets"), read.sets, (set) =>
-    chooseRegisterSet(module, set, read.sets, profile),
-  );
+  module.renderRegisterSets(document.getElementById("registerSets"), read.sets, (set) => chooseRegisterSet(module, set, read, profile));
   showView("registerView");
 }
 
-async function chooseRegisterSet(module, set, sets, profile) {
+async function chooseRegisterSet(module, set, register, profile) {
   showLoading();
   hideStatus();
   try {
-    const read = await module.readRegisterRevisionSource(company.companyNumber, set, sets, {
+    const read = await module.readRegisterRevisionSource(company.companyNumber, set, register, {
       fetchDocument: (number, transactionId) =>
         window.fetchWithIdToken(
           `/api/v1/companies-house/company/${encodeURIComponent(number)}/filed-accounts/${encodeURIComponent(transactionId)}/document`,
@@ -899,7 +897,7 @@ async function chooseRegisterSet(module, set, sets, profile) {
     const restoreStatus = await module.showRevisionStatus(statusLine);
     statusLine.hidden = false;
     openRevision(module, read.source, profile, restoreStatus);
-    module.showRegisterNotes(document.getElementById("revisionRegisterNote"), read.source, sets);
+    module.showRegisterNotes(document.getElementById("revisionRegisterNote"), read.source, register.sets);
   } catch (error) {
     console.error("Failed to open the accounts on the register to revise:", error);
     refuseRevision(

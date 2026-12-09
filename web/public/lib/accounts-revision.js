@@ -895,7 +895,7 @@ export function registerRefusalNextStep(page) {
  * Read the sets of accounts the register holds for a company, newest first as the register lists them.
  * @param {string} companyNumber
  * @param {{fetchFiledAccounts: (companyNumber: string) => Promise<Response>}} io
- * @returns {Promise<{refusal: string}|{sets: object[]}>}
+ * @returns {Promise<{refusal: string}|{sets: object[], truncated: boolean}>} truncated when the register's list stops short of the company's oldest set
  */
 export async function readRegisterSets(companyNumber, { fetchFiledAccounts }) {
   const response = await fetchFiledAccounts(companyNumber);
@@ -917,7 +917,7 @@ export async function readRegisterSets(companyNumber, { fetchFiledAccounts }) {
       ),
     };
   }
-  return { sets };
+  return { sets, truncated: body.truncated === true };
 }
 
 /**
@@ -992,16 +992,17 @@ export function renderRegisterSets(holder, sets, onChoose) {
 
 /**
  * The accounts a set on the register holds, for a revision. A set with an iXBRL document is read
- * and mapped as a receipt's document is, as first accounts when the register holds no earlier set.
+ * and mapped as a receipt's document is, as first accounts when the register's whole list holds no
+ * earlier set; a list cut short says nothing about earlier sets, so its oldest set needs its prior year.
  * A set held as a PDF only, or a document this page cannot read, gives its period end, and the
  * customer types the figures and the original approval date.
  * @param {string} companyNumber
  * @param {object} set - the chosen set, from readRegisterSets
- * @param {object[]} sets - the register's sets, from readRegisterSets
+ * @param {{sets: object[], truncated: boolean}} register - the register's sets, from readRegisterSets
  * @param {{fetchDocument: (companyNumber: string, transactionId: string) => Promise<Response>, loadBundle: () => Promise<object>}} io
  * @returns {Promise<{refusal: string}|{source: object}>}
  */
-export async function readRegisterRevisionSource(companyNumber, set, sets, { fetchDocument, loadBundle }) {
+export async function readRegisterRevisionSource(companyNumber, set, register, { fetchDocument, loadBundle }) {
   if (!set.ixbrl) return { source: typedRevisionSourceOf(companyNumber, set, "pdf") };
   const response = await fetchDocument(companyNumber, set.transactionId);
   // No iXBRL after all, or one too large to answer: the customer types the accounts, as for a PDF.
@@ -1016,7 +1017,7 @@ export async function readRegisterRevisionSource(companyNumber, set, sets, { fet
   }
   const body = await response.json();
   const bundle = await loadBundle();
-  const firstAccounts = !sets.some((other) => other.madeUpDate < set.madeUpDate);
+  const firstAccounts = !register.truncated && !register.sets.some((other) => other.madeUpDate < set.madeUpDate);
   try {
     return { source: { ...filedDocumentSourceOf(body.document, companyNumber, bundle, { firstAccounts }), registerSet: set } };
   } catch (error) {

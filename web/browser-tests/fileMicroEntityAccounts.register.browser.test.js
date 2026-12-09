@@ -72,8 +72,8 @@ const DOCUMENTS = { "TX-AMENDED": buildMicroEntityAccounts(FILED), "TX-ORIGINAL"
 
 const COMPANY_NUMBER = MICRO_TEST_CASE.companyNumber;
 
-function open(page, sets = SETS, documents = DOCUMENTS) {
-  return openRegisterRevision(page, { pagePath: PAGE_PATH, companyNumber: COMPANY_NUMBER, sets, documents, profile: PROFILE });
+function open(page, sets = SETS, documents = DOCUMENTS, { truncated = false } = {}) {
+  return openRegisterRevision(page, { pagePath: PAGE_PATH, companyNumber: COMPANY_NUMBER, sets, documents, profile: PROFILE, truncated });
 }
 
 async function openList(page) {
@@ -164,6 +164,20 @@ test.describe("File micro-entity accounts page - revising accounts chosen from t
     await expect(page.locator("#revisionOriginalDate")).toBeEditable();
   });
 
+  test("opens the oldest set of a list cut short for the customer to type, as the comparatives are missing and earlier sets may exist", async ({
+    page,
+  }) => {
+    const noComparatives = buildMicroEntityAccounts({ ...FILED, balanceSheet: { current: FILED.balanceSheet.current } });
+    await open(page, [SETS[1]], { "TX-ORIGINAL": noComparatives }, { truncated: true });
+    await lookUpToRevise(page, COMPANY_NUMBER);
+    await page.click("#chooseRegisterSet0");
+    await expect(page.locator("#revisionSection")).toBeVisible();
+    await expect(page.locator("#revisionRegisterNote")).toHaveText(
+      `This page cannot read the figures in the accounts made up to ${longDate(FILED.periodEnd)} that Companies House holds. Type the figures as they should be, and the date the original accounts were approved.`,
+    );
+    await expect(page.locator("#currentCurrentAssets")).not.toHaveValue(String(FILED.balanceSheet.current.currentAssets));
+    await expect(page.locator("#revisionOriginalDate")).toBeEditable();
+  });
   test("says when the register holds no accounts for the company, and files nothing", async ({ page }) => {
     const { requests } = await open(page, [], {});
     await lookUpToRevise(page, COMPANY_NUMBER);
