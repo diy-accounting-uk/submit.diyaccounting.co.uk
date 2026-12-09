@@ -342,7 +342,13 @@ async function holdHmrcGrant(page) {
     sessionStorage.setItem("hmrcTokenScope", "write:vat read:vat");
   });
 }
-const hmrcRequestsOf = (requests) => requests.filter((request) => new URL(request.url()).pathname.startsWith("/api/v1/hmrc/"));
+// The stored receipts come from our own store, which takes no HMRC account.
+const STORED_RECEIPTS_PATH = "/api/v1/hmrc/receipt";
+const hmrcRequestsOf = (requests) =>
+  requests.filter((request) => {
+    const path = new URL(request.url()).pathname;
+    return path.startsWith("/api/v1/hmrc/") && path !== STORED_RECEIPTS_PATH;
+  });
 
 test.describe("An account the bundle read has not decided", () => {
   for (const pageName of VAT_PAGES) {
