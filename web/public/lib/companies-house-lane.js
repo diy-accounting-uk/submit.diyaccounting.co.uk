@@ -42,17 +42,11 @@
     },
     simulator: {
       status: siteText("ch.lane.status-simulator", "Status: simulator."),
-      text: siteText(
-        "ch.lane.simulator",
-        "This runs against a Companies House simulator. Nothing you file here reaches Companies House.",
-      ),
+      text: siteText("ch.lane.simulator", "This runs against a Companies House simulator. Nothing you file here reaches Companies House."),
     },
     registerSimulator: {
       status: siteText("ch.lane.status-simulator", "Status: simulator."),
-      text: siteText(
-        "ch.lane.register-simulator",
-        "This reads a Companies House simulator. Nothing here comes from the live register.",
-      ),
+      text: siteText("ch.lane.register-simulator", "This reads a Companies House simulator. Nothing here comes from the live register."),
     },
   });
 
@@ -122,9 +116,13 @@
   });
   window.companiesHouseSimulated = async () => simulatedFromEnv(await window.envReady);
   window.applyCompaniesHouseLaneBanner = applyCompaniesHouseLaneBanner;
-  document.addEventListener("DOMContentLoaded", () => {
-    applyCompaniesHouseLaneBanner()
-      .catch((error) => console.error("Failed to set the Companies House lane banner:", error))
-      .finally(bannerSet);
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      await applyCompaniesHouseLaneBanner();
+    } catch (error) {
+      console.error("Failed to set the Companies House lane banner:", error);
+    } finally {
+      bannerSet();
+    }
   });
 })();
