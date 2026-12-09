@@ -17,7 +17,7 @@
 
 ## Status
 
-Defined 2026-12-01. Its tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The RG8 design section below is clean at its review round 2 (2026-12-09). The RG3 design section is in its own review loop; RG3b builds from it once it is clean.
+Defined 2026-12-01. Its tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The RG3 design section below closed its review loop at round 3 with four defect fixes applied (2026-12-09); the RG8 design section is clean at its round 2. RG3b and RG8 build from them.
 
 ## The goal
 
@@ -171,10 +171,10 @@ The activity record keeps the hashed user of a hosted save (`submit:app/function
 
 | Tool | Where | Notes |
 |---|---|---|
-| `edit_lines` gets `approveEntry`, `setEntryWorkings`, `closePeriod` and `reopenPeriod`, an optional `reason` per edit, `via` and `tool` | `diya-gl-tools.js:66-87`, `:526` | `BOOK_EDIT_NAMES` (`:87`) and its one reader (`:326`) go, because `recordedEdit` tells a book edit by its return type |
+| `edit_lines` gets `approveEntry`, `setEntryWorkings`, `closePeriod` and `reopenPeriod`, an optional `reason` per edit, `via` and `tool` | `diya-gl-tools.js:66-87`, `:526` | `BOOK_EDIT_NAMES` (`:87`) and its one reader (`:326`) go, because `recordedEdit` tells a book edit by its return type. RG8's `setPartners` (s3-schema, after s2-schema) then joins `EDITS` only |
 | `history` (local, read) | `diya-gl-tools.js` | Its `kind` is `events` or `adjustments` |
-| `remove_line` needs `reason` and reverses | `hosted-write-tools.js:391` | Change the description and the annotation to `CHANGES_OUTSIDE_UNDOABLE` |
-| Optional `reason` on each other hosted write tool | `hosted-write-tools.js:264` (`editTool`), `:187` (`addLineTool`, which takes `reason` out of the fields before `lineOfInput`), `:220`, `:242` | `add_journal_entry` also gets `workings` |
+| `remove_line` needs `reason` and reverses | `hosted-write-tools.js:391` | Change the description and the annotation to `CHANGES_OUTSIDE_UNDOABLE`. `REMOVES_OUTSIDE` then has no user: remove its import here (`:25`) and in `prod-tool-answers.test.js:18` |
+| Optional `reason` on each other hosted write tool | `hosted-write-tools.js:264` (`editTool`), `:187` (`addLineTool`, which takes `reason` out of the fields before `lineOfInput`), `:220`, `:242` | `add_journal_entry` also gets `workings`. `addLineTool` adds `diya-gl:approvedBy` and `diya-gl:approvedDate` to `leaveOut` (`lineInputSchema`, `:175`), because `recordChange` removes them from an added line |
 | `close_period`, `reopen_period`, `approve_entry` | `LINE_EDIT_TOOLS` in `hosted-write-tools.js:268` | Each joins `HOSTED_TOOL_NAMES` and `PROD_HOSTED_TOOL_NAMES` through `LINE_EDIT_TOOL_NAMES` (`hosted-tools.js:79`, `:118`) and joins `CHANGE_TOOLS` (`diyaGlPut.js:60`) |
 | `book_history` (hosted, read) | `submit:mcp/lib/book-read-tools.js`, as `diyaGlRead("history")` | A commit of its own in u2-read, which owns `hosted-tools.js` and the tool counts. Add it to `HOSTED_TOOL_NAMES` (`:28`) and `PROD_HOSTED_TOOL_NAMES` (`:96`) |
 
@@ -206,7 +206,7 @@ None. The new fields are optional in v4. A book without them has an empty histor
 | `app/test/mcp-edit-lines-history.test.js` | `edit_lines` writes one event per edit, `via`, `tool` and `author` included |
 | `app/test/diya-gl-edit-bin.test.js` | `diya-gl edit` on a temporary directory writes both files and the event |
 | The book checks tests | `history-sequence`, `large-unapproved` |
-| `submit:mcp/test/hosted-write-tools.test.js` (`:83`, `:84`, `:97`, `:146`) | The new names; `remove_line` needs `reason`, reverses and has the new annotation; undo keeps the history and adds `restore` |
+| `submit:mcp/test/hosted-write-tools.test.js` (`:83`, `:84`, `:97`, `:146`, `:246`, `:486`) | The new names; `remove_line` needs `reason`, reverses and has the new annotation; undo keeps the history and adds `restore` |
 | `submit:mcp/test/prod-tool-answers.test.js:363` | `remove_line`'s new annotation |
 | `submit:behaviour-tests/mcpHosted.behaviour.test.js:466` | `remove_line` sends a reason, and the line count rises by the reversal's lines |
 | `submit:app/unit-tests/functions/diyaGlPut.test.js` | The three new change tools are accepted |
@@ -269,7 +269,7 @@ The lines schema gets `diya-gl:partnerID` beside `diya-gl:memberID` (lines-v4:42
 - `validateLines` (277): a `partnerID` names an entry in `partners[]`, with the same pattern as `memberIDs` (284, 304).
 - `validateBook` (206): a `partners` register needs `businessStructure` set to `partnership` or `llp`.
 
-The edit is `setPartners(book, lines, { partners })` in a new `app/lib/diya-gl-edits-partnership.js`, with the same shape as `setMembers` (`app/lib/diya-gl-edits-ltd.js:155`). It replaces the register, refuses a sole trader's book, and validates the book and lines. The module exports `PARTNERSHIP_BOOK_EDITS`. `app/lib/mcp/diya-gl-tools.js` adds it to `EDITS` (68) and `BOOK_EDIT_NAMES` (87), and adds `businessStructure` to the local `new_book` input schema (451). `newBook` (211) already passes its params to `buildNewBook`.
+The edit is `setPartners(book, lines, { partners })` in a new `app/lib/diya-gl-edits-partnership.js`, with the same shape as `setMembers` (`app/lib/diya-gl-edits-ltd.js:155`). It replaces the register, refuses a sole trader's book, and validates the book and lines. The module exports `PARTNERSHIP_BOOK_EDITS`. `app/lib/mcp/diya-gl-tools.js` adds it to `EDITS` (68; RG3b removes `BOOK_EDIT_NAMES` in W2, and `recordedEdit` tells a book edit by its return type), and adds `businessStructure` to the local `new_book` input schema (451). `newBook` (211) already passes its params to `buildNewBook`.
 
 ### Engine (s3-llp)
 
