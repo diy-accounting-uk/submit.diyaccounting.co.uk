@@ -293,6 +293,12 @@ describe("data/dynamoDbReceiptRepository", () => {
           }),
           stored("2026-01-06T00:00:00.000Z-IT2", { calculationType: "crystallisation", taxYear: "2024-25" }),
           stored("2026-01-07T00:00:00.000Z-VAT0", { formBundleNumber: "VAT0", processingDate: "2025-01-01T00:00:00Z" }),
+          stored("2026-01-08T00:00:00.000Z-AC2", {
+            kind: "companies-house-accounts",
+            filedDocument:
+              '<html><xbrli:context id="y2025"><xbrli:period><xbrli:startDate>2024-05-01</xbrli:startDate><xbrli:endDate>2025-04-30</xbrli:endDate></xbrli:period></xbrli:context>' +
+              '<xbrli:context id="y2024"><xbrli:period><xbrli:startDate>2023-05-01</xbrli:startDate><xbrli:endDate>2024-04-30</xbrli:endDate></xbrli:period></xbrli:context></html>',
+          }),
         ],
       });
 
@@ -330,6 +336,7 @@ describe("data/dynamoDbReceiptRepository", () => {
           companyName: undefined,
         },
         VAT0: { receiptKind: "vat-return", vrn: null, periodStart: undefined, periodEnd: undefined, companyName: undefined },
+        AC2: { receiptKind: "accounts", vrn: null, periodStart: "2024-05-01", periodEnd: "2025-04-30", companyName: undefined },
       });
     });
 

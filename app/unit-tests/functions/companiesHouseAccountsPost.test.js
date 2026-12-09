@@ -616,6 +616,15 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
     expect(kept.chargeActivityId).toBeTruthy();
   });
 
+  test("keeps the period the accounts cover with the filing, so its receipt can name it", async () => {
+    mockPostToGateway.mockRejectedValue(new Error("The operation was aborted due to timeout"));
+
+    await companiesHouseAccountsPostHandler(buildEvent());
+
+    const kept = (await asyncRequestWrites()).at(-1)[":data"];
+    expect(kept).toMatchObject({ periodStart: "2025-01-01", periodEnd: "2025-12-31" });
+  });
+
   test("marks the filing failed when the connection to the gateway was refused, so nothing was delivered", async () => {
     mockPostToGateway.mockRejectedValue(
       Object.assign(new TypeError("fetch failed"), {

@@ -339,7 +339,9 @@ async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, s
     actor: resolveActorClass(),
     clientId: requestData.clientId,
     receiptKind: kind,
-    receiptPeriod: receiptPeriodOf(undefined, requestData.madeUpDate),
+    receiptPeriod: requestData.periodEnd
+      ? receiptPeriodOf(requestData.periodStart, requestData.periodEnd)
+      : receiptPeriodOf(undefined, requestData.madeUpDate),
     synthetic: isGatewayTest(),
     language: requestData.language,
   });

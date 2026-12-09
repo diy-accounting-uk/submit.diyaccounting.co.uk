@@ -519,6 +519,10 @@ export async function verifyRevisedAccountsOnRecord(page, screenshotPath = defau
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-revised-copy.png`, fullPage: true, readerView: true });
     await page.goto(new URL("../hmrc/receipt/receipts.html", page.url()).href);
     await expect(page.locator(".receipt-kind", { hasText: "Revised accounts" }).first()).toBeVisible({ timeout: 30000 });
+    const accountsRows = page.locator("tr:not(.filing-in-progress)", { has: page.locator(".receipt-kind", { hasText: /accounts/i }) });
+    for (const periodCell of await accountsRows.locator("td.period-column").all()) {
+      await expect(periodCell).toHaveText(/\d{4}/);
+    }
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-receipts-revised.png`, fullPage: true, readerView: true });
   });
 }

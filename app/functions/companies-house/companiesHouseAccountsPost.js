@@ -757,6 +757,9 @@ async function fileAccounts(event, lock) {
     inProgressData = {
       // The company whose cached register answers accepted accounts drop.
       companyNumber: accounts.companyNumber,
+      // The period the accounts cover, which the receipt keeps for the receipts list.
+      periodStart: accounts.periodStart,
+      periodEnd: accounts.periodEnd,
       filedDocument: ixbrl,
       chargeActivityId,
       // The keyed hashes of the names and addresses the accounts send, so a rejection read later can
