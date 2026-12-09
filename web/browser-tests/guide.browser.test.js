@@ -245,6 +245,25 @@ test.describe("guide.html", () => {
     await expect(page.locator("#view-return-step-3")).toBeInViewport();
   });
 
+  test("the company books journey follows the company lookup where the books are offered, and not on prod", async ({ page }) => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_ROOT, "videos/publish.json"), "utf8"));
+    const books = manifest.videos.find((video) => video.id === "start-company-books");
+    await serveRealSite(page);
+    await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
+    const journey = page.locator("details.guide-journey#start-company-books");
+    await expect(journey).toBeAttached();
+    expect(await page.locator("details#company-lookup + details").getAttribute("id")).toBe("start-company-books");
+    await expect(journey.locator("summary")).toContainText("How to start a company's DIYA-GL book from Companies House");
+    await journey.locator("summary").click();
+    await expect(journey.locator("li.guide-step")).toHaveCount(books.walkthrough.length);
+    await expect(journey.locator(".guide-caption").first()).toHaveText(books.walkthrough[0].instruction);
+
+    await page.route("**/submit.environment-name.txt", (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "prod" }));
+    await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
+    await expect(page.locator("details#company-lookup")).toBeAttached();
+    await expect(page.locator("details#start-company-books")).toHaveCount(0);
+  });
+
   test("the revised accounts journey shows where revised accounts are offered and not on prod", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
