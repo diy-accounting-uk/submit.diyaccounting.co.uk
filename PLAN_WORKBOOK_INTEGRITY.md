@@ -149,7 +149,9 @@ All paths are in `spreadsheets.diyaccounting.co.uk`. Line numbers are on `origin
 
 ltd `examples/precision-code-ltd/full` (VAT, three directors, opening retained earnings 181,062); se `examples/precision-code-ltd/advanced` (VAT); bst `examples/precision-code-ltd/bst`; taxi `examples/sp-sixty-driving/taxi`.
 
-The test writes the export as `app/bin/write-workbook.js:58-96` does: `loadDiyaGlData(dir)`, then `saveWorkbookFiles` (`app/lib/product-workbook.js:297`) or `saveWorkbook` (`:313`), into `target/workbook-recalc/<product>/stored/`. This is the customer export path.
+The test writes the export as `app/bin/write-workbook.js:58-96` does: `loadDiyaGlData(dir)`, then `saveWorkbookFiles` (`app/lib/product-workbook.js:297`) or `saveWorkbook` (`:313`), into `target/workbook-recalc/<product>/stored/`. This is the customer export path. T3 and T4 read only the export's `.xlsx` files: the ltd export also holds `Dividend Voucher.docx` (`app/templates/ltd/meta.toml`).
+
+T3 runs in `test.yml` only, as WI3's row and the Proof name it. The tier table's run in the generate workflows has no task row; T1 and T2 cover every package.
 
 **Files.**
 
@@ -163,7 +165,7 @@ The test writes the export as `app/bin/write-workbook.js:58-96` does: `loadDiyaG
 | `vitest.config.js:18-38` | Add a third project (below). |
 | `.github/workflows/test.yml` | Add one matrix job (below). |
 
-**`recalculateSet(files)`.** If the set holds `Financialaccounts.xlsx`, call `runMultiFileSpreadsheet(files, {}, {}, "Financialaccounts.xlsx", { postHubRecalc, saveRecalculatedTo })`. `postHubRecalc` is `["Vatreturns.xlsx"]` or `["Vat.xlsx"]`, whichever is in the set (`app/products/ltd/reads.js:499`, `app/products/se/reads.js:96`). Otherwise call `runSpreadsheet(bytes, {}, {}, { saveRecalculatedTo })` for each file. The result goes to `target/workbook-recalc/<product>/recalculated/`.
+**`recalculateSet(files)`.** If the set holds `Financialaccounts.xlsx`, call `runMultiFileSpreadsheet(files, {}, {}, "Financialaccounts.xlsx", { postHubRecalc, saveRecalculatedTo })`. `postHubRecalc` is `["Vatreturns.xlsx"]` or `["Vat.xlsx"]`, whichever is in the set (`app/products/ltd/reads.js:499`, `app/products/se/reads.js:96`). Otherwise call `runSpreadsheet(bytes, {}, {}, { saveRecalculatedTo })` for each file. The result goes to `target/workbook-recalc/<product>/recalculated/`. `runMultiFileSpreadsheet` takes that folder; `runSpreadsheet` takes a file path (`recalculated/<name>.xlsx`), because it copies one file to it (`:242-245`).
 
 **`formulaValues(bytes)`.** For each sheet (`buildSheetMap`), list every cell that has an `<f>` element, shared-formula children included (`parseCells`, `app/lib/template-formula-map.js:132`). Read its `<v>` and its `t`. Resolve `t="s"` through `loadSharedStrings` (`spreadsheet-runner.js:881`). The key is `<file>!<sheet>!<cell>`.
 
@@ -180,7 +182,7 @@ The test writes the export as `app/bin/write-workbook.js:58-96` does: `loadDiyaG
 
 `TODAY()` and its dependants (Sales column M) take no special rule: the export and its recalculation happen on the same day. Excluded: the `volatile formula` cells of `app/data/volatile-cells.json`, and cells that match a known-faults entry.
 
-**Known faults.** Each entry is `{ "finding": "N1", "product": "ltd", "pattern": "^Financialaccounts\\.xlsx!TrialBalance!O43$", "reason": "..." }`. The test fails on a difference no entry matches, and on an entry that matches no difference (its fault is fixed). The builder runs the spec on the W2 base and writes the entries (N1, 5 and R1 expected). WI7 and WI9 delete their entries in their fix commits; the proof is an empty file. This replaces `it.fails` for T3, so a new regression fails at once. If W1 landed `app/test/workbook-recalc-set.test.js` (WI0, findings 5 and R1), WI3 moves its case here and deletes it.
+**Known faults.** Each entry is `{ "finding": "N1", "product": "ltd", "pattern": "^Financialaccounts\\.xlsx!TrialBalance!O43$", "reason": "..." }`. The test fails on a difference no entry matches, and on an entry that matches no difference (its fault is fixed). The builder runs the spec on the W2 base and writes the entries (N1, 5 and R1 expected). An entry for any other difference is a new finding: the integrator boards its fix (WI13), and the fix deletes the entry. WI7 and WI9 are built beside WI3 in batch s2-wi-fix, so their commits cannot edit this file. When the integrator has merged both batches, T3 fails on each entry whose fault WI7 or WI9 fixed, and the integrator deletes those entries in the merge. The proof is an empty file. This replaces `it.fails` for T3, so a new regression fails at once.
 
 On failure the test writes `target/workbook-recalc/<product>/differences.json` (key, stored, recalculated, formula) and prints the first 40 differences.
 
@@ -220,11 +222,11 @@ The router does not run these files: its pattern is `.test.js` (`scripts/test-sc
           path: target/workbook-recalc/${{ matrix.product }}
 ```
 
-**Install and time.** The job installs only `libreoffice-calc`, through the cached `apt-install` action. In test run 48089163983 (8 December) the install took 21 to 38 seconds and `npm ci` 6 to 8; a full set recalculation (the EQ3 steps) took 74 seconds for ltd, 40 for se, 10 for bst, 8 for taxi. Estimated job time with T4: ltd 8 minutes, se 5, bst and taxi 2 each, in parallel.
+**Install and time.** The job installs only `libreoffice-calc`, through the cached `apt-install` action. In test run 48089163983 (8 December) the install took 21 to 38 seconds and `npm ci` 6 to 8; a full set recalculation (the EQ3 steps) took 74 seconds for ltd, 40 for se, 10 for bst, 8 for taxi. Every LibreOffice call is a blocking `execSync` (`:589`, `:597`), so the recalculations in one test file run one after another. T3 and T4 are two files and run in two vitest workers. Estimated job time with T4 (baseline, 18 or 12 reader round trips, five flows that each recalculate the set): ltd 11 minutes, se 6, bst and taxi 2 to 3 each, the four jobs in parallel.
 
 ## WI4 design: the link graph
 
-T4 uses the same module, project and job as T3. New files: `app/test/workbook-flow.recalc.spec.js` and `app/test/fixtures/workbook-flow-masked.json` (starts as `[]`). If W1 landed `app/test/workbook-flow.test.js` (WI0, G2), WI4 moves its case here and deletes it.
+T4 uses the same module, project and job as T3. New files: `app/test/workbook-flow.recalc.spec.js` and `app/test/fixtures/workbook-flow-masked.json` (starts as `[]`).
 
 **The graph.** `linkGraph(files)` calls `linkAddressedCells` (`app/lib/link-caches.js:186`) on each workbook of the export. Each entry gives a source cell (`targetFile!sheet!cell`; `targetFile` is the linked workbook) and the reader's own cells that read it (`sources`). An edge is source cell to reader cell. The two range references (`Purchases` `OpeningCreditors!C1` and `ClosingCreditors!C1`, both a `SUM`) expand to their cells. Measured on the templates:
 
@@ -240,12 +242,12 @@ The test fails if a link names a workbook missing from the set, or the graph is 
 1. Baseline: the recalculated set from `recalculateSet` (the T3 cache).
 2. Source cell `k` (sorted by key) gets delta `d(k) = 1000 + u(k)`, `u(k)` the k-th value of mulberry32 (seed 1) in [0, 1000), two decimals, so two sources in one formula cannot cancel.
 3. Perturb each source workbook's recalculated bytes with `applyCellWrites(bytes, writes, { refreshFormulaResults: false })` (`spreadsheet-runner.js:177`): number `v` to `v + d(k)`; blank, boolean or error to `d(k)`; text to `text + "~" + k`.
-4. For each reader `R`, a control folder (recalculated siblings, stored `R`) and a perturbed folder (perturbed siblings, stored `R`). In each: `refreshExternalLinkCaches(dir, R)` (`:658`, exported `:884`), then `xslRoundtrip(getLibreOffice(), profile, dir, R)` (`:585`). `R` is the stored copy because LibreOffice ignores a cache injected into a file it wrote (excel skill).
+4. For each reader `R`, a control folder (recalculated siblings, stored `R`) and a perturbed folder (perturbed siblings, stored `R`). In each: `refreshExternalLinkCaches(dir, R)` (`:658`, exported `:884`), then `xslRoundtrip(getLibreOffice(), "file://" + profileDir, dir, resolve(dir, R))` (`:585`). The second argument is a `file://` URL and the fourth a full path, as `recalculatePackage` passes them (`:797`, `:826`). `R` is the stored copy because LibreOffice ignores a cache injected into a file it wrote (excel skill).
 5. Assertion: every reader cell differs between control and perturbed (numbers by more than 0.005). A masked entry `{ product, target, formula, reason }` exempts a cell and quotes the guard that hides the move.
 
-Run three readers at once, each with its own profile folder. A cell that does not move fails with one line per edge: `edge Sales.xlsx!Apr!O1 -> Financialaccounts.xlsx!TrialBalance!F53 moved nothing (control -12000, perturbed -12000)`. A link part with a short sheet list (N2) leaves its block unrefreshed, so its edges fail here too. A reader cell with several sources passes when it moves; for the 1,489 ltd and 614 se cells with one source, this is a proof per edge.
+The readers run one after another. A cell that does not move fails with one line per edge: `edge Sales.xlsx!Apr!O1 -> Financialaccounts.xlsx!TrialBalance!F53 moved nothing (control -12000, perturbed -12000)`. An edge that moves nothing on the W2 base for a cause other than a guard is a finding: it goes into the masked file with the finding as its reason, the integrator boards its fix, and the fix deletes the entry. N2 makes no edge fail: no template formula reads Financialaccounts `Journals` or Fixedassets `Loans` through a link. A reader cell with several sources passes when it moves; for the 1,489 ltd and 614 se cells with one source, this is a proof per edge.
 
-**The named flows.** Each flow is one case: write its inputs into the stored export, recalculate the whole set (`runMultiFileSpreadsheet(stored, fileWrites, hubReads, "Financialaccounts.xlsx", { postHubRecalc, additionalReads })`, or `runSpreadsheet(bytes, cellWrites, reads)` for bst and taxi), and compare each target with the baseline. `it.concurrent`, three at a time.
+**The named flows.** Each flow is one case: write its inputs into the stored export, recalculate the whole set (`runMultiFileSpreadsheet(stored, fileWrites, hubReads, "Financialaccounts.xlsx", { postHubRecalc, additionalReads })`, or `runSpreadsheet(bytes, cellWrites, reads)` for bst and taxi), and compare each target with the baseline. A baseline that is blank or `" "` counts as 0 for an expected rise (for example bst `'Debtors & Creditors'!C5`, which is `" "` when `SalesApr!H1` is 0).
 
 Terms: "row r" is the first row with a blank amount cell (from row 5 on Sales and Purchases, 6 on bank sheets, 4 on bst `SalesApr`). "Date" is `toExcelSerial` (`app/lib/generator.js:167`) of `periodCoveredStart` plus 14 days; all four books start in April. "net" is gross × 100 / (100 + the tab's stored rate in `G2` (ltd) or `H2` (se)); "VAT" is gross − net. "VATQtr(q)" is the tab whose stored `G5` is the first quarter end on or after the date. Tolerance 0.005 throughout; "25 to 45" allows either mileage rate.
 
@@ -287,6 +289,6 @@ Terms: "row r" is the first row with a blank amount cell (from row 5 on Sales an
 | X2 | `SalesApr!E5` += 100 | `'Profit & Loss Acc'!C5`; `'SE Short'!D38`; `VitalTax!C5` | +100 each | `C5 = SalesApr!$E$1`, `D38 = 'Profit & Loss Acc'!B5`, `VitalTax!C5 = SUM('Profit & Loss Acc'!C5:E5)` |
 | X3 | `PurchasesApr` row r: A date, D "a", F 60 | `'Profit & Loss Acc'!C17`; `!C22`; `'SE Short'!O64` | +60 each | `C17 = PurchasesApr!$N$1`, `N5 = IF(D5="a",F5," ")` |
 | X4 | `SalesApr!F5` += 400 | `'Profit & Loss Acc'!C24`; `'SE Short'!O99` | +400 each | `C24 = SalesApr!$F$1`, `O99 = 'Profit & Loss Acc'!B24` |
-| X5 | `PurchasesApr` row r: A date, D "d", F 60 | `PurchasesApr!G1`; `'Profit & Loss Acc'!C6` | +60; +60 if the baseline `C1` is `" "`, else unchanged at 0 | `G5 = IF(D5="d",F5," ")`, `C6 = IF(C1="mileage allowance",0,PurchasesApr!$G$1)` |
+| X5 | `PurchasesApr` row r: A date, D "d", F 60 | `PurchasesApr!G1`; `'Profit & Loss Acc'!C6` | +60; 0 if the recalculated `C1` reads `MILEAGE ALLOWANCE`, else the recalculated `PurchasesApr!G1` (the fuel line also raises `J1`, so `C1` can change) | `G5 = IF(D5="d",F5," ")`, `C6 = IF(C1="mileage allowance",0,PurchasesApr!$G$1)` |
 
 A flow that fails on the W2 base is a finding: it lands as `it.fails` with its cells in the message, and the integrator boards its fix.
