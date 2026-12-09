@@ -50,7 +50,7 @@ Do all the work that can be done locally, in as many waves as it needs, then pay
 | submit | 27 | COST5b, COST7f, LOOK1, LOOK2, GAP17, GAP18, CT38, AL45, VCAP1, SSW4's test expectation after the release, the hosted halves of the RG rows, RG19, RG15, RG21 and RG22 server parts, WI0 and WI11 (submit parts), AA17, AA18, AA21, AA24, AA32, AA33, AA34 |
 | private, beside | 7 | WI0 and WI11 (private parts), WI6 (`excel.sh` sweep), WI12, WI13, OWB1; CT36 after the prod deploy |
 
-Merged rows: GLP6 and RG17 are one statement importer (RG17's formats are GLP6's S1 and S4 plus Excel). RG18 builds on GLP1's stored match.
+GLP6 builds the statement importer (S1 and S4) in W2; RG4's import log follows it in W3; RG17 adds the Excel format and the import log entry in W4. They were one row; the split breaks the cycle GLP6, RG4, RG17 (refine, 2026-12-09). RG18 builds on GLP1's stored match.
 
 RG15 is the connectors the customer holds the keys for: a Stripe restricted key, the customer's own PayPal app, supplier bills from the customer's mailbox. A Stripe app needs Stripe's marketplace review, so it waits for a later set (test 4).
 
@@ -102,7 +102,7 @@ State: pending.
 | s2-wi-fix | WI7, WI9, WI10, WI8 | Sonnet | `app/lib/cached-values.js`, `app/lib/product-workbook.js`, the regenerated packages last |
 | s2-wi-recalc | WI3, WI4 | Sonnet | `scripts/recalc-set.sh`, the T3 and T4 tests, the `test.yml` jobs |
 | s2-schema | RG3b | Sonnet, two agents | the schema, `diya-gl-edits.js`, every edit function's event, the migration |
-| s2-import | GLP6 with RG17 | Opus | a new statement import module and the bank presets |
+| s2-import | GLP6 | Opus | a new statement import module and the bank presets |
 | s2-ageing | RG2, RG13 (the project cost report) | Sonnet | the ledger reports module of RG1 |
 
 State: pending.
@@ -125,7 +125,7 @@ State: pending.
 | s4-match | RG18 | Opus | the match module of GLP1, the label file |
 | s4-asat | RG16 | Sonnet | the report entry points, the workbook export date |
 | s4-sources | RG15 (engine) | Opus | a new connectors module |
-| s4-documents | RG19 (engine: folder import, invoice fields) | Opus | a new document intake module |
+| s4-import | RG17 (the Excel format and the import log entry) | Opus | the W2 statement import module and its tests |
 | s4-monthend | RG21 (engine) | Sonnet | a new month-end checks module |
 
 State: pending.
@@ -135,6 +135,7 @@ State: pending.
 | Batch | Rows in order | Model | Files owned |
 |---|---|---|---|
 | s5-packs | RG11 | Opus | a new packs module |
+| s5-documents | RG19 (engine: folder import, invoice fields) | Opus | a new document intake module |
 | s5-release | WI6 (spreadsheets: the release waits for a clean `excel.sh` sweep) | Sonnet | `publish-diya-gl.yml` |
 
 State: pending.
@@ -166,7 +167,6 @@ State: pending. When W1 is gated, the laptop records AA17 and AA33 on the simula
 | u2-read | hosted read tools for RG1, RG2, RG5, RG6, RG7, RG13, RG16, RG11; RG22's `open_book_link`; SSW4's `mcp/test/small-company-accounts.test.js` expectation | Sonnet | `mcp/lib/hosted-tools.js`, `web/public/mcp.html`, the tool counts, that test |
 | u2-write | hosted write tools for RG3b (the event log on every hosted edit), RG10, RG8, RG17 `import_statement`, RG18 `match_lines` and `suggest_labels` | Sonnet | `mcp/lib/hosted-write-tools.js`, the books API's delete warning |
 | u2-link | RG22 Submit route and signed URL | Sonnet | a new books link function, its API route, `app/bin/server.js` |
-| u2-history | RG20 account versions to and from git or `.diya-gl-history/` | Sonnet | the book versions functions |
 | u2-accounts | GAP17, then GAP18 | Sonnet | a new fixture book under `fixtures/diya-gl/` with a provision, a long-term debtor, deferred tax and an intangible asset, its rolled copy, the small company cases in `behaviour-tests/companiesHouse/`, `behaviour-tests/steps/behaviour-companies-house-accounts-steps.js` |
 | u2-record | LOOK1 | Sonnet | `web/public/hmrc/vat/viewVatReturn.page.js`, its unit and browser tests, its `i18n/cy.toml` entries |
 
@@ -180,6 +180,7 @@ GAP17 and GAP18 come after the release pin, because GAP18's rolled book needs SS
 |---|---|---|---|
 | u3-server | RG19 (inbound address per book, `attach_document`, `book_inbox_address`), RG15 (`connect_source`, `pull_source`, the consent store) | Opus | the new Lambdas, their CDK stacks, `hosted-write-tools.js` |
 | u3-schedule | RG21 (server schedule, alert, `month_end_status`) | Sonnet | its Lambda and schedule; its CDK change rides in u3-server as its own commit |
+| u3-history | RG20 account versions to and from git or `.diya-gl-history/` | Sonnet | the book versions functions |
 
 State: pending.
 
