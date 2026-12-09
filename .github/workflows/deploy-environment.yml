@@ -279,13 +279,13 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-SecurityDetectionStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'
       # This stack depends on ObservabilityStack, which the job above deploys from its own image.
       # A deploy of both from here names an image tag that no build pushed.
-      exclusively: 'true'
+      exclusively: true
 
   deploy-observability-us-east-1:
     name: 'deploy observability us-east-1'
@@ -308,7 +308,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-ObservabilityUE1Stack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'
@@ -328,7 +328,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-DataStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'
@@ -348,7 +348,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-BackupStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'
@@ -541,7 +541,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-EcrStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'
@@ -560,7 +560,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-EcrUE1Stack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'
@@ -580,7 +580,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-HoldingStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'
@@ -600,7 +600,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-DeveloperSiteStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'
@@ -620,7 +620,7 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ needs.names.outputs.environment-name }}-env-MarketingSiteStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ needs.names.outputs.environment-name }}
       deployment-name: ${{ needs.names.outputs.environment-name }}
       cdk-application: 'environment'

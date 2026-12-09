@@ -93,7 +93,7 @@ on:
         type: string
         required: true
       force-stack-deployment:
-        type: string
+        type: boolean
         required: true
       environment-name:
         type: string
@@ -118,22 +118,22 @@ on:
         required: false
         default: ''
       lookup-cognito:
-        type: string
+        type: boolean
         required: false
-        default: 'false'
+        default: false
       lookup-api-gateway:
-        type: string
+        type: boolean
         required: false
-        default: 'false'
+        default: false
       website-hash:
         type: string
         required: false
         default: ''
       exclusively:
         description: 'Deploy only the named stack, without the stacks it depends on'
-        type: string
+        type: boolean
         required: false
-        default: 'false'
+        default: false
 
 permissions:
   id-token: write
@@ -438,7 +438,7 @@ jobs:
           setsid npx dotenv run -q -f ../.env.${{ needs.names.outputs.environment-name }} -- \
             npx cdk deploy \
               ${{ needs.params.outputs.stackName }} \
-              ${{ inputs.exclusively == 'true' && '--exclusively' || '' }} \
+              ${{ inputs.exclusively && '--exclusively' || '' }} \
               --require-approval never \
               --ci true \
               --no-notices \

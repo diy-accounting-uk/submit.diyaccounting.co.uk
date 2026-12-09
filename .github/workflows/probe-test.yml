@@ -116,7 +116,7 @@ on:
         description: 'Behaviour test to run, e.g. submitVatBehaviour'
         required: true
       generate-test-reports:
-        type: string
+        type: boolean
         description: 'Generate test reports, e.g. "true" or "false"'
         required: true
       skip-cleanup:
@@ -124,7 +124,7 @@ on:
         description: 'Keep test user and native auth enabled after test (for manual debugging)'
         required: false
       skip-native-auth-disable:
-        type: string
+        type: boolean
         description: 'Skip disabling native auth after test (caller manages cleanup)'
         required: false
       test-auth-username:
