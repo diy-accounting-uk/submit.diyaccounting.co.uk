@@ -14420,6 +14420,18 @@ cy = '''Statws: amgylchedd prawf (sandbox).'''
 hash = "86257ba02943"
 cy = '''Mae hwn yn rhedeg yn erbyn gwasanaeth prawf Tŷ’r Cwmnïau. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.'''
 
+[strings."ch.lane.status-simulator"]
+hash = "281648a0b45b"
+cy = '''Statws: efelychydd (simulator).'''
+
+[strings."ch.lane.simulator"]
+hash = "5001e4b3c5fb"
+cy = '''Mae hwn yn rhedeg yn erbyn efelychydd Tŷ’r Cwmnïau. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd Tŷ’r Cwmnïau.'''
+
+[strings."ch.lane.register-simulator"]
+hash = "7db59f2c9c0d"
+cy = '''Mae hwn yn darllen efelychydd Tŷ’r Cwmnïau. Nid oes dim yma yn dod o’r gofrestr fyw.'''
+
 [strings."ch.lane.gateway-sandbox"]
 hash = "d8832e35fa30"
 cy = '''Mae Tŷ’r Cwmnïau yn gwirio’r hyn rydych yn ei ffeilio yma yn y modd prawf ac nid yw’n cofnodi dim. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.'''
@@ -32214,6 +32226,10 @@ cy = '''Gweler y nodyn'''
 [strings."ch.reports.status-production"]
 hash = "b234a63f0120"
 cy = '''Statws: cynhyrchu (production).'''
+
+[strings."ch.reports.status-simulator-meaning"]
+hash = "d6a0bb1e631e"
+cy = '''Mae’r adroddiadau yn darllen efelychydd Tŷ’r Cwmnïau.'''
 
 [strings."ch.reports.status-production-meaning"]
 hash = "8e4187efed8f"

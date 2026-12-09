@@ -7,7 +7,10 @@
 // COMPANIES_HOUSE_FILING_BASE_URI is a non-sandbox address, the Companies House test service
 // otherwise. A page whose banner says data-companies-house-service="xml-gateway" files through the
 // XML gateway: the test gateway when COMPANIES_HOUSE_GATEWAY_TEST is "true", the live register when
-// it is "false"; on the live register the page keeps its own production banner.
+// it is "false"; on the live register the page keeps its own production banner. A page whose banner
+// says data-companies-house-service="register" reads the register and keeps its own production
+// banner. On every page, a Companies House address in submit.env that is not a Companies House host
+// is the simulator, and the banner says so.
 
 (function () {
   "use strict";
@@ -37,7 +40,38 @@
         "Companies House checks what you file here in test mode and records nothing. Nothing you file here reaches the live register.",
       ),
     },
+    simulator: {
+      status: siteText("ch.lane.status-simulator", "Status: simulator."),
+      text: siteText(
+        "ch.lane.simulator",
+        "This runs against a Companies House simulator. Nothing you file here reaches Companies House.",
+      ),
+    },
+    registerSimulator: {
+      status: siteText("ch.lane.status-simulator", "Status: simulator."),
+      text: siteText(
+        "ch.lane.register-simulator",
+        "This reads a Companies House simulator. Nothing here comes from the live register.",
+      ),
+    },
   });
+
+  function isCompaniesHouseHost(uri) {
+    try {
+      return new URL(uri).hostname.endsWith("company-information.service.gov.uk");
+    } catch {
+      return false;
+    }
+  }
+
+  // The deployed submit.env names no register address and a Companies House filing address; the
+  // local server names both, and the simulator lane points them at the simulator.
+  function simulatedFromEnv(env) {
+    return ["COMPANIES_HOUSE_BASE_URI", "COMPANIES_HOUSE_FILING_BASE_URI"].some((key) => {
+      const uri = String(env[key] || "");
+      return uri !== "" && !isCompaniesHouseHost(uri);
+    });
+  }
 
   function laneFromEnv(env) {
     const base = String(env.COMPANIES_HOUSE_FILING_BASE_URI || "");
@@ -65,7 +99,13 @@
     const banner = document.querySelector("p.hint[data-feature-status]");
     if (!banner) return;
     const env = await window.envReady;
-    if (banner.getAttribute("data-companies-house-service") === "xml-gateway") {
+    const service = banner.getAttribute("data-companies-house-service");
+    if (simulatedFromEnv(env)) {
+      setBanner(banner, "simulator", service === "register" ? banners().registerSimulator : banners().simulator);
+      return;
+    }
+    if (service === "register") return;
+    if (service === "xml-gateway") {
       const lane = gatewayLaneFromEnv(env);
       if (lane === "sandbox") setBanner(banner, lane, banners().gatewaySandbox);
       return;
@@ -74,8 +114,17 @@
     setBanner(banner, lane, banners()[lane]);
   }
 
+  let bannerSet;
+  // Settles once the banner on the page states the lane, so a page script that copies the banner
+  // copies the lane's words.
+  window.companiesHouseLaneBannerReady = new Promise((resolve) => {
+    bannerSet = resolve;
+  });
+  window.companiesHouseSimulated = async () => simulatedFromEnv(await window.envReady);
   window.applyCompaniesHouseLaneBanner = applyCompaniesHouseLaneBanner;
   document.addEventListener("DOMContentLoaded", () => {
-    applyCompaniesHouseLaneBanner().catch((error) => console.error("Failed to set the Companies House lane banner:", error));
+    applyCompaniesHouseLaneBanner()
+      .catch((error) => console.error("Failed to set the Companies House lane banner:", error))
+      .finally(bannerSet);
   });
 })();

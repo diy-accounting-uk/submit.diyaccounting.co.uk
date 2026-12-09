@@ -1897,10 +1897,13 @@ window.WELSH_TEXT = {
   "ch.lane.gateway-sandbox":
     "Mae Tŷ’r Cwmnïau yn gwirio’r hyn rydych yn ei ffeilio yma yn y modd prawf ac nid yw’n cofnodi dim. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.",
   "ch.lane.production": "Mae newid rydych yn ei ffeilio yma yn cyrraedd cofrestr fyw Tŷ’r Cwmnïau.",
+  "ch.lane.register-simulator": "Mae hwn yn darllen efelychydd Tŷ’r Cwmnïau. Nid oes dim yma yn dod o’r gofrestr fyw.",
   "ch.lane.sandbox":
     "Mae hwn yn rhedeg yn erbyn gwasanaeth prawf Tŷ’r Cwmnïau. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.",
+  "ch.lane.simulator": "Mae hwn yn rhedeg yn erbyn efelychydd Tŷ’r Cwmnïau. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd Tŷ’r Cwmnïau.",
   "ch.lane.status-production": "Statws: cynhyrchu (production).",
   "ch.lane.status-sandbox": "Statws: amgylchedd prawf (sandbox).",
+  "ch.lane.status-simulator": "Statws: efelychydd (simulator).",
   "ch.lookup.not-a-number": "Nid yw hwnnw’n rhif cwmni. Mae rhif cwmni yn 8 nod, er enghraifft 00000001.",
   "ch.lookup.not-answering": "Ni atebodd Tŷ’r Cwmnïau. Rhowch gynnig arall arni ymhen ychydig funudau.",
   "ch.lookup.not-found": "Nid oes gan Dŷ’r Cwmnïau gwmni â’r rhif {number}. Gwiriwch y rhif a chwiliwch amdano eto.",
@@ -2537,6 +2540,7 @@ window.WELSH_TEXT = {
   "ch.reports.status-preview-meaning": "Rhagolwg yw’r adroddiadau: gallwch roi cynnig arnynt yma, a gallant newid.",
   "ch.reports.status-production": "Statws: cynhyrchu (production).",
   "ch.reports.status-production-meaning": "Mae’r adroddiadau yn darllen cofrestr fyw Tŷ’r Cwmnïau.",
+  "ch.reports.status-simulator-meaning": "Mae’r adroddiadau yn darllen efelychydd Tŷ’r Cwmnïau.",
   "ch.reports.terms-heading": "Beth mae’r geiriau hyn yn ei olygu",
   "ch.reports.too-large": "Mae cofnod y cwmni hwn yn rhy fawr i Submit ei ddangos yn yr adroddiad hwn.",
   "ch.revision.accepted": "Mae Tŷ’r Cwmnïau wedi derbyn y cyfrifon diwygiedig.",
