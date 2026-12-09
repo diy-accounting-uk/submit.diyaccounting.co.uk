@@ -135,6 +135,7 @@ State: pending.
 |---|---|---|---|
 | s5-packs | RG11 | Opus | a new packs module |
 | s5-documents | RG19 (engine: folder import, invoice fields) | Opus | a new document intake module |
+| s5-deferred-tax | SSW13 (the operator's choice, 2026-12-09) | Sonnet | `app/lib/calculators/ltd.js`, its tests, the Company examples |
 | s5-release | WI6 (spreadsheets: the release waits for a clean `excel.sh` sweep) | Sonnet | `publish-diya-gl.yml` |
 
 State: pending.
