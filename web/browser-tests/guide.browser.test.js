@@ -8,6 +8,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { CT600_FILES, CT600_NOT_FILED } from "@app/services/ct600Scope.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 
@@ -229,7 +230,7 @@ test.describe("guide.html", () => {
     const rendered = page.locator('#guideJourneys[data-rendered="true"]');
     await expect(rendered).toBeAttached();
     await expect(rendered.locator("details.guide-journey").first()).toBeVisible();
-    const groups = await rendered.locator("section.guide-group").count();
+    const groups = await rendered.locator("section.guide-group:not(#company-tax-return-scope)").count();
     expect(await rendered.locator("nav.guide-jump-nav").count()).toBe(groups);
 
     const jump = page.locator('nav.guide-jump-nav a[href="#view-penalties"]');
@@ -243,6 +244,23 @@ test.describe("guide.html", () => {
     await page.goto("http://localhost:3000/guide.html#view-return-step-3", { waitUntil: "load" });
     await expect(page.locator("details#view-return")).toHaveAttribute("open", "");
     await expect(page.locator("#view-return-step-3")).toBeInViewport();
+  });
+
+  test("the Company Tax Return scope section stays after the journeys render, and its link lands on both lists", async ({ page }) => {
+    await serveRealSite(page);
+    await page.goto("http://localhost:3000/guide.html#company-tax-return-scope", { waitUntil: "load" });
+    await expect(page.locator('#guideJourneys[data-rendered="true"]')).toBeAttached();
+    const scope = page.locator("#guideJourneys > section#company-tax-return-scope");
+    await expect(scope).toBeVisible();
+    await expect(scope.locator("h2")).toBeInViewport();
+    await expect(scope.locator("h2")).toHaveText("Which Company Tax Returns Submit files");
+    const lists = scope.locator("ul");
+    await expect(lists).toHaveCount(2);
+    await expect(lists.nth(0).locator("li")).toHaveCount(CT600_FILES.length);
+    await expect(lists.nth(1).locator("li")).toHaveCount(CT600_NOT_FILED.length);
+    await expect(lists.nth(1).locator("li").first()).toHaveText(CT600_NOT_FILED[0].text);
+    await expect(page.locator("#guideJourneys > section.guide-group").last()).toHaveId("company-tax-return-scope");
+    await expect(page.locator("details.guide-journey").first()).toBeAttached();
   });
 
   test("the company books journey follows the company lookup where the books are offered, and not on prod", async ({ page }) => {
