@@ -229,7 +229,7 @@ A partnership book and an LLP book are Self Employed (`se`) books with one new e
 |---|---|---|
 | absent or `soleTrader` | nothing | cash by default |
 | `partnership` | partners register, allocation, SA800 figures, partners' accounts | cash or accrual |
-| `llp` | the same, plus designated members and the members' interests statement | accrual only, because ITTOIA 2005 s25A excludes an LLP from the cash basis |
+| `llp` | the same, plus designated members and the members' interests statement | accrual only, because ITTOIA 2005 s25B Condition B makes an LLP's trade an excluded trade for the cash basis |
 
 ### Tax year
 
@@ -274,31 +274,34 @@ The edit is `setPartners(book, lines, { partners })` in a new `app/lib/diya-gl-e
 | `Partners' Accounts` | `<partnerID>:` opening capital, opening current, salary, interest, share, introduced, drawings, closing capital, closing current |
 | `Members' Interests` (LLP) | the rows below |
 
-The box map is a new `app/data/hmrc/sa800-boxes.json`, keyed by tax year; SA103F cells come from `app/data/hmrc/sa103-mtd-mapping.json`.
+The box map is a new `app/data/hmrc/sa800-boxes.json`, keyed by tax year. SA103F cells come from `app/data/hmrc/sa103-mtd-mapping.json`, except boxes 32 to 45: the mapping file lists only 44, so they are `SE Full` O66 to O118, on the rows of boxes 17 to 30 (D66 to D118). Box numbers are from SA800 2026 and the SA850 notes 2026 (gov.uk, "Partnership Tax Return (SA800)").
 
 | SA800 | Source |
 |---|---|
 | 3.1, 3.2, 3.4, 3.5, 3.9 | name, description, period start and end, accrual basis |
 | 3.13A, 3.14, 3.14A, 3.16, 3.16A, 3.18, 3.18A, 3.18B, 3.20 | SA103F 49, 52, 50, 51, 52.1, 54, 53, 53.1, 55 + 56 |
 | 3.15A, 3.17, 3.21; 3.22, 3.23 | box 59 split by the Schedule's pool totals; 57, 59 |
-| 3.24, 3.25, 3.26 | 15 + 16 + 59 + 60; 31 − 46 + 57; the difference |
-| 3.29, 3.50 | 15, 16 |
-| 3.46 to 3.63 and 3.30 to 3.45 | 17 to 30 and 32 to 45 by category; 3.48 takes account 5002 out of 17; 3.55 and 3.56 split 20 by accounts 5601 and 5600 |
-| 3.64, 3.65, 3.66 | 31; 47, or −48; 46 |
+| 3.29, 3.50 | 15; 16 + 75 (75 is the grants, `Profit & Loss Account` B11) |
+| 3.46, 3.47, 3.51 to 3.55, 3.57 to 3.63 | 17, 18, 19, 21, 22, 23, 20, 24, 28, 27, 25, 26, 29, 30 |
+| 3.30, 3.31, 3.33 to 3.37, 3.39 to 3.45 | 32, 33, 34, 36, 37, 38, 35, 39, 43, 42, 40, 41, 44, 45 |
+| 3.48, 3.56, 3.32, 3.38 | 0 |
+| 3.49 | 3.29 − 3.46 − 3.47 − 3.48 |
+| 3.64, 3.65, 3.66 | 3.51 to 3.63 (31 − 17 − 18); 3.49 + 3.50 − 3.64, which equals B39; 46 |
 | 3.67 to 3.72 | 60, 59, 61, 57, 62, 63 |
-| 3.73, 3.82 | 64, or −65; 71 |
+| 3.73, 3.82 | 3.65 + 3.69 − 3.72; 71 |
+| 3.24, 3.25, 3.26 | 3.29 + 3.50 + 3.67 + 3.68 − 3.71; 3.46 + 3.47 + 3.48 + 3.64 − 3.66 + 3.70; 3.24 − 3.25, which equals 3.73 |
 | 3.83, 3.84 | 3.73 when it is a profit, else 0; the loss, else 0 |
-| 3.97 | CIS suffered (`Income Tax Calculation` E12) |
+| 3.97 | the CIS deducted on the sales lines dated in the tax year (6 April to 5 April) that the period ends in, as a positive figure (SA850: 3.97 is for the tax year) |
 | 3.111 to 3.115 | the `Partners' Accounts` totals |
 
-The person fills 3.7, 3.8, 3.98, 3.117 and the balance sheet boxes 3.99 to 3.110; a later task can fill those from an SE trial balance.
+The person fills 3.7, 3.8, 3.98, 3.117 and the balance sheet boxes 3.99 to 3.110; a later task can fill those from an SE trial balance. When the period does not cover the whole tax year, the person adds to 3.97 the CIS deducted on lines in the other book.
 
 **Allocation** (ITTOIA 2005 s850):
 1. Split the period at each `appointedDate` and the day after each `ceasedDate` in it; each part takes the profit by days.
 2. In each part, the partners present take salary and interest on `capitalOpening`, prorated by days, then the remainder in their `profitShare` ratios.
 3. Round each share to the penny. The difference goes to the first partner in register order with the largest share.
 4. Run it two times. The accounting profit (`Profit & Loss Account` B39) goes to the partners' accounts and 3.112. Boxes 3.83, 3.82 and 3.84 go to boxes 11, 11A and 12.
-5. For the statement only (s850C): when the total is a profit and a partner's share is a loss, that partner gets nil. The others' profits go down in proportion; the mirror rule applies to a loss.
+5. For the statement only (s850A, and s850B for a loss): when the total is a profit and a partner's share is a loss, that partner gets nil. The others' profits go down in proportion; the mirror rule applies to a loss.
 6. Boxes 24 and 24A use the ratios of the box 11 or box 12 shares.
 
 **Partners' accounts.** Closing current = opening current + accounting share − drawings. Closing capital = opening capital + capital introduced. 3.111 is the sum of the openings, 3.112 the accounting profit, 3.113 the capital introduced, 3.114 the drawings, and 3.115 = 3.111 + 3.112 + 3.113 − 3.114.
@@ -319,10 +322,11 @@ The person fills 3.7, 3.8, 3.98, 3.117 and the balance sheet boxes 3.99 to 3.110
 
 ### Hosted tools (submit u2-write)
 
-- `submit:mcp/lib/hosted-write-tools.js`: add `set_partners` to `LINE_EDIT_TOOLS` (268) beside `set_members` (430), with a zod input that has the register's fields. It joins `PROD_HOSTED_TOOL_NAMES` through `...LINE_EDIT_TOOL_NAMES` (`submit:mcp/lib/hosted-tools.js:118`).
+- `submit:mcp/lib/hosted-write-tools.js`: add `set_partners` to `LINE_EDIT_TOOLS` (268) beside `set_members` (430), with a zod input that has the register's fields. It joins `HOSTED_TOOL_NAMES` and `PROD_HOSTED_TOOL_NAMES` through `...LINE_EDIT_TOOL_NAMES` (`submit:mcp/lib/hosted-tools.js:79` and `:118`).
 - The same file: `new_book` gets an optional `businessStructure` enum (input 598), and `newBook` (507) passes it on.
 - `submit:app/functions/diyaGl/diyaGlPut.js` `CHANGE_TOOLS` (60): add `set_partners`.
 - `submit:web/public/records.page.js` `changeText` (64): `set_partners` shows `records.change-partners`, "The partners or members changed by an assistant".
+- The diya-gl package that u2-write pins needs `setPartners` (s3-schema) and `buildNewBook`'s `businessStructure` (s3-llp), so u2-write packs the spreadsheets set branch after W3 merges. Submit W2 already waits for spreadsheets W4, because u2-write also wraps RG17 and RG18.
 - Riders: the Welsh string in u2-record (owner of `i18n/cy.toml`); the `PROD_HOSTED_INSTRUCTIONS` sentence (`hosted-tools.js:166`) and `mcp.html` (241) in u2-read.
 
 ### Tests
@@ -331,9 +335,9 @@ The person fills 3.7, 3.8, 3.98, 3.117 and the balance sheet boxes 3.99 to 3.110
 |---|---|---|
 | s3-schema | `app/test/diya-gl-schema.test.js` | the register and the field validate; an unknown `partnerID` fails; a register on a sole trader's book fails |
 | s3-schema | new `app/test/diya-gl-edits-partnership.test.js` | replace; refuse a sole trader's book and a dropped partner a line names |
-| s3-schema | new `app/test/mcp-partnership.test.js`, like `mcp-ltd.test.js` | `edit_lines` runs `setPartners` as a book edit; `new_book` takes `businessStructure` |
-| s3-llp | `app/test/diya-gl-new-book.test.js` | partnership and LLP books; the LLP uses accrual; `bst`, `taxi` and `ltd` refuse |
-| s3-llp | new `app/test/partnership-calculator.test.js`; fixture `app/test/fixtures/partnership/` (60/40 with a salary, a third partner who joins in the year, drawings and capital lines) | each box equals its SA103F cell; the partners' box 11 total is box 11; s850C; 3.115; the LLP totals |
+| s3-schema | new `app/test/mcp-partnership.test.js`, like `mcp-ltd.test.js` | `edit_lines` runs `setPartners` as a book edit; `new_book`'s input lists `businessStructure` (`buildNewBook` takes it in s3-llp) |
+| s3-llp | `app/test/diya-gl-new-book.test.js` | partnership and LLP books, also through `new_book`; the LLP uses accrual; `bst`, `taxi` and `ltd` refuse |
+| s3-llp | new `app/test/partnership-calculator.test.js`; fixture `app/test/fixtures/partnership/` (60/40 with a salary, a third partner who joins in the year, drawings, capital lines, a grant and a CIS line) | each box follows the map; 3.65 equals B39; 3.26 equals 3.73; the partners' box 11 total is box 11; s850A; 3.115; the LLP totals |
 | s3-llp | `app/test/book-checks-se.test.js`, roll forward and report tests | each rule; the roll; the sections, a sole trader's report unchanged |
 | u2-write | `mcp/test/hosted-write-tools.test.js`, `prod-tool-answers.test.js`, `fixtures/golden-prompts.json`, `app/system-tests/mcpHosted.system.test.js` | input, annotation, a prompt that picks it, a saved version |
 | u2-read | `mcp/test/hosted-tools.test.js`, `server-json.test.js` | the tool counts |
@@ -353,4 +357,5 @@ s3-schema and s3-llp share no file. RG8 moves to first in s3-schema, so s3-llp m
 - One `profitShare` for each partner for the period; a ratio change within it is a later field.
 - An LLP divides profit automatically; discretionary division is a later field.
 - The export stays the Self Employed package, with its SA103 sheets.
-- The person fills statement boxes 13 to 30.
+- The person fills statement boxes 13 and 29.
+- Every partner is an individual. A partner that is a company needs Corporation Tax rules on the statement and takes the trade off the cash basis (s25B).

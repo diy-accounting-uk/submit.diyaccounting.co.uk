@@ -111,7 +111,7 @@ State: pending.
 
 | Batch | Rows in order | Model | Files owned |
 |---|---|---|---|
-| s3-schema | RG4, RG14, GLP2, RG9, RG8 (its schema change) | Sonnet, Opus, Sonnet, Sonnet, Sonnet | the schema, `diya-gl-edits.js`, the import log, `documents/` |
+| s3-schema | RG8 (its schema change, first: s3-llp merges it before its tests), RG4, RG14, GLP2, RG9 | Sonnet, Sonnet, Opus, Sonnet, Sonnet | the schema, `diya-gl-edits.js`, the import log, `documents/` |
 | s3-llp | RG8 (book types, profit shares, SA800 figures) | Opus | `app/lib/diya-gl-new-book.js`, the calculators |
 | s3-recon | RG5, RG7 | Sonnet | new reconciliation and management report modules |
 | s3-history | RG20 | Sonnet | a new history module and the `diya-gl` CLI command |
