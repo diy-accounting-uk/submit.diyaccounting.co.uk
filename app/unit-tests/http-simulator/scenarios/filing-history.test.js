@@ -8,6 +8,7 @@ import { getFilingHistory, getFiling, getDocumentMetadata, getDocumentContent } 
 import { documentIdFromMetadataLink } from "@app/services/companiesHouseDocumentApi.js";
 import { registerDates, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 import { getCompany } from "@app/http-simulator/scenarios/companies.js";
+import { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 
 const DATES = registerDates();
 const FILED = `SIMTX00000001AA${DATES.filed.end.slice(0, 4)}`;
@@ -117,6 +118,13 @@ describe("simulator Document API", () => {
     expect(getDocumentMetadata(softwareId, "http://simulator").resources["application/xhtml+xml"].content_length).toBe(
       Buffer.byteLength(content),
     );
+  });
+
+  test("the iXBRL states the year before as well, so a book read from it has opening balances", () => {
+    const { content } = getDocumentContent(softwareId, "application/xhtml+xml");
+    const { balanceSheet } = mapIxbrlAccounts(content);
+    expect(balanceSheet.currentYear.capitalAndReserves).toBe(10000);
+    expect(balanceSheet.priorYear).toMatchObject({ fixedAssets: 8000, currentAssets: 4000, capitalAndReserves: 8000 });
   });
 
   test("answers not acceptable for a type the document is not held in, and null for an unknown document", () => {

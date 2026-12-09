@@ -36195,3 +36195,7 @@ cy = '''Gwrthododd Tŷ’r Cwmnïau eich ffeilio cynharach (cyflwyniad {number})
 [strings."records.a-journal-entry-marked-as-an-3f414c"]
 hash = "3f414cb4002e"
 cy = '''Mae cofnod dyddlyfr sydd wedi'i farcio fel croniad neu ragdaliad yn cael ei wrthdroi ar y diwrnod ar ôl diwedd y cyfnod, felly mae anfoneb y flwyddyn nesaf yn cael ei chyfrif yn llawn.'''
+
+[strings."ch.books.unread-filed-book"]
+hash = "f53b34c850b0"
+cy = '''Ni ellid darllen y cyfrifon diwethaf ar y gofrestr fel llyfr DIYA-GL, felly nid oes balansau agoriadol yn llyfr y flwyddyn nesaf. Y rheswm: {reason}'''

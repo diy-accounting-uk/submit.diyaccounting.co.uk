@@ -530,6 +530,8 @@ window.WELSH_TEXT = {
     "Nid oes gan y cyfrifon diwethaf ar y gofrestr ddogfen iXBRL y gall y dudalen hon ei darllen, felly nid oes balansau agoriadol yn llyfr y flwyddyn nesaf.",
   "ch.books.open-filed": "Agor y cyfrifon diwethaf yn DIYA-GL",
   "ch.books.start-next-year": "Dechrau’r flwyddyn nesaf yn DIYA-GL",
+  "ch.books.unread-filed-book":
+    "Ni ellid darllen y cyfrifon diwethaf ar y gofrestr fel llyfr DIYA-GL, felly nid oes balansau agoriadol yn llyfr y flwyddyn nesaf. Y rheswm: {reason}",
   "ch.callback.back-to-filing": "Yn ôl i’r ffeilio gyda Thŷ’r Cwmnïau",
   "ch.callback.exchanging": "Wrthi’n cyfnewid y cod awdurdodi am docyn mynediad...",
   "ch.callback.heading": "Cysylltu â Thŷ’r Cwmnïau",

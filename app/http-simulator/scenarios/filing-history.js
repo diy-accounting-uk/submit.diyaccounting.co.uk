@@ -433,6 +433,15 @@ function ixbrlAccounts() {
           profitAndLossAccount: 9900,
           capitalAndReserves: 10000,
         },
+        prior: {
+          fixedAssets: 8000,
+          currentAssets: 4000,
+          creditorsWithinOneYear: 2500,
+          creditorsAfterOneYear: 1500,
+          calledUpShareCapital: 100,
+          profitAndLossAccount: 7900,
+          capitalAndReserves: 8000,
+        },
       },
     });
   }
