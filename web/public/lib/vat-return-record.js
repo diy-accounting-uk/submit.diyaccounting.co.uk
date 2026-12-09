@@ -131,18 +131,21 @@ export function vatReceiptRecordHtml({ processingDateText, formBundleNumber, pay
 }
 
 /**
- * The stored receipt of the VAT return for a period, from the receipts list, or null. HMRC accepts
- * only a finalised return, so a receipt shows the return was finalised.
- * @param {object[]} receipts - the receipts list entries (receiptKind, periodStart, periodEnd)
+ * The stored receipt of the VAT return for a VAT registration number and period, from the receipts
+ * list, or null. HMRC accepts only a finalised return, so a receipt shows the return was finalised.
+ * A receipt that holds no VAT registration number matches nothing.
+ * @param {object[]} receipts - the receipts list entries (receiptKind, vrn, periodStart, periodEnd)
+ * @param {string} vrn - the VAT registration number the return is for
  * @param {{periodStart?: string, periodEnd?: string}} period
  * @returns {object|null}
  */
-export function vatReturnReceiptFor(receipts, { periodStart, periodEnd }) {
-  if (!Array.isArray(receipts) || !periodEnd) return null;
+export function vatReturnReceiptFor(receipts, vrn, { periodStart, periodEnd }) {
+  if (!Array.isArray(receipts) || !vrn || !periodEnd) return null;
   return (
     receipts.find(
       (receipt) =>
         receipt?.receiptKind === "vat-return" &&
+        receipt.vrn === vrn &&
         receipt.periodEnd === periodEnd &&
         (!receipt.periodStart || !periodStart || receipt.periodStart === periodStart),
     ) ?? null

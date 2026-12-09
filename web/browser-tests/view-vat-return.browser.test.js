@@ -341,12 +341,15 @@ window.fetchWithIdToken = async function(url){
   const HMRC_VIEW = Object.fromEntries(Object.entries(FULL_RETURN).filter(([name]) => name !== "finalised"));
   const STORED_RECEIPT = {
     receiptKind: "vat-return",
+    vrn: "123456789",
     periodStart: "2026-07-01",
     periodEnd: "2026-08-31",
     formBundleNumber: "123456789012",
   };
 
-  test("takes Finalised from the stored receipt for the period when HMRC's view leaves it out", async ({ page }) => {
+  test("takes Finalised from the stored receipt for the VAT registration number and period when HMRC's view leaves it out", async ({
+    page,
+  }) => {
     await openReturnView(page, 1280);
     await showReturn(page, HMRC_VIEW, { ok: true, receipts: [STORED_RECEIPT] });
 
@@ -354,12 +357,14 @@ window.fetchWithIdToken = async function(url){
     await expect(declaration).toContainText("Finalised: Yes");
     await expect(declaration).toContainText("Finalised shows whether the return was confirmed");
     await expect(page.locator("#returnDetails .customer-copy-status")).toHaveText("Accepted by HMRC");
-    expect(await page.evaluate(() => window.storedReceiptsAsked)).toBe("/api/v1/hmrc/receipt");
+    expect(await page.evaluate(() => window.storedReceiptsAsked)).toBe("/api/v1/hmrc/receipt?receiptKind=vat-return");
   });
 
   for (const [name, answer] of [
     ["no receipt is stored", { ok: true, receipts: [] }],
     ["the stored receipt is for another period", { ok: true, receipts: [{ ...STORED_RECEIPT, periodEnd: "2026-05-31" }] }],
+    ["the stored receipt is for another VAT registration number", { ok: true, receipts: [{ ...STORED_RECEIPT, vrn: "999999973" }] }],
+    ["the stored receipt holds no VAT registration number", { ok: true, receipts: [{ ...STORED_RECEIPT, vrn: null }] }],
     ["the receipts list cannot be read", { ok: false, receipts: [] }],
   ]) {
     test(`leaves the Finalised sentence out when ${name} and HMRC's view leaves it out`, async ({ page }) => {

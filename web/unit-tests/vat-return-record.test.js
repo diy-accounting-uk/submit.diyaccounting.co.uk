@@ -96,24 +96,38 @@ describe("vat-return-record", () => {
   });
 
   describe("vatReturnReceiptFor", () => {
-    const receipt = { receiptKind: "vat-return", periodStart: "2026-07-01", periodEnd: "2026-09-30", formBundleNumber: "1" };
+    const VRN = "176540158";
+    const receipt = { receiptKind: "vat-return", vrn: VRN, periodStart: "2026-07-01", periodEnd: "2026-09-30", formBundleNumber: "1" };
 
-    it("finds the VAT return receipt for the period", () => {
-      expect(record.vatReturnReceiptFor([receipt], { periodStart: "2026-07-01", periodEnd: "2026-09-30" })).toBe(receipt);
+    it("finds the VAT return receipt for the VAT registration number and period", () => {
+      expect(record.vatReturnReceiptFor([receipt], VRN, { periodStart: "2026-07-01", periodEnd: "2026-09-30" })).toBe(receipt);
     });
 
     it("matches on the end date when the receipt keeps no start", () => {
-      const endOnly = { receiptKind: "vat-return", periodEnd: "2026-09-30" };
-      expect(record.vatReturnReceiptFor([endOnly], { periodStart: "2026-07-01", periodEnd: "2026-09-30" })).toBe(endOnly);
+      const endOnly = { receiptKind: "vat-return", vrn: VRN, periodEnd: "2026-09-30" };
+      expect(record.vatReturnReceiptFor([endOnly], VRN, { periodStart: "2026-07-01", periodEnd: "2026-09-30" })).toBe(endOnly);
     });
 
-    it("finds none for another period, another kind of filing, or no list", () => {
+    it("finds none for another VAT registration number's return of the same period", () => {
+      expect(record.vatReturnReceiptFor([receipt], "999999973", { periodStart: "2026-07-01", periodEnd: "2026-09-30" })).toBeNull();
+    });
+
+    it("finds none for a receipt that holds no VAT registration number", () => {
+      const { vrn: _vrn, ...noVrn } = receipt;
+      expect(record.vatReturnReceiptFor([noVrn], VRN, { periodStart: "2026-07-01", periodEnd: "2026-09-30" })).toBeNull();
+      expect(
+        record.vatReturnReceiptFor([{ ...receipt, vrn: null }], VRN, { periodStart: "2026-07-01", periodEnd: "2026-09-30" }),
+      ).toBeNull();
+    });
+
+    it("finds none for another period, another kind of filing, no list, or no VAT registration number asked", () => {
       const period = { periodStart: "2026-07-01", periodEnd: "2026-09-30" };
-      expect(record.vatReturnReceiptFor([{ ...receipt, periodEnd: "2026-06-30" }], period)).toBeNull();
-      expect(record.vatReturnReceiptFor([{ ...receipt, periodStart: "2026-08-01" }], period)).toBeNull();
-      expect(record.vatReturnReceiptFor([{ ...receipt, receiptKind: "itsa-update" }], period)).toBeNull();
-      expect(record.vatReturnReceiptFor(undefined, period)).toBeNull();
-      expect(record.vatReturnReceiptFor([receipt], { periodStart: "2026-07-01" })).toBeNull();
+      expect(record.vatReturnReceiptFor([{ ...receipt, periodEnd: "2026-06-30" }], VRN, period)).toBeNull();
+      expect(record.vatReturnReceiptFor([{ ...receipt, periodStart: "2026-08-01" }], VRN, period)).toBeNull();
+      expect(record.vatReturnReceiptFor([{ ...receipt, receiptKind: "itsa-update" }], VRN, period)).toBeNull();
+      expect(record.vatReturnReceiptFor(undefined, VRN, period)).toBeNull();
+      expect(record.vatReturnReceiptFor([receipt], VRN, { periodStart: "2026-07-01" })).toBeNull();
+      expect(record.vatReturnReceiptFor([receipt], "", period)).toBeNull();
     });
   });
 });

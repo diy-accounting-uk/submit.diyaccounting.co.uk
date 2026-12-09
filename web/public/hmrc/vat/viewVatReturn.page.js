@@ -397,10 +397,10 @@ const RETURN_EXPLANATIONS = {
   ),
 };
 
-// The reader's stored receipts; a list that cannot be read counts as none.
-async function storedReceipts() {
+// The reader's stored VAT return receipts; a list that cannot be read counts as none.
+async function storedVatReturnReceipts() {
   try {
-    const response = await window.fetchWithIdToken("/api/v1/hmrc/receipt", {});
+    const response = await window.fetchWithIdToken("/api/v1/hmrc/receipt?receiptKind=vat-return", {});
     if (!response?.ok) return [];
     const body = await response.json();
     return Array.isArray(body?.receipts) ? body.receipts : [];
@@ -481,7 +481,7 @@ async function displayReturn(returnData) {
   ]);
 
   const period = periodText(returnData);
-  const receipt = vatReturnReceiptFor(await storedReceipts(), returnData);
+  const receipt = vatReturnReceiptFor(await storedVatReturnReceipts(), document.getElementById("vrn").value, returnData);
   const finalised = receipt ? true : returnData.finalised;
   const sections = vatReturnRecordSections({
     data: returnData,

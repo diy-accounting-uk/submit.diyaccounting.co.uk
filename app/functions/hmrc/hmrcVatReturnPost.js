@@ -586,7 +586,7 @@ async function submitAndRecordVatReturn(payload) {
     await recordFiledReceipt({
       userSub: payload.userSub,
       receiptId,
-      receipt,
+      receipt: { ...receipt, vrn: payload.vatNumber },
       actor: resolveActorClass(),
       clientId: payload.clientId,
       receiptKind: "vat-return",
@@ -1029,7 +1029,7 @@ export async function workerHandler(event) {
         await recordFiledReceipt({
           userSub,
           receiptId,
-          receipt,
+          receipt: { ...receipt, vrn: payload.vatNumber },
           actor: resolveActorClass(),
           clientId: payload.clientId,
           receiptKind: "vat-return",

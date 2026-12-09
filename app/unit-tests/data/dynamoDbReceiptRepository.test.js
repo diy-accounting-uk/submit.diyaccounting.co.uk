@@ -271,6 +271,7 @@ describe("data/dynamoDbReceiptRepository", () => {
             formBundleNumber: "VAT1",
             processingDate: "2026-01-01T00:00:00Z",
             receiptKind: "vat-return",
+            vrn: "176540158",
             receiptPeriod: { start: "2025-10-01", end: "2025-12-31" },
           }),
           stored("2026-01-02T00:00:00.000Z-CT1", {
@@ -297,20 +298,38 @@ describe("data/dynamoDbReceiptRepository", () => {
 
       const receipts = await listUserReceipts("practice-sub");
       const byId = Object.fromEntries(
-        receipts.map(({ formBundleNumber, receiptKind, periodStart, periodEnd, companyName }) => [
+        receipts.map(({ formBundleNumber, receiptKind, vrn, periodStart, periodEnd, companyName }) => [
           formBundleNumber,
-          { receiptKind, periodStart, periodEnd, companyName },
+          { receiptKind, vrn, periodStart, periodEnd, companyName },
         ]),
       );
 
       expect(byId).toEqual({
-        VAT1: { receiptKind: "vat-return", periodStart: "2025-10-01", periodEnd: "2025-12-31", companyName: undefined },
-        CT1: { receiptKind: "company-tax-return", periodStart: "2024-04-01", periodEnd: "2025-03-31", companyName: undefined },
-        AC1: { receiptKind: "accounts", periodStart: undefined, periodEnd: "2025-03-31", companyName: "HARBOUR LANE JOINERY LIMITED" },
-        CS1: { receiptKind: "confirmation-statement", periodStart: undefined, periodEnd: "2025-09-21", companyName: undefined },
-        IT1: { receiptKind: "itsa-period-self-employment", periodStart: "2024-04-06", periodEnd: "2024-07-05", companyName: undefined },
-        IT2: { receiptKind: "itsa-final-declaration", periodStart: "2024-04-06", periodEnd: "2025-04-05", companyName: undefined },
-        VAT0: { receiptKind: "vat-return", periodStart: undefined, periodEnd: undefined, companyName: undefined },
+        VAT1: { receiptKind: "vat-return", vrn: "176540158", periodStart: "2025-10-01", periodEnd: "2025-12-31", companyName: undefined },
+        CT1: { receiptKind: "company-tax-return", vrn: null, periodStart: "2024-04-01", periodEnd: "2025-03-31", companyName: undefined },
+        AC1: {
+          receiptKind: "accounts",
+          vrn: null,
+          periodStart: undefined,
+          periodEnd: "2025-03-31",
+          companyName: "HARBOUR LANE JOINERY LIMITED",
+        },
+        CS1: { receiptKind: "confirmation-statement", vrn: null, periodStart: undefined, periodEnd: "2025-09-21", companyName: undefined },
+        IT1: {
+          receiptKind: "itsa-period-self-employment",
+          vrn: null,
+          periodStart: "2024-04-06",
+          periodEnd: "2024-07-05",
+          companyName: undefined,
+        },
+        IT2: {
+          receiptKind: "itsa-final-declaration",
+          vrn: null,
+          periodStart: "2024-04-06",
+          periodEnd: "2025-04-05",
+          companyName: undefined,
+        },
+        VAT0: { receiptKind: "vat-return", vrn: null, periodStart: undefined, periodEnd: undefined, companyName: undefined },
       });
     });
 

@@ -425,6 +425,7 @@ export async function listUserReceipts(userSub, clientId) {
           clientId: item.clientId || null,
           kind: item.receipt?.kind || null,
           receiptKind: receiptKindOf(item.receipt),
+          vrn: item.receipt?.vrn || null,
           jointFilingId: item.receipt?.jointFilingId || null,
           longPeriod: item.receipt?.longPeriod || null,
           amended: item.receipt?.amended === true,
