@@ -361,7 +361,7 @@ function majorVersion(current) {
   return match ? match[1] : String(current).trim();
 }
 
-const ACM_CERTIFICATE_ARN = /^arn:aws:acm:([a-z0-9-]+):\d{12}:certificate\/[A-Za-z0-9-]+$/;
+const ACM_CERTIFICATE_ARN = /^arn:aws:acm:([a-z0-9-]+):(\d{12}):certificate\/[A-Za-z0-9-]+$/;
 
 /**
  * The date ACM says a certificate ends (its NotAfter, as YYYY-MM-DD), read from ACM itself, so a
@@ -387,20 +387,46 @@ export function readLifecycleToml(tomlPath) {
  * Builds one row per lifecycle.toml entry: a live end_date lookup against endoflife.date where a
  * product slug is known, the AWS Lambda deprecation policy applied on top of the Node.js runtime
  * entry, ACM's own end date for an entry whose current is an ACM certificate ARN, and the toml's
- * own end_date for everything else (anything endoflife.date doesn't track).
+ * own end_date for everything else (anything endoflife.date doesn't track). An ACM certificate in
+ * another account gets no row: only the account that holds a certificate can describe it, so only
+ * that account's nightly judges it.
+ * @param {Function} fetchImpl
+ * @param {string} tomlPath
+ * @param {string} dateStr
+ * @param {object} options
+ * @param {string} options.accountId the account this nightly runs in
+ * @param {Date} [options.now]
+ * @param {(certificateArn: string) => Promise<string|null>} [options.certificateEndDate]
  */
-export async function buildLifecycleRows(fetchImpl, tomlPath, dateStr, now = new Date(), certificateEndDate = acmCertificateEndDate) {
+export async function buildLifecycleRows(
+  fetchImpl,
+  tomlPath,
+  dateStr,
+  { accountId, now = new Date(), certificateEndDate = acmCertificateEndDate } = {},
+) {
   const entries = readLifecycleToml(tomlPath);
   const rows = [];
   for (const entry of entries) {
+    const certificate = ACM_CERTIFICATE_ARN.exec(String(entry.current).trim());
+    if (certificate) {
+      if (!accountId) throw new Error(`buildLifecycleRows needs the running account to judge ${entry.name}`);
+      if (certificate[2] !== accountId) {
+        logger.info({
+          message: "ACM certificate belongs to another account; that account's nightly judges it",
+          name: entry.name,
+          certificateAccountId: certificate[2],
+          accountId,
+        });
+        continue;
+      }
+    }
     let endDate = entry.end_date || null;
     const slug = ENDOFLIFE_PRODUCT_SLUGS[entry.name];
     if (slug) {
       const live = await fetchEndOfLifeDate(fetchImpl, slug, majorVersion(entry.current));
       if (live) endDate = live;
     }
-    if (ACM_CERTIFICATE_ARN.test(String(entry.current).trim())) {
-      // A certificate in another account (prod's, read from ci) cannot be described; its toml date stands.
+    if (certificate) {
       try {
         const live = await certificateEndDate(entry.current);
         if (live) endDate = live;
@@ -589,7 +615,7 @@ async function resolveGitHubAppPrivateKey(client, secretId) {
 // Handler
 // ============================================================================
 
-async function handleInvocation(event = {}) {
+async function handleInvocation(event = {}, lambdaContext = {}) {
   const dateStr = event.date ?? defaultTargetDate();
 
   const bucket = process.env.ANALYTICS_LAKE_BUCKET_NAME;
@@ -630,7 +656,9 @@ async function handleInvocation(event = {}) {
   await putLakeObject(s3, bucket, "github-alerts", dateStr, githubAlertRows);
   counts["github-alerts"] = githubAlertRows.length;
 
-  const lifecycleRows = await buildLifecycleRows(fetch, lifecycleTomlPath, dateStr);
+  // The function's own ARN names the account it runs in: arn:aws:lambda:<region>:<account>:function:<name>.
+  const accountId = String(lambdaContext.invokedFunctionArn ?? "").split(":")[4];
+  const lifecycleRows = await buildLifecycleRows(fetch, lifecycleTomlPath, dateStr, { accountId });
   await putLakeObject(s3, bucket, "lifecycle", dateStr, lifecycleRows);
   counts["lifecycle"] = lifecycleRows.length;
 

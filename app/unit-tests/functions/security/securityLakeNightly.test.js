@@ -262,7 +262,7 @@ end_date = "2027-02-06"
 source = "aws acm describe-certificate"
 `);
     const fetchImpl = vi.fn();
-    const rows = await buildLifecycleRows(fetchImpl, tomlPath, "2026-09-08", new Date("2026-09-08T00:00:00Z"));
+    const rows = await buildLifecycleRows(fetchImpl, tomlPath, "2026-09-08", { now: new Date("2026-09-08T00:00:00Z") });
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(rows).toEqual([expect.objectContaining({ name: "ACM Certificate", end_date: "2027-02-06", days_remaining: 151 })]);
   });
@@ -280,7 +280,7 @@ source = "https://nodejs.org/about/releases/"
       ok: true,
       json: async () => [{ cycle: "24", eol: "2028-04-30" }],
     });
-    const rows = await buildLifecycleRows(fetchImpl, tomlPath, "2026-09-08", new Date("2026-09-08T00:00:00Z"));
+    const rows = await buildLifecycleRows(fetchImpl, tomlPath, "2026-09-08", { now: new Date("2026-09-08T00:00:00Z") });
     expect(fetchImpl).toHaveBeenCalledWith("https://endoflife.date/api/nodejs.json");
     // 30-day grace period applied on top of the upstream EOL date.
     expect(rows[0].end_date).toBe("2028-05-30");
@@ -331,13 +331,15 @@ current = "b"
 end_date = "2027-02-06"
 source = "s"
 `);
-    const rows = await buildLifecycleRows(vi.fn(), tomlPath, "2026-09-30", new Date("2026-09-30T00:00:00Z"));
+    const rows = await buildLifecycleRows(vi.fn(), tomlPath, "2026-09-30", { now: new Date("2026-09-30T00:00:00Z") });
     expect(rows.map((row) => row.alarm_days)).toEqual([21, 60]);
   });
 });
 
 describe("ACM certificate end dates", () => {
-  const ARN = "arn:aws:acm:eu-west-2:972912397388:certificate/eea7a266-4b80-42d9-9d10-39af2455ce5b";
+  const PROD_ACCOUNT = "972912397388";
+  const CI_ACCOUNT = "367191799875";
+  const ARN = `arn:aws:acm:eu-west-2:${PROD_ACCOUNT}:certificate/eea7a266-4b80-42d9-9d10-39af2455ce5b`;
   const tomlWith = (current) =>
     writeTempToml(`
 [[lifecycle]]
@@ -368,7 +370,11 @@ source = "aws acm describe-certificate"
   test("buildLifecycleRows takes an ACM entry's end date from ACM, so a renewal moves it, and keeps the entry's alarm_days", async () => {
     const certificateEndDate = vi.fn().mockResolvedValue("2027-08-05");
 
-    const rows = await buildLifecycleRows(vi.fn(), tomlWith(ARN), "2026-12-08", new Date("2026-12-08T00:00:00Z"), certificateEndDate);
+    const rows = await buildLifecycleRows(vi.fn(), tomlWith(ARN), "2026-12-08", {
+      accountId: PROD_ACCOUNT,
+      now: new Date("2026-12-08T00:00:00Z"),
+      certificateEndDate,
+    });
 
     expect(certificateEndDate).toHaveBeenCalledWith(ARN);
     expect(rows).toEqual([expect.objectContaining({ end_date: "2027-08-05", days_remaining: 240, alarm_days: 30 })]);
@@ -378,7 +384,11 @@ source = "aws acm describe-certificate"
   test("buildLifecycleRows keeps the toml's end date when ACM cannot describe the certificate", async () => {
     const certificateEndDate = vi.fn().mockRejectedValue(new Error("AccessDeniedException"));
 
-    const rows = await buildLifecycleRows(vi.fn(), tomlWith(ARN), "2026-12-08", new Date("2026-12-08T00:00:00Z"), certificateEndDate);
+    const rows = await buildLifecycleRows(vi.fn(), tomlWith(ARN), "2026-12-08", {
+      accountId: PROD_ACCOUNT,
+      now: new Date("2026-12-08T00:00:00Z"),
+      certificateEndDate,
+    });
 
     expect(rows[0].end_date).toBe("2027-02-06");
     expect(rows[0].days_remaining).toBe(60);
@@ -387,15 +397,32 @@ source = "aws acm describe-certificate"
   test("buildLifecycleRows asks ACM nothing for an entry whose current is not an ACM certificate ARN", async () => {
     const certificateEndDate = vi.fn();
 
-    await buildLifecycleRows(
-      vi.fn(),
-      tomlWith("local.submit.diyaccounting.co.uk"),
-      "2026-12-08",
-      new Date("2026-12-08T00:00:00Z"),
+    await buildLifecycleRows(vi.fn(), tomlWith("local.submit.diyaccounting.co.uk"), "2026-12-08", {
+      now: new Date("2026-12-08T00:00:00Z"),
       certificateEndDate,
-    );
+    });
 
     expect(certificateEndDate).not.toHaveBeenCalled();
+  });
+
+  test("buildLifecycleRows gives no row for an ACM certificate in another account, and asks ACM nothing", async () => {
+    const certificateEndDate = vi.fn().mockRejectedValue(new Error("AccessDeniedException"));
+
+    const rows = await buildLifecycleRows(vi.fn(), tomlWith(ARN), "2027-01-07", {
+      accountId: CI_ACCOUNT,
+      now: new Date("2027-01-07T00:00:00Z"),
+      certificateEndDate,
+    });
+
+    expect(rows).toEqual([]);
+    expect(minDaysBeforeAlarm(rows)).toBeNull();
+    expect(certificateEndDate).not.toHaveBeenCalled();
+  });
+
+  test("buildLifecycleRows refuses an ACM entry when it is not told which account it runs in", async () => {
+    await expect(
+      buildLifecycleRows(vi.fn(), tomlWith(ARN), "2026-12-08", { now: new Date("2026-12-08T00:00:00Z"), certificateEndDate: vi.fn() }),
+    ).rejects.toThrow("buildLifecycleRows needs the running account");
   });
 });
 
