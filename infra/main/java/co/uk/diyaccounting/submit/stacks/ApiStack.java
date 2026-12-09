@@ -279,7 +279,6 @@ public class ApiStack extends Stack {
         defaultStage.setAccessLogSettings(CfnStage.AccessLogSettingsProperty.builder()
                 .destinationArn(apiAccessLogGroupArn)
                 .format("{" + "\"requestId\":\"$context.requestId\","
-                        + "\"path\":\"$context.path\","
                         + "\"routeKey\":\"$context.routeKey\","
                         + "\"protocol\":\"$context.protocol\","
                         + "\"status\":\"$context.status\","
