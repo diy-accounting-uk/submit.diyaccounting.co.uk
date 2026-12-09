@@ -143,7 +143,7 @@ describe("findCutRegion", () => {
     expect(region).toEqual({ top: 0, bottom: 370 });
   });
 
-  it("does not cut more than the bottom third looking for a gap above a cut line", () => {
+  it("does not cut more than the bottom three tenths of the frame looking for a gap above a cut line", () => {
     const region = findCutRegion(
       grayFrame(1000, 400, [
         [20, 60],
