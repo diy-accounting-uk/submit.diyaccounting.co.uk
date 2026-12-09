@@ -282,6 +282,43 @@ test.describe("guide.html", () => {
     await expect(page.locator("details#start-company-books")).toHaveCount(0);
   });
 
+  test("a step whose picture repeated the step before it shows its instruction with no picture, between its neighbours", async ({
+    page,
+  }) => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_ROOT, "videos/publish.json"), "utf8"));
+    const video = manifest.videos.find((candidate) => candidate.id === "view-penalties");
+    const walkthrough = video.walkthrough.map((scene, index) => {
+      if (index !== 1) return scene;
+      const { thumb: _thumb, thumbWidth: _width, thumbHeight: _height, ...rest } = scene;
+      return {
+        ...rest,
+        full: video.walkthrough[0].full,
+        fullWidth: video.walkthrough[0].fullWidth,
+        fullHeight: video.walkthrough[0].fullHeight,
+      };
+    });
+    const served = {
+      ...manifest,
+      videos: manifest.videos.map((candidate) => (candidate === video ? { ...video, walkthrough } : candidate)),
+    };
+    await serveRealSite(page);
+    await page.route("**/videos/publish.json", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(served) }),
+    );
+    await page.goto("http://localhost:3000/guide.html#view-penalties", { waitUntil: "load" });
+    const journey = page.locator("details.guide-journey#view-penalties");
+    await expect(journey).toHaveAttribute("open", "");
+    const steps = journey.locator("li.guide-step");
+    await expect(steps).toHaveCount(walkthrough.length);
+    await expect(journey.locator(".guide-step-title")).toHaveText(walkthrough.map((scene) => scene.headline));
+    const textOnly = steps.nth(1);
+    await expect(textOnly.locator(".guide-caption")).toHaveText(walkthrough[1].instruction ?? walkthrough[1].caption);
+    await expect(textOnly.locator("img")).toHaveCount(0);
+    await expect(textOnly.locator(".guide-thumb")).toHaveCount(0);
+    await expect(steps.nth(0).locator("img")).toHaveCount(1);
+    await expect(steps.nth(2).locator("img")).toHaveCount(1);
+  });
+
   test("the revised accounts journey shows where revised accounts are offered and not on prod", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
