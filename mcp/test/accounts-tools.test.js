@@ -450,6 +450,33 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     expect(session.book.documentInfo.periodCoveredEnd).toContain("2026-06-30");
   });
 
+  it("starts an empty DIYA-GL book and gives the reason when the newest filed accounts state only their own year", async () => {
+    const routes = companiesHouseRoutes({
+      sets: [NEWEST_SET],
+      document: "register-micro-entity-filleted-digita-current-year-only.xhtml",
+    });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+
+    expect(answer.fromFiledAccounts).toBe(false);
+    expect(answer.filedAccountsNotRead).toMatch(/prior-year/);
+    expect(session.book.documentInfo.periodCoveredEnd).toContain("2026-06-30");
+    expect(answer.bookLink.startsWith("https://ci.diya-gl.co.uk/ltd.html#book=")).toBe(true);
+  });
+
+  it("starts an empty DIYA-GL book and gives the reason when the newest set's document cannot be fetched", async () => {
+    const routes = companiesHouseRoutes({ sets: [{ ...NEWEST_SET, transactionId: "Tm9Eb2N1bWVudA" }] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+
+    expect(answer).toMatchObject({ fromFiledAccounts: false, filedAccountsNotRead: expect.stringContaining("/document") });
+    expect(session.book.documentInfo.periodCoveredEnd).toContain("2026-06-30");
+  });
+
   it("refuses a call with no company number", async () => {
     await expect(getFiledAccounts(signedInSession(), {})).rejects.toThrow("get_filed_accounts requires companyNumber");
     await expect(newBookFromCompaniesHouse(signedInSession(), {})).rejects.toThrow("new_book_from_companies_house requires companyNumber");

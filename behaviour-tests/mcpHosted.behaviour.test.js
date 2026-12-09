@@ -635,7 +635,7 @@ test("a chat client reads a company's filed accounts and starts its next DIYA-GL
     expect(started.structuredContent.companyNumber).toBe(companyNumber);
     expect(started.structuredContent.bookLink).toMatch(/^https:\/\/[^#]*diya-gl\.co\.uk\/[^#]+#book=/);
     expect(started.structuredContent).toHaveProperty("differences");
-    if (filedAccounts.some((set) => set.ixbrl && !set.paperFiled)) {
+    if (filedAccounts[0].ixbrl && !filedAccounts[0].paperFiled) {
       expect(started.structuredContent.fromFiledAccounts, JSON.stringify(started.structuredContent)).toBeTruthy();
     }
   } finally {

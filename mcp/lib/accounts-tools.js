@@ -163,8 +163,13 @@ async function lastFiledAccounts(session, companyNumber, filedAccounts) {
   if (!newest) return { lastAccounts: null, notRead: "none" };
   if (newest.paperFiled) return { lastAccounts: null, notRead: "paper" };
   if (newest.ixbrl !== true) return { lastAccounts: null, notRead: "no-ixbrl" };
-  const { read } = await readFiledDocument(session, companyNumber, newest.transactionId);
-  return read.accounts ? { lastAccounts: read.accounts, notRead: null } : { lastAccounts: null, notRead: "unreadable" };
+  // A document that cannot be fetched or mapped leaves the book without opening balances, and says why.
+  try {
+    const { read } = await readFiledDocument(session, companyNumber, newest.transactionId);
+    return read.accounts ? { lastAccounts: read.accounts, notRead: null } : { lastAccounts: null, notRead: "unreadable" };
+  } catch (error) {
+    return { lastAccounts: null, notRead: error.message };
+  }
 }
 
 /**
