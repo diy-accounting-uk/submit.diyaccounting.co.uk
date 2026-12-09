@@ -30,7 +30,7 @@ Answers that define the set (operator, 2026-12-08):
 
 ## Status
 
-Defined 2026-12-08; grown by GAP17, GAP18, LOOK1, LOOK2, COST5b, COST7f and CT36 on 2026-12-09; boarded on `NEXT.md` with labels on 2026-12-09 (operator). Building starts on `/iterate`; the steps in "Before wave 1" come first.
+Defined 2026-12-08; grown by GAP17, GAP18, LOOK1, LOOK2, COST5b, COST7f and CT36 on 2026-12-09; boarded on `NEXT.md` with labels on 2026-12-09 (operator); approved 2026-12-09 (`/collab-loop crystal`). Building wave 1: branches `claude/crystal-w01` in submit and spreadsheets from `origin/main`.
 
 ## The goal
 
@@ -73,7 +73,7 @@ Left out:
 | RG8 partnership and LLP book types | Opus | a design section in `PLAN_DIYA_GL_RECORDS_GAPS.md` | `/plan-review-loop`; RG8 builds in W3 |
 | WI3 recalculation and WI4 link graph | Opus | design sections in `PLAN_WORKBOOK_INTEGRITY.md` | `/plan-review-loop`; builds in W2 |
 
-State: pending.
+State: building (drafts in `target/crystal-design/`, folded into the plans after their review loops).
 
 ## Waves: spreadsheets
 
@@ -93,7 +93,7 @@ The book schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/`, `app/lib
 | s1-checks | SSW3, SSW5 | Sonnet | `app/lib/book-checks/ltd.js`, `app/lib/ixbrl-summary-book.js` |
 | s1-link | RG22 (spreadsheets half) | Haiku | the diya-gl.co.uk `link-hosts.js` and its test |
 
-State: pending.
+State: building. apex GLP1, GLP3; blizzard SSW11, SSW12, SSW4; cedar SSW1, SSW2; dynamo SSW3, SSW5. The RG and WI rows wait for their plans' review loops.
 
 **W2**
 
@@ -158,7 +158,7 @@ Submit W1 builds on `origin/main`; W2 onwards needs the diya-gl release of this 
 
 COST7f builds only when POST1's COST7 line has passed (Cost Explorer from 2026-12-09); until then u1-cost carries COST5b alone and COST7f joins the next wave that starts after the proof.
 
-State: pending. When W1 is gated, the laptop records AA17 and AA33 on the simulator and uploads both unlisted, so the operator can watch them (OAA3, OAA5) while the set builds.
+State: building. anvil integrates; bugle AA24; cyclone AA32; dusk AA33, CT38; epoch AL45, VCAP1; flint COST5b; garnet LOOK2. u1-paypal waits for the workbook integrity review loop. When W1 is gated, the laptop records AA17 and AA33 on the simulator and uploads both unlisted, so the operator can watch them (OAA3, OAA5) while the set builds.
 
 **W2**
 
