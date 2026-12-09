@@ -11,6 +11,7 @@ import { ITSA_TOOLS } from "../lib/itsa-tools.js";
 import { BOOK_READ_TOOLS } from "../lib/book-read-tools.js";
 import { HOSTED_WRITE_TOOL_NAMES } from "../lib/hosted-write-tools.js";
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "../lib/hosted-register-book.js";
+import { HOSTED_ACCOUNTS_OVERRIDES } from "../lib/accounts-tools.js";
 import { createServer, TOOLS } from "../lib/server.js";
 
 const NOT_HOSTED = ["sign_in", "sign_out", "save_book", "write_finance_package"];
@@ -32,11 +33,27 @@ describe("the hosted tool set", () => {
         "run_for_clients",
         ...HOSTED_WRITE_TOOL_NAMES,
         ...Object.keys(HOSTED_REGISTER_BOOK_OVERRIDES),
+        ...Object.keys(HOSTED_ACCOUNTS_OVERRIDES),
       ].sort(),
     );
     expect(Object.keys(HOSTED_OVERRIDES.derive_company_tax_return.inputSchema)).toEqual([]);
     expect(Object.keys(HOSTED_OVERRIDES.open_book.inputSchema)).toEqual(["bookId", "clientId"]);
     expect(Object.keys(HOSTED_OVERRIDES.derive_itsa_annual_submission.inputSchema)).toEqual(["taxYear"]);
+  });
+
+  it("offers the filed accounts and the new company DIYA-GL book outside prod only, as reads of Companies House with no save_book", () => {
+    for (const name of ["get_filed_accounts", "new_book_from_companies_house"]) {
+      expect(HOSTED_TOOL_NAMES).toContain(name);
+      expect(hostedToolNames("prod")).not.toContain(name);
+      expect(hostedToolNames("ci", [REVIEWER_GROUP])).not.toContain(name);
+      for (const tool of [TOOLS[name], HOSTED_OVERRIDES[name]]) {
+        expect(tool.annotations, name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: true });
+      }
+      expect(TOOLS[name].description, name).toContain("save_book");
+      expect(HOSTED_OVERRIDES[name].description, name).not.toContain("save_book");
+      expect(HOSTED_OVERRIDES[name].description, name).toContain("link that opens");
+      expect(Object.keys(HOSTED_OVERRIDES[name].inputSchema), name).toEqual(Object.keys(TOOLS[name].inputSchema));
+    }
   });
 
   it("gives every registered tool a title and all three hints, with the filing tools destructive and open-world", () => {

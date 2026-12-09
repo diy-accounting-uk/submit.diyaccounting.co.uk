@@ -163,10 +163,13 @@ public class McpStack extends Stack {
         // MCP streamable HTTP Lambda (verifies the bearer itself)
         // ============================================================================
         var issuer = "https://cognito-idp.%s.amazonaws.com/%s".formatted(region, props.cognitoUserPoolId());
+        // The DIYA-GL app that opens a book carried in its link, as each environment's web config names it.
+        var diyaGlBaseUrl = "prod".equals(props.envName()) ? "https://diya-gl.co.uk/" : "https://ci.diya-gl.co.uk/";
         var mcpHttpEnv = new PopulatedMap<String, String>()
                 .with("ENVIRONMENT_NAME", props.envName())
                 .with("DIYA_SUBMIT_BASE_URL", sharedNames.baseUrl)
                 .with("DIY_SUBMIT_BASE_URL", sharedNames.publicBaseUrl)
+                .with("DIYA_GL_BASE_URL", diyaGlBaseUrl)
                 .with("MCP_SESSIONS_DYNAMODB_TABLE_NAME", mcpSessionsTable.getTableName())
                 .with("MCP_PUBLIC_HOSTS", publicHostsCsv)
                 .with(

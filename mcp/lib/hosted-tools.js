@@ -13,7 +13,7 @@
 
 import { z } from "zod";
 
-import { deriveCompanyTaxReturn } from "./accounts-tools.js";
+import { deriveCompanyTaxReturn, HOSTED_ACCOUNTS_OVERRIDES } from "./accounts-tools.js";
 import { openBook } from "./book-tools.js";
 import { deriveItsaAnnualSubmission } from "./itsa-tools.js";
 import { CHANGES_OUTSIDE, READS } from "./tool-annotations.js";
@@ -51,6 +51,8 @@ export const HOSTED_TOOL_NAMES = [
   "get_vat_receipt",
   "list_vat_receipts",
   "list_accounts_receipts",
+  "get_filed_accounts",
+  "new_book_from_companies_house",
   "render_micro_entity_accounts_sandbox",
   "render_small_company_accounts_sandbox",
   "request_companies_house_codes",
@@ -255,4 +257,5 @@ export const HOSTED_OVERRIDES = {
   },
   ...HOSTED_WRITE_OVERRIDES,
   ...HOSTED_REGISTER_BOOK_OVERRIDES,
+  ...HOSTED_ACCOUNTS_OVERRIDES,
 };

@@ -26,7 +26,13 @@ import { z } from "zod";
 import { createSession, listBooks, openBook, saveBook, SAVE_FORMATS } from "./book-tools.js";
 import { signIn, signOut } from "./auth.js";
 import { writeFinancePackage } from "./finance/package-writer.js";
-import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAccounts } from "./accounts-tools.js";
+import {
+  deriveCompanyTaxReturn,
+  deriveMicroEntityAccounts,
+  deriveSmallCompanyAccounts,
+  getFiledAccounts,
+  newBookFromCompaniesHouse,
+} from "./accounts-tools.js";
 import {
   prepareCompanyTaxReturn,
   prepareMicroEntityAccounts,
@@ -972,6 +978,52 @@ export const TOOLS = {
       companyNumber: z.string().describe("The company number, 8 characters, such as 00006400 or SC123456"),
     },
     handler: companyFilingDeadlines,
+  },
+  get_filed_accounts: {
+    title: "Read a company's filed accounts",
+    annotations: READS_OUTSIDE,
+    description:
+      "Lists the sets of accounts Companies House holds for a company, newest first: each set's transactionId, the " +
+      "date it was made up to, when it was filed, its accounts type, whether it is amended accounts, whether it was " +
+      "filed on paper and whether Companies House holds it as iXBRL. With transactionId, it reads that set's iXBRL " +
+      "document as the DIYA-GL book of the year it covers, loads it as the session's book, and answers its period, the " +
+      "filed balance sheet and a link that opens the DIYA-GL book in the DIYA-GL app; save_book then writes it to a " +
+      "file. Use this when the person asks which accounts a company has filed, or wants to work from a set already " +
+      "filed. It does not file anything with Companies House.",
+    inputSchema: {
+      companyNumber: z.string().describe("The company number, 8 characters, such as 00006400 or SC123456"),
+      transactionId: z
+        .string()
+        .optional()
+        .describe("One set's transactionId from the list, to read its document as the session's DIYA-GL book"),
+    },
+    handler: getFiledAccounts,
+  },
+  new_book_from_companies_house: {
+    title: "Start a company's DIYA-GL book from Companies House",
+    annotations: READS_OUTSIDE,
+    description:
+      "Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, " +
+      "its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when " +
+      "Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. With a " +
+      "codesEntryId from request_companies_house_codes (kind confirmation-statement-data) it also writes in the " +
+      "statement of capital and the shareholders by name. Loads the DIYA-GL book as the session's book and answers " +
+      "its period, the opening balance sheet, the differences between the register and the DIYA-GL book, and a link " +
+      "that opens it in the DIYA-GL app; save_book then writes the DIYA-GL zip, the JSON, the workbook or the package " +
+      "to a path. Use this when the person starts a company's records for its next year. It does not file anything " +
+      "and does not save the DIYA-GL book in the person's account.",
+    inputSchema: {
+      companyNumber: z.string().describe("The company number, 8 characters, such as 00006400 or SC123456"),
+      periodEnd: z.string().optional().describe("The year end chosen, YYYY-MM-DD, on or after the register's next period end"),
+      codesEntryId: z
+        .string()
+        .optional()
+        .describe(
+          "An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders",
+        ),
+      madeUpDate: z.string().optional().describe("The date the shareholdings are read as at, YYYY-MM-DD; today by default"),
+    },
+    handler: newBookFromCompaniesHouse,
   },
   list_accounts_receipts: {
     title: "List accounts receipts",

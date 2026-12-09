@@ -148,6 +148,7 @@ class McpStackTest {
         assertTrue(variables.get("MCP_PUBLIC_HOSTS").toString().contains(sharedNames.deploymentDomainName));
         assertEquals(sharedNames.baseUrl, variables.get("DIYA_SUBMIT_BASE_URL"));
         assertEquals(sharedNames.publicBaseUrl, variables.get("DIY_SUBMIT_BASE_URL"));
+        assertEquals("https://ci.diya-gl.co.uk/", variables.get("DIYA_GL_BASE_URL"));
         assertTrue(variables.get("MCP_ALLOWED_ORIGINS").toString().contains("https://claude.ai"));
         assertTrue(variables.get("MCP_ALLOWED_ORIGINS").toString().contains("https://claude.com"));
         assertTrue(variables.get("MCP_ALLOWED_ORIGINS").toString().contains("https://chatgpt.com"));

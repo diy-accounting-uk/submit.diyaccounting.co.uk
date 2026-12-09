@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createSession } from "../lib/book-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames, REVIEWER_GROUP } from "../lib/hosted-tools.js";
-import { HOSTED_REGISTER_BOOK_OVERRIDES, registerInput } from "../lib/hosted-register-book.js";
+import { HOSTED_REGISTER_BOOK_OVERRIDES } from "../lib/hosted-register-book.js";
+import { registerInput } from "../lib/register-input.js";
 import { fakeBookStore } from "./helpers/fake-book-store.js";
 
 const FILED_ACCOUNTS = resolve(dirname(fileURLToPath(import.meta.url)), "../../app/unit-tests/fixtures/filed-accounts");

@@ -607,3 +607,38 @@ test("a chat client files revised micro-entity accounts through the hosted conne
     await client.close();
   }
 });
+
+test("a chat client reads a company's filed accounts and starts its next DIYA-GL book from them through the hosted connector", async ({
+  page,
+}) => {
+  test.skip(testAuthProvider !== "cognito-native", "the sign-in needs the Cognito Hosted UI with a native test user");
+  test.skip((envFilePath ?? "").includes(".env.prod"), "prod's hosted connector does not offer the Companies House book tools");
+  addOnPageLogging(page);
+
+  const { mcpUrl, tokenUrl, clientId, pkce, state } = await discoverRegisterAndConsent(page);
+  const accessToken = await signInAndRefresh(page, { tokenUrl, clientId, pkce, state });
+
+  const { companyNumber } = companiesHouseLookupFixture(envFilePath);
+  const transport = new StreamableHTTPClientTransport(new URL(mcpUrl), {
+    requestInit: { headers: { Authorization: `Bearer ${accessToken}` } },
+  });
+  const client = new Client({ name: "mcp-hosted-behaviour-test", version: "1.0.0" });
+  await client.connect(transport);
+  try {
+    const listed = await client.callTool({ name: "get_filed_accounts", arguments: { companyNumber } });
+    expect(listed.isError, JSON.stringify(listed.content)).toBeFalsy();
+    const filedAccounts = listed.structuredContent.filedAccounts;
+    expect(filedAccounts.length, JSON.stringify(listed.structuredContent)).toBeGreaterThan(0);
+
+    const started = await client.callTool({ name: "new_book_from_companies_house", arguments: { companyNumber } });
+    expect(started.isError, JSON.stringify(started.content)).toBeFalsy();
+    expect(started.structuredContent.companyNumber).toBe(companyNumber);
+    expect(started.structuredContent.bookLink).toMatch(/^https:\/\/[^#]*diya-gl\.co\.uk\/[^#]+#book=/);
+    expect(started.structuredContent).toHaveProperty("differences");
+    if (filedAccounts.some((set) => set.ixbrl && !set.paperFiled)) {
+      expect(started.structuredContent.fromFiledAccounts, JSON.stringify(started.structuredContent)).toBeTruthy();
+    }
+  } finally {
+    await client.close();
+  }
+});
