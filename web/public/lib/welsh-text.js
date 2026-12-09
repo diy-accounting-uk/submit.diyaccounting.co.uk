@@ -4651,12 +4651,15 @@ window.WELSH_TEXT = {
   "vat-view-return.declaration": "Datganiad",
   "vat-view-return.declaration-line":
     "Wedi’i chwblhau: <strong>{finalised}</strong>. Cafodd yr wybodaeth yn y Ffurflen TAW hon ei datgan yn gywir ac yn gyflawn pan gafodd ei hanfon i CThEF.",
+  "vat-view-return.declaration-line-declared":
+    "Cafodd yr wybodaeth yn y Ffurflen TAW hon ei datgan yn gywir ac yn gyflawn pan gafodd ei hanfon i CThEF.",
   "vat-view-return.definitions-from": "Diffiniadau’r blychau wedi’u dyfynnu o",
   "vat-view-return.definitions-retrieved": ", adalwyd {date}.",
   "vat-view-return.explain-amounts":
     "Mae blychau 1 i 5 yn dangos y TAW sy’n ddyledus ar eich gwerthiannau, y TAW y gallwch ei hadhawlio ar bryniannau, a’r swm net. Blwch 5 yw blwch 3 llai blwch 4: y TAW rydych yn ei thalu i CThEF neu’n ei hadennill. Mae’r symiau mewn punnoedd a cheiniogau.",
   "vat-view-return.explain-declaration":
     "Mae ‘Wedi’i chwblhau’ yn dangos a gafodd y Ffurflen TAW ei chadarnhau’n gyflawn pan gafodd ei hanfon. Y datganiad yw’r datganiad bod yr wybodaeth yn y Ffurflen TAW yn gywir ac yn gyflawn.",
+  "vat-view-return.explain-declaration-only": "Y datganiad yw’r datganiad bod yr wybodaeth yn y Ffurflen TAW yn gywir ac yn gyflawn.",
   "vat-view-return.explain-turnover":
     "Mae blychau 6 i 9 yn dangos gwerth eich gwerthiannau a’ch pryniannau heb TAW, mewn punnoedd cyfan. Maen nhw ar wahân i’r TAW ym mlychau 1 i 5.",
   "vat-view-return.notice-box": "VAT Notice 700/12, blwch {box} (yn agor tudalen Saesneg)",

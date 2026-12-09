@@ -4825,6 +4825,14 @@ cy = '''Diffiniadau’r blychau wedi’u dyfynnu o'''
 hash = "24c152263ede"
 cy = ''', adalwyd {date}.'''
 
+[strings."vat-view-return.explain-declaration-only"]
+hash = "01aef378cbf1"
+cy = '''Y datganiad yw’r datganiad bod yr wybodaeth yn y Ffurflen TAW yn gywir ac yn gyflawn.'''
+
+[strings."vat-view-return.declaration-line-declared"]
+hash = "12abab419fee"
+cy = '''Cafodd yr wybodaeth yn y Ffurflen TAW hon ei datgan yn gywir ac yn gyflawn pan gafodd ei hanfon i CThEF.'''
+
 [strings."widget.required-field"]
 hash = "81c1ff9d7854"
 cy = '''Nodwch {label}'''

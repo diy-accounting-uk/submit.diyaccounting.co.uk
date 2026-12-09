@@ -245,6 +245,12 @@ window.authorizedFetch = window.authorizedFetch || function(){ return Promise.re
 window.showStatus = function(){};
 window.hideStatus = function(){};
 window.loadEnv = function(){ return Promise.resolve({}); };
+window.storedReceiptsAnswer = { ok: true, receipts: [] };
+window.fetchWithIdToken = async function(url){
+  window.storedReceiptsAsked = url;
+  const answer = window.storedReceiptsAnswer;
+  return { ok: answer.ok, json: async () => ({ receipts: answer.receipts }) };
+};
 </script>`,
     );
     await page.route("**/hmrc/vat/viewVatReturn.html", async (route) => {
@@ -253,13 +259,17 @@ window.loadEnv = function(){ return Promise.resolve({}); };
     await page.goto("http://localhost:3000/hmrc/vat/viewVatReturn.html", { waitUntil: "domcontentloaded" });
   }
 
-  async function showReturn(page, returnData) {
-    await page.evaluate(async (data) => {
-      document.getElementById("vrn").value = "123456789";
-      document.getElementById("searchForm").style.display = "none";
-      document.getElementById("returnResults").style.display = "block";
-      await window.displayReturn(data);
-    }, returnData);
+  async function showReturn(page, returnData, storedReceiptsAnswer = { ok: true, receipts: [] }) {
+    await page.evaluate(
+      async ([data, answer]) => {
+        window.storedReceiptsAnswer = answer;
+        document.getElementById("vrn").value = "123456789";
+        document.getElementById("searchForm").style.display = "none";
+        document.getElementById("returnResults").style.display = "block";
+        await window.displayReturn(data);
+      },
+      [returnData, storedReceiptsAnswer],
+    );
   }
 
   const FULL_RETURN = {
@@ -323,9 +333,46 @@ window.loadEnv = function(){ return Promise.resolve({}); };
     await expect(page.locator("#returnDetails .customer-copy-title")).toHaveText("Your copy of a VAT return");
     await expect(page.locator("#returnDetails .customer-copy-status")).toHaveText("Retrieved from HMRC");
     await expect(page.locator("#returnDetails .subtitle").first()).toContainText("Period: —");
-    await expect(page.locator(".customer-copy-section").nth(2)).toContainText("Finalised: —");
+    await expect(page.locator(".customer-copy-section").nth(2)).not.toContainText("Finalised");
+    await expect(page.locator(".customer-copy-section").nth(2)).toContainText("declared true and complete when it was sent to HMRC");
     expectCleanFigures(expect, await page.locator("#returnDetails").innerText());
   });
+
+  const HMRC_VIEW = Object.fromEntries(Object.entries(FULL_RETURN).filter(([name]) => name !== "finalised"));
+  const STORED_RECEIPT = {
+    receiptKind: "vat-return",
+    periodStart: "2026-07-01",
+    periodEnd: "2026-08-31",
+    formBundleNumber: "123456789012",
+  };
+
+  test("takes Finalised from the stored receipt for the period when HMRC's view leaves it out", async ({ page }) => {
+    await openReturnView(page, 1280);
+    await showReturn(page, HMRC_VIEW, { ok: true, receipts: [STORED_RECEIPT] });
+
+    const declaration = page.locator(".customer-copy-section").nth(2);
+    await expect(declaration).toContainText("Finalised: Yes");
+    await expect(declaration).toContainText("Finalised shows whether the return was confirmed");
+    await expect(page.locator("#returnDetails .customer-copy-status")).toHaveText("Accepted by HMRC");
+    expect(await page.evaluate(() => window.storedReceiptsAsked)).toBe("/api/v1/hmrc/receipt");
+  });
+
+  for (const [name, answer] of [
+    ["no receipt is stored", { ok: true, receipts: [] }],
+    ["the stored receipt is for another period", { ok: true, receipts: [{ ...STORED_RECEIPT, periodEnd: "2026-05-31" }] }],
+    ["the receipts list cannot be read", { ok: false, receipts: [] }],
+  ]) {
+    test(`leaves the Finalised sentence out when ${name} and HMRC's view leaves it out`, async ({ page }) => {
+      await openReturnView(page, 1280);
+      await showReturn(page, HMRC_VIEW, answer);
+
+      const declaration = page.locator(".customer-copy-section").nth(2);
+      await expect(declaration).not.toContainText("Finalised");
+      await expect(declaration).toContainText("The information in this return was declared true and complete when it was sent to HMRC.");
+      await expect(declaration).toContainText("The declaration is the statement that the information in the return is true and complete.");
+      await expect(page.locator("#returnDetails .customer-copy-status")).toHaveText("Retrieved from HMRC");
+    });
+  }
 
   test("marks a return that is not final, and prints no sideways scroll at phone width", async ({ page }) => {
     await openReturnView(page, 390);
