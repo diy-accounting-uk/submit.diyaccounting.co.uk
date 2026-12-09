@@ -92,7 +92,7 @@ The book schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/`, `app/lib
 | s1-checks | SSW3, SSW5 | Sonnet | `app/lib/book-checks/ltd.js`, `app/lib/ixbrl-summary-book.js` |
 | s1-link | RG22 (spreadsheets half) | Haiku | the diya-gl.co.uk `link-hosts.js` and its test |
 
-State: building. Landed on `claude/crystal-w01` (spreadsheets) at 84d7443, router GREEN: GLP1, RG22, SSW3, SSW1, GLP3, SSW2, SSW11, SSW5, RG10, RG12, RG13, RG6. Built GREEN and being merged by the integrator apex, which then runs W1's gate: SSW12 with SSW4, WI0 with WI1, WI2 and WI5, RG1.
+State: landed on `claude/crystal-w01` (spreadsheets) at 09f5e5e, all 19 rows; gating on the integrator apex (the router over the whole W1 head). diya-gl 1.2.114 packed from 09f5e5e is on the submit branch `claude/crystal-pin-09f5e5e` for submit W2.
 
 **W2**
 
@@ -104,7 +104,7 @@ State: building. Landed on `claude/crystal-w01` (spreadsheets) at 84d7443, route
 | s2-import | GLP6 | Opus | a new statement import module and the bank presets |
 | s2-ageing | RG2, RG13 (the project cost report) | Sonnet | the ledger reports module of RG1 |
 
-State: started early on the workers. GLP6 is built and held for W2 (cedar); building: WI7, WI9, WI10 and WI8 (dynamo), RG3b parts A and B (cedar), RG2 and RG13's report (blizzard).
+State: building on the workers, with W3 to W5 rows in the same chains. Built GREEN: RG2 and RG13's report (blizzard), GLP6 (cedar), queued on apex after the W1 gate. Building: WI7 to WI10, WI8, WI3, WI4, WI14 (dynamo); RG3b parts A and B (cedar). Each builder ends its chain with one router run over the chain.
 
 **W3**
 
@@ -169,7 +169,7 @@ State: gated eb2167d. Gates on 9c881ad: unit (npm test 18637, mcp 696), java-lin
 | u2-accounts | GAP17, then GAP18 | Sonnet | a new fixture book under `fixtures/diya-gl/` with a provision, a long-term debtor, deferred tax and an intangible asset, its rolled copy, the small company cases in `behaviour-tests/companiesHouse/`, `behaviour-tests/steps/behaviour-companies-house-accounts-steps.js` |
 | u2-record | LOOK1 | Sonnet | `web/public/hmrc/vat/viewVatReturn.page.js`, its unit and browser tests, its `i18n/cy.toml` entries |
 
-State: pending.
+State: started on the W1 pin (`claude/crystal-pin-09f5e5e`): RG1 and RG6 hosted read tools with SSW4's expectation (bugle), `open_book_link` (cyclone), GAP17 then GAP18 (dusk), RG10's hosted part (epoch). The rest of u2-read and u2-write wait for their spreadsheets rows.
 
 GAP17 and GAP18 come after the release pin, because GAP18's rolled book needs SSW11's openings (spreadsheets W1) and GAP17's book reads the lines SSW4 and SSW5 correct. LOOK1 is in W2 because u1-books-copy's text rows edit `i18n/cy.toml` in W1.
 
