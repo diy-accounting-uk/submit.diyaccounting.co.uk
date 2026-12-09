@@ -562,7 +562,7 @@ ISA4                                                     (on prod with UH3)
 
 > Create this plan now and the ITSA extensions: ``` Payroll: RTI follows. Its plan is written when this build starts.```  (still don't board or wave set but create the plans)
 
-(operator, 2026-11-28, bundle B10 of `../private.diyaccounting.co.uk/strategy/REPORT_API_BUNDLES_2026-11-28.md`.) Boarded on `NEXT.md` (operator, 2026-11-30); not in a wave set.
+(operator, 2026-11-28, bundle B10 of `../private.diyaccounting.co.uk/strategy/REPORT_API_BUNDLES_2026-11-28.md`.) IAX1 to IAX6 landed with cairn (PR #919, 0f481d0ff) and IAX7 with cinder (3afd15f04).
 
 ### The goal
 

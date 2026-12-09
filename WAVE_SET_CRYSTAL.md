@@ -61,7 +61,6 @@ Left out:
 | Row | Test | Reason |
 |---|---|---|
 | AA12 | 4 | waits for the Companies House XML team's review of 000096 to 000099 |
-| OAA3, OAA5 | 4 | the operator watches the two videos; the launches wait on them |
 | AA20, AA35 | 1 | spreadsheets copy that says revised accounts and new books are on prod; it follows the prod deploy |
 | GLP4, GLP5, LDG1 to LDG12, SUB1, SUB2 | — | not in the operator's scope |
 
@@ -93,7 +92,7 @@ The book schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/`, `app/lib
 | s1-checks | SSW3, SSW5 | Sonnet | `app/lib/book-checks/ltd.js`, `app/lib/ixbrl-summary-book.js` |
 | s1-link | RG22 (spreadsheets half) | Haiku | the diya-gl.co.uk `link-hosts.js` and its test |
 
-State: building. Landed on `claude/crystal-w01` (spreadsheets) at 903e1f8: GLP1, RG22, SSW3, SSW1, GLP3, SSW2, SSW11, SSW5, RG10, RG12. Waiting on their router runs: RG13, SSW12, SSW4, RG1, RG6, WI0, WI1, WI2, WI5. GLP6 (W2) started early on cedar.
+State: building. Landed on `claude/crystal-w01` (spreadsheets) at 84d7443, router GREEN: GLP1, RG22, SSW3, SSW1, GLP3, SSW2, SSW11, SSW5, RG10, RG12, RG13, RG6. Built GREEN and being merged by the integrator apex, which then runs W1's gate: SSW12 with SSW4, WI0 with WI1, WI2 and WI5, RG1.
 
 **W2**
 
@@ -105,7 +104,7 @@ State: building. Landed on `claude/crystal-w01` (spreadsheets) at 903e1f8: GLP1,
 | s2-import | GLP6 | Opus | a new statement import module and the bank presets |
 | s2-ageing | RG2, RG13 (the project cost report) | Sonnet | the ledger reports module of RG1 |
 
-State: pending.
+State: started early on the workers. GLP6 is built and held for W2 (cedar); building: WI7, WI9, WI10 and WI8 (dynamo), RG3b parts A and B (cedar), RG2 and RG13's report (blizzard).
 
 **W3**
 
@@ -158,7 +157,7 @@ Submit W1 builds on `origin/main`; W2 onwards needs the diya-gl release of this 
 
 COST7f builds only when POST1's COST7 line has passed (Cost Explorer from 2026-12-09); until then u1-cost carries COST5b alone and COST7f joins the next wave that starts after the proof.
 
-State: gated eb2167d. Gates on 9c881ad: unit (npm test 18637, mcp 696), java-lint (maven 732, ESLint ratchets), browser (3376 passed), the VAT, Companies House and MCP simulator suites, and the Welsh proof; the two faults they found (the hidden-content locator after CT38, one Spotless hunk) are fixed on eb2167d. RG22's Submit route (u2-link) and LOOK1 (u2-record) were built early and landed here. Recording AA17 and AA33 on the simulator for OAA3 and OAA5.
+State: gated eb2167d. Gates on 9c881ad: unit (npm test 18637, mcp 696), java-lint (maven 732, ESLint ratchets), browser (3376 passed), the VAT, Companies House and MCP simulator suites, and the Welsh proof; the two faults they found (the hidden-content locator after CT38, one Spotless hunk) are fixed on eb2167d. RG22's Submit route (u2-link) and LOOK1 (u2-record) were built early and landed here. After the gate, on the wave (head aa8e85de6): AA17's and AA33's videos, uploaded unlisted (ids in `publish.json`; the operator said go on 2026-12-09), and two fixes the recordings found (the Companies House pages say simulator on the simulator; an accounts receipt names its period).
 
 **W2**
 
@@ -179,10 +178,10 @@ GAP17 and GAP18 come after the release pin, because GAP18's rolled book needs SS
 | Batch | Rows in order | Model | Files owned |
 |---|---|---|---|
 | u3-server | RG19 (inbound address per book, `attach_document`, `book_inbox_address`), RG15 (`connect_source`, `pull_source`, the consent store) | Opus | the new Lambdas, their CDK stacks, `hosted-write-tools.js` |
-
-ApiRoutesStack holds about 495 of its 500 CloudFormation resources (garnet, RG22, 2026-12-09); RG22's routes went to ApiStack. W3's new routes go to ApiStack or a new routes stack, never ApiRoutesStack.
 | u3-schedule | RG21 (server schedule, alert, `month_end_status`) | Sonnet | its Lambda and schedule; its CDK change rides in u3-server as its own commit |
 | u3-history | RG20 account versions to and from git or `.diya-gl-history/` | Sonnet | the book versions functions |
+
+ApiRoutesStack holds about 495 of its 500 CloudFormation resources (garnet, RG22, 2026-12-09); RG22's routes went to ApiStack. W3's new routes go to ApiStack or a new routes stack, never ApiRoutesStack.
 
 State: pending.
 
@@ -193,7 +192,7 @@ State: pending.
 | u4-guidance | the assistants paragraph in `PROD_HOSTED_INSTRUCTIONS`, `find_help` and `book_format` entries (after RG17 to RG22) | Sonnet | `mcp/lib/hosted-tools.js` instructions, the help index |
 | u4-launch | AA18, AA21, AA34; AA32's two tools join the prod list | Sonnet | `web/public/submit.catalogue.toml`, `scripts/build-mtd-calendar.mjs`, `web/public/terms.html`, the landing page, `.pa11yci.prod.json` |
 
-State: pending. u4-launch builds only on the operator's go after OAA3 and OAA5; without it, the launches start the next set.
+State: pending. The operator said go on OAA3 and OAA5 on 2026-12-09, so u4-launch builds in this set.
 
 **W5, the look wave**: AA17's publish entry and chapters; `npm run video:walkthrough` for every published video, with LOOK2's builder; the generators that copy `publish.json` (`build-mtd-calendar.mjs`, `build-filing-pages.mjs`, `build-static-content.mjs`, `build-marketing-site.mjs`, `build-welsh-pages.mjs`); the site screenshots; `visual-review`, with LOOK2's frames and LOOK1's record page; `ui-ux-pro-max` on the guide screenshots of the amend journey, the start-books journey and `mcp.html`; the public flip of both videos by `video-publish` after the launch.
 
@@ -202,6 +201,8 @@ State: pending.
 ## Beside (private repository)
 
 WI0 (the `tools/books` tests), WI11 (`labels.toml` names the sign), WI12, WI13 and WI6's `excel.sh` sweep mode run at any time. OWB1 runs on the laptop once cascade's diya-gl release is on npm.
+
+State: WI0 and WI11 (private parts), WI12 and WI13 landed on the private repository's `main` (6f28ae3); WI6's sweep mode and OWB1 are left.
 
 ## Gates
 

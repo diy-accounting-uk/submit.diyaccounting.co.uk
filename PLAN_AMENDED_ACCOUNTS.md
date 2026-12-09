@@ -5,7 +5,7 @@
 
 A customer files amended (revised) accounts for a micro-entity, a small company and a dormant company on prod. Every channel that files original accounts files the revision. Every publication point says so. Companies House has approved what it must approve. The GOV.UK page "Find software for filing company accounts" shows Yes in its "Amended accounts" column for DIY Accounting Submit. Two book features serve the same customer. From the amend journey, the customer downloads the filed accounts as a DIYA-GL book or as a spreadsheet package. Submit also builds a new set of books for a company's next period from what Companies House holds. Facts checked 2026-11-12.
 
-**Status**: AA17, AA18, AA21, AA24 and AA32 to AA34 are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). AA12, AA20, AA35, OAA3 and OAA5 stay here (section 5.3): crystal leaves them out. Briefs are section 5.2. The copy at `../private.diyaccounting.co.uk/strategy/PLAN_AMENDED_ACCOUNTS.md` is the earlier draft; this file is current.
+**Status**: AA17, AA18, AA21, AA24 and AA32 to AA34 are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). AA12, AA20 and AA35 stay here (section 5.3): crystal leaves them out. OAA3 and OAA5 are done: the operator said "Go" on both videos on 2026-12-09. Briefs are section 5.2. The copy at `../private.diyaccounting.co.uk/strategy/PLAN_AMENDED_ACCOUNTS.md` is the earlier draft; this file is current.
 
 ## Operator assertions (verbatim, 2026-11-12)
 
@@ -585,7 +585,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text.
 
 #### AA17. Guide, screenshots and video
 
-- **Remainder.** The scene script `videos/amend-company-accounts.json`, the guide journey, the 13 walkthrough frames and the `publish.json` entry are on `main` (PR #860); the entry's `videoId` is null. Left, on the laptop with the SSO session: `npm run video:record -- amend-company-accounts simulator` with narration (Polly); the unlisted upload by the `video-publish` skill, which stops there for OAA3; the id and chapters in `web/public/videos/publish.json`; `npm run video:walkthrough -- --id amend-company-accounts`; then `AWS_PROFILE=diya-submit-prod npm run video:embed-check`.
+- **Remainder.** The recording is on crystal W1 (3c844ba8e): uploaded unlisted as https://youtu.be/gCmj9WnSNIY, with its id and chapters in `web/public/videos/publish.json`; OAA3 said go on 2026-12-09. Left, in crystal's look wave: `npm run video:walkthrough -- --id amend-company-accounts`, then `AWS_PROFILE=diya-submit-prod npm run video:embed-check`.
 - **Scene script.** Create `videos/amend-company-accounts.json` on the pattern of `videos/file-company-tax-return-with-accounts.json`: `environments` is `["simulator"]`; `pages` lists the micro-entity form and `web/public/companies-house/filings.html`. The scenes: the receipt, Amend, the corrected figure, the two texts, the preview with the revision page, the accepted result, the receipts list. It records on the simulator and never on prod. The scripts for original accounts list `["ci"]`; this journey needs an accepted receipt, which only the simulator gives without a person. When AA28 is on `main` before the recording, one scene shows the download actions and the corrected book on the books card.
 - **Guide.** In `web/public/guide.page.js`, add `{ video: "amend-company-accounts" }` after `{ video: "file-small-company-accounts" }`. The guide shows a journey only where its activity is listed. Give the video the activity `file-revised-accounts` in `web/public/videos/publish.json`.
 - **Record and upload.** Follow the `site-video-capture` skill to record. Follow the `video-publish` skill to check and upload the recording unlisted. Stop there. The public flip is AA18's, after OAA3.
@@ -596,12 +596,13 @@ Each brief stands alone. Line numbers drift, so each names its anchor text.
 
 #### OAA3. Watch the video
 
+- Done 2026-12-09: the operator said "Go" on the unlisted video https://youtu.be/gCmj9WnSNIY.
 - The operator watches the unlisted video from AA17 and says go, or names what to record again.
 - **Waits on**: AA17. **Class**: human-driven. **Repository**: none. **Model**: none. **Size**: 0 files.
 
 #### AA18. Launch on prod
 
-- **Preconditions.** AA1 to AA7 and AA16 are on `main`. The judge passed AA11. The test service acknowledged the submissions of AA12 and AA14.  OAA3 said go. The operator approved the launch on 2026-11-22.
+- **Preconditions.** AA1 to AA7 and AA16 are on `main`. The judge passed AA11. The test service acknowledged the submissions of AA12 and AA14. OAA3 said go (2026-12-09). The operator approved the launch on 2026-11-22.
 - **Change.** In `web/public/submit.catalogue.toml`, add `"prod"` to the `environments` of `file-revised-accounts` and drop "preview" from its name. In `scripts/build-mtd-calendar.mjs`, set the revised row's cells to `production` where the accounts row says production, and add the row's `video` id. Run `npm run build:mtd-calendar`. Run `npm run build:static-content`, which now writes the FAQ entry of AA16 into `web/public/help.html` and the journey of AA17 into `web/public/guide.html`, because the activity lists `prod`.
 - **Terms.** In `web/public/terms.html`, two sentences name what Submit files. One holds "micro-entity accounts, small company accounts and confirmation statements". The other starts "Companies House accounts and confirmation statements:". Add revised accounts to both.
 - **Video.** Flip the video public by the `video-publish` skill.
@@ -739,7 +740,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text.
 - **FAQ.** Add one entry to `web/public/faqs.toml`: id `start-company-books`, `activity = "start-company-books"`, question "Can I start my company's books from what Companies House holds?". The answer says what the book takes from the register and what the customer adds. It says that nothing is filed, nothing is stored, and the authentication code is used once.
 - **Scene script.** Create `videos/start-company-books.json` on the pattern of `videos/company-lookup.json`, with `environments` `["simulator"]` and the new page in `pages`. The scenes follow the six steps of AA31 and end in the DIYA-GL app with the package download.
 - **Guide.** In `web/public/guide.page.js`, add `{ video: "start-company-books" }` to the Companies House journeys, after `{ video: "company-lookup" }`. Give the video the activity `start-company-books` in `web/public/videos/publish.json`.
-- **Record and upload.** Follow the `site-video-capture` skill, then the `video-publish` skill, and stop at the unlisted upload.
+- **Record and upload.** Done on crystal W1 (3c844ba8e): uploaded unlisted as https://youtu.be/BcZKlbAD-tI; OAA5 said go on 2026-12-09. The public flip is AA34's.
 - **Screenshots.** `npm run video:walkthrough`; then the `visual-review` skill, and the `ui-ux-pro-max` skill on the guide screenshots of this journey.
 - **Static pages.** Run `npm run build:static-content`. The pages gain this copy at AA34.
 - **Tests.** `npx vitest run app/unit-tests/video/scriptSchema.test.js web/unit-tests`; `npm run video:embed-check`.
@@ -747,12 +748,13 @@ Each brief stands alone. Line numbers drift, so each names its anchor text.
 
 #### OAA5. Watch the books video
 
+- Done 2026-12-09: the operator said "Go" on the unlisted video https://youtu.be/BcZKlbAD-tI.
 - The operator watches the unlisted video from AA33 and says go, or names what to record again.
 - **Waits on**: AA33. **Class**: human-driven. **Repository**: none. **Model**: none. **Size**: 0 files.
 
 #### AA34. Launch the new books on prod
 
-- **Preconditions.** AA31 and AA33 are on `main`. AA27 is on the DIYA-GL prod site. OAA5 said go. The operator approved the launch on 2026-11-22. No answer from Companies House is needed, because the feature files nothing.
+- **Preconditions.** AA31 and AA33 are on `main`. AA27 is on the DIYA-GL prod site. OAA5 said go (2026-12-09). The operator approved the launch on 2026-11-22. No answer from Companies House is needed, because the feature files nothing.
 - **Change.** In `web/public/submit.catalogue.toml`, add `"prod"` to the `environments` of `start-company-books`. Add the page to `.pa11yci.prod.json`. Run `npm run build:static-content`. Flip the video public by the `video-publish` skill.
 - **Tests.** `npx vitest run app/unit-tests/services/prodSurface.test.js web/unit-tests`; the simulator journey of AA31.
 - **Proof on prod.** The home page lists the activity for a customer with the bundle. The page opens. The routes of AA23 and AA29 answer for a company number. The proof builds no book for a real company on the operator's account unless the operator chooses to.
@@ -775,16 +777,16 @@ Source of each task: the operator, 2026-11-12 and 2026-11-21. Owner is Claude Co
 | Label | Class | State | Waits on | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
 | AA12 | machine-only | blocked | the XML team's review of 000096 to 000099 | nothing | submit |
-| AA17 | machine-only | ready | nothing | OAA3 | submit |
-| OAA3 | human-driven | blocked | AA17 | AA18 | none |
-| AA18 | machine-only | blocked | OAA3 | AA20, AA21 | submit |
+| AA17 | machine-only | in flight (crystal W1: video unlisted; the look wave left) | nothing | nothing | submit |
+| OAA3 | human-driven | done 2026-12-09 ("Go") | nothing | AA18 | none |
+| AA18 | machine-only | in flight (crystal W4) | nothing | AA20, AA21 | submit |
 | AA20 | machine-only | blocked | AA18 | nothing | spreadsheets |
-| AA21 | machine-only | blocked | AA18 | nothing | submit |
-| AA24 | machine-only | ready | nothing | nothing | submit |
-| AA32 | machine-only | ready | nothing | nothing | submit |
-| AA33 | machine-only | ready | nothing | OAA5, AA34 | submit |
-| OAA5 | human-driven | blocked | AA33 | AA34 | none |
-| AA34 | machine-only | blocked | AA33 on `main`, OAA5 | AA35 | submit |
+| AA21 | machine-only | in flight (crystal W4) | AA18 | nothing | submit |
+| AA24 | machine-only | in flight (crystal W1) | nothing | nothing | submit |
+| AA32 | machine-only | in flight (crystal W1) | nothing | nothing | submit |
+| AA33 | machine-only | in flight (crystal W1: video unlisted) | nothing | AA34 | submit |
+| OAA5 | human-driven | done 2026-12-09 ("Go") | nothing | AA34 | none |
+| AA34 | machine-only | in flight (crystal W4) | AA33 on `main` | AA35 | submit |
 | AA35 | machine-only | blocked | AA34 | nothing | spreadsheets |
 
 - AA18 and AA34: the session runs each launch when its preconditions hold.

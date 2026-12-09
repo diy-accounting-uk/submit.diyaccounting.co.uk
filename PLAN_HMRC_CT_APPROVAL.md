@@ -9,7 +9,7 @@ that follows them, including the joint accounts and CT600 filing on prod (CT38 f
 for the public). Companies House
 filing and the Companies House forms' unhide on prod (UH4) are live; their plan is `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANIES_HOUSE_APPROVAL.md`.
 
-Status (2026-11-27): the CT600 and the joint filing are open to the public on prod (UH7, wave set cobalt, PR #877). HMRC accepted DIY Accounting Limited's Company Tax Return for the period to 31 March 2026 on 2026-11-25 through Submit on prod (record `../private.diyaccounting.co.uk/hmrc/ct/own-filing-2026-03-31/README.md`); its amendment is `NEXT.md` OCT10. Companies House accepted the accounts the same night (submission 000001; record `../private.diyaccounting.co.uk/companies-house/own-filing-2026-03-31/README.md`). The open work is the recognition track (CT34 to CT37, OCT7, CT25, CT26); every task is a row on `NEXT.md` (operator, 2026-11-30), and this plan keeps the briefs. The CT600 (2027) changes are built against the final RIM V1.995 once HMRC publishes it, from `../private.diyaccounting.co.uk/hmrc/ct/forms-2027-draft/COMPARISON_CT600_2027.md`; until then the product builds against V1.994 and no row waits on V1.995 (operator, 2026-11-28).
+Status (2026-11-27): the CT600 and the joint filing are open to the public on prod (UH7, wave set cobalt, PR #877). HMRC accepted DIY Accounting Limited's Company Tax Return for the period to 31 March 2026 on 2026-11-25 through Submit on prod (record `../private.diyaccounting.co.uk/hmrc/ct/own-filing-2026-03-31/README.md`); its amendment is `NEXT.md` OCT10. Companies House accepted the accounts the same night (submission 000001; record `../private.diyaccounting.co.uk/companies-house/own-filing-2026-03-31/README.md`). The open work is the recognition track (CT36, CT37, OCT7, CT25, CT26; CT34 and CT35 landed); every task is a row on `NEXT.md` (operator, 2026-11-30), and this plan keeps the briefs. The CT600 (2027) changes are built against the final RIM V1.995 once HMRC publishes it, from `../private.diyaccounting.co.uk/hmrc/ct/forms-2027-draft/COMPARISON_CT600_2027.md`; until then the product builds against V1.994 and no row waits on V1.995 (operator, 2026-11-28).
 
 ## User assertions
 
@@ -74,7 +74,7 @@ The briefs of CT34 to CT36 are in the section "Open tasks of the recognition tra
 
 ### Blocked
 
-- [ ] **CT37. One record of our own tests and of ETS on the release commit.** Evidence target: `../private.diyaccounting.co.uk/hmrc/ct/RELEASE_RECORD_<date>.md` with the commit and, for each suite (unit, system, browser, behaviour on the simulator and on ci, `compliance.yml`, CT34's matrix), the command or run id, the counts and the result. The operator approved the matrix's run on the release commit on 2026-11-23: the session runs it when the preconditions hold. Blocked on CT34, CT35 and CT36. **Owner**: Claude Code. **Model**: Sonnet.
+- [ ] **CT37. One record of our own tests and of ETS on the release commit.** Evidence target: `../private.diyaccounting.co.uk/hmrc/ct/RELEASE_RECORD_<date>.md` with the commit and, for each suite (unit, system, browser, behaviour on the simulator and on ci, `compliance.yml`, CT34's matrix), the command or run id, the counts and the result. The operator approved the matrix's run on the release commit on 2026-11-23: the session runs it when the preconditions hold. Blocked on CT36. **Owner**: Claude Code. **Model**: Sonnet.
 
 - [ ] **OCT7. Confirm to SDST that the product is ready, and ask for the pack.** Email 2 of the draft, brought up to date from CT34 to CT37, stating that the CT600 is open to customers on prod; no sentence stays without its evidence. The operator chose on 2026-11-23 to send no reply to SDST until Email 2 is true. Blocked on CT37. **Owner**: Claude Code (draft), Operator (send). **Model**: Opus.
 
@@ -89,9 +89,9 @@ CT34 to CT37, OCT7, CT25 and CT26 are rows on `NEXT.md` (operator, 2026-11-30); 
 | Label | Class | State | Blocked by | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
 | CT34 | machine-only | done | nothing | CT37 | submit, private |
-| CT35 | machine-only | ready | nothing | CT37 | private, submit |
-| CT36 | machine-only | ready | nothing | CT37 | submit |
-| CT37 | machine-only | blocked | CT34, CT35, CT36 | OCT7 | private |
+| CT35 | machine-only | done | nothing | CT37 | private, submit |
+| CT36 | machine-only | blocked | CT38 on prod (crystal W1) | CT37 | submit, private |
+| CT37 | machine-only | blocked | CT36 | OCT7 | private |
 | OCT7 | machine-ask (draft), operator sends | blocked | CT37 | CT25 (through SDST's pack) | private |
 | CT25 | machine-only | blocked | SDST's pack, which follows OCT7 | CT26 | submit, private |
 | CT26 | machine-ask (draft), operator sends | blocked | CT25 | SDST's recognition and listing (C71) | private |

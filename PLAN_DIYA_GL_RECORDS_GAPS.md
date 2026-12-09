@@ -17,7 +17,7 @@
 
 ## Status
 
-Defined 2026-12-01. Its tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The RG3 design section below closed its review loop at round 3 with four defect fixes applied (2026-12-09); the RG8 design section is clean at its round 2. RG3b and RG8 build from them.
+Defined 2026-12-01. RG3, the design, is done (the RG3 design section below). Its other tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The RG3 design section below closed its review loop at round 3 with four defect fixes applied (2026-12-09); the RG8 design section is clean at its round 2. RG3b and RG8 build from them.
 
 ## The goal
 
