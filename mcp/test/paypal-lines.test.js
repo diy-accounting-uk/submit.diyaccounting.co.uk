@@ -289,6 +289,16 @@ describe("paypalLinesFromTransactions with labels", () => {
     expect(unlabelled.map((adapted) => adapted.id)).toEqual(["TXN-DONATION-1"]);
   });
 
+  it("never posts a bill to the sales journal when a sales rule matches its description", () => {
+    const { lines, unlabelled } = paypalLinesFromTransactions([BILL_PAYMENT], {
+      ...OPTIONS,
+      labels: { rule: [{ pattern: "Test Cloud Vendor", sourceJournalID: "sales", accountMainID: "4002" }] },
+    });
+
+    expect(lines[0]).toMatchObject({ sourceJournalID: "purchases", accountMainID: PURCHASES_ACCOUNT });
+    expect(unlabelled.map((adapted) => adapted.id)).toEqual(["TXN-BILL-1"]);
+  });
+
   it("returns an empty unlabelled list when no labels are given", () => {
     const { unlabelled } = paypalLinesFromTransactions(ALL_RECORDS, OPTIONS);
 

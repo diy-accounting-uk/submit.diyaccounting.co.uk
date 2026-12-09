@@ -142,10 +142,11 @@ function feeLine(adapted, { feeAccountMainID, taxCode }) {
  * a purchases credit note; every other settled record posts by its own
  * gross's sign, receipt (sales) or bill (purchases), with its own fee, if
  * any, posted to purchases and never netted into the gross. A label rule
- * (see labels.js) matching a receipt's or bill's own description sets its
- * gross line's sourceJournalID, accountMainID and taxCode in place of that
- * default; a receipt or bill no rule matches keeps the default and is also
- * listed in unlabelled. The fee line is never redirected.
+ * (see labels.js) matching a receipt's or bill's own description, and
+ * written for its direction, sets its gross line's sourceJournalID,
+ * accountMainID and taxCode in place of that default; a receipt or bill
+ * no rule matches keeps the default and is also listed in unlabelled. The
+ * fee line is never redirected.
  * @param {Array<Object>} transactions - raw transaction_details objects, one
  *   staged month's page (or every page concatenated)
  * @param {{salesAccountMainID: string, purchasesAccountMainID: string, feeAccountMainID: string, taxCode?: string, labels?: Object}} options
@@ -170,11 +171,11 @@ export function paypalLinesFromTransactions(
     if (CREDIT_NOTE_EVENT_CODES.has(adapted.code)) {
       lines.push(creditNoteLine(adapted, { purchasesAccountMainID, taxCode }));
     } else {
-      const rule = matchLabel(adapted.description, labels);
+      const isReceipt = adapted.gross >= 0;
+      const rule = matchLabel(adapted.description, labels, { sign: isReceipt ? "in" : "out" });
       if (labels && !rule) {
         unlabelled.push(adapted);
       }
-      const isReceipt = adapted.gross >= 0;
       const coding = {
         sourceJournalID: rule?.sourceJournalID ?? (isReceipt ? "sales" : "purchases"),
         accountMainID: rule?.accountMainID ?? (isReceipt ? salesAccountMainID : purchasesAccountMainID),
