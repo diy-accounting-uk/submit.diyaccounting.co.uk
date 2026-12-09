@@ -149,15 +149,15 @@ All paths are in `spreadsheets.diyaccounting.co.uk`. Line numbers are on `origin
 
 ltd `examples/precision-code-ltd/full` (VAT, three directors, opening retained earnings 181,062); se `examples/precision-code-ltd/advanced` (VAT); bst `examples/precision-code-ltd/bst`; taxi `examples/sp-sixty-driving/taxi`.
 
-The test writes the export as `app/bin/write-workbook.js:58-96` does: `loadDiyaGlData(dir)`, then `saveWorkbookFiles` (`app/lib/product-workbook.js:297`) or `saveWorkbook` (`:313`), into `target/workbook-recalc/<product>/stored/`. This is the customer export path. T3 and T4 read only the export's `.xlsx` files: the ltd export also holds `Dividend Voucher.docx` (`app/templates/ltd/meta.toml`).
+The test writes the export as `app/bin/write-workbook.js:58-96` does: `loadDiyaGlData(dir)`, then `saveWorkbookFiles` (`app/lib/product-workbook.js:297`) or `saveWorkbook` (`:313`), into `target/workbook-recalc/<product>/<spec>/stored/`, where `<spec>` is `t3` or `t4`. This is the customer export path. Each spec file writes its own folder, because vitest runs the two files in two workers at once and a file one worker rewrites can be half written when the other reads it. T3 and T4 read only the export's `.xlsx` files: the ltd export also holds `Dividend Voucher.docx` (`app/templates/ltd/meta.toml`).
 
-T3 runs in `test.yml` only, as WI3's row and the Proof name it. The tier table's run in the generate workflows has no task row; T1 and T2 cover every package.
+T3 and T4 run in `test.yml`, and as the spreadsheets wave and set gates (`WAVE_SET_CRYSTAL.md`, Gates) with `npx vitest run --project workbook-recalc` on the integrator's head. The generate workflows do not run them; T1 and T2 cover every package.
 
 **Files.**
 
 | File | Change |
 |---|---|
-| `app/lib/workbook-recalc.js` | New. `writeExport(product)`, `recalculateSet(files)`, `formulaValues(bytes)`, `compareStoredToRecalculated(stored, recalculated, faults)`. WI4 adds to it. |
+| `app/lib/workbook-recalc.js` | New. `writeExport(product, dir)`, `recalculateSet(files, dir)`, `formulaValues(bytes)`, `compareStoredToRecalculated(stored, recalculated, faults)`. WI4 adds to it. |
 | `app/bin/recalc-set.js` | New CLI: `--in <dir> --out <dir> [--compare]`; main guard as `write-workbook.js:102`. |
 | `scripts/recalc-set.sh` | New: `exec node "$(dirname "$0")/../app/bin/recalc-set.js" "$@"`, for `verify-snapshot` in place of `recalc.sh`. |
 | `app/test/workbook-recalc-set.recalc.spec.js` | New. The T3 test. |
@@ -165,7 +165,7 @@ T3 runs in `test.yml` only, as WI3's row and the Proof name it. The tier table's
 | `vitest.config.js:18-38` | Add a third project (below). |
 | `.github/workflows/test.yml` | Add one matrix job (below). |
 
-**`recalculateSet(files)`.** If the set holds `Financialaccounts.xlsx`, call `runMultiFileSpreadsheet(files, {}, {}, "Financialaccounts.xlsx", { postHubRecalc, saveRecalculatedTo })`. `postHubRecalc` is `["Vatreturns.xlsx"]` or `["Vat.xlsx"]`, whichever is in the set (`app/products/ltd/reads.js:499`, `app/products/se/reads.js:96`). Otherwise call `runSpreadsheet(bytes, {}, {}, { saveRecalculatedTo })` for each file. The result goes to `target/workbook-recalc/<product>/recalculated/`. `runMultiFileSpreadsheet` takes that folder; `runSpreadsheet` takes a file path (`recalculated/<name>.xlsx`), because it copies one file to it (`:242-245`).
+**`recalculateSet(files, dir)`.** If the set holds `Financialaccounts.xlsx`, call `runMultiFileSpreadsheet(files, {}, {}, "Financialaccounts.xlsx", { postHubRecalc, saveRecalculatedTo })`. `postHubRecalc` is `["Vatreturns.xlsx"]` or `["Vat.xlsx"]`, whichever is in the set (`app/products/ltd/reads.js:499`, `app/products/se/reads.js:96`). Otherwise call `runSpreadsheet(bytes, {}, {}, { saveRecalculatedTo })` for each file. The result goes to `target/workbook-recalc/<product>/<spec>/recalculated/`. `runMultiFileSpreadsheet` takes that folder; `runSpreadsheet` takes a file path (`recalculated/<name>.xlsx`), because it copies one file to it (`:242-245`).
 
 **`formulaValues(bytes)`.** For each sheet (`buildSheetMap`), list every cell that has an `<f>` element, shared-formula children included (`parseCells`, `app/lib/template-formula-map.js:132`). Read its `<v>` and its `t`. Resolve `t="s"` through `loadSharedStrings` (`spreadsheet-runner.js:881`). The key is `<file>!<sheet>!<cell>`.
 
@@ -182,7 +182,7 @@ T3 runs in `test.yml` only, as WI3's row and the Proof name it. The tier table's
 
 `TODAY()` and its dependants (Sales column M) take no special rule: the export and its recalculation happen on the same day. Excluded: the `volatile formula` cells of `app/data/volatile-cells.json`, and cells that match a known-faults entry.
 
-**Known faults.** Each entry is `{ "finding": "N1", "product": "ltd", "pattern": "^Financialaccounts\\.xlsx!TrialBalance!O43$", "reason": "..." }`. The test fails on a difference no entry matches, and on an entry that matches no difference (its fault is fixed). The builder runs the spec on the W2 base and writes the entries (N1, 5 and R1 expected). An entry for any other difference is a new finding: the integrator boards its fix (WI13), and the fix deletes the entry. WI7 and WI9 are built beside WI3 in batch s2-wi-fix, so their commits cannot edit this file. When the integrator has merged both batches, T3 fails on each entry whose fault WI7 or WI9 fixed, and the integrator deletes those entries in the merge. The proof is an empty file. This replaces `it.fails` for T3, so a new regression fails at once.
+**Known faults.** Each entry is `{ "finding": "N1", "product": "ltd", "pattern": "^Financialaccounts\\.xlsx!TrialBalance!O43$", "reason": "..." }`. The test fails on a difference no entry matches, and on an entry that matches no difference (its fault is fixed). The builder runs the spec on the W2 base and writes the entries (N1, 5 and R1 expected). An entry for any other difference is a new finding: the integrator boards its fix (WI13), and the fix deletes the entry. WI7 and WI9 are built beside WI3 in batch s2-wi-fix, so their commits cannot edit this file. When the integrator has merged both batches, the integrator runs the W2 gate on the wave head. T3 fails on each entry whose fault WI7 or WI9 fixed, and the integrator deletes those entries in the merge before the push. The proof is an empty file. This replaces `it.fails` for T3, so a new regression fails at once.
 
 On failure the test writes `target/workbook-recalc/<product>/differences.json` (key, stored, recalculated, formula) and prints the first 40 differences.
 
