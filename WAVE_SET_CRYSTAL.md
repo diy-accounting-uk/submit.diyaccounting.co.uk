@@ -104,7 +104,7 @@ State: gated 09f5e5e (router GREEN on the same tree: unit 193, calc, browser 53;
 | s2-import | GLP6 | Opus | a new statement import module and the bank presets |
 | s2-ageing | RG2, RG13 (the project cost report) | Sonnet | the ledger reports module of RG1 |
 
-State: building on the workers, with W3 to W5 rows in the same chains. Built GREEN: RG2 and RG13's report (blizzard), GLP6 (cedar), queued on apex after the W1 gate. Building: WI7 to WI10, WI8, WI3, WI4, WI14 (dynamo); RG3b parts A and B (cedar). Each builder ends its chain with one router run over the chain.
+State: landed on `claude/crystal-w01` at 198250a4f: RG2, RG13's report, GLP6, and cedar's chain (RG3b, RG8, GLP2, RG9, RG5, RG20). Gated f70462d (gates, unit 216 and calc on apex; browser 606 on cedar), and 198250a4f is that tree with cedar's chain. Merging onto `claude/crystal-w2-head`: blizzard's chain (jetty), dynamo's RG chain (kelp), dynamo's WI chain (linden); apex merges the three, then a split gate. Reviews: fusion (blizzard's chain), granite (dynamo's RG15, RG18, RG21), husky (cedar's chain), iota (the WI chain), mistral (the landed W2 rows), osprey and pinnacle (the W1 rows). SSW13 builds on everest.
 
 **W3**
 
