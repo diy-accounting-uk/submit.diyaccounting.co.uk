@@ -80,4 +80,16 @@ describe("video-capture.yml", () => {
   test("resolves the environment from the scene script", () => {
     expect(workflow).toContain("node scripts/video-capture-environment.mjs");
   });
+
+  test("has no workflow-level concurrency group, which could not read the scene script", () => {
+    expect(workflow).not.toMatch(/^concurrency:/m);
+  });
+
+  test("queues both capture jobs in one group keyed on the resolved environment", () => {
+    const groups = [...workflow.matchAll(/^ {4}concurrency:\n {6}group: (.+)$/gm)].map((match) => match[1]);
+    expect(groups).toEqual([
+      "behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture",
+      "behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture",
+    ]);
+  });
 });
