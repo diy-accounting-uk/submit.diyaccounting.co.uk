@@ -17,6 +17,7 @@
 // state: a page passes in its fetch, its bundle loader and its elements.
 
 import { MAX_DIRECTORS_ADVANCES } from "./accounts-notes-check.js";
+import { longDateText } from "./long-period.js";
 
 export const ACCOUNTS_RECEIPT_KIND = "companies-house-accounts";
 
@@ -122,23 +123,32 @@ export function refusalOf(receipt, companyNumber, period) {
  * @param {{mapIxbrlAccounts: Function}} bundle - the books bundle
  */
 export function revisionSourceOf(receipt, bundle) {
-  const mapped = bundle.mapIxbrlAccounts(receipt.filedDocument, { regime: "any" });
+  return { receipt, ...filedDocumentSourceOf(receipt.filedDocument, receipt.companyNumber, bundle) };
+}
+
+/**
+ * The accounts a filed iXBRL document holds, mapped for a revision.
+ * @param {string} filedDocument - the filed iXBRL
+ * @param {string} companyNumber - the company, where the document does not state it
+ * @param {{mapIxbrlAccounts: Function}} bundle - the books bundle
+ */
+export function filedDocumentSourceOf(filedDocument, companyNumber, bundle, { firstAccounts = false } = {}) {
+  const mapped = bundle.mapIxbrlAccounts(filedDocument, { regime: "any", firstAccounts });
   return {
-    receipt,
     regime: mapped.regime,
-    companyNumber: mapped.company?.number || receipt.companyNumber,
+    companyNumber: mapped.company?.number || companyNumber,
     approvalDate: mapped.approvalDate,
     period: mapped.period,
     figures: mapped.balanceSheet,
     averageEmployees: mapped.averageEmployees,
     signer: mapped.signer || mapped.directors?.[0] || "",
     dormant: { dormant: mapped.dormant, tradingStatus: mapped.tradingStatus, shareNote: mapped.shareNote },
-    language: documentLanguageOf(receipt.filedDocument),
-    accountantsReport: accountantsReportOf(receipt.filedDocument),
-    notes: notesOf(receipt.filedDocument),
-    balanceSheetLines: balanceSheetLinesOf(receipt.filedDocument),
-    registeredOffice: registeredOfficeOf(receipt.filedDocument),
-    filedDocument: receipt.filedDocument,
+    language: documentLanguageOf(filedDocument),
+    accountantsReport: accountantsReportOf(filedDocument),
+    notes: notesOf(filedDocument),
+    balanceSheetLines: balanceSheetLinesOf(filedDocument),
+    registeredOffice: registeredOfficeOf(filedDocument),
+    filedDocument,
     mapped,
   };
 }
@@ -850,6 +860,231 @@ export async function readRevisionSource(receiptName, { fetchReceipt, loadBundle
   return { source: { ...revisionSourceOf(receipt, bundle), receiptName } };
 }
 
+// The register's accounts types, as the filing history names them, in words.
+const ACCOUNTS_TYPE_TEXT = {
+  "micro-entity": () => siteText("ch.revision.type-micro-entity", "Micro-entity"),
+  "small": () => siteText("ch.revision.type-small", "Small company"),
+  "total-exemption-full": () => siteText("ch.revision.type-total-exemption-full", "Small company, full"),
+  "total-exemption-small": () => siteText("ch.revision.type-total-exemption-small", "Small company, abbreviated"),
+  "unaudited-abridged": () => siteText("ch.revision.type-unaudited-abridged", "Small company, abridged"),
+  "dormant": () => siteText("ch.revision.type-dormant", "Dormant company"),
+  "full": () => siteText("ch.revision.type-full", "Full"),
+};
+
+/**
+ * The accounts type of a set on the register, in words: the register's own name, with its hyphens as
+ * spaces, where this page has no words for it.
+ * @param {string|undefined} accountsType - the filing history's type, for example micro-entity
+ */
+export function accountsTypeText(accountsType) {
+  if (!accountsType) return siteText("ch.revision.type-unknown", "Accounts");
+  return ACCOUNTS_TYPE_TEXT[accountsType]?.() ?? accountsType.replace(/-/g, " ");
+}
+
+/**
+ * The next step a refusal of a revision chosen from the register offers: the page again, from the
+ * company lookup.
+ * @param {string} page - the accounts page's file name
+ * @returns {{label: string, href: string}}
+ */
+export function registerRefusalNextStep(page) {
+  return { label: siteText("ch.revision.next-start-again", "Start again"), href: page };
+}
+
+/**
+ * Read the sets of accounts the register holds for a company, newest first as the register lists them.
+ * @param {string} companyNumber
+ * @param {{fetchFiledAccounts: (companyNumber: string) => Promise<Response>}} io
+ * @returns {Promise<{refusal: string}|{sets: object[]}>}
+ */
+export async function readRegisterSets(companyNumber, { fetchFiledAccounts }) {
+  const response = await fetchFiledAccounts(companyNumber);
+  if (!response.ok) {
+    return {
+      refusal: siteText(
+        "ch.revision.register-load",
+        "We could not read the accounts Companies House holds for this company. Try again in a few minutes.",
+      ),
+    };
+  }
+  const body = await response.json();
+  const sets = (body?.filedAccounts ?? []).filter((set) => set.madeUpDate);
+  if (sets.length === 0) {
+    return {
+      refusal: siteText(
+        "ch.revision.register-none",
+        "Companies House holds no accounts for this company, so there are no accounts for revised accounts to replace. Nothing has been filed.",
+      ),
+    };
+  }
+  return { sets };
+}
+
+/**
+ * The amended accounts the register already holds for the period a set is made up to, or undefined.
+ * Revised accounts filed now replace them.
+ * @param {object[]} sets - the register's sets, from readRegisterSets
+ * @param {object} set - the chosen set
+ */
+export function amendedSetFor(sets, set) {
+  return sets.find((other) => other.amended && other.madeUpDate === set.madeUpDate);
+}
+
+/**
+ * List the register's sets as a table with a button on each row that chooses it.
+ * @param {HTMLElement} holder - where the table goes
+ * @param {object[]} sets - the register's sets, from readRegisterSets
+ * @param {(set: object) => void} onChoose
+ */
+export function renderRegisterSets(holder, sets, onChoose) {
+  const table = document.createElement("table");
+  table.className = "data-table register-sets";
+  const caption = document.createElement("caption");
+  caption.textContent = siteText("ch.revision.register-caption", "Accounts on the Companies House register");
+  const head = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  for (const title of [
+    siteText("ch.revision.register-made-up", "Made up to"),
+    siteText("ch.revision.register-filed", "Filed on"),
+    siteText("ch.revision.register-type", "Type"),
+    siteText("ch.revision.register-choose", "Revise"),
+  ]) {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = title;
+    headRow.append(cell);
+  }
+  head.append(headRow);
+  const body = document.createElement("tbody");
+  sets.forEach((set, index) => {
+    const row = document.createElement("tr");
+    row.dataset.transactionId = set.transactionId;
+    const madeUp = document.createElement("td");
+    madeUp.textContent = longDateText(set.madeUpDate);
+    const filed = document.createElement("td");
+    filed.textContent = set.filedOn ? longDateText(set.filedOn) : "";
+    const type = document.createElement("td");
+    type.textContent = accountsTypeText(set.accountsType);
+    if (set.amended) {
+      const mark = document.createElement("strong");
+      mark.className = "register-set-amended";
+      mark.textContent = siteText("ch.revision.register-amended", "Amended");
+      type.append(" ", mark);
+    }
+    const choose = document.createElement("td");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-secondary";
+    button.id = `chooseRegisterSet${index}`;
+    button.textContent = siteText("ch.revision.register-choose-set", "Revise these accounts");
+    button.setAttribute(
+      "aria-label",
+      siteText("ch.revision.register-choose-set-label", "Revise the accounts made up to {date}", { date: longDateText(set.madeUpDate) }),
+    );
+    button.addEventListener("click", () => onChoose(set));
+    choose.append(button);
+    row.append(madeUp, filed, type, choose);
+    body.append(row);
+  });
+  table.append(caption, head, body);
+  holder.replaceChildren(table);
+}
+
+/**
+ * The accounts a set on the register holds, for a revision. A set with an iXBRL document is read
+ * and mapped as a receipt's document is, as first accounts when the register holds no earlier set.
+ * A set held as a PDF only, or a document this page cannot read, gives its period end, and the
+ * customer types the figures and the original approval date.
+ * @param {string} companyNumber
+ * @param {object} set - the chosen set, from readRegisterSets
+ * @param {object[]} sets - the register's sets, from readRegisterSets
+ * @param {{fetchDocument: (companyNumber: string, transactionId: string) => Promise<Response>, loadBundle: () => Promise<object>}} io
+ * @returns {Promise<{refusal: string}|{source: object}>}
+ */
+export async function readRegisterRevisionSource(companyNumber, set, sets, { fetchDocument, loadBundle }) {
+  if (!set.ixbrl) return { source: typedRevisionSourceOf(companyNumber, set, "pdf") };
+  const response = await fetchDocument(companyNumber, set.transactionId);
+  // No iXBRL after all, or one too large to answer: the customer types the accounts, as for a PDF.
+  if (response.status === 404 || response.status === 413) return { source: typedRevisionSourceOf(companyNumber, set, "pdf") };
+  if (!response.ok) {
+    return {
+      refusal: siteText(
+        "ch.revision.register-document-load",
+        "We could not read those accounts from Companies House. Try again in a few minutes.",
+      ),
+    };
+  }
+  const body = await response.json();
+  const bundle = await loadBundle();
+  const firstAccounts = !sets.some((other) => other.madeUpDate < set.madeUpDate);
+  try {
+    return { source: { ...filedDocumentSourceOf(body.document, companyNumber, bundle, { firstAccounts }), registerSet: set } };
+  } catch (error) {
+    if (error?.name !== "IxbrlError") throw error;
+    console.warn(`The accounts made up to ${set.madeUpDate} do not map, so the customer types them:`, error.message);
+    return { source: typedRevisionSourceOf(companyNumber, set, "unreadable") };
+  }
+}
+
+/**
+ * A revision of a set the register holds as a PDF only, or in a document this page cannot read: its
+ * period end, and nothing else read.
+ * @param {string} companyNumber
+ * @param {object} set
+ * @param {"pdf"|"unreadable"} typed - why the customer types the accounts
+ */
+export function typedRevisionSourceOf(companyNumber, set, typed) {
+  return { regime: null, companyNumber, approvalDate: "", period: { end: set.madeUpDate }, registerSet: set, typed };
+}
+
+/**
+ * The notes a revision chosen from the register shows above its texts: that the customer types the
+ * figures and the original approval date of a set held as a PDF only, and that revised accounts filed
+ * now replace amended accounts already on the register for the period.
+ * @param {HTMLElement} holder - the page's revisionRegisterNote
+ * @param {object} source - from readRegisterRevisionSource
+ * @param {object[]} sets - the register's sets
+ */
+export function showRegisterNotes(holder, source, sets) {
+  const lines = [];
+  if (source.typed === "pdf") {
+    lines.push(
+      siteText(
+        "ch.revision.register-typed",
+        "Companies House holds the accounts made up to {date} as a PDF, so this page cannot read them. Type the figures as they should be, and the date the original accounts were approved.",
+        { date: longDateText(source.registerSet.madeUpDate) },
+      ),
+    );
+  }
+  if (source.typed === "unreadable") {
+    lines.push(
+      siteText(
+        "ch.revision.register-unreadable",
+        "This page cannot read the figures in the accounts made up to {date} that Companies House holds. Type the figures as they should be, and the date the original accounts were approved.",
+        { date: longDateText(source.registerSet.madeUpDate) },
+      ),
+    );
+  }
+  const amended = amendedSetFor(sets, source.registerSet);
+  if (amended) {
+    lines.push(
+      siteText(
+        "ch.revision.register-replaces-amended",
+        "Companies House already holds amended accounts for this period, filed on {date}. These revised accounts replace them.",
+        { date: longDateText(amended.filedOn) },
+      ),
+    );
+  }
+  holder.replaceChildren(
+    ...lines.map((line) => {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = line;
+      return paragraph;
+    }),
+  );
+  holder.hidden = lines.length === 0;
+}
+
 const originalDateNeeded = () =>
   siteText("ch.revision.need-original-date", "Enter the date the original accounts were approved, as the filed accounts show it");
 const nonComplianceNeeded = () => siteText("ch.revision.need-non-compliance", "Say what was wrong with the original accounts");
@@ -899,7 +1134,10 @@ export function isPastDeliveryDays(dateApproved, today) {
  * @param {{approvalDate: string}} source
  */
 export function showRevisionSection({ section, originalDate, nonCompliance, amendments }, source) {
-  for (const id of ["periodStart", "periodEnd"]) document.getElementById(id).readOnly = true;
+  // A set held as a PDF gives its period end alone, and the customer types the start.
+  if (source.typed) document.getElementById("periodEnd").value = source.period.end;
+  document.getElementById("periodStart").readOnly = !source.typed;
+  document.getElementById("periodEnd").readOnly = true;
   originalDate.value = source.approvalDate || "";
   originalDate.readOnly = Boolean(source.approvalDate);
   originalDate.required = !source.approvalDate;
@@ -1212,6 +1450,11 @@ export function showRevisionProblems(elements, dateApproved) {
 export function hideRevisionSection({ section, originalDate, nonCompliance, amendments }) {
   for (const id of ["periodStart", "periodEnd"]) document.getElementById(id).readOnly = false;
   document.getElementById("revisionDownloads")?.replaceChildren();
+  const registerNote = document.getElementById("revisionRegisterNote");
+  if (registerNote) {
+    registerNote.replaceChildren();
+    registerNote.hidden = true;
+  }
   section.hidden = true;
   nonCompliance.required = false;
   amendments.required = false;

@@ -2573,9 +2573,12 @@ window.WELSH_TEXT = {
   "ch.revision.need-non-compliance": "Dywedwch beth oedd yn anghywir yn y cyfrifon gwreiddiol",
   "ch.revision.need-original-date": "Nodwch y dyddiad y cymeradwywyd y cyfrifon gwreiddiol, fel y mae’r cyfrifon a ffeiliwyd yn ei ddangos",
   "ch.revision.next-micro": "Eu diwygio ar dudalen cyfrifon micro-endid",
+  "ch.revision.next-micro-page": "Agor tudalen cyfrifon micro-endid",
   "ch.revision.next-receipts": "Yn ôl i’ch derbynebau",
   "ch.revision.next-record": "Gweld y ffeilio",
   "ch.revision.next-small": "Eu diwygio ar dudalen cyfrifon cwmni bach",
+  "ch.revision.next-small-page": "Agor tudalen cyfrifon cwmni bach",
+  "ch.revision.next-start-again": "Dechrau eto",
   "ch.revision.not-micro": "Cyfrifon cwmni bach yw’r rheini, felly maent yn cael eu diwygio ar dudalen cyfrifon cwmni bach.",
   "ch.revision.not-offered": "Ni ellir ffeilio cyfrifon diwygiedig yma eto, felly ni ellir diwygio’r cyfrifon hyn.",
   "ch.revision.not-small": "Cyfrifon micro-endid yw’r rheini, felly maent yn cael eu diwygio ar dudalen cyfrifon micro-endid.",
@@ -2607,6 +2610,26 @@ window.WELSH_TEXT = {
   "ch.revision.refuse-period-not-on-register":
     "Nid oes gan Dŷ’r Cwmnïau gyfrifon ar gyfer y cwmni hwn hyd at {end}, felly nid oes cyfrifon i gyfrifon diwygiedig gymryd eu lle.",
   "ch.revision.refused-title": "Ni ellir diwygio’r cyfrifon hyn yma",
+  "ch.revision.register-amended": "Wedi’u diwygio",
+  "ch.revision.register-caption": "Cyfrifon ar gofrestr Tŷ’r Cwmnïau",
+  "ch.revision.register-choose": "Diwygio",
+  "ch.revision.register-choose-set": "Diwygio’r cyfrifon hyn",
+  "ch.revision.register-choose-set-label": "Diwygio’r cyfrifon a luniwyd hyd at {date}",
+  "ch.revision.register-document-load":
+    "Nid oeddem yn gallu darllen y cyfrifon hynny gan Dŷ’r Cwmnïau. Rhowch gynnig arall arni ymhen ychydig funudau.",
+  "ch.revision.register-filed": "Ffeiliwyd ar",
+  "ch.revision.register-load":
+    "Nid oeddem yn gallu darllen y cyfrifon sydd gan Dŷ’r Cwmnïau ar gyfer y cwmni hwn. Rhowch gynnig arall arni ymhen ychydig funudau.",
+  "ch.revision.register-made-up": "Wedi’u llunio hyd at",
+  "ch.revision.register-none":
+    "Nid oes gan Dŷ’r Cwmnïau unrhyw gyfrifon ar gyfer y cwmni hwn, felly nid oes cyfrifon i gyfrifon diwygiedig eu disodli. Nid oes dim wedi’i ffeilio.",
+  "ch.revision.register-replaces-amended":
+    "Mae gan Dŷ’r Cwmnïau gyfrifon diwygiedig ar gyfer y cyfnod hwn eisoes, a ffeiliwyd ar {date}. Mae’r cyfrifon diwygiedig hyn yn eu disodli.",
+  "ch.revision.register-type": "Math",
+  "ch.revision.register-typed":
+    "Mae gan Dŷ’r Cwmnïau y cyfrifon a luniwyd hyd at {date} fel PDF, felly ni all y dudalen hon eu darllen. Teipiwch y ffigurau fel y dylent fod, a’r dyddiad y cymeradwywyd y cyfrifon gwreiddiol.",
+  "ch.revision.register-unreadable":
+    "Ni all y dudalen hon ddarllen y ffigurau yn y cyfrifon a luniwyd hyd at {date} sydd gan Dŷ’r Cwmnïau. Teipiwch y ffigurau fel y dylent fod, a’r dyddiad y cymeradwywyd y cyfrifon gwreiddiol.",
   "ch.revision.rejected": "Mae Tŷ’r Cwmnïau wedi gwrthod y cyfrifon diwygiedig.",
   "ch.revision.status-not-production":
     "Nid yw cyfrifon diwygiedig yn cael eu ffeilio go iawn o’r fan hon eto. Mae’r tabl argaeledd yn dweud beth mae pob ffeilio yn ei wneud.",
@@ -2619,6 +2642,14 @@ window.WELSH_TEXT = {
   "ch.revision.status-sandbox":
     "Mae’r cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i wasanaeth prawf Tŷ’r Cwmnïau ac nid ydynt yn ffeilio dim byd go iawn.",
   "ch.revision.status-sandbox-label": "Statws: amgylchedd prawf (sandbox).",
+  "ch.revision.type-dormant": "Cwmni segur",
+  "ch.revision.type-full": "Llawn",
+  "ch.revision.type-micro-entity": "Micro-endid",
+  "ch.revision.type-small": "Cwmni bach",
+  "ch.revision.type-total-exemption-full": "Cwmni bach, llawn",
+  "ch.revision.type-total-exemption-small": "Cwmni bach, cryno",
+  "ch.revision.type-unaudited-abridged": "Cwmni bach, talfyredig",
+  "ch.revision.type-unknown": "Cyfrifon",
   "ch.search.column-address": "Cyfeiriad",
   "ch.search.column-company": "Cwmni",
   "ch.search.column-incorporated": "Corfforwyd",

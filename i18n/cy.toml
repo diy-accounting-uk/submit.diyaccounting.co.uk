@@ -36199,3 +36199,143 @@ cy = '''Mae cofnod dyddlyfr sydd wedi'i farcio fel croniad neu ragdaliad yn cael
 [strings."ch.books.unread-filed-book"]
 hash = "f53b34c850b0"
 cy = '''Ni ellid darllen y cyfrifon diwethaf ar y gofrestr fel llyfr DIYA-GL, felly nid oes balansau agoriadol yn llyfr y flwyddyn nesaf. Y rheswm: {reason}'''
+
+[strings."ch-micro-entity.these-accounts-replace-accounts-already-filed-db7445"]
+hash = "db744576f4b8"
+cy = '''Mae’r cyfrifon hyn yn disodli cyfrifon sydd eisoes wedi’u ffeilio'''
+
+[strings."ch-micro-entity.choose-the-accounts-to-revise-from-aea4ae"]
+hash = "aea4aed27e76"
+cy = '''Dewiswch y cyfrifon i’w diwygio o blith y rhai sydd gan Dŷ’r Cwmnïau, sut bynnag y cawsant eu ffeilio.'''
+
+[strings."ch-micro-entity.which-accounts-do-these-revise-249981"]
+hash = "2499812cbf88"
+cy = '''Pa gyfrifon y mae’r rhain yn eu diwygio?'''
+
+[strings."ch-micro-entity.company-82d3e2"]
+hash = "82d3e2141557"
+cy = '''Cwmni <strong id="registerCompanyName"></strong> (<span id="registerCompanyNumber"></span>).'''
+
+[strings."ch-micro-entity.change-company-a1b98b"]
+hash = "a1b98b403c4a"
+cy = '''<a href="#" id="registerBackLink">Newid y cwmni</a>'''
+
+[strings."ch-small-company.these-accounts-replace-accounts-already-filed-db7445"]
+hash = "db744576f4b8"
+cy = '''Mae’r cyfrifon hyn yn disodli cyfrifon sydd eisoes wedi’u ffeilio'''
+
+[strings."ch-small-company.choose-the-accounts-to-revise-from-aea4ae"]
+hash = "aea4aed27e76"
+cy = '''Dewiswch y cyfrifon i’w diwygio o blith y rhai sydd gan Dŷ’r Cwmnïau, sut bynnag y cawsant eu ffeilio.'''
+
+[strings."ch-small-company.which-accounts-do-these-revise-249981"]
+hash = "2499812cbf88"
+cy = '''Pa gyfrifon y mae’r rhain yn eu diwygio?'''
+
+[strings."ch-small-company.company-82d3e2"]
+hash = "82d3e2141557"
+cy = '''Cwmni <strong id="registerCompanyName"></strong> (<span id="registerCompanyNumber"></span>).'''
+
+[strings."ch-small-company.change-company-a1b98b"]
+hash = "a1b98b403c4a"
+cy = '''<a href="#" id="registerBackLink">Newid y cwmni</a>'''
+
+[strings."ch.revision.next-small-page"]
+hash = "db3cefb065ce"
+cy = '''Agor tudalen cyfrifon cwmni bach'''
+
+[strings."ch.revision.next-micro-page"]
+hash = "1253da4af763"
+cy = '''Agor tudalen cyfrifon micro-endid'''
+
+[strings."ch.revision.register-document-load"]
+hash = "71c1ef41229d"
+cy = '''Nid oeddem yn gallu darllen y cyfrifon hynny gan Dŷ’r Cwmnïau. Rhowch gynnig arall arni ymhen ychydig funudau.'''
+
+[strings."ch.revision.type-micro-entity"]
+hash = "235cd3dadbab"
+cy = '''Micro-endid'''
+
+[strings."ch.revision.type-small"]
+hash = "cc90c9048dd8"
+cy = '''Cwmni bach'''
+
+[strings."ch.revision.type-total-exemption-full"]
+hash = "c3df305f721d"
+cy = '''Cwmni bach, llawn'''
+
+[strings."ch.revision.type-total-exemption-small"]
+hash = "96842cdb734c"
+cy = '''Cwmni bach, cryno'''
+
+[strings."ch.revision.type-unaudited-abridged"]
+hash = "5b221c28247e"
+cy = '''Cwmni bach, talfyredig'''
+
+[strings."ch.revision.type-dormant"]
+hash = "462c3c5caaac"
+cy = '''Cwmni segur'''
+
+[strings."ch.revision.type-full"]
+hash = "008dacb6d1e8"
+cy = '''Llawn'''
+
+[strings."ch.revision.type-unknown"]
+hash = "8a7c8b67fe8b"
+cy = '''Cyfrifon'''
+
+[strings."ch.revision.register-load"]
+hash = "5515a24a9da6"
+cy = '''Nid oeddem yn gallu darllen y cyfrifon sydd gan Dŷ’r Cwmnïau ar gyfer y cwmni hwn. Rhowch gynnig arall arni ymhen ychydig funudau.'''
+
+[strings."ch.revision.register-none"]
+hash = "3cd91d4f4473"
+cy = '''Nid oes gan Dŷ’r Cwmnïau unrhyw gyfrifon ar gyfer y cwmni hwn, felly nid oes cyfrifon i gyfrifon diwygiedig eu disodli. Nid oes dim wedi’i ffeilio.'''
+
+[strings."ch.revision.register-caption"]
+hash = "28dae12fadfd"
+cy = '''Cyfrifon ar gofrestr Tŷ’r Cwmnïau'''
+
+[strings."ch.revision.register-made-up"]
+hash = "b9a9d425f105"
+cy = '''Wedi’u llunio hyd at'''
+
+[strings."ch.revision.register-filed"]
+hash = "063304855090"
+cy = '''Ffeiliwyd ar'''
+
+[strings."ch.revision.register-type"]
+hash = "baaddf70fb5d"
+cy = '''Math'''
+
+[strings."ch.revision.register-choose"]
+hash = "f1323f09f63c"
+cy = '''Diwygio'''
+
+[strings."ch.revision.register-amended"]
+hash = "8d71fe4547a5"
+cy = '''Wedi’u diwygio'''
+
+[strings."ch.revision.register-choose-set"]
+hash = "a6b63a5da4df"
+cy = '''Diwygio’r cyfrifon hyn'''
+
+[strings."ch.revision.register-choose-set-label"]
+hash = "8f0547b487bd"
+cy = '''Diwygio’r cyfrifon a luniwyd hyd at {date}'''
+
+[strings."ch.revision.register-typed"]
+hash = "75243d83b098"
+cy = '''Mae gan Dŷ’r Cwmnïau y cyfrifon a luniwyd hyd at {date} fel PDF, felly ni all y dudalen hon eu darllen. Teipiwch y ffigurau fel y dylent fod, a’r dyddiad y cymeradwywyd y cyfrifon gwreiddiol.'''
+
+[strings."ch.revision.register-replaces-amended"]
+hash = "6427a140839a"
+cy = '''Mae gan Dŷ’r Cwmnïau gyfrifon diwygiedig ar gyfer y cyfnod hwn eisoes, a ffeiliwyd ar {date}. Mae’r cyfrifon diwygiedig hyn yn eu disodli.'''
+
+[strings."ch.revision.next-start-again"]
+hash = "962e64b76196"
+cy = '''Dechrau eto'''
+
+[strings."ch.revision.register-unreadable"]
+hash = "e040e0de5ebb"
+cy = '''Ni all y dudalen hon ddarllen y ffigurau yn y cyfrifon a luniwyd hyd at {date} sydd gan Dŷ’r Cwmnïau. Teipiwch y ffigurau fel y dylent fod, a’r dyddiad y cymeradwywyd y cyfrifon gwreiddiol.'''

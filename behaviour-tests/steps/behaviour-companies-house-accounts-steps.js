@@ -420,6 +420,28 @@ export async function amendFiledAccountsFromCopy(page, screenshotPath = defaultS
   });
 }
 
+// The customer has no receipt for the accounts they revise: they tick the choice to replace accounts
+// already filed, look the company up, and choose the latest set Companies House holds.
+export async function reviseAccountsChosenFromTheRegister(page, companyNumber, screenshotPath = defaultScreenshotPath) {
+  await test.step(`The user chooses to replace accounts already filed for ${companyNumber} and picks the latest set on the register`, async () => {
+    await expect(page.locator("#replacesFiledGroup")).toBeVisible({ timeout: 15000 });
+    await loggedFill(page, "#companyNumber", companyNumber, "Company number", { screenshotPath });
+    await page.check("#replacesFiledAccounts");
+    await loggedClick(page, "#companyLookupBtn", "Looking up the company and its accounts on the register", { screenshotPath });
+    await expect(page.locator("#registerView")).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("#registerSets tbody tr").first()).toBeVisible();
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-register-sets.png`, readerView: true });
+    await loggedClick(page, "#chooseRegisterSet0", "Revising the latest accounts on the register", { screenshotPath });
+    await expect(page.locator("#revisionBanner")).toContainText("You are revising the accounts filed at Companies House", {
+      timeout: 30000,
+    });
+    await expect(page.locator("#revisionSection")).toBeVisible();
+    await expect(page.locator("#revisionOriginalDate")).not.toHaveValue("");
+    await expect(page.locator("#periodEnd")).not.toHaveValue("");
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-register-revision-form.png`, readerView: true });
+  });
+}
+
 export async function openAmendFormAgain(page, amendHref, screenshotPath = defaultScreenshotPath) {
   await test.step("The user opens the amend form for the same accounts again, with no test scenario", async () => {
     await page.evaluate(() => sessionStorage.removeItem("showDeveloperOptions"));

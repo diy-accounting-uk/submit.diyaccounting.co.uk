@@ -48,6 +48,7 @@ import {
   fillInDormantAnswers,
   amendFiledAccountsFromCopy,
   openAmendFormAgain,
+  reviseAccountsChosenFromTheRegister,
   describeTheRevision,
   verifyRevisionPreview,
   verifyRevisionAccepted,
@@ -384,6 +385,25 @@ test("Click through: file micro-entity accounts, amend them from the receipt and
   await signInWithResidentBundle(page, baseUrl);
   await fileOriginalAccountsAndOpenTheCopy(page, buildAccounts());
   await amendFiledAccountsFromCopy(page, screenshotPath);
+  await describeTheRevision(page, REVISION, screenshotPath);
+  await verifyRevisionPreview(page, screenshotPath);
+  await enterCompanyAuthCodeAndSubmit(page, companyAuthCode, screenshotPath);
+  await verifyRevisionAccepted(page, screenshotPath);
+  await verifyRevisedAccountsOnRecord(page, screenshotPath);
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+
+test("Click through: revise micro-entity accounts chosen from the register and see the revised accounts accepted", async ({
+  page,
+}, testInfo) => {
+  test.skip(!isCompaniesHouseSimulatorLane(envFilePath), "the simulator's register holds the filed accounts the journey revises");
+  addOnPageLogging(page);
+  fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
+
+  await signInWithResidentBundle(page, baseUrl);
+  await goToFileMicroEntityAccounts(page, screenshotPath);
+  await reviseAccountsChosenFromTheRegister(page, companyNumber, screenshotPath);
   await describeTheRevision(page, REVISION, screenshotPath);
   await verifyRevisionPreview(page, screenshotPath);
   await enterCompanyAuthCodeAndSubmit(page, companyAuthCode, screenshotPath);

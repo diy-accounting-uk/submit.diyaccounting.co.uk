@@ -78,10 +78,35 @@
               spellcheck="false"
             />
           </div>
+          <div id="replacesFiledGroup" class="form-group" hidden>
+            <div class="choice">
+              <input
+                type="checkbox"
+                id="replacesFiledAccounts"
+                name="replacesFiledAccounts"
+                aria-describedby="replacesFiledAccounts-hint"
+              /><label data-i18n="ch-micro-entity.these-accounts-replace-accounts-already-filed-db7445" for="replacesFiledAccounts"
+                >Mae’r cyfrifon hyn yn disodli cyfrifon sydd eisoes wedi’u ffeilio</label
+              >
+            </div>
+            <p data-i18n="ch-micro-entity.choose-the-accounts-to-revise-from-aea4ae" id="replacesFiledAccounts-hint" class="hint">
+              Dewiswch y cyfrifon i’w diwygio o blith y rhai sydd gan Dŷ’r Cwmnïau, sut bynnag y cawsant eu ffeilio.
+            </p>
+          </div>
           <button data-i18n="ch-micro-entity.look-up-company-e9e4a8" type="submit" id="companyLookupBtn" class="btn">
             Chwilio am y cwmni
           </button>
         </form>
+      </div>
+
+      <!-- The accounts on the register, to choose the set a revision replaces -->
+      <div id="registerView" class="form-container" style="display: none">
+        <h2 data-i18n="ch-micro-entity.which-accounts-do-these-revise-249981">Pa gyfrifon y mae’r rhain yn eu diwygio?</h2>
+        <p data-i18n="ch-micro-entity.company-82d3e2">
+          Cwmni <strong id="registerCompanyName"></strong> (<span id="registerCompanyNumber"></span>).
+        </p>
+        <div id="registerSets"></div>
+        <p data-i18n="ch-micro-entity.change-company-a1b98b"><a href="#" id="registerBackLink">Newid y cwmni</a></p>
       </div>
 
       <!-- Balance sheet form view -->
@@ -111,6 +136,7 @@
             <p data-i18n="ch-micro-entity.the-directors-must-deliver-the-revised-bf000b">
               Rhaid i’r cyfarwyddwyr gyflwyno’r cyfrifon diwygiedig i Dŷ’r Cwmnïau o fewn 28 diwrnod i’w cymeradwyo.
             </p>
+            <div id="revisionRegisterNote" class="outcome form-group" role="note" hidden></div>
             <div class="form-group">
               <label data-i18n="ch-micro-entity.date-the-original-accounts-were-approved-a469b4" for="revisionOriginalDate"
                 >Dyddiad cymeradwyo’r cyfrifon gwreiddiol</label
@@ -1899,6 +1925,7 @@ In accordance with your instructions, we have compiled these unaudited financial
     <script type="module" src="../../lib/prior-year-fill.js"></script>
     <script type="module" src="../../lib/accounts-line-detail.js"></script>
     <script type="module" src="../../lib/accounts-page-fields.js"></script>
+    <script src="../../lib/stacked-table.js"></script>
     <script src="../../lib/guard-once.js"></script>
     <script src="../../companies-house/fileMicroEntityAccounts.page.js"></script>
   </body>
