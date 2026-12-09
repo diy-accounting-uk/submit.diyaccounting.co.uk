@@ -98,7 +98,7 @@ State: gated 09f5e5e (router GREEN on the same tree: unit 193, calc, browser 53;
 
 | Batch | Rows in order | Model | Files owned |
 |---|---|---|---|
-| s2-wi-fix | WI7, WI9, WI10, WI8 | Sonnet | `app/lib/cached-values.js`, `app/lib/product-workbook.js`, the regenerated packages last |
+| s2-wi-fix | WI7, WI9, WI10, WI8, WI14 (the faults WI3 found) | Sonnet | `app/lib/cached-values.js`, `app/lib/product-workbook.js`, the regenerated packages last |
 | s2-wi-recalc | WI3, WI4 | Sonnet | `scripts/recalc-set.sh`, the T3 and T4 tests, the `test.yml` jobs |
 | s2-schema | RG3b | Sonnet, two agents | the schema, `diya-gl-edits.js`, every edit function's event, the migration |
 | s2-import | GLP6 | Opus | a new statement import module and the bank presets |
