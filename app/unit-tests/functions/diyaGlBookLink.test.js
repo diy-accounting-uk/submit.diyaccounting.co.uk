@@ -186,6 +186,25 @@ describe("book links", () => {
     expect(JSON.parse((await linkGet.ingestHandler(openEvent(tokenOf(made.url)))).body).code).toBe("book-expired");
   });
 
+  test("a link whose version metadata still lists but whose zip is gone answers 404", async () => {
+    const prefix = storeHolding(metadata());
+    const made = JSON.parse((await linkPost.ingestHandler(linkEvent({ version: "1" }))).body);
+    mockS3Send.mockImplementation(async (command) => {
+      if (command.input.Key === `${prefix}metadata.json`) {
+        return { Body: { transformToString: async () => JSON.stringify(metadata()) }, ETag: '"meta"' };
+      }
+      const error = new Error("The specified key does not exist.");
+      error.name = "NoSuchKey";
+      throw error;
+    });
+
+    const result = await linkGet.ingestHandler(openEvent(tokenOf(made.url)));
+
+    expect(result.statusCode).toBe(404);
+    expect(JSON.parse(result.body).code).toBe("book-not-found");
+    expect(result.headers["Access-Control-Allow-Origin"]).toBe(ORIGIN);
+  });
+
   test("a zip too large for one answer is refused with 413", async () => {
     storeHolding(metadata(), { zip: Buffer.alloc(linkGet.MAX_LINKED_BOOK_BYTES + 1) });
     const made = JSON.parse((await linkPost.ingestHandler(linkEvent())).body);

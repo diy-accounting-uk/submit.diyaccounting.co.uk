@@ -43,6 +43,12 @@ describe("codesSeal", () => {
     await expect(openCodes([version, iv, tag, altered.toString("base64url")].join("."), ENTRY_ID)).rejects.toThrow();
   });
 
+  test("refuses to open a value whose authentication tag was cut short", async () => {
+    const [version, iv, tag, ciphertext] = (await sealCodes(CODES, ENTRY_ID)).split(".");
+    const shortTag = Buffer.from(tag, "base64url").subarray(0, 4).toString("base64url");
+    await expect(openCodes([version, iv, shortTag, ciphertext].join("."), ENTRY_ID)).rejects.toThrow();
+  });
+
   test("refuses to open a value under another key", async () => {
     const sealed = await sealCodes(CODES, ENTRY_ID);
     process.env.MCP_OAUTH_BLOB_KEY = "a-different-key-0123456789abcdef0123456789";

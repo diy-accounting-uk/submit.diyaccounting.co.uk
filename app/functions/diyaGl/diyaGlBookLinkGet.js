@@ -57,7 +57,13 @@ export async function ingestHandler(event) {
       if (metadata.retention === "sandbox" && metadata.expiresAt && Date.parse(metadata.expiresAt) <= Date.now()) {
         return http404NotFoundResponse({ request, headers: corsHeaders, message: "book-expired", error: { code: "book-expired" } });
       }
-      const { bytes } = await getVersion(ownerPrefix, bookId, version);
+      let bytes;
+      try {
+        ({ bytes } = await getVersion(ownerPrefix, bookId, version));
+      } catch (error) {
+        if (error.name !== "NoSuchKey") throw error;
+        return http404NotFoundResponse({ request, headers: corsHeaders, message: "book-not-found", error: { code: "book-not-found" } });
+      }
       if (bytes.length > MAX_LINKED_BOOK_BYTES) {
         return http413PayloadTooLargeResponse({
           request,

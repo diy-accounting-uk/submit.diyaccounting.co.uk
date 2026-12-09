@@ -51,7 +51,10 @@ export async function openFor(purpose, sealed, boundTo) {
   if (!isVersionLabel(version) || !iv || !tag || !ciphertext) throw new Error("Sealed value is malformed");
   const open = (keys) => {
     if (!Object.hasOwn(keys.versions, version)) throw new Error("Sealed value names a key version that is not held");
-    const decipher = createDecipheriv("aes-256-gcm", derivedKey(keys.versions[version], purpose), Buffer.from(iv, "base64url"));
+    // A GCM tag cut short still verifies its first bytes, so only the full 16-byte tag is accepted.
+    const decipher = createDecipheriv("aes-256-gcm", derivedKey(keys.versions[version], purpose), Buffer.from(iv, "base64url"), {
+      authTagLength: 16,
+    });
     decipher.setAAD(Buffer.from(boundTo, "utf8"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     const plain = Buffer.concat([decipher.update(Buffer.from(ciphertext, "base64url")), decipher.final()]);

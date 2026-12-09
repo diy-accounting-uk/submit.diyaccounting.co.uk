@@ -39,6 +39,11 @@ describe("bookLink", () => {
 
     expect(await openBookLink([parts[0], parts[1], parts[2], flipped].join("."), { now: NOW })).toEqual({ ok: false, reason: "malformed" });
     expect(await openBookLink(parts.slice(0, 3).join("."), { now: NOW })).toEqual({ ok: false, reason: "malformed" });
+    const shortTag = Buffer.from(parts[2], "base64url").subarray(0, 4).toString("base64url");
+    expect(await openBookLink([parts[0], parts[1], shortTag, parts[3]].join("."), { now: NOW })).toEqual({
+      ok: false,
+      reason: "malformed",
+    });
     expect(await openBookLink("not a token", { now: NOW })).toEqual({ ok: false, reason: "malformed" });
     expect(await openBookLink(undefined, { now: NOW })).toEqual({ ok: false, reason: "malformed" });
 
