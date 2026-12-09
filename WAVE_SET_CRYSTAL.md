@@ -104,7 +104,7 @@ State: gated 09f5e5e (router GREEN on the same tree: unit 193, calc, browser 53;
 | s2-import | GLP6 | Opus | a new statement import module and the bank presets |
 | s2-ageing | RG2, RG13 (the project cost report) | Sonnet | the ledger reports module of RG1 |
 
-State: landed on `claude/crystal-w01` at 198250a4f: RG2, RG13's report, GLP6, and cedar's chain (RG3b, RG8, GLP2, RG9, RG5, RG20). Gated f70462d (gates, unit 216 and calc on apex; browser 606 on cedar), and 198250a4f is that tree with cedar's chain. Merging onto `claude/crystal-w2-head`: blizzard's chain (jetty), dynamo's RG chain (kelp), dynamo's WI chain (linden); apex merges the three, then a split gate. Reviews: fusion (blizzard's chain), granite (dynamo's RG15, RG18, RG21), husky (cedar's chain), iota (the WI chain), mistral (the landed W2 rows), osprey and pinnacle (the W1 rows). SSW13 builds on everest.
+State: landed on `claude/crystal-w01`: RG2, RG13, GLP6 and cedar's chain at 198250a4f (gated f70462d); the WI chain WI7, WI9, WI10, WI8, WI3, WI4, WI14 at 3d027d4b0 (router GREEN on that tree). The rest of W2 comes with the combined head below.
 
 **W3**
 
@@ -115,7 +115,7 @@ State: landed on `claude/crystal-w01` at 198250a4f: RG2, RG13's report, GLP6, an
 | s3-recon | RG5, RG7 | Sonnet | new reconciliation and management report modules |
 | s3-history | RG20 | Sonnet | a new history module and the `diya-gl` CLI command |
 
-State: pending.
+State: built. Every row of W3 to W5 is on blizzard's combined head b82490cbf (W1, W2, cedar's chain, blizzard's chain with RG7, dynamo's chain with RG15, RG18, RG21 and its cash fix; router GREEN 8cd0a65cc). apex merges it with the review fixes of mistral, nadir, pinnacle, granite, fusion, husky, linden and iota and SSW13, then runs the set's router.
 
 **W4**
 
@@ -127,7 +127,7 @@ State: pending.
 | s4-import | RG17 (the Excel format and the import log entry) | Opus | the W2 statement import module and its tests |
 | s4-monthend | RG21 (engine) | Sonnet | a new month-end checks module |
 
-State: pending.
+State: built; see W3.
 
 **W5**
 
@@ -138,7 +138,7 @@ State: pending.
 | s5-deferred-tax | SSW13 (the operator's choice, 2026-12-09) | Sonnet | `app/lib/calculators/ltd.js`, its tests, the Company examples |
 | s5-release | WI6 (spreadsheets: the release waits for a clean `excel.sh` sweep) | Sonnet | `publish-diya-gl.yml` |
 
-State: pending.
+State: built; see W3.
 
 ## Waves: submit
 
@@ -170,7 +170,7 @@ State: gated fddd58b (the commits after eb2167d: unit 18639, mcp 696, lint with 
 | u2-accounts | GAP17, then GAP18 | Sonnet | a new fixture book under `fixtures/diya-gl/` with a provision, a long-term debtor, deferred tax and an intangible asset, its rolled copy, the small company cases in `behaviour-tests/companiesHouse/`, `behaviour-tests/steps/behaviour-companies-house-accounts-steps.js` |
 | u2-record | LOOK1 | Sonnet | `web/public/hmrc/vat/viewVatReturn.page.js`, its unit and browser tests, its `i18n/cy.toml` entries |
 
-State: started on the W1 pin (`claude/crystal-pin-09f5e5e`): RG1 and RG6 hosted read tools with SSW4's expectation (bugle), `open_book_link` (cyclone), GAP17 then GAP18 (dusk), RG10's hosted part (epoch). The rest of u2-read and u2-write wait for their spreadsheets rows.
+State: every submit row of W2 to W4 is merged on anvil's integration on pin4 (`claude/crystal-pin4-b82490c`, diya-gl packed from b82490cbf): u2-link, u2-read (RG1, RG2, RG6, RG7, RG13, RG16, RG11), u2-write (RG3b, RG8, RG10, RG17, RG18), GAP17, GAP18, LOOK1, u3-server (RG15, RG19), u3-schedule (RG21), u3-history (RG20), u4-guidance, u4-launch. Early gate on 7a6cb786c: unit 18686 and mcp 753, Java 734, all 47 simulator suites, browser 3391 with one test fix, lint fixed. The delta gate runs on the head after the browser fix.
 
 GAP17 and GAP18 come after the release pin, because GAP18's rolled book needs SSW11's openings (spreadsheets W1) and GAP17's book reads the lines SSW4 and SSW5 correct. LOOK1 is in W2 because u1-books-copy's text rows edit `i18n/cy.toml` in W1.
 
@@ -184,7 +184,7 @@ GAP17 and GAP18 come after the release pin, because GAP18's rolled book needs SS
 
 ApiRoutesStack holds about 495 of its 500 CloudFormation resources (garnet, RG22, 2026-12-09); RG22's routes went to ApiStack. W3's new routes go to ApiStack or a new routes stack, never ApiRoutesStack.
 
-State: pending.
+State: merged on anvil; see W2.
 
 **W4**
 
@@ -193,7 +193,7 @@ State: pending.
 | u4-guidance | the assistants paragraph in `PROD_HOSTED_INSTRUCTIONS`, `find_help` and `book_format` entries (after RG17 to RG22) | Sonnet | `mcp/lib/hosted-tools.js` instructions, the help index |
 | u4-launch | AA18, AA21, AA34; AA32's two tools join the prod list | Sonnet | `web/public/submit.catalogue.toml`, `scripts/build-mtd-calendar.mjs`, `web/public/terms.html`, the landing page, `.pa11yci.prod.json` |
 
-State: pending. The operator said go on OAA3 and OAA5 on 2026-12-09, so u4-launch builds in this set.
+State: merged on anvil (AA18, AA34, AA21, the guide heading test); see W2. Both videos stay unlisted.
 
 **W5, the look wave, moves to the next set** (operator, 2026-12-09, to save about 3 to 4 hours before the push). It holds AA17's publish entry and chapters; `npm run video:walkthrough` for every published video, with LOOK2's builder; the generators that copy `publish.json`; the site screenshots; `visual-review`, with LOOK2's frames and LOOK1's record page; `ui-ux-pro-max` on the guide screenshots of the amend journey, the start-books journey and `mcp.html`; the public flip of AA17's and AA33's videos after the launch. Until then the guide images and site screenshots stay as they are and both videos stay unlisted.
 
