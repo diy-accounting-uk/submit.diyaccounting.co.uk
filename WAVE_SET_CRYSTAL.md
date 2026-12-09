@@ -92,7 +92,7 @@ The book schema (`web/spreadsheets.diyaccounting.co.uk/public/schema/`, `app/lib
 | s1-checks | SSW3, SSW5 | Sonnet | `app/lib/book-checks/ltd.js`, `app/lib/ixbrl-summary-book.js` |
 | s1-link | RG22 (spreadsheets half) | Haiku | the diya-gl.co.uk `link-hosts.js` and its test |
 
-State: landed on `claude/crystal-w01` (spreadsheets) at 09f5e5e, all 19 rows; gating on the integrator apex (the router over the whole W1 head). diya-gl 1.2.114 packed from 09f5e5e is on the submit branch `claude/crystal-pin-09f5e5e` for submit W2.
+State: gated 09f5e5e (router GREEN on the same tree: unit 193, calc, browser 53; the bare smoke.sh engine stamp mismatch is on main). diya-gl 1.2.114 packed from 09f5e5e is on the submit branch `claude/crystal-pin-09f5e5e` for submit W2.
 
 **W2**
 
