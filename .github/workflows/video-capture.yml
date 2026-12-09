@@ -132,17 +132,17 @@ jobs:
   params:
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Normalise params
         id: normalise
         shell: bash
         run: |
-          X='${{ inputs.script }}'; echo "script=${X:-tour}" | tee -a "$GITHUB_OUTPUT"
-          ENV_NAME='${{ inputs.environment-name }}'; [[ "$ENV_NAME" == "(auto)" ]] && ENV_NAME=""
+          X='${{ inputs.script }}'; SCRIPT="${X:-tour}"; echo "script=${SCRIPT}" | tee -a "$GITHUB_OUTPUT"
+          # A scene script that lists environments records only on one of them; (auto) takes the first.
+          ENV_NAME=$(node scripts/video-capture-environment.mjs --script "${SCRIPT}" --requested '${{ inputs.environment-name }}' --ref '${{ github.ref }}')
           echo "environment-name=${ENV_NAME}" | tee -a "$GITHUB_OUTPUT"
           GH_ENV="${ENV_NAME}"
-          if [ -z "$GH_ENV" ]; then
-            if [ "${{ github.ref }}" == "refs/heads/main" ]; then GH_ENV="prod"; else GH_ENV="ci"; fi
-          fi
           # A simulator capture runs on the runner with no deployment. It keeps the ci GitHub
           # environment for the AWS role that the narration's Polly calls need.
           if [ "$GH_ENV" == "simulator" ]; then GH_ENV="ci"; fi
@@ -293,7 +293,6 @@ jobs:
         run: |
           AUTH=$(node -p "require('./videos/${{ needs.params.outputs.script }}.json').auth")
           echo "auth=${AUTH}" | tee -a "$GITHUB_OUTPUT"
-          if [ "${AUTH}" = "user" ] && [ -z "${CAPTURE_ENVIRONMENT_NAME}" ]; then echo "Script ${{ needs.params.outputs.script }} signs in as a user and has no environment: dispatch with environment-name set (ci or prod)"; exit 1; fi
 
       - name: Assume the AWS actions and deploy roles (for native auth / test user)
         if: ${{ steps.script-auth.outputs.auth == 'user' && env.CAPTURE_ENVIRONMENT_NAME != 'simulator' }}
