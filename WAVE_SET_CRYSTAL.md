@@ -153,7 +153,7 @@ Submit W1 builds on `origin/main`; W2 onwards needs the diya-gl release of this 
 | u1-paypal | WI0 (submit), WI11 | Sonnet | `mcp/lib/finance/paypal-statement-lines.js` and its tests |
 | u1-books-copy | AA33 (FAQ, scene script, guide), AA24's FAQ sentence, CT38 | Sonnet | `web/public/faqs.toml`, `videos/start-company-books.json`, `web/public/guide.page.js`, the guide browser test |
 | u1-ops | AL45, VCAP1 | Sonnet | `lifecycle.toml`, `app/functions/security/securityLakeNightly.js`, `.github/workflows/video-capture.yml` and their tests |
-| u1-cost | COST5b, then COST7f | Sonnet | `EcrStack.java` and `EcrStackTest.java`; `AnalyticsStack.java`, `AnalyticsNames.java`, `SubmitApplication.java`, `scripts/copy-lake.sh`, the copy job in `deploy-environment.yml` |
+| u1-cost | COST5b (COST7f parked to the next set, operator 2026-12-10) | Sonnet | `EcrStack.java` and `EcrStackTest.java`; `AnalyticsStack.java`, `AnalyticsNames.java`, `SubmitApplication.java`, `scripts/copy-lake.sh`, the copy job in `deploy-environment.yml` |
 | u1-walkthrough | LOOK2 | Sonnet | `scripts/video-walkthrough.js` and `app/unit-tests/scripts/videoWalkthrough.test.js`; the images are rebuilt in the next set's look wave |
 
 COST7f builds only when POST1's COST7 line has passed (Cost Explorer from 2026-12-09); until then u1-cost carries COST5b alone and COST7f joins the next wave that starts after the proof.
@@ -178,7 +178,7 @@ GAP17 and GAP18 come after the release pin, because GAP18's rolled book needs SS
 
 | Batch | Rows in order | Model | Files owned |
 |---|---|---|---|
-| u3-server | RG19 (inbound address per book, `attach_document`, `book_inbox_address`), RG15 (`connect_source`, `pull_source`, the consent store) | Opus | the new Lambdas, their CDK stacks, `hosted-write-tools.js` |
+| u3-server | RG15 (`connect_source`, `pull_source`, the consent store); RG19's submit part parked to the next set (operator 2026-12-10) | Opus | the new Lambdas, their CDK stacks, `hosted-write-tools.js` |
 | u3-schedule | RG21 (server schedule, alert, `month_end_status`) | Sonnet | its Lambda and schedule; its CDK change rides in u3-server as its own commit |
 | u3-history | RG20 account versions to and from git or `.diya-gl-history/` | Sonnet | the book versions functions |
 
@@ -223,7 +223,6 @@ State: WI0 and WI11 (private parts), WI12 and WI13 landed on the private reposit
 ci proofs (run without asking; the set's start approves them):
 - `npm run test:mcpHostedBehaviour-ci` lists the new tools and runs one read and one write of each kind;
 - RG22: a signed link opens a ci test book on diya-gl.co.uk and fails after it expires;
-- RG19: a message to a ci test book's inbox address attaches its document;
 - RG15: a Stripe sandbox restricted key pulls payouts into a ci test book, and the import log records it;
 - RG21: the schedule runs on a ci test book and raises its alert;
 - AA24 and AA32: the register list and the book from the register for a known company on ci.
@@ -235,7 +234,6 @@ prod proofs:
 - RG22: a signed link opens a book from the operator's own account.
 - GAP17 and GAP18: the small company page on prod fills the four new lines, both prior-year columns and the prior employee count from the fixture books, filing nothing (Cognito native on, then off; approved by the operator, 2026-12-09).
 - COST5b: a day after the environment deploy, the four ECR repositories hold 60 images or fewer.
-- COST7f: the old lake bucket and its copy job are gone, and `verify-analytics-pipeline.yml` passes on prod.
 
 ## After the deploy
 
