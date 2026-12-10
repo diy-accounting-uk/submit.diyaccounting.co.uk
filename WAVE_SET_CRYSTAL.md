@@ -30,7 +30,7 @@ Answers that define the set (operator, 2026-12-08):
 
 ## Status
 
-Defined 2026-12-08; grown by GAP17, GAP18, LOOK1, LOOK2, COST5b, COST7f and CT36 on 2026-12-09; boarded on `NEXT.md` with labels on 2026-12-09 (operator); approved 2026-12-09 (`/collab-loop crystal`). Building wave 1: branches `claude/crystal-w01` in submit and spreadsheets from `origin/main`.
+Defined 2026-12-08; grown by GAP17, GAP18, LOOK1, LOOK2, COST5b, COST7f and CT36 on 2026-12-09; boarded on `NEXT.md` with labels on 2026-12-09 (operator); approved 2026-12-09 (`/collab-loop crystal`). In the push phase: every spreadsheets row is on PR #241 (`claude/crystal-set`, head 37f58d86a), and the Excel sweep opened all 1306 package workbooks clean (private cae684e); every submit row is merged and gated on anvil's `claude/anvil-integrate-u3-rg19-ci` (9e8656780), where anvil reverts RG19's submit part and COST7f (operator, 2026-12-10).
 
 ## The goal
 
@@ -156,8 +156,6 @@ Submit W1 builds on `origin/main`; W2 onwards needs the diya-gl release of this 
 | u1-cost | COST5b (COST7f parked to the next set, operator 2026-12-10) | Sonnet | `EcrStack.java` and `EcrStackTest.java`; `AnalyticsStack.java`, `AnalyticsNames.java`, `SubmitApplication.java`, `scripts/copy-lake.sh`, the copy job in `deploy-environment.yml` |
 | u1-walkthrough | LOOK2 | Sonnet | `scripts/video-walkthrough.js` and `app/unit-tests/scripts/videoWalkthrough.test.js`; the images are rebuilt in the next set's look wave |
 
-COST7f builds only when POST1's COST7 line has passed (Cost Explorer from 2026-12-09); until then u1-cost carries COST5b alone and COST7f joins the next wave that starts after the proof.
-
 State: gated fddd58b (the commits after eb2167d: unit 18639, mcp 696, lint with its one fix on fddd58b; browser 3388, the Companies House and VAT simulator suites on aa8e85d). Before that, gated eb2167d. Gates on 9c881ad: unit (npm test 18637, mcp 696), java-lint (maven 732, ESLint ratchets), browser (3376 passed), the VAT, Companies House and MCP simulator suites, and the Welsh proof; the two faults they found (the hidden-content locator after CT38, one Spotless hunk) are fixed on eb2167d. RG22's Submit route (u2-link) and LOOK1 (u2-record) were built early and landed here. After the gate, on the wave (head aa8e85de6): AA17's and AA33's videos, uploaded unlisted (ids in `publish.json`; the operator said go on 2026-12-09), and two fixes the recordings found (the Companies House pages say simulator on the simulator; an accounts receipt names its period).
 
 **W2**
@@ -170,7 +168,7 @@ State: gated fddd58b (the commits after eb2167d: unit 18639, mcp 696, lint with 
 | u2-accounts | GAP17, then GAP18 | Sonnet | a new fixture book under `fixtures/diya-gl/` with a provision, a long-term debtor, deferred tax and an intangible asset, its rolled copy, the small company cases in `behaviour-tests/companiesHouse/`, `behaviour-tests/steps/behaviour-companies-house-accounts-steps.js` |
 | u2-record | LOOK1 | Sonnet | `web/public/hmrc/vat/viewVatReturn.page.js`, its unit and browser tests, its `i18n/cy.toml` entries |
 
-State: every submit row of W2 to W4 is merged on anvil's integration on pin4 (`claude/crystal-pin4-b82490c`, diya-gl packed from b82490cbf): u2-link, u2-read (RG1, RG2, RG6, RG7, RG13, RG16, RG11), u2-write (RG3b, RG8, RG10, RG17, RG18), GAP17, GAP18, LOOK1, u3-server (RG15, RG19), u3-schedule (RG21), u3-history (RG20), u4-guidance, u4-launch. Early gate on 7a6cb786c: unit 18686 and mcp 753, Java 734, all 47 simulator suites, browser 3391 with one test fix, lint fixed. Gated 6f47589cb (anvil's head after RG17, RG20, RG19, the lint fixes and the browser test fix): unit 18726 and mcp 771, browser 3393, lint clean, the MCP hosted, DIYA-GL, micro-entity, Companies House and due list simulator suites, ./mvnw clean verify 736. Left before the push: RG19's ci inbox (harbour), then the pin swap to the released diya-gl.
+State: every submit row of W2 to W4 is merged on anvil's integration on pin4 (`claude/crystal-pin4-b82490c`, diya-gl packed from b82490cbf): u2-link, u2-read (RG1, RG2, RG6, RG7, RG13, RG16, RG11), u2-write (RG3b, RG8, RG10, RG17, RG18), GAP17, GAP18, LOOK1, u3-server (RG15, RG19), u3-schedule (RG21), u3-history (RG20), u4-guidance, u4-launch. Early gate on 7a6cb786c: unit 18686 and mcp 753, Java 734, all 47 simulator suites, browser 3391 with one test fix, lint fixed. Gated 6f47589cb (anvil's head after RG17, RG20, RG19, the lint fixes and the browser test fix): unit 18726 and mcp 771, browser 3393, lint clean, the MCP hosted, DIYA-GL, micro-entity, Companies House and due list simulator suites, ./mvnw clean verify 736. Gated 9e8656780 (RG19's ci inbox integrated): unit 18726, mcp 771, browser 3393, Java 736, lint, all 47 simulator suites. Left before the push: anvil's revert of RG19's submit part and COST7f, then the pin swap to the released diya-gl 1.2.114 and a gate.
 
 GAP17 and GAP18 come after the release pin, because GAP18's rolled book needs SSW11's openings (spreadsheets W1) and GAP17's book reads the lines SSW4 and SSW5 correct. LOOK1 is in W2 because u1-books-copy's text rows edit `i18n/cy.toml` in W1.
 
@@ -203,7 +201,7 @@ State: not in crystal.
 
 WI0 (the `tools/books` tests), WI11 (`labels.toml` names the sign), WI12, WI13 and WI6's `excel.sh` sweep mode run at any time. OWB1 runs on the laptop once cascade's diya-gl release is on npm.
 
-State: WI0 and WI11 (private parts), WI12 and WI13 landed on the private repository's `main` (6f28ae3); WI6's sweep mode and OWB1 are left.
+State: WI0 and WI11 (private parts), WI12 and WI13 landed on the private repository's `main` (6f28ae3); WI6's sweep mode landed (2e0cba1) and its sweep of every package ran clean (cae684e); OWB1 is left.
 
 ## Gates
 

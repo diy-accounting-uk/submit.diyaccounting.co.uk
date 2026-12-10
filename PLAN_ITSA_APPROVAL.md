@@ -744,6 +744,8 @@ Resident SE is priced as Resident Ltd: £9.99 a year and £0.99 a month. Its com
 | IP1 | A `resident-se` bundle sold by subscription that unlocks the Income Tax activities (the reads, the quarterly updates, the calculation, the year end, the property details), and its hidden `resident-se-comp` for passes; Stripe prices by `stripe-catalogue-sync`; the bundles page, privacy and terms text; `resident-pro` includes it | Claude Code | Sonnet | ~8 files | none; listed on prod with UH3 |
 | IP2 | The day pass unlocks the quarterly updates: `day-guest` joins the bundles of the quarterly update activity, and the year end stays with `resident-se`; the `day-guest` cap of 100 active passes is set from the VAT and Income Tax deadline peaks on the 7th of the month | Claude Code | Sonnet | ~4 files | none; nothing shows on prod before UH3 |
 
+IP1 and IP2 landed with cairn (PR #919, 1baa5577f).
+
 ## The application, as the phase-2 plan designed it
 
 From `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_ITSA_PHASE_2.md`. The
