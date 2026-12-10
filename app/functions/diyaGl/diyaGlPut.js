@@ -3,11 +3,11 @@
 
 // @capability BILL-17 Upload a diya-gl book
 // - **Use when:** a ledger package must be validated and stored as a versioned diya-gl book.
-// - **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning.
+// - **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning. A body carrying diya-gl's versions file in versionsFile (from `diya-gl history import` of a git repository or a .diya-gl-history/ folder) starts a new book from it: each version is checked as a valid book and saved in order as versions 1 to n with its time, author and message; app/functions/diyaGl/diyaGlDownloadGet.js's diya-gl-history format writes the file back out.
 // - **Run:** `PUT /api/v1/diya-gl/books/:bookId`
 // - **Entry:** `app/functions/diyaGl/diyaGlPut.js:ingestHandler`; `app/lib/zipMembers.js:isDiyaGlPackage`
-// - **Files:** app/functions/diyaGl/diyaGlPut.js, app/unit-tests/functions/diyaGlPut.test.js, app/lib/zipMembers.js, app/unit-tests/lib/zipMembers.test.js, app/lib/diyaGlCors.js, app/unit-tests/functions/diyaGlCorsHeaders.test.js
-// - **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, retention
+// - **Files:** app/functions/diyaGl/diyaGlPut.js, app/unit-tests/functions/diyaGlPut.test.js, app/lib/bookHistory.js, app/unit-tests/functions/diyaGlHistory.test.js, app/lib/zipMembers.js, app/unit-tests/lib/zipMembers.test.js, app/lib/diyaGlCors.js, app/unit-tests/functions/diyaGlCorsHeaders.test.js
+// - **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, retention, versions file, portable history, git, .diya-gl-history
 // - **Related:** BILL-18, BILL-22, BILL-23, SS-27
 // @end-capability
 
@@ -35,6 +35,7 @@ import { resolveAppClient } from "../../lib/appClientResolver.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
 import { entitlementFor, SANDBOX_RETENTION_MS } from "../../services/diyaGlEntitlement.js";
 import { listZipMemberNames, isDiyaGlPackage, NotAZipError } from "../../lib/zipMembers.js";
+import { storedVersionsOf } from "../../lib/bookHistory.js";
 import {
   isValidBookId,
   isBookVisible,
@@ -71,12 +72,15 @@ const CHANGE_TOOLS = [
   "set_dividend",
   "set_members",
   "set_charges",
+  "set_partners",
   "set_statement_balance",
   "new_book",
   "new_book_from_register",
   "roll_forward",
   "undo_book_change",
   "import",
+  "import_statement",
+  "pull_source",
 ];
 const MAX_EDITS_PER_CHANGE = 50;
 
@@ -272,6 +276,127 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, decodedByte
   return metadata;
 }
 
+/**
+ * A new book from diya-gl's versions file (what `diya-gl history import` reads from a git repository
+ * or a .diya-gl-history/ folder): each version is checked as a valid book and saved in order as
+ * versions 1 to n, keeping the time, author and message it carries. Only a book id not in use.
+ */
+async function importVersionsFile({ event, request, corsHeaders, user, bookId, body }) {
+  if (body.versionsFile.length === 0 || !isValidTitle(body.title)) {
+    return http400BadRequestResponse({ request, headers: corsHeaders, message: "invalid-request", error: { code: "invalid-request" } });
+  }
+  if (getHeader(event.headers, "if-match")) {
+    return http412PreconditionFailedResponse({ request, headers: corsHeaders, message: "etag-mismatch", error: { code: "etag-mismatch" } });
+  }
+  const clientId = body.clientId || undefined;
+
+  let stored;
+  try {
+    stored = await storedVersionsOf(body.versionsFile);
+  } catch (error) {
+    return http422UnprocessableEntityResponse({
+      request,
+      headers: corsHeaders,
+      data: { message: error.message, code: "invalid-versions-file" },
+    });
+  }
+  const versionsKept = Number(process.env.DIYA_GL_VERSIONS_KEPT || 30);
+  if (stored.length > versionsKept) {
+    return http422UnprocessableEntityResponse({
+      request,
+      headers: corsHeaders,
+      data: { message: `The account keeps ${versionsKept} versions of a book; the file holds ${stored.length}`, code: "too-many-versions" },
+    });
+  }
+  const latest = stored.at(-1);
+  if (!VALID_PRODUCTS.includes(latest.product) || stored.some((version) => version.product !== latest.product)) {
+    return http422UnprocessableEntityResponse({
+      request,
+      headers: corsHeaders,
+      data: { message: "Every version of a book is the same product", code: "invalid-versions-file" },
+    });
+  }
+  const maxBytes = Number(process.env.DIYA_GL_MAX_BYTES || 2097152);
+  if (stored.some((version) => version.bytes.length > maxBytes)) {
+    return http413PayloadTooLargeResponse({ request, headers: corsHeaders, message: "book-too-large", error: { code: "book-too-large" } });
+  }
+
+  try {
+    await initializeSalt();
+    if (clientId && !(await getClient(user.sub, clientId))) {
+      return http403ForbiddenResponse({ request, headers: corsHeaders, message: "client-not-found", error: { code: "client-not-found" } });
+    }
+    const entitlement = await entitlementFor(user.sub, clientId);
+    const ownerPrefix = await resolveOwnerPrefix(user.sub, bookId, clientId);
+    if (await readMetadata(ownerPrefix, bookId)) {
+      return http409ConflictResponse({ request, headers: corsHeaders, message: "book-exists", error: { code: "book-exists" } });
+    }
+    const currentBooks = (await listBooks(ownerPrefix)).filter((book) => isBookVisible(book));
+    if (currentBooks.length >= Number(process.env.DIYA_GL_MAX_PER_USER || 20)) {
+      return http403ForbiddenResponse({
+        request,
+        headers: corsHeaders,
+        message: "book-limit-reached",
+        error: { code: "book-limit-reached" },
+      });
+    }
+
+    const retention = entitlement.retention;
+    const now = new Date().toISOString();
+    const versions = [];
+    for (const [index, version] of stored.entries()) {
+      const number = index + 1;
+      const etag = await putVersion({ ownerPrefix, bookId, version: number, bytes: version.bytes, retention });
+      versions.push({
+        version: number,
+        etag,
+        size: version.bytes.length,
+        createdAt: now,
+        savedAt: version.savedAt,
+        ...(version.savedBy ? { savedBy: version.savedBy } : {}),
+        message: version.message,
+        change: { tool: "import" },
+      });
+    }
+    const metadata = {
+      formatVersion: 1,
+      bookId,
+      product: latest.product,
+      title: body.title.trim(),
+      latestVersion: versions.length,
+      latestETag: versions.at(-1).etag,
+      latestSize: versions.at(-1).size,
+      versions,
+      retention,
+      expiresAt: retention === "resident" ? null : new Date(Date.parse(now) + SANDBOX_RETENTION_MS).toISOString(),
+      createdAt: now,
+      updatedAt: now,
+      periodCoveredStart: latest.periodCoveredStart,
+      periodCoveredEnd: latest.periodCoveredEnd,
+      provenance: normaliseProvenance({}),
+      entitlementAtPut: entitlement,
+    };
+    await writeMetadata({ ownerPrefix, bookId, metadata, retention, ifNoneMatch: "*" });
+
+    const appClient = await resolveAppClient(user.appClientId);
+    await publishActivityEvent({
+      event: "book-saved",
+      summary: `Book imported with its versions: ${latest.product}`,
+      userSub: user.sub,
+      appClient,
+      clientId,
+      detail: { product: latest.product, retention, version: metadata.latestVersion, change: { tool: "import" } },
+    });
+    return http200OkResponse({ request, headers: { ...corsHeaders, ETag: `"${metadata.latestETag}"` }, data: { metadata } });
+  } catch (error) {
+    if (isPreconditionFailed(error)) {
+      return http409ConflictResponse({ request, headers: corsHeaders, message: "write-conflict", error: { code: "write-conflict" } });
+    }
+    logger.error({ message: "Failed to import a versions file", error: error.message, stack: error.stack, bookId });
+    return http500ServerErrorResponse({ request, headers: corsHeaders, message: "storage-error", error: { code: "storage-error" } });
+  }
+}
+
 export async function ingestHandler(event) {
   return respondWithDiyaGlCors(event, async ({ request, corsHeaders }) => {
     const user = extractUserFromAuthorizerContext(event);
@@ -294,6 +419,9 @@ export async function ingestHandler(event) {
     }
 
     const body = parseRequestBody(event);
+    if (typeof body?.versionsFile === "string") {
+      return importVersionsFile({ event, request, corsHeaders, user, bookId, body });
+    }
     const fields = validatePutBody(body);
     if (!fields) {
       return http400BadRequestResponse({

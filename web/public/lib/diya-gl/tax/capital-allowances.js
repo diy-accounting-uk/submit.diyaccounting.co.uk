@@ -10,10 +10,14 @@
 // for the annual investment allowance, so a car bought in the year claims the
 // writing down allowance on its cost, less its private use share. Either way
 // the asset leaves the year with a pool value: cost less the allowance for a
-// purchase, written-down value less the allowance for an asset already owned. Selling
-// it settles that pool against the sale proceeds, which is a balancing
-// allowance when the proceeds fall short and a balancing charge when they
-// exceed it.
+// purchase, written-down value less the allowance for an asset already owned.
+//
+// Each asset is its own pool, so the year it is sold is that pool's final
+// chargeable period (CAA 2001 s.55(2), s.65): the sale proceeds come off the
+// pool before any writing down allowance (s.55(3), s.56), and what is left is
+// a balancing allowance when the proceeds fall short and a balancing charge
+// when they exceed it. The year of sale claims no writing down allowance and
+// the pool ends with it.
 //
 // Percentages arrive as the sheets hold them, whole numbers out of 100, so a
 // rate read straight off the Admin sheet needs no conversion.
@@ -43,20 +47,33 @@ export function assetCapitalAllowance(asset, rates) {
   const privateUseFactor = 1 - (asset.privateUse || 0);
   const boughtCar = asset.acquiredInYear && asset.car === true;
 
-  const investmentAllowance = asset.acquiredInYear && !boughtCar && cost > 0 ? (cost * rates.investmentAllowancePercent) / 100 : 0;
-  const writingDownBase = boughtCar ? cost : !asset.acquiredInYear ? writtenDownValue : 0;
-  const writingDownAllowance = writingDownBase > 0 ? (writingDownBase * rates.writingDownPercent * privateUseFactor) / 100 : 0;
-
-  let poolCarriedForward = 0;
-  if (asset.acquiredInYear && cost > 0) poolCarriedForward = cost - investmentAllowance - writingDownAllowance;
-  else if (writtenDownValue > 0) poolCarriedForward = writtenDownValue - writingDownAllowance;
-
   const proceeds = asset.disposalProceeds || 0;
   const sold = proceeds > 0 || asset.disposed === true;
-  const balancingAllowance = sold && proceeds < poolCarriedForward ? (poolCarriedForward - proceeds) * privateUseFactor : 0;
-  const balancingCharge = sold && proceeds > poolCarriedForward ? (proceeds - poolCarriedForward) * privateUseFactor : 0;
 
-  return { investmentAllowance, writingDownAllowance, poolCarriedForward, balancingAllowance, balancingCharge };
+  const investmentAllowance = asset.acquiredInYear && !boughtCar && cost > 0 ? (cost * rates.investmentAllowancePercent) / 100 : 0;
+  const poolBeforeWritingDown = asset.acquiredInYear
+    ? cost > 0
+      ? cost - investmentAllowance
+      : 0
+    : writtenDownValue > 0
+      ? writtenDownValue
+      : 0;
+
+  if (sold) {
+    const balancingAllowance = proceeds < poolBeforeWritingDown ? (poolBeforeWritingDown - proceeds) * privateUseFactor : 0;
+    const balancingCharge = proceeds > poolBeforeWritingDown ? (proceeds - poolBeforeWritingDown) * privateUseFactor : 0;
+    return { investmentAllowance, writingDownAllowance: 0, poolCarriedForward: 0, balancingAllowance, balancingCharge };
+  }
+
+  const writingDownBase = boughtCar ? cost : !asset.acquiredInYear ? writtenDownValue : 0;
+  const writingDownAllowance = writingDownBase > 0 ? (writingDownBase * rates.writingDownPercent * privateUseFactor) / 100 : 0;
+  return {
+    investmentAllowance,
+    writingDownAllowance,
+    poolCarriedForward: poolBeforeWritingDown - writingDownAllowance,
+    balancingAllowance: 0,
+    balancingCharge: 0,
+  };
 }
 
 /**

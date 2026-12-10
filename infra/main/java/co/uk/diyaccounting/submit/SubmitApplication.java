@@ -888,6 +888,7 @@ public class SubmitApplication {
         lambdaFunctions.addAll(this.billingStack.lambdaFunctionProps);
         lambdaFunctions.addAll(this.hmrcItsaReliefsStack.lambdaFunctionProps);
         lambdaFunctions.addAll(this.diyaGlStack.bookLinkLambdaFunctionProps);
+        if (this.mcpStack != null) lambdaFunctions.addAll(this.mcpStack.apiStackLambdaFunctionProps);
         List<AbstractApiLambdaProps> routesStackLambdaFunctions = new java.util.ArrayList<>();
         routesStackLambdaFunctions.addAll(this.hmrcItsaStack.lambdaFunctionProps);
         routesStackLambdaFunctions.addAll(this.hmrcItsaPropertyStack.lambdaFunctionProps);

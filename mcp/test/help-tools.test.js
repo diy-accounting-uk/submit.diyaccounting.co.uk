@@ -52,6 +52,26 @@ describe("find_help", () => {
     expect(answer.note).toContain("https://spreadsheets.diyaccounting.co.uk/knowledge-base.html");
   });
 
+  it("finds the DIYA-GL book format's section on each part of the records an assistant works in", () => {
+    for (const [query, title] of [
+      ["import log", "DIYA-GL book format: The Import Log"],
+      ["provisional lines", "DIYA-GL book format: Provisional Lines"],
+      ["source documents", "DIYA-GL book format: Source Documents"],
+      ["audit history", "DIYA-GL book format: The Audit History, Period Closes and Approvals"],
+      ["portable history", "DIYA-GL book format: Portable History"],
+      ["partnerships", "DIYA-GL book format: Partnerships and LLPs"],
+      ["reconciliations", "DIYA-GL book format: Reconciliations"],
+      ["month-end checks", "DIYA-GL book format: Month-End Checks"],
+      ["packs", "DIYA-GL book format: Packs"],
+      ["management reports", "DIYA-GL book format: Management Reports"],
+      ["source connectors", "DIYA-GL book format: Source connectors"],
+      ["who owes you", "DIYA-GL book format: Who Owes You and What You Owe"],
+    ]) {
+      const { matches } = findHelp(createSession(), { query, source: "book-format" });
+      expect(matches[0], query).toMatchObject({ title, url: "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md" });
+    }
+  });
+
   it("refuses a question with no words to search for, and a source it does not know", () => {
     expect(() => findHelp(createSession(), { query: "how do I" })).toThrow(/needs a question/);
     expect(() => findHelp(createSession(), { query: "VAT", source: "elsewhere" })).toThrow(/guide, knowledge-base/);
@@ -63,15 +83,32 @@ describe("find_help", () => {
 });
 
 describe("book_format", () => {
-  it("answers the DIYA-GL book's two files, their fields and the published schemas", () => {
+  it("answers the DIYA-GL book's files, their fields and the published schemas", () => {
     const format = bookFormat(createSession(), {});
-    expect(format.files.map((file) => file.name)).toEqual(["book.toml", "lines.jsonl"]);
+    expect(format.files.map((file) => file.name)).toEqual(["book.toml", "lines.jsonl", "documents/", ".diya-gl-history/"]);
     expect(format.bookSections.map((section) => section.name)).toEqual(expect.arrayContaining(["documentInfo", "entityInformation"]));
     expect(format.lineFields.map((field) => field.name)).toEqual(expect.arrayContaining(["entryNumber", "accountMainID", "amount"]));
     expect(format.schemas).toEqual([
-      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-book-v3.schema.json",
-      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-lines-v3.schema.json",
+      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-book-v4.schema.json",
+      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-lines-v4.schema.json",
     ]);
+  });
+
+  it("answers the fields of the import log, provisional lines, documents, the history and the partners register", () => {
+    const tables = Object.fromEntries(bookFormat(createSession(), {}).tables.map((table) => [table.name, table]));
+    expect(Object.keys(tables)).toEqual(["import log", "provisional line", "documents", "history", "partners register"]);
+    const fieldNames = (name) => tables[name].fields.map((field) => field.name);
+    expect(tables["import log"]).toMatchObject({ file: "book.toml", key: "diya-gl:importLog" });
+    expect(fieldNames("import log")).toEqual(expect.arrayContaining(["importID", "hash", "rowCount", "newRowCount", "balanceCheck"]));
+    expect(tables["provisional line"]).toMatchObject({ file: "lines.jsonl", key: "diya-gl:provisional" });
+    expect(fieldNames("provisional line")).toEqual(["kind", "basis", "fromEntries"]);
+    expect(fieldNames("documents")).toEqual(expect.arrayContaining(["file", "sha256", "mediaType", "name", "kind"]));
+    expect(fieldNames("history")).toEqual(expect.arrayContaining(["seq", "at", "by", "via", "op", "reason"]));
+    expect(fieldNames("partners register")).toEqual(expect.arrayContaining(["partnerID", "name", "profitShare"]));
+    for (const table of Object.values(tables)) {
+      expect(table.description, table.name).toMatch(/\S/);
+      expect(table.section, table.name).toMatch(/^\d+\. /);
+    }
   });
 
   it("answers the CT600 box map with its sections, and one section's boxes when asked", () => {
@@ -91,9 +128,9 @@ describe("book_format", () => {
 });
 
 describe("the help index", () => {
-  it("holds the guide's journeys, the three pages' sections and the knowledge base's articles, each with a public address", () => {
+  it("holds the guide's journeys, the three pages' sections, the knowledge base's articles and the book format's sections, each with a public address", () => {
     const sources = new Set(index.entries.map((entry) => entry.source));
-    expect([...sources].sort()).toEqual(["Submit guide", "diya-gl knowledge base"]);
+    expect([...sources].sort()).toEqual(["DIYA-GL book format", "Submit guide", "diya-gl knowledge base"]);
     for (const page of ["guide.html#", "mcp.html", "rates.html", "mtd-calendar.html"]) {
       expect(
         index.entries.some((entry) => entry.url.includes(page)),
@@ -141,6 +178,11 @@ describe("the two tools on the hosted connector", () => {
     expect(help.result.structuredContent.matches[0].url).toBe("https://submit.diyaccounting.co.uk/guide.html#submit-return");
 
     const format = await call({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "book_format", arguments: {} } });
-    expect(format.result.structuredContent.files.map((file) => file.name)).toEqual(["book.toml", "lines.jsonl"]);
+    expect(format.result.structuredContent.files.map((file) => file.name)).toEqual([
+      "book.toml",
+      "lines.jsonl",
+      "documents/",
+      ".diya-gl-history/",
+    ]);
   });
 });

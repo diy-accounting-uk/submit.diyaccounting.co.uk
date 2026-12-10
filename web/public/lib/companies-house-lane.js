@@ -116,13 +116,9 @@
   });
   window.companiesHouseSimulated = async () => simulatedFromEnv(await window.envReady);
   window.applyCompaniesHouseLaneBanner = applyCompaniesHouseLaneBanner;
-  document.addEventListener("DOMContentLoaded", async () => {
-    try {
-      await applyCompaniesHouseLaneBanner();
-    } catch (error) {
-      console.error("Failed to set the Companies House lane banner:", error);
-    } finally {
-      bannerSet();
-    }
+  document.addEventListener("DOMContentLoaded", () => {
+    applyCompaniesHouseLaneBanner()
+      .finally(bannerSet)
+      .catch((error) => console.error("Failed to set the Companies House lane banner:", error));
   });
 })();

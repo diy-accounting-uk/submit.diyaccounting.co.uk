@@ -2,7 +2,8 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // book-read-tools.js -- diya-gl's read tools over the session's open DIYA-GL book: the report, the
-// trial balance, the book checks, the ledger lines, the chart of accounts and the book's profile.
+// trial balance, the book checks, the ledger lines, the chart of accounts, the book's profile, the
+// ledger reports, the directors' loan account and the dividends against the reserves.
 // Each calls the published @diy-accounting-uk/diya-gl tool's own handler with the session's book and
 // lines; no engine code lives here. The titles and descriptions use Submit's customer wording.
 
@@ -41,7 +42,8 @@ export const BOOK_READ_TOOLS = {
       "Works out the figures of the open DIYA-GL book (one business's sales, purchases and bank lines for a year): " +
       "the profit and loss account, the balance sheet, the tax and VAT figures and the compliance checks, each figure " +
       "with the label the spreadsheet prints for it, and the book checks. Use this when the person asks what their " +
-      "profit, turnover, tax bill or VAT due is, or which lines make up a figure (entryNumbers). It does not change the " +
+      "profit, turnover, tax bill or VAT due is, which lines make up a figure (entryNumbers), or what the figures were " +
+      "on a past day (asAt). It does not change the " +
       "book, file anything or contact HMRC.",
     inputSchema: {
       entryNumbers: z
@@ -50,6 +52,13 @@ export const BOOK_READ_TOOLS = {
         .describe(
           "true gives every figure the entryNumbers of the lines behind it; a list of figure keys (for example " +
             "section/profit-loss-account/sales-turnover) gives them to those figures only",
+        ),
+      asAt: z
+        .string()
+        .optional()
+        .describe(
+          "A day, YYYY-MM-DD: the book as it stood that day, with only the lines dated on or before it and the provisional " +
+            "lines among them (bank lines expected after the last statement) counted and marked",
         ),
     },
     handler: diyaGlRead("report"),
@@ -61,7 +70,8 @@ export const BOOK_READ_TOOLS = {
       "Answers the trial balance of the open DIYA-GL book of a company: every account's balance in the debit or the credit " +
       "column and the two totals, over the year, one month, one VAT quarter or a date range, with the year-end postings " +
       "of the registers. Name an account to also get the lines and postings behind its balance. Use this when the " +
-      "person asks whether their trial balance balances, what an account's balance is, or what moved in a month. " +
+      "person asks whether their trial balance balances, what an account's balance is, what moved in a month, or what " +
+      "the balances were on a past day (asAt). " +
       "Company DIYA-GL books only. It does not change the book or contact HMRC.",
     inputSchema: {
       period: z
@@ -72,6 +82,13 @@ export const BOOK_READ_TOOLS = {
       from: z.string().optional().describe("First day, YYYY-MM-DD inclusive, for a custom range"),
       to: z.string().optional().describe("Last day, YYYY-MM-DD inclusive, for a custom range"),
       account: z.string().optional().describe("An account id (for example 1300); adds that account's postings"),
+      asAt: z
+        .string()
+        .optional()
+        .describe(
+          "A day, YYYY-MM-DD: the book as it stood that day, with only the lines dated on or before it and the provisional " +
+            "lines among them (bank lines expected after the last statement) counted and marked",
+        ),
     },
     handler: diyaGlRead("trial_balance"),
   },
@@ -126,9 +143,77 @@ export const BOOK_READ_TOOLS = {
       "Answers the profile of the open DIYA-GL book: the product, the accounting period, the business (name, trade, address, " +
       "VAT registration, cash or accruals basis), the tax settings, the bank accounts, the journals with their line " +
       "counts and dates, and the registers it carries (directors, employees, debtors, creditors, fixed assets, " +
-      "dividends, members, opening balances, stock). Use this when the person asks what period their records cover, " +
-      "whether they are VAT registered, or who their directors or employees are. It does not change the book.",
+      "dividends, members, opening balances, stock), and how long the law asks the business to keep it: the keep-until " +
+      "date, and each record kind with its own date and source. Use this when the person asks what period their " +
+      "records cover, whether they are VAT registered, who their directors or employees are, or how long to keep " +
+      "their records before deleting the book. It does not change the book.",
     inputSchema: {},
     handler: diyaGlRead("book"),
+  },
+  ledger: {
+    title: "Ledger reports of a DIYA-GL book",
+    annotations: READS,
+    description:
+      "Answers one ledger report of the open DIYA-GL book, chosen by report. nominal: an account's ledger with a running " +
+      "balance (a company's book). dayBook: one journal's lines with totals. statement: one customer's or supplier's items " +
+      "with a running balance; statements: all of them. top: the customers or suppliers with the most invoiced. spend: " +
+      "purchases by account. aged: debtors or creditors at a day by days past due. project: what each project in the " +
+      "book's register cost (purchases, staff time, income). cashFlow: bank receipts, payments and balance by month with " +
+      "the cash runway. keyFigures (a company's book): gross margin, overheads, debtor and creditor days. budget (a " +
+      "company's book): the budget or forecast against what was posted. Each answer lists in apart the lines it leaves " +
+      "out. Use this when the person asks what a customer owes, their best customers, where money goes, who is late " +
+      "paying, what a project cost, how long their cash will last or whether they are on budget. It does not change the " +
+      "book.",
+    inputSchema: {
+      report: z
+        .enum(["nominal", "dayBook", "statement", "statements", "top", "spend", "aged", "project", "cashFlow", "keyFigures", "budget"])
+        .describe("Which report to run"),
+      account: z.string().optional().describe("nominal: an account id (for example 1300)"),
+      journal: z.enum(["sales", "purchases", "bank", "journal"]).optional().describe("dayBook: which journal"),
+      bankAccountID: z
+        .string()
+        .optional()
+        .describe("dayBook of the bank journal and cashFlow: one bank account id (for example 1200); every bank account by default"),
+      side: z.enum(["customer", "supplier"]).optional().describe("statement, statements, top and aged: customers or suppliers"),
+      projectID: z.string().optional().describe("project: one project from the book's register; every project when left out"),
+      asOf: z.string().optional().describe("aged: the day to age the balances at, YYYY-MM-DD; the book's period end when left out"),
+      counterparty: z.string().optional().describe("statement: the customer's or supplier's name as the lines carry it"),
+      top: z.number().int().min(1).optional().describe("top and spend: at most this many rows"),
+      months: z.number().int().min(1).optional().describe("cashFlow: the last months the runway's average is taken over, 3 by default"),
+      kind: z.enum(["budget", "forecast"]).optional().describe("budget: the rows to read, budget by default"),
+      from: z.string().optional().describe("First day, YYYY-MM-DD inclusive"),
+      to: z.string().optional().describe("Last day, YYYY-MM-DD inclusive"),
+    },
+    handler: diyaGlRead("ledger"),
+  },
+  directors_loan: {
+    title: "Directors' loan account of a DIYA-GL book",
+    annotations: READS,
+    description:
+      "Answers the directors' loan account statement of the open DIYA-GL book of a company (account 2500): the balance " +
+      "brought forward, every posting with the balance after it (negative when the account is overdrawn), the balance " +
+      "carried forward, and the tax it exposes. s455: the loans made in the " +
+      "year still owed at the year end, the CTA 2010 s455 charge at the rate for the day each was made, the day by which " +
+      "repaying them stops the charge and the day the tax is due. bedAndBreakfast: repayments of £5,000 or more followed " +
+      "within 30 days by new loans of £5,000 or more (s464C). beneficialLoan: for each tax year, the largest balance the " +
+      "directors owed, whether it passed £10,000 (ITEPA 2003 s180), and the benefit at the official rate with its Class 1A " +
+      "National Insurance. Use this when the person asks how much a director owes the company, whether the company will " +
+      "pay s455 tax, by when a director must repay, or whether the loan is a taxable benefit. Company DIYA-GL books only. " +
+      "It does not change the book.",
+    inputSchema: {},
+    handler: diyaGlRead("directors_loan"),
+  },
+  dividend_reserves: {
+    title: "Dividends against the reserves of a DIYA-GL book",
+    annotations: READS,
+    description:
+      "Answers each dividend in the open DIYA-GL book's dividends register set against the distributable reserves on the " +
+      "day it was declared (CA 2006 s830, worked as interim accounts would show them): the retained profit brought " +
+      "forward, the profit of the year to that day, the corporation tax on it, the dividends already declared, what is " +
+      "available, and whether the dividend is within it, with any shortfall. Use this when the person asks whether the " +
+      "company can afford a dividend, whether a dividend was lawful when declared, or what reserves it came from. Company " +
+      "DIYA-GL books only. It does not change the book or contact HMRC.",
+    inputSchema: {},
+    handler: diyaGlRead("dividend_reserves"),
   },
 };

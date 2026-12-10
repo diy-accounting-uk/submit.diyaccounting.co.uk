@@ -3,7 +3,7 @@
 
 // @capability MCP-29 Answer help questions and the DIYA-GL book format from the hosted connector
 // - **Use when:** an assistant needs Submit's own help on a step, a diya-gl knowledge base article, the shape of a DIYA-GL book, or a CT600 box.
-// - **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections and the diya-gl knowledge base's articles against a question and answers each match's title, a two-line summary and its public address. bookFormat answers the DIYA-GL book's two files and their fields, or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
+// - **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections, the diya-gl knowledge base's articles and the DIYA-GL book format's specification sections against a question and answers each match's title, a two-line summary and its public address. bookFormat answers the DIYA-GL book's files, their fields and the tables inside them (the import log, provisional lines, documents, the history and the partners register), or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
 // - **Run:** `npm run build:mcp-help-index` (rebuild the index); `npm run build:mcp-help-index -- --fetch` (read the published knowledge base again)
 // - **Entry:** `mcp/lib/help-tools.js:findHelp`; `mcp/lib/help-tools.js:bookFormat`; `scripts/build-mcp-help-index.mjs:buildHelpIndex`
 // - **Files:** mcp/lib/help-tools.js, mcp/lib/help-index.json, scripts/build-mcp-help-index.mjs, mcp/test/help-tools.test.js, app/unit-tests/scripts/buildMcpHelpIndex.test.js
@@ -18,7 +18,7 @@ import { readFileSync } from "node:fs";
 const INDEX_URL = new URL("./help-index.json", import.meta.url);
 export const GUIDE_URL = "https://submit.diyaccounting.co.uk/guide.html";
 export const KNOWLEDGE_BASE_PAGE_URL = "https://spreadsheets.diyaccounting.co.uk/knowledge-base.html";
-export const HELP_SOURCES = { "guide": "Submit guide", "knowledge-base": "diya-gl knowledge base" };
+export const HELP_SOURCES = { "guide": "Submit guide", "knowledge-base": "diya-gl knowledge base", "book-format": "DIYA-GL book format" };
 export const DEFAULT_MATCHES = 5;
 export const MAX_MATCHES = 10;
 
@@ -66,9 +66,9 @@ export function scoreOf(entry, terms, phrase) {
 }
 
 /**
- * The guide sections and knowledge base articles that answer a question, best first.
+ * The guide sections, knowledge base articles and book format sections that answer a question, best first.
  * @param {Object} _session - unused: the help index is the same for every caller
- * @param {{query: string, source?: "guide"|"knowledge-base", limit?: number}} args
+ * @param {{query: string, source?: "guide"|"knowledge-base"|"book-format", limit?: number}} args
  */
 export function findHelp(_session, { query, source, limit = DEFAULT_MATCHES } = {}) {
   const terms = queryTerms(query);
@@ -88,7 +88,7 @@ export function findHelp(_session, { query, source, limit = DEFAULT_MATCHES } = 
   return {
     query,
     matches,
-    note: `Nothing in the Submit guide or the diya-gl knowledge base matches. The guide is ${GUIDE_URL} and the knowledge base is ${KNOWLEDGE_BASE_PAGE_URL}.`,
+    note: `Nothing in the Submit guide, the diya-gl knowledge base or the DIYA-GL book format matches. The guide is ${GUIDE_URL} and the knowledge base is ${KNOWLEDGE_BASE_PAGE_URL}.`,
   };
 }
 

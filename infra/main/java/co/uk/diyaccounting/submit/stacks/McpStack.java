@@ -76,6 +76,9 @@ public class McpStack extends Stack {
     public ISecret oauthBlobKeySecret;
 
     public List<AbstractApiLambdaProps> lambdaFunctionProps;
+    // Routed by ApiStack: the routes stack holds close to CloudFormation's 500 resources.
+    public List<AbstractApiLambdaProps> apiStackLambdaFunctionProps;
+    public Function sourceConsentLambda;
 
     @Value.Immutable
     public interface McpStackProps extends StackProps, SubmitStackProps {
@@ -158,6 +161,7 @@ public class McpStack extends Stack {
         var baseUrlWithoutSlash = sharedNames.baseUrl.replaceAll("/$", "");
 
         this.lambdaFunctionProps = new java.util.ArrayList<>();
+        this.apiStackLambdaFunctionProps = new java.util.ArrayList<>();
 
         // ============================================================================
         // MCP streamable HTTP Lambda (verifies the bearer itself)
@@ -177,7 +181,8 @@ public class McpStack extends Stack {
                         "https://claude.ai,https://claude.com,https://chatgpt.com," + baseUrlWithoutSlash)
                 .with("MCP_TOKEN_ISSUER", issuer)
                 .with("MCP_TOKEN_JWKS_URI", issuer + "/.well-known/jwks.json")
-                .with("MCP_TOKEN_CLIENT_ID", props.mcpUserPoolClientId());
+                .with("MCP_TOKEN_CLIENT_ID", props.mcpUserPoolClientId())
+                .with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", this.oauthBlobKeySecret.getSecretArn());
         var mcpHttpApiLambda = new ApiLambda(
                 this,
                 ApiLambdaProps.builder()
@@ -205,6 +210,7 @@ public class McpStack extends Stack {
         this.mcpHttpLambdaLogGroup = mcpHttpApiLambda.logGroup;
         this.lambdaFunctionProps.add(this.mcpHttpLambdaProps);
         mcpSessionsTable.grantReadWriteData(this.mcpHttpLambda);
+        this.oauthBlobKeySecret.grantRead(this.mcpHttpLambda);
         SubHashSaltHelper.grantSaltAccess(this.mcpHttpLambda, region, account, props.envName());
         infof("Created MCP HTTP Lambda %s", this.mcpHttpLambda.getNode().getId());
 
@@ -483,17 +489,70 @@ public class McpStack extends Stack {
                 "Created MCP HMRC grant Lambda %s",
                 this.mcpHmrcGrantLambda.getNode().getId());
 
+        // ============================================================================
+        // Connected sources Lambda: the signed-in settings page connects a Stripe key or a PayPal app,
+        // checked against its service and sealed under a key derived from the blob key before it
+        // reaches the sessions table; the MCP HTTP Lambda opens it for connect_source and pull_source.
+        // ============================================================================
+        var sourceConsentEnv = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("MCP_SESSIONS_DYNAMODB_TABLE_NAME", mcpSessionsTable.getTableName())
+                .with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", this.oauthBlobKeySecret.getSecretArn());
+        var sourceConsentApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(sharedNames.mcp.sourceConsentIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(sharedNames.ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(sharedNames.ecr.ecrRepositoryArn)
+                        .ingestFunctionName(sharedNames.mcp.sourceConsentIngestLambdaFunctionName)
+                        .callsExternalApi(true)
+                        .ingestHandler(sharedNames.mcp.sourceConsentIngestLambdaHandler)
+                        .ingestLambdaArn(sharedNames.mcp.sourceConsentIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                sharedNames.mcp.sourceConsentIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestReservedConcurrentExecutions(Optional.of(MCP_CODES_ENTRY_RESERVED_CONCURRENCY))
+                        .provisionedConcurrencyAliasName(sharedNames.provisionedConcurrencyAliasName)
+                        .httpMethod(HttpMethod.GET)
+                        .urlPath(sharedNames.mcp.sourceConsentLambdaUrlPath)
+                        .jwtAuthorizer(true)
+                        .customAuthorizer(false)
+                        .environment(sourceConsentEnv)
+                        .build());
+        this.sourceConsentLambda = sourceConsentApiLambda.ingestLambda;
+        this.apiStackLambdaFunctionProps.add(sourceConsentApiLambda.apiProps);
+        for (var itemMethod : List.of(HttpMethod.PUT, HttpMethod.DELETE)) {
+            this.apiStackLambdaFunctionProps.add(ApiLambdaProps.builder()
+                    .from(sourceConsentApiLambda.apiProps)
+                    .httpMethod(itemMethod)
+                    .urlPath(sharedNames.mcp.sourceConsentItemUrlPath)
+                    .build());
+        }
+        mcpSessionsTable.grant(this.sourceConsentLambda, "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem");
+        this.oauthBlobKeySecret.grantRead(this.sourceConsentLambda);
+        SubHashSaltHelper.grantSaltAccess(this.sourceConsentLambda, region, account, props.envName());
+        infof(
+                "Created connected sources Lambda %s",
+                this.sourceConsentLambda.getNode().getId());
+
         Lambda.appStackErrorsAlarm(
                 this,
                 props.envName(),
                 props.resourceNamePrefix(),
                 "mcp",
-                List.of(mcpHttpApiLambda, mcpOauthApiLambda, mcpCodesEntryApiLambda, mcpHmrcGrantApiLambda));
+                List.of(
+                        mcpHttpApiLambda,
+                        mcpOauthApiLambda,
+                        mcpCodesEntryApiLambda,
+                        mcpHmrcGrantApiLambda,
+                        sourceConsentApiLambda));
 
         cfnOutput(this, "McpHttpLambdaArn", this.mcpHttpLambda.getFunctionArn());
         cfnOutput(this, "McpOauthLambdaArn", this.mcpOauthLambda.getFunctionArn());
         cfnOutput(this, "McpCodesEntryLambdaArn", this.mcpCodesEntryLambda.getFunctionArn());
         cfnOutput(this, "McpHmrcGrantLambdaArn", this.mcpHmrcGrantLambda.getFunctionArn());
+        cfnOutput(this, "SourceConsentLambdaArn", this.sourceConsentLambda.getFunctionArn());
         cfnOutput(this, "McpOauthBlobKeySecretArn", this.oauthBlobKeySecret.getSecretArn());
 
         infof(

@@ -588,10 +588,10 @@ describe("bundleEnforcement.js", () => {
         await expect(enforceBundles(defaultOnlyEvent(urlPath))).resolves.toBeDefined();
       });
 
-      test.each(companyBooksRoutes)("%s is refused on prod, where the company books are not listed", async (urlPath) => {
+      test.each(companyBooksRoutes)("%s is allowed on prod, where the company books are listed", async (urlPath) => {
         const event = defaultOnlyEvent(urlPath);
         process.env.ENVIRONMENT_NAME = "prod";
-        await expect(enforceBundles(event)).rejects.toMatchObject({ name: "BundleEntitlementError" });
+        await expect(enforceBundles(event)).resolves.toBeDefined();
       });
 
       test.each([

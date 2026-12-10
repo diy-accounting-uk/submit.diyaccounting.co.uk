@@ -94,6 +94,23 @@ describe("filing pages", () => {
     expect(read("web/public/micro-entity-accounts.html")).not.toContain("test service");
   });
 
+  test("each accounts page says how to correct accounts already filed and links the FAQ entry, and the other pages do not", () => {
+    const help = read("web/public/help.html");
+    expect(help).toContain('data-id="revised-accounts"');
+    for (const file of ["micro-entity-accounts.html", "small-company-accounts.html", "dormant-company-accounts.html"]) {
+      const html = read(join("web/public", file));
+      expect(html, file).toContain('<a href="#correct-accounts-you-have-filed">Correct accounts you have filed</a>');
+      const section = html.split('<h2 id="correct-accounts-you-have-filed">Correct accounts you have filed</h2>')[1]?.split("</div>")[0];
+      expect(section, file).toBeDefined();
+      expect(section.replace(/\s+/g, " "), file).toContain("Open the filing from your receipts and choose Amend.");
+      expect(section, file).toContain("Companies House keeps the original accounts on the register.");
+      expect(section, file).toContain('href="help.html#revised-accounts"');
+    }
+    for (const file of ["vat-return-from-a-spreadsheet.html", "confirmation-statement.html"]) {
+      expect(read(join("web/public", file)), file).not.toContain("correct-accounts-you-have-filed");
+    }
+  });
+
   test("the VAT page offers the free day pass and the accounts pages do not", () => {
     expect(read("web/public/vat-return-from-a-spreadsheet.html")).toContain("gives you 3 submissions");
     expect(read("web/public/micro-entity-accounts.html")).not.toContain("gives you 3 submissions");

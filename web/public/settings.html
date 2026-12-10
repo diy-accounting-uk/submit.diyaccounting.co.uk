@@ -105,6 +105,55 @@
                 Email me once a day with what the companies on my watch list filed at Companies House.
               </p>
             </div>
+
+            <div class="setting-row" id="monthEndAlertsRow" hidden>
+              <label class="setting-switch" for="monthEndAlertsSwitch">
+                <input type="checkbox" role="switch" id="monthEndAlertsSwitch" aria-describedby="monthEndAlertsHint" />
+                <span class="setting-switch-track" aria-hidden="true"></span>
+                <span class="setting-switch-label">Month-end alerts</span>
+              </label>
+              <p class="hint" id="monthEndAlertsHint">
+                Email me on the 5th of each month when a DIYA-GL book saved in my account is not ready to close the month before: a
+                statement still to import, a difference from the bank's balance, or expected lines to make again.
+              </p>
+            </div>
+          </section>
+
+          <section class="settings-group" id="sources" aria-labelledby="sourcesSettingsHeading" hidden>
+            <h2 id="sourcesSettingsHeading">Connected sources</h2>
+            <p class="hint">
+              Connect Stripe or PayPal so that an AI assistant using the DIY Accounting Submit connector can read their records into your
+              DIYA-GL book. The key is checked with Stripe or PayPal, kept sealed with your account and never shown again.
+            </p>
+
+            <div class="setting-row" id="stripeSourceRow">
+              <h3>Stripe</h3>
+              <p class="hint" id="stripeSourceStatus"></p>
+              <form id="stripeSourceForm">
+                <label for="stripeApiKey">Restricted key with read access to balance and balance transactions</label>
+                <input type="password" id="stripeApiKey" name="apiKey" autocomplete="off" spellcheck="false" required />
+                <button type="submit">Connect Stripe</button>
+              </form>
+              <button type="button" id="stripeSourceRemove" hidden>Remove Stripe</button>
+            </div>
+
+            <div class="setting-row" id="paypalSourceRow">
+              <h3>PayPal</h3>
+              <p class="hint" id="paypalSourceStatus"></p>
+              <form id="paypalSourceForm">
+                <label for="paypalClientId">REST app client id</label>
+                <input type="text" id="paypalClientId" name="clientId" autocomplete="off" spellcheck="false" required />
+                <label for="paypalClientSecret">REST app secret</label>
+                <input type="password" id="paypalClientSecret" name="clientSecret" autocomplete="off" spellcheck="false" required />
+                <label for="paypalEnvironment">Environment</label>
+                <select id="paypalEnvironment" name="environment">
+                  <option value="live">Live</option>
+                  <option value="sandbox">Sandbox</option>
+                </select>
+                <button type="submit">Connect PayPal</button>
+              </form>
+              <button type="button" id="paypalSourceRemove" hidden>Remove PayPal</button>
+            </div>
           </section>
         </div>
       </div>
@@ -124,5 +173,6 @@
     <script src="widgets/signed-out-panel.js"></script>
     <script type="module" src="widgets/view-source-link.js"></script>
     <script type="module" src="settings.page.js"></script>
+    <script type="module" src="settings-sources.page.js"></script>
   </body>
 </html>

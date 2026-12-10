@@ -67,11 +67,12 @@ on:
       - '.env.ci'
       - '.env.prod'
       - 'cdk-environment/cdk.json'
-      # The lake account's CDK app
+      # The lake account's CDK app and the one-time copy of the old lake bucket
       - 'cdk-lake/cdk.json'
       - 'infra/main/java/co/uk/diyaccounting/submit/SubmitLake.java'
       - 'infra/main/java/co/uk/diyaccounting/submit/stacks/LakeStack.java'
       - 'infra/main/java/co/uk/diyaccounting/submit/stacks/LakeLogsStack.java'
+      - 'scripts/copy-lake.sh'
       - '.github/actions/get-names/**'
       - '.github/actions/set-origins/**'
       - '.github/workflows/deploy-environment.yml'
@@ -371,8 +372,8 @@ jobs:
 
   # The analytics lake and results buckets live in the lake account when SUBMIT_LAKE_ACCOUNT_ID
   # differs from SUBMIT_ACCOUNT_ID (prod), so S3 data events on them are not billed to the primary
-  # account's GuardDuty. ci keeps the lake in its own account: the job runs there and every step
-  # skips, because a job-level `if` would skip every job that needs it.
+  # account's GuardDuty. ci keeps the lake in its own account: both jobs run there and every step
+  # skips, because a job-level `if` would skip every job that needs them.
   deploy-lake:
     name: 'deploy lake'
     needs:
@@ -435,6 +436,46 @@ jobs:
               --no-notices \
               --outputs-file ../cdk-submit-lake.out/cdk-outputs-lake.json
 
+  # Copies the old lake bucket in the primary account to the new one in the lake account, once:
+  # scripts/copy-lake.sh writes copy-lake/done to the new bucket after the count check, and copies
+  # nothing when that object exists or the old bucket is gone. This workflow runs every day, and a
+  # second sync would copy the old snapshot and compaction state over the new ones.
+  copy-lake:
+    name: 'copy lake'
+    needs:
+      - names
+      - deploy-lake
+    runs-on: ubuntu-24.04
+    environment: ${{ needs.names.outputs.environment-name }}
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      ENVIRONMENT_NAME: ${{ needs.names.outputs.environment-name }}
+      LAKE_IN_OWN_ACCOUNT: ${{ vars.SUBMIT_LAKE_ACCOUNT_ID != vars.SUBMIT_ACCOUNT_ID }}
+      OLD_LAKE_BUCKET: ${{ needs.names.outputs.environment-name }}-env-analytics-lake-${{ vars.SUBMIT_ACCOUNT_ID }}
+      NEW_LAKE_BUCKET: ${{ needs.names.outputs.environment-name }}-env-analytics-lake-${{ vars.SUBMIT_LAKE_ACCOUNT_ID }}
+    steps:
+      - name: "The lake is in the primary account: nothing to copy"
+        if: ${{ env.LAKE_IN_OWN_ACCOUNT != 'true' }}
+        run: echo "SUBMIT_LAKE_ACCOUNT_ID equals SUBMIT_ACCOUNT_ID in ${ENVIRONMENT_NAME}; the lake has not moved."
+
+      - name: Checkout
+        if: ${{ env.LAKE_IN_OWN_ACCOUNT == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Assume the AWS actions and deploy roles
+        if: ${{ env.LAKE_IN_OWN_ACCOUNT == 'true' }}
+        uses: ./.github/actions/aws-role
+        with:
+          actions-role-arn: ${{ vars.SUBMIT_ACTIONS_ROLE_ARN }}
+          deploy-role-arn: ${{ vars.SUBMIT_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Copy the old lake bucket to the lake account, unless copied before or gone
+        if: ${{ env.LAKE_IN_OWN_ACCOUNT == 'true' }}
+        run: scripts/copy-lake.sh "$OLD_LAKE_BUCKET" "$NEW_LAKE_BUCKET"
+
   deploy-analytics:
     name: 'deploy analytics'
     needs:
@@ -443,7 +484,7 @@ jobs:
       - deploy-activity
       - deploy-data
       - deploy-ecr
-      - deploy-lake
+      - copy-lake
     permissions:
       id-token: write
       contents: read

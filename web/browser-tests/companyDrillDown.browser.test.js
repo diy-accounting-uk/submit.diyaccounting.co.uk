@@ -579,12 +579,14 @@ test.describe("Company lookup drill-down", () => {
     expect(apiRequests.some((request) => request.endsWith("/filed-accounts"))).toBe(false);
   });
 
-  test("on prod, where the revision activity is not offered, the accounts come from the filing history", async ({ page }) => {
+  test("on prod, the accounts list reads the filed accounts where the account holds the revision activity", async ({ page }) => {
     const apiRequests = [];
     await serveSite(page, { environmentName: "prod", bundles: ["resident-ltd"], apiRequests });
-    await page.goto(`${BASE}/companies-house/company/00000001/accounts`, { waitUntil: "networkidle" });
-    await expect(page.locator("#drillView")).toContainText("Micro entity", { timeout: 15000 });
-    expect(apiRequests.some((request) => request.endsWith("/filed-accounts"))).toBe(false);
+    await page.goto(`${BASE}/companies-house/company/00000001/accounts/${PREVIOUS_YEAR}-04-30/SIMTX00000001AA2098`, {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator("#drillView")).toContainText("Held by Companies House", { timeout: 15000 });
+    expect(apiRequests.some((request) => request.endsWith("/filed-accounts"))).toBe(true);
   });
 
   test("the Welsh accounting records card says in Welsh that a statement date after today cannot be read", async ({ page }) => {

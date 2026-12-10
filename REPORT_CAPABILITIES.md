@@ -29,6 +29,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SITE-24](#site-24-change-an-account-setting) Change an account setting: use when a signed-in user changes a preference that belongs to the account, such as pass generation, and it must follow them to every browser.
     - [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails: use when an account must get an email before a filing or payment on its due list is due.
     - [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails: use when an account must learn by email what the companies on its watch list filed at Companies House.
+    - [SITE-43](#site-43-send-the-month-end-alert-emails) Send the month-end alert emails: use when an account must learn by email that a saved DIYA-GL book is not ready to close the month before.
     - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event: use when a handler must send the customer an email after a subscription, a filed receipt, or a pass generated or redeemed.
     - [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy: use when a handler records the receipt of a filing that HMRC or Companies House accepted.
     - [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check: use when a customer email template changed and a person or a browser test must see each message as a reader does.
@@ -434,6 +435,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data: use when a new DORA, probe or agent-run view must read GitHub Actions data the dora-row action writes.
     - [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds: use when a new environment needs a monthly cost budget alarm or, in prod, anomaly detection.
     - [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format: use when the management account's billing export must be created or changed for downstream cost copy.
+    - [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once: use when an environment's analytics lake bucket has moved to the lake account and the objects of the old bucket in the primary account must reach the new one, once.
   - [Nightly publish and orchestration](#nightly-publish-and-orchestration-data)
     - [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot: use when the eight one-stop objectives must be precomputed so the dashboard route never queries Athena directly.
     - [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API: use when the operator dashboard page needs its snapshot data over HTTP.
@@ -674,7 +676,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area SITE -->
 - [Authentication and authorization](#authentication-and-authorization-site): [SITE-01](#site-01-sign-customers-in-via-cognito) Sign customers in via Cognito · [SITE-02](#site-02-verify-jwts-at-the-api-gateway) Verify JWTs at the API gateway
-- [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails · [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages · [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list · [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current · [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
+- [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails · [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails · [SITE-43](#site-43-send-the-month-end-alert-emails) Send the month-end alert emails · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages · [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list · [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current · [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
 - [Server and API plumbing](#server-and-api-plumbing-site): [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes) Adapt Lambda handlers to Express routes · [SITE-07](#site-07-format-http-responses-and-errors) Format HTTP responses and errors · [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront) Check that an API request came through CloudFront · [SITE-08](#site-08-bootstrap-the-app-server) Bootstrap the app server · [SITE-09](#site-09-track-and-poll-async-api-requests) Track and poll async API requests
 - [Site pages and content](#site-pages-and-content-site): [SITE-10](#site-10-serve-general-site-pages) Serve general site pages · [SITE-11](#site-11-promote-sibling-products-and-partners) Promote sibling products and partners · [SITE-12](#site-12-map-the-site-structure) Map the site structure · [SITE-22](#site-22-source-and-publish-sourced-tax-facts) Source and publish sourced tax facts · [SITE-36](#site-36-compute-due-dates-from-sourced-rules) Compute due dates from sourced rules · [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs) Build the marketing site data, social images, brand shots and listing packs · [SITE-33](#site-33-check-the-tax-sources-each-week) Check the tax sources each week · [SITE-34](#site-34-check-the-compared-prices-each-month) Check the compared prices each month
 - [Frontend infrastructure](#frontend-infrastructure-site): [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts) Warm backend routes via prefetch scripts · [SITE-14](#site-14-render-page-chrome-and-widgets) Render page chrome and widgets · [SITE-15](#site-15-show-and-persist-cookie-consent) Show and persist cookie consent · [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries) Configure the frontend via TOML and env libraries · [SITE-17](#site-17-trace-and-secure-client-requests) Trace and secure client requests · [SITE-18](#site-18-bootstrap-the-frontend-module-bundle) Bootstrap the frontend module bundle · [SITE-19](#site-19-generate-qr-codes) Generate QR codes · [SITE-23](#site-23-render-a-submission-record-in-the-house-style) Render a submission record in the house style
@@ -718,6 +720,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [SITE-24](#site-24-change-an-account-setting) Change an account setting
 - [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails
 - [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails
+- [SITE-43](#site-43-send-the-month-end-alert-emails) Send the month-end alert emails
 - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event
 - [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy
 - [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check
@@ -799,6 +802,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** app/functions/account/dueListReminders.js, app/functions/account/dueListRefresh.js, app/services/dueListWatched.js, app/data/dynamoDbDueListRepository.js, app/lib/filingDescriptions.js, app/lib/customerEmailTemplates.js, app/functions/account/accountSettingsPut.js, app/unit-tests/functions/dueListReminders.test.js, app/unit-tests/functions/dueListRefresh.test.js, app/unit-tests/services/dueListWatched.test.js, app/unit-tests/lib/filingDescriptions.test.js
 - **Keywords:** watch alerts, watched company, filing history, company filed, watchAlerts, alert email, seen filing
 - **Related:** SITE-24, SITE-41
+
+#### SITE-43 Send the month-end alert emails
+
+- **Use when:** an account must learn by email that a saved DIYA-GL book is not ready to close the month before.
+- **Does:** runMonthEndAlerts reads every account whose month-end check is due from the due list's job index. For an account whose monthEndAlerts setting is on, it reads the latest version of each saved DIYA-GL book whose period holds the month, runs diya-gl's monthEndStatus on it, and sends one month-end-status email listing what is in the way in each book that is not ready. It moves each account's check to the next run day; an account whose setting is off is taken off the job.
+- **Run:** daily at 07:00 UTC by the monthEndAlerts Lambda's schedule rule in AccountStack.java; `import { runMonthEndAlerts } from "app/functions/account/monthEndAlerts.js"`
+- **Entry:** `app/functions/account/monthEndAlerts.js:runMonthEndAlerts`; `app/lib/monthEndRunDates.js:nextMonthEndRunOn`
+- **Files:** app/functions/account/monthEndAlerts.js, app/lib/monthEndRunDates.js, app/data/dynamoDbDueListRepository.js, app/data/s3DiyaGlRepository.js, app/lib/customerEmailTemplates.js, app/lib/accountSettings.js, app/functions/account/accountSettingsPut.js, web/public/settings.page.js, infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java, app/unit-tests/functions/monthEndAlerts.test.js, app/unit-tests/lib/monthEndRunDates.test.js
+- **Keywords:** month end, month-end checks, statement missing, reconciliation difference, provisional lines, monthEndAlerts, alert email, saved book, daily job
+- **Related:** SITE-24, SITE-41, BILL-23
 
 #### SITE-27 Email the customer after a key event
 
@@ -2375,21 +2388,21 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### BILL-17 Upload a diya-gl book
 
 - **Use when:** a ledger package must be validated and stored as a versioned diya-gl book.
-- **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning.
+- **Does:** The diyaGlPut.js ingestHandler validates a ledger package's product id and provenance fields. It uses zipMembers.js's isDiyaGlPackage to check the upload is a well-formed zip carrying the expected members. It checks the caller's retention entitlement, then writes the book and metadata to S3 with versioning. A body carrying diya-gl's versions file in versionsFile (from `diya-gl history import` of a git repository or a .diya-gl-history/ folder) starts a new book from it: each version is checked as a valid book and saved in order as versions 1 to n with its time, author and message; app/functions/diyaGl/diyaGlDownloadGet.js's diya-gl-history format writes the file back out.
 - **Run:** `PUT /api/v1/diya-gl/books/:bookId`
 - **Entry:** `app/functions/diyaGl/diyaGlPut.js:ingestHandler`; `app/lib/zipMembers.js:isDiyaGlPackage`
-- **Files:** app/functions/diyaGl/diyaGlPut.js, app/unit-tests/functions/diyaGlPut.test.js, app/lib/zipMembers.js, app/unit-tests/lib/zipMembers.test.js, app/lib/diyaGlCors.js, app/unit-tests/functions/diyaGlCorsHeaders.test.js
-- **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, retention
+- **Files:** app/functions/diyaGl/diyaGlPut.js, app/unit-tests/functions/diyaGlPut.test.js, app/lib/bookHistory.js, app/unit-tests/functions/diyaGlHistory.test.js, app/lib/zipMembers.js, app/unit-tests/lib/zipMembers.test.js, app/lib/diyaGlCors.js, app/unit-tests/functions/diyaGlCorsHeaders.test.js
+- **Keywords:** diya-gl, ledger book, upload book, zip package, isDiyaGlPackage, versioning, retention, versions file, portable history, git, .diya-gl-history
 - **Related:** BILL-18, BILL-22, BILL-23, SS-27
 
 #### BILL-18 Delete a diya-gl book
 
 - **Use when:** a ledger book must be removed from S3 after authorisation and ownership checks.
-- **Does:** The diyaGlDelete.js ingestHandler deletes a ledger book from S3 via deleteBook, after authorisation and ownership checks.
-- **Run:** `DELETE /api/v1/diya-gl/books/:bookId`
+- **Does:** The diyaGlDelete.js ingestHandler deletes a ledger book from S3 via deleteBook, after authorisation and ownership checks. A book the law still asks the business to keep is refused with 409 early-delete, its keep-until date and the words to show, until the call repeats with confirm=early.
+- **Run:** `DELETE /api/v1/diya-gl/books/:bookId[?confirm=early]`
 - **Entry:** `app/functions/diyaGl/diyaGlDelete.js:ingestHandler`; `app/data/s3DiyaGlRepository.js:deleteBook`
-- **Files:** app/functions/diyaGl/diyaGlDelete.js, app/unit-tests/functions/diyaGlDelete.test.js
-- **Keywords:** diya-gl, ledger book, delete book, deleteBook, ownership check
+- **Files:** app/functions/diyaGl/diyaGlDelete.js, app/services/bookRetention.js, app/unit-tests/functions/diyaGlDelete.test.js
+- **Keywords:** diya-gl, ledger book, delete book, deleteBook, ownership check, keep until, retention, early delete
 - **Related:** BILL-17, BILL-21
 
 #### BILL-19 List a user's diya-gl books
@@ -4748,7 +4761,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area DATA -->
 - [Lake ingestion](#lake-ingestion-data): [DATA-01](#data-01-publish-activity-events-to-the-bus) Publish activity events to the bus · [DATA-02](#data-02-transform-activity-events-into-lake-rows) Transform activity events into lake rows · [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows) Transform alarm state changes into lake rows · [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake) Stream DynamoDB table changes into the lake · [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables) Pull GA4 daily BigQuery aggregate tables · [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export) Pull GA4 reports and BigQuery event export · [DATA-07](#data-07-pull-github-operator-effort-data) Pull GitHub operator-effort data · [DATA-08](#data-08-copy-the-aws-focus-cost-export) Copy the AWS FOCUS cost export · [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake · [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake · [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake
-- [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data): [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views · [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks · [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events · [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day) Refresh the AI vendors' published address ranges in the lake each day · [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup · [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena · [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard · [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data · [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds · [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format
+- [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data): [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views · [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks · [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events · [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day) Refresh the AI vendors' published address ranges in the lake each day · [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup · [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena · [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard · [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data · [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds · [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format · [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once
 - [Nightly publish and orchestration](#nightly-publish-and-orchestration-data): [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot · [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API · [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard) Capture AWS console figures as images for the operator dashboard · [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators) Serve a captured AWS console image to operators · [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator) Read one receipt or bundle record by key for the operator · [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing) Publish the nightly raw export for indexing · [DATA-21](#data-21-publish-nightly-business-metrics-to-cloudwatch) Publish nightly business metrics to CloudWatch · [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow) Orchestrate the nightly ingestion workflow · [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch) Replay one analytics nightly by dispatch
 - [Site-side analytics and RUM](#site-side-analytics-and-rum-data): [DATA-23](#data-23-classify-visitor-kind-as-human-bot-or-synthetic) Classify visitor kind as human, bot or synthetic · [DATA-24](#data-24-load-ga4-analytics-on-site-pages) Load GA4 analytics on site pages · [DATA-25](#data-25-configure-and-gate-cloudwatch-rum) Configure and gate CloudWatch RUM · [DATA-26](#data-26-render-the-operator-objectives-dashboard) Render the operator objectives dashboard
 - [SQL views](#sql-views-data): [DATA-27](#data-27-sql-views-activity-and-traffic) SQL views: activity and traffic · [DATA-68](#data-68-sql-view-campaign-results-by-place) SQL view: campaign results by place · [DATA-28](#data-28-sql-views-revenue-and-subscription) SQL views: revenue and subscription · [DATA-29](#data-29-sql-views-submission-and-compliance) SQL views: submission and compliance · [DATA-30](#data-30-sql-views-cost) SQL views: cost · [DATA-31](#data-31-sql-views-dora-and-operations) SQL views: DORA and operations
@@ -4896,6 +4909,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data
 - [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds
 - [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format
+- [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once
 <!-- /generated:group lake-infrastructure-quality-and-cost-data -->
 
 #### DATA-10 Create or replace Athena business views
@@ -4996,6 +5010,15 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** infra/main/java/co/uk/diyaccounting/submit/SubmitCostReporting.java, infra/test/java/co/uk/diyaccounting/submit/SubmitCostReportingTest.java, infra/main/java/co/uk/diyaccounting/submit/stacks/CostExportStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CostExportStackTest.java
 - **Keywords:** focus format, bcmdataexports, management account, standalone cdk app, cost export bucket, cost-copy role
 - **Related:** DATA-08
+
+#### DATA-79 Copy the analytics lake into the lake account once
+
+- **Use when:** an environment's analytics lake bucket has moved to the lake account and the objects of the old bucket in the primary account must reach the new one, once.
+- **Does:** copy-lake.sh copies every object of the old lake bucket to the new one with `aws s3 sync`, compacted/ included, since no rule re-creates it. It counts the old bucket's objects before the copy and the new bucket's after it, and fails when the new count is lower. Then it writes `copy-lake/done` to the new bucket. A later run that finds that object, or finds no old bucket, copies nothing, so a second sync never puts an old snapshot or compaction state over a newer one.
+- **Run:** `scripts/copy-lake.sh <old-bucket> <new-bucket>`; called by the `copy lake` job of `deploy-environment.yml`
+- **Entry:** `scripts/copy-lake.sh`
+- **Files:** scripts/copy-lake.sh, app/unit-tests/scripts/copyLake.test.js, .github/workflows/deploy-environment.yml
+- **Keywords:** lake account, copy lake, s3 sync, one-time copy, analytics lake, done marker, object count
 
 ### Nightly publish and orchestration (DATA)
 
@@ -5750,7 +5773,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### MCP-29 Answer help questions and the DIYA-GL book format from the hosted connector
 
 - **Use when:** an assistant needs Submit's own help on a step, a diya-gl knowledge base article, the shape of a DIYA-GL book, or a CT600 box.
-- **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections and the diya-gl knowledge base's articles against a question and answers each match's title, a two-line summary and its public address. bookFormat answers the DIYA-GL book's two files and their fields, or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
+- **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections, the diya-gl knowledge base's articles and the DIYA-GL book format's specification sections against a question and answers each match's title, a two-line summary and its public address. bookFormat answers the DIYA-GL book's files, their fields and the tables inside them (the import log, provisional lines, documents, the history and the partners register), or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
 - **Run:** `npm run build:mcp-help-index` (rebuild the index); `npm run build:mcp-help-index -- --fetch` (read the published knowledge base again)
 - **Entry:** `mcp/lib/help-tools.js:findHelp`; `mcp/lib/help-tools.js:bookFormat`; `scripts/build-mcp-help-index.mjs:buildHelpIndex`
 - **Files:** mcp/lib/help-tools.js, mcp/lib/help-index.json, scripts/build-mcp-help-index.mjs, mcp/test/help-tools.test.js, app/unit-tests/scripts/buildMcpHelpIndex.test.js
@@ -7410,6 +7433,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 ## Keywords
 
 <!-- generated:keywords -->
+- .diya-gl-history: [BILL-17](#bill-17-upload-a-diya-gl-book)
 - 14-day window: [HMRC-38](#hmrc-38-check-readiness-for-the-itsa-recognition-email)
 - 202 accepted: [SITE-09](#site-09-track-and-poll-async-api-requests)
 - 202 poll: [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api)
@@ -7520,7 +7544,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - alarm_state_changes: [DATA-11](#data-11-run-glue-data-quality-checks)
 - alarms table: [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard)
 - alarms view: [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows)
-- alert email: [SITE-42](#site-42-send-the-watched-company-alert-emails)
+- alert email: [SITE-42](#site-42-send-the-watched-company-alert-emails), [SITE-43](#site-43-send-the-month-end-alert-emails)
 - alert routing: [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms)
 - alert thresholds: [DATA-41](#data-41-assert-gcp-billing-budget-and-stray-project)
 - alert topic: [OPS-119](#ops-119-provision-the-ops-stack)
@@ -7540,7 +7564,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - amended accounts: [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house)
 - amount owed: [HMRC-04](#hmrc-04-retrieve-vat-liabilities)
 - analytics event: [SITE-04](#site-04-track-visits-via-session-beacon)
-- analytics lake: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
+- analytics lake: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup), [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - analytics nightly missed: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
 - analytics-pull: [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing)
 - analytics_storage: [SITE-15](#site-15-show-and-persist-cookie-consent)
@@ -8075,6 +8099,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - copilot instructions: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
 - copilot review: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
 - copilot workspace setup: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
+- copy lake: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - copyright header: [DEV-20](#dev-20-check-spdx-licence-headers)
 - corporation tax: [SITE-22](#site-22-source-and-publish-sourced-tax-facts), [CH-15](#ch-15-file-a-company-tax-return-with-hmrc), [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets), [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live), [SS-04](#ss-04-apply-book-edits-and-derivations)
 - corporation tax payment date: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
@@ -8171,7 +8196,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - daily cap: [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths)
 - daily check: [OPS-48](#ops-48-verify-backup-health-daily)
 - daily cron: [SS-41](#ss-41-run-the-scheduled-dependency-and-tax-data-update-workflow)
-- daily job: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
+- daily job: [SITE-41](#site-41-send-the-due-lists-reminder-emails), [SITE-43](#site-43-send-the-month-end-alert-emails)
 - daily sitemap: [OPS-163](#ops-163-submit-the-declared-sitemaps-to-search-console-daily)
 - dark mode: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - dashboard: [HMRC-09](#hmrc-09-retrieve-itsa-business-details)
@@ -8348,6 +8373,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - donate template: [SS-22](#ss-22-take-stripe-and-paypal-donations)
 - donation: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - donation_prompt: [SS-33](#ss-33-send-diya-gl-ga4-events)
+- done marker: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - donor: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - donors who submit: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - dora: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
@@ -8395,6 +8421,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - dynamodb streams: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - dynamodb tables: [OPS-113](#ops-113-provision-the-dynamodb-and-s3-data-stack), [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments)
 - dynamodb ttl: [SITE-09](#site-09-track-and-poll-async-api-requests)
+- early delete: [BILL-18](#bill-18-delete-a-diya-gl-book)
 - earnings: [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals)
 - ecommerce events: [SS-32](#ss-32-send-ga4-ecommerce-and-download-events)
 - ecr push: [OPS-156](#ops-156-build-an-environment-image-and-deploy-one-environment-stack)
@@ -8650,6 +8677,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - getstatusack: [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending)
 - getsubmissionstatus: [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending)
 - ghcr image: [SS-20](#ss-20-publish-diya-gl-to-npm-ghcr-and-the-homebrew-tap)
+- git: [BILL-17](#bill-17-upload-a-diya-gl-book)
 - git-common-dir: [DATA-50](#data-50-resolve-finance-staging-directory-paths)
 - github actions: [OPS-134](#ops-134-monitor-github-actions-ci-from-the-cli)
 - github actions runs: [DATA-07](#data-07-pull-github-operator-effort-data)
@@ -8942,6 +8970,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - jwt: [SITE-02](#site-02-verify-jwts-at-the-api-gateway)
 - kb-search: [SS-23](#ss-23-serve-knowledge-base-article-and-community-content)
 - keep it green: [SS-50](#ss-50-watch-github-ci-to-green)
+- keep until: [BILL-18](#bill-18-delete-a-diya-gl-book)
 - keepalive: [OPS-13](#ops-13-auto-destroy-stale-ci-deployments)
 - key age: [OPS-165](#ops-165-check-every-secret-against-its-rotation-schedule)
 - key events: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables), [DATA-38](#data-38-sync-ga4-properties-streams-and-key-events)
@@ -8959,6 +8988,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - knowledge base: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector), [SS-23](#ss-23-serve-knowledge-base-article-and-community-content)
 - kpi review: [DEV-55](#dev-55-review-the-operator-dashboard)
 - kyc: [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect)
+- lake account: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - lake bucket: [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
 - lake keys: [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds)
 - lambda: [CH-14](#ch-14-provision-the-companies-house-cdk-stack)
@@ -9165,6 +9195,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - module index: [DEV-21](#dev-21-verify-module-wiring-and-repository-shape)
 - monitor: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator)
 - monitor tool: [DEV-31](#dev-31-watch-github-ci-to-green)
+- month end: [SITE-43](#site-43-send-the-month-end-alert-emails)
+- month-end checks: [SITE-43](#site-43-send-the-month-end-alert-emails)
+- monthendalerts: [SITE-43](#site-43-send-the-month-end-alert-emails)
 - monthly budget: [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds)
 - monthly check: [SITE-34](#site-34-check-the-compared-prices-each-month), [OPS-212](#ops-212-check-the-listing-register-against-the-bundle-catalogue-monthly)
 - monthly feedback email: [HMRC-26](#hmrc-26-monitor-hmrc-fraud-prevention-header-compliance)
@@ -9258,6 +9291,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - oauth facade: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
 - oauth state: [SITE-17](#site-17-trace-and-secure-client-requests)
 - oauth.toml: [DATA-44](#data-44-assert-google-oauth-client-configuration)
+- object count: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - object expiration: [OPS-128](#ops-128-generate-s3-lifecycle-rules-for-storage-tiering)
 - objectives report: [DEV-55](#dev-55-review-the-operator-dashboard)
 - obligation formatting: [HMRC-28](#hmrc-28-format-and-match-hmrc-obligations)
@@ -9283,6 +9317,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - one pull request: [DEV-64](#dev-64-define-a-wave-set-for-local-delivery)
 - one-stop dashboard: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - one-stop objectives: [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot), [DATA-26](#data-26-render-the-operator-objectives-dashboard)
+- one-time copy: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - open work: [DEV-27](#dev-27-render-the-open-work-board), [SS-46](#ss-46-render-the-spreadsheets-work-board)
 - open_book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - openapi 3.0.3: [DEV-13](#dev-13-generate-the-openapi-spec-from-cdk-route-definitions)
@@ -9476,6 +9511,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - pool: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
 - popularity: [MCP-28](#mcp-28-record-where-claudes-connector-directory-shows-us-for-each-search-term)
 - populatedmap: [OPS-126](#ops-126-provide-config-composition-helpers-for-cdk-code)
+- portable history: [BILL-17](#bill-17-upload-a-diya-gl-book)
 - portal lambda: [BILL-37](#bill-37-cdk-billing-app-stack)
 - post-deploy: [BILL-40](#bill-40-migrate-the-hashed-sub-salt), [OPS-16](#ops-16-run-dynamodb-data-migrations)
 - post-deploy recording: [OPS-52](#ops-52-auto-record-demo-videos-on-prod-deploy)
@@ -9557,6 +9593,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - property income allowance: [HMRC-15](#hmrc-15-submit-and-manage-the-uk-property-annual-summary)
 - protected resource: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
 - provision test user: [OPS-68](#ops-68-provision-and-assume-roles-for-test-user-provisioning)
+- provisional lines: [SITE-43](#site-43-send-the-month-end-alert-emails)
 - provisioned concurrency: [BILL-38](#bill-38-cdk-billing-webhook-stack)
 - proxy behaviour: [OPS-161](#ops-161-run-the-simulator-proxy-and-exploratory-crawl-behaviour-tests-in-ci)
 - proxy secrets: [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets)
@@ -9636,6 +9673,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - reconcile stripe: [MCP-13](#mcp-13-import-stripe-transaction-and-payout-lines)
 - reconciliation: [CH-18](#ch-18-judge-a-companies-house-review-as-the-xml-team-would), [DATA-48](#data-48-stage-paypal-transactions-for-reconciliation), [MCP-10](#mcp-10-import-a-natwest-bank-statement-into-diya-gl-lines), [SS-11](#ss-11-reconcile-generated-packages-against-expected-figures)
 - reconciliation alarm: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
+- reconciliation difference: [SITE-43](#site-43-send-the-month-end-alert-emails)
 - reconciliation pages: [SS-17](#ss-17-build-reconciliation-pages-and-record-releases)
 - reconsent: [OPS-183](#ops-183-replace-a-google-refresh-token-or-oauth-client-without-a-gap)
 - record by key: [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator)
@@ -9738,7 +9776,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - resume: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now), [DEV-70](#dev-70-take-over-the-session-handover-file)
 - resume work: [DEV-36](#dev-36-resume-normal-work-from-cool-down), [SS-55](#ss-55-resume-normal-work-from-cool-down)
 - retag: [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle)
-- retention: [BILL-17](#bill-17-upload-a-diya-gl-book), [BILL-22](#bill-22-check-diya-gl-retention-entitlement), [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
+- retention: [BILL-17](#bill-17-upload-a-diya-gl-book), [BILL-18](#bill-18-delete-a-diya-gl-book), [BILL-22](#bill-22-check-diya-gl-retention-entitlement), [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - retention days: [OPS-125](#ops-125-name-and-tag-cdk-resources-consistently)
 - retest: [CH-18](#ch-18-judge-a-companies-house-review-as-the-xml-team-would)
 - retire.js: [SS-45](#ss-45-run-compliance-checks)
@@ -9815,7 +9853,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - s3 listing: [BILL-19](#bill-19-list-a-users-diya-gl-books)
 - s3 repository: [BILL-23](#bill-23-store-diya-gl-books-in-s3)
 - s3 retrieval: [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book)
-- s3 sync: [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3), [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing), [SS-09](#ss-09-build-package-zips-and-the-catalogue)
+- s3 sync: [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3), [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once), [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing), [SS-09](#ss-09-build-package-zips-and-the-catalogue)
 - sa103: [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures)
 - sa103 mapping: [SS-07](#ss-07-publish-the-diya-gl-format-specification-page)
 - safe logger: [OPS-86](#ops-86-provide-structured-pii-redacting-logging)
@@ -9838,6 +9876,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - save book: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - save_book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - save_workbook: [SS-06](#ss-06-serve-the-diya-gl-mcp-server)
+- saved book: [SITE-43](#site-43-send-the-month-end-alert-emails)
 - savework book: [SS-16](#ss-16-write-workbooks-from-diya-gl-data)
 - savings: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - savings interest: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
@@ -10075,6 +10114,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - state benefits: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - state machine execution: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
 - statement: [MCP-16](#mcp-16-parse-paypal-statements-into-diya-gl-lines)
+- statement missing: [SITE-43](#site-43-send-the-month-end-alert-emails)
 - statement table: [SITE-23](#site-23-render-a-submission-record-in-the-house-style)
 - static analysis: [OPS-30](#ops-30-run-codeql-security-scanning), [SS-40](#ss-40-run-codeql-scanning)
 - static content: [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html)
@@ -10418,6 +10458,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - version roll: [SS-20](#ss-20-publish-diya-gl-to-npm-ghcr-and-the-homebrew-tap)
 - versioned fetch: [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book)
 - versioning: [BILL-17](#bill-17-upload-a-diya-gl-book)
+- versions file: [BILL-17](#bill-17-upload-a-diya-gl-book)
 - video artefacts: [OPS-92](#ops-92-redact-secrets-from-video-artefacts)
 - video capture: [OPS-52](#ops-52-auto-record-demo-videos-on-prod-deploy), [OPS-88](#ops-88-orchestrate-demo-video-recording-journeys), [DEV-40](#dev-40-record-a-product-demo-video)
 - video embed check: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)

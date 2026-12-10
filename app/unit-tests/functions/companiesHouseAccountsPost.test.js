@@ -137,6 +137,7 @@ import {
   readRegisteredOffice,
   readAccountantsReport,
   extractAndValidateAccountsParameters,
+  approvalDateProblems,
 } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -955,12 +956,11 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
       expect(await pendingData()).not.toHaveProperty("amended");
     });
 
-    test("refuses a revision on prod, where revised accounts are not offered, and sends nothing", async () => {
+    test("files a revision on prod, marked as amended", async () => {
       process.env.ENVIRONMENT_NAME = "prod";
       const response = await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ revision: REVISION }) }));
-      expect(response.statusCode).toBe(403);
-      expect(parseResponseBody(response)).toMatchObject({ code: "ACTIVITY_ENVIRONMENT_RESTRICTED", activityId: "file-revised-accounts" });
-      expect(mockPostToGateway).not.toHaveBeenCalled();
+      expect(response.statusCode).toBe(201);
+      expect(await pendingData()).toMatchObject({ amended: true });
     });
 
     test("files an original on prod", async () => {
@@ -969,19 +969,14 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
       expect(response.statusCode).toBe(201);
     });
 
-    test("refuses a revision on prod from a preview request with a synthetic HMRC account, while the accounts go to the live gateway", async () => {
+    test("answers a revision on prod from a preview request with a synthetic HMRC account as it answers an original, where the accounts go to the live gateway", async () => {
       process.env.ENVIRONMENT_NAME = "prod";
       delete process.env.COMPANIES_HOUSE_GATEWAY_TEST;
       process.env.COMPANIES_HOUSE_FILING_BASE_URI = "https://api.company-information.service.gov.uk";
-      const response = await companiesHouseAccountsPostHandler(
-        buildEvent({
-          body: buildAccountsBody({ revision: REVISION }),
-          headers: { "x-preview-features": "on", "hmrcAccount": "synthetic" },
-        }),
-      );
-      expect(response.statusCode).toBe(403);
-      expect(parseResponseBody(response)).toMatchObject({ code: "ACTIVITY_ENVIRONMENT_RESTRICTED", activityId: "file-revised-accounts" });
-      expect(mockPostToGateway).not.toHaveBeenCalled();
+      const headers = { "x-preview-features": "on", "hmrcAccount": "synthetic" };
+      const original = await companiesHouseAccountsPostHandler(buildEvent({ headers }));
+      const revision = await companiesHouseAccountsPostHandler(buildEvent({ body: buildAccountsBody({ revision: REVISION }), headers }));
+      expect(revision.statusCode).toBe(original.statusCode);
     });
 
     test("files a revision from a preview request where the accounts go to the Companies House test service", async () => {
@@ -1309,6 +1304,39 @@ describe("companiesHouseAccountsPost ingestHandler", () => {
         buildEvent({ body: buildAccountsBody({ director: { name: "Jo Director", dateApproved: today } }) }),
       );
       expect(response.statusCode).toBe(201);
+    });
+
+    test("refuses accounts approved before the period they cover ends, and sends nothing", async () => {
+      const response = await companiesHouseAccountsPostHandler(
+        buildEvent({ body: buildAccountsBody({ director: { name: "Jo Director", dateApproved: "2025-12-30" } }) }),
+      );
+      expect(response.statusCode).toBe(400);
+      expect(JSON.stringify(parseResponseBody(response))).toContain(
+        "The date approved, 2025-12-30, is before the period ends on 2025-12-31. The directors approve the accounts after the period ends.",
+      );
+      expect(mockPostToGateway).not.toHaveBeenCalled();
+    });
+
+    test("files accounts approved on the day the period ends", async () => {
+      const response = await companiesHouseAccountsPostHandler(
+        buildEvent({ body: buildAccountsBody({ director: { name: "Jo Director", dateApproved: "2025-12-31" } }) }),
+      );
+      expect(response.statusCode).toBe(201);
+    });
+  });
+
+  describe("a period that has not ended", () => {
+    test("refuses micro-entity and small company accounts for a period that ends after today, and sends nothing", async () => {
+      for (const build of [buildAccountsBody, buildSmallCompanyBody]) {
+        const response = await companiesHouseAccountsPostHandler(
+          buildEvent({ body: build({ periodStart: "2098-01-01", periodEnd: "2098-12-31" }) }),
+        );
+        expect(response.statusCode).toBe(400);
+        expect(JSON.stringify(parseResponseBody(response))).toContain(
+          "The period ends on 2098-12-31, after today. Companies House takes accounts only for a period that has ended, so file them after that date.",
+        );
+      }
+      expect(mockPostToGateway).not.toHaveBeenCalled();
     });
   });
 
@@ -1975,5 +2003,43 @@ describe("the advance to the director of a micro-entity accounts request", () =>
     expect(accountsOf({ directorsAdvances: [{ ...ADVANCE, terms: "" }] }).errors).toEqual([
       "directorsAdvances[0].terms is required: state the interest rate and the main conditions",
     ]);
+  });
+});
+
+describe("approvalDateProblems", () => {
+  const today = new Date("2026-06-15T12:00:00Z");
+
+  test("finds nothing for an approval on or before today and after the period end", () => {
+    expect(approvalDateProblems("2026-03-01", "2025-12-31", today)).toEqual([]);
+    expect(approvalDateProblems("2026-06-15", "2025-12-31", today)).toEqual([]);
+  });
+
+  test("refuses a missing or malformed approval date", () => {
+    expect(approvalDateProblems(undefined, "2025-12-31", today)).toEqual(["Invalid or missing director.dateApproved - must be YYYY-MM-DD"]);
+    expect(approvalDateProblems("15/03/2026", "2025-12-31", today)).toEqual([
+      "Invalid or missing director.dateApproved - must be YYYY-MM-DD",
+    ]);
+  });
+
+  test("refuses an approval after today before checking it against the period end", () => {
+    const problems = approvalDateProblems("2026-07-01", "2025-12-31", today);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("2026-07-01");
+  });
+
+  test("refuses an approval before the period ends", () => {
+    expect(approvalDateProblems("2025-12-30", "2025-12-31", today)).toEqual([
+      "The date approved, 2025-12-30, is before the period ends on 2025-12-31. The directors approve the accounts after the period ends.",
+    ]);
+  });
+
+  test("refuses a period that ends after today, alongside a problem with the approval date", () => {
+    const problems = approvalDateProblems(undefined, "2026-12-31", today);
+    expect(problems).toHaveLength(2);
+    expect(problems[1]).toContain("2026-12-31");
+  });
+
+  test("leaves a malformed period end to the period checks", () => {
+    expect(approvalDateProblems("2026-03-01", "31/12/2025", today)).toEqual([]);
   });
 });

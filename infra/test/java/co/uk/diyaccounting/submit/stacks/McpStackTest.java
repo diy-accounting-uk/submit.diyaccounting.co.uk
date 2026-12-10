@@ -60,18 +60,34 @@ class McpStackTest {
     }
 
     @Test
-    void stackWiresFiveApiLambdasAndCreatesNoSecret() {
+    void connectedSourcesRoutesGoToApiStackAndNeverToTheRoutesStack() {
+        McpStack stack = synthMcpStack();
+
+        assertEquals(
+                List.of("GET /api/v1/sources", "PUT /api/v1/sources/{source}", "DELETE /api/v1/sources/{source}"),
+                stack.apiStackLambdaFunctionProps.stream()
+                        .map(props -> props.httpMethod() + " " + props.urlPath())
+                        .toList());
+        for (var props : stack.apiStackLambdaFunctionProps) {
+            assertTrue(props.jwtAuthorizer());
+            assertFalse(stack.lambdaFunctionProps.contains(props));
+        }
+    }
+
+    @Test
+    void stackWiresSixApiLambdasAndCreatesNoSecret() {
         McpStack stack = synthMcpStack();
         Template template = Template.fromStack(stack);
 
-        template.resourceCountIs("AWS::Lambda::Function", 5);
+        template.resourceCountIs("AWS::Lambda::Function", 6);
         template.resourceCountIs("AWS::SecretsManager::Secret", 0);
         for (String functionName : List.of(
                 stack.mcpHttpLambdaProps.ingestFunctionName(),
                 stack.mcpOauthLambdaProps.ingestFunctionName(),
                 stack.mcpCodesEntryLambdaProps.ingestFunctionName(),
                 stack.mcpHarnessCallLambdaProps.ingestFunctionName(),
-                stack.mcpHmrcGrantLambdaProps.ingestFunctionName())) {
+                stack.mcpHmrcGrantLambdaProps.ingestFunctionName(),
+                stack.apiStackLambdaFunctionProps.get(0).ingestFunctionName())) {
             template.hasResourceProperties(
                     "AWS::Lambda::Function", Match.objectLike(Map.of("FunctionName", functionName)));
         }

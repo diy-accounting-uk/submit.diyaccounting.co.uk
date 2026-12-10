@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
@@ -13,6 +14,7 @@ import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames, REVIEWER_GROUP } 
 import { z } from "zod";
 
 import {
+  HOSTED_STATEMENT_FORMATS,
   HOSTED_WRITE_OVERRIDES,
   HOSTED_WRITE_TOOL_NAMES,
   LINE_EDIT_TOOL_NAMES,
@@ -20,7 +22,10 @@ import {
   STALE_BOOK_MESSAGE,
 } from "../lib/hosted-write-tools.js";
 import { createServer } from "../lib/server.js";
+import JSZip from "jszip";
 import { fakeBookStore } from "./helpers/fake-book-store.js";
+
+const HISTORY_TOOL = DIYA_GL_TOOLS.history;
 
 const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
 const BASE = "https://ci.submit.diyaccounting.co.uk";
@@ -107,6 +112,7 @@ describe("the hosted write tools", () => {
       "set_dividend",
       "set_members",
       "set_charges",
+      "set_partners",
       "set_statement_balance",
     ]);
     expect(HOSTED_TOOL_NAMES).not.toContain("edit_lines");
@@ -143,8 +149,12 @@ describe("the hosted write tools", () => {
       ["accountMainID", "employeeID", "employeeNI", "grossPay", "incomeTax", "postingDate"].sort(),
     );
     expect(Object.keys(listed.add_payroll_line.properties)).not.toContain("netPay");
-    expect(listed.remove_line.required).toEqual(["entryNumber"]);
+    expect(listed.remove_line.required).toEqual(["entryNumber", "reason"]);
     expect(listed.set_members.properties.members.items.required.sort()).toEqual(["memberID", "name", "shares"]);
+    expect(listed.import_statement.required).toEqual(["bankAccountID"]);
+    for (const [name, schema] of Object.entries(listed)) {
+      for (const key of Object.keys(schema.properties ?? {})) expect(key, name).toMatch(/^[a-zA-Z0-9_.-]{1,64}$/);
+    }
   });
 
   it("add_sale_line saves once with the open version's etag under its own name and answers the moved figures, never the lines", async () => {
@@ -243,16 +253,29 @@ describe("the hosted write tools", () => {
     expect(store.fetch).not.toHaveBeenCalled();
   });
 
-  it("remove_line removes the line and saves the book under its own name", async () => {
+  it("remove_line reverses a posted line with the reason and saves the book under its own name", async () => {
     const session = await openSavedBook(store);
     await addSale(session);
     const before = session.lines.length;
     store.calls.length = 0;
 
-    await HOSTED_WRITE_OVERRIDES.remove_line.handler(session, { entryNumber: "TXN-9001" });
+    await HOSTED_WRITE_OVERRIDES.remove_line.handler(session, { entryNumber: "TXN-9001", reason: "Sale entered twice" });
 
-    expect(session.lines).toHaveLength(before - 1);
+    expect(session.lines).toHaveLength(before + 1);
+    expect(session.lines.find((line) => line.entryNumber === "TXN-9001")).toBeDefined();
+    expect(JSON.stringify(session.book)).toContain("Sale entered twice");
     expect(store.calls.find((call) => call.method === "PUT").body.change).toEqual({ tool: "remove_line", editCount: 1 });
+  });
+
+  it("remove_line without a reason is refused with the engine's message and saves nothing", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session);
+    store.calls.length = 0;
+
+    await expect(HOSTED_WRITE_OVERRIDES.remove_line.handler(session, { entryNumber: "TXN-9001" })).rejects.toThrow(
+      /removeLine needs a reason for removing the line/,
+    );
+    expect(store.calls.find((call) => call.method === "PUT")).toBeUndefined();
   });
 
   const ACCRUAL = {
@@ -326,6 +349,50 @@ describe("the hosted write tools", () => {
 
     expect(session.book.dividends).toEqual([{ boardMeetingDate: "2025-06-30", amount: 5000 }]);
     expect(store.calls.find((call) => call.method === "PUT").body.change).toEqual({ tool: "set_dividend", editCount: 1 });
+  });
+
+  async function openSavedPartnershipBook() {
+    const session = createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
+    await openBook(session, { path: join(FIXTURES, "brickwork-pro-se-vat") });
+    session.book.entityInformation["diya-gl:businessStructure"] = "partnership";
+    await saveBook(session, { cloud: true, bookId: "11111111-2222-4333-8444-555555555555", newBook: true });
+    store.calls.length = 0;
+    store.fetch.mockClear();
+    return session;
+  }
+
+  const PARTNERS = [
+    { partnerID: "P1", name: "Alex Mason", profitShare: 60, salary: 10000, capitalOpening: 5000 },
+    { partnerID: "P2", name: "Sam Mason", profitShare: 40, interestOnCapitalRate: 5, currentOpening: -250 },
+  ];
+
+  it("set_partners replaces a partnership's partners register and saves the book under its own name", async () => {
+    const session = await openSavedPartnershipBook();
+
+    await HOSTED_WRITE_OVERRIDES.set_partners.handler(session, { partners: PARTNERS });
+
+    expect(session.book.partners).toEqual(PARTNERS);
+    const put = store.calls.find((call) => call.method === "PUT");
+    expect(put.body.change).toEqual({ tool: "set_partners", editCount: 1 });
+  });
+
+  it("set_partners refuses a sole trader's book with the engine's message, and saves nothing", async () => {
+    const session = createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
+    await openBook(session, { path: join(FIXTURES, "brickwork-pro-se-vat") });
+    await saveBook(session, { cloud: true, bookId: "11111111-2222-4333-8444-555555555555", newBook: true });
+    store.calls.length = 0;
+
+    await expect(HOSTED_WRITE_OVERRIDES.set_partners.handler(session, { partners: PARTNERS })).rejects.toThrow(
+      /refuses a sole trader's book/,
+    );
+    expect(session.book.partners).toBeUndefined();
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+  });
+
+  it("set_partners takes the register's fields, each partner's id, name and profit share required", () => {
+    expect(inputOf("set_partners").safeParse({ partners: PARTNERS }).success).toBe(true);
+    expect(inputOf("set_partners").safeParse({ partners: [{ partnerID: "P1", name: "Alex Mason" }] }).success).toBe(false);
+    expect(inputOf("set_partners").safeParse({ partners: [{ ...PARTNERS[0], capitalClass: "loan" }] }).success).toBe(false);
   });
 
   it("reverse_entry reverses every line of a journal entry with the other debit or credit, keeps the entry, and saves under its own name", async () => {
@@ -501,6 +568,158 @@ describe("the hosted write tools", () => {
       /oldest kept is 2.*"tool":"add_sale_line","editCount":1/,
     );
     expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(2);
+  });
+
+  const STATEMENT_CSV = "Date,Description,Amount,Balance\n10/03/2026,Acme Ltd,500.00,1500.00\n12/03/2026,Fuel,-40.00,1460.00\n";
+  const asBase64 = (text) => Buffer.from(text).toString("base64");
+  const savedBookOf = async (put) => readBookSource(Buffer.from(put.body.zipBase64, "base64"), "b.zip", { products: PRODUCTS });
+
+  // A one-sheet workbook whose cells are written as inline strings and numbers.
+  async function statementWorkbook(rows) {
+    const cell = (value, ref) =>
+      typeof value === "number" ? `<c r="${ref}"><v>${value}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t>${value}</t></is></c>`;
+    const cellRef = (c, r) => String.fromCharCode(65 + c) + (r + 1);
+    const sheetRows = rows
+      .map((row, r) => `<row r="${r + 1}">${row.map((value, c) => cell(value, cellRef(c, r))).join("")}</row>`)
+      .join("");
+    const zip = new JSZip();
+    zip.file(
+      "[Content_Types].xml",
+      '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/></Types>',
+    );
+    zip.file(
+      "xl/workbook.xml",
+      '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+        '<sheet name="Statement" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    );
+    zip.file(
+      "xl/_rels/workbook.xml.rels",
+      '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" ' +
+        'Target="worksheets/sheet1.xml"/></Relationships>',
+    );
+    zip.file(
+      "xl/worksheets/sheet1.xml",
+      `<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`,
+    );
+    return zip.generateAsync({ type: "nodebuffer" });
+  }
+
+  it("import_statement reads a CSV statement into proposed bank lines, logs the import and saves the book under its own name", async () => {
+    const session = await openSavedBook(store);
+    const before = session.lines.length;
+
+    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
+      bankAccountID: "1200",
+      base64: asBase64(STATEMENT_CSV),
+      fileName: "march.csv",
+    });
+
+    expect(answer).toMatchObject({ format: "csv", accepted: true, version: 2, lineCount: before + 2 });
+    expect(answer.balanceCheck.state).toBe("agrees");
+    expect(answer).not.toHaveProperty("book");
+    expect(answer).not.toHaveProperty("bookLines");
+    expect(session.lines).toHaveLength(before + 2);
+    for (const entryNumber of answer.importLogEntry.entryNumbers) {
+      expect(session.lines.find((line) => line.entryNumber === entryNumber).postingStatus).toBe("proposed");
+    }
+    const puts = store.calls.filter((call) => call.method === "PUT");
+    expect(puts).toHaveLength(1);
+    expect(puts[0].body.change).toEqual({ tool: "import_statement" });
+    const saved = await savedBookOf(puts[0]);
+    expect(saved.book["diya-gl:importLog"]).toEqual([
+      expect.objectContaining({ importID: "IMP-0001", fileName: "march.csv", format: "csv", accepted: true, rowCount: 2 }),
+    ]);
+    const { events } = HISTORY_TOOL.handler({ book: null, lines: null }, { book: saved.book, lines: saved.lines });
+    expect(events.at(-1)).toMatchObject({ op: "importStatement", tool: "import_statement", via: "hosted-mcp" });
+  });
+
+  it("import_statement adds no line when the balances differ, and still logs the refused import", async () => {
+    const session = await openSavedBook(store);
+    const before = session.lines.length;
+
+    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
+      bankAccountID: "1200",
+      base64: asBase64(STATEMENT_CSV),
+      closingBalance: 9999,
+    });
+
+    expect(answer.accepted).toBe(false);
+    expect(answer.refusal).toMatch(/No lines were added/);
+    expect(answer.proposedLines).toHaveLength(2);
+    expect(session.lines).toHaveLength(before);
+    expect(session.book["diya-gl:importLog"]).toEqual([expect.objectContaining({ accepted: false, balanceCheck: "differs" })]);
+  });
+
+  it("import_statement leaves out the rows a statement read before put in the book, and names the repeat", async () => {
+    const session = await openSavedBook(store);
+    await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "1200", base64: asBase64(STATEMENT_CSV) });
+    const after = session.lines.length;
+
+    const again = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
+      bankAccountID: "1200",
+      base64: asBase64(STATEMENT_CSV),
+    });
+
+    expect(again.overlap.alreadyInBook).toHaveLength(2);
+    expect(again.importLogEntry.repeatOf).toBe("IMP-0001");
+    expect(again.repeat).toMatch(/read before/);
+    expect(session.lines).toHaveLength(after);
+  });
+
+  it("import_statement reads an Excel statement's first sheet", async () => {
+    const session = await openSavedBook(store);
+    const workbook = await statementWorkbook([
+      ["Date", "Description", "Amount", "Balance"],
+      ["10/03/2026", "Acme Ltd", 500, 1500],
+      ["12/03/2026", "Fuel", -40, 1460],
+    ]);
+
+    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
+      bankAccountID: "1200",
+      base64: workbook.toString("base64"),
+      fileName: "march.xlsx",
+    });
+
+    expect(answer).toMatchObject({ format: "xlsx", accepted: true });
+    expect(answer.statement.rows.map((row) => row.amount)).toEqual([500, -40]);
+  });
+
+  it("import_statement fetches the file from an https link", async () => {
+    const session = await openSavedBook(store);
+    const fileUrl = "https://files.example.com/march.csv";
+    vi.stubGlobal("fetch", async (url, init) =>
+      String(url) === fileUrl ? new Response(STATEMENT_CSV, { status: 200 }) : store.fetch(url, init),
+    );
+
+    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "1200", fileUrl });
+
+    expect(answer.accepted).toBe(true);
+  });
+
+  it("import_statement refuses a link that is not https to a named host, and a call with both or neither file inputs, and saves nothing", async () => {
+    const session = await openSavedBook(store);
+    const refuse = (params) => HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "1200", ...params });
+
+    for (const fileUrl of [
+      "http://files.example.com/a.csv",
+      "https://169.254.169.254/latest",
+      "https://[::1]/a.csv",
+      "https://localhost/a.csv",
+    ]) {
+      await expect(refuse({ fileUrl }), fileUrl).rejects.toThrow(/https link to a named host/);
+    }
+    await expect(refuse({})).rejects.toThrow(/one of the two/);
+    await expect(refuse({ base64: asBase64(STATEMENT_CSV), fileUrl: "https://files.example.com/a.csv" })).rejects.toThrow(/one of the two/);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+  });
+
+  it("import_statement offers the formats the hosted server reads, and no PDF or photo", () => {
+    expect(HOSTED_STATEMENT_FORMATS).toEqual(["csv", "xlsx", "ofx", "qif", "camt053", "mt940"]);
+    expect(inputOf("import_statement").safeParse({ bankAccountID: "1200", base64: "x", format: "pdf" }).success).toBe(false);
   });
 
   it("upload_book_link answers the upload page on the public address and makes no call", () => {

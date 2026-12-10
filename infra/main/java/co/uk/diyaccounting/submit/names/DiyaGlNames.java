@@ -166,7 +166,8 @@ public class DiyaGlNames {
                 this.diyaGlPutLambdaHttpMethod,
                 this.diyaGlPutLambdaUrlPath,
                 "Store a book version",
-                "Writes the next version of a book with optimistic concurrency via If-Match",
+                "Writes the next version of a book with optimistic concurrency via If-Match, or, given diya-gl's"
+                        + " versions file in versionsFile, saves its versions as a new book's versions 1 to n",
                 "putBook",
                 List.of(new ApiParameter("bookId", "path", true, "The book's id"))));
 
@@ -220,7 +221,12 @@ public class DiyaGlNames {
                 List.of(
                         new ApiParameter("bookId", "path", true, "The book's id"),
                         new ApiParameter("version", "path", true, "\"latest\" or a positive version number"),
-                        new ApiParameter("format", "query", false, "xlsx (the default), zip, diya-gl-zip or json"))));
+                        new ApiParameter(
+                                "format",
+                                "query",
+                                false,
+                                "xlsx (the default), zip, diya-gl-zip, json, or diya-gl-history (diya-gl's versions"
+                                        + " file of the versions up to this one)"))));
 
         // DIYA-GL Link POST Lambda (books JWT auth): a short-lived link that opens a version on diya-gl.co.uk
         this.diyaGlLinkPostLambdaHttpMethod = HttpMethod.POST;

@@ -7,7 +7,9 @@
 // boolean that opens an operator's own preview of a filing the catalogue does not list; and due
 // reminders, a boolean that turns on the emails before each filing or payment on the due list; and
 // watch alerts, a boolean that turns on a daily email of what the watched companies filed; and
-// language, the site language the person last chose, which the emails no request starts are sent in.
+// language, the site language the person last chose, which the emails no request starts are sent in;
+// and month-end alerts, a boolean that turns on a monthly email when a saved DIYA-GL book is not ready
+// to close the month before.
 
 export const ACCOUNT_SETTING_DEFAULTS = {
   passGeneration: true,
@@ -15,6 +17,7 @@ export const ACCOUNT_SETTING_DEFAULTS = {
   previewFeatures: false,
   dueReminders: false,
   watchAlerts: false,
+  monthEndAlerts: false,
   language: "en",
 };
 
@@ -30,6 +33,7 @@ const SETTING_CHECKS = {
   previewFeatures: (value) => (typeof value === "boolean" ? null : "Setting previewFeatures must be true or false"),
   dueReminders: (value) => (typeof value === "boolean" ? null : "Setting dueReminders must be true or false"),
   watchAlerts: (value) => (typeof value === "boolean" ? null : "Setting watchAlerts must be true or false"),
+  monthEndAlerts: (value) => (typeof value === "boolean" ? null : "Setting monthEndAlerts must be true or false"),
   language: (value) => (value === "en" || value === "cy" ? null : "Setting language must be en or cy"),
   watchedCompanies: (value) => {
     if (!Array.isArray(value)) return "Setting watchedCompanies must be a list of company numbers";
@@ -45,7 +49,7 @@ const SETTING_CHECKS = {
 /**
  * The account settings to use: the stored value of each setting, else its default.
  * @param {object|null|undefined} stored - The stored settings
- * @returns {{passGeneration: boolean, watchedCompanies: string[], previewFeatures: boolean, dueReminders: boolean, watchAlerts: boolean, language: "en"|"cy"}} Every setting with a value
+ * @returns {{passGeneration: boolean, watchedCompanies: string[], previewFeatures: boolean, dueReminders: boolean, watchAlerts: boolean, monthEndAlerts: boolean, language: "en"|"cy"}} Every setting with a value
  */
 export function resolveAccountSettings(stored) {
   const settings = { ...ACCOUNT_SETTING_DEFAULTS, watchedCompanies: [...ACCOUNT_SETTING_DEFAULTS.watchedCompanies] };
@@ -57,7 +61,7 @@ export function resolveAccountSettings(stored) {
 
 // The settings a request writes whole. The watch list is not among them: it changes one company at
 // a time through watchList, which the server applies to the stored list.
-const WRITTEN_WHOLE = ["passGeneration", "previewFeatures", "dueReminders", "watchAlerts", "language"];
+const WRITTEN_WHOLE = ["passGeneration", "previewFeatures", "dueReminders", "watchAlerts", "monthEndAlerts", "language"];
 
 // The watch list operation in a request body: { add: "<company number>" } or { remove: "<company number>" }.
 function watchListOperationOf(value, errors) {

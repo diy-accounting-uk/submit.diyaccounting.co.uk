@@ -369,6 +369,25 @@ test.describe("Settings page", () => {
     });
   });
 
+  test.describe("month-end alerts", () => {
+    test("for a signed-in account, the switch is off by default and saves to the account", async ({ page }) => {
+      const { account, settingsWrites } = await serveSite(page, { environmentName: "unlisted" });
+      await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+
+      const row = page.locator("#monthEndAlertsRow");
+      await expect(row).toBeVisible();
+      await expect(row).toContainText("Month-end alerts");
+      await expect(page.locator("#monthEndAlertsSwitch")).not.toBeChecked();
+      await page.locator("#monthEndAlertsSwitch").check();
+      await expect.poll(() => account.monthEndAlerts).toBe(true);
+      expect(settingsWrites).toEqual([{ monthEndAlerts: true }]);
+
+      await page.reload({ waitUntil: "networkidle" });
+      await expect(page.locator("#monthEndAlertsSwitch")).toBeChecked();
+      await shoot(page, "month-end-alerts-on");
+    });
+  });
+
   test.describe("due date reminders", () => {
     test("where the due list is offered, the switch is off by default and saves to the account", async ({ page }) => {
       const { account, settingsWrites } = await serveSite(page, { environmentName: "ci" });

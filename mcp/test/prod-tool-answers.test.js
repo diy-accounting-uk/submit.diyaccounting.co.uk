@@ -324,6 +324,11 @@ const BOOK_TOOLS = [
   "lines",
   "chart",
   "book",
+  "ledger",
+  "directors_loan",
+  "dividend_reserves",
+  "month_end_status",
+  "pack",
   "look_up_rule",
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
@@ -340,19 +345,28 @@ const BOOK_TOOLS = [
   "set_dividend",
   "set_members",
   "set_charges",
+  "set_partners",
   "set_statement_balance",
   "new_book",
   "roll_forward",
   "undo_book_change",
+  "import_statement",
   "upload_book_link",
   "download_book_link",
+  "open_book_link",
   "new_book_from_register",
+  "get_filed_accounts",
+  "new_book_from_companies_house",
   "find_help",
   "book_format",
+  "connect_source",
+  "pull_source",
 ];
 
 const ANNOTATIONS = {
   company_filing_deadlines: READS_OUTSIDE,
+  get_filed_accounts: READS_OUTSIDE,
+  new_book_from_companies_house: READS_OUTSIDE,
   add_sale_line: CHANGES_OUTSIDE_UNDOABLE,
   add_purchase_line: CHANGES_OUTSIDE_UNDOABLE,
   add_bank_line: CHANGES_OUTSIDE_UNDOABLE,
@@ -365,11 +379,15 @@ const ANNOTATIONS = {
   set_dividend: CHANGES_OUTSIDE_UNDOABLE,
   set_members: CHANGES_OUTSIDE_UNDOABLE,
   set_charges: CHANGES_OUTSIDE_UNDOABLE,
+  set_partners: CHANGES_OUTSIDE_UNDOABLE,
   set_statement_balance: CHANGES_OUTSIDE_UNDOABLE,
   undo_book_change: CHANGES_OUTSIDE,
+  import_statement: CHANGES_OUTSIDE_UNDOABLE,
   new_book: ADDS_OUTSIDE,
   roll_forward: ADDS_OUTSIDE,
   new_book_from_register: ADDS_OUTSIDE,
+  connect_source: READS_OUTSIDE,
+  pull_source: CHANGES_OUTSIDE_UNDOABLE,
 };
 
 // The fields the link of prepare_vat_return carries in its fragment, which the VAT form reads.
@@ -688,7 +706,18 @@ describe("the privacy policy's part on the hosted MCP endpoint", () => {
     ];
     categories.push("form bundle number", "payment indicator", "charge reference");
     categories.push("filing deadlines", "Companies House", "company accounts", "Company Tax Return", "accounts filings");
-    categories.push("forty-two tools", "trial balance", "registers", "directors and employees", "saved in your account", "Your records");
+    categories.push(
+      "fifty-four tools",
+      "Packs",
+      "trial balance",
+      "ledger reports",
+      "directors' loan account",
+      "dividend",
+      "registers",
+      "directors and employees",
+      "saved in your account",
+      "Your records",
+    );
     for (const phrase of [...categories, "Purpose", "Recipient", "OpenAI", "Anthropic", "Google", "Retention", "24 hours"]) {
       expect(part, phrase).toContain(phrase);
     }

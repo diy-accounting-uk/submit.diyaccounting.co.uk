@@ -263,7 +263,26 @@ test.describe("guide.html", () => {
     await expect(page.locator("details.guide-journey").first()).toBeAttached();
   });
 
-  test("the company books journey follows the company lookup where the books are offered, and not on prod", async ({ page }) => {
+  test("each group heading names one group, and the revised accounts journey sits in the Companies House group with the other accounts", async ({
+    page,
+  }) => {
+    await serveRealSite(page);
+    for (const environmentName of ["ci", "prod"]) {
+      await page.unroute("**/submit.environment-name.txt");
+      await page.route("**/submit.environment-name.txt", (route) =>
+        route.fulfill({ status: 200, contentType: "text/plain", body: environmentName }),
+      );
+      await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
+      const headings = (await page.locator("section.guide-group > h2").allTextContents()).map((text) => text.trim());
+      expect(headings.length, environmentName).toBeGreaterThan(1);
+      expect(new Set(headings).size, `${environmentName}: ${headings.join(" | ")}`).toBe(headings.length);
+      const amendGroup = page.locator("section.guide-group", { has: page.locator("details#amend-company-accounts") });
+      await expect(amendGroup.locator("> h2")).toHaveText("Companies House");
+      await expect(amendGroup.locator("details#file-micro-entity-accounts")).toHaveCount(1);
+    }
+  });
+
+  test("the company DIYA-GL book journey follows the company lookup, on prod too", async ({ page }) => {
     const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_ROOT, "videos/publish.json"), "utf8"));
     const books = manifest.videos.find((video) => video.id === "start-company-books");
     await serveRealSite(page);
@@ -279,7 +298,7 @@ test.describe("guide.html", () => {
     await page.route("**/submit.environment-name.txt", (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "prod" }));
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
     await expect(page.locator("details#company-lookup")).toBeAttached();
-    await expect(page.locator("details#start-company-books")).toHaveCount(0);
+    await expect(page.locator("details#start-company-books")).toBeAttached();
   });
 
   test("a step whose picture repeated the step before it shows its instruction with no picture, between its neighbours", async ({
@@ -319,7 +338,7 @@ test.describe("guide.html", () => {
     await expect(steps.nth(2).locator("img")).toHaveCount(1);
   });
 
-  test("the revised accounts journey shows where revised accounts are offered and not on prod", async ({ page }) => {
+  test("the revised accounts journey shows where revised accounts are offered, prod included", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
     const journey = page.locator("details.guide-journey#amend-company-accounts");
@@ -330,6 +349,6 @@ test.describe("guide.html", () => {
     await page.route("**/submit.environment-name.txt", (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "prod" }));
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
     await expect(page.locator("details#file-small-company-accounts")).toBeAttached();
-    await expect(page.locator("details#amend-company-accounts")).toHaveCount(0);
+    await expect(page.locator("details#amend-company-accounts")).toHaveCount(1);
   });
 });

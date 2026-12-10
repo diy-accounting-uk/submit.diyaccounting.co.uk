@@ -3,11 +3,11 @@
 
 // @capability BILL-18 Delete a diya-gl book
 // - **Use when:** a ledger book must be removed from S3 after authorisation and ownership checks.
-// - **Does:** The diyaGlDelete.js ingestHandler deletes a ledger book from S3 via deleteBook, after authorisation and ownership checks.
-// - **Run:** `DELETE /api/v1/diya-gl/books/:bookId`
+// - **Does:** The diyaGlDelete.js ingestHandler deletes a ledger book from S3 via deleteBook, after authorisation and ownership checks. A book the law still asks the business to keep is refused with 409 early-delete, its keep-until date and the words to show, until the call repeats with confirm=early.
+// - **Run:** `DELETE /api/v1/diya-gl/books/:bookId[?confirm=early]`
 // - **Entry:** `app/functions/diyaGl/diyaGlDelete.js:ingestHandler`; `app/data/s3DiyaGlRepository.js:deleteBook`
-// - **Files:** app/functions/diyaGl/diyaGlDelete.js, app/unit-tests/functions/diyaGlDelete.test.js
-// - **Keywords:** diya-gl, ledger book, delete book, deleteBook, ownership check
+// - **Files:** app/functions/diyaGl/diyaGlDelete.js, app/services/bookRetention.js, app/unit-tests/functions/diyaGlDelete.test.js
+// - **Keywords:** diya-gl, ledger book, delete book, deleteBook, ownership check, keep until, retention, early delete
 // - **Related:** BILL-17, BILL-21
 // @end-capability
 
@@ -21,6 +21,7 @@ import {
   http401UnauthorizedResponse,
   http403ForbiddenResponse,
   http404NotFoundResponse,
+  http409ConflictResponse,
   http500ServerErrorResponse,
 } from "../../lib/httpResponseHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
@@ -30,6 +31,7 @@ import { resolveAppClient } from "../../lib/appClientResolver.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
 import { isValidBookId, resolveOwnerPrefix, readMetadata, deleteBook } from "../../data/s3DiyaGlRepository.js";
 import { getClient } from "../../data/dynamoDbPracticeClientRepository.js";
+import { storedBookDeletionWarning } from "../../services/bookRetention.js";
 
 const logger = createLogger({ source: "app/functions/diyaGl/diyaGlDelete.js" });
 
@@ -65,6 +67,7 @@ export async function ingestHandler(event) {
     }
 
     const clientId = event.queryStringParameters?.clientId || undefined;
+    const confirmedEarly = event.queryStringParameters?.confirm === "early";
 
     try {
       await initializeSalt();
@@ -91,6 +94,19 @@ export async function ingestHandler(event) {
         });
       }
 
+      // A book the law still asks the business to keep is deleted only once the person has seen
+      // when it may go, and asked again with confirm=early.
+      const today = new Date().toISOString().slice(0, 10);
+      const warning = await storedBookDeletionWarning(ownerPrefix, bookId, existing.metadata, today);
+      if (warning?.early && !confirmedEarly) {
+        return http409ConflictResponse({
+          request,
+          headers: corsHeaders,
+          message: warning.message,
+          error: { code: "early-delete", keepUntil: warning.keepUntil },
+        });
+      }
+
       const deletedObjects = await deleteBook(ownerPrefix, bookId);
 
       const appClient = await resolveAppClient(user.appClientId);
@@ -100,13 +116,13 @@ export async function ingestHandler(event) {
         userSub: user.sub,
         appClient,
         clientId,
-        detail: { product: existing.metadata.product, retention: existing.metadata.retention },
+        detail: { product: existing.metadata.product, retention: existing.metadata.retention, earlyDelete: Boolean(warning?.early) },
       });
 
       return http200OkResponse({
         request,
         headers: corsHeaders,
-        data: { bookId, deletedObjects },
+        data: { bookId, deletedObjects, ...(warning && { warning }) },
       });
     } catch (error) {
       logger.error({ message: "Failed to delete book", error: error.message, stack: error.stack, bookId });

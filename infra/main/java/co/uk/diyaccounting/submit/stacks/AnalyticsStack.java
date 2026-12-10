@@ -180,22 +180,28 @@ public class AnalyticsStack extends Stack {
         // receipts and bundles stay in DynamoDB with PITR, so nothing here is a system of
         // record and everything can be destroyed with the stack.
         //
-        // The buckets are named for the lake account. When the lake account differs, both buckets
-        // are in its LakeStack and are imported here by name.
-        var lakeIsInThisAccount = sharedNames.analytics.lakeInPrimaryAccount;
-        Optional<Bucket> lakeBucketHere = Optional.empty();
+        // The lake bucket's name carries the lake account and the retired name carries this one, so
+        // they are equal when the lake is in this account. When the lake account differs, both
+        // buckets are in its LakeStack and are imported here by name; the bucket under the lake's
+        // construct id keeps that id and the retired name, with no writers, because a change to
+        // either deletes it.
+        var lakeIsInThisAccount =
+                sharedNames.analytics.analyticsLakeBucketName.equals(sharedNames.analytics.retiredLakeBucketName);
+        var lakeBucketHere = Bucket.Builder.create(this, prefix + "-AnalyticsLake")
+                .bucketName(
+                        lakeIsInThisAccount
+                                ? sharedNames.analytics.analyticsLakeBucketName
+                                : sharedNames.analytics.retiredLakeBucketName)
+                .encryption(BucketEncryption.S3_MANAGED)
+                .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
+                .enforceSsl(true)
+                .removalPolicy(RemovalPolicy.DESTROY)
+                .autoDeleteObjects(true)
+                .lifecycleRules(buildLakeLifecycleRules(isProd))
+                .build();
+
         if (lakeIsInThisAccount) {
-            var lakeBucketBuilt = Bucket.Builder.create(this, prefix + "-AnalyticsLake")
-                    .bucketName(sharedNames.analytics.analyticsLakeBucketName)
-                    .encryption(BucketEncryption.S3_MANAGED)
-                    .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
-                    .enforceSsl(true)
-                    .removalPolicy(RemovalPolicy.DESTROY)
-                    .autoDeleteObjects(true)
-                    .lifecycleRules(buildLakeLifecycleRules(isProd))
-                    .build();
-            lakeBucketHere = Optional.of(lakeBucketBuilt);
-            this.lakeBucket = lakeBucketBuilt;
+            this.lakeBucket = lakeBucketHere;
             this.resultsBucket = Bucket.Builder.create(this, prefix + "-AnalyticsResults")
                     .bucketName(sharedNames.analytics.analyticsResultsBucketName)
                     .encryption(BucketEncryption.S3_MANAGED)
@@ -407,7 +413,7 @@ public class AnalyticsStack extends Stack {
                 CloudFrontAccessLogs.CloudFrontAccessLogsProps.builder()
                         .envResourceNamePrefix(prefix)
                         .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
-                        .lakeBucket(lakeBucketHere)
+                        .lakeBucket(lakeIsInThisAccount ? Optional.of(lakeBucketHere) : Optional.empty())
                         .glueDatabaseName(sharedNames.analytics.glueDatabaseName)
                         .glueDatabase(this.glueDatabase)
                         .build());

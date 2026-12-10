@@ -1336,17 +1336,21 @@ export const TOOLS = {
     title: "Find help",
     annotations: READS,
     description:
-      "Searches the DIY Accounting Submit guide (its how-to journeys and the MCP, rates and MTD calendar pages) and the " +
-      "diya-gl knowledge base for a question, and answers each match's title, a two-line summary and its public address, " +
-      "best match first. Use this when the person asks how to do something on DIY Accounting Submit, what a step of a " +
-      "filing involves, or a bookkeeping or tax question the knowledge base explains, and give them the address to read. " +
+      "Searches the DIY Accounting Submit guide (its how-to journeys and the MCP, rates and MTD calendar pages), the " +
+      "diya-gl knowledge base and the DIYA-GL book format's sections (the history, imports, documents, reconciliation, " +
+      "the month-end check, packs and the management reports) for a question, and answers each match's title, a " +
+      "two-line summary and its public address, best match first. Use this when the person asks how to do something on " +
+      "DIY Accounting Submit, what a step of a filing involves, or a bookkeeping or tax question the knowledge base " +
+      "explains, and give them the address to read. " +
       "It needs no DIYA-GL book, does not read the person's records, and gives no advice on their own case.",
     inputSchema: {
       query: z.string().describe("The question or the words to search for, as the person put it"),
       source: z
         .enum(Object.keys(HELP_SOURCES))
         .optional()
-        .describe("Search only the Submit guide (guide) or only the diya-gl knowledge base (knowledge-base)"),
+        .describe(
+          "Search only the Submit guide (guide), the diya-gl knowledge base (knowledge-base) or the DIYA-GL book format (book-format)",
+        ),
       limit: z
         .number()
         .int()
@@ -1361,9 +1365,10 @@ export const TOOLS = {
     title: "Describe the DIYA-GL book format",
     annotations: READS,
     description:
-      "Answers the format of a DIYA-GL book: its two files, book.toml (the business, the period, the chart of accounts, " +
-      "the tax settings and the registers) and lines.jsonl (one transaction line a row), each field with its type and " +
-      "meaning, and the published schemas. With part ct600 it answers the Company Tax Return (CT600) box map instead: each " +
+      "Answers the format of a DIYA-GL book: its files, book.toml (the business, the period, the chart of accounts, " +
+      "the tax settings and the registers), lines.jsonl (one transaction line a row) and documents/ (the attached " +
+      "documents), each field with its type and meaning, the fields of the import log, provisional lines, documents, " +
+      "the history and the partners register, and the published schemas. With part ct600 it answers the Company Tax Return (CT600) box map instead: each " +
       "box's number, label, section and format, narrowed to one section when section is given. Use this when you are about " +
       "to read or change lines of a DIYA-GL book, or when the person asks what a CT600 box holds. It does not read a " +
       "DIYA-GL book or change anything.",

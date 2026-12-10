@@ -1130,6 +1130,26 @@ test.describe("File small company accounts page - revising accounts from a recei
     );
   });
 
+  test("refuses a period that ends after today, and the approval before it ends, each beside its field", async ({ page }) => {
+    await openAmend(page, accountsReceipt(fullCase.xhtml));
+    await expect(page.locator("#revisionSection")).toBeVisible();
+    await page.fill("#revisionNonCompliance", "The original accounts left out the stocks held at the year end.");
+    await page.fill("#revisionAmendments", "Stocks are now shown.");
+    await page.fill("#accountingPolicies", "The accounts are prepared under the historical cost convention.");
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+    await page.fill("#directorDateApproved", today);
+    await page.evaluate(() => {
+      document.getElementById("periodEnd").value = "2098-12-31";
+    });
+    await page.evaluate(() => document.getElementById("accountsForm").requestSubmit());
+    await expect(page.locator("#periodEnd-error")).toContainText(
+      "The period ends on 2098-12-31, after today. Companies House takes accounts only for a period that has ended, so file them after that date.",
+    );
+    await expect(page.locator("#directorDateApproved-error")).toContainText(
+      `The date approved, ${today}, is before the period ends on 2098-12-31. The directors approve the accounts after the period ends.`,
+    );
+  });
+
   test("ticks the accountants' report and fills it as the accounts were filed", async ({ page }) => {
     await openAmend(page, accountsReceipt(smallDocument({ accountantsReport: ACCOUNTANTS_REPORT })));
     await expect(page.locator("#formView")).toBeVisible();

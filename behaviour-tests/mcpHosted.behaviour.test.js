@@ -337,6 +337,7 @@ const BOOK_TOOLS_PROVED = [
   "lines",
   "chart",
   "book",
+  "pack",
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
   "prepare_company_tax_return",
@@ -345,10 +346,12 @@ const BOOK_TOOLS_PROVED = [
   "book_format",
   "upload_book_link",
   "download_book_link",
+  "open_book_link",
   "add_sale_line",
   "change_line",
   "remove_line",
   "undo_book_change",
+  "import_statement",
   "roll_forward",
   "new_book",
   "new_book_from_register",
@@ -410,6 +413,8 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(report.bookChecks.summary).toBeDefined();
       const trialBalance = await answerOf("trial_balance");
       expect(trialBalance.totals.debit).toBe(trialBalance.totals.credit);
+      const reportAtDay = await answerOf("report", { asAt: "2025-09-30" });
+      expect(reportAtDay.report.asAt.date).toBe("2025-09-30");
       const checks = await answerOf("checks");
       expect(checks.checks.every((check) => ["pass", "warn", "fail"].includes(check.verdict))).toBe(true);
       const lines = await answerOf("lines", { journal: "sales", groupBy: "detailComment", top: 3 });
@@ -419,6 +424,9 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(chart.product).toBe("ltd");
       expect(chart.accounts.length).toBeGreaterThan(0);
       expect(JSON.stringify(await answerOf("book"))).toContain("ltd");
+      const insurerPack = await answerOf("pack", { name: "insurer" });
+      expect(insurerPack.pack).toBe("insurer");
+      expect(insurerPack.wageRoll).toBeDefined();
 
       /* ****************************** */
       /*  THE FORM LINKS                 */
@@ -452,6 +460,9 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(new URL(upload.uploadLink).pathname).toBe("/records.html");
       const download = await answerOf("download_book_link", { format: "zip" });
       expect(new URL(download.downloadLink).searchParams.get("bookId")).toBe(bookId);
+      const linked = await answerOf("open_book_link");
+      expect(new URL(linked.url).pathname).toMatch(/^\/api\/v1\/book-links\//);
+      expect(new URL(linked.openUrl).searchParams.get("book")).toBe(linked.url);
 
       /* ************************************************************ */
       /*  A LINE ADDED, CHANGED AND REMOVED, EACH A VERSION; AN UNDO    */
@@ -463,11 +474,19 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(added.movedFigures.length).toBeGreaterThan(0);
       const changed = await answerOf("change_line", { entryNumber: SALE.entryNumber, amount: 1250 });
       expect(changed).toMatchObject({ previousVersion: added.version, lineCount: added.lineCount });
-      const removed = await answerOf("remove_line", { entryNumber: SALE.entryNumber });
-      expect(removed).toMatchObject({ previousVersion: changed.version, lineCount: added.lineCount - 1 });
+      const removed = await answerOf("remove_line", { entryNumber: SALE.entryNumber, reason: "Sale entered twice" });
+      expect(removed).toMatchObject({ previousVersion: changed.version, lineCount: added.lineCount + 1 });
       const undone = await answerOf("undo_book_change");
       expect(undone).toMatchObject({ bookId, restoredVersion: removed.previousVersion, previousVersion: removed.version });
       expect(undone.lineCount).toBe(added.lineCount);
+      const statement = "Date,Description,Amount,Balance\n10/03/2026,Acme Ltd,500.00,1500.00\n12/03/2026,Fuel,-40.00,1460.00\n";
+      const imported = await answerOf("import_statement", {
+        bankAccountID: "1200",
+        base64: Buffer.from(statement).toString("base64"),
+        fileName: "march.csv",
+      });
+      expect(imported).toMatchObject({ format: "csv", accepted: true, lineCount: undone.lineCount + 2 });
+      expect(imported.importLogEntry).toMatchObject({ fileName: "march.csv", rowCount: 2, accepted: true });
 
       /* ******************************************************** */
       /*  NEW DIYA-GL BOOKS: NEXT YEAR, AN EMPTY ONE, THE REGISTER   */

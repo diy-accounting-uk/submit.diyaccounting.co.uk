@@ -704,13 +704,13 @@ environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 # authentication code. It has no page of its own; the drill-down shows it to an account that holds it.
 [[activities]]
 id = "start-company-books"
-name = "Start company records in DIYA-GL (Companies House, preview)"
-nameCy = "Dechrau cofnodion cwmni yn DIYA-GL (Tŷ'r Cwmnïau, rhagolwg (preview))"
+name = "Start company records in DIYA-GL (Companies House)"
+nameCy = "Dechrau cofnodion cwmni yn DIYA-GL (Tŷ'r Cwmnïau)"
 display = "never"
 bundles = ["default"]
 metered = false
 paths = ["^/api/v1/companies-house/company/[^/]+/filed-accounts$", "^/api/v1/companies-house/company/[^/]+/filed-accounts/[^/]+/document$", "^/api/v1/companies-house/company/[^/]+/filing-data$"]
-environments = ["local", "test", "simulator", "proxy", "ci"]
+environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "company-watch-list"
@@ -819,13 +819,13 @@ environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 # display: never - it is a choice on the pages that file accounts, not a home page entry
 [[activities]]
 id = "file-revised-accounts"
-name = "File Revised Accounts (Companies House, preview)"
+name = "File Revised Accounts (Companies House)"
 display = "never"
 bundles = ["resident-ltd"]
 tokenCost = 0
 metered = false
 paths = ["^/api/v1/companies-house/company/[^/]+/filed-accounts$", "^/api/v1/companies-house/company/[^/]+/filed-accounts/[^/]+/document$"]
-environments = ["local", "test", "simulator", "proxy", "ci"]
+environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "file-confirmation-statement"

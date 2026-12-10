@@ -404,6 +404,7 @@ test.describe("The working bubble while the page works", () => {
     await page.clock.install();
     await openForm(page);
     await scrollToFoot(page);
+    await expect(page.locator("#loadingSpinner")).toBeHidden();
     await showMessage(page, "Link copied.", "info");
     const bubble = page.locator(".status-bubble");
     await expect(bubble).toHaveAttribute("data-kind", "info");

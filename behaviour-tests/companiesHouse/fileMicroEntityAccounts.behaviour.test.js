@@ -41,6 +41,7 @@ import {
   verifyFilingRejected,
   filesThroughRealCompaniesHouseGateway,
   writeFixtureBookZip,
+  writeRolledFixtureBookZip,
   writeBuiltIxbrlFile,
   fillAccountsFormFromBook,
   completeMicroEntityAnswersTheBookLeaves,
@@ -843,6 +844,127 @@ test("Click through: file small company accounts from a book and see the filing 
       averageEmployees: "3",
       directors: Object.values(bookPeople).join("\n"),
       directorName: bookPeople["Carol Smith"],
+    },
+    screenshotPath,
+  );
+  await completeSmallCompanyAnswersTheBookLeaves(
+    page,
+    {
+      principalActivity: "IT consultancy and software development",
+      accountingPolicies: "The accounts are prepared under the historical cost convention.",
+      dateApproved: "2026-04-15",
+    },
+    screenshotPath,
+  );
+  await previewAccounts(page, screenshotPath);
+  await enterCompanyAuthCodeAndSubmit(page, companyAuthCode, screenshotPath);
+  await verifyFilingAccepted(page, screenshotPath);
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+test("Click through: file small company accounts from a book with a provision, a long-term debtor, deferred tax and an intangible asset", async ({
+  page,
+}, testInfo) => {
+  addOnPageLogging(page);
+  fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
+  const bookZipFile = await writeFixtureBookZip("precision-code-ltd-provisions", companyNumber, testInfo.outputPath("books"), bookPeople);
+
+  await signInWithResidentBundle(page, baseUrl);
+  await goToFileSmallCompanyAccounts(page, screenshotPath);
+  await enterCompanyNumberAndLookUp(page, companyNumber, screenshotPath);
+  await verifyCompanyLookedUp(page, companyName, companyNumber, screenshotPath);
+  await fillAccountsFormFromBook(
+    page,
+    bookZipFile,
+    "for the period 2025-04-01 to 2026-03-31.",
+    {
+      currentFixedAssets: "213790",
+      priorFixedAssets: "188302",
+      currentDebtorsAfterOneYear: "4000",
+      priorDebtorsAfterOneYear: "4000",
+      currentProvisionsForLiabilities: "45906",
+      priorProvisionsForLiabilities: "4000",
+      currentDeferredTax: "44406",
+      priorDeferredTax: "2500",
+      currentDeferredTaxCharge: "41906",
+      intangibleNoteCostAtStart: "6000",
+      intangibleNoteAmortisationAtStart: "600",
+      intangibleNoteAmortisationCharge: "600",
+    },
+    screenshotPath,
+  );
+  await expect(page.locator("#includeIntangibleAssetNote")).toBeChecked();
+  await completeSmallCompanyAnswersTheBookLeaves(
+    page,
+    {
+      principalActivity: "IT consultancy and software development",
+      accountingPolicies: "The accounts are prepared under the historical cost convention.",
+      dateApproved: "2026-04-15",
+    },
+    screenshotPath,
+  );
+  await previewAccounts(page, screenshotPath);
+  await verifyPreviewContains(
+    page,
+    {
+      source: ["core:IntangibleAssets", "core:ProvisionsForLiabilitiesBalanceSheetSubtotal", "core:DeferredTaxLiabilities"],
+      rendered: [
+        "Intangible assets",
+        "Debtors: amounts falling due after more than one year",
+        "Provisions for liabilities",
+        "Deferred tax",
+        "Other provisions",
+        "Deferred tax: origination and reversal of timing differences",
+        "213,790",
+        "188,302",
+        "45,906",
+        "44,406",
+        "41,906",
+        "4,800",
+      ],
+    },
+    screenshotPath,
+  );
+  await enterCompanyAuthCodeAndSubmit(page, companyAuthCode, screenshotPath);
+  await verifyFilingAccepted(page, screenshotPath);
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+test("Click through: file small company accounts from a rolled book, with last year's profit and loss and employee count as the prior year", async ({
+  page,
+}, testInfo) => {
+  addOnPageLogging(page);
+  fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
+  // Precision Code a year earlier, so the year it rolls into has ended and can be filed.
+  const bookZipFile = await writeRolledFixtureBookZip(
+    "precision-code-ltd-year-before",
+    companyNumber,
+    testInfo.outputPath("books"),
+    bookPeople,
+  );
+
+  await signInWithResidentBundle(page, baseUrl);
+  await goToFileSmallCompanyAccounts(page, screenshotPath);
+  await enterCompanyNumberAndLookUp(page, companyNumber, screenshotPath);
+  await verifyCompanyLookedUp(page, companyName, companyNumber, screenshotPath);
+  await fillAccountsFormFromBook(
+    page,
+    bookZipFile,
+    "for the period 2025-04-01 to 2026-03-31.",
+    {
+      periodStart: "2025-04-01",
+      periodEnd: "2026-03-31",
+      priorTurnover: "339200",
+      priorOtherOperatingIncome: "2083",
+      priorCostOfSales: "18787",
+      priorAdministrativeExpenses: "151548",
+      priorInterestReceivable: "340",
+      priorTax: "29062",
+      priorFixedAssets: "208990",
+      priorStocks: "6000",
+      priorCashAtBank: "192995",
+      priorProfitAndLossAccount: "307928",
+      averageEmployeesPriorYear: "3",
     },
     screenshotPath,
   );

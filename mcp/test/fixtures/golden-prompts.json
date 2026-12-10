@@ -222,6 +222,106 @@
       "expected": "trial_balance"
     },
     {
+      "kind": "indirect",
+      "prompt": "What did my profit look like at the end of September, before the later lines came in?",
+      "expected": "report"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Give me my company's trial balance as at 30 September",
+      "expected": "trial_balance"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Show me the nominal ledger for account 1300 with its running balance",
+      "expected": "ledger"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "What does Acme Corp owe me, invoice by invoice?",
+      "expected": "ledger"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Show me my aged debtors at the year end",
+      "expected": "ledger"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Which customers are more than 90 days late paying me?",
+      "expected": "ledger"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Show me the project cost report for my grant project",
+      "expected": "ledger"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "How much did the R&D project cost us this year, staff time included?",
+      "expected": "ledger"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Show me my cash flow by month and how many months of runway I have",
+      "expected": "ledger"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "How long will the money in the bank last at the rate I'm spending?",
+      "expected": "ledger"
+    },
+    {
+      "kind": "direct",
+      "prompt": "What are my company's key figures: gross margin, overheads, debtor days and creditor days?",
+      "expected": "ledger"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Am I on budget this year, account by account?",
+      "expected": "ledger"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Show me my company's directors' loan account statement",
+      "expected": "directors_loan"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "I borrowed money from my company this year. Will it have to pay s455 tax?",
+      "expected": "directors_loan"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Check my company's dividends against its distributable reserves",
+      "expected": "dividend_reserves"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Could my company afford the dividend it paid in March?",
+      "expected": "dividend_reserves"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Is my DIYA-GL book ready to close November?",
+      "expected": "month_end_status"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Which bank statement am I still missing for last month?",
+      "expected": "month_end_status"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Put together the pack my accountant needs for the year-end handover",
+      "expected": "pack"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "The bank wants paperwork before it lends my business money. What should I send?",
+      "expected": "pack"
+    },
+    {
       "kind": "direct",
       "prompt": "Run the book checks on my DIYA-GL book",
       "expected": "checks"
@@ -363,7 +463,7 @@
     },
     {
       "kind": "direct",
-      "prompt": "Remove entry 17 from my DIYA-GL book",
+      "prompt": "Remove entry 17 from my DIYA-GL book, it was a test entry",
       "expected": "remove_line"
     },
     {
@@ -413,6 +513,16 @@
     },
     {
       "kind": "direct",
+      "prompt": "Set the partners: Alex takes 60% of the profit and Sam takes 40%",
+      "expected": "set_partners"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Sam joined the partnership on 1 May and the profit is now split equally between us",
+      "expected": "set_partners"
+    },
+    {
+      "kind": "direct",
       "prompt": "Reverse entry TXN-42 because the invoice was raised twice",
       "expected": "reverse_entry"
     },
@@ -430,6 +540,16 @@
       "kind": "indirect",
       "prompt": "My bank statement says I had £1,250.00 in the current account at the end of June",
       "expected": "set_statement_balance"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Import this bank statement CSV into my DIYA-GL book",
+      "expected": "import_statement"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Here's my March export from the bank, put it in my records",
+      "expected": "import_statement"
     },
     {
       "kind": "direct",
@@ -483,6 +603,16 @@
     },
     {
       "kind": "direct",
+      "prompt": "Open my DIYA-GL book in the DIYA-GL app",
+      "expected": "open_book_link"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "I want to look through my records on diya-gl.co.uk",
+      "expected": "open_book_link"
+    },
+    {
+      "kind": "direct",
       "prompt": "Start my company's next DIYA-GL book from the Companies House register for 12345678",
       "expected": "new_book_from_register"
     },
@@ -490,6 +620,26 @@
       "kind": "indirect",
       "prompt": "Set up next year's records for my limited company from what Companies House holds",
       "expected": "new_book_from_register"
+    },
+    {
+      "kind": "direct",
+      "prompt": "List the accounts Companies House holds for company 12345678",
+      "expected": "get_filed_accounts"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "What did my company report in the accounts it filed last year?",
+      "expected": "get_filed_accounts"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Start a new DIYA-GL book for company 12345678 from its last accounts filed at Companies House",
+      "expected": "new_book_from_companies_house"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "I've never kept records in DIY Accounting; begin my company's records from the figures it filed",
+      "expected": "new_book_from_companies_house"
     },
     {
       "kind": "direct",
@@ -510,6 +660,26 @@
       "kind": "indirect",
       "prompt": "Which CT600 box holds the trading profit?",
       "expected": "book_format"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Is my Stripe account connected to DIY Accounting Submit?",
+      "expected": "connect_source"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "I want my PayPal sales to go into my records automatically. How do I link PayPal?",
+      "expected": "connect_source"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Pull my Stripe transactions for June 2025 into my DIYA-GL book",
+      "expected": "pull_source"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Bring last month's PayPal payments and fees into my records",
+      "expected": "pull_source"
     }
   ]
 }

@@ -102,6 +102,17 @@ describe("services/smallCompanyAccountsFromResults balance sheet lines", () => {
     expect(lines.profitAndLossAccount).toBe(lines.capitalAndReserves - lines.calledUpShareCapital);
   });
 
+  test("the part due within one year files as other creditors for hire purchase and leases, and as bank loans for a loan", () => {
+    const withinOneYear = { ...sheet, E19: 900 + 400 + 300 };
+    const trialBalance = { EJ41: -(400 + 300 + 200) };
+    const lines = smallCompanyLinesFromPublishedBalanceSheet(withinOneYear, trialBalance, {
+      hirePurchase: { M2: 400 },
+      leases: { AC15: 300 },
+    });
+    expect(lines.otherCreditors).toBe(700);
+    expect(lines.bankLoansOverdrafts).toBe(900);
+  });
+
   test("the published sheet's E11 is the trade debtors and E29 is the directors' loan within the creditors after one year", () => {
     const withLoan = { ...sheet, E29: 1200.4, F31: 1500.2, F33: 450, F39: 450 };
     const lines = smallCompanyLinesFromPublishedBalanceSheet(withLoan, {});

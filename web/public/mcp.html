@@ -169,7 +169,7 @@
             <li>Google asks you to link your Google Account and the Diyaccounting account. Choose Continue.</li>
             <li>Sign in to your account on the DIY Accounting Submit page.</li>
             <li>
-              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the forty-two tools under
+              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the fifty-four tools under
               Available actions. Choose Connect.
             </li>
           </ol>
@@ -178,7 +178,7 @@
             2025.&rdquo; Gemini asks which DIYA-GL book to use, then shows the nine boxes.
           </p>
           <h3>Tools</h3>
-          <p>The connector has forty-two tools. It does not reach HMRC and it files nothing.</p>
+          <p>The connector has fifty-four tools. It does not reach HMRC and it files nothing.</p>
           <dl>
             <dt><code>list_books</code></dt>
             <dd>List the DIYA-GL books saved in your account, most recently updated first.</dd>
@@ -211,17 +211,41 @@
             <dt><code>report</code>, <code>trial_balance</code>, <code>checks</code></dt>
             <dd>
               The open DIYA-GL book's profit and loss account, balance sheet, tax and VAT figures; a company's trial balance; and every book
-              check with the lines that fail it.
+              check with the lines that fail it. The figures and the trial balance can be taken as at a past day, with the expected lines
+              marked.
             </dd>
             <dt><code>lines</code>, <code>chart</code>, <code>book</code></dt>
             <dd>The book's lines, filtered and grouped; its chart of accounts; and its period, business, tax settings and registers.</dd>
+            <dt><code>ledger</code></dt>
+            <dd>
+              One ledger report of the open DIYA-GL book: an account's ledger with its running balance, a day book or the cash book, a
+              customer's or supplier's statement, the top customers or suppliers, spending by account, aged debtors or creditors by days
+              past due, what each project cost for a grant or an R&amp;D claim, or the cash flow by month with how many months the cash will
+              last; and for a company, the key figures (gross margin, overheads, debtor and creditor days) or the budget or forecast set
+              against what was posted.
+            </dd>
+            <dt><code>directors_loan</code>, <code>dividend_reserves</code></dt>
+            <dd>
+              A company's directors' loan account with its running balance, the s455 tax on loans still owed at the year end, and whether a
+              loan is a taxable benefit; and each dividend set against the reserves the company had on the day it was declared.
+            </dd>
+            <dt><code>month_end_status</code></dt>
+            <dd>
+              Whether the open DIYA-GL book is ready to close a month, bank account by bank account: a statement still to import, a
+              difference from the bank's balance, or expected lines to make again.
+            </dd>
+            <dt><code>pack</code></dt>
+            <dd>
+              A pack built from the open DIYA-GL book for someone the business hands it to: each VAT and Company Tax Return box traced to
+              its entries and documents, the year-end handover for an accountant, or what a lender, an insurer or a buyer asks for.
+            </dd>
             <dt>
               <code>add_sale_line</code>, <code>add_purchase_line</code>, <code>add_bank_line</code>, <code>add_payroll_line</code>,
               <code>change_line</code>, <code>change_payroll_line</code>, <code>remove_line</code>
             </dt>
             <dd>
-              Record a sale, a purchase, a bank line or a payslip in the open DIYA-GL book, correct a line or a payslip, or remove a line.
-              Each change is saved in your account as a new version of the book.
+              Record a sale, a purchase, a bank line or a payslip in the open DIYA-GL book, correct a line or a payslip, or remove a line
+              with the reason for it. Each change is saved in your account as a new version of the book.
             </dd>
             <dt><code>add_journal_entry</code></dt>
             <dd>
@@ -233,6 +257,12 @@
               Reverse an entry in the open DIYA-GL book, with the reason. The entry stays and a mirror line takes its effect out; a sale or
               a purchase reverses as a credit note.
             </dd>
+            <dt><code>import_statement</code></dt>
+            <dd>
+              Read a bank statement file (CSV, OFX, QIF, MT940, camt.053 or Excel) into the open DIYA-GL book. Rows the book already holds
+              are left out, the balances are checked, and the new lines come in proposed, only when the balances agree. Each import is
+              logged in the book, and the book is saved as a new version.
+            </dd>
             <dt><code>set_statement_balance</code></dt>
             <dd>
               Record the balance a bank statement shows for one of the book's bank accounts. Every DIYA-GL book stores it; a company's book
@@ -240,6 +270,11 @@
             </dd>
             <dt><code>set_dividend</code>, <code>set_members</code>, <code>set_charges</code></dt>
             <dd>Set a company's dividend, its register of members or its register of charges, each saved as a new version of the book.</dd>
+            <dt><code>set_partners</code></dt>
+            <dd>
+              Set the partners of a partnership or the members of an LLP: each one's profit share, salary, interest on capital and opening
+              capital and current accounts, saved as a new version of the book.
+            </dd>
             <dt><code>undo_book_change</code></dt>
             <dd>Puts back the version before a change, saved as a new version too.</dd>
             <dt><code>new_book</code>, <code>roll_forward</code>, <code>new_book_from_register</code></dt>
@@ -247,17 +282,30 @@
               Start a new DIYA-GL book: an empty one for a new business, next year's from the open one, or a company's next year from the
               Companies House register and its last filed accounts. Each is saved in your account as a new book.
             </dd>
+            <dt><code>get_filed_accounts</code>, <code>new_book_from_companies_house</code></dt>
+            <dd>
+              Read the accounts a company has filed at Companies House, and start the DIYA-GL book of its next year from them, with a link
+              that opens it in the DIYA-GL app.
+            </dd>
             <dt><code>upload_book_link</code>, <code>download_book_link</code></dt>
             <dd>
               A link to <a href="records.html">Your records</a>, where you upload a spreadsheet or package zip as a DIYA-GL book, or
               download the open book as a spreadsheet or a file.
             </dd>
+            <dt><code>open_book_link</code></dt>
+            <dd>A link that opens a saved DIYA-GL book in the DIYA-GL app on diya-gl.co.uk. It stops working after fifteen minutes.</dd>
             <dt><code>look_up_rule</code></dt>
             <dd>A tax rule, rate or deadline with the gov.uk page that states it.</dd>
             <dt><code>find_help</code>, <code>book_format</code></dt>
             <dd>
               The page of the guide, this page or the knowledge base that answers a question; and the fields of a DIYA-GL book or the CT600
               box map.
+            </dd>
+            <dt><code>connect_source</code>, <code>pull_source</code></dt>
+            <dd>
+              Check the Stripe or PayPal account you connected on the <a href="settings.html#sources">Settings</a> page, and read its
+              records for a period into the open DIYA-GL book as the statement of one of its bank accounts, saved as a new version of the
+              book. You give the key or the app's secret on that page, never in the chat.
             </dd>
           </dl>
           <p>

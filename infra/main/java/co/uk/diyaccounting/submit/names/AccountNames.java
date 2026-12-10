@@ -321,6 +321,10 @@ public class AccountNames {
     public String dueListRemindersLambdaFunctionName;
     public String dueListRemindersLambdaArn;
     public String dueListRemindersProvisionedConcurrencyLambdaAliasArn;
+    public String monthEndAlertsLambdaHandler;
+    public String monthEndAlertsLambdaFunctionName;
+    public String monthEndAlertsLambdaArn;
+    public String monthEndAlertsProvisionedConcurrencyLambdaAliasArn;
 
     public String commissionReleaseLambdaHandler;
     public String commissionReleaseLambdaFunctionName;
@@ -1298,6 +1302,18 @@ public class AccountNames {
                 "%s-%s".formatted(root.appLambdaArnPrefix, dueListRemindersLambdaHandlerDashed);
         this.dueListRemindersProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.dueListRemindersLambdaArn, root.provisionedConcurrencyAliasName);
+
+        // Month-end alerts Lambda (scheduled, not API)
+        var monthEndAlertsLambdaHandlerName = "monthEndAlerts.handler";
+        var monthEndAlertsLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(monthEndAlertsLambdaHandlerName);
+        this.monthEndAlertsLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, monthEndAlertsLambdaHandlerDashed);
+        this.monthEndAlertsLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, monthEndAlertsLambdaHandlerName);
+        this.monthEndAlertsLambdaArn = "%s-%s".formatted(root.appLambdaArnPrefix, monthEndAlertsLambdaHandlerDashed);
+        this.monthEndAlertsProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.monthEndAlertsLambdaArn, root.provisionedConcurrencyAliasName);
 
         var commissionReleaseLambdaHandlerName = "commissionRelease.handler";
         var commissionReleaseLambdaHandlerDashed =

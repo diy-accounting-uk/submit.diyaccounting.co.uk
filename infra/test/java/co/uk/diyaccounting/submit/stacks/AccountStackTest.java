@@ -62,6 +62,41 @@ class AccountStackTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void monthEndAlertsLambdaRunsDailyAndReadsOnlyTheSavedBooks() {
+        Template template = Template.fromStack(synthAccountStack(null));
+
+        var functions = template.findResources("AWS::Lambda::Function").values().stream()
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .filter(properties ->
+                        String.valueOf(properties.get("FunctionName")).contains("month-end-alerts"))
+                .toList();
+        assertEquals(1, functions.size(), "expected exactly one month-end-alerts Lambda");
+        var variables =
+                (Map<String, Object>) ((Map<String, Object>) functions.get(0).get("Environment")).get("Variables");
+        assertTrue(variables.containsKey("DIYA_GL_BUCKET_NAME"));
+        assertTrue(variables.containsKey("DUE_LIST_DYNAMODB_TABLE_NAME"));
+        assertTrue(variables.containsKey("BUNDLE_DYNAMODB_TABLE_NAME"));
+
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Map.of(
+                        "Name",
+                        Match.stringLikeRegexp(".*month-end-alerts-schedule"),
+                        "ScheduleExpression",
+                        "cron(0 7 * * ? *)"));
+
+        var bookReads = template.findResources("AWS::IAM::Policy").values().stream()
+                .map(String::valueOf)
+                .filter(policy -> policy.toLowerCase().contains("monthendalerts"))
+                .filter(policy -> policy.contains("s3:GetObject"))
+                .toList();
+        assertEquals(1, bookReads.size(), "expected the month-end-alerts role to read the saved books");
+        assertTrue(bookReads.get(0).contains("/users/*/books/*"));
+        assertFalse(bookReads.get(0).contains("s3:PutObject"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void supportTicketLambdaReadsOnlyTheGithubAppPrivateKeySecret() {
         AccountStack stack = synthAccountStack(TEST_GITHUB_APP_ID);
         Template template = Template.fromStack(stack);

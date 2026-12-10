@@ -707,6 +707,76 @@ describe("lib/customerEmailTemplates", () => {
     });
   });
 
+  describe("month-end-status lists what stops each saved book closing the month", () => {
+    const data = {
+      month: "2026-11",
+      books: [
+        {
+          title: "Acme Ltd 2026-27",
+          items: [{ kind: "statement-missing", account: "1200", message: "No statement of 1200 (Current account) is recorded." }],
+        },
+      ],
+    };
+
+    test("names the month in the subject and gives each item a row under its book", () => {
+      const message = buildCustomerEmail({ kind: "month-end-status", data, baseUrl, catalog });
+
+      expect(message.subject).toBe("Your records are not ready to close November 2026");
+      expect(message.text).toContain("Acme Ltd 2026-27: No statement of 1200 (Current account) is recorded.");
+      expect(message.text).toContain("https://submit.example.test/records.html");
+      expect(message.text).toContain("You can turn them off in Settings.");
+    });
+
+    test("is written in Welsh for an account whose language is Welsh", () => {
+      const message = buildCustomerEmail({ kind: "month-end-status", data: { ...data, language: "cy" }, baseUrl, catalog });
+
+      expect(message.subject).toBe("Nid yw eich cofnodion yn barod i gau Tachwedd 2026");
+      expect(message.text).toContain("https://submit.example.test/cy/records.html");
+    });
+
+    test("gives each kind of item a Welsh line from its figures, in place of the engine's English", () => {
+      const item = (kind, fields) => ({
+        kind,
+        account: "1200",
+        accountName: "Current account",
+        monthEnd: "2026-11-30",
+        message: `English ${kind}`,
+        ...fields,
+      });
+      const welshData = {
+        month: "2026-11",
+        language: "cy",
+        books: [
+          {
+            title: "Acme Ltd 2026-27",
+            items: [
+              item("statement-missing", { statementReach: null }),
+              item("statement-missing", { statementReach: "2026-11-20" }),
+              item("reconciliation-difference", {
+                statementReach: "2026-11-30",
+                balanceDate: "2026-11-30",
+                statementBalance: 1500,
+                bookBalance: 1250.5,
+                difference: 249.5,
+              }),
+              item("provisional-stale", { statementReach: "2026-11-30", stale: ["P-1", "P-2"] }),
+              item("provisional-refresh", { statementReach: "2026-11-30", toAdd: 1, toDrop: 2 }),
+            ],
+          },
+        ],
+      };
+
+      const message = buildCustomerEmail({ kind: "month-end-status", data: welshData, baseUrl, catalog });
+
+      expect(message.text).not.toContain("English");
+      expect(message.text).toContain("Nid oes cyfriflen o 1200 (Current account) wedi’i chofnodi");
+      expect(message.text).toContain("Mae cyfriflen olaf 1200 (Current account) yn cyrraedd 20 Tachwedd 2026");
+      expect(message.text).toContain("yn dangos £1,500.00 a’r llyfr gyda’i eitemau agored £1,250.50: £249.50 heb ei esbonio");
+      expect(message.text).toContain("Mae 2 o linellau dros dro ar 1200 (Current account)");
+      expect(message.text).toContain("(1 i’w hychwanegu, 2 i’w gollwng)");
+    });
+  });
+
   describe("watched-company-filed lists what each watched company filed", () => {
     const companies = [
       {

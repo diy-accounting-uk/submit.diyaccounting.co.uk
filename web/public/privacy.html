@@ -424,7 +424,7 @@
         <h3 id="hosted-mcp-answers">What the hosted MCP endpoint sends to your AI client</h3>
         <p>
           You can connect an AI client, such as ChatGPT, Claude or Gemini, to the hosted MCP endpoint. You sign in with your Submit account.
-          The client can then call forty-two tools. Each tool answers with data from your own account, except the filing deadlines and a
+          The client can then call fifty-four tools. Each tool answers with data from your own account, except the filing deadlines and a
           company's register details, which come from the Companies House public register, and the tax rules and help pages, which are
           public:
         </p>
@@ -470,17 +470,52 @@
           </li>
           <li>
             <strong>The figures and lines of an open DIYA-GL book</strong>: its profit and loss account, balance sheet, tax and VAT figures,
-            trial balance, chart of accounts and book checks, and the journal lines that you or the client ask for. For each journal line,
-            the tool sends its entry number, date, account, amount, counterparty, description, reference and VAT fields.
+            trial balance, chart of accounts, book checks and ledger reports (an account's ledger, a day book, a customer's or supplier's
+            statement, the top customers or suppliers, spending by account, and aged debtors or creditors with each open invoice and its
+            days past due, and what each project in the book cost, with its purchases, staff pay and income), and the journal lines that you
+            or the client ask for. For each journal line, the tool sends its entry number, date, account, amount, counterparty, description,
+            reference and VAT fields.
+          </li>
+          <li>
+            <strong>Management reports from an open DIYA-GL book</strong>: the receipts, payments and closing bank balance for each month
+            with how many months the cash will last; for a company, the turnover, cost of sales, gross profit and margin, overheads and
+            debtor and creditor days; and the budget or forecast that the book holds for each account and month, set against what was
+            posted, with the difference.
           </li>
           <li>
             <strong>The profile of an open DIYA-GL book</strong>: the name, trade and address of the business, its VAT registration and tax
-            settings, its bank accounts and the registers that the book holds, such as the names of its directors and employees.
+            settings, its bank accounts and the registers that the book holds, such as the names of its directors and employees, and a
+            partnership's or LLP's partners with each one's profit share.
           </li>
           <li>
-            <strong>Changes that the client makes for you</strong>: when the client records or corrects a line, undoes a change, or starts a
-            new DIYA-GL book or next year's book, the change is saved in your account as a new version or a new book. The tool answers the
-            book's period, line count and checks, and the figures that the change moved.
+            <strong>A company's directors' loan account and dividends</strong>: each posting to the directors' loan account with its date,
+            description and the balance after it, the s455 tax on loans still owed at the year end, and for each tax year the largest
+            balance the directors owed and any taxable benefit; and for each dividend in the book, its date, amount and the reserves the
+            company had on that day.
+          </li>
+          <li>
+            <strong>Packs</strong>: the figures, lines, documents, history and checks of an open DIYA-GL book gathered for the person it is
+            for: each VAT and Company Tax Return box with the lines and documents behind it, the year-end items for an accountant, the
+            accounts, debtors and cash flow for a lender, the turnover, wage roll and assets for an insurer, or the accounts, filings,
+            directors' loan and dividends for a buyer. The tool answers the pack to your AI client only.
+          </li>
+          <li>
+            <strong>Whether a month is ready to close</strong>: for each bank account in the open DIYA-GL book, its name, the last day its
+            statements reach, the book's balance and the statement's balance on the latest statement day, any difference between them, and
+            the expected lines still to make again or to replace.
+          </li>
+          <li>
+            <strong>Changes that the client makes for you</strong>: when the client records, corrects or removes a line, with the reason you
+            give for a removal, sets a partnership's partners and their profit shares, undoes a change, or starts a new DIYA-GL book or next
+            year's book, the change is saved in your account as a new version or a new book. The tool answers the book's period, line count
+            and checks, and the figures that the change moved.
+          </li>
+          <li>
+            <strong>A bank statement read into a DIYA-GL book</strong>: when you give the client a bank statement file, or a link to one,
+            our server reads it into your book and keeps a record of the import in the book: the file's name and digest, its format, its
+            first and last days, the number of rows and the balance check. When the client gives a link, our server fetches the file from
+            that link. The tool answers the statement's rows (date, description, reference and amount), the balance check, the rows already
+            in the book and the lines that the import added or would have added.
           </li>
           <li>
             <strong>A new DIYA-GL book from the Companies House register</strong>: for a company number that you give, the company's name,
@@ -491,7 +526,23 @@
             <strong>Links to the accounts and Company Tax Return forms, and to Your records</strong>: as with the VAT form, the part of each
             form link after the "#" holds the figures that the form takes, and your browser reads it.
           </li>
+          <li>
+            <strong>A link that opens a DIYA-GL book in the DIYA-GL app</strong>: a link on this site that answers one saved version of the
+            book, and the address of the DIYA-GL app page that opens it. Anyone who holds the link can open that version of the book until
+            it stops working, fifteen minutes after it was made.
+          </li>
+          <li>
+            <strong>Records from a Stripe or PayPal account that you connect</strong>: for the period the client asks for, each balance
+            transaction or PayPal transaction in pounds, with its date, amount, fee, type, description and reference, and the account's
+            balance. The lines are added to your open DIYA-GL book and saved as a new version, and the records file is sent to the client.
+          </li>
         </ul>
+        <p id="connected-sources">
+          <strong>Connected sources</strong>: on the Settings page you can connect a Stripe restricted key, or the client id and secret of
+          your own PayPal app. We send them to Stripe or PayPal to check they work, then keep them encrypted with your account, with the
+          name of the account they reach and the day you connected it. We send them to Stripe or PayPal again only when the AI client reads
+          the records, and never to the AI client. We keep them until you remove them on the Settings page.
+        </p>
         <p>The tools send no internal identifier of your account, no session or request identifier and no log data.</p>
         <p>
           When an AI client opens a session, we record which kind of client it is (ChatGPT, Claude, Gemini, Copilot, another client or

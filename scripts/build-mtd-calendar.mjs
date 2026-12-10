@@ -221,7 +221,15 @@ export const AVAILABILITY = [
     filing: "Companies House revised accounts (micro-entity, small company, dormant)",
     web: "companies-house/fileMicroEntityAccounts.html",
     activity: "file-revised-accounts",
-    cells: [["preview", "from an accepted filing"], ["preview"], ["preview", "package zip"], ["preview"], NOT_OFFERED, NOT_OFFERED],
+    videoEntry: "amend-company-accounts",
+    cells: [
+      ["production", "from an accepted filing"],
+      ["production"],
+      ["production", "package zip"],
+      ["production"],
+      NOT_OFFERED,
+      NOT_OFFERED,
+    ],
   },
 ];
 

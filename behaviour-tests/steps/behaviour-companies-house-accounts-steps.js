@@ -9,6 +9,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import JSZip from "jszip";
+import { parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
+import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
+import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { expect, test } from "@playwright/test";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
 import { loggedClick, loggedFill, timestamp, takeScreenshot } from "../helpers/behaviour-helpers.js";
@@ -304,19 +307,45 @@ const bookFixturesDirectory = path.resolve(process.cwd(), "fixtures/diya-gl");
  * peopleNamed maps a name the fixture gives a director or member to the name the zipped book gives
  * them instead.
  */
-export async function writeFixtureBookZip(fixtureName, companyNumber, outputDirectory, peopleNamed = {}) {
-  const directory = path.join(bookFixturesDirectory, fixtureName);
+function fixtureBookToml(fixtureName, companyNumber, peopleNamed) {
   let bookToml = fs
-    .readFileSync(path.join(directory, "book.toml"), "utf8")
+    .readFileSync(path.join(bookFixturesDirectory, fixtureName, "book.toml"), "utf8")
     .replace(/("diya-gl:companyNumber" = ")\d+(")/, `$1${companyNumber}$2`);
   for (const [fixturePerson, name] of Object.entries(peopleNamed)) bookToml = bookToml.replaceAll(`"${fixturePerson}"`, `"${name}"`);
+  return bookToml;
+}
+
+async function writeBookZip(bookToml, linesJsonl, outputDirectory, fileName) {
   const zip = new JSZip();
   zip.file("book.toml", bookToml);
-  zip.file("lines.jsonl", fs.readFileSync(path.join(directory, "lines.jsonl")));
+  zip.file("lines.jsonl", linesJsonl);
   fs.mkdirSync(outputDirectory, { recursive: true });
-  const zipFile = path.join(outputDirectory, `${fixtureName}.diya-gl.zip`);
+  const zipFile = path.join(outputDirectory, fileName);
   fs.writeFileSync(zipFile, await zip.generateAsync({ type: "nodebuffer" }));
   return zipFile;
+}
+
+export async function writeFixtureBookZip(fixtureName, companyNumber, outputDirectory, peopleNamed = {}) {
+  const linesJsonl = fs.readFileSync(path.join(bookFixturesDirectory, fixtureName, "lines.jsonl"));
+  return writeBookZip(fixtureBookToml(fixtureName, companyNumber, peopleNamed), linesJsonl, outputDirectory, `${fixtureName}.diya-gl.zip`);
+}
+
+/**
+ * Roll one of the fixture books forward a year with the engine's roll_forward, as the DIYA-GL app and
+ * the hosted connector do, and write the next year's book as a zip for the accounts form.
+ */
+export async function writeRolledFixtureBookZip(fixtureName, companyNumber, outputDirectory, peopleNamed = {}) {
+  const linesRaw = fs.readFileSync(path.join(bookFixturesDirectory, fixtureName, "lines.jsonl"), "utf8");
+  const lastYear = parseDiyaGlData(fixtureBookToml(fixtureName, companyNumber, peopleNamed), linesRaw);
+  const rolled = await DIYA_GL_TOOLS.roll_forward.handler({ book: null, lines: null }, lastYear);
+  const failed = rolled.rollChecks.filter((check) => check.result !== "pass");
+  if (failed.length > 0) throw new Error(`Rolling ${fixtureName} forward failed its checks: ${JSON.stringify(failed)}`);
+  return writeBookZip(
+    canonicalBookToml(rolled.book),
+    canonicalLinesJsonl(rolled.lines, rolled.book),
+    outputDirectory,
+    `${fixtureName}-rolled.diya-gl.zip`,
+  );
 }
 
 /**

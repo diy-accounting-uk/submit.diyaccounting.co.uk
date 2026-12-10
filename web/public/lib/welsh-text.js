@@ -269,6 +269,8 @@ window.WELSH_TEXT = {
   "bundles.via-stripe": "Tanysgrifiad drwy Stripe",
   "bundles.you-hold": "Mae’r Bundle hwn gennych",
   "ch.accounts.accepted": "Derbyniodd Tŷ’r Cwmnïau y cyfrifon.",
+  "ch.accounts.approved-before-period-end":
+    "Mae’r dyddiad cymeradwyo, {date}, cyn i’r cyfnod ddod i ben ar {end}. Mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon ar ôl i’r cyfnod ddod i ben.",
   "ch.accounts.check-failed": "Rhif cyflwyno {number}. Methodd y gwiriad statws: {message}.",
   "ch.accounts.checking": "Statws cyflwyniad {number}: {status}. Wrthi’n gwirio eto...",
   "ch.accounts.commitment-amount": "{item}: rhowch y cyfanswm",
@@ -306,6 +308,8 @@ window.WELSH_TEXT = {
   "ch.accounts.not-going-concern-basis": "Dywedwch y sail y mae’r cyfrifon wedi eu paratoi arni yn lle busnes gweithredol",
   "ch.accounts.not-going-concern-reason":
     "Dywedwch yn y datganiad busnes gweithredol pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol",
+  "ch.accounts.period-end-after-today":
+    "Mae’r cyfnod yn dod i ben ar {date}, ar ôl heddiw. Dim ond ar gyfer cyfnod sydd wedi dod i ben y mae Tŷ’r Cwmnïau yn derbyn cyfrifon, felly ffeiliwch nhw ar ôl y dyddiad hwnnw.",
   "ch.accounts.preview-failed": "Methwyd â chreu’r rhagolwg o’r cyfrifon.",
   "ch.accounts.rejected": "Gwrthododd Tŷ’r Cwmnïau y cyfrifon.",
   "ch.accounts.remove-commitment": "Dileu hwn",
@@ -4441,11 +4445,15 @@ window.WELSH_TEXT = {
   "records.change-edit": "{count} newid i linellau gan gynorthwyydd",
   "records.change-import": "Wedi’i uwchlwytho ar y dudalen hon",
   "records.change-new": "Wedi’i ddechrau gan gynorthwyydd",
+  "records.change-partners": "Y partneriaid neu eu cyfrannau elw wedi’u newid gan gynorthwyydd",
   "records.change-register": "Wedi’i ddechrau o gofrestr Tŷ’r Cwmnïau gan gynorthwyydd",
   "records.change-roll": "Y flwyddyn nesaf wedi’i dechrau gan gynorthwyydd",
   "records.change-saved": "Wedi’i gadw",
+  "records.change-source-pull": "Cofnodion Stripe neu PayPal wedi’u darllen i mewn gan gynorthwyydd",
   "records.change-statement": "Balans cyfriflen banc wedi’i gofnodi gan gynorthwyydd",
+  "records.change-statement-import": "Cyfriflen banc wedi’i darllen i mewn gan gynorthwyydd",
   "records.change-undo": "Dadwneud, yn ôl i fersiwn {version}",
+  "records.download-diya-gl-history": "Pob fersiwn, ar gyfer git",
   "records.download-diya-gl-zip": "Zip DIYA-GL",
   "records.download-failed": "Ni ddechreuodd y lawrlwythiad: {reason}",
   "records.download-json": "Llyfr DIYA-GL fel JSON",
@@ -4478,6 +4486,13 @@ window.WELSH_TEXT = {
     "Mae’r switsh hwn yn gosod dau beth: yn y porwr hwn, mae’n rhestru’r gweithgareddau nad yw’r wefan hon yn eu cynnig eto; gyda’ch cyfrif, mae’n agor Ffurflen Dreth y Cwmni i weithredwr.",
   "settings.read-failed":
     "Nid oedd modd darllen gosodiadau eich cyfrif, felly ni ellir eu newid nawr. Ail-lwythwch y dudalen i roi cynnig arall arni.",
+  "settings.source-connected": "Wedi’i gysylltu: {account}, ar {date}.",
+  "settings.source-not-connected": "Heb ei gysylltu.",
+  "settings.source-not-removed": "Ni chafodd {source} ei dynnu: {reason}",
+  "settings.source-not-saved": "Ni chafodd {source} ei gysylltu: {reason}",
+  "settings.source-removed": "Nid yw {source} wedi’i gysylltu mwyach.",
+  "settings.source-saved": "Mae {source} wedi’i gysylltu.",
+  "settings.sources-read-failed": "Nid oedd modd darllen eich ffynonellau cysylltiedig. Ail-lwythwch y dudalen i roi cynnig arall arni.",
   "settings.watch-list-not-mirrored":
     "Mae rhybuddion gwylio wedi’u cadw, ond ni chafodd eich rhestr wylio ei hychwanegu at eich rhestr dyddiadau dyledus, felly ni fydd unrhyw rybudd yn dod eto. Trowch y switsh i ffwrdd ac ymlaen eto i roi cynnig arall arni.",
   "std.accountants-icaew": "Geiriad llunio ICAEW",

@@ -174,7 +174,7 @@
           "name" : "format",
           "in" : "query",
           "required" : false,
-          "description" : "xlsx (the default), zip, diya-gl-zip or json",
+          "description" : "xlsx (the default), zip, diya-gl-zip, json, or diya-gl-history (diya-gl's versions file of the versions up to this one)",
           "schema" : {
             "type" : "string"
           }
@@ -1093,7 +1093,7 @@
     "/diya-gl/{bookId}" : {
       "put" : {
         "summary" : "Store a book version",
-        "description" : "Writes the next version of a book with optimistic concurrency via If-Match",
+        "description" : "Writes the next version of a book with optimistic concurrency via If-Match, or, given diya-gl's versions file in versionsFile, saves its versions as a new book's versions 1 to n",
         "operationId" : "putBook",
         "parameters" : [ {
           "name" : "bookId",

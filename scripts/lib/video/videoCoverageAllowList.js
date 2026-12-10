@@ -19,6 +19,10 @@ export const VIDEO_COVERAGE_ALLOW_LIST = {
     "no page or path of its own — it is a choice on the Company Tax Return page, which videos/file-company-tax-return-with-accounts.json films",
   "due-list":
     "no .html path of its own — the catalogue keeps its paths to the due list API, so no scene script can cover it by page; its page is due.html",
+  "file-revised-accounts":
+    "no .html path of its own — its paths are the filed-accounts routes, and a revision is a choice on the accounts form, which videos/amend-company-accounts.json films",
+  "start-company-books":
+    "no .html path of its own — its paths are the filed-accounts and filing-data routes, which companies-house/companySearch.html calls, and videos/start-company-books.json films that page",
   "company-reports":
     "no .html path of its own — its paths are the report route and the drill-down's reports addresses, views of companies-house/companySearch.html",
 };

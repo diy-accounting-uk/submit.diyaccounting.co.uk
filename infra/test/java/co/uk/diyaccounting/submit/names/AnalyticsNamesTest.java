@@ -6,7 +6,6 @@
 package co.uk.diyaccounting.submit.names;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,16 +37,18 @@ class AnalyticsNamesTest {
     }
 
     @Test
-    void aLakeInItsOwnAccountIsNotInThePrimaryAccount() {
-        assertFalse(names("prod", "972912397388", "240256170924").analytics.lakeInPrimaryAccount);
+    void theRetiredLakeBucketKeepsThePrimaryAccountsName() {
+        var analytics = names("prod", "972912397388", "240256170924").analytics;
+
+        assertEquals("prod-env-analytics-lake-972912397388", analytics.retiredLakeBucketName);
     }
 
     @Test
-    void whenTheLakeAccountIsThePrimaryAccountTheLakeBucketIsNamedForIt() {
+    void whenTheLakeAccountIsThePrimaryAccountTheLakeBucketIsTheRetiredBucket() {
         var analytics = names("ci", "367191799875", "367191799875").analytics;
 
         assertEquals("ci-env-analytics-lake-367191799875", analytics.analyticsLakeBucketName);
-        assertTrue(analytics.lakeInPrimaryAccount);
+        assertEquals(analytics.retiredLakeBucketName, analytics.analyticsLakeBucketName);
     }
 
     @Test

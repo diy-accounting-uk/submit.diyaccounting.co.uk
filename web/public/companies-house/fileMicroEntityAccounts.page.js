@@ -393,7 +393,8 @@ async function handleAccountsFormSubmit(event) {
   if (window.formErrors.reportMoneyProblems(form)) return;
   if (revision && reportRevisionProblems()) return;
   const approvalDateCheck = await import("../lib/approval-date-check.js");
-  if (approvalDateCheck.showApprovalDateAfterToday(document.getElementById("directorDateApproved"), new Date())) return;
+  const dateInputs = { periodEnd: document.getElementById("periodEnd"), dateApproved: document.getElementById("directorDateApproved") };
+  if (approvalDateCheck.showAccountsDateProblems(dateInputs, new Date())) return;
   const currentYear = readYear("current");
   const priorYear = isFirstAccounts() ? null : readYear("prior");
   if (

@@ -323,11 +323,11 @@ describe("isRevisedAccountsOffered", () => {
     expect(isRevisedAccountsOffered({ activities: [] }, "ci", viewer)).toBe(false);
   });
 
-  it("is offered in ci and not in prod by the real catalogue", () => {
+  it("is offered in ci, the simulator and prod by the real catalogue", () => {
     const real = parseToml(readFileSync("web/public/submit.catalogue.toml", "utf8"));
     expect(isRevisedAccountsOffered(real, "ci", viewer)).toBe(true);
     expect(isRevisedAccountsOffered(real, "simulator", viewer)).toBe(true);
-    expect(isRevisedAccountsOffered(real, "prod", viewer)).toBe(false);
+    expect(isRevisedAccountsOffered(real, "prod", viewer)).toBe(true);
   });
 });
 

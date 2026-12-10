@@ -144,7 +144,7 @@ describe("System: hosted MCP endpoint through Express", () => {
     await client.close();
   });
 
-  it("lists prod's forty-two tools on prod", async () => {
+  it("lists prod's fifty-four tools on prod", async () => {
     const environmentName = process.env.ENVIRONMENT_NAME;
     process.env.ENVIRONMENT_NAME = "prod";
     try {
@@ -169,6 +169,11 @@ describe("System: hosted MCP endpoint through Express", () => {
           "lines",
           "chart",
           "book",
+          "ledger",
+          "directors_loan",
+          "dividend_reserves",
+          "month_end_status",
+          "pack",
           "look_up_rule",
           "prepare_micro_entity_accounts",
           "prepare_small_company_accounts",
@@ -185,15 +190,22 @@ describe("System: hosted MCP endpoint through Express", () => {
           "set_dividend",
           "set_members",
           "set_charges",
+          "set_partners",
           "set_statement_balance",
           "new_book",
           "roll_forward",
           "undo_book_change",
+          "import_statement",
           "upload_book_link",
           "download_book_link",
+          "open_book_link",
           "new_book_from_register",
+          "get_filed_accounts",
+          "new_book_from_companies_house",
           "find_help",
           "book_format",
+          "connect_source",
+          "pull_source",
         ].sort(),
       );
       await client.close();
