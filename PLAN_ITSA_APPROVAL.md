@@ -299,7 +299,7 @@ Backlog row 11 (ITSA phase 2 and the recognition application) closes with IA7.
 A customer under MTD Income Tax sees their HMRC account in Submit: the balance, what is due and
 when, the charges by tax year, the payments and how HMRC allocated them, and the coding-out
 amounts. A practice sees the same for a client it is the main agent for. From the account, the
-customer pays through the ways-to-pay panel of `PLAN_VAT_PAYMENTS.md`, with `taxRegime`
+customer pays through the ways-to-pay panel of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_VAT_PAYMENTS.md`, with `taxRegime`
 `SelfAssessment`.
 
 ISA1 to ISA5 and ISA7 can start now; ISA6 follows PAY4. They build and prove on ci against
@@ -388,7 +388,7 @@ HMRC's sandbox, and the pages stay off prod until UH3 opens MTD Income Tax there
 
 ### How the account view uses the ways-to-pay panel
 
-`PLAN_VAT_PAYMENTS.md` builds the panel for VAT: PAY1 the Initiate payment client
+`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_VAT_PAYMENTS.md` builds the panel for VAT: PAY1 the Initiate payment client
 (`app/services/hmrcPaymentClient.js`), PAY2 the routes and the journey store, PAY3 the widget
 (`web/public/widgets/vat-ways-to-pay.js`) and the GOV.UK links (`web/public/lib/vat-payment-links.js`).
 Its Follow-on section foresees the same panel for Income Tax with `taxRegime` `SelfAssessment` and
@@ -552,7 +552,7 @@ ISA1 to ISA4 share one batch: ISA2's handler names are the names ISA3 and ISA4 u
 ISA1 ──► ISA2 ──► ISA3 ──► ISA7 ──► ISA8 ──► IA6, IA8   (the application names the API)
            └────► ISA4 ──► ISA7
 ISA4 ──► ISA5                                            (on prod with UH1)
-ISA3, ISA4, PLAN_VAT_PAYMENTS.md PAY4 ──► ISA6           (on prod with UH3)
+ISA3, ISA4, ../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_VAT_PAYMENTS.md PAY4 ──► ISA6           (on prod with UH3)
 ISA4                                                     (on prod with UH3)
 ```
 

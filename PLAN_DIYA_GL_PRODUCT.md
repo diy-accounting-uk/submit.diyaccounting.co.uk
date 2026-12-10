@@ -216,7 +216,7 @@ The session decided these on the operator's instruction of 2026-11-30. Round 4's
 
 ## Records and reports
 
-The operator asked for "the full scope of reasonable reports a business might be asked to produce or a bookkeeper expected to produce or retain" (2026-12-01). This section lists that scope for a UK sole trader, partnership, LLP and small limited company. Each entry names who asks or why, and the state in diya-gl today: `have`, `part` (some of it, named) or `gap`. The gaps, grouped into tasks, are in `PLAN_DIYA_GL_RECORDS_GAPS.md`; the "Gap task" column names the task each row depends on there (— when the row needs none). Submit and the existing plans already own the filings themselves; this section is about what the book produces and keeps behind them.
+The operator asked for "the full scope of reasonable reports a business might be asked to produce or a bookkeeper expected to produce or retain" (2026-12-01). This section lists that scope for a UK sole trader, partnership, LLP and small limited company. Each entry names who asks or why, and the state in diya-gl today: `have`, `part` (some of it, named) or `gap`. The gaps, grouped into tasks, are in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_RECORDS_GAPS.md`; the "Gap task" column names the task each row depends on there (— when the row needs none). Submit and the existing plans already own the filings themselves; this section is about what the book produces and keeps behind them.
 
 ### RR-A. Returns and filings the business makes
 
