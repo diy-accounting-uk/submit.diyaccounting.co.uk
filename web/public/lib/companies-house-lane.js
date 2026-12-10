@@ -50,9 +50,13 @@
     },
   });
 
+  const COMPANIES_HOUSE_HOST = "company-information.service.gov.uk";
+
+  // The Companies House host itself or one of its subdomains, never a host that only ends in its name.
   function isCompaniesHouseHost(uri) {
     try {
-      return new URL(uri).hostname.endsWith("company-information.service.gov.uk");
+      const { hostname } = new URL(uri);
+      return hostname === COMPANIES_HOUSE_HOST || hostname.endsWith(`.${COMPANIES_HOUSE_HOST}`);
     } catch {
       return false;
     }

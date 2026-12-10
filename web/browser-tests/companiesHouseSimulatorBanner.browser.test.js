@@ -72,6 +72,15 @@ test.describe("Companies House status line on the simulator", () => {
     await expect(banner).toContainText("Nothing you file here reaches Companies House.");
   });
 
+  test("a filing page says simulator against a host that only ends in the Companies House name", async ({ page }) => {
+    const banner = await openBanner(page, "changeRegisteredOffice.html", {
+      COMPANIES_HOUSE_BASE_URI: "https://api.evilcompany-information.service.gov.uk",
+      COMPANIES_HOUSE_FILING_BASE_URI: "https://evilcompany-information.service.gov.uk",
+    });
+    await expect(banner).toHaveAttribute("data-feature-status", "simulator");
+    await expect(banner).toContainText("Status: simulator.");
+  });
+
   test("a filing page says sandbox against the Companies House test service", async ({ page }) => {
     const banner = await openBanner(page, "changeRegisteredOffice.html", {
       COMPANIES_HOUSE_BASE_URI: LIVE,
