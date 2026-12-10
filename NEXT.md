@@ -19,7 +19,7 @@ with no such field is in no set. Anything touching code goes through a `claude/*
 the operator merges.
 
 **Prod runs deployment prod-42ca648** (`deploy.yml` run 48494975781 of `main` at 42ca648af, 2026-12-10); it is the only prod set (`destroy-prod.yml` run 48502217917 removed prod-6ef028d). The analytics buckets are in submit-lake (240256170924).
-**ci**: no ci set stands. `destroy-ci.yml` run 48508329851 removed ci-set2 on 2026-12-10 (forced past its last-known-good mark), and run 48508858997 removes ci-set1's last stack, its SelfDestructStack. The next ci deploy makes a new set.
+**ci**: no ci set stands, and `/submit/ci/last-known-good-deployment` is empty (`destroy-ci.yml` runs 48508329851 and 48508858997, 2026-12-10). The next ci deploy makes a new set.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,

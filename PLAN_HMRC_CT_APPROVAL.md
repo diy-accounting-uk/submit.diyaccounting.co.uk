@@ -21,7 +21,7 @@ The rows below are this plan's open work, the recognition track, boarded on `NEX
 
 | Id | What | Files | Model | Blocked by |
 |---|---|---|---|---|
-| CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3) | ~8 | Sonnet | — |
+| CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3); the code is on `main` (PR #919), the prod screenshots are left | 0, and 3 screenshots in private | Haiku | — |
 | CT37 | One record of our own tests and of ETS on the release commit; `RELEASE_RECORD_<date>.md` (conditions 2 and 3) | 0, and 1 in private | Sonnet | CT36 |
 | OCT7 | The operator confirms to SDST that the product is ready and asks for the pack; every sentence has its evidence | 0 | Opus (email draft) | CT37 |
 | CT25 | Run every scenario in the pack on the test service it names; one checklist row per scenario (C69) | ~3 | Sonnet | SDST's pack, which follows OCT7 |
@@ -64,7 +64,7 @@ The briefs of CT34 to CT36 are in the section "Open tasks of the recognition tra
 
 - [x] **CT34. Every kind of return that the product files goes through the External Test Service.** Landed 2026-12-09: three full pass days, 2026-12-07 (run 2: `hmrc-ets-ct600.yml` 47807149580, `hmrc-ets-ct600-page.yml` 47807154735), 2026-12-08 (47960812253, 47960816661) and 2026-12-09 (48201228534, 48201233462); the record is `../private.diyaccounting.co.uk/hmrc/ct/ETS_RECORD.md` and `ets-2026-12-07/`, `ets-2026-12-08/`, `ets-2026-12-09/` beside it.
 
-- [ ] **CT36. The site says which Company Tax Returns Submit files and which it does not.** Evidence target: the scope on the CT600 page, the guide and `hmrc-company-tax-return-service-closed.html` from one list in code, a unit test that ties the list to the refusals, and a screenshot of each page in `../private.diyaccounting.co.uk/hmrc/ct/evidence/CT36-scope/`. **Owner**: Claude Code. **Model**: Sonnet.
+- [ ] **CT36. The site says which Company Tax Returns Submit files and which it does not.** Evidence target: the scope on the CT600 page, the guide and `hmrc-company-tax-return-service-closed.html` from one list in code, a unit test that ties the list to the refusals, and a screenshot of each page in `../private.diyaccounting.co.uk/hmrc/ct/evidence/CT36-scope/`. The code is on `main` (PR #919); two screenshots are taken (private 174ccae), the third is left. **Owner**: Claude Code. **Model**: Haiku.
 
 ### Human-driven
 

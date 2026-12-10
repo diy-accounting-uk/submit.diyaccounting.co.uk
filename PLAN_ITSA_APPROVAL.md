@@ -302,8 +302,7 @@ amounts. A practice sees the same for a client it is the main agent for. From th
 customer pays through the ways-to-pay panel of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_VAT_PAYMENTS.md`, with `taxRegime`
 `SelfAssessment`.
 
-ISA1 to ISA5 and ISA7 can start now; ISA6 follows PAY4. They build and prove on ci against
-HMRC's sandbox, and the pages stay off prod until UH3 opens MTD Income Tax there.
+ISA1 to ISA8 are on `main`. The pages stay off prod until UH3 opens MTD Income Tax there.
 
 ### The facts the ISA rows rely on
 
