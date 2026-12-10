@@ -151,7 +151,7 @@ ltd `examples/precision-code-ltd/full` (VAT, three directors, opening retained e
 
 The test writes the export as `app/bin/write-workbook.js:58-96` does: `loadDiyaGlData(dir)`, then `saveWorkbookFiles` (`app/lib/product-workbook.js:297`) or `saveWorkbook` (`:313`), into `target/workbook-recalc/<product>/<spec>/stored/`, where `<spec>` is `t3` or `t4`. This is the customer export path. Each spec file writes its own folder, because vitest runs the two files in two workers at once and a file one worker rewrites can be half written when the other reads it. T3 and T4 read only the export's `.xlsx` files: the ltd export also holds `Dividend Voucher.docx` (`app/templates/ltd/meta.toml`).
 
-T3 and T4 run in `test.yml`, and as the spreadsheets wave and set gates (`WAVE_SET_CRYSTAL.md`, Gates) with `npx vitest run --project workbook-recalc` on the integrator's head. The generate workflows do not run them; T1 and T2 cover every package.
+T3 and T4 run in `test.yml`, and as the spreadsheets wave and set gates (`../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_CRYSTAL.md`, Gates) with `npx vitest run --project workbook-recalc` on the integrator's head. The generate workflows do not run them; T1 and T2 cover every package.
 
 **Files.**
 
