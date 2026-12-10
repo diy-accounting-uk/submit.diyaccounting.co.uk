@@ -450,7 +450,7 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       const help = await answerOf("find_help", { query: "How do I submit a VAT return?" });
       expect(help.matches[0].url).toMatch(/^https:\/\//);
       const format = await answerOf("book_format");
-      expect(format.files.map((file) => file.name)).toEqual(["book.toml", "lines.jsonl"]);
+      expect(format.files.map((file) => file.name)).toEqual(["book.toml", "lines.jsonl", "documents/", ".diya-gl-history/"]);
 
       /* ********************************** */
       /*  THE UPLOAD AND DOWNLOAD LINKS      */
