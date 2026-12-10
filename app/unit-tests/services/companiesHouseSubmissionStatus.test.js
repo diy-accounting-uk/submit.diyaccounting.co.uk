@@ -372,6 +372,26 @@ describe("pollSubmission", () => {
     });
   });
 
+  test("the accounts receipt keeps the period the accounts cover", async () => {
+    const lib = await import("@aws-sdk/lib-dynamodb");
+    mockSend.mockImplementation(async (cmd) => {
+      if (cmd instanceof lib.GetCommand) {
+        const data = { filedDocument: "<html>accounts</html>", periodStart: "2025-01-01", periodEnd: "2025-12-31" };
+        return { Item: { requestId: cmd.input.Key.requestId, status: "pending", data } };
+      }
+      return {};
+    });
+    mockParseGatewayResponse.mockReturnValue({
+      errors: [],
+      statuses: [{ statusCode: "ACCEPT", submissionNumber: "00001A", companyNumber: "00000004", rejections: [] }],
+    });
+
+    await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "accounts" });
+
+    const receiptPut = mockSend.mock.calls.map(([cmd]) => cmd).find((cmd) => cmd instanceof lib.PutCommand);
+    expect(receiptPut.input.Item.receipt.receiptPeriod).toEqual({ start: "2025-01-01", end: "2025-12-31" });
+  });
+
   test("asks for the receipt email in Welsh when the filing was made with the Welsh choice", async () => {
     const lib = await import("@aws-sdk/lib-dynamodb");
     process.env.ACTIVITY_BUS_NAME = process.env.ACTIVITY_BUS_NAME || "test-bus";

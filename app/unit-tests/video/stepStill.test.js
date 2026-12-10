@@ -12,6 +12,7 @@ import {
   writeCardFreeStill,
   HEADLINE_CARD_ATTRIBUTE,
   CHAPTER_LABEL_ATTRIBUTE,
+  POINTER_ATTRIBUTE,
 } from "../../../scripts/lib/video/stepStill.js";
 import { seekArgs } from "../../../scripts/video-walkthrough.js";
 
@@ -49,7 +50,7 @@ describe("seekArgs", () => {
 });
 
 describe("writeCardFreeStill", () => {
-  it("screenshots the page with the headline card and the chapter label hidden into the stills directory", async () => {
+  it("screenshots the page with the headline card, the chapter label and the drawn pointer hidden into the stills directory", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "step-still-"));
     const page = { screenshot: vi.fn().mockResolvedValue(undefined), evaluate: vi.fn().mockResolvedValue(undefined) };
     await writeCardFreeStill(page, path.join(dir, "stills"), "claims", 3);
@@ -57,9 +58,11 @@ describe("writeCardFreeStill", () => {
     expect(options.path).toBe(path.join(dir, "stills", "step-claims-3.png"));
     expect(options.style).toContain(`[${HEADLINE_CARD_ATTRIBUTE}]`);
     expect(options.style).toContain(`[${CHAPTER_LABEL_ATTRIBUTE}]`);
+    expect(options.style).toContain(`[${POINTER_ATTRIBUTE}]`);
     expect(options.style).toContain("visibility: hidden");
     expect(page.evaluate).toHaveBeenCalledTimes(2);
     expect(page.evaluate.mock.calls[0][1]).toContain(`[${HEADLINE_CARD_ATTRIBUTE}]`);
+    expect(page.evaluate.mock.calls[0][1]).toContain(`[${POINTER_ATTRIBUTE}]`);
   });
 });
 

@@ -393,12 +393,11 @@ describe("companiesHouseAccountsRenderPost ingestHandler", () => {
       amendments: "Creditors are restated.",
     };
 
-    test("refuses to render a revision on prod, where revised accounts are not offered", async () => {
+    test("renders a revision on prod", async () => {
       process.env.ENVIRONMENT_NAME = "prod";
       const response = await companiesHouseAccountsRenderPostHandler(buildEvent({ body: buildAccountsBody({ revision: REVISION }) }));
-      expect(response.statusCode).toBe(403);
-      expect(parseResponseBody(response)).toMatchObject({ code: "ACTIVITY_ENVIRONMENT_RESTRICTED", activityId: "file-revised-accounts" });
-      expect(mockBuildMicroEntityAccounts).not.toHaveBeenCalled();
+      expect(response.statusCode).toBe(200);
+      expect(mockBuildMicroEntityAccounts).toHaveBeenCalledWith(expect.objectContaining({ revision: REVISION }));
     });
 
     test("renders an original on prod", async () => {

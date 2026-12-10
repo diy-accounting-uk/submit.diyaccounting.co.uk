@@ -58,6 +58,8 @@ function stepHeader(item, stepId, headline) {
 }
 
 function frameStep(scene, stepId) {
+  // A step whose picture repeats the step before it has no thumbnail of its own and shows its text alone.
+  if (!scene.thumb) return textStep([scene.headline, scene.instruction ?? scene.caption], stepId);
   const item = el("li", "guide-step");
   item.id = stepId;
   stepHeader(item, stepId, scene.headline);
@@ -162,8 +164,8 @@ function openFromHash() {
   if (journey) {
     journey.open = true;
     loadPictures(journey);
-    target.scrollIntoView();
   }
+  target.scrollIntoView();
 }
 
 function setUpLightbox(container) {
@@ -240,8 +242,11 @@ async function init() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const manifest = await response.json();
     const isListed = await fetchActivityListing();
+    // The build writes the Company Tax Return scope section after the journeys; it is kept as written.
+    const scope = container.querySelector("#company-tax-return-scope");
     container.replaceChildren();
     render(container, manifest.videos, isListed);
+    if (scope) container.append(scope);
     container.dataset.rendered = "true";
     openFromHash();
     window.addEventListener("hashchange", openFromHash);

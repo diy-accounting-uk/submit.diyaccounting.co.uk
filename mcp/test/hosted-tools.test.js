@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
-import { describe, expect, it } from "vitest";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
-import { createSession } from "../lib/book-tools.js";
+import { createSession, openBook } from "../lib/book-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, REVIEWER_GROUP, hostedInstructions, hostedToolNames } from "../lib/hosted-tools.js";
 import { ACCOUNTS_FILING_SENTENCE, COMPANY_TAX_RETURN_FILING_SENTENCE, VAT_FILING_SENTENCE } from "../lib/handoff-tools.js";
 import { handleMcpRequest } from "../lib/http.js";
@@ -11,6 +14,8 @@ import { ITSA_TOOLS } from "../lib/itsa-tools.js";
 import { BOOK_READ_TOOLS } from "../lib/book-read-tools.js";
 import { HOSTED_WRITE_TOOL_NAMES } from "../lib/hosted-write-tools.js";
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "../lib/hosted-register-book.js";
+import { HOSTED_ACCOUNTS_OVERRIDES } from "../lib/accounts-tools.js";
+import { HOSTED_SOURCE_TOOL_NAMES } from "../lib/hosted-source-tools.js";
 import { createServer, TOOLS } from "../lib/server.js";
 
 const NOT_HOSTED = ["sign_in", "sign_out", "save_book", "write_finance_package"];
@@ -19,7 +24,15 @@ describe("the hosted tool set", () => {
   it("names only registered tools and the hosted-only write tools, and leaves out exactly the tools that cannot run hosted", () => {
     const all = Object.keys({ ...TOOLS, ...ITSA_TOOLS, ...BOOK_READ_TOOLS });
     for (const name of HOSTED_TOOL_NAMES)
-      expect([...all, ...HOSTED_WRITE_TOOL_NAMES, ...Object.keys(HOSTED_REGISTER_BOOK_OVERRIDES)]).toContain(name);
+      expect([
+        ...all,
+        ...HOSTED_WRITE_TOOL_NAMES,
+        ...Object.keys(HOSTED_REGISTER_BOOK_OVERRIDES),
+        ...HOSTED_SOURCE_TOOL_NAMES,
+        "open_book_link",
+        "month_end_status",
+        "pack",
+      ]).toContain(name);
     expect(all.filter((name) => !HOSTED_TOOL_NAMES.includes(name)).sort()).toEqual([...NOT_HOSTED].sort());
   });
 
@@ -29,14 +42,35 @@ describe("the hosted tool set", () => {
         "derive_company_tax_return",
         "derive_itsa_annual_submission",
         "open_book",
+        "open_book_link",
+        "month_end_status",
+        "pack",
         "run_for_clients",
         ...HOSTED_WRITE_TOOL_NAMES,
         ...Object.keys(HOSTED_REGISTER_BOOK_OVERRIDES),
+        ...Object.keys(HOSTED_ACCOUNTS_OVERRIDES),
+        ...HOSTED_SOURCE_TOOL_NAMES,
       ].sort(),
     );
     expect(Object.keys(HOSTED_OVERRIDES.derive_company_tax_return.inputSchema)).toEqual([]);
     expect(Object.keys(HOSTED_OVERRIDES.open_book.inputSchema)).toEqual(["bookId", "clientId"]);
+    expect(Object.keys(HOSTED_OVERRIDES.open_book_link.inputSchema)).toEqual(["bookId", "version", "clientId"]);
     expect(Object.keys(HOSTED_OVERRIDES.derive_itsa_annual_submission.inputSchema)).toEqual(["taxYear"]);
+  });
+
+  it("offers the filed accounts and the new company DIYA-GL book in every tool set, as reads of Companies House with no save_book", () => {
+    for (const name of ["get_filed_accounts", "new_book_from_companies_house"]) {
+      expect(HOSTED_TOOL_NAMES).toContain(name);
+      expect(hostedToolNames("prod")).toContain(name);
+      expect(hostedToolNames("ci", [REVIEWER_GROUP])).toContain(name);
+      for (const tool of [TOOLS[name], HOSTED_OVERRIDES[name]]) {
+        expect(tool.annotations, name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: true });
+      }
+      expect(TOOLS[name].description, name).toContain("save_book");
+      expect(HOSTED_OVERRIDES[name].description, name).not.toContain("save_book");
+      expect(HOSTED_OVERRIDES[name].description, name).toContain("link that opens");
+      expect(Object.keys(HOSTED_OVERRIDES[name].inputSchema), name).toEqual(Object.keys(TOOLS[name].inputSchema));
+    }
   });
 
   it("gives every registered tool a title and all three hints, with the filing tools destructive and open-world", () => {
@@ -173,25 +207,36 @@ describe("the hosted tool set", () => {
       "chart",
       "checks",
       "company_filing_deadlines",
+      "connect_source",
       "derive_company_tax_return",
       "derive_micro_entity_accounts",
       "derive_small_company_accounts",
       "derive_vat_return",
+      "directors_loan",
+      "dividend_reserves",
       "download_book_link",
       "find_help",
+      "get_filed_accounts",
       "get_vat_receipt",
+      "import_statement",
+      "ledger",
       "lines",
       "list_accounts_receipts",
       "list_books",
       "list_vat_receipts",
       "look_up_rule",
+      "month_end_status",
       "new_book",
+      "new_book_from_companies_house",
       "new_book_from_register",
       "open_book",
+      "open_book_link",
+      "pack",
       "prepare_company_tax_return",
       "prepare_micro_entity_accounts",
       "prepare_small_company_accounts",
       "prepare_vat_return",
+      "pull_source",
       "remove_line",
       "report",
       "reverse_entry",
@@ -199,6 +244,7 @@ describe("the hosted tool set", () => {
       "set_charges",
       "set_dividend",
       "set_members",
+      "set_partners",
       "set_statement_balance",
       "trial_balance",
       "undo_book_change",
@@ -214,6 +260,11 @@ describe("the hosted tool set", () => {
       "lines",
       "chart",
       "book",
+      "ledger",
+      "directors_loan",
+      "dividend_reserves",
+      "month_end_status",
+      "pack",
       "add_sale_line",
       "add_purchase_line",
       "add_bank_line",
@@ -227,15 +278,22 @@ describe("the hosted tool set", () => {
       "set_dividend",
       "set_members",
       "set_charges",
+      "set_partners",
       "undo_book_change",
+      "import_statement",
       "new_book",
       "roll_forward",
       "new_book_from_register",
+      "get_filed_accounts",
+      "new_book_from_companies_house",
       "upload_book_link",
       "download_book_link",
+      "open_book_link",
       "look_up_rule",
       "find_help",
       "book_format",
+      "connect_source",
+      "pull_source",
       "prepare_micro_entity_accounts",
       "prepare_small_company_accounts",
       "prepare_company_tax_return",
@@ -337,5 +395,149 @@ describe("every tool's title and description", () => {
       expect(text, name).not.toMatch(/\b(your|their|the company's|from) books\b/i);
       if (/\bbooks?\b/i.test(text)) expect(text, name).toMatch(/DIYA-GL book/);
     }
+  });
+});
+
+describe("open_book_link", () => {
+  const SUBMIT_BASE = "https://ci.submit.diyaccounting.co.uk/";
+  const LINK = {
+    url: "https://ci.submit.diyaccounting.co.uk/api/v1/book-links/v1.a.b.c",
+    openUrl: "https://ci.diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fci.submit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c",
+    expiresAt: "2026-12-09T10:15:00.000Z",
+    version: 3,
+    product: "ltd",
+  };
+
+  function signedInSession() {
+    return createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
+  }
+
+  function linkRoute() {
+    const calls = [];
+    const fetch = vi.fn(async (url, init = {}) => {
+      calls.push({ url: new URL(url), method: init.method, authorization: init.headers?.Authorization });
+      return { ok: true, status: 200, json: async () => LINK };
+    });
+    return { fetch, calls };
+  }
+
+  beforeEach(() => {
+    process.env.DIYA_SUBMIT_BASE_URL = SUBMIT_BASE;
+  });
+
+  afterEach(() => {
+    delete process.env.DIYA_SUBMIT_BASE_URL;
+    vi.unstubAllGlobals();
+  });
+
+  it("asks Submit to seal a link to the latest version of the open DIYA-GL book and answers the link that opens it", async () => {
+    const route = linkRoute();
+    vi.stubGlobal("fetch", route.fetch);
+    const session = signedInSession();
+    session.cloud = { bookId: "book-1", clientId: null, etag: "e" };
+
+    const answer = await HOSTED_OVERRIDES.open_book_link.handler(session, {});
+
+    expect(route.calls).toHaveLength(1);
+    expect(route.calls[0].method).toBe("POST");
+    expect(route.calls[0].authorization).toBe("Bearer bearer");
+    expect(route.calls[0].url.pathname).toBe("/api/v1/books/book-1/versions/latest/link");
+    expect(route.calls[0].url.search).toBe("");
+    expect(answer).toMatchObject(LINK);
+    expect(answer.instruction).toMatch(/openUrl/);
+  });
+
+  it("links a named book's version for a practice client", async () => {
+    const route = linkRoute();
+    vi.stubGlobal("fetch", route.fetch);
+
+    await HOSTED_OVERRIDES.open_book_link.handler(signedInSession(), { bookId: "book 2", version: 3, clientId: "client-9" });
+
+    expect(route.calls[0].url.pathname).toBe("/api/v1/books/book%202/versions/3/link");
+    expect(route.calls[0].url.searchParams.get("clientId")).toBe("client-9");
+  });
+
+  it("refuses a clientId with no bookId, which would otherwise link the open DIYA-GL book in its place", async () => {
+    const route = linkRoute();
+    vi.stubGlobal("fetch", route.fetch);
+    const session = signedInSession();
+    session.cloud = { bookId: "book-1", clientId: null, etag: "e" };
+
+    await expect(HOSTED_OVERRIDES.open_book_link.handler(session, { clientId: "client-9" })).rejects.toThrow(/clientId only with bookId/);
+    expect(route.calls).toHaveLength(0);
+  });
+
+  it("answers Submit's refusal of a book the account does not hold, and no link", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 404, json: async () => ({ message: "book-not-found", code: "book-not-found" }) })),
+    );
+
+    await expect(HOSTED_OVERRIDES.open_book_link.handler(signedInSession(), { bookId: "someone-elses-book" })).rejects.toThrow(
+      /book-not-found/,
+    );
+  });
+
+  it("refuses with no bookId and no DIYA-GL book open", async () => {
+    await expect(HOSTED_OVERRIDES.open_book_link.handler(signedInSession(), {})).rejects.toThrow(/requires bookId/);
+  });
+
+  it("gives every input property a name the hosted clients accept", () => {
+    for (const key of Object.keys(HOSTED_OVERRIDES.open_book_link.inputSchema)) expect(key).toMatch(/^[a-zA-Z0-9_.-]{1,64}$/);
+  });
+});
+
+describe("the hosted month_end_status tool", () => {
+  const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
+
+  it("takes the engine function's inputs, less the book and lines a hosted call never passes", () => {
+    const engineInputs = Object.keys(DIYA_GL_TOOLS.month_end_status.inputSchema.properties).filter(
+      (name) => name !== "book" && name !== "lines",
+    );
+    expect(Object.keys(HOSTED_OVERRIDES.month_end_status.inputSchema)).toEqual(engineInputs);
+    for (const key of engineInputs) expect(key).toMatch(/^[a-zA-Z0-9_.-]{1,64}$/);
+    expect(HOSTED_OVERRIDES.month_end_status.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+  });
+
+  it("refuses when no DIYA-GL book is open, naming open_book", () => {
+    expect(() => HOSTED_OVERRIDES.month_end_status.handler(createSession(), {})).toThrow(/Call open_book first/);
+  });
+
+  it("answers the open book's month-end status for the month asked", async () => {
+    const session = createSession();
+    await openBook(session, { path: join(FIXTURES, "precision-code-ltd-full") });
+    const answer = await HOSTED_OVERRIDES.month_end_status.handler(session, { month: "2025-03", today: "2025-04-10" });
+    expect(answer.month).toBe("2025-03");
+    expect(answer.monthEnd).toBe("2025-03-31");
+    expect(typeof answer.ready).toBe("boolean");
+    expect(answer.ready).toBe(answer.items.length === 0);
+    for (const item of answer.items)
+      expect(["statement-missing", "reconciliation-difference", "provisional-stale", "provisional-refresh"]).toContain(item.kind);
+  });
+});
+
+describe("the hosted pack tool", () => {
+  const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
+  const PACKS = ["accountant", "compliance", "lender", "insurer", "dueDiligence"];
+
+  it("takes the engine function's inputs, less the book and lines a hosted call never passes", () => {
+    const engineInputs = Object.keys(DIYA_GL_TOOLS.pack.inputSchema.properties).filter((name) => name !== "book" && name !== "lines");
+    expect(Object.keys(HOSTED_OVERRIDES.pack.inputSchema)).toEqual(engineInputs);
+    expect(DIYA_GL_TOOLS.pack.inputSchema.properties.name.enum).toEqual(PACKS);
+    for (const key of engineInputs) expect(key).toMatch(/^[a-zA-Z0-9_.-]{1,64}$/);
+    expect(HOSTED_OVERRIDES.pack.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+  });
+
+  it("refuses when no DIYA-GL book is open, naming open_book", () => {
+    expect(() => HOSTED_OVERRIDES.pack.handler(createSession(), { name: "insurer" })).toThrow(/Call open_book first/);
+  });
+
+  it.each(PACKS)("builds the %s pack from the open book", async (name) => {
+    const session = createSession();
+    await openBook(session, { path: join(FIXTURES, "precision-code-ltd-full") });
+    const answer = await HOSTED_OVERRIDES.pack.handler(session, { name });
+    expect(answer.pack).toBe(name);
+    expect(answer.business).toBeTruthy();
+    expect(answer.period).toBeTruthy();
   });
 });

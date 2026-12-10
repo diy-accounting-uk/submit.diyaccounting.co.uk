@@ -104,6 +104,8 @@ const MIN_EMPTY_TAIL_FRACTION = 0.3;
 const MIN_EMPTY_BEFORE_FOOTER_FRACTION = 0.12;
 const MAX_FOOTER_FRACTION = 0.08;
 const BOTTOM_MARGIN_PX = 40;
+const BOTTOM_CUT_MARGIN_PX = 10;
+const MAX_BOTTOM_CUT_FRACTION = 0.3;
 const INNER_FROM = 0.14;
 const INNER_TO = 0.86;
 
@@ -130,7 +132,9 @@ function rowIsInk(gray, width, y) {
  * BOTTOM_MARGIN_PX after the content above it, which removes an empty page below a short form
  * together with the footer under it. A shorter blank run of MIN_EMPTY_BEFORE_FOOTER_FRACTION
  * ends the frame the same way when only a footer (at most MAX_FOOTER_FRACTION of the height of
- * ink rows) follows it.
+ * ink rows) follows it. When neither applies and the last row holds ink, the bottom edge cut a line,
+ * so the frame ends BOTTOM_CUT_MARGIN_PX below the block above the last blank band, if that band
+ * ends within the bottom MAX_BOTTOM_CUT_FRACTION of the frame.
  *
  * @returns {{top: number, bottom: number}} row indexes; bottom is exclusive
  */
@@ -169,6 +173,16 @@ export function findCutRegion({ gray, width, height }) {
         break;
       }
       runStart = -1;
+    }
+  }
+
+  if (bottom === height && ink[height - 1]) {
+    let y = height - 1;
+    while (y > top && ink[y]) y--;
+    const bandEnd = y + 1;
+    while (y > top && !ink[y]) y--;
+    if (bandEnd - (y + 1) >= BLANK_BAND_ROWS && bandEnd >= height * (1 - MAX_BOTTOM_CUT_FRACTION)) {
+      bottom = Math.min(bandEnd, y + 1 + BOTTOM_CUT_MARGIN_PX);
     }
   }
   return { top, bottom };

@@ -3,7 +3,8 @@
 
 // app/functions/diyaGl/diyaGlDownloadGet.js
 // A download of one version of a DIYA-GL book as a workbook, a package zip, the stored DIYA-GL zip or
-// a DIYA-GL book as JSON. The answer is a short-lived link, never the file: a company's package zip
+// a DIYA-GL book as JSON, or the book's kept versions up to that one as diya-gl's versions file (what
+// `diya-gl history export` writes into a git repository or a .diya-gl-history/ folder). The answer is a short-lived link, never the file: a company's package zip
 // is several megabytes, past what a Lambda answer carries. The stored zip is linked where it is; any
 // other format is built from it, kept under downloads/ (emptied by the bucket's lifecycle rule), and
 // linked there.
@@ -14,6 +15,7 @@ import { readBookSource, writeBookJson } from "@diy-accounting-uk/diya-gl/dist/a
 import { savePackageZip, saveWorkbook, SingleFileOnlyError } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
+import { versionsFileOf } from "../../lib/bookHistory.js";
 import { createLogger } from "../../lib/logger.js";
 import {
   extractUserFromAuthorizerContext,
@@ -44,13 +46,14 @@ import { getClient } from "../../data/dynamoDbPracticeClientRepository.js";
 
 const logger = createLogger({ source: "app/functions/diyaGl/diyaGlDownloadGet.js" });
 
-export const DOWNLOAD_FORMATS = ["xlsx", "zip", "diya-gl-zip", "json"];
+export const DOWNLOAD_FORMATS = ["xlsx", "zip", "diya-gl-zip", "json", "diya-gl-history"];
 
 const CONTENT_TYPES = {
   "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "zip": "application/zip",
   "diya-gl-zip": "application/zip",
   "json": "application/json",
+  "diya-gl-history": "application/json",
 };
 
 /* v8 ignore start */
@@ -145,6 +148,13 @@ export async function ingestHandler(event) {
           url: await presignDownload(versionKey(ownerPrefix, bookId, version), `${stem}-v${version}.zip`),
           filename: `${stem}-v${version}.zip`,
         };
+      } else if (format === "diya-gl-history") {
+        const kept = { ...metadata, versions: metadata.versions.filter((entry) => entry.version <= version) };
+        const text = await versionsFileOf(kept, async (number) => (await getVersion(ownerPrefix, bookId, number)).bytes);
+        const filename = `${stem}-versions.json`;
+        const key = downloadKey(ownerPrefix, randomUUID(), filename);
+        await putDownload({ key, bytes: Buffer.from(text, "utf8"), contentType: CONTENT_TYPES[format] });
+        link = { url: await presignDownload(key, filename), filename };
       } else {
         const { bytes } = await getVersion(ownerPrefix, bookId, version);
         let built;

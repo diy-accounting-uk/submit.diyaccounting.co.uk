@@ -88,7 +88,14 @@ import {
 import { refuseWhenOutOfTokens } from "../../services/tokenEnforcement.js";
 import { refuseRevisionWhenNotEnabled, refuseJointFilingIdOnAccountsWhenNotOpen } from "../../services/ctClientScope.js";
 import { capitalAndReservesMismatch, capitalAndReservesMessage, YEAR_NAMES } from "../../../web/public/lib/balance-sheet-check.js";
-import { isApprovedAfterToday, approvalDateAfterTodayMessage } from "../../../web/public/lib/approval-date-check.js";
+import {
+  isApprovedAfterToday,
+  approvalDateAfterTodayMessage,
+  isPeriodEndAfterToday,
+  periodEndAfterTodayMessage,
+  isApprovedBeforePeriodEnd,
+  approvedBeforePeriodEndMessage,
+} from "../../../web/public/lib/approval-date-check.js";
 import { refusalOf as revisedReceiptRefusal } from "../../../web/public/lib/accounts-revision.js";
 import { refuseRevisionWithNothingToReplace } from "../../services/revisedAccountsRegister.js";
 import { LOOKUP_CALLS, limitedLookup, lookupFailureResponse } from "../../services/companiesHouseLookupLimit.js";
@@ -187,6 +194,24 @@ function readMicroEntityNotes({ commitments, directorsGuarantees }, directorName
   };
 }
 
+// The director's approval date against today and the period end, and the period end against today:
+// Companies House takes no accounts for a period that has not ended, nor ones approved before it ended.
+export function approvalDateProblems(dateApproved, periodEnd, today) {
+  const problems = [];
+  const periodEndValid = isValidIsoDate(periodEnd);
+  if (!dateApproved || !isValidIsoDate(dateApproved)) {
+    problems.push("Invalid or missing director.dateApproved - must be YYYY-MM-DD");
+  } else if (isApprovedAfterToday(dateApproved, today)) {
+    problems.push(approvalDateAfterTodayMessage(dateApproved));
+  } else if (periodEndValid && isApprovedBeforePeriodEnd(dateApproved, periodEnd)) {
+    problems.push(approvedBeforePeriodEndMessage(dateApproved, periodEnd));
+  }
+  if (periodEndValid && isPeriodEndAfterToday(periodEnd, today)) {
+    problems.push(periodEndAfterTodayMessage(periodEnd));
+  }
+  return problems;
+}
+
 // Extracts and validates the accounts filing request. Shared with the render Lambda and the
 // Company Tax Return request, which never need the company authentication code because they never
 // reach the gateway.
@@ -279,11 +304,7 @@ export function extractAndValidateAccountsParameters(event, errorMessages, { req
     errorMessages.push("Missing director.name");
   }
   const dateApproved = director?.dateApproved;
-  if (!dateApproved || !isValidIsoDate(dateApproved)) {
-    errorMessages.push("Invalid or missing director.dateApproved - must be YYYY-MM-DD");
-  } else if (isApprovedAfterToday(dateApproved, new Date())) {
-    errorMessages.push(approvalDateAfterTodayMessage(dateApproved));
-  }
+  errorMessages.push(...approvalDateProblems(dateApproved, periodEnd, new Date()));
 
   const revision = readRevision(parsedBody, dateApproved, errorMessages);
   const revisionField = revision ? { revision } : {};
@@ -757,6 +778,9 @@ async function fileAccounts(event, lock) {
     inProgressData = {
       // The company whose cached register answers accepted accounts drop.
       companyNumber: accounts.companyNumber,
+      // The period the accounts cover, which the receipt keeps for the receipts list.
+      periodStart: accounts.periodStart,
+      periodEnd: accounts.periodEnd,
       filedDocument: ixbrl,
       chargeActivityId,
       // The keyed hashes of the names and addresses the accounts send, so a rejection read later can

@@ -220,6 +220,9 @@ public class AccountStack extends Stack {
     public Function dueListRemindersLambda;
     public ILogGroup dueListRemindersLambdaLogGroup;
     public Rule dueListRemindersSchedule;
+    public Function monthEndAlertsLambda;
+    public ILogGroup monthEndAlertsLambdaLogGroup;
+    public Rule monthEndAlertsSchedule;
     public AbstractApiLambdaProps dueListRowsPostLambdaProps;
     public Function dueListRowsPostLambda;
     public ILogGroup dueListRowsPostLambdaLogGroup;
@@ -2926,6 +2929,67 @@ public class AccountStack extends Stack {
                         .build()))
                 .build();
 
+        // ============================================================================
+        // Month-end alerts Lambda (EventBridge scheduled, daily at 07:00 UTC)
+        // ============================================================================
+        String diyaGlBucketArn = "arn:aws:s3:::" + props.sharedNames().data.diyaGlBucketName;
+        var monthEndAlertsLambdaEnv = new PopulatedMap<String, String>()
+                .with("DUE_LIST_DYNAMODB_TABLE_NAME", dueListTable.getTableName())
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("DIYA_GL_BUCKET_NAME", props.sharedNames().data.diyaGlBucketName)
+                .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
+                .with("ENVIRONMENT_NAME", props.envName());
+        var monthEndAlertsLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.monthEndAlertsLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.monthEndAlertsLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.monthEndAlertsLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.monthEndAlertsLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().account.monthEndAlertsProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.minutes(15))
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(monthEndAlertsLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(monthEndAlertsLambda);
+        this.monthEndAlertsLambda = monthEndAlertsLambda.ingestLambda;
+        this.monthEndAlertsLambdaLogGroup = monthEndAlertsLambda.logGroup;
+        // The job finds the accounts due a check through the job index, moves each check on or takes
+        // it off, reads each account's settings, lists and reads its saved books, and asks for its email.
+        dueListTable.grant(this.monthEndAlertsLambda, "dynamodb:Query", "dynamodb:UpdateItem", "dynamodb:DeleteItem");
+        grantTableIndexActions(dueListTable, this.monthEndAlertsLambda, "job-jobOn-index", "dynamodb:Query");
+        bundlesTable.grant(this.monthEndAlertsLambda, "dynamodb:GetItem");
+        SubHashSaltHelper.grantSaltAccess(this.monthEndAlertsLambda, region, account, props.envName());
+        this.monthEndAlertsLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
+        this.monthEndAlertsLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject"))
+                .resources(List.of(diyaGlBucketArn + "/users/*/books/*"))
+                .build());
+        this.monthEndAlertsLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(activityBusArn))
+                .build());
+        this.monthEndAlertsSchedule = Rule.Builder.create(
+                        this, props.sharedNames().account.monthEndAlertsLambdaFunctionName + "-Schedule")
+                .ruleName(props.sharedNames().account.monthEndAlertsLambdaFunctionName + "-schedule")
+                .description("Check the saved DIYA-GL books of each account due a month-end check, once a day")
+                .schedule(Schedule.cron(
+                        CronOptions.builder().minute("0").hour("7").build()))
+                .targets(List.of(
+                        LambdaFunction.Builder.create(this.monthEndAlertsLambda).build()))
+                .build();
+
         infof(
                 "Created the due list Lambdas %s, %s and %s",
                 this.dueListGetLambda.getNode().getId(),
@@ -2958,6 +3022,7 @@ public class AccountStack extends Stack {
         cfnOutput(this, "BundleCapacityReconcileLambdaArn", this.bundleCapacityReconcileLambda.getFunctionArn());
         cfnOutput(this, "SessionBeaconPostLambdaArn", this.sessionBeaconPostLambda.getFunctionArn());
         cfnOutput(this, "SessionSignOutPostLambdaArn", this.sessionSignOutPostLambda.getFunctionArn());
+        cfnOutput(this, "MonthEndAlertsLambdaArn", this.monthEndAlertsLambda.getFunctionArn());
         cfnOutput(this, "AccountSettingsPutLambdaArn", this.accountSettingsPutLambda.getFunctionArn());
 
         infof(

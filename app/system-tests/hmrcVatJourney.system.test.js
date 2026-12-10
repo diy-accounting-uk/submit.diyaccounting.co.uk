@@ -309,7 +309,12 @@ describe("System Journey: HMRC VAT Submission End-to-End", () => {
     expect(receiptGetBody).toHaveProperty("processingDate");
 
     // Verify the complete journey response coherence
-    expect(receiptGetBody).toEqual({ ...submitBody.receipt, receiptKind: "vat-return", receiptPeriod: expect.any(Object) });
+    expect(receiptGetBody).toEqual({
+      ...submitBody.receipt,
+      vrn: "123456789",
+      receiptKind: "vat-return",
+      receiptPeriod: expect.any(Object),
+    });
 
     // Final journey assertions against DynamoDB persistence
     // 1) Bundles should be persisted for the user

@@ -44,6 +44,8 @@ async function serveSite(page, environmentName) {
   });
 }
 
+const journeyGroupHeadings = "section.guide-group:not(#company-tax-return-scope) h2";
+
 test.describe("Hidden feature content", () => {
   test("the guide has no Income Tax journeys in prod, and has the Company Tax Return ones", async ({ page }) => {
     await serveSite(page, "prod");
@@ -52,8 +54,8 @@ test.describe("Hidden feature content", () => {
     await expect(page.locator("details#itsa-quarterly-update")).toHaveCount(0);
     await expect(page.locator("details#file-confirmation-statement")).toHaveCount(1);
     await expect(page.locator("details#diya-gl-storage")).toHaveCount(0);
-    await expect(page.locator(".guide-group h2", { hasText: "Income Tax" })).toHaveCount(0);
-    await expect(page.locator(".guide-group h2", { hasText: "Company Tax Return" })).toHaveCount(1);
+    await expect(page.locator(journeyGroupHeadings, { hasText: "Income Tax" })).toHaveCount(0);
+    await expect(page.locator(journeyGroupHeadings, { hasText: "Company Tax Return" })).toHaveCount(1);
     await expect(page.locator("details#company-lookup")).toHaveCount(1);
   });
 
@@ -63,7 +65,7 @@ test.describe("Hidden feature content", () => {
     await expect(page.locator("details#itsa-quarterly-update")).toHaveCount(1);
     await expect(page.locator("details#file-confirmation-statement")).toHaveCount(1);
     await expect(page.locator("details#diya-gl-storage")).toHaveCount(1);
-    await expect(page.locator(".guide-group h2", { hasText: "Income Tax" })).toHaveCount(1);
+    await expect(page.locator(journeyGroupHeadings, { hasText: "Income Tax" })).toHaveCount(1);
   });
 
   test("the Income Tax videos page lists no videos in prod", async ({ page }) => {

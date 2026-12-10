@@ -74,6 +74,14 @@
     },
     {
       "source": "Submit guide",
+      "title": "How to start a company's DIYA-GL book from Companies House",
+      "section": "Companies House",
+      "summary": "Choose the company in the results to open its page. Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#start-company-books",
+      "text": "Companies House The company What the register holds The next year's book Shareholders and capital The book Choose the company in the results to open its page. Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office. Read the dates of the next year's book and the list of what to check in it. To add the shareholders and the share capital, enter the company authentication code and choose Add the shareholders and capital. The code is used for this one request and not kept. Or choose Download the next year as a spreadsheet package; the DIYA-GL app writes the package."
+    },
+    {
+      "source": "Submit guide",
       "title": "How to change a registered office address",
       "section": "Companies House",
       "summary": "Choose Change Registered Office Address (Companies House) on the activities page. Enter your company number. Choose Look up current address. Check the current registered office address on file.",
@@ -111,6 +119,14 @@
       "summary": "Choose File Small Company Accounts (Companies House) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is yours.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-small-company-accounts",
       "text": "Companies House Find the company Enter the company number Look up the company Confirm the company name Set the accounting period This year's profit and loss Profit worked out The balance sheet Net assets must balance Last year beside this year Describe the company Name the directors Name the approving director Accept the statements Preview File it Companies House checks it Companies House has the filing Open your copy The filed accounts Kept on your receipts Choose File Small Company Accounts (Companies House) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is yours. Enter the first and last day of the accounting period as Period start and Period end. Enter the profit and loss figures for this year, starting with turnover. Check the gross profit, operating profit and profit for the year that Submit works out. Enter this year's balance sheet, starting with fixed assets and going on to what the company owes. Check that the net assets shown equal your capital and reserves. Check that Include prior-year comparatives is ticked: accounts that are not the company's first show last year's figures. Enter the principal activity, the accounting policies and the average number of employees. Enter the directors who held office during the period, one name on each line. Enter the name of the director approving the accounts and the date of approval. Tick each statutory statement that applies to your company, startin"
+    },
+    {
+      "source": "Submit guide",
+      "title": "How to revise accounts already filed with Companies House",
+      "section": "Companies House",
+      "summary": "Choose the receipt of the accounts filing you want to revise. Check the banner: you are revising the accounts filed at Companies House, and the form holds the figures you filed. Change the figure that was wrong in the original accounts.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#amend-company-accounts",
+      "text": "Companies House Your receipts Amend Correct the figure What was wrong What changes Within 28 days Accept the statements Preview File it Revision accepted Open your copy The revised accounts Listed as revised Choose the receipt of the accounts filing you want to revise. Check the banner: you are revising the accounts filed at Companies House, and the form holds the figures you filed. Change the figure that was wrong in the original accounts. Under The revision, say what was wrong with the original accounts. Under What do the revised accounts change, describe the correction and anything that follows from it. Enter the date the directors approved the revised accounts, and file them within 28 days of it. Tick the four statements under Statements. Choose Preview accounts, then read the revised accounts and the revision statement. Nothing is sent yet. Check the cost, then choose Submit to Companies House. Wait while Companies House checks the revised accounts, then read the outcome. Choose See your copy of this filing. Read your copy of the revised accounts. Find the filing on the Receipts page, listed as Revised accounts."
     },
     {
       "source": "Submit guide",
@@ -1439,13 +1455,122 @@
       "summary": "Enter a car on the Cars rows of the fixed assets schedule, never on a Plant row. The Cars rows claim writing down allowance at the main rate.",
       "url": "https://spreadsheets.diyaccounting.co.uk/articles/where-does-a-car-go-in-the-fixed-assets-workbook.html",
       "text": "expenses car cars rows fixed assets capital allowances plant writing down allowance taxi hackney carriage CO2"
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Who Owes You and What You Owe",
+      "section": "DIYA-GL book format",
+      "summary": "A sales or purchase line may carry diya-gl:dueDate, the day the invoice is due to be paid. It falls on or after the line's postingDate; a diya-gl/4 book refuses one before it, and only a sales or purchase line carries the field.",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "A sales or purchase line may carry diya-gl:dueDate, the day the invoice is due to be paid. It falls on or after the line's postingDate; a diya-gl/4 book refuses one before it, and only a sales or purchase line carries the field. A line with no due date of its own is due the book's diya-gl:paymentTerms days after its postingDate: salesDays for a sale, purchasesDays for a purchase, 30 days where the book states none (the period the Late Payment of Commercial Debts (Interest) Act 1998 sets when none is agreed). whoOwesYou(book, lines, { asOf }) and whatYouOwe(book, lines, { asOf }) in diya-gl-owed.js list the open sales and purchases at a day, the book's period end when asOf is absent, soonest due first. Each item gives the line's entryNumber, postingDate, due date, name, reference, amount, what is left to pay (open, the amount less what confirmed bank matches dated on or before that day settle, section 19) and the days it is overdue. Each list gives its open and overdue totals. A Company book records every sale and purchase as an invoice, so each one counts until it is settled. A sole trader's book records a sale or purchase as banked, so there only a line carrying a due date counts. The edits are setLineDueDate (set a day, or null to go back to the payment terms) and setPaymentTerms."
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: The Audit History, Period Closes and Approvals",
+      "section": "DIYA-GL book format",
+      "summary": "diya-gl:history is the last table of book.toml, after tax. Each change to the book or its lines adds one event, oldest first:",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "diya-gl:history is the last table of book.toml, after tax. Each change to the book or its lines adds one event, oldest first: Field Value seq 1 for the first event, counting up at when, in UTC to the second, such as 2026-05-01T09:30:00Z by who made the change via the route: the books page, the MCP server, the command line or the hosted connector op the edit's name, such as changeLineAmount, removeLine or closePeriod; restore for an undo tool the MCP tool that made it, when one did reason why; required for reverseEntry, removeLine, closePeriod and reopenPeriod lines[] { entryNumber, change, index, before, after }: change is added, changed or removed. A changed line carries the fields that changed, before and after; a removed line carries the whole line in before and its place among the lines in index; an added line carries no copy, since the line is in lines.jsonl book[] { path, before, after }: each changed key of book.toml as a JSON Pointer, such as /diya-gl:periodCloses restoredVersion on an undo, the saved version it put back undoes on an undo from the history (op undoLastChange), the seq of the change it put back The history leaves out the provenance stamps a save writes in documentInfo and a line's enteredBy and enteredDate, which by and at record. A change that changes nothing writes no event. recordChange and recordedEdit in app/lib/diya-gl-history.js write the events; historyOf(book, { from, to, entryNumber, op }) reads them back. removeLine keeps the record. A posted"
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Partnerships and LLPs",
+      "section": "DIYA-GL book format",
+      "summary": "A partnership or an LLP keeps a Self Employed book with entityInformation diya-gl:businessStructure set to partnership or llp. A book without the field is a sole trader's. The book keeps its partners, or an LLP's members, in partners[]:",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "A partnership or an LLP keeps a Self Employed book with entityInformation diya-gl:businessStructure set to partnership or llp. A book without the field is a sole trader's. The book keeps its partners, or an LLP's members, in partners[]: Field Value partnerID, name required; a DL bank line names its partner in diya-gl:partnerID profitShare required, 0 to 100: the partner's percentage of the profit left after salaries and interest on capital salary the partner's prior share for the whole period interestOnCapitalRate percent a year on capitalOpening capitalOpening, currentOpening the opening capital and current accounts; currentOpening is negative when the partner owes the business appointedDate, ceasedDate the days a partner joined or left inside the period utr, nino, addressLine, postcode the partner's details for the Partnership Statement designatedMember an LLP's designated member capitalClass an LLP member's capital: debt (the default) or equity A partners register on a book whose diya-gl:businessStructure is absent or soleTrader does not validate, and a line's diya-gl:partnerID names a partner on the register. setPartners(book, lines, { partners }) replaces the register; it refuses a sole trader's book a register that drops a partner a line still names, and any register while a period close or an accounts filing covers a day of the book's period, because the register sets that period's shares. new_book takes businessStructure on a Self Employed book only. A partnership boo"
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Source Documents",
+      "section": "DIYA-GL book format",
+      "summary": "A source document, such as an invoice, a receipt photo, a bank statement or a contract, is a file kept beside the book in documents/.",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "A source document, such as an invoice, a receipt photo, a bank statement or a contract, is a file kept beside the book in documents/. Its name is the first twelve characters of the file's SHA-256, a dash, and its own name with every character outside letters, digits, dot, dash and underscore made a dash. The line lists it in diya-gl:documents: Field Value file required: where the file is kept beside the book sha256 required: the SHA-256 of the file's bytes, in hex size required: the file's size in bytes mediaType required: such as application/pdf or image/jpeg name required: the file's own name when it was attached kind invoice, receipt, statement, contract or other attachedDate the day it was attached A book folder holds book.toml, lines.jsonl and documents/; a diya-gl zip carries the same files, and reading one brings its documents with it. attachDocument(book, lines, { entryNumber, document }) lists a document on a line and refuses one the line already lists; detachDocument(book, lines, { entryNumber, file }) takes it off the list and leaves the file. Neither moves a figure, so a filed or closed period does not refuse them, and the history records both. documentsByEntry(lines, { entryNumber }) lists each line with its documents. verifyDocuments(dir, lines) names each listed file a folder is missing or holds with other bytes. The MCP attach_document tool takes the document's bytes as base64 and attaches it; the documents tool lists them by entry, with held saying whether th"
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Reconciliations",
+      "section": "DIYA-GL book format",
+      "summary": "A bank account is reconciled against its statement at a day. A book that declares bank accounts (Self Employed, Company) reconciles each one from its bank journal. A Basic Sole Trader or Taxi Driver book keeps no bank journal:",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "A bank account is reconciled against its statement at a day. A book that declares bank accounts (Self Employed, Company) reconciles each one from its bank journal. A Basic Sole Trader or Taxi Driver book keeps no bank journal: its account bank is the sales and purchases not paid in cash, starting from the statement balance recorded the day before the period. diya-gl:statementBalances takes bank as its key in such a book. bankReconciliation(book, lines, { account, date, statementBalance }) gives: Field Value ledgerBalance the book's balance of the account at the end of the day openItems[] each line dated on or before the day whose diya-gl:clearedDate is absent or later: entryNumber, postingDate, detailComment, amount (in positive, out negative) expectedStatement the book's balance less the open items: what the statement should show statementBalance the one given, else the one recorded for that day in diya-gl:statementBalances, else null difference, reconciled the statement less the expected balance, and whether it is zero markCleared(book, lines, { entryNumbers, clearedDate }) sets diya-gl:clearedDate on lines the statement shows, and markUncleared takes it off; neither moves a figure. Both refuse a mark set or taken off on or before the day of a signed-off reconciliation of the line's account while a period close covers that day, because it would change the open items the sign-off recorded: reopenPeriod, then sign the month off again. signOffBankReconciliation(book, lines, { "
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Portable History",
+      "section": "DIYA-GL book format",
+      "summary": "A book's saved versions move between an account and a person's computer as one versions file, which the person downloads from and uploads to the Submit records page.",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "A book's saved versions move between an account and a person's computer as one versions file, which the person downloads from and uploads to the Submit records page. The diya-gl history command turns that file into a git repository or a .diya-gl-history/ folder and back, with no sign-in. The versions file is JSON: Field Value format, version \"diya-gl-history\", 1 versions[] oldest first, numbered from 1 versions[].version the version's number versions[].savedAt when it was saved, an ISO 8601 instant versions[].savedBy who saved it versions[].message what changed: by default the reasons of the history events (section 24) the version adds, else their ops, else Version <n> versions[].bookToml, versions[].linesJsonl the version's two files as canonical text Each version's two files must read as a valid book. Each version is saved no earlier than the one before it, its history counts its events 1, 2, 3 in the order they were made, and it keeps every event of the version before it unchanged; a file that breaks any of these is refused. In a git repository each version is one commit of book.toml and lines.jsonl, its saver as the author, its savedAt as the dates and its message as the commit message. Reading a repository takes every commit that changed the two files in the book's folder, a person's own commits included. A .diya-gl-history/ folder sits beside book.toml and lines.jsonl, which hold the latest version. It holds versions.json (each version without its files, and the folder "
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: The Import Log",
+      "section": "DIYA-GL book format",
+      "summary": "diya-gl:importLog records each bank statement or file read into the book, one entry per import, in the order they were made:",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "diya-gl:importLog records each bank statement or file read into the book, one entry per import, in the order they were made: - hash is the SHA-256 digest of the file's bytes, as 64 lower-case hex digits. A file read from its text is hashed as that text's UTF-8 bytes. - format is csv, xlsx, ofx, qif, camt053, mt940, pdf or image, or a source of section 30.1 (stripe, paypal, mailbox). An Excel statement's sheet is read by xlsxStatementRows (the first sheet, or the one named; a date cell holding a number is an Excel serial day) and then as a CSV export is, by the bank presets or the usual header words. - rowCount is the statement's rows; newRowCount those the book did not hold, and alreadyInBookCount those it held from an overlapping statement. - fromDate and toDate are the statement's first and last days. - balanceCheck is agrees, differs or unknown (an opening or closing balance missing), with the balances the check used, the difference when it differs, and where the opening balance came from (statement, runningBalance for the first row's running balance less its amount, given, or the book's recorded statement balance of a day). - accepted is true when the check agreed and the new rows were added; entryNumbers names them. - repeatOf names an earlier import of a file with the same digest on the same bank account. A diya-gl/4 book refuses two entries with one importID, an entry other than a mailbox pull that names no bank account, an entry on a bank account accounts.bank does no"
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Source connectors",
+      "section": "DIYA-GL book format",
+      "summary": "A source connector reads records from a service the person authorises and keeps the credentials for, and logs each pull as an import. format names the source:",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "A source connector reads records from a service the person authorises and keeps the credentials for, and logs each pull as an import. format names the source: format Reads Onto stripe the Stripe balance's transactions, each fee as a row of its own the bank account the book keeps for the Stripe balance paypal the PayPal balance's transactions, each fee as a row of its own the bank account the book keeps for the PayPal balance mailbox supplier bills with their attachments, from the person's mailbox no bank account; the bills are kept as files and add no line A Stripe or PayPal pull is a statement: the overlap check leaves out the rows the book holds, and the closing balance the service states is checked against the opening balance and the rows. Only GBP records are read. The records a pull read are kept beside the book under sources/<format>/<importID>/ (records.json, or bills.json and each bill's attachments), and fileName names the records file there. No tool takes a credential as input. On the person's computer the connector reads it from the environment (STRIPE_API_KEY; PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET and PAYPAL_ENVIRONMENT; GMAIL_ACCESS_TOKEN) or from the JSON file DIYA_GL_CREDENTIALS names, which has to lie outside the book's folder. On the hosted connector the account's stored consent supplies it."
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Provisional Lines",
+      "section": "DIYA-GL book format",
+      "summary": "provisionalLines(book, lines, { bankAccountID, after, through, taxData, results }) in provisional-lines.js gives the provisional lines (section 16) one bank account expects from the day after its last statement through a later day:",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "provisionalLines(book, lines, { bankAccountID, after, through, taxData, results }) in provisional-lines.js gives the provisional lines (section 16) one bank account expects from the day after its last statement through a later day: - after is the last statement's day: lastStatementDay takes the latest of the account's bank lines (not provisional or cancelled), its recorded statement balances and the last day of each import of it in the import log. through is a month after it unless given. - recurring: a payee paid out on the same day of each of its last three months in a row, on that day (or the month's last day) at the last amount. VAT, PAYE, CIS and Corporation Tax payments (bank codes RV, RP, RC, RT) are left to the tax kind. - payout: money in whose name or description holds Stripe or PayPal, every median gap between the last six, at the average of the last four. - tax: each tax month's PAYE still unpaid, on the 22nd (payeByTaxMonth); with the tax data and the calculated results, each VAT return's box 5 on its due day, for the quarters of the book's stagger group (or of its last VAT payment), and a Company's Corporation Tax at the year end on the day after nine months from it, each less what the book has paid since. The account's earlier provisional lines give way to the new ones in bookLines. No figure takes a provisional line. provisionalTotal(lines, { from, to }) gives their count, money in, money out and net, in all and by bank account; the trial balance and the repor"
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Month-End Checks",
+      "section": "DIYA-GL book format",
+      "summary": "monthEndStatus(book, lines, { month, today }) in month-end-checks.js says whether a month is ready to close, for each bank account the book reconciles (section 28). month is YYYY-MM; by default the month before today.",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "monthEndStatus(book, lines, { month, today }) in month-end-checks.js says whether a month is ready to close, for each bank account the book reconciles (section 28). month is YYYY-MM; by default the month before today. Each item in the way has a kind and a sentence: - statement-missing: no statement reaches the month's last day. A statement reaches the latest day of the account's recorded statement balances and of its accepted imports in the import log (section 30); the lines the book holds are not a statement. An account that takes no statement is never statement-missing: one whose diya-gl:noStatement is true, or, with the field absent, one named as cash. false makes an account named as cash take one. Each account gives takesStatement. - reconciliation-difference: at the latest statement balance on or before the month's last day, bankReconciliation finds a difference. - provisional-stale: provisional lines (section 31) dated on or before the statement's last day, which the statement's lines should have replaced. - provisional-refresh: the provisional lines after the statement's last day differ from the ones provisionalLines makes now, by day, direction, amount and name. Each account also gives its reconciliation figures, its provisional lines held and expected, and signedOff when diya-gl:bankReconciliations holds that month's sign-off. ready is true when no item is in the way. The MCP tool is month_end_status; the server runs the same function on a schedule for a saved book a"
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Documents into the Book",
+      "section": "DIYA-GL book format",
+      "summary": "document-import.js brings documents (invoices, receipts, emailed bills saved as files) into a book and attaches each to the sale or purchase line it stands for:",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "document-import.js brings documents (invoices, receipts, emailed bills saved as files) into a book and attaches each to the sale or purchase line it stands for: - readInvoiceFields({ name, text }) reads supplier, invoiceDate, invoiceNumber, amount (the total) and taxAmount (the VAT) from the document's text where it names them, else from its file name (2025-04-01 GitHub 45.00.pdf, workspace-ltd_WS-2402_20250324_1200.00.pdf), and readFrom says which for each. documentText gives a text, email, CSV or XML file's text, an HTML file's without its tags, and a PDF's text layer when the caller passes pdf.js; a PDF without pdf.js and an image are read by their file name. - matchInvoice(lines, fields, { days }) matches the one line whose documentReference is the invoice number; else the one line of the same total whose detailComment names the supplier (company words such as Ltd aside) within days (7) of the invoice's day; else the one line of the same total within those days. When more than one line fits, none is matched and the candidates are named. - planDocumentImport(lines, documents, { pdfjs, kind, attachedDate, days }) gives each document's file under documents/ (section 27), and splits the documents into attached (with the line and how it matched), unmatched (with the fields read and the candidates) and alreadyAttached (a line already lists the same SHA-256). applyDocumentImport attaches the matched ones through attachDocument, one history event each. - attachDocumentFile(book, "
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Packs",
+      "section": "DIYA-GL book format",
+      "summary": "packs.js builds the packs a business hands to others, each a view over the book's report (each figure with the entries behind it), its VAT returns, ledger, history and documents.",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "packs.js builds the packs a business hands to others, each a view over the book's report (each figure with the entries behind it), its VAT returns, ledger, history and documents. packContext(book, lines) loads what they read; buildPack(name, book, lines, context) builds one: Pack What it holds compliance Each VAT return the book's return forms are filled in for (and each its filings register records), with boxes 1, 4, 6 and 7 traced to the entries whose VAT or value makes them up, the accounts those post to and the documents attached; boxes 2, 3 and 5 from the boxes they are made of; the boxes as filed set against the book's. Each CT600 box with the entries behind it, the Corporation Tax working sheet that builds the profit chargeable, and the turnover traced to its accounts. HMRC can ask for the records behind a return under Schedule 36 to the Finance Act 2008. accountant The year-end handover by structure: the items every structure hands over, then a company's, a sole trader's, or a partnership's or LLP's own. Each item is inBook, with what the book gives for it, or notInBook, with why. lender The accounts, the management profit and loss, who owes the business (each open sale with its days overdue), cash flow, and the tax overviews. insurer The turnover, the wage roll (the payroll lines' gross pay and the people paid) and the asset values the balance sheet carries. dueDiligence The accounts, the filings register and period closes, the history (events by edit, approvals, yea"
+    },
+    {
+      "source": "DIYA-GL book format",
+      "title": "DIYA-GL book format: Management Reports",
+      "section": "DIYA-GL book format",
+      "summary": "The MCP server's ledger tool answers three management reports, each a function in app/lib/ledger-reports.js that an engine caller runs the same way.",
+      "url": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+      "text": "The MCP server's ledger tool answers three management reports, each a function in app/lib/ledger-reports.js that an engine caller runs the same way. cashFlow gives the receipts, payments and closing balance of the bank accounts month by month (a transfer between the book's own bank accounts, bank code X, is shown apart) and the runway: the closing balance over the average monthly fall in cash across the last months, or nothing when cash did not fall. keyFigures (Company books) gives turnover, cost of sales, gross profit and margin, overheads, and debtor and creditor days: the aged balance at the end of the range over the gross invoiced in it, times the days. budget (Company books) sets the book's budget rows against what the lines posted. A budget row is for one profit and loss account in one calendar month, as the profit and loss account shows it (income and expense both positive), and is a budget unless it says forecast. Each account, month and kind has one row. A rolled book starts without them. The edit is setBudget (set a row, or remove it with a null amount); the edit_lines tool runs it."
     }
   ],
   "bookFormat": {
-    "diyaGlVersion": "1.2.113",
+    "diyaGlVersion": "1.2.114",
     "files": [
       { "name": "book.toml", "holds": "the business, the period, the chart of accounts, the tax settings and the registers, in TOML" },
-      { "name": "lines.jsonl", "holds": "the transaction lines, one JSON object a line" }
+      { "name": "lines.jsonl", "holds": "the transaction lines, one JSON object a line" },
+      { "name": "documents/", "holds": "the source documents attached to lines, each named by the start of its SHA-256 and its own name" },
+      {
+        "name": ".diya-gl-history/",
+        "holds": "the book's saved versions on a computer: versions.json and a folder of the two files for each version"
+      }
     ],
     "bookSections": [
       {
@@ -1469,6 +1594,11 @@
         "name": "employees",
         "type": "array",
         "description": "diya-gl: extension — Employees on payroll. Used to populate Payslips.xlsx. Includes directors paid via PAYE."
+      },
+      {
+        "name": "employerPaymentSummaries",
+        "type": "array",
+        "description": "diya-gl: extension — Each Employer Payment Summary sent to HMRC, in tax month order. Amounts are year to date, as HMRC's fields are; a posting takes the increase over the previous summary of the same tax year."
       },
       {
         "name": "accounts",
@@ -1502,6 +1632,26 @@
         "description": "diya-gl: extension — The fixed asset register: one entry per asset held at the opening balance sheet date or bought in the year. A capital allowance's balancing allowance on disposal reads taxWrittenDownValue, not accumulatedDepreciation, because the two schedules run at different rates. class is optional: the Basic Sole Trader and Taxi Driver Fixed Assets sheets carry a flat list with no asset-class blocks, unlike the Self Employed and Company Schedule."
       },
       {
+        "name": "intangibleAssets",
+        "type": "array",
+        "description": "diya-gl: extension — The Company intangible asset register: goodwill and other intangible assets held at the opening balance sheet date or bought in the year, one entry each (Fixedassets.xlsx Intangibles, ten rows). Each is amortised on a straight line over its useful life from the month it is acquired, ten years when the life cannot be estimated reliably (FRS 105 13.15, FRS 102 18.20). A purchase line on 5802 that names an entry with diya-gl:assetID is its cost; one naming no entry stays an expense in the year. Company only."
+      },
+      {
+        "name": "leases",
+        "type": "array",
+        "description": "diya-gl: extension — The Company lease register, one entry a lease (Fixedassets.xlsx Leases, ten rows). Under FRS 105 a finance lease is an asset and a liability at the present value of its payments (15.10, 15.11); under FRS 102 Section 1A every lease is, unless it takes the short-term or low-value exemption (20.45, 20.5). The asset costs the liability at commencement plus the initial direct costs and is depreciated at its class's rate. Each payment splits into interest at the constant rate on the liability and capital (20.63, 15.12). A lease off the balance sheet stays an expense on 5701. Company only."
+      },
+      {
+        "name": "loans",
+        "type": "array",
+        "description": "diya-gl: extension — The Company loan register, one entry a loan the company has taken. Each loan stands at amortised cost: under FRS 102 Section 1A the amount received less the arrangement fees grows at the effective interest rate and falls by each payment (11.15, 11.16); under FRS 105 the principal grows at the contractual rate and falls by each payment, with the fees spread on a straight line over the term (9.14(b), 9.15). The year end writes the loan's journals: the fee onto the loan, the interest charge less the interest paid onto the loan, and the part due within one year from 2600 to 2610. Company only."
+      },
+      {
+        "name": "diya-gl:priorYear",
+        "type": "object",
+        "description": "diya-gl: extension — The previous year, which a Company's accounts compare this year with (Companies Act 2006 Schedule 1 paragraph 7, FRS 105 3.7, FRS 102 1A.10): its period, where its figures came from, its average number of employees, and its profit and loss account line by line as the previous year's block on OpenAccounts holds it (rows 43 to 84), which the published profit and loss account's column B reads. A roll forward writes it from the year rolled; a book started from the register takes the filed figures. The block's closing stock is this year's opening stock. Company only."
+      },
+      {
         "name": "hpAgreements",
         "type": "array",
         "description": "diya-gl: extension — Hire purchase agreements financing an asset over a fixed term. The HPfinance sheet works out its own monthly payment, capital and interest split from these fields."
@@ -1517,6 +1667,11 @@
         "description": "diya-gl: extension — The register of members (Company Accounts only). A member is not always a director; directors[] holds the officers."
       },
       {
+        "name": "partners",
+        "type": "array",
+        "description": "diya-gl: extension — The partners of a partnership, or the members of an LLP (a Self Employed book whose diya-gl:businessStructure is partnership or llp). A DL bank line names its partner in diya-gl:partnerID."
+      },
+      {
         "name": "charges",
         "type": "array",
         "description": "diya-gl: extension — Charges and debentures registered over the company's assets (Company Accounts only). Each secures a creditor falling due after more than one year."
@@ -1529,12 +1684,58 @@
       {
         "name": "diya-gl:statementBalances",
         "type": "object",
-        "description": "diya-gl: extension — The balances the bank's own statements show, keyed by the account code declared in accounts.bank."
+        "description": "diya-gl: extension — The balances the bank's own statements show, keyed by the account code declared in accounts.bank, or bank in a book with no bank journal."
+      },
+      {
+        "name": "diya-gl:paymentTerms",
+        "type": "object",
+        "description": "diya-gl: extension — The days after an invoice that a sale or purchase with no due date of its own is due. Absent, each is 30 days, the period the Late Payment of Commercial Debts (Interest) Act 1998 sets when none is agreed."
+      },
+      {
+        "name": "projects",
+        "type": "array",
+        "description": "diya-gl: extension — The project register: each grant-funded project or research and development claim whose income, costs and staff time the lines tag with diya-gl:projectID, so the project's costs can be listed for the funder or HMRC."
+      },
+      {
+        "name": "budget",
+        "type": "array",
+        "description": "diya-gl: extension — The budget or forecast the book holds: one row for a profit and loss account in a month, as the profit and loss account shows it (income and expense both positive), so the management report can set it against what the lines posted."
+      },
+      {
+        "name": "diya-gl:keepUntil",
+        "type": "object",
+        "description": "diya-gl: extension — A day later than the law's to keep the book until, and why: an HMRC enquiry still open, a grant's conditions, a loss still carried forward. The book is kept until the later of this day and the day the law asks for each record kind it holds."
+      },
+      {
+        "name": "diya-gl:matchRules",
+        "type": "array",
+        "description": "diya-gl: extension — The person's saved rules for bank lines, such as \"SHELL is fuel\": a bank line whose description contains a rule's text is suggested that rule's cost kind and account."
+      },
+      {
+        "name": "diya-gl:importLog",
+        "type": "array",
+        "description": "diya-gl: extension — The book's record of each bank statement or file read into it, one entry per import, in the order they were made: the file's SHA-256 digest, how many rows it held and how many were new, the dates it covers and the balance check."
       },
       {
         "name": "tax",
         "type": "object",
         "description": "Tax rates and thresholds. Values from HMRC published rates for the period. Used by validate and generate commands. Derived from gl-taf tax concepts."
+      },
+      {
+        "name": "diya-gl:bankReconciliations",
+        "type": "array",
+        "description": "diya-gl: extension — The bank reconciliations signed off, one for each account and month: the statement balance, the book's balance, the open items between them, who signed it off and when. Signing off closes the month."
+      },
+      {
+        "name": "diya-gl:periodCloses",
+        "type": "array",
+        "description": "diya-gl: extension — The periods the owner has closed. A close locks every line dated in it, as a filing locks its period, until it is reopened; the history keeps each close and reopen."
+      },
+      { "name": "diya-gl:controls", "type": "object", "description": "diya-gl: extension — The book's own controls over its entries." },
+      {
+        "name": "diya-gl:history",
+        "type": "array",
+        "description": "diya-gl: extension — The book's audit history: one event for each change to the book or its lines, oldest first, each with when, who, through what, the edit and its reason, and the fields before and after. The engine appends an event for every edit it records; the last table of book.toml, so a new event adds to the end of the file."
       }
     ],
     "lineFields": [
@@ -1608,7 +1809,7 @@
       {
         "name": "postingStatus",
         "type": "string",
-        "description": "gl-cor:postingStatus — Entry status, in the GL words. v2's draft is proposed here, and v2's voided is cancelled."
+        "description": "gl-cor:postingStatus — Entry status, in the GL words. v2's draft is proposed here, and v2's voided is cancelled. provisional is a diya-gl value: a bank line expected after the last statement, which a statement line replaces when it arrives."
       },
       {
         "name": "taxCode",
@@ -1634,7 +1835,7 @@
       {
         "name": "diya-gl:bankCode",
         "type": "string",
-        "description": "diya-gl: extension — Bank receipt/payment code, matching the analysis columns of the bank account workbooks. Transfers between accounts carry the letter of the account on the other side: BB=current, BS=savings, BC=cash, BD=credit card. Receipt only: K=interest received. Payment only: W=net wages, B=bank charges, J=interest paid, DV=dividend, RP=HMRC PAYE, RT=HMRC corporation tax. Either side: DR=trade debtor, CR=trade creditor, LDR=long term debtor, LCR=long term creditor, RV=HMRC VAT, RC=HMRC CIS, DL=directors loan, X=bank contra item. BC on a bank line with no other account on the other side is the workbook's own opening balance."
+        "description": "diya-gl: extension — Bank receipt/payment code, matching the analysis columns of the bank account workbooks. Transfers between accounts carry the letter of the account on the other side: BB=current, BS=savings, BC=cash, BD=credit card. Receipt only: K=interest received. Payment only: W=net wages, B=bank charges, J=interest paid, DV=dividend, RP=HMRC PAYE, RT=HMRC corporation tax, PN=pension contributions (a company's pension scheme). Either side: DR=trade debtor, CR=trade creditor, LDR=long term debtor, LCR=long term creditor, RV=HMRC VAT, RC=HMRC CIS, DL=directors loan, X=bank contra item. BC on a bank line with no other account on the other side is the workbook's own opening balance."
       },
       {
         "name": "diya-gl:bankAccountID",
@@ -1669,12 +1870,127 @@
       {
         "name": "diya-gl:netPay",
         "type": "number",
-        "description": "diya-gl: extension — Net pay (gross - tax - employee NI). Payroll lines only."
+        "description": "diya-gl: extension — Net pay: gross pay less income tax, employee NI, studentLoan, postgraduateLoan, pensionEmployee and otherDeductions, each counted as nil when the line does not carry it. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:taxMonth",
+        "type": "integer",
+        "description": "diya-gl: extension — The tax month the payment date falls in, for an employee paid monthly, quarterly, twice a year or yearly (the FPS tax month number). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:taxWeek",
+        "type": "integer",
+        "description": "diya-gl: extension — The tax week the payment date falls in, for an employee paid weekly, fortnightly or four-weekly (the FPS tax week number; weeks 53, 54 and 56 are HMRC's). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:earningsPeriods",
+        "type": "integer",
+        "description": "diya-gl: extension — The earnings periods the payment covers, for example 3 for a week's pay with two weeks' holiday pay in advance (the FPS number of earnings periods covered). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:taxCode",
+        "type": "string",
+        "description": "diya-gl: extension — The tax code operated on this payment. The employees register's taxCode is the employee's current code. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:taxCodeBasis",
+        "type": "string",
+        "description": "diya-gl: extension — How the tax code was operated: cumulatively, or on a week 1 or month 1 basis (the FPS Week 1/Month 1 indicator). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:niCategory",
+        "type": "string",
+        "description": "diya-gl: extension — The National Insurance category letter operated on this payment. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:studentLoan",
+        "type": "number",
+        "description": "diya-gl: extension — Student loan repayment deducted, any plan. It is collected with PAYE, so it posts to PAYE (2400). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:postgraduateLoan",
+        "type": "number",
+        "description": "diya-gl: extension — Postgraduate loan repayment deducted. It is collected with PAYE, so it posts to PAYE (2400). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:pensionEmployee",
+        "type": "number",
+        "description": "diya-gl: extension — The employee's pension contribution deducted from pay. The employees register's pension basis says whether it came off before tax (net pay) or after (relief at source). It posts to pension contributions due (2170). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:pensionEmployer",
+        "type": "number",
+        "description": "diya-gl: extension — The employer's pension contribution, including any pay sacrificed into the pension. It posts to the employer's pension expense and to pension contributions due (2170). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:salarySacrifice",
+        "type": "number",
+        "description": "diya-gl: extension — Cash pay given up under a salary sacrifice arrangement this period. grossPay is already after it, and it posts nothing. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:statutorySickPay",
+        "type": "number",
+        "description": "diya-gl: extension — Statutory sick pay inside grossPay. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:statutoryMaternityPay",
+        "type": "number",
+        "description": "diya-gl: extension — Statutory maternity pay inside grossPay. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:statutoryPaternityPay",
+        "type": "number",
+        "description": "diya-gl: extension — Statutory paternity pay inside grossPay. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:statutorySharedParentalPay",
+        "type": "number",
+        "description": "diya-gl: extension — Statutory shared parental pay inside grossPay. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:statutoryAdoptionPay",
+        "type": "number",
+        "description": "diya-gl: extension — Statutory adoption pay inside grossPay. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:statutoryParentalBereavementPay",
+        "type": "number",
+        "description": "diya-gl: extension — Statutory parental bereavement pay inside grossPay. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:statutoryNeonatalCarePay",
+        "type": "number",
+        "description": "diya-gl: extension — Statutory neonatal care pay inside grossPay. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:payrolledBenefits",
+        "type": "number",
+        "description": "diya-gl: extension — Cash equivalent of the benefits in kind taxed through payroll this period. It is taxable pay, not cash, and posts nothing. Payroll lines only."
+      },
+      {
+        "name": "diya-gl:class1ANI",
+        "type": "number",
+        "description": "diya-gl: extension — Employer's Class 1A National Insurance on payrolled benefits this period. It posts to employer's NI and to PAYE (2400). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:otherDeductions",
+        "type": "number",
+        "description": "diya-gl: extension — Deductions from net pay paid to a third party, such as an attachment of earnings. They post to deductions from wages due (2160). Payroll lines only."
+      },
+      {
+        "name": "diya-gl:yearToDate",
+        "type": "object",
+        "description": "diya-gl: extension — The year-to-date figures as filed on this payment's Full Payment Submission, written only once the submission is filed. Payroll lines only."
       },
       {
         "name": "diya-gl:cisDeduction",
         "type": "number",
-        "description": "diya-gl: extension — CIS deduction amount. On a purchases line, the tax this business withheld from a sub-contractor and owes to HMRC. On a sales line, the tax a contractor customer withheld from this business (CIS deductions suffered)."
+        "description": "diya-gl: extension — CIS deduction amount. On a purchases line, the tax this business withheld from a sub-contractor and owes to HMRC: diya-gl:cisRate times the payment less its VAT and less diya-gl:cisMaterials. A purchases line with a diya-gl:cisRate and no deduction has it worked out from them. On a sales line, the tax a contractor customer withheld from this business (CIS deductions suffered)."
+      },
+      {
+        "name": "diya-gl:cisMaterials",
+        "type": "number",
+        "description": "diya-gl: extension — On a purchases line paying a sub-contractor: the cost of the materials in the payment, excluding VAT, that the sub-contractor bought. No CIS deduction is made from it."
       },
       {
         "name": "diya-gl:hpAgreement",
@@ -1684,7 +2000,7 @@
       {
         "name": "diya-gl:cisRate",
         "type": "number",
-        "description": "diya-gl: extension — CIS deduction rate (0.20=20% standard, 0.30=30% higher, 0=gross payment). CIS lines only."
+        "description": "diya-gl: extension — CIS deduction rate, by the sub-contractor's status: 0.20 registered for payment under deduction, 0.30 unregistered or not verified, 0 registered for gross payment. CIS lines only."
       },
       {
         "name": "diya-gl:vatPeriodEnd",
@@ -1697,21 +2013,321 @@
         "description": "diya-gl: extension — The book.toml fixedAssets[] id this line moves: a capital purchase that registers the asset, or a disposal (an 'fs'-coded sale) that removes it."
       },
       {
+        "name": "diya-gl:leaseID",
+        "type": "string",
+        "description": "diya-gl: extension — The book.toml leases[] id a purchase line pays. On a lease on the balance sheet the year end moves the payment off 5701 as interest and capital."
+      },
+      {
+        "name": "diya-gl:projectID",
+        "type": "string",
+        "description": "diya-gl: extension — The book.toml projects[] id this line's income, cost or staff time belongs to: a grant-funded project or a research and development claim. Any journal's line may carry it."
+      },
+      {
+        "name": "diya-gl:loanID",
+        "type": "string",
+        "description": "diya-gl: extension — The book.toml loans[] id a line moves: a bank line coded LCR drawing or repaying it, a bank line coded J paying its interest, or the purchase line paying its arrangement fee."
+      },
+      {
         "name": "diya-gl:memberID",
         "type": "string",
         "description": "diya-gl: extension — The book.toml members[] id a dividend payment line settles."
       },
       {
+        "name": "diya-gl:partnerID",
+        "type": "string",
+        "description": "diya-gl: extension — The book.toml partners[] id of a DL bank line's partner: money out (C) is drawings, money in (D) is capital introduced."
+      },
+      {
+        "name": "diya-gl:receiptRead",
+        "type": "object",
+        "description": "diya-gl: extension — A purchase read from a receipt photo: the cost kind read, how sure the reader was of each field it filled, who or what read it, and the fields the person corrected when confirming. The line stays proposed until the person confirms it."
+      },
+      {
+        "name": "diya-gl:documents",
+        "type": "array",
+        "description": "diya-gl: extension — The source documents attached to the line: an invoice, a receipt photo, a statement. Each file is kept beside the book under documents/."
+      },
+      {
+        "name": "diya-gl:clearedDate",
+        "type": "string",
+        "description": "diya-gl: extension — The day of the bank statement that shows the line's money: a line dated on or before a reconciliation's day and not cleared by then is an open item."
+      },
+      {
         "name": "diya-gl:reversesEntry",
         "type": "string",
         "description": "diya-gl: extension — The entryNumber of the entry this line reverses."
+      },
+      {
+        "name": "diya-gl:provisional",
+        "type": "object",
+        "description": "diya-gl: extension — On a provisional bank line: what it was made from. recurring: a payment the book's own history shows going out on the same day each month; payout: a Stripe or PayPal payout at the cadence and amount of the ones before it; tax: a VAT, Corporation Tax or PAYE payment on the day it is due."
+      },
+      {
+        "name": "diya-gl:settlesEntry",
+        "type": "object",
+        "description": "diya-gl: extension — On a bank line: what the money settles, and whether the person has confirmed the match or it is only suggested. A receipt (debitCreditCode D) settles sales lines, a supplier's credit note (its refund) or tax HMRC repays; a payment (C) settles purchase lines, a customer's credit note (the refund) or tax paid to HMRC. Tax is a payroll line's PAYE and National Insurance, a journal line on a tax account (2200 VAT, 2300 Corporation Tax, 2400 PAYE and National Insurance, 2410 CIS), or a filed VAT return's box 5. The entries' amounts add up to the bank line's amount."
+      },
+      {
+        "name": "diya-gl:dueDate",
+        "type": "string",
+        "description": "diya-gl: extension — On a sales or purchase line: the day the invoice is due to be paid (ISO 8601), on or after its postingDate."
+      },
+      {
+        "name": "diya-gl:reverseOn",
+        "type": "string",
+        "description": "diya-gl: extension — The day an accrual or prepayment journal entry reverses. Every line of the entry carries the same date, after the entry's postingDate."
+      },
+      {
+        "name": "diya-gl:revisesFiling",
+        "type": "object",
+        "description": "diya-gl: extension — On a correcting journal line dated in a filed accounts period: the accounts filing it corrects, by its filed date and reference. The filing it names does not lock the line, so the period is open for revised accounts until the revision is recorded."
+      },
+      {
+        "name": "diya-gl:priorPeriodAdjustment",
+        "type": "boolean",
+        "description": "diya-gl: extension — On a journal line dated the book's first day: the line corrects a material error in an earlier period's filed accounts, and restates the opening balances, which are the comparatives (FRS 102 10.21, FRS 105 8.16)."
+      },
+      {
+        "name": "diya-gl:approvedBy",
+        "type": "string",
+        "description": "diya-gl: extension — Who approved the line, or the journal entry it is one line of. A change to the line's figures removes the approval."
+      },
+      { "name": "diya-gl:approvedDate", "type": "string", "description": "diya-gl: extension — The day the line was approved (ISO 8601)." },
+      {
+        "name": "diya-gl:workings",
+        "type": "string",
+        "description": "diya-gl: extension — The calculation behind a journal line, such as how a year-end accrual or depreciation charge was worked out."
+      }
+    ],
+    "tables": [
+      {
+        "name": "import log",
+        "file": "book.toml",
+        "key": "diya-gl:importLog",
+        "description": "diya-gl: extension — The book's record of each bank statement or file read into it, one entry per import, in the order they were made: the file's SHA-256 digest, how many rows it held and how many were new, the dates it covers and the balance check.",
+        "fields": [
+          {
+            "name": "importID",
+            "type": "string",
+            "required": true,
+            "description": "The import's own identifier, IMP- and a number, unique in the book."
+          },
+          {
+            "name": "importedAt",
+            "type": "string",
+            "required": true,
+            "description": "When the file was read, as an ISO 8601 UTC date and time."
+          },
+          {
+            "name": "bankAccountID",
+            "type": "string",
+            "description": "The bank account in accounts.bank the statement's lines were read onto. Every import but the mailbox's names one."
+          },
+          { "name": "fileName", "type": "string", "description": "The file's name as the person gave it." },
+          {
+            "name": "format",
+            "type": "string",
+            "required": true,
+            "description": "The format the file was read as: a bank's CSV export, an Excel workbook, OFX, QIF, camt.053, MT940, a PDF's text or a scanned page's words; or the source a connector read: Stripe's or PayPal's balance records, or supplier bills from the person's mailbox."
+          },
+          { "name": "preset", "type": "string", "description": "The bank preset the file was read with, when one was." },
+          {
+            "name": "hash",
+            "type": "string",
+            "required": true,
+            "description": "The SHA-256 digest of the file's bytes, as 64 lower-case hex digits. A file read from its text is hashed as that text's UTF-8 bytes."
+          },
+          { "name": "rowCount", "type": "integer", "required": true, "description": "The statement rows the file held." },
+          { "name": "newRowCount", "type": "integer", "required": true, "description": "The rows the book did not already hold." },
+          {
+            "name": "alreadyInBookCount",
+            "type": "integer",
+            "required": true,
+            "description": "The rows the book already held from an overlapping statement, left out."
+          },
+          { "name": "fromDate", "type": "string", "required": true, "description": "The statement's first day (ISO 8601)." },
+          { "name": "toDate", "type": "string", "required": true, "description": "The statement's last day (ISO 8601)." },
+          {
+            "name": "balanceCheck",
+            "type": "string",
+            "required": true,
+            "description": "agrees: the opening balance plus the lines came to the closing balance; differs: they did not; unknown: the opening or closing balance was missing."
+          },
+          { "name": "openingBalance", "type": "number", "description": "The opening balance the check started from." },
+          { "name": "closingBalance", "type": "number", "description": "The closing balance the check compared with." },
+          {
+            "name": "difference",
+            "type": "number",
+            "description": "The closing balance less the opening balance and the lines, when the check differs."
+          },
+          {
+            "name": "openingSource",
+            "type": "string",
+            "description": "Where the opening balance came from: statement (its own opening balance), runningBalance (the first row's running balance less its amount), given (entered by the person), or the book's recorded statement balance of a day."
+          },
+          {
+            "name": "accepted",
+            "type": "boolean",
+            "required": true,
+            "description": "true when the balance check agreed and the new rows were added as proposed bank lines."
+          },
+          { "name": "entryNumbers", "type": "array", "description": "The entryNumber of each line the import added." },
+          {
+            "name": "repeatOf",
+            "type": "string",
+            "description": "The importID of an earlier import of a file with the same digest on the same bank account."
+          }
+        ],
+        "section": "30. The Import Log"
+      },
+      {
+        "name": "provisional line",
+        "file": "lines.jsonl",
+        "key": "diya-gl:provisional",
+        "description": "diya-gl: extension — On a provisional bank line: what it was made from. recurring: a payment the book's own history shows going out on the same day each month; payout: a Stripe or PayPal payout at the cadence and amount of the ones before it; tax: a VAT, Corporation Tax or PAYE payment on the day it is due.",
+        "fields": [
+          { "name": "kind", "type": "string", "required": true, "description": "recurring, payout or tax, as above." },
+          {
+            "name": "basis",
+            "type": "string",
+            "required": true,
+            "description": "Why the line is expected, in one plain sentence: the pattern or the due date, and the amount."
+          },
+          { "name": "fromEntries", "type": "array", "description": "The entryNumbers of the book's lines the pattern was read from." }
+        ],
+        "section": "31. Provisional Lines"
+      },
+      {
+        "name": "documents",
+        "file": "lines.jsonl",
+        "key": "diya-gl:documents",
+        "description": "diya-gl: extension — The source documents attached to the line: an invoice, a receipt photo, a statement. Each file is kept beside the book under documents/.",
+        "fields": [
+          {
+            "name": "file",
+            "type": "string",
+            "required": true,
+            "description": "Where the file is kept beside the book: documents/, the first twelve characters of its SHA-256, a dash and its name."
+          },
+          { "name": "sha256", "type": "string", "required": true, "description": "The SHA-256 of the file's bytes, in hex." },
+          { "name": "size", "type": "integer", "required": true, "description": "The file's size in bytes." },
+          {
+            "name": "mediaType",
+            "type": "string",
+            "required": true,
+            "description": "The file's media type, such as application/pdf or image/jpeg."
+          },
+          { "name": "name", "type": "string", "required": true, "description": "The file's own name when it was attached." },
+          { "name": "kind", "type": "string", "description": "What the document is." },
+          { "name": "attachedDate", "type": "string", "description": "The day the document was attached." }
+        ],
+        "section": "27. Source Documents"
+      },
+      {
+        "name": "history",
+        "file": "book.toml",
+        "key": "diya-gl:history",
+        "description": "diya-gl: extension — The book's audit history: one event for each change to the book or its lines, oldest first, each with when, who, through what, the edit and its reason, and the fields before and after. The engine appends an event for every edit it records; the last table of book.toml, so a new event adds to the end of the file.",
+        "fields": [
+          { "name": "seq", "type": "integer", "required": true, "description": "The event's number: the one before it plus one." },
+          {
+            "name": "at",
+            "type": "string",
+            "required": true,
+            "description": "When the change was made, as an ISO 8601 UTC date and time."
+          },
+          {
+            "name": "by",
+            "type": "string",
+            "required": true,
+            "description": "Who made the change: a name, or a role such as account owner or practice."
+          },
+          {
+            "name": "via",
+            "type": "string",
+            "required": true,
+            "description": "Where the change was made: books-page, mcp, cli, or hosted: and the connector's client kind."
+          },
+          {
+            "name": "op",
+            "type": "string",
+            "required": true,
+            "description": "The edit: the engine edit's name (addSaleLine, setDividend, closePeriod), restore for an undo, or the books page's name for the change."
+          },
+          { "name": "tool", "type": "string", "description": "The MCP tool the change came through." },
+          {
+            "name": "reason",
+            "type": "string",
+            "description": "Why the change was made. Required for a reversal, a removed line, a period close and a reopen."
+          },
+          {
+            "name": "lines",
+            "type": "array",
+            "description": "The lines the change touched. added: the line is in lines.jsonl; changed: the changed fields before and after; removed: the whole line in before, with its enteredBy and enteredDate. An added line's enteredBy and enteredDate are left out, because at and by record them; a changed line carries them in before and after only when the change restamped it."
+          },
+          {
+            "name": "book",
+            "type": "array",
+            "description": "The book fields the change touched, each by its JSON Pointer path, with its value before and after; an absent value is left out. The history itself and the provenance stamps are left out."
+          },
+          { "name": "restoredVersion", "type": "integer", "description": "The saved version of the book an undo restored." },
+          { "name": "undoes", "type": "integer", "description": "The seq of the event an undo from the history put back." }
+        ],
+        "section": "24. The Audit History, Period Closes and Approvals"
+      },
+      {
+        "name": "partners register",
+        "file": "book.toml",
+        "key": "partners",
+        "description": "diya-gl: extension — The partners of a partnership, or the members of an LLP (a Self Employed book whose diya-gl:businessStructure is partnership or llp). A DL bank line names its partner in diya-gl:partnerID.",
+        "fields": [
+          {
+            "name": "partnerID",
+            "type": "string",
+            "required": true,
+            "description": "Identifier matched by diya-gl:partnerID on the partner's drawings and capital lines."
+          },
+          { "name": "name", "type": "string", "required": true, "description": "" },
+          {
+            "name": "profitShare",
+            "type": "number",
+            "required": true,
+            "description": "The partner's percentage of the profit left after salaries and interest on capital."
+          },
+          { "name": "salary", "type": "number", "description": "The partner's prior share of the profit for the whole period, in pounds." },
+          {
+            "name": "interestOnCapitalRate",
+            "type": "number",
+            "description": "Percent a year paid on capitalOpening as a prior share of the profit."
+          },
+          { "name": "capitalOpening", "type": "number", "description": "The capital account at the start of the period, in pounds." },
+          {
+            "name": "currentOpening",
+            "type": "number",
+            "description": "The current account at the start of the period, in pounds; negative when the partner owes the business."
+          },
+          { "name": "appointedDate", "type": "string", "description": "The day the partner joined, when inside the period." },
+          { "name": "ceasedDate", "type": "string", "description": "The day the partner left, when inside the period." },
+          { "name": "utr", "type": "string", "description": "The partner's own Unique Taxpayer Reference." },
+          { "name": "nino", "type": "string", "description": "The partner's National Insurance number (format: AB123456C)." },
+          { "name": "addressLine", "type": "string", "description": "The partner's address, for the Partnership Statement." },
+          { "name": "postcode", "type": "string", "description": "The partner's postcode, for the Partnership Statement." },
+          { "name": "designatedMember", "type": "boolean", "description": "An LLP's designated member." },
+          {
+            "name": "capitalClass",
+            "type": "string",
+            "description": "An LLP member's capital: debt (loans and other debts due to members, the default) or equity (members' other interests)."
+          }
+        ],
+        "section": "25. Partnerships and LLPs"
       }
     ],
     "schemas": [
-      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-book-v3.schema.json",
-      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-lines-v3.schema.json"
+      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-book-v4.schema.json",
+      "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-lines-v4.schema.json"
     ],
-    "specification": "https://diya-gl.co.uk/spec.html"
+    "specification": "https://diya-gl.co.uk/spec.html",
+    "fullSpecification": "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md"
   },
   "ct600": {
     "version": "CT600 (2026) Version 3",

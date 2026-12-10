@@ -139,7 +139,8 @@ class CloudTrailDetectionCoverageTest {
                 .toList();
         assertEquals(1, trails.size());
         Map<String, Object> trail = trails.get(0);
-        assertFalse(trail.containsKey("CloudWatchLogsLogGroupArn"), "the trail writes to S3 only");
+        assertEquals("", trail.get("CloudWatchLogsLogGroupArn"), "the trail clears its CloudWatch Logs group");
+        assertEquals("", trail.get("CloudWatchLogsRoleArn"), "the trail clears its CloudWatch Logs role");
         assertEquals(true, trail.get("IsMultiRegionTrail"));
         var selectors = (List<Map<String, Object>>) trail.get("AdvancedEventSelectors");
         var management = selectors.stream()

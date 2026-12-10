@@ -4825,6 +4825,14 @@ cy = '''Diffiniadau’r blychau wedi’u dyfynnu o'''
 hash = "24c152263ede"
 cy = ''', adalwyd {date}.'''
 
+[strings."vat-view-return.explain-declaration-only"]
+hash = "01aef378cbf1"
+cy = '''Y datganiad yw’r datganiad bod yr wybodaeth yn y Ffurflen TAW yn gywir ac yn gyflawn.'''
+
+[strings."vat-view-return.declaration-line-declared"]
+hash = "12abab419fee"
+cy = '''Cafodd yr wybodaeth yn y Ffurflen TAW hon ei datgan yn gywir ac yn gyflawn pan gafodd ei hanfon i CThEF.'''
+
 [strings."widget.required-field"]
 hash = "81c1ff9d7854"
 cy = '''Nodwch {label}'''
@@ -14412,6 +14420,18 @@ cy = '''Statws: amgylchedd prawf (sandbox).'''
 hash = "86257ba02943"
 cy = '''Mae hwn yn rhedeg yn erbyn gwasanaeth prawf Tŷ’r Cwmnïau. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.'''
 
+[strings."ch.lane.status-simulator"]
+hash = "281648a0b45b"
+cy = '''Statws: efelychydd (simulator).'''
+
+[strings."ch.lane.simulator"]
+hash = "5001e4b3c5fb"
+cy = '''Mae hwn yn rhedeg yn erbyn efelychydd Tŷ’r Cwmnïau. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd Tŷ’r Cwmnïau.'''
+
+[strings."ch.lane.register-simulator"]
+hash = "7db59f2c9c0d"
+cy = '''Mae hwn yn darllen efelychydd Tŷ’r Cwmnïau. Nid oes dim yma yn dod o’r gofrestr fyw.'''
+
 [strings."ch.lane.gateway-sandbox"]
 hash = "d8832e35fa30"
 cy = '''Mae Tŷ’r Cwmnïau yn gwirio’r hyn rydych yn ei ffeilio yma yn y modd prawf ac nid yw’n cofnodi dim. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.'''
@@ -17682,13 +17702,13 @@ cy = '''Ychwanegu at y rhestr wylio'''
 hash = "0eeb31334b95"
 cy = '''Cyfrifon diwygiedig Tŷ’r Cwmnïau (micro-endid, cwmni bach, segur)'''
 
-[strings."mtd-calendar.preview-from-an-accepted-filing-1a2ad5"]
-hash = "1a2ad5f0a5bf"
-cy = '''rhagolwg (preview) <span class="calendar-date">o ffeilio a dderbyniwyd</span>'''
+[strings."mtd-calendar.production-from-an-accepted-filing-c65393"]
+hash = "c653930bf6f6"
+cy = '''cynhyrchu (production) <span class="calendar-date">o ffeilio a dderbyniwyd</span>'''
 
-[strings."mtd-calendar.web-form-guide-3f47b3"]
-hash = "3f47b3c57a90"
-cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-revised-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-712403"]
+hash = "712403add02e"
+cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-revised-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=gCmj9WnSNIY" rel="noopener">Fideo</a> (yn Saesneg)'''
 
 [strings."ch-micro-entity.you-are-revising-the-accounts-filed-372107"]
 hash = "372107377421"
@@ -17871,10 +17891,6 @@ cy = '''Gollyngwch eich llyfr DIYA-GL neu eich zip pecyn taenlen yma, neu dewisw
 [strings."mtd-calendar.production-package-zip-c7a9da"]
 hash = "c7a9da697df5"
 cy = '''cynhyrchu (production) <span class="calendar-date">zip pecyn</span>'''
-
-[strings."mtd-calendar.preview-package-zip-de78a3"]
-hash = "de78a3668798"
-cy = '''rhagolwg (preview) <span class="calendar-date">zip pecyn</span>'''
 
 # == Pass card terms on bundles.html: ids bundles.pass-campaign, bundles.pass-other, bundles.pass-*-year(s), -month(s), -day(s), bundles.pass-grant-*, bundles.pass-window*, bundles.pass-*per-account, bundles.pass-limits* ==
 
@@ -20925,9 +20941,9 @@ cy = '''<strong>TAW (Troi Treth yn Ddigidol).</strong> Gweld rhwymedigaethau, rh
 hash = "9f8dc239ebed"
 cy = '''<strong>Hunanasesiad Treth Incwm (Troi Treth yn Ddigidol ar gyfer Treth Incwm).</strong> Rheoli manylion busnes a rhwymedigaethau, anfon diweddariadau chwarterol ar gyfer hunangyflogaeth ac eiddo yn y DU, gwneud cyflwyniadau blynyddol ac addasiadau, gweithio gyda cholledion a hawliadau, gweld cyfrifiadau treth a gwneud y datganiad terfynol. Mae hyn ar gael yn amgylchedd prawf (sandbox) CThEF nes bydd CThEF yn cymeradwyo’r Gwasanaeth ar gyfer cynhyrchu.'''
 
-[strings."terms.companies-house-search-for-a-company-afb9ad"]
-hash = "afb9adc5ffd4"
-cy = '''<strong>Tŷ’r Cwmnïau.</strong> Chwilio am gwmni. Newid cyfeiriad swyddfa gofrestredig neu gyfeiriad e-bost cofrestredig. Ffeilio cyfrifon micro-endid, cyfrifon cwmni bach a datganiadau cadarnhau. Ffeilio datganiad dilysu PSC. Mae cyfrifon, datganiadau cadarnhau a newidiadau i’r swyddfa gofrestredig a’r cyfeiriad e-bost cofrestredig yn mynd i’r gofrestr fyw. Mae datganiadau dilysu PSC ar gael yn amgylchedd prawf (sandbox) Tŷ’r Cwmnïau nes bydd Tŷ’r Cwmnïau yn cymeradwyo’r Gwasanaeth ar gyfer ffeilio byw.'''
+[strings."terms.companies-house-search-for-a-company-69deda"]
+hash = "69deda18b50c"
+cy = '''<strong>Tŷ’r Cwmnïau.</strong> Chwilio am gwmni. Newid cyfeiriad swyddfa gofrestredig neu gyfeiriad e-bost cofrestredig. Ffeilio cyfrifon micro-endid, cyfrifon cwmni bach, cyfrifon diwygiedig a datganiadau cadarnhau. Ffeilio datganiad dilysu PSC. Mae cyfrifon, cyfrifon diwygiedig, datganiadau cadarnhau a newidiadau i’r swyddfa gofrestredig a’r cyfeiriad e-bost cofrestredig yn mynd i’r gofrestr fyw. Mae datganiadau dilysu PSC ar gael yn amgylchedd prawf (sandbox) Tŷ’r Cwmnïau nes bydd Tŷ’r Cwmnïau yn cymeradwyo’r Gwasanaeth ar gyfer ffeilio byw.'''
 
 [strings."terms.diya-gl-books-save-and-load-ba7937"]
 hash = "ba79370780b9"
@@ -21141,9 +21157,9 @@ cy = '''<strong>TAW:</strong> cynhyrchu.'''
 hash = "b126f7eb706e"
 cy = '''<strong>Hunanasesiad Treth Incwm:</strong> amgylchedd prawf (sandbox), nes bydd CThEF yn cymeradwyo’r Gwasanaeth ar gyfer cynhyrchu.'''
 
-[strings."terms.companies-house-accounts-and-confirmation-statements-fd4a2c"]
-hash = "fd4a2c8098dd"
-cy = '''<strong>Cyfrifon a datganiadau cadarnhau Tŷ’r Cwmnïau:</strong> cynhyrchu.'''
+[strings."terms.companies-house-accounts-revised-accounts-and-2ffe68"]
+hash = "2ffe68818fd5"
+cy = '''<strong>Cyfrifon, cyfrifon diwygiedig a datganiadau cadarnhau Tŷ’r Cwmnïau:</strong> cynhyrchu.'''
 
 [strings."terms.companies-house-psc-verification-statements-sandbox-c5d6ec"]
 hash = "c5d6ec97599e"
@@ -22328,6 +22344,50 @@ cy = '''Mae angen y Bundle <strong>Resident Ltd</strong>, <strong>Resident Pro</
 [strings."help.the-psc-verification-statement-is-in-2d8a7b"]
 hash = "2d8a7b2a4142"
 cy = '''Mae’r datganiad dilysu PSC yn yr <strong>amgylchedd prawf (sandbox)</strong>: mae’n mynd at wasanaeth prawf Tŷ’r Cwmnïau ac nid yw’n ffeilio dim byd go iawn.'''
+
+[strings."help.can-i-start-my-company-s-fddf85"]
+hash = "fddf8548bca9"
+cy = '''A allaf ddechrau cofnodion fy nghwmni o’r hyn sydd gan Dŷ’r Cwmnïau?'''
+
+[strings."help.yes-look-up-the-company-in-d7e1de"]
+hash = "d7e1de758b8c"
+cy = '''Gallwch. Chwiliwch am y cwmni yn <strong>Chwilio am gwmni</strong>. O dan <strong>Cyfrifon</strong>, mae <strong>Cofnodion cyfrifyddu yn DIYA-GL</strong> yn creu llyfr DIYA-GL y cwmni ar gyfer ei flwyddyn nesaf: gwerthiannau, pryniannau a llinellau banc un busnes am flwyddyn.'''
+
+[strings."help.the-book-takes-from-the-register-95ee37"]
+hash = "95ee372e05af"
+cy = '''Mae’r llyfr yn cymryd o’r gofrestr enw, rhif a swyddfa gofrestredig y cwmni, ei gyfarwyddwyr, a dyddiadau’r flwyddyn nesaf. Mae’r cyfrifon diwethaf a ffeiliwyd yn rhoi’r balansau agoriadol pan fydd Tŷ’r Cwmnïau yn eu cadw fel dogfen iXBRL. Nid yw cyfrifon a gedwir fel PDF yn rhoi ffigurau, felly rydych yn teipio’r balansau agoriadol.'''
+
+[strings."help.with-the-company-authentication-code-the-8eeb67"]
+hash = "8eeb67bc7e25"
+cy = '''Gyda chod dilysu’r cwmni, mae’r llyfr hefyd yn cymryd y cyfranddalwyr a’r cyfalaf cyfranddaliadau. Mae’r cod yn ddewisol, caiff ei anfon ar gyfer y cais hwnnw’n unig ac ni chaiff ei gadw.'''
+
+[strings."help.you-add-what-the-filed-accounts-3d8762"]
+hash = "3d876265f086"
+cy = '''Rydych yn ychwanegu’r hyn nad yw’r cyfrifon a ffeiliwyd yn ei gynnwys: pob cyfanswm wedi’i rannu’n ei gyfrifon, pob cyfrif banc ar wahân, balansau TAW a TWE, benthyciad cyfarwyddwr, yr asedau sefydlog fesul un, ac anfonebau a llinellau banc y flwyddyn ei hun.'''
+
+[strings."help.open-the-book-in-the-diya-91d1d9"]
+hash = "91d1d9b43af1"
+cy = '''Agorwch y llyfr yn ap DIYA-GL, neu lawrlwythwch ef fel pecyn taenlen. Nid oes dim yn cael ei ffeilio gyda Thŷ’r Cwmnïau, ac nid yw Submit yn storio dim: caiff y llyfr ei greu yn eich porwr.'''
+
+[strings."help.how-do-i-correct-accounts-i-2e1bd2"]
+hash = "2e1bd2ed9876"
+cy = '''Sut ydw i’n cywiro cyfrifon rydw i wedi’u ffeilio gyda Thŷ’r Cwmnïau?'''
+
+[strings."help.open-the-accepted-accounts-filing-from-3f6063"]
+hash = "3f60636f1d8f"
+cy = '''Agorwch y ffeilio cyfrifon a dderbyniwyd o’ch <a href="hmrc/receipt/receipts.html" target="_blank" rel="noopener">derbynebau</a> a dewiswch <strong>Diwygio (Amend)</strong>. Mae’r ffurflen yn agor wedi’i llenwi â’r cyfrifon a ffeiliwyd gennych, o dan y faner "Rydych yn diwygio’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau". Mae Submit yn darllen y cyfrifon sydd gan Dŷ’r Cwmnïau, felly gall cyfrifon a ffeiliwyd mewn ffordd arall fod yn fan cychwyn.'''
+
+[strings."help.correct-what-was-wrong-and-anything-7859ed"]
+hash = "7859ed1786af"
+cy = '''Cywirwch yr hyn oedd yn anghywir, ac unrhyw beth sy’n newid o’i herwydd. Yna dywedwch beth oedd yn anghywir gyda’r cyfrifon gwreiddiol a beth mae’r cyfrifon diwygiedig yn ei newid. Mae Tŷ’r Cwmnïau yn argraffu’r ddau destun yn y cyfrifon diwygiedig. Rhaid i’r dyddiad cymeradwyo newydd fod ar ddyddiad y gymeradwyaeth wreiddiol neu ar ei ôl.'''
+
+[strings."help.the-directors-must-deliver-the-revised-6a299a"]
+hash = "6a299a71c1e3"
+cy = '''Rhaid i’r cyfarwyddwyr gyflwyno’r cyfrifon diwygiedig o fewn 28 diwrnod i’w cymeradwyo. Mae Tŷ’r Cwmnïau yn cadw’r cyfrifon gwreiddiol ar y gofrestr.'''
+
+[strings."help.an-accepted-revision-costs-one-token-d5d4bf"]
+hash = "d5d4bf9afb03"
+cy = '''Mae diwygiad a dderbyniwyd yn costio un credyd, fel ffeilio cyfrifon. Gallwch ddiwygio cyfrifon micro-endid, cwmni segur a chwmni bach, pob un o’i ffeilio derbyniedig ei hun.'''
 
 [strings."help.why-can-i-not-pay-a-103857"]
 hash = "1038578eba24"
@@ -30531,9 +30591,21 @@ cy = '''{count} newid i linellau gan gynorthwyydd'''
 hash = "4b8f0be1f109"
 cy = '''Difidend neu gofrestrau’r cwmni wedi’u newid gan gynorthwyydd'''
 
+[strings."records.change-partners"]
+hash = "389f28a16e87"
+cy = '''Y partneriaid neu eu cyfrannau elw wedi’u newid gan gynorthwyydd'''
+
 [strings."records.change-statement"]
 hash = "0627503ee7a8"
 cy = '''Balans cyfriflen banc wedi’i gofnodi gan gynorthwyydd'''
+
+[strings."records.change-statement-import"]
+hash = "67ccc7df353b"
+cy = '''Cyfriflen banc wedi’i darllen i mewn gan gynorthwyydd'''
+
+[strings."records.change-source-pull"]
+hash = "d81a29a38316"
+cy = '''Cofnodion Stripe neu PayPal wedi’u darllen i mewn gan gynorthwyydd'''
 
 [strings."records.change-undo"]
 hash = "259a991dcc14"
@@ -30590,6 +30662,10 @@ cy = '''Zip DIYA-GL'''
 [strings."records.download-json"]
 hash = "0e30892a0094"
 cy = '''Llyfr DIYA-GL fel JSON'''
+
+[strings."records.download-diya-gl-history"]
+hash = "c79cf93af658"
+cy = '''Pob fersiwn, ar gyfer git'''
 
 [strings."records.book-period"]
 hash = "fd693c1602e8"
@@ -30792,21 +30868,38 @@ cy = '''Eich cofnodion'''
 hash = "dbc56620a9e5"
 cy = '''Y llyfrau DIYA-GL sydd wedi’u cadw yn eich cyfrif: uwchlwytho taenlen fel un, lawrlwytho un, a gweld pob fersiwn.'''
 
-[strings."privacy.you-can-connect-an-ai-client-1f51de"]
-hash = "1f51de124ac6"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw deugain a dau o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
 
-[strings."privacy.the-figures-and-lines-of-an-c96b42"]
-hash = "c96b4218a116"
-cy = '''<strong>Ffigurau a llinellau llyfr DIYA-GL agored</strong>: ei gyfrif elw a cholled, ei fantolen, ei ffigurau treth a TAW, ei falans prawf, ei siart cyfrifon a gwiriadau’r llyfr, a’r llinellau dyddlyfr rydych chi neu’r cleient yn gofyn amdanynt. Ar gyfer pob llinell dyddlyfr, mae’r offeryn yn anfon ei rhif cofnod, y dyddiad, y cyfrif, y swm, y gwrthbarti, y disgrifiad, y cyfeirnod a’r meysydd TAW.'''
+[strings."privacy.the-figures-and-lines-of-an-5b4f3f"]
+hash = "5b4f3f47f28e"
+cy = '''<strong>Ffigurau a llinellau llyfr DIYA-GL agored</strong>: ei gyfrif elw a cholled, ei fantolen, ei ffigurau treth a TAW, ei falans prawf, ei siart cyfrifon, gwiriadau’r llyfr ac adroddiadau’r cyfriflyfr (cyfriflyfr cyfrif, llyfr dydd, datganiad cwsmer neu gyflenwr, y prif gwsmeriaid neu gyflenwyr, y gwariant fesul cyfrif, a dyledwyr neu gredydwyr wedi’u heneiddio gyda phob anfoneb agored a’i dyddiau ar ôl y dyddiad dyledus, a chost pob prosiect yn y llyfr, gyda’i bryniannau, cyflog y staff a’i incwm), a’r llinellau dyddlyfr rydych chi neu’r cleient yn gofyn amdanynt. Ar gyfer pob llinell dyddlyfr, mae’r offeryn yn anfon ei rhif cofnod, y dyddiad, y cyfrif, y swm, y gwrthbarti, y disgrifiad, y cyfeirnod a’r meysydd TAW.'''
 
-[strings."privacy.the-profile-of-an-open-diya-7c0f03"]
-hash = "7c0f03a89789"
-cy = '''<strong>Proffil llyfr DIYA-GL agored</strong>: enw, masnach a chyfeiriad y busnes, ei gofrestriad TAW a’i osodiadau treth, ei gyfrifon banc a’r cofrestrau y mae’r llyfr yn eu dal, megis enwau ei gyfarwyddwyr a’i weithwyr.'''
+[strings."privacy.the-profile-of-an-open-diya-077ce2"]
+hash = "077ce2df05c0"
+cy = '''<strong>Proffil llyfr DIYA-GL agored</strong>: enw, masnach a chyfeiriad y busnes, ei gofrestriad TAW a’i osodiadau treth, ei gyfrifon banc a’r cofrestrau y mae’r llyfr yn eu dal, megis enwau ei gyfarwyddwyr a’i weithwyr, a phartneriaid partneriaeth neu PAC gyda chyfran elw pob un.'''
 
-[strings."privacy.changes-that-the-client-makes-for-629b83"]
-hash = "629b83fcfa4f"
-cy = '''<strong>Newidiadau y mae’r cleient yn eu gwneud ar eich rhan</strong>: pan fydd y cleient yn cofnodi neu’n cywiro llinell, yn dadwneud newid, neu’n dechrau llyfr DIYA-GL newydd neu lyfr y flwyddyn nesaf, caiff y newid ei gadw yn eich cyfrif fel fersiwn newydd neu lyfr newydd. Mae’r offeryn yn ateb gyda chyfnod y llyfr, nifer y llinellau a’r gwiriadau, a’r ffigurau a symudodd y newid.'''
+[strings."privacy.management-reports-from-an-open-diya-310b6f"]
+hash = "310b6ff2aafc"
+cy = '''<strong>Adroddiadau rheoli o lyfr DIYA-GL agored</strong>: y derbyniadau, y taliadau a’r balans banc terfynol ar gyfer pob mis, gyda sawl mis y bydd yr arian parod yn para; ar gyfer cwmni, y trosiant, cost gwerthiant, yr elw crynswth a’r ymyl, y gorbenion a dyddiau dyledwyr a chredydwyr; a’r gyllideb neu’r rhagolwg y mae’r llyfr yn ei ddal ar gyfer pob cyfrif a mis, wedi’i osod yn erbyn yr hyn a bostiwyd, gyda’r gwahaniaeth.'''
+
+[strings."privacy.a-company-s-directors-loan-account-6b7b17"]
+hash = "6b7b17b61e5c"
+cy = '''<strong>Cyfrif benthyciad cyfarwyddwyr cwmni a’i ddifidendau</strong>: pob postiad i gyfrif benthyciad y cyfarwyddwyr gyda’i ddyddiad, ei ddisgrifiad a’r balans ar ei ôl, y dreth s455 ar fenthyciadau sy’n dal yn ddyledus ar ddiwedd y flwyddyn, ac ar gyfer pob blwyddyn dreth y balans mwyaf yr oedd y cyfarwyddwyr yn ei ddyledu ac unrhyw fuddiant trethadwy; ac ar gyfer pob difidend yn y llyfr, ei ddyddiad, ei swm a’r cronfeydd wrth gefn oedd gan y cwmni ar y diwrnod hwnnw.'''
+
+[strings."privacy.packs-the-figures-lines-documents-history-8c8dae"]
+hash = "8c8dae0f5cfe"
+cy = '''<strong>Pecynnau</strong>: ffigurau, llinellau, dogfennau, hanes a gwiriadau llyfr DIYA-GL agored wedi’u casglu ar gyfer y person y maent ar ei gyfer: pob blwch TAW a Ffurflen Dreth y Cwmni gyda’r llinellau a’r dogfennau y tu ôl iddo, eitemau diwedd blwyddyn ar gyfer cyfrifydd, y cyfrifon, dyledwyr a llif arian ar gyfer benthyciwr, y trosiant, y gyflogres a’r asedau ar gyfer yswiriwr, neu’r cyfrifon, ffeilio, benthyciad cyfarwyddwyr a difidendau ar gyfer prynwr. Mae’r offeryn yn ateb y pecyn i’ch cleient AI yn unig.'''
+
+[strings."privacy.whether-a-month-is-ready-to-51ecc1"]
+hash = "51ecc1f4ee4a"
+cy = '''<strong>A yw mis yn barod i’w gau</strong>: ar gyfer pob cyfrif banc yn y llyfr DIYA-GL agored, ei enw, y diwrnod olaf y mae ei gyfriflenni’n ei gyrraedd, balans y llyfr a balans y gyfriflen ar ddiwrnod y gyfriflen ddiweddaraf, unrhyw wahaniaeth rhyngddynt, a’r llinellau disgwyliedig sydd i’w gwneud eto neu i’w disodli.'''
+
+[strings."privacy.changes-that-the-client-makes-for-6c1e5f"]
+hash = "6c1e5f172786"
+cy = '''<strong>Newidiadau y mae’r cleient yn eu gwneud ar eich rhan</strong>: pan fydd y cleient yn cofnodi, yn cywiro neu’n dileu llinell, gyda’r rheswm a roddwch dros ddileu, yn gosod partneriaid partneriaeth a’u cyfrannau elw, yn dadwneud newid, neu’n dechrau llyfr DIYA-GL newydd neu lyfr y flwyddyn nesaf, caiff y newid ei gadw yn eich cyfrif fel fersiwn newydd neu lyfr newydd. Mae’r offeryn yn ateb gyda chyfnod y llyfr, nifer y llinellau a’r gwiriadau, a’r ffigurau a symudodd y newid.'''
+
+[strings."privacy.a-bank-statement-read-into-a-e7795c"]
+hash = "e7795c3cfd23"
+cy = '''<strong>Cyfriflen banc wedi’i darllen i mewn i lyfr DIYA-GL</strong>: pan fyddwch yn rhoi ffeil cyfriflen banc i’r cleient, neu ddolen iddi, mae ein gweinydd yn ei darllen i mewn i’ch llyfr ac yn cadw cofnod o’r mewnforio yn y llyfr: enw a chrynhoad y ffeil, ei fformat, ei diwrnod cyntaf a’i diwrnod olaf, nifer y rhesi a’r gwiriad balans. Pan fydd y cleient yn rhoi dolen, mae ein gweinydd yn nôl y ffeil o’r ddolen honno. Mae’r offeryn yn ateb gyda rhesi’r gyfriflen (dyddiad, disgrifiad, cyfeirnod a swm), y gwiriad balans, y rhesi sydd eisoes yn y llyfr a’r llinellau a ychwanegodd y mewnforio neu a fyddai wedi’u hychwanegu.'''
 
 [strings."privacy.a-new-diya-gl-book-from-6a810b"]
 hash = "6a810b05fdd1"
@@ -30815,6 +30908,10 @@ cy = '''<strong>Llyfr DIYA-GL newydd o gofrestr Tŷ’r Cwmnïau</strong>: ar gy
 [strings."privacy.links-to-the-accounts-and-company-a73b84"]
 hash = "a73b848a4d3d"
 cy = '''<strong>Dolenni at ffurflenni’r cyfrifon a Ffurflen Dreth y Cwmni, ac at Eich cofnodion</strong>: fel gyda’r ffurflen TAW, mae’r rhan o bob dolen ffurflen ar ôl y “#” yn dal y ffigurau y mae’r ffurflen yn eu cymryd, ac mae eich porwr yn ei darllen.'''
+
+[strings."privacy.a-link-that-opens-a-diya-06915b"]
+hash = "06915be300c8"
+cy = '''<strong>Dolen sy’n agor llyfr DIYA-GL yn yr ap DIYA-GL</strong>: dolen ar y wefan hon sy’n ateb un fersiwn sydd wedi’i chadw o’r llyfr, a chyfeiriad tudalen yr ap DIYA-GL sy’n ei hagor. Gall unrhyw un sydd â’r ddolen agor y fersiwn honno o’r llyfr nes iddi roi’r gorau i weithio, bymtheg munud ar ôl ei gwneud.'''
 
 [strings."privacy.purpose-the-ai-client-uses-the-c450b3"]
 hash = "c450b3cfa04a"
@@ -32206,6 +32303,10 @@ cy = '''Gweler y nodyn'''
 [strings."ch.reports.status-production"]
 hash = "b234a63f0120"
 cy = '''Statws: cynhyrchu (production).'''
+
+[strings."ch.reports.status-simulator-meaning"]
+hash = "d6a0bb1e631e"
+cy = '''Mae’r adroddiadau yn darllen efelychydd Tŷ’r Cwmnïau.'''
 
 [strings."ch.reports.status-production-meaning"]
 hash = "8e4187efed8f"
@@ -36187,3 +36288,199 @@ cy = '''Gwrthododd Tŷ’r Cwmnïau eich ffeilio cynharach (cyflwyniad {number})
 [strings."records.a-journal-entry-marked-as-an-3f414c"]
 hash = "3f414cb4002e"
 cy = '''Mae cofnod dyddlyfr sydd wedi'i farcio fel croniad neu ragdaliad yn cael ei wrthdroi ar y diwrnod ar ôl diwedd y cyfnod, felly mae anfoneb y flwyddyn nesaf yn cael ei chyfrif yn llawn.'''
+
+[strings."ch.books.unread-filed-book"]
+hash = "f53b34c850b0"
+cy = '''Ni ellid darllen y cyfrifon diwethaf ar y gofrestr fel llyfr DIYA-GL, felly nid oes balansau agoriadol yn llyfr y flwyddyn nesaf. Y rheswm: {reason}'''
+
+[strings."ch-micro-entity.these-accounts-replace-accounts-already-filed-db7445"]
+hash = "db744576f4b8"
+cy = '''Mae’r cyfrifon hyn yn disodli cyfrifon sydd eisoes wedi’u ffeilio'''
+
+[strings."ch-micro-entity.choose-the-accounts-to-revise-from-aea4ae"]
+hash = "aea4aed27e76"
+cy = '''Dewiswch y cyfrifon i’w diwygio o blith y rhai sydd gan Dŷ’r Cwmnïau, sut bynnag y cawsant eu ffeilio.'''
+
+[strings."ch-micro-entity.which-accounts-do-these-revise-249981"]
+hash = "2499812cbf88"
+cy = '''Pa gyfrifon y mae’r rhain yn eu diwygio?'''
+
+[strings."ch-micro-entity.company-82d3e2"]
+hash = "82d3e2141557"
+cy = '''Cwmni <strong id="registerCompanyName"></strong> (<span id="registerCompanyNumber"></span>).'''
+
+[strings."ch-micro-entity.change-company-a1b98b"]
+hash = "a1b98b403c4a"
+cy = '''<a href="#" id="registerBackLink">Newid y cwmni</a>'''
+
+[strings."ch-small-company.these-accounts-replace-accounts-already-filed-db7445"]
+hash = "db744576f4b8"
+cy = '''Mae’r cyfrifon hyn yn disodli cyfrifon sydd eisoes wedi’u ffeilio'''
+
+[strings."ch-small-company.choose-the-accounts-to-revise-from-aea4ae"]
+hash = "aea4aed27e76"
+cy = '''Dewiswch y cyfrifon i’w diwygio o blith y rhai sydd gan Dŷ’r Cwmnïau, sut bynnag y cawsant eu ffeilio.'''
+
+[strings."ch-small-company.which-accounts-do-these-revise-249981"]
+hash = "2499812cbf88"
+cy = '''Pa gyfrifon y mae’r rhain yn eu diwygio?'''
+
+[strings."ch-small-company.company-82d3e2"]
+hash = "82d3e2141557"
+cy = '''Cwmni <strong id="registerCompanyName"></strong> (<span id="registerCompanyNumber"></span>).'''
+
+[strings."ch-small-company.change-company-a1b98b"]
+hash = "a1b98b403c4a"
+cy = '''<a href="#" id="registerBackLink">Newid y cwmni</a>'''
+
+[strings."ch.revision.next-small-page"]
+hash = "db3cefb065ce"
+cy = '''Agor tudalen cyfrifon cwmni bach'''
+
+[strings."ch.revision.next-micro-page"]
+hash = "1253da4af763"
+cy = '''Agor tudalen cyfrifon micro-endid'''
+
+[strings."ch.revision.register-document-load"]
+hash = "71c1ef41229d"
+cy = '''Nid oeddem yn gallu darllen y cyfrifon hynny gan Dŷ’r Cwmnïau. Rhowch gynnig arall arni ymhen ychydig funudau.'''
+
+[strings."ch.revision.type-micro-entity"]
+hash = "235cd3dadbab"
+cy = '''Micro-endid'''
+
+[strings."ch.revision.type-small"]
+hash = "cc90c9048dd8"
+cy = '''Cwmni bach'''
+
+[strings."ch.revision.type-total-exemption-full"]
+hash = "c3df305f721d"
+cy = '''Cwmni bach, llawn'''
+
+[strings."ch.revision.type-total-exemption-small"]
+hash = "96842cdb734c"
+cy = '''Cwmni bach, cryno'''
+
+[strings."ch.revision.type-unaudited-abridged"]
+hash = "5b221c28247e"
+cy = '''Cwmni bach, talfyredig'''
+
+[strings."ch.revision.type-dormant"]
+hash = "462c3c5caaac"
+cy = '''Cwmni segur'''
+
+[strings."ch.revision.type-full"]
+hash = "008dacb6d1e8"
+cy = '''Llawn'''
+
+[strings."ch.revision.type-unknown"]
+hash = "8a7c8b67fe8b"
+cy = '''Cyfrifon'''
+
+[strings."ch.revision.register-load"]
+hash = "5515a24a9da6"
+cy = '''Nid oeddem yn gallu darllen y cyfrifon sydd gan Dŷ’r Cwmnïau ar gyfer y cwmni hwn. Rhowch gynnig arall arni ymhen ychydig funudau.'''
+
+[strings."ch.revision.register-none"]
+hash = "3cd91d4f4473"
+cy = '''Nid oes gan Dŷ’r Cwmnïau unrhyw gyfrifon ar gyfer y cwmni hwn, felly nid oes cyfrifon i gyfrifon diwygiedig eu disodli. Nid oes dim wedi’i ffeilio.'''
+
+[strings."ch.revision.register-caption"]
+hash = "28dae12fadfd"
+cy = '''Cyfrifon ar gofrestr Tŷ’r Cwmnïau'''
+
+[strings."ch.revision.register-made-up"]
+hash = "b9a9d425f105"
+cy = '''Wedi’u llunio hyd at'''
+
+[strings."ch.revision.register-filed"]
+hash = "063304855090"
+cy = '''Ffeiliwyd ar'''
+
+[strings."ch.revision.register-type"]
+hash = "baaddf70fb5d"
+cy = '''Math'''
+
+[strings."ch.revision.register-choose"]
+hash = "f1323f09f63c"
+cy = '''Diwygio'''
+
+[strings."ch.revision.register-amended"]
+hash = "8d71fe4547a5"
+cy = '''Wedi’u diwygio'''
+
+[strings."ch.revision.register-choose-set"]
+hash = "a6b63a5da4df"
+cy = '''Diwygio’r cyfrifon hyn'''
+
+[strings."ch.revision.register-choose-set-label"]
+hash = "8f0547b487bd"
+cy = '''Diwygio’r cyfrifon a luniwyd hyd at {date}'''
+
+[strings."ch.revision.register-typed"]
+hash = "75243d83b098"
+cy = '''Mae gan Dŷ’r Cwmnïau y cyfrifon a luniwyd hyd at {date} fel PDF, felly ni all y dudalen hon eu darllen. Teipiwch y ffigurau fel y dylent fod, a’r dyddiad y cymeradwywyd y cyfrifon gwreiddiol.'''
+
+[strings."ch.revision.register-replaces-amended"]
+hash = "6427a140839a"
+cy = '''Mae gan Dŷ’r Cwmnïau gyfrifon diwygiedig ar gyfer y cyfnod hwn eisoes, a ffeiliwyd ar {date}. Mae’r cyfrifon diwygiedig hyn yn eu disodli.'''
+
+[strings."ch.revision.next-start-again"]
+hash = "962e64b76196"
+cy = '''Dechrau eto'''
+
+[strings."ch.revision.register-unreadable"]
+hash = "e040e0de5ebb"
+cy = '''Ni all y dudalen hon ddarllen y ffigurau yn y cyfrifon a luniwyd hyd at {date} sydd gan Dŷ’r Cwmnïau. Teipiwch y ffigurau fel y dylent fod, a’r dyddiad y cymeradwywyd y cyfrifon gwreiddiol.'''
+
+[strings."privacy.you-can-connect-an-ai-client-6e74c9"]
+hash = "6e74c9cd4023"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw hanner cant a phedwar o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
+
+[strings."ch.accounts.period-end-after-today"]
+hash = "6891f5b70697"
+cy = '''Mae’r cyfnod yn dod i ben ar {date}, ar ôl heddiw. Dim ond ar gyfer cyfnod sydd wedi dod i ben y mae Tŷ’r Cwmnïau yn derbyn cyfrifon, felly ffeiliwch nhw ar ôl y dyddiad hwnnw.'''
+
+[strings."ch.accounts.approved-before-period-end"]
+hash = "7b84deda28c7"
+cy = '''Mae’r dyddiad cymeradwyo, {date}, cyn i’r cyfnod ddod i ben ar {end}. Mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon ar ôl i’r cyfnod ddod i ben.'''
+
+# == The settings page's connected sources (Stripe, PayPal), ids settings.source-* ==
+
+[strings."settings.source-connected"]
+hash = "d34060d565c0"
+cy = '''Wedi’i gysylltu: {account}, ar {date}.'''
+
+[strings."settings.source-not-connected"]
+hash = "3b3d2796168b"
+cy = '''Heb ei gysylltu.'''
+
+[strings."settings.source-saved"]
+hash = "1aea2407f741"
+cy = '''Mae {source} wedi’i gysylltu.'''
+
+[strings."settings.source-not-saved"]
+hash = "3456b334ac61"
+cy = '''Ni chafodd {source} ei gysylltu: {reason}'''
+
+[strings."settings.source-removed"]
+hash = "d0023a015ef5"
+cy = '''Nid yw {source} wedi’i gysylltu mwyach.'''
+
+[strings."settings.source-not-removed"]
+hash = "71e75a7901e0"
+cy = '''Ni chafodd {source} ei dynnu: {reason}'''
+
+[strings."settings.sources-read-failed"]
+hash = "e419fac117fa"
+cy = '''Nid oedd modd darllen eich ffynonellau cysylltiedig. Ail-lwythwch y dudalen i roi cynnig arall arni.'''
+
+# == The privacy notice's connected sources (Stripe, PayPal) for the hosted connector ==
+
+[strings."privacy.records-from-a-stripe-or-paypal-50c8a0"]
+hash = "50c8a0d0ecac"
+cy = '''<strong>Cofnodion o gyfrif Stripe neu PayPal rydych yn ei gysylltu</strong>: ar gyfer y cyfnod y mae’r cleient yn gofyn amdano, pob trafodiad balans neu drafodiad PayPal mewn punnoedd, gyda’i ddyddiad, ei swm, ei ffi, ei fath, ei ddisgrifiad a’i gyfeirnod, a balans y cyfrif. Caiff y llinellau eu hychwanegu at eich llyfr DIYA-GL agored a’u cadw fel fersiwn newydd, a chaiff y ffeil gofnodion ei hanfon at y cleient.'''
+
+[strings."privacy.connected-sources-on-the-settings-page-9a09b8"]
+hash = "9a09b850a846"
+cy = '''<strong>Ffynonellau cysylltiedig</strong>: ar y dudalen Gosodiadau gallwch gysylltu allwedd gyfyngedig Stripe, neu id cleient a chyfrinach eich ap PayPal eich hun. Rydym yn eu hanfon at Stripe neu PayPal i wirio eu bod yn gweithio, yna’n eu cadw wedi’u hamgryptio gyda’ch cyfrif, gydag enw’r cyfrif y maent yn ei gyrraedd a’r diwrnod y gwnaethoch ei gysylltu. Rydym yn eu hanfon at Stripe neu PayPal eto dim ond pan fydd y cleient AI yn darllen y cofnodion, a byth at y cleient AI. Rydym yn eu cadw nes i chi eu dileu ar y dudalen Gosodiadau.'''

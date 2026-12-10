@@ -9,7 +9,7 @@ import { decodeBookFragment } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya
 import { parse as parseToml } from "smol-toml";
 import { buildMicroEntityAccounts } from "@app/services/microEntityAccountsIxbrl.js";
 import { microInputFromTestServiceCase } from "@app/test-helpers/accountsDocumentCases.js";
-import { companyBooks, registerCapital, registerOfficers, registerProfile } from "../public/lib/company-books.js";
+import { companyBooks, differenceText, registerCapital, registerOfficers, registerProfile } from "../public/lib/company-books.js";
 import { diyaGlBookAddress } from "../public/lib/diya-gl-link.js";
 
 const bundleUrl = pathToFileURL(path.join(process.cwd(), "web/public/lib/books-bundle.js")).href;
@@ -136,6 +136,28 @@ describe("company-books", () => {
     expect(books.unread).toEqual(expect.any(String));
     expect(books.next.texts.lines.trim()).toBe("");
     expect(books.next.differences.map((difference) => difference.code)).toContain("no-figures");
+  });
+
+  test("a difference shows its dates as the page writes dates, and amounts in pounds where it compares the book with the filed accounts", () => {
+    const formatDate = (iso) => `[${iso}]`;
+    expect(
+      differenceText(
+        {
+          code: "filed-accounts",
+          text: "Current year: the book works 1710 Corporation Tax; the file states -1700.5. The accounts filed keep the file's figure.",
+        },
+        formatDate,
+      ),
+    ).toBe("Current year: the book works £1,710 Corporation Tax; the file states -£1,700.50. The accounts filed keep the file's figure.");
+    expect(
+      differenceText(
+        { code: "no-figures", text: "The register holds accounts to 2025-03-31 and no figures from them reached the builder." },
+        formatDate,
+      ),
+    ).toBe("The register holds accounts to [2025-03-31] and no figures from them reached the builder.");
+    expect(differenceText({ code: "officers-left-out", text: "The book leaves out 2 officer(s): A; B." }, formatDate)).toBe(
+      "The book leaves out 2 officer(s): A; B.",
+    );
   });
 
   test("the shareholders and capital the code gives reach the book's members", async () => {

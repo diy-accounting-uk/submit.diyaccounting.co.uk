@@ -36,7 +36,16 @@ import { enforceBundles, BundleAuthorizationError, BundleEntitlementError } from
 import { initializeSalt } from "../../services/subHasher.js";
 import { loadCatalogFromRoot, isActivityListedInEnvironment } from "../../services/productCatalog.js";
 import { watchedBusinessChanges, watchedBusinessId } from "../../services/dueListWatched.js";
-import { deleteBusiness, deleteSeen, listBusinessesAndRows, putBusiness } from "../../data/dynamoDbDueListRepository.js";
+import {
+  deleteBusiness,
+  deleteMonthEndJob,
+  deleteSeen,
+  listBusinessesAndRows,
+  putBusiness,
+  putMonthEndJob,
+} from "../../data/dynamoDbDueListRepository.js";
+import { nextMonthEndRunOn } from "../../lib/monthEndRunDates.js";
+import { todayUtc } from "../../lib/dueReminderDates.js";
 import { corsOriginHeaders } from "../../lib/corsOrigins.js";
 
 const logger = createLogger({ source: "app/functions/account/accountSettingsPut.js" });
@@ -119,6 +128,9 @@ export async function ingestHandler(event) {
   }
 
   let stored = Object.keys(update).length > 0 ? await updateAccountSettings(user.sub, update) : null;
+  // The month-end job finds the accounts to check by this item, so it follows the setting.
+  if (update.monthEndAlerts === true) await putMonthEndJob(user.sub, nextMonthEndRunOn(todayUtc()));
+  if (update.monthEndAlerts === false) await deleteMonthEndJob(user.sub);
   if (watchListOperation) {
     const { op, companyNumber } = watchListOperation;
     const outcome =

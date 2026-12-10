@@ -137,6 +137,7 @@ describe("hmrcVatReturnPost workerHandler", () => {
     const receipts = await receiptPutCalls();
     expect(receipts).toHaveLength(1);
     expect(receipts[0].input.Item.receipt.formBundleNumber).toBe("123456789012");
+    expect(receipts[0].input.Item.receipt.vrn).toBe("111222333");
 
     const completedUpdates = await asyncTableUpdateCalls(requestId);
     expect(completedUpdates).toHaveLength(1);

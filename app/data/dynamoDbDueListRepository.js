@@ -11,9 +11,10 @@
 //   count                                          how many businesses, watched businesses and rows the account holds
 //   seen#<companyNumber>                           the last filing seen for a watched company
 //   alert#<companyNumber>#<transactionId>          a watched company's filing kept for the daily alert email
+//   month-end                                      the account's month-end check of its saved DIYA-GL books
 // A calendar feed's lookup sits in its own partition, feed#<sha256 of the token>, so the feed URL
 // finds the account without its sub. The index job-jobOn-index finds the items a daily job is due
-// to act on (job = refresh, remind or alert, jobOn a date); an item with a job holds the raw sub, which
+// to act on (job = refresh, remind, alert or month-end, jobOn a date); an item with a job holds the raw sub, which
 // the jobs need to find the account's address.
 //
 // The limits of businesses and rows hold under writes that arrive at once because a write that adds
@@ -616,7 +617,7 @@ export async function advanceReminder(key, nextJobOn) {
 
 /**
  * The items a daily job is due to act on: those whose job is this job and whose jobOn is on or before the date.
- * @param {"refresh"|"remind"|"alert"} job
+ * @param {"refresh"|"remind"|"alert"|"month-end"} job
  * @param {string} date - YYYY-MM-DD
  * @returns {Promise<object[]>}
  */
@@ -780,4 +781,55 @@ export async function closeVatReturnRow(userSub, periodEnd) {
   const matching = rows.filter((row) => row.type === "vat-return" && row.periodEnd === periodEnd && row.status === "open");
   if (matching.length !== 1) return { matched: matching.length, closed: false };
   return { matched: 1, closed: await closeRow(userSub, matching[0].sk) };
+}
+
+const MONTH_END_SK = "month-end";
+
+/**
+ * Puts the account's month-end check on the job, first due on jobOn. An account that has one keeps
+ * a single item, moved to jobOn.
+ * @param {string} userSub
+ * @param {string} jobOn - YYYY-MM-DD
+ */
+export async function putMonthEndJob(userSub, jobOn) {
+  await executeDynamoDbCommand(
+    (module) =>
+      new module.PutCommand({
+        TableName: getResourceName(TABLE),
+        Item: withJobSub({ hashedSub: hashSub(userSub), sk: MONTH_END_SK, job: "month-end", jobOn }, userSub),
+      }),
+  );
+}
+
+/**
+ * Takes the account's month-end check off the job, under every hash its sub has had.
+ * @param {string} userSub
+ */
+export async function deleteMonthEndJob(userSub) {
+  for (const { hashedSub } of subHashCandidates(userSub)) await removeItem({ hashedSub, sk: MONTH_END_SK });
+}
+
+/**
+ * Moves an account's month-end check to its next day. An item taken off the job meanwhile is left as it is.
+ * @param {{hashedSub: string, sk: string}} key - The item's key, as the job index answered it
+ * @param {string} nextJobOn - YYYY-MM-DD
+ * @returns {Promise<boolean>} False when the item no longer holds the month-end job
+ */
+export async function advanceMonthEndJob(key, nextJobOn) {
+  try {
+    await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: getResourceName(TABLE),
+          Key: { hashedSub: key.hashedSub, sk: key.sk },
+          UpdateExpression: "SET jobOn = :jobOn",
+          ConditionExpression: "job = :job",
+          ExpressionAttributeValues: { ":jobOn": nextJobOn, ":job": "month-end" },
+        }),
+    );
+    return true;
+  } catch (error) {
+    if (!isConditionFailure(error)) throw error;
+    return false;
+  }
 }

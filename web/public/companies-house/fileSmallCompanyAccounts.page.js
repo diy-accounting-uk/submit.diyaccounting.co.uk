@@ -115,6 +115,7 @@ let revision = null;
 function views() {
   return {
     companyView: document.getElementById("companyView"),
+    registerView: document.getElementById("registerView"),
     formView: document.getElementById("formView"),
     previewView: document.getElementById("previewView"),
     resultView: document.getElementById("resultView"),
@@ -511,6 +512,10 @@ async function handleCompanySubmit(event) {
     const profile = await window.getCompanyProfile(companyNumber);
     const { companyFromProfile } = await import("../lib/first-accounts.js");
     company = companyFromProfile(profile);
+    if (document.getElementById("replacesFiledAccounts").checked) {
+      await startRegisterRevision(profile);
+      return;
+    }
     window.accountsFormSections.fillRegisteredOffice(profile.registeredOffice);
     document.getElementById("formCompanyName").textContent = company.companyName;
     document.getElementById("formCompanyNumber").textContent = company.companyNumber;
@@ -779,7 +784,8 @@ async function handleAccountsFormSubmit(event) {
   if (window.formErrors.reportMoneyProblems(form)) return;
   if (revision && reportRevisionProblems()) return;
   const approvalDateCheck = await import("../lib/approval-date-check.js");
-  if (approvalDateCheck.showApprovalDateAfterToday(document.getElementById("directorDateApproved"), new Date())) return;
+  const dateInputs = { periodEnd: document.getElementById("periodEnd"), dateApproved: document.getElementById("directorDateApproved") };
+  if (approvalDateCheck.showAccountsDateProblems(dateInputs, new Date())) return;
   const problem = formProblem() || (await notesProblem());
   if (problem) {
     showStatus(problem, "error");
@@ -1073,6 +1079,10 @@ document.getElementById("changeCompanyLink").addEventListener("click", (event) =
   event.preventDefault();
   showView("companyView");
 });
+document.getElementById("registerBackLink").addEventListener("click", (event) => {
+  event.preventDefault();
+  showView("companyView");
+});
 
 applyProfitAndLossFormat();
 window.booksImport.mount(document.getElementById("booksImport"), { kind: "small-company-accounts" });
@@ -1121,7 +1131,7 @@ document.getElementById("accountsForm").addEventListener("input", () => {
 // profit and loss line typed (a box still holding the page's starting value counts as empty): the tax
 // line fills from the filed tax note, so it does not count.
 function revisingFilletedAsFullWithoutPriorYear() {
-  if (!revision?.source.mapped.filleted || document.getElementById("copyFilleted").checked) return false;
+  if (!revision?.source.mapped?.filleted || document.getElementById("copyFilleted").checked) return false;
   if (Object.keys(revision.source.mapped.balanceSheet.priorYear).length === 0) return false;
   return PROFIT_AND_LOSS_INPUT_FIELDS[profitAndLossFormat()]
     .filter((field) => field !== "tax")
@@ -1169,26 +1179,7 @@ async function startRevision(receiptName) {
     const profile = await window.getCompanyProfile(read.source.companyNumber);
     const { companyFromProfile } = await import("../lib/first-accounts.js");
     company = companyFromProfile(profile);
-    window.accountsFormSections.fillFiledRegisteredOffice(read.source.registeredOffice, profile.registeredOffice);
-    document.getElementById("formCompanyName").textContent = company.companyName;
-    document.getElementById("formCompanyNumber").textContent = company.companyNumber;
-    showDocumentLanguageChoice(profile.jurisdiction);
-    window.booksImport.fillSmallCompanyFormFromMapped(read.source.mapped);
-    module.fillCarriedOver(read.source);
-    toggleSections();
-    renderTotals();
-    revision = { module, source: read.source, restoreStatus };
-    module.showRevisionSection(revisionElements(), read.source);
-    import("../lib/revision-downloads.js")
-      .then((downloads) => downloads.fillRevisionDownloads(read.source, { loadBundle: window.booksImport.loadBundle }))
-      .catch((error) => console.error("Failed to offer the accounts being amended as a DIYA-GL book:", error));
-    document.getElementById("revisionCopyNote").hidden = false;
-    document.getElementById("revisionCopyFull").hidden = read.source.mapped.filleted;
-    document.getElementById("revisionCopyFilleted").hidden = !read.source.mapped.filleted;
-    document.getElementById("revisionBanner").hidden = false;
-    document.getElementById("changeCompanyLine").hidden = true;
-    showRevisionLateNote();
-    showView("formView");
+    openRevision(module, read.source, profile, restoreStatus);
   } catch (error) {
     console.error("Failed to open the accounts to revise:", error);
     refuseRevision(
@@ -1198,6 +1189,104 @@ async function startRevision(receiptName) {
   } finally {
     hideLoading();
   }
+}
+
+// Fills the form from the accounts a revision replaces, read from a receipt or from the register, and
+// opens it. A set the register holds as a PDF fills nothing but its period end.
+function openRevision(module, source, profile, restoreStatus) {
+  window.accountsFormSections.fillFiledRegisteredOffice(source.registeredOffice, profile.registeredOffice);
+  document.getElementById("formCompanyName").textContent = company.companyName;
+  document.getElementById("formCompanyNumber").textContent = company.companyNumber;
+  showDocumentLanguageChoice(profile.jurisdiction);
+  if (source.mapped) {
+    window.booksImport.fillSmallCompanyFormFromMapped(source.mapped);
+    module.fillCarriedOver(source);
+  }
+  toggleSections();
+  renderTotals();
+  revision = { module, source, restoreStatus };
+  module.showRevisionSection(revisionElements(), source);
+  if (source.filedDocument) {
+    import("../lib/revision-downloads.js")
+      .then((downloads) => downloads.fillRevisionDownloads(source, { loadBundle: window.booksImport.loadBundle }))
+      .catch((error) => console.error("Failed to offer the accounts being amended as a DIYA-GL book:", error));
+  }
+  document.getElementById("revisionCopyNote").hidden = !source.mapped;
+  document.getElementById("revisionCopyFull").hidden = Boolean(source.mapped?.filleted);
+  document.getElementById("revisionCopyFilleted").hidden = !source.mapped?.filleted;
+  document.getElementById("revisionBanner").hidden = false;
+  document.getElementById("changeCompanyLine").hidden = true;
+  showRevisionLateNote();
+  showView("formView");
+}
+
+// "These accounts replace accounts already filed": after the company lookup, the sets of accounts
+// the register holds, one of which the customer chooses to revise.
+async function startRegisterRevision(profile) {
+  const module = await import("../lib/accounts-revision.js");
+  const read = await module.readRegisterSets(company.companyNumber, {
+    fetchFiledAccounts: (number) =>
+      window.fetchWithIdToken(`/api/v1/companies-house/company/${encodeURIComponent(number)}/filed-accounts`, {}),
+  });
+  if (read.refusal) {
+    refuseRevision(read.refusal, module.registerRefusalNextStep("fileSmallCompanyAccounts.html"));
+    return;
+  }
+  document.getElementById("registerCompanyName").textContent = company.companyName;
+  document.getElementById("registerCompanyNumber").textContent = company.companyNumber;
+  module.renderRegisterSets(document.getElementById("registerSets"), read.sets, (set) => chooseRegisterSet(module, set, read, profile));
+  showView("registerView");
+}
+
+async function chooseRegisterSet(module, set, register, profile) {
+  showLoading();
+  hideStatus();
+  try {
+    const read = await module.readRegisterRevisionSource(company.companyNumber, set, register, {
+      fetchDocument: (number, transactionId) =>
+        window.fetchWithIdToken(
+          `/api/v1/companies-house/company/${encodeURIComponent(number)}/filed-accounts/${encodeURIComponent(transactionId)}/document`,
+          {},
+        ),
+      loadBundle: window.booksImport.loadBundle,
+    });
+    if (read.refusal) {
+      refuseRevision(read.refusal, module.registerRefusalNextStep("fileSmallCompanyAccounts.html"));
+      return;
+    }
+    if (read.source.regime && read.source.regime !== "small") {
+      refuseRevision(
+        window.siteText("ch.revision.not-small", "Those are micro-entity accounts, so they are revised on the micro-entity accounts page."),
+        {
+          label: window.siteText("ch.revision.next-micro-page", "Open the micro-entity accounts page"),
+          href: "fileMicroEntityAccounts.html",
+        },
+      );
+      return;
+    }
+    const statusLine = document.querySelector("[data-feature-status]");
+    const restoreStatus = await module.showRevisionStatus(statusLine);
+    statusLine.hidden = false;
+    openRevision(module, read.source, profile, restoreStatus);
+    module.showRegisterNotes(document.getElementById("revisionRegisterNote"), read.source, register.sets);
+  } catch (error) {
+    console.error("Failed to open the accounts on the register to revise:", error);
+    refuseRevision(
+      window.siteText(
+        "ch.revision.register-document-load",
+        "We could not read those accounts from Companies House. Try again in a few minutes.",
+      ),
+      module.registerRefusalNextStep("fileSmallCompanyAccounts.html"),
+    );
+  } finally {
+    hideLoading();
+  }
+}
+
+// The choice to replace accounts already filed shows where revised accounts can be filed.
+async function offerRegisterRevision() {
+  const module = await import("../lib/accounts-revision.js");
+  document.getElementById("replacesFiledGroup").hidden = !(await module.isRevisionOfferedHere());
 }
 
 function endRevision() {
@@ -1218,4 +1307,8 @@ if (amendReceiptName && window.__submitReady__) {
   startRevision(amendReceiptName);
 } else if (amendReceiptName) {
   document.addEventListener("submit-ready", () => startRevision(amendReceiptName), { once: true });
+} else if (window.__submitReady__) {
+  offerRegisterRevision();
+} else {
+  document.addEventListener("submit-ready", offerRegisterRevision, { once: true });
 }

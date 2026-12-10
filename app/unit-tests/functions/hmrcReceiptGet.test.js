@@ -154,6 +154,41 @@ describe("hmrcReceiptGet ingestHandler", () => {
     expect(JSON.parse(response.body).companyTaxReturnsInProgress).toEqual([pending]);
   });
 
+  test("a list of one kind of receipt answers that kind alone, with no activity event and no filings in progress read", async () => {
+    listUserReceipts.mockResolvedValue([
+      { receiptId: "r1", receiptKind: "vat-return", vrn: "176540158" },
+      { receiptId: "r2", receiptKind: "accounts" },
+      { receiptId: "r3", receiptKind: "vat-return", vrn: "999999973" },
+    ]);
+    const event = buildAuthenticatedEvent({ sub: "viewer-sub" });
+    event.queryStringParameters = { receiptKind: "vat-return" };
+
+    const response = await hmrcReceiptGetHandler(event);
+
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body)).toEqual({
+      receipts: [
+        { receiptId: "r1", receiptKind: "vat-return", vrn: "176540158" },
+        { receiptId: "r3", receiptKind: "vat-return", vrn: "999999973" },
+      ],
+    });
+    expect(publishActivityEvent).not.toHaveBeenCalled();
+    expect(listFilingsInProgress).not.toHaveBeenCalled();
+    expect(listCompanyTaxReturnsInProgress).not.toHaveBeenCalled();
+  });
+
+  test("a practice's list of one kind for one client checks the client and narrows to it", async () => {
+    getClient.mockResolvedValue({ clientId: "client-1" });
+    const event = buildAuthenticatedEvent({ clientId: "client-1" });
+    event.queryStringParameters = { clientId: "client-1", receiptKind: "vat-return" };
+
+    await hmrcReceiptGetHandler(event);
+
+    expect(getClient).toHaveBeenCalledWith("practice-sub", "client-1");
+    expect(listUserReceipts).toHaveBeenCalledWith("practice-sub", "client-1");
+    expect(publishActivityEvent).not.toHaveBeenCalled();
+  });
+
   test("a practice's list for one client asks for that client's Company Tax Returns in progress", async () => {
     getClient.mockResolvedValue({ clientId: "client-1" });
 

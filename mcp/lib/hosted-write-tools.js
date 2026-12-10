@@ -15,10 +15,12 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 
 import { buildFileReportDocument } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
+import { recordChange } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-history.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
+import { BANK_STATEMENT_PRESETS, importStatement, xlsxStatementRows } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
 
 import { listBookMetadata, loadedBookSummary, newCloudBookId, putCloudZip, readCloudVersion, saveBook } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
@@ -37,10 +39,14 @@ export const LINE_SCHEMA = JSON.parse(
 
 export const DOWNLOAD_FORMATS = ["xlsx", "zip", "diya-gl-zip", "json"];
 
+// Who reads a statement in through the hosted connector and the route, as the book's history names them.
+const STATEMENT_IMPORT_AUTHOR = "DIY Accounting Submit MCP";
+const STATEMENT_IMPORT_VIA = "hosted-mcp";
+
 export const STALE_BOOK_MESSAGE =
   "The DIYA-GL book changed in your account since it was opened. Open it again with open_book and make the change again.";
 
-function requireCloudBook(session) {
+export function requireCloudBook(session) {
   if (!session.book || !session.lines || !session.cloud) {
     throw new Error("No saved DIYA-GL book is open. Call list_books, then open_book with its bookId.");
   }
@@ -60,11 +66,11 @@ function saveRefusal(error) {
 }
 
 // A copy of the session holding another book, so a save that fails leaves the session as it was.
-function candidateSession(session, book, lines) {
+export function candidateSession(session, book, lines) {
   return { ...session, book, lines, product: productOf(book), sourcePath: null };
 }
 
-function adopt(session, candidate) {
+export function adopt(session, candidate) {
   session.book = candidate.book;
   session.lines = candidate.lines;
   session.product = candidate.product;
@@ -72,7 +78,7 @@ function adopt(session, candidate) {
   session.cloud = candidate.cloud;
 }
 
-async function saveCandidate(candidate, params) {
+export async function saveCandidate(candidate, params) {
   try {
     return await saveBook(candidate, { cloud: true, ...params });
   } catch (error) {
@@ -80,7 +86,7 @@ async function saveCandidate(candidate, params) {
   }
 }
 
-async function summaryOf(session, version) {
+export async function summaryOf(session, version) {
   return { bookId: session.cloud.bookId, version, ...(await loadedBookSummary(session)) };
 }
 
@@ -394,9 +400,14 @@ const LINE_EDIT_TOOLS = {
     title: "Remove a line from a DIYA-GL book",
     annotations: REMOVES_OUTSIDE,
     description:
-      "Removes one line from the open DIYA-GL book, found by its entryNumber. An opening balance line cannot be removed " +
-      `alone. Use this when the person says a line should not be in their records. ${SAVED_AS_NEXT_VERSION}`,
-    inputSchema: { entryNumber: entryNumberSchema },
+      "Removes one line from the open DIYA-GL book, found by its entryNumber, with the reason, which the book's history " +
+      "keeps. A posted line is reversed: a mirror line with the opposite effect cancels it and the original stays. A " +
+      "proposed line, or one with no opposite form, is taken out. An opening balance line cannot be removed alone. Use " +
+      `this when the person says a line should not be in their records. ${SAVED_AS_NEXT_VERSION}`,
+    inputSchema: {
+      entryNumber: entryNumberSchema,
+      reason: z.string().describe("Why the line is removed, such as Purchase entered twice"),
+    },
   }),
   change_payroll_line: editTool({
     edit: "changePayrollLine",
@@ -467,6 +478,53 @@ const LINE_EDIT_TOOLS = {
           }),
         )
         .describe("The whole register of charges"),
+    },
+  }),
+  set_partners: editTool({
+    edit: "setPartners",
+    tool: "set_partners",
+    title: "Set the partners in a DIYA-GL book",
+    description:
+      "Replaces the partners register in the open DIYA-GL book of a partnership or an LLP: each partner's or member's " +
+      "profit share, salary, interest on capital and opening capital and current accounts. A partner a line names must " +
+      "stay on it. Use this when the person records who the partners are or how they share the profit. " +
+      SAVED_AS_NEXT_VERSION,
+    inputSchema: {
+      partners: z
+        .array(
+          z.object({
+            partnerID: z.string().min(1).describe("The partner's id, which drawings and capital lines name"),
+            name: z.string().min(1).describe("The partner's name"),
+            profitShare: z
+              .number()
+              .min(0)
+              .max(100)
+              .describe("The partner's percentage of the profit left after salaries and interest on capital"),
+            salary: z.number().min(0).optional().describe("The partner's prior share of the profit for the whole period, in pounds"),
+            interestOnCapitalRate: z
+              .number()
+              .min(0)
+              .optional()
+              .describe("Percent a year paid on the opening capital as a prior share of the profit"),
+            capitalOpening: z.number().optional().describe("The capital account at the start of the period, in pounds"),
+            currentOpening: z
+              .number()
+              .optional()
+              .describe("The current account at the start of the period, in pounds; negative when the partner owes the business"),
+            appointedDate: z.string().optional().describe("The day the partner joined, when inside the period, YYYY-MM-DD"),
+            ceasedDate: z.string().optional().describe("The day the partner left, when inside the period, YYYY-MM-DD"),
+            utr: z.string().optional().describe("The partner's own ten-digit Unique Taxpayer Reference"),
+            nino: z.string().optional().describe("The partner's National Insurance number, like AB123456C"),
+            addressLine: z.string().optional().describe("The partner's address, for the Partnership Statement"),
+            postcode: z.string().optional().describe("The partner's postcode, for the Partnership Statement"),
+            designatedMember: z.boolean().optional().describe("Whether the member is an LLP's designated member"),
+            capitalClass: z
+              .enum(["debt", "equity"])
+              .optional()
+              .describe("An LLP member's capital: debt (loans and other debts due to members, the default) or equity"),
+          }),
+        )
+        .describe("The whole partners register"),
     },
   }),
   set_statement_balance: editTool({
@@ -566,6 +624,87 @@ async function undoBookChange(session, { toVersion } = {}) {
   };
 }
 
+// The statement formats the hosted connector reads from a file: a PDF or a photo needs pdf.js or OCR in
+// the person's browser or on their computer, which the hosted server does not run.
+export const HOSTED_STATEMENT_FORMATS = ["csv", "xlsx", "ofx", "qif", "camt053", "mt940"];
+
+export const MAX_STATEMENT_BYTES = 5 * 1024 * 1024;
+
+// A link to the statement file: https, to a named host, never an address on the server's own network.
+function statementLink(fileUrl) {
+  let url;
+  try {
+    url = new URL(fileUrl);
+  } catch {
+    throw new Error("fileUrl is not a link: give the https link to the statement file, or the file as base64");
+  }
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  const ipLiteral = /^[\d.]+$/.test(host) || host.includes(":");
+  if (url.protocol !== "https:" || ipLiteral || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal")) {
+    throw new Error("fileUrl must be an https link to a named host");
+  }
+  return url;
+}
+
+async function statementBytes({ base64, fileUrl }) {
+  if ((base64 === undefined) === (fileUrl === undefined)) {
+    throw new Error("import_statement takes the statement file as base64 or as fileUrl, one of the two");
+  }
+  let bytes;
+  if (base64 !== undefined) {
+    bytes = Buffer.from(base64, "base64");
+  } else {
+    const response = await fetch(statementLink(fileUrl), { redirect: "error", signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) throw new Error(`The statement file's link answered ${response.status}`);
+    bytes = Buffer.from(await response.arrayBuffer());
+  }
+  if (bytes.length === 0) throw new Error("The statement file is empty");
+  if (bytes.length > MAX_STATEMENT_BYTES) throw new Error("The statement file is larger than the 5 MB the hosted connector reads");
+  return bytes;
+}
+
+const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04];
+
+// The engine's input for a statement file: an Excel workbook as its sheet's rows, any other format as its
+// text; the file's own bytes name it in the import log either way.
+async function statementInput(bytes, { fileName, format, sheet }) {
+  const excel = format === "xlsx" || (format === undefined && ZIP_SIGNATURE.every((byte, index) => bytes[index] === byte));
+  if (excel) return { rows: await xlsxStatementRows(bytes, { sheet }), bytes, fileName, format: "xlsx" };
+  return { text: bytes.toString("utf8"), bytes, fileName, ...(format ? { format } : {}) };
+}
+
+// import_statement: a bank statement file read into the open book through the engine's importStatement,
+// with the balance and overlap checks, logged in the book's import log and recorded in its history,
+// and the book saved as its next version.
+async function importStatementHosted(session, params = {}) {
+  const { bookId, clientId } = requireCloudBook(session);
+  const { base64, fileUrl, fileName, format, sheet, bankAccountID, preset, dateOrder, openingBalance, closingBalance } = params;
+  const bytes = await statementBytes({ base64, fileUrl });
+  const input = await statementInput(bytes, { fileName, format, sheet });
+  const imported = importStatement(session.book, session.lines, input, {
+    bankAccountID,
+    preset,
+    dateOrder,
+    openingBalance,
+    closingBalance,
+  });
+  const nextLines = imported.accepted ? imported.bookLines : session.lines;
+  const recorded = recordChange({
+    before: { book: session.book, lines: session.lines },
+    after: { book: imported.book, lines: nextLines },
+    op: "importStatement",
+    by: STATEMENT_IMPORT_AUTHOR,
+    via: STATEMENT_IMPORT_VIA,
+    tool: "import_statement",
+  });
+  const candidate = candidateSession(session, recorded.book, recorded.lines);
+  const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool: "import_statement" } });
+  adopt(session, candidate);
+  // The book and its lines are the session's now; the answer carries the rest of the import.
+  const rest = Object.fromEntries(Object.entries(imported).filter(([key]) => !["book", "bookLines"].includes(key)));
+  return { ...rest, lineCount: recorded.lines.length, ...(await summaryOf(session, saved.version)) };
+}
+
 function uploadLink(session, { clientId } = {}) {
   const query = clientId ? `?clientId=${encodeURIComponent(clientId)}` : "";
   return {
@@ -637,6 +776,49 @@ export const HOSTED_WRITE_OVERRIDES = {
       toVersion: z.number().int().min(1).optional().describe("The version to go back to; defaults to the one before the latest"),
     },
     handler: undoBookChange,
+  },
+  import_statement: {
+    title: "Read a bank statement into a DIYA-GL book",
+    annotations: CHANGES_OUTSIDE_UNDOABLE,
+    description:
+      "Reads a bank statement file (CSV, OFX, QIF, MT940, camt.053 or Excel) into the open DIYA-GL book as the statement " +
+      "of a bank account the book declares (bankAccountID). Rows the book already holds from an overlapping statement " +
+      "are left out, and the opening balance, the rows and the closing balance are checked against each other: the new " +
+      "lines are added, proposed, only when the check agrees; otherwise the answer says why and lists the lines it " +
+      "would have added. A row " +
+      "that stands for an expected payment takes that provisional line's place. Every import, added or refused, is " +
+      "logged in the book's import log and its history, and the book is saved as its next version, which " +
+      "undo_book_change takes back. The file comes as base64, or as fileUrl, an https link to it. A PDF or a photo of a " +
+      "statement is read on the DIYA-GL site or the person's computer. Use this when the person gives a bank statement " +
+      "or an export from their bank. It does not file anything.",
+    inputSchema: {
+      bankAccountID: z.string().describe("The book's bank account the statement is of, such as 1200"),
+      base64: z.string().optional().describe("The statement file's bytes as base64; give this or fileUrl"),
+      fileUrl: z
+        .string()
+        .optional()
+        .describe("An https link to the statement file, such as an uploaded file's download link; give this or base64"),
+      fileName: z
+        .string()
+        .optional()
+        .describe("The file's name, such as lloyds-march.csv; it helps tell the format and is kept in the import log"),
+      format: z
+        .enum(HOSTED_STATEMENT_FORMATS)
+        .optional()
+        .describe("csv, xlsx, ofx, qif, camt053 or mt940; told from the file when left out"),
+      sheet: z.string().optional().describe("Excel only: the sheet to read; the first sheet when left out"),
+      preset: z
+        .enum(BANK_STATEMENT_PRESETS.map((one) => one.id))
+        .optional()
+        .describe("The bank whose CSV or Excel export it is; the columns are told from the header row when left out"),
+      dateOrder: z
+        .enum(["dmy", "mdy", "ymd"])
+        .optional()
+        .describe("CSV, Excel or QIF: the order of the day, month and year; dmy for a UK bank"),
+      openingBalance: z.number().optional().describe("The balance in pounds before the first row, when the statement does not state it"),
+      closingBalance: z.number().optional().describe("The balance in pounds after the last row, when the statement does not state it"),
+    },
+    handler: importStatementHosted,
   },
   upload_book_link: {
     title: "Get the link to upload a spreadsheet as a DIYA-GL book",

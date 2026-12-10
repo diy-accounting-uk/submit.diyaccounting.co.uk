@@ -30,6 +30,7 @@ import { apiEndpoint as mcpHarnessApiEndpoint } from "../functions/mcp/mcpHarnes
 import { apiEndpoint as mcpCodesEntryApiEndpoint } from "../functions/mcp/mcpCodesEntry.js";
 import { apiEndpoint as mcpHarnessCallPostApiEndpoint } from "../functions/mcp/mcpHarnessCallPost.js";
 import { apiEndpoint as mcpHmrcGrantApiEndpoint } from "../functions/mcp/mcpHmrcGrant.js";
+import { apiEndpoint as sourceConsentApiEndpoint } from "../functions/mcp/sourceConsent.js";
 import { apiEndpoint as operatorTokenPostApiEndpoint } from "../functions/auth/operatorTokenPost.js";
 import { apiEndpoint as operatorRecordGetApiEndpoint } from "../functions/analytics/operatorRecordGet.js";
 import { apiEndpoint as bundleGetApiEndpoint } from "../functions/account/bundleGet.js";
@@ -50,6 +51,8 @@ import { apiEndpoint as practiceClientAuthorisationInvitePostApiEndpoint } from 
 import { apiEndpoint as practiceClientAuthorisationGetApiEndpoint } from "../functions/practice/practiceClientAuthorisationGet.js";
 import { apiEndpoint as practiceClientAuthorisationInviteDeleteApiEndpoint } from "../functions/practice/practiceClientAuthorisationInviteDelete.js";
 import { apiEndpoint as practiceClientBookMovePostApiEndpoint } from "../functions/practice/practiceClientBookMovePost.js";
+import { apiEndpoint as diyaGlLinkPostApiEndpoint } from "../functions/diyaGl/diyaGlLinkPost.js";
+import { apiEndpoint as diyaGlBookLinkGetApiEndpoint } from "../functions/diyaGl/diyaGlBookLinkGet.js";
 import { apiEndpoint as hmrcTokenPostApiEndpoint } from "../functions/hmrc/hmrcTokenPost.js";
 import { apiEndpoint as hmrcVatReturnPostApiEndpoint } from "../functions/hmrc/hmrcVatReturnPost.js";
 import { apiEndpoint as hmrcVatObligationGetApiEndpoint } from "../functions/hmrc/hmrcVatObligationGet.js";
@@ -376,6 +379,8 @@ app.get("/submit.env", (req, res) => {
     "HMRC_SANDBOX_CLIENT_ID",
     "HMRC_SANDBOX_BASE_URI",
     "COMPANIES_HOUSE_CLIENT_ID",
+    "COMPANIES_HOUSE_BASE_URI",
+    "COMPANIES_HOUSE_FILING_BASE_URI",
     "COMPANIES_HOUSE_IDENTITY_BASE_URI",
     "COMPANIES_HOUSE_GATEWAY_TEST",
     "DIY_SUBMIT_BASE_URL",
@@ -423,6 +428,7 @@ mcpHarnessApiEndpoint(app);
 mcpCodesEntryApiEndpoint(app);
 mcpHarnessCallPostApiEndpoint(app);
 mcpHmrcGrantApiEndpoint(app);
+sourceConsentApiEndpoint(app);
 
 // The deploy reads operator-keys/*.pub into the token Lambda's environment; the local server reads
 // the same files when the environment does not set them.
@@ -480,6 +486,8 @@ practiceClientAuthorisationInvitePostApiEndpoint(app);
 practiceClientAuthorisationGetApiEndpoint(app);
 practiceClientAuthorisationInviteDeleteApiEndpoint(app);
 practiceClientBookMovePostApiEndpoint(app);
+diyaGlLinkPostApiEndpoint(app);
+diyaGlBookLinkGetApiEndpoint(app);
 hmrcTokenPostApiEndpoint(app);
 hmrcVatReturnPostApiEndpoint(app);
 hmrcVatObligationGetApiEndpoint(app);

@@ -16,6 +16,7 @@ import {
   MockPutCommand,
   MockGetCommand,
   MockUpdateCommand,
+  MockDeleteCommand,
 } from "@app/test-helpers/dynamoDbMock.js";
 
 vi.mock("@aws-sdk/lib-dynamodb", () => mockLibDynamoDb);
@@ -120,11 +121,38 @@ describe("account settings route", () => {
         previewFeatures: false,
         dueReminders: false,
         watchAlerts: false,
+        monthEndAlerts: false,
         language: "en",
       },
     });
     expect(storedItem).toMatchObject({ bundleId: ACCOUNT_SETTINGS_ITEM_ID, settings: { passGeneration: false } });
     expect(storedItem.hashedSub).toBeTruthy();
+  });
+
+  test("PUT of month-end alerts on puts the account's month-end check on the job, and off takes it off", async () => {
+    process.env.DUE_LIST_DYNAMODB_TABLE_NAME = "test-due-list-table";
+    const settingsSend = mockSend.getMockImplementation();
+    const dueListCommands = [];
+    mockSend.mockImplementation(async (cmd) => {
+      if (cmd.input?.TableName === "test-due-list-table") {
+        dueListCommands.push(cmd);
+        return {};
+      }
+      return settingsSend(cmd);
+    });
+
+    const on = await accountSettingsPutHandler(putEvent({ monthEndAlerts: true }));
+    expect(on.statusCode).toBe(200);
+    expect(parseResponseBody(on).settings.monthEndAlerts).toBe(true);
+    const put = dueListCommands.find((cmd) => cmd instanceof MockPutCommand);
+    expect(put.input.Item).toMatchObject({ sk: "month-end", job: "month-end", sub: "settings-user" });
+    expect(put.input.Item.jobOn).toMatch(/^\d{4}-\d{2}-05$/);
+
+    dueListCommands.length = 0;
+    const off = await accountSettingsPutHandler(putEvent({ monthEndAlerts: false }));
+    expect(off.statusCode).toBe(200);
+    expect(dueListCommands.length).toBeGreaterThan(0);
+    expect(dueListCommands.every((cmd) => cmd instanceof MockDeleteCommand && cmd.input.Key.sk === "month-end")).toBe(true);
   });
 
   test("PUT keeps the settings it does not name", async () => {
@@ -148,6 +176,7 @@ describe("account settings route", () => {
       previewFeatures: false,
       dueReminders: false,
       watchAlerts: false,
+      monthEndAlerts: false,
       language: "en",
     });
   });
@@ -262,6 +291,7 @@ describe("account settings route", () => {
       previewFeatures: false,
       dueReminders: false,
       watchAlerts: false,
+      monthEndAlerts: false,
       language: "en",
     });
   });
@@ -278,6 +308,7 @@ describe("account settings route", () => {
       previewFeatures: false,
       dueReminders: false,
       watchAlerts: false,
+      monthEndAlerts: false,
       language: "en",
     });
     expect(body.bundles.map((bundle) => bundle.bundleId)).not.toContain(ACCOUNT_SETTINGS_ITEM_ID);

@@ -167,6 +167,29 @@ test.describe("File micro-entity accounts page - the balance sheet adds up", () 
     await expect(page.locator(".error-summary")).toHaveCount(0);
   });
 
+  test("refuses a period that ends after today and an approval before the period ends, each beside its field, and renders nothing", async ({
+    page,
+  }) => {
+    await openFormView(page);
+    await fillForm(page, CONSISTENT_YEARS);
+    await page.fill("#directorDateApproved", "2025-12-30");
+    await page.click("#previewBtn");
+    await expect(page.locator("#directorDateApproved-error")).toContainText(
+      "The date approved, 2025-12-30, is before the period ends on 2025-12-31. The directors approve the accounts after the period ends.",
+    );
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+
+    await page.fill("#periodStart", "2098-01-01");
+    await page.fill("#periodEnd", "2098-12-31");
+    await page.fill("#directorDateApproved", "2026-01-15");
+    await page.click("#previewBtn");
+    await expect(page.locator("#periodEnd-error")).toContainText(
+      "The period ends on 2098-12-31, after today. Companies House takes accounts only for a period that has ended, so file them after that date.",
+    );
+    await expect(page.locator("#directorDateApproved-error")).toContainText("is before the period ends on 2098-12-31");
+    expect(await page.evaluate(() => window.rendered.length)).toBe(0);
+  });
+
   test("an original filing sends the advance to the director, and the accounts it builds carry the advance back", async ({ page }) => {
     await serveSiteStyles(page);
     await openFormView(page);

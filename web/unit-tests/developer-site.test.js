@@ -86,7 +86,7 @@ describe("developer site", () => {
     expect(job).toContain("submitVatBehaviour-reports");
     const deployCall = deployWorkflow.slice(deployWorkflow.indexOf("via probe test'"), deployWorkflow.indexOf("  probe-suites:"));
     expect(deployCall).toContain("behaviour-test-suite: 'submitVatBehaviour'");
-    expect(deployCall).toContain("generate-test-reports: 'true'");
+    expect(deployCall).toContain("generate-test-reports: true");
   });
 
   it("carries light and dark colour tokens", () => {

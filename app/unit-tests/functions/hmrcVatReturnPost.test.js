@@ -440,6 +440,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     const receiptItem = putCalls[0][0].input.Item;
     expect(receiptItem.receipt).toEqual({
       ...receipt,
+      vrn: "111222333",
       receiptKind: "vat-return",
       receiptPeriod: { start: TEST_PERIOD_START, end: TEST_PERIOD_END },
     });

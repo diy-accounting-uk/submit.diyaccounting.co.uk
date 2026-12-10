@@ -12,9 +12,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { calculatedResultsFor } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
+import { decodeBookFragment } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-link.js";
 import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 
@@ -23,7 +24,9 @@ import {
   BALANCE_SHEET_LINES,
   deriveCompanyTaxReturn,
   deriveMicroEntityAccounts,
+  getFiledAccounts,
   linesFromOpeningBalance,
+  newBookFromCompaniesHouse,
   linesFromPublishedBalanceSheet,
   profitAndLossFromPublishedAccount,
   roundForFiling,
@@ -259,5 +262,246 @@ describe("derive_company_tax_return", () => {
 
   it("refuses when no book is loaded", async () => {
     await expect(deriveCompanyTaxReturn(createSession())).rejects.toThrow(/No book is loaded/);
+  });
+});
+
+const FILED_ACCOUNTS = resolve(dirname(fileURLToPath(import.meta.url)), "../../app/unit-tests/fixtures/filed-accounts");
+const FILED_EXPECTED = JSON.parse(readFileSync(join(FILED_ACCOUNTS, "expected.json"), "utf8"));
+const SUBMIT_BASE = "https://ci.submit.diyaccounting.co.uk";
+const DIYA_GL_BASE = "https://ci.diya-gl.co.uk/";
+const MICRO_DOCUMENT = "register-micro-entity-companies-house-both-years.xhtml";
+
+// DIY Accounting Submit's Companies House routes for one company, in the shapes the routes answer,
+// with an officer's date of birth and nationality and a holder's address, which no book may take.
+function companiesHouseRoutes({ sets, document = MICRO_DOCUMENT }) {
+  const calls = [];
+  const answers = {
+    "/api/v1/companies-house/company/14948707": {
+      companyNumber: "14948707",
+      companyName: "PERSONAL PROTECT INFORMATION LTD",
+      dateOfCreation: "2019-03-14",
+      registeredOffice: { addressLine1: "1 Castle Street", cityOrTown: "Cardiff", postalCode: "CF10 1BS", country: "Wales" },
+      accountsLastPeriodEnd: "2025-06-30",
+      accountsNextPeriodStart: "2025-07-01",
+      accountsNextPeriodEnd: "2026-06-30",
+    },
+    "/api/v1/companies-house/company/14948707/officers": {
+      companyNumber: "14948707",
+      officers: [
+        {
+          name: "PRYS, Owen",
+          officerRole: "director",
+          appointedOn: "2019-03-14",
+          dateOfBirth: { month: 4, year: 1971 },
+          nationality: "Welsh",
+        },
+      ],
+    },
+    "/api/v1/companies-house/company/14948707/filed-accounts": { companyNumber: "14948707", filedAccounts: sets, truncated: false },
+    "/api/v1/companies-house/company/14948707/filed-accounts/MzQ1Njc4OTAxMg/document": {
+      companyNumber: "14948707",
+      ...sets[0],
+      contentType: "application/xhtml+xml",
+      document: readFileSync(join(FILED_ACCOUNTS, document), "utf8"),
+    },
+    "/api/v1/companies-house/company/14948707/filing-data": {
+      madeUpDate: "2026-06-01",
+      statementOfCapital: {
+        shareCurrency: "GBP",
+        totalAggregateNominalValue: "100",
+        shares: [{ shareClass: "ORDINARY", numShares: "100", aggregateNominalValue: "100" }],
+      },
+      shareholdings: [
+        { shareClass: "ORDINARY", numberHeld: "100", shareholders: [{ forename: "Owen", surname: "Prys", address: "7 Hidden Lane" }] },
+      ],
+    },
+  };
+  const fetch = vi.fn(async (url, init = {}) => {
+    const { pathname } = new URL(url);
+    calls.push({ pathname, method: init.method ?? "GET", body: init.body ? JSON.parse(init.body) : undefined });
+    const answer = answers[pathname];
+    if (!answer) return { ok: false, status: 404, json: async () => ({ message: `No route ${pathname}` }) };
+    return { ok: true, status: 200, json: async () => answer };
+  });
+  return { fetch, calls };
+}
+
+const NEWEST_SET = {
+  transactionId: "MzQ1Njc4OTAxMg",
+  madeUpDate: "2025-06-30",
+  filedOn: "2026-03-24",
+  accountsType: "micro-entity",
+  amended: false,
+  paperFiled: false,
+  ixbrl: true,
+};
+
+function signedInSession() {
+  return createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
+}
+
+describe("a company's filed accounts and its next DIYA-GL book from Companies House", () => {
+  beforeEach(() => {
+    process.env.DIYA_SUBMIT_BASE_URL = SUBMIT_BASE;
+    process.env.DIYA_GL_BASE_URL = DIYA_GL_BASE;
+  });
+
+  afterEach(() => {
+    delete process.env.DIYA_SUBMIT_BASE_URL;
+    delete process.env.DIYA_GL_BASE_URL;
+    vi.unstubAllGlobals();
+  });
+
+  it("lists the sets of accounts the register holds and loads no DIYA-GL book", async () => {
+    const routes = companiesHouseRoutes({ sets: [NEWEST_SET] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await getFiledAccounts(session, { companyNumber: " 14948707 " });
+
+    expect(answer).toEqual({ companyNumber: "14948707", filedAccounts: [NEWEST_SET], truncated: false });
+    expect(routes.calls.map((call) => call.pathname)).toEqual(["/api/v1/companies-house/company/14948707/filed-accounts"]);
+    expect(session.book).toBeNull();
+  });
+
+  it("reads one set's iXBRL document as the session's DIYA-GL book of the year it covers, with a link the DIYA-GL app opens", async () => {
+    const routes = companiesHouseRoutes({ sets: [NEWEST_SET] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await getFiledAccounts(session, { companyNumber: "14948707", transactionId: "MzQ1Njc4OTAxMg" });
+
+    const filed = FILED_EXPECTED[MICRO_DOCUMENT];
+    expect(answer).toMatchObject({
+      companyNumber: "14948707",
+      transactionId: "MzQ1Njc4OTAxMg",
+      madeUpDate: "2025-06-30",
+      accountsType: "micro-entity",
+      period: { end: "2025-06-30" },
+    });
+    expect(answer.balanceSheet.capitalAndReserves).toBe(filed.balanceSheet.capitalAndReserves);
+    expect(session.book.documentInfo.periodCoveredEnd).toContain("2025-06-30");
+    expect(session.product).toBe("ltd");
+    expect(answer.bookLink.startsWith("https://ci.diya-gl.co.uk/ltd.html#book=")).toBe(true);
+    const carried = decodeBookFragment(answer.bookLink.split("#book=")[1]);
+    expect(carried.toml).toContain("PERSONAL PROTECT INFORMATION LTD");
+    expect(answer.bookLinkLength).toBe(answer.bookLink.split("#book=")[1].length);
+  });
+
+  it("links to the public DIYA-GL site when no DIYA-GL address is set", async () => {
+    delete process.env.DIYA_GL_BASE_URL;
+    const routes = companiesHouseRoutes({ sets: [NEWEST_SET] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const filed = await getFiledAccounts(session, { companyNumber: "14948707", transactionId: "MzQ1Njc4OTAxMg" });
+    const started = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+
+    expect(filed.bookLink.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
+    expect(started.bookLink.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
+    expect(session.book.openingBalances).toEqual(started.openingBalances);
+  });
+
+  it("starts the next period's DIYA-GL book on the balance sheet the newest filed accounts closed on, without a director's date of birth", async () => {
+    const routes = companiesHouseRoutes({ sets: [NEWEST_SET] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+
+    expect(routes.calls.map((call) => call.pathname)).toEqual([
+      "/api/v1/companies-house/company/14948707",
+      "/api/v1/companies-house/company/14948707/officers",
+      "/api/v1/companies-house/company/14948707/filed-accounts",
+      "/api/v1/companies-house/company/14948707/filed-accounts/MzQ1Njc4OTAxMg/document",
+    ]);
+    expect(answer).toMatchObject({
+      companyNumber: "14948707",
+      companyName: "PERSONAL PROTECT INFORMATION LTD",
+      fromFiledAccounts: true,
+      withCapital: false,
+      period: { start: "2025-07-01", end: "2026-06-30" },
+    });
+    expect(Array.isArray(answer.differences)).toBe(true);
+    const filed = FILED_EXPECTED[MICRO_DOCUMENT].balanceSheet;
+    const opening = answer.openingBalances;
+    expect(opening.tradeCreditors).toBe(filed.creditorsWithinOneYear);
+    expect((opening.shareCapital ?? 0) + opening.retainedEarnings).toBe(filed.capitalAndReserves);
+    expect(session.book.openingBalances).toEqual(opening);
+    const carried = decodeBookFragment(answer.bookLink.split("#book=")[1]);
+    expect(carried.toml).toContain("PRYS");
+    expect(JSON.stringify(session.book)).not.toMatch(/1971|Welsh/);
+    expect(carried.toml).not.toMatch(/1971|Welsh/);
+  });
+
+  it("with a codesEntryId, writes in the statement of capital and the shareholders by name only", async () => {
+    const routes = companiesHouseRoutes({ sets: [NEWEST_SET] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await newBookFromCompaniesHouse(session, {
+      companyNumber: "14948707",
+      codesEntryId: "entry-1",
+      madeUpDate: "2026-06-01",
+    });
+
+    const filingData = routes.calls.find((call) => call.pathname.endsWith("/filing-data"));
+    expect(filingData).toMatchObject({ method: "POST", body: { codesEntryId: "entry-1", madeUpDate: "2026-06-01" } });
+    expect(answer.withCapital).toBe(true);
+    expect(JSON.stringify(session.book)).toContain("Prys");
+    expect(JSON.stringify(session.book)).not.toContain("Hidden Lane");
+  });
+
+  it("starts an empty DIYA-GL book and says why when the newest filed accounts were filed on paper", async () => {
+    const routes = companiesHouseRoutes({ sets: [{ ...NEWEST_SET, paperFiled: true, ixbrl: false }] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+
+    expect(answer).toMatchObject({ fromFiledAccounts: false, filedAccountsNotRead: "paper" });
+    expect(routes.calls.some((call) => call.pathname.endsWith("/document"))).toBe(false);
+    expect(session.book.documentInfo.periodCoveredEnd).toContain("2026-06-30");
+  });
+
+  it("starts an empty DIYA-GL book and gives the reason when the newest filed accounts state only their own year", async () => {
+    const routes = companiesHouseRoutes({
+      sets: [NEWEST_SET],
+      document: "register-micro-entity-filleted-digita-current-year-only.xhtml",
+    });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+
+    expect(answer.fromFiledAccounts).toBe(false);
+    expect(answer.filedAccountsNotRead).toMatch(/prior-year/);
+    expect(session.book.documentInfo.periodCoveredEnd).toContain("2026-06-30");
+    expect(answer.bookLink.startsWith("https://ci.diya-gl.co.uk/ltd.html#book=")).toBe(true);
+  });
+
+  it("starts an empty DIYA-GL book and gives the reason when the newest set's document cannot be fetched", async () => {
+    const routes = companiesHouseRoutes({ sets: [{ ...NEWEST_SET, transactionId: "Tm9Eb2N1bWVudA" }] });
+    vi.stubGlobal("fetch", routes.fetch);
+    const session = signedInSession();
+
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+
+    expect(answer).toMatchObject({ fromFiledAccounts: false, filedAccountsNotRead: expect.stringContaining("/document") });
+    expect(session.book.documentInfo.periodCoveredEnd).toContain("2026-06-30");
+  });
+
+  it("refuses a call with no company number", async () => {
+    await expect(getFiledAccounts(signedInSession(), {})).rejects.toThrow("get_filed_accounts requires companyNumber");
+    await expect(newBookFromCompaniesHouse(signedInSession(), {})).rejects.toThrow("new_book_from_companies_house requires companyNumber");
+  });
+
+  it("registers both as reads of Companies House on the local server", () => {
+    for (const name of ["get_filed_accounts", "new_book_from_companies_house"]) {
+      expect(TOOLS[name].annotations, name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: true });
+      expect(TOOLS[name].title, name).toMatch(/\S/);
+    }
+    expect(TOOLS.get_filed_accounts.handler).toBe(getFiledAccounts);
+    expect(TOOLS.new_book_from_companies_house.handler).toBe(newBookFromCompaniesHouse);
   });
 });

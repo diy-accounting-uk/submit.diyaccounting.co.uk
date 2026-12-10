@@ -178,9 +178,29 @@ test("create, read latest, 412 on a stale ETag, then delete a book from the diya
     expect(staleConflict.body.code).toBe("etag-mismatch");
     expect(staleConflict.body.latestETag).toBe(firstETag);
 
+    // A link on the Submit host serves the saved zip to the diya-gl.co.uk page with no sign-in.
+    const linked = await page.evaluate(
+      async ({ apiBaseUrl, bookId, idToken }) => {
+        const made = await fetch(`${apiBaseUrl}/${bookId}/versions/latest/link`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        const link = await made.json();
+        const served = await fetch(link.url, { credentials: "omit" });
+        const bytes = new Uint8Array(await served.arrayBuffer());
+        return { madeStatus: made.status, link, servedStatus: served.status, firstBytes: [bytes[0], bytes[1]] };
+      },
+      { apiBaseUrl, bookId, idToken },
+    );
+    expect(linked.madeStatus).toBe(200);
+    expect(new URL(linked.link.url).origin).toBe(new URL(baseUrl).origin);
+    expect(new URL(linked.link.openUrl).searchParams.get("book")).toBe(linked.link.url);
+    expect(linked.servedStatus).toBe(200);
+    expect(linked.firstBytes).toEqual([0x50, 0x4b]);
+
     const deleted = await page.evaluate(
       async ({ apiBaseUrl, bookId, idToken }) => {
-        const response = await fetch(`${apiBaseUrl}/${bookId}`, {
+        const response = await fetch(`${apiBaseUrl}/${bookId}?confirm=early`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${idToken}` },
         });

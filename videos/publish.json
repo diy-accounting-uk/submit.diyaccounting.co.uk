@@ -3288,6 +3288,83 @@
       ]
     },
     {
+      "id": "start-company-books",
+      "catalogueActivity": "start-company-books",
+      "group": "companies-house",
+      "publish": true,
+      "pipelineVersion": 10,
+      "sourceRun": null,
+      "sourceArtifact": null,
+      "videoFile": "target/videos/start-company-books/start-company-books.mp4",
+      "captionFile": "target/videos/start-company-books/start-company-books.vtt",
+      "title": "How to start a company's DIYA-GL book from Companies House",
+      "description": "DIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video starts a company's next DIYA-GL book (one business's sales, purchases and bank lines for a year) from what Companies House holds: look up the company, read the next year's book made from the last filed accounts, the directors and the registered office, see what to check in it, add the shareholders and share capital with the company authentication code if you choose, and open the book in the DIYA-GL app or download it as a spreadsheet package. Nothing is filed and nothing is stored. It was recorded against a local simulator of Companies House's register. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n00:00 Sign in\n00:03 The company\n00:25 What the register holds\n00:37 The next year's book\n00:47 Shareholders and capital\n01:01 The book",
+      "tags": ["DIY Accounting", "Companies House", "DIYA-GL", "company records", "bookkeeping"],
+      "categoryId": "27",
+      "videoId": "BcZKlbAD-tI",
+      "walkthrough": [
+        {
+          "scene": "company",
+          "headline": "The company",
+          "caption": "Type the company name or number. Open the company from the results.",
+          "instruction": "Choose the company in the results to open its page.",
+          "startSeconds": 3,
+          "thumb": "videos/start-company-books/company-thumb.webp",
+          "full": "videos/start-company-books/company.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 508,
+          "fullWidth": 1000,
+          "fullHeight": 1058
+        },
+        {
+          "scene": "register",
+          "headline": "What the register holds",
+          "caption": "The last filed accounts give the next year's opening balances.",
+          "instruction": "Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office.",
+          "startSeconds": 25,
+          "thumb": "videos/start-company-books/register-thumb.webp",
+          "full": "videos/start-company-books/register.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 510,
+          "fullWidth": 1000,
+          "fullHeight": 1062
+        },
+        {
+          "scene": "review",
+          "headline": "The next year's book",
+          "caption": "Check the dates of the next year and what the book asks you to check.",
+          "instruction": "Read the dates of the next year's book and the list of what to check in it.",
+          "startSeconds": 37,
+          "full": "videos/start-company-books/register.webp",
+          "fullWidth": 1000,
+          "fullHeight": 1062
+        },
+        {
+          "scene": "shareholders",
+          "headline": "Shareholders and capital",
+          "caption": "The authentication code adds the shareholders and capital. It is optional and used once.",
+          "instruction": "To add the shareholders and the share capital, enter the company authentication code and choose Add the shareholders and capital. The code is used for this one request and not kept.",
+          "startSeconds": 47,
+          "thumb": "videos/start-company-books/shareholders-thumb.webp",
+          "full": "videos/start-company-books/shareholders.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "book",
+          "headline": "The book",
+          "caption": "Start the next year in the DIYA-GL app. Nothing is filed or stored. Or download the next year as a spreadsheet package.",
+          "instruction": "Or choose Download the next year as a spreadsheet package; the DIYA-GL app writes the package.",
+          "startSeconds": 61,
+          "full": "videos/start-company-books/shareholders.webp",
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        }
+      ]
+    },
+    {
       "id": "file-confirmation-statement",
       "catalogueActivity": "file-confirmation-statement",
       "group": "companies-house",
@@ -8703,50 +8780,50 @@
       "videoFile": "target/videos/amend-company-accounts/amend-company-accounts.mp4",
       "captionFile": "target/videos/amend-company-accounts/amend-company-accounts.vtt",
       "activity": "file-revised-accounts",
-      "title": "How to revise accounts already filed with Companies House (preview)",
-      "description": "DIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video revises micro-entity accounts Companies House has already accepted: it opens the filing from your receipts, chooses Amend, corrects a figure, says what was wrong and what the revision changes, previews and files the revised accounts, and ends on your receipts, where the filing is listed as revised accounts. The original accounts stay on the public register, and the directors deliver the revision within 28 days of approving it. This is a preview, recorded against a local simulator of Companies House's test service, not a live filing. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
+      "title": "How to revise accounts already filed with Companies House",
+      "description": "DIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video revises micro-entity accounts Companies House has already accepted: it opens the filing from your receipts, chooses Amend, corrects a figure, says what was wrong and what the revision changes, previews and files the revised accounts, and ends on your receipts, where the filing is listed as revised accounts. The original accounts stay on the public register, and the directors deliver the revision within 28 days of approving it. It was recorded against a local simulator of Companies House's test service. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n00:00 Home\n00:01 Sign in\n00:03 Resident Ltd\n00:13 Your receipts\n00:31 Amend\n00:49 Correct the figure\n01:00 The revision\n01:45 Preview\n02:00 File it\n02:16 The outcome",
       "tags": ["DIY Accounting", "Companies House", "revised accounts", "amend accounts", "micro-entity accounts"],
       "categoryId": "27",
-      "videoId": null,
+      "videoId": "gCmj9WnSNIY",
       "walkthrough": [
         {
           "scene": "receipts",
           "headline": "Your receipts",
           "caption": "Companies House accepted these accounts. Start from your receipts. Open the accepted accounts filing.",
           "instruction": "Choose the receipt of the accounts filing you want to revise.",
-          "startSeconds": 18,
+          "startSeconds": 13,
           "thumb": "videos/amend-company-accounts/receipts-thumb.webp",
           "full": "videos/amend-company-accounts/receipts.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 116,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 244
         },
         {
           "scene": "amend",
           "headline": "Amend",
           "caption": "Choose Amend to revise these accounts. The form fills from the filing. The original stays on the register.",
           "instruction": "Check the banner: you are revising the accounts filed at Companies House, and the form holds the figures you filed.",
-          "startSeconds": 37,
+          "startSeconds": 31,
           "thumb": "videos/amend-company-accounts/amend-thumb.webp",
           "full": "videos/amend-company-accounts/amend.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 480,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 998
         },
         {
           "scene": "correct-figure",
           "headline": "Correct the figure",
           "caption": "Correct the figure. The company had 3 employees on average, not 2.",
           "instruction": "Change the figure that was wrong in the original accounts.",
-          "startSeconds": 58,
+          "startSeconds": 49,
           "thumb": "videos/amend-company-accounts/correct-figure-thumb.webp",
           "full": "videos/amend-company-accounts/correct-figure.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 506,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1054
         },
         {
           "scene": "revision-texts",
@@ -8754,7 +8831,7 @@
           "headline": "What was wrong",
           "caption": "Say what was wrong with the original accounts.",
           "instruction": "Under The revision, say what was wrong with the original accounts.",
-          "startSeconds": 68,
+          "startSeconds": 60,
           "thumb": "videos/amend-company-accounts/revision-texts-0-thumb.webp",
           "full": "videos/amend-company-accounts/revision-texts-0.webp",
           "thumbWidth": 480,
@@ -8768,7 +8845,7 @@
           "headline": "What changes",
           "caption": "Say what the revised accounts change.",
           "instruction": "Under What do the revised accounts change, describe the correction and anything that follows from it.",
-          "startSeconds": 82,
+          "startSeconds": 73,
           "thumb": "videos/amend-company-accounts/revision-texts-1-thumb.webp",
           "full": "videos/amend-company-accounts/revision-texts-1.webp",
           "thumbWidth": 480,
@@ -8782,13 +8859,13 @@
           "headline": "Within 28 days",
           "caption": "Date the approval. File within 28 days of it.",
           "instruction": "Enter the date the directors approved the revised accounts, and file them within 28 days of it.",
-          "startSeconds": 94,
+          "startSeconds": 84,
           "thumb": "videos/amend-company-accounts/revision-texts-2-thumb.webp",
           "full": "videos/amend-company-accounts/revision-texts-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 506,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1054
         },
         {
           "scene": "revision-texts",
@@ -8796,7 +8873,7 @@
           "headline": "Accept the statements",
           "caption": "Accept the four statements again.",
           "instruction": "Tick the four statements under Statements.",
-          "startSeconds": 108,
+          "startSeconds": 98,
           "thumb": "videos/amend-company-accounts/revision-texts-6-thumb.webp",
           "full": "videos/amend-company-accounts/revision-texts-6.webp",
           "thumbWidth": 480,
@@ -8809,7 +8886,7 @@
           "headline": "Preview",
           "caption": "The preview says what was wrong and what changes. Nothing is filed yet.",
           "instruction": "Choose Preview accounts, then read the revised accounts and the revision statement. Nothing is sent yet.",
-          "startSeconds": 116,
+          "startSeconds": 105,
           "thumb": "videos/amend-company-accounts/preview-thumb.webp",
           "full": "videos/amend-company-accounts/preview.webp",
           "thumbWidth": 480,
@@ -8822,7 +8899,7 @@
           "headline": "File it",
           "caption": "Type the company's authentication code. File the revised accounts with Companies House.",
           "instruction": "Check the cost, then choose Submit to Companies House.",
-          "startSeconds": 131,
+          "startSeconds": 120,
           "thumb": "videos/amend-company-accounts/submit-thumb.webp",
           "full": "videos/amend-company-accounts/submit.webp",
           "thumbWidth": 480,
@@ -8836,13 +8913,13 @@
           "headline": "Revision accepted",
           "caption": "Companies House accepted the revised accounts.",
           "instruction": "Wait while Companies House checks the revised accounts, then read the outcome.",
-          "startSeconds": 149,
+          "startSeconds": 136,
           "thumb": "videos/amend-company-accounts/result-0-thumb.webp",
           "full": "videos/amend-company-accounts/result-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 322,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 670
         },
         {
           "scene": "result",
@@ -8850,7 +8927,7 @@
           "headline": "Open your copy",
           "caption": "Open your copy of the revised accounts.",
           "instruction": "Choose See your copy of this filing.",
-          "startSeconds": 157,
+          "startSeconds": 143,
           "thumb": "videos/amend-company-accounts/result-2-thumb.webp",
           "full": "videos/amend-company-accounts/result-2.webp",
           "thumbWidth": 480,
@@ -8864,13 +8941,13 @@
           "headline": "The revised accounts",
           "caption": "Your copy shows the revised accounts as filed.",
           "instruction": "Read your copy of the revised accounts.",
-          "startSeconds": 165,
+          "startSeconds": 150,
           "thumb": "videos/amend-company-accounts/result-4-thumb.webp",
           "full": "videos/amend-company-accounts/result-4.webp",
           "thumbWidth": 480,
           "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1072
+          "fullHeight": 1070
         },
         {
           "scene": "result",
@@ -8878,18 +8955,18 @@
           "headline": "Listed as revised",
           "caption": "Your receipts list it as revised accounts.",
           "instruction": "Find the filing on the Receipts page, listed as Revised accounts.",
-          "startSeconds": 174,
+          "startSeconds": 159,
           "thumb": "videos/amend-company-accounts/result-6-thumb.webp",
           "full": "videos/amend-company-accounts/result-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 290,
+          "thumbHeight": 250,
           "fullWidth": 1000,
-          "fullHeight": 606
+          "fullHeight": 520
         }
       ],
       "sections": {
-        "goingConcernSection": 57,
-        "revisionSection": 68
+        "goingConcernSection": 42,
+        "revisionSection": 60
       }
     },
     {

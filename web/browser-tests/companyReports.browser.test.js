@@ -63,6 +63,7 @@ async function serveSite(
     reportRequests = [],
     reportDelays = {},
     bundleAnswer = { status: 200, body: { bundles: [], tokensRemaining: 10 } },
+    submitEnv = null,
   } = {},
 ) {
   await page.addInitScript(() => {
@@ -92,6 +93,7 @@ async function serveSite(
       return json(route, 200, {});
     }
     if (pathname === "/submit.environment-name.txt") return route.fulfill({ status: 200, contentType: "text/plain", body: "ci" });
+    if (pathname === "/submit.env" && submitEnv !== null) return route.fulfill({ status: 200, contentType: "text/plain", body: submitEnv });
     if (pathname === "/submit.catalogue.toml") {
       const text = fs.readFileSync(path.join(PUBLIC_ROOT, "submit.catalogue.toml"), "utf-8");
       return route.fulfill({ status: 200, contentType: "text/x-toml", body: catalogue(text) });
@@ -200,6 +202,25 @@ test.describe("The company reports index", () => {
       });
     }
   }
+
+  test("on the simulator the reports and the lookup say they read the simulator", async ({ page }) => {
+    await serveSite(page, {
+      submitEnv: "COMPANIES_HOUSE_BASE_URI=http://127.0.0.1:9000\nCOMPANIES_HOUSE_FILING_BASE_URI=http://127.0.0.1:9000\n",
+    });
+    await page.goto(`${BASE}${COMPANY}/reports`, { waitUntil: "networkidle" });
+    await expect(page.locator("#drillView")).toBeVisible({ timeout: 15000 });
+    const line = page.locator("#mainContent > [data-feature-status]");
+    await expect(line).toHaveAttribute("data-feature-status", "simulator");
+    await expect(line).toContainText("Status: simulator.");
+    await expect(line).toContainText("The reports read a Companies House simulator.");
+    await expect(line).not.toContainText("live");
+
+    await page.locator("#drillNav a").first().click();
+    await expect(page.locator("#drillOverview")).toBeVisible({ timeout: 15000 });
+    await expect(line).toHaveAttribute("data-feature-status", "simulator");
+    await expect(line).toContainText("This reads a Companies House simulator.");
+    await expect(line).not.toContainText("production");
+  });
 
   test("moves to a report's view without reloading the page", async ({ page }) => {
     const reportRequests = [];

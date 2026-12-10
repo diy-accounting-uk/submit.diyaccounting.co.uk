@@ -1,0 +1,282 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "start-company-books",
+  "title": "Start a company's DIYA-GL book from Companies House",
+  "description": "A signed-in walk through starting a company's next DIYA-GL book from what Companies House holds: look up the company, read what the register holds, see the next year's book and what to check in it, the optional authentication code for the shareholders and capital, and the DIYA-GL actions that open the book and download it as a spreadsheet package.",
+  "auth": "user",
+  "pages": ["web/public/index.html", "web/public/auth/login.html", "web/public/companies-house/companySearch.html"],
+  "environments": ["simulator"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 90,
+    "betweenActionsMs": 700,
+    "aroundMotionMs": 600,
+    "minResidualMs": 150,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 15,
+    "minMs": 1500,
+    "fadeMs": 250,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 3000,
+  "scenes": [
+    {
+      "id": "home",
+      "chapter": "Home",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent",
+          "caption": "Start your company's records from what Companies House holds.",
+          "headline": "Start from the register",
+          "keyWord": "register"
+        },
+        {
+          "action": "caption",
+          "text": "See the full sign-in walkthrough in our sign-in video.",
+          "holdMs": 1200,
+          "headline": "Sign in, faster",
+          "keyWord": "faster"
+        },
+        {
+          "action": "hold",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link",
+          "caption": "Sign in with the account you already use.",
+          "headline": "Sign in first",
+          "keyWord": "Sign"
+        },
+        {
+          "action": "login",
+          "caption": "Your account opens Company Lookup.",
+          "headline": "Confirm your identity",
+          "keyWord": "identity"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "await",
+          "until": "button:has-text('Company Lookup (Companies House)')",
+          "label": "Waiting for the activity to appear"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "company",
+      "chapter": "The company",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Company Lookup (Companies House)"
+          },
+          "caption": "Open Company Lookup to find the company.",
+          "headline": "Open Company Lookup",
+          "keyWord": "Lookup"
+        },
+        {
+          "action": "await",
+          "until": "#companySearchForm",
+          "label": "Opening the company search form"
+        },
+        {
+          "action": "type",
+          "target": "#companyQuery",
+          "text": "00000006",
+          "clear": true,
+          "caption": "Type the company name or number.",
+          "headline": "Name the company",
+          "keyWord": "company",
+          "instruction": "Open Company Lookup, enter the company name or number, then choose Search."
+        },
+        {
+          "action": "click",
+          "target": "#searchBtn"
+        },
+        {
+          "action": "await",
+          "until": "#searchResults .link-button",
+          "label": "Waiting for Companies House",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "click",
+          "target": "#searchResults .link-button",
+          "caption": "Open the company from the results.",
+          "headline": "Open the company",
+          "keyWord": "Open",
+          "instruction": "Choose the company in the results to open its page."
+        },
+        {
+          "action": "await",
+          "until": "#companyProfile dd",
+          "label": "Waiting for the profile",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "chapter": "What the register holds",
+      "still": true,
+      "steps": [
+        {
+          "action": "await",
+          "until": "#companyBooks #companyBooksStartNextYear",
+          "label": "Making the DIYA-GL books",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "scroll",
+          "target": "#companyBooks"
+        },
+        {
+          "action": "point",
+          "target": "#companyBooks h3",
+          "caption": "The last filed accounts give the next year's opening balances.",
+          "headline": "What the register holds",
+          "keyWord": "register",
+          "dwellMs": 600,
+          "instruction": "Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office."
+        },
+        {
+          "action": "hold",
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "chapter": "The next year's book",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#companyBooksReview",
+          "caption": "Check the dates of the next year and what the book asks you to check.",
+          "headline": "Review the book",
+          "keyWord": "Review",
+          "dwellMs": 800,
+          "instruction": "Read the dates of the next year's book and the list of what to check in it."
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "still",
+          "name": "start-company-books-review"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "shareholders",
+      "chapter": "Shareholders and capital",
+      "still": true,
+      "steps": [
+        {
+          "action": "scroll",
+          "target": "#companyBooksCapitalForm"
+        },
+        {
+          "action": "point",
+          "target": "#companyBooksAuthCode",
+          "caption": "The authentication code adds the shareholders and capital. It is optional and used once.",
+          "headline": "Shareholders, if you like",
+          "keyWord": "optional",
+          "dwellMs": 800,
+          "instruction": "To add the shareholders and the share capital, enter the company authentication code and choose Add the shareholders and capital. The code is used for this one request and not kept."
+        },
+        {
+          "action": "hold",
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "chapter": "The book",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": "#companyBooksStartNextYear",
+          "caption": "Start the next year in the DIYA-GL app. Nothing is filed or stored.",
+          "headline": "Open it in DIYA-GL",
+          "keyWord": "DIYA-GL",
+          "dwellMs": 800,
+          "instruction": "Choose Start the next year in DIYA-GL to open the book in the DIYA-GL app. Nothing is filed and nothing is stored."
+        },
+        {
+          "action": "point",
+          "target": "#companyBooksDownloadPackage",
+          "caption": "Or download the next year as a spreadsheet package.",
+          "headline": "Download the package",
+          "keyWord": "package",
+          "dwellMs": 800,
+          "instruction": "Or choose Download the next year as a spreadsheet package; the DIYA-GL app writes the package."
+        },
+        {
+          "action": "hold",
+          "ms": 2000
+        },
+        {
+          "action": "still",
+          "name": "start-company-books-actions"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        }
+      ]
+    }
+  ]
+}

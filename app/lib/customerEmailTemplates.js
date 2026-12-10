@@ -474,6 +474,68 @@ function dueReminderEmail(data, baseUrl) {
   });
 }
 
+// The month as a reader names it, such as "November 2026".
+function monthName(month, locale) {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+const welshPounds = (amount) =>
+  `£${Math.abs(Number(amount) || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// The Welsh line for an item in the way, by its kind, from the figures that came with it. A kind
+// with no Welsh line keeps the engine's English message.
+const WELSH_MONTH_END_LINES = {
+  "statement-missing": (item, account, locale) =>
+    item.statementReach
+      ? `Mae cyfriflen olaf ${account} yn cyrraedd ${formatDate(item.statementReach, locale)}, cyn i’r mis ddod i ben ar ${formatDate(item.monthEnd, locale)}: mewnforiwch y gweddill, neu cofnodwch ei balans ar ${formatDate(item.monthEnd, locale)}.`
+      : `Nid oes cyfriflen o ${account} wedi’i chofnodi: mewnforiwch un, neu cofnodwch ei balans ar ${formatDate(item.monthEnd, locale)}.`,
+  "reconciliation-difference": (item, account, locale) =>
+    `Ar ${formatDate(item.balanceDate, locale)} mae cyfriflen ${account} yn dangos ${welshPounds(item.statementBalance)} a’r llyfr gyda’i eitemau agored ${welshPounds(item.bookBalance)}: ${welshPounds(item.difference)} heb ei esbonio.`,
+  "provisional-stale": (item, account, locale) =>
+    `Mae ${item.stale.length} o linellau dros dro ar ${account} wedi’u dyddio ar neu cyn diwrnod olaf y gyfriflen, ${formatDate(item.statementReach, locale)} (${item.stale.join(", ")}): dylai llinellau’r gyfriflen fod wedi cymryd eu lle.`,
+  "provisional-refresh": (item, account, locale) =>
+    `Mae’r llinellau dros dro ar ${account} ar ôl ${formatDate(item.statementReach, locale)} yn wahanol i’r hyn y mae’r llyfr yn ei ddisgwyl nawr (${item.toAdd} i’w hychwanegu, ${item.toDrop} i’w gollwng): gwnewch nhw eto.`,
+};
+
+function welshMonthEndLine(item) {
+  const line = WELSH_MONTH_END_LINES[item.kind];
+  if (!line) return item.message;
+  const account = item.accountName ? `${item.account} (${item.accountName})` : item.account;
+  return line(item, account, "cy-GB");
+}
+
+/**
+ * The month-end status email: for each saved DIYA-GL book that is not ready to close the month, one
+ * line per item in the way, in the words the DIYA-GL engine gives it.
+ * @param {{month: string, books: Array<{title: string, items: Array<{kind: string, account: string, message: string}>}>, language?: string}} data
+ * @param {string} baseUrl
+ */
+function monthEndStatusEmail(data, baseUrl) {
+  const welsh = data.language === "cy";
+  const month = monthName(data.month, welsh ? "cy-GB" : "en-GB");
+  const books = data.books ?? [];
+  const subject = welsh ? `Nid yw eich cofnodion yn barod i gau ${month}` : `Your records are not ready to close ${month}`;
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: subject,
+    intro: welsh
+      ? `Fe wnaethom wirio pob llyfr DIYA-GL sydd wedi’i gadw yn eich cyfrif sy’n cynnwys ${month}. Mae’r eitemau hyn yn atal y mis rhag cau.`
+      : `We checked each DIYA-GL book saved in your account that covers ${month}. These items stop the month from closing.`,
+    rows: books.flatMap((book) => book.items.map((item) => ({ label: book.title, value: welsh ? welshMonthEndLine(item) : item.message }))),
+    actions: [
+      { href: siteUrl(baseUrl, welsh ? "cy/records.html" : "records.html"), text: welsh ? "Agor eich cofnodion" : "Open your records" },
+    ],
+    notes: [
+      welsh
+        ? "Rydych yn cael yr e-bost hwn oherwydd eich bod wedi troi rhybuddion diwedd mis ymlaen. Gallwch eu diffodd yn y Gosodiadau."
+        : "You get this email because you turned on month-end alerts. You can turn them off in Settings.",
+    ],
+    reason: welsh ? WELSH_REASON : "You get this email because of an action on your DIY Accounting Submit account.",
+    language: welsh ? "cy" : "en",
+  });
+}
+
 // The name of each Companies House filing history category in an email, in English and Welsh.
 const FILING_CATEGORY_NAMES = {
   "accounts": ["Accounts", "Cyfrifon"],
@@ -763,6 +825,8 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
       return { ...dueReminderEmail(data, baseUrl), passQr: null };
     case "watched-company-filed":
       return { ...watchedCompanyFiledEmail(data, baseUrl), passQr: null };
+    case "month-end-status":
+      return { ...monthEndStatusEmail(data, baseUrl), passQr: null };
     default:
       throw new Error("UnknownEmailKind");
   }

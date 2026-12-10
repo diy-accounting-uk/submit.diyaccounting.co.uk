@@ -252,32 +252,38 @@ describe("diyaGlPut", () => {
     );
   });
 
-  test.each(["edit_lines", "add_sale_line", "change_line", "remove_line", "set_dividend"])(
-    "stores the change %s made on the version and in the book-saved detail",
-    async (tool) => {
-      const metaKey = metadataKeyFor("test-sub", BOOK_ID);
-      const v1Key = versionKeyFor("test-sub", BOOK_ID, 1);
-      mockS3Send.mockImplementation((command) => {
-        if (command.kind === "get" && command.input.Key === metaKey) {
-          const error = new Error("not found");
-          error.name = "NoSuchKey";
-          throw error;
-        }
-        if (command.kind === "list") return { CommonPrefixes: [] };
-        if (command.kind === "put" && command.input.Key === v1Key) return { ETag: '"zip-v1-etag"' };
-        if (command.kind === "put" && command.input.Key === metaKey) return { ETag: '"meta-v1-etag"' };
-        throw new Error(`Unexpected command ${command.kind} ${command.input.Key}`);
-      });
+  test.each([
+    "edit_lines",
+    "add_sale_line",
+    "change_line",
+    "remove_line",
+    "set_dividend",
+    "set_partners",
+    "import_statement",
+    "pull_source",
+  ])("stores the change %s made on the version and in the book-saved detail", async (tool) => {
+    const metaKey = metadataKeyFor("test-sub", BOOK_ID);
+    const v1Key = versionKeyFor("test-sub", BOOK_ID, 1);
+    mockS3Send.mockImplementation((command) => {
+      if (command.kind === "get" && command.input.Key === metaKey) {
+        const error = new Error("not found");
+        error.name = "NoSuchKey";
+        throw error;
+      }
+      if (command.kind === "list") return { CommonPrefixes: [] };
+      if (command.kind === "put" && command.input.Key === v1Key) return { ETag: '"zip-v1-etag"' };
+      if (command.kind === "put" && command.input.Key === metaKey) return { ETag: '"meta-v1-etag"' };
+      throw new Error(`Unexpected command ${command.kind} ${command.input.Key}`);
+    });
 
-      const result = await ingestHandler(buildPutEvent({ body: { change: { tool, editCount: 3 } } }));
+    const result = await ingestHandler(buildPutEvent({ body: { change: { tool, editCount: 3 } } }));
 
-      expect(result.statusCode).toBe(200);
-      expect(JSON.parse(result.body).metadata.versions[0].change).toEqual({ tool, editCount: 3 });
-      expect(mockPublishActivityEvent).toHaveBeenCalledWith(
-        expect.objectContaining({ event: "book-saved", detail: expect.objectContaining({ change: { tool, editCount: 3 } }) }),
-      );
-    },
-  );
+    expect(result.statusCode).toBe(200);
+    expect(JSON.parse(result.body).metadata.versions[0].change).toEqual({ tool, editCount: 3 });
+    expect(mockPublishActivityEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "book-saved", detail: expect.objectContaining({ change: { tool, editCount: 3 } }) }),
+    );
+  });
 
   test.each([
     ["a tool it does not know", { tool: "delete_everything" }],

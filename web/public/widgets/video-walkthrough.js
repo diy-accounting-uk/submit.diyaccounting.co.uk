@@ -50,10 +50,7 @@ function button(className, label) {
   return element;
 }
 
-function sceneItem(video, scene) {
-  const item = el("li", "walkthrough-item");
-  item.id = sceneAnchor(video, scene);
-
+function thumbButton(video, scene) {
   const open = button("walkthrough-thumb", "");
   open.dataset.videoId = video.id;
   open.dataset.scene = sceneKey(scene);
@@ -65,6 +62,15 @@ function sceneItem(video, scene) {
   image.width = 480;
   image.height = 270;
   open.append(image);
+  return open;
+}
+
+function sceneItem(video, scene) {
+  const item = el("li", "walkthrough-item");
+  item.id = sceneAnchor(video, scene);
+
+  // A scene whose picture repeats the scene before it has no thumbnail of its own.
+  const thumbnail = scene.thumb ? [thumbButton(video, scene)] : [];
 
   const heading = el("h3", "walkthrough-headline", scene.headline);
   const caption = el("p", "walkthrough-caption", scene.caption);
@@ -78,7 +84,7 @@ function sceneItem(video, scene) {
   status.setAttribute("role", "status");
   actions.append(share, status);
 
-  item.append(open, heading, caption, actions);
+  item.append(...thumbnail, heading, caption, actions);
   return item;
 }
 

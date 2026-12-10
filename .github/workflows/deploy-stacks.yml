@@ -152,11 +152,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-SelfDestructStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       self-destruct-start-datetime: ${{ inputs.self-destruct-start-datetime }}
       self-destruct-delay-hours: ${{ inputs.self-destruct-delay-hours }}
       base-image-tag: ${{ inputs.base-image-tag }}
@@ -176,11 +176,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-AuthStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -198,11 +198,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-HmrcStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -220,11 +220,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-HmrcItsaStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -242,11 +242,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-HmrcItsaPropertyStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -264,11 +264,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-HmrcItsaReliefsStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -286,11 +286,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-HmrcItsaAddOnsStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -308,11 +308,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-HmrcItsaAccountsStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -330,11 +330,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-CompaniesHouseStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -352,11 +352,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-AccountStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -374,11 +374,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-BillingStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
       # http-api-url: Looked up from API Gateway custom domain via lookup-resources action
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
@@ -396,11 +396,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-DiyaGlStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
 
   deploy-mcp:
@@ -415,11 +415,11 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-McpStack
-      force-stack-deployment: 'true'
+      force-stack-deployment: true
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
 
   deploy-api:
@@ -618,13 +618,13 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-EdgeStack
-      force-stack-deployment: ${{ inputs.force-all-stack-deployment }}
+      force-stack-deployment: ${{ inputs.force-all-stack-deployment == 'true' }}
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
-      lookup-api-gateway: 'true'
+      lookup-api-gateway: true
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
 
   deploy-publish:
@@ -906,13 +906,13 @@ jobs:
       pull-requests: read
     with:
       stackName: ${{ inputs.deployment-name }}-app-OpsStack
-      force-stack-deployment: ${{ inputs.force-all-stack-deployment }}
+      force-stack-deployment: ${{ inputs.force-all-stack-deployment == 'true' }}
       environment-name: ${{ inputs.environment-name }}
       deployment-name: ${{ inputs.deployment-name }}
       cdk-application: 'application'
-      lookup-cognito: 'true'
+      lookup-cognito: true
       base-image-tag: ${{ inputs.base-image-tag }}
-      lookup-api-gateway: 'true'
+      lookup-api-gateway: true
       # website-hash: Downstream of the web publish use ${{ steps.publish-hash.outputs.WEBSITE_HASH }}
 
   results:

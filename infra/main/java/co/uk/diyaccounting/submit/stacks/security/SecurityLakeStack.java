@@ -269,6 +269,14 @@ public class SecurityLakeStack extends Stack {
                 .resources(List.of(lakeBucket.getBucketArn() + "/curated/security/*"))
                 .build());
 
+        // The lifecycle calendar reads an ACM certificate's own end date, so a renewal moves it;
+        // scoped to this account's certificates in any Region the calendar names.
+        nightlyLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("acm:DescribeCertificate"))
+                .resources(List.of("arn:aws:acm:*:%s:certificate/*".formatted(this.getAccount())))
+                .build());
+
         // The lifecycle-days-remaining custom metric, namespace-scoped so this role can publish
         // nothing else.
         nightlyLambda.addToRolePolicy(PolicyStatement.Builder.create()

@@ -37,7 +37,8 @@ action = "Updated from 11.0 to 12.0 in Sept 2026. Version 11.0 is deprecated per
 name = "ACM Certificate (*.submit.diyaccounting.co.uk, prod)"
 kind = "certificate"
 current = "arn:aws:acm:eu-west-2:972912397388:certificate/eea7a266-4b80-42d9-9d10-39af2455ce5b"
-end_date = "2027-02-06"
+end_date = "2027-02-06"  # the nightly reads ACM's own end date in place of this one
+alarm_days = 30  # inside ACM's 60-day managed renewal, so the alarm means a renewal failed
 source = "aws acm describe-certificate"
 action = "Eligible for DNS renewal via AWS Certificate Manager"
 

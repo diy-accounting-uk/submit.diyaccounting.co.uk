@@ -225,9 +225,10 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // sessionBeaconPost(1),
         // sessionSignOutPost(1), activityStartedPost(1), accountAcquisitionPost(1), accountSettingsPut(1),
         // dueListGet(1), dueListBusinessPut(1), dueListRowsPost(1), dueListRefresh(1), dueListReminders(1),
-        // dueListUserRowPut(1), dueListCalendarFeedPost(1), dueListCalendarGet(1), accountActivityGet(1)
+        // dueListUserRowPut(1), dueListCalendarFeedPost(1), dueListCalendarGet(1), accountActivityGet(1),
+        // monthEndAlerts(1)
         Template accountStackTemplate = Template.fromStack(submitApplication.accountStack);
-        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 48);
+        accountStackTemplate.resourceCountIs("AWS::Lambda::Function", 49);
         assertStackErrorsAlarm(
                 accountStackTemplate, List.of("account-dlq-not-empty", "account-queue-message-age"), routedPrefixes);
 
@@ -481,7 +482,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         // Every route the two API stacks build: one per method on a path, a HEAD route beside each GET
         // route and on the two token paths, and an OPTIONS preflight route per books path.
         assertEquals(
-                303,
+                307,
                 apiStackTemplate.findResources("AWS::ApiGatewayV2::Route").size()
                         + apiRoutesStackTemplate
                                 .findResources("AWS::ApiGatewayV2::Route")
@@ -815,5 +816,16 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                             List.of(Match.objectLike(Map.of("MetricNamespace", "Submit/LambdaLogs"))))),
                     0);
         }
+
+        // The connected sources routes are on ApiStack: the routes stack is close to its limit.
+        Template apiStackTemplate = Template.fromStack(submitApplication.apiStack);
+        for (String routeKey : List.of(
+                "GET /api/v1/sources",
+                "HEAD /api/v1/sources",
+                "PUT /api/v1/sources/{source}",
+                "DELETE /api/v1/sources/{source}")) {
+            apiStackTemplate.hasResourceProperties("AWS::ApiGatewayV2::Route", Map.of("RouteKey", routeKey));
+        }
+        assertResourceTotalUnder(apiStackTemplate, 450);
     }
 }

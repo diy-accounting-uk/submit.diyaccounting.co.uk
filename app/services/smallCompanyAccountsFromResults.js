@@ -103,19 +103,27 @@ function withShareCapitalNotPaidInDebtors({ calledUpShareCapitalNotPaid, ...line
 
 /**
  * The balance sheet sub-lines, unrounded, from the engine's accountsFacts for its published
- * balance sheet and the trial balance rows it splits (the deferred tax among the provisions, the
- * finance leases among the creditors). Refuses a sheet whose net assets (F33) do not equal
- * shareholders' funds (F39).
+ * balance sheet and the trial balance rows it splits (the deferred tax among the provisions; the part
+ * due within one year that the hire purchase and lease registers hold among the other creditors,
+ * and the rest of that row among the bank loans). Refuses a sheet whose net assets (F33) do not
+ * equal shareholders' funds (F39).
  * @param {Object} sheet - results.PubBalSht
  * @param {Object} trialBalance - results.TrialBalance
+ * @param {{hirePurchase?: Object, leases?: Object}} [registers] - results["Fixedassets.xlsx!HPfinance"] and results["Fixedassets.xlsx!Leases"]
  */
-export function smallCompanyLinesFromPublishedBalanceSheet(sheet, trialBalance) {
+export function smallCompanyLinesFromPublishedBalanceSheet(sheet, trialBalance, { hirePurchase = {}, leases = {} } = {}) {
   if (!sheet)
     throw new Error("The book's product carries no published balance sheet; only a Company (ltd) book answers small company accounts");
   const unbalanced = unbalancedPublishedBalanceSheet(sheet);
   if (unbalanced) throw new Error(unbalanced);
-  // The balance sheet lines of accountsFacts read the balance sheet and the trial balance alone.
-  const facts = accountsFacts({ "PubBalSht": sheet, "PubP&L": {}, "TrialBalance": trialBalance }).frs102;
+  // The balance sheet lines of accountsFacts read the balance sheet, the trial balance and the hire purchase and lease registers.
+  const facts = accountsFacts({
+    "PubBalSht": sheet,
+    "PubP&L": {},
+    "TrialBalance": trialBalance,
+    "Fixedassets.xlsx!HPfinance": hirePurchase,
+    "Fixedassets.xlsx!Leases": leases,
+  }).frs102;
   return withShareCapitalNotPaidInDebtors(factValues(facts, SUB_LINES));
 }
 
@@ -539,7 +547,10 @@ export function smallCompanyAccountsFromResults(book, results, scenario, { prior
   const periodEnd = isoDate(info.periodCoveredEnd);
   if (!periodStart || !periodEnd) throw new Error("The book's documentInfo carries no periodCoveredStart and periodCoveredEnd");
 
-  const current = smallCompanyLinesFromPublishedBalanceSheet(results.PubBalSht, results.TrialBalance);
+  const current = smallCompanyLinesFromPublishedBalanceSheet(results.PubBalSht, results.TrialBalance, {
+    hirePurchase: results["Fixedassets.xlsx!HPfinance"],
+    leases: results["Fixedassets.xlsx!Leases"],
+  });
   const prior = smallCompanyLinesFromOpeningBalance(scenario.opening_balance);
   const { currentYear, priorYear } = withOptionalLinesBothYearsShow(
     roundSmallCompanyBalanceSheet(current),

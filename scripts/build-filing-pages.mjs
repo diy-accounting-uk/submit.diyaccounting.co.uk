@@ -252,6 +252,17 @@ ${mainHtml}${page.file === "tools.html" ? "" : `\n      <p class="tools-link">Mo
 `;
 }
 
+/** The section that says how to correct a filing already made, for a page whose entry has `correct`. */
+function correctHtml(page) {
+  if (!page.correct) return "";
+  return `
+      <div class="form-container">
+        <h2 id="correct-accounts-you-have-filed">Correct accounts you have filed</h2>
+        ${page.correct.map((text) => `<p>${inlineHtml(text)}</p>`).join("")}
+      </div>
+`;
+}
+
 /**
  * The HTML of one filing page, before formatting.
  * @param {object} page an entry of filing-pages.toml
@@ -267,6 +278,7 @@ export function renderFilingPage(page, pages, catalog, manifest, sources, compar
     { id: "the-steps", heading: "The steps" },
     { id: "price", heading: "Price" },
     { id: "when-it-is-due", heading: "When it is due" },
+    ...(page.correct ? [{ id: "correct-accounts-you-have-filed", heading: "Correct accounts you have filed" }] : []),
     { id: "other-filings", heading: "Other filings" },
   ];
   const main = `
@@ -298,7 +310,7 @@ export function renderFilingPage(page, pages, catalog, manifest, sources, compar
         ${deadlineHtml(page, sources)}
         <p>See every date on the <a href="mtd-calendar.html">MTD calendar</a>.</p>
       </div>
-
+${correctHtml(page)}
       <div class="form-container">
         <p><a class="btn" href="${escapeHtml(page.action.href)}">${escapeHtml(page.action.label)}</a></p>
         <h2 id="other-filings">Other filings</h2>

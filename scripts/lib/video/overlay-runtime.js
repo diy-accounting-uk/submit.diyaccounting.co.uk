@@ -55,18 +55,21 @@
     root.style.cssText = "position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden;";
 
     trailCanvas = document.createElement("canvas");
+    trailCanvas.setAttribute("data-svc-pointer", "");
     trailCanvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;";
     root.appendChild(trailCanvas);
     resizeTrailCanvas();
     trailCtx = trailCanvas.getContext("2d");
 
     ringEl = document.createElement("div");
+    ringEl.setAttribute("data-svc-pointer", "");
     ringEl.style.cssText =
       "position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;" +
       `background:${hexToRgba(ACCENT, 0.18)};transition:left 0s,top 0s;`;
     root.appendChild(ringEl);
 
     pointerEl = document.createElement("div");
+    pointerEl.setAttribute("data-svc-pointer", "");
     pointerEl.innerHTML =
       '<svg width="28" height="28" viewBox="0 0 28 28" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45))">' +
       '<path d="M3 2 L3 22 L9 17 L13 25 L17 23 L13 15 L21 15 Z" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/>' +

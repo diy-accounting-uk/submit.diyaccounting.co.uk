@@ -391,7 +391,40 @@ const RETURN_EXPLANATIONS = {
     "vat-view-return.explain-declaration",
     "Finalised shows whether the return was confirmed as complete when it was sent. The declaration is the statement that the information in the return is true and complete.",
   ),
+  declarationOnly: siteText(
+    "vat-view-return.explain-declaration-only",
+    "The declaration is the statement that the information in the return is true and complete.",
+  ),
 };
+
+// The reader's stored VAT return receipts; a list that cannot be read counts as none.
+async function storedVatReturnReceipts() {
+  try {
+    const response = await window.fetchWithIdToken("/api/v1/hmrc/receipt?receiptKind=vat-return", {});
+    if (!response?.ok) return [];
+    const body = await response.json();
+    return Array.isArray(body?.receipts) ? body.receipts : [];
+  } catch (error) {
+    console.warn("Could not read the stored receipts:", error);
+    return [];
+  }
+}
+
+// HMRC's view of a return carries no finalised flag; the stored receipt shows it. With neither, the
+// line leaves finalised out.
+function declarationLine(finalised) {
+  if (finalised === undefined) {
+    return siteText(
+      "vat-view-return.declaration-line-declared",
+      "The information in this return was declared true and complete when it was sent to HMRC.",
+    );
+  }
+  return siteText(
+    "vat-view-return.declaration-line",
+    "Finalised: <strong>{finalised}</strong>. The information in this return was declared true and complete when it was sent to HMRC.",
+    { finalised: finalised ? siteText("widget.yes", "Yes") : siteText("widget.no", "No") },
+  );
+}
 
 function periodText(returnData) {
   const start = returnData.periodStart ?? returnData.start;
@@ -442,24 +475,20 @@ function boxDefinitions() {
 
 async function displayReturn(returnData) {
   const detailsContainer = document.getElementById("returnDetails");
-  const [{ customerCopyHtml }, { vatReturnRecordSections }] = await Promise.all([
+  const [{ customerCopyHtml }, { vatReturnRecordSections, vatReturnReceiptFor }] = await Promise.all([
     import("../../lib/submission-record.js"),
     import("../../lib/vat-return-record.js"),
   ]);
 
   const period = periodText(returnData);
-  const finalisedText =
-    returnData.finalised === true ? siteText("widget.yes", "Yes") : returnData.finalised === false ? siteText("widget.no", "No") : "—";
+  const receipt = vatReturnReceiptFor(await storedVatReturnReceipts(), document.getElementById("vrn").value, returnData);
+  const finalised = receipt ? true : returnData.finalised;
   const sections = vatReturnRecordSections({
     data: returnData,
     boxes: HmrcFieldTable.VAT_RETURN_BOXES,
     vatNumber: document.getElementById("vrn").value,
     periodHtml: `<strong>${HmrcFieldTable.escapeHtml(period)}</strong>`,
-    declarationHtml: siteText(
-      "vat-view-return.declaration-line",
-      "Finalised: <strong>{finalised}</strong>. The information in this return was declared true and complete when it was sent to HMRC.",
-      { finalised: finalisedText },
-    ),
+    declarationHtml: declarationLine(finalised),
   });
   const html = customerCopyHtml({
     title:
@@ -467,7 +496,7 @@ async function displayReturn(returnData) {
         ? siteText("vat-view-return.copy-title", "Your copy of a VAT return")
         : siteText("vat-view-return.copy-title-period", "Your copy of the VAT return for {period}", { period }),
     reference: { label: siteText("vat.vrn", "VAT registration number"), value: document.getElementById("vrn").value || "—" },
-    status: copyStatus(returnData.finalised),
+    status: copyStatus(finalised),
     date: HmrcDisplayFormat.dateText(new Date()),
     sections: [
       { heading: siteText("vat.record-vat-due", "VAT due"), explanation: RETURN_EXPLANATIONS.amounts, recordHtml: sections.moneyHtml },
@@ -478,7 +507,7 @@ async function displayReturn(returnData) {
       },
       {
         heading: siteText("vat-view-return.declaration", "Declaration"),
-        explanation: RETURN_EXPLANATIONS.declaration,
+        explanation: finalised === undefined ? RETURN_EXPLANATIONS.declarationOnly : RETURN_EXPLANATIONS.declaration,
         recordHtml: sections.declarationHtml,
       },
     ],

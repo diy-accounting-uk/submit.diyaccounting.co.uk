@@ -83,6 +83,7 @@ async function init() {
   const passSwitch = byId("passGenerationSwitch");
   const remindersSwitch = byId("dueRemindersSwitch");
   const watchAlertsSwitch = byId("watchAlertsSwitch");
+  const monthEndAlertsSwitch = byId("monthEndAlertsSwitch");
 
   previewSwitch.checked = isPreviewOn();
   byId("previewFeaturesTwoSettings").textContent = siteText(
@@ -142,6 +143,8 @@ async function init() {
     byId("operatorFeaturesRow").hidden = !(response.bundles ?? []).some((bundle) => bundle.bundleId === "operator" && bundle.allocated);
     remindersSwitch.checked = response.settings?.dueReminders ?? ACCOUNT_SETTING_DEFAULTS.dueReminders;
     watchAlertsSwitch.checked = response.settings?.watchAlerts ?? ACCOUNT_SETTING_DEFAULTS.watchAlerts;
+    monthEndAlertsSwitch.checked = response.settings?.monthEndAlerts ?? ACCOUNT_SETTING_DEFAULTS.monthEndAlerts;
+    byId("monthEndAlertsRow").hidden = false;
     const dueListShown = await isDueListShown().catch((error) => {
       console.error("settings: could not read whether the due list is offered", error);
       return false;
@@ -152,6 +155,7 @@ async function init() {
   }
   saveOnChange(remindersSwitch, "dueReminders");
   saveOnChange(watchAlertsSwitch, "watchAlerts");
+  saveOnChange(monthEndAlertsSwitch, "monthEndAlerts");
   passSwitch.addEventListener("change", async () => {
     const wanted = passSwitch.checked;
     passSwitch.disabled = true;

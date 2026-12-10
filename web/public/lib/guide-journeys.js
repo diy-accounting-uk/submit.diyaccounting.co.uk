@@ -49,6 +49,7 @@ export const GROUPS = [
     intro: "Look up a company, change its details and file with the registry.",
     journeys: [
       { video: "company-lookup" },
+      { video: "start-company-books" },
       { video: "change-registered-office" },
       { video: "change-registered-email" },
       { video: "file-confirmation-statement" },

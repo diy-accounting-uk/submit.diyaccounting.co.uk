@@ -38,6 +38,7 @@ import {
   updateMcpSessionCloud,
   updateMcpSessionHmrcGrant,
 } from "../../data/dynamoDbMcpSessionRepository.js";
+import { getSourceConsent } from "../../data/dynamoDbSourceConsentRepository.js";
 import { handleMcpRequest } from "../../../mcp/lib/http.js";
 import { hostedInstructions, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
 import { clientKindOf, clientNameForLog } from "../../../mcp/lib/client-kind.js";
@@ -291,6 +292,8 @@ export async function ingestHandler(event) {
   });
 
   if (stored) session.hmrcGrant = stored.hmrcGrant ?? null;
+  // connect_source and pull_source open the credential the caller connected on the settings page, and no other.
+  session.sourceCredential = async (source) => (await getSourceConsent(hashedSub, source))?.credential ?? null;
 
   let extraHeaders = {};
   if (startsSession) {

@@ -3,7 +3,7 @@
 
 // app/lib/codesSeal.js
 // AES-256-GCM sealing of the secrets the MCP keeps server side: the Companies House codes a user
-// types on the codes page, and the HMRC tokens of an MCP grant, and the Companies House access token of a filing grant. Each purpose has its own key,
+// types on the codes page, and the HMRC tokens of an MCP grant, and the Companies House access token of a filing grant, and the Stripe or PayPal credential a person connects as a source. Each purpose has its own key,
 // derived from the MCP blob key; the item id is the authenticated data, so a sealed value opens
 // only under the item it was sealed for. A sealed value starts with the version of the blob key that
 // sealed it (v1, v2, ...). Sealing uses the current version and opening uses the version named.
@@ -18,6 +18,7 @@ export const KEY_REFRESH_LOG_MESSAGE = "Sealed value did not open under the cach
 const CODES_ENTRY_PURPOSE = "companies-house-codes-entry";
 export const HMRC_GRANT_PURPOSE = "hmrc-grant";
 export const COMPANIES_HOUSE_GRANT_PURPOSE = "companies-house-grant";
+export const SOURCE_CREDENTIAL_PURPOSE = "source-credential";
 
 function derivedKey(blobKey, purpose) {
   return Buffer.from(hkdfSync("sha256", blobKey, "", purpose, 32));
@@ -51,7 +52,10 @@ export async function openFor(purpose, sealed, boundTo) {
   if (!isVersionLabel(version) || !iv || !tag || !ciphertext) throw new Error("Sealed value is malformed");
   const open = (keys) => {
     if (!Object.hasOwn(keys.versions, version)) throw new Error("Sealed value names a key version that is not held");
-    const decipher = createDecipheriv("aes-256-gcm", derivedKey(keys.versions[version], purpose), Buffer.from(iv, "base64url"));
+    // A GCM tag cut short still verifies its first bytes, so only the full 16-byte tag is accepted.
+    const decipher = createDecipheriv("aes-256-gcm", derivedKey(keys.versions[version], purpose), Buffer.from(iv, "base64url"), {
+      authTagLength: 16,
+    });
     decipher.setAAD(Buffer.from(boundTo, "utf8"));
     decipher.setAuthTag(Buffer.from(tag, "base64url"));
     const plain = Buffer.concat([decipher.update(Buffer.from(ciphertext, "base64url")), decipher.final()]);

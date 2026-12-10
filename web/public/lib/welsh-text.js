@@ -269,6 +269,8 @@ window.WELSH_TEXT = {
   "bundles.via-stripe": "Tanysgrifiad drwy Stripe",
   "bundles.you-hold": "Mae’r Bundle hwn gennych",
   "ch.accounts.accepted": "Derbyniodd Tŷ’r Cwmnïau y cyfrifon.",
+  "ch.accounts.approved-before-period-end":
+    "Mae’r dyddiad cymeradwyo, {date}, cyn i’r cyfnod ddod i ben ar {end}. Mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon ar ôl i’r cyfnod ddod i ben.",
   "ch.accounts.check-failed": "Rhif cyflwyno {number}. Methodd y gwiriad statws: {message}.",
   "ch.accounts.checking": "Statws cyflwyniad {number}: {status}. Wrthi’n gwirio eto...",
   "ch.accounts.commitment-amount": "{item}: rhowch y cyfanswm",
@@ -306,6 +308,8 @@ window.WELSH_TEXT = {
   "ch.accounts.not-going-concern-basis": "Dywedwch y sail y mae’r cyfrifon wedi eu paratoi arni yn lle busnes gweithredol",
   "ch.accounts.not-going-concern-reason":
     "Dywedwch yn y datganiad busnes gweithredol pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol",
+  "ch.accounts.period-end-after-today":
+    "Mae’r cyfnod yn dod i ben ar {date}, ar ôl heddiw. Dim ond ar gyfer cyfnod sydd wedi dod i ben y mae Tŷ’r Cwmnïau yn derbyn cyfrifon, felly ffeiliwch nhw ar ôl y dyddiad hwnnw.",
   "ch.accounts.preview-failed": "Methwyd â chreu’r rhagolwg o’r cyfrifon.",
   "ch.accounts.rejected": "Gwrthododd Tŷ’r Cwmnïau y cyfrifon.",
   "ch.accounts.remove-commitment": "Dileu hwn",
@@ -530,6 +534,8 @@ window.WELSH_TEXT = {
     "Nid oes gan y cyfrifon diwethaf ar y gofrestr ddogfen iXBRL y gall y dudalen hon ei darllen, felly nid oes balansau agoriadol yn llyfr y flwyddyn nesaf.",
   "ch.books.open-filed": "Agor y cyfrifon diwethaf yn DIYA-GL",
   "ch.books.start-next-year": "Dechrau’r flwyddyn nesaf yn DIYA-GL",
+  "ch.books.unread-filed-book":
+    "Ni ellid darllen y cyfrifon diwethaf ar y gofrestr fel llyfr DIYA-GL, felly nid oes balansau agoriadol yn llyfr y flwyddyn nesaf. Y rheswm: {reason}",
   "ch.callback.back-to-filing": "Yn ôl i’r ffeilio gyda Thŷ’r Cwmnïau",
   "ch.callback.exchanging": "Wrthi’n cyfnewid y cod awdurdodi am docyn mynediad...",
   "ch.callback.heading": "Cysylltu â Thŷ’r Cwmnïau",
@@ -1895,10 +1901,13 @@ window.WELSH_TEXT = {
   "ch.lane.gateway-sandbox":
     "Mae Tŷ’r Cwmnïau yn gwirio’r hyn rydych yn ei ffeilio yma yn y modd prawf ac nid yw’n cofnodi dim. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.",
   "ch.lane.production": "Mae newid rydych yn ei ffeilio yma yn cyrraedd cofrestr fyw Tŷ’r Cwmnïau.",
+  "ch.lane.register-simulator": "Mae hwn yn darllen efelychydd Tŷ’r Cwmnïau. Nid oes dim yma yn dod o’r gofrestr fyw.",
   "ch.lane.sandbox":
     "Mae hwn yn rhedeg yn erbyn gwasanaeth prawf Tŷ’r Cwmnïau. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.",
+  "ch.lane.simulator": "Mae hwn yn rhedeg yn erbyn efelychydd Tŷ’r Cwmnïau. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd Tŷ’r Cwmnïau.",
   "ch.lane.status-production": "Statws: cynhyrchu (production).",
   "ch.lane.status-sandbox": "Statws: amgylchedd prawf (sandbox).",
+  "ch.lane.status-simulator": "Statws: efelychydd (simulator).",
   "ch.lookup.not-a-number": "Nid yw hwnnw’n rhif cwmni. Mae rhif cwmni yn 8 nod, er enghraifft 00000001.",
   "ch.lookup.not-answering": "Ni atebodd Tŷ’r Cwmnïau. Rhowch gynnig arall arni ymhen ychydig funudau.",
   "ch.lookup.not-found": "Nid oes gan Dŷ’r Cwmnïau gwmni â’r rhif {number}. Gwiriwch y rhif a chwiliwch amdano eto.",
@@ -2535,6 +2544,7 @@ window.WELSH_TEXT = {
   "ch.reports.status-preview-meaning": "Rhagolwg yw’r adroddiadau: gallwch roi cynnig arnynt yma, a gallant newid.",
   "ch.reports.status-production": "Statws: cynhyrchu (production).",
   "ch.reports.status-production-meaning": "Mae’r adroddiadau yn darllen cofrestr fyw Tŷ’r Cwmnïau.",
+  "ch.reports.status-simulator-meaning": "Mae’r adroddiadau yn darllen efelychydd Tŷ’r Cwmnïau.",
   "ch.reports.terms-heading": "Beth mae’r geiriau hyn yn ei olygu",
   "ch.reports.too-large": "Mae cofnod y cwmni hwn yn rhy fawr i Submit ei ddangos yn yr adroddiad hwn.",
   "ch.revision.accepted": "Mae Tŷ’r Cwmnïau wedi derbyn y cyfrifon diwygiedig.",
@@ -2571,9 +2581,12 @@ window.WELSH_TEXT = {
   "ch.revision.need-non-compliance": "Dywedwch beth oedd yn anghywir yn y cyfrifon gwreiddiol",
   "ch.revision.need-original-date": "Nodwch y dyddiad y cymeradwywyd y cyfrifon gwreiddiol, fel y mae’r cyfrifon a ffeiliwyd yn ei ddangos",
   "ch.revision.next-micro": "Eu diwygio ar dudalen cyfrifon micro-endid",
+  "ch.revision.next-micro-page": "Agor tudalen cyfrifon micro-endid",
   "ch.revision.next-receipts": "Yn ôl i’ch derbynebau",
   "ch.revision.next-record": "Gweld y ffeilio",
   "ch.revision.next-small": "Eu diwygio ar dudalen cyfrifon cwmni bach",
+  "ch.revision.next-small-page": "Agor tudalen cyfrifon cwmni bach",
+  "ch.revision.next-start-again": "Dechrau eto",
   "ch.revision.not-micro": "Cyfrifon cwmni bach yw’r rheini, felly maent yn cael eu diwygio ar dudalen cyfrifon cwmni bach.",
   "ch.revision.not-offered": "Ni ellir ffeilio cyfrifon diwygiedig yma eto, felly ni ellir diwygio’r cyfrifon hyn.",
   "ch.revision.not-small": "Cyfrifon micro-endid yw’r rheini, felly maent yn cael eu diwygio ar dudalen cyfrifon micro-endid.",
@@ -2605,6 +2618,26 @@ window.WELSH_TEXT = {
   "ch.revision.refuse-period-not-on-register":
     "Nid oes gan Dŷ’r Cwmnïau gyfrifon ar gyfer y cwmni hwn hyd at {end}, felly nid oes cyfrifon i gyfrifon diwygiedig gymryd eu lle.",
   "ch.revision.refused-title": "Ni ellir diwygio’r cyfrifon hyn yma",
+  "ch.revision.register-amended": "Wedi’u diwygio",
+  "ch.revision.register-caption": "Cyfrifon ar gofrestr Tŷ’r Cwmnïau",
+  "ch.revision.register-choose": "Diwygio",
+  "ch.revision.register-choose-set": "Diwygio’r cyfrifon hyn",
+  "ch.revision.register-choose-set-label": "Diwygio’r cyfrifon a luniwyd hyd at {date}",
+  "ch.revision.register-document-load":
+    "Nid oeddem yn gallu darllen y cyfrifon hynny gan Dŷ’r Cwmnïau. Rhowch gynnig arall arni ymhen ychydig funudau.",
+  "ch.revision.register-filed": "Ffeiliwyd ar",
+  "ch.revision.register-load":
+    "Nid oeddem yn gallu darllen y cyfrifon sydd gan Dŷ’r Cwmnïau ar gyfer y cwmni hwn. Rhowch gynnig arall arni ymhen ychydig funudau.",
+  "ch.revision.register-made-up": "Wedi’u llunio hyd at",
+  "ch.revision.register-none":
+    "Nid oes gan Dŷ’r Cwmnïau unrhyw gyfrifon ar gyfer y cwmni hwn, felly nid oes cyfrifon i gyfrifon diwygiedig eu disodli. Nid oes dim wedi’i ffeilio.",
+  "ch.revision.register-replaces-amended":
+    "Mae gan Dŷ’r Cwmnïau gyfrifon diwygiedig ar gyfer y cyfnod hwn eisoes, a ffeiliwyd ar {date}. Mae’r cyfrifon diwygiedig hyn yn eu disodli.",
+  "ch.revision.register-type": "Math",
+  "ch.revision.register-typed":
+    "Mae gan Dŷ’r Cwmnïau y cyfrifon a luniwyd hyd at {date} fel PDF, felly ni all y dudalen hon eu darllen. Teipiwch y ffigurau fel y dylent fod, a’r dyddiad y cymeradwywyd y cyfrifon gwreiddiol.",
+  "ch.revision.register-unreadable":
+    "Ni all y dudalen hon ddarllen y ffigurau yn y cyfrifon a luniwyd hyd at {date} sydd gan Dŷ’r Cwmnïau. Teipiwch y ffigurau fel y dylent fod, a’r dyddiad y cymeradwywyd y cyfrifon gwreiddiol.",
   "ch.revision.rejected": "Mae Tŷ’r Cwmnïau wedi gwrthod y cyfrifon diwygiedig.",
   "ch.revision.status-not-production":
     "Nid yw cyfrifon diwygiedig yn cael eu ffeilio go iawn o’r fan hon eto. Mae’r tabl argaeledd yn dweud beth mae pob ffeilio yn ei wneud.",
@@ -2617,6 +2650,14 @@ window.WELSH_TEXT = {
   "ch.revision.status-sandbox":
     "Mae’r cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i wasanaeth prawf Tŷ’r Cwmnïau ac nid ydynt yn ffeilio dim byd go iawn.",
   "ch.revision.status-sandbox-label": "Statws: amgylchedd prawf (sandbox).",
+  "ch.revision.type-dormant": "Cwmni segur",
+  "ch.revision.type-full": "Llawn",
+  "ch.revision.type-micro-entity": "Micro-endid",
+  "ch.revision.type-small": "Cwmni bach",
+  "ch.revision.type-total-exemption-full": "Cwmni bach, llawn",
+  "ch.revision.type-total-exemption-small": "Cwmni bach, cryno",
+  "ch.revision.type-unaudited-abridged": "Cwmni bach, talfyredig",
+  "ch.revision.type-unknown": "Cyfrifon",
   "ch.search.column-address": "Cyfeiriad",
   "ch.search.column-company": "Cwmni",
   "ch.search.column-incorporated": "Corfforwyd",
@@ -4404,11 +4445,15 @@ window.WELSH_TEXT = {
   "records.change-edit": "{count} newid i linellau gan gynorthwyydd",
   "records.change-import": "Wedi’i uwchlwytho ar y dudalen hon",
   "records.change-new": "Wedi’i ddechrau gan gynorthwyydd",
+  "records.change-partners": "Y partneriaid neu eu cyfrannau elw wedi’u newid gan gynorthwyydd",
   "records.change-register": "Wedi’i ddechrau o gofrestr Tŷ’r Cwmnïau gan gynorthwyydd",
   "records.change-roll": "Y flwyddyn nesaf wedi’i dechrau gan gynorthwyydd",
   "records.change-saved": "Wedi’i gadw",
+  "records.change-source-pull": "Cofnodion Stripe neu PayPal wedi’u darllen i mewn gan gynorthwyydd",
   "records.change-statement": "Balans cyfriflen banc wedi’i gofnodi gan gynorthwyydd",
+  "records.change-statement-import": "Cyfriflen banc wedi’i darllen i mewn gan gynorthwyydd",
   "records.change-undo": "Dadwneud, yn ôl i fersiwn {version}",
+  "records.download-diya-gl-history": "Pob fersiwn, ar gyfer git",
   "records.download-diya-gl-zip": "Zip DIYA-GL",
   "records.download-failed": "Ni ddechreuodd y lawrlwythiad: {reason}",
   "records.download-json": "Llyfr DIYA-GL fel JSON",
@@ -4441,6 +4486,13 @@ window.WELSH_TEXT = {
     "Mae’r switsh hwn yn gosod dau beth: yn y porwr hwn, mae’n rhestru’r gweithgareddau nad yw’r wefan hon yn eu cynnig eto; gyda’ch cyfrif, mae’n agor Ffurflen Dreth y Cwmni i weithredwr.",
   "settings.read-failed":
     "Nid oedd modd darllen gosodiadau eich cyfrif, felly ni ellir eu newid nawr. Ail-lwythwch y dudalen i roi cynnig arall arni.",
+  "settings.source-connected": "Wedi’i gysylltu: {account}, ar {date}.",
+  "settings.source-not-connected": "Heb ei gysylltu.",
+  "settings.source-not-removed": "Ni chafodd {source} ei dynnu: {reason}",
+  "settings.source-not-saved": "Ni chafodd {source} ei gysylltu: {reason}",
+  "settings.source-removed": "Nid yw {source} wedi’i gysylltu mwyach.",
+  "settings.source-saved": "Mae {source} wedi’i gysylltu.",
+  "settings.sources-read-failed": "Nid oedd modd darllen eich ffynonellau cysylltiedig. Ail-lwythwch y dudalen i roi cynnig arall arni.",
   "settings.watch-list-not-mirrored":
     "Mae rhybuddion gwylio wedi’u cadw, ond ni chafodd eich rhestr wylio ei hychwanegu at eich rhestr dyddiadau dyledus, felly ni fydd unrhyw rybudd yn dod eto. Trowch y switsh i ffwrdd ac ymlaen eto i roi cynnig arall arni.",
   "std.accountants-icaew": "Geiriad llunio ICAEW",
@@ -4651,12 +4703,15 @@ window.WELSH_TEXT = {
   "vat-view-return.declaration": "Datganiad",
   "vat-view-return.declaration-line":
     "Wedi’i chwblhau: <strong>{finalised}</strong>. Cafodd yr wybodaeth yn y Ffurflen TAW hon ei datgan yn gywir ac yn gyflawn pan gafodd ei hanfon i CThEF.",
+  "vat-view-return.declaration-line-declared":
+    "Cafodd yr wybodaeth yn y Ffurflen TAW hon ei datgan yn gywir ac yn gyflawn pan gafodd ei hanfon i CThEF.",
   "vat-view-return.definitions-from": "Diffiniadau’r blychau wedi’u dyfynnu o",
   "vat-view-return.definitions-retrieved": ", adalwyd {date}.",
   "vat-view-return.explain-amounts":
     "Mae blychau 1 i 5 yn dangos y TAW sy’n ddyledus ar eich gwerthiannau, y TAW y gallwch ei hadhawlio ar bryniannau, a’r swm net. Blwch 5 yw blwch 3 llai blwch 4: y TAW rydych yn ei thalu i CThEF neu’n ei hadennill. Mae’r symiau mewn punnoedd a cheiniogau.",
   "vat-view-return.explain-declaration":
     "Mae ‘Wedi’i chwblhau’ yn dangos a gafodd y Ffurflen TAW ei chadarnhau’n gyflawn pan gafodd ei hanfon. Y datganiad yw’r datganiad bod yr wybodaeth yn y Ffurflen TAW yn gywir ac yn gyflawn.",
+  "vat-view-return.explain-declaration-only": "Y datganiad yw’r datganiad bod yr wybodaeth yn y Ffurflen TAW yn gywir ac yn gyflawn.",
   "vat-view-return.explain-turnover":
     "Mae blychau 6 i 9 yn dangos gwerth eich gwerthiannau a’ch pryniannau heb TAW, mewn punnoedd cyfan. Maen nhw ar wahân i’r TAW ym mlychau 1 i 5.",
   "vat-view-return.notice-box": "VAT Notice 700/12, blwch {box} (yn agor tudalen Saesneg)",

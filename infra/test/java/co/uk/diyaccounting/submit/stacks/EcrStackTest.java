@@ -103,22 +103,26 @@ class EcrStackTest {
         assertEquals(
                 "imageCountMoreThan", rule.get("selection").get("countType").asText());
         assertEquals(
-                EcrStack.IMAGES_KEPT, rule.get("selection").get("countNumber").asInt());
+                EcrStack.APPLICATION_IMAGES_KEPT,
+                rule.get("selection").get("countNumber").asInt());
         assertEquals(3, rules.size());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"eu-west-2", "us-east-1"})
-    void theCountKeepsTheEnvironmentImagesAndAtLeastFiveApplicationDeploys(String region) throws Exception {
+    void aRepositoryHoldsAtMostSixtyImages(String region) throws Exception {
         List<JsonNode> rules = lifecycleRules(synthEcrStack(region));
-        int imagesKept =
+        int applicationImagesKept =
                 ruleWithPriority(rules, 3).get("selection").get("countNumber").asInt();
         int environmentImagesKept =
                 ruleWithPriority(rules, 2).get("selection").get("countNumber").asInt();
 
-        assertTrue(
-                imagesKept - environmentImagesKept >= 5,
-                "the any-tag rule keeps " + imagesKept + " images, " + environmentImagesKept
-                        + " of which may be environment images");
+        assertEquals(
+                60,
+                environmentImagesKept + applicationImagesKept,
+                "the environment rule keeps " + environmentImagesKept
+                        + " images and the any-tag rule keeps " + applicationImagesKept
+                        + " of the images it did not select");
+        assertTrue(applicationImagesKept >= 5, "keeps at least five application deploys");
     }
 }

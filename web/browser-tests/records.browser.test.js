@@ -127,7 +127,7 @@ test.describe("the records page", () => {
       "2026-11-02 2 line changes by an assistant",
       "2026-11-01 Uploaded on this page",
     ]);
-    await expect(item.locator("button")).toHaveText(["Package zip", "DIYA-GL zip", "DIYA-GL book as JSON"]);
+    await expect(item.locator("button")).toHaveText(["Package zip", "DIYA-GL zip", "DIYA-GL book as JSON", "Every version, for git"]);
   });
 
   test("saves a chosen DIYA-GL zip as a new DIYA-GL book read in the browser, and lists it", async ({ page }) => {
@@ -187,6 +187,18 @@ test.describe("the records page", () => {
 
     await page.waitForURL(SIGNED_LINK);
     expect(calls.downloads).toEqual([`/api/v1/books/${STORED_BOOK.bookId}/versions/latest/download?format=json`]);
+  });
+
+  test("the every-version button downloads the book's versions file", async ({ page }) => {
+    const calls = await serveSite(page);
+    await page.goto(RECORDS_URL, { waitUntil: "domcontentloaded" });
+
+    const button = page.locator('#bookList button[data-format="diya-gl-history"]');
+    await expect(button).toHaveText("Every version, for git");
+    await button.click();
+
+    await page.waitForURL(SIGNED_LINK);
+    expect(calls.downloads).toEqual([`/api/v1/books/${STORED_BOOK.bookId}/versions/latest/download?format=diya-gl-history`]);
   });
 
   test("a link naming a book and a format starts that download once signed in", async ({ page }) => {

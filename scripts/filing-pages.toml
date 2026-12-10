@@ -44,6 +44,9 @@ before = [
   "The name of the director who approves the balance sheet, and the date of approval.",
   "A Google or Microsoft account to sign in to Submit.",
 ]
+correct = [
+  "Open the filing from your receipts and choose Amend. Companies House keeps the original accounts on the register. [How to correct accounts you have filed](help.html#revised-accounts).",
+]
 deadline = { source = "ch-accounts-9-months", text = "A private limited company files its annual accounts with Companies House within 9 months of the end of its financial year." }
 
 [[page]]
@@ -62,6 +65,9 @@ before = [
   "The accounting period and the figures for the format you choose: full accounts, or filleted accounts.",
   "The name of the director who approves the balance sheet, and the date of approval.",
   "A Google or Microsoft account to sign in to Submit.",
+]
+correct = [
+  "Open the filing from your receipts and choose Amend. Companies House keeps the original accounts on the register. [How to correct accounts you have filed](help.html#revised-accounts).",
 ]
 deadline = { source = "ch-accounts-9-months", text = "A private limited company files its annual accounts with Companies House within 9 months of the end of its financial year." }
 
@@ -84,6 +90,9 @@ before = [
 ]
 lead_steps = [
   { headline = "Tick that the company was dormant", caption = "On the form, tick that the company was dormant throughout the period, then choose its trading history." },
+]
+correct = [
+  "Open the filing from your receipts and choose Amend. Companies House keeps the original accounts on the register. [How to correct accounts you have filed](help.html#revised-accounts).",
 ]
 deadline = { source = "ch-accounts-9-months", text = "A private limited company files its annual accounts with Companies House within 9 months of the end of its financial year." }
 

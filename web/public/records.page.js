@@ -14,7 +14,7 @@ import { fetchWithIdToken } from "./lib/services/api-client.js";
 const siteText = (id, english, values) =>
   window.siteText ? window.siteText(id, english, values) : english.replace(/\{(\w+)\}/g, (whole, name) => values?.[name] ?? whole);
 
-export const DOWNLOAD_FORMATS = ["xlsx", "zip", "diya-gl-zip", "json"];
+export const DOWNLOAD_FORMATS = ["xlsx", "zip", "diya-gl-zip", "json", "diya-gl-history"];
 const MULTI_WORKBOOK_PRODUCTS = ["se", "ltd"];
 
 function byId(id) {
@@ -64,8 +64,14 @@ export function changeText(change) {
     case "set_members":
     case "set_charges":
       return siteText("records.change-company", "The company's dividend or registers changed by an assistant");
+    case "set_partners":
+      return siteText("records.change-partners", "The partners or their profit shares changed by an assistant");
     case "set_statement_balance":
       return siteText("records.change-statement", "A bank statement balance recorded by an assistant");
+    case "import_statement":
+      return siteText("records.change-statement-import", "A bank statement read in by an assistant");
+    case "pull_source":
+      return siteText("records.change-source-pull", "Stripe or PayPal records read in by an assistant");
     case "undo_book_change":
       return siteText("records.change-undo", "Undo, back to version {version}", { version: change.restoredVersion });
     case "new_book":
@@ -148,6 +154,7 @@ function formatLabels() {
     "zip": siteText("records.download-zip", "Package zip"),
     "diya-gl-zip": siteText("records.download-diya-gl-zip", "DIYA-GL zip"),
     "json": siteText("records.download-json", "DIYA-GL book as JSON"),
+    "diya-gl-history": siteText("records.download-diya-gl-history", "Every version, for git"),
   };
 }
 

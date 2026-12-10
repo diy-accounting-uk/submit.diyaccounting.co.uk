@@ -159,7 +159,7 @@ export async function listDiyaGlBooks({ apiBase, idToken }) {
 }
 
 export async function deleteDiyaGlBook({ apiBase, idToken, bookId }) {
-  const response = await fetch(`${apiBase}/books/${bookId}`, {
+  const response = await fetch(`${apiBase}/books/${bookId}?confirm=early`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${idToken}` },
   });

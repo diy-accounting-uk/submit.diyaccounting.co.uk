@@ -310,6 +310,11 @@ public class ObservabilityStack extends Stack {
                     // canaries' us-east-1 activity, not only eu-west-2.
                     .isMultiRegionTrail(true)
                     .build();
+            // A property dropped from the template stays on the trail, so the CloudWatch Logs
+            // group and role a trail once delivered to are set to "", which turns delivery off.
+            CfnTrail cfnTrail = (CfnTrail) this.trail.getNode().getDefaultChild();
+            cfnTrail.addPropertyOverride("CloudWatchLogsLogGroupArn", "");
+            cfnTrail.addPropertyOverride("CloudWatchLogsRoleArn", "");
             // GetRecords is excluded: the analytics Lambda's DynamoDB Streams event-source mapping
             // polls GetRecords constantly (around 1.3 million events/day), no detector reads it, and
             // it dwarfs every other DynamoDB call combined. Advanced event selectors replace basic

@@ -11,6 +11,7 @@ import {
   guideEntries,
   knowledgeBaseEntries,
   pageEntries,
+  specificationEntries,
   summaryOf,
   textOf,
 } from "../../../scripts/build-mcp-help-index.mjs";
@@ -78,6 +79,51 @@ priority = 5
         text: "vat cash accounting",
       },
     ]);
+  });
+
+  test("a specification section gives its heading, its first paragraph as the summary and the specification's address", () => {
+    const markdown = `## 29. Portable History
+
+A book's saved versions move as one versions file. The \`diya-gl history\` command turns it into a \`.diya-gl-history/\` folder.
+
+| Field | Value |
+| --- | --- |
+| \`format\` | \`"diya-gl-history"\` |
+
+## 30. The Import Log
+
+\`diya-gl:importLog\` records each statement read into book.toml, one entry per import:
+
+\`\`\`toml
+importID = "IMP-0001"
+\`\`\`
+
+### 30.1 Source connectors
+
+A source connector reads records from a service.
+`;
+    expect(specificationEntries(markdown, ["30", "30.1"])).toEqual([
+      {
+        source: "DIYA-GL book format",
+        title: "DIYA-GL book format: The Import Log",
+        section: "DIYA-GL book format",
+        summary: "diya-gl:importLog records each statement read into book.toml, one entry per import:",
+        url: "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+        text: "diya-gl:importLog records each statement read into book.toml, one entry per import:",
+      },
+      {
+        source: "DIYA-GL book format",
+        title: "DIYA-GL book format: Source connectors",
+        section: "DIYA-GL book format",
+        summary: "A source connector reads records from a service.",
+        url: "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md",
+        text: "A source connector reads records from a service.",
+      },
+    ]);
+    expect(specificationEntries(markdown, ["29"])[0].summary).toBe(
+      "A book's saved versions move as one versions file. The diya-gl history command turns it into a .diya-gl-history/ folder.",
+    );
+    expect(() => specificationEntries(markdown, ["31"])).toThrow(/no section 31/);
   });
 
   test("text loses its tags and reads its entities, and a summary keeps whole sentences up to about two lines", () => {

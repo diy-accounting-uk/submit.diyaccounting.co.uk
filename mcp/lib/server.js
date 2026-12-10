@@ -26,7 +26,13 @@ import { z } from "zod";
 import { createSession, listBooks, openBook, saveBook, SAVE_FORMATS } from "./book-tools.js";
 import { signIn, signOut } from "./auth.js";
 import { writeFinancePackage } from "./finance/package-writer.js";
-import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAccounts } from "./accounts-tools.js";
+import {
+  deriveCompanyTaxReturn,
+  deriveMicroEntityAccounts,
+  deriveSmallCompanyAccounts,
+  getFiledAccounts,
+  newBookFromCompaniesHouse,
+} from "./accounts-tools.js";
 import {
   prepareCompanyTaxReturn,
   prepareMicroEntityAccounts,
@@ -973,6 +979,52 @@ export const TOOLS = {
     },
     handler: companyFilingDeadlines,
   },
+  get_filed_accounts: {
+    title: "Read a company's filed accounts",
+    annotations: READS_OUTSIDE,
+    description:
+      "Lists the sets of accounts Companies House holds for a company, newest first: each set's transactionId, the " +
+      "date it was made up to, when it was filed, its accounts type, whether it is amended accounts, whether it was " +
+      "filed on paper and whether Companies House holds it as iXBRL. With transactionId, it reads that set's iXBRL " +
+      "document as the DIYA-GL book of the year it covers, loads it as the session's book, and answers its period, the " +
+      "filed balance sheet and a link that opens the DIYA-GL book in the DIYA-GL app; save_book then writes it to a " +
+      "file. Use this when the person asks which accounts a company has filed, or wants to work from a set already " +
+      "filed. It does not file anything with Companies House.",
+    inputSchema: {
+      companyNumber: z.string().describe("The company number, 8 characters, such as 00006400 or SC123456"),
+      transactionId: z
+        .string()
+        .optional()
+        .describe("One set's transactionId from the list, to read its document as the session's DIYA-GL book"),
+    },
+    handler: getFiledAccounts,
+  },
+  new_book_from_companies_house: {
+    title: "Start a company's DIYA-GL book from Companies House",
+    annotations: READS_OUTSIDE,
+    description:
+      "Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, " +
+      "its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when " +
+      "Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. With a " +
+      "codesEntryId from request_companies_house_codes (kind confirmation-statement-data) it also writes in the " +
+      "statement of capital and the shareholders by name. Loads the DIYA-GL book as the session's book and answers " +
+      "its period, the opening balance sheet, the differences between the register and the DIYA-GL book, and a link " +
+      "that opens it in the DIYA-GL app; save_book then writes the DIYA-GL zip, the JSON, the workbook or the package " +
+      "to a path. Use this when the person starts a company's records for its next year. It does not file anything " +
+      "and does not save the DIYA-GL book in the person's account.",
+    inputSchema: {
+      companyNumber: z.string().describe("The company number, 8 characters, such as 00006400 or SC123456"),
+      periodEnd: z.string().optional().describe("The year end chosen, YYYY-MM-DD, on or after the register's next period end"),
+      codesEntryId: z
+        .string()
+        .optional()
+        .describe(
+          "An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders",
+        ),
+      madeUpDate: z.string().optional().describe("The date the shareholdings are read as at, YYYY-MM-DD; today by default"),
+    },
+    handler: newBookFromCompaniesHouse,
+  },
   list_accounts_receipts: {
     title: "List accounts receipts",
     annotations: READS,
@@ -1284,17 +1336,21 @@ export const TOOLS = {
     title: "Find help",
     annotations: READS,
     description:
-      "Searches the DIY Accounting Submit guide (its how-to journeys and the MCP, rates and MTD calendar pages) and the " +
-      "diya-gl knowledge base for a question, and answers each match's title, a two-line summary and its public address, " +
-      "best match first. Use this when the person asks how to do something on DIY Accounting Submit, what a step of a " +
-      "filing involves, or a bookkeeping or tax question the knowledge base explains, and give them the address to read. " +
+      "Searches the DIY Accounting Submit guide (its how-to journeys and the MCP, rates and MTD calendar pages), the " +
+      "diya-gl knowledge base and the DIYA-GL book format's sections (the history, imports, documents, reconciliation, " +
+      "the month-end check, packs and the management reports) for a question, and answers each match's title, a " +
+      "two-line summary and its public address, best match first. Use this when the person asks how to do something on " +
+      "DIY Accounting Submit, what a step of a filing involves, or a bookkeeping or tax question the knowledge base " +
+      "explains, and give them the address to read. " +
       "It needs no DIYA-GL book, does not read the person's records, and gives no advice on their own case.",
     inputSchema: {
       query: z.string().describe("The question or the words to search for, as the person put it"),
       source: z
         .enum(Object.keys(HELP_SOURCES))
         .optional()
-        .describe("Search only the Submit guide (guide) or only the diya-gl knowledge base (knowledge-base)"),
+        .describe(
+          "Search only the Submit guide (guide), the diya-gl knowledge base (knowledge-base) or the DIYA-GL book format (book-format)",
+        ),
       limit: z
         .number()
         .int()
@@ -1309,9 +1365,10 @@ export const TOOLS = {
     title: "Describe the DIYA-GL book format",
     annotations: READS,
     description:
-      "Answers the format of a DIYA-GL book: its two files, book.toml (the business, the period, the chart of accounts, " +
-      "the tax settings and the registers) and lines.jsonl (one transaction line a row), each field with its type and " +
-      "meaning, and the published schemas. With part ct600 it answers the Company Tax Return (CT600) box map instead: each " +
+      "Answers the format of a DIYA-GL book: its files, book.toml (the business, the period, the chart of accounts, " +
+      "the tax settings and the registers), lines.jsonl (one transaction line a row) and documents/ (the attached " +
+      "documents), each field with its type and meaning, the fields of the import log, provisional lines, documents, " +
+      "the history and the partners register, and the published schemas. With part ct600 it answers the Company Tax Return (CT600) box map instead: each " +
       "box's number, label, section and format, narrowed to one section when section is given. Use this when you are about " +
       "to read or change lines of a DIYA-GL book, or when the person asks what a CT600 box holds. It does not read a " +
       "DIYA-GL book or change anything.",

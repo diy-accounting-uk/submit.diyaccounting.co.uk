@@ -74,6 +74,17 @@ class SecurityLakeStackTest {
                                         "Resource",
                                                 "arn:aws:logs:us-east-1:111111111111:log-group::log-stream:")))))))));
 
+        // The lifecycle calendar reads an ACM certificate's end date from this account's certificates.
+        template.hasResourceProperties(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "PolicyDocument",
+                        Match.objectLike(Map.of(
+                                "Statement",
+                                Match.arrayWith(java.util.List.of(Match.objectLike(Map.of(
+                                        "Action", "acm:DescribeCertificate",
+                                        "Resource", "arn:aws:acm:*:111111111111:certificate/*")))))))));
+
         template.hasResourceProperties(
                 "AWS::CloudWatch::Alarm",
                 Match.objectLike(Map.of(

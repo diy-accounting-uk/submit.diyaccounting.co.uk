@@ -106,10 +106,10 @@ on:
         description: 'Admin notes for this pass'
         required: false
       generate-hmrc-user:
-        type: string
+        type: boolean
         description: 'Generate HMRC sandbox test user (true/false)'
         required: false
-        default: 'true'
+        default: true
       generate-cognito-user:
         type: string
         description: 'Generate Cognito native test user (true/false)'

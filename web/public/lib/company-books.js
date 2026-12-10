@@ -113,6 +113,23 @@ async function newestFiledDocument(companyNumber, { getFiledAccounts, getFiledAc
   return (await getFiledAccountsDocument(companyNumber, newest.transactionId)).document;
 }
 
+const wholePounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+const poundsAndPence = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 2 });
+const pounds = (amount) => (Number.isInteger(amount) ? wholePounds : poundsAndPence).format(amount);
+
+/**
+ * A difference the book builder found, with its dates written as the page writes dates and, in the
+ * lines that compare the book with the filed accounts, each figure as an amount in pounds.
+ * @param {{code: string, text: string}} difference
+ * @param {(iso: string) => string} formatDate
+ */
+export function differenceText({ code, text }, formatDate) {
+  return text.replace(/(\d{4}-\d{2}-\d{2})|(-?\d+(?:\.\d+)?)/g, (whole, date, figure) => {
+    if (date) return formatDate(date);
+    return code === "filed-accounts" ? pounds(Number(figure)) : whole;
+  });
+}
+
 async function renderBooks(holder, { profile, diyaGlBaseUrl, formatDate }, books) {
   const { filed, next, unread } = books;
   const review = element("div", { id: "companyBooksReview" });
@@ -126,7 +143,19 @@ async function renderBooks(holder, { profile, diyaGlBaseUrl, formatDate }, books
       }),
     ),
   );
-  if (unread || !filed) {
+  if (unread) {
+    review.appendChild(
+      element(
+        "p",
+        { class: "hint", id: "companyBooksUnread" },
+        siteText(
+          "ch.books.unread-filed-book",
+          "The last accounts on the register could not be read as a DIYA-GL book, so the next year's book has no opening balances. The reason: {reason}",
+          { reason: unread },
+        ),
+      ),
+    );
+  } else if (!filed) {
     review.appendChild(
       element(
         "p",
@@ -143,7 +172,7 @@ async function renderBooks(holder, { profile, diyaGlBaseUrl, formatDate }, books
   if (next.differences.length > 0) {
     review.appendChild(element("p", { class: "hint" }, siteText("ch.books.differences", "What to check in the book:")));
     const list = element("ul", { id: "companyBooksDifferences" });
-    for (const difference of next.differences) list.appendChild(element("li", {}, difference.text));
+    for (const difference of next.differences) list.appendChild(element("li", {}, differenceText(difference, formatDate)));
     review.appendChild(list);
   }
   const actions = element("p", { class: "revision-downloads-actions", id: "companyBooksActions" });
@@ -191,7 +220,8 @@ function capitalForm(onCode) {
     "name": "companyBooksAuthCode",
     "type": "password",
     "autocomplete": "off",
-    "maxlength": "6",
+    "minlength": "6",
+    "maxlength": "8",
     "aria-describedby": "companyBooksAuthCode-hint",
   });
   const button = element(

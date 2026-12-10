@@ -17,6 +17,7 @@ describe("account settings", () => {
       previewFeatures: false,
       dueReminders: false,
       watchAlerts: false,
+      monthEndAlerts: false,
       language: "en",
     });
     expect(resolveAccountSettings(undefined)).toEqual({
@@ -25,6 +26,7 @@ describe("account settings", () => {
       previewFeatures: false,
       dueReminders: false,
       watchAlerts: false,
+      monthEndAlerts: false,
       language: "en",
     });
     expect(resolveAccountSettings({})).toEqual({
@@ -33,6 +35,7 @@ describe("account settings", () => {
       previewFeatures: false,
       dueReminders: false,
       watchAlerts: false,
+      monthEndAlerts: false,
       language: "en",
     });
   });
@@ -44,6 +47,7 @@ describe("account settings", () => {
       previewFeatures: false,
       dueReminders: false,
       watchAlerts: false,
+      monthEndAlerts: false,
       language: "en",
     });
     expect(resolveAccountSettings({ passGeneration: "no", other: true })).toEqual({
@@ -52,6 +56,7 @@ describe("account settings", () => {
       previewFeatures: false,
       dueReminders: false,
       watchAlerts: false,
+      monthEndAlerts: false,
       language: "en",
     });
     expect(resolveAccountSettings({ previewFeatures: true }).previewFeatures).toBe(true);

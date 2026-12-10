@@ -536,6 +536,68 @@ describe("paypalLinesFromStatementText with labels", () => {
     expect(fee).toMatchObject({ sourceJournalID: "purchases", accountMainID: FEE_ACCOUNT });
   });
 
+  it("never posts a payment out to the sales journal when a sales rule matches its description", () => {
+    const labels = { rule: [{ pattern: "Mobile Payment", sourceJournalID: "sales", accountMainID: "4002", taxCode: "OS" }] };
+    const text = statementText([
+      { date: "02/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: -7.0, id: "LBL0006" },
+    ]);
+
+    const { lines } = paypalLinesFromStatementText(text, { ...ACCOUNTS, labels });
+
+    const line = lines.find((entry) => entry.documentReference === "LBL0006");
+    expect(line).toMatchObject({ sourceJournalID: "purchases", accountMainID: PURCHASES_ACCOUNT, amount: 7 });
+  });
+
+  it("lists a payment out in unlabelled when the only rule matching it was written for money in", () => {
+    const labels = { rule: [{ pattern: "Mobile Payment", sourceJournalID: "sales", accountMainID: "4002" }] };
+    const text = statementText([
+      { date: "02/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: -7.0, id: "LBL0007" },
+    ]);
+
+    const { unlabelled } = paypalLinesFromStatementText(text, { ...ACCOUNTS, labels });
+
+    expect(unlabelled.map((record) => record.id)).toEqual(["LBL0007"]);
+  });
+
+  it("codes each direction by the rule written for it when two rules share a pattern", () => {
+    const labels = {
+      rule: [
+        { pattern: "Mobile Payment", sign: "in", sourceJournalID: "sales", accountMainID: "4002" },
+        { pattern: "Mobile Payment", sign: "out", sourceJournalID: "purchases", accountMainID: "5302" },
+      ],
+    };
+    const text = statementText([
+      { date: "02/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: 12.0, id: "LBL0008" },
+      { date: "03/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: -7.0, id: "LBL0009" },
+    ]);
+
+    const { lines, unlabelled } = paypalLinesFromStatementText(text, { ...ACCOUNTS, labels });
+
+    expect(lines.find((entry) => entry.documentReference === "LBL0008")).toMatchObject({ sourceJournalID: "sales", accountMainID: "4002" });
+    expect(lines.find((entry) => entry.documentReference === "LBL0009")).toMatchObject({
+      sourceJournalID: "purchases",
+      accountMainID: "5302",
+    });
+    expect(unlabelled).toEqual([]);
+  });
+
+  it("lets a rule's own sign carry its journal to the other direction", () => {
+    const labels = {
+      rule: [{ pattern: "Mobile Payment", sign: "out", sourceJournalID: "sales", accountMainID: "4002", documentType: "credit-note" }],
+    };
+    const text = statementText([
+      { date: "02/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: -7.0, id: "LBL0010" },
+    ]);
+
+    const { lines } = paypalLinesFromStatementText(text, { ...ACCOUNTS, labels });
+
+    expect(lines.find((entry) => entry.documentReference === "LBL0010")).toMatchObject({
+      sourceJournalID: "sales",
+      accountMainID: "4002",
+      documentType: "credit-note",
+    });
+  });
+
   it("behaves exactly as today when no labels are given", () => {
     const text = statementText([
       { date: "02/06/2026", description: "Donation Payment: Widget Donation Drive", status: "Completed", gross: 25.0, id: "LBL0005" },
@@ -815,5 +877,20 @@ describe("paypalLinesFromStatementText label rule fields", () => {
 
     expect(lines.some((line) => line.entryNumber === "PAYPAL-RULE0002")).toBe(false);
     expect(lines.find((line) => line.entryNumber === "PAYPAL-RULE0002-FEE")).toMatchObject({ amount: 29.3 });
+  });
+
+  it("still posts a payment out's gross line when a skipJournalLine rule written for money in matches it", () => {
+    const text = statementText([
+      { date: "06/06/2026", description: "Mobile Payment: A N Other", status: "Completed", gross: -7.0, id: "RULE0003" },
+    ]);
+    const walletLabels = { rule: [{ pattern: "Mobile Payment", skipJournalLine: true, walletBankCode: "DL" }] };
+
+    const { lines } = paypalLinesFromStatementText(text, { ...ACCOUNTS, labels: walletLabels });
+
+    expect(lines.find((line) => line.entryNumber === "PAYPAL-RULE0003")).toMatchObject({
+      sourceJournalID: "purchases",
+      accountMainID: PURCHASES_ACCOUNT,
+      amount: 7,
+    });
   });
 });

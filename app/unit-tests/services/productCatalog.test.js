@@ -323,7 +323,7 @@ describe("productCatalogHelper", () => {
     expect(activity.environments).toContain("prod");
   });
 
-  it("file-revised-accounts has no page, holds the two filed-accounts routes, is granted like the joint filing and is not listed on prod", () => {
+  it("file-revised-accounts has no page, holds the two filed-accounts routes, is granted like the joint filing and is listed on prod", () => {
     const catalog = parseCatalog(tomlText);
     const activity = catalog.activities.find((a) => a.id === "file-revised-accounts");
     expect(bundlesForActivity(catalog, "file-revised-accounts")).toEqual(
@@ -336,7 +336,7 @@ describe("productCatalogHelper", () => {
     expect(activity.display).toBe("never");
     expect(activity.tokenCost).toBe(0);
     expect(activity.metered).toBe(false);
-    expect(activity.environments).toEqual(["local", "test", "simulator", "proxy", "ci"]);
+    expect(activity.environments).toEqual(["local", "test", "simulator", "proxy", "ci", "prod"]);
   });
 
   it("file-confirmation-statement activity should be granted by resident-ltd and the bundles that include it, listed in ci and prod", () => {

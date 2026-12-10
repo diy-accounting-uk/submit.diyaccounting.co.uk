@@ -9,21 +9,6 @@ run-name: "record ${{ inputs.script }} video"
 # See the site-video-capture skill (.claude/skills/site-video-capture/SKILL.md) for the full
 # procedure — local iteration first, then this workflow for the real recording.
 
-concurrency:
-  # This workflow toggles Cognito native auth during recording, so same-environment runs must not
-  # overlap. They queue instead of cancelling: a cancelled capture is a lost recording, and the
-  # hold-native-auth action (see its own enable/disable steps below) keeps this workflow's toggle
-  # from racing deploy.yml or probe-test.yml over the same Cognito setting.
-  # GitHub keeps one pending run per group and drops an older pending one, so a caller that
-  # dispatches several captures waits for each to finish before dispatching the next
-  # (video-capture-on-deploy.yml does). Key the group on the environment being recorded, not the
-  # branch triggering it, so that workflow_dispatch calls targeting prod from any branch queue
-  # behind each other. When deployment-name is given, use it (often reused across branches for
-  # targeted re-records); otherwise resolve the effective environment from the explicit input or
-  # branch.
-  group: video-capture-${{ inputs.deployment-name || (inputs.environment-name && inputs.environment-name != '(auto)' && inputs.environment-name) || (github.ref == 'refs/heads/main' && 'prod' || 'ci') }}
-  cancel-in-progress: false
-
 on:
   workflow_dispatch:
     inputs:
@@ -132,17 +117,17 @@ jobs:
   params:
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Normalise params
         id: normalise
         shell: bash
         run: |
-          X='${{ inputs.script }}'; echo "script=${X:-tour}" | tee -a "$GITHUB_OUTPUT"
-          ENV_NAME='${{ inputs.environment-name }}'; [[ "$ENV_NAME" == "(auto)" ]] && ENV_NAME=""
+          X='${{ inputs.script }}'; SCRIPT="${X:-tour}"; echo "script=${SCRIPT}" | tee -a "$GITHUB_OUTPUT"
+          # A scene script that lists environments records only on one of them; (auto) takes the first.
+          ENV_NAME=$(node scripts/video-capture-environment.mjs --script "${SCRIPT}" --requested '${{ inputs.environment-name }}' --ref '${{ github.ref }}')
           echo "environment-name=${ENV_NAME}" | tee -a "$GITHUB_OUTPUT"
           GH_ENV="${ENV_NAME}"
-          if [ -z "$GH_ENV" ]; then
-            if [ "${{ github.ref }}" == "refs/heads/main" ]; then GH_ENV="prod"; else GH_ENV="ci"; fi
-          fi
           # A simulator capture runs on the runner with no deployment. It keeps the ci GitHub
           # environment for the AWS role that the narration's Polly calls need.
           if [ "$GH_ENV" == "simulator" ]; then GH_ENV="ci"; fi
@@ -260,10 +245,17 @@ jobs:
           aliasgroup1: http://.*:8099
           extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=classic --o:net.proto=IPv4
         options: --cap-add MKNOD --cap-add SYS_ADMIN
-    # This job rotates and purges the videoCapture lane's durable Cognito user, so two runs on
-    # that user queue rather than overlap.
     env:
       CAPTURE_ENVIRONMENT_NAME: ${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}
+    # One capture per environment at a time, keyed on the environment the params job resolved
+    # from the scene script (the names job passes it through). The group carries the lane name
+    # every job that rotates a lane user queues on. This job toggles Cognito native auth and
+    # rotates the videoCapture lane's durable Cognito user, so same-environment captures must not
+    # overlap. They queue instead of cancelling: a cancelled capture is a lost recording, and the
+    # hold-native-auth action keeps the toggle from racing deploy.yml or probe-test.yml. GitHub
+    # keeps one pending run per group and drops an older pending one, so a caller that dispatches
+    # several captures waits for each to finish before dispatching the next
+    # (video-capture-on-deploy.yml does).
     concurrency:
       group: behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture
       cancel-in-progress: false
@@ -293,7 +285,6 @@ jobs:
         run: |
           AUTH=$(node -p "require('./videos/${{ needs.params.outputs.script }}.json').auth")
           echo "auth=${AUTH}" | tee -a "$GITHUB_OUTPUT"
-          if [ "${AUTH}" = "user" ] && [ -z "${CAPTURE_ENVIRONMENT_NAME}" ]; then echo "Script ${{ needs.params.outputs.script }} signs in as a user and has no environment: dispatch with environment-name set (ci or prod)"; exit 1; fi
 
       - name: Assume the AWS actions and deploy roles (for native auth / test user)
         if: ${{ steps.script-auth.outputs.auth == 'user' && env.CAPTURE_ENVIRONMENT_NAME != 'simulator' }}
@@ -416,6 +407,10 @@ jobs:
     if: ${{ !cancelled() && needs.script-meta.result == 'success' && (needs.names.result == 'success' || needs.names.result == 'skipped') && needs.params.outputs.script == 'mcp-docker' }}
     runs-on: ubuntu-24.04
     environment: ${{ needs.params.outputs.github-environment }}
+    # Shares the capture job's group, so it too records one capture per environment at a time.
+    concurrency:
+      group: behaviour-test-user-${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}-videoCapture
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

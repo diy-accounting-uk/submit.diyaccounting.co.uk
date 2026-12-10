@@ -122,9 +122,19 @@ export async function callSubmitApi(session, path, { method = "GET", body, heade
   }
   const responseBody = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(responseBody?.message || `${path} failed with HTTP ${response.status}`);
+    throw submitApiError(path, response.status, responseBody);
   }
   return responseBody;
+}
+
+// The API's own message, and the submission it names (a refused filing names the earlier one still
+// with Companies House), so an assistant can tell the user which filing it is.
+function submitApiError(path, status, responseBody) {
+  const message = responseBody?.message || `${path} failed with HTTP ${status}`;
+  const submissionNumber = typeof responseBody?.submissionNumber === "string" ? responseBody.submissionNumber : undefined;
+  const error = new Error(submissionNumber ? `${message} Submission number: ${submissionNumber}.` : message);
+  if (submissionNumber) error.submissionNumber = submissionNumber;
+  return error;
 }
 
 export const HMRC_SERVICES = ["vat", "itsa", "agent"];

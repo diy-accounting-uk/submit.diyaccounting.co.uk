@@ -66,6 +66,12 @@ public class McpNames {
     public String mcpHmrcGrantCallbackUrlPath;
     public boolean mcpHmrcGrantLambdaJwtAuthorizer;
     public boolean mcpHmrcGrantLambdaCustomAuthorizer;
+    public String sourceConsentIngestLambdaHandler;
+    public String sourceConsentIngestLambdaFunctionName;
+    public String sourceConsentIngestLambdaArn;
+    public String sourceConsentIngestProvisionedConcurrencyLambdaAliasArn;
+    public String sourceConsentLambdaUrlPath;
+    public String sourceConsentItemUrlPath;
 
     public McpNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
         this.mcpOauthBlobKeySecretName = "%s/submit/mcp/oauth-blob-key".formatted(props.envName);
@@ -163,5 +169,21 @@ public class McpNames {
         this.mcpHmrcGrantIngestLambdaArn = "%s-%s".formatted(root.appLambdaArnPrefix, mcpHmrcGrantLambdaHandlerDashed);
         this.mcpHmrcGrantIngestProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.mcpHmrcGrantIngestLambdaArn, root.provisionedConcurrencyAliasName);
+
+        // Connected sources: the signed-in settings page lists (GET), connects (PUT) and removes (DELETE)
+        // the Stripe or PayPal credential that the hosted connect_source and pull_source read
+        this.sourceConsentLambdaUrlPath = "/api/v1/sources";
+        this.sourceConsentItemUrlPath = "/api/v1/sources/{source}";
+        var sourceConsentLambdaHandlerName = "sourceConsent.ingestHandler";
+        var sourceConsentLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(sourceConsentLambdaHandlerName);
+        this.sourceConsentIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, sourceConsentLambdaHandlerDashed);
+        this.sourceConsentIngestLambdaHandler =
+                "%s/mcp/%s".formatted(root.appLambdaHandlerPrefix, sourceConsentLambdaHandlerName);
+        this.sourceConsentIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, sourceConsentLambdaHandlerDashed);
+        this.sourceConsentIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.sourceConsentIngestLambdaArn, root.provisionedConcurrencyAliasName);
     }
 }

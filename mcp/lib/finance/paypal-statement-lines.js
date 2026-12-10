@@ -557,7 +557,8 @@ function feeLine({ record, fee, currency }, { feeAccountMainID, taxCode }) {
  * "Void of ..." row still excludes (PayPal's own unambiguous label) but
  * every "Other: ..." row posts, since nothing here can then tell a real
  * movement from a release that merely shares its amount. A label rule
- * matching a postable record's own description sets its sourceJournalID,
+ * matching a postable record's own description, and written for the
+ * record's direction (see ruleSign in labels.js), sets its sourceJournalID,
  * accountMainID, taxCode and, when the rule carries one, documentType in
  * place of the default sales/purchases account above; a rule with
  * skipJournalLine set posts no sales or purchases gross line at all, for a
@@ -587,7 +588,7 @@ export function paypalLinesFromStatementText(
   const lines = [];
   for (const posting of postableRecords(text, statementText)) {
     const { record, gross } = posting;
-    const rule = matchLabel(record.description, labels);
+    const rule = matchLabel(record.description, labels, { sign: gross >= 0 ? "in" : "out" });
     if (labels && !rule) {
       unlabelled.push(record);
     }
@@ -690,7 +691,7 @@ export function paypalWalletLinesFromStatementText(text, { walletAccountMainID, 
   const lines = [];
   for (const { record, gross, fee } of postableRecords(text, statementText)) {
     if (releasesHold(record, records)) continue;
-    const rule = matchLabel(record.description, labels);
+    const rule = matchLabel(record.description, labels, { sign: gross >= 0 ? "in" : "out" });
     if (gross >= 0) {
       lines.push(
         walletLine({

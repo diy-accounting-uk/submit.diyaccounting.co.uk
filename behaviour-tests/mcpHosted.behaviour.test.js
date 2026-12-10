@@ -321,7 +321,7 @@ test("a chat client connects, signs in, refreshes, lists the hosted tools and de
       await client.close();
     }
   } finally {
-    const removed = await fetch(siteUrl(`api/v1/books/${bookId}`), {
+    const removed = await fetch(siteUrl(`api/v1/books/${bookId}?confirm=early`), {
       method: "DELETE",
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -337,6 +337,7 @@ const BOOK_TOOLS_PROVED = [
   "lines",
   "chart",
   "book",
+  "pack",
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
   "prepare_company_tax_return",
@@ -345,10 +346,12 @@ const BOOK_TOOLS_PROVED = [
   "book_format",
   "upload_book_link",
   "download_book_link",
+  "open_book_link",
   "add_sale_line",
   "change_line",
   "remove_line",
   "undo_book_change",
+  "import_statement",
   "roll_forward",
   "new_book",
   "new_book_from_register",
@@ -410,6 +413,8 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(report.bookChecks.summary).toBeDefined();
       const trialBalance = await answerOf("trial_balance");
       expect(trialBalance.totals.debit).toBe(trialBalance.totals.credit);
+      const reportAtDay = await answerOf("report", { asAt: "2025-09-30" });
+      expect(reportAtDay.report.asAt.date).toBe("2025-09-30");
       const checks = await answerOf("checks");
       expect(checks.checks.every((check) => ["pass", "warn", "fail"].includes(check.verdict))).toBe(true);
       const lines = await answerOf("lines", { journal: "sales", groupBy: "detailComment", top: 3 });
@@ -419,6 +424,9 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(chart.product).toBe("ltd");
       expect(chart.accounts.length).toBeGreaterThan(0);
       expect(JSON.stringify(await answerOf("book"))).toContain("ltd");
+      const insurerPack = await answerOf("pack", { name: "insurer" });
+      expect(insurerPack.pack).toBe("insurer");
+      expect(insurerPack.wageRoll).toBeDefined();
 
       /* ****************************** */
       /*  THE FORM LINKS                 */
@@ -442,7 +450,7 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       const help = await answerOf("find_help", { query: "How do I submit a VAT return?" });
       expect(help.matches[0].url).toMatch(/^https:\/\//);
       const format = await answerOf("book_format");
-      expect(format.files.map((file) => file.name)).toEqual(["book.toml", "lines.jsonl"]);
+      expect(format.files.map((file) => file.name)).toEqual(["book.toml", "lines.jsonl", "documents/", ".diya-gl-history/"]);
 
       /* ********************************** */
       /*  THE UPLOAD AND DOWNLOAD LINKS      */
@@ -452,6 +460,9 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(new URL(upload.uploadLink).pathname).toBe("/records.html");
       const download = await answerOf("download_book_link", { format: "zip" });
       expect(new URL(download.downloadLink).searchParams.get("bookId")).toBe(bookId);
+      const linked = await answerOf("open_book_link");
+      expect(new URL(linked.url).pathname).toMatch(/^\/api\/v1\/book-links\//);
+      expect(new URL(linked.openUrl).searchParams.get("book")).toBe(linked.url);
 
       /* ************************************************************ */
       /*  A LINE ADDED, CHANGED AND REMOVED, EACH A VERSION; AN UNDO    */
@@ -463,11 +474,19 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(added.movedFigures.length).toBeGreaterThan(0);
       const changed = await answerOf("change_line", { entryNumber: SALE.entryNumber, amount: 1250 });
       expect(changed).toMatchObject({ previousVersion: added.version, lineCount: added.lineCount });
-      const removed = await answerOf("remove_line", { entryNumber: SALE.entryNumber });
-      expect(removed).toMatchObject({ previousVersion: changed.version, lineCount: added.lineCount - 1 });
+      const removed = await answerOf("remove_line", { entryNumber: SALE.entryNumber, reason: "Sale entered twice" });
+      expect(removed).toMatchObject({ previousVersion: changed.version, lineCount: added.lineCount + 1 });
       const undone = await answerOf("undo_book_change");
       expect(undone).toMatchObject({ bookId, restoredVersion: removed.previousVersion, previousVersion: removed.version });
       expect(undone.lineCount).toBe(added.lineCount);
+      const statement = "Date,Description,Amount,Balance\n10/03/2026,Acme Ltd,500.00,1500.00\n12/03/2026,Fuel,-40.00,1460.00\n";
+      const imported = await answerOf("import_statement", {
+        bankAccountID: "1200",
+        base64: Buffer.from(statement).toString("base64"),
+        fileName: "march.csv",
+      });
+      expect(imported).toMatchObject({ format: "csv", accepted: true, lineCount: undone.lineCount + 2 });
+      expect(imported.importLogEntry).toMatchObject({ fileName: "march.csv", rowCount: 2, accepted: true });
 
       /* ******************************************************** */
       /*  NEW DIYA-GL BOOKS: NEXT YEAR, AN EMPTY ONE, THE REGISTER   */
@@ -486,13 +505,13 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
       expect(fromRegister.version).toBe(1);
       expect(typeof fromRegister.fromFiledAccounts).toBe("boolean");
 
-      expect([...called].sort()).toEqual([...BOOK_TOOLS_PROVED].sort());
+      expect([...new Set(called)].sort()).toEqual([...BOOK_TOOLS_PROVED].sort());
     } finally {
       await client.close();
     }
   } finally {
     for (const id of [bookId, ...startedBookIds]) {
-      const removed = await fetch(siteUrl(`api/v1/books/${id}`), {
+      const removed = await fetch(siteUrl(`api/v1/books/${id}?confirm=early`), {
         method: "DELETE",
         headers: { Authorization: `Bearer ${accessToken}` },
       });
@@ -518,6 +537,10 @@ async function siteIdToken(browser) {
     await context.close();
   }
 }
+
+// A filing call answers either a new submission number or, while an earlier filing of the same
+// accounts is with Companies House, a refusal that names that earlier submission.
+const EARLIER_FILING_REFUSAL = /An earlier filing of this is with Companies House\. .* Submission number: ([0-9A-Z]{6})\./;
 
 test("a chat client files revised micro-entity accounts through the hosted connector with the codes typed on its link", async ({
   page,
@@ -558,7 +581,7 @@ test("a chat client files revised micro-entity accounts through the hosted conne
   expect(redeemed.ok, `pass redeem answered HTTP ${redeemed.status}`).toBe(true);
 
   /* ***************************************************************** */
-  /*  THE CODES ON THEIR LINK, THEN THE REVISED FILING AND ONE POLL     */
+  /*  THE CODES ON THEIR LINK, THEN THE REVISED FILING AND ITS OUTCOME  */
   /* ***************************************************************** */
 
   const { companyNumber, companyName } = companiesHouseLookupFixture(envFilePath);
@@ -568,41 +591,93 @@ test("a chat client files revised micro-entity accounts through the hosted conne
   const client = new Client({ name: "mcp-hosted-behaviour-test", version: "1.0.0" });
   await client.connect(transport);
   try {
-    const codes = await client.callTool({ name: "request_companies_house_codes", arguments: { kind: "accounts", companyNumber } });
-    expect(codes.isError, JSON.stringify(codes.content)).toBeFalsy();
-    expect(codes.structuredContent.entryId).toBeTruthy();
+    const fileWithCodesTyped = async () => {
+      const codes = await client.callTool({ name: "request_companies_house_codes", arguments: { kind: "accounts", companyNumber } });
+      expect(codes.isError, JSON.stringify(codes.content)).toBeFalsy();
+      expect(codes.structuredContent.entryId).toBeTruthy();
 
-    await page.goto(new URL(codes.structuredContent.url, baseUrl).toString());
-    // The simulator checks the authentication code its register holds; the other lanes file with their own.
-    await page.locator("#companyAuthCode").fill(isCompaniesHouseSimulatorLane(envFilePath) ? COMPANY_AUTHENTICATION_CODE : "AB12CD");
-    await page.locator("#saveCodesBtn").click();
-    await expect(page.locator("#codesDoneView")).toBeVisible();
+      await page.goto(new URL(codes.structuredContent.url, baseUrl).toString());
+      // The simulator checks the authentication code its register holds; the other lanes file with their own.
+      await page.locator("#companyAuthCode").fill(isCompaniesHouseSimulatorLane(envFilePath) ? COMPANY_AUTHENTICATION_CODE : "AB12CD");
+      await page.locator("#saveCodesBtn").click();
+      await expect(page.locator("#codesDoneView")).toBeVisible();
 
-    const filed = await client.callTool({
-      name: "submit_micro_entity_accounts_sandbox",
-      arguments: {
-        companyNumber,
-        companyName,
-        periodStart: REVISED_ACCOUNTS_CASE.periodStart,
-        periodEnd: REVISED_ACCOUNTS_CASE.periodEnd,
-        balanceSheet: REVISED_ACCOUNTS_CASE.balanceSheet,
-        averageEmployees: REVISED_ACCOUNTS_CASE.averageEmployees,
-        director: REVISED_ACCOUNTS_CASE.director,
-        statementsAccepted: REVISED_ACCOUNTS_CASE.statementsAccepted,
-        goingConcernBasis: REVISED_ACCOUNTS_CASE.goingConcernBasis,
-        revision: REVISED_ACCOUNTS_CASE.revision,
-        codesEntryId: codes.structuredContent.entryId,
-      },
+      return client.callTool({
+        name: "submit_micro_entity_accounts_sandbox",
+        arguments: {
+          companyNumber,
+          companyName,
+          periodStart: REVISED_ACCOUNTS_CASE.periodStart,
+          periodEnd: REVISED_ACCOUNTS_CASE.periodEnd,
+          balanceSheet: REVISED_ACCOUNTS_CASE.balanceSheet,
+          averageEmployees: REVISED_ACCOUNTS_CASE.averageEmployees,
+          director: REVISED_ACCOUNTS_CASE.director,
+          statementsAccepted: REVISED_ACCOUNTS_CASE.statementsAccepted,
+          goingConcernBasis: REVISED_ACCOUNTS_CASE.goingConcernBasis,
+          revision: REVISED_ACCOUNTS_CASE.revision,
+          codesEntryId: codes.structuredContent.entryId,
+        },
+      });
+    };
+
+    const filed = await fileWithCodesTyped();
+    const refusal = filed.isError ? JSON.stringify(filed.content).match(EARLIER_FILING_REFUSAL) : null;
+
+    if (refusal) {
+      await test.step("The filing is refused while an earlier filing of the same accounts is with Companies House", async () => {
+        const listed = await fetch(siteUrl("api/v1/hmrc/receipt"), { headers: { Authorization: `Bearer ${accessToken}` } });
+        const listedBody = await listed.json();
+        expect(listed.status, JSON.stringify(listedBody)).toBe(200);
+        expect(listedBody.filingsInProgress).toEqual(
+          expect.arrayContaining([expect.objectContaining({ submissionNumber: refusal[1], kind: "accounts", status: "pending" })]),
+        );
+      });
+      return;
+    }
+
+    await test.step("The filing is made, and one poll answers its status", async () => {
+      expect(filed.isError, JSON.stringify(filed.content)).toBeFalsy();
+      const { submissionNumber } = filed.structuredContent;
+      expect(submissionNumber).toMatch(/^[0-9A-Z]{6}$/);
+      const polled = await client.callTool({ name: "poll_submission", arguments: { kind: "accounts", submissionNumber } });
+      expect(polled.isError, JSON.stringify(polled.content)).toBeFalsy();
+      expect(["PENDING", "ACCEPT", "REJECT"]).toContain(polled.structuredContent.statusCode);
     });
-    expect(filed.isError, JSON.stringify(filed.content)).toBeFalsy();
-    expect(filed.structuredContent.submissionNumber).toBeTruthy();
+  } finally {
+    await client.close();
+  }
+});
 
-    const polled = await client.callTool({
-      name: "poll_submission",
-      arguments: { kind: "accounts", submissionNumber: filed.structuredContent.submissionNumber },
-    });
-    expect(polled.isError, JSON.stringify(polled.content)).toBeFalsy();
-    expect(polled.structuredContent.statusCode).toBeTruthy();
+test("a chat client reads a company's filed accounts and starts its next DIYA-GL book from them through the hosted connector", async ({
+  page,
+}) => {
+  test.skip(testAuthProvider !== "cognito-native", "the sign-in needs the Cognito Hosted UI with a native test user");
+  test.skip((envFilePath ?? "").includes(".env.prod"), "prod's hosted connector does not offer the Companies House book tools");
+  addOnPageLogging(page);
+
+  const { mcpUrl, tokenUrl, clientId, pkce, state } = await discoverRegisterAndConsent(page);
+  const accessToken = await signInAndRefresh(page, { tokenUrl, clientId, pkce, state });
+
+  const { companyNumber } = companiesHouseLookupFixture(envFilePath);
+  const transport = new StreamableHTTPClientTransport(new URL(mcpUrl), {
+    requestInit: { headers: { Authorization: `Bearer ${accessToken}` } },
+  });
+  const client = new Client({ name: "mcp-hosted-behaviour-test", version: "1.0.0" });
+  await client.connect(transport);
+  try {
+    const listed = await client.callTool({ name: "get_filed_accounts", arguments: { companyNumber } });
+    expect(listed.isError, JSON.stringify(listed.content)).toBeFalsy();
+    const filedAccounts = listed.structuredContent.filedAccounts;
+    expect(filedAccounts.length, JSON.stringify(listed.structuredContent)).toBeGreaterThan(0);
+
+    const started = await client.callTool({ name: "new_book_from_companies_house", arguments: { companyNumber } });
+    expect(started.isError, JSON.stringify(started.content)).toBeFalsy();
+    expect(started.structuredContent.companyNumber).toBe(companyNumber);
+    expect(started.structuredContent.bookLink).toMatch(/^https:\/\/[^#]*diya-gl\.co\.uk\/[^#]+#book=/);
+    expect(started.structuredContent).toHaveProperty("differences");
+    if (filedAccounts[0].ixbrl && !filedAccounts[0].paperFiled) {
+      expect(started.structuredContent.fromFiledAccounts, JSON.stringify(started.structuredContent)).toBeTruthy();
+    }
   } finally {
     await client.close();
   }

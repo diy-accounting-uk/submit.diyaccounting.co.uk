@@ -289,11 +289,19 @@ const SCENES = [
   full: `videos/${WITH_WALKTHROUGH.id}/${s.scene}.webp`,
 }));
 
-async function serveWalkthroughManifest(page) {
+// The same walkthrough with its second scene held as text only: its picture repeated the first
+// scene's, so it has no thumbnail and opens the first scene's full image.
+const SCENES_WITH_TEXT_ONLY = SCENES.map((s, index) => {
+  if (index !== 1) return s;
+  const { thumb: _thumb, ...rest } = s;
+  return { ...rest, instruction: "Do the second thing.", full: SCENES[0].full };
+});
+
+async function serveWalkthroughManifest(page, scenes = SCENES) {
   await serveRealSite(page);
   const videos = MANIFEST.videos.map((v) => {
     const { walkthrough: _ignored, ...rest } = v;
-    return v.id === WITH_WALKTHROUGH.id ? { ...rest, walkthrough: SCENES } : rest;
+    return v.id === WITH_WALKTHROUGH.id ? { ...rest, walkthrough: scenes } : rest;
   });
   await page.route("**/videos/publish.json", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...MANIFEST, videos }) }),
@@ -331,6 +339,31 @@ test.describe("walkthrough under a video", () => {
     await twistie.locator("summary").click();
     await expect.poll(() => thumbRequests.length).toBe(3);
     await expect(twistie.locator(".walkthrough-thumb img[loading='lazy']")).toHaveCount(3);
+  });
+
+  test("a scene whose picture repeated the scene before it lists its text with no thumbnail, between its neighbours", async ({ page }) => {
+    await serveWalkthroughManifest(page, SCENES_WITH_TEXT_ONLY);
+    await page.goto(AREA_URL, { waitUntil: "domcontentloaded" });
+    const twistie = page.locator(`section#${WITH_WALKTHROUGH.id} details.walkthrough`);
+    await expect(twistie.locator("summary")).toHaveText(/Walkthrough: 3 steps/);
+    await twistie.locator("summary").click();
+    await expect(twistie.locator(".walkthrough-item")).toHaveCount(3);
+    await expect(twistie.locator(".walkthrough-headline")).toHaveText(SCENES.map((s) => s.headline));
+    const textOnly = page.locator(`#${WITH_WALKTHROUGH.id}-two`);
+    await expect(textOnly.locator(".walkthrough-caption")).toHaveText(SCENES[1].caption);
+    await expect(textOnly.locator(".walkthrough-thumb")).toHaveCount(0);
+    await expect(textOnly.locator("img")).toHaveCount(0);
+    await expect(textOnly.locator(".walkthrough-share")).toBeVisible();
+    await expect(twistie.locator(".walkthrough-thumb img")).toHaveCount(2);
+
+    await page.locator(`#${WITH_WALKTHROUGH.id}-one .walkthrough-thumb`).click();
+    const overlay = page.locator("dialog.walkthrough-overlay");
+    await page.keyboard.press("ArrowRight");
+    await expect(overlay.locator("h2")).toHaveText(SCENES[1].headline);
+    await expect(overlay.locator(".walkthrough-overlay-caption")).toHaveText(SCENES[1].caption);
+    await expect(overlay.locator("img")).toHaveAttribute("src", SCENES[0].full);
+    await page.keyboard.press("ArrowRight");
+    await expect(overlay.locator("h2")).toHaveText(SCENES[2].headline);
   });
 
   test("a video with no walkthrough data has no twistie", async ({ page }) => {

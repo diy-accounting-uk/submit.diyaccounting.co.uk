@@ -334,10 +334,24 @@ function incomeTaxPeriodOf(receipt) {
   return {};
 }
 
+// The period filed accounts cover: the duration context in the filed iXBRL that ends last, since a
+// prior-year comparative context ends before the current one.
+function filedAccountsPeriodOf(receipt) {
+  if (typeof receipt?.filedDocument !== "string") return {};
+  const durations = [
+    ...receipt.filedDocument.matchAll(
+      /<xbrli:startDate>(\d{4}-\d{2}-\d{2})<\/xbrli:startDate>\s*<xbrli:endDate>(\d{4}-\d{2}-\d{2})<\/xbrli:endDate>/g,
+    ),
+  ];
+  const latest = durations.reduce((last, match) => (!last || match[2] > last[2] ? match : last), undefined);
+  return latest ? { periodStart: latest[1], periodEnd: latest[2] } : {};
+}
+
 function filedCompanyAndPeriod(receipt) {
   const boxes = receipt?.filed?.boxes;
   const request = receipt?.formRequest;
   const incomeTax = incomeTaxPeriodOf(receipt);
+  const accounts = filedAccountsPeriodOf(receipt);
   return {
     companyNumber: receipt?.companyNumber ?? request?.companyNumber ?? request?.company?.companyNumber ?? boxes?.[2] ?? undefined,
     companyName: receipt?.companyName ?? request?.companyName ?? request?.company?.companyName ?? undefined,
@@ -347,9 +361,16 @@ function filedCompanyAndPeriod(receipt) {
       boxes?.[30] ??
       receipt?.receiptPeriod?.start ??
       incomeTax.periodStart ??
+      accounts.periodStart ??
       undefined,
     periodEnd:
-      request?.periodEnd ?? request?.values?.periodEnd ?? boxes?.[35] ?? receipt?.receiptPeriod?.end ?? incomeTax.periodEnd ?? undefined,
+      request?.periodEnd ??
+      request?.values?.periodEnd ??
+      boxes?.[35] ??
+      receipt?.receiptPeriod?.end ??
+      incomeTax.periodEnd ??
+      accounts.periodEnd ??
+      undefined,
   };
 }
 
@@ -425,6 +446,7 @@ export async function listUserReceipts(userSub, clientId) {
           clientId: item.clientId || null,
           kind: item.receipt?.kind || null,
           receiptKind: receiptKindOf(item.receipt),
+          vrn: item.receipt?.vrn || null,
           jointFilingId: item.receipt?.jointFilingId || null,
           longPeriod: item.receipt?.longPeriod || null,
           amended: item.receipt?.amended === true,

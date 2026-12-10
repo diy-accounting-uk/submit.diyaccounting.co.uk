@@ -6,6 +6,7 @@
 package co.uk.diyaccounting.submit.stacks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
@@ -54,17 +55,19 @@ class DiyaGlStackTest {
     }
 
     @Test
-    void stackWiresSixApiLambdas() {
+    void stackWiresEightApiLambdas() {
         DiyaGlStack stack = synthDiyaGlStack();
         Template template = Template.fromStack(stack);
 
-        template.resourceCountIs("AWS::Lambda::Function", 6);
+        template.resourceCountIs("AWS::Lambda::Function", 8);
         for (String functionName : List.of(
                 stack.diyaGlListGetLambdaProps.ingestFunctionName(),
                 stack.diyaGlVersionGetLambdaProps.ingestFunctionName(),
                 stack.diyaGlPutLambdaProps.ingestFunctionName(),
                 stack.diyaGlDeleteLambdaProps.ingestFunctionName(),
                 stack.diyaGlDownloadGetLambdaProps.ingestFunctionName(),
+                stack.diyaGlLinkPostLambdaProps.ingestFunctionName(),
+                stack.diyaGlBookLinkGetLambdaProps.ingestFunctionName(),
                 stack.practiceClientBookMovePostLambdaProps.ingestFunctionName())) {
             template.hasResourceProperties(
                     "AWS::Lambda::Function", Match.objectLike(Map.of("FunctionName", functionName)));
@@ -372,7 +375,60 @@ class DiyaGlStackTest {
         DiyaGlStack stack = synthDiyaGlStack(false);
         Template template = Template.fromStack(stack);
 
-        template.resourceCountIs("AWS::Lambda::Function", 6);
+        template.resourceCountIs("AWS::Lambda::Function", 8);
+    }
+
+    @Test
+    void theBookLinkRoutesAreTheSignedLinkBehindTheBooksAuthoriserAndTheOpenLinkWithNone() {
+        DiyaGlStack stack = synthDiyaGlStack();
+
+        assertEquals(
+                List.of("/api/v1/books/{bookId}/versions/{version}/link", "/api/v1/book-links/{token}"),
+                stack.bookLinkLambdaFunctionProps.stream()
+                        .map(AbstractApiLambdaProps::urlPath)
+                        .toList());
+        assertTrue(stack.diyaGlLinkPostLambdaProps.booksJwtAuthorizer());
+        assertTrue(stack.diyaGlLinkPostLambdaProps.optionsPreflightRoute());
+        var openLink = stack.diyaGlBookLinkGetLambdaProps;
+        assertFalse(openLink.booksJwtAuthorizer() || openLink.jwtAuthorizer() || openLink.customAuthorizer());
+        assertFalse(openLink.optionsPreflightRoute());
+        assertTrue(stack.lambdaFunctionProps.stream().noneMatch(stack.bookLinkLambdaFunctionProps::contains));
+    }
+
+    @Test
+    void theBookLinkFunctionsReadTheSealKeyAndKnowBothSitesAndOnlyTheOpenLinkReadsTheZips() {
+        DiyaGlStack stack = synthDiyaGlStack();
+        Template template = Template.fromStack(stack);
+
+        for (String functionName : List.of(
+                stack.diyaGlLinkPostLambdaProps.ingestFunctionName(),
+                stack.diyaGlBookLinkGetLambdaProps.ingestFunctionName())) {
+            template.hasResourceProperties(
+                    "AWS::Lambda::Function",
+                    Match.objectLike(Map.of(
+                            "FunctionName",
+                            functionName,
+                            "Environment",
+                            Match.objectLike(Map.of(
+                                    "Variables",
+                                    Match.objectLike(Map.of(
+                                            "MCP_OAUTH_BLOB_KEY_SECRET_ARN",
+                                            Match.anyValue(),
+                                            "DIY_SUBMIT_BASE_URL",
+                                            SubmitSharedNames.forDocs().publicBaseUrl,
+                                            "DIYA_GL_BASE_URL",
+                                            "https://ci.diya-gl.co.uk/")))))));
+        }
+        var linkStatements = iamStatementsForFunction(template, stack.diyaGlLinkPostLambdaProps.ingestFunctionName());
+        assertTrue(linkStatements.stream()
+                .filter(statement -> actionsOf(statement).contains("s3:GetObject"))
+                .allMatch(statement -> String.valueOf(statement.get("Resource")).contains("metadata.json")));
+        var openStatements =
+                iamStatementsForFunction(template, stack.diyaGlBookLinkGetLambdaProps.ingestFunctionName());
+        assertTrue(openStatements.stream()
+                .noneMatch(statement -> actionsOf(statement).contains("s3:PutObject")));
+        assertTrue(openStatements.stream()
+                .noneMatch(statement -> actionsOf(statement).contains("dynamodb:GetItem")));
     }
 
     @Test

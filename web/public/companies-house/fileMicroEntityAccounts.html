@@ -65,8 +65,29 @@
               spellcheck="false"
             />
           </div>
+          <div id="replacesFiledGroup" class="form-group" hidden>
+            <div class="choice">
+              <input
+                type="checkbox"
+                id="replacesFiledAccounts"
+                name="replacesFiledAccounts"
+                aria-describedby="replacesFiledAccounts-hint"
+              /><label for="replacesFiledAccounts">These accounts replace accounts already filed</label>
+            </div>
+            <p id="replacesFiledAccounts-hint" class="hint">
+              Choose the accounts to revise from those Companies House holds, however they were filed.
+            </p>
+          </div>
           <button type="submit" id="companyLookupBtn" class="btn">Look up company</button>
         </form>
+      </div>
+
+      <!-- The accounts on the register, to choose the set a revision replaces -->
+      <div id="registerView" class="form-container" style="display: none">
+        <h2>Which accounts do these revise?</h2>
+        <p>Company <strong id="registerCompanyName"></strong> (<span id="registerCompanyNumber"></span>).</p>
+        <div id="registerSets"></div>
+        <p><a href="#" id="registerBackLink">Change company</a></p>
       </div>
 
       <!-- Balance sheet form view -->
@@ -87,6 +108,7 @@
             <h3>The revision</h3>
             <p>A revision corrects what was wrong with the original accounts, and what has to change because of it, and nothing else.</p>
             <p>The directors must deliver the revised accounts to Companies House within 28 days of approving them.</p>
+            <div id="revisionRegisterNote" class="outcome form-group" role="note" hidden></div>
             <div class="form-group">
               <label for="revisionOriginalDate">Date the original accounts were approved</label>
               <input type="date" id="revisionOriginalDate" name="revisionOriginalDate" readonly />
@@ -1467,6 +1489,7 @@ In accordance with your instructions, we have compiled these unaudited financial
     <script type="module" src="../lib/prior-year-fill.js"></script>
     <script type="module" src="../lib/accounts-line-detail.js"></script>
     <script type="module" src="../lib/accounts-page-fields.js"></script>
+    <script src="../lib/stacked-table.js"></script>
     <script src="../lib/guard-once.js"></script>
     <script src="fileMicroEntityAccounts.page.js"></script>
   </body>

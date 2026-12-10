@@ -14,7 +14,6 @@ describe("what the catalogue lists in each environment", () => {
     "diya-gl-storage",
     "self-employed",
     "vat-assist-check",
-    "file-revised-accounts",
     "file-psc-verification-statement",
     "vat-payment",
     "self-employed-account",
@@ -24,7 +23,7 @@ describe("what the catalogue lists in each environment", () => {
     expect(isActivityListedInEnvironment(activity(id), "prod")).toBe(false);
   });
 
-  test.each(["file-company-tax-return", "file-company-tax-return-with-accounts", "due-list", "company-reports"])(
+  test.each(["file-company-tax-return", "file-company-tax-return-with-accounts", "file-revised-accounts", "due-list", "company-reports"])(
     "%s is listed in ci and in prod",
     (id) => {
       expect(isActivityListedInEnvironment(activity(id), "ci")).toBe(true);

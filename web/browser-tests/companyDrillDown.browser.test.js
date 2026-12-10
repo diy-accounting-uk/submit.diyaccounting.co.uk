@@ -508,6 +508,37 @@ test.describe("Company lookup drill-down", () => {
     expect(apiRequests.some((request) => request.endsWith("/filing-data"))).toBe(true);
   });
 
+  test("last accounts the books cannot read give the reason, the dates read as dates, and the code field takes the simulator's code", async ({
+    page,
+  }) => {
+    const input = microInputFromTestServiceCase(
+      JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts/fixtures/companies-house-test-service-cases.json"), "utf8")).find(
+        (testCase) => testCase.name === "micro-entity-accounts",
+      ),
+    );
+    const withoutPriorYear = buildMicroEntityAccounts({
+      ...input,
+      companyNumber: "00000001",
+      companyName: COMPANY.name,
+      periodStart: `${EARLIER_YEAR}-05-01`,
+      periodEnd: `${PREVIOUS_YEAR}-04-30`,
+      balanceSheet: { current: input.balanceSheet.current },
+    });
+    await serveSite(page, { bundles: [], submitEnv: "DIYA_GL_BASE_URL=https://ci.diya-gl.co.uk/\n", filedDocument: withoutPriorYear });
+    await page.goto(`${BASE}/companies-house/company/00000001`, { waitUntil: "networkidle" });
+    const books = page.locator("#companyBooks");
+    await expect(books.locator("#companyBooksStartNextYear")).toBeVisible({ timeout: 30000 });
+    await expect(books.locator("#companyBooksUnread")).toHaveText(
+      "The last accounts on the register could not be read as a DIYA-GL book, so the next year's book has no opening balances. The reason: This file has no prior-year balance sheet; both years are needed unless the company is new.",
+    );
+    await expect(books).not.toContainText("no iXBRL document");
+    const differences = books.locator("#companyBooksDifferences");
+    await expect(differences).toContainText(`The register holds accounts to 30 April ${PREVIOUS_YEAR}`);
+    await expect(differences).not.toContainText(/\d{4}-\d{2}-\d{2}/);
+    await page.fill("#companyBooksAuthCode", "SIMCS01");
+    await expect(page.locator("#companyBooksAuthCode")).toHaveValue("SIMCS01");
+  });
+
   test("an account with the default bundle alone is told which bundle files the accounts and the statement", async ({ page }) => {
     const apiRequests = [];
     await serveSite(page, { bundles: [], apiRequests });
@@ -548,12 +579,14 @@ test.describe("Company lookup drill-down", () => {
     expect(apiRequests.some((request) => request.endsWith("/filed-accounts"))).toBe(false);
   });
 
-  test("on prod, where the revision activity is not offered, the accounts come from the filing history", async ({ page }) => {
+  test("on prod, the accounts list reads the filed accounts where the account holds the revision activity", async ({ page }) => {
     const apiRequests = [];
     await serveSite(page, { environmentName: "prod", bundles: ["resident-ltd"], apiRequests });
-    await page.goto(`${BASE}/companies-house/company/00000001/accounts`, { waitUntil: "networkidle" });
-    await expect(page.locator("#drillView")).toContainText("Micro entity", { timeout: 15000 });
-    expect(apiRequests.some((request) => request.endsWith("/filed-accounts"))).toBe(false);
+    await page.goto(`${BASE}/companies-house/company/00000001/accounts/${PREVIOUS_YEAR}-04-30/SIMTX00000001AA2098`, {
+      waitUntil: "networkidle",
+    });
+    await expect(page.locator("#drillView")).toContainText("Held by Companies House", { timeout: 15000 });
+    expect(apiRequests.some((request) => request.endsWith("/filed-accounts"))).toBe(true);
   });
 
   test("the Welsh accounting records card says in Welsh that a statement date after today cannot be read", async ({ page }) => {

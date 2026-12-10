@@ -8,6 +8,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { CT600_FILES, CT600_NOT_FILED } from "@app/services/ct600Scope.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 
@@ -229,7 +230,7 @@ test.describe("guide.html", () => {
     const rendered = page.locator('#guideJourneys[data-rendered="true"]');
     await expect(rendered).toBeAttached();
     await expect(rendered.locator("details.guide-journey").first()).toBeVisible();
-    const groups = await rendered.locator("section.guide-group").count();
+    const groups = await rendered.locator("section.guide-group:not(#company-tax-return-scope)").count();
     expect(await rendered.locator("nav.guide-jump-nav").count()).toBe(groups);
 
     const jump = page.locator('nav.guide-jump-nav a[href="#view-penalties"]');
@@ -245,7 +246,99 @@ test.describe("guide.html", () => {
     await expect(page.locator("#view-return-step-3")).toBeInViewport();
   });
 
-  test("the revised accounts journey shows where revised accounts are offered and not on prod", async ({ page }) => {
+  test("the Company Tax Return scope section stays after the journeys render, and its link lands on both lists", async ({ page }) => {
+    await serveRealSite(page);
+    await page.goto("http://localhost:3000/guide.html#company-tax-return-scope", { waitUntil: "load" });
+    await expect(page.locator('#guideJourneys[data-rendered="true"]')).toBeAttached();
+    const scope = page.locator("#guideJourneys > section#company-tax-return-scope");
+    await expect(scope).toBeVisible();
+    await expect(scope.locator("h2")).toBeInViewport();
+    await expect(scope.locator("h2")).toHaveText("Which Company Tax Returns Submit files");
+    const lists = scope.locator("ul");
+    await expect(lists).toHaveCount(2);
+    await expect(lists.nth(0).locator("li")).toHaveCount(CT600_FILES.length);
+    await expect(lists.nth(1).locator("li")).toHaveCount(CT600_NOT_FILED.length);
+    await expect(lists.nth(1).locator("li").first()).toHaveText(CT600_NOT_FILED[0].text);
+    await expect(page.locator("#guideJourneys > section.guide-group").last()).toHaveId("company-tax-return-scope");
+    await expect(page.locator("details.guide-journey").first()).toBeAttached();
+  });
+
+  test("each group heading names one group, and the revised accounts journey sits in the Companies House group with the other accounts", async ({
+    page,
+  }) => {
+    await serveRealSite(page);
+    for (const environmentName of ["ci", "prod"]) {
+      await page.unroute("**/submit.environment-name.txt");
+      await page.route("**/submit.environment-name.txt", (route) =>
+        route.fulfill({ status: 200, contentType: "text/plain", body: environmentName }),
+      );
+      await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
+      const headings = (await page.locator("section.guide-group > h2").allTextContents()).map((text) => text.trim());
+      expect(headings.length, environmentName).toBeGreaterThan(1);
+      expect(new Set(headings).size, `${environmentName}: ${headings.join(" | ")}`).toBe(headings.length);
+      const amendGroup = page.locator("section.guide-group", { has: page.locator("details#amend-company-accounts") });
+      await expect(amendGroup.locator("> h2")).toHaveText("Companies House");
+      await expect(amendGroup.locator("details#file-micro-entity-accounts")).toHaveCount(1);
+    }
+  });
+
+  test("the company DIYA-GL book journey follows the company lookup, on prod too", async ({ page }) => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_ROOT, "videos/publish.json"), "utf8"));
+    const books = manifest.videos.find((video) => video.id === "start-company-books");
+    await serveRealSite(page);
+    await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
+    const journey = page.locator("details.guide-journey#start-company-books");
+    await expect(journey).toBeAttached();
+    expect(await page.locator("details#company-lookup + details").getAttribute("id")).toBe("start-company-books");
+    await expect(journey.locator("summary")).toContainText("How to start a company's DIYA-GL book from Companies House");
+    await journey.locator("summary").click();
+    await expect(journey.locator("li.guide-step")).toHaveCount(books.walkthrough.length);
+    await expect(journey.locator(".guide-caption").first()).toHaveText(books.walkthrough[0].instruction);
+
+    await page.route("**/submit.environment-name.txt", (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "prod" }));
+    await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
+    await expect(page.locator("details#company-lookup")).toBeAttached();
+    await expect(page.locator("details#start-company-books")).toBeAttached();
+  });
+
+  test("a step whose picture repeated the step before it shows its instruction with no picture, between its neighbours", async ({
+    page,
+  }) => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_ROOT, "videos/publish.json"), "utf8"));
+    const video = manifest.videos.find((candidate) => candidate.id === "view-penalties");
+    const walkthrough = video.walkthrough.map((scene, index) => {
+      if (index !== 1) return scene;
+      const { thumb: _thumb, thumbWidth: _width, thumbHeight: _height, ...rest } = scene;
+      return {
+        ...rest,
+        full: video.walkthrough[0].full,
+        fullWidth: video.walkthrough[0].fullWidth,
+        fullHeight: video.walkthrough[0].fullHeight,
+      };
+    });
+    const served = {
+      ...manifest,
+      videos: manifest.videos.map((candidate) => (candidate === video ? { ...video, walkthrough } : candidate)),
+    };
+    await serveRealSite(page);
+    await page.route("**/videos/publish.json", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(served) }),
+    );
+    await page.goto("http://localhost:3000/guide.html#view-penalties", { waitUntil: "load" });
+    const journey = page.locator("details.guide-journey#view-penalties");
+    await expect(journey).toHaveAttribute("open", "");
+    const steps = journey.locator("li.guide-step");
+    await expect(steps).toHaveCount(walkthrough.length);
+    await expect(journey.locator(".guide-step-title")).toHaveText(walkthrough.map((scene) => scene.headline));
+    const textOnly = steps.nth(1);
+    await expect(textOnly.locator(".guide-caption")).toHaveText(walkthrough[1].instruction ?? walkthrough[1].caption);
+    await expect(textOnly.locator("img")).toHaveCount(0);
+    await expect(textOnly.locator(".guide-thumb")).toHaveCount(0);
+    await expect(steps.nth(0).locator("img")).toHaveCount(1);
+    await expect(steps.nth(2).locator("img")).toHaveCount(1);
+  });
+
+  test("the revised accounts journey shows where revised accounts are offered, prod included", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
     const journey = page.locator("details.guide-journey#amend-company-accounts");
@@ -256,6 +349,6 @@ test.describe("guide.html", () => {
     await page.route("**/submit.environment-name.txt", (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "prod" }));
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
     await expect(page.locator("details#file-small-company-accounts")).toBeAttached();
-    await expect(page.locator("details#amend-company-accounts")).toHaveCount(0);
+    await expect(page.locator("details#amend-company-accounts")).toHaveCount(1);
   });
 });

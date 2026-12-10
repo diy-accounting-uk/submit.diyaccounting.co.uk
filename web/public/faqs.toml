@@ -525,7 +525,7 @@ activity = "file-revised-accounts"
 category = "submission"
 question = "How do I correct accounts I have filed with Companies House?"
 answer = """
-Open the accepted accounts filing from your [receipts](hmrc/receipt/receipts.html) and choose **Amend**. The form opens filled with the accounts you filed, under the banner "You are revising the accounts filed at Companies House".
+Open the accepted accounts filing from your [receipts](hmrc/receipt/receipts.html) and choose **Amend**. The form opens filled with the accounts you filed, under the banner "You are revising the accounts filed at Companies House". Submit reads the accounts that Companies House holds, so accounts filed another way can be the starting point.
 
 Correct what was wrong, and anything that changes because of it. Then say what was wrong with the original accounts and what the revised accounts change. Companies House prints both texts in the revised accounts. The new approval date must be on or after the date of the original approval.
 
@@ -534,6 +534,25 @@ The directors must deliver the revised accounts within 28 days of approving them
 An accepted revision costs one token, as an accounts filing does. You can revise micro-entity, dormant and small company accounts, each from its own accepted filing.
 """
 keywords = ["companies house", "revised accounts", "amend accounts", "correct accounts", "mistake", "section 454", "micro-entity", "dormant"]
+priority = 31
+
+[[faq]]
+id = "start-company-books"
+activity = "start-company-books"
+category = "submission"
+question = "Can I start my company's records from what Companies House holds?"
+answer = """
+Yes. Look up the company in **Company Lookup**. Under **Accounts**, **Accounting records in DIYA-GL** makes the company's DIYA-GL book for its next year: one business's sales, purchases and bank lines for a year.
+
+The book takes from the register the company's name, number and registered office, its directors, and the next year's dates. The last filed accounts give the opening balances when Companies House holds them as an iXBRL document. Accounts held as a PDF give no figures, so you type the opening balances.
+
+With the company authentication code, the book also takes the shareholders and the share capital. The code is optional, is sent for that one request and is not kept.
+
+You add what the filed accounts do not hold: each total split into its accounts, each bank account apart, the VAT and PAYE balances, a director's loan, the fixed assets one by one, and the year's own invoices and bank lines.
+
+Open the book in the DIYA-GL app, or download it as a spreadsheet package. Nothing is filed with Companies House, and Submit stores nothing: the book is made in your browser.
+"""
+keywords = ["companies house", "DIYA-GL", "new book", "start records", "opening balances", "register", "authentication code", "spreadsheet package"]
 priority = 31
 
 [[faq]]
