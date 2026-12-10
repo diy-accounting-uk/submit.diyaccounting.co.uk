@@ -30,7 +30,7 @@ Answers that define the set (operator, 2026-12-08):
 
 ## Status
 
-Defined 2026-12-08; grown by GAP17, GAP18, LOOK1, LOOK2, COST5b, COST7f and CT36 on 2026-12-09; boarded on `NEXT.md` with labels on 2026-12-09 (operator); approved 2026-12-09 (`/collab-loop crystal`). In the push phase: every spreadsheets row is on PR #241 (`claude/crystal-set`, head 37f58d86a), and the Excel sweep opened all 1306 package workbooks clean (private cae684e); every submit row is merged and gated on anvil's `claude/anvil-integrate-u3-rg19-ci` (9e8656780), where anvil reverts RG19's submit part and COST7f (operator, 2026-12-10).
+On prod (2026-12-10). Spreadsheets: PR #241 merged as 8e76f7bed (00:41Z); diya-gl 1.2.114 published by `publish-diya-gl.yml` run 48448210093 on main 2a1cdfca0 after the `excel-sweep` status (1306 workbooks clean, private cae684e). Submit: PR #935 merged as 42ca648af (07:22Z); prod deploy run 48494975781; prod runs prod-42ca648. The ci proofs passed on ci-set1 and ci-set2, and the prod proofs passed: 54 hosted tools, equal to `hostedToolNames('prod')`; AA18's FAQ, availability and Amend; AA34's link and the routes of AA23 and AA29; GAP17's and GAP18's fills with nothing filed. Left, each a `NEXT.md` row: RG22's prod proof (the operator's), COST5b's proof (2026-12-11), DSF3's destroy of a ci set, CT36's third screenshot, OWB1 with `verify-snapshot`, and the look wave (AA17, AA33, LOOK2). Parked to the next set by the operator (2026-12-10): RG19's Submit part and COST7f. AA20 and AA35 are ready in `PLAN_AMENDED_ACCOUNTS.md`; AA12 waits for the XML team.
 
 ## The goal
 

@@ -5,7 +5,7 @@
 
 A customer files amended (revised) accounts for a micro-entity, a small company and a dormant company on prod. Every channel that files original accounts files the revision. Every publication point says so. Companies House has approved what it must approve. The GOV.UK page "Find software for filing company accounts" shows Yes in its "Amended accounts" column for DIY Accounting Submit. Two book features serve the same customer. From the amend journey, the customer downloads the filed accounts as a DIYA-GL book or as a spreadsheet package. Submit also builds a new set of books for a company's next period from what Companies House holds. Facts checked 2026-11-12.
 
-**Status**: AA17, AA18, AA21, AA24 and AA32 to AA34 are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). AA12, AA20 and AA35 stay here (section 5.3): crystal leaves them out. OAA3 and OAA5 are done: the operator said "Go" on both videos on 2026-12-09. Briefs are section 5.2. The copy at `../private.diyaccounting.co.uk/strategy/PLAN_AMENDED_ACCOUNTS.md` is the earlier draft; this file is current.
+**Status**: AA18, AA21, AA24, AA32 and AA34 are on prod with wave set crystal (PR #935, prod-42ca648, 2026-12-10): revised accounts and the new books are launched. AA17 and AA33 are on `NEXT.md` with their look-wave remainder (the frames and the public flip). AA20 and AA35, the spreadsheets copy, are ready and not boarded; AA12 waits for the XML team (section 5.3). OAA3 and OAA5 are done: the operator said "Go" on both videos on 2026-12-09. Briefs are section 5.2. The copy at `../private.diyaccounting.co.uk/strategy/PLAN_AMENDED_ACCOUNTS.md` is the earlier draft; this file is current.
 
 ## Operator assertions (verbatim, 2026-11-12)
 
@@ -585,7 +585,7 @@ Each brief stands alone. Line numbers drift, so each names its anchor text.
 
 #### AA17. Guide, screenshots and video
 
-- **Remainder.** The recording is on crystal W1 (3c844ba8e): uploaded unlisted as https://youtu.be/gCmj9WnSNIY, with its id and chapters in `web/public/videos/publish.json`; OAA3 said go on 2026-12-09. Left, in crystal's look wave: `npm run video:walkthrough -- --id amend-company-accounts`, then `AWS_PROFILE=diya-submit-prod npm run video:embed-check`.
+- **Remainder.** The recording is on crystal W1 (3c844ba8e): uploaded unlisted as https://youtu.be/gCmj9WnSNIY, with its id and chapters in `web/public/videos/publish.json`; OAA3 said go on 2026-12-09. Left, in the look wave that crystal moved to the next set: `npm run video:walkthrough -- --id amend-company-accounts`, then `AWS_PROFILE=diya-submit-prod npm run video:embed-check`, then the public flip.
 - **Scene script.** Create `videos/amend-company-accounts.json` on the pattern of `videos/file-company-tax-return-with-accounts.json`: `environments` is `["simulator"]`; `pages` lists the micro-entity form and `web/public/companies-house/filings.html`. The scenes: the receipt, Amend, the corrected figure, the two texts, the preview with the revision page, the accepted result, the receipts list. It records on the simulator and never on prod. The scripts for original accounts list `["ci"]`; this journey needs an accepted receipt, which only the simulator gives without a person. When AA28 is on `main` before the recording, one scene shows the download actions and the corrected book on the books card.
 - **Guide.** In `web/public/guide.page.js`, add `{ video: "amend-company-accounts" }` after `{ video: "file-small-company-accounts" }`. The guide shows a journey only where its activity is listed. Give the video the activity `file-revised-accounts` in `web/public/videos/publish.json`.
 - **Record and upload.** Follow the `site-video-capture` skill to record. Follow the `video-publish` skill to check and upload the recording unlisted. Stop there. The public flip is AA18's, after OAA3.
@@ -777,17 +777,17 @@ Source of each task: the operator, 2026-11-12 and 2026-11-21. Owner is Claude Co
 | Label | Class | State | Waits on | Unblocks | Repository |
 | --- | --- | --- | --- | --- | --- |
 | AA12 | machine-only | blocked | the XML team's review of 000096 to 000099 | nothing | submit |
-| AA17 | machine-only | in flight (crystal W1: video unlisted; the look wave left) | nothing | nothing | submit |
+| AA17 | machine-only | ready (video unlisted; the look wave left) | nothing | nothing | submit |
 | OAA3 | human-driven | done 2026-12-09 ("Go") | nothing | AA18 | none |
-| AA18 | machine-only | in flight (crystal W4) | nothing | AA20, AA21 | submit |
-| AA20 | machine-only | blocked | AA18 | nothing | spreadsheets |
-| AA21 | machine-only | in flight (crystal W4) | AA18 | nothing | submit |
-| AA24 | machine-only | in flight (crystal W1) | nothing | nothing | submit |
-| AA32 | machine-only | in flight (crystal W1) | nothing | nothing | submit |
-| AA33 | machine-only | in flight (crystal W1: video unlisted) | nothing | AA34 | submit |
+| AA18 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | AA20, AA21 | submit |
+| AA20 | machine-only | ready | nothing | nothing | spreadsheets |
+| AA21 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |
+| AA24 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |
+| AA32 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |
+| AA33 | machine-only | ready (video unlisted; the look wave and the public flip left) | nothing | nothing | submit |
 | OAA5 | human-driven | done 2026-12-09 ("Go") | nothing | AA34 | none |
-| AA34 | machine-only | in flight (crystal W4) | AA33 on `main` | AA35 | submit |
-| AA35 | machine-only | blocked | AA34 | nothing | spreadsheets |
+| AA34 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | AA35 | submit |
+| AA35 | machine-only | ready | nothing | nothing | spreadsheets |
 
 - AA18 and AA34: the session runs each launch when its preconditions hold.
 - The book's side of a revision (a filing that revises an earlier one, the filed figures, corrections inside a revised period or a prior period adjustment) is `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_STANDARDS_PART_II_THIS_TIME_ITS_STANDARD.md` PII19 and PII20; AA20 and AA35 stay copy only.

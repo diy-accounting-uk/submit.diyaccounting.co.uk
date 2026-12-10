@@ -17,7 +17,7 @@
 
 ## Status
 
-Defined 2026-12-01. RG3, the design, is done (the RG3 design section below). Its other tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The RG3 design section below closed its review loop at round 3 with four defect fixes applied (2026-12-09); the RG8 design section is clean at its round 2. RG3b and RG8 build from them.
+Defined 2026-12-01. RG3, the design, is done (the RG3 design section below). Its other tasks landed with wave set crystal: the engine halves in diya-gl 1.2.114 (spreadsheets PR #241), the Submit halves on prod (PR #935, prod-42ca648, 2026-12-10). Open: RG19's Submit part, parked by the operator to the next set (2026-12-10), and RG22's prod proof from the operator's own account; both are on `NEXT.md`. Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The RG3 design section below closed its review loop at round 3 with four defect fixes applied (2026-12-09); the RG8 design section is clean at its round 2. RG3b and RG8 build from them.
 
 ## The goal
 

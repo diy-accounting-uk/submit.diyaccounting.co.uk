@@ -13,7 +13,7 @@
 
 ## Status
 
-Defined 2026-12-07. Its tasks are on `NEXT.md` in wave set crystal (`WAVE_SET_CRYSTAL.md`, boarded 2026-12-09). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The WI3 and WI4 design sections below are clean at their review round 3 (2026-12-09); WI3 and WI4 build from them.
+Defined 2026-12-07. WI0 to WI14 landed with wave set crystal (spreadsheets PR #241, diya-gl 1.2.114 released by `publish-diya-gl.yml` run 48448210093 after a clean `excel-sweep`; submit PR #935; private 6f28ae3, 2e0cba1). Open: OWB1 and the `verify-snapshot` proof, one `NEXT.md` row (OWB1). Reviewed by `/plan-review-loop` on 2026-12-09: clean at round 3. The WI3 and WI4 design sections below are clean at their review round 3 (2026-12-09); WI3 and WI4 build from them.
 
 ## Why the issues come back
 

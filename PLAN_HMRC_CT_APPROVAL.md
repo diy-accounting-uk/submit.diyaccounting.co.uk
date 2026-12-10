@@ -23,7 +23,7 @@ The rows below are this plan's open work, the recognition track, boarded on `NEX
 |---|---|---|---|---|
 | CT35 | One record of the specifications and the customers' obligations at `main`'s head, with no requirement open (condition 1) | 1, and 2 in private | Opus | — |
 | CT34 | Every kind of return that the product files goes through ETS, from the script and from the page, with the rejections and a DATA_REQUEST; `ETS_RECORD.md` (condition 2) | ~6 | Sonnet | — |
-| CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3) | ~8 | Sonnet | CT38 on prod (crystal W1) |
+| CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3) | ~8 | Sonnet | — |
 | CT37 | One record of our own tests and of ETS on the release commit; `RELEASE_RECORD_<date>.md` (conditions 2 and 3) | 0, and 1 in private | Sonnet | CT34, CT35, CT36 |
 | OCT7 | The operator confirms to SDST that the product is ready and asks for the pack; every sentence has its evidence | 0 | Opus (email draft) | CT37 |
 | CT25 | Run every scenario in the pack on the test service it names; one checklist row per scenario (C69) | ~3 | Sonnet | SDST's pack, which follows OCT7 |
@@ -90,7 +90,7 @@ CT34 to CT37, OCT7, CT25 and CT26 are rows on `NEXT.md` (operator, 2026-11-30); 
 | --- | --- | --- | --- | --- | --- |
 | CT34 | machine-only | done | nothing | CT37 | submit, private |
 | CT35 | machine-only | done | nothing | CT37 | private, submit |
-| CT36 | machine-only | blocked | CT38 on prod (crystal W1) | CT37 | submit, private |
+| CT36 | machine-only | ready (CT38 on prod, prod-42ca648) | nothing | CT37 | submit, private |
 | CT37 | machine-only | blocked | CT36 | OCT7 | private |
 | OCT7 | machine-ask (draft), operator sends | blocked | CT37 | CT25 (through SDST's pack) | private |
 | CT25 | machine-only | blocked | SDST's pack, which follows OCT7 | CT26 | submit, private |
@@ -140,7 +140,7 @@ flowchart LR
     end
 ```
 
-- CT34, CT35: landed; CT36: blocked by CT38 on prod (crystal W1)
+- CT34, CT35: landed; CT36: ready (CT38 on prod, prod-42ca648)
 - CT37: blocked by CT36 (the release commit)
 - OCT7: blocked by CT37
 - CT25: blocked by SDST's pack, which follows OCT7; CT26 by CT25
