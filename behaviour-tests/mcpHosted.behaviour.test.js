@@ -321,7 +321,7 @@ test("a chat client connects, signs in, refreshes, lists the hosted tools and de
       await client.close();
     }
   } finally {
-    const removed = await fetch(siteUrl(`api/v1/books/${bookId}`), {
+    const removed = await fetch(siteUrl(`api/v1/books/${bookId}?confirm=early`), {
       method: "DELETE",
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -511,7 +511,7 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
     }
   } finally {
     for (const id of [bookId, ...startedBookIds]) {
-      const removed = await fetch(siteUrl(`api/v1/books/${id}`), {
+      const removed = await fetch(siteUrl(`api/v1/books/${id}?confirm=early`), {
         method: "DELETE",
         headers: { Authorization: `Bearer ${accessToken}` },
       });

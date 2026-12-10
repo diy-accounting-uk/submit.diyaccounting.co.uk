@@ -200,7 +200,7 @@ test("create, read latest, 412 on a stale ETag, then delete a book from the diya
 
     const deleted = await page.evaluate(
       async ({ apiBaseUrl, bookId, idToken }) => {
-        const response = await fetch(`${apiBaseUrl}/${bookId}`, {
+        const response = await fetch(`${apiBaseUrl}/${bookId}?confirm=early`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${idToken}` },
         });
