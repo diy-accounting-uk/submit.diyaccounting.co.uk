@@ -267,6 +267,25 @@ describe("submit-tools", () => {
       await expect(listVatObligations(session, { vrn: VRN })).rejects.toThrow("Invalid VAT registration number format");
     });
 
+    it("names the submission the API's refusal names, beside its message", async () => {
+      const mockFetch = vi.fn().mockResolvedValueOnce(
+        jsonResponse(409, {
+          message:
+            "An earlier filing of this is with Companies House. Wait for its result, then try again if you need to. Nothing more has been sent.",
+          code: "COMPANIES_HOUSE_FILING_IN_PROGRESS",
+          submissionNumber: "00006W",
+        }),
+      );
+      vi.stubGlobal("fetch", mockFetch);
+
+      const refused = await submitMicroEntityAccounts(session, { ...ACCOUNTS_PARAMS, codesEntryId: "entry-1" }).catch((error) => error);
+
+      expect(refused.message).toBe(
+        "An earlier filing of this is with Companies House. Wait for its result, then try again if you need to. Nothing more has been sent. Submission number: 00006W.",
+      );
+      expect(refused.submissionNumber).toBe("00006W");
+    });
+
     it("polls a 202 to completion, carrying x-request-id and dropping x-initial-request", async () => {
       vi.useFakeTimers();
       const mockFetch = vi
@@ -1312,6 +1331,42 @@ describe("submit-tools", () => {
 
       expect(Object.keys(body).filter((field) => !(field in TOOLS[name].inputSchema))).toEqual([]);
     });
+  });
+
+  describe("the presenter a connector filing and its poll use", () => {
+    const OWN_PRESENTER = { id: "60000001", code: "ownpresentercode" };
+
+    it("files accounts and a confirmation statement with no own presenter, even when one is passed", async () => {
+      const mockFetch = vi.fn().mockResolvedValue(jsonResponse(200, SUBMIT_MICRO_ENTITY_ACCOUNTS_RESPONSE));
+      vi.stubGlobal("fetch", mockFetch);
+
+      await submitMicroEntityAccounts(session, { ...ACCOUNTS_PARAMS, codesEntryId: "entry-1", ownPresenter: OWN_PRESENTER });
+      await submitConfirmationStatement(session, {
+        ...CONFIRMATION_STATEMENT_PARAMS,
+        codesEntryId: "entry-1",
+        ownPresenter: OWN_PRESENTER,
+      });
+
+      for (const [, init] of mockFetch.mock.calls) {
+        expect(JSON.parse(init.body)).not.toHaveProperty("ownPresenter");
+        expect(init.headers).not.toHaveProperty("X-Presenter-Id");
+        expect(init.headers).not.toHaveProperty("X-Presenter-Code");
+      }
+    });
+
+    it.each(["accounts", "confirmation-statement"])(
+      "polls a %s filing with no presenter headers, so the route asks under our presenter",
+      async (kind) => {
+        const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, POLL_ACCOUNTS_SUBMISSION_PENDING_RESPONSE));
+        vi.stubGlobal("fetch", mockFetch);
+
+        await pollSubmission(session, { kind, submissionNumber: "000001", ownPresenter: OWN_PRESENTER });
+
+        const [, init] = mockFetch.mock.calls[0];
+        expect(init.headers).not.toHaveProperty("X-Presenter-Id");
+        expect(init.headers).not.toHaveProperty("X-Presenter-Code");
+      },
+    );
   });
 
   describe("poll_submission for accounts", () => {

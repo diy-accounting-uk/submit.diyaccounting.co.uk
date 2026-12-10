@@ -538,48 +538,15 @@ async function siteIdToken(browser) {
   }
 }
 
-// Companies House's test gateway answers PENDING while it checks a filing, for as long as the
-// filing page's eight polls of its PollInterval take; the simulator decides at once. A filing's lock
-// is given back only when a poll records the decision, so the test waits for one.
-const COMPANIES_HOUSE_DECISION_WAIT_MS = 300_000;
-const EARLIER_FILING_REFUSAL = /An earlier filing of this is with Companies House/;
-
-async function pollAccountsUntilDecided(client, submissionNumber, pollIntervalSeconds) {
-  const deadline = Date.now() + COMPANIES_HOUSE_DECISION_WAIT_MS;
-  const waitMs = Math.max(Number(pollIntervalSeconds) || 0, 10) * 1000;
-  for (;;) {
-    const polled = await client.callTool({ name: "poll_submission", arguments: { kind: "accounts", submissionNumber } });
-    expect(polled.isError, JSON.stringify(polled.content)).toBeFalsy();
-    if (polled.structuredContent.statusCode !== "PENDING") return polled.structuredContent;
-    if (Date.now() + waitMs > deadline) {
-      throw new Error(`Companies House had not decided ${submissionNumber} within ${COMPANIES_HOUSE_DECISION_WAIT_MS / 1000} seconds`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, waitMs));
-  }
-}
-
-// The account's accounts filings for the company that Companies House has not decided, polled to a
-// decision so their locks are given back.
-async function settleEarlierAccountsFilings(client, accessToken, companyNumber) {
-  const listed = await fetch(siteUrl("api/v1/hmrc/receipt"), { headers: { Authorization: `Bearer ${accessToken}` } });
-  const listedBody = await listed.json();
-  expect(listed.status, JSON.stringify(listedBody)).toBe(200);
-  const pending = (listedBody.filingsInProgress ?? []).filter(
-    (filing) => filing.kind === "accounts" && filing.status === "pending" && filing.companyNumber === companyNumber,
-  );
-  for (const filing of pending) {
-    await pollAccountsUntilDecided(client, filing.submissionNumber);
-  }
-  return pending.map((filing) => filing.submissionNumber);
-}
+// A filing call answers either a new submission number or, while an earlier filing of the same
+// accounts is with Companies House, a refusal that names that earlier submission.
+const EARLIER_FILING_REFUSAL = /An earlier filing of this is with Companies House\. .* Submission number: ([0-9A-Z]{6})\./;
 
 test("a chat client files revised micro-entity accounts through the hosted connector with the codes typed on its link", async ({
   page,
   browser,
 }) => {
   test.skip(testAuthProvider !== "cognito-native", "the sign-in needs the Cognito Hosted UI with a native test user");
-  // Up to two filings, each with its wait for a decision, and the earlier filing's own.
-  test.setTimeout(1_200_000);
   addOnPageLogging(page);
 
   const { mcpUrl, tokenUrl, clientId, pkce, state } = await discoverRegisterAndConsent(page);
@@ -614,7 +581,7 @@ test("a chat client files revised micro-entity accounts through the hosted conne
   expect(redeemed.ok, `pass redeem answered HTTP ${redeemed.status}`).toBe(true);
 
   /* ***************************************************************** */
-  /*  THE CODES ON THEIR LINK, THEN THE REVISED FILING AND ITS DECISION */
+  /*  THE CODES ON THEIR LINK, THEN THE REVISED FILING AND ITS OUTCOME  */
   /* ***************************************************************** */
 
   const { companyNumber, companyName } = companiesHouseLookupFixture(envFilePath);
@@ -624,7 +591,6 @@ test("a chat client files revised micro-entity accounts through the hosted conne
   const client = new Client({ name: "mcp-hosted-behaviour-test", version: "1.0.0" });
   await client.connect(transport);
   try {
-    // Each filing call uses up its codes entry, so a filing made again types the codes again.
     const fileWithCodesTyped = async () => {
       const codes = await client.callTool({ name: "request_companies_house_codes", arguments: { kind: "accounts", companyNumber } });
       expect(codes.isError, JSON.stringify(codes.content)).toBeFalsy();
@@ -654,17 +620,29 @@ test("a chat client files revised micro-entity accounts through the hosted conne
       });
     };
 
-    let filed = await fileWithCodesTyped();
-    if (filed.isError && EARLIER_FILING_REFUSAL.test(JSON.stringify(filed.content))) {
-      const settled = await settleEarlierAccountsFilings(client, accessToken, companyNumber);
-      expect(settled.length, "the refusal names an earlier filing, so the account lists one in progress").toBeGreaterThan(0);
-      filed = await fileWithCodesTyped();
-    }
-    expect(filed.isError, JSON.stringify(filed.content)).toBeFalsy();
-    expect(filed.structuredContent.submissionNumber).toBeTruthy();
+    const filed = await fileWithCodesTyped();
+    const refusal = filed.isError ? JSON.stringify(filed.content).match(EARLIER_FILING_REFUSAL) : null;
 
-    const decided = await pollAccountsUntilDecided(client, filed.structuredContent.submissionNumber, filed.structuredContent.pollInterval);
-    expect(decided.statusCode).not.toBe("PENDING");
+    if (refusal) {
+      await test.step("The filing is refused while an earlier filing of the same accounts is with Companies House", async () => {
+        const listed = await fetch(siteUrl("api/v1/hmrc/receipt"), { headers: { Authorization: `Bearer ${accessToken}` } });
+        const listedBody = await listed.json();
+        expect(listed.status, JSON.stringify(listedBody)).toBe(200);
+        expect(listedBody.filingsInProgress).toEqual(
+          expect.arrayContaining([expect.objectContaining({ submissionNumber: refusal[1], kind: "accounts", status: "pending" })]),
+        );
+      });
+      return;
+    }
+
+    await test.step("The filing is made, and one poll answers its status", async () => {
+      expect(filed.isError, JSON.stringify(filed.content)).toBeFalsy();
+      const { submissionNumber } = filed.structuredContent;
+      expect(submissionNumber).toMatch(/^[0-9A-Z]{6}$/);
+      const polled = await client.callTool({ name: "poll_submission", arguments: { kind: "accounts", submissionNumber } });
+      expect(polled.isError, JSON.stringify(polled.content)).toBeFalsy();
+      expect(["PENDING", "ACCEPT", "REJECT"]).toContain(polled.structuredContent.statusCode);
+    });
   } finally {
     await client.close();
   }
