@@ -68,6 +68,35 @@ class EcrStackTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"eu-west-2", "us-east-1"})
+    @SuppressWarnings("unchecked")
+    void theRepositoryLetsTheAccountsFunctionsInItsRegionPullImages(String region) {
+        Map<String, Map<String, Object>> repositories = synthEcrStack(region).findResources("AWS::ECR::Repository");
+        Map<String, Object> properties =
+                (Map<String, Object>) repositories.values().iterator().next().get("Properties");
+        JsonNode statements =
+                JSON.valueToTree(properties.get("RepositoryPolicyText")).get("Statement");
+
+        assertEquals(1, statements.size());
+        JsonNode statement = statements.get(0);
+        assertEquals(EcrStack.LAMBDA_IMAGE_PULL_SID, statement.get("Sid").asText());
+        assertEquals("Allow", statement.get("Effect").asText());
+        assertEquals(
+                "lambda.amazonaws.com",
+                statement.get("Principal").get("Service").asText());
+        List<String> actions = new ArrayList<>();
+        statement.get("Action").forEach(action -> actions.add(action.asText()));
+        assertEquals(List.of("ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"), actions);
+        assertEquals(
+                "arn:aws:lambda:" + region + ":111111111111:function:*",
+                statement
+                        .get("Condition")
+                        .get("StringLike")
+                        .get("aws:sourceArn")
+                        .asText());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"eu-west-2", "us-east-1"})
     void untaggedImagesExpireAfterOneDay(String region) throws Exception {
         JsonNode rule = ruleWithPriority(lifecycleRules(synthEcrStack(region)), 1);
 
