@@ -3,7 +3,7 @@
 
 # PLAN: more donations per download, larger donations, and a Resident Pro way to download
 
-Status: v1, written 2026-12-11; in the `plan-review-loop` skill. Its tasks go on `NEXT.md` from the clean version. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity).
+Status: reviewed 2026-12-11 (three rounds); DON1 to DON6 are rows on `NEXT.md`, DON6 as DON6a, DON6b and DON6c. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity).
 
 ## Operator assertions (verbatim)
 
@@ -51,9 +51,9 @@ Today the Stripe Payment Links are £10, £20, £45 and Any amount (preset £15,
 Do:
 
 1. In `scripts/stripe-spreadsheets-setup.js`, make the prices £12, £24 and £45, and add an Any amount price with preset £24 and minimum £5. The script finds an existing custom price by `custom_unit_amount.enabled` alone (line 115) and an existing link by its label (line 138), so it would reuse the £15 one: match the custom price on its preset and minimum too, and give its link a new label (`custom-24`). Run it in the test sandbox (`acct_1SyN31FdFHdRoTOj`), then live (a Stripe write: the operator's yes first).
-2. Rename the keys `amount10` and `amount20` to `amount12` and `amount24` everywhere they are read or written: the setup script (lines 162 to 190), `web/spreadsheets.diyaccounting.co.uk/donate-links.toml` (`[ci]` and `[prod]`), `PLACEHOLDERS`, `DONATE_AMOUNTS` and `DIYA_GL_DONATE_LINK` (`links.amount10`) in `scripts/build-donate-page.mjs`, the template's buttons, and `web/browser-tests/spreadsheets-download-generate.browser.test.js` lines 240 and 241.
+2. Rename the keys `amount10` and `amount20` to `amount12` and `amount24` everywhere they are read or written: the setup script (lines 162 to 190), `web/spreadsheets.diyaccounting.co.uk/donate-links.toml` (`[ci]` and `[prod]`), `PLACEHOLDERS`, `DONATE_AMOUNTS` (with its `amount` and `label`) and `DIYA_GL_DONATE_LINK` (`links.amount10`) in `scripts/build-donate-page.mjs`, the template's buttons with their text and `data-amount`, `web/browser-tests/spreadsheets-download-generate.browser.test.js` lines 240 and 241, and `web/browser-tests/site-ecommerce-events.browser.test.js` lines 167, 168 and 172 (they click `data-amount="20"` and expect the value 20). The DIYA-GL donation prompt's button reads "Donate £10" and opens `DIYA_GL_DONATE_LINK` (`web/diya-gl.co.uk/public/shell.js` line 4331): make it "Donate £12".
 3. In submit: add `[[payment_link]]` entries to `infra/stripe/stripe.toml` for `donation-12`, `donation-24` and the new Any amount link (bundle id `donation-custom`; the table is keyed by URL). Keep the old entries: `stripeReconcile.js` resolves each past charge to its bundle id through this URL table (lines 91 to 96 and 175 to 177), so no metadata write is needed. Add `donation-12` and `donation-24` to `STRIPE_DONATION_PRODUCT_FILTER` in `app/lib/operatorSnapshot/donationFilters.js`, keeping the old ids, and update `app/unit-tests/lib/operatorSnapshot/donationFilters.test.js`.
-4. PayPal: find whether the hosted Donate button takes a preset amount (the `amount` field of the Donate form, or the button's own suggested amounts in PayPal's settings). Read PayPal's current Donate button documentation first. When the form takes `amount`, show £12, £24, £45 and Any amount for PayPal too. When only the settings can do it, write the console steps from the documentation (the exact path and labels, with the URL) as an operator step.
+4. PayPal: find whether the hosted Donate button takes a preset amount (the `amount` field of the Donate form, or the button's own suggested amounts in PayPal's settings). Read PayPal's current Donate button documentation first. When the form takes `amount`, show £12, £24, £45 and Any amount for PayPal too, as buttons that set the `amount` field of the one form (`#paypal-donate-form`). Keep one `hosted_button_id` field on the page: submit's `infra/paypal/paypal-assert.js` fails when it finds more than one (lines 84 to 86). When only the settings can do it, write the console steps from the documentation (the exact path and labels, with the URL) as an operator step.
 
 The old Payment Links stay active, so an old link in an open tab still takes a donation under its old bundle id.
 
@@ -79,7 +79,7 @@ Do:
 2. Under it, "Tell someone who keeps their own records": share links that need no third-party script and set no cookie. Use `navigator.share` where the browser has it (phones); otherwise links to X (`https://twitter.com/intent/tweet?url=…&text=…`), Facebook (`https://www.facebook.com/sharer/sharer.php?u=…`), LinkedIn (`https://www.linkedin.com/sharing/share-offsite/?url=…`), WhatsApp (`https://wa.me/?text=…`), email (`mailto:`) and Copy link.
 3. The shared address is the spreadsheets home page or the product's page with `?utm_source=share&utm_medium=<network>`, so GA4 records the visits it brings.
 
-Proof: the browser tests return from a test-mode Stripe donation with and without a saved package, and from a PayPal return address, and find the thank-you, the share links, and a download only when a package was saved.
+Proof: the browser tests open `download.html?stripe=success` and `download.html?st=Completed`, each with and without a saved package, and find the thank-you, the share links, and a download only when a package was saved.
 
 ### DON4. A factual line on the donate page and the generated package's choice
 
@@ -111,4 +111,4 @@ Proof: on prod, a Resident Pro account downloads a site package and a generated 
 
 ## Measurement
 
-CPA2 on `NEXT.md` charts the downloads by package and year end beside the donation count and pounds, and donations per 100 downloads; the average donation is the pounds over the count from the same `v_revenue_daily` rows. GA4 on each site holds the share and workbook visits by `utm_source`. Compare each eight-week period with the baseline above.
+CPA2 on `NEXT.md` charts the downloads by package and year end beside the donation count and pounds, and donations per 100 downloads; the average donation is the pounds over the count from the same `v_revenue_daily` rows. GA4 on each site holds the share and workbook visits by `utm_source`. Resident Pro's downloads (DON6) have no donation step: they reach the spreadsheets logs with a `https://submit.diyaccounting.co.uk/` referer (Submit sends `strict-origin-when-cross-origin`, `EdgeStack.java` line 474), and CPA2 leaves them out of donations per 100 downloads. Add this to the CPA2 row when DON6 is boarded. Compare each eight-week period with the baseline above.
