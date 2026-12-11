@@ -3,7 +3,7 @@
 
 # PLAN: more donations per download, larger donations, and a Resident Pro way to download
 
-Status: written 2026-12-11; the `plan-review-loop` skill reviews it, then its tasks go on `NEXT.md`. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity).
+Status: v1, written 2026-12-11; in the `plan-review-loop` skill. Its tasks go on `NEXT.md` from the clean version. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity).
 
 ## Operator assertions (verbatim)
 
@@ -11,7 +11,14 @@ Status: written 2026-12-11; the `plan-review-loop` skill reviews it, then its ta
 
 (operator, 2026-12-11)
 
-## The baseline
+## Goals
+
+1. More donations per 100 spreadsheet downloads than the baseline below.
+2. A larger average donation than the baseline below.
+3. A paid way to download the spreadsheets with no donation step: Resident Pro's "Download spreadsheets" activity and its list.
+4. Each change measured against the baseline.
+
+## Where it stands
 
 Measured 2026-12-11 for 11 October to 11 December, so each change can be judged against it with CPA2's chart:
 
@@ -26,7 +33,7 @@ At about 3.6 donations a week, a change smaller than about 30% does not show in 
 
 ## Tasks
 
-| Id | Task | Repository | Depends on | Model |
+| Id | Task | Repository | Waits on | Model |
 |---|---|---|---|---|
 | DON1 | The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal | spreadsheets, submit | none | Sonnet |
 | DON2 | Read whether Apple Pay and Google Pay cost anything on the Payment Links, and turn them on when they do not | none (Stripe settings) | none | Sonnet |
