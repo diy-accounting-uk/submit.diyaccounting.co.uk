@@ -7,6 +7,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   OUTPUT_PATH,
+  bookFormat,
   buildHelpIndex,
   guideEntries,
   knowledgeBaseEntries,
@@ -102,7 +103,7 @@ importID = "IMP-0001"
 
 A source connector reads records from a service.
 `;
-    expect(specificationEntries(markdown, ["30", "30.1"])).toEqual([
+    expect(specificationEntries(markdown, ["The Import Log", "Source connectors"])).toEqual([
       {
         source: "DIYA-GL book format",
         title: "DIYA-GL book format: The Import Log",
@@ -120,10 +121,40 @@ A source connector reads records from a service.
         text: "A source connector reads records from a service.",
       },
     ]);
-    expect(specificationEntries(markdown, ["29"])[0].summary).toBe(
+    expect(specificationEntries(markdown, ["Portable History"])[0].summary).toBe(
       "A book's saved versions move as one versions file. The diya-gl history command turns it into a .diya-gl-history/ folder.",
     );
-    expect(() => specificationEntries(markdown, ["31"])).toThrow(/no section 31/);
+    expect(() => specificationEntries(markdown, ["Provisional Lines"])).toThrow(/no section headed "Provisional Lines"/);
+  });
+
+  test("a section is found by its heading whatever number a release gives it", () => {
+    const markdown = "## 32. Month-End Checks\n\nThe month-end check names each difference.\n\n## 36. Packs\n\nA pack is a zip.\n";
+    const renumbered = markdown.replace("## 32.", "## 36.").replace("## 36. Packs", "## 32. Packs");
+    for (const text of [markdown, renumbered]) {
+      expect(specificationEntries(text, ["Month-End Checks"])[0]).toMatchObject({
+        title: "DIYA-GL book format: Month-End Checks",
+        summary: "The month-end check names each difference.",
+      });
+    }
+  });
+
+  test("a book format table names its specification section with the number the specification gives it now", () => {
+    const tableKeys = { "diya-gl:importLog": {}, "diya-gl:history": {}, "partners": {} };
+    const linesKeys = { "diya-gl:provisional": {}, "diya-gl:documents": {} };
+    const headings = [
+      "The Import Log",
+      "Provisional Lines",
+      "Source Documents",
+      "The Audit History, Period Closes and Approvals",
+      "Partnerships and LLPs",
+    ];
+    const markdown = headings.map((heading, index) => `## ${40 + index}. ${heading}\n\nText.\n`).join("\n");
+    const format = bookFormat({ properties: tableKeys }, { properties: linesKeys }, "9.9.9", markdown);
+    expect(format.tables.find((table) => table.name === "import log").section).toBe("40. The Import Log");
+    expect(format.tables.find((table) => table.name === "partners register").section).toBe("44. Partnerships and LLPs");
+    expect(() => bookFormat({ properties: tableKeys }, { properties: linesKeys }, "9.9.9", "## 1. Other\n\nText.\n")).toThrow(
+      /no section headed "The Import Log"/,
+    );
   });
 
   test("text loses its tags and reads its entities, and a summary keeps whole sentences up to about two lines", () => {
