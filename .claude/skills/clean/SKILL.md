@@ -102,6 +102,9 @@ symbolic ref, never a branch.
 --porcelain`; a worktree is a candidate when its branch is a candidate in category 2. Run
 `git status --short` inside each candidate first: one with uncommitted tracked changes is kept
 and reported, because removal would lose that work. Untracked `node_modules` does not count.
+`../submit-worktrees/books-toolkit` is never a candidate, and its `node_modules/` stays in
+category 5: it is the diya-books toolkit's pinned worktree (`CLAUDE.md`, "Keep
+`../submit-worktrees/books-toolkit`").
 
 **4. Logs and test artefacts.** Globs run under `bash` with `shopt -s nullglob`. In submit, at the
 repository root: `*.log` (the behaviour-test tees), `target/behaviour-test-results`,

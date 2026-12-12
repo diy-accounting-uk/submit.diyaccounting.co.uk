@@ -177,6 +177,14 @@ command for the operator, in a fenced block with the `!` prefix, at the moment i
 needed, and again in every `/board` render's Part 5 until it is gone. Nothing waits on the removal:
 a stale worktree or branch left on disk blocks no merge, no dispatch and no push.
 
+**Keep `../submit-worktrees/books-toolkit`.** It is a detached worktree of `main` that the private
+repository's diya-books toolkit (`tools/books`, the `diya-ops` snapshot, month-end and year-end
+skills) loads Submit's parsers, `lib/auth.js`, `lib/book-tools.js` and the Stripe and PayPal staging
+scripts from (`submitMcp` in `finance/books/<entity>/toolkit.toml`). It is detached so that those
+parsers change only when it is moved. It has no branch and its commit is on `main`, so it looks
+stale; it is never stale. Never put it in a removal block. To move it, run
+`git -C ../submit-worktrees/books-toolkit checkout --detach origin/main`, then `npm ci` in its `mcp/`.
+
 ## Ready means ready now; destructive commands only when they can run now
 
 A readiness answer (`/compact-ready`, a merge verdict, "safe to remove") describes the state at the

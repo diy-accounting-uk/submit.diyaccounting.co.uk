@@ -282,6 +282,8 @@ for branches with commits nowhere else, whether their content already exists on 
 A worktree or branch goes in the block only when it can go now: its content is on `main` or
 the batch and no agent, gate run or deploy is using it. Never print a removal with a condition
 attached ("after the merge", "once the agent reports").
+`../submit-worktrees/books-toolkit` never goes in the block: it is the diya-books toolkit's pinned
+worktree (`CLAUDE.md`, "Keep `../submit-worktrees/books-toolkit`").
 Never delete anything from this skill: `git worktree remove`, `git branch -d` and `-D` are
 denied to the session here, and an origin branch is the operator's anyway. After the table, print
 one fenced block with the `!` prefix that removes every stale worktree and local branch and every
