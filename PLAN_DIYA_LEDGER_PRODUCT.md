@@ -3,7 +3,7 @@
 
 # PLAN: DIY Accounting Annual Ledger
 
-**Status**: reviewed by `/plan-review-loop` on 2026-12-12, three rounds; round 3 changed LDG1 and SUB8, and the operator accepted them as written on 2026-12-12. The design is settled: the round 4 pages (`../private.diyaccounting.co.uk/engineering/diya-gl-product/round4/`) and the design canvas (section "The design") are the design of record, and where a page and a decision (LD1 to LD16) differ, the decision wins.
+**Status**: reviewed by `/plan-review-loop` on 2026-12-12, three rounds; round 3 changed LDG1 and SUB8, and the operator accepted them as written on 2026-12-12. The design is settled: the round 4 pages (`../private.diyaccounting.co.uk/engineering/diya-gl-product/round4/`) and the design canvas (section "The design") are the design of record, and where a page and a decision (LD1 to LD16) differ, the decision wins. GLP8, SUB4 to SUB8 and LDG1 to LDG15 are held off the board (operator, 2026-12-12).
 
 Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
 
