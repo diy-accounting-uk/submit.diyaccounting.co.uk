@@ -26,7 +26,7 @@ defined 2026-12-12 (set 1 of 3); no row carries a `Wave set` label yet.
 
 Do the work locally on the paid-for laptop and subscriptions, in as many waves as it needs, then pay for one ci deployment and one prod deployment per repository. Both repositories build in every set, so neither stands idle; the gates take turns on the laptop.
 
-The three sets, in order: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`), then fennel (`WAVE_SET_FENNEL.md`). About 60 hours in all, against 52 as one set: each set adds a ci and a prod deploy per repository.
+The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`), then fennel (`WAVE_SET_FENNEL.md`). About 60 hours in all, against 52 as one set: each set adds a ci and a prod deploy per repository.
 
 ## The set
 
@@ -94,7 +94,7 @@ DEP9, its own pull request, beside the submit push.
 
 ## The push
 
-1. Spreadsheets: gate `claude/dune-set`, push, one pull request, `/watch`, ci proofs (the DGS rows on `ci.diya-gl.co.uk`, OAH1, the GLP unit proofs), `/auto-merge --merge`, prod proofs, then the diya-gl publish (equinox pins it).
+1. Spreadsheets: gate `claude/dune-set`, push, one pull request, `/watch`, ci proofs (the DGS rows on `ci.diya-gl.co.uk`, OAH1, the GLP unit proofs), `/auto-merge --merge`, prod proofs, then the diya-gl publish.
 2. Submit: gate `claude/dune-set`, push, one pull request, `/watch`, ci proofs (AL48, DSF4, RTM1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19), `/auto-merge --merge`, prod proofs.
 3. Archive: DEP9's pull request.
 
