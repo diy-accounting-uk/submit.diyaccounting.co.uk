@@ -38,7 +38,7 @@ GEN1 (the generated package's in-page donation choice) is PR #242 on spreadsheet
 | Id | Task | Repository | Waits on | Model |
 |---|---|---|---|---|
 | DON1 | The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal | spreadsheets, submit | GEN1 | Sonnet |
-| DON2 | Read whether Apple Pay and Google Pay cost anything on the Payment Links, and turn them on when they do not | none (Stripe settings) | none | Sonnet |
+| DON2 | Google Pay on beside Apple Pay (done 2026-12-12), and the wallet marks on the donate page | spreadsheets | none | Sonnet |
 | DON3 | A thank-you and share links on the page a donor returns to | spreadsheets | GEN1 | Sonnet |
 | DON4 | A factual line on the donate page and the generated package's choice | spreadsheets | GEN1 | Sonnet |
 | DON6 | Resident Pro's "Download spreadsheets" activity, its list, and the upsell line on the donate page | submit, spreadsheets | GEN1 | Opus |
