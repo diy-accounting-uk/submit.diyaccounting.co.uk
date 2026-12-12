@@ -1,0 +1,99 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# WAVE SET EQUINOX
+
+## Operator assertions (verbatim)
+
+> Please create a /wave-set out of PLAN_MANUALS_AND_TUTOR.md PLAN_DONATIONS.md PLAN_DIYA_LEDGER_PRODUCT.md PLAN_DIYA_GL_SIMPLIFY.md and the "27 ready rows sit outside those four plans: 25 machine-only and 2 human-driven" plus these 3 chains ```1. CT36 → CT37 → OCT7 → (SDST's pack) → CT25 → CT26. This is the CT600 recognition track. CT36 is a Haiku job with three screenshots. After OCT7, the chain waits on SDST sending its pack.
+> 2. VXL1 → VXL2, VXL3, VXL4, VXL5, VXL6. VXL1 builds the multi-workbook Collabora host, and the other five spreadsheet-to-filing videos reuse it. 4. DSH1 → DSH2, and CPA1 → CPA2. These aren't formal blockers, but DSH2 changes the same chart's opening lines after DSH1, and CPA2 adds views to CPA1's chart.```
+
+> I asked for a few unblocking ledger tasks to be added to the board, I want those in wave set dune, I do not want the rest of PLAN_DIYA_LEDGER_PRODUCT.md in dune.
+
+> When the wave set is defined, estimate the run time, and propose groupings we could apply to have multiple wave sets each of which has a start to final proof in prod duration between 12 and 24 hours (aiming for 18).
+
+Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DON1's live Stripe run: approved for the moment the spreadsheets pull request is ready to merge (operator, 2026-12-12).
+
+> This split is obviously total shit because submit stands idle in the first step and spreadsheets is idle in the second. propose time efficient splits of dune
+
+> Now show this as a reduced WAVE_SET_DUNE.md plus 2 new wave sets
+
+## Status
+
+defined 2026-12-12 (set 2 of 3, after dune); no row carries a `Wave set` label yet.
+
+## The goal
+
+Do the work locally on the paid-for laptop and subscriptions, in as many waves as it needs, then pay for one ci deployment and one prod deployment per repository. Both repositories build in every set, so neither stands idle; the gates take turns on the laptop.
+
+The three sets, in order: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`), then fennel (`WAVE_SET_FENNEL.md`). About 60 hours in all, against 52 as one set: each set adds a ci and a prod deploy per repository.
+
+## The set
+
+| Repository | Rows |
+|---|---|
+| spreadsheets | DON1, DON2, DON3, DON4, LNK1, DGS2, DGS3, AA35, DGS13; the spreadsheets parts of SBX1 and DON6b |
+| submit | SBX1, DON1's submit part, DON6a, DON6b; the pin of dune's diya-gl release |
+
+Starts when dune's diya-gl release is published. DON1's live Stripe run is approved for the moment the spreadsheets pull request is ready to merge (operator, 2026-12-12).
+
+## Waves
+
+### Spreadsheets
+
+**W1**
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| donate | DON1, DON2, DON4 | Sonnet | `scripts/stripe-spreadsheets-setup.js`, `donate-links.toml`, `scripts/build-donate-page.mjs`, `donate.template.html`, `spreadsheets.css` (DON1's diya-gl "Donate £12" line rides in tabs as its own commit) |
+| tabs | DGS2 | Opus | `shell.js` and the views (~20 files) |
+| download | DON3, LNK1, SBX1's text, DON6b's spreadsheets part | Sonnet | `download-page.js`, `download.html`, `donate-page.js`, `generate-package.js`, the two articles |
+
+State: pending.
+
+**W2**: start (Sonnet): DGS3, AA35, DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`. State: pending.
+
+**Look wave**: `visual-review` of the donate page, the download page, the generate box, the new tabs and the start page.
+
+### Submit
+
+**Start**: the pin of dune's diya-gl release; `npm run bundle:books`, `npm run build:mcp-help-index`, `npm run build:rates-page`.
+
+**W1**
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| storage | SBX1 (a two-agent chain) | Opus | `diyaGlEntitlement.js`, `diyaGlPut.js`, `billingWebhookPost.js`, `mcp/lib/hosted-*.js`, `book-read-tools.js`, `privacy.html`, `mcp.html`, the plugin skills |
+| billing | DON1's submit part, DON6a | Sonnet, Opus | `infra/stripe/stripe.toml`, `donationFilters.js`, `submit.catalogue.toml`, `bundleManagement.js`, the account settings API |
+
+State: pending.
+
+**W2**: pro-downloads (Opus): DON6b — `spreadsheets/download.html`, `EdgeStack.java`'s CSP, `server.js`, the catalogue's prod flip. State: pending.
+
+**Look wave**: the guide screenshots for SBX1 and DON6b; `npm run build:welsh`.
+
+## Gates
+
+- Each wave branch: `scripts/batch-check.sh claude/equinox-w<nn>`, then the simulator suites its rows reach, in series under the simulator lock. The last wave's gate is the set gate.
+- Each set branch: `scripts/batch-check.sh claude/equinox-set`, all simulator suites, then the proxy suites in one SSO window (HMRC sandbox, Stripe test).
+
+## The push
+
+1. Spreadsheets: gate, DON1's live Stripe run, push, one pull request, `/watch`, ci proofs (DON1 to DON4, LNK1, DGS2, DGS3, DGS13, AA35), `/auto-merge --merge`, prod proofs.
+2. Submit: gate, push, one pull request, `/watch`, ci proofs (SBX1, DON6a, DON6b, and the pinned engine's GAP17 form fill), `/auto-merge --merge`, prod proofs.
+
+## When the set branch fails
+
+Push the tip of the last gated wave whose rows need nothing after it; the later waves join the next set, rebased on the new `main`.
+
+## Run time
+
+| Part | Spreadsheets | Submit |
+|---|---|---|
+| Start | — | 1 |
+| W1 | 4 | 5 |
+| W1 gate | 1.5 | 2.5 |
+| W2 | 3.5 | 3 |
+| Look wave, set gate | 1.5 + 2 | 1.5 + 4.5 |
+| ci, then prod | 2.5 + 2 | 2.5 + 2 |
+| Hours | 18.5 | 22 |

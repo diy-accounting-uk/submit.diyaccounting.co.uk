@@ -14,29 +14,33 @@
 
 Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DON1's live Stripe run: approved for the moment the spreadsheets pull request is ready to merge (operator, 2026-12-12).
 
+> This split is obviously total shit because submit stands idle in the first step and spreadsheets is idle in the second. propose time efficient splits of dune
+
+> Now show this as a reduced WAVE_SET_DUNE.md plus 2 new wave sets
+
 ## Status
 
-defined 2026-12-12; the split into smaller sets below waits for the operator's choice; no row carries a `Wave set` label yet.
+defined 2026-12-12 (set 1 of 3); no row carries a `Wave set` label yet.
 
 ## The goal
 
-Do all the work locally on the paid-for laptop and subscriptions, in as many waves as it needs, then pay for one ci deployment and one prod deployment per repository. More local waves are cheap; a second push is expensive.
+Do the work locally on the paid-for laptop and subscriptions, in as many waves as it needs, then pay for one ci deployment and one prod deployment per repository. Both repositories build in every set, so neither stands idle; the gates take turns on the laptop.
+
+The three sets, in order: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`), then fennel (`WAVE_SET_FENNEL.md`). About 60 hours in all, against 52 as one set: each set adds a ci and a prod deploy per repository.
 
 ## The set
 
-| Repository | Rows in a pull request |
+| Repository | Rows |
 |---|---|
-| spreadsheets | 35: DEP8, OAH1, AA20, AA35, LNK1, DON2, DON3, DON4, DON6c, GLP4, GLP5, GLP7, GLP9, DGS1 to DGS22; and the spreadsheets parts of DON1, DON6b, SBX1 and CPA2 |
-| submit | 26: AL48, RTM1, CPR1, DSH1, DSH2, CPA1, CPA2, DSF4, COST7f, RG19, SBX1, SUB1, SUB3, DON1, DON6a, DON6b, VXL1 to VXL6, AA17, AA33, LOOK2 |
+| spreadsheets | 21: GLP4, GLP5, GLP7, GLP9, DGS1, DGS5, DGS8, DGS9, DGS10, DGS11, DGS12, DGS15, DGS16, DGS17, DGS18, DGS20, DGS21, OAH1, DEP8, AA20; CPA2's read role |
+| submit | 12: AL48, RTM1, DSF4, COST7f, CPR1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19 |
 | diy-accounting-archive | 1: DEP9 |
 
-- **Beside** (no pull request): CT36; MAN1 to MAN5, then MAN6 (the design into `PLAN_MANUALS_AND_TUTOR.md`, a docs commit); OWB1 (private); COST5b (a read); ERA1 (prod drill, approved 2026-12-09). The operator's own: CHL2 (December's revised-accounts filing), RG22 (the signed book link proof).
-- **After the deploy** (test 1, its input is the set live): CT37, the release record on the set's release commit.
-- **Out** (test 4, a third party): OCT7, CT25, CT26 wait on SDST. The rest of `PLAN_DIYA_LEDGER_PRODUCT.md` (OLDG2, GLP8, GLP10, SUB2, SUB4 to SUB8, LDG1 to LDG15) is out by the operator's word.
+- **Beside** (no pull request): CT36; MAN1 to MAN5, then MAN6 (a docs commit); OWB1; COST5b; ERA1 (approved 2026-12-09). The operator's own: CHL2, RG22.
+- **After the deploy**: CT37 on this set's release commit.
+- **Out**: OCT7, CT25, CT26 (they wait on SDST); the rest of `PLAN_DIYA_LEDGER_PRODUCT.md` by the operator's word.
 
 ## Waves
-
-Every row's brief is its row on `NEXT.md`. A batch owns its files for its wave.
 
 ### Spreadsheets
 
@@ -44,35 +48,23 @@ Every row's brief is its row on `NEXT.md`. A batch owns its files for its wave.
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| eng-ltd | DGS9, DGS11, DGS8 | Opus, Opus, Sonnet | `app/lib/calculators/ltd.js`, `app/lib/xlsx-exporter.js` |
+| eng-ltd | DGS9, DGS8 | Opus, Sonnet | `app/lib/calculators/ltd.js` |
+| eng-pkg | DGS11 | Opus | `app/lib/xlsx-exporter.js` |
+| eng-deadlines | GLP4 | Opus | the deadline module; the v4 schemas and `diya-gl-docs.md` (GLP7's and GLP9's schema lines ride here as their own commits) |
+| eng-new | GLP7, GLP9 | Sonnet | the sample-book and payroll-import modules, the provider presets |
 | eng-checks | DGS10, DGS12 | Haiku, Sonnet | `app/lib/book-checks.js`, `app/products/ltd/checks/` |
-| eng-ledger | GLP4, GLP7, GLP9 | Opus, Sonnet, Sonnet | new deadline, sample-book and payroll-import modules; the v4 schemas; `diya-gl-docs.md` |
-| oah | OAH1 | Sonnet | the filled-workbook writer (joins eng-ltd if it is `xlsx-exporter.js`) |
-| site-theme | DGS1, DGS5 | Sonnet | `theme.js`, the five page heads, `shell.js` (DON1's "Donate £12" button line rides here as its own commit) |
+| oah | OAH1 | Sonnet | the filled-workbook writer (joins eng-pkg if it is `xlsx-exporter.js`) |
+| theme | DGS1 | Sonnet | `theme.js`, the five page heads, `shell.js` |
 | site-small | DGS15, DGS16, DGS18 | Haiku, Sonnet, Sonnet | `products/ltd-ledger.js`, `ltd-forms.js`, `se-forms.js`, `taxi-takings.js`, `app/lib/book-checks/taxi.js` |
 | cdk | DGS21, CPA2's read role | Sonnet | `cdk-spreadsheets` stacks |
-| donate | DON1, DON2, DON4 | Sonnet | `scripts/stripe-spreadsheets-setup.js`, `donate-links.toml`, `scripts/build-donate-page.mjs`, `donate.template.html`, `spreadsheets.css` |
 | deps | DEP8 | Sonnet | `package.json`, `package-lock.json` |
 | kb | AA20 | Sonnet | its article and ref-additions file |
 
 State: pending.
 
-**W2**
+**W2**: checks2 (Sonnet): GLP5, DGS17 — `book-checks.js`, the v4 schema, `app/bin/extract-scenarios.js` and the examples; tb (Sonnet): DGS5 — `shell.js`'s trial balance; spec (Sonnet): DGS20 — `app/bin/build-diya-gl-spec.js`, `spec.html`. State: pending.
 
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
-| site-tabs | DGS2 | Opus | `shell.js` and the views (~20 files) |
-| eng-checks2 | GLP5, DGS17 | Sonnet | `book-checks.js`, the v4 schema; `app/bin/extract-scenarios.js` and the examples |
-| spec | DGS20 | Sonnet | `app/bin/build-diya-gl-spec.js`, `spec.html` |
-| download | DON3, LNK1, SBX1's spreadsheets text, DON6b's spreadsheets part | Sonnet | `download-page.js`, `download.html`, `donate-page.js`, `generate-package.js`, the two articles |
-
-State: pending.
-
-**W3**: site-start (Sonnet chain): DGS3, AA35, DGS13, DGS14, DGS22, DGS6 — `shell.js`, `index.html`, `edits.js`, `products/ltd.js`'s new book form, `diya-gl.css`. State: pending.
-
-**W4**: site-book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
-
-**W5, the look wave**: DGS7; `visual-review` of the donate page, the download page and the generate box; the knowledge-base articles. State: pending.
+**Look wave**: `visual-review` of the theme, the trial balance and the fixed views.
 
 ### Submit
 
@@ -80,77 +72,47 @@ State: pending.
 
 | Batch | Rows in order | Model | Files it owns |
 |---|---|---|---|
-| storage | SBX1 (a two-agent chain) | Opus | `app/services/diyaGlEntitlement.js`, `diyaGlPut.js`, `billingWebhookPost.js`, `mcp/lib/hosted-*.js`, `book-read-tools.js`, `privacy.html`, `mcp.html`, the plugin skills |
-| dash | DSH1, DSH2, CPA1 | Sonnet | `operatorSnapshotPublish.js`, `dataSection.js`, `dashboard.charts.js`, `integrationCalls.js`, the lake column |
 | ops | AL48, RTM1, DSF4 | Sonnet | the async HMRC workers, `OpsStack.java`, `lifecycle.toml`, `ApiStack.java`, `activityTelegramForwarder.js` |
+| dash | DSH1, DSH2 | Sonnet | `operatorSnapshotPublish.js`, `dataSection.js`, `dashboard.charts.js`, `integrationCalls.js`, the lake column |
 | api | SUB1 | Sonnet | the public Companies House routes and their CORS |
 | lake | COST7f | Sonnet | from `claude/crystal-cost7f` |
-| billing | DON1, DON6a | Sonnet, Opus | `infra/stripe/stripe.toml`, `donationFilters.js`, `submit.catalogue.toml`, `bundleManagement.js`, the account settings API |
 | static | CPR1 | Sonnet | `compare/vendors.toml`, the compared pages |
-| video-host | VXL1's host change | Sonnet | `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js` |
-
-State: pending.
-
-**W2**
-
-| Batch | Rows in order | Model | Files it owns |
-|---|---|---|---|
 | mcp | SUB3, RG19 | Sonnet, Opus | `hosted-write-tools.js`, `hosted-tools.js`, RG19's SES and MX infra |
-| dash2 | CPA2 | Sonnet | the downloads pull Lambda, its view, the chart's new modes |
-| pro-downloads | DON6b | Opus | `spreadsheets/download.html`, `EdgeStack.java`'s CSP, `server.js`, the catalogue's prod flip |
 
 State: pending.
 
-**W3, the look wave**: VXL1's recording, then VXL2 to VXL6; AA17, AA33, LOOK2 (one builder, one session); the guide screenshots for SBX1 and DON6b; `visual-review`, `ui-ux-pro-max`; `npm run build:welsh`. State: pending.
-
-**Pin step** (after spreadsheets' diya-gl release): the `@diy-accounting-uk/diya-gl` pin to the release; `npm run bundle:books`, `npm run build:mcp-help-index`, `npm run build:rates-page` (the HIX1 and GAP17b lesson).
+**W2**: dash2 (Sonnet): CPA1, CPA2 — the same dashboard files, the downloads pull Lambda and its view. State: pending.
 
 ### Archive
 
-DEP9 alone, its own pull request, at any time.
+DEP9, its own pull request, beside the submit push.
 
 ## Gates
 
-- Each wave branch: `scripts/batch-check.sh claude/dune-w<nn>`, then the simulator suites its rows reach, in series under the simulator lock.
+- Each wave branch: `scripts/batch-check.sh claude/dune-w<nn>`, then the simulator suites its rows reach, in series under the simulator lock. The last wave's gate is the set gate.
 - Each set branch: `scripts/batch-check.sh claude/dune-set`, all simulator suites, then the proxy suites in one SSO window (HMRC sandbox, Stripe test).
 
 ## The push
 
-1. Spreadsheets: assemble `claude/dune-set`, gate, run DON1's live Stripe setup (approved), push, one pull request, `/watch`, the ci proofs (DGS rows on `ci.diya-gl.co.uk`, DON1 to DON4, LNK1, DON6c), `/auto-merge --merge`, the prod proofs, the diya-gl publish.
-2. Submit: the pin step on its set branch, gate, push, one pull request, `/watch`, the ci proofs (SBX1, DON6a, DON6b, SUB1, SUB3, DSH1, DSH2, CPA1, CPA2, AL48, DSF4, RTM1), `/auto-merge --merge`, the prod proofs (each row's own Proof line).
+1. Spreadsheets: gate `claude/dune-set`, push, one pull request, `/watch`, ci proofs (the DGS rows on `ci.diya-gl.co.uk`, OAH1, the GLP unit proofs), `/auto-merge --merge`, prod proofs, then the diya-gl publish (equinox pins it).
+2. Submit: gate `claude/dune-set`, push, one pull request, `/watch`, ci proofs (AL48, DSF4, RTM1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19), `/auto-merge --merge`, prod proofs.
 3. Archive: DEP9's pull request.
 
 ## After the deploy
 
-CT37 on the release commit; the public flips of the videos (AA17, AA33, VXL1 to VXL6) after their check; RTM1's and DSF4's proofs on the next prod teardown.
+CT37 on the release commit; RTM1's and DSF4's proofs on the next prod teardown; AL48's on the next HMRC 5xx.
 
 ## When the set branch fails
 
-Push the tip of the last gated wave whose rows need nothing after it; the later waves start the next set, rebased on the new `main`.
+Push the tip of the last gated wave whose rows need nothing after it; the later waves join the next set, rebased on the new `main`.
 
 ## Run time
 
-Estimates from the last sets (crystal, cascade, cinder): a Sonnet row of 3 to 6 files takes about 1 hour, an Opus row of 10 to 30 files 3 to 5 hours, `batch-check.sh` about 1.5 hours, all simulator suites about 2 hours, the proxy suites 1 hour, a ci deploy and its proofs about 2.5 hours, a prod deploy and its proofs about 2 hours. The laptop runs one gate at a time.
-
-| Part | Hours |
-|---|---|
-| Spreadsheets W1 to W5, with gates | 26 (W3's chain of six rows on `shell.js` alone is 7) |
-| Spreadsheets set gate, push, ci, prod, publish | 8 |
-| Submit W1 to W3, with gates (built while spreadsheets runs; gates queue behind spreadsheets') | 20, of which about 8 add to the critical path |
-| Submit pin, set gate, push, ci, prod | 10 |
-| **Dune as one set, start to the last prod proof** | **about 52** |
-
-## Proposed split: six sets of 12 to 24 hours
-
-Each set is still one pull request per repository it touches, so the split costs more deployments: about eight repository pushes in place of two. It gains a prod release every day and a smaller fallback when a set fails.
-
-| Set | Rows | Repositories | Hours |
-|---|---|---|---|
-| 1 Submit ops and dashboards | AL48, RTM1, DSF4, COST7f, CPR1, DSH1, DSH2, CPA1, SUB1, SUB3, RG19, DON1's submit part; DEP9; beside rows | submit, archive | 20 |
-| 2 Engine and diya-gl fixes | GLP4, GLP5, GLP7, GLP9, DGS8 to DGS12, DGS1, DGS5, DGS15, DGS16, DGS17, DGS18, DGS20, DGS21, CPA2's read role, OAH1, DEP8, AA20; the diya-gl release | spreadsheets | 19 |
-| 3 Donate and download pages | DON1, DON2, DON3, DON4, LNK1 | spreadsheets | 17 |
-| 4 Storage and Pro downloads | SBX1, DON6a, DON6b, DON6c, CPA2; set 2's engine pin | submit, spreadsheets | 23 |
-| 5 diya-gl redesign | DGS2, DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DGS7 | spreadsheets | 21 |
-| 6 Spreadsheet-to-filing videos | VXL1 to VXL6, AA17, AA33, LOOK2 | submit | 18 |
-
-Order: 1 and 2 run side by side (different repositories); 3 after 2; 4 after 2 (the pin) and 3; 5 after 2; 6 after 3 and 4, so its recordings show the new donate and download pages. CT37 follows set 1's release commit.
+| Part | Spreadsheets | Submit |
+|---|---|---|
+| W1 | 4 | 4.5 |
+| W1 gate | 1.5 | 2.5 |
+| W2 | 2 | 4 |
+| Look wave, set gate | 1.5 + 2 | 4.5 |
+| ci, then prod | 2.5 + 2.5 (with the publish) | 2.5 + 2 |
+| Hours | 17.5 | 20 |
