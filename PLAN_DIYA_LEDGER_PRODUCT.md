@@ -3,11 +3,11 @@
 
 # PLAN: DIY Accounting Annual Ledger
 
-**Status**: the design is settled (2026-11-30); GLP1, GLP2, GLP3 and GLP6 landed with wave set crystal (diya-gl 1.2.114, spreadsheets PR #241, 2026-12-10); OLDG1 is done (the repository, 2026-12-12) and Ledger gets its own AWS account (LD14, OLDG2); GLP4, GLP5, GLP7, GLP9, SUB1 and SUB3 are rows on `NEXT.md` (operator, 2026-12-12); its other tasks stay held off the board by the operator. The design rounds ended on the operator's word (2026-11-30): "These rounds seem eternal, just proceed to the plan and a detailed web artefact from what you have and make your own assumptions about what to retain or change." Round 4 is the design of record, with the decisions in section "Decisions after round 4" applied in the build.
+**Status**: reviewed by `/plan-review-loop` on 2026-12-12, three rounds; round 3 still changed LDG1 and SUB8, so the loop ended at its limit. The design is settled: the round 4 pages (`../private.diyaccounting.co.uk/engineering/diya-gl-product/round4/`) and the design canvas (section "The design") are the design of record, and where a page and a decision (LD1 to LD16) differ, the decision wins.
 
-Written first after design round 1. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. Round 1's pages, pictures, brief and review are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/round1/` (open `index.html` there); today's screenshots are on the branch `claude/dynamo-glx1` of `diy-accounting-uk/spreadsheets-cloud-dynamo`, under `docs-out/glx1/today/`.
+Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
 
-## Operator's requirements (verbatim)
+## Operator assertions (verbatim)
 
 Operator, 2026-11-29, after round 3:
 
@@ -31,87 +31,51 @@ Operator, 2026-11-30:
 
 > Im the ledger product, it should be "DIYA Ledger" not "DIY Ledger". Also add support for payroll with similar workaround integrations so we don't have to support payroll tax calcs or payroll filing. Also include a tutorial feature that includes overviews and walk throughs of all the common bookkeeping activities to exercise the whole ledger product including sample accounts that can be automated populated to a point in time and manually populated for tutorial exercises and checked. the tutorial should also instruct with sample prompts how this can be done using chatgpt or claude. also add a board item to publish for copilot.  also capture useful tool changes to the submit mcp and/or diya-gl library and/or schema that will make it easier to build diya ledger or that will make diya ledger operations easier via a chat assistant.  also the mcps should be able to guide uses through the tutorials to see the bookkeeping operations from a chat assistant as they would from the web based editing system.
 
-## Goal
+## Goals
 
-Make an accounting experience that a small business owner with no accounting training finds approachable. It stands beside diya-gl.co.uk, which stays as the data and file format view (`web/diya-gl.co.uk/public/`). Both use the diya-gl library from the spreadsheets repository and share its persistence. Ledger lives in its own repository. Ledger covers the work the owner does often:
+From the operator's words above (2026-11-29 and 2026-11-30); the loop does not change them.
 
-1. Record money in and money out: a sale, a purchase, a receipt photo or a typed line.
-2. Match the bank lines to sales and purchases.
-3. Prepare the VAT return and give it to DIY Accounting Submit to file.
-4. Do the year end and the accounts. For a company: micro-entity or small company accounts and the CT600, given to Submit.
-5. See what is due next: Companies House and HMRC dates, and Submit's due list.
+1. A layperson finds the accounting intuitive, and filing through Submit has no friction.
+2. The product is organised around filing dates. Each filing shows its several dates (period start and end, filing deadline, payment deadline, confirmation date) on the business year, with the years before and after and a three-year view; each date leads to Submit.
+3. Not signed in: the book is saved in the browser or to the person's Google Drive, with a link to the Submit activity that signs in and sells the bundle or pass. The only cost to DIY Accounting is CDN downloads.
+4. Signed in: the same stores, with save to the account as the default for the bundle that keeps records, an upsell for everyone else, and a deep link or upsell from the person's Submit entitlements.
+5. DIYA Ledger, at `ledger.diyaccounting.co.uk`, in its own repository, uses the diya-gl library and shares its persistence; diya-gl.co.uk stays beside it as the data and file format view.
+6. "Ask for my time": for a deadline, questions with reasons known to be accepted, templated values from the accounts, the text to send, and the routes to send it (email, a form in a new tab with the values to copy, a phone number with the IVR steps and what to say).
+7. Alerts: an alert icon, recent alerts that bubble in on opening, and optional email alerts whose link goes through sign-in to the filled form, ready to submit.
+8. Business details are editable, with a deep link to change them at Companies House and a button to check them with Companies House where an API exists.
+9. AI: browser options under Settings; Bedrock-backed services for Resident Pro that use tokens under a per-day site pool cap (bedrock-meter) and AI tokens a person can buy when the pool is drained; and the person's own assistant through Submit's MCP for the receipt photo to saved book to filing route.
+10. Bank statements come in by routes that cost nothing or very little (Google Drive, a client-side connector), with AI for unstructured formats.
+11. Payroll is recorded through workaround integrations, with no payroll tax calculation and no payroll filing.
+12. Tutorials give overviews and walk-throughs of all the common bookkeeping jobs on sample records filled automatically to a point in time or by hand, check the result, show sample prompts for ChatGPT and Claude, and the MCP guides them from a chat as the web pages do.
+13. Changes to Submit's MCP, the diya-gl library and the schema that make Ledger easier to build or to run from a chat assistant are captured as tasks.
 
-It works on a phone (390 x 844) and on a desktop (1440 wide). It keeps the DIYA-GL book in the browser, as diya-gl does today. No server keeps a copy unless the person saves one. It meets WCAG 2.2 AA. The engine and the DIYA-GL book format (`book.toml`, `lines.jsonl`, the `@diy-accounting-uk/diya-gl` package) stay the source of truth. The new experience is a layer over them.
+## Where it stands
 
-## Today's app
+- Landed in diya-gl 1.2.114 (spreadsheets PR #241, 2026-12-10): GLP1 (bank matching, stored match, rules), GLP2 (receipt fields with confidence, Undo record, LD7 cost kinds), GLP3 (who owes and is owed, with due dates), GLP6 (statement import S1 and S4 with the balance and overlap checks). Spreadsheets `origin/main` is at 1.2.115.
+- Landed from `PLAN_DIYA_GL_RECORDS_GAPS.md` (`../private.diyaccounting.co.uk/engineering/submit/archive/`): every RG task's engine half in diya-gl 1.2.114 and Submit half on prod (submit PR #935, prod-42ca648), including RG3b, RG4, RG5, RG6, RG9, RG10 and RG11. Open there: RG19's Submit part (inbound email per book) and RG22's prod proof, both on `NEXT.md`.
+- OLDG1 is done: `diy-accounting-uk/ledger.diyaccounting.co.uk` exists (created 2026-12-12, public, empty).
+- On `NEXT.md` with briefs (`git show origin/main:NEXT.md`): GLP4, GLP5, GLP7, GLP9 (the engine batch, one diya-gl release; their shared facts paragraph names the files), SUB1, SUB3, and SBX1, which removes the free 35-day sandbox and makes the hosted MCP keep a book for Resident Pro only while the VAT and accounts tools also take records attached in the call.
+- The schemas are `diya-gl-book-v4.schema.json` and `diya-gl-lines-v4.schema.json` (`web/spreadsheets.diyaccounting.co.uk/public/schema/`).
+- diya-gl.co.uk is being simplified into the engine's raw data view (`PLAN_DIYA_GL_SIMPLIFY.md`, rows DGS1 to DGS22); Ledger is the owner-facing product.
+- The hand-off to Submit exists: `web/diya-gl.co.uk/public/submit-handoff.js` builds `#books=…`.
+- The Copilot publishing rows (CPL1, OCPL1) were boarded and then dropped by the operator (2026-11-30, submit commit 0ab280569d).
 
-The full list with file and line is in `../private.diyaccounting.co.uk/engineering/diya-gl-product/today.md`. The screenshots are on the branch named above. In summary:
+## What Ledger takes from diya-gl.co.uk
 
-- The tabs are workbook sheets and statements: Trial balance, Ledgers, P&L, CT600, SA103S (`web/diya-gl.co.uk/public/products/ltd.js:745-836`).
-- Bank accounts and the add-a-line form show chart codes: "Current account — 1200", "code — description" (`web/diya-gl.co.uk/public/shell.js:2143`).
-- The bank view is a month table of balances. Nothing asks the person to match a bank line (`web/diya-gl.co.uk/public/products/ltd-ledger.js:151`).
-- The side panel shows engine checks: "1138 PASS", "Differ from workbook", and lines as "TXN-0703 · 2026-03-31 · 1100 · £4,000.00" (`web/diya-gl.co.uk/public/shell.js:2875`, `:2879`, `:3011`).
-- The VAT hand-off is one button under a quarter, "File this VAT return" (`web/diya-gl.co.uk/public/shell.js:2735`). No view says what is due or by when.
+Ledger is a separate site in its own repository. It gets the engine from the diya-gl npm package (GLP10). diya-gl.co.uk's site scripts are not in the package; they are the reference that Ledger's own pages port.
 
-## The journeys
-
-Round 1 drew three journeys. Rounds 2 and 3 add the other two.
-
-| Journey | Round 1 page | Shared figures |
-| --- | --- | --- |
-| Record a sale or a purchase | `record.html` | Sale to Hargreaves Builders, £3,600.00 plus VAT £720.00; Toolstation receipt, £87.34 |
-| Match the bank lines | `bank.html` | 8 lines for April 2026, balance £8,412.55 to £6,589.01 |
-| What is due, and file the VAT return | `vat.html` | Return for 1 January to 31 March 2026, £2,955.30, due 7 May 2026 |
-| The year end and the accounts | not drawn yet | |
-| What is due next, in full | partly in `vat.html` | |
-
-The shared brief, with the figures and the rules, is `round1/brief.md`.
-
-## Round 1: four concepts
-
-Each concept has three pages and six PNGs in `round1/<concept>/` of the private folder above: `record-desktop.png`, `record-phone.png`, `bank-desktop.png`, `bank-phone.png`, `vat-desktop.png`, `vat-phone.png`. The review table is `round1/review.md`.
-
-1. **Money diary: each day's money told as sentences** (`round1/money-diary/`). The book is a diary. Each entry is a plain sentence. Bank lines arrive as sentences to confirm.
-2. **Clear the cards: a short list of jobs, one card each** (`round1/clear-the-cards/`). The app works out the jobs from the book and the due dates. Each card has one main action, "Not now", and Undo.
-3. **Pots: money sorted into labelled jars** (`round1/pots/`). The money shows as pots: in the bank, customers owe you, you owe suppliers, VAT to set aside, Corporation Tax to set aside, yours to keep. Each action shows its effect on the pots.
-4. **Year path: the business year as a road of months and deadlines** (`round1/year-path/`). The year is twelve months with the deadlines as stops. Each month opens to its own work.
-
-The review ranks them: 1 Clear the cards, 2 Year path, 3 Money diary, 4 Pots.
-
-## Round 2
-
-The operator chose Year path for round 2 (2026-11-29). Round 2 draws Year path in four layouts, with one neutral scheme, so the layouts are compared on structure. Each layout carries "Coming up" as the list of the next stops, the year end as a stop on the same road as VAT, and the fixes for the review's WCAG points. The operator chose Timeline across the top (2026-11-29), and round 2 draws it in four colour and type schemes (Libre Franklin and Besley; Literata and Sofia Sans; Archivo; Schibsted Grotesk and Zilla Slab). A fifth scheme, Submit (Arial and Arimo, Atkinson Hyperlegible for figures, Submit's colours), was added; the operator chose Submit (2026-11-29).
-
-## Round 3
-
-Round 3 draws Year path, Timeline across the top, in the Submit scheme, in full: the five journeys (record, bank, VAT, year end and accounts, what is due), one page of every component and state, stop states that differ in lightness within Submit's tokens, the owner's words for every book check (`checks.md`), and the bank statement comparison for a sole trader as two options. Its pages go to `../private.diyaccounting.co.uk/engineering/diya-gl-product/round3/`.
-
-## What stays from today's app
-
-- The book stays in the browser. Autosave and the save menu stay (`web/diya-gl.co.uk/public/autosave.js`, `save.js`).
+- The book stays in the browser (IndexedDB, per site, so Ledger's browser copy is its own). Autosave and the save menu follow `web/diya-gl.co.uk/public/autosave.js` and `save.js`.
+- The shared stores are the book file, the person's Google Drive (`drive.js`, the same Drive web client, so a book saved by either site opens in the other) and the Resident Pro account (`cloud.js`, the same Cognito books client and `/api/v1/books` routes). SUB2 lets Ledger's hosts use them.
 - The engine bundle stays the one calculator (`web/diya-gl.co.uk/public/engine/`, built by `scripts/build-diya-gl-bundle.mjs`).
-- The edits stay the only way to change lines: `addSaleLine`, `addPurchaseLine`, `addBankLine` (`app/lib/diya-gl-edits.js:55`, `:71`, `:91`).
-- The book checks stay the source of warnings (`app/lib/book-checks.js:623`). The new layer words them for the owner.
-- The detailed views (statements, the trial balance, the forms) stay for an accountant, behind a link.
+- The edits stay the only way to change lines: `addSaleLine`, `addPurchaseLine`, `addBankLine`, `addPayrollLine` (`app/lib/diya-gl-edits.js:61`, `:78`, `:99`, `:166`).
+- The book checks stay the source of warnings (`runBookChecks`, `app/lib/book-checks.js:1040`). Ledger words them for the owner.
+- The detailed views (statements, the trial balance, the forms) stay on diya-gl.co.uk for an accountant, behind a link.
 
 ## What the engine or the package must add
 
-Every concept needs items 1 to 5. Item 6 is for Clear the cards. Item 7 is for Pots.
+Items 1 to 4 (the stored match, match suggestions and rules, the unconfirmed receipt, who owes and is owed) landed as GLP1 to GLP3. Item 5 remains:
 
-1. **A stored match between a bank line and the sale, purchase or tax payment it settles.** The lines schema has no such field today (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v3.schema.json:159-225` lists the extension fields). Add a field such as `diya-gl:settlesEntry`, with a suggested or confirmed state, and an edit that sets it in `app/lib/diya-gl-edits.js`.
-2. **Match suggestions and saved rules.** A function that ranks the sales and purchases a bank line can settle (amount, date, name), and a book table of rules such as "SHELL is fuel". Neither exists.
-3. **A receipt photo with an unconfirmed state.** A line holds only a string reference today (`diya-gl-lines-v3.schema.json:90`, `documentReference`). Add the read fields, a per-field confidence and an unconfirmed `postingStatus` until the person confirms.
-4. **Who owes you and what you owe, with due dates.** A sale has no "due by" date for the owner to see. Add a due date on a sale or purchase and a query that lists the open ones.
-5. **A due-dates list.** The VAT due date exists only as a workbook serial (`app/lib/generator.js:179`, `vatDueDateSerial`). Add a function that gives the dated list from the book's period, the VAT stagger and the Companies House register, with the filed state from `diya-gl:filings` (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-book-v3.schema.json:672`). Submit's MCP tool `company_filing_deadlines` gives the Companies House dates.
-6. **A job list.** Jobs derived from the book checks (`app/lib/book-checks.js:623`), the unmatched bank lines and the due dates, each with a state, a snooze and a done time.
-7. **Estimates to date.** A Corporation Tax estimate to date (`app/lib/tax/corporation-tax.js:32`, `calculateCorporationTax`, over the year's profit so far) and an agreed formula for "yours to keep".
-
-Two points from the diya-gl standards work to weigh in the later rounds (operator, 2026-11-29):
-
-- The bank statement warning, `book-bank-statement-differs` (`app/lib/book-checks/ltd.js`), compares statement balances with the trial balance, which only a Company book has. A sole trader's statement balances are recorded and not compared. The bank journey decides whether sole traders get the comparison.
-- The check `book-posting-status-counted` keeps its id, though lines that are not posted now leave every total. When the new layer words the book checks for the owner, decide whether the id changes, with every caller of `bookchecks.json`.
-
-The bank statement balances already have a home in the book (`diya-gl-book-v3.schema.json:717`, `diya-gl:statementBalances`).
+5. **A due-dates list.** The VAT due date exists only as a workbook serial (`app/lib/generator.js:179`, `vatDueDateSerial`). Add a function that gives the dated list from the book's period, the VAT stagger and the Companies House register, with the filed state from `diya-gl:filings` (`web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-book-v4.schema.json:1352`). Submit's MCP tool `company_filing_deadlines` and its public route `/api/v1/public/company-deadlines` give the Companies House dates. The book has no paid state today (`diya-gl:filings` holds filed dates only), and LD1's example needs one: add a paid record to book.toml (the payment's kind, its period end, the paid date and the amount), which the function reads and Ledger's "I have paid it" (LDG7) writes.
 
 ## Bank statements in, at little or no cost
 
@@ -123,9 +87,9 @@ Statements come in by routes that cost DIY Accounting nothing or close to nothin
 | S2 | Share to Ledger from the phone: an installed web app (PWA) with a Web Share Target takes a PDF, CSV or screenshot from the banking app | CDN only | No native app; Android and desktop Chrome support share targets; iOS Safari does not, so iOS uses the file picker or S5 |
 | S3 | A Google Drive folder the person picks ("Bank statements"); Ledger reads new files there when it opens | Nothing (the person's Drive) | Drive's `drive.file` scope through the Picker; an optional Apps Script in the person's own Google account copies statement emails' attachments from Gmail into the folder |
 | S4 | A PDF statement read in the browser: pdf.js text and layout, then the bank's preset; a scanned PDF or a screenshot goes through Tesseract.js | CDN only, or the publisher's CDN | Every route checks the statement's opening balance plus its lines against its closing balance before a line is added, and finds lines already in the book from an overlapping statement |
-| S5 | The person's own assistant: ChatGPT or Claude reads the statement or screenshot and calls Submit's MCP to add the bank lines | Nothing (the person's assistant plan) | Needs an MCP tool that adds bank lines from plain fields and returns the balance check |
+| S5 | The person's own assistant: ChatGPT or Claude reads the statement or screenshot and calls Submit's MCP to add the bank lines | Nothing (the person's assistant plan) | Resident Pro, because it needs a saved book (LD15); needs an MCP tool that adds bank lines from plain fields and returns the balance check |
 | S6 | A bank's own personal access token (some UK banks offer one for a person's own accounts), called from the browser | Nothing | Check each bank's terms and whether its API allows browser calls (CORS); without that it needs a small server and is a paid-tier route |
-| S7 | An email address to forward statements to | Pennies (SES and storage) | Signed-in tier only, because it needs a server |
+| S7 | An email address to forward statements to | Pennies (SES and storage) | Resident Pro only, because it needs a server and a saved book (LD15) |
 
 AI for statements that are not tidy files, from free to metered, chosen in Settings: rules and the bank presets first; then in the browser, a small model (Chrome's built-in AI, or a downloaded model from the publisher's CDN) that maps a page's text to rows under a fixed schema, with the balance check deciding whether the rows are accepted; then the person's own assistant (S5); then DIY Accounting AI on Bedrock (Nova Lite reading a statement page) for Resident Pro, paid from AI credits under bedrock-meter's caps.
 
@@ -133,7 +97,7 @@ The first build (operator, 2026-11-29): S1, S4, S3 and S5, each with the balance
 
 ## Payroll, without payroll tax or filing
 
-DIYA Ledger records payroll; it does not work out tax or National Insurance and does not file to HMRC. The figures come from the software that does: HMRC's free Basic PAYE Tools (up to 9 employees) or a payroll provider. The engine already holds payroll lines: `sourceJournalID` `payroll`, the employee from `employees[]` in book.toml, gross pay, PAYE tax, employee and employer National Insurance (`diya-gl-lines-v3.schema.json` lines 170 onward), and Submit's MCP adds and corrects them (`add_payroll_line`, `change_payroll_line`).
+DIYA Ledger records payroll; it does not work out tax or National Insurance and does not file to HMRC. The figures come from the software that does: HMRC's free Basic PAYE Tools (up to 9 employees) or a payroll provider. The engine already holds payroll lines: `sourceJournalID` `payroll`, the employee from `employees[]` in book.toml, gross pay, PAYE tax, employee and employer National Insurance (`diya-gl-lines-v4.schema.json`, the payroll fields), and Submit's MCP adds and corrects them (`add_payroll_line`, `change_payroll_line`).
 
 | # | Route | What the owner does | What Ledger does |
 | --- | --- | --- | --- |
@@ -153,13 +117,13 @@ A tutorial teaches the owner each common bookkeeping job on sample records, step
 | --- | --- |
 | T1 Your first week | Record a sale, a purchase, a receipt photo; Undo |
 | T2 Your bank statement | Import a statement, match lines, confirm a suggestion, save a rule, the balance check |
-| T3 Your VAT return | Read the nine boxes, find the lines behind boxes 1 and 4, the hand-off to Submit (in the tutorial, Submit's sandbox) |
+| T3 Your VAT return | Read the nine boxes, find the lines behind boxes 1 and 4, the hand-off to Submit, which opens with the sample figures and does not file them (SUB6) |
 | T4 Paying people | Payroll from a payslip and from a provider's journal (PY1, PY2), matching net pay and the PAYE bill |
 | T5 Your year end | The checks, accruals left for an accountant, micro-entity or small company accounts, the CT600 figures |
 | T6 A sole trader's year | Priya's records to the Self Assessment figures and the payments on account |
 | T7 What is due and asking for more time | The band in its four states, the due list, an extension and an appeal text |
 
-- **Sample businesses.** Marlow Joinery Ltd and Priya Shah Photography as DIYA-GL books that the engine generates to any date in their year ("as on 22 April 2026"), so a tutorial starts from a known state. A sample book carries a marker in book.toml (`diya-gl:sample`, with the scenario and the date), Ledger shows a "Sample records" band on every page, and Submit refuses to file from a sample book outside its sandbox.
+- **Sample businesses.** Marlow Joinery Ltd and Priya Shah Photography as DIYA-GL books that the engine generates to any date in their year ("as on 22 April 2026"), so a tutorial starts from a known state. A sample book carries a marker in book.toml (`diya-gl:sample`, with the scenario and the date), Ledger shows a "Sample records" band on every page. A sample book's hand-off carries the marker in the `#books=` JSON, and Submit's filing pages and MCP refuse a live filing from it; only Submit's synthetic mode (HMRC's sandbox) takes it (SUB6).
 - **Automatic and by hand.** Each tutorial can fill its sample records up to its starting point automatically, then gives the owner the next entries to make by hand (a sale, a receipt, a statement line), with the figures to use.
 - **Checked.** Each step has a check, a pure function over the book that says what is right and what to fix ("The sale is recorded, but the VAT is £72.00, not £720.00. The sale is £3,600.00 before VAT, £4,320.00 with VAT. Change the amount, then check again."). The tutorial moves on when the check passes.
 - **Overviews.** Each tutorial opens with what the job is, when it is done and what it leads to (a filing, a payment), in two or three short paragraphs.
@@ -174,24 +138,23 @@ Changes that make DIYA Ledger easier to build, and its work easier through ChatG
 | CA1 | diya-gl library | A sample-book generator: `sampleBook(scenario, asOf)` for Marlow Joinery Ltd and Priya Shah Photography, with the `diya-gl:sample` marker | Tutorials, tests and demos start from one known book |
 | CA2 | diya-gl library | Tutorial definitions as data (steps, the entries each expects, the words) and checks as pure functions `checkStep(book, tutorial, step)` | One source for the web tutorial and the MCP |
 | CA3 | diya-gl library | The dated deadline list for a book and its neighbours, with filed, filed late and paid apart (GLP4) | The band, the due list, alerts and the MCP's answers agree |
-| CA4 | diya-gl library | Bank matching: suggestions with reasons, a stored match, rules (GLP1) | The web page and the assistant match the same way |
 | CA5 | diya-gl library | A payroll journal import with provider presets (PY2) and a check that gross less deductions equals net | PY2 and PY3 |
 | CA6 | schema | `diya-gl:sample` in book.toml; `diya-gl:settlesEntry` with a suggested or confirmed state on a line; a rules table; read receipt fields with per-field confidence and an unconfirmed `postingStatus`; a due date on a sale or purchase; the payroll journal's source reference on payroll lines | The stored states the pages and the assistant need |
-| CA7 | Submit MCP | `start_tutorial(tutorial, scenario, asOf)` makes the sample book in the account (or returns it to download when not signed in); `tutorial_step` returns the overview, the next step, its sample prompt and the expected entries; `check_tutorial_step` runs CA2's check and says what to fix | The MCP guides a tutorial |
-| CA8 | Submit MCP | `add_bank_lines` from plain fields with the balance and overlap checks (SUB3); `suggest_matches` and `confirm_match` | Statements and matching from a chat |
+| CA7 | Submit MCP | `start_tutorial(tutorial, scenario, asOf)` makes the sample book: saved in the account for Resident Pro, otherwise returned for the person to attach in later calls, with nothing stored (SBX1's rule); `tutorial_step` returns the overview, the next step, its sample prompt and the expected entries; `check_tutorial_step` runs CA2's check on the saved or attached book and says what to fix | The MCP guides a tutorial |
+| CA8 | Submit MCP | `add_bank_lines` from plain fields with the balance and overlap checks (SUB3); `suggest_matches` and `confirm_match` over the engine's matching (`settlementSuggestions`, `applySettlement` in `app/lib/book-checks.js`, landed in GLP1) | Statements and matching from a chat |
 | CA9 | Submit MCP | `due_dates` (CA3) and `year_end_checks` with `answer_year_end_check` | "What is due?" and the year end from a chat |
 | CA10 | Submit MCP | `add_receipt` with fields read by the assistant and left unconfirmed until the owner confirms in the chat | The phone receipt route with the same confirm step as the page |
 | CA11 | Submit MCP | `import_payroll_journal` (CA5) and the payroll lines check | Payroll from a chat |
 | CA12 | Submit MCP | `ledger_link(page, month)` returns a link that opens DIYA Ledger on the same book, page and month | Move from the chat to the page and back |
 | CA13 | Submit MCP | Tool titles and descriptions in the customer words ("your records", "DIYA-GL book") and the refusal to file from a sample book | The assistant uses the same words as the pages |
 
-A tool that changes prod's hosted set changes `PROD_HOSTED_TOOL_NAMES`, its instructions, `web/public/mcp.html` and the ChatGPT and Claude listings, and passes OpenAI's daily scan before ChatGPT users see it (NEXT.md shared facts).
+A tool that changes prod's hosted set changes `PROD_HOSTED_TOOL_NAMES`, its instructions, `web/public/mcp.html` and the ChatGPT and Claude listings, and passes OpenAI's daily scan before ChatGPT users see it (NEXT.md shared facts). A new tool that keeps a book follows SBX1: it answers a caller without Resident Pro with the upsell and saves nothing.
 
 ## The link to Submit's filing
 
-The VAT return comes from `deriveVatReturn` (`app/lib/derivations/vat-return.js:283`). The page gives Submit the figures in the URL fragment `#books=<base64url of UTF-8 JSON>` (`web/diya-gl.co.uk/public/submit-handoff.js:7`, built by `submitUrl` at `:151`). No server and no log sees the fragment. The person checks the figures on Submit, ticks the declaration and files there. Nothing is filed from diya-gl. Every concept keeps this wording: "Submit opens with these figures filled in. You check them, tick the declaration and file there. Nothing is filed from here." The accounts and the CT600 use the same kind of link when that journey is drawn.
+The VAT return comes from `deriveVatReturn` (`app/lib/derivations/vat-return.js:292`). The page gives Submit the figures in the URL fragment `#books=<base64url of UTF-8 JSON>` (`web/diya-gl.co.uk/public/submit-handoff.js:7`, built by `submitUrl` at `:151`). No server and no log sees the fragment. The person checks the figures on Submit, ticks the declaration and files there. Nothing is filed from Ledger. Every concept keeps this wording: "Submit opens with these figures filled in. You check them, tick the declaration and file there. Nothing is filed from here." Submit's filing pages already read the kinds `vat`, `itsa-quarterly`, `itsa-annual`, `ct600`, `micro-entity-accounts` and `small-company-accounts` (`submit:web/public/widgets/books-import.js`), so the accounts and the CT600 hand-offs use the same link. `submit-handoff.js` is site code, not in the npm package: Ledger ports it.
 
-## Decisions after round 4
+## Decisions
 
 The session decided these on the operator's instruction of 2026-11-30. Round 4's pages (`../private.diyaccounting.co.uk/engineering/diya-gl-product/round4/`) are the design of record; where a page and a decision differ, the decision wins.
 
@@ -334,42 +297,39 @@ The design canvas, every screen at 1440 and 390 wide with the decisions applied:
 
 ## Tasks
 
-The tasks wait for the operator to bring the plan onto the board. Repositories: `ledger` is `diy-accounting-uk/ledger.diyaccounting.co.uk` (created 2026-12-12, public and empty); `spreadsheets` holds the diya-gl package; `submit` is this repository.
+Repositories: `ledger` is `diy-accounting-uk/ledger.diyaccounting.co.uk`; `spreadsheets` holds the diya-gl package; `submit` is this repository; `root` is `root.diyaccounting.co.uk` (the DNS zone). Landed tasks (OLDG1, GLP1, GLP2, GLP3, GLP6, the RG tasks) are in "Where it stands" and are not listed as waits; SBX1 is a `NEXT.md` row. Size is the files a task changes. Ledger's hosts are `ledger.diyaccounting.co.uk` and, as an assumption that follows `ci-spreadsheets.diyaccounting.co.uk`, `ci-ledger.diyaccounting.co.uk`.
 
-| # | Task | Repository | Follows | Model |
-| --- | --- | --- | --- | --- |
-| OLDG1 | The repository `diy-accounting-uk/ledger.diyaccounting.co.uk`: created 2026-12-12 (public, empty, wiki off) | — | — | none |
-| OLDG2 | The AWS account `ledger` (Workloads OU), made as COST8 made `submit-lake`: `aws organizations create-account` from the management account, the SSO profile `diya-ledger` (AdministratorAccess permission set), `scripts/aws-accounts/bootstrap-account.sh --account-name ledger` in eu-west-2 and us-east-1, the OIDC roles `ledger-github-actions-role` and `ledger-deployment-role` trusting `repo:diy-accounting-uk/ledger.diyaccounting.co.uk`, the GitHub variable `LEDGER_ACCOUNT_ID`, a monthly budget, and the account added to the account tables of every repository's `CLAUDE.md` and to `~/.aws/config`. Each AWS write needs the operator's yes | — | — | Sonnet |
-| GLP1 | A stored match between a bank line and what it settles, with suggestions, reasons and saved rules (engine items 1 and 2) | spreadsheets | — | Opus |
-| GLP2 | A receipt line's read fields with per-field confidence and an unconfirmed state; the last-change record for Undo, built on RG3's event log; the cost-kind table (LD7) (engine item 3) | spreadsheets | RG3 | Sonnet |
-| GLP3 | Who owes you and what you owe, with due dates (engine item 4) | spreadsheets | — | Sonnet |
-| GLP4 | The dated deadline list for a book and its year before and after, with filed, filed late and paid kept apart (engine item 5, LD1, LD2) | spreadsheets | — | Opus |
-| GLP5 | Year-end checks with an answered state | spreadsheets | — | Sonnet |
-| GLP6 | Statement import: S1 (CSV, OFX, QIF, CAMT.053, MT940 with bank presets) and S4 (pdf.js, Tesseract.js), each with the balance check and the overlap check | spreadsheets | GLP1 | Opus |
-| LDG1 | The site: repository scaffold, the static build, S3 and CloudFront, DNS, the deploy workflow; the Submit scheme tokens | ledger | OLDG2 | Sonnet |
-| LDG2 | The shell: header bar, band (two strands, rows, other years, three years, LD5, LD6), month panel, status set, save status line, from `components.html` | ledger | LDG1, GLP4 | Opus |
-| LDG3 | Record: money in, money out, receipt photo on the device | ledger | LDG2, GLP2, RG9 | Sonnet |
-| LDG4 | Bank: statement import, matches, rules, the statement check (LD4) | ledger | LDG2, GLP1, GLP6, RG4, RG5 | Sonnet |
-| LDG5 | VAT: what is due, the nine boxes (LD12), the one hand-off button (LD3) | ledger | LDG2 | Sonnet |
-| LDG6 | Year end: checks in place, micro-entity or small company accounts, the CT600, Self Assessment figures (LD1), the hand-offs | ledger | LDG2, GLP5, RG6, RG11 | Opus |
-| LDG7 | What is due: every deadline of both businesses, late marking (LD2), pay and "I have paid it" | ledger | LDG2 | Sonnet |
-| LDG8 | Business details and "Check with Companies House" (LD9) | ledger | LDG2, SUB1 | Sonnet |
-| LDG9 | Save and tiers: browser, file, Google Drive (S3's folder pick); account save for Resident Pro, the upsell line for everyone else (LD3, LD15) | ledger | LDG2, SUB2, RG10 | Sonnet |
-| LDG10 | Ask for more time (LD10) | ledger | LDG7 | Sonnet |
-| LDG11 | Alerts in the product (LD11) | ledger | LDG7 | Sonnet |
-| LDG12 | Settings and AI choices (LD8) | ledger | LDG3, SUB4 | Sonnet |
-| SUB1 | The company lookup route for Ledger's check, with its sign-in rule | submit | — | Sonnet |
-| SUB2 | Ledger knows whether the signed-in account keeps records (LD15), to show the upsell: read it from Submit's bundles API first; add a field to the books response only when that API cannot answer | submit | — | Sonnet |
-| SUB3 | An MCP tool that adds bank lines from plain fields and returns the balance check (S5) | submit | — | Sonnet |
-| SUB4 | AI credits: an `ai-credits` activity, credit packs in the Stripe catalogue, the bedrock-meter pool and Resident Pro's Bedrock reads | submit | SUB2 | Opus |
-| SUB5 | Email alerts: the setting, a scheduler over saved books, the sender, and a link that opens the filled form after sign-in | submit | SUB2, GLP4 | Opus |
-| LDG13 | S3's optional Apps Script for statement emails, and S2's share target for Android | ledger | LDG4 | Sonnet |
-| GLP7 | The sample-book generator and the `diya-gl:sample` marker (CA1, CA6) | spreadsheets | — | Sonnet |
-| GLP8 | Tutorial definitions and step checks (CA2) | spreadsheets | GLP7 | Opus |
-| GLP9 | The payroll journal import with provider presets and the net pay check (CA5, PY2) | spreadsheets | — | Sonnet |
-| LDG14 | Payroll pages: from a payslip, from a provider's journal, the RTI dates and links (PY1 to PY5) | ledger | LDG2, GLP9 | Sonnet |
-| LDG15 | Tutorials T1 to T7 with sample records, checks, overviews and assistant prompts | ledger | LDG3 to LDG9, GLP8 | Opus |
-| SUB6 | Tutorial tools on the MCP (CA7) and the refusal to file from a sample book | submit | GLP8 | Sonnet |
-| SUB7 | The MCP tools of CA8 to CA12 | submit | GLP1, GLP4, GLP9, SUB3 | Opus |
+| # | Task | Repository | Waits on | Model | Size |
+| --- | --- | --- | --- | --- | --- |
+| OLDG2 | The AWS account `ledger` (Workloads OU), made as COST8 made `submit-lake`: `aws organizations create-account` from the management account, the SSO profile `diya-ledger` (AdministratorAccess permission set), `scripts/aws-accounts/bootstrap-account.sh --account-name ledger` in eu-west-2 and us-east-1, the OIDC roles `ledger-github-actions-role` and `ledger-deployment-role` trusting `repo:diy-accounting-uk/ledger.diyaccounting.co.uk` (`--github-repo`), the GitHub variable `LEDGER_ACCOUNT_ID`, a monthly budget, and the account added to the account tables of every repository's `CLAUDE.md` and to `~/.aws/config`. Each AWS write needs the operator's yes | — | — | Sonnet | ~6 and the AWS writes |
+| GLP4 | The dated deadline list for a book and its year before and after, with filed, filed late and paid kept apart (engine item 5, LD1, LD2), and the paid record that item 5 adds to book.toml. On `NEXT.md`; its brief there lacks the paid record | spreadsheets | — | Opus | ~6 |
+| GLP5 | Year-end checks with an answered state. On `NEXT.md` | spreadsheets | — | Sonnet | ~3 |
+| GLP7 | The sample-book generator and the `diya-gl:sample` marker (CA1, CA6). On `NEXT.md` | spreadsheets | — | Sonnet | ~4 |
+| GLP8 | Tutorial definitions and step checks (CA2) | spreadsheets | GLP7 | Opus | ~5 |
+| GLP9 | The payroll journal import with provider presets and the net pay check (CA5, PY2). On `NEXT.md` | spreadsheets | — | Sonnet | ~4 and the presets file |
+| GLP10 | The browser engine in the npm package: `prepack` runs `scripts/build-diya-gl-bundle.mjs`'s engine step into `dist/browser/` (the ES module and the assets it reads, with the standalone schema validators), and the package smoke test imports it, so Ledger's build copies the engine from a pinned diya-gl version and does not repeat the bundle build | spreadsheets | — | Sonnet | ~3 |
+| SUB1 | The company lookup route for Ledger's check, with its sign-in rule. On `NEXT.md` | submit | — | Sonnet | ~3 |
+| SUB2 | Ledger's hosts in Submit, beside diya-gl.co.uk's at each place: `booksAllowedOrigins` (`infra/main/java/co/uk/diyaccounting/submit/SubmitApplication.java:233`, which sets `DIYA_GL_ALLOWED_ORIGINS` for the `/api/v1/books` routes, the book link route and the checkout return); the books Cognito client's callback and logout URLs (`IdentityStack.java` `buildBooksUrls`, line 1085); the Drive web client's JavaScript origins (a Google console change recorded in `infra/google/gcp/oauth.toml` by `scripts/drive-client-record.js`); the Picker key's referrers (`infra/google/gcp/api-keys.toml`). Ledger reads whether the account keeps records from `GET /api/v1/books`'s `entitlement` (`app/functions/diyaGl/diyaGlListGet.js:87`; reason `active-subscription`), so no new field | submit | — | Sonnet | ~6 |
+| SUB3 | An MCP tool that adds bank lines from plain fields and returns the balance check (S5). On `NEXT.md` | submit | — | Sonnet | ~6 |
+| SUB4 | AI credits: an `ai-credits` activity, credit packs in the Stripe catalogue, the bedrock-meter pool and Resident Pro's Bedrock reads | submit | SUB2 | Opus | ~15 |
+| SUB5 | Email alerts: the setting (on Submit's account page, so Ledger calls no new route), a scheduler over saved books, the sender, and a link that opens Submit's filled form after sign-in | submit | GLP4 | Opus | ~12 |
+| SUB6 | Tutorial tools on the MCP (CA7), and the refusal of a live filing from a sample book on the MCP and on the filing pages that read a `#books=` hand-off (`web/public/widgets/books-import.js`), where only synthetic mode takes it | submit | GLP8, SBX1 | Sonnet | ~8 |
+| SUB7 | The MCP tools of CA8 to CA11 | submit | GLP4, GLP5, GLP9, SUB3, SBX1 | Opus | ~10 |
+| SUB8 | The MCP tool of CA12: `ledger_link` opens a saved book on Ledger, as `open_book_link` does for diya-gl.co.uk (`app/lib/bookLink.js`). In ledger: the page reads the link's `?book=` and opens that book at the page and month, as diya-gl.co.uk's `web/diya-gl.co.uk/public/shell.js:270` reads `?book=` | submit, ledger | SUB2, LDG9 | Sonnet | ~6 |
+| LDG1 | The site: repository scaffold, the static build with the engine copied from GLP10's package, S3 and CloudFront, the certificate for both hosts in us-east-1 with its DNS validation records written through `root-route53-record-delegate` (as spreadsheets' `.github/workflows/request-holding-cert.yml` does), the deploy workflow; the Submit scheme tokens. In `root`, first: the ledger account in `DELEGATE_ACCOUNTS` (`.github/workflows/deploy.yml:463`), so the validation can write. Then, after the first deploy: `ci-ledger` and `ledger` in `staticSiteAliases` (`infra/main/java/co/uk/diyaccounting/root/RootEnvironment.java:85`) from the root repository variables `CI_LEDGER_CLOUDFRONT_DOMAIN` and `PROD_LEDGER_CLOUDFRONT_DOMAIN`, set from the ledger stacks' outputs, as the developer site's are (`deploy.yml:457`), with both names added to `.github/actionlint.yaml`'s `config-variables` so root's workflow check passes | ledger, root | OLDG2, GLP10 | Sonnet | ~12, and ~3 in root |
+| LDG2 | The shell: header bar, band (two strands, rows, other years, three years, LD5, LD6), month panel, status set, save status line, from `components.html`; the Companies House dates from `/api/v1/public/company-deadlines` | ledger | LDG1, GLP4, SUB1 | Opus | ~15 |
+| LDG3 | Record: money in, money out, receipt photo on the device | ledger | LDG2 | Sonnet | ~6 |
+| LDG4 | Bank: statement import, matches, rules, the statement check (LD4) | ledger | LDG2 | Sonnet | ~8 |
+| LDG5 | VAT: what is due, the nine boxes (LD12), the one hand-off button (LD3) | ledger | LDG2 | Sonnet | ~5 |
+| LDG6 | Year end: checks in place, micro-entity or small company accounts, the CT600, Self Assessment figures (LD1), the hand-offs | ledger | LDG2, GLP5 | Opus | ~8 |
+| LDG7 | What is due: every deadline of both businesses, late marking (LD2), pay and "I have paid it", which writes GLP4's paid record | ledger | LDG2 | Sonnet | ~6 |
+| LDG8 | Business details and "Check with Companies House" (LD9) | ledger | LDG2, SUB1 | Sonnet | ~4 |
+| LDG9 | Save and tiers: browser, file, Google Drive (S3's folder pick; the Picker key as the ledger repository's `GOOGLE_DRIVE_PICKER_API_KEY` variable, as the spreadsheets repository has it); account save for Resident Pro, the upsell line for everyone else (LD3, LD15) | ledger | LDG2, SUB2 | Sonnet | ~8 |
+| LDG10 | Ask for more time (LD10): the accepted reasons, the routes and their texts from `../private.diyaccounting.co.uk/engineering/diya-gl-product/research/deadlines-and-extensions.md` and `round4/ask-for-time.html`, each fact with its GOV.UK source | ledger | LDG7 | Sonnet | ~5 |
+| LDG11 | Alerts in the product (LD11) | ledger | LDG7 | Sonnet | ~4 |
+| LDG12 | Settings and AI choices (LD8) | ledger | LDG3, SUB4 | Sonnet | ~5 |
+| LDG13 | S3's optional Apps Script for statement emails, and S2's share target for Android | ledger | LDG4 | Sonnet | ~4 |
+| LDG14 | Payroll pages: from a payslip, from a provider's journal, the RTI dates and links (PY1 to PY5) | ledger | LDG2, GLP9 | Sonnet | ~6 |
+| LDG15 | Tutorials T1 to T7 with sample records, checks, overviews and assistant prompts | ledger | LDG3 to LDG10, LDG14, GLP8, SUB6 | Opus | ~12 |
 
 Each ledger task meets WCAG 2.2 AA at 1440, 390 and 320 and passes axe-core with no violation; its visual definition of done is this repository's (`visual-review`, `ui-ux-pro-max`).
