@@ -3,7 +3,7 @@
 
 # PLAN: simplify diya-gl.co.uk into the engine's data view
 
-Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 still changed DGS17's scope. DGS1 to DGS22 are rows on `NEXT.md` (operator, 2026-12-12). Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. DGS8 to DGS12 are engine tasks.
+Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 changed DGS17's scope, and the operator boarded it as the plan has it on 2026-12-12. DGS1 to DGS22 are rows on `NEXT.md` (operator, 2026-12-12). Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. DGS8 to DGS12 are engine tasks.
 
 ## Operator assertions (verbatim)
 

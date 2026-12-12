@@ -3,7 +3,7 @@
 
 # PLAN: DIY Accounting Annual Ledger
 
-**Status**: reviewed by `/plan-review-loop` on 2026-12-12, three rounds; round 3 still changed LDG1 and SUB8, so the loop ended at its limit. The design is settled: the round 4 pages (`../private.diyaccounting.co.uk/engineering/diya-gl-product/round4/`) and the design canvas (section "The design") are the design of record, and where a page and a decision (LD1 to LD16) differ, the decision wins.
+**Status**: reviewed by `/plan-review-loop` on 2026-12-12, three rounds; round 3 changed LDG1 and SUB8, and the operator accepted them as written on 2026-12-12. The design is settled: the round 4 pages (`../private.diyaccounting.co.uk/engineering/diya-gl-product/round4/`) and the design canvas (section "The design") are the design of record, and where a page and a decision (LD1 to LD16) differ, the decision wins.
 
 Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
 
@@ -302,7 +302,7 @@ Repositories: `ledger` is `diy-accounting-uk/ledger.diyaccounting.co.uk`; `sprea
 | # | Task | Repository | Waits on | Model | Size |
 | --- | --- | --- | --- | --- | --- |
 | OLDG2 | The AWS account `ledger` (Workloads OU), made as COST8 made `submit-lake`: `aws organizations create-account` from the management account, the SSO profile `diya-ledger` (AdministratorAccess permission set), `scripts/aws-accounts/bootstrap-account.sh --account-name ledger` in eu-west-2 and us-east-1, the OIDC roles `ledger-github-actions-role` and `ledger-deployment-role` trusting `repo:diy-accounting-uk/ledger.diyaccounting.co.uk` (`--github-repo`), the GitHub variable `LEDGER_ACCOUNT_ID`, a monthly budget, and the account added to the account tables of every repository's `CLAUDE.md` and to `~/.aws/config`. Each AWS write needs the operator's yes | — | — | Sonnet | ~6 and the AWS writes |
-| GLP4 | The dated deadline list for a book and its year before and after, with filed, filed late and paid kept apart (engine item 5, LD1, LD2), and the paid record that item 5 adds to book.toml. On `NEXT.md`; its brief there lacks the paid record | spreadsheets | — | Opus | ~6 |
+| GLP4 | The dated deadline list for a book and its year before and after, with filed, filed late and paid kept apart (engine item 5, LD1, LD2), and the paid record that item 5 adds to book.toml. On `NEXT.md` (the paid record is in its brief, operator 2026-12-12) | spreadsheets | — | Opus | ~6 |
 | GLP5 | Year-end checks with an answered state. On `NEXT.md` | spreadsheets | — | Sonnet | ~3 |
 | GLP7 | The sample-book generator and the `diya-gl:sample` marker (CA1, CA6). On `NEXT.md` | spreadsheets | — | Sonnet | ~4 |
 | GLP8 | Tutorial definitions and step checks (CA2) | spreadsheets | GLP7 | Opus | ~5 |
