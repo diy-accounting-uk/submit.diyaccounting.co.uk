@@ -45,13 +45,7 @@ The manual review rows (MAN1 to MAN5) share these facts; their plan is `PLAN_MAN
 
 ## In flight
 
-- [ ] **GEN1. A generated Company package downloads through the donation choice.** Merged in spreadsheets PR #242 (7b3f02b7): the in-page choice with donate.html's amounts and links, the GA4 events, and `generate/downloaded.txt?ye=&d=` on each download start. Left: on prod after `main`'s deploy, a generated package's button opens the choice, the skip downloads the zip, and `distribution-prod-spreadsheets-logs` holds the `generate/downloaded.txt` line. **Source**: operator, 2026-12-11. **Owner**: Claude Code. **Model**: Haiku. **Size**: 0 files. **Repository**: spreadsheets.
-
-- [ ] **DGD1. The diya-gl.co.uk account panel deletes a book Submit refuses with 409 early-delete.** Merged in spreadsheets PR #242 (7b3f02b7); PR #242's smoke test passed with it. Left: `main`'s deploy smoke test passes (`behaviour-tests/spreadsheets.behaviour.test.js` STEP 10). **Source**: PR #242's smoke test, 2026-12-11. **Owner**: Claude Code. **Model**: Haiku. **Size**: 0 files. **Repository**: spreadsheets.
-
 - [ ] **AL47. The AI vendor ranges pull reads Anthropic's new page layout (alarm #938).** Merged in PR #939 (d683bd25); `main`'s deploy is running. Left: the next 01:50Z run of `prod-env-ai-vendor-ranges-pull` logs `failures: 0`, alarm #938 reads OK; then close #938 and private #156. **Source**: alarm #938. **Owner**: Claude Code. **Model**: Haiku. **Size**: 0 files. **Repository**: submit.
-
-- [ ] **AL46. The ECR stacks declare Lambda's pull policy (alarm #936).** Merged in PR #939 (d683bd25); `main`'s environment deploy changes both prod repositories. Left: no new #936 after that deploy (`prod-env-cis-unauthorized-api-calls` stays OK and its trail shows no `DeleteRepositoryPolicy`); then close #936 and private #154. **Source**: alarm #936. **Owner**: Claude Code. **Model**: Haiku. **Size**: 0 files. **Repository**: submit.
 
 - [ ] **GAP17b. The books bundle is built from diya-gl 1.2.114.** Merged in PR #939 (d683bd25): the bundle is rebuilt, a test holds its version to the pin, and the provisions expectations moved to 11,491. Left: GAP17's prod check again after `main`'s deploy (fill the small company form on prod from `fixtures/diya-gl/precision-code-ltd-provisions`, nothing filed): deferred tax reads 11,491. **Source**: crystal's prod proofs, 2026-12-10. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files. **Repository**: submit.
 
