@@ -23,6 +23,7 @@ Decisions already made, which this plan keeps:
 - Only a Resident Pro sign-in keeps a DIYA-GL book in the account (`PLAN_DIYA_LEDGER_PRODUCT.md` LD15).
 - The free 35-day sandbox goes (`NEXT.md` row SBX1).
 - DIYA Ledger is the owner-facing product (`PLAN_DIYA_LEDGER_PRODUCT.md`). diya-gl.co.uk stays as the data and file format view.
+- Google Drive leaves diya-gl.co.uk; editing (line edits, undo, check fixes) stays; the home page opens on the start page and loads no example on arrival (operator, 2026-12-12).
 
 ## Goals
 
@@ -149,7 +150,7 @@ Every page (`index.html` and the four product pages) opens here unless the addre
 - "Where your book is kept" holds the operator's approved sentence for this device, and one line for Resident Pro. The 35-day sandbox line goes.
 - The runners move into a closed "Use it offline" disclosure. The version shows once, in its summary.
 - The Spreadsheets and Submit links stay in the footer only.
-- The index stops loading its default example on arrival. A test bench starts by choosing what to test, and an example is one press away. The alternative is to keep the default example and put the start page behind "Open". Deep links (`?example=...&view=...`) work as today.
+- The index stops loading its default example on arrival. A test bench starts by choosing what to test, and an example is one press away. Deep links (`?example=...&view=...`) work as today.
 
 ### A loaded book
 
@@ -248,14 +249,13 @@ Copy from `submit.diyaccounting.co.uk/web/public/widgets/page-chrome.js:90-162` 
 | The floating donation prompt (`shell.js:4299-4357`) | An inline line in the Book tab after a download | It covered content on arrival |
 | The Home view (`shell.js:1810-1838`) | Each view's lede | It repeated the tab strip |
 
-Drive is the one removal with a plausible other choice: keep "Save to my Google Drive" in the Book tab as a second download target, since it costs only the person's own storage. The plan removes it because the operator's sentence allows the device and the downloaded file only.
 
 ### What stays because it tests the engine
 
 - Reading files: `.xlsx`, package `.zip`, DIYA-GL `.zip` and `.json`, `.xhtml`, `.html`, `.xml` (`shell.js:1387-1456`).
 - The examples, and deep links: `?example=`, `?view=`, `?month=`, `#book=`, the signed `?book=` link that RG22 proves.
 - Every product view, the drift marks on cells (`shell.js:725-765`), the checks and their helpers.
-- Edits, undo and the add-line rows (`edits.js`). They exercise the engine's edit functions, and the browser tests rely on them. The other choice is a read-only diya-gl with all editing in Ledger; the plan keeps editing.
+- Edits, undo and the add-line rows (`edits.js`). They exercise the engine's edit functions, and the browser tests rely on them.
 - Start a new book, and a new book from a company (`company-book.js`): they test generation.
 - The three downloads, which generate the book and the spreadsheet package.
 - The Submit hand-off (`submit-handoff.js`, `filing-link.js`) and "Record a filing made elsewhere".
