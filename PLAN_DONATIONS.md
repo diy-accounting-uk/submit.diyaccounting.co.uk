@@ -33,15 +33,15 @@ At about 3.6 donations a week, a change smaller than about 30% does not show in 
 
 ## Tasks
 
-GEN1 (the generated package's in-page donation choice) is PR #242 on spreadsheets, branch `claude/gen-donate`. It adds `DONATE_AMOUNTS` and `public/lib/donate-links.js` to `scripts/build-donate-page.mjs`, and the choice to `public/lib/generate-package.js`. Every task that edits those files waits on it.
+GEN1 (the generated package's in-page donation choice) is on spreadsheets main (PR #242, 7b3f02b77). It adds `DONATE_AMOUNTS` and `public/lib/donate-links.js` to `scripts/build-donate-page.mjs`, and the choice to `public/lib/generate-package.js`. Every task that edits those files waits on it.
 
 | Id | Task | Repository | Waits on | Model |
 |---|---|---|---|---|
-| DON1 | The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal | spreadsheets, submit | GEN1 | Sonnet |
+| DON1 | The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal | spreadsheets, submit | none | Sonnet |
 | DON2 | Google Pay on beside Apple Pay (done 2026-12-12), and the wallet marks on the donate page | spreadsheets | none | Sonnet |
-| DON3 | A thank-you and share links on the page a donor returns to | spreadsheets | GEN1 | Sonnet |
-| DON4 | A factual line on the donate page and the generated package's choice | spreadsheets | GEN1 | Sonnet |
-| DON6 | Resident Pro's "Download spreadsheets" activity, its list, and the upsell line on the donate page | submit, spreadsheets | GEN1 | Opus |
+| DON3 | A thank-you and share links on the page a donor returns to | spreadsheets | none | Sonnet |
+| DON4 | A factual line on the donate page and the generated package's choice | spreadsheets | none | Sonnet |
+| DON6 | Resident Pro's "Download spreadsheets" activity, its list, and the upsell line on the donate page | submit, spreadsheets | none | Opus |
 
 ### DON1. The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal
 
