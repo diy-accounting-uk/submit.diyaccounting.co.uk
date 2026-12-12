@@ -3,7 +3,7 @@
 
 # PLAN: simplify diya-gl.co.uk into the engine's data view
 
-Status: drafted 2026-12-12 from a design review of the live site and the code; not yet through `plan-review-loop`; no DGS row is on `NEXT.md`. Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`.
+Status: drafted 2026-12-12 from a design review of the live site and the code; not yet through `plan-review-loop`; no DGS row is on `NEXT.md`. Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. Extended 2026-12-12 by a second review of every page, product, view and example, with data entered on the live site; it adds DGS8 to DGS22, of which DGS8 to DGS12 are engine tasks.
 
 ## Operator assertions (verbatim)
 
@@ -93,6 +93,7 @@ At 390 wide the strip is 495 pixels tall, 59% of an 844-pixel screen. At 320 it 
 `shell.js:1843-1997`.
 
 - Every month row reads £0.00 for Cost of sales, Total admin expenses and Operating profit. The Year total row reads £53,000.00, £40,731.00 and £18,769.00 (`ltd-brickwork-pro-vat`). The same holds for `ltd-scenario-full`: £18,786.67, £151,547.94 and £170,948.73 for the year, £0.00 each month. For an engine test bench this is a wrong figure on screen.
+- The cause is in the engine. `buildMonthlyProfitAndLoss` (`app/lib/calculators/ltd.js:2448-2499`) writes the twelve month columns only for the rows it passes to `setRow`. Rows 11, 14, 16, 18, 19, 20, 35, 36, 41, 43, 44 and 45 get column B alone (`:2467`, `:2470-2475`, `:2484-2485`, `:2491-2497`). The page reads each month from those columns (`products/ltd.js:445-458`, `derive`), and `num(undefined)` gives 0. The workbook computes them: the template's `MnthP&L` has `C14` as a shared formula and `C41` as `SUM(C18:C40)`. In a package downloaded from an edited book, `C11` and `C14` read £2,375.00, `C36` £30.00 and `C41` £5,768.00 for April, where the page shows £0.00. DGS8 fixes the engine; DGS6 keeps the view part.
 - The month table scrolls inside itself (`.year-table-scroll`, 646 pixels high for 1,452 pixels of rows), inside a scrolling page. The full-page screenshot shows Apr, May and Jun and then the year total (`live-home-1440-full.png`).
 
 ### The trial balance
@@ -104,6 +105,166 @@ At 390 wide the strip is 495 pixels tall, 59% of an 844-pixel screen. At 320 it 
 - The whole view re-renders, and focus falls to `body`. A keyboard or screen reader user loses their place (WCAG 2.4.3).
 - At 390 and 320 the table is 514 pixels wide in a 358 or 288-pixel card.
 - The address gains `&month=2025-04` (`shell.js:529-548`), which the trial balance does not use.
+
+### The second review: method
+
+The second review opened every page live (`https://diya-gl.co.uk/`, build `4dfc3a2e81ab`, engine v1.2.114). It loaded every view of every example: 3 Basic Sole Trader, 3 Self Employed, 3 Taxi Driver and 5 Limited Company examples, 188 views in all. No view showed `NaN`, `undefined` or `null`, and no view raised a console error. The first example of each product was captured at 1440 light and 390 dark; the pages without a book at 1440 and 390, light and dark. Screenshots are `full-<page or product>-<view>-<width>-<scheme>.png` in the screenshots folder, 137 files. Data was entered on one or two examples of each product, as "Entering and changing data" records.
+
+### Start pages and the product pages
+
+- `index.html` still loads BrickWork Pro Ltd on arrival. Its `h1` text is "BrickWork Pro LtdYear": the separator is drawn by CSS, so a screen reader reads the two words as one (`full-index-1440-light.png`).
+- At 390 the logo shows "DIYA" without "-GL", and the header holds four emoji buttons with no visible text (`full-index-390-dark.png`).
+- `ltd.html` offers five examples (`ltd-brickwork-pro-accruals` and `ltd-brickwork-pro-payroll` included); the other product pages offer three. The local `examples.js` lists three Ltd examples; it is generated and not in git, so it can be stale against the deploy.
+- The "Loaded <name> (example)" toast sits fixed at the foot of the screen (`diya-gl.css:2058-2084`). At 1440 it covers CT600 box 2; at 390 it covers the first chart legend (`full-ltd-ct600-1440-light.png`, `full-se-payroll-390-dark.png`).
+- After the first edit the address drops `?example=` and `?view=`. A reload then lands on the chooser with "Continue where you left off", which names the book by its example key (`ltd-brickwork-pro-vat`) and not by the business.
+
+### Across every view
+
+- At 390 every view starts with the headlines: the view's own `h2` is 1,391 to 1,457 pixels down. On a phone a person who chooses "Payroll" sees four totals and a chart (`full-se-payroll-390-dark.png`). DGS2 moves the headlines to the Summary tab.
+- The view root is `aria-live="polite"` (`index.html:210`, `bst.html:100`, `se.html:100`, `taxi.html:100`, `ltd.html:101`). Every render asks a screen reader to read the whole view again.
+- Four views have no `h2`: Basic Sole Trader Income Tax and SA103S, Taxi Driver Tax and SA103S. Heading case differs between products: "Fixed Assets" and "Fixed assets", "Business Details", "Business details" and "Book details".
+- Tracked capitals label most table heads: 77 on the Ltd trial balance, 65 on the SE bank book. Text under 12 pixels: 189 cells on SA103F, 102 on the SE VAT return, 75 on the Ltd trial balance.
+- At 390, 24 of the 48 views captured hold a table wider than the screen inside a horizontal scroller. The document itself never scrolls sideways.
+
+### Every product: the Year view
+
+Each month column should add up to the Year total row. A script read every column of every example. The columns that do not:
+
+| Example | Column | Months add to | Year total |
+|---|---|---|---|
+| All five Ltd examples | Cost of sales and 10 more | £0.00 | the figure |
+| `bst-sp-sixty` | Motor expenses | £2,898.50 | £3,233.00 |
+| `bst-scenario-basic` | Motor expenses | £7,598.25 | £7,598.00 |
+| `taxi-scenario-basic` | Capital allowances | £0.00 | £1,440.00 |
+| `taxi-scenario-sp-sixty` | Fuel, repairs, road tax | £5,058.50 | £0.00 |
+| `taxi-scenario-sp-sixty` | Mileage allowance | £0.00 | £7,420.00 |
+| `se-scenario-advanced` | Sales turnover | £339,199.96 | £339,200.00 |
+
+- The Ltd rows are DGS8. The 10 more are materials, gross profit, PAYE wages, directors' wages, employer NI, bank charges, total admin expenses, operating profit, interest received and profit before tax.
+- The `bst-sp-sixty` and `taxi-scenario-sp-sixty` rows are the mileage route. The months show the actual costs entered; the year takes the mileage allowance in their place. The capital allowances are a year-end figure with no month. The view shows them under the months with no row to explain the step from the months to the total. DGS6 adds that row.
+- The `bst-scenario-basic` and `se-scenario-advanced` rows differ by pence: the workbook rounds the year to whole pounds or per line.
+
+### Basic Sole Trader
+
+Views: Home, Year, P&L, Stock, Debtors & Creditors, Fixed Assets, Income Tax, SA103S, Business Details, Admin. Examples: `bst-scenario-basic`, `bst-brickwork-pro-nonvat`, `bst-sp-sixty`.
+
+- The month detail shows the Sales and Purchases grids one above the other. Self Employed and Ltd show one grid and a switch.
+- No example line carries a payment date (`examples/precision-code-ltd/bst/lines.jsonl`), and the add row has no "paid on" field. The engine counts every unpaid line as outstanding (`app/lib/calculators/bst.js:95-97`), so Debtors & Creditors lists the year's whole sales as owed: £420,340.00 against turnover of £409,180.00, and the headline says "owed to you £420,340.00" (`full-bst-debtors-creditors-1440-light.png`). The view is faithful to the workbook; the example data and the add row are not. DGS17.
+- `bst-scenario-basic` shows the VAT registration warning at £409,180.00. The business is not VAT registered, so the warning is right.
+- The Fixed Assets view shows totals only; an asset added in the page does not appear as a line.
+
+### Self Employed
+
+Views: Home, Year, Bank book, Payroll, P&L, Quarterly, Forecast, Stock, Ledgers, Fixed assets, Income Tax, SA103S, SA103F, VAT return, Book details, Admin. Examples: `se-scenario-advanced`, `se-brickwork-pro-nonvat`, `se-brickwork-pro-vat`.
+
+- The month figures work: SE builds them from the lines, and every edit moved the month row.
+- `se-scenario-advanced` loads with 5 engine warnings. Each states a known difference between the workbook's VitalTax and SA103F sheets ("VitalTax annual sales (G5) excludes the Other Income ..."). They are engine-test content and belong on the Checks tab.
+- `se-brickwork-pro-nonvat` is not VAT registered. Its VAT return view still prints Quarter 1 with a payment date and box 6 at £18,700 (`products/se-forms.js:314`). DGS16.
+- SA103F is 7,404 pixels tall at 1440 with 189 text cells under 12 pixels.
+
+### Taxi Driver
+
+Views: Home, Year, P&L, Vehicles, Tax, SA103S, Quarterly, Forecast, Business Details, Admin. Examples: `taxi-scenario-basic`, `taxi-scenario-sp-sixty`, `taxi-scenario-kestrel`.
+
+- The month detail has a weekly takings table that opens into days and fares (`products/taxi-takings.js`), and a purchases grid. Takings are added as fares; there is no takings row in the purchases grid.
+- The add-fare row offers Miles with no hint (`products/taxi-takings.js:643`). On the actual-cost route one fare with 10 miles adds a £4.50 mileage figure to the P&L view (`PurchasesMar!A2`) and a warning that lists 181 other fare days (`app/lib/book-checks/taxi.js:76`). DGS18.
+- The week list starts with "Sun 6 Apr", a week of 0 days.
+
+### Limited Company
+
+Views: Home, Year, Bank, Ledgers, Trial balance, P&L, Stock, Fixed assets, Business details, Admin, Accounts, Corporation tax, CT600, VAT returns, Payroll, Company. Examples: `ltd-scenario-full`, `ltd-brickwork-pro-vat`, `ltd-brickwork-pro-nonvat`, `ltd-brickwork-pro-accruals`, `ltd-brickwork-pro-payroll`.
+
+- Every example loads with at least one check that needs attention. `ltd-scenario-full` has 6: the VAT threshold warning on a VAT-registered company (DGS10), a stock journal on account 1100 (TXN-0703, TXN-0704), 23 lines with no standard-rate code, and 3 more. `ltd-brickwork-pro-vat` and `-accruals` have the VAT threshold warning. `-nonvat` and `-payroll` have "Every transfer between the company's own accounts appears on both of them". DGS10 and DGS17.
+- The VAT threshold warning compares gross sales (£135,000.00 on `ltd-brickwork-pro-vat`) with the threshold, on a company that is already registered (`app/lib/book-checks.js:331-357`). Turnover net of VAT is £112,500.00.
+- Ledgers: both creditors tables print "Total £2,718.00" and then "Per trial balance -£2,718.00", the same figure with the other sign. The row is meant to show only when the two differ; the test compares the positive listing with the signed trial balance cell (`products/ltd-ledger.js:478`). DGS15.
+- VAT returns on a company that is not VAT registered (`-nonvat`, `-payroll`): the view prints five quarters with payment dates, and a purchase moves box 7 (`products/ltd-forms.js:668`). DGS16.
+- "What the five returns cover" lists three period ends for each quarter ("Quarter 1 covers the periods ending 2025-04-30, 2025-05-31, 2025-06-30"), which reads as three returns.
+- The bank add row offers codes as bare letters: BS, BD, BC, DR, K, LDR, LCR, RV, RC, DL, X for a receipt and 17 for a payment. Nothing says that B is bank charges or RP is PAYE paid.
+- The payroll account in the add row is "5101 — Employee wages (non-PAYE)" for PAYE payslips. The label comes from the example chart.
+- The trial balance shows computed accounts by name in the code column (`BANK-CHARGES`, `CORPORATION-TAX-CHARGE`, `EMPLOYERS-NI`).
+- The Send to Submit dialog offers "VAT return" only, and asks for the VAT period end as a free date (`submit-handoff.js:72-73`) although the VAT returns view knows the book's quarters. It offers no accounts or CT600 hand-off. DGS19.
+
+### The format page (`spec.html`)
+
+- It wears the spreadsheets site's header and `h1` "DIY Accounting Spreadsheets", with its navigation (Products, Download, Knowledge Base). It loads `spreadsheets.css` only.
+- It ignores the dark setting: the body stays `rgb(247, 250, 250)` under a dark device (`full-spec-1440-dark.png`).
+- At 390 the field table (`.spec-table`) is 1,061 pixels wide and the document scrolls sideways to 734 pixels. That fails WCAG 1.4.10 reflow (`full-spec-390-light.png`).
+- It links `favicon.svg` (`spec.html:9`), which is not in git; the live site answers 403.
+- The page is 51,889 pixels tall at 1440. It belongs on the site: it is the file format the engine reads and writes.
+
+### The probe pages
+
+- `probe.html` loads the SP Sixty Driving BST book with the engine bundle and prints the book, the results and 87 checks as raw JSON, 31,804 pixels tall. It is the bundle gate for `diya-gl-bundle-gate.browser.test.js`.
+- `save-probe.html` loads the same book and offers two save buttons through `save.js`. `diya-gl-save.browser.test.js` drives it.
+- `headlines-probe.html` mounts the headlines strip from a snapshot that a test passes in. Opened by a person it is a blank page with a footer (`full-headlines-probe-1440-light.png`). `diya-gl-headlines.browser.test.js` drives it.
+- All three are `noindex, nofollow` and absent from `sitemap.xml`, but they are deployed and answer 200. They do not follow the theme. They are test fixtures and do not belong on the public site. DGS21.
+
+### Entering and changing data
+
+Data was entered in the live page, then every view of the book was read before and after each change by a script that compares every keyed cell and table row (970 figures on a Ltd book). The expected figure was worked out by hand from the change. The VAT books take an entered amount as gross and post one sixth to VAT.
+
+| # | Change | Report | Expected | Shown | Verdict |
+|---|---|---|---|---|---|
+| 1 | Ltd VAT: sale £1,200 gross | P&L turnover | +£1,000.00 | £112,500 to £113,500 | Right |
+| 2 | same | VAT Q1 box 1, box 6 | +£200; +£1,000 | £5,610 to £5,810; +£1,000 | Right |
+| 3 | same | TB debtors; CT | +£1,200; +£190.00 | as expected | Right |
+| 4 | same | Year, April sales | +£1,000.00 | £9,750 to £10,750 | Right |
+| 5 | same | Ledgers, debtors c/f | Listing moves, or a fix | Listing £12,060; check fails | Fault |
+| 6 | same | Checks | No new warning | VAT code warning | Fault |
+| 7 | Purchase £600 gross | Cost of sales | +£500.00 | £53,000 to £53,500 | Right |
+| 8 | same | VAT box 4; TB 2100; CT | +£100; +£600; −£95 | as expected | Right |
+| 9 | same | Year, April cost of sales | +£500.00 | £0.00 | Fault |
+| 10 | Bank payment £30, code B | Bank charges; CT | +£30; −£5.70 | as expected | Right |
+| 11 | same | Bank view; TB 1200 | −£30 from April on | as expected | Right |
+| 12 | same | Year, April admin | +£30.00 | £0.00 | Fault |
+| 13 | £8,190 to £9,190 | Turnover; box 1; CT | +£833.33; +£166.67; +£158.33 | as expected | Right |
+| 14 | Account 4000 to 4003 | P&L sales rows | £7,658.33 moves | as expected | Right |
+| 15 | Remove the sale | Turnover; VAT; CT | −£1,000; −£200; −£190 | as expected | Right |
+| 16 | same | Entries grid | Pair marked, read-only | Two £1,200.00 rows | Fault |
+| 17 | Undo | 970 figures | As before the remove | Equal | Right |
+| 18 | Send to Submit, Q1 | URL fragment | Edited Q1 boxes | Edited Q1 boxes | Right |
+| 19 | Download .zip, .json; reopen | 970 figures | Equal | Equal | Right |
+| 20 | Download package | xlsx cells | Page's figures | Equal | Right |
+| 21 | Reopen the package | Names, codes, checks | As the book | Names and codes lost | Fault |
+| 22 | Ltd payroll: payslip £500 | TB wages, NI, creditors | +£500; +£69; +£360; +£209 | as expected | Right |
+| 23 | same | P&L PAYE wages | +£500.00 | +£1,048.00 | Fault |
+| 24 | same | Directors' wages | £12,576.00 | £12,028.00 | Fault |
+| 25 | same | Payroll, April | Employees £3,100.00 | £3,648.00 | Fault |
+| 26 | Fixed asset £2,400 | Cost; depreciation; AIA | +£2,400; +£240; +£2,400 | as expected | Right |
+| 27 | same | VAT box 7, not registered | No VAT return | 12,630 to 15,030 | Fault |
+| 28 | BST: sale £1,200 | Turnover; SA103S box 15 | +£1,200 | as expected | Right |
+| 29 | same | Income tax; Class 4 | +£540.00; +£24.00 | as expected | Right |
+| 30 | Purchase £600 | Cost of sales; tax | +£600; −£282 | as expected | Right |
+| 31 | Fixed asset £1,500 | AIA; tax | +£1,500; −£705 | as expected | Right |
+| 32 | Example as loaded | Debtors & Creditors | Year-end debtors | £420,340, all sales | Fault |
+| 33 | Amount, account, remove, undo | Every view | Moves, then restores | as expected | Right |
+| 34 | SE: sale £1,200 gross | Turnover; box 1; April | +£1,000; +£200; +£1,000 | as expected | Right |
+| 35 | same | Income tax | Allowance −£500; tax +£695 | as expected | Right |
+| 36 | Purchase £600 gross | Materials; box 4; SA103S | +£500; +£100; +£490 | as expected | Right |
+| 37 | Amount, account, remove, undo | Every view | Moves, then restores | as expected | Right |
+| 38 | Taxi: fuel £1,200 | Fuel; profit; tax | +£1,200; −£1,200; −£312 | as expected | Right |
+| 39 | Fare £250, 10 miles | Takings; tax; quarterly | +£250; +£65 | as expected | Right |
+| 40 | same | Checks | No new warning | 181 fare days flagged | Fault |
+| 41 | Amount, account, remove, undo | Every view | Moves, then restores | as expected | Right |
+
+29 rows are right and 12 are faults. Every change moved every report at once; no figure lagged a render. Notes by row:
+
+- Rows 1 to 21 use `ltd-brickwork-pro-vat`, April 2025. Row 13 changes TXN-0014; row 14 moves it from Product A to Other Direct Income.
+- Row 5: the closing-debtors listing is a register in the book, so an added unpaid sale leaves it at £12,060.00 while the trial balance says £13,260.00. The engine check "Published balance sheet: trade debtors = closing debtors" then fails (`app/products/ltd/checks/index.js:233-236`), with no helper. `diya-gl-ltd-edits.browser.test.js:317` and `:392` expect this failure. DGS12.
+- Row 6: the add row writes the line with no `taxCode` or `taxRate` (`edits.js:357-365`), so the Ltd check "Every sale and purchase of a VAT-registered company is standard rated at 20%" (`app/lib/book-checks/ltd.js:483`) flags it, and flags its reversal too. DGS13.
+- Rows 9 and 12: DGS8 (`full-ltd-year-after-purchase-months-zero-1440.png`).
+- Row 15: on Ltd, Remove keeps the line and adds a credit note `NEW-0001-R1` (`app/lib/diya-gl-edits.js:238-248`). On BST, SE and Taxi it takes the line out.
+- Row 16: the grid shows the line and its credit note as two plain rows of £1,200.00, each with an amount field and a remove button (`shell.js:2223-2275`). An edit to either is refused with the engine's own text: "That edit did not apply: changeLineAmount refuses NEW-0001: it is reversed by NEW-0001-R1 ..." (`shell.js:1645`). The remove confirmation has no Cancel button (`full-ltd-reversal-pair-1440.png`). DGS14.
+- Row 18: the fragment decodes to `vatDueSales 5976.67, vatReclaimedCurrPeriod 3889, totalValueSalesExVAT 29883, totalValuePurchasesExVAT 19445` for 2025-04-01 to 2025-06-30, the Q1 boxes after rows 1 to 14.
+- Row 20: a Node script read the package's xlsx with `app/lib/xlsx-reader.js`. `MnthP&L!B9` £114,333.33, `B14` £53,500.00, `B36` £30.00, `CorporationTax!K35` £1,761.74 and `VATQtr1!G9` £5,976.67 equal the page.
+- Row 21: the figures read back equal, but the trial balance takes the workbook's generic names ("Product A" for 4000 "Building work", "Telephone Postage & Stationery" for 5501 "General admin"), the CIS liability loses its name, the employees lose their role and the director his NI category. 85 purchase lines come back with no tax code, and a stock journal on 1100 (JNL-0009) appears. DGS11.
+- Rows 23 to 25: the trial balance is right; the monthly P&L, the accounts and the payroll view are wrong. The month split between directors and employees goes by position: the first entry of a month belongs to the first employee (`app/lib/calculators/ltd.js:964-968`, `:1152-1155`, `:3012-3040`). A second payslip in a month moves the director's pay into the employees' column and puts Tom Davies's £500 in the directors' column (`full-ltd-payroll-director-split-1440.png`, `full-ltd-pl-after-payslip-1440.png`). DGS9.
+- Row 27: `ltd-brickwork-pro-payroll` is not VAT registered (`diya-gl:vatRegistered = false`). DGS16.
+- Row 32: DGS17.
+- Row 35: profit passes £100,000, so each £2 of profit removes £1 of personal allowance.
+- Row 36: the example disallows 2% of cost of goods, so SA103S takes £490.00 of the £500.00.
+- Row 40: DGS18.
+- Not checked: a journal, because no product page offers a journal row; a SE bank line; the BST and SE hand-off to Submit (Income Tax kinds); a download and reopen for BST, SE and Taxi.
 
 ## The design
 
@@ -238,6 +399,36 @@ Copy from `submit.diyaccounting.co.uk/web/public/widgets/page-chrome.js:90-162` 
 - The CSS needs no new colour rules. `diya-gl.css:57-105` and `:2342-2351` already use `:root:not([data-theme="light"])` under `prefers-color-scheme: dark` and `:root[data-theme="dark"]`, which is Submit's contract (`css/tokens.css:94-135`).
 - `shell.js:3540-3561` and the key `diya-books-theme` go. A person who chose a theme before chooses it once more.
 
+### The Year view: months, year-end adjustments, total
+
+Every column obeys one rule: the twelve months plus the year-end adjustments equal the Year total. The engine supplies the month figure for every row the workbook computes by month (DGS8). Between the last month and the Year total, a row "Year-end adjustments" holds what the workbook adds for the year alone: capital allowances, the mileage allowance in place of the actual costs, the closing stock movement, and rounding to whole pounds. Each adjustment cell names its source in its accessible name ("Mileage allowance in place of fuel, repairs and road tax"). A column with no adjustment shows a dash. The month table scrolls with the page, with no scroller of its own.
+
+### The entries grid
+
+- A line and the credit note that reverses it show as a pair. The original reads "Reversed by NEW-0001-R1"; the credit note reads "Reverses NEW-0001" and shows its amount with a minus sign. Neither row has an amount field or a remove button.
+- A refused edit says what to do in the page's words: "This entry is reversed. Add the corrected entry as a new one." The engine's message goes to the console only.
+- Remove asks for its reason with Remove and Cancel; Escape cancels; focus returns to the row's remove button.
+- The account cell shows one control: the select, whose option text is "4000 — Building work". The name and code above it go.
+- In a VAT-registered book the add row has a VAT select: Standard 20% (the default), Reduced 5%, Zero, Exempt, Outside the scope. The line it writes carries `taxCode` and `taxRate`.
+- The purchases add row has the reference field the sales row has.
+- The bank add row names each code: "B — Bank charges", "RP — PAYE paid to HMRC". The names come from the product manifest, so the page and the workbook agree.
+- The Year total row does not cover the add row. It sticks only while the table scrolls under it, and it is drawn below an add row that has focus (WCAG 2.4.11).
+
+### Every view
+
+- One `h2` per view, in sentence case, the same words as its tab: "Fixed assets", "Business details", "Income Tax", "SA103S".
+- The view root is not a live region. A short status line (`#toast`) says what changed after an edit, as today.
+- The toast sits in the top right under the header, clear of the view, and leaves after five seconds. It never covers a form field.
+- A view for a return the business does not make says so and shows no boxes: "This company is not VAT registered, so it makes no VAT return." The tab stays, so a test can open it.
+
+### Examples load clean
+
+Each example loads with no check that needs attention, unless its note names the check it shows. A warning that an example keeps on purpose is in the example's note on the start page ("a transfer entered on one account only"). Basic Sole Trader and Taxi examples carry a payment date on each sale and purchase that was paid in the year, so Debtors & Creditors shows the year-end debtors and creditors.
+
+### The format page
+
+`spec.html` gets the diya-gl header and footer, the theme control and `diya-gl.css`. Its wide tables scroll inside their own box with a visible label ("Field table, scrolls sideways"), so the page reflows at 320. Its icon links `icon.svg`, which the site serves.
+
 ### What leaves diya-gl.co.uk
 
 | What | Where it goes | Why |
@@ -248,6 +439,7 @@ Copy from `submit.diyaccounting.co.uk/web/public/widgets/page-chrome.js:90-162` 
 | Save to and open from Google Drive (`drive.js`, the menu item at `shell.js:3648-3650`) | Ledger (LD15, S3, LDG9) | Drive is a store; the operator's list for diya-gl is this device and the downloaded file |
 | The floating donation prompt (`shell.js:4299-4357`) | An inline line in the Book tab after a download | It covered content on arrival |
 | The Home view (`shell.js:1810-1838`) | Each view's lede | It repeated the tab strip |
+| `probe.html`, `save-probe.html`, `headlines-probe.html` and their scripts | A test fixtures folder the browser-test server serves | Test fixtures; `headlines-probe.html` is blank to a visitor |
 
 
 ### What stays because it tests the engine
@@ -258,7 +450,7 @@ Copy from `submit.diyaccounting.co.uk/web/public/widgets/page-chrome.js:90-162` 
 - Edits, undo and the add-line rows (`edits.js`). They exercise the engine's edit functions, and the browser tests rely on them.
 - Start a new book, and a new book from a company (`company-book.js`): they test generation.
 - The three downloads, which generate the book and the spreadsheet package.
-- The Submit hand-off (`submit-handoff.js`, `filing-link.js`) and "Record a filing made elsewhere".
+- The Submit hand-off (`submit-handoff.js`, `filing-link.js`) and "Record a filing made elsewhere". The VAT choice lists the book's own quarter ends, as the VAT returns view prints them.
 - Autosave on this device (`autosave.js`) and the continue offer.
 - Resident Pro's account save and open (`cloud.js`, trimmed to that).
 - The offline runners.
@@ -278,8 +470,23 @@ Copy from `submit.diyaccounting.co.uk/web/public/widgets/page-chrome.js:90-162` 
 | DGS3 | One header and the start page | spreadsheets | DGS2 | Sonnet | ~12 files |
 | DGS4 | The Book tab: where the book is kept, downloads, Submit, open another | spreadsheets | DGS3; SBX1's submit part | Sonnet | ~12 files |
 | DGS5 | Trial balance lines open under the account, with focus | spreadsheets | none | Sonnet | ~4 files |
-| DGS6 | Year view: monthly columns read £0.00; the table loses its inner scroll | spreadsheets | DGS2 | Sonnet | ~4 files |
-| DGS7 | Look pass and screenshots across every view and width | spreadsheets | DGS1 to DGS6 | Sonnet | screenshots, rows |
+| DGS6 | Year view: year-end adjustments row; the table loses its inner scroll | spreadsheets | DGS2, DGS8 | Sonnet | ~6 files |
+| DGS7 | Look pass and screenshots across every view and width | spreadsheets | DGS1 to DGS6, DGS13 to DGS22 | Sonnet | screenshots, rows |
+| DGS8 | Ltd monthly P&L: the month columns of every computed row | spreadsheets (diya-gl package) | none | Sonnet | ~3 files |
+| DGS9 | Ltd payroll: directors and employees by employee, not by position | spreadsheets (diya-gl package) | none | Opus | ~4 files |
+| DGS10 | VAT threshold warning: unregistered books only, net turnover | spreadsheets (diya-gl package) | none | Haiku | ~2 files |
+| DGS11 | Ltd package read back keeps names, tax codes and employees | spreadsheets (diya-gl package) | none | Opus | ~4 files |
+| DGS12 | Ltd closing debtors: a helper when an added sale leaves the listing behind | spreadsheets (diya-gl package) | none | Sonnet | ~4 files |
+| DGS13 | Add rows: VAT code, purchase reference, named bank codes | spreadsheets | DGS2 | Sonnet | ~5 files |
+| DGS14 | Entries grid: reversal pairs, Cancel, plain refusals, one account control | spreadsheets | DGS2 | Sonnet | ~4 files |
+| DGS15 | Ltd ledgers: no false "Per trial balance" row for creditors | spreadsheets | none | Haiku | ~2 files |
+| DGS16 | VAT views on a business that is not VAT registered | spreadsheets | none | Sonnet | ~4 files |
+| DGS17 | Examples load clean; BST and Taxi lines carry payment dates | spreadsheets (examples) | DGS10 | Sonnet | examples, ~4 files |
+| DGS18 | Taxi add-fare miles: say what miles do; one warning, not 181 | spreadsheets | none | Sonnet | ~3 files |
+| DGS19 | Send to Submit: the book's VAT quarters as choices | spreadsheets | DGS4 | Sonnet | ~3 files |
+| DGS20 | The format page in the diya-gl frame, with reflow | spreadsheets | DGS1 | Sonnet | ~3 files |
+| DGS21 | Probe pages leave the public site | spreadsheets | none | Sonnet | ~8 files |
+| DGS22 | View headings, the live region and the toast | spreadsheets | DGS2 | Sonnet | ~8 files |
 
 Gates shared by every task:
 
@@ -319,13 +526,103 @@ Do what "The trial balance: lines under the account" says, in `products/ltd-ledg
 Tests in `diya-gl-ltd-trial-balance.browser.test.js`: the lines open in the row after the account's row; after the press, the lines heading is focused and inside the viewport below the sticky header; Escape and Close return focus to the account button; the lines total equals the balance (the existing test, kept); `?account=1200` opens it; at 320 the document does not scroll sideways and the table fits its card.
 Proof: on ci, `?example=ltd-scenario-full&view=trial-balance`, press 1200 at 1440 and at 390: the lines show at once under the row.
 
-### DGS6. Year view: monthly columns, and one scroller
+### DGS6. Year view: year-end adjustments, and one scroller
 
-First find why every month reads £0.00 for Cost of sales, Total admin expenses and Operating profit while the Year total row does not (`shell.js:1870-1997`, `monthlyRk`, the snapshot's monthly figures in `data.js`). If the engine does not give the monthly figure, the fix is in the engine (`app/lib/`) and the row says so. If the view reads the wrong key, fix the view. Then remove the vertical scroll of `.year-table-scroll`; keep the frozen month column for sideways scroll.
-Tests: a browser test that the month rows of each column add up to the Year total row, for `ltd-brickwork-pro-vat`, `ltd-scenario-full` and one example of each other product; `diya-gl-equivalence` and `diya-gl-render-coverage` stay green.
-Proof: on ci, the Year view of `ltd-brickwork-pro-vat` shows non-zero monthly cost of sales.
+The cause of the £0.00 months is in the engine; DGS8 fixes it. Here, do what "The Year view: months, year-end adjustments, total" says. In `shell.js` (`renderYearTableScroll`, `:1925-1993`; `renderMonthCards`, `:2613`) add the "Year-end adjustments" row: for each column, the Year total less the sum of the months, labelled from a new `yearTable.adjustments` list in each manifest (`products/bst.js:817`, `se.js:1817`, `taxi.js:991`, `ltd.js:908`) that names the workbook cell behind each adjustment. Remove the vertical scroll of `.year-table-scroll`; keep the frozen month column for sideways scroll. The month cards at 390 get the same row.
+Tests: a browser test that, for every column, the months plus the adjustments equal the Year total, for all 14 examples; a test that `taxi-scenario-sp-sixty` names the mileage allowance in its adjustment; `diya-gl-equivalence` and `diya-gl-render-coverage` stay green.
+Proof: on ci, the Year view of `ltd-brickwork-pro-vat` shows an April cost of sales equal to `MnthP&L!C14` of the package it downloads, and no adjustment in that column; `bst-sp-sixty` shows the motor expenses adjustment of £334.50.
 
 ### DGS7. Look pass and screenshots
 
-After DGS1 to DGS6 are on ci: screenshots of the start page, Book, Summary, Checks, Year and Trial balance (with lines open) for each of the four products, at 1440, 390 and 320, light and dark. The `visual-review` skill judges them. Replace the screenshots that show the old layout where the spreadsheets site or Submit's guide uses them. Every fail is fixed, or becomes a `NEXT.md` row with its screenshot.
+After DGS1 to DGS6 and DGS13 to DGS22 are on ci: screenshots of the start page, Book, Summary, Checks, Year and Trial balance (with lines open), and every other view, for each of the four products, at 1440, 390 and 320, light and dark. The `visual-review` skill judges them. Replace the screenshots that show the old layout where the spreadsheets site or Submit's guide uses them. Every fail is fixed, or becomes a `NEXT.md` row with its screenshot.
 Proof: the review file with every verdict, under `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/review/`.
+
+### DGS8. Ltd monthly P&L: the month columns of every computed row
+
+Repository: spreadsheets (diya-gl package). `buildMonthlyProfitAndLoss` (`app/lib/calculators/ltd.js:2448-2499`) gives rows 11, 14, 16, 18, 19, 20, 35, 36, 41, 43, 44 and 45 a year column only. Give each the twelve month columns the template's `MnthP&L` computes: `C11` is `TrialBalance!O60`, `C18` is `O64+O65`, `C19` is `O66`, `C20` is `O67`, `C35` is `O82`, `C36` is `O83+O88+O89`, `C44` is `-O58`; `C14`, `C16`, `C41`, `C43` and `C45` are the sums of the rows above them, with `C41` as `SUM(C18:C40)`. Read the months from `tb.monthly` (`:2248-2262` and on), as `setRow` does for the other rows. Column B stays as it is. Where B and the sum of the months differ (B11 takes the closing stock, B36 takes `EJ63`), DGS6 shows the difference as a year-end adjustment.
+Tests: a unit test in `app/test/` that, for every Ltd example, every row of `calculateLinkCells(...)["MnthP&L"]` that the template fills by month has twelve numeric month cells; a test that the months of rows 14, 41 and 43 equal the template's own cached values in a generated package (`app/lib/xlsx-reader.js`) for `ltd-brickwork-pro-vat`. The reconciliation and equivalence suites stay green.
+Proof: `node` on `ltd-brickwork-pro-vat` prints a non-zero `MnthP&L!C14`, `C41` and `C43`; after DGS6, the Year view shows them.
+
+### DGS9. Ltd payroll: directors and employees by employee, not by position
+
+Repository: spreadsheets (diya-gl package). `payrollByTab` assumes that the first entry of a month belongs to the first employee (`app/lib/calculators/ltd.js:964-968`), and `isDirectorsLine` looks up `scenario.employees[index]` by that position (`:1152-1155`; the attribution path `:3012-3040`). A second payslip for one employee in a month shifts every later entry. Decide director or employee from the entry's own employee (`diya-gl:employeeID` mapped through `book.employees[].isDirector`). Where the workbook's month tab holds one block per employee, sum two payslips of one employee into that employee's block; when the tab has no block for that employee, refuse the add with a message that names the employee and month.
+Tests: a unit test that adds a second April payslip for EMP002 to `ltd-brickwork-pro-payroll` and expects P&L B18 +£500.00, B19 unchanged at £12,576.00, B20 +£69.00, `WagesInterface` director row unchanged, and the accounts' directors' emoluments unchanged; the same test with the lines in reverse order gives the same figures; a browser test in `diya-gl-ltd-edits.browser.test.js` that adds the payslip on the page and reads the Payroll view's April row.
+Proof: on ci, add the payslip of rows 22 to 25 on `ltd-brickwork-pro-payroll`; the Payroll view's April shows employees £3,100.00 and directors £1,048.00.
+
+### DGS10. VAT threshold warning: unregistered books only, net turnover
+
+Repository: spreadsheets (diya-gl package). `vatWarning` (`app/lib/book-checks.js:337-357`) warns any book whose gross sales (`salesTotal`, `:331-335`) pass the threshold, a VAT-registered one included. Pass the check for a book that declares itself VAT registered (`diya-gl:vatRegistered = true`, or the product's own VAT setting for BST, SE and Taxi). For an unregistered book, compare taxable turnover with the threshold: the sales total, as today, since an unregistered business charges no VAT.
+Tests: unit tests in `app/test/` for a registered book over the threshold (pass), an unregistered book over it (warn), and the label's figure. `ltd-brickwork-pro-vat`, `ltd-brickwork-pro-accruals` and `ltd-scenario-full` load without the warning; `bst-scenario-basic` keeps it.
+Proof: on ci, `ltd-brickwork-pro-vat` shows 0 checks that need attention.
+
+### DGS11. Ltd package read back keeps names, tax codes and employees
+
+Repository: spreadsheets (diya-gl package). Reading a package that the engine generated from a book gives the same figures but loses: the chart's account names (4000 "Building work" comes back as "Product A"), the CIS liability's name, each employee's role and the director's NI category, and every purchase line's `taxCode` and `taxRate` (85 lines flagged on `ltd-brickwork-pro-vat`). It also turns the closing stock into a journal on 1100 (`JNL-0009`), which the journal check flags. The reader is `extractMultiFileTransactions` and `extractPayrollTransactions` (`app/lib/xlsx-exporter.js:694`, `:1072`) with the Ltd extraction map. Where the workbook holds the fact (the account name on the chart sheet, the VAT column, the Employee sheet), read it. Where it does not, say in the read's report what the workbook does not carry; never guess a value.
+Tests: a round-trip unit test: book to package to book for `ltd-brickwork-pro-vat` and `ltd-brickwork-pro-payroll`, comparing account names, employee records, tax codes and the check results with the original; the stock count reads back as the stock register, not as a journal.
+Proof: on ci, download the package from `ltd-brickwork-pro-vat`, open it in the page: the trial balance names match the book's and the checks equal the book's.
+
+### DGS12. Ltd closing debtors: a helper when an added sale leaves the listing behind
+
+Repository: spreadsheets (diya-gl package). The engine check "Published balance sheet: trade debtors = closing debtors" (`app/products/ltd/checks/index.js:233-236`) fails after any added unpaid sale, because the closing-debtors listing is a register in the book. The page offers no fix. Add a book helper (`bookHelpers` in the Ltd product rules, as `book-checks.js:306-317` reaches them) that proposes the listing from the unpaid sales invoices at the year end, with Preview and Apply, and an undo label. Keep the check: it is the test that the listing and the ledger agree.
+Tests: a unit test that applies the helper after `addSaleLine` and the check passes; `diya-gl-ltd-edits.browser.test.js:317` and `:392` change from "every check passes except this one" to "the helper is offered, and after Apply every check passes".
+Proof: on ci, add a £1,200 sale to `ltd-brickwork-pro-vat`; the Checks tab offers the helper; after Apply, 0 checks need attention.
+
+### DGS13. Add rows: VAT code, purchase reference, named bank codes
+
+Do the add-row part of "The entries grid". `edits.js:353-372` (`addEntry`) writes `taxCode` and `taxRate` from the new VAT select in a VAT-registered book. `shell.js:2560-2600` (the add form) gains the select, and the reference field for purchases (`:2583-2589` shows it for sales only). The bank code select shows "code — name" from the product manifest (`products/ltd.js:879` and the SE bank journal).
+Tests: in `diya-gl-ltd-edits.browser.test.js`, a sale added with the default VAT choice raises no "standard rated" warning and carries `taxCode: "S"`, `taxRate: 0.2`; a purchase keeps its reference; every bank code option has a name.
+Proof: on ci, add a £1,200 sale to `ltd-brickwork-pro-vat`: the checks count does not change.
+
+### DGS14. Entries grid: reversal pairs, Cancel, plain refusals, one account control
+
+Do the rest of "The entries grid". `shell.js:2223-2275` (`entryRow`, `entryAmountCell`) renders a line with `diya-gl:reversesEntry`, and the line it reverses, as read-only rows with the "Reverses" and "Reversed by" marks and a signed amount. The remove confirmation gains Cancel and Escape. `shell.js:1645` maps the engine's refusals to page text and logs the engine message to the console. The account cell keeps the select alone.
+Tests: in `diya-gl-ltd-edits.browser.test.js`: remove an added sale; the two rows have no input and no remove button and carry the marks; Cancel and Escape leave the line and return focus to its remove button; no page text contains "changeLineAmount" or "refuses".
+Proof: on ci, the screenshot of `full-ltd-reversal-pair-1440.png`'s steps shows the marked pair.
+
+### DGS15. Ltd ledgers: no false "Per trial balance" row for creditors
+
+`products/ltd-ledger.js:478` compares the creditors listing's positive total with the trial balance's signed (credit) balance, so both creditors tables print "Per trial balance -£2,718.00" under a total of £2,718.00. Compare the listing with the balance in the listing's own sign (debtors as they are, creditors negated). Print the row only when the two differ, and then label it "Per trial balance, differs by £x".
+Tests: a new `web/browser-tests/diya-gl-ltd-ledgers.browser.test.js`: on `ltd-brickwork-pro-vat` no "Per trial balance" row shows; after a £1,200 sale the debtors carried forward table shows "differs by £1,200.00".
+Proof: on ci, the Ledgers view of `ltd-brickwork-pro-vat` shows no "Per trial balance" rows.
+
+### DGS16. VAT views on a business that is not VAT registered
+
+`products/ltd-forms.js:668` (`renderVatReturns`) and `products/se-forms.js:314` (`renderVat`) print the VAT boxes and payment dates for every book. For a book that is not VAT registered, show the sentence from "Every view" and no boxes. Keep the tab. In the same task, rewrite "What the five returns cover" (`products/ltd-forms.js:600-634`) so each quarter names its period, start and end, and say once that the five quarters overlap the year because the VAT stagger differs from the accounting year.
+Tests: `ltd-brickwork-pro-nonvat`, `ltd-brickwork-pro-payroll` and `se-brickwork-pro-nonvat` show the sentence and no box; `ltd-brickwork-pro-vat` and `se-brickwork-pro-vat` show the boxes as today; `diya-gl-render-coverage` and `diya-gl-ltd-render-coverage` treat the hidden boxes as not drawn on purpose.
+Proof: on ci, the VAT returns tab of `ltd-brickwork-pro-nonvat` shows the sentence.
+
+### DGS17. Examples load clean; BST and Taxi lines carry payment dates
+
+Repository: spreadsheets (`examples/`, and the example notes in `scripts/build-diya-gl-bundle.mjs`, which writes `examples.js`). Do what "Examples load clean" says. After DGS10, go through the checks each of the 14 examples raises: the transfer warning on `ltd-brickwork-pro-nonvat` and `-payroll`, the stock journal on account 1100 and the 23 uncoded lines on `ltd-scenario-full`, and the SE engine warnings on `se-scenario-advanced`. For each, fix the example's data, or keep it and name it in the example's note. Give the BST and Taxi examples' sales and purchases the payment field `diyaGlToScenario` maps to `payment` (`app/lib/calculators/bst.js:95-97` reads it), so Debtors & Creditors shows real year-end balances. The BST add row gains "Paid on" (`diya-gl-bst-edits.browser.test.js` covers it). Regenerate the example packages and their reconciliation evidence through the repository's own commands.
+Tests: a browser test that loads each of the 14 examples and expects 0 checks that need attention, except those its note names; `bst-scenario-basic`'s "Amount owed by customers" is below the year's turnover.
+Proof: on ci, each example's Checks count matches its note.
+
+### DGS18. Taxi add-fare miles: say what miles do; one warning, not 181
+
+`products/taxi-takings.js:643` offers Miles on every fare with no hint. Label it "Business miles (for the mileage claim)", and on a book on the actual-cost route add the hint "This book claims actual costs; miles are kept for the record". In `app/lib/book-checks/taxi.js:76` (engine; Repository: spreadsheets (diya-gl package) for that part), raise the "every fare day carries its own miles" warning only for a book on the mileage route, and list the days in one summary line ("181 fare days have no miles") with the first five.
+Tests: in `diya-gl-taxi-takings.browser.test.js`: on `taxi-scenario-basic`, a fare with miles raises no warning; on `taxi-scenario-sp-sixty`, a fare day without miles raises one; a unit test for the check's route condition.
+Proof: on ci, add the fare of row 39 to `taxi-scenario-basic`: the checks count does not change.
+
+### DGS19. Send to Submit: the book's VAT quarters as choices
+
+`submit-handoff.js:72-73` returns no choices for VAT, so the dialog asks for a free date. Return the book's own quarter ends, from the same engine reads the VAT returns view uses (`deriveVatReturn` per quarter, or the VAT sheet's period cells), labelled "Quarter 1, period ending 2025-06-30". Keep the date field as "Another period end". Build this in DGS4's Book tab.
+Tests: in `diya-gl-submit-handoff.browser.test.js`: `ltd-brickwork-pro-vat` offers five quarters; the fragment for Quarter 1 decodes to the VAT returns view's Quarter 1 boxes, after an edit too.
+Proof: on ci, the Book tab's "File with DIY Accounting Submit" lists the quarters of `ltd-brickwork-pro-vat`.
+
+### DGS20. The format page in the diya-gl frame, with reflow
+
+Do what "The format page" says, in `spec.html`. Load `theme.js` (DGS1) and `diya-gl.css`; wrap each wide table in a labelled scroll box (`role="region"`, `tabindex="0"`, `aria-label`); replace `favicon.svg` with `icon.svg`.
+Tests: a browser test that `spec.html` does not scroll sideways at 320, follows the dark setting, and passes AxeBuilder at 1440, 390 and 320; no request from the page answers 403.
+Proof: on ci, `spec.html` at 390 shows no sideways scroll.
+
+### DGS21. Probe pages leave the public site
+
+Move `probe.html`, `probe.js`, `save-probe.html`, `save-probe.js` and `headlines-probe.html` to a test fixtures folder that the browser-test server serves beside `web/diya-gl.co.uk/public/` and that the deploy does not upload. Update the tests that open them (`diya-gl-bundle-gate`, `diya-gl-save`, `diya-gl-headlines`) and the footer list in `spreadsheets-content.browser.test.js:194`. Check `scripts/check-deploy-filter-coverage.mjs` and the bundle build (`scripts/build-diya-gl-bundle.mjs`) for the paths.
+Tests: the three suites pass against the fixtures folder; a test that the deploy's file list has no `*-probe*` file.
+Proof: after the deploy, `https://ci.diya-gl.co.uk/probe.html` answers 404.
+
+### DGS22. View headings, the live region and the toast
+
+Do what "Every view" says. Add the missing `h2` to Basic Sole Trader Income Tax and SA103S and Taxi Driver Tax and SA103S; make every view's `h2` its tab's words in sentence case; give the app `h1` a text separator ("BrickWork Pro Ltd, Year"). Remove `aria-live` from `#view-root` in the five pages (`index.html:210`, `bst.html:100`, `se.html:100`, `taxi.html:100`, `ltd.html:101`). Move `#toast` (`diya-gl.css:2058-2084`) to the top right under the header.
+Tests: a browser test over every view of one example per product: exactly one `h2` in the view, equal to the tab label; `#view-root` has no `aria-live`; the toast's box does not overlap any focusable element of the view at 1440 and 390.
+Proof: on ci, load `ltd-scenario-full` at `?view=ct600`: the toast does not cover CT600 box 2.
