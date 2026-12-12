@@ -22,6 +22,7 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.ensureLogGroupWithDepende
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
@@ -59,6 +60,9 @@ public class EcrStack extends Stack {
      * keeps the last ten application deploys and a repository holds at most sixty images.
      */
     public static final int APPLICATION_IMAGES_KEPT = 10;
+
+    // The statement id Lambda gives the pull permission it adds to a repository.
+    public static final String LAMBDA_IMAGE_PULL_SID = "LambdaECRImageRetrievalPolicy";
 
     public final IRepository ecrRepository;
     public final ILogGroup ecrLogGroup;
@@ -152,6 +156,21 @@ public class EcrStack extends Stack {
                 .emptyOnDelete(true)
                 .removalPolicy(RemovalPolicy.DESTROY)
                 .build();
+
+        // Lambda pulls function images under its own service principal and adds this statement
+        // itself when the template holds none; declared here, a change to the repository no longer
+        // deletes it from under the functions.
+        this.ecrRepository.addToResourcePolicy(PolicyStatement.Builder.create()
+                .sid(LAMBDA_IMAGE_PULL_SID)
+                .effect(Effect.ALLOW)
+                .principals(List.of(new ServicePrincipal("lambda.amazonaws.com")))
+                .actions(List.of("ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"))
+                .conditions(Map.of(
+                        "StringLike",
+                        Map.of(
+                                "aws:sourceArn",
+                                "arn:aws:lambda:%s:%s:function:*".formatted(this.getRegion(), this.getAccount()))))
+                .build());
 
         // CloudWatch Log Group for ECR operations (idempotent creation)
         this.ecrLogGroup = ensureLogGroupWithDependency(

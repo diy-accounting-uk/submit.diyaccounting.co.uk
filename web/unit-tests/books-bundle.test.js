@@ -11,6 +11,13 @@ const LANDLORD_DIRECTORY = path.join(process.cwd(), "mcp/test/fixtures/landlord-
 const bundleUrl = pathToFileURL(path.join(process.cwd(), "web/public/lib/books-bundle.js")).href;
 
 describe("books-bundle.js", () => {
+  it("is built from the diya-gl version package.json pins", () => {
+    const bundleText = fs.readFileSync(path.join(process.cwd(), "web/public/lib/books-bundle.js"), "utf8");
+    const stamped = bundleText.match(/engineVersion:"([^"+]+)/)?.[1];
+    const pinned = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")).dependencies["@diy-accounting-uk/diya-gl"];
+    expect(stamped, "run npm run bundle:books after a diya-gl pin change").toBe(pinned);
+  });
+
   it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model and the two accounts derivations", async () => {
     const bundle = await import(bundleUrl);
     expect(Object.keys(bundle).sort()).toEqual([

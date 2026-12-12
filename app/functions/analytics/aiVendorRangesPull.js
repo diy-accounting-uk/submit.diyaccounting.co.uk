@@ -56,14 +56,22 @@ export function parsePrefixesJson(text) {
   return parsed.prefixes.map((p) => p.ipv4Prefix ?? p.ipv6Prefix).filter(Boolean);
 }
 
-// The page lists inbound and outbound addresses. The vendor's agents fetch from the outbound ones.
+// The page lists inbound and outbound addresses. The vendor's agents fetch from the outbound ones,
+// written either in inline backticks or one to a line in fenced blocks.
 export function parseAnthropicOutboundMarkdown(text) {
   const start = text.indexOf("## Outbound IP addresses");
   if (start === -1) throw new Error("no Outbound IP addresses section");
   const rest = text.slice(start + 1);
-  const end = rest.search(/\n### Phased out|\n## /);
+  const end = rest.search(/\n#{2,3} Phased[ -]out|\n## /);
   const section = end === -1 ? rest : rest.slice(0, end);
-  return [...section.matchAll(/`([^`\s]+\/\d+)`/g)].map((m) => m[1]);
+  const inline = [...section.matchAll(/(?<!`)`([^`\s]+\/\d+)`(?!`)/g)].map((m) => m[1]);
+  const fenced = [];
+  let inFence = false;
+  for (const line of section.split("\n").map((each) => each.trim())) {
+    if (line.startsWith("```")) inFence = !inFence;
+    else if (inFence && /^[^\s`]+\/\d+$/.test(line)) fenced.push(line);
+  }
+  return [...inline, ...fenced];
 }
 
 const PARSERS = {

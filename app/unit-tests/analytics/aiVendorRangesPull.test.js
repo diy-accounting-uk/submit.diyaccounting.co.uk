@@ -2,6 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
+import { readFileSync } from "fs";
 import { gunzipSync, gzipSync } from "zlib";
 
 const mockS3Send = vi.fn();
@@ -65,6 +66,42 @@ describe("the vendors' list parsers", () => {
       "```",
     ].join("\n");
     expect(parseAnthropicOutboundMarkdown(text)).toEqual(["203.0.113.0/24"]);
+  });
+
+  test("reads the outbound addresses from the fenced blocks of the Anthropic page as it reads now", () => {
+    const page = readFileSync(new URL("./fixtures/anthropic-ip-addresses.md", import.meta.url), "utf-8");
+    expect(normaliseCidrs(parseAnthropicOutboundMarkdown(page))).toEqual(["153.61.208.0/20", "160.79.104.0/21"]);
+  });
+
+  test("reads outbound IPv6 ranges in a fence and stops at the phased-out heading", () => {
+    const text = [
+      "## Outbound IP addresses",
+      "### IPv4",
+      "```text wrap",
+      "203.0.113.0/24",
+      "```",
+      "### IPv6",
+      "```text wrap",
+      "2001:db8::/32",
+      "```",
+      "### Phased-out IP addresses",
+      "```text wrap",
+      "198.51.100.7/32",
+      "```",
+    ].join("\n");
+    expect(parseAnthropicOutboundMarkdown(text)).toEqual(["203.0.113.0/24", "2001:db8::/32"]);
+  });
+
+  test("answers no ranges for an outbound section that lists none, which the run reports as a failure", async () => {
+    const text = ["## Outbound IP addresses", "Nothing here yet.", "## Inbound IP addresses", "```text", "10.0.0.0/23", "```"].join("\n");
+    expect(parseAnthropicOutboundMarkdown(text)).toEqual([]);
+    const { failures } = await refreshRows(
+      [{ agents: ["Claude"], url: ANTHROPIC_URL, format: "anthropic-outbound-markdown" }],
+      async () => text,
+      [],
+      "2026-01-01T00:00:00.000Z",
+    );
+    expect(failures).toEqual([{ source: ANTHROPIC_URL, error: "returned no ranges" }]);
   });
 
   test("rejects text that is not a range", () => {

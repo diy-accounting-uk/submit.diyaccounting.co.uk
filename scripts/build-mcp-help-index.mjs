@@ -28,10 +28,23 @@ export const SPREADSHEETS_ORIGIN = "https://spreadsheets.diyaccounting.co.uk";
 export const KNOWLEDGE_BASE_URL = `${SPREADSHEETS_ORIGIN}/knowledge-base.toml`;
 export const SPECIFICATION_URL = `${SPREADSHEETS_ORIGIN}/schema/diya-gl-docs.md`;
 const PAGES = ["mcp.html", "rates.html", "mtd-calendar.html"];
-// The specification's sections on what an assistant does in a person's records: who owes what, the history,
-// partners, documents, reconciliations, portable versions, the import log and source connectors, provisional
-// lines, documents into the book, packs, management reports and the month-end check.
-const SPECIFICATION_SECTIONS = ["20", "24", "25", "27", "28", "29", "30", "30.1", "31", "32", "34", "35", "36"];
+// The specification's sections on what an assistant does in a person's records, named by heading so a
+// release that renumbers them changes nothing here.
+const SPECIFICATION_SECTIONS = [
+  "Who Owes You and What You Owe",
+  "The Audit History, Period Closes and Approvals",
+  "Partnerships and LLPs",
+  "Source Documents",
+  "Reconciliations",
+  "Portable History",
+  "The Import Log",
+  "Source connectors",
+  "Provisional Lines",
+  "Month-End Checks",
+  "Documents into the Book",
+  "Packs",
+  "Management Reports",
+];
 const SUMMARY_LIMIT = 240;
 const TEXT_LIMIT = 1500;
 
@@ -128,16 +141,27 @@ function markdownText(markdown) {
     .trim();
 }
 
-/** The named sections of the book format's specification: each one's heading, first paragraph and text. */
-export function specificationEntries(markdown, numbers) {
+/** The numbered sections of the book format's specification, by heading: each one's number and body. */
+export function specificationSections(markdown) {
   const sections = new Map();
   for (const part of markdown.split(/^(?=#{2,3} \d)/m)) {
     const heading = part.match(/^#{2,3} (\d+(?:\.\d+)?)\.? (.+)\n/);
-    if (heading) sections.set(heading[1], { title: heading[2].trim(), body: part.slice(heading[0].length) });
+    if (heading) sections.set(heading[2].trim(), { number: heading[1], title: heading[2].trim(), body: part.slice(heading[0].length) });
   }
-  return numbers.map((number) => {
-    const section = sections.get(number);
-    if (!section) throw new Error(`the DIYA-GL book format's specification has no section ${number}`);
+  return sections;
+}
+
+function sectionHeaded(sections, title) {
+  const section = sections.get(title);
+  if (!section) throw new Error(`the DIYA-GL book format's specification has no section headed "${title}"`);
+  return section;
+}
+
+/** The named sections of the book format's specification: each one's heading, first paragraph and text. */
+export function specificationEntries(markdown, titles) {
+  const sections = specificationSections(markdown);
+  return titles.map((title) => {
+    const section = sectionHeaded(sections, title);
     const blocks = section.body.split(/\n\s*\n/).map((block) => block.trim());
     const paragraph = markdownText(blocks.find((block) => /^[A-Za-z`]/.test(block)) ?? "");
     // A sentence ends at a stop followed by a space, so a file name such as book.toml stays whole.
@@ -170,15 +194,16 @@ function fieldsOf(schema) {
 
 // The tables inside a book whose own fields an assistant needs: where each sits, and its specification section.
 const TABLES = [
-  { name: "import log", file: "book.toml", key: "diya-gl:importLog", section: "30. The Import Log" },
-  { name: "provisional line", file: "lines.jsonl", key: "diya-gl:provisional", section: "31. Provisional Lines" },
-  { name: "documents", file: "lines.jsonl", key: "diya-gl:documents", section: "27. Source Documents" },
-  { name: "history", file: "book.toml", key: "diya-gl:history", section: "24. The Audit History, Period Closes and Approvals" },
-  { name: "partners register", file: "book.toml", key: "partners", section: "25. Partnerships and LLPs" },
+  { name: "import log", file: "book.toml", key: "diya-gl:importLog", heading: "The Import Log" },
+  { name: "provisional line", file: "lines.jsonl", key: "diya-gl:provisional", heading: "Provisional Lines" },
+  { name: "documents", file: "lines.jsonl", key: "diya-gl:documents", heading: "Source Documents" },
+  { name: "history", file: "book.toml", key: "diya-gl:history", heading: "The Audit History, Period Closes and Approvals" },
+  { name: "partners register", file: "book.toml", key: "partners", heading: "Partnerships and LLPs" },
 ];
 
 /** The DIYA-GL book format: its files, the fields of each, and the tables inside them, from the package's v4 schemas. */
-export function bookFormat(bookSchema, linesSchema, version) {
+export function bookFormat(bookSchema, linesSchema, version, specificationMarkdown) {
+  const sections = specificationSections(specificationMarkdown);
   const schemaOf = { "book.toml": bookSchema, "lines.jsonl": linesSchema };
   return {
     diyaGlVersion: version,
@@ -193,9 +218,10 @@ export function bookFormat(bookSchema, linesSchema, version) {
     ],
     bookSections: fieldsOf(bookSchema),
     lineFields: fieldsOf(linesSchema),
-    tables: TABLES.map(({ name, file, key, section }) => {
+    tables: TABLES.map(({ name, file, key, heading }) => {
       const property = schemaOf[file].properties?.[key];
       if (!property) throw new Error(`the diya-gl ${file} schema has no ${key}`);
+      const section = `${sectionHeaded(sections, heading).number}. ${heading}`;
       return { name, file, key, description: property.description ?? "", fields: fieldsOf(property.items ?? property), section };
     }),
     schemas: [`${SPREADSHEETS_ORIGIN}/schema/diya-gl-book-v4.schema.json`, `${SPREADSHEETS_ORIGIN}/schema/diya-gl-lines-v4.schema.json`],
@@ -236,11 +262,12 @@ async function knowledgeBaseArticles(fetchPublished) {
  * @returns {Promise<string>}
  */
 export async function buildHelpIndex({ fetchPublished = false } = {}) {
+  const specification = readFileSync(SPECIFICATION_PATH, "utf8");
   const entries = [
     ...guideEntries(readFileSync(join(PUBLIC_DIR, "guide.html"), "utf8")),
     ...PAGES.flatMap((page) => pageEntries(readFileSync(join(PUBLIC_DIR, page), "utf8"), page)),
     ...(await knowledgeBaseArticles(fetchPublished)),
-    ...specificationEntries(readFileSync(SPECIFICATION_PATH, "utf8"), SPECIFICATION_SECTIONS),
+    ...specificationEntries(specification, SPECIFICATION_SECTIONS),
   ];
   const version = JSON.parse(readFileSync(join(DIYA_GL_DIR, "package.json"), "utf8")).version;
   const index = {
@@ -249,6 +276,7 @@ export async function buildHelpIndex({ fetchPublished = false } = {}) {
       JSON.parse(readFileSync(join(SCHEMA_DIR, "diya-gl-book-v4.schema.json"), "utf8")),
       JSON.parse(readFileSync(join(SCHEMA_DIR, "diya-gl-lines-v4.schema.json"), "utf8")),
       version,
+      specification,
     ),
     ct600: ct600BoxMap(readFileSync(CT600_PATH, "utf8")),
   };
