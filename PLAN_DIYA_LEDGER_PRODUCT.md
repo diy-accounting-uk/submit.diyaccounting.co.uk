@@ -3,7 +3,7 @@
 
 # PLAN: DIY Accounting Annual Ledger
 
-**Status**: the design is settled (2026-11-30); GLP1, GLP2, GLP3 and GLP6 landed with wave set crystal (diya-gl 1.2.114, spreadsheets PR #241, 2026-12-10); its other tasks stay held off the board by the operator. The design rounds ended on the operator's word (2026-11-30): "These rounds seem eternal, just proceed to the plan and a detailed web artefact from what you have and make your own assumptions about what to retain or change." Round 4 is the design of record, with the decisions in section "Decisions after round 4" applied in the build.
+**Status**: the design is settled (2026-11-30); GLP1, GLP2, GLP3 and GLP6 landed with wave set crystal (diya-gl 1.2.114, spreadsheets PR #241, 2026-12-10); OLDG1 is done (the repository, 2026-12-12) and Ledger gets its own AWS account (LD14, OLDG2); its other tasks stay held off the board by the operator. The design rounds ended on the operator's word (2026-11-30): "These rounds seem eternal, just proceed to the plan and a detailed web artefact from what you have and make your own assumptions about what to retain or change." Round 4 is the design of record, with the decisions in section "Decisions after round 4" applied in the build.
 
 Written first after design round 1. Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. Round 1's pages, pictures, brief and review are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/round1/` (open `index.html` there); today's screenshots are on the branch `claude/dynamo-glx1` of `diy-accounting-uk/spreadsheets-cloud-dynamo`, under `docs-out/glx1/today/`.
 
@@ -210,7 +210,7 @@ The session decided these on the operator's instruction of 2026-11-30. Round 4's
 | LD11 | Alerts appear once: the header count and one list that bubbles in on opening. The header card shows deadlines, not alerts. | Round 4 showed the same two items three times. |
 | LD12 | A GB business's VAT page folds boxes 2, 8 and 9 under "Boxes for Northern Ireland trade (none for you)". | They read as noise for a GB joiner. |
 | LD13 | Corporation Tax "Pay now" is a secondary button until 30 days before the payment deadline. | A primary button eight months early reads as urgent. |
-| LD14 | Ledger is a static site on S3 and CloudFront in the spreadsheets AWS account (064390746177), beside diya-gl.co.uk, at `ledger.diyaccounting.co.uk` (DNS in the root account's zone). A person not signed in costs only CDN downloads. | The operator's rule for the anonymous tier; the account already serves diya-gl.co.uk. The operator may choose a new account instead (task OLDG1). |
+| LD14 | Ledger is a static site on S3 and CloudFront in a new AWS account of its own, `ledger` in the Workloads OU, at `ledger.diyaccounting.co.uk` (DNS in the root account's zone). A person not signed in costs only CDN downloads. | The operator's rule for the anonymous tier; the operator chose a new account (2026-12-12), so Ledger's cost, access and teardown stand apart from the spreadsheets and Submit accounts. |
 | LD15 | The bundles that save the book to the account: resident-pro, resident-tax-agent and resident-pro-comp as today, and resident-vat, resident-ltd (and their -comp passes) and resident-guest added (`../private.diyaccounting.co.uk/engineering/diya-gl-product/research/ai-and-tiers.md` section 1). | A filing journey ends in a saved book; the phone route needs one. The reasons to move up to Resident Pro become both filings, Income Tax and DIY Accounting AI. |
 | LD16 | `years.html` and `options.html` are design records, not product pages. The product has the live band only. | The review read them as a team's pages. |
 
@@ -334,18 +334,19 @@ The design canvas, every screen at 1440 and 390 wide with the decisions applied:
 
 ## Tasks
 
-The tasks wait for the operator to bring the plan onto the board. Repositories: `ledger` is the new repository `diy-accounting-uk/ledger.diyaccounting.co.uk`; `spreadsheets` holds the diya-gl package; `submit` is this repository.
+The tasks wait for the operator to bring the plan onto the board. Repositories: `ledger` is `diy-accounting-uk/ledger.diyaccounting.co.uk` (created 2026-12-12, public and empty); `spreadsheets` holds the diya-gl package; `submit` is this repository.
 
 | # | Task | Repository | Follows | Model |
 | --- | --- | --- | --- | --- |
-| OLDG1 | The operator creates the repository and confirms the hosting account (LD14) | — | — | none |
+| OLDG1 | The repository `diy-accounting-uk/ledger.diyaccounting.co.uk`: created 2026-12-12 (public, empty, wiki off) | — | — | none |
+| OLDG2 | The AWS account `ledger` (Workloads OU), made as COST8 made `submit-lake`: `aws organizations create-account` from the management account, the SSO profile `diya-ledger` (AdministratorAccess permission set), `scripts/aws-accounts/bootstrap-account.sh --account-name ledger` in eu-west-2 and us-east-1, the OIDC roles `ledger-github-actions-role` and `ledger-deployment-role` trusting `repo:diy-accounting-uk/ledger.diyaccounting.co.uk`, the GitHub variable `LEDGER_ACCOUNT_ID`, a monthly budget, and the account added to the account tables of every repository's `CLAUDE.md` and to `~/.aws/config`. Each AWS write needs the operator's yes | — | — | Sonnet |
 | GLP1 | A stored match between a bank line and what it settles, with suggestions, reasons and saved rules (engine items 1 and 2) | spreadsheets | — | Opus |
 | GLP2 | A receipt line's read fields with per-field confidence and an unconfirmed state; the last-change record for Undo, built on RG3's event log; the cost-kind table (LD7) (engine item 3) | spreadsheets | RG3 | Sonnet |
 | GLP3 | Who owes you and what you owe, with due dates (engine item 4) | spreadsheets | — | Sonnet |
 | GLP4 | The dated deadline list for a book and its year before and after, with filed, filed late and paid kept apart (engine item 5, LD1, LD2) | spreadsheets | — | Opus |
 | GLP5 | Year-end checks with an answered state | spreadsheets | — | Sonnet |
 | GLP6 | Statement import: S1 (CSV, OFX, QIF, CAMT.053, MT940 with bank presets) and S4 (pdf.js, Tesseract.js), each with the balance check and the overlap check | spreadsheets | GLP1 | Opus |
-| LDG1 | The site: repository scaffold, the static build, S3 and CloudFront, DNS, the deploy workflow; the Submit scheme tokens | ledger | OLDG1 | Sonnet |
+| LDG1 | The site: repository scaffold, the static build, S3 and CloudFront, DNS, the deploy workflow; the Submit scheme tokens | ledger | OLDG2 | Sonnet |
 | LDG2 | The shell: header bar, band (two strands, rows, other years, three years, LD5, LD6), month panel, status set, save status line, from `components.html` | ledger | LDG1, GLP4 | Opus |
 | LDG3 | Record: money in, money out, receipt photo on the device | ledger | LDG2, GLP2, RG9 | Sonnet |
 | LDG4 | Bank: statement import, matches, rules, the statement check (LD4) | ledger | LDG2, GLP1, GLP6, RG4, RG5 | Sonnet |
