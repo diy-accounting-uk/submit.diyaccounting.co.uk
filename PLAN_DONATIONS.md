@@ -3,7 +3,7 @@
 
 # PLAN: more donations per download, larger donations, and a Resident Pro way to download
 
-Status: reviewed 2026-12-11 (three rounds); DON1 to DON6 are rows on `NEXT.md`, DON6 as DON6a, DON6b and DON6c. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity).
+Status: reviewed 2026-12-11 (three rounds); DON1 to DON4 and DON6 are rows on `NEXT.md`, DON6 as DON6a, DON6b and DON6c. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity).
 
 ## Operator assertions (verbatim)
 
@@ -41,7 +41,6 @@ GEN1 (the generated package's in-page donation choice) is PR #242 on spreadsheet
 | DON2 | Read whether Apple Pay and Google Pay cost anything on the Payment Links, and turn them on when they do not | none (Stripe settings) | none | Sonnet |
 | DON3 | A thank-you and share links on the page a donor returns to | spreadsheets | GEN1 | Sonnet |
 | DON4 | A factual line on the donate page and the generated package's choice | spreadsheets | GEN1 | Sonnet |
-| DON5 | A "Made by" line in each package, with links to donate and to file in Submit | spreadsheets | none | Sonnet |
 | DON6 | Resident Pro's "Download spreadsheets" activity, its list, and the upsell line on the donate page | submit, spreadsheets | GEN1 | Opus |
 
 ### DON1. The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal
@@ -87,14 +86,6 @@ Replace the general text ("we rely on voluntary donations to fund ongoing develo
 
 Write the line into `donate.template.html` through `scripts/build-donate-page.mjs`, and into GEN1's choice from the same output (`public/lib/donate-links.js`). Proof: the deployed page shows the figures, and a test fails when the source is missing.
 
-### DON5. A "Made by" line in each package, with links to donate and to file in Submit
-
-In each package's first sheet, one line with three links, and nothing that opens or interrupts: "Made by DIY Accounting · Donate · File this with DIY Accounting Submit". "Donate" goes to `https://spreadsheets.diyaccounting.co.uk/donate.html`; "File this" goes to `https://submit.diyaccounting.co.uk/spreadsheets.html`, which lists the filing guides for VAT and the Companies House filings. The links carry `?utm_source=workbook&utm_medium=<product>&utm_campaign=<year end>`, so GA4 on each site records the visits by package.
-
-Do: find where the package pipeline writes the first sheet (`app/templates/<product>/`, the generator in `app/lib/generator.js`), add the line and the hyperlinks there, and check with the `excel` skill that Excel for Mac opens each package with no new security prompt. The roundtrip fidelity and recalculation checks pass for every product. The spreadsheets packages are stable: this changes every package, so its PR runs the full package regression.
-
-Proof: one package of each product, opened in Excel on the Mac, shows the line and its links open the right pages.
-
 ### DON6. Resident Pro's "Download spreadsheets" activity, its list, and the upsell
 
 Resident Pro is £39.99 a year or £3.99 a month (`resident-pro` in `web/public/submit.catalogue.toml`; it includes `resident-vat` and `resident-ltd`). It gains a new activity:
@@ -111,4 +102,4 @@ Proof: on prod, a Resident Pro account downloads a site package and a generated 
 
 ## Measurement
 
-CPA2 on `NEXT.md` charts the downloads by package and year end beside the donation count and pounds, and donations per 100 downloads; the average donation is the pounds over the count from the same `v_revenue_daily` rows. GA4 on each site holds the share and workbook visits by `utm_source`. Resident Pro's downloads (DON6) have no donation step: they reach the spreadsheets logs with a `https://submit.diyaccounting.co.uk/` referer (Submit sends `strict-origin-when-cross-origin`, `EdgeStack.java` line 474), and CPA2 leaves them out of donations per 100 downloads. Add this to the CPA2 row when DON6 is boarded. Compare each eight-week period with the baseline above.
+CPA2 on `NEXT.md` charts the downloads by package and year end beside the donation count and pounds, and donations per 100 downloads; the average donation is the pounds over the count from the same `v_revenue_daily` rows. GA4 on each site holds the share visits by `utm_source`. Resident Pro's downloads (DON6) have no donation step: they reach the spreadsheets logs with a `https://submit.diyaccounting.co.uk/` referer (Submit sends `strict-origin-when-cross-origin`, `EdgeStack.java` line 474), and CPA2 leaves them out of donations per 100 downloads. Add this to the CPA2 row when DON6 is boarded. Compare each eight-week period with the baseline above.
