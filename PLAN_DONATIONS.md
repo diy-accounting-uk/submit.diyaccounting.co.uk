@@ -3,7 +3,7 @@
 
 # PLAN: more donations per download, larger donations, and a Resident Pro way to download
 
-Status: reviewed 2026-12-11 (three rounds); DON1 to DON4 and DON6 are rows on `NEXT.md`, DON6 as DON6a, DON6b and DON6c. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity).
+Status: reviewed again 2026-12-12 (three rounds; the third round's DON6a and DON6b scope changes are unreviewed); DON1 to DON4 and DON6a to DON6c are rows on `NEXT.md`. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity).
 
 ## Operator assertions (verbatim)
 
@@ -31,17 +31,21 @@ Measured 2026-12-11 for 11 October to 11 December, so each change can be judged 
 
 At about 3.6 donations a week, a change smaller than about 30% does not show in less than eight weeks. Change one thing at a time where the tasks allow, and compare eight-week periods.
 
+GEN1 (the generated package's in-page donation choice) is on spreadsheets main (PR #242, 7b3f02b77). It adds `DONATE_AMOUNTS` and the generated `public/lib/donate-links.js` to `scripts/build-donate-page.mjs`, and the choice to `public/lib/generate-package.js`.
+
+Google Pay was turned on in the live Stripe account on 2026-12-12; Apple Pay was already on.
+
 ## Tasks
 
-GEN1 (the generated package's in-page donation choice) is on spreadsheets main (PR #242, 7b3f02b77). It adds `DONATE_AMOUNTS` and `public/lib/donate-links.js` to `scripts/build-donate-page.mjs`, and the choice to `public/lib/generate-package.js`. Every task that edits those files waits on it.
-
-| Id | Task | Repository | Waits on | Model |
-|---|---|---|---|---|
-| DON1 | The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal | spreadsheets, submit | none | Sonnet |
-| DON2 | Google Pay on beside Apple Pay (done 2026-12-12), and the wallet marks on the donate page | spreadsheets | none | Sonnet |
-| DON3 | A thank-you and share links on the page a donor returns to | spreadsheets | none | Sonnet |
-| DON4 | A factual line on the donate page and the generated package's choice | spreadsheets | none | Sonnet |
-| DON6 | Resident Pro's "Download spreadsheets" activity, its list, and the upsell line on the donate page | submit, spreadsheets | none | Opus |
+| Id | Task | Repository | Waits on | Model | Size |
+|---|---|---|---|---|---|
+| DON1 | The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal | spreadsheets, submit | none | Sonnet | ~10 files |
+| DON2 | The Apple Pay and Google Pay marks on the donate page | spreadsheets | none | Sonnet | ~3 files, 2 images |
+| DON3 | A thank-you and share links on the page a donor returns to | spreadsheets | none | Sonnet | ~4 files |
+| DON4 | A factual line on the donate page and the generated package's choice | spreadsheets | none | Sonnet | ~3 files |
+| DON6a | Resident Pro's spreadsheet downloads list: the store and the API | submit | none | Opus | ~8 files |
+| DON6b | Resident Pro's "Download spreadsheets" page and its list | submit, spreadsheets | DON6a | Opus | ~12 files |
+| DON6c | The Resident Pro upsell line on the donate page and in GEN1's choice | spreadsheets, submit | DON6b | Sonnet | ~3 files |
 
 ### DON1. The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal
 
@@ -58,15 +62,13 @@ The old Payment Links stay active, so an old link in an open tab still takes a d
 
 Proof: a unit test reads `infra/stripe/stripe.toml` and maps each new link URL to its bundle id; on prod, the donate page and GEN1's choice show £12, £24, £45 and Any amount, and Any amount opens at £24 and refuses less than £5.
 
-### DON2. Apple Pay and Google Pay on the Payment Links, at no extra cost
+### DON2. The wallet marks on the donate page
 
-The operator does not want to pay to join a payment scheme. Do, read only first:
+Google Pay was turned on in the live account's default payment method configuration (`pmc_1SyN3HCD0Ld2ukzIJhbmqFTD`) on 2026-12-12 (operator's yes); Apple Pay and Link were already on, and all four donation Payment Links use that configuration. No wallet fee, setup fee or domain registration applies to Stripe-hosted links (https://stripe.com/gb/pricing, https://docs.stripe.com/apple-pay?platform=web, https://docs.stripe.com/google-pay?platform=web).
 
-1. Read the live account's payment method configuration (`GET /v1/payment_method_configurations`, with the live key from Secrets Manager) and say whether Apple Pay and Google Pay are on for Payment Links.
-2. Read Stripe's UK pricing page and its Apple Pay and Google Pay documentation, and record, with each page's URL: the fee per wallet payment against a card payment, any sign-up or monthly fee, and whether a Stripe-hosted Payment Link needs a domain registration.
-3. When the wallets cost nothing beyond the card rate and need no registration, ask the operator once and then turn them on; otherwise write the cost into this task and stop.
+Do, in `../spreadsheets.diyaccounting.co.uk`: in `web/spreadsheets.diyaccounting.co.uk/donate.template.html`, replace the hint "Secure payment via Stripe" under the amounts with one muted line "Card, Apple Pay or Google Pay through Stripe" and the two acceptance marks beside it. Take each mark from its owner's official artwork, unchanged, and follow its usage rules (size, clear space, no recolouring, no wording that implies endorsement): Apple's Apple Pay marketing guidelines (https://developer.apple.com/apple-pay/marketing/) and Google's Google Pay brand guidelines (https://developers.google.com/pay/api/web/guides/brand-guidelines); save them under `public/images/` with their licence note in the commit body. The amounts stay the main action; PayPal and "Download without donating" stay as they are.
 
-PayPal does not change. Proof: on a phone, the £12 link shows Apple Pay (Safari) or Google Pay (Chrome).
+Tests: the donate page's browser test finds the line and both marks with alt text. Gates: that repository's `npm test` router; the `visual-review` skill on `donate.html` at desktop and phone widths. Proof: on prod, the donate page shows the line and the marks, and the £12 link shows Google Pay in Chrome on Android and Apple Pay in Safari on an iPhone.
 
 ### DON3. A thank-you and share links on the page a donor returns to
 
@@ -90,16 +92,16 @@ Write the line into `donate.template.html` through `scripts/build-donate-page.mj
 
 Resident Pro is £39.99 a year or £3.99 a month (`resident-pro` in `web/public/submit.catalogue.toml`; it includes `resident-vat` and `resident-ltd`). It gains a new activity:
 
-1. **The activity.** `download-spreadsheets` in `web/public/submit.catalogue.toml`, unlocked by `resident-pro` (`resident-tax-agent` and `resident-pro-comp` include it), at `spreadsheets/download.html` in Submit, listed on prod with `app/unit-tests/services/prodSurface.test.js`.
-2. **The page.** The spreadsheets download page's features: each product and period (from the spreadsheets site's `catalogue.toml`), the company lookup and Generate, and no donation step: the download starts at once. The page loads the spreadsheets site's scripts, catalogue, engine and zips from the spreadsheets origin of its environment; that site already answers any origin (`SpreadsheetsStack.java` line 155). Two changes make this work: the spreadsheets scripts take a base URL in place of their root-relative paths (`generate-package.js` lines 12 to 16) and an option that skips GEN1's donation choice; and Submit's Content-Security-Policy adds that origin to `script-src` and `connect-src` (`EdgeStack.java` lines 399, 400, 520, 521, 628 and 629).
-3. **The list.** Each download is added to the person's list: a package from the site shows a direct link to its zip; a generated package keeps only the company number and the year end, and shows "Generate again". Each item has Delete. The list is the person's data: a store keyed by the person's account, `GET`, `POST` and `DELETE` under `/api/v1/spreadsheets/downloads` (Express and API Gateway routes the same), in `privacy.html` and the erasure (`scripts/delete-user-data.js` and the erasure records), with its own unit, system and behaviour tests.
-4. **The upsell.** One line on the donate page and in GEN1's choice: "Resident Pro, £39.99 a year: file VAT returns and accounts, and download spreadsheets with no donation step, kept in a list", with a link to Submit's bundles page. Submit's bundles page names the new activity under Resident Pro.
-5. Welsh (`i18n/cy.toml`, `npm run build:welsh`), the guide's journey and screenshots, and the `visual-review` skill on the new page.
+1. **The activity.** `download-spreadsheets` in `web/public/submit.catalogue.toml`, with `bundles = ["resident-pro", "resident-tax-agent", "resident-pro-comp"]`: `enforceBundles` compares the activity's own list with the person's stored bundle ids and does not follow `includes` (`app/services/bundleManagement.js` lines 186, 199 and 335 to 341). DON6a adds it with the API path only (`^/api/v1/spreadsheets/downloads.*`), `display = "never"`, `environments = ["local", "test", "simulator", "proxy", "ci"]` and the name "Download spreadsheets (preview)" (`web/unit-tests/catalog-paths.test.js` lines 62 to 72 fail on an activity off prod whose name lacks "sandbox" or "preview"): `enforceBundles` leaves a path that no activity names open to every signed-in caller (`app/services/bundleManagement.js` lines 177 to 179), and `web/unit-tests/catalog-paths.test.js` fails on an `.html` path whose page does not exist yet. DON6b adds the page path `spreadsheets/download.html`, a display that shows it in the menu, and prod, drops "(preview)" from the name, with `app/unit-tests/services/prodSurface.test.js`.
+2. **The page.** The spreadsheets download page's features: each product and period (from the spreadsheets site's `catalogue.toml`), the company lookup and Generate, and no donation step: the download starts at once. The page loads the spreadsheets site's scripts, catalogue, engine and zips from the spreadsheets origin of its environment (`https://ci-spreadsheets.diyaccounting.co.uk` for local, proxy and ci; `https://spreadsheets.diyaccounting.co.uk` for prod); that site already answers any origin (`SpreadsheetsStack.java` line 155). The page's `<script>` tags for those scripts carry `crossorigin="anonymous"`: the spreadsheets site sends `Cross-Origin-Resource-Policy: same-origin` (`infra/main/resources/security-headers.json`), which blocks a cross-origin script loaded without CORS. The scripts' URLs are top-level `var`s that the page sets after it loads them: the engine, asset, schema and marker URLs (`generate-package.js` lines 12 to 16) to the spreadsheets origin, and the register and deadlines URLs (`company-register.js` lines 10 and 113, today the prod Submit host, which ci Submit's `connect-src` does not name) to Submit's own `/api/v1/public/` routes. The one spreadsheets change is an option in `generate-package.js` that skips GEN1's donation choice. Submit's web page Content-Security-Policy adds both spreadsheets origins to `script-src` and `connect-src`, in `EdgeStack.java` lines 399 and 400 and the local server's `app/bin/server.js` line 356.
+3. **The list.** Each download is added to the person's list: a package from the site shows a direct link to its zip; a generated package keeps only the company number and the year end, and shows "Generate again". Each item has Delete. The list is the person's data: a capped list on the account's settings item (`#account-settings`) in the bundles table, written as the company watch list is (`addToWatchedCompanies` and `removeFromWatchedCompanies`, `app/data/dynamoDbBundleRepository.js` lines 826 and 873); `GET`, `POST` and `DELETE` under `/api/v1/spreadsheets/downloads` (Express and API Gateway routes the same), each calling `enforceBundles`; a line in `privacy.html`. The erasure already deletes that item, because `scripts/delete-user-data.js` deletes the bundles table (`TABLE_DEFS`, line 227).
+4. **The upsell.** One line on the donate page and in GEN1's choice: "Resident Pro, £39.99 a year: file VAT returns and accounts, and download spreadsheets with no donation step, kept in a list", with a link to Submit's bundles page. Submit's bundles page names the new activity in the `resident-pro` description, with that description's Welsh in `web/public/bundles.page.js` (lines 32 to 36, keyed by the English) and `i18n/cy.toml`, then `npm run build:welsh`, which writes the Welsh the page shows into the generated `web/public/lib/welsh-text.js` (line 144). `app/unit-tests/services/productCatalog.test.js` line 409 asserts the old description: update it.
+5. Welsh (`i18n/cy.toml`, `npm run build:welsh`), the guide's journey and screenshots, a scene script under `videos/` whose pages include `web/public/spreadsheets/download.html` (`app/unit-tests/video/videoCoverage.test.js` fails on a prod-listed activity with none), and the `visual-review` skill on the new page.
 
-Split it into its build rows when it is boarded: the store and the API; the page and the list (with the spreadsheets base-URL change and the CSP change); the upsell lines and the catalogue text.
+The build rows: DON6a is item 3 and DON6a's part of item 1 (the catalogue entry, the store and the API, with unit and system tests); DON6b is DON6b's part of item 1, items 2 and 5, and the list's page, with the behaviour test of the page and its list; DON6c is item 4 (the upsell lines and the catalogue text).
 
 Proof: on prod, a Resident Pro account downloads a site package and a generated one, sees both in the list with the right link, deletes one, and the erasure of a test account removes its list.
 
 ## Measurement
 
-CPA2 on `NEXT.md` charts the downloads by package and year end beside the donation count and pounds, and donations per 100 downloads; the average donation is the pounds over the count from the same `v_revenue_daily` rows. GA4 on each site holds the share visits by `utm_source`. Resident Pro's downloads (DON6) have no donation step: they reach the spreadsheets logs with a `https://submit.diyaccounting.co.uk/` referer (Submit sends `strict-origin-when-cross-origin`, `EdgeStack.java` line 474), and CPA2 leaves them out of donations per 100 downloads. Add this to the CPA2 row when DON6 is boarded. Compare each eight-week period with the baseline above.
+CPA2 on `NEXT.md` charts the downloads by package and year end beside the donation count and pounds, and donations per 100 downloads; the average donation is the pounds over the count from the same `v_revenue_daily` rows. GA4 on each site holds the share visits by `utm_source`. Resident Pro's downloads (DON6b) have no donation step: they reach the spreadsheets logs with a `https://submit.diyaccounting.co.uk/` referer (Submit sends `strict-origin-when-cross-origin`, `EdgeStack.java` line 474), and CPA2 leaves them out of donations per 100 downloads. Compare each eight-week period with the baseline above.
