@@ -140,14 +140,17 @@ Estimates from the last sets (crystal, cascade, cinder): a Sonnet row of 3 to 6 
 | Submit pin, set gate, push, ci, prod | 10 |
 | **Dune as one set, start to the last prod proof** | **about 52** |
 
-## Proposed split: three sets of about 18 hours
+## Proposed split: six sets of 12 to 24 hours
 
-Dune's 62 rows take about 52 hours as one set. Cut into three, each set still ends with its own ci and prod deploys, so each carries about 4 to 5 hours of push, deploy and proof on top of its build; the three together take about 60 hours.
+Each set is still one pull request per repository it touches, so the split costs more deployments: about eight repository pushes in place of two. It gains a prod release every day and a smaller fallback when a set fails.
 
-| Set | Rows | Repositories | Hours, start to the last prod proof |
+| Set | Rows | Repositories | Hours |
 |---|---|---|---|
-| A: engine, diya-gl fixes, donate and download pages | GLP4, GLP5, GLP7, GLP9; DGS1, DGS5, DGS8 to DGS12, DGS15, DGS16, DGS18, DGS20, DGS21; OAH1, DEP8, AA20; DON1, DON2, DON3, DON4, LNK1; the spreadsheets parts of SBX1, DON6b and CPA2; the diya-gl release | spreadsheets | about 19 |
-| B: Submit ops, dashboards, storage and Pro downloads | AL48, RTM1, DSF4, COST7f, CPR1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19, SBX1, DON1's submit part, DON6a, DON6b; set A's engine pin; DEP9 | submit, archive | about 21 |
-| C: diya-gl redesign and the videos | DGS2, DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DGS17, DGS7, DON6c; VXL1 to VXL6, AA17, AA33, LOOK2 | spreadsheets, submit | about 20 (the spreadsheets chain on `shell.js` and the recordings run side by side) |
+| 1 Submit ops and dashboards | AL48, RTM1, DSF4, COST7f, CPR1, DSH1, DSH2, CPA1, SUB1, SUB3, RG19, DON1's submit part; DEP9; beside rows | submit, archive | 20 |
+| 2 Engine and diya-gl fixes | GLP4, GLP5, GLP7, GLP9, DGS8 to DGS12, DGS1, DGS5, DGS15, DGS16, DGS17, DGS18, DGS20, DGS21, CPA2's read role, OAH1, DEP8, AA20; the diya-gl release | spreadsheets | 19 |
+| 3 Donate and download pages | DON1, DON2, DON3, DON4, LNK1 | spreadsheets | 17 |
+| 4 Storage and Pro downloads | SBX1, DON6a, DON6b, DON6c, CPA2; set 2's engine pin | submit, spreadsheets | 23 |
+| 5 diya-gl redesign | DGS2, DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DGS7 | spreadsheets | 21 |
+| 6 Spreadsheet-to-filing videos | VXL1 to VXL6, AA17, AA33, LOOK2 | submit | 18 |
 
-Order: A first, because B pins A's diya-gl release and C's redesign follows DGS1. B and C start building while A's gates and deploys run, in different files; their gates queue behind A's. C's recordings run after A is on prod, so they show the new donate and download pages. The beside rows run during A. CT37 follows B's release commit.
+Order: 1 and 2 run side by side (different repositories); 3 after 2; 4 after 2 (the pin) and 3; 5 after 2; 6 after 3 and 4, so its recordings show the new donate and download pages. CT37 follows set 1's release commit.
