@@ -4,6 +4,7 @@
 # The tools that the two comparison pages list. scripts/build-filing-pages.mjs reads this file.
 # Each price is the vendor's own words on its own page (`price_url`), read on `price_read`.
 # `price_text` appears in that page's text; scripts/check-compare-prices.mjs checks it each month.
+# `read_by_hand = true` marks a page that refuses a plain fetch: a person reads it in a browser, and the check fails when `price_read` is over 45 days old.
 # `price_pence` and `price_period` (year, month or filing) only set the order of the table.
 # The row marked `ours` has no price here: the generator reads it from web/public/submit.catalogue.toml.
 
@@ -109,7 +110,7 @@ price_text = "STARTER £5 + VAT Per Month"
 price_pence = 500
 price_period = "month"
 price_url = "https://hivemtd.com/"
-price_read = "2026-11-13"
+price_read = "2026-12-13"
 lists = "HMRC bridging software"
 
 [[tool]]
@@ -134,6 +135,7 @@ price_pence = 0
 price_period = "year"
 price_url = "https://www.mtdsorted.co.uk/pricing"
 price_read = "2026-12-13"
+read_by_hand = true
 lists = "HMRC bridging software"
 
 [[tool]]

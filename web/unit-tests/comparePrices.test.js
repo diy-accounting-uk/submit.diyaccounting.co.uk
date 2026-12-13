@@ -27,4 +27,12 @@ describe("check compare prices", () => {
     const [missing] = comparePrices([tool], new Map());
     expect(problemLines([missing])[0]).toContain("HTTP 0");
   });
+
+  test("a tool read by hand is not fetched and passes while its reading is recent", () => {
+    const byHand = { ...tool, read_by_hand: true, price_read: "2026-12-13" };
+    const [fresh] = comparePrices([byHand], new Map(), new Date("2027-01-20T00:00:00Z"));
+    expect(fresh.found).toBe(true);
+    const [old] = comparePrices([byHand], new Map(), new Date("2027-02-01T00:00:00Z"));
+    expect(problemLines([old])[0]).toContain("read by hand 50 days ago on 2026-12-13");
+  });
 });
