@@ -3,7 +3,7 @@
 
 # PLAN: simplify diya-gl.co.uk into the engine's data view
 
-Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 changed DGS17's scope, and the operator boarded it as the plan has it on 2026-12-12. DGS1 to DGS22 are rows on `NEXT.md` (operator, 2026-12-12). Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. DGS8 to DGS12 are engine tasks.
+Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 changed DGS17's scope, and the operator boarded it as the plan has it on 2026-12-12. DGS1, DGS5, DGS8 to DGS12, DGS15 to DGS18, DGS20 and DGS21 are on prod with wave set dune (spreadsheets PR #243, 2026-12-13). DGS2, DGS3, DGS4 and DGS13 are held in `WAVE_SET_EQUINOX.md`; DGS6, DGS7, DGS14, DGS19 and DGS22 in `WAVE_SET_FENNEL.md` (operator, 2026-12-12). Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. DGS8 to DGS12 are engine tasks.
 
 ## Operator assertions (verbatim)
 
@@ -423,27 +423,27 @@ Each example loads with no check that needs attention, unless its note names the
 
 | Label | What | Repository | Waits on | Model | Size |
 |---|---|---|---|---|---|
-| DGS1 | Theme control copied from Submit | spreadsheets | none | Sonnet | ~8 files |
+| DGS1 | Theme control copied from Submit Done: wave set dune (spreadsheets PR #243). | spreadsheets | none | Sonnet | ~8 files |
 | DGS2 | Summary and Checks tabs; the rail, drawer, bottom bars and Home go; tabs become links | spreadsheets | DGS1 | Opus | ~20 files |
 | DGS3 | One header and the start page | spreadsheets | DGS2 | Sonnet | ~12 files |
 | DGS4 | The Book tab: where the book is kept, downloads, Submit, open another | spreadsheets | DGS3 | Sonnet | ~12 files |
-| DGS5 | Trial balance lines open under the account, with focus | spreadsheets | none | Sonnet | ~4 files |
+| DGS5 | Trial balance lines open under the account, with focus Done: wave set dune (spreadsheets PR #243). | spreadsheets | none | Sonnet | ~4 files |
 | DGS6 | Year view: year-end adjustments row; the table loses its inner scroll | spreadsheets | DGS2, DGS8 | Sonnet | ~6 files |
 | DGS7 | Look pass and screenshots across every view and width | spreadsheets | DGS1 to DGS6, DGS13 to DGS22 | Sonnet | screenshots, rows |
-| DGS8 | Ltd monthly P&L: the month columns of every computed row | spreadsheets (diya-gl package) | none | Sonnet | ~3 files |
-| DGS9 | Ltd payroll: directors and employees by employee, not by position | spreadsheets (diya-gl package) | none | Opus | ~4 files |
-| DGS10 | VAT threshold warning: unregistered books only, net turnover | spreadsheets (diya-gl package) | none | Haiku | ~2 files |
-| DGS11 | Ltd package read back keeps names, tax codes and employees | spreadsheets (diya-gl package) | none | Opus | ~4 files |
-| DGS12 | Ltd closing debtors: a helper when an added sale leaves the listing behind | spreadsheets (diya-gl package) | none | Sonnet | ~4 files |
+| DGS8 | Ltd monthly P&L: the month columns of every computed row Done: wave set dune (spreadsheets PR #243). | spreadsheets (diya-gl package) | none | Sonnet | ~3 files |
+| DGS9 | Ltd payroll: directors and employees by employee, not by position Done: wave set dune (spreadsheets PR #243). | spreadsheets (diya-gl package) | none | Opus | ~4 files |
+| DGS10 | VAT threshold warning: unregistered books only, net turnover Done: wave set dune (spreadsheets PR #243). | spreadsheets (diya-gl package) | none | Haiku | ~2 files |
+| DGS11 | Ltd package read back keeps names, tax codes and employees Done: wave set dune (spreadsheets PR #243). | spreadsheets (diya-gl package) | none | Opus | ~4 files |
+| DGS12 | Ltd closing debtors: a helper when an added sale leaves the listing behind Done: wave set dune (spreadsheets PR #243). | spreadsheets (diya-gl package) | none | Sonnet | ~4 files |
 | DGS13 | Add rows: VAT code, purchase reference, named bank codes | spreadsheets | DGS2 | Sonnet | ~5 files |
 | DGS14 | Entries grid: reversal pairs, Cancel, plain refusals, one account control | spreadsheets | DGS2 | Sonnet | ~4 files |
-| DGS15 | Ltd ledgers: no false "Per trial balance" row for creditors | spreadsheets | none | Haiku | ~2 files |
-| DGS16 | VAT views on a business that is not VAT registered | spreadsheets | none | Sonnet | ~4 files |
-| DGS17 | Examples load clean; BST lines carry their payment method | spreadsheets (examples) | DGS10 | Sonnet | examples, ~4 files |
-| DGS18 | Taxi add-fare miles: say what miles do; one warning, not 181 | spreadsheets | none | Sonnet | ~3 files |
+| DGS15 | Ltd ledgers: no false "Per trial balance" row for creditors Done: wave set dune (spreadsheets PR #243). | spreadsheets | none | Haiku | ~2 files |
+| DGS16 | VAT views on a business that is not VAT registered Done: wave set dune (spreadsheets PR #243). | spreadsheets | none | Sonnet | ~4 files |
+| DGS17 | Examples load clean; BST lines carry their payment method Done: wave set dune (spreadsheets PR #243). | spreadsheets (examples) | DGS10 | Sonnet | examples, ~4 files |
+| DGS18 | Taxi add-fare miles: say what miles do; one warning, not 181 Done: wave set dune (spreadsheets PR #243). | spreadsheets | none | Sonnet | ~3 files |
 | DGS19 | Send to Submit: the book's VAT quarters as choices | spreadsheets | DGS4 | Sonnet | ~3 files |
-| DGS20 | The format page in the diya-gl frame, with reflow | spreadsheets | DGS1 | Sonnet | ~3 files |
-| DGS21 | Probe pages leave the public site | spreadsheets | none | Sonnet | ~2 files |
+| DGS20 | The format page in the diya-gl frame, with reflow Done: wave set dune (spreadsheets PR #243). | spreadsheets | DGS1 | Sonnet | ~3 files |
+| DGS21 | Probe pages leave the public site Done: wave set dune (spreadsheets PR #243). | spreadsheets | none | Sonnet | ~2 files |
 | DGS22 | View headings, the live region and the toast | spreadsheets | DGS2 | Sonnet | ~8 files |
 
 Gates shared by every task:

@@ -54,7 +54,7 @@ From the operator's words above (2026-11-29 and 2026-11-30); the loop does not c
 - Landed in diya-gl 1.2.114 (spreadsheets PR #241, 2026-12-10): GLP1 (bank matching, stored match, rules), GLP2 (receipt fields with confidence, Undo record, LD7 cost kinds), GLP3 (who owes and is owed, with due dates), GLP6 (statement import S1 and S4 with the balance and overlap checks). Spreadsheets `origin/main` is at 1.2.115.
 - Landed from `PLAN_DIYA_GL_RECORDS_GAPS.md` (`../private.diyaccounting.co.uk/engineering/submit/archive/`): every RG task's engine half in diya-gl 1.2.114 and Submit half on prod (submit PR #935, prod-42ca648), including RG3b, RG4, RG5, RG6, RG9, RG10 and RG11. Open there: RG19's Submit part (inbound email per book) and RG22's prod proof, both on `NEXT.md`.
 - OLDG1 is done: `diy-accounting-uk/ledger.diyaccounting.co.uk` exists (created 2026-12-12, public, empty).
-- On `NEXT.md` with a brief (`git show origin/main:NEXT.md`): SBX1, which removes the free 35-day sandbox and makes the hosted MCP keep a book for Resident Pro only while the VAT and accounts tools also take records attached in the call.
+- Held in `WAVE_SET_EQUINOX.md` (operator, 2026-12-12): SBX1, which removes the free 35-day sandbox and makes the hosted MCP keep a book for Resident Pro only while the VAT and accounts tools also take records attached in the call.
 - The schemas are `diya-gl-book-v4.schema.json` and `diya-gl-lines-v4.schema.json` (`web/spreadsheets.diyaccounting.co.uk/public/schema/`).
 - diya-gl.co.uk is being simplified into the engine's raw data view (`PLAN_DIYA_GL_SIMPLIFY.md`, rows DGS1 to DGS22); Ledger is the owner-facing product.
 - The hand-off to Submit exists: `web/diya-gl.co.uk/public/submit-handoff.js` builds `#books=…`.

@@ -5,7 +5,7 @@
 
 A customer files amended (revised) accounts for a micro-entity, a small company and a dormant company on prod. Every channel that files original accounts files the revision. Every publication point says so. Companies House has approved what it must approve. The GOV.UK page "Find software for filing company accounts" shows Yes in its "Amended accounts" column for DIY Accounting Submit. Two book features serve the same customer. From the amend journey, the customer downloads the filed accounts as a DIYA-GL book or as a spreadsheet package. Submit also builds a new set of books for a company's next period from what Companies House holds. Facts checked 2026-11-12.
 
-**Status**: AA18, AA21, AA24, AA32 and AA34 are on prod with wave set crystal (PR #935, prod-42ca648, 2026-12-10): revised accounts and the new books are launched. The open tasks AA12, AA17, AA20, AA33 and AA35 are rows on `NEXT.md` (operator, 2026-12-12); section 5.3 holds their state. OAA3 and OAA5 are done: the operator said "Go" on both videos on 2026-12-09. Briefs are section 5.2. The copy at `../private.diyaccounting.co.uk/strategy/PLAN_AMENDED_ACCOUNTS.md` is the earlier draft; this file is current.
+**Status**: AA18, AA21, AA24, AA32 and AA34 are on prod with wave set crystal (PR #935, prod-42ca648, 2026-12-10): revised accounts and the new books are launched. AA20 is on the spreadsheets site with wave set dune (spreadsheets PR #243, 2026-12-13). Open: AA12, a row on `NEXT.md`; AA35, held in `WAVE_SET_EQUINOX.md`; AA17 and AA33, held in `WAVE_SET_FENNEL.md` (operator, 2026-12-12). Section 5.3 holds their state. OAA3 and OAA5 are done: the operator said "Go" on both videos on 2026-12-09. Briefs are section 5.2. The copy at `../private.diyaccounting.co.uk/strategy/PLAN_AMENDED_ACCOUNTS.md` is the earlier draft; this file is current.
 
 ## Operator assertions (verbatim, 2026-11-12)
 
@@ -383,7 +383,7 @@ The finder pages were read on 2026-11-12. "Amended accounts" is Yes for 36 of 57
 | AA17 | Guide, screenshots and video | A guide journey; a video uploaded unlisted | `visual-review`; `npm run video:embed-check` | machine-only |
 | OAA3 | Watch the video | The go to make it public | The operator's answer | human-driven |
 | AA18 | Launch on prod | `prod` on the activity; the table says production | Prod shows the amend link; the route accepts | machine-only |
-| AA20 | Knowledge-base article | One article on the spreadsheets site | That repository's SEO tests | machine-only |
+| AA20 | Knowledge-base article Done: wave set dune (spreadsheets PR #243). | One article on the spreadsheets site | That repository's SEO tests | machine-only |
 | AA21 | Landing page sections | A section on each accounts landing page | The generator's staleness test | machine-only |
 
 **Wave 4: books from the accounts on file**
@@ -780,7 +780,7 @@ Source of each task: the operator, 2026-11-12 and 2026-11-21. Owner is Claude Co
 | AA17 | machine-only | ready (video unlisted; the look wave left) | nothing | nothing | submit |
 | OAA3 | human-driven | done 2026-12-09 ("Go") | nothing | AA18 | none |
 | AA18 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | AA20, AA21 | submit |
-| AA20 | machine-only | ready | nothing | nothing | spreadsheets |
+| AA20 | machine-only Done: wave set dune (spreadsheets PR #243). | ready | nothing | nothing | spreadsheets |
 | AA21 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |
 | AA24 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |
 | AA32 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |

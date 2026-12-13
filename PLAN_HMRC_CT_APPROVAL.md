@@ -9,7 +9,7 @@ that follows them, including the joint accounts and CT600 filing on prod (CT38 f
 for the public). Companies House
 filing and the Companies House forms' unhide on prod (UH4) are live; their plan is `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANIES_HOUSE_APPROVAL.md`.
 
-Status (2026-11-27): the CT600 and the joint filing are open to the public on prod (UH7, wave set cobalt, PR #877). HMRC accepted DIY Accounting Limited's Company Tax Return for the period to 31 March 2026 on 2026-11-25 through Submit on prod (record `../private.diyaccounting.co.uk/hmrc/ct/own-filing-2026-03-31/README.md`); HMRC accepted its amended return on 2026-11-28. Companies House accepted the accounts the same night (submission 000001; record `../private.diyaccounting.co.uk/companies-house/own-filing-2026-03-31/README.md`). The open work is the recognition track (CT36, CT37, OCT7, CT25, CT26; CT34 and CT35 landed); every task is a row on `NEXT.md` (operator, 2026-11-30), and this plan keeps the briefs. The CT600 (2027) changes are built against the final RIM V1.995 once HMRC publishes it, from `../private.diyaccounting.co.uk/hmrc/ct/forms-2027-draft/COMPARISON_CT600_2027.md`; until then the product builds against V1.994 and no row waits on V1.995 (operator, 2026-11-28).
+Status (2026-11-27): the CT600 and the joint filing are open to the public on prod (UH7, wave set cobalt, PR #877). HMRC accepted DIY Accounting Limited's Company Tax Return for the period to 31 March 2026 on 2026-11-25 through Submit on prod (record `../private.diyaccounting.co.uk/hmrc/ct/own-filing-2026-03-31/README.md`); HMRC accepted its amended return on 2026-11-28. Companies House accepted the accounts the same night (submission 000001; record `../private.diyaccounting.co.uk/companies-house/own-filing-2026-03-31/README.md`). The open work is the recognition track (CT37, OCT7, CT25, CT26; CT34, CT35 and CT36 landed, CT36's screenshots in private 5572f48); every open task is a row on `NEXT.md` (operator, 2026-11-30), and this plan keeps the briefs. The CT600 (2027) changes are built against the final RIM V1.995 once HMRC publishes it, from `../private.diyaccounting.co.uk/hmrc/ct/forms-2027-draft/COMPARISON_CT600_2027.md`; until then the product builds against V1.994 and no row waits on V1.995 (operator, 2026-11-28).
 
 ## User assertions
 
@@ -21,7 +21,7 @@ The rows below are this plan's open work, the recognition track, boarded on `NEX
 
 | Id | What | Files | Model | Blocked by |
 |---|---|---|---|---|
-| CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3); the code is on `main` (PR #919); the three prod screenshots are in `../private.diyaccounting.co.uk/hmrc/ct/evidence/CT36-scope/` (private 5572f48, prod-d683bd2, 2026-12-13) | 0, and 3 screenshots in private | Haiku | — |
+| CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3); the code is on `main` (PR #919); the three prod screenshots are in `../private.diyaccounting.co.uk/hmrc/ct/evidence/CT36-scope/` (private 5572f48, prod-d683bd2, 2026-12-13) Done: private 5572f48. | 0, and 3 screenshots in private | Haiku | — |
 | CT37 | One record of our own tests and of ETS on the release commit; `RELEASE_RECORD_<date>.md` (conditions 2 and 3) | 0, and 1 in private | Sonnet | CT36 |
 | OCT7 | The operator confirms to SDST that the product is ready and asks for the pack; every sentence has its evidence | 0 | Opus (email draft) | CT37 |
 | CT25 | Run every scenario in the pack on the test service it names; one checklist row per scenario (C69) | ~3 | Sonnet | SDST's pack, which follows OCT7 |
@@ -88,7 +88,7 @@ CT34 to CT37, OCT7, CT25 and CT26 are rows on `NEXT.md` (operator, 2026-11-30); 
 | --- | --- | --- | --- | --- | --- |
 | CT34 | machine-only | done | nothing | CT37 | submit, private |
 | CT35 | machine-only | done | nothing | CT37 | private, submit |
-| CT36 | machine-only | ready (CT38 on prod, prod-42ca648) | nothing | CT37 | submit, private |
+| CT36 | machine-only Done: private 5572f48. | ready (CT38 on prod, prod-42ca648) | nothing | CT37 | submit, private |
 | CT37 | machine-only | blocked | CT36 | OCT7 | private |
 | OCT7 | machine-ask (draft), operator sends | blocked | CT37 | CT25 (through SDST's pack) | private |
 | CT25 | machine-only | blocked | SDST's pack, which follows OCT7 | CT26 | submit, private |
