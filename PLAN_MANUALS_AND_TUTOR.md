@@ -3,7 +3,7 @@
 
 # PLAN: product manuals, worked examples and an AI tutor
 
-Status: design written (MAN6, 2026-12-13) from the five manual reviews in `../private.diyaccounting.co.uk/engineering/spreadsheets/manuals/` (MAN1 to MAN5). Reviewed by `plan-review-loop` on 2026-12-13, three rounds. The operator took the five open decisions on 2026-12-13 (below). Build tasks MAN7 to MAN11, MAN19 and MAN26 are rows on `NEXT.md` in `WAVE_SET_EQUINOX.md`; MAN12 to MAN18 and MAN20 to MAN25 are held in `WAVE_SET_FENNEL.md` (operator, 2026-12-13). Repositories: `../spreadsheets.diyaccounting.co.uk` (the workbooks, the manuals, the worked examples, the courses), submit (the MCP help index, the plugin skills, the videos).
+Status: design written (MAN6, 2026-12-13) from the five manual reviews in `../private.diyaccounting.co.uk/engineering/spreadsheets/manuals/` (MAN1 to MAN5). Reviewed by `plan-review-loop` on 2026-12-13, three rounds. The operator took the five open decisions on 2026-12-13 (below). Build tasks MAN7 to MAN11, MAN19 and MAN26 are rows on `NEXT.md` in `WAVE_SET_EQUINOX.md`; MAN12 to MAN18, MAN20 to MAN25 and MAN27 (the BST car and later-van cells, from MAN7's report) are held in `WAVE_SET_FENNEL.md` (operator, 2026-12-13). Repositories: `../spreadsheets.diyaccounting.co.uk` (the workbooks, the manuals, the worked examples, the courses), submit (the MCP help index, the plugin skills, the videos).
 
 ## Operator assertions (verbatim)
 
