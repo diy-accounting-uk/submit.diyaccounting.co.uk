@@ -36574,8 +36574,8 @@ hash = "6436a216de4c"
 cy = '''Nid oedd modd darllen na newid y rhestr lawrlwythiadau. Rhowch gynnig arall arni.'''
 
 [strings."spreadsheets.needs-resident-pro"]
-hash = "f720d01f5ef1"
-cy = '''Mae angen Resident Pro i lawrlwytho taenlenni yma. Ychwanegwch ef ar y dudalen bwndeli.'''
+hash = "656b3968ffc6"
+cy = '''Mae angen Resident Pro i lawrlwytho taenlenni yma.'''
 
 [strings."spreadsheets.generated-name"]
 hash = "d3a34b993cb9"
@@ -36604,3 +36604,7 @@ cy = '''Nid oedd modd llwytho’r taenlenni. Rhowch gynnig arall arni yn nes yml
 [strings."spreadsheets.lookup-failed"]
 hash = "06cce72b99e2"
 cy = '''Nid oedd modd llwytho’r chwilio am gwmni. Gallwch ddewis diwedd blwyddyn o’r rhestr o hyd.'''
+
+[strings."spreadsheets.add-resident-pro"]
+hash = "419baff94eb4"
+cy = '''Ychwanegu Resident Pro'''

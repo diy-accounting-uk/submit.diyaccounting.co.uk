@@ -56,12 +56,26 @@ window.siteText =
     return body;
   }
 
+  // An account without the entitlement gets one message, in the shared failure form that replaces the
+  // shared 403 message, and neither the form nor the list, since the API refuses both.
+  function showNoEntitlement() {
+    document.getElementById("downloadView").hidden = true;
+    document.getElementById("downloadsListView").hidden = true;
+    window.showFailure?.(
+      {
+        status: 403,
+        failure: {
+          cause: window.siteText("spreadsheets.needs-resident-pro", "Downloading spreadsheets here needs Resident Pro."),
+          next: { label: window.siteText("spreadsheets.add-resident-pro", "Add Resident Pro"), href: "/bundles.html" },
+        },
+      },
+      window.siteText("widget.cannot-use-yet", "You cannot use this yet"),
+    );
+  }
+
   function showListError(error) {
     if (error.status === 403) {
-      window.showStatus?.(
-        window.siteText("spreadsheets.needs-resident-pro", "Downloading spreadsheets here needs Resident Pro. Add it on the bundles page."),
-        "error",
-      );
+      showNoEntitlement();
       return;
     }
     window.showStatus?.(error.message, "error");

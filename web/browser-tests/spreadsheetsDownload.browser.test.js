@@ -68,7 +68,9 @@ function json(route, status, body) {
 }
 
 // The site from web/public, the spreadsheets site's catalogue and scripts, and a downloads API over
-// account.downloads (newest first), which records each request in account.requests.
+// account.downloads (newest first), which records each request in account.requests. With
+// account.entitled false the downloads API refuses every request with 403, as for an account without
+// Resident Pro.
 async function serveSite(page, account) {
   account.requests = [];
   await page.addInitScript(() => {
@@ -94,6 +96,10 @@ async function serveSite(page, account) {
     }
     if (url.hostname !== "localhost") return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     const pathname = decodeURIComponent(url.pathname);
+    if (pathname.startsWith("/api/v1/spreadsheets/downloads") && account.entitled === false) {
+      account.requests.push({ method: request.method(), body: request.postData() });
+      return json(route, 403, { message: "Forbidden - missing or insufficient bundle entitlement", code: "BUNDLE_ENTITLEMENT_REQUIRED" });
+    }
     if (pathname === "/api/v1/spreadsheets/downloads") {
       account.requests.push({ method: request.method(), body: request.postData() });
       if (request.method() === "POST") {
@@ -222,5 +228,32 @@ test.describe("Download spreadsheets", () => {
     await expect(page.locator("#downloadsList li")).toHaveCount(0);
     await expect(page.locator("#downloadsListEmpty")).toBeVisible();
     expect(account.requests.filter((request) => request.method === "DELETE")).toEqual([{ method: "DELETE", id: "0123456789abcdef" }]);
+  });
+
+  test("an account without Resident Pro sees one message that names it, and no form or downloads list", async ({ page }) => {
+    const account = { entitled: false, downloads: [] };
+    await serveSite(page, account);
+    await page.goto(`${BASE}/spreadsheets/download.html`, { waitUntil: "networkidle" });
+
+    const alerts = page.locator("#statusMessagesContainer [role='alert']");
+    await expect(alerts).toHaveCount(1, { timeout: 15000 });
+    await expect(alerts).toContainText("Resident Pro");
+    await expect(alerts.locator("a[href='/bundles.html']")).toHaveCount(1);
+    await expect(page.locator("#statusMessagesContainer .status-message")).toHaveCount(1);
+    await expect(page.locator("#downloadView")).toBeHidden();
+    await expect(page.locator("#downloadPackageBtn")).toBeHidden();
+    await expect(page.locator("#downloadsListView")).toBeHidden();
+  });
+
+  test("an account with Resident Pro sees the form and its downloads list, with no message", async ({ page }) => {
+    const account = { downloads: [] };
+    await serveSite(page, account);
+    await page.goto(`${BASE}/spreadsheets/download.html`, { waitUntil: "networkidle" });
+
+    await expect(page.locator("#downloadsListEmpty")).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("#downloadView")).toBeVisible();
+    await expect(page.locator("#downloadPackageBtn")).toBeVisible();
+    await expect(page.locator("#downloadsListView")).toBeVisible();
+    await expect(page.locator("#statusMessagesContainer [role='alert']")).toHaveCount(0);
   });
 });

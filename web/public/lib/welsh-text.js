@@ -4497,6 +4497,7 @@ window.WELSH_TEXT = {
   "settings.sources-read-failed": "Nid oedd modd darllen eich ffynonellau cysylltiedig. Ail-lwythwch y dudalen i roi cynnig arall arni.",
   "settings.watch-list-not-mirrored":
     "Mae rhybuddion gwylio wedi’u cadw, ond ni chafodd eich rhestr wylio ei hychwanegu at eich rhestr dyddiadau dyledus, felly ni fydd unrhyw rybudd yn dod eto. Trowch y switsh i ffwrdd ac ymlaen eto i roi cynnig arall arni.",
+  "spreadsheets.add-resident-pro": "Ychwanegu Resident Pro",
   "spreadsheets.catalogue-failed": "Nid oedd modd llwytho’r taenlenni. Rhowch gynnig arall arni yn nes ymlaen.",
   "spreadsheets.delete": "Dileu",
   "spreadsheets.delete-named": "Dileu {name} o’r rhestr",
@@ -4505,7 +4506,7 @@ window.WELSH_TEXT = {
   "spreadsheets.generated-name": "Pecyn cwmni ar gyfer {number}, y flwyddyn a ddaeth i ben {date}",
   "spreadsheets.list-not-changed": "Nid oedd modd darllen na newid y rhestr lawrlwythiadau. Rhowch gynnig arall arni.",
   "spreadsheets.lookup-failed": "Nid oedd modd llwytho’r chwilio am gwmni. Gallwch ddewis diwedd blwyddyn o’r rhestr o hyd.",
-  "spreadsheets.needs-resident-pro": "Mae angen Resident Pro i lawrlwytho taenlenni yma. Ychwanegwch ef ar y dudalen bwndeli.",
+  "spreadsheets.needs-resident-pro": "Mae angen Resident Pro i lawrlwytho taenlenni yma.",
   "std.accountants-icaew": "Geiriad llunio ICAEW",
   "std.accountants-instructions": "O’ch cyfarwyddiadau",
   "std.advance-fixed-rate": "Llog ar gyfradd sefydlog",
