@@ -21,7 +21,7 @@ The rows below are this plan's open work, the recognition track, boarded on `NEX
 
 | Id | What | Files | Model | Blocked by |
 |---|---|---|---|---|
-| CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3); the code is on `main` (PR #919), the prod screenshots are left | 0, and 3 screenshots in private | Haiku | — |
+| CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3); the code is on `main` (PR #919); the three prod screenshots are in `../private.diyaccounting.co.uk/hmrc/ct/evidence/CT36-scope/` (private 5572f48, prod-d683bd2, 2026-12-13) | 0, and 3 screenshots in private | Haiku | — |
 | CT37 | One record of our own tests and of ETS on the release commit; `RELEASE_RECORD_<date>.md` (conditions 2 and 3) | 0, and 1 in private | Sonnet | CT36 |
 | OCT7 | The operator confirms to SDST that the product is ready and asks for the pack; every sentence has its evidence | 0 | Opus (email draft) | CT37 |
 | CT25 | Run every scenario in the pack on the test service it names; one checklist row per scenario (C69) | ~3 | Sonnet | SDST's pack, which follows OCT7 |
