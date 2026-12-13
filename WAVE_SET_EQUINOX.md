@@ -126,7 +126,7 @@ The connector batch follows SBX1, which owns `mcp/lib/hosted-*.js` and `book-rea
 ## The push
 
 1. Spreadsheets: gate, DON1's live Stripe run, push, one pull request, `/watch`, ci proofs (DON1 to DON4, LNK1, DGS2, DGS3, DGS13, AA35; MAN7 to MAN11, MAN19 and MAN26 by their rows' proofs), `/auto-merge --merge`, prod proofs.
-2. Submit: gate, push, one pull request, `/watch`, ci proofs (SBX1, DON6a, DON6b, and the pinned engine's GAP17 form fill), `/auto-merge --merge`, prod proofs. Submit's merge waits for spreadsheets on prod: Submit's download page loads LNK1's `lib/linked-package-note.js` from the spreadsheets site (lnk1-submit, anvil), so it fails while prod spreadsheets lacks the file. From the spreadsheets prod deploy to the Submit prod deploy, Submit's generate result on prod throws, because prod Submit does not yet load the note script.
+2. Submit: gate, push, one pull request, `/watch`, ci proofs (SBX1, DON6a, DON6b, and the pinned engine's GAP17 form fill), `/auto-merge --merge`, prod proofs. Submit's download page loads LNK1's `lib/linked-package-note.js` from the spreadsheets site of its environment (lnk1-submit, anvil), and the page stops at "The company lookup could not be loaded" while that site lacks the file. So Submit's push and its `test:spreadsheetsDownloadBehaviour-simulator` run wait for the spreadsheets set on ci, and Submit's merge waits for spreadsheets on prod. From the spreadsheets prod deploy to the Submit prod deploy, Submit's generate result on prod throws, because prod Submit does not yet load the note script.
 
 ## When the set branch fails
 
