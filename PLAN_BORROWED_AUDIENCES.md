@@ -15,9 +15,11 @@
 
 > Also widen to other platforms with similar adjacent groups. So that 3 dimensions of variation: group topic, currency, platform.
 
+> yes and can you start on posts Posts A, B and C now without disturbing equinox? - If so board tasks for all 3 and begin. the proposed post should include explanations of all the assets and tags and such and how we link in to our own tracking and how I do stuff like boost or if I should post it on diys own feed and share to the group (where applicable) and do web searches on the audiences and platforms to find out what is welcome in the places we post.
+
 ## Status
 
-Opened 2026-12-13. LKD1 is held in `WAVE_SET_FENNEL.md` and waits on VXL1. BA1 to BA13 are candidates from the strategy, held off the board until the operator picks them. Each candidate is one cell of topic × currency × platform; the strategy's "The cube" names the venues by platform. The strategy, its reasoning and the table of audiences are in `../private.diyaccounting.co.uk/strategy/marketing/STRATEGY_BORROWED_AUDIENCES.md`.
+Opened 2026-12-13. LKD1 is held in `WAVE_SET_FENNEL.md` and waits on VXL1. BA2 (Show HN), BA1 (r/ClaudeAI) and BA6 (Cymraeg on Bluesky and Mastodon) are boarded on `NEXT.md` as the next three posts, chosen to differ on topic, currency and platform from LKD1 and from each other (operator, 2026-12-13). The other candidates from the strategy, held off the board until the operator picks them. Each candidate is one cell of topic × currency × platform; the strategy's "The cube" names the venues by platform. The strategy, its reasoning and the table of audiences are in `../private.diyaccounting.co.uk/strategy/marketing/STRATEGY_BORROWED_AUDIENCES.md`.
 
 ## The form
 
