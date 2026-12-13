@@ -18,7 +18,12 @@ window.siteText =
   const PROD_SUBMIT_HOST = "submit.diyaccounting.co.uk";
   const LIST_PATH = "/api/v1/spreadsheets/downloads";
   // The spreadsheets scripts this page runs, in the order they load.
-  const SPREADSHEETS_SCRIPTS = ["lib/company-register.js", "lib/company-lookup.js", "lib/generate-package.js"];
+  const SPREADSHEETS_SCRIPTS = [
+    "lib/company-register.js",
+    "lib/company-lookup.js",
+    "lib/linked-package-note.js",
+    "lib/generate-package.js",
+  ];
 
   /**
    * The spreadsheets site of the environment this page is served from: prod for the prod host, ci for
@@ -225,14 +230,17 @@ window.siteText =
   }
 
   // The spreadsheets scripts read their addresses from top-level vars, which this page sets after they
-  // load: the package builder and its files on the spreadsheets site, and the company routes on this
-  // host, with the package downloading at once, with no donation choice.
+  // load: the package builder and its files on the spreadsheets site, the linked package note's article
+  // and image on the spreadsheets site, and the company routes on this host, with the package
+  // downloading at once, with no donation choice.
   function pointScriptsAtThisEnvironment() {
     window.GENERATE_ENGINE_URL = origin + "/generate/engine/diya-gl-engine.js";
     window.GENERATE_ASSET_ROOT = origin + "/generate/assets";
     window.GENERATE_SCHEMA_ROOT = origin + "/schema";
     window.GENERATE_DOWNLOADED_URL = origin + "/generate/downloaded.txt";
     window.GENERATE_SKIP_DONATION = true;
+    window.LINKED_PACKAGE_ARTICLE = origin + "/articles/linked-workbooks-show-blank-or-wrong-figures.html";
+    window.LINKED_PACKAGE_IMAGE = origin + "/images/workbook-links-panel.png";
     window.COMPANY_DEADLINES_URL = window.location.origin + "/api/v1/public/company-deadlines";
     window.COMPANY_REGISTER_URL = window.location.origin + "/api/v1/public/company-register";
   }

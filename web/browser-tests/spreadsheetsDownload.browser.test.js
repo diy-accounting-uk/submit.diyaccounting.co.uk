@@ -40,13 +40,26 @@ description = "Accounting spreadsheet for limited companies."
   filename = "GB Accounts Company 2026-03-31 (Mar26) Excel 2007.zip"
 `;
 
-// The spreadsheets site's company scripts, reduced to the globals the page calls.
-const COMPANY_SCRIPTS = `
+// The spreadsheets site's scripts, reduced to the globals the page calls and the page-relative
+// addresses they declare. Each one records its own path in window.loadedSpreadsheetsScripts as it runs.
+const SPREADSHEETS_SCRIPTS = {
+  "/lib/company-register.js": "",
+  "/lib/company-lookup.js": "function initCompanyLookup() {}",
+  "/lib/linked-package-note.js": `
+var LINKED_PACKAGE_ARTICLE = "articles/linked-workbooks-show-blank-or-wrong-figures.html";
+var LINKED_PACKAGE_IMAGE = "images/workbook-links-panel.png";
+function linkedPackageNote() { return document.createElement("p"); }
+`,
+  "/lib/generate-package.js": `
 var GENERATE_ENGINE_URL = "/generate/engine/diya-gl-engine.js";
 function generatePackageFromRegister() { return Promise.resolve({ kind: "no-package", message: "" }); }
 function initGeneratePackage() { return { choose: function () {} }; }
-function initCompanyLookup() {}
-`;
+`,
+};
+
+function spreadsheetsScript(pathname) {
+  return `(window.loadedSpreadsheetsScripts = window.loadedSpreadsheetsScripts || []).push(${JSON.stringify(pathname)});\n${SPREADSHEETS_SCRIPTS[pathname]}`;
+}
 
 const HOSTILE_NAME = "<img src=x onerror=alert(1)>";
 
@@ -69,12 +82,12 @@ async function serveSite(page, account) {
     const url = new URL(request.url());
     if (url.origin === SPREADSHEETS_ORIGIN) {
       if (url.pathname === "/catalogue.toml") return route.fulfill({ status: 200, contentType: "text/plain", body: CATALOGUE });
-      if (url.pathname.startsWith("/lib/")) {
+      if (url.pathname in SPREADSHEETS_SCRIPTS) {
         return route.fulfill({
           status: 200,
           contentType: "application/javascript",
           headers: { "Access-Control-Allow-Origin": "*" },
-          body: COMPANY_SCRIPTS,
+          body: spreadsheetsScript(url.pathname),
         });
       }
       return route.fulfill({ status: 404, body: "" });
@@ -159,6 +172,31 @@ test.describe("Download spreadsheets", () => {
     const posted = account.requests.find((request) => request.method === "POST");
     expect(JSON.parse(posted.body)).toEqual({ kind: "package", url: zipUrl, name: "Company March 2026 (Excel 2007)" });
     await expect(page.locator("#downloadsList li .downloads-list-link")).toHaveAttribute("href", zipUrl);
+  });
+
+  test("loads the spreadsheets scripts in order and points the linked package note at the spreadsheets site", async ({ page }) => {
+    const account = { downloads: [] };
+    await serveSite(page, account);
+    await page.goto(`${BASE}/spreadsheets/download.html`, { waitUntil: "networkidle" });
+    await expect(page.locator("#downloadsListEmpty")).toBeVisible({ timeout: 15000 });
+    await page.waitForFunction(() => typeof window.initGeneratePackage === "function" && window.LINKED_PACKAGE_IMAGE?.startsWith("https:"));
+
+    const loaded = await page.evaluate(() => ({
+      scripts: window.loadedSpreadsheetsScripts,
+      article: window.LINKED_PACKAGE_ARTICLE,
+      image: window.LINKED_PACKAGE_IMAGE,
+      note: typeof window.linkedPackageNote,
+    }));
+
+    expect(loaded.scripts).toEqual([
+      "/lib/company-register.js",
+      "/lib/company-lookup.js",
+      "/lib/linked-package-note.js",
+      "/lib/generate-package.js",
+    ]);
+    expect(loaded.article).toBe(`${SPREADSHEETS_ORIGIN}/articles/linked-workbooks-show-blank-or-wrong-figures.html`);
+    expect(loaded.image).toBe(`${SPREADSHEETS_ORIGIN}/images/workbook-links-panel.png`);
+    expect(loaded.note).toBe("function");
   });
 
   test("Delete takes a download off the list", async ({ page }) => {
