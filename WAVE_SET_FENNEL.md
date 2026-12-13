@@ -25,6 +25,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > Put this DSC11 in WAVE_SET_FENNEL.md
 
+> VXL1 can stay in fennel. add a task dependant upon it to create the linked in post and advise based on these what we should post (operator, 2026-12-13, with screenshots of the LinkedIn group "Excel & VBA with AI").
+
 > DGS3, AA35 and DGS13 move from equinox to fennel: "only the three blizzard tasks" (operator, 2026-12-13).
 
 ## Status
@@ -42,7 +44,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 | Repository | Rows |
 |---|---|
 | spreadsheets | DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27 |
-| submit | VXL1 to VXL6, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part), DSC11 |
+| submit | VXL1 to VXL6, LKD1, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part), DSC11 |
 
 
 ## Waves
@@ -65,7 +67,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 **W2**: tutor (Sonnet): SUB6 (after GLP8 lands in diya-gl and SBX1 is on `main` with equinox), then MAN24, then MAN25. State: pending.
 
-**Look wave**: the recordings VXL1 to VXL6, and MAN21's manual videos after MAN14 to MAN18; then MAN20, the self-help page on the local lane; AA17, AA33 and LOOK2's frames with one builder; `visual-review`; uploads unlisted by the `video-publish` skill.
+**Look wave**: the recordings VXL1 to VXL6, then LKD1 from VXL1's public video, and MAN21's manual videos after MAN14 to MAN18; then MAN20, the self-help page on the local lane; AA17, AA33 and LOOK2's frames with one builder; `visual-review`; uploads unlisted by the `video-publish` skill.
 
 ## Gates
 
@@ -122,6 +124,16 @@ The spreadsheet-to-filing video rows (VXL1 to VXL6) share these facts. Each is a
 - **VXL5. Video: a Self Employed business sends its Making Tax Digital for Income Tax end-of-year figures from the Excel spreadsheet.** The Self Employed package filled for the year: a few last sales, purchases and bank lines, save, then the annual submission page (`web/public/hmrc/itsa/annualSubmission.html`) from the dropped package, through to the final declaration on HMRC's simulator. Working title: "Finish your Making Tax Digital year from your Excel spreadsheet (self-employed)". **Blocked on**: VXL1. **Source**: operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~2 files. **Repository**: submit.
 
 - **VXL6. Video: a limited company files its accounts with Companies House and its Company Tax Return with HMRC from its Excel spreadsheet.** The Company package filled for the year: a few last sales, purchases and bank lines, save, then the joint filing (`web/public/companies-house/fileCompanyTaxReturn.html` with the accounts, as `videos/file-company-tax-return-with-accounts.json` does) from the dropped package, filed to the Companies House and HMRC simulators. Working title: "File your company accounts and Company Tax Return from your Excel spreadsheet". **Blocked on**: VXL1. **Source**: operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~2 files. **Repository**: submit.
+
+- **LKD1. A LinkedIn post for the "Excel & VBA with AI" group: Excel figures that file a VAT return, through the diya-gl library.** Write the post the operator puts in the group "Excel & VBA with AI" (a private listed LinkedIn group, 2,077,151 members on 2026-12-13; admins pick posts for a weekly email to members). The goal is visibility for Submit with Excel users; the justification is the library. Deliver to `../private.diyaccounting.co.uk/strategy/marketing/LINKEDIN_EXCEL_VBA_POST.md`: the post text, the image, the video cut and the first comment, each ready to paste or upload. The operator posts it from his own account; the session never posts.
+  - **What the group rewards** (operator's screenshots, 2026-12-13): single-image visual cheat sheets with a green Excel palette (100 shortcut keys, IF against IFS, PivotTable against PIVOTBY, Excel against Google Sheets) take 70 to 122 reactions; a "which do you use" comparison takes 22 comments. The comments show pride in Excel and distrust of other tools ("I don't trust people messing with my data. Excel wins."), loyalty to VBA and Power Query, and the view that Excel presents figures that a database or engine works out.
+  - **The angle**: the workbook stays the record and the person keeps it in Excel; an open engine reads the same `.xlsx` and works out the nine VAT boxes, and Submit sends them to HMRC. Say what HMRC and Making Tax Digital are in one line each: most members are outside the UK.
+  - **The post text**: a first line under 12 words that an Excel user recognises (for example "Your VAT return, straight from the Excel workbook you already keep."); three short lines on what the video shows; one line on diya-gl: `@diy-accounting-uk/diya-gl` on npm, Apache-2.0, reads and writes the workbooks and recalculates them without Excel, spec at https://diya-gl.co.uk/spec.html; end with one question that invites a comparison answer (for example "Do you keep your business records in Excel, or did you move to accounting software?"). No price, no "sign up", no hashtag wall (at most three: #Excel, #MakingTaxDigital, #OpenSource).
+  - **The image**: one cheat-sheet style card in the group's format, from the real workbook: "Where each VAT box comes from", the nine boxes against the sheet and the cells the engine reads, with the DIY Accounting mark small at the foot. Check every cell reference against the Self Employed package before it goes in.
+  - **The video**: VXL1's recording cut to 60 to 90 seconds, captions burnt in (the feed plays muted), the Excel entry first, the nine boxes filled on Submit last; upload it natively to the post, not as a YouTube link.
+  - **The first comment**: the links (the YouTube video, the free workbook download, Submit's VAT page, the diya-gl spec), each with `utm_source=linkedin&utm_medium=social&utm_campaign=excel-vba-group`.
+  - **Before it goes out**: read the group's rules (the "i" on the group page) for self-promotion; a post against them is removed.
+  **Blocked on**: VXL1 (the public video). **Source**: operator, 2026-12-13. **Owner**: Claude Code drafts; the operator posts. **Model**: Opus. **Size**: 1 private file, 1 image, 1 video cut. **Repository**: private.
 
 - **AA17. The amend-company-accounts video's walkthrough frames, then its public flip.** Recorded and uploaded unlisted on crystal W1 (3c844ba8e): https://youtu.be/gCmj9WnSNIY, its id and chapters in `web/public/videos/publish.json`; you said go on 2026-12-09 (OAA3). Left: `npm run video:walkthrough -- --id amend-company-accounts`, the `visual-review` skill on its frames, `AWS_PROFILE=diya-submit-prod npm run video:embed-check`, then the public flip by the `video-publish` skill. LOOK2 rebuilds every video's frames with the same builder: run them in one session. Tests: `npx vitest run app/unit-tests/video/scriptSchema.test.js`; `npm run video:embed-check`. **Source**: `PLAN_AMENDED_ACCOUNTS.md` AA17 (section 5.2 brief, section 5.3 state); boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: the rebuilt frames and `publish.json`. **Repository**: submit.
 
